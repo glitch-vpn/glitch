@@ -1,0 +1,60 @@
+enum ServerProtocol {
+  vless('vless'),
+  shadowsocks('ss'),
+  trojan('trojan'),
+  hysteria2('hysteria2'),
+  wireguard('wg'),
+  amneziaWg('awg');
+
+  const ServerProtocol(this.label);
+
+  final String label;
+}
+
+/// Carries no engine: which engine runs a config is decided per group by
+/// [selectEngine], not per link, because one link can be carried by several
+/// engines and the group has to agree on one.
+class ParsedServer {
+  const ParsedServer({
+    required this.rawLink,
+    required this.protocol,
+    required this.name,
+    required this.host,
+    required this.port,
+    this.transport,
+    this.countryCode,
+  });
+
+  final String rawLink;
+  final ServerProtocol protocol;
+  final String name;
+  final String host;
+  final int port;
+  final String? transport;
+
+  /// ISO 3166-1 alpha-2, lowercase.
+  final String? countryCode;
+
+  String get badgeLabel =>
+      transport == null ? protocol.label : '${protocol.label} • $transport';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ParsedServer &&
+          other.rawLink == rawLink &&
+          other.protocol == protocol &&
+          other.name == name &&
+          other.host == host &&
+          other.port == port &&
+          other.transport == transport &&
+          other.countryCode == countryCode;
+
+  @override
+  int get hashCode =>
+      Object.hash(rawLink, protocol, name, host, port, transport, countryCode);
+
+  @override
+  String toString() =>
+      'ParsedServer($badgeLabel, $name, $host:$port, country: $countryCode)';
+}

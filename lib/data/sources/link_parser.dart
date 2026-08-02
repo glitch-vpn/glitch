@@ -1,0 +1,253 @@
+import 'flexible_base64.dart';
+import 'parse_failure.dart';
+import 'parsed_server.dart';
+import 'wireguard_config.dart';
+
+sealed class LinkParseResult {
+  const LinkParseResult();
+}
+
+final class LinkParsed extends LinkParseResult {
+  const LinkParsed(this.server);
+
+  final ParsedServer server;
+}
+
+final class LinkFailed extends LinkParseResult {
+  const LinkFailed(this.failure);
+
+  final ParseFailure failure;
+}
+
+class BlobParseResult {
+  const BlobParseResult({required this.servers, required this.failures});
+
+  final List<ParsedServer> servers;
+  final List<ParseFailure> failures;
+
+  bool get isEmpty => servers.isEmpty;
+}
+
+BlobParseResult parseConfigBlob(String blob) {
+  final servers = <ParsedServer>[];
+  final failures = <ParseFailure>[];
+
+  for (final entry in splitBlobEntries(blob)) {
+    switch (parseLink(entry)) {
+      case LinkParsed(:final server):
+        servers.add(server);
+      case LinkFailed(:final failure):
+        failures.add(failure);
+    }
+  }
+
+  return BlobParseResult(servers: servers, failures: failures);
+}
+
+/// A raw AmneziaWG INI stays one entry despite spanning lines, matching the
+/// core's `splitEngineLinks`.
+List<String> splitBlobEntries(String blob) {
+  final trimmed = blob.trim();
+  if (trimmed.isEmpty) return const [];
+  if (trimmed.contains('[Interface]')) return [trimmed];
+
+  return trimmed
+      .split('\n')
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .toList();
+}
+
+LinkParseResult parseLink(String input) {
+  final trimmed = input.trim();
+  if (trimmed.isEmpty) {
+    return const LinkFailed(UnsupportedScheme('<empty>', ''));
+  }
+
+  if (trimmed.contains('[Interface]')) return _parseWireguardIni(trimmed);
+
+  final schemeEnd = trimmed.indexOf('://');
+  if (schemeEnd <= 0) {
+    return LinkFailed(UnsupportedScheme(redactEntry(trimmed), ''));
+  }
+
+  final scheme = trimmed.substring(0, schemeEnd).toLowerCase();
+  return switch (scheme) {
+    'vless' => _parseAuthorityLink(trimmed, ServerProtocol.vless),
+    'trojan' => _parseAuthorityLink(trimmed, ServerProtocol.trojan),
+    'hysteria2' ||
+    'hy2' => _parseAuthorityLink(trimmed, ServerProtocol.hysteria2),
+    'ss' => _parseShadowsocks(trimmed),
+    'awg' => _parseAwgLink(trimmed),
+    _ => LinkFailed(UnsupportedScheme(redactEntry(trimmed), scheme)),
+  };
+}
+
+LinkParseResult _parseAuthorityLink(String link, ServerProtocol protocol) {
+  final uri = Uri.tryParse(link);
+  if (uri == null) {
+    return LinkFailed(MalformedLink(redactEntry(link), 'not a valid URI'));
+  }
+  if (uri.host.isEmpty || !uri.hasPort) {
+    return LinkFailed(MissingEndpoint(redactEntry(link)));
+  }
+
+  final transport =
+      protocol == ServerProtocol.vless
+          ? (uri.queryParameters['type']?.trim().toLowerCase().nullIfEmpty ??
+              'tcp')
+          : null;
+
+  final name = _decodeFragment(uri.fragment) ?? '${uri.host}:${uri.port}';
+
+  return LinkParsed(
+    ParsedServer(
+      rawLink: link,
+      protocol: protocol,
+      name: name,
+      host: uri.host,
+      port: uri.port,
+      transport: transport,
+      countryCode: countryCodeFromName(name),
+    ),
+  );
+}
+
+/// Shadowsocks links appear as `ss://BASE64(method:pass)@host:port`,
+/// `ss://BASE64(method:pass@host:port)` and plain `ss://method:pass@host:port`.
+LinkParseResult _parseShadowsocks(String link) {
+  var body = link.substring('ss://'.length);
+
+  var fragment = '';
+  final hash = body.indexOf('#');
+  if (hash >= 0) {
+    fragment = body.substring(hash + 1);
+    body = body.substring(0, hash);
+  }
+
+  final question = body.indexOf('?');
+  if (question >= 0) body = body.substring(0, question);
+
+  if (!body.contains('@')) {
+    final decoded = decodeBase64Flexible(body);
+    if (decoded == null || !decoded.contains('@')) {
+      return LinkFailed(
+        MalformedLink(redactEntry(link), 'undecodable payload'),
+      );
+    }
+    body = decoded;
+  }
+
+  final at = body.lastIndexOf('@');
+  final hostPort = body.substring(at + 1);
+  final colon = hostPort.lastIndexOf(':');
+  if (colon <= 0) return LinkFailed(MissingEndpoint(redactEntry(link)));
+
+  final host = hostPort.substring(0, colon);
+  final port = int.tryParse(hostPort.substring(colon + 1));
+  if (host.isEmpty || port == null || port <= 0 || port > 65535) {
+    return LinkFailed(MissingEndpoint(redactEntry(link)));
+  }
+
+  final name = _decodeFragment(fragment) ?? '$host:$port';
+
+  return LinkParsed(
+    ParsedServer(
+      rawLink: link,
+      protocol: ServerProtocol.shadowsocks,
+      name: name,
+      host: host,
+      port: port,
+      countryCode: countryCodeFromName(name),
+    ),
+  );
+}
+
+LinkParseResult _parseAwgLink(String link) {
+  var payload = link.substring('awg://'.length);
+
+  var fragment = '';
+  final hash = payload.indexOf('#');
+  if (hash >= 0) {
+    fragment = payload.substring(hash + 1);
+    payload = payload.substring(0, hash);
+  }
+
+  final ini = decodeBase64Flexible(payload);
+  if (ini == null) {
+    return LinkFailed(MalformedLink(redactEntry(link), 'undecodable payload'));
+  }
+
+  return _parseWireguardIni(
+    ini,
+    rawLink: link,
+    name: _decodeFragment(fragment),
+  );
+}
+
+LinkParseResult _parseWireguardIni(
+  String ini, {
+  String? rawLink,
+  String? name,
+}) {
+  final config = readWireguardIni(ini);
+  if (config == null) {
+    return LinkFailed(MissingEndpoint(redactEntry(rawLink ?? ini)));
+  }
+
+  final displayName = name ?? '${config.host}:${config.port}';
+
+  return LinkParsed(
+    ParsedServer(
+      rawLink: rawLink ?? ini.trim(),
+      protocol:
+          config.isAmnezia
+              ? ServerProtocol.amneziaWg
+              : ServerProtocol.wireguard,
+      name: displayName,
+      host: config.host,
+      port: config.port,
+      countryCode: countryCodeFromName(displayName),
+    ),
+  );
+}
+
+/// [Uri.fragment] returns the fragment still percent-encoded, unlike
+/// `queryParameters` and `pathSegments`, and server names are routinely
+/// `%F0%9F%87%B3…`.
+String? _decodeFragment(String fragment) {
+  if (fragment.trim().isEmpty) return null;
+  try {
+    final decoded = Uri.decodeComponent(fragment).trim();
+    return decoded.isEmpty ? null : decoded;
+  } on ArgumentError {
+    return fragment.trim();
+  }
+}
+
+/// Matches only regional-indicator flags, not country words or two-letter
+/// prefixes, which produce false positives such as "US" inside "RUSSIA".
+String? countryCodeFromName(String name) {
+  const firstRegionalIndicator = 0x1F1E6;
+  const lastRegionalIndicator = 0x1F1FF;
+
+  final runes = name.runes.toList(growable: false);
+  for (var i = 0; i < runes.length - 1; i++) {
+    final a = runes[i];
+    final b = runes[i + 1];
+    if (a >= firstRegionalIndicator &&
+        a <= lastRegionalIndicator &&
+        b >= firstRegionalIndicator &&
+        b <= lastRegionalIndicator) {
+      return String.fromCharCodes([
+        a - firstRegionalIndicator + 0x61,
+        b - firstRegionalIndicator + 0x61,
+      ]);
+    }
+  }
+  return null;
+}
+
+extension on String {
+  String? get nullIfEmpty => isEmpty ? null : this;
+}

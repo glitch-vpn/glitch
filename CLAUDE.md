@@ -1,0 +1,439 @@
+# CLAUDE.md
+
+Rules for agents working in this repository. These override default behaviour.
+
+## 1. What this project is
+
+Glitch VPN is being rewritten from a proprietary SaaS client into an **open-source,
+local-first VPN client** in the style of Happ / v2rayNG / Hiddify.
+
+There is **no backend, no account, no payments, no device registry**. Every server the
+app knows about came from a subscription link or a config the user pasted. The only
+outbound traffic the app makes on its own is: fetching user-supplied subscription URLs,
+and downloading geo databases from user-configurable URLs.
+
+Flutter, package `app.glitch.vpn`, Dart SDK ^3.7.2. Target platforms for v1: **Android and
+Windows**. iOS is a plausible future target — do not bake Android/Windows assumptions into
+shared layers.
+
+### Decisions already made — do not re-litigate
+
+| Topic | Decision |
+|---|---|
+| Migration | Greenfield `lib/`; the proprietary app is deleted, git history is the reference |
+| Backend | Removed entirely — no auth, JWT, DoH host resolution, payments, devices, obfuscated secrets |
+| State / DI | **Riverpod** |
+| Persistence | **Drift** (SQLite) + `flutter_secure_storage` for anything containing keys |
+| Localization | **slang** (nested JSON, code-gen) |
+| Design tokens | Exported from Figma Variables into Dart **once**; Figma is consulted for layout only |
+| Themes | Four: `DarkTheme` + `Light Neutral` / `Light Rose` / `Light Cyan` |
+| Breakpoints | 3 modes: compact `<600`, medium `600–900`, expanded `>900` |
+| Language | Everything in the repo is **English** (code, comments, commits, docs, issues) |
+| License | **MPL-2.0** on Dart sources, with a notice that shipped binaries are GPL-3.0 combined works |
+| Distribution | Google Play (primary) + GitHub Releases (sideload). S3 removed. |
+
+## 2. Hard rules
+
+1. **No telemetry, analytics, crash reporting, or any phone-home.** Not behind a flag, not
+   opt-in. If a dependency adds one, that dependency does not go in.
+2. **No first-party endpoints in code.** No `glitch.zone` API hosts, no DNS-TXT host
+   resolution, no bundled account service. A Glitch subscription is just another URL the
+   user pastes.
+3. **No hardcoded colors, radii, spacing, or font sizes in widgets.** Use design tokens
+   (§7). `Color(0xFF...)` outside the token file is a review failure.
+4. **`glitch_vpn_core` is a pinned git dependency**, not a submodule and not editable from
+   here. If the app needs a plugin change, stop and say so; it lands in
+   `glitch-vpn/glitch_vpn_core_plugin` and comes back as a new pinned ref.
+5. **Never edit `lib/src/bindings_generated.dart`** in the plugin — it is ffigen output.
+6. **Delete rather than deprecate.** No compatibility shims, no parallel old and new paths,
+   no dead code kept "until later". If something is superseded, it goes in the same change.
+7. **No secrets in the repo.** Signing keys, store credentials and tokens live in GitHub
+   Secrets. `.env`, `local.properties` and similar are blocked by a PreToolUse hook.
+8. **Report honestly.** If tests fail, say so with output. If part of the scope was skipped,
+   say which part and why. Never claim a build passed without running it.
+
+## 3. Repository layout
+
+```
+lib/
+  app/          # MaterialApp, adaptive shell, routing, theme wiring
+  core/
+    theme/      # tokens (light + dark), typography, ThemeExtension
+    ui/         # shared widgets: GlitchCard, PingBadge, ProtocolBadge, ConnectButton…
+    utils/
+  data/
+    db/         # Drift schema, DAOs, migrations
+    sources/    # subscription fetch + parsers (base64, clash yaml, single links, deep links)
+    vpn/        # wrapper over glitch_vpn_core: engine selection, routing assembly
+    settings/
+  features/
+    home/       # connect button, provider cards, server list
+    info/       # connection info, routing inspector, logs
+    servers/    # desktop-only tab: Favorites / My own / Providers
+    settings/   # routing rules, language, geo databases
+  i18n/         # slang JSON
+```
+
+Feature folders hold `application/` (Riverpod notifiers + state), `data/` (feature-scoped
+repositories) and `presentation/` (screens, widgets). Cross-feature widgets belong in
+`core/ui/`, not in a feature. **A feature never imports another feature** — shared code moves
+down into `core/` or `data/`.
+
+The proprietary app is deleted, not parked. Git history is the only reference for behaviour
+that is not obvious from the design — permission flows, battery optimisation, UAC, tray,
+autostart, and the glitch SVG animator. Port from history deliberately, rewiring to tokens
+and Riverpod; never restore a file wholesale.
+
+## 4. Code conventions
+
+### Riverpod
+
+- Providers are **generated** — annotate with `@riverpod`, never hand-write a provider.
+- Dependencies arrive through `ref.watch`. There are no global singletons and no `get_it`.
+- One immutable state class per notifier, with a named case for everything the UI renders.
+  **"Not loaded yet" and "loaded and empty" are different states** — the design draws them
+  differently, so the model must too.
+- Subscriptions to core streams live in notifiers and are cancelled via `ref.onDispose`.
+  A widget never calls `GlitchVpnCore` directly.
+- Nothing platform- or engine-specific in `application/`. That branching belongs behind
+  `data/vpn/`; the notifier asks for a capability, not for an OS.
+
+### Failures
+
+- Repositories return **typed failures** — sealed classes, one variant per real cause. Raw
+  exceptions do not cross the repository boundary, and `null` is never an error signal.
+- A failure carries *which* entry failed. "Subscription update failed" is unusable when the
+  subscription had 200 entries and one was malformed.
+- One bad entry never discards a good batch.
+
+### Data layer
+
+- Parsers are pure functions over strings, with no I/O inside them.
+- Drift owns schema, migrations and queries. Every schema change bumps `schemaVersion` and
+  ships a migration plus a migration test. Existing migrations are immutable.
+- Key material never lands in a plain column — secure storage or an encrypted column.
+
+### Naming and style
+
+- Files `snake_case`, mirroring the primary class. Providers `<thing>Provider`, notifiers
+  `<Thing>Notifier`, states `<Thing>State`.
+- Spell things out. The only accepted abbreviations are domain terms already used by the
+  core: `dns`, `tun`, `vpn`, `awg`, `mtu`, `udp`.
+- `dart format` runs on save via a hook; `flutter_lints` is the baseline.
+- **Write no comments.** The only exception is a decision that departs from the normal way
+  of solving the problem, where the comment states the root cause of choosing otherwise —
+  for example "`Uri.fragment` is not percent-decoded, unlike `queryParameters`". Never
+  restate what the code says, never narrate behaviour, never record that something was a fix
+  for a particular task. This holds for Dart, YAML, JSON and text files alike.
+- Code carries its own explanation through structure and naming. Before writing a comment,
+  ask whether a better name or a split would remove the need for it.
+
+## 5. Native core contract
+
+The plugin (`GlitchVpnCore.instance`) is the only way to touch the VPN. Full details in
+the plugin repo. What matters when writing app code:
+
+### Engines are not interchangeable
+
+`availableEngines()` reports what the loaded binary actually links — **never assume an
+engine exists**. Solo builds ship mihomo only.
+
+| Capability | xray | mihomo | awg |
+|---|---|---|---|
+| Routing rules (`VpnRouting`) | yes | yes | **ignored entirely** |
+| DNS config (`VpnDns`) | yes | yes | first plain server only |
+| `process:` matcher | desktop only (tun2socks dialer) | Windows + Android/Linux | no |
+| Proxy mode (`proxyPort`) | yes | yes | **rejected** |
+| Balancer strategies | `balancerStrategiesFor(engine)` | ditto | ditto |
+| uTLS fingerprints | `fingerprintsFor(engine)` | ditto | empty |
+| `mux` / `xudp` | yes | no | no |
+
+Validate `balancerStrategy` and `fingerprint` against the per-engine list before passing
+them — `connect()` emits `VpnStatus.error` instead of connecting if they do not match.
+
+### `app` rules vs `process` rules — different execution paths
+
+This is the most common place to get it wrong. They are **not** synonyms.
+
+- **`app` on Android → native split tunneling**, not the routing engine. The rule is
+  translated into `splitTunnelingApps` + `splitTunnelingType` and applied by
+  `VpnService.Builder`. This works on **all three engines**, awg included. The list type is
+  derived from the global routing mode:
+
+  | routing mode | VpnService | rules that carry meaning |
+  |---|---|---|
+  | `proxy-all` (default) | blacklist → `addDisallowedApplication` | `app → direct` |
+  | `direct-all` | whitelist → `addAllowedApplication` | `app → proxy` |
+
+  The opposite rule in each mode is a no-op by definition, so mixed lists express correctly.
+  **`reject` is not offered for `app`** — VpnService cannot express it.
+
+- **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes
+  a `process:<exe>` routing rule, where `reject` *is* available.
+
+- **`process`** is a desktop concept (raw exe name). Do not offer this rule type on Android —
+  `app` covers it there.
+
+- Changing split tunneling requires a reconnect. Routing rules do not.
+
+One service layer (`RoutingRulesService`) owns this split. It decides where each rule goes
+and exposes a per-rule "supported by the current engine/platform" flag so the UI can show
+an unsupported rule as such instead of pretending it works. UI must not branch on platform
+or engine itself.
+
+### Routing matchers
+
+Three flat lists (`proxy` / `direct` / `block`), each entry typed by prefix:
+`geoip:` `geosite:` `domain:` `full:` `keyword:` `regexp:` `process:`, or a bare IP/CIDR, or
+a bare host (treated as a domain suffix). Priority: **block → direct → proxy → local →
+mode catch-all**.
+
+### Other things to know
+
+- `initialize()` is idempotent and **must** be called on every UI restore — it re-registers
+  FFI callbacks after process death and restores `connected` state via `ActiveEngine()`.
+- `ensureAdmin()` on Windows returns `false` when UAC launched an elevated process — the
+  current process is about to exit. Do not treat that as an error to surface.
+- `measurePings(links)` needs no connection, no TUN and no admin. Use it for the ping badges.
+- `setConnectionInspector(true)` is opt-in and off by default; it drives the Routing
+  Inspector screen only. Turn it off when leaving that screen.
+- `setLogsVerbosity(level)`: `-1` off (default), `0` errors, `1` info+warn, `2` all. Maps to
+  the OFF / ERRORS / INFO / DEBUG control in the design.
+- Geo databases are downloaded at runtime by `GeoManager`, never bundled. URLs are
+  user-configurable; `checkGeoUpdate()` / `refreshGeoAssets()` back the update buttons.
+- Connect/disconnect are serialized by an internal mutex — do not add your own queue.
+
+## 6. Data model and sources
+
+A **provider** is a source of servers. v1 supports all of:
+
+1. **Subscription URL** returning a base64 or plain list of links, with `subscription-userinfo`
+   response header → `Limit` / `Expires` on the provider card. This is the de-facto standard
+   (Marzban, Remnawave, 3x-ui, v2rayNG).
+2. **Clash / mihomo YAML** subscriptions.
+3. **Single links**: `vless://` `ss://` `hysteria2://` `awg://`, plus raw AmneziaWG INI
+   (`[Interface]`). This is the "My own" tab.
+4. **Deep links**: own `glitch://` scheme, plus import of `happ://` and `incy://`.
+
+Providers may ship their own routing rules and their own `geoip.dat` / `geosite.dat` URLs —
+delivered with the subscription or via a separate deep link. Those appear under
+"Providers rules" as a read-only, toggleable group, separate from the user's own rules.
+
+Rules for this layer:
+
+- Parsers are **pure functions over strings**, live in `data/sources/`, and are unit-tested
+  with real-world samples. No I/O inside a parser.
+- A parse failure must degrade to a readable error on the specific entry, never drop a whole
+  subscription silently.
+- Anything containing key material (subscription URLs, full config links, WireGuard private
+  keys) goes to secure storage or an encrypted Drift column — never plain Hive/JSON.
+- Drift migrations are mandatory and versioned. Never mutate an existing migration.
+
+## 7. Design system
+
+Source of truth: Figma file `OLD_FIGMA_FILE_KEY`, section **Redesign App** (`2451:13034`).
+
+Figma has two variable collections. **Code uses the semantic layer only.**
+
+- `redesign colors` — 44 raw primitives (`bg-100…500`, `blue-100…500`, `fg-100…500`,
+  `green/gold/red-100…500`). Never referenced from Dart.
+- `GlitchTheme` — 40 semantic tokens across **four modes**. This is what gets exported.
+
+**Tokens are exported into Dart once** (`lib/core/theme/`), exposed via a `ThemeExtension`
+and read as `context.tokens.*`. Do not re-pull tokens per task and do not hardcode values.
+If a token is missing, add it to the token file first.
+
+### Themes are an enum of four, not a dark/light boolean
+
+`DarkTheme`, `Light Neutral`, `Light Rose`, `Light Cyan`. The three light themes differ only
+in neutrals and one accent — treat them as one light structure with three palettes, but the
+selector in settings must offer all four.
+
+| token | DarkTheme | Light Neutral | Light Rose | Light Cyan |
+|---|---|---|---|---|
+| `bg` | `#000000` | `#ffffff` | `#fffafa` | `#f9fcfe` |
+| `surface` | `#1c1c1c` | `#f7f7f7` | `#faf1f1` | `#eef4f6` |
+| `surface2` | `#212121` | `#ececec` | `#f0e4e3` | `#dfe8eb` |
+| `surface3` | `#2d2d2d` | `#dedede` | `#e3d3d2` | `#cddade` |
+| `fg` | `#fefef1` | `#0a0a0a` | `#1c1212` | `#0b171b` |
+| `strong-muted` | `#d5d5c9` | `#3d3d3d` | `#433535` | `#2e3c40` |
+| `muted-fg` | `#b4b2ab` | `#6b6b6b` | `#736160` | `#56686e` |
+| `border` | `#3a3a3a` | `#cfcfcf` | `#d2bfbe` | `#b7c7cc` |
+| `divider` | `#818181` | `#9a9a9a` | `#9c8686` | `#7c8e94` |
+| `accent-blue` | `#27c8f7` | `#1f9cea` | `#1f9cea` | `#1f9cea` |
+| `accent-green` | `#54fb43` | `#36b366` | `#36b366` | `#36b366` |
+| `accent-pink` | `#f941a4` | `#c81e6f` | `#cf0360` | `#cf0360` |
+| `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#edb935` |
+| `accent-bg-blue` | `#2c3035` | `#d1f3ff` | `#d1f3ff` | `#d1f3ff` |
+| `accent-bg-green` | `#2e352c` | `#dbf5db` | `#dbf5db` | `#dbf5db` |
+| `accent-bg-pink` | `#352c34` | `#ffe1e9` | `#ffe1e9` | `#ffe1e9` |
+| `accent-bg-yellow` | `#32322d` | `#f8f3e8` | `#f8f3e8` | `#f8f3e8` |
+| `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` |
+| `overlay` | `#08080880` | `#ffffff59` | `#fffafa59` | `#f9fcfe59` |
+| `overlay-inv` | `#3c3c3c40` | `#08080859` | `#08080859` | `#08080859` |
+
+**`brand-*` are theme-invariant** — `brand-blue #27c8f7`, `brand-pink #f941a4`,
+`brand-green #54fb43`, `brand-gold #ffc43d` are identical in all four modes. Use `brand-*`
+for the logo, the aberration effects and the mascot; use `accent-*` for anything that must
+stay legible on the current background. Confusing the two is the most likely token bug.
+
+Mode-invariant scalars: `spacing-xs/sm/md/lg/xl` = 8/12/16/24/32,
+`round-xs/sm/md/lg/xl` = 8/12/16/24/32, `icon-xs` 12, `icons-sm/md/xl` = 16/24/32.
+
+Two booleans, `show-dark-mascot` / `show-light-mascot`, select the mascot artwork variant —
+the mascot is a themed asset, not a recolored one.
+
+### Typography — three families
+
+`pubspec.yaml` currently ships Tektur + KodeMono. The design uses **Tektur, Fira Sans and
+JetBrains Mono**; Fira Sans and JetBrains Mono must be added and KodeMono retired.
+
+| Style | Font | Size / line-height / tracking |
+|---|---|---|
+| `header1` | Tektur SemiBold | 24 / auto |
+| `header2` · `header3` · `header4` | Tektur Regular | 22 · 20 · 18 / auto |
+| `header5` · `header6` | Tektur SemiBold | 16 · 14 / auto |
+| `plain-large` · `plain` · `plain-small` · `plain-xs` | Fira Sans Regular | 18/22 · 16/24 · 14/18 · 12/auto |
+| `tooltip` | Fira Sans Regular | 12 / 16 |
+| `code-big` · `code-medium` · `code-small` | JetBrains Mono Regular | 20/22/+7% · 16/22/+3% · 14/18/+6% |
+| `link-big` · `link-medium` · `link-small` | JetBrains Mono Regular | 20/22 · 16/22 · 14/18 |
+
+Note the letter-spacing on `code-*` — it is positive and differs per size, and it is what
+makes logs and raw configs read correctly. `link-*` are the same fonts with zero tracking.
+
+### Chromatic aberration is the identity — implement it exactly
+
+The signature look is three **zero-blur** drop shadows in the three brand colors at
+different offsets. In Flutter these map to `BoxShadow` lists (containers) and
+`TextStyle.shadows` (text). Never approximate with a blur.
+
+| Style | Shadows (color @ offset, blur 0 unless noted) |
+|---|---|
+| `btn-primary` | pink `-3,0` · blue `0,-3` · green `3,3` |
+| `text_aberr`, `logo` | green `-6,1` · blue `3,-5` · pink `0,4` |
+| `thin_aberr` | pink `-1,0` · blue `0,-1` · green `1,1` |
+| `Mascot-aberr` | green `-2,4` · blue `3,0` · pink `-2,0` |
+| `aberr_stroke` | green `0,2` |
+| `btn-secondary` | `fg` `0,0`, spread 1 |
+| `btn-danger` | pink `0,0`, spread 1 |
+| `container-is` | **inner** shadow, `divider` `0,1` |
+| `ds` | `#b4b2ab` 15% `0,10` blur 14 |
+| `bottom-bar-shadow` | `#3c3c3c` 25% `0,10` blur 14 |
+| `floating-options-shadow` | black 25% `5,9` blur 20 spread 5 |
+| `selected_icon` | `#0499ff` `0,0` blur 22 |
+
+`lg` (glass + `LINEAR_BURN` drop shadow) has no direct Flutter equivalent — approximate with
+`BackdropFilter` and flag it in review rather than inventing a lookalike silently.
+
+### Figma node map
+
+Consult these by node id via the Figma MCP when you need geometry. Load the
+`figma-design-to-code` skill before calling `get_design_context`.
+
+| Component | Node |
+|---|---|
+| Main screen (mobile + desktop) | `2591:22913` |
+| Connection info screen | `2591:22914` |
+| Add config flow | `2571:37806` |
+| Servers tab (Favorites / My own / Providers) | `2551:35196` |
+| Provider card (rows / grid / collapsed) | `2468:13820` |
+| Connect button (4 states) | `2516:23173` |
+| App bar (bottom bar + sidebar variants) | `2476:16356` |
+| App header | `2490:32342` |
+| Connection Info panel | `2490:16575` |
+| Routing inspector | `2490:30799` |
+| Logs inspector | `2490:30965` |
+| Routing rules | `2591:23361` |
+| Rule / rule-type / rule-out / rule-entity-input | `2594:27224` / `2594:26574` / `2594:27173` / `2594:27877` |
+| Add-config sheet (filled / empty / qr) | `2575:23663` |
+| Empty state card | `2544:27029` |
+| Country row · ping · protocol badge · flags | `2454:14003` · `2454:14090` · `2464:13552` · `2454:13944` |
+| Subscription header / traffic bar | `2490:17098` / `2490:17004` |
+| Search input · layout toggle · favourite · pin | `2547:31933` · `2490:26388` · `2549:33540` · `2549:34295` |
+| Language dropdown | `2595:28973` |
+
+## 8. Adaptive layout
+
+Layout is chosen by **window width, never by platform** — a narrow Windows window must
+render the compact shell.
+
+| Mode | Width | Shell |
+|---|---|---|
+| compact | `< 600` | floating pill bottom bar + connect FAB, single column |
+| medium | `600–900` | 76px rail, single column (connect on top, lists below) |
+| expanded | `> 900` | rail 76 / drawer 140 + two columns (412 connect · 441 servers) |
+
+Only the expanded shell exposes the Servers tab; compact and medium reach the same
+functionality through the header `+` and the provider cards. Figma has frames for compact
+(393) and expanded (971) only — medium is derived, keep it consistent with both.
+
+## 9. Localization
+
+slang, nested JSON under `lib/i18n/<locale>.i18n.json`. Languages: en, ru, tr, zh, es, de.
+
+- English is the source locale. A key added there must be added to all five others in the
+  same change: `fallback_strategy: base_locale` means a missing key silently renders in
+  English instead of failing. `test/i18n/translation_parity_test.dart` is what catches it.
+- Never concatenate translated fragments; use slang parameters and plurals.
+- Never inline a user-facing string in a widget.
+- **`data/` holds no user-facing text.** Failures carry structured fields only; the mapping
+  to words lives in `lib/core/l10n/failure_text.dart`. A `message` getter returning English
+  from a repository or parser is the thing this rule exists to prevent.
+- Regenerate with `dart run slang` after editing JSON.
+
+## 10. Definition of Done
+
+Before reporting a task complete:
+
+1. `flutter analyze` — clean.
+2. `flutter test` — green.
+3. **New logic in `data/` ships with tests.** Link parsers, subscription parsing, routing
+   rule assembly, split-tunnel derivation and Drift migrations are not "done" untested.
+4. **UI work ships with golden tests**: each screen × 3 breakpoints × 2 representative
+   themes (`DarkTheme` + `Light Neutral`). This is how the design is verified —
+   deterministic and CI-runnable. Twelve goldens per screen is not worth it; the other two
+   light palettes are covered by a token-completeness test asserting that every token
+   resolves in all four modes.
+
+A live run (`flutter run -d windows`, or Android emulator + `adb exec-out screencap -p`) is
+required only for changes to connection behaviour, permissions, tray or elevation — things
+goldens cannot see. It is not part of the routine gate.
+
+## 11. Commits, PRs, releases
+
+- Conventional commits (`feat:`, `fix:`, `refactor:`, `chore:`), English, imperative.
+- Never commit or push unless asked. If on `main`, branch first.
+- Releases are cut by tag (`v0.5.0`). Google Play is the primary channel; GitHub Releases
+  carries the APK and Windows installer for sideloading. Update checks read GitHub Releases.
+- Release jobs requiring secrets must skip cleanly when the secrets are absent, so forks can
+  still build.
+
+## 12. Licensing
+
+- Dart sources: **MPL-2.0**. New files carry the MPL header.
+- Shipped binaries link `libglitchcore`, which is a **GPL-3.0 combined work** whenever it
+  contains xray or mihomo (via `sing`). `NOTICE.md` states this; keep it accurate.
+- `assets/` (mascot, logo, brand fonts) are **not** under the code license — separate
+  `assets/LICENSE`, all rights reserved.
+- The name "Glitch" and the logo are trademarks and are not licensed. Forks must rebrand;
+  `TRADEMARK.md` says so.
+- Any new dependency must have its license checked and be compatible. GPL-incompatible
+  dependencies are rejected.
+
+## 13. Commands
+
+```bash
+flutter pub get
+flutter run -d windows                  # desktop debug
+flutter analyze                         # static analysis
+flutter test                            # unit + golden tests
+flutter test --update-goldens           # only when the design intentionally changed
+dart run build_runner build --delete-conflicting-outputs   # drift + riverpod codegen
+dart run slang                          # regenerate translations
+flutter build apk --release
+flutter build windows --release
+```
+
+Native libs are fetched automatically by the platform builds, pinned by
+`libglitchcore_version` in the plugin's `pubspec.yaml`. For unreleased core work:
+`LIBGLITCHCORE_LOCAL=/path/to/libglitchcore/build_output/ffi flutter build apk`.

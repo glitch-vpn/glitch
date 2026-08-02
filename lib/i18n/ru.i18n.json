@@ -1,0 +1,13 @@
+{
+  "configImport": {
+    "unsupportedScheme": "Схема \"$scheme\" не поддерживается",
+    "notAConfigLink": "Это не ссылка на конфигурацию",
+    "malformedLink": "Не удалось разобрать ссылку",
+    "missingEndpoint": "В ссылке нет адреса сервера"
+  },
+  "providerGroup": {
+    "permanent": "«$name» нельзя удалить",
+    "nameEmpty": "Название не может быть пустым",
+    "missing": "Этой группы больше нет"
+  }
+}

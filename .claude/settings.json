@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.dart$'; then dart format \"$CLAUDE_FILE_PATH\" 2>/dev/null; fi",
+            "description": "Auto-format Dart files after edit"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_FILE_PATH\" | grep -qE '(\\.env|obfuscated_secrets\\.dart|local\\.properties)'; then echo 'BLOCKED: Cannot edit sensitive file. This file contains secrets or credentials.' >&2; exit 2; fi",
+            "description": "Block edits to secrets and env files"
+          }
+        ]
+      }
+    ]
+  }
+}

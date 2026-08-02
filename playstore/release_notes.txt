@@ -1,0 +1,18 @@
+<en-US>
+Fast and secure VPN with V2Ray and AmneziaWG protocols. Connect with one tap, choose from multiple server locations, and protect your privacy online.
+</en-US>
+<de-DE>
+Schnelles und sicheres VPN mit V2Ray- und AmneziaWG-Protokollen. Mit einem Fingertipp verbinden, aus mehreren Serverstandorten wählen und Ihre Privatsphäre online schützen.
+</de-DE>
+<es-ES>
+VPN rápida y segura con protocolos V2Ray y AmneziaWG. Conéctate con un solo toque, elige entre múltiples ubicaciones de servidores y protege tu privacidad en línea.
+</es-ES>
+<ru-RU>
+Быстрый и безопасный VPN с протоколами V2Ray и AmneziaWG. Подключайтесь одним нажатием, выбирайте из множества серверов и защищайте свою конфиденциальность в сети.
+</ru-RU>
+<tr-TR>
+V2Ray ve AmneziaWG protokolleriyle hızlı ve güvenli VPN. Tek dokunuşla bağlanın, birden fazla sunucu konumu arasından seçim yapın ve çevrimiçi gizliliğinizi koruyun.
+</tr-TR>
+<zh-CN>
+快速安全的VPN，支持V2Ray和AmneziaWG协议。一键连接，多个服务器位置可选，保护您的在线隐私。
+</zh-CN>

@@ -1,0 +1,25 @@
+name: "Bug Report"
+description: "Create a report to help us improve."
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: "A clear and concise description of what the bug is."
+      placeholder: "Describe the bug..."
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "Priority"
+      description: "What is the priority of this bug?"
+      options:
+        - "Low"
+        - "Medium"
+        - "High"
+      default: 1 # Medium
+    validations:
+      required: false

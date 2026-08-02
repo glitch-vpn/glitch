@@ -1,0 +1,29 @@
+La VPN que no se mete en tus asuntos.
+
+Glitch VPN cifra tu tráfico antes de que salga de tu dispositivo y lo envía por un túnel seguro. No se guardan registros de actividad ni historial de navegación.
+
+CÓMO FUNCIONA
+• Inicia sesión con un código de 16 dígitos — sin email, sin contraseña, sin datos personales
+• Elige un servidor o deja que la app elija por ti
+• Toca conectar. Eso es todo.
+
+PROTOCOLOS
+• AmneziaWG — rápido y moderno, funciona por defecto
+• VLESS, Shadowsocks — protocolos adaptativos para redes difíciles
+• La app elige el adecuado, o elige tú manualmente
+
+PRIVACIDAD
+• No registramos actividad, historial de navegación ni datos de conexión
+• Autenticación anónima — tu cuenta es un código de 16 dígitos, no un email
+• Política de privacidad transparente con warrant canary
+• Sin anuncios. Sin rastreadores. Sin venta de datos.
+
+QUÉ INCLUYE
+• Túnel dividido — elige qué apps pasan por VPN (Android)
+• Hasta 5 dispositivos a la vez
+• Estadísticas en tiempo real — volumen de tráfico y duración
+• 2FA con app autenticadora
+• 6 idiomas disponibles
+
+También en Windows y como extensión de navegador.
+Prueba gratuita de 3 días, sin tarjeta.

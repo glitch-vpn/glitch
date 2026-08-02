@@ -1,0 +1,13 @@
+{
+  "configImport": {
+    "unsupportedScheme": "\"$scheme\" şeması desteklenmiyor",
+    "notAConfigLink": "Bu bir yapılandırma bağlantısı değil",
+    "malformedLink": "Bağlantı okunamadı",
+    "missingEndpoint": "Bağlantıda sunucu adresi yok"
+  },
+  "providerGroup": {
+    "permanent": "\"$name\" silinemez",
+    "nameEmpty": "Ad boş olamaz",
+    "missing": "Bu grup artık mevcut değil"
+  }
+}

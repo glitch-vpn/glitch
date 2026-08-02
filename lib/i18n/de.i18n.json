@@ -1,0 +1,13 @@
+{
+  "configImport": {
+    "unsupportedScheme": "Schema \"$scheme\" wird nicht unterstützt",
+    "notAConfigLink": "Das ist kein Konfigurationslink",
+    "malformedLink": "Der Link konnte nicht gelesen werden",
+    "missingEndpoint": "Der Link enthält keine Serveradresse"
+  },
+  "providerGroup": {
+    "permanent": "„$name“ kann nicht gelöscht werden",
+    "nameEmpty": "Der Name darf nicht leer sein",
+    "missing": "Diese Gruppe existiert nicht mehr"
+  }
+}

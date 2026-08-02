@@ -1,0 +1,160 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+
+const _all = {VpnEngine.xray, VpnEngine.mihomo, VpnEngine.awg};
+
+void main() {
+  group('protocol support', () {
+    test('xray carries vless, shadowsocks and trojan only', () {
+      expect(supportsProtocol(VpnEngine.xray, ServerProtocol.vless), isTrue);
+      expect(
+        supportsProtocol(VpnEngine.xray, ServerProtocol.shadowsocks),
+        isTrue,
+      );
+      expect(supportsProtocol(VpnEngine.xray, ServerProtocol.trojan), isTrue);
+      expect(
+        supportsProtocol(VpnEngine.xray, ServerProtocol.hysteria2),
+        isFalse,
+      );
+      expect(
+        supportsProtocol(VpnEngine.xray, ServerProtocol.amneziaWg),
+        isFalse,
+      );
+      expect(
+        supportsProtocol(VpnEngine.xray, ServerProtocol.wireguard),
+        isFalse,
+      );
+    });
+
+    test('awg carries only WireGuard-family configs', () {
+      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.amneziaWg), isTrue);
+      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.wireguard), isTrue);
+      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.vless), isFalse);
+    });
+
+    test('mihomo carries everything the app can parse', () {
+      for (final protocol in ServerProtocol.values) {
+        expect(
+          supportsProtocol(VpnEngine.mihomo, protocol),
+          isTrue,
+          reason: 'mihomo should carry ${protocol.label}',
+        );
+      }
+    });
+  });
+
+  group('auto selection', () {
+    test('picks xray when every link is vless / ss / trojan', () {
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.vless, ServerProtocol.shadowsocks],
+          available: _all,
+        ),
+        VpnEngine.xray,
+      );
+    });
+
+    test('picks mihomo as soon as hysteria2 is present', () {
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.vless, ServerProtocol.hysteria2],
+          available: _all,
+        ),
+        VpnEngine.mihomo,
+      );
+    });
+
+    test('never picks awg, even for an awg-only group', () {
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.amneziaWg],
+          available: _all,
+        ),
+        VpnEngine.mihomo,
+      );
+    });
+
+    test('keeps mixed wireguard and vless groups whole under mihomo', () {
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.vless, ServerProtocol.amneziaWg],
+          available: _all,
+        ),
+        VpnEngine.mihomo,
+      );
+    });
+
+    test('falls back to mihomo in a solo build without xray', () {
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.vless],
+          available: const {VpnEngine.mihomo},
+        ),
+        VpnEngine.mihomo,
+      );
+    });
+
+    test(
+      'uses a linked engine that covers the group when mihomo is absent',
+      () {
+        expect(
+          selectEngine(
+            protocols: const [ServerProtocol.amneziaWg],
+            available: const {VpnEngine.xray, VpnEngine.awg},
+          ),
+          VpnEngine.awg,
+        );
+      },
+    );
+
+    test('returns null when no linked engine covers the group', () {
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.hysteria2],
+          available: const {VpnEngine.xray, VpnEngine.awg},
+        ),
+        isNull,
+      );
+    });
+
+    test('returns null for an empty group', () {
+      expect(selectEngine(protocols: const [], available: _all), isNull);
+    });
+  });
+
+  group('manual override', () {
+    test('honours the pinned engine even when it cannot carry everything', () {
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.vless, ServerProtocol.amneziaWg],
+          available: _all,
+          mode: EngineMode.awg,
+        ),
+        VpnEngine.awg,
+      );
+    });
+
+    test('returns null when the pinned engine is not in the build', () {
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.vless],
+          available: const {VpnEngine.mihomo},
+          mode: EngineMode.xray,
+        ),
+        isNull,
+      );
+    });
+  });
+
+  test('balancer strategies are ones the core actually accepts', () {
+    for (final engine in VpnEngine.values) {
+      expect(
+        balancerStrategiesFor(engine),
+        contains(balancerStrategyFor(engine)),
+        reason: 'strategy for ${engine.name} must be supported by the core',
+      );
+    }
+  });
+}

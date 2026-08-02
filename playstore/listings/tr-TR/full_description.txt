@@ -1,0 +1,29 @@
+İşinize karışmayan VPN.
+
+Glitch VPN, trafiğinizi cihazınızdan çıkmadan önce şifreler ve güvenli bir tünel üzerinden yönlendirir. Etkinlik günlükleri ve tarama geçmişi saklanmaz.
+
+NASIL ÇALIŞIR
+• 16 haneli kodla giriş yapın — e-posta yok, şifre yok, kişisel veri yok
+• Sunucu seçin veya uygulamanın seçmesine izin verin
+• Bağlan'a dokunun. Bu kadar.
+
+PROTOKOLLER
+• AmneziaWG — hızlı ve modern, varsayılan olarak çalışır
+• VLESS, Shadowsocks — zorlu ağlar için adaptif protokoller
+• Uygulama doğru protokolü seçer veya siz manuel seçersiniz
+
+GİZLİLİK
+• Etkinlik, tarama geçmişi veya bağlantı verileri kayıt altına alınmaz
+• Anonim kimlik doğrulama — hesabınız 16 haneli bir kod, e-posta değil
+• Şeffaf gizlilik politikası ve warrant canary
+• Reklam yok. İzleyici yok. Veri satışı yok.
+
+NELER DAHİL
+• Bölünmüş tünelleme — hangi uygulamaların VPN kullanacağını seçin (Android)
+• Aynı anda 5 cihaza kadar
+• Gerçek zamanlı istatistikler — trafik hacmi ve bağlantı süresi
+• Kimlik doğrulama uygulaması ile 2FA
+• 6 dil desteği
+
+Windows ve tarayıcı uzantısı olarak da mevcuttur.
+3 günlük ücretsiz deneme, kredi kartı gerekmez.

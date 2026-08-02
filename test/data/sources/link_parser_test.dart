@@ -1,0 +1,225 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/sources/link_parser.dart';
+import 'package:glitch_vpn/data/sources/parse_failure.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+
+const _vlessReality =
+    'vless://00000000-0000-4000-8000-000000000001@reality.example.net:443'
+    '?type=tcp&security=reality&encryption=none&sni=mirror.example.com&fp=chrome'
+    '&pbk=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=0123456789abcdef'
+    '&flow=xtls-rprx-vision#%F0%9F%87%B3%F0%9F%87%B1%20server-b';
+
+const _vlessXhttp =
+    'vless://00000000-0000-4000-8000-000000000001@xhttp.example.net:443'
+    '?type=xhttp&security=reality&encryption=none&fp=chrome#Amsterdam 1';
+
+ParsedServer _parse(String link) {
+  final result = parseLink(link);
+  expect(result, isA<LinkParsed>(), reason: 'expected $link to parse');
+  return (result as LinkParsed).server;
+}
+
+ParseFailure _failure(String link) {
+  final result = parseLink(link);
+  expect(result, isA<LinkFailed>(), reason: 'expected $link to fail');
+  return (result as LinkFailed).failure;
+}
+
+void main() {
+  group('vless', () {
+    test('reads endpoint, transport and flag country', () {
+      final server = _parse(_vlessReality);
+
+      expect(server.protocol, ServerProtocol.vless);
+      expect(server.host, 'reality.example.net');
+      expect(server.port, 443);
+      expect(server.transport, 'tcp');
+      expect(server.name, '🇳🇱 server-b');
+      expect(server.countryCode, 'nl');
+      expect(server.badgeLabel, 'vless • tcp');
+      expect(server.rawLink, _vlessReality);
+    });
+
+    test('carries the transport into the badge', () {
+      expect(_parse(_vlessXhttp).badgeLabel, 'vless • xhttp');
+    });
+
+    test('defaults to tcp when the link omits type', () {
+      final server = _parse('vless://uuid@example.com:443#Node');
+      expect(server.transport, 'tcp');
+      expect(server.countryCode, isNull);
+    });
+
+    test('falls back to host:port when there is no fragment', () {
+      expect(_parse('vless://uuid@example.com:443').name, 'example.com:443');
+    });
+
+    test('fails without a port', () {
+      expect(_failure('vless://uuid@example.com'), isA<MissingEndpoint>());
+    });
+  });
+
+  group('shadowsocks', () {
+    test('parses base64 userinfo form', () {
+      final server = _parse(
+        'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@ss.example.com:8388#Tokyo',
+      );
+      expect(server.protocol, ServerProtocol.shadowsocks);
+      expect(server.host, 'ss.example.com');
+      expect(server.port, 8388);
+      expect(server.name, 'Tokyo');
+      expect(server.badgeLabel, 'ss');
+    });
+
+    test('parses the fully base64-wrapped form', () {
+      final server = _parse(
+        'ss://YWVzLTI1Ni1nY206aHVudGVyMkBzcy5leGFtcGxlLmNvbTo4Mzg4#Tokyo',
+      );
+      expect(server.host, 'ss.example.com');
+      expect(server.port, 8388);
+    });
+
+    test('parses the plain form', () {
+      final server = _parse('ss://aes-256-gcm:hunter2@ss.example.com:8388');
+      expect(server.host, 'ss.example.com');
+      expect(server.port, 8388);
+    });
+
+    test('fails on an undecodable payload', () {
+      expect(_failure('ss://not-base64-and-no-at-sign'), isA<MalformedLink>());
+    });
+  });
+
+  group('trojan and hysteria2', () {
+    test('trojan shows no transport', () {
+      final server = _parse('trojan://pass@t.example.com:443#T');
+      expect(server.protocol, ServerProtocol.trojan);
+      expect(server.badgeLabel, 'trojan');
+    });
+
+    test('hysteria2 parses', () {
+      final server = _parse('hysteria2://pass@h.example.com:443#H');
+      expect(server.protocol, ServerProtocol.hysteria2);
+      expect(server.badgeLabel, 'hysteria2');
+      expect(server.port, 443);
+    });
+
+    test('hy2 is an alias for hysteria2', () {
+      expect(
+        _parse('hy2://pass@h.example.com:443').protocol,
+        ServerProtocol.hysteria2,
+      );
+    });
+  });
+
+  group('wireguard', () {
+    test('raw AmneziaWG INI gets the awg badge', () {
+      final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
+      final server = _parse(ini);
+
+      expect(server.protocol, ServerProtocol.amneziaWg);
+      expect(server.badgeLabel, 'awg');
+      expect(server.host, 'awg.example.com');
+      expect(server.port, 51820);
+      expect(server.rawLink, ini.trim());
+    });
+
+    test('plain WireGuard INI gets the wg badge and reads IPv6 endpoints', () {
+      final ini = File('test/fixtures/wireguard.conf').readAsStringSync();
+      final server = _parse(ini);
+
+      expect(server.protocol, ServerProtocol.wireguard);
+      expect(server.badgeLabel, 'wg');
+      expect(server.host, '2001:db8::1');
+      expect(server.port, 51820);
+    });
+
+    test('awg:// link decodes unpadded base64url and keeps the raw link', () {
+      final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
+      final payload = base64Url.encode(utf8.encode(ini)).replaceAll('=', '');
+      final link = 'awg://$payload#%F0%9F%87%B3%F0%9F%87%B1%20Amsterdam';
+
+      final server = _parse(link);
+      expect(server.protocol, ServerProtocol.amneziaWg);
+      expect(server.host, 'awg.example.com');
+      expect(server.port, 51820);
+      expect(server.name, '🇳🇱 Amsterdam');
+      expect(server.countryCode, 'nl');
+      expect(server.rawLink, link);
+    });
+
+    test('fails when the INI has no peer endpoint', () {
+      expect(
+        _failure(
+          '[Interface]\nPrivateKey = abc\n[Peer]\nAllowedIPs = 0.0.0.0/0',
+        ),
+        isA<MissingEndpoint>(),
+      );
+    });
+  });
+
+  group('unsupported input', () {
+    test('names the scheme it does not know', () {
+      final failure = _failure('vmess://whatever');
+      expect(failure, isA<UnsupportedScheme>());
+      expect((failure as UnsupportedScheme).scheme, 'vmess');
+    });
+
+    test('rejects text that is not a link at all', () {
+      expect(_failure('just some words'), isA<UnsupportedScheme>());
+    });
+  });
+
+  group('failure redaction', () {
+    test('never carries credentials or query parameters', () {
+      final failure = _failure(
+        'vmess://secret-uuid@host.example.com:443?key=leak#Name',
+      );
+
+      expect(failure.entry, 'vmess://…@host.example.com:443');
+      expect(failure.toString(), isNot(contains('secret-uuid')));
+      expect(failure.toString(), isNot(contains('leak')));
+    });
+
+    test('collapses an INI to its header', () {
+      final failure = _failure('[Interface]\nPrivateKey = super-secret-key');
+      expect(failure.entry, '[Interface] …');
+      expect(failure.toString(), isNot(contains('super-secret-key')));
+    });
+  });
+
+  group('blob parsing', () {
+    test('keeps good entries when one is malformed', () {
+      final result = parseConfigBlob('''
+$_vlessXhttp
+vmess://unsupported
+trojan://pass@t.example.com:443#T
+''');
+
+      expect(result.servers, hasLength(2));
+      expect(result.failures, hasLength(1));
+      expect(result.failures.single, isA<UnsupportedScheme>());
+      expect(result.servers.map((s) => s.protocol), [
+        ServerProtocol.vless,
+        ServerProtocol.trojan,
+      ]);
+    });
+
+    test('treats a multi-line INI as a single entry', () {
+      final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
+      final result = parseConfigBlob(ini);
+
+      expect(result.servers, hasLength(1));
+      expect(result.failures, isEmpty);
+    });
+
+    test('an empty blob yields nothing rather than a failure', () {
+      final result = parseConfigBlob('   \n  \n');
+      expect(result.isEmpty, isTrue);
+      expect(result.failures, isEmpty);
+    });
+  });
+}

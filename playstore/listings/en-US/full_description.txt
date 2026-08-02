@@ -1,0 +1,29 @@
+The VPN that's none of your business.
+
+Glitch VPN encrypts your traffic before it leaves your device and routes it through a secure tunnel. No activity logs, no browsing history stored.
+
+HOW IT WORKS
+• Sign in with a 16-digit code — no email, no password, no personal data
+• Pick a server or let the app choose for you
+• Tap connect. That's it.
+
+PROTOCOLS
+• AmneziaWG — fast and modern, works by default
+• VLESS, Shadowsocks — adaptive protocols for difficult networks
+• The app picks the right one for your connection, or you choose manually
+
+PRIVACY
+• We don't log your activity, browsing history, or connection data
+• Anonymous auth — your account is a 16-digit code, not an email
+• Transparent privacy policy with a warrant canary
+• No ads. No trackers. No data selling.
+
+WHAT'S INCLUDED
+• Split tunneling — choose which apps go through VPN (Android)
+• Up to 5 devices at once
+• Real-time stats — traffic volume and connection time
+• 2FA via authenticator app
+• Available in 6 languages
+
+Also on Windows and as a browser extension.
+Free 3-day trial, no card required.

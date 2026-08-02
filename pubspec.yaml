@@ -1,0 +1,86 @@
+name: glitch_vpn
+description: "Glitch VPN - Secure and fast VPN solution."
+publish_to: 'none'
+
+version: 0.4.1+1
+
+environment:
+  sdk: ^3.7.2
+
+# SQLite3MultipleCiphers over SQLCipher: MIT, and no OpenSSL to link or ship.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_svg: ^2.0.7
+  vector_graphics: ^1.1.18
+  flutter_secure_storage: ^9.2.2
+  intl: 0.20.2
+  path_provider: ^2.1.3
+  url_launcher: ^6.3.0
+  glitch_vpn_core:
+    git:
+      url: https://github.com/glitch-vpn/glitch_vpn_core_plugin.git
+      ref: 940112c20aa86a5c5874132b96931a6fae3a9c51
+
+  collection: any
+  mobile_scanner: ^7.1.4
+  window_manager: ^0.5.1
+  drift: 2.34.0
+  path: ^1.9.1
+  flutter_riverpod: ^3.3.1
+  riverpod_annotation: ^4.0.2
+  sqlite3: ^3.5.0
+  slang: ^4.18.0
+  slang_flutter: ^4.18.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  mocktail: ^1.0.3
+  build_runner: ^2.4.11
+  args: ^2.6.0
+  crypto: ^3.0.6
+  xml: ^6.5.0
+  drift_dev: ^2.34.0
+  riverpod_generator: ^4.0.4-dev.1
+  slang_build_runner: ^4.18.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/images/icons/
+    - assets/images/flags/
+    - windows/runner/resources/app_icon.ico
+
+  fonts:
+    - family: KodeMono
+      fonts:
+        - asset: assets/fonts/KodeMono-Regular.ttf
+          weight: 400
+    - family: Tektur
+      fonts:
+        - asset: assets/fonts/tektur/Tektur-Regular.ttf
+        - asset: assets/fonts/tektur/Tektur-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/tektur/Tektur-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/tektur/Tektur-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/tektur/Tektur-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/tektur/Tektur-Black.ttf
+          weight: 900
+    - family: MaterialSymbolsRounded
+      fonts:
+        - asset: assets/fonts/materialicons/MaterialSymbolsRounded.ttf
+

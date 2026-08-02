@@ -1,0 +1,13 @@
+{
+  "configImport": {
+    "unsupportedScheme": "不支持的协议 \"$scheme\"",
+    "notAConfigLink": "这不是配置链接",
+    "malformedLink": "无法解析该链接",
+    "missingEndpoint": "该链接没有服务器地址"
+  },
+  "providerGroup": {
+    "permanent": "无法删除「$name」",
+    "nameEmpty": "名称不能为空",
+    "missing": "该分组已不存在"
+  }
+}
