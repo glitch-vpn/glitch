@@ -24,7 +24,11 @@ void main() {
     renames = 0;
   });
 
-  Future<void> pump(WidgetTester tester, {bool expanded = true}) => pumpScreen(
+  Future<void> pump(
+    WidgetTester tester, {
+    bool expanded = true,
+    bool editingTitle = false,
+  }) => pumpScreen(
     tester,
     Align(
       alignment: Alignment.topCenter,
@@ -35,6 +39,9 @@ void main() {
         layout: ServerListLayout.rows,
         onToggleExpanded: () => expandToggles++,
         onToggleLayout: () => layoutToggles++,
+        editingTitle: editingTitle,
+        onTitleRenamed: (_) {},
+        onTitleRenameCancelled: () {},
         menuItems: [
           GlitchMenuItem(label: 'Rename', onSelected: () => renames++),
         ],
@@ -42,19 +49,20 @@ void main() {
     ),
   );
 
-  Color? headerColor(WidgetTester tester) =>
+  Color? cardColor(WidgetTester tester) =>
       decorationOf(tester, ProviderCard).color;
 
+  Size cardFillSize(WidgetTester tester) => tester.getSize(
+    find
+        .descendant(
+          of: find.byType(ProviderCard),
+          matching: find.byType(AnimatedContainer),
+        )
+        .first,
+  );
+
   BoxDecoration toggle(WidgetTester tester) =>
-      tester
-              .widget<AnimatedContainer>(
-                find.ancestor(
-                  of: find.byIcon(icons.layoutGrid),
-                  matching: find.byType(AnimatedContainer),
-                ),
-              )
-              .decoration!
-          as BoxDecoration;
+      decorationAroundIcon(tester, icons.layoutGrid);
 
   testWidgets(
     'the layout toggle climbs the surface ladder on hover and press',
@@ -135,27 +143,68 @@ void main() {
     expect(expandToggles, 0);
   });
 
-  testWidgets('the header climbs the surface ladder on hover and press', (
+  testWidgets('the header climbs the card up the surface ladder', (
     tester,
   ) async {
     await pump(tester, expanded: false);
-    expect(headerColor(tester), colors.surface);
+    expect(cardColor(tester), colors.surface);
 
     final pointer = await hoverOver(tester, find.text('Glitch'));
-    expect(headerColor(tester), colors.surface2);
+    expect(cardColor(tester), colors.surface2);
 
     final press = await tester.startGesture(
       tester.getCenter(find.text('Glitch')),
     );
     await tester.pumpAndSettle();
-    expect(headerColor(tester), colors.surface3);
+    expect(cardColor(tester), colors.surface3);
 
     await press.up();
     await tester.pumpAndSettle();
-    expect(headerColor(tester), colors.surface2);
+    expect(cardColor(tester), colors.surface2);
 
     await pointer.moveTo(Offset.zero);
     await tester.pumpAndSettle();
-    expect(headerColor(tester), colors.surface);
+    expect(cardColor(tester), colors.surface);
+  });
+
+  testWidgets('the fill an expanded header drives covers the whole card', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await hoverOver(tester, find.text('Glitch'));
+
+    expect(cardColor(tester), colors.surface2);
+    expect(cardFillSize(tester), tester.getSize(find.byType(ProviderCard)));
+  });
+
+  testWidgets('the layout toggle leaves the card calm', (tester) async {
+    await pump(tester);
+
+    await hoverOver(tester, find.byIcon(icons.layoutGrid));
+
+    expect(toggle(tester).color, colors.surface3);
+    expect(cardColor(tester), colors.surface);
+  });
+
+  testWidgets('a header being renamed is neither a tap target nor a fill', (
+    tester,
+  ) async {
+    await pump(tester, expanded: false, editingTitle: true);
+
+    await tester.tap(find.byIcon(icons.expand));
+    await tester.pumpAndSettle();
+    expect(expandToggles, 0);
+
+    await hoverOver(tester, find.byIcon(icons.expand));
+    expect(cardColor(tester), colors.surface);
+  });
+
+  testWidgets('the options menu leaves the card calm', (tester) async {
+    await pump(tester);
+
+    await hoverOver(tester, find.byType(GlitchOptionsMenu));
+
+    expect(cardColor(tester), colors.surface);
   });
 }

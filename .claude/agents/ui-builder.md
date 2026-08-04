@@ -16,7 +16,19 @@ definitions are in `CLAUDE.md` §7 — read it first; do not re-derive them.
 2. **Load the `figma-design-to-code` skill before calling `get_design_context`.** This is
    mandatory. Take a `get_screenshot` too; the code output alone loses visual intent.
 3. **Inventory before writing.** Grep `lib/core/ui/` for widgets that already cover parts of
-   this screen. Reusing a shared widget beats a pixel-perfect local reimplementation.
+   this screen. Reusing a shared widget beats a pixel-perfect local reimplementation. Two of
+   them are not optional:
+   - **`GlitchSurface`** owns hover and pressed for any control that paints its own fills —
+     the state flags, the `InkWell`, the suppressed overlay, the 140 ms transition. Give it
+     the calm rung and a decoration builder. `GlitchSurfaceTarget` hands the gesture to a
+     descendant when the painted box and the tap target differ, as in a card whose header
+     toggles it. `docs/code-style.md` §1.6.
+   - **`GlyphSlot`** for any icon sitting in a flow: `size` is the drawn artwork and goes
+     through the em correction, `box` is the layout box the neighbouring gaps measure from.
+     A control with a box of its own does not need it. §2.1.
+
+   Writing either shape by hand is a review failure, not a style preference — every
+   hand-rolled copy in this tree drifted from the others before they were extracted.
 4. **Build the widget**, then the three layouts, then the states, then the strings, then the
    goldens. Do not stop before the goldens — a screen without them is not delivered.
 

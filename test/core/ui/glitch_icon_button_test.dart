@@ -4,6 +4,7 @@ import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_icon_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -73,7 +74,8 @@ void main() {
   ) async {
     await pump(tester, bordered: false);
 
-    expect(decoration(tester), isNull);
+    expect(find.byType(GlitchSurface), findsNothing);
+    expect(find.byType(AnimatedContainer), findsNothing);
     expect(ink(tester).overlayColor, isNull);
   });
 }

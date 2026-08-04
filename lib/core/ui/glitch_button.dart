@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
 import 'glitch_loader.dart';
+import 'glitch_surface.dart';
 
 class GlitchButton extends StatefulWidget {
   const GlitchButton({
@@ -18,7 +19,6 @@ class GlitchButton extends StatefulWidget {
   static const iconSize = 24.0;
   static const height = 48.0;
   static const disabledOpacity = 0.5;
-  static const stateDuration = Duration(milliseconds: 140);
 
   final String label;
   final VoidCallback onPressed;
@@ -100,7 +100,7 @@ class _GlitchButtonState extends State<GlitchButton> {
     return Opacity(
       opacity: widget.enabled ? 1 : GlitchButton.disabledOpacity,
       child: AnimatedContainer(
-        duration: GlitchButton.stateDuration,
+        duration: GlitchSurface.stateDuration,
         curve: Curves.easeOut,
         decoration: BoxDecoration(
           color: fill,

@@ -8,6 +8,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_icon_button.dart';
 import '../../../core/ui/glitch_modal.dart';
+import '../../../core/ui/glyph_slot.dart';
 import '../../../i18n/translations.g.dart';
 
 class AddConfigSheet extends StatefulWidget {
@@ -138,28 +139,14 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final slot = AddConfigSheet.headerIconSize * tokens.metrics.scale;
-    final glyph = tokens.metrics.icon(AddConfigSheet.headerIconSize);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // The em box is wider than the artwork, so the row is given the design's
-        // box and the glyph overflows it rather than eating the gap after it.
-        SizedBox(
-          width: slot,
-          height: slot,
-          child: OverflowBox(
-            minWidth: glyph,
-            maxWidth: glyph,
-            minHeight: glyph,
-            maxHeight: glyph,
-            child: Icon(
-              tokens.icons.vpnLock,
-              size: glyph,
-              color: tokens.colors.fg,
-            ),
-          ),
+        GlyphSlot(
+          icon: tokens.icons.vpnLock,
+          size: AddConfigSheet.headerIconSize,
+          color: tokens.colors.fg,
         ),
         SizedBox(width: tokens.metrics.spacingSm),
         Flexible(

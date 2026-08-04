@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
+import 'glyph_slot.dart';
 
 class GlitchMenuItem {
   const GlitchMenuItem({
@@ -248,7 +249,6 @@ class _Item extends StatelessWidget {
     final scale = tokens.metrics.scale;
     final color = item.danger ? colors.danger : colors.fg;
     final slot = GlitchOptionsMenu.itemIconSize * scale;
-    final glyph = tokens.metrics.icon(GlitchOptionsMenu.itemIconSize);
 
     return Material(
       color: item.selected ? colors.accentBgGreen : colors.surface2,
@@ -267,24 +267,14 @@ class _Item extends StatelessWidget {
             child: Row(
               children: [
                 if (showIconSlot) ...[
-                  SizedBox(
-                    width: slot,
-                    height: slot,
-                    // The slot is the box the design draws and it is what the
-                    // label lines up beside; the glyph needs its own larger em
-                    // box, and squeezing that into the slot pushes the ink off
-                    // centre instead of letting it overflow evenly.
-                    child:
-                        item.icon == null
-                            ? null
-                            : OverflowBox(
-                              minWidth: glyph,
-                              maxWidth: glyph,
-                              minHeight: glyph,
-                              maxHeight: glyph,
-                              child: Icon(item.icon, size: glyph, color: color),
-                            ),
-                  ),
+                  if (item.icon case final icon?)
+                    GlyphSlot(
+                      icon: icon,
+                      size: GlitchOptionsMenu.itemIconSize,
+                      color: color,
+                    )
+                  else
+                    SizedBox(width: slot, height: slot),
                   SizedBox(width: GlitchOptionsMenu.itemGap * scale),
                 ],
                 Text(

@@ -9,6 +9,8 @@ import 'country_flag.dart';
 import 'glitch/glitch_animator.dart';
 import 'glitch/glitch_effect_state.dart';
 import 'glitch_loader.dart';
+import 'glitch_surface.dart';
+import 'glyph_slot.dart';
 
 enum ConnectionPhase {
   disconnected,
@@ -70,7 +72,6 @@ class ConnectButton extends StatefulWidget {
   static const hoverOverlay = 0.10;
   static const pressedOverlay = 0.18;
 
-  static const stateDuration = Duration(milliseconds: 140);
   static const mascotFadeDuration = Duration(milliseconds: 300);
 
   /// The visor frame carries a one pixel outside stroke.
@@ -285,7 +286,7 @@ class _Headset extends StatelessWidget {
           colorFilter: ColorFilter.mode(palette.lens, BlendMode.srcIn),
         ),
         AnimatedOpacity(
-          duration: ConnectButton.stateDuration,
+          duration: GlitchSurface.stateDuration,
           curve: Curves.easeOut,
           opacity: overlay,
           child: SvgPicture.asset(
@@ -337,29 +338,16 @@ class _ServerLabel extends StatelessWidget {
     final selected = server;
     if (selected == null) return SizedBox(height: height);
 
-    final slot = ConnectButton.balancerIconSize * scale;
-    final glyph = tokens.metrics.icon(ConnectButton.balancerIconSize);
-
     return SizedBox(
       height: height,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (selected.balancer)
-            SizedBox(
-              width: slot,
-              height: slot,
-              child: OverflowBox(
-                minWidth: glyph,
-                maxWidth: glyph,
-                minHeight: glyph,
-                maxHeight: glyph,
-                child: Icon(
-                  tokens.icons.globe,
-                  size: glyph,
-                  color: tokens.colors.mutedFg,
-                ),
-              ),
+            GlyphSlot(
+              icon: tokens.icons.globe,
+              size: ConnectButton.balancerIconSize,
+              color: tokens.colors.mutedFg,
             )
           else
             CountryFlag(countryCode: selected.countryCode),

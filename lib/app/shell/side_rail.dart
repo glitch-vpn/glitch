@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_icon_button.dart';
+import '../../core/ui/glyph_slot.dart';
 import '../../i18n/translations.g.dart';
 import 'shell_destination.dart';
 
@@ -202,22 +203,11 @@ class _RailItem extends StatelessWidget {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
     final color = selected ? tokens.colors.accentGreen : tokens.colors.fg;
-    final slot = GlitchSideRail.iconSize * scale;
-    final glyph = tokens.metrics.icon(GlitchSideRail.iconSize);
 
-    // The slot is the box the design draws and it is what the label has to fit
-    // beside; the glyph needs its own larger em box, and squeezing that into the
-    // slot would drop the ink below centre instead of overflowing evenly.
-    final icon = SizedBox(
-      width: slot,
-      height: slot,
-      child: OverflowBox(
-        minWidth: glyph,
-        maxWidth: glyph,
-        minHeight: glyph,
-        maxHeight: glyph,
-        child: Icon(destination.icon(tokens.icons), size: glyph, color: color),
-      ),
+    final icon = GlyphSlot(
+      icon: destination.icon(tokens.icons),
+      size: GlitchSideRail.iconSize,
+      color: color,
     );
 
     return Material(

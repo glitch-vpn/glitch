@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/glyph_slot.dart';
 
 import '../../support/pump_screen.dart';
 
 void main() {
   setUpAll(loadAppFonts);
+
+  const icons = AppIcons();
 
   Future<void> pump(
     WidgetTester tester, {
@@ -63,6 +68,37 @@ void main() {
 
     await press.up();
     await tester.pumpAndSettle();
+  });
+
+  /// No golden renders the balancer variant of the server label, so the globe's
+  /// two boxes are only visible to an assertion.
+  testWidgets('the balancer globe takes its design box, not its em box', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const Center(
+        child: ConnectButton(
+          phase: ConnectionPhase.disconnected,
+          label: 'Connect',
+          animate: false,
+          selectedServer: SelectedServerLabel(name: 'Balancer', balancer: true),
+        ),
+      ),
+    );
+    final metrics = tester.element(find.byType(ConnectButton)).tokens.metrics;
+
+    expect(
+      tester.getSize(find.byType(GlyphSlot)),
+      const Size(
+        ConnectButton.balancerIconSize,
+        ConnectButton.balancerIconSize,
+      ),
+    );
+    expect(
+      tester.getSize(find.byIcon(icons.globe)).width,
+      metrics.icon(ConnectButton.balancerIconSize),
+    );
   });
 
   testWidgets('a busy button takes neither hover nor press', (tester) async {

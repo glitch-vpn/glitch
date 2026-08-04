@@ -60,17 +60,25 @@ Widget framed(Widget child) => Builder(
       ),
 );
 
-BoxDecoration decorationOf(WidgetTester tester, Type type) =>
-    tester
-            .widget<AnimatedContainer>(
-              find
-                  .descendant(
-                    of: find.byType(type),
-                    matching: find.byType(AnimatedContainer),
-                  )
-                  .first,
-            )
-            .decoration!
+BoxDecoration decorationOf(WidgetTester tester, Type type) => _decorationAt(
+  tester,
+  find.descendant(
+    of: find.byType(type),
+    matching: find.byType(AnimatedContainer),
+  ),
+);
+
+BoxDecoration decorationAroundIcon(WidgetTester tester, IconData icon) =>
+    _decorationAt(
+      tester,
+      find.ancestor(
+        of: find.byIcon(icon),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+
+BoxDecoration _decorationAt(WidgetTester tester, Finder containers) =>
+    tester.widget<AnimatedContainer>(containers.first).decoration!
         as BoxDecoration;
 
 Future<TestGesture> hoverOver(WidgetTester tester, Finder finder) async {

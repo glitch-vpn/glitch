@@ -4,9 +4,11 @@ import '../theme/glitch_tokens.dart';
 import 'balancer_row.dart';
 import 'glitch/gradient_ring.dart';
 import 'glitch_options_menu.dart';
+import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'inline_name_field.dart';
 import 'server_row.dart';
+import 'surface_stroke.dart';
 
 enum ServerListLayout { rows, grid }
 
@@ -75,7 +77,6 @@ class ProviderCard extends StatelessWidget {
   static const layoutToggleRadius = 4.0;
   static const layoutToggleIconSize = 12.0;
   static const rowGap = 8.0;
-  static const stateDuration = Duration(milliseconds: 140);
 
   /// Flutter takes the border out of the content box where Figma draws it on
   /// the edge, so a grid cell is the design's row height plus both edges.
@@ -129,101 +130,105 @@ class ProviderCard extends StatelessWidget {
       ProviderCardKind.subscription => tokens.metrics.spacingXs,
     };
 
+    // The border stays on the Material instead of moving into the surface's
+    // decoration, which would inset the card's content by its width the way
+    // `gridRowHeight` accounts for on a row.
     return Material(
-      color: tokens.colors.surface,
+      type: MaterialType.transparency,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(tokens.metrics.roundMd),
         side: BorderSide(color: tokens.colors.border, width: scale),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The header carries the card's padding rather than sitting inside
-          // it, so that collapsed — where the header is the whole card — its
-          // hover and pressed fills reach the card's edges.
-          _Header(
-            title: title,
-            icon: switch (kind) {
-              ProviderCardKind.manual => tokens.icons.account,
-              ProviderCardKind.subscription => tokens.icons.globe,
-            },
-            expanded: expanded,
-            onToggleExpanded: onToggleExpanded,
-            menuItems: menuItems,
-            editing: editingTitle,
-            onRenamed: onTitleRenamed,
-            onRenameCancelled: onTitleRenameCancelled,
-            padding: EdgeInsets.fromLTRB(
-              horizontal,
-              vertical,
-              horizontal,
-              expanded ? 0 : vertical,
-            ),
-          ),
-          if (expanded)
-            Padding(
+      child: GlitchSurface(
+        calm: tokens.colors.surface,
+        enabled: !editingTitle,
+        decoration: (fill, _) => BoxDecoration(color: fill),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The header carries the card's padding rather than sitting inside
+            // it, so that collapsed — where the header is the whole card — the
+            // card's own edges answer a hover and a tap.
+            _Header(
+              title: title,
+              icon: switch (kind) {
+                ProviderCardKind.manual => tokens.icons.account,
+                ProviderCardKind.subscription => tokens.icons.globe,
+              },
+              expanded: expanded,
+              onToggleExpanded: onToggleExpanded,
+              menuItems: menuItems,
+              editing: editingTitle,
+              onRenamed: onTitleRenamed,
+              onRenameCancelled: onTitleRenameCancelled,
               padding: EdgeInsets.fromLTRB(
                 horizontal,
-                tokens.metrics.spacingMd,
-                horizontal,
                 vertical,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Actions(
-                    onRefresh:
-                        kind == ProviderCardKind.subscription
-                            ? onRefresh
-                            : null,
-                    onMeasurePings: onMeasurePings,
-                    measuring: measuring,
-                  ),
-                  if (balancerLabel != null) ...[
-                    SizedBox(height: tokens.metrics.spacingSm),
-                    BalancerRow(
-                      label: balancerLabel!,
-                      selected: balancerSelected,
-                      onTap: onBalancerTap,
-                      menuItems: balancerMenuItems,
-                    ),
-                  ],
-                  SizedBox(height: tokens.metrics.spacingMd),
-                  _ListHeader(
-                    updatedLabel: updatedLabel,
-                    layout: layout,
-                    onToggleLayout: onToggleLayout,
-                  ),
-                  SizedBox(height: tokens.metrics.spacingSm),
-                  if (servers.isEmpty)
-                    emptyPlaceholder ?? const SizedBox.shrink()
-                  else
-                    _ServerList(
-                      servers: servers,
-                      layout: layout,
-                      onServerTap: onServerTap,
-                      serverMenuItems: serverMenuItems,
-                      editingServerId: editingServerId,
-                      onServerRenamed: onServerRenamed,
-                      onServerRenameCancelled: onServerRenameCancelled,
-                    ),
-                ],
+                horizontal,
+                expanded ? 0 : vertical,
               ),
             ),
-        ],
+            if (expanded)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  horizontal,
+                  tokens.metrics.spacingMd,
+                  horizontal,
+                  vertical,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Actions(
+                      onRefresh:
+                          kind == ProviderCardKind.subscription
+                              ? onRefresh
+                              : null,
+                      onMeasurePings: onMeasurePings,
+                      measuring: measuring,
+                    ),
+                    if (balancerLabel != null) ...[
+                      SizedBox(height: tokens.metrics.spacingSm),
+                      BalancerRow(
+                        label: balancerLabel!,
+                        selected: balancerSelected,
+                        onTap: onBalancerTap,
+                        menuItems: balancerMenuItems,
+                      ),
+                    ],
+                    SizedBox(height: tokens.metrics.spacingMd),
+                    _ListHeader(
+                      updatedLabel: updatedLabel,
+                      layout: layout,
+                      onToggleLayout: onToggleLayout,
+                    ),
+                    SizedBox(height: tokens.metrics.spacingSm),
+                    if (servers.isEmpty)
+                      emptyPlaceholder ?? const SizedBox.shrink()
+                    else
+                      _ServerList(
+                        servers: servers,
+                        layout: layout,
+                        onServerTap: onServerTap,
+                        serverMenuItems: serverMenuItems,
+                        editingServerId: editingServerId,
+                        onServerRenamed: onServerRenamed,
+                        onServerRenameCancelled: onServerRenameCancelled,
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// The design draws no hover or pressed variant here, so both come off the
-/// surface ladder, and they are painted on the header rather than on the card:
-/// the server rows below climb a ladder of their own, and tinting them from
-/// here would stack two states on one pixel.
-class _Header extends StatefulWidget {
+class _Header extends StatelessWidget {
   const _Header({
     required this.title,
     required this.icon,
@@ -247,94 +252,75 @@ class _Header extends StatefulWidget {
   final EdgeInsets padding;
 
   @override
-  State<_Header> createState() => _HeaderState();
-}
-
-class _HeaderState extends State<_Header> {
-  bool _hovered = false;
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final titleStyle = tokens.typography.header5.copyWith(color: colors.fg);
+    final menu =
+        editing
+            ? null
+            : GlitchOptionsMenu(
+              items: menuItems,
+              size: ProviderCard.optionsBox,
+            );
 
-    final fill = switch ((_pressed, _hovered)) {
-      (true, _) => colors.surface3,
-      (_, true) => colors.surface2,
-      _ => colors.surface,
-    };
-
-    final row = Padding(
-      padding: widget.padding,
-      child: SizedBox(
-        height: ProviderCard.headerHeight * scale,
-        child: Row(
-          children: [
-            GlyphSlot(
-              icon:
-                  widget.expanded
-                      ? tokens.icons.chevronDown
-                      : tokens.icons.expand,
-              size: ProviderCard.togglerIconSize,
-              box: ProviderCard.togglerBox,
-              color: colors.fg,
-            ),
-            SizedBox(width: tokens.metrics.spacingSm),
-            GlyphSlot(
-              icon: widget.icon,
-              size: ProviderCard.providerIconSize,
-              box: ProviderCard.providerIconBox,
-              color: colors.fg,
-            ),
-            SizedBox(width: tokens.metrics.spacingSm),
-            Expanded(
-              child:
-                  widget.editing
-                      ? InlineNameField(
-                        initialValue: widget.title,
-                        style: titleStyle,
-                        onSubmitted: widget.onRenamed ?? (_) {},
-                        onCancelled: widget.onRenameCancelled ?? () {},
-                      )
-                      : Text(
-                        widget.title,
-                        overflow: TextOverflow.ellipsis,
-                        style: titleStyle,
-                      ),
-            ),
-            if (!widget.editing)
-              GlitchOptionsMenu(
-                items: widget.menuItems,
-                size: ProviderCard.optionsBox,
-              ),
-          ],
-        ),
-      ),
-    );
-
-    return AnimatedContainer(
-      duration: ProviderCard.stateDuration,
-      curve: Curves.easeOut,
-      color: fill,
-      child: Material(
-        type: MaterialType.transparency,
-        child:
-            widget.editing
-                ? row
-                : InkWell(
-                  onTap: widget.onToggleExpanded,
-                  overlayColor: const WidgetStatePropertyAll(
-                    Colors.transparent,
-                  ),
-                  onHighlightChanged:
-                      (value) => setState(() => _pressed = value),
-                  onHover: (value) => setState(() => _hovered = value),
-                  child: row,
+    // A pointer reaches every ink target on its way down, so a menu inside the
+    // header's target would drive the card's fill from a control that has a
+    // ripple of its own. It sits beside the target instead, and the padding
+    // splits at the seam so the card's edges stay part of the target.
+    return Row(
+      children: [
+        Expanded(
+          child: GlitchSurfaceTarget(
+            onTap: editing ? null : onToggleExpanded,
+            child: Padding(
+              padding: menu == null ? padding : padding.copyWith(right: 0),
+              child: SizedBox(
+                height: ProviderCard.headerHeight * scale,
+                child: Row(
+                  children: [
+                    GlyphSlot(
+                      icon:
+                          expanded
+                              ? tokens.icons.chevronDown
+                              : tokens.icons.expand,
+                      size: ProviderCard.togglerIconSize,
+                      box: ProviderCard.togglerBox,
+                      color: colors.fg,
+                    ),
+                    SizedBox(width: tokens.metrics.spacingSm),
+                    GlyphSlot(
+                      icon: icon,
+                      size: ProviderCard.providerIconSize,
+                      box: ProviderCard.providerIconBox,
+                      color: colors.fg,
+                    ),
+                    SizedBox(width: tokens.metrics.spacingSm),
+                    Expanded(
+                      child:
+                          editing
+                              ? InlineNameField(
+                                initialValue: title,
+                                style: titleStyle,
+                                onSubmitted: onRenamed ?? (_) {},
+                                onCancelled: onRenameCancelled ?? () {},
+                              )
+                              : Text(
+                                title,
+                                overflow: TextOverflow.ellipsis,
+                                style: titleStyle,
+                              ),
+                    ),
+                  ],
                 ),
-      ),
+              ),
+            ),
+          ),
+        ),
+        if (menu != null)
+          Padding(padding: padding.copyWith(left: 0), child: menu),
+      ],
     );
   }
 }
@@ -428,65 +414,42 @@ class _ListHeader extends StatelessWidget {
 
 /// The design gives this control a box of its own — `server-layout-btn` — and
 /// no interactive variants, so it climbs `icon-btn`'s ladder.
-class _LayoutToggle extends StatefulWidget {
+class _LayoutToggle extends StatelessWidget {
   const _LayoutToggle({required this.layout, required this.onToggle});
 
   final ServerListLayout layout;
   final VoidCallback onToggle;
 
   @override
-  State<_LayoutToggle> createState() => _LayoutToggleState();
-}
-
-class _LayoutToggleState extends State<_LayoutToggle> {
-  bool _hovered = false;
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-
     final box = ProviderCard.layoutToggleSize * scale;
-    final radius = BorderRadius.circular(
-      ProviderCard.layoutToggleRadius * scale,
-    );
-
-    final (fill, stroke) = switch ((_pressed, _hovered)) {
-      (true, _) => (colors.border, colors.mutedFg),
-      (_, true) => (colors.surface3, colors.border),
-      _ => (colors.surface2, colors.border),
-    };
 
     return SizedBox(
       width: box,
       height: box,
-      child: AnimatedContainer(
-        duration: ProviderCard.stateDuration,
-        curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: radius,
-          border: Border.all(color: stroke, width: scale),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          borderRadius: radius,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onToggle,
-            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-            onHighlightChanged: (value) => setState(() => _pressed = value),
-            onHover: (value) => setState(() => _hovered = value),
-            child: Icon(
-              widget.layout == ServerListLayout.rows
-                  ? tokens.icons.layoutGrid
-                  : tokens.icons.layoutRows,
-              size: tokens.metrics.icon(ProviderCard.layoutToggleIconSize),
-              color: colors.fg,
+      child: GlitchSurface(
+        calm: colors.surface2,
+        onTap: onToggle,
+        decoration:
+            (fill, state) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(
+                ProviderCard.layoutToggleRadius * scale,
+              ),
+              border: Border.all(
+                color: surfaceStroke(colors, state),
+                width: scale,
+              ),
             ),
-          ),
+        child: Icon(
+          layout == ServerListLayout.rows
+              ? tokens.icons.layoutGrid
+              : tokens.icons.layoutRows,
+          size: tokens.metrics.icon(ProviderCard.layoutToggleIconSize),
+          color: colors.fg,
         ),
       ),
     );

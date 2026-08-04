@@ -16,9 +16,12 @@ diff; sections are numbered so a finding can point at one.
 
 ## 1. Interactive states
 
-Eight controls in this app paint their own hover and pressed states. They agree about what
-those states look like, which is the only reason the app reads as one product. That
-agreement is the following six rules.
+Most controls in this app paint their own hover and pressed states rather than letting
+Material's ink overlay express them. They agree about what those states look like, which is
+the only reason the app reads as one product.
+
+**That agreement is now a widget: `GlitchSurface` (§1.6).** Read the rules below to know what
+it is doing and why, then use it — they describe the behaviour, not a shape to retype.
 
 ### 1.1 One surface ladder, one rung per state
 
@@ -90,9 +93,11 @@ final fill = switch ((_pressed, _hovered)) {
 };
 ```
 
-Where it lives: `glitch_icon_button.dart`, `glitch_button.dart`, `server_row.dart`,
-`balancer_row.dart`, `connection_info_panel.dart`, `connect_action_button.dart` — six
-controls, one shape.
+Where it lives: `glitch_surface.dart` holds the switch every painted control reads its
+state from. The two controls outside it keep one of their own — `glitch_button.dart` over
+`(_pressed, _hovered)`, `connect_button.dart` over the same pair handed to its headset.
+The stroke a pressed box moves to is `surface_stroke.dart`, resolved from the state the
+surface hands out, so the fill and the border cannot disagree.
 
 ### 1.3 Painting a fill turns Material's overlay off; relying on the overlay means no fill
 
@@ -143,9 +148,10 @@ Material(
 )
 ```
 
-Where it lives: painted — `glitch_button.dart`, `server_row.dart`, `balancer_row.dart`;
-rippled — the trigger in `glitch_options_menu.dart` and the round action buttons in
-`provider_card.dart`.
+Where it lives: painted — `glitch_surface.dart` suppresses the overlay once, for every
+control on it; `glitch_button.dart` and `connect_button.dart` suppress their own. Rippled —
+the trigger in `glitch_options_menu.dart`, the round action buttons in `provider_card.dart`
+and the unbordered `GlitchIconButton`.
 
 ### 1.4 Hover and press come off `InkWell`, not off a `MouseRegion`/`GestureDetector` pair
 
@@ -179,9 +185,9 @@ InkWell(
 swipe (`glitch_toast.dart`), the modal's tap-outside-to-dismiss (`glitch_modal.dart`), the
 menu's barrier (`glitch_options_menu.dart`).
 
-Where it lives: `glitch_icon_button.dart`, `glitch_button.dart`, `server_row.dart`,
-`balancer_row.dart`, `bottom_bar.dart`, `connect_action_button.dart`, `provider_card.dart`,
-`connection_info_panel.dart`.
+Where it lives: `glitch_surface.dart` — its `InkWell` reports both for every control on it,
+and `GlitchSurfaceTarget` forwards them from a descendant. `glitch_button.dart` and
+`connect_button.dart` take them off an `InkWell` of their own.
 
 ### 1.5 Two durations, one curve, both named
 
@@ -189,41 +195,79 @@ Where it lives: `glitch_icon_button.dart`, `glitch_button.dart`, `server_row.dar
 - **180 ms, `Curves.easeOut`** — a layout change: a rail widening, a chevron rotating.
 
 Anything that paints state fills animates them; a fill that snaps between rungs reads as a
-flicker next to one that does not. The number is a `static const` on the widget, not a
-literal at the use site.
+flicker next to one that does not. The state duration is `GlitchSurface.stateDuration`; a
+control outside the surface reads it from there rather than declaring a second one. A
+layout duration is a `static const` on the widget whose layout moves. Neither is a literal
+at the use site.
 
 ```dart
 // Bad
 duration: const Duration(milliseconds: 180),
 
 // Good
-static const stateDuration = Duration(milliseconds: 140);
-...
 AnimatedContainer(
-  duration: stateDuration,
+  duration: GlitchSurface.stateDuration,
   curve: Curves.easeOut,
   decoration: BoxDecoration(color: fill, ...),
 )
 ```
 
-Where it lives: `glitch_button.dart`, `server_row.dart`, `provider_card.dart` and
-`connection_info_panel.dart` all declare `stateDuration = 140ms` and drive an
-`AnimatedContainer` with `Curves.easeOut`; `side_rail.dart` uses 180 ms `easeOut` for the
-rail width. `Curves.easeOut` is the only curve used for a state or layout transition and
-stays that way; an animation that is neither — `glitch_loader.dart` easing a bar's rise —
-picks the curve its motion needs.
+Where it lives: `glitch_surface.dart` declares the 140 ms and runs the
+`AnimatedContainer` under every control on it; `glitch_button.dart` and
+`connect_button.dart` read `GlitchSurface.stateDuration`. `side_rail.dart` owns the 180 ms
+as `expandDuration` for the rail width. `Curves.easeOut` is the only curve used for a state
+or layout transition and stays that way; an animation that is neither —
+`glitch_loader.dart` easing a bar's rise — picks the curve its motion needs.
 
-### 1.6 The ladder is owed a shared widget
+### 1.6 `GlitchSurface` owns §1.1–§1.5 — use it, do not retype it
 
-§1.1–§1.5 are, in practice, four lines of state and one switch, and they are written out by
-hand in every painted control in `lib/core/ui/` and `lib/app/shell/`. That is past the point
-where copying is defensible, and this section is the standing debt rather than a threshold
-still to be crossed: pull the ladder, the record switch, the overlay suppression and the
-140 ms transition into one shared piece and migrate the controls to it.
+`lib/core/ui/glitch_surface.dart` holds the two state flags, the `InkWell`, the suppressed
+overlay and the 140 ms `Curves.easeOut` transition. A control says where it sits and how to
+build its box; it cannot skip a rung, collapse hover onto pressed or forget to animate,
+because there is nowhere left to do so.
 
-Copying is what makes rules 1.1–1.5 breakable one file at a time; a shared widget makes
-them true by construction. `GlyphSlot` (§2.1) is the same move already made for icons —
-follow it, and do not add another hand-written ladder in the meantime.
+```dart
+// Good — calm rung in, resolved fill out.
+GlitchSurface(
+  calm: colors.surface2,
+  onTap: widget.onTap,
+  decoration: (fill, state) => BoxDecoration(
+    color: fill,
+    borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+    border: Border.all(
+      color: state == GlitchSurfaceState.pressed ? colors.mutedFg : colors.border,
+    ),
+  ),
+  child: row,
+)
+```
+
+Hover and pressed are derived from `calm` by walking the ladder. Pass `hovered:` and
+`pressed:` explicitly only where the design says otherwise, or where the calm is off the
+ladder entirely — a selected row's `accent-bg-yellow`, the bottom bar's `accent-blue`.
+
+`GlitchSurfaceTarget` hands the gesture to a descendant while the fill stays on the surface
+above: a card whose header is the tap target but whose whole body lightens.
+
+**A target has no hole.** A pointer reaches every `InkWell` on its path, so a nested control
+that must *not* drive the surface goes beside the target, not inside it. In `provider_card`
+that means the header's padding is split at the seam — `padding.copyWith(right: 0)` on the
+target, `left: 0` on the options menu — which leaves the strip right of the kebab hitting
+nothing. **That dead strip is accepted, not an oversight**: the only way to reclaim it is to
+put the padding back inside the target, which is what made the kebab drive the card's fill.
+Do not report it, and do not "fix" it without changing the trade.
+
+Two consequences that are *not* accepted, and are tested: the surface must still supply a
+`Material` when it has no gesture of its own, or the text below it draws the debug underline;
+and its hit shape must follow the painted shape, or a round control answers taps in the
+corners it does not cover. `GlitchSurface` clips for hit-testing with `Clip.none`, which
+leaves painting — and the chromatic aberration outside the box — untouched.
+
+Two controls are deliberately outside it, and neither is a debt: `glitch_button.dart`, whose
+chromatic aberration is zero-blur shadows drawn outside the box that a clipping wrapper
+destroys, and `connect_button.dart`, whose feedback is `AnimatedOpacity` over stacked
+artwork rather than a box fill. A control that paints no fill at all — the unbordered
+`GlitchIconButton` — keeps Material's ripple and stays outside too.
 
 ---
 
@@ -277,11 +321,11 @@ layout box, and the glyph is free to fill it.
 gaps beside it are measured from. The snippet above is what it does, kept here so the
 reason is legible; it is not an invitation to write a seventh copy.
 
-Where it lives: `connection_info_panel.dart` and `balancer_row.dart` use `GlyphSlot`;
-`side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`, `connect_button.dart` and
-`add_config_sheet.dart` still hand-roll it and are owed the migration.
-`glitch_icon_button.dart`, `connect_action_button.dart` and `provider_card.dart`'s round
-buttons are the fixed-size case and need none of it.
+Where it lives: every icon in a flow goes through `GlyphSlot` — `connection_info_panel.dart`,
+`balancer_row.dart`, `side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`,
+`connect_button.dart` and `add_config_sheet.dart`. `glitch_icon_button.dart`,
+`connect_action_button.dart` and `provider_card.dart`'s round buttons are the fixed-size
+case and need none of it.
 
 ### 2.2 The em correction applies to glyphs and to nothing else
 

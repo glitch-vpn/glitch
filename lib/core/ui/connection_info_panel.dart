@@ -4,6 +4,7 @@ import '../../data/sources/parsed_server.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/protocol_badge.dart';
 import 'country_flag.dart';
+import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 
 sealed class ConnectionInfoEntry {
@@ -42,12 +43,10 @@ class ConnectionInfoProtocol extends ConnectionInfoEntry {
 }
 
 /// The header states the connection itself rather than captioning the panel, and
-/// it is the whole tap target. The design gives hover and pressed their own
-/// container fills, so they are painted on the card instead of layered as an ink
-/// overlay, which would tint the header twice.
+/// it is the whole tap target, while the fill it drives is the card's.
 ///
 /// Rows alternate between two surfaces instead of being separated by rules.
-class ConnectionInfoPanel extends StatefulWidget {
+class ConnectionInfoPanel extends StatelessWidget {
   const ConnectionInfoPanel({
     required this.status,
     required this.entries,
@@ -60,7 +59,6 @@ class ConnectionInfoPanel extends StatefulWidget {
   static const headerHeight = 32.0;
   static const iconBox = 32.0;
   static const chevronBox = 32.0;
-  static const stateDuration = Duration(milliseconds: 140);
   static const iconSize = 16.0;
   static const rowHeight = 16.0;
   static const rowGap = 8.0;
@@ -83,34 +81,19 @@ class ConnectionInfoPanel extends StatefulWidget {
   final VoidCallback onToggle;
 
   @override
-  State<ConnectionInfoPanel> createState() => _ConnectionInfoPanelState();
-}
-
-class _ConnectionInfoPanelState extends State<ConnectionInfoPanel> {
-  bool _hovered = false;
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
 
-    final fill = switch ((_pressed, _hovered)) {
-      (true, _) => colors.surface3,
-      (_, true) => colors.surface2,
-      _ => colors.surface,
-    };
-
-    return AnimatedContainer(
-      duration: ConnectionInfoPanel.stateDuration,
-      curve: Curves.easeOut,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
-        border: Border.all(color: colors.border, width: scale),
-      ),
+    return GlitchSurface(
+      calm: colors.surface,
+      decoration:
+          (fill, _) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            border: Border.all(color: colors.border, width: scale),
+          ),
       child: Material(
         type: MaterialType.transparency,
         child: Padding(
@@ -119,19 +102,10 @@ class _ConnectionInfoPanelState extends State<ConnectionInfoPanel> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Header(
-                status: widget.status,
-                expanded: widget.expanded,
-                onToggle: widget.onToggle,
-                onHover: (value) => setState(() => _hovered = value),
-                onHighlight: (value) => setState(() => _pressed = value),
-              ),
-              if (widget.expanded) ...[
+              _Header(status: status, expanded: expanded, onToggle: onToggle),
+              if (expanded) ...[
                 SizedBox(height: ConnectionInfoPanel.bodyGap * scale),
-                _Body(
-                  entries: widget.entries,
-                  emptyMessage: widget.emptyMessage,
-                ),
+                _Body(entries: entries, emptyMessage: emptyMessage),
               ],
             ],
           ),
@@ -146,15 +120,11 @@ class _Header extends StatelessWidget {
     required this.status,
     required this.expanded,
     required this.onToggle,
-    required this.onHover,
-    required this.onHighlight,
   });
 
   final String status;
   final bool expanded;
   final VoidCallback onToggle;
-  final ValueChanged<bool> onHover;
-  final ValueChanged<bool> onHighlight;
 
   @override
   Widget build(BuildContext context) {
@@ -162,11 +132,8 @@ class _Header extends StatelessWidget {
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
 
-    return InkWell(
+    return GlitchSurfaceTarget(
       onTap: onToggle,
-      onHover: onHover,
-      onHighlightChanged: onHighlight,
-      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       child: SizedBox(
         height: ConnectionInfoPanel.headerHeight * scale,
         child: Row(

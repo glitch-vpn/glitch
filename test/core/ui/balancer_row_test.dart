@@ -43,7 +43,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(_fill(tester), colors.border);
-    expect(_border(tester), colors.mutedFg);
+    expect(_border(tester), colors.border);
 
     await press.up();
     await tester.pumpAndSettle();
@@ -69,21 +69,6 @@ void main() {
 
     await press.up();
     await tester.pumpAndSettle();
-  });
-
-  testWidgets('the fills are the whole of the feedback', (tester) async {
-    await pump(tester);
-
-    final ink = tester.widget<InkWell>(
-      find.descendant(
-        of: find.byType(BalancerRow),
-        matching: find.byType(InkWell),
-      ),
-    );
-    expect(
-      ink.overlayColor?.resolve(const {WidgetState.hovered}),
-      Colors.transparent,
-    );
   });
 
   testWidgets('the icon takes its design box and overflows the glyph', (
