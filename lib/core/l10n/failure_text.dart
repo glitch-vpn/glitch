@@ -1,5 +1,7 @@
 import '../../data/repositories/repository_failure.dart';
+import '../../data/repositories/store_failure.dart';
 import '../../data/sources/parse_failure.dart';
+import '../../data/vpn/vpn_service.dart';
 import '../../i18n/translations.g.dart';
 
 extension ParseFailureText on ParseFailure {
@@ -19,5 +21,60 @@ extension RepositoryFailureText on RepositoryFailure {
     ProviderIsPermanent(:final name) => t.providerGroup.permanent(name: name),
     ProviderNameEmpty() => t.providerGroup.nameEmpty,
     ProviderMissing() => t.providerGroup.missing,
+    ServerNameEmpty() => t.providerGroup.serverNameEmpty,
+    ServerMissing() => t.providerGroup.serverMissing,
+    ServerIsManaged(:final name) => t.providerGroup.serverManaged(name: name),
+    ServerIsConnected(:final name) => t.providerGroup.serverConnected(
+      name: name,
+    ),
+    ProviderIsConnected(:final name) => t.providerGroup.groupConnected(
+      name: name,
+    ),
+    ServerGroupMissing(:final name) => t.providerGroup.serverGroupMissing(
+      name: name,
+    ),
+    ServerAlreadyInGroup(:final name) => t.providerGroup.serverAlreadyInGroup(
+      name: name,
+    ),
+    StoreUnavailable(:final failure) => failure.localized(t),
+  };
+}
+
+extension StoreFailureText on StoreFailure {
+  String localized(Translations t) => switch (this) {
+    StoreKeyUnavailable() => t.storeFailure.keyUnavailable,
+    StoreUnreadable() => t.storeFailure.unreadable,
+    StoreUnwritable() => t.storeFailure.notSaved,
+  };
+}
+
+extension ConnectFailureText on ConnectFailure {
+  String localized(Translations t) => switch (this) {
+    NothingSelected() => t.connectFailure.nothingSelected,
+    NoEngineCarriesGroup(:final protocols, :final available) => t.connectFailure
+        .noEngineCarriesGroup(
+          protocols: protocols.map((protocol) => protocol.label).join(', '),
+          engines: available.map((engine) => engine.name).join(', '),
+        ),
+    VpnPermissionDenied() => t.connectFailure.permissionDenied,
+    NotificationPermissionDenied() =>
+      t.connectFailure.notificationPermissionDenied,
+    TunnelSetupFailed() => t.connectFailure.tunnelSetupFailed,
+    EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
+      engine: engine.name,
+    ),
+    CoreUnavailable() => t.connectFailure.coreUnavailable,
+    ConfigsUnreadable() => t.connectFailure.configsUnreadable,
+    SelectionNotSaved() => t.connectFailure.selectionNotSaved,
+  };
+}
+
+extension ExternalAddressText on ExternalAddress {
+  String localized(Translations t) => switch (this) {
+    ExternalAddressReported(:final value) => value,
+    ExternalAddressPending() => t.connectionInfo.address.pending,
+    ExternalAddressUnsupported() => t.connectionInfo.address.unsupported,
+    ExternalAddressDisabled() => t.connectionInfo.address.disabled,
+    ExternalAddressFailed() => t.connectionInfo.address.failed,
   };
 }

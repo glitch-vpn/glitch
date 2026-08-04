@@ -178,15 +178,6 @@ class Servers extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
-  late final GeneratedColumn<int> favorite = GeneratedColumn<int>(
-    'favorite',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (favorite IN (0, 1))',
-    defaultValue: const CustomExpression('0'),
-  );
   late final GeneratedColumn<int> sortIndex = GeneratedColumn<int>(
     'sort_index',
     aliasedName,
@@ -239,7 +230,6 @@ class Servers extends Table with TableInfo {
     host,
     port,
     countryCode,
-    favorite,
     sortIndex,
     addedAt,
     lastPingMs,

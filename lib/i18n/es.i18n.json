@@ -1,13 +1,115 @@
 {
+  "navigation": {
+    "home": "Inicio",
+    "info": "Info",
+    "settings": "Ajustes"
+  },
+  "connect": {
+    "connect": "CONECTAR",
+    "disconnect": "DESCONECTAR",
+    "error": "ERROR"
+  },
+  "connectFailure": {
+    "nothingSelected": "No hay nada a lo que conectarse",
+    "noEngineCarriesGroup": "Ningún motor admite $protocols a la vez: esta compilación solo incluye $engines",
+    "permissionDenied": "Se denegó el permiso de VPN: concédelo para conectar",
+    "notificationPermissionDenied": "Se denegó el permiso de notificaciones: concédelo para conectar",
+    "tunnelSetupFailed": "No se pudo crear la interfaz del túnel",
+    "engineStartFailed": "El motor $engine no se inició",
+    "coreUnavailable": "No se pudo cargar el núcleo de VPN",
+    "configsUnreadable": "No se pudieron leer los servidores guardados, así que no se inició la conexión",
+    "selectionNotSaved": "No se pudo guardar la elección y se perderá en el próximo inicio"
+  },
+  "connectionInfo": {
+    "provider": "Proveedor",
+    "serverName": "Nombre del servidor",
+    "country": "País",
+    "protocol": "Protocolo",
+    "ipv4": "IPv4:",
+    "ipv6": "IPv6:",
+    "address": {
+      "pending": "Aún sin informar",
+      "unsupported": "No disponible en este motor",
+      "disabled": "Desactivado en esta sesión",
+      "failed": "No se pudo determinar"
+    },
+    "downloaded": "Descargado",
+    "uploaded": "Subido",
+    "duration": "Duración",
+    "notSelected": "Servidor no seleccionado",
+    "live": {
+      "balancing": "Balanceando entre $count servidores"
+    },
+    "state": {
+      "connected": "Conectado",
+      "connecting": "Conectando",
+      "disconnecting": "Desconectando",
+      "disconnected": "Desconectado",
+      "error": "Error"
+    }
+  },
+  "home": {
+    "balancer": "Balanceador",
+    "updated": "Actualizado: $date",
+    "noServers": "No hay servidores guardados",
+    "addConfiguration": "Añadir configuración",
+    "delete": "Eliminar",
+    "rename": "Renombrar",
+    "deleteServer": {
+      "title": "Eliminando servidor",
+      "countdown": {
+        "one": "El servidor $name se eliminará en $n segundo",
+        "other": "El servidor $name se eliminará en $n segundos"
+      },
+      "undo": "Deshacer"
+    }
+  },
+  "addConfig": {
+    "title": "Añadir configuración",
+    "subtitle": "Una configuración de servidor VPN o una suscripción:",
+    "hint": "Los enlaces admitidos y sus formatos están en la documentación",
+    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\no un INI de AmneziaWG\n\n[Interface]\n...",
+    "submit": "Añadir",
+    "qrPrompt": "Apunta la cámara a un código QR",
+    "added": "$count añadidos",
+    "duplicates": "$count ya en el grupo",
+    "rejected": "$count no se pudieron leer",
+    "unstored": "$count no se pudieron guardar"
+  },
   "configImport": {
     "unsupportedScheme": "Esquema \"$scheme\" no admitido",
     "notAConfigLink": "Esto no es un enlace de configuración",
     "malformedLink": "No se pudo leer el enlace",
     "missingEndpoint": "El enlace no tiene dirección de servidor"
   },
+  "storeFailure": {
+    "title": "No se pudieron cargar los servidores guardados",
+    "keyUnavailable": "El llavero del sistema no respondió, por lo que la base de datos cifrada siguió bloqueada.",
+    "unreadable": "No se pudo abrir la base de datos local.",
+    "notSaved": "No se pudo escribir en la base de datos local, por lo que este cambio no se guardó.",
+    "retry": "Reintentar"
+  },
   "providerGroup": {
     "permanent": "No se puede eliminar «$name»",
     "nameEmpty": "El nombre no puede estar vacío",
-    "missing": "Este grupo ya no existe"
+    "missing": "Este grupo ya no existe",
+    "serverNameEmpty": "El nombre no puede estar vacío",
+    "serverMissing": "Este servidor ya no existe",
+    "serverManaged": "Los servidores de «$name» se reescriben en cada actualización",
+    "serverConnected": "Estás conectado a través de «$name»: desconéctate para eliminarlo",
+    "groupConnected": "Estás conectado a través de un servidor de «$name»: desconéctate para eliminar el grupo",
+    "serverGroupMissing": "«$name» no se puede recuperar: su grupo ya no existe",
+    "serverAlreadyInGroup": "«$name» no se puede recuperar: el mismo enlace está de nuevo en el grupo"
+  },
+  "balancer": {
+    "title": "Estrategia del balanceador",
+    "default": "Predeterminada",
+    "leastping": "Menor latencia",
+    "random": "Aleatoria",
+    "roundrobin": "Turno rotatorio",
+    "urlTest": "Prueba de URL",
+    "fallback": "Reserva",
+    "loadBalance": "Balanceo de carga",
+    "loadBalanceHash": "Balanceo de carga (hash)"
   }
 }

@@ -1,0 +1,118 @@
+import 'dart:async';
+
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_ip_channel.dart';
+import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+
+/// Stands in for the plugin, which needs a loaded native library the moment it
+/// is asked anything. Records what a connection was asked to carry.
+class FakeVpnService extends VpnService {
+  FakeVpnService({this.engines = const {VpnEngine.xray}, this.failure});
+
+  final Set<VpnEngine> engines;
+  final ConnectFailure? failure;
+
+  /// What the core would report about the live pool. Null is what the real one
+  /// answers before the first report of a session lands.
+  VpnServerSelection? reportedSelection;
+
+  @override
+  VpnServerSelection? get serverSelection => reportedSelection;
+
+  /// Where the core says traffic leaves by. Null is what the real one answers
+  /// until the first in-tunnel fetch of a session completes.
+  VpnExternalIp? reportedExternalIp;
+
+  @override
+  VpnExternalIp? get externalIp => reportedExternalIp;
+
+  final _status = StreamController<VpnStatusUpdate>.broadcast();
+  final _stats = StreamController<VpnStats>.broadcast();
+  final _externalIp = StreamController<VpnExternalIp>.broadcast();
+  final _selections = StreamController<VpnServerSelection>.broadcast();
+
+  List<ParsedServer>? connected;
+  String? strategy;
+  int disconnects = 0;
+
+  @override
+  Stream<VpnStatusUpdate> get onStatusChanged => _status.stream;
+
+  @override
+  Stream<VpnStats> get onStatsChanged => _stats.stream;
+
+  @override
+  Stream<VpnExternalIp> get onExternalIpChanged => _externalIp.stream;
+
+  @override
+  Stream<VpnServerSelection> get onServerSelectionChanged => _selections.stream;
+
+  /// What the core would answer when asked cold, which is what a reconnect
+  /// reads to decide whether a tunnel is up.
+  VpnStatusUpdate reportedStatus = VpnStatusUpdate.now(VpnStatus.disconnected);
+
+  @override
+  VpnStatusUpdate get status => reportedStatus;
+
+  @override
+  Future<Result<void, ConnectFailure>> initialize() async =>
+      unavailable ? const Err(CoreUnavailable()) : const Ok(null);
+
+  /// A native library that will not load, which every later call has to answer
+  /// for rather than throw over.
+  bool unavailable = false;
+
+  @override
+  Future<Set<VpnEngine>> availableEngines() async => engines;
+
+  @override
+  Future<Result<void, ConnectFailure>> connect({
+    required List<ParsedServer> servers,
+    String? balancerStrategy,
+  }) async {
+    connected = servers;
+    strategy = balancerStrategy;
+    final refused = failure;
+    return refused == null ? const Ok(null) : Err(refused);
+  }
+
+  @override
+  Future<void> disconnect() async => disconnects++;
+
+  void emit(VpnStatus status) {
+    reportedStatus = VpnStatusUpdate.now(status);
+    _status.add(reportedStatus);
+  }
+
+  /// The core pushes the pool it was handed, and pushes it again whenever a
+  /// balancer moves its pick.
+  void emitSelection(VpnServerSelection selection) {
+    reportedSelection = selection;
+    _selections.add(selection);
+  }
+
+  void emitExternalIp({
+    String? ipv4,
+    String? ipv6,
+    String? ipv4Error,
+    String? ipv6Error,
+  }) {
+    final report = VpnExternalIp(
+      ipv4: ipv4,
+      ipv6: ipv6,
+      ipv4Error: ipv4Error,
+      ipv6Error: ipv6Error,
+      at: DateTime.utc(2026),
+    );
+    reportedExternalIp = report;
+    _externalIp.add(report);
+  }
+
+  @override
+  Future<List<PingResult>> measurePings(List<String> links) async => const [];
+}

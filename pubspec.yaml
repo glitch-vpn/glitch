@@ -28,7 +28,7 @@ dependencies:
   glitch_vpn_core:
     git:
       url: https://github.com/glitch-vpn/glitch_vpn_core_plugin.git
-      ref: 940112c20aa86a5c5874132b96931a6fae3a9c51
+      ref: 46b6d512e812b067bf525fb6713e6a5e9bc7a51f
 
   collection: any
   mobile_scanner: ^7.1.4
@@ -51,36 +51,28 @@ dev_dependencies:
   xml: ^6.5.0
   drift_dev: ^2.34.0
   riverpod_generator: ^4.0.4-dev.1
-  slang_build_runner: ^4.18.0
-
+  icon_font_generator: ^4.1.0
 flutter:
   uses-material-design: true
 
   assets:
     - assets/images/
-    - assets/images/icons/
-    - assets/images/flags/
+    - assets/images/sq-flags/
     - windows/runner/resources/app_icon.ico
 
   fonts:
-    - family: KodeMono
+    - family: Glitch Icons
       fonts:
-        - asset: assets/fonts/KodeMono-Regular.ttf
-          weight: 400
+        - asset: assets/fonts/glitch_icons/GlitchIcons.otf
     - family: Tektur
       fonts:
         - asset: assets/fonts/tektur/Tektur-Regular.ttf
-        - asset: assets/fonts/tektur/Tektur-Medium.ttf
-          weight: 500
         - asset: assets/fonts/tektur/Tektur-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/tektur/Tektur-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/tektur/Tektur-ExtraBold.ttf
-          weight: 800
-        - asset: assets/fonts/tektur/Tektur-Black.ttf
-          weight: 900
-    - family: MaterialSymbolsRounded
+    - family: Fira Sans
       fonts:
-        - asset: assets/fonts/materialicons/MaterialSymbolsRounded.ttf
+        - asset: assets/fonts/fira_sans/FiraSans-Regular.ttf
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf
 

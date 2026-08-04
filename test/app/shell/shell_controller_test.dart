@@ -1,0 +1,83 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/shell_controller.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+
+import '../../support/provider_container.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() => db = AppDatabase.inMemory());
+
+  tearDown(() => db.close());
+
+  ProviderContainer subscribedContainer() {
+    final container = makeContainer(db);
+    // The app renders `themeVariantProvider`, and until something listens the
+    // preferences stream underneath it is never subscribed and never leaves
+    // its loading state.
+    addTearDown(container.listen(themeVariantProvider, (_, _) {}).close);
+    return container;
+  }
+
+  Future<void> toggleTheme(ProviderContainer container) =>
+      container.read(shellControllerProvider.notifier).toggleTheme();
+
+  Future<AppThemeMode> storedMode(ProviderContainer container) async =>
+      (await container.read(settingsRepositoryProvider).watch().first)
+          .themeMode;
+
+  group('theme toggle', () {
+    test('turns the light theme on before the preferences arrive', () async {
+      final container = subscribedContainer();
+
+      expect(
+        container.read(preferencesProvider),
+        isA<AsyncLoading<AppPreferences>>(),
+      );
+      expect(container.read(themeVariantProvider), ThemeVariant.dark);
+
+      await toggleTheme(container);
+
+      expect(await storedMode(container), AppThemeMode.light);
+    });
+
+    test('flips off the loaded value once they arrive', () async {
+      final container = subscribedContainer();
+      await pumpEventQueue();
+
+      expect(
+        container.read(preferencesProvider),
+        isA<AsyncData<AppPreferences>>(),
+      );
+      expect(container.read(themeVariantProvider), ThemeVariant.dark);
+
+      await toggleTheme(container);
+      await pumpEventQueue();
+
+      expect(container.read(themeVariantProvider), ThemeVariant.lightNeutral);
+
+      await toggleTheme(container);
+      await pumpEventQueue();
+
+      expect(container.read(themeVariantProvider), ThemeVariant.dark);
+    });
+
+    test('leaves the light palette the user picked alone', () async {
+      final container = subscribedContainer();
+      await container
+          .read(settingsRepositoryProvider)
+          .setLightPalette(LightPalette.cyan);
+      await pumpEventQueue();
+
+      await toggleTheme(container);
+      await pumpEventQueue();
+
+      expect(container.read(themeVariantProvider), ThemeVariant.lightCyan);
+    });
+  });
+}

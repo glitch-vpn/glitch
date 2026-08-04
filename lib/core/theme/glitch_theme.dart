@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+import 'glitch_colors.dart';
+import 'glitch_tokens.dart';
+import 'glitch_typography.dart';
+import 'theme_variant.dart';
+
+ThemeData glitchTheme(ThemeVariant variant, {double scale = 1}) {
+  final tokens = GlitchTokens.of(variant, scale: scale);
+  final colors = tokens.colors;
+  final type = GlitchTypography(scale: scale);
+
+  return ThemeData(
+    useMaterial3: true,
+    brightness: variant.isDark ? Brightness.dark : Brightness.light,
+    scaffoldBackgroundColor: colors.bg,
+    canvasColor: colors.surface,
+    dividerColor: colors.divider,
+    iconTheme: IconThemeData(color: colors.fg),
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: GlitchColors.brandBlue,
+      brightness: variant.isDark ? Brightness.dark : Brightness.light,
+      surface: colors.surface,
+      onSurface: colors.fg,
+      error: colors.danger,
+    ),
+    textTheme: TextTheme(
+      displayLarge: type.header1,
+      headlineMedium: type.header2,
+      headlineSmall: type.header3,
+      titleLarge: type.header4,
+      titleMedium: type.header5,
+      titleSmall: type.header6,
+      bodyLarge: type.plainLarge,
+      bodyMedium: type.plain,
+      bodySmall: type.plainSmall,
+      labelSmall: type.plainXs,
+    ).apply(bodyColor: colors.fg, displayColor: colors.fg),
+    extensions: [tokens],
+  );
+}

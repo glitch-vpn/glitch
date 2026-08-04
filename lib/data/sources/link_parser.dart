@@ -215,15 +215,31 @@ LinkParseResult _parseWireguardIni(
 /// [Uri.fragment] returns the fragment still percent-encoded, unlike
 /// `queryParameters` and `pathSegments`, and server names are routinely
 /// `%F0%9F%87%B3…`.
+///
+/// The sharing standard mandates `encodeURIComponent`, which writes a space as
+/// `%20` and a plus as `%2B`, so a bare `+` cannot come from a conforming
+/// producer at all — it comes from a panel that built the fragment with form
+/// encoding, where it means a space. Substituting before decoding is what keeps
+/// `%2B` a plus, and a fragment that already spells a space out is left alone,
+/// since a producer encoding spaces the standard way had no reason to
+/// form-encode this one character.
 String? _decodeFragment(String fragment) {
   if (fragment.trim().isEmpty) return null;
+
+  final source =
+      _standardSpace.hasMatch(fragment)
+          ? fragment
+          : fragment.replaceAll('+', ' ');
+
   try {
-    final decoded = Uri.decodeComponent(fragment).trim();
+    final decoded = Uri.decodeComponent(source).trim();
     return decoded.isEmpty ? null : decoded;
   } on ArgumentError {
-    return fragment.trim();
+    return source.trim();
   }
 }
+
+final _standardSpace = RegExp('%20| ');
 
 /// Matches only regional-indicator flags, not country words or two-letter
 /// prefixes, which produce false positives such as "US" inside "RUSSIA".

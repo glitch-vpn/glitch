@@ -243,20 +243,6 @@
             "dsl_features": []
           },
           {
-            "name": "favorite",
-            "getter_name": "favorite",
-            "moor_type": "bool",
-            "nullable": false,
-            "customConstraints": null,
-            "defaultConstraints": "CHECK (\"favorite\" IN (0, 1))",
-            "dialectAwareDefaultConstraints": {
-              "sqlite": "CHECK (\"favorite\" IN (0, 1))"
-            },
-            "default_dart": "const CustomExpression('0')",
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
             "name": "sort_index",
             "getter_name": "sortIndex",
             "moor_type": "int",
@@ -463,7 +449,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"servers\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"provider_id\" INTEGER NOT NULL REFERENCES providers (id) ON DELETE CASCADE, \"raw_link\" TEXT NOT NULL, \"protocol\" TEXT NOT NULL, \"transport\" TEXT NULL, \"name\" TEXT NOT NULL, \"host\" TEXT NOT NULL, \"port\" INTEGER NOT NULL, \"country_code\" TEXT NULL, \"favorite\" INTEGER NOT NULL DEFAULT 0 CHECK (\"favorite\" IN (0, 1)), \"sort_index\" INTEGER NOT NULL DEFAULT 0, \"added_at\" INTEGER NOT NULL, \"last_ping_ms\" INTEGER NULL, \"last_ping_at\" INTEGER NULL, \"alive\" INTEGER NULL CHECK (\"alive\" IN (0, 1)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"servers\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"provider_id\" INTEGER NOT NULL REFERENCES providers (id) ON DELETE CASCADE, \"raw_link\" TEXT NOT NULL, \"protocol\" TEXT NOT NULL, \"transport\" TEXT NULL, \"name\" TEXT NOT NULL, \"host\" TEXT NOT NULL, \"port\" INTEGER NOT NULL, \"country_code\" TEXT NULL, \"sort_index\" INTEGER NOT NULL DEFAULT 0, \"added_at\" INTEGER NOT NULL, \"last_ping_ms\" INTEGER NULL, \"last_ping_at\" INTEGER NULL, \"alive\" INTEGER NULL CHECK (\"alive\" IN (0, 1)));"
         }
       ]
     },

@@ -1,0 +1,180 @@
+import 'package:flutter/painting.dart';
+
+import 'theme_variant.dart';
+
+/// `brand*` are identical in every variant — they belong to the logo, the
+/// aberration effects and the mascot. `accent*` adapt so they stay legible on
+/// the current surface. The two coincide in [ThemeVariant.dark], so a colour
+/// picked while working only in dark will look wrong in every light variant.
+class GlitchColors {
+  const GlitchColors({
+    required this.bg,
+    required this.surface,
+    required this.surface2,
+    required this.surface3,
+    required this.fg,
+    required this.strongMuted,
+    required this.mutedFg,
+    required this.border,
+    required this.divider,
+    required this.accentBlue,
+    required this.accentGreen,
+    required this.accentPink,
+    required this.accentYellow,
+    required this.accentBgBlue,
+    required this.accentBgGreen,
+    required this.accentBgPink,
+    required this.accentBgYellow,
+    required this.danger,
+    required this.overlay,
+    required this.overlayInverse,
+  });
+
+  final Color bg;
+  final Color surface;
+  final Color surface2;
+  final Color surface3;
+  final Color fg;
+  final Color strongMuted;
+  final Color mutedFg;
+  final Color border;
+  final Color divider;
+  final Color accentBlue;
+  final Color accentGreen;
+  final Color accentPink;
+  final Color accentYellow;
+  final Color accentBgBlue;
+  final Color accentBgGreen;
+  final Color accentBgPink;
+  final Color accentBgYellow;
+  final Color danger;
+  final Color overlay;
+  final Color overlayInverse;
+
+  static const brandBlue = Color(0xFF27C8F7);
+  static const brandPink = Color(0xFFF941A4);
+  static const brandGreen = Color(0xFF54FB43);
+  static const brandGold = Color(0xFFFFC43D);
+
+  static const _dark = GlitchColors(
+    bg: Color(0xFF000000),
+    surface: Color(0xFF1C1C1C),
+    surface2: Color(0xFF212121),
+    surface3: Color(0xFF2D2D2D),
+    fg: Color(0xFFFEFEF1),
+    strongMuted: Color(0xFFD5D5C9),
+    mutedFg: Color(0xFFB4B2AB),
+    border: Color(0xFF3A3A3A),
+    divider: Color(0xFF818181),
+    accentBlue: Color(0xFF27C8F7),
+    accentGreen: Color(0xFF54FB43),
+    accentPink: Color(0xFFF941A4),
+    accentYellow: Color(0xFFFFC43D),
+    accentBgBlue: Color(0xFF2C3035),
+    accentBgGreen: Color(0xFF2E352C),
+    accentBgPink: Color(0xFF352C34),
+    accentBgYellow: Color(0xFF32322D),
+    danger: Color(0xFFD12E6F),
+    overlay: Color(0x80080808),
+    overlayInverse: Color(0x403C3C3C),
+  );
+
+  static const _lightNeutral = GlitchColors(
+    bg: Color(0xFFFFFFFF),
+    surface: Color(0xFFF7F7F7),
+    surface2: Color(0xFFECECEC),
+    surface3: Color(0xFFDEDEDE),
+    fg: Color(0xFF0A0A0A),
+    strongMuted: Color(0xFF3D3D3D),
+    mutedFg: Color(0xFF6B6B6B),
+    border: Color(0xFFCFCFCF),
+    divider: Color(0xFF9A9A9A),
+    accentBlue: Color(0xFF1F9CEA),
+    accentGreen: Color(0xFF36B366),
+    accentPink: Color(0xFFC81E6F),
+    accentYellow: Color(0xFFEDB935),
+    accentBgBlue: Color(0xFFD1F3FF),
+    accentBgGreen: Color(0xFFDBF5DB),
+    accentBgPink: Color(0xFFFFE1E9),
+    accentBgYellow: Color(0xFFF8F3E8),
+    danger: Color(0xFFB81E5A),
+    overlay: Color(0x59FFFFFF),
+    overlayInverse: Color(0x59080808),
+  );
+
+  static const _lightRose = GlitchColors(
+    bg: Color(0xFFFFFAFA),
+    surface: Color(0xFFFAF1F1),
+    surface2: Color(0xFFF0E4E3),
+    surface3: Color(0xFFE3D3D2),
+    fg: Color(0xFF1C1212),
+    strongMuted: Color(0xFF433535),
+    mutedFg: Color(0xFF736160),
+    border: Color(0xFFD2BFBE),
+    divider: Color(0xFF9C8686),
+    accentBlue: Color(0xFF1F9CEA),
+    accentGreen: Color(0xFF36B366),
+    accentPink: Color(0xFFCF0360),
+    accentYellow: Color(0xFFEDB935),
+    accentBgBlue: Color(0xFFD1F3FF),
+    accentBgGreen: Color(0xFFDBF5DB),
+    accentBgPink: Color(0xFFFFE1E9),
+    accentBgYellow: Color(0xFFF8F3E8),
+    danger: Color(0xFFBD0052),
+    overlay: Color(0x59FFFAFA),
+    overlayInverse: Color(0x59080808),
+  );
+
+  static const _lightCyan = GlitchColors(
+    bg: Color(0xFFF9FCFE),
+    surface: Color(0xFFEEF4F6),
+    surface2: Color(0xFFDFE8EB),
+    surface3: Color(0xFFCDDADE),
+    fg: Color(0xFF0B171B),
+    strongMuted: Color(0xFF2E3C40),
+    mutedFg: Color(0xFF56686E),
+    border: Color(0xFFB7C7CC),
+    divider: Color(0xFF7C8E94),
+    accentBlue: Color(0xFF1F9CEA),
+    accentGreen: Color(0xFF36B366),
+    accentPink: Color(0xFFCF0360),
+    accentYellow: Color(0xFFEDB935),
+    accentBgBlue: Color(0xFFD1F3FF),
+    accentBgGreen: Color(0xFFDBF5DB),
+    accentBgPink: Color(0xFFFFE1E9),
+    accentBgYellow: Color(0xFFF8F3E8),
+    danger: Color(0xFFBD0052),
+    overlay: Color(0x59F9FCFE),
+    overlayInverse: Color(0x59080808),
+  );
+
+  static GlitchColors of(ThemeVariant variant) => switch (variant) {
+    ThemeVariant.dark => _dark,
+    ThemeVariant.lightNeutral => _lightNeutral,
+    ThemeVariant.lightRose => _lightRose,
+    ThemeVariant.lightCyan => _lightCyan,
+  };
+
+  GlitchColors lerpTo(GlitchColors other, double t) => GlitchColors(
+    bg: Color.lerp(bg, other.bg, t)!,
+    surface: Color.lerp(surface, other.surface, t)!,
+    surface2: Color.lerp(surface2, other.surface2, t)!,
+    surface3: Color.lerp(surface3, other.surface3, t)!,
+    fg: Color.lerp(fg, other.fg, t)!,
+    strongMuted: Color.lerp(strongMuted, other.strongMuted, t)!,
+    mutedFg: Color.lerp(mutedFg, other.mutedFg, t)!,
+    border: Color.lerp(border, other.border, t)!,
+    divider: Color.lerp(divider, other.divider, t)!,
+    accentBlue: Color.lerp(accentBlue, other.accentBlue, t)!,
+    accentGreen: Color.lerp(accentGreen, other.accentGreen, t)!,
+    accentPink: Color.lerp(accentPink, other.accentPink, t)!,
+    accentYellow: Color.lerp(accentYellow, other.accentYellow, t)!,
+    accentBgBlue: Color.lerp(accentBgBlue, other.accentBgBlue, t)!,
+    accentBgGreen: Color.lerp(accentBgGreen, other.accentBgGreen, t)!,
+    accentBgPink: Color.lerp(accentBgPink, other.accentBgPink, t)!,
+    accentBgYellow: Color.lerp(accentBgYellow, other.accentBgYellow, t)!,
+    danger: Color.lerp(danger, other.danger, t)!,
+    overlay: Color.lerp(overlay, other.overlay, t)!,
+    overlayInverse: Color.lerp(overlayInverse, other.overlayInverse, t)!,
+  );
+}

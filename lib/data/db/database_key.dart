@@ -3,6 +3,32 @@ import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+class DatabaseKeyUnavailable implements Exception {
+  const DatabaseKeyUnavailable();
+
+  @override
+  String toString() => 'DatabaseKeyUnavailable';
+}
+
+class DatabaseCipherMissing implements Exception {
+  const DatabaseCipherMissing();
+
+  @override
+  String toString() => 'DatabaseCipherMissing';
+}
+
+/// Replaces whatever sqlite raised while applying the key. A `SqliteException`
+/// stringifies with the statement that caused it, and that statement is the one
+/// place the key exists in cleartext — so it must not travel.
+class DatabaseKeyRejected implements Exception {
+  const DatabaseKeyRejected(this.resultCode);
+
+  final int resultCode;
+
+  @override
+  String toString() => 'DatabaseKeyRejected($resultCode)';
+}
+
 class DatabaseKey {
   const DatabaseKey(this._storage);
 

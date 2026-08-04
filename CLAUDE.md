@@ -10,7 +10,15 @@ local-first VPN client** in the style of Happ / v2rayNG / Hiddify.
 There is **no backend, no account, no payments, no device registry**. Every server the
 app knows about came from a subscription link or a config the user pasted. The only
 outbound traffic the app makes on its own is: fetching user-supplied subscription URLs,
-and downloading geo databases from user-configurable URLs.
+downloading geo databases from user-configurable URLs, and — inside the tunnel, only while
+connected — one echo request per session that tells Connection Info which external IPv4 and
+IPv6 the traffic leaves by.
+
+That last one belongs to the core, not to the app: `connect()` takes `resolveExternalIp`
+(default on) and `ipv4EchoUrl` / `ipv6EchoUrl` (default `api.ipify.org` / `api6.ipify.org`),
+and the result arrives on `onExternalIpChanged`. It is deliberately not exposed as a setting
+— the plugin's defaults stand. It reveals the exit node's address to the echo host, never
+the user's own, because it is dialled through the tunnel.
 
 Flutter, package `app.glitch.vpn`, Dart SDK ^3.7.2. Target platforms for v1: **Android and
 Windows**. iOS is a plausible future target — do not bake Android/Windows assumptions into
@@ -38,7 +46,9 @@ shared layers.
    opt-in. If a dependency adds one, that dependency does not go in.
 2. **No first-party endpoints in code.** No `glitch.zone` API hosts, no DNS-TXT host
    resolution, no bundled account service. A Glitch subscription is just another URL the
-   user pastes.
+   user pastes. A documentation URL handed to the user's browser on an explicit tap is not
+   an endpoint — the app never opens a connection to it — and `docs.glitch.zone` in the
+   add-config sheet is the only host that qualifies.
 3. **No hardcoded colors, radii, spacing, or font sizes in widgets.** Use design tokens
    (§7). `Color(0xFF...)` outside the token file is a review failure.
 4. **`glitch_vpn_core` is a pinned git dependency**, not a submodule and not editable from
@@ -49,6 +59,11 @@ shared layers.
    no dead code kept "until later". If something is superseded, it goes in the same change.
 7. **No secrets in the repo.** Signing keys, store credentials and tokens live in GitHub
    Secrets. `.env`, `local.properties` and similar are blocked by a PreToolUse hook.
+   **No machine-specific paths either** — an absolute path naming somebody's home directory
+   is not a secret but it is permanent once committed, and this repo goes public. Take a
+   path from the environment or pass it in. Scratch files — probes, preview renderers,
+   one-off scripts — do not live under `lib/` or `test/`: those are tracked, and a
+   `git add -A` sweeps them in. Render, look, delete in the same step.
 8. **Report honestly.** If tests fail, say so with output. If part of the scope was skipped,
    say which part and why. Never claim a build passed without running it.
 
@@ -69,7 +84,6 @@ lib/
   features/
     home/       # connect button, provider cards, server list
     info/       # connection info, routing inspector, logs
-    servers/    # desktop-only tab: Favorites / My own / Providers
     settings/   # routing rules, language, geo databases
   i18n/         # slang JSON
 ```
@@ -120,13 +134,25 @@ and Riverpod; never restore a file wholesale.
 - Spell things out. The only accepted abbreviations are domain terms already used by the
   core: `dns`, `tun`, `vpn`, `awg`, `mtu`, `udp`.
 - `dart format` runs on save via a hook; `flutter_lints` is the baseline.
-- **Write no comments.** The only exception is a decision that departs from the normal way
-  of solving the problem, where the comment states the root cause of choosing otherwise —
-  for example "`Uri.fragment` is not percent-decoded, unlike `queryParameters`". Never
-  restate what the code says, never narrate behaviour, never record that something was a fix
-  for a particular task. This holds for Dart, YAML, JSON and text files alike.
-- Code carries its own explanation through structure and naming. Before writing a comment,
-  ask whether a better name or a split would remove the need for it.
+- **Comments: prefer silence.** One exists only to preserve a non-obvious *why*, a contract,
+  or a trap the code cannot express — for example "`Uri.fragment` is not percent-decoded,
+  unlike `queryParameters`". If a better name or a split would remove the need for it, that
+  is the fix, not the comment. Never restate what the code says, never narrate behaviour,
+  never record development history ("we used to", "after the fix", "legacy"). **Editing
+  counts**: touching a function with a smelly comment includes deleting the comment. Holds
+  for Dart, Go, YAML, JSON and text alike. What to keep and what to delete, with examples:
+  `docs/code-style.md` §6.
+
+### Widgets
+
+- **Every `core/ui` widget supplies its own `Material` ancestor.** One that leans on the
+  caller's `Scaffold` renders its text with a yellow debug underline the moment it appears in
+  a golden, a sheet or a stack. Use `Material` for surfaces, `MaterialType.transparency` when
+  only the ancestor is needed.
+- Fixed heights come from Figma, but never at the cost of clipping text: Flutter needs about
+  1.3em of line box where a Figma text frame needs none.
+- A row that can appear in a narrow column keeps its trailing content `Expanded`, so grid and
+  two-column layouts do not overflow.
 
 ## 5. Native core contract
 
@@ -273,9 +299,16 @@ selector in settings must offer all four.
 | `overlay-inv` | `#3c3c3c40` | `#08080859` | `#08080859` | `#08080859` |
 
 **`brand-*` are theme-invariant** — `brand-blue #27c8f7`, `brand-pink #f941a4`,
-`brand-green #54fb43`, `brand-gold #ffc43d` are identical in all four modes. Use `brand-*`
-for the logo, the aberration effects and the mascot; use `accent-*` for anything that must
-stay legible on the current background. Confusing the two is the most likely token bug.
+`brand-green #54fb43`, `brand-gold #ffc43d` are identical in all four modes. `brand-*`
+carries identity; `accent-*` carries legibility, because the brand colours wash out on the
+three light palettes. A single element may use both — the connect button's visor draws its
+thick frame in `brand-*` and the hairline outside it in `accent-*`.
+
+**Which one applies is the design's call, not yours.** Read the binding off the component;
+the two coincide in `DarkTheme`, so a value that "looks right" there proves nothing. If the
+mock binds `brand-*` somewhere legibility clearly demands `accent-*`, that is a question for
+the designer — **ask, do not substitute**. Silently swapping them is the most likely token
+bug, and it hides the design error instead of fixing it.
 
 Mode-invariant scalars: `spacing-xs/sm/md/lg/xl` = 8/12/16/24/32,
 `round-xs/sm/md/lg/xl` = 8/12/16/24/32, `icon-xs` 12, `icons-sm/md/xl` = 16/24/32.
@@ -296,10 +329,36 @@ JetBrains Mono**; Fira Sans and JetBrains Mono must be added and KodeMono retire
 | `plain-large` · `plain` · `plain-small` · `plain-xs` | Fira Sans Regular | 18/22 · 16/24 · 14/18 · 12/auto |
 | `tooltip` | Fira Sans Regular | 12 / 16 |
 | `code-big` · `code-medium` · `code-small` | JetBrains Mono Regular | 20/22/+7% · 16/22/+3% · 14/18/+6% |
+| `code-xs` | JetBrains Mono Regular | 12 / 110% / **0** |
 | `link-big` · `link-medium` · `link-small` | JetBrains Mono Regular | 20/22 · 16/22 · 14/18 |
 
 Note the letter-spacing on `code-*` — it is positive and differs per size, and it is what
-makes logs and raw configs read correctly. `link-*` are the same fonts with zero tracking.
+makes logs and raw configs read correctly. `code-xs` is the exception: zero tracking and a
+tight 110% line box, for the paste box and the connection-info values. `link-*` are the same
+fonts with zero tracking.
+
+### Icons are our own font, generated from the Figma vectors
+
+No stock icon set is used, and none can be: Material Symbols and Fluent share one em box
+across all glyphs and fill it by wildly different amounts — measured, from 1.12 for
+`vpn_lock` to 3.69 for `keyboard_arrow_up` — so a single size renders visibly different
+icons. The design instead normalises every icon to its **longest side** inside a 24 box,
+which is a rule a font can carry.
+
+- Sources are `assets/icons_src/*.svg`, one file per icon, exported from the `icons`
+  component set (`381:1585`) as the **vector node**, not the 24×24 frame, so the SVG canvas
+  equals the artwork. The filename becomes the identifier.
+- `lib/core/theme/glitch_icons.g.dart` is generated — never hand-edit it, and it is excluded
+  from analysis.
+- **Widgets never name a glyph.** `AppIcons` maps a role (`measurePing`) to a glyph
+  (`earthquake`) and is reached as `context.tokens.icons.*`.
+- **Every icon size goes through `tokens.metrics.icon(design)`.** A design number is the
+  drawn artwork; a font is sized by its em box, and the generator fits the longest side into
+  part of it. That single ratio lives in `GlitchMetrics.iconEmScale` and is *measured*, not
+  assumed — `test/core/ui/icon_ink_test.dart` rasterises every glyph and fails if any of
+  them stops agreeing, which is what catches a bad new vector or a regenerated font.
+- A new icon means a new vector in Figma and a font rebuild. That is deliberate: the design
+  stays the source of truth for what exists.
 
 ### Chromatic aberration is the identity — implement it exactly
 
@@ -335,7 +394,6 @@ Consult these by node id via the Figma MCP when you need geometry. Load the
 | Main screen (mobile + desktop) | `2591:22913` |
 | Connection info screen | `2591:22914` |
 | Add config flow | `2571:37806` |
-| Servers tab (Favorites / My own / Providers) | `2551:35196` |
 | Provider card (rows / grid / collapsed) | `2468:13820` |
 | Connect button (4 states) | `2516:23173` |
 | App bar (bottom bar + sidebar variants) | `2476:16356` |
@@ -363,9 +421,9 @@ render the compact shell.
 | medium | `600–900` | 76px rail, single column (connect on top, lists below) |
 | expanded | `> 900` | rail 76 / drawer 140 + two columns (412 connect · 441 servers) |
 
-Only the expanded shell exposes the Servers tab; compact and medium reach the same
-functionality through the header `+` and the provider cards. Figma has frames for compact
-(393) and expanded (971) only — medium is derived, keep it consistent with both.
+Navigation is the same three destinations at every width — home, info, settings. Figma has
+frames for compact (393) and expanded (971) only; medium is derived, keep it consistent with
+both.
 
 ## 9. Localization
 
@@ -402,6 +460,8 @@ goldens cannot see. It is not part of the routine gate.
 ## 11. Commits, PRs, releases
 
 - Conventional commits (`feat:`, `fix:`, `refactor:`, `chore:`), English, imperative.
+- Preparing a commit includes running the `style-reviewer` agent over the diff; it reviews
+  against `docs/code-style.md`, which is where this repo's idioms live.
 - Never commit or push unless asked. If on `main`, branch first.
 - Releases are cut by tag (`v0.5.0`). Google Play is the primary channel; GitHub Releases
   carries the APK and Windows installer for sideloading. Update checks read GitHub Releases.
@@ -430,6 +490,13 @@ flutter test                            # unit + golden tests
 flutter test --update-goldens           # only when the design intentionally changed
 dart run build_runner build --delete-conflicting-outputs   # drift + riverpod codegen
 dart run slang                          # regenerate translations
+
+# icon font — only after adding or replacing an SVG in assets/icons_src/
+dart run icon_font_generator:generator assets/icons_src/ \
+  assets/fonts/glitch_icons/GlitchIcons.otf \
+  --output-class-file=lib/core/theme/glitch_icons.g.dart \
+  --class-name=GlitchIcons --font-name="Glitch Icons" --format
+
 flutter build apk --release
 flutter build windows --release
 ```

@@ -1,13 +1,115 @@
 {
+  "navigation": {
+    "home": "Home",
+    "info": "Info",
+    "settings": "Settings"
+  },
+  "connect": {
+    "connect": "CONNECT",
+    "disconnect": "DISCONNECT",
+    "error": "ERROR"
+  },
+  "connectFailure": {
+    "nothingSelected": "Nothing to connect to",
+    "noEngineCarriesGroup": "No single engine carries $protocols together — this build ships $engines",
+    "permissionDenied": "VPN permission was declined — allow it to connect",
+    "notificationPermissionDenied": "Notification permission was declined — allow it to connect",
+    "tunnelSetupFailed": "The tunnel interface could not be created",
+    "engineStartFailed": "The $engine engine did not start",
+    "coreUnavailable": "The VPN core could not be loaded",
+    "configsUnreadable": "Saved servers could not be read, so the connection was not started",
+    "selectionNotSaved": "The choice could not be saved and will be gone at the next launch"
+  },
+  "connectionInfo": {
+    "provider": "Provider",
+    "serverName": "Server Name",
+    "country": "Country",
+    "protocol": "Protocol",
+    "ipv4": "IPv4:",
+    "ipv6": "IPv6:",
+    "address": {
+      "pending": "Not reported yet",
+      "unsupported": "Not available on this engine",
+      "disabled": "Off for this session",
+      "failed": "Could not be checked"
+    },
+    "downloaded": "Downloaded",
+    "uploaded": "Uploaded",
+    "duration": "Duration",
+    "notSelected": "Server not selected",
+    "live": {
+      "balancing": "Balancing across $count servers"
+    },
+    "state": {
+      "connected": "Connected",
+      "connecting": "Connecting",
+      "disconnecting": "Disconnecting",
+      "disconnected": "Disconnected",
+      "error": "Error"
+    }
+  },
+  "home": {
+    "balancer": "Balancer",
+    "updated": "Updated: $date",
+    "noServers": "No saved servers",
+    "addConfiguration": "Add a configuration",
+    "delete": "Delete",
+    "rename": "Rename",
+    "deleteServer": {
+      "title": "Deleting server",
+      "countdown": {
+        "one": "Server $name will be deleted in $n second",
+        "other": "Server $name will be deleted in $n seconds"
+      },
+      "undo": "Undo"
+    }
+  },
+  "addConfig": {
+    "title": "Add configuration",
+    "subtitle": "A VPN server config or a subscription:",
+    "hint": "Supported links and their formats are in the documentation",
+    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\nor an AmneziaWG INI\n\n[Interface]\n...",
+    "submit": "Add",
+    "qrPrompt": "Point the camera at a QR code",
+    "added": "$count added",
+    "duplicates": "$count already in the group",
+    "rejected": "$count could not be read",
+    "unstored": "$count could not be saved"
+  },
   "configImport": {
     "unsupportedScheme": "Unsupported scheme \"$scheme\"",
     "notAConfigLink": "Not a config link",
     "malformedLink": "This link could not be read",
     "missingEndpoint": "This link has no server address"
   },
+  "storeFailure": {
+    "title": "Saved servers could not be loaded",
+    "keyUnavailable": "The system keychain did not answer, so the encrypted database stayed locked.",
+    "unreadable": "The local database could not be opened.",
+    "notSaved": "The local database could not be written, so this change was not saved.",
+    "retry": "Try again"
+  },
   "providerGroup": {
     "permanent": "\"$name\" cannot be deleted",
     "nameEmpty": "Name cannot be empty",
-    "missing": "This group no longer exists"
+    "missing": "This group no longer exists",
+    "serverNameEmpty": "Name cannot be empty",
+    "serverMissing": "This server no longer exists",
+    "serverManaged": "Servers in \"$name\" are rewritten on every update",
+    "serverConnected": "You're connected through \"$name\" — disconnect to delete it",
+    "groupConnected": "You're connected through a server in \"$name\" — disconnect to delete the group",
+    "serverGroupMissing": "\"$name\" cannot be brought back — its group is gone",
+    "serverAlreadyInGroup": "\"$name\" cannot be brought back — the same link is in the group again"
+  },
+  "balancer": {
+    "title": "Balancer strategy",
+    "default": "Default",
+    "leastping": "Least ping",
+    "random": "Random",
+    "roundrobin": "Round robin",
+    "urlTest": "URL test",
+    "fallback": "Fallback",
+    "loadBalance": "Load balance",
+    "loadBalanceHash": "Load balance (hash)"
   }
 }

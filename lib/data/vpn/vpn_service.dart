@@ -1,0 +1,274 @@
+import 'package:flutter/services.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_ip_channel.dart';
+import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+
+import '../../core/result.dart';
+import '../sources/parsed_server.dart';
+import 'engine_support.dart';
+
+sealed class ConnectFailure {
+  const ConnectFailure();
+}
+
+final class NothingSelected extends ConnectFailure {
+  const NothingSelected();
+}
+
+/// No single engine carries every protocol in the group. [available] is what
+/// this build does link, which is what tells the user whether another build
+/// would help.
+final class NoEngineCarriesGroup extends ConnectFailure {
+  const NoEngineCarriesGroup({
+    required this.protocols,
+    required this.available,
+  });
+
+  final Set<ServerProtocol> protocols;
+  final Set<VpnEngine> available;
+}
+
+/// The system consent dialog was declined, which is the one failure here the
+/// user can undo by trying again.
+final class VpnPermissionDenied extends ConnectFailure {
+  const VpnPermissionDenied();
+}
+
+/// Android 13+ asks for the notification permission before the tunnel starts,
+/// and refuses the connection when it is declined.
+final class NotificationPermissionDenied extends ConnectFailure {
+  const NotificationPermissionDenied();
+}
+
+final class TunnelSetupFailed extends ConnectFailure {
+  const TunnelSetupFailed();
+}
+
+final class EngineStartFailed extends ConnectFailure {
+  const EngineStartFailed(this.engine);
+
+  final VpnEngine engine;
+}
+
+/// The native library never loaded, so nothing this service offers can work for
+/// the rest of the process. Remembered rather than retried per call: the load
+/// is what failed, and it is not attempted again.
+final class CoreUnavailable extends ConnectFailure {
+  const CoreUnavailable();
+}
+
+/// The stored configs could not be read, so the tunnel was never asked for. The
+/// read path raises its failure instead of returning one, and a connect that
+/// lets the throw escape leaves the button dead and silent.
+final class ConfigsUnreadable extends ConnectFailure {
+  const ConfigsUnreadable();
+}
+
+/// The pick was applied in memory and refused by the store, so it holds for this
+/// session and is gone at the next launch.
+final class SelectionNotSaved extends ConnectFailure {
+  const SelectionNotSaved();
+}
+
+/// Where traffic leaves toward the internet, one family at a time, as the core
+/// observes it from inside the tunnel. This is not the address the client dials
+/// in to: a provider routinely terminates ingress and egress separately.
+sealed class ExternalAddress {
+  const ExternalAddress();
+}
+
+final class ExternalAddressReported extends ExternalAddress {
+  const ExternalAddressReported(this.value);
+
+  final String value;
+}
+
+final class ExternalAddressPending extends ExternalAddress {
+  const ExternalAddressPending();
+}
+
+/// The engine and platform offer no in-tunnel HTTP path at all — awg on
+/// Android — so no later report is coming for this session.
+final class ExternalAddressUnsupported extends ExternalAddress {
+  const ExternalAddressUnsupported();
+}
+
+final class ExternalAddressDisabled extends ExternalAddress {
+  const ExternalAddressDisabled();
+}
+
+/// The core's text for this comes from a network stack and can carry the echo
+/// URL, so only the fact of the failure is kept.
+final class ExternalAddressFailed extends ExternalAddress {
+  const ExternalAddressFailed();
+}
+
+class ExternalAddresses {
+  const ExternalAddresses({required this.ipv4, required this.ipv6});
+
+  factory ExternalAddresses.from(VpnExternalIp report) => ExternalAddresses(
+    ipv4: _addressOf(report.ipv4, report.ipv4Error),
+    ipv6: _addressOf(report.ipv6, report.ipv6Error),
+  );
+
+  static const pending = ExternalAddresses(
+    ipv4: ExternalAddressPending(),
+    ipv6: ExternalAddressPending(),
+  );
+
+  final ExternalAddress ipv4;
+  final ExternalAddress ipv6;
+}
+
+/// `disabled` and `unsupported` are the core's own constants, and a missing
+/// address always arrives with one of them or with the fetch failure text.
+ExternalAddress _addressOf(String? value, String? error) => switch ((
+  value,
+  error,
+)) {
+  (final String address, _) => ExternalAddressReported(address),
+  (_, 'unsupported') => const ExternalAddressUnsupported(),
+  (_, 'disabled') => const ExternalAddressDisabled(),
+  (_, final String _) => const ExternalAddressFailed(),
+  _ => const ExternalAddressPending(),
+};
+
+/// An unknown capability set reaches us as an empty one, so empty means every
+/// engine is still a candidate rather than none. Getting this backwards turns
+/// one failed capabilities read into a permanent refusal to connect.
+VpnEngine? engineForGroup({
+  required Iterable<ServerProtocol> protocols,
+  required Set<VpnEngine> available,
+}) => selectEngine(
+  protocols: protocols,
+  available: available.isEmpty ? VpnEngine.values.toSet() : available,
+);
+
+typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
+
+Future<Set<VpnEngine>> _linkedEngines() async =>
+    (await GlitchVpnCore.availableEngines()).toSet();
+
+class VpnService {
+  VpnService({GlitchVpnCore? core, LinkedEngineReader? readLinkedEngines})
+    : _core = core ?? GlitchVpnCore.instance,
+      _readLinkedEngines = readLinkedEngines ?? _linkedEngines;
+
+  final GlitchVpnCore _core;
+  final LinkedEngineReader _readLinkedEngines;
+  Set<VpnEngine>? _available;
+  bool _unavailable = false;
+
+  Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
+
+  Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
+
+  VpnStatusUpdate get status => _core.status;
+
+  /// The pool the engine was handed, as the core reports it. Unlike anything
+  /// the app records for itself, this survives process death while the tunnel
+  /// stays up on Android.
+  VpnServerSelection? get serverSelection => _core.serverSelection;
+
+  Stream<VpnServerSelection> get onServerSelectionChanged =>
+      _core.onServerSelectionChanged;
+
+  /// Null until the first in-tunnel fetch of a session completes. The channel
+  /// is silent when a session ends, so a reader has to follow the status too.
+  VpnExternalIp? get externalIp => _core.externalIp;
+
+  Stream<VpnExternalIp> get onExternalIpChanged => _core.onExternalIpChanged;
+
+  /// Registers the FFI callbacks and replays the live session's status and pool
+  /// onto the channels, so it runs on every UI restore and not only at launch.
+  ///
+  /// The answer is a value rather than a throw because a library that will not
+  /// load fails here before anything is watching, where a raised error reaches
+  /// nobody who can report it.
+  Future<Result<void, ConnectFailure>> initialize() async {
+    try {
+      await GlitchVpnCore.initialize();
+      _unavailable = false;
+      return const Ok(null);
+    } catch (_) {
+      _unavailable = true;
+      return const Err(CoreUnavailable());
+    }
+  }
+
+  /// An empty answer is the core's "unknown" — it swallows a failed
+  /// capabilities read and reports the same thing — so it is not remembered and
+  /// a later call can still learn what this build links.
+  Future<Set<VpnEngine>> availableEngines() async {
+    final known = _available;
+    if (known != null) return known;
+
+    final engines = await _readLinkedEngines();
+    if (engines.isEmpty) return engines;
+    return _available = engines;
+  }
+
+  /// The whole group goes to the core in one call: it splits links per line and
+  /// balances across them, so the engine has to accept every protocol present.
+  ///
+  /// [balancerStrategy] is the group's own choice. The core reports a different
+  /// set per engine and answers `VpnStatus.error` instead of connecting when it
+  /// is handed a name the engine does not know, so one it does not accept falls
+  /// back to that engine's default rather than reaching it.
+  Future<Result<void, ConnectFailure>> connect({
+    required List<ParsedServer> servers,
+    String? balancerStrategy,
+  }) async {
+    if (servers.isEmpty) return const Err(NothingSelected());
+    if (_unavailable) return const Err(CoreUnavailable());
+
+    final available = await availableEngines();
+    final protocols = servers.map((s) => s.protocol).toSet();
+    final engine = engineForGroup(protocols: protocols, available: available);
+    if (engine == null) {
+      return Err(
+        NoEngineCarriesGroup(protocols: protocols, available: available),
+      );
+    }
+
+    final strategy =
+        balancerStrategy != null &&
+                balancerStrategiesFor(engine).contains(balancerStrategy)
+            ? balancerStrategy
+            : balancerStrategyFor(engine);
+
+    try {
+      await _core.connect(
+        engine: engine,
+        config: servers.map((s) => s.rawLink).join('\n'),
+        balancerStrategy: servers.length > 1 ? strategy : '',
+      );
+    } on PlatformException catch (error) {
+      return Err(_connectFailureOf(error.code, engine));
+    } catch (_) {
+      return const Err(TunnelSetupFailed());
+    }
+    return const Ok(null);
+  }
+
+  Future<void> disconnect() => _core.disconnect();
+
+  Future<List<PingResult>> measurePings(List<String> links) =>
+      GlitchVpnCore.measurePings(links);
+}
+
+/// `DENIED` is what the Android side answers when the consent dialog is
+/// declined; `NEEDS_PERMISSION` is the core's own spelling of the same thing on
+/// its awg path. Anything else means the tunnel never came up, which is the
+/// only other thing a throw out of `connect` can mean.
+ConnectFailure _connectFailureOf(String code, VpnEngine engine) =>
+    switch (code) {
+      'DENIED' || 'NEEDS_PERMISSION' => const VpnPermissionDenied(),
+      'NOTIFICATIONS_DENIED' => const NotificationPermissionDenied(),
+      'XRAY_START_FAILED' ||
+      'MIHOMO_START_FAILED' ||
+      'AWG_START_FAILED' => EngineStartFailed(engine),
+      _ => const TunnelSetupFailed(),
+    };

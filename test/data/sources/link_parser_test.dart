@@ -6,14 +6,16 @@ import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
+const _uuid = '00000000-0000-4000-8000-000000000000';
+
 const _vlessReality =
-    'vless://00000000-0000-4000-8000-000000000001@reality.example.net:443'
+    'vless://$_uuid@mirror-static.example.com:443'
     '?type=tcp&security=reality&encryption=none&sni=mirror.example.com&fp=chrome'
-    '&pbk=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=0123456789abcdef'
+    '&pbk=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG&sid=0123456789abcdef'
     '&flow=xtls-rprx-vision#%F0%9F%87%B3%F0%9F%87%B1%20server-b';
 
 const _vlessXhttp =
-    'vless://00000000-0000-4000-8000-000000000001@xhttp.example.net:443'
+    'vless://$_uuid@mirror-xhttp.example.com:443'
     '?type=xhttp&security=reality&encryption=none&fp=chrome#Amsterdam 1';
 
 ParsedServer _parse(String link) {
@@ -34,7 +36,7 @@ void main() {
       final server = _parse(_vlessReality);
 
       expect(server.protocol, ServerProtocol.vless);
-      expect(server.host, 'reality.example.net');
+      expect(server.host, 'mirror-static.example.com');
       expect(server.port, 443);
       expect(server.transport, 'tcp');
       expect(server.name, '🇳🇱 server-b');
@@ -158,6 +160,44 @@ void main() {
         ),
         isA<MissingEndpoint>(),
       );
+    });
+  });
+
+  group('fragment names', () {
+    test('reads a form-encoded name', () {
+      final server = _parse(
+        'vless://$_uuid@pl.example.com:443'
+        '#%F0%9F%87%B5%F0%9F%87%B1+%7C+%D0%9F%D0%BE%D0%BB%D1%8C%D1%88%D0%B0'
+        '+%7C+gobzugog',
+      );
+
+      expect(server.name, '🇵🇱 | Польша | gobzugog');
+      expect(server.countryCode, 'pl');
+    });
+
+    test('keeps a plus the producer escaped', () {
+      expect(_parse('vless://uuid@example.com:443#Node%2B1').name, 'Node+1');
+    });
+
+    test('keeps a bare plus when the fragment spells its spaces out', () {
+      expect(
+        _parse('vless://uuid@example.com:443#Fast+%20node').name,
+        'Fast+ node',
+      );
+    });
+
+    test('reaches the shadowsocks fragment', () {
+      expect(
+        _parse('ss://aes-256-gcm:hunter2@ss.example.com:8388#Tokyo+2').name,
+        'Tokyo 2',
+      );
+    });
+
+    test('reaches the awg fragment', () {
+      final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
+      final payload = base64Url.encode(utf8.encode(ini)).replaceAll('=', '');
+
+      expect(_parse('awg://$payload#Frankfurt+1').name, 'Frankfurt 1');
     });
   });
 

@@ -1,26 +1,57 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/database_key.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
+
+import '../../support/fake_vpn_service.dart';
 
 const _vless = 'vless://uuid@one.example.com:443?type=xhttp#One';
 const _trojan = 'trojan://pass@two.example.com:443#Two';
+const _third = 'vless://uuid@three.example.com:443#Three';
 
 void main() {
   late AppDatabase db;
+  late FakeVpnService vpn;
+  late ActiveConnection active;
   late ConfigRepository repository;
 
   setUp(() {
     db = AppDatabase.inMemory();
-    repository = ConfigRepository(db);
+    vpn = FakeVpnService();
+    active = ActiveConnection(vpn);
+    repository = ConfigRepository(db, active);
   });
 
   tearDown(() => db.close());
+
+  Future<int> insertSubscriptionProvider() => db
+      .into(db.providers)
+      .insert(
+        ProvidersCompanion.insert(
+          name: 'Remote',
+          kind: ProviderKind.subscription,
+        ),
+      );
+
+  F failureOf<T, F extends Object>(Result<T, F> result) =>
+      (result as Err<T, F>).failure;
+
+  Future<SavedServer> delete(int serverId) async =>
+      (await repository.deleteServer(serverId)
+              as Ok<SavedServer, RepositoryFailure>)
+          .value;
 
   group('addConfigs', () {
     test('stores parsed servers in the manual group by default', () async {
@@ -75,22 +106,16 @@ void main() {
   });
 
   group('providers', () {
-    Future<int> insertSubscriptionProvider() => db
-        .into(db.providers)
-        .insert(
-          ProvidersCompanion.insert(
-            name: 'Remote',
-            kind: ProviderKind.subscription,
-          ),
-        );
-
     test('refuses to delete the permanent manual group', () async {
       final manualId = await repository.manualProviderId();
 
       final result = await repository.deleteProvider(manualId);
 
-      expect(result, isA<Err<void>>());
-      expect((result as Err<void>).failure, isA<ProviderIsPermanent>());
+      expect(result, isA<Err<void, RepositoryFailure>>());
+      expect(
+        (result as Err<void, RepositoryFailure>).failure,
+        isA<ProviderIsPermanent>(),
+      );
       expect(await db.select(db.providers).get(), hasLength(1));
     });
 
@@ -98,13 +123,19 @@ void main() {
       final id = await insertSubscriptionProvider();
       await repository.addConfigs(_vless, providerId: id);
 
-      expect(await repository.deleteProvider(id), isA<Ok<void>>());
+      expect(
+        await repository.deleteProvider(id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
       expect(await db.select(db.servers).get(), isEmpty);
     });
 
     test('reports a missing group instead of failing silently', () async {
       final result = await repository.deleteProvider(4242);
-      expect((result as Err<void>).failure, isA<ProviderMissing>());
+      expect(
+        (result as Err<void, RepositoryFailure>).failure,
+        isA<ProviderMissing>(),
+      );
     });
 
     test('renames, trimming the input', () async {
@@ -112,7 +143,7 @@ void main() {
 
       expect(
         await repository.renameProvider(manualId, '  My VPNs  '),
-        isA<Ok<void>>(),
+        isA<Ok<void, RepositoryFailure>>(),
       );
 
       final provider =
@@ -126,22 +157,269 @@ void main() {
 
       final result = await repository.renameProvider(manualId, '   ');
 
-      expect((result as Err<void>).failure, isA<ProviderNameEmpty>());
+      expect(
+        (result as Err<void, RepositoryFailure>).failure,
+        isA<ProviderNameEmpty>(),
+      );
+    });
+  });
+
+  group('deleting servers', () {
+    test('removes a server nothing is connected through', () async {
+      final added = (await repository.addConfigs('$_vless\n$_trojan')).added;
+
+      expect(
+        await repository.deleteServer(added.first.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(await db.select(db.servers).get(), hasLength(1));
+    });
+
+    test('reports a missing server instead of failing silently', () async {
+      expect(
+        failureOf(await repository.deleteServer(4242)),
+        isA<ServerMissing>(),
+      );
+    });
+
+    /// The app records what it handed the engine, but that record dies with the
+    /// process while the tunnel does not. The pool the core reports is what
+    /// covers the gap, and it knows the endpoint rather than the row id.
+    test(
+      'refuses a server the core reports as live, with nothing recorded',
+      () async {
+        final added = (await repository.addConfigs(_vless)).added.single;
+        vpn.reportedSelection = VpnServerSelection(
+          engine: 'xray',
+          strategy: '',
+          total: 1,
+          selected: null,
+          servers: const [
+            VpnServerInfo(
+              index: 0,
+              name: 'One',
+              host: 'one.example.com',
+              port: 443,
+              protocol: 'vless',
+            ),
+          ],
+          at: DateTime.utc(2026),
+        );
+
+        expect(active.carrying, isNull);
+        expect(
+          failureOf(await repository.deleteServer(added.id)),
+          isA<ServerIsConnected>(),
+        );
+      },
+    );
+
+    test('allows a server absent from the pool the core reports', () async {
+      final added = (await repository.addConfigs('$_vless\n$_trojan')).added;
+      vpn.reportedSelection = VpnServerSelection(
+        engine: 'xray',
+        strategy: '',
+        total: 1,
+        selected: null,
+        servers: const [
+          VpnServerInfo(
+            index: 0,
+            name: 'One',
+            host: 'one.example.com',
+            port: 443,
+            protocol: 'vless',
+          ),
+        ],
+        at: DateTime.utc(2026),
+      );
+
+      expect(
+        await repository.deleteServer(added[1].id),
+        isA<Ok<SavedServer, RepositoryFailure>>(),
+      );
+    });
+
+    test('hands back the row it removed', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+
+      expect(await delete(added.id), added);
+    });
+  });
+
+  group('restoring a deleted server', () {
+    test('puts the row back where it was in the group', () async {
+      final added =
+          (await repository.addConfigs('$_vless\n$_trojan\n$_third')).added;
+      final deleted = await delete(added[1].id);
+
+      expect(
+        await repository.restoreServer(deleted),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+
+      final servers = (await repository.loadProviders()).single.servers;
+      expect(servers.map((s) => s.name), ['One', 'Two', 'Three']);
+      expect(servers[1].id, added[1].id);
+      expect(servers[1].sortIndex, added[1].sortIndex);
+    });
+
+    test('brings back everything the row carried', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      await repository.savePings([
+        ServerPing(serverId: added.id, alive: true, delayMs: 87),
+      ]);
+      final measured =
+          await (db.select(db.servers)
+            ..where((s) => s.id.equals(added.id))).getSingle();
+
+      await repository.restoreServer(await delete(measured.id));
+
+      expect(await db.select(db.servers).getSingle(), measured);
+    });
+
+    /// Two deletions in a row are two pending rows, and each undo has to put
+    /// back its own.
+    test('keeps two deleted rows apart', () async {
+      final added =
+          (await repository.addConfigs('$_vless\n$_trojan\n$_third')).added;
+      final first = await delete(added[0].id);
+      final second = await delete(added[2].id);
+
+      await repository.restoreServer(second);
+      await repository.restoreServer(first);
+
+      final servers = (await repository.loadProviders()).single.servers;
+      expect(servers.map((s) => s.name), ['One', 'Two', 'Three']);
+      expect(servers.map((s) => s.id), added.map((s) => s.id));
+    });
+
+    /// The window an undo stands in is long enough to paste the same link
+    /// again, and a group holds one row per link.
+    test('refuses a row whose link was added again meanwhile', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      final deleted = await delete(added.id);
+      await repository.addConfigs(_vless);
+
+      final failure = failureOf(await repository.restoreServer(deleted));
+
+      expect(failure, isA<ServerAlreadyInGroup>());
+      expect((failure as ServerAlreadyInGroup).name, 'One');
+      expect(await db.select(db.servers).get(), hasLength(1));
+    });
+
+    test('refuses a row whose group is gone', () async {
+      final providerId = await insertSubscriptionProvider();
+      final added =
+          (await repository.addConfigs(_vless, providerId: providerId)).added;
+      final deleted = await delete(added.single.id);
+      await repository.deleteProvider(providerId);
+
+      final failure = failureOf(await repository.restoreServer(deleted));
+
+      expect(failure, isA<ServerGroupMissing>());
+      expect((failure as ServerGroupMissing).name, 'One');
+      expect(await db.select(db.servers).get(), isEmpty);
+    });
+  });
+
+  group('deleting while connected', () {
+    test('refuses the server the tunnel runs through', () async {
+      final added = (await repository.addConfigs('$_vless\n$_trojan')).added;
+      active.started(SelectedServer(added.first.id));
+
+      final failure = failureOf(await repository.deleteServer(added.first.id));
+
+      expect(failure, isA<ServerIsConnected>());
+      expect((failure as ServerIsConnected).name, added.first.name);
+      expect(await db.select(db.servers).get(), hasLength(2));
+    });
+
+    test('leaves the other servers in the group deletable', () async {
+      final added = (await repository.addConfigs('$_vless\n$_trojan')).added;
+      active.started(SelectedServer(added.first.id));
+
+      expect(
+        await repository.deleteServer(added.last.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+
+    /// A balancer hands the whole group to the engine, so no member of it is
+    /// idle while the tunnel is up.
+    test('refuses every server of a connected balancer', () async {
+      final added = (await repository.addConfigs('$_vless\n$_trojan')).added;
+      active.started(SelectedBalancer(added.first.providerId));
+
+      for (final server in added) {
+        expect(
+          failureOf(await repository.deleteServer(server.id)),
+          isA<ServerIsConnected>(),
+        );
+      }
+      expect(await db.select(db.servers).get(), hasLength(2));
+    });
+
+    test('refuses the group holding the connected server', () async {
+      final providerId = await insertSubscriptionProvider();
+      final added =
+          (await repository.addConfigs(_vless, providerId: providerId)).added;
+      active.started(SelectedServer(added.single.id));
+
+      final failure = failureOf(await repository.deleteProvider(providerId));
+
+      expect(failure, isA<ProviderIsConnected>());
+      expect((failure as ProviderIsConnected).name, 'Remote');
+      expect(await db.select(db.providers).get(), hasLength(2));
+      expect(await db.select(db.servers).get(), hasLength(1));
+    });
+
+    test('refuses the group a connected balancer runs over', () async {
+      final providerId = await insertSubscriptionProvider();
+      await repository.addConfigs(_vless, providerId: providerId);
+      active.started(SelectedBalancer(providerId));
+
+      expect(
+        failureOf(await repository.deleteProvider(providerId)),
+        isA<ProviderIsConnected>(),
+      );
+    });
+
+    test('leaves a group holding no connected server deletable', () async {
+      final providerId = await insertSubscriptionProvider();
+      await repository.addConfigs(_vless, providerId: providerId);
+      final elsewhere = (await repository.addConfigs(_trojan)).added.single;
+      active.started(SelectedServer(elsewhere.id));
+
+      expect(
+        await repository.deleteProvider(providerId),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+
+    test('permits both once the tunnel is down', () async {
+      final providerId = await insertSubscriptionProvider();
+      final added =
+          (await repository.addConfigs(
+            '$_vless\n$_trojan',
+            providerId: providerId,
+          )).added;
+      active.started(SelectedBalancer(providerId));
+
+      active.ended();
+
+      expect(
+        await repository.deleteServer(added.first.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(
+        await repository.deleteProvider(providerId),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(await db.select(db.servers).get(), isEmpty);
     });
   });
 
   group('server state', () {
-    test('toggles the favourite flag', () async {
-      final added = (await repository.addConfigs(_vless)).added.single;
-
-      await repository.setFavorite(added.id, favorite: true);
-
-      final stored =
-          await (db.select(db.servers)
-            ..where((s) => s.id.equals(added.id))).getSingle();
-      expect(stored.favorite, isTrue);
-    });
-
     test('stores a latency for a live server', () async {
       final added = (await repository.addConfigs(_vless)).added.single;
 
@@ -217,6 +495,177 @@ void main() {
       final groups = await repository.watchProviders().first;
 
       expect(groups.first.provider.name, 'Pinned');
+    });
+  });
+
+  group('one row per link in a group', () {
+    test('sqlite refuses a second row carrying the same link', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+
+      await expectLater(
+        db
+            .into(db.servers)
+            .insert(
+              ServersCompanion.insert(
+                providerId: added.providerId,
+                rawLink: _vless,
+                protocol: ServerProtocol.vless,
+                name: 'One again',
+                host: 'one.example.com',
+                port: 443,
+                addedAt: DateTime.utc(2026),
+              ),
+            ),
+        throwsA(isA<SqliteException>()),
+      );
+    });
+
+    test('the same link under another group is untouched', () async {
+      await repository.addConfigs(_vless);
+      final elsewhere = await insertSubscriptionProvider();
+
+      final result = await repository.addConfigs(_vless, providerId: elsewhere);
+
+      expect(result.added, hasLength(1));
+      expect(await db.select(db.servers).get(), hasLength(2));
+    });
+  });
+
+  group('a store that refuses a write', () {
+    late List<String> console;
+    late DebugPrintCallback restore;
+
+    setUp(() {
+      console = <String>[];
+      restore = debugPrint;
+      debugPrint = (message, {wrapWidth}) => console.add(message ?? '');
+    });
+
+    tearDown(() => debugPrint = restore);
+
+    test('hands the caller a typed failure rather than throwing', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      await db.customStatement('DROP TABLE servers');
+
+      expect(
+        failureOf(await repository.deleteServer(added.id)),
+        isA<StoreUnavailable>(),
+      );
+      expect(
+        failureOf(await repository.renameServer(added.id, 'Renamed')),
+        isA<StoreUnavailable>(),
+      );
+      expect(
+        failureOf(
+          await repository.savePings([
+            ServerPing(serverId: added.id, alive: true, delayMs: 12),
+          ]),
+        ),
+        isA<StoreUnavailable>(),
+      );
+    });
+
+    /// A failed insert stringifies with the values bound to it, and for this
+    /// table one of them is the config link.
+    test('keeps the config link out of the failure and the console', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      final deleted = await delete(added.id);
+      await db
+          .into(db.servers)
+          .insert(
+            ServersCompanion.insert(
+              id: Value(deleted.id),
+              providerId: deleted.providerId,
+              rawLink: _trojan,
+              protocol: ServerProtocol.trojan,
+              name: 'Two',
+              host: 'two.example.com',
+              port: 443,
+              addedAt: DateTime.utc(2026),
+            ),
+          );
+
+      final failure = failureOf(await repository.restoreServer(deleted));
+      final printed = console.join('\n');
+
+      expect(failure, isA<StoreUnavailable>());
+      expect('$failure', isNot(contains(_vless)));
+      expect(printed, isNot(contains(_vless)));
+      expect(printed, isNot(contains('parameters')));
+      expect(printed, isNot(contains('INSERT')));
+      expect(printed, contains('SqliteException('));
+    });
+
+    test('names the entries a refused batch did not store', () async {
+      await db.customStatement('DROP TABLE servers');
+
+      final result = await repository.addConfigs('$_vless\n$_trojan\nnonsense');
+
+      expect(result.added, isEmpty);
+      expect(result.unstored.map((u) => u.name), ['One', 'Two']);
+      expect(
+        result.unstored.every((u) => u.failure is StoreUnwritable),
+        isTrue,
+      );
+      expect(result.rejected, hasLength(1));
+      expect(console.join('\n'), isNot(contains(_vless)));
+    });
+
+    test('raises the typed failure out of a one-shot read', () async {
+      await db.customStatement('DROP TABLE servers');
+
+      await expectLater(
+        repository.loadProviders(),
+        throwsA(isA<StoreUnreadable>()),
+      );
+      expect(console.join('\n'), isNot(contains('SELECT')));
+    });
+  });
+
+  group('a store the stream cannot read', () {
+    late DebugPrintCallback console;
+
+    setUp(() {
+      console = debugPrint;
+      debugPrint = (message, {wrapWidth}) {};
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    });
+
+    tearDown(() {
+      debugPrint = console;
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = false;
+    });
+
+    Future<Object?> errorFrom(Stream<Object?> stream) =>
+        stream.first.then<Object?>((_) => null, onError: (Object e) => e);
+
+    test('reports a broken query as an unreadable store', () async {
+      await db.customStatement('DROP TABLE servers');
+
+      expect(
+        await errorFrom(repository.watchProviders()),
+        isA<StoreUnreadable>(),
+      );
+    });
+
+    test('keeps the sql and the table names out of the failure', () async {
+      await db.customStatement('DROP TABLE servers');
+
+      final error = await errorFrom(repository.watchProviders());
+
+      expect('$error', isNot(contains('servers')));
+      expect('$error', isNot(contains('SELECT')));
+    });
+
+    test('reports a keychain that never answered as such', () async {
+      final locked = AppDatabase(
+        LazyDatabase(() async => throw const DatabaseKeyUnavailable()),
+      );
+
+      expect(
+        await errorFrom(ConfigRepository(locked, active).watchProviders()),
+        isA<StoreKeyUnavailable>(),
+      );
     });
   });
 }

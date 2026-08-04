@@ -1,18 +1,38 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// A plain SQLite build makes `PRAGMA key` a silent no-op, so losing the
 /// sqlite3mc setting in pubspec.yaml would disable encryption undetectably.
 void main() {
-  test('sqlite3 is built with encryption support', () {
-    final db = sqlite3.openInMemory();
-    addTearDown(db.close);
+  group('the linked sqlite3', () {
+    test('carries the multiple-ciphers extension', () {
+      final db = sqlite3.openInMemory();
+      addTearDown(db.close);
 
-    final version = db.select('SELECT sqlite3mc_version() AS v').single['v'];
-    expect(version, isA<String>());
-    expect(version as String, isNotEmpty);
+      final version = db.select('SELECT sqlite3mc_version() AS v').single['v'];
+      expect(version, isA<String>());
+      expect(version as String, isNotEmpty);
+    });
+
+    test('names its cipher scheme through the pragma the setup reads', () {
+      final db = sqlite3.openInMemory();
+      addTearDown(db.close);
+
+      expect(() => requireCipher(db), returnsNormally);
+      expect(db.select('PRAGMA cipher').rows.single.single, isNotEmpty);
+    });
+
+    test('answers a pragma it does not know with no rows at all', () {
+      final db = sqlite3.openInMemory();
+      addTearDown(db.close);
+
+      expect(db.select('PRAGMA glitch_absent_pragma').rows, isEmpty);
+    });
   });
 
   test('a keyed database cannot be read without the key', () {
@@ -52,6 +72,36 @@ void main() {
       reopened.select('SELECT link FROM secrets').single['link'],
       'vless://secret',
     );
+  });
+
+  test('the setup the app opens with leaves no link in the file', () async {
+    final dir = Directory.systemTemp.createTempSync('glitch_db_setup');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}${Platform.pathSeparator}glitch.db');
+    const link = 'vless://11111111-2222-3333-4444-555555555555@example.com:443';
+
+    final db = AppDatabase(
+      NativeDatabase(file, setup: encryptedDatabaseSetup('test-key')),
+    );
+    final provider = await db.select(db.providers).getSingle();
+    await db
+        .into(db.servers)
+        .insert(
+          ServersCompanion.insert(
+            providerId: provider.id,
+            rawLink: link,
+            protocol: ServerProtocol.vless,
+            name: 'Node',
+            host: 'example.com',
+            port: 443,
+            addedAt: DateTime.utc(2026, 8, 2),
+          ),
+        );
+    await db.close();
+
+    final bytes = file.readAsBytesSync();
+    expect(_containsSublist(bytes, link.codeUnits), isFalse);
+    expect(_containsSublist(bytes, 'SQLite format 3'.codeUnits), isFalse);
   });
 }
 

@@ -1,21 +1,60 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../core/result.dart';
+import '../core/theme/theme_variant.dart';
 import 'db/app_database.dart';
+import 'repositories/active_connection.dart';
 import 'repositories/config_repository.dart';
+import 'repositories/settings_repository.dart';
+import 'vpn/vpn_service.dart';
 
 part 'data_providers.g.dart';
 
 @Riverpod(keepAlive: true)
 AppDatabase appDatabase(Ref ref) {
   final database = AppDatabase(openEncryptedDatabase());
-  ref.onDispose(database.close);
+  // Closing a database whose open failed replays the open error, and a retry
+  // disposes exactly that database.
+  ref.onDispose(() => database.close().catchError((_) {}));
   return database;
 }
 
 @Riverpod(keepAlive: true)
-ConfigRepository configRepository(Ref ref) =>
-    ConfigRepository(ref.watch(appDatabaseProvider));
+VpnService vpnService(Ref ref) => VpnService();
+
+/// Nothing the service offers works before this lands, and a native library
+/// that will not load is a permanent failure the user has to be told about, so
+/// the result is watched rather than started and forgotten.
+@Riverpod(keepAlive: true)
+Future<Result<void, ConnectFailure>> vpnInitialization(Ref ref) =>
+    ref.watch(vpnServiceProvider).initialize();
+
+@Riverpod(keepAlive: true)
+ActiveConnection activeConnection(Ref ref) =>
+    ActiveConnection(ref.watch(vpnServiceProvider));
+
+@Riverpod(keepAlive: true)
+ConfigRepository configRepository(Ref ref) => ConfigRepository(
+  ref.watch(appDatabaseProvider),
+  ref.watch(activeConnectionProvider),
+);
+
+@Riverpod(keepAlive: true)
+SettingsRepository settingsRepository(Ref ref) =>
+    SettingsRepository(ref.watch(appDatabaseProvider));
 
 @riverpod
 Stream<List<ProviderWithServers>> configGroups(Ref ref) =>
     ref.watch(configRepositoryProvider).watchProviders();
+
+@Riverpod(keepAlive: true)
+Stream<AppPreferences> preferences(Ref ref) =>
+    ref.watch(settingsRepositoryProvider).watch();
+
+@Riverpod(keepAlive: true)
+ThemeVariant themeVariant(Ref ref) =>
+    ref.watch(preferencesProvider).value?.themeVariant ?? ThemeVariant.dark;
+
+@Riverpod(keepAlive: true)
+double interfaceScale(Ref ref) =>
+    ref.watch(preferencesProvider).value?.interfaceScale ?? 1;

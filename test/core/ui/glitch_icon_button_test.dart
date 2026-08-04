@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/glitch_icon_button.dart';
+
+import '../../support/pump_screen.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  const icons = AppIcons();
+  final colors = GlitchColors.of(ThemeVariant.dark);
+
+  Future<void> pump(WidgetTester tester, {bool bordered = true}) => pumpScreen(
+    tester,
+    Center(
+      child: GlitchIconButton(
+        icon: icons.refresh,
+        bordered: bordered,
+        onPressed: () {},
+      ),
+    ),
+    size: const Size(393, 200),
+  );
+
+  BoxDecoration? decoration(WidgetTester tester) =>
+      tester
+              .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+              .decoration
+          as BoxDecoration?;
+
+  InkWell ink(WidgetTester tester) =>
+      tester.widget<InkWell>(find.byType(InkWell));
+
+  testWidgets('the bordered button climbs the surface ladder', (tester) async {
+    await pump(tester);
+    expect(decoration(tester)!.color, colors.surface2);
+    expect(decoration(tester)!.border!.top.color, colors.border);
+
+    await hoverOver(tester, find.byType(GlitchIconButton));
+    expect(decoration(tester)!.color, colors.surface3);
+
+    final press = await tester.startGesture(
+      tester.getCenter(find.byType(GlitchIconButton)),
+    );
+    await tester.pumpAndSettle();
+    expect(decoration(tester)!.color, colors.border);
+    expect(decoration(tester)!.border!.top.color, colors.mutedFg);
+
+    await press.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the bordered button paints its states instead of tinting them', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(
+      ink(tester).overlayColor?.resolve(const {WidgetState.hovered}),
+      Colors.transparent,
+    );
+    expect(
+      ink(tester).overlayColor?.resolve(const {WidgetState.pressed}),
+      Colors.transparent,
+    );
+  });
+
+  testWidgets('the unbordered button keeps the ripple and paints no fill', (
+    tester,
+  ) async {
+    await pump(tester, bordered: false);
+
+    expect(decoration(tester), isNull);
+    expect(ink(tester).overlayColor, isNull);
+  });
+}

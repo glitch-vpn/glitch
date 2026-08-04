@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/theme/glitch_tokens.dart';
+import '../core/ui/connect_button.dart';
+import '../data/data_providers.dart';
+import '../features/home/application/home_notifier.dart';
+import '../features/home/presentation/home_screen.dart';
+import '../i18n/translations.g.dart';
+import 'shell/connect_action_button.dart';
+import 'shell/glitch_shell.dart';
+import 'shell/shell_controller.dart';
+import 'shell/shell_destination.dart';
+
+class HomeShell extends ConsumerWidget {
+  const HomeShell({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shell = ref.watch(shellControllerProvider);
+    final controller = ref.read(shellControllerProvider.notifier);
+    final home = ref.watch(homeControllerProvider);
+    final phase = ref.watch(connectionPhaseProvider);
+
+    ref.listen(vpnInitializationProvider, (_, next) {
+      final result = next.value;
+      if (result != null) connectFailureReporter(context)(result);
+    });
+
+    final action = switch (phase) {
+      ConnectionPhase.connected => ConnectAction.disconnect,
+      ConnectionPhase.connecting => ConnectAction.connecting,
+      ConnectionPhase.disconnecting => ConnectAction.disconnecting,
+      ConnectionPhase.disconnected || ConnectionPhase.error =>
+        home.selection == null ? null : ConnectAction.connect,
+    };
+
+    return GlitchShell(
+      selected: shell.destination,
+      onSelected: controller.select,
+      railExpanded: shell.railExpanded,
+      onToggleRail: controller.toggleRail,
+      onToggleTheme: () async {
+        final report = repositoryFailureReporter(context);
+        report(await controller.toggleTheme());
+      },
+      connectAction: action,
+      // Branching on the drawn action rather than on a freshly read phase is
+      // what keeps a tap on the stop glyph from reaching `connect()`, which the
+      // core answers by tearing the tunnel down and bringing a new one up.
+      onConnectPressed: switch (action) {
+        ConnectAction.connect => () async {
+          final report = connectFailureReporter(context);
+          report(await ref.read(homeControllerProvider.notifier).connect());
+        },
+        ConnectAction.disconnect =>
+          () => ref.read(homeControllerProvider.notifier).disconnect(),
+        ConnectAction.connecting || ConnectAction.disconnecting || null => null,
+      },
+      onAdd: () => showAddConfig(context, ref),
+      onScanQr: () => showAddConfig(context, ref),
+      body: switch (shell.destination) {
+        ShellDestination.home => const HomeScreen(),
+        ShellDestination.info || ShellDestination.settings => _DestinationBody(
+          destination: shell.destination,
+        ),
+      },
+    );
+  }
+}
+
+class _DestinationBody extends StatelessWidget {
+  const _DestinationBody({required this.destination});
+
+  final ShellDestination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Center(
+      child: Text(
+        destination.label(context.t),
+        style: tokens.typography.header2.copyWith(color: tokens.colors.mutedFg),
+      ),
+    );
+  }
+}

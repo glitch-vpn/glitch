@@ -23,8 +23,13 @@ definitions are in `CLAUDE.md` §7 — read it first; do not re-derive them.
 ## Non-negotiable rules
 
 **Tokens only.** No `Color(0xFF…)`, no bare numbers for radius, spacing, icon size or font
-size. Read `context.tokens.*`. If a value in Figma has no matching token, that is a design
-system gap: add the token to `lib/core/theme/`, do not inline the literal.
+size. Read `context.tokens.*`. If a value in Figma has no matching token, name it as a
+`static const` on the widget that owns it; promote it to a token in `lib/core/theme/` once a
+second widget needs the same number. Never inline the literal.
+
+`brand-*` and `accent-*` are not interchangeable, and choosing between them is not yours to
+do — take the binding from the component. They are identical in `DarkTheme`, so verify in a
+light palette. If the mock's choice looks wrong, report it and ask; do not substitute.
 
 **`brand-*` vs `accent-*`.** `brand-*` is theme-invariant and belongs to the logo, the
 aberration effects and the mascot. `accent-*` adapts per theme and belongs to anything that

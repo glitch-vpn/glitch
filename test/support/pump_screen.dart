@@ -1,0 +1,189 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/l10n/plural_resolvers.dart';
+import 'package:glitch_vpn/core/theme/glitch_theme.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+const compactSize = Size(390, 844);
+const mediumSize = Size(800, 900);
+const expandedSize = Size(1200, 852);
+
+const goldenSizes = <String, Size>{
+  'compact': compactSize,
+  'medium': mediumSize,
+  'expanded': expandedSize,
+};
+
+const goldenVariants = <String, ThemeVariant>{
+  'dark': ThemeVariant.dark,
+  'light': ThemeVariant.lightNeutral,
+};
+
+/// `flutter test` loads no fonts at all — not the ones declared in pubspec and
+/// not the icon fonts Flutter itself bundles. Without this, text renders as
+/// boxes and every golden silently compares nothing meaningful.
+///
+/// Driven by FontManifest.json rather than a hand-written list so icon fonts
+/// pulled in by packages are covered too.
+Future<void> loadAppFonts() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final manifest =
+      jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+
+  for (final family in manifest.cast<Map<String, dynamic>>()) {
+    final loader = FontLoader(family['family'] as String);
+    for (final font in (family['fonts'] as List).cast<Map<String, dynamic>>()) {
+      loader.addFont(rootBundle.load(font['asset'] as String));
+    }
+    await loader.load();
+  }
+}
+
+const frameKey = Key('frame');
+
+Widget framed(Widget child) => Builder(
+  builder:
+      (context) => ColoredBox(
+        key: frameKey,
+        color: context.tokens.colors.bg,
+        child: child,
+      ),
+);
+
+BoxDecoration decorationOf(WidgetTester tester, Type type) =>
+    tester
+            .widget<AnimatedContainer>(
+              find
+                  .descendant(
+                    of: find.byType(type),
+                    matching: find.byType(AnimatedContainer),
+                  )
+                  .first,
+            )
+            .decoration!
+        as BoxDecoration;
+
+Future<TestGesture> hoverOver(WidgetTester tester, Finder finder) async {
+  final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await gesture.addPointer(location: Offset.zero);
+  addTearDown(gesture.removePointer);
+  await gesture.moveTo(tester.getCenter(finder));
+  await tester.pumpAndSettle();
+  return gesture;
+}
+
+/// Advances a screen pumped with live tickers. Riverpod schedules a widget's
+/// rebuild on a ticker, so an async provider needs frames rather than a
+/// `pumpAndSettle` the mascot and the sheet would never let finish.
+Future<void> pumpFrames(WidgetTester tester, {int frames = 8}) async {
+  for (var frame = 0; frame < frames; frame++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> pumpScreen(
+  WidgetTester tester,
+  Widget child, {
+  Size size = compactSize,
+  ThemeVariant variant = ThemeVariant.dark,
+  double scale = 1,
+  AppLocale locale = AppLocale.en,
+  List<Override> overrides = const [],
+
+  /// False for screens holding an indefinite animation such as a progress
+  /// spinner, which never lets `pumpAndSettle` finish.
+  bool settle = true,
+
+  /// True for a test that drives an interaction and needs the implicit
+  /// animation behind it to land: muted tickers freeze it where it started.
+  bool tickersEnabled = false,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  // Every locale but the base one is a deferred library, so the switch only
+  // lands if it is given a real event loop to load on.
+  await tester.runAsync(() async {
+    await applyPluralResolvers();
+    await LocaleSettings.setLocale(locale);
+  });
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: TranslationProvider(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: glitchTheme(variant, scale: scale),
+          locale: locale.flutterLocale,
+          // Widgets that run a ticker of their own — the glitch animator above
+          // all — would leave `pumpAndSettle` waiting forever and would capture
+          // a different frame on every run. Muting them is what a route does
+          // when it goes offscreen, so nothing here has to know it is a test.
+          home: TickerMode(enabled: tickersEnabled, child: child),
+        ),
+      ),
+    ),
+  );
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await _precacheImages(tester, settle: settle);
+}
+
+/// Widget tests never finish decoding an [Image] on their own, so anything
+/// backed by an asset golden-renders as its error placeholder without this.
+///
+/// Resolved through the provider rather than `precacheImage`, which keeps a
+/// reference to the element that requested it and asserts once the tree has
+/// rebuilt underneath it.
+Future<void> _precacheImages(
+  WidgetTester tester, {
+  required bool settle,
+}) async {
+  final providers =
+      find
+          .byType(Image)
+          .evaluate()
+          .map((element) => (element.widget as Image).image)
+          .toList();
+  if (providers.isEmpty) return;
+
+  await tester.runAsync(() async {
+    for (final provider in providers) {
+      final decoded = Completer<void>();
+      final stream = provider.resolve(ImageConfiguration.empty);
+      late final ImageStreamListener listener;
+      void finish() {
+        if (!decoded.isCompleted) decoded.complete();
+        stream.removeListener(listener);
+      }
+
+      listener = ImageStreamListener(
+        (_, _) => finish(),
+        onError: (_, _) => finish(),
+      );
+      stream.addListener(listener);
+      await decoded.future;
+    }
+  });
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+}

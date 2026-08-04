@@ -1,13 +1,115 @@
 {
+  "navigation": {
+    "home": "Start",
+    "info": "Info",
+    "settings": "Optionen"
+  },
+  "connect": {
+    "connect": "VERBINDEN",
+    "disconnect": "TRENNEN",
+    "error": "FEHLER"
+  },
+  "connectFailure": {
+    "nothingSelected": "Nichts zum Verbinden",
+    "noEngineCarriesGroup": "Keine einzelne Engine trägt $protocols zusammen — dieser Build enthält nur $engines",
+    "permissionDenied": "Die VPN-Berechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden",
+    "notificationPermissionDenied": "Die Benachrichtigungsberechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden",
+    "tunnelSetupFailed": "Die Tunnel-Schnittstelle konnte nicht erstellt werden",
+    "engineStartFailed": "Die Engine $engine ist nicht gestartet",
+    "coreUnavailable": "Der VPN-Kern konnte nicht geladen werden",
+    "configsUnreadable": "Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet",
+    "selectionNotSaved": "Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren"
+  },
+  "connectionInfo": {
+    "provider": "Anbieter",
+    "serverName": "Servername",
+    "country": "Land",
+    "protocol": "Protokoll",
+    "ipv4": "IPv4:",
+    "ipv6": "IPv6:",
+    "address": {
+      "pending": "Noch nicht gemeldet",
+      "unsupported": "Auf dieser Engine nicht verfügbar",
+      "disabled": "Für diese Sitzung deaktiviert",
+      "failed": "Konnte nicht ermittelt werden"
+    },
+    "downloaded": "Heruntergeladen",
+    "uploaded": "Hochgeladen",
+    "duration": "Dauer",
+    "notSelected": "Kein Server ausgewählt",
+    "live": {
+      "balancing": "Verteilt auf $count Server"
+    },
+    "state": {
+      "connected": "Verbunden",
+      "connecting": "Verbinde",
+      "disconnecting": "Trenne",
+      "disconnected": "Getrennt",
+      "error": "Fehler"
+    }
+  },
+  "home": {
+    "balancer": "Balancer",
+    "updated": "Aktualisiert: $date",
+    "noServers": "Keine gespeicherten Server",
+    "addConfiguration": "Konfiguration hinzufügen",
+    "delete": "Löschen",
+    "rename": "Umbenennen",
+    "deleteServer": {
+      "title": "Server wird gelöscht",
+      "countdown": {
+        "one": "Server $name wird in $n Sekunde gelöscht",
+        "other": "Server $name wird in $n Sekunden gelöscht"
+      },
+      "undo": "Rückgängig"
+    }
+  },
+  "addConfig": {
+    "title": "Konfiguration hinzufügen",
+    "subtitle": "Eine VPN-Serverkonfiguration oder ein Abonnement:",
+    "hint": "Unterstützte Links und ihre Formate stehen in der Dokumentation",
+    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\noder eine AmneziaWG-INI\n\n[Interface]\n...",
+    "submit": "Hinzufügen",
+    "qrPrompt": "Richte die Kamera auf einen QR-Code",
+    "added": "$count hinzugefügt",
+    "duplicates": "$count bereits in der Gruppe",
+    "rejected": "$count konnten nicht gelesen werden",
+    "unstored": "$count konnten nicht gespeichert werden"
+  },
   "configImport": {
     "unsupportedScheme": "Schema \"$scheme\" wird nicht unterstützt",
     "notAConfigLink": "Das ist kein Konfigurationslink",
     "malformedLink": "Der Link konnte nicht gelesen werden",
     "missingEndpoint": "Der Link enthält keine Serveradresse"
   },
+  "storeFailure": {
+    "title": "Gespeicherte Server konnten nicht geladen werden",
+    "keyUnavailable": "Der Schlüsselbund des Systems hat nicht geantwortet, daher blieb die verschlüsselte Datenbank gesperrt.",
+    "unreadable": "Die lokale Datenbank konnte nicht geöffnet werden.",
+    "notSaved": "Die lokale Datenbank konnte nicht beschrieben werden, daher wurde diese Änderung nicht gespeichert.",
+    "retry": "Erneut versuchen"
+  },
   "providerGroup": {
     "permanent": "„$name“ kann nicht gelöscht werden",
     "nameEmpty": "Der Name darf nicht leer sein",
-    "missing": "Diese Gruppe existiert nicht mehr"
+    "missing": "Diese Gruppe existiert nicht mehr",
+    "serverNameEmpty": "Name darf nicht leer sein",
+    "serverMissing": "Diesen Server gibt es nicht mehr",
+    "serverManaged": "Server in „$name“ werden bei jeder Aktualisierung überschrieben",
+    "serverConnected": "Sie sind über „$name“ verbunden — trennen Sie die Verbindung, um ihn zu löschen",
+    "groupConnected": "Sie sind über einen Server in „$name“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen",
+    "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr",
+    "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe"
+  },
+  "balancer": {
+    "title": "Balancer-Strategie",
+    "default": "Standard",
+    "leastping": "Geringste Latenz",
+    "random": "Zufällig",
+    "roundrobin": "Reihum",
+    "urlTest": "URL-Test",
+    "fallback": "Fallback",
+    "loadBalance": "Lastverteilung",
+    "loadBalanceHash": "Lastverteilung (Hash)"
   }
 }

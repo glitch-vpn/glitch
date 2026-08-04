@@ -1,0 +1,510 @@
+import 'dart:async';
+
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../core/result.dart';
+import '../../../core/ui/connect_button.dart';
+import '../../../core/ui/provider_card.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/repositories/active_connection.dart';
+import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/server_selection.dart';
+import '../../../data/repositories/store_failure.dart';
+import '../../../data/sources/link_parser.dart';
+import '../../../data/sources/parse_failure.dart';
+import '../../../data/sources/parsed_server.dart';
+import '../../../data/vpn/vpn_service.dart';
+
+part 'home_notifier.g.dart';
+
+@Riverpod(keepAlive: true)
+Stream<VpnStatusUpdate> vpnStatus(Ref ref) =>
+    ref.watch(vpnServiceProvider).onStatusChanged;
+
+@Riverpod(keepAlive: true)
+Stream<VpnStats> vpnStats(Ref ref) =>
+    ref.watch(vpnServiceProvider).onStatsChanged;
+
+@Riverpod(keepAlive: true)
+Future<Set<VpnEngine>> availableEngines(Ref ref) =>
+    ref.watch(vpnServiceProvider).availableEngines();
+
+/// The core pushes the live pool as an event — on every balancer re-pick, and
+/// again when `initialize()` re-registers the status port — and reports nothing
+/// once a session ends, so the status stream is what clears the last report.
+@Riverpod(keepAlive: true)
+class ReportedSelectionController extends _$ReportedSelectionController {
+  @override
+  VpnServerSelection? build() {
+    final service = ref.watch(vpnServiceProvider);
+
+    final selections = service.onServerSelectionChanged.listen(
+      (report) => state = report,
+    );
+    final statuses = service.onStatusChanged.listen((update) {
+      if (update.status != VpnStatus.connected) state = null;
+    });
+    ref.onDispose(selections.cancel);
+    ref.onDispose(statuses.cancel);
+
+    return service.serverSelection;
+  }
+}
+
+/// Which node the tunnel is on, which is not always the one it was started
+/// from: a balancer moves its pick during a session, and a reconnect onto a new
+/// selection lands before the app is told.
+@riverpod
+LiveConnection? liveConnection(Ref ref) {
+  if (ref.watch(connectionPhaseProvider) != ConnectionPhase.connected) {
+    return null;
+  }
+
+  return resolveLiveConnection(
+    ref.watch(reportedSelectionControllerProvider),
+    ref.watch(configGroupsProvider).value ?? const [],
+  );
+}
+
+/// The core reports the exit addresses only while a session is up and goes
+/// silent when one ends, so the status stream is what clears the last report.
+@Riverpod(keepAlive: true)
+class ExternalAddressesController extends _$ExternalAddressesController {
+  @override
+  ExternalAddresses build() {
+    final service = ref.watch(vpnServiceProvider);
+
+    final addresses = service.onExternalIpChanged.listen(
+      (report) => state = ExternalAddresses.from(report),
+    );
+    final statuses = service.onStatusChanged.listen((update) {
+      if (update.status != VpnStatus.connected) {
+        state = ExternalAddresses.pending;
+      }
+    });
+    ref.onDispose(addresses.cancel);
+    ref.onDispose(statuses.cancel);
+
+    final reported = service.externalIp;
+    return reported == null
+        ? ExternalAddresses.pending
+        : ExternalAddresses.from(reported);
+  }
+}
+
+@riverpod
+ConnectionPhase connectionPhase(Ref ref) {
+  final status = ref.watch(vpnStatusProvider).value?.status;
+  return switch (status) {
+    VpnStatus.connected => ConnectionPhase.connected,
+    VpnStatus.connecting => ConnectionPhase.connecting,
+    VpnStatus.disconnecting => ConnectionPhase.disconnecting,
+    VpnStatus.error => ConnectionPhase.error,
+    VpnStatus.disconnected || null => ConnectionPhase.disconnected,
+  };
+}
+
+/// [rejected] is what could not be parsed and [unstored] what parsed and the
+/// store then refused — the first is the user's paste, the second is not, and
+/// only one of them is worth re-reading.
+class AddConfigOutcome {
+  const AddConfigOutcome({
+    required this.added,
+    required this.duplicates,
+    required this.rejected,
+    required this.unstored,
+  });
+
+  final int added;
+  final int duplicates;
+  final List<ParseFailure> rejected;
+  final List<UnstoredServer> unstored;
+
+  bool get isEmpty =>
+      added == 0 && duplicates == 0 && rejected.isEmpty && unstored.isEmpty;
+}
+
+class HomeState {
+  const HomeState({
+    this.expandedProviders = const {},
+    this.layouts = const {},
+    this.selection,
+    this.pinging = const {},
+  });
+
+  final Set<int> expandedProviders;
+  final Map<int, ServerListLayout> layouts;
+  final ServerSelection? selection;
+  final Set<int> pinging;
+
+  int? get selectedServerId => switch (selection) {
+    SelectedServer(:final serverId) => serverId,
+    SelectedBalancer() || null => null,
+  };
+
+  int? get selectedBalancerProviderId => switch (selection) {
+    SelectedBalancer(:final providerId) => providerId,
+    SelectedServer() || null => null,
+  };
+
+  bool isExpanded(int providerId) => expandedProviders.contains(providerId);
+
+  ServerListLayout layoutOf(int providerId) =>
+      layouts[providerId] ?? ServerListLayout.rows;
+
+  HomeState copyWith({
+    Set<int>? expandedProviders,
+    Map<int, ServerListLayout>? layouts,
+    Set<int>? pinging,
+  }) => HomeState(
+    expandedProviders: expandedProviders ?? this.expandedProviders,
+    layouts: layouts ?? this.layouts,
+    selection: selection,
+    pinging: pinging ?? this.pinging,
+  );
+
+  HomeState withSelection(ServerSelection? selection) => HomeState(
+    expandedProviders: expandedProviders,
+    layouts: layouts,
+    selection: selection,
+    pinging: pinging,
+  );
+}
+
+/// The connect button lives in the shell, so every destination acts through
+/// this notifier; an autoDispose lifetime would hand it a disposed ref halfway
+/// through a connect.
+@Riverpod(keepAlive: true)
+class HomeController extends _$HomeController {
+  @override
+  HomeState build() {
+    final statuses = ref
+        .watch(vpnServiceProvider)
+        .onStatusChanged
+        .listen(_releaseOnDrop);
+    ref.onDispose(statuses.cancel);
+    unawaited(_restoreSelection());
+    return const HomeState();
+  }
+
+  /// A tunnel that dies on its own carries nothing any more, so the guard over
+  /// its servers has to lift without the user asking for anything.
+  void _releaseOnDrop(VpnStatusUpdate update) {
+    switch (update.status) {
+      case VpnStatus.disconnected || VpnStatus.error:
+        ref.read(activeConnectionProvider).dropped();
+      case VpnStatus.connecting ||
+          VpnStatus.connected ||
+          VpnStatus.disconnecting:
+        break;
+    }
+  }
+
+  void toggleExpanded(int providerId) {
+    final expanded = {...state.expandedProviders};
+    if (!expanded.remove(providerId)) expanded.add(providerId);
+    state = state.copyWith(expandedProviders: expanded);
+  }
+
+  void toggleLayout(int providerId) {
+    final layouts = {...state.layouts};
+    layouts[providerId] =
+        state.layoutOf(providerId) == ServerListLayout.rows
+            ? ServerListLayout.grid
+            : ServerListLayout.rows;
+    state = state.copyWith(layouts: layouts);
+  }
+
+  Future<Result<void, ConnectFailure>> selectServer(int serverId) =>
+      _choose(SelectedServer(serverId));
+
+  Future<Result<void, ConnectFailure>> selectBalancer(int providerId) =>
+      _choose(SelectedBalancer(providerId));
+
+  /// The selection is what the tunnel runs on, so picking another node while
+  /// one is up moves the tunnel onto it. Leaving it to the next connect would
+  /// keep traffic on a node the user has just navigated away from.
+  Future<Result<void, ConnectFailure>> _choose(
+    ServerSelection selection,
+  ) async {
+    final moves = state.selection != selection && _isLive();
+    final stored = await _select(selection);
+    if (!moves) return stored;
+
+    final moved = await _reconnect();
+    return switch (moved) {
+      Err() => moved,
+      Ok() => stored,
+    };
+  }
+
+  int _moves = 0;
+
+  /// Read off the service rather than off [connectionPhaseProvider]: that one
+  /// is fed by the status stream alone and answers `disconnected` until the
+  /// first event of the process arrives.
+  ///
+  /// A move in flight counts as live even though the service reports
+  /// `disconnected` in the middle of one: a pick landing in that window would
+  /// otherwise take the silent path and leave the tunnel on the node the move
+  /// it interrupted was carrying.
+  bool _isLive() {
+    if (_moves > 0) return true;
+    final status = ref.read(vpnServiceProvider).status.status;
+    return status == VpnStatus.connected || status == VpnStatus.connecting;
+  }
+
+  /// The core answers `connect()` with a silent return while a tunnel is up, so
+  /// the running one has to be stopped first. Its own transition lock keeps the
+  /// two calls in order, and it force-cleans from `disconnecting` itself, so
+  /// waiting for the drop here would only add a queue beside that one.
+  ///
+  /// The node to start on is read after the drop rather than captured before
+  /// it, so a pick made while the tunnel was coming down is the one the new
+  /// session carries.
+  Future<Result<void, ConnectFailure>> _reconnect() async {
+    _moves++;
+    try {
+      await ref.read(vpnServiceProvider).disconnect();
+      final selection = state.selection;
+      if (selection == null) return const Err(NothingSelected());
+      return await _startTunnel(selection);
+    } finally {
+      _moves--;
+    }
+  }
+
+  Future<AddConfigOutcome> addConfigs(String blob) async {
+    final result = await ref.read(configRepositoryProvider).addConfigs(blob);
+    return AddConfigOutcome(
+      added: result.added.length,
+      duplicates: result.duplicates,
+      rejected: result.rejected,
+      unstored: result.unstored,
+    );
+  }
+
+  Future<Result<SavedServer, RepositoryFailure>> deleteServer(
+    int serverId,
+  ) async {
+    final result = await ref
+        .read(configRepositoryProvider)
+        .deleteServer(serverId);
+    switch (result) {
+      case Ok():
+        await _dropUnreachableSelection();
+      case Err():
+        break;
+    }
+    return result;
+  }
+
+  /// Deleting a group takes its servers with it, so a selection pointing into
+  /// it survives as a row the connect button can no longer reach.
+  Future<Result<void, RepositoryFailure>> deleteProvider(int providerId) async {
+    final result = await ref
+        .read(configRepositoryProvider)
+        .deleteProvider(providerId);
+    switch (result) {
+      case Ok():
+        await _dropUnreachableSelection();
+      case Err():
+        break;
+    }
+    return result;
+  }
+
+  Future<Result<void, RepositoryFailure>> restoreServer(SavedServer server) =>
+      ref.read(configRepositoryProvider).restoreServer(server);
+
+  /// Latency is measured through the links themselves and needs no tunnel, so
+  /// this works while disconnected.
+  Future<Result<void, RepositoryFailure>> measurePings(int providerId) async {
+    final List<ProviderWithServers> groups;
+    try {
+      groups = await ref.read(configRepositoryProvider).loadProviders();
+    } on StoreFailure catch (failure) {
+      return Err(StoreUnavailable(failure));
+    }
+    final group = groups.where((g) => g.provider.id == providerId).firstOrNull;
+    if (group == null || group.servers.isEmpty) return const Ok(null);
+
+    state = state.copyWith(pinging: {...state.pinging, providerId});
+    try {
+      final results = await ref
+          .read(vpnServiceProvider)
+          .measurePings(group.servers.map((s) => s.rawLink).toList());
+
+      return await ref.read(configRepositoryProvider).savePings([
+        for (final result in results)
+          if (result.index < group.servers.length)
+            ServerPing(
+              serverId: group.servers[result.index].id,
+              alive: result.alive,
+              delayMs: result.delayMs,
+            ),
+      ]);
+    } finally {
+      state = state.copyWith(pinging: {...state.pinging}..remove(providerId));
+    }
+  }
+
+  Future<Result<void, ConnectFailure>> connect() async {
+    final selection = state.selection;
+    if (selection == null) return const Err(NothingSelected());
+
+    return _startTunnel(selection);
+  }
+
+  /// The tunnel is recorded before the core is asked rather than after: the
+  /// core answers a failed handshake through the status stream, and that
+  /// arrives while this call is still awaiting.
+  Future<Result<void, ConnectFailure>> _startTunnel(
+    ServerSelection selection,
+  ) async {
+    final active = ref.read(activeConnectionProvider)..started(selection);
+    // A throw would otherwise leave the record standing with no status event
+    // coming to clear it, and every later delete of that server is refused.
+    try {
+      final result = await _connect(selection);
+      switch (result) {
+        case Err():
+          active.ended();
+        case Ok():
+          active.settled();
+      }
+      return result;
+    } catch (_) {
+      active.ended();
+      rethrow;
+    }
+  }
+
+  Future<Result<void, ConnectFailure>> _connect(
+    ServerSelection selection,
+  ) async {
+    final List<ProviderWithServers> groups;
+    try {
+      groups = await ref.read(configRepositoryProvider).loadProviders();
+    } on StoreFailure {
+      return const Err(ConfigsUnreadable());
+    }
+    final service = ref.read(vpnServiceProvider);
+
+    switch (selection) {
+      case SelectedServer(:final serverId):
+        final saved =
+            groups
+                .expand((g) => g.servers)
+                .where((s) => s.id == serverId)
+                .firstOrNull;
+        if (saved == null) return const Err(NothingSelected());
+
+        switch (parseLink(saved.rawLink)) {
+          case LinkParsed(:final server):
+            return service.connect(servers: [server]);
+          case LinkFailed():
+            return const Err(NothingSelected());
+        }
+
+      case SelectedBalancer(:final providerId):
+        final group =
+            groups.where((g) => g.provider.id == providerId).firstOrNull;
+        if (group == null) return const Err(NothingSelected());
+
+        final servers = <ParsedServer>[];
+        for (final saved in group.servers) {
+          switch (parseLink(saved.rawLink)) {
+            case LinkParsed(:final server):
+              servers.add(server);
+            case LinkFailed():
+              break;
+          }
+        }
+        if (servers.isEmpty) return const Err(NothingSelected());
+
+        return service.connect(
+          servers: servers,
+          balancerStrategy: group.provider.balancerStrategy,
+        );
+    }
+  }
+
+  Future<void> disconnect() async {
+    await ref.read(vpnServiceProvider).disconnect();
+    ref.read(activeConnectionProvider).ended();
+  }
+
+  /// A store that will not answer leaves the selection standing: this runs
+  /// behind a delete that has already reported its own result, and the same
+  /// failure reaches the user through the server list's error arm.
+  Future<void> _dropUnreachableSelection() async {
+    final selection = state.selection;
+    if (selection == null) return;
+
+    final List<ProviderWithServers> groups;
+    try {
+      groups = await ref.read(configRepositoryProvider).loadProviders();
+    } on StoreFailure {
+      return;
+    }
+    if (!ref.mounted) return;
+    if (!_isConnectable(selection, groups)) await _select(null);
+  }
+
+  Future<Result<void, ConnectFailure>> _select(
+    ServerSelection? selection,
+  ) async {
+    state = state.withSelection(selection);
+    final stored = await ref
+        .read(settingsRepositoryProvider)
+        .setSelection(selection);
+    return switch (stored) {
+      Ok() => const Ok(null),
+      Err() => const Err(SelectionNotSaved()),
+    };
+  }
+
+  /// A tap during the restore is the newer answer, so a selection already in
+  /// state ends it.
+  ///
+  /// This runs unwatched from `build`, so a store that will not answer is
+  /// swallowed rather than raised: it reaches the user through the server
+  /// list's error arm, and an unhandled async error on every cold start is
+  /// what raising it here would buy.
+  Future<void> _restoreSelection() async {
+    try {
+      final stored = await ref.read(settingsRepositoryProvider).readSelection();
+      if (stored == null || !ref.mounted || state.selection != null) return;
+
+      final groups = await ref.read(configRepositoryProvider).loadProviders();
+      if (!ref.mounted || state.selection != null) return;
+
+      if (_isConnectable(stored, groups)) {
+        state = state.withSelection(stored);
+      } else {
+        await ref.read(settingsRepositoryProvider).setSelection(null);
+      }
+    } on StoreFailure {
+      return;
+    }
+  }
+
+  bool _isConnectable(
+    ServerSelection selection,
+    List<ProviderWithServers> groups,
+  ) => switch (selection) {
+    SelectedServer(:final serverId) => groups
+        .expand((group) => group.servers)
+        .any((server) => server.id == serverId),
+    SelectedBalancer(:final providerId) => groups.any(
+      (group) => group.provider.id == providerId && group.servers.isNotEmpty,
+    ),
+  };
+}

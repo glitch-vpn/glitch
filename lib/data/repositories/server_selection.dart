@@ -1,0 +1,32 @@
+/// Pinning one server and handing the whole group to the engine's balancer are
+/// two ways to answer the same question, so callers hold one of them rather
+/// than two fields that could disagree.
+sealed class ServerSelection {
+  const ServerSelection();
+}
+
+final class SelectedServer extends ServerSelection {
+  const SelectedServer(this.serverId);
+
+  final int serverId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SelectedServer && other.serverId == serverId;
+
+  @override
+  int get hashCode => Object.hash(SelectedServer, serverId);
+}
+
+final class SelectedBalancer extends ServerSelection {
+  const SelectedBalancer(this.providerId);
+
+  final int providerId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SelectedBalancer && other.providerId == providerId;
+
+  @override
+  int get hashCode => Object.hash(SelectedBalancer, providerId);
+}

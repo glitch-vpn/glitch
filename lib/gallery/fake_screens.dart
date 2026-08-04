@@ -1,0 +1,241 @@
+import 'package:flutter/material.dart';
+
+import '../app/shell/bottom_bar.dart';
+import '../app/shell/connect_action_button.dart';
+import '../app/shell/glitch_shell.dart';
+import '../app/shell/shell_destination.dart';
+import '../core/layout/layout_mode.dart';
+import '../core/theme/glitch_tokens.dart';
+import '../core/ui/connect_button.dart';
+import '../core/ui/connection_info_panel.dart';
+import '../core/ui/no_servers_card.dart';
+import '../core/ui/provider_card.dart';
+import '../data/sources/parsed_server.dart';
+import '../features/home/presentation/add_config_sheet.dart';
+import '../i18n/translations.g.dart';
+import 'fake_data.dart';
+
+/// The frame sizes are the ones the design is drawn at, so a screenshot of one
+/// of these lands next to the Figma frame at the same scale and the difference
+/// is the implementation's, not the viewport's.
+enum FakeScreen {
+  mobileMain('mobile-main', Size(393, 852)),
+  mobileConnected('mobile-connected', Size(393, 852)),
+  mobileEmpty('mobile-empty', Size(393, 852)),
+  mobileAddConfig('mobile-add-config', Size(393, 852)),
+  desktopMain('desktop-main', Size(971, 852)),
+  desktopAddConfig('desktop-add-config', Size(971, 852));
+
+  const FakeScreen(this.slug, this.size);
+
+  final String slug;
+  final Size size;
+
+  static FakeScreen? bySlug(String? slug) =>
+      values.where((screen) => screen.slug == slug).firstOrNull;
+}
+
+class FakeScreenFrame extends StatelessWidget {
+  const FakeScreenFrame({required this.screen, super.key});
+
+  final FakeScreen screen;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+
+    return SizedBox.fromSize(
+      size: screen.size,
+      child: MediaQuery(
+        data: media.copyWith(
+          size: screen.size,
+          padding: EdgeInsets.zero,
+          viewInsets: EdgeInsets.zero,
+          viewPadding: EdgeInsets.zero,
+        ),
+        child: _FakeScreenBody(screen: screen),
+      ),
+    );
+  }
+}
+
+class _FakeScreenBody extends StatelessWidget {
+  const _FakeScreenBody({required this.screen});
+
+  final FakeScreen screen;
+
+  @override
+  Widget build(BuildContext context) {
+    final connected = screen == FakeScreen.mobileConnected;
+    final empty =
+        screen == FakeScreen.mobileEmpty ||
+        screen == FakeScreen.mobileAddConfig ||
+        screen == FakeScreen.desktopAddConfig;
+
+    final shell = GlitchShell(
+      selected: ShellDestination.home,
+      onSelected: (_) {},
+      railExpanded: false,
+      onToggleRail: () {},
+      onToggleTheme: () {},
+      onAdd: () {},
+      onScanQr: () {},
+      connectAction:
+          empty
+              ? null
+              : connected
+              ? ConnectAction.disconnect
+              : ConnectAction.connect,
+      onConnectPressed: () {},
+      body: _Body(connected: connected, empty: empty),
+    );
+
+    final overlay =
+        screen == FakeScreen.mobileAddConfig ||
+        screen == FakeScreen.desktopAddConfig;
+
+    if (!overlay) return shell;
+
+    return Stack(
+      children: [
+        Positioned.fill(child: shell),
+        Positioned.fill(
+          child: AddConfigSheet(
+            onSubmit: (_) async {},
+            onScanQr: () {},
+            onClose: () {},
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.connected, required this.empty});
+
+  final bool connected;
+  final bool empty;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    final connect = ConnectButton(
+      phase:
+          connected ? ConnectionPhase.connected : ConnectionPhase.disconnected,
+      label:
+          connected ? context.t.connect.disconnect : context.t.connect.connect,
+      mascotSeed: 11,
+      animate: false,
+      selectedServer:
+          empty
+              ? null
+              : const SelectedServerLabel(name: 'Amsterdam 1', countryCode: 'nl'),
+      onPressed: () {},
+    );
+
+    final labels = context.t.connectionInfo;
+    final side = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        connect,
+        SizedBox(height: tokens.metrics.spacingMd),
+        ConnectionInfoPanel(
+          status:
+              connected ? labels.state.connected : labels.state.disconnected,
+          emptyMessage: labels.notSelected,
+          expanded: connected,
+          onToggle: () {},
+          entries:
+              empty
+                  ? const []
+                  : [
+                    ConnectionInfoValue(labels.provider, 'Glitch VPN'),
+                    ConnectionInfoName(labels.serverName, 'Amsterdam 1'),
+                    ConnectionInfoCountry(labels.country, 'Netherlands', 'nl'),
+                    ConnectionInfoProtocol(
+                      labels.protocol,
+                      ServerProtocol.vless,
+                      'xhttp',
+                    ),
+                    if (connected) ...[
+                      ConnectionInfoValue(labels.ipv4, '194.71.126..255'),
+                      ConnectionInfoValue(labels.downloaded, '4.2 MB'),
+                      ConnectionInfoValue(labels.uploaded, '429.1 KB'),
+                      ConnectionInfoValue(labels.duration, '23m 58s'),
+                    ],
+                  ],
+        ),
+      ],
+    );
+
+    final list =
+        empty
+            ? NoServersCard(
+              title: context.t.home.noServers,
+              subtitle: context.t.home.addConfiguration,
+              onAdd: () {},
+              onScanQr: () {},
+              onPaste: () {},
+            )
+            : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ProviderCard(
+                  title: 'Glitch VPN',
+                  servers: galleryServers,
+                  expanded: true,
+                  kind: ProviderCardKind.subscription,
+                  layout: ServerListLayout.rows,
+                  updatedLabel: 'Updated: 06.07.2026',
+                  balancerLabel: context.t.home.balancer,
+                  onToggleExpanded: () {},
+                  onToggleLayout: () {},
+                  onRefresh: () {},
+                  onMeasurePings: () {},
+                  onServerTap: (_) {},
+                ),
+                SizedBox(height: tokens.metrics.spacingSm),
+                ProviderCard(
+                  title: 'My configs',
+                  servers: const [],
+                  expanded: false,
+                  layout: ServerListLayout.rows,
+                  onToggleExpanded: () {},
+                  onToggleLayout: () {},
+                  menuItems: galleryGroupMenu(context),
+                ),
+              ],
+            );
+
+    if (context.layoutMode.hasTwoColumns) {
+      return Padding(
+        padding: EdgeInsets.all(tokens.metrics.spacingMd),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: SingleChildScrollView(child: Center(child: side))),
+            SizedBox(width: tokens.metrics.spacingLg),
+            Expanded(child: SingleChildScrollView(child: list)),
+          ],
+        ),
+      );
+    }
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        tokens.metrics.spacingMd,
+        tokens.metrics.spacingMd,
+        tokens.metrics.spacingMd,
+        GlitchBottomBar.clearance * tokens.metrics.scale,
+      ),
+      children: [
+        Center(child: side),
+        SizedBox(height: tokens.metrics.spacingMd),
+        list,
+      ],
+    );
+  }
+}

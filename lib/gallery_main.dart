@@ -1,0 +1,464 @@
+import 'package:flutter/material.dart';
+
+import 'core/l10n/plural_resolvers.dart';
+import 'core/layout/layout_mode.dart';
+import 'core/theme/glitch_theme.dart';
+import 'core/theme/glitch_tokens.dart';
+import 'core/theme/theme_variant.dart';
+import 'core/ui/connect_button.dart';
+import 'core/ui/connection_info_panel.dart';
+import 'core/ui/glitch_button.dart';
+import 'core/ui/no_servers_card.dart';
+import 'core/ui/provider_card.dart';
+import 'data/sources/parsed_server.dart';
+import 'features/home/presentation/add_config_sheet.dart';
+import 'gallery/fake_data.dart';
+import 'gallery/fake_screens.dart';
+import 'i18n/translations.g.dart';
+
+/// A second entry point that renders the design system on fake data. It must
+/// never import `data/` beyond pure value types or the plugin, because that is
+/// what keeps it buildable for the web, where it can be driven and compared
+/// against Figma in a real browser.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await applyPluralResolvers();
+  await LocaleSettings.useDeviceLocale();
+  runApp(TranslationProvider(child: const GalleryApp()));
+}
+
+class GalleryApp extends StatefulWidget {
+  const GalleryApp({super.key});
+
+  @override
+  State<GalleryApp> createState() => _GalleryAppState();
+}
+
+class _GalleryAppState extends State<GalleryApp> {
+  late ThemeVariant _variant = _variantFromUrl();
+  late double _scale = _scaleFromUrl();
+  late FakeScreen? _screen = FakeScreen.bySlug(
+    Uri.base.queryParameters['screen'],
+  );
+
+  /// Driving the gallery from the URL keeps it scriptable: a browser automating
+  /// CanvasKit has no DOM to click, but it can navigate.
+  static ThemeVariant _variantFromUrl() {
+    final name = Uri.base.queryParameters['theme'];
+    return ThemeVariant.values.firstWhere(
+      (v) => v.name == name,
+      orElse: () => ThemeVariant.dark,
+    );
+  }
+
+  static double _scaleFromUrl() =>
+      double.tryParse(
+        Uri.base.queryParameters['scale'] ?? '',
+      )?.clamp(0.8, 1.6) ??
+      1;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Glitch gallery',
+      debugShowCheckedModeBanner: false,
+      theme: glitchTheme(_variant, scale: _scale),
+      home: _GalleryHome(
+        variant: _variant,
+        scale: _scale,
+        screen: _screen,
+        onVariant: (v) => setState(() => _variant = v),
+        onScale: (s) => setState(() => _scale = s),
+        onScreen: (s) => setState(() => _screen = s),
+      ),
+    );
+  }
+}
+
+class _GalleryHome extends StatelessWidget {
+  const _GalleryHome({
+    required this.variant,
+    required this.scale,
+    required this.screen,
+    required this.onVariant,
+    required this.onScale,
+    required this.onScreen,
+  });
+
+  final ThemeVariant variant;
+  final double scale;
+  final FakeScreen? screen;
+  final ValueChanged<ThemeVariant> onVariant;
+  final ValueChanged<double> onScale;
+  final ValueChanged<FakeScreen?> onScreen;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final stage = screen;
+
+    return Scaffold(
+      backgroundColor: tokens.colors.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _Controls(
+              variant: variant,
+              scale: scale,
+              screen: screen,
+              onVariant: onVariant,
+              onScale: onScale,
+              onScreen: onScreen,
+            ),
+            Expanded(
+              child:
+                  stage == null
+                      ? const _Components()
+                      : _ScreenStage(screen: stage),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Screens render inside a box of the Figma frame's size so a screenshot can be
+/// laid over the design without rescaling.
+class _ScreenStage extends StatelessWidget {
+  const _ScreenStage({required this.screen});
+
+  final FakeScreen screen;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(tokens.metrics.spacingMd),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(bottom: tokens.metrics.spacingXs),
+              child: Text(
+                '${screen.slug} · ${screen.size.width.toInt()}x'
+                '${screen.size.height.toInt()}',
+                style: tokens.typography.plainXs.copyWith(
+                  color: tokens.colors.mutedFg,
+                ),
+              ),
+            ),
+            DecoratedBox(
+              key: Key('stage-${screen.slug}'),
+              decoration: BoxDecoration(
+                border: Border.all(color: tokens.colors.divider),
+              ),
+              child: FakeScreenFrame(screen: screen),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Components extends StatelessWidget {
+  const _Components();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final info = context.t.connectionInfo;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(tokens.metrics.spacingMd),
+      child: Wrap(
+        spacing: tokens.metrics.spacingLg,
+        runSpacing: tokens.metrics.spacingLg,
+        children: [
+          _Case(
+            label: 'connect · ${context.layoutMode.name}',
+            width: 400,
+            child: Column(
+              children: [
+                for (final phase in ConnectionPhase.values)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: tokens.metrics.spacingLg),
+                    child: ConnectButton(
+                      phase: phase,
+                      label:
+                          phase == ConnectionPhase.connected
+                              ? context.t.connect.disconnect
+                              : context.t.connect.connect,
+                      mascotSeed: 11,
+                      animate: phase == ConnectionPhase.connected,
+                      selectedServer: const SelectedServerLabel(
+                        name: 'Amsterdam 1',
+                        countryCode: 'nl',
+                      ),
+                      onPressed: () {},
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          _Case(
+            label: 'provider card · rows',
+            width: 393,
+            child: ProviderCard(
+              title: 'My configs',
+              servers: galleryServers,
+              expanded: true,
+              layout: ServerListLayout.rows,
+              updatedLabel: 'Updated: 06.07.2026',
+              balancerLabel: context.t.home.balancer,
+              onToggleExpanded: () {},
+              onToggleLayout: () {},
+              onMeasurePings: () {},
+              menuItems: galleryGroupMenu(context),
+              balancerMenuItems: galleryBalancerMenu(context),
+              onServerTap: (_) {},
+              serverMenuItems: (_) => galleryServerMenu(context),
+            ),
+          ),
+          _Case(
+            label: 'provider card · grid · measuring',
+            width: 393,
+            child: ProviderCard(
+              title: 'Glitch VPN',
+              servers: galleryServers,
+              expanded: true,
+              kind: ProviderCardKind.subscription,
+              measuring: true,
+              layout: ServerListLayout.grid,
+              updatedLabel: 'Updated: 06.07.2026',
+              onToggleExpanded: () {},
+              onToggleLayout: () {},
+              onRefresh: () {},
+              onMeasurePings: () {},
+              onServerTap: (_) {},
+            ),
+          ),
+          _Case(
+            label: 'empty state',
+            width: 393,
+            child: NoServersCard(
+              title: context.t.home.noServers,
+              subtitle: context.t.home.addConfiguration,
+              onAdd: () {},
+              onScanQr: () {},
+              onPaste: () {},
+            ),
+          ),
+          _Case(
+            label: 'connection info',
+            width: 340,
+            child: Column(
+              spacing: tokens.metrics.spacingSm,
+              children: [
+                ConnectionInfoPanel(
+                  status: info.state.connected,
+                  emptyMessage: info.notSelected,
+                  entries: const [],
+                  expanded: false,
+                  onToggle: () {},
+                ),
+                ConnectionInfoPanel(
+                  status: info.state.connected,
+                  emptyMessage: info.notSelected,
+                  expanded: true,
+                  onToggle: () {},
+                  entries: [
+                    ConnectionInfoValue(info.provider, 'Glitch VPN'),
+                    ConnectionInfoName(info.serverName, 'Amsterdam 1'),
+                    ConnectionInfoCountry(info.country, 'Netherlands', 'nl'),
+                    ConnectionInfoProtocol(
+                      info.protocol,
+                      ServerProtocol.vless,
+                      'xhttp',
+                    ),
+                    ConnectionInfoValue(info.ipv4, '194.71.126..255'),
+                    ConnectionInfoValue(info.ipv6, '2001:db8:381:76cb::'),
+                    ConnectionInfoValue(info.downloaded, '4.2 MB'),
+                    ConnectionInfoValue(info.uploaded, '429.1 KB'),
+                    ConnectionInfoValue(info.duration, '23m 58s'),
+                  ],
+                ),
+                ConnectionInfoPanel(
+                  status: info.state.disconnected,
+                  emptyMessage: info.notSelected,
+                  expanded: true,
+                  onToggle: () {},
+                  entries: [
+                    ConnectionInfoValue(info.provider, 'Glitch VPN'),
+                    ConnectionInfoName(info.serverName, 'Amsterdam 1'),
+                    ConnectionInfoCountry(info.country, 'Netherlands', 'nl'),
+                    ConnectionInfoProtocol(
+                      info.protocol,
+                      ServerProtocol.vless,
+                      'xhttp',
+                    ),
+                  ],
+                ),
+                ConnectionInfoPanel(
+                  status: info.state.disconnected,
+                  emptyMessage: info.notSelected,
+                  entries: const [],
+                  expanded: true,
+                  onToggle: () {},
+                ),
+              ],
+            ),
+          ),
+          _Case(
+            label: 'primary button',
+            width: 340,
+            child: Column(
+              children: [
+                GlitchButton(
+                  label: context.t.addConfig.submit,
+                  onPressed: () {},
+                ),
+                SizedBox(height: tokens.metrics.spacingSm),
+                GlitchButton(
+                  label: context.t.addConfig.submit,
+                  icon: tokens.icons.add,
+                  onPressed: () {},
+                ),
+                SizedBox(height: tokens.metrics.spacingSm),
+                GlitchButton(
+                  label: context.t.addConfig.submit,
+                  enabled: false,
+                  onPressed: () {},
+                ),
+                SizedBox(height: tokens.metrics.spacingSm),
+                GlitchButton(
+                  label: context.t.addConfig.submit,
+                  busy: true,
+                  onPressed: () {},
+                ),
+              ],
+            ),
+          ),
+          _Case(
+            label: 'add configuration',
+            width: 440,
+            height: 700,
+            child: AddConfigSheet(
+              onSubmit: (_) async {},
+              onScanQr: () {},
+              onClose: () {},
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Controls extends StatelessWidget {
+  const _Controls({
+    required this.variant,
+    required this.scale,
+    required this.screen,
+    required this.onVariant,
+    required this.onScale,
+    required this.onScreen,
+  });
+
+  final ThemeVariant variant;
+  final double scale;
+  final FakeScreen? screen;
+  final ValueChanged<ThemeVariant> onVariant;
+  final ValueChanged<double> onScale;
+  final ValueChanged<FakeScreen?> onScreen;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Container(
+      padding: EdgeInsets.all(tokens.metrics.spacingSm),
+      color: tokens.colors.surface,
+      child: Wrap(
+        spacing: tokens.metrics.spacingXs,
+        runSpacing: tokens.metrics.spacingXs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final value in ThemeVariant.values)
+            ChoiceChip(
+              key: Key('variant-${value.name}'),
+              label: Text(value.name),
+              selected: variant == value,
+              onSelected: (_) => onVariant(value),
+            ),
+          ChoiceChip(
+            key: const Key('screen-components'),
+            label: const Text('components'),
+            selected: screen == null,
+            onSelected: (_) => onScreen(null),
+          ),
+          for (final value in FakeScreen.values)
+            ChoiceChip(
+              key: Key('screen-${value.slug}'),
+              label: Text(value.slug),
+              selected: screen == value,
+              onSelected: (_) => onScreen(value),
+            ),
+          Text('scale ${scale.toStringAsFixed(2)}'),
+          SizedBox(
+            width: 160,
+            child: Slider(
+              key: const Key('scale'),
+              value: scale,
+              min: 0.8,
+              max: 1.6,
+              onChanged: onScale,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Case extends StatelessWidget {
+  const _Case({
+    required this.label,
+    required this.width,
+    required this.child,
+    this.height,
+  });
+
+  final String label;
+  final double width;
+  final double? height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return SizedBox(
+      width: width,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: tokens.metrics.spacingXs),
+            child: Text(
+              label,
+              style: tokens.typography.plainXs.copyWith(
+                color: tokens.colors.mutedFg,
+              ),
+            ),
+          ),
+          SizedBox(height: height, child: child),
+        ],
+      ),
+    );
+  }
+}

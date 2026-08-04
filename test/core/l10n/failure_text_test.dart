@@ -1,0 +1,222 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/l10n/failure_text.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+
+const _failures = <ConnectFailure>[
+  NothingSelected(),
+  NoEngineCarriesGroup(
+    protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
+    available: {VpnEngine.xray, VpnEngine.awg},
+  ),
+  VpnPermissionDenied(),
+  NotificationPermissionDenied(),
+  TunnelSetupFailed(),
+  EngineStartFailed(VpnEngine.mihomo),
+];
+
+const _addresses = <ExternalAddress>[
+  ExternalAddressPending(),
+  ExternalAddressUnsupported(),
+  ExternalAddressDisabled(),
+  ExternalAddressFailed(),
+];
+
+const _storeFailures = <StoreFailure>[
+  StoreKeyUnavailable(),
+  StoreUnreadable(),
+  StoreUnwritable(),
+];
+
+void main() {
+  test('every connect failure has a message in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      for (final failure in _failures) {
+        expect(
+          failure.localized(translations).trim(),
+          isNotEmpty,
+          reason:
+              '${failure.runtimeType} says nothing in ${locale.languageCode}',
+        );
+      }
+    }
+  });
+
+  test('no two connect failures read the same', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final messages = _failures.map((f) => f.localized(translations)).toSet();
+      expect(
+        messages,
+        hasLength(_failures.length),
+        reason: '${locale.languageCode} reuses a message across variants',
+      );
+    }
+  });
+
+  test('the engine failure names the protocols it could not carry', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final message = const NoEngineCarriesGroup(
+        protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
+        available: {VpnEngine.xray, VpnEngine.awg},
+      ).localized(translations);
+
+      expect(
+        message,
+        contains(ServerProtocol.vless.label),
+        reason: '${locale.languageCode} drops the protocols',
+      );
+      expect(message, contains(ServerProtocol.amneziaWg.label));
+      expect(message, isNot(contains('ServerProtocol')));
+      expect(message, isNot(contains('amneziaWg')));
+    }
+  });
+
+  test('the engine failure names the engines this build does have', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final message = const NoEngineCarriesGroup(
+        protocols: {ServerProtocol.hysteria2},
+        available: {VpnEngine.xray, VpnEngine.awg},
+      ).localized(translations);
+
+      expect(
+        message,
+        contains(VpnEngine.xray.name),
+        reason: '${locale.languageCode} hides which engines are present',
+      );
+      expect(message, contains(VpnEngine.awg.name));
+      expect(message, isNot(contains(VpnEngine.mihomo.name)));
+    }
+  });
+
+  test('a refused delete names what it refused, in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final server = const ServerIsConnected('Tokyo').localized(translations);
+      final group = const ProviderIsConnected('Remote').localized(translations);
+
+      expect(
+        server,
+        contains('Tokyo'),
+        reason: '${locale.languageCode} drops the server name',
+      );
+      expect(
+        group,
+        contains('Remote'),
+        reason: '${locale.languageCode} drops the group name',
+      );
+      expect(
+        server,
+        isNot(group),
+        reason: '${locale.languageCode} cannot tell the two refusals apart',
+      );
+    }
+  });
+
+  test('a row that cannot come back names it, in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final message = const ServerGroupMissing('Tokyo').localized(translations);
+
+      expect(
+        message,
+        contains('Tokyo'),
+        reason: '${locale.languageCode} drops the server name',
+      );
+      expect(
+        message,
+        isNot(const ServerMissing(1).localized(translations)),
+        reason:
+            '${locale.languageCode} cannot tell a row that is gone from one '
+            'whose group is',
+      );
+    }
+  });
+
+  test('nothing selected does not repeat the pick-a-server warning', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      expect(
+        const NothingSelected().localized(translations),
+        isNot(translations.connectionInfo.notSelected),
+        reason: '${locale.languageCode} would show the same words twice',
+      );
+    }
+  });
+
+  test('an absent exit address says which reason, in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final messages = _addresses.map((a) => a.localized(translations)).toSet();
+
+      expect(
+        messages.every((message) => message.trim().isNotEmpty),
+        isTrue,
+        reason: '${locale.languageCode} leaves an absent address blank',
+      );
+      expect(
+        messages,
+        hasLength(_addresses.length),
+        reason: '${locale.languageCode} cannot tell the reasons apart',
+      );
+    }
+  });
+
+  test('a reported exit address is shown as it came', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+
+      expect(
+        const ExternalAddressReported('203.0.113.7').localized(translations),
+        '203.0.113.7',
+      );
+    }
+  });
+
+  test('every store failure has a message in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      for (final failure in _storeFailures) {
+        expect(
+          failure.localized(translations).trim(),
+          isNotEmpty,
+          reason:
+              '${failure.runtimeType} says nothing in ${locale.languageCode}',
+        );
+      }
+    }
+  });
+
+  test('no two store failures read the same', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final messages =
+          _storeFailures.map((f) => f.localized(translations)).toSet();
+      expect(
+        messages,
+        hasLength(_storeFailures.length),
+        reason: '${locale.languageCode} reuses a message across variants',
+      );
+    }
+  });
+
+  test('no store failure repeats the heading it is shown under', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      for (final failure in _storeFailures) {
+        expect(
+          failure.localized(translations),
+          isNot(translations.storeFailure.title),
+          reason: '${locale.languageCode} would show the same words twice',
+        );
+      }
+    }
+  });
+}

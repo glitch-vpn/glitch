@@ -1,0 +1,654 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/balancer_row.dart';
+import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/connection_info_panel.dart';
+import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/core/ui/provider_card.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+
+import 'package:glitch_vpn/features/home/presentation/add_config_sheet.dart';
+import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations;
+
+/// Tall enough for the connect section and the whole list at once, which the
+/// compact breakpoint is not.
+const _tallCompact = Size(390, 1400);
+
+List<Override> _overrides(List<SavedServer> servers, FakeVpnService vpn) => [
+  vpnServiceProvider.overrideWithValue(vpn),
+  configGroupsProvider.overrideWith(
+    (ref) => Stream.value([
+      ProviderWithServers(provider: manualProvider, servers: servers),
+    ]),
+  ),
+];
+
+/// Riverpod schedules a widget's rebuild on a ticker, so a muted `TickerMode`
+/// leaves every async provider on screen as loading for the whole test. Nothing
+/// here is a golden, so the harness runs with its tickers live — which is also
+/// why `pumpAndSettle` is out: the mascot and the sheet animate forever.
+Future<void> _pumpHome(
+  WidgetTester tester, {
+  required List<SavedServer> servers,
+  FakeVpnService? vpn,
+  Size size = compactSize,
+}) async {
+  await pumpScreen(
+    tester,
+    const HomeScreen(),
+    overrides: _overrides(servers, vpn ?? FakeVpnService()),
+    size: size,
+    settle: false,
+    tickersEnabled: true,
+  );
+  await pumpFrames(tester);
+}
+
+Future<void> _pumpFailure(
+  WidgetTester tester,
+  Result<void, ConnectFailure> result,
+) async {
+  await pumpScreen(
+    tester,
+    Builder(
+      builder:
+          (context) => TextButton(
+            onPressed: () => connectFailureReporter(context)(result),
+            child: const Text('connect'),
+          ),
+    ),
+    settle: false,
+    tickersEnabled: true,
+  );
+
+  await tester.tap(find.text('connect'));
+  await pumpFrames(tester);
+}
+
+/// The kebab has to reach the real repository for the refusal to be worth
+/// testing, but the list itself stays on the stubbed stream: drift's query
+/// streams outlive the widget tree and trip the harness on a pending timer.
+/// That the row survives is asserted against the database the list reads from.
+({AppDatabase db, ActiveConnection active, ConfigRepository repository})
+_liveStore() {
+  final db = AppDatabase.inMemory();
+  addTearDown(db.close);
+  final active = ActiveConnection(FakeVpnService());
+  return (db: db, active: active, repository: ConfigRepository(db, active));
+}
+
+Future<void> _pumpLiveHome(
+  WidgetTester tester, {
+  required AppDatabase db,
+  required ActiveConnection active,
+  required ConfigProvider provider,
+  required List<SavedServer> servers,
+  FakeVpnService? vpn,
+}) async {
+  await pumpScreen(
+    tester,
+    const HomeScreen(),
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      activeConnectionProvider.overrideWithValue(active),
+      vpnServiceProvider.overrideWithValue(vpn ?? FakeVpnService()),
+      configGroupsProvider.overrideWith(
+        (ref) => Stream.value([
+          ProviderWithServers(provider: provider, servers: servers),
+        ]),
+      ),
+    ],
+    size: _tallCompact,
+    settle: false,
+    tickersEnabled: true,
+  );
+  await pumpFrames(tester);
+}
+
+/// The card's expand control carries no text and no key, so it is reached
+/// through the role its glyph is bound to rather than through the glyph.
+Future<void> _expandCard(WidgetTester tester) async {
+  final icons = tester.element(find.byType(ProviderCard)).tokens.icons;
+  await tester.tap(find.byIcon(icons.expand));
+  await pumpFrames(tester);
+}
+
+SelectedServerLabel _buttonLabel(WidgetTester tester) =>
+    tester.widget<ConnectButton>(find.byType(ConnectButton)).selectedServer!;
+
+String? _infoValue(WidgetTester tester, String label) =>
+    tester
+        .widget<ConnectionInfoPanel>(find.byType(ConnectionInfoPanel))
+        .entries
+        .where((entry) => entry.label == label)
+        .map(
+          (entry) => switch (entry) {
+            ConnectionInfoValue(:final value) => value,
+            ConnectionInfoName(:final value) => value,
+            ConnectionInfoCountry(:final value) => value,
+            ConnectionInfoProtocol(:final protocol) => protocol.label,
+          },
+        )
+        .firstOrNull;
+
+Future<void> _chooseDelete(WidgetTester tester, Finder menu) async {
+  await tester.tap(menu);
+  await pumpFrames(tester);
+  await tester.tap(find.text(_labels.home.delete));
+  await pumpFrames(tester);
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('connect with servers but none picked asks for one', (
+    tester,
+  ) async {
+    final vpn = FakeVpnService(failure: const NothingSelected());
+    await _pumpHome(tester, servers: [savedServer(1, 'A')], vpn: vpn);
+
+    await tester.tap(find.byType(ConnectButton));
+    await pumpFrames(tester);
+
+    expect(vpn.connected, isNull);
+    expect(find.byType(GlitchToast), findsOneWidget);
+    expect(find.text(_labels.connectionInfo.notSelected), findsWidgets);
+    expect(find.text(_labels.connectFailure.nothingSelected), findsNothing);
+    expect(find.byType(AddConfigSheet), findsNothing);
+  });
+
+  testWidgets('a connection that cannot start says why', (tester) async {
+    await _pumpFailure(
+      tester,
+      const Err(
+        NoEngineCarriesGroup(
+          protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
+          available: {VpnEngine.xray, VpnEngine.awg},
+        ),
+      ),
+    );
+
+    expect(
+      find.text(
+        _labels.connectFailure.noEngineCarriesGroup(
+          protocols:
+              '${ServerProtocol.vless.label}, '
+              '${ServerProtocol.amneziaWg.label}',
+          engines: '${VpnEngine.xray.name}, ${VpnEngine.awg.name}',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.danger,
+    );
+  });
+
+  testWidgets('an empty selection says so in its own words', (tester) async {
+    await _pumpFailure(tester, const Err(NothingSelected()));
+
+    expect(find.text(_labels.connectFailure.nothingSelected), findsOneWidget);
+    expect(find.text(_labels.connectionInfo.notSelected), findsNothing);
+  });
+
+  testWidgets('a connection that started says nothing', (tester) async {
+    await _pumpFailure(tester, const Ok(null));
+
+    expect(find.byType(GlitchToast), findsNothing);
+  });
+
+  testWidgets('connect with nothing saved still offers to add a config', (
+    tester,
+  ) async {
+    await _pumpHome(tester, servers: []);
+
+    await tester.tap(find.byType(ConnectButton));
+    await pumpFrames(tester);
+
+    expect(find.byType(AddConfigSheet), findsOneWidget);
+    expect(find.byType(GlitchToast), findsNothing);
+  });
+
+  testWidgets('deleting the connected server is refused and the row stays', (
+    tester,
+  ) async {
+    final store = _liveStore();
+    final server =
+        (await store.repository.addConfigs(
+          'vless://uuid@a.example.com:443#A',
+        )).added.single;
+    store.active.started(SelectedServer(server.id));
+
+    await _pumpLiveHome(
+      tester,
+      db: store.db,
+      active: store.active,
+      provider: manualProvider,
+      servers: [server],
+    );
+    await _expandCard(tester);
+
+    await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
+
+    expect(
+      find.text(_labels.providerGroup.serverConnected(name: 'A')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.danger,
+    );
+    expect(find.text('A'), findsOneWidget);
+    expect(await store.db.select(store.db.servers).get(), hasLength(1));
+  });
+
+  testWidgets('deleting the group holding it is refused and the group stays', (
+    tester,
+  ) async {
+    final store = _liveStore();
+    final group = await store.db
+        .into(store.db.providers)
+        .insertReturning(
+          ProvidersCompanion.insert(
+            name: 'Remote',
+            kind: ProviderKind.subscription,
+          ),
+        );
+    final server =
+        (await store.repository.addConfigs(
+          'vless://uuid@a.example.com:443#A',
+          providerId: group.id,
+        )).added.single;
+    store.active.started(SelectedServer(server.id));
+
+    await _pumpLiveHome(
+      tester,
+      db: store.db,
+      active: store.active,
+      provider: group,
+      servers: [server],
+    );
+
+    await _chooseDelete(tester, find.byType(GlitchOptionsMenu).first);
+
+    expect(
+      find.text(_labels.providerGroup.groupConnected(name: 'Remote')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.danger,
+    );
+    expect(find.text('Remote'), findsOneWidget);
+    expect(await store.db.select(store.db.providers).get(), hasLength(2));
+  });
+
+  group('deleting a disconnected server', () {
+    Future<({AppDatabase db, SavedServer server})> deleteTheOnlyServer(
+      WidgetTester tester,
+    ) async {
+      final store = _liveStore();
+      final server =
+          (await store.repository.addConfigs(
+            'vless://uuid@a.example.com:443#A',
+          )).added.single;
+
+      await _pumpLiveHome(
+        tester,
+        db: store.db,
+        active: store.active,
+        provider: manualProvider,
+        servers: [server],
+      );
+      await _expandCard(tester);
+
+      await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
+      return (db: store.db, server: server);
+    }
+
+    testWidgets(
+      'takes the row at once and counts down to keeping it that way',
+      (tester) async {
+        final deleted = await deleteTheOnlyServer(tester);
+
+        expect(await deleted.db.select(deleted.db.servers).get(), isEmpty);
+        expect(
+          tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+          GlitchToastType.warning,
+        );
+        expect(find.text(_labels.home.deleteServer.title), findsOneWidget);
+        expect(
+          find.text(
+            _labels.home.deleteServer.countdown(
+              n: 5,
+              name: deleted.server.name,
+            ),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('brings the row back untouched when the undo is taken', (
+      tester,
+    ) async {
+      final deleted = await deleteTheOnlyServer(tester);
+
+      await tester.tap(find.text(_labels.home.deleteServer.undo));
+      await pumpFrames(tester);
+
+      expect(await deleted.db.select(deleted.db.servers).get(), [
+        deleted.server,
+      ]);
+      expect(find.byType(GlitchToast), findsNothing);
+    });
+
+    testWidgets('leaves the row deleted when the countdown runs out', (
+      tester,
+    ) async {
+      final deleted = await deleteTheOnlyServer(tester);
+
+      await tester.pump(GlitchToast.actionDuration);
+      await tester.pump();
+
+      expect(find.byType(GlitchToast), findsNothing);
+      expect(await deleted.db.select(deleted.db.servers).get(), isEmpty);
+    });
+  });
+
+  testWidgets('a declined VPN permission reaches the user', (tester) async {
+    final store = _liveStore();
+    final server =
+        (await store.repository.addConfigs(
+          'vless://uuid@a.example.com:443#A',
+        )).added.single;
+
+    await _pumpLiveHome(
+      tester,
+      db: store.db,
+      active: store.active,
+      provider: manualProvider,
+      servers: [server],
+      vpn: FakeVpnService(failure: const VpnPermissionDenied()),
+    );
+
+    await _expandCard(tester);
+    await tester.tap(find.text('A'));
+    await pumpFrames(tester);
+
+    await tester.tap(find.byType(ConnectButton));
+    await pumpFrames(tester);
+
+    expect(find.text(_labels.connectFailure.permissionDenied), findsOneWidget);
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.danger,
+    );
+  });
+
+  testWidgets('a list that cannot be read says which store failed', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const HomeScreen(),
+      overrides: [
+        vpnServiceProvider.overrideWithValue(FakeVpnService()),
+        configGroupsProvider.overrideWith(
+          (ref) => Stream.error(const StoreKeyUnavailable()),
+        ),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+
+    expect(find.text(_labels.storeFailure.keyUnavailable), findsOneWidget);
+    expect(find.text(_labels.storeFailure.unreadable), findsNothing);
+  });
+
+  /// The toast lives in the root overlay and outlives the row that raised it,
+  /// so a reporter looked up inside the action would find nothing by then.
+  testWidgets('an undo that cannot put the row back says so', (tester) async {
+    final store = _liveStore();
+    final server =
+        (await store.repository.addConfigs(
+          'vless://uuid@a.example.com:443#A',
+        )).added.single;
+
+    await _pumpLiveHome(
+      tester,
+      db: store.db,
+      active: store.active,
+      provider: manualProvider,
+      servers: [server],
+    );
+    await _expandCard(tester);
+    await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
+
+    await store.db.customStatement('DELETE FROM providers');
+
+    await tester.tap(find.text(_labels.home.deleteServer.undo));
+    await pumpFrames(tester);
+
+    expect(
+      find.text(_labels.providerGroup.serverGroupMissing(name: 'A')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.danger,
+    );
+  });
+
+  group('the addresses traffic leaves by', () {
+    Future<FakeVpnService> connectedPanel(WidgetTester tester) async {
+      final vpn = FakeVpnService();
+      await _pumpHome(
+        tester,
+        servers: [savedServer(1, 'A')],
+        vpn: vpn,
+        size: _tallCompact,
+      );
+
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+
+      await tester.tap(find.byType(ConnectionInfoPanel));
+      await pumpFrames(tester);
+      return vpn;
+    }
+
+    testWidgets('read as unknown until the core reports them', (tester) async {
+      await connectedPanel(tester);
+
+      expect(
+        find.text(_labels.connectionInfo.address.pending),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('replace the placeholders once they land', (tester) async {
+      final vpn = await connectedPanel(tester);
+
+      vpn.emitExternalIp(ipv4: '203.0.113.7', ipv6: '2001:db8::1');
+      await pumpFrames(tester);
+
+      expect(find.text('203.0.113.7'), findsOneWidget);
+      expect(find.text('2001:db8::1'), findsOneWidget);
+      expect(find.text(_labels.connectionInfo.address.pending), findsNothing);
+    });
+
+    testWidgets('never borrow the address the client dials in to', (
+      tester,
+    ) async {
+      final vpn = await connectedPanel(tester);
+
+      vpn.emitExternalIp(ipv4Error: 'unsupported', ipv6Error: 'unsupported');
+      await pumpFrames(tester);
+
+      expect(find.text('A.example.com'), findsNothing);
+      expect(find.text(savedServer(1, 'A').host), findsNothing);
+      expect(
+        find.text(_labels.connectionInfo.address.unsupported),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('say which reason each absent one has', (tester) async {
+      final vpn = await connectedPanel(tester);
+
+      vpn.emitExternalIp(
+        ipv4Error: 'Get "https://api.ipify.org": dial tcp: no route',
+        ipv6Error: 'disabled',
+      );
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.connectionInfo.address.failed), findsOneWidget);
+      expect(
+        find.text(_labels.connectionInfo.address.disabled),
+        findsOneWidget,
+      );
+      expect(find.textContaining('ipify'), findsNothing);
+    });
+  });
+
+  group('what a live tunnel is named after', () {
+    late List<SavedServer> servers;
+
+    Future<FakeVpnService> connectedThroughA(WidgetTester tester) async {
+      final store = _liveStore();
+      final vpn = FakeVpnService();
+      servers =
+          (await store.repository.addConfigs(
+            'vless://uuid@A.example.com:443#A\n'
+            'vless://uuid@B.example.com:443#B',
+          )).added;
+
+      await _pumpLiveHome(
+        tester,
+        db: store.db,
+        active: store.active,
+        provider: manualProvider,
+        servers: servers,
+        vpn: vpn,
+      );
+      await _expandCard(tester);
+      await tester.tap(find.text('A'));
+      await pumpFrames(tester);
+      await tester.tap(find.byType(ConnectButton));
+      await pumpFrames(tester);
+
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+      return vpn;
+    }
+
+    testWidgets('is the selection until the session’s first report', (
+      tester,
+    ) async {
+      await connectedThroughA(tester);
+
+      expect(_buttonLabel(tester).name, 'A');
+      expect(_infoValue(tester, _labels.connectionInfo.serverName), 'A');
+    });
+
+    /// A balancer moves its own pick mid-session, so the panel would otherwise
+    /// name an exit node the tunnel has already left.
+    testWidgets('follows the pick the core moves to', (tester) async {
+      final vpn = await connectedThroughA(tester);
+
+      vpn.emitSelection(
+        reportedPool(
+          servers: [liveServer('A'), liveServer('B')],
+          selected: liveServer('B'),
+        ),
+      );
+      await pumpFrames(tester);
+
+      expect(_buttonLabel(tester).name, 'B');
+      expect(_infoValue(tester, _labels.connectionInfo.serverName), 'B');
+    });
+
+    testWidgets('is the pool when the strategy picks per connection', (
+      tester,
+    ) async {
+      final vpn = await connectedThroughA(tester);
+
+      vpn.emitSelection(
+        reportedPool(servers: [liveServer('A'), liveServer('B')]),
+      );
+      await pumpFrames(tester);
+
+      expect(_buttonLabel(tester).balancer, isTrue);
+      expect(
+        _infoValue(tester, _labels.connectionInfo.serverName),
+        _labels.connectionInfo.live.balancing(count: 2),
+      );
+    });
+
+    testWidgets('is the node a tap moved the tunnel onto', (tester) async {
+      final vpn = await connectedThroughA(tester);
+
+      await tester.tap(find.text('B'));
+      await pumpFrames(tester);
+
+      expect(vpn.disconnects, 1);
+      expect(vpn.connected!.single.rawLink, servers.last.rawLink);
+    });
+  });
+
+  testWidgets('picking the balancer labels the button and drops the server', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      servers: [savedServer(1, 'A'), savedServer(2, 'B')],
+      size: _tallCompact,
+    );
+
+    await _expandCard(tester);
+
+    await tester.tap(find.text('A'));
+    await pumpFrames(tester);
+    expect(
+      tester
+          .widget<ConnectButton>(find.byType(ConnectButton))
+          .selectedServer!
+          .name,
+      'A',
+    );
+
+    await tester.tap(find.byType(BalancerRow));
+    await pumpFrames(tester);
+
+    final label =
+        tester
+            .widget<ConnectButton>(find.byType(ConnectButton))
+            .selectedServer!;
+    expect(label.balancer, isTrue);
+    expect(label.name, _labels.home.balancer);
+  });
+}

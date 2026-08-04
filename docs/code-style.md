@@ -1,0 +1,792 @@
+# Code style
+
+How this codebase solves the problems it keeps running into. Every rule here was derived
+from code already in the tree, and every example is a real one, simplified.
+
+`CLAUDE.md` is the project's rulebook — what may exist, what may not, what the layers are.
+This file is narrower: given that a thing is allowed, it says which of the several working
+ways to write it this repository has settled on. The two do not overlap. Where a rule here
+depends on one there — tokens, comments, typed failures, localization — it says so in a
+clause and does not restate it.
+
+Read it as a reviewer's checklist. `.claude/agents/style-reviewer.md` runs it against a
+diff; sections are numbered so a finding can point at one.
+
+---
+
+## 1. Interactive states
+
+Eight controls in this app paint their own hover and pressed states. They agree about what
+those states look like, which is the only reason the app reads as one product. That
+agreement is the following six rules.
+
+### 1.1 One surface ladder, one rung per state
+
+Surfaces climb in a fixed order:
+
+```
+bg → surface → surface2 → surface3 → border
+```
+
+A control's calm fill is whatever surface it sits on top of. Hover moves one rung up the
+ladder, pressed moves two. That is the whole rule: no control invents a step, and no
+control skips one.
+
+```dart
+// Bad — hover and pressed land on the same fill, so pressing a hovered control
+// gives no feedback at all.
+final fill = _hovered || _pressed ? colors.border : colors.surface3;
+
+// Bad — a control sitting on `bg` that jumps straight to surface2/surface3.
+final fill = switch ((_pressed, _hovered)) {
+  (true, _) => colors.surface3,
+  (_, true) => colors.surface2,
+  _ => Colors.transparent,
+};
+
+// Good — calm is the control's own surface, hover is one rung, pressed is two.
+final fill = switch ((_pressed, _hovered)) {
+  (true, _) => colors.border,
+  (_, true) => colors.surface3,
+  _ => colors.surface2,
+};
+```
+
+A selected control starts one rung up and its accent border does not move — selection is
+carried by the border, the ladder is carried by the fill, and the two never fight:
+
+```dart
+final fill = switch ((_pressed, _hovered)) {
+  (true, _) => colors.border,
+  (_, true) => selected ? colors.border : colors.surface3,
+  _ => selected ? colors.surface3 : colors.surface2,
+};
+```
+
+Where it lives: `lib/core/ui/glitch_icon_button.dart` (`surface2 → surface3 → border`),
+`lib/core/ui/balancer_row.dart` and `lib/core/ui/server_row.dart` (the same, with the
+selected variant), `lib/core/ui/connection_info_panel.dart` (`surface → surface2 →
+surface3`), `lib/core/ui/glitch_button.dart` and `lib/app/shell/connect_action_button.dart`
+(`bg → surface → surface2`). It is asserted, not just drawn:
+`test/core/ui/balancer_row_test.dart` and `test/core/ui/connection_info_panel_test.dart`
+name the token expected at each rung.
+
+### 1.2 Read the ladder out of one record switch
+
+Two booleans give four combinations, three of which mean the same thing. A switch over the
+record `(_pressed, _hovered)` — pressed first, because pressed wins — states the priority
+once. Chained ternaries state it once per property and drift apart.
+
+```dart
+// Bad — the fill and the border decide separately, so they can disagree.
+color: _hovered || _pressed ? colors.border : colors.surface3,
+side: BorderSide(color: _pressed ? colors.mutedFg : colors.border),
+
+// Good — one switch, one priority, every state named.
+final fill = switch ((_pressed, _hovered)) {
+  (true, _) => colors.border,
+  (_, true) => colors.surface3,
+  _ => colors.surface2,
+};
+```
+
+Where it lives: `glitch_icon_button.dart`, `glitch_button.dart`, `server_row.dart`,
+`balancer_row.dart`, `connection_info_panel.dart`, `connect_action_button.dart` — six
+controls, one shape.
+
+### 1.3 Painting a fill turns Material's overlay off; relying on the overlay means no fill
+
+Two kinds of control exist here and they must not be mixed:
+
+- **Painted.** The design gives the control a fill per state (§1.1). The ink overlay would
+  tint an already-correct colour a second time, so it is switched off — once, through
+  `overlayColor`.
+- **Rippled.** The design gives the control no state fills; the ripple *is* the feedback.
+  Then leave Material alone, and do not carry `_hovered`/`_pressed` fields at all.
+
+```dart
+// Bad — three properties to express one decision.
+InkWell(
+  hoverColor: Colors.transparent,
+  splashColor: Colors.transparent,
+  highlightColor: Colors.transparent,
+  ...
+)
+
+// Bad — explicit fills under a live ripple: the calm colour is right, the hovered
+// one is the hover fill plus Material's hover tint.
+Material(
+  color: fill,
+  child: InkWell(
+    onHover: (value) => setState(() => _hovered = value),
+    ...
+  ),
+)
+
+// Good — painted.
+Material(
+  color: fill,
+  child: InkWell(
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    onHighlightChanged: (value) => setState(() => _pressed = value),
+    onHover: (value) => setState(() => _hovered = value),
+    ...
+  ),
+)
+
+// Good — rippled: no fill, no state fields, nothing suppressed.
+Material(
+  color: Colors.transparent,
+  shape: const CircleBorder(),
+  clipBehavior: Clip.antiAlias,
+  child: InkWell(onTap: _open, child: Icon(tokens.icons.more, ...)),
+)
+```
+
+Where it lives: painted — `glitch_button.dart`, `server_row.dart`, `balancer_row.dart`;
+rippled — the trigger in `glitch_options_menu.dart` and the round action buttons in
+`provider_card.dart`.
+
+### 1.4 Hover and press come off `InkWell`, not off a `MouseRegion`/`GestureDetector` pair
+
+`InkWell` already reports both, and it reports pressed the way Material defines it —
+cancelled drags, pointer leaving the target, and touch-vs-mouse differences included. A
+hand-built pair has to reimplement all of that and reimplements only the easy parts.
+
+```dart
+// Bad — three callbacks that between them still miss a drag off the control.
+MouseRegion(
+  onEnter: (_) => setState(() => _hovered = true),
+  onExit: (_) => setState(() => _hovered = false),
+  child: GestureDetector(
+    onTapDown: (_) => setState(() => _pressed = true),
+    onTapUp: (_) => setState(() => _pressed = false),
+    onTapCancel: () => setState(() => _pressed = false),
+    ...
+  ),
+)
+
+// Good
+InkWell(
+  onTap: onPressed,
+  onHighlightChanged: (value) => setState(() => _pressed = value),
+  onHover: (value) => setState(() => _hovered = value),
+  ...
+)
+```
+
+`GestureDetector` stays for gestures Material has no opinion about — the toast's horizontal
+swipe (`glitch_toast.dart`), the modal's tap-outside-to-dismiss (`glitch_modal.dart`), the
+menu's barrier (`glitch_options_menu.dart`).
+
+Where it lives: `glitch_icon_button.dart`, `glitch_button.dart`, `server_row.dart`,
+`balancer_row.dart`, `bottom_bar.dart`, `connect_action_button.dart`, `provider_card.dart`,
+`connection_info_panel.dart`.
+
+### 1.5 Two durations, one curve, both named
+
+- **140 ms, `Curves.easeOut`** — a state change: fill, shadow, overlay opacity.
+- **180 ms, `Curves.easeOut`** — a layout change: a rail widening, a chevron rotating.
+
+Anything that paints state fills animates them; a fill that snaps between rungs reads as a
+flicker next to one that does not. The number is a `static const` on the widget, not a
+literal at the use site.
+
+```dart
+// Bad
+duration: const Duration(milliseconds: 180),
+
+// Good
+static const stateDuration = Duration(milliseconds: 140);
+...
+AnimatedContainer(
+  duration: stateDuration,
+  curve: Curves.easeOut,
+  decoration: BoxDecoration(color: fill, ...),
+)
+```
+
+Where it lives: `glitch_button.dart`, `server_row.dart`, `provider_card.dart` and
+`connection_info_panel.dart` all declare `stateDuration = 140ms` and drive an
+`AnimatedContainer` with `Curves.easeOut`; `side_rail.dart` uses 180 ms `easeOut` for the
+rail width. `Curves.easeOut` is the only curve used for a state or layout transition and
+stays that way; an animation that is neither — `glitch_loader.dart` easing a bar's rise —
+picks the curve its motion needs.
+
+### 1.6 The ladder is owed a shared widget
+
+§1.1–§1.5 are, in practice, four lines of state and one switch, and they are written out by
+hand in every painted control in `lib/core/ui/` and `lib/app/shell/`. That is past the point
+where copying is defensible, and this section is the standing debt rather than a threshold
+still to be crossed: pull the ladder, the record switch, the overlay suppression and the
+140 ms transition into one shared piece and migrate the controls to it.
+
+Copying is what makes rules 1.1–1.5 breakable one file at a time; a shared widget makes
+them true by construction. `GlyphSlot` (§2.1) is the same move already made for icons —
+follow it, and do not add another hand-written ladder in the meantime.
+
+---
+
+## 2. Sizes and design numbers
+
+### 2.1 An icon's layout box is the design's number; only the glyph goes through the em correction
+
+The icon font normalises each glyph to its longest side inside part of the em box, so
+`tokens.metrics.icon(design)` returns a *font size* larger than the artwork it draws — see
+`CLAUDE.md` §7. That font size is what the glyph is rendered at. It is not what the icon
+occupies in a layout: an icon the design draws at 24 must take 24 of the row, not 34, or
+every gap beside it is wrong.
+
+So an icon in a flow — a row, a column — is given two boxes: the design's box for layout,
+and the glyph's box for painting.
+
+```dart
+// Bad — the em box is the layout box; the icon eats ten pixels of the row that
+// the design gave to the gap after it.
+Row(
+  children: [
+    Icon(tokens.icons.vpnLock, size: tokens.metrics.iconMd),
+    SizedBox(width: tokens.metrics.spacingSm),
+    Expanded(child: Text(label)),
+  ],
+)
+
+// Good
+final slot = GlitchSideRail.iconSize * scale;
+final glyph = tokens.metrics.icon(GlitchSideRail.iconSize);
+
+SizedBox(
+  width: slot,
+  height: slot,
+  child: OverflowBox(
+    minWidth: glyph,
+    maxWidth: glyph,
+    minHeight: glyph,
+    maxHeight: glyph,
+    child: Icon(destination.icon(tokens.icons), size: glyph, color: color),
+  ),
+)
+```
+
+An icon that is not in a flow needs none of this: inside a fixed-size control — a 44 icon
+button, a 56 connect button, a 40 round action — the control's own box is already the
+layout box, and the glyph is free to fill it.
+
+**Use `GlyphSlot` rather than writing the pair out.** `lib/core/ui/glyph_slot.dart` takes
+`size` — the artwork, which goes through the em correction — and `box`, the layout box the
+gaps beside it are measured from. The snippet above is what it does, kept here so the
+reason is legible; it is not an invitation to write a seventh copy.
+
+Where it lives: `connection_info_panel.dart` and `balancer_row.dart` use `GlyphSlot`;
+`side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`, `connect_button.dart` and
+`add_config_sheet.dart` still hand-roll it and are owed the migration.
+`glitch_icon_button.dart`, `connect_action_button.dart` and `provider_card.dart`'s round
+buttons are the fixed-size case and need none of it.
+
+### 2.2 The em correction applies to glyphs and to nothing else
+
+`metrics.icon()` and `metrics.iconMd` exist to turn a drawn size into a font size. Anything
+that is not text — a spinner, a flag, an SVG, a divider — is already sized as drawn, and
+running it through the correction makes it 42% too large.
+
+```dart
+// Bad — a CircularProgressIndicator has no em box.
+SizedBox(
+  width: tokens.metrics.iconMd,
+  height: tokens.metrics.iconMd,
+  child: CircularProgressIndicator(strokeWidth: 2 * scale),
+)
+
+// Good — the same slot the icon it replaces would have occupied.
+final slot = GlitchButton.iconSize * scale;
+SizedBox(
+  width: slot,
+  height: slot,
+  child: CircularProgressIndicator(strokeWidth: 2 * scale),
+)
+```
+
+Where it lives: `glitch_button.dart` sizes its busy spinner from the design slot;
+`country_flag.dart` sizes the flag from its own drawn height and aspect ratio, with no
+correction anywhere near it.
+
+### 2.3 Token first, named constant second, bare literal never
+
+Three tiers, in order:
+
+1. The value has a token — `spacing*`, `round*`, `icon*`, a typography style, a colour.
+   Use the token. This is `CLAUDE.md` §2.3, and it covers gaps, paddings, margins and
+   corner radii.
+2. The value is this widget's own geometry — a height, a width, a diameter, a stripe, a hit
+   box — or a gap the token set has no name for. It becomes a `static const` on the widget.
+3. There is no third tier. A bare number multiplied by `scale` inside `build` is a review
+   failure.
+
+```dart
+// Bad — a gap that is exactly spacing-md, and a height with no name.
+SizedBox(width: 16 * scale),
+SizedBox(height: 40 * scale, child: ...),
+
+// Good
+SizedBox(width: tokens.metrics.spacingMd),
+SizedBox(height: ProviderCard.headerHeight * scale, child: ...),
+```
+
+A constant that looks like it should have been a token carries a one-line reason, which is
+the "departs from the normal way" case `CLAUDE.md` §4 allows:
+
+```dart
+/// The design leaves 10 between the header and the rows, which falls between
+/// `spacing-xs` and `spacing-sm` and has no token of its own.
+static const bodyGap = 10.0;
+```
+
+Where it lives: `connection_info_panel.dart` (`headerHeight`, `chevronBox`, `iconSize`,
+`rowHeight`, `rowGap`, `bodyGap`), `glitch_toast.dart` (twelve of them),
+`bottom_bar.dart`, `side_rail.dart`, `connect_button.dart`, `glitch_modal.dart` — the
+named form is the majority in the tree by a wide margin.
+
+### 2.4 A design number that turns up in a second widget stops being a widget constant
+
+The named-constant tier in §2.3 is for values one widget owns. The moment a second widget
+needs the same number, neither owns it: one of them will be changed and the other will
+not. It moves — into `GlitchMetrics` if it is a metric, into a shared `static const` on the
+widget that genuinely defines it if the other is measuring against it.
+
+```dart
+// Bad — one design number, two owners, and nothing that fails if they diverge.
+// server_row.dart
+static const badgeRowHeight = 15.0;
+// badges/protocol_badge.dart
+static const height = 15.0;
+
+// Good — the badge owns its height; the row that reserves space for it says so.
+// badges/protocol_badge.dart
+static const height = 15.0;
+// server_row.dart
+SizedBox(height: ProtocolBadge.height * scale, child: ...)
+```
+
+Where it lives correctly: `provider_card.dart` computes its grid cell from
+`ServerRow.heightFor(...)` rather than restating the row's height, and `home_screen.dart`
+reads `ProviderCard`'s and `ServerRow`'s types rather than their numbers.
+
+### 2.5 A constant lives on the widget whose geometry it describes
+
+A private sub-widget's own geometry belongs to the public widget when the public widget or
+its siblings need it, and to the sub-widget when nothing outside it cares. Splitting one
+control's numbers across both is the thing to avoid: the reader then has to know which half
+is where.
+
+```dart
+// Bad — one control, two homes.
+class ProviderCard {
+  static const layoutToggleIconSize = 12.0;   // the toggle's glyph
+}
+class _LayoutToggle {
+  static const size = 24.0;                   // the toggle's box
+  static const radius = 4.0;
+}
+
+// Good — the menu owns every number its items are drawn from, and `_Item` reads
+// them from there.
+class GlitchOptionsMenu {
+  static const menuWidth = 106.0;
+  static const itemHeight = 34.0;
+  static const itemIconSize = 14.0;
+}
+```
+
+Where it lives: `glitch_options_menu.dart` (`_Menu`, `_Item`, `_MenuLayout` all read from
+`GlitchOptionsMenu`), `connection_info_panel.dart` (`_Header`, `_Body`, `_Row` all read
+from `ConnectionInfoPanel`), `glitch_toast.dart` (`_Dismiss`, `_Action` read from
+`GlitchToast`).
+
+---
+
+## 3. Composition
+
+### 3.1 Controls are built from `Material` + `InkWell`, not from Material's own buttons
+
+`IconButton`, `TextButton` and friends bring a minimum tap size, a shape, a splash radius
+and an overlay of their own, none of which come from this design. Every control in the app
+is a `Material` for the surface and shape, an `InkWell` for the interaction, and a
+`SizedBox` for the design's box — in that order.
+
+```dart
+// Bad — Material decides the box and the ripple; the design decides neither.
+IconButton(
+  onPressed: onToggleExpanded,
+  iconSize: tokens.metrics.icon(ProviderCard.chevronSize),
+  icon: Icon(tokens.icons.expand),
+)
+
+// Good
+SizedBox(
+  width: size * scale,
+  height: size * scale,
+  child: Material(
+    color: fill,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+      side: BorderSide(color: colors.border, width: scale),
+    ),
+    child: InkWell(onTap: onPressed, child: icon),
+  ),
+)
+```
+
+Where it lives: `glitch_icon_button.dart`, `glitch_modal.dart` (`_ModalClose`),
+`side_rail.dart` (`_CollapseHandle`), `provider_card.dart` (`_Actions`, `_LayoutToggle`),
+`glitch_options_menu.dart` — fifteen controls in this shape.
+
+`CLAUDE.md` §4 already requires every `core/ui` widget to supply its own `Material`; this
+rule says which widget that `Material` should be under.
+
+### 3.2 A private sub-widget has a `const` constructor and required named fields
+
+Files here decompose into small private widgets rather than `_buildX()` methods, which is
+right — a widget rebuilds independently, a method does not. Every one of them declares its
+constructor explicitly, `const`, with the fields it needs named and required. An implicit
+constructor makes the widget non-`const` at every call site and hides what it depends on.
+
+```dart
+// Bad — no constructor, so `_Header()` allocates on every parent rebuild and
+// the class reads as though it needs nothing.
+class _Header extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) { ... }
+}
+
+// Good
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.title,
+    required this.expanded,
+    required this.onToggleExpanded,
+  });
+
+  final String title;
+  final bool expanded;
+  final VoidCallback onToggleExpanded;
+  ...
+}
+```
+
+Where it lives: `provider_card.dart` (`_Header`, `_Actions`, `_ListHeader`, `_ServerList`),
+`connection_info_panel.dart` (`_Header`, `_Body`, `_Row`, `_MonoValue`),
+`glitch_toast.dart` (`_Dismiss`, `_Action`, `_ToastLayer`, `_ToastCard`).
+
+### 3.3 Bind `tokens` once at the top of `build`
+
+`context.tokens` is a `Theme.of` lookup and an `extension<GlitchTokens>()!`. One local at
+the top of `build`, destructured further only where it earns it (`colors`, `metrics`,
+`scale`), reads better and looks up once.
+
+```dart
+// Bad
+style: context.tokens.typography.header2.copyWith(
+  color: context.tokens.colors.mutedFg,
+),
+
+// Good
+final tokens = context.tokens;
+final colors = tokens.colors;
+final scale = tokens.metrics.scale;
+...
+style: tokens.typography.header2.copyWith(color: colors.mutedFg),
+```
+
+Where it lives: almost every `build` in `lib/core/ui/` and `lib/app/shell/` opens with
+exactly these three lines — `glitch_button.dart`, `server_row.dart`, `bottom_bar.dart`,
+`glitch_toast.dart`, `provider_card.dart`.
+
+---
+
+## 4. Results and state across layers
+
+### 4.1 One failure channel out of a repository or service: `Result`
+
+A call that can fail returns a `Result`. It does not return a nullable failure where `null`
+means success — that inverts the reader's expectation, it cannot carry a value, and it
+forces the presentation layer to grow a second reporting helper beside the first.
+
+The failure type belongs *in* the type. Recovering it with a cast at the call site is the
+same untyped hole `CLAUDE.md` §4 closes on the failure classes themselves.
+
+```dart
+// Bad — null means success, and the caller needs its own helper for this shape.
+Future<ConnectFailure?> connect({required List<ParsedServer> servers});
+
+// Bad — the failure type is erased and cast back at the call site.
+if (result case Err(failure: final RepositoryFailure failure)) { ... }
+
+// Good — one shape, and the switch is exhaustive without a cast.
+Future<Result<void, ConnectFailure>> connect({required List<ParsedServer> servers});
+
+switch (result) {
+  case Ok():
+    return;
+  case Err(:final failure):
+    toasts?.show(type: GlitchToastType.danger, message: failure.localized(context.t));
+}
+```
+
+A batch operation is the exception and is not a `Result`: one bad entry never discards a
+good batch, so it returns a report of what happened to each entry —
+`AddConfigsResult`, `BlobParseResult`.
+
+Where it lives: `config_repository.dart` and `settings_repository.dart` return a `Result`
+from every mutating method; `link_parser.dart` returns the sealed `LinkParseResult`.
+
+### 4.2 Switch a sealed type; do not `is`-test it
+
+Sealed hierarchies are here so the compiler can check that every case is handled. An `is`
+or `is!` test opts out of that check silently — a variant added later compiles fine and
+falls into whichever branch happened to be the fallback.
+
+```dart
+// Bad — a third LinkParseResult variant would land in the failure branch unseen.
+final parsed = parseLink(server.rawLink);
+if (parsed is! LinkParsed) return const NothingSelected();
+return service.connect(servers: [parsed.server]);
+
+// Good
+return switch (parseLink(server.rawLink)) {
+  LinkParsed(:final server) => service.connect(servers: [server]),
+  LinkFailed() => const NothingSelected(),
+};
+```
+
+Where it lives: `link_parser.dart` (`parseConfigBlob` switches on `LinkParseResult`),
+`settings_repository.dart` (`_selection` switches on the row's shape),
+`core/l10n/failure_text.dart` (one exhaustive switch per failure family),
+`engine_support.dart`, `home_notifier.dart` (`HomeState`'s selection getters).
+
+---
+
+## 5. Tests
+
+### 5.1 A test is named for the behaviour it pins; a golden is named for its subject
+
+Behavioural tests read as sentences about the system, in the present tense, with no
+"should" and no method name. `group` carries the subject so the test does not have to
+repeat it.
+
+```dart
+// Bad
+test('deleteServer() should return Err when connected', ...);
+
+// Good
+group('deleting while connected', () {
+  test('refuses the server the tunnel runs through', ...);
+  test('leaves the other servers in the group deletable', ...);
+  test('permits both once the tunnel is down', ...);
+});
+```
+
+Goldens are the exception: a picture has no behaviour, so it is named for what is in it and
+which variant it was taken in — `'server rows dark'`, `'shell compact light'`.
+
+Where it lives: `test/data/repositories/config_repository_test.dart`,
+`test/features/home/home_controller_test.dart`,
+`test/core/ui/glitch_toast_test.dart`.
+
+### 5.2 Shared harness lives in `test/support/`, and there is one of each
+
+`pumpScreen`, `loadAppFonts`, `goldenSizes`, `goldenVariants` and `compactSize` /
+`mediumSize` / `expandedSize` come from `test/support/pump_screen.dart`. So does anything
+else more than one file needs: the coloured frame goldens capture against, the
+`ProviderContainer` factory, the fakes.
+
+```dart
+// Bad — the same helper redefined per file, under a different key each time,
+// so two goldens of the same widget frame it differently.
+Widget _framed(Widget child) => Builder(
+  builder: (context) => ColoredBox(
+    key: const Key('frame'),
+    color: context.tokens.colors.bg,
+    child: child,
+  ),
+);
+
+// Good — import it.
+import '../support/pump_screen.dart';
+```
+
+Where it lives: `test/support/pump_screen.dart` and `test/support/fake_vpn_service.dart` —
+every test file in the tree already imports the first of them.
+
+### 5.3 Assert the token when you can name it; take a picture when you cannot
+
+A golden is for composition — what sits next to what, at what size, in which theme. A
+property you can name is asserted directly: the assertion says which token is expected,
+fails with the two colours printed, and does not need regenerating when an unrelated pixel
+moves.
+
+```dart
+// Bad — a picture of three rows, one hovered and one pressed. It does prove the
+// ladder, but only to a human, and only until the next design change.
+await expectLater(
+  find.byKey(const Key('states')),
+  matchesGoldenFile('goldens/server_rows_states.png'),
+);
+
+// Good
+expect(cardColor(tester), tokensOf(tester).colors.surface);
+await pointer.moveTo(tester.getCenter(find.text('Connected')));
+await tester.pumpAndSettle();
+expect(cardColor(tester), tokensOf(tester).colors.surface2);
+```
+
+A widget test belongs in the mirror of its source (`test/core/ui/…`), not in
+`test/golden/`, even when it is testing the same widget a golden covers.
+
+Where it lives: `test/core/ui/balancer_row_test.dart`,
+`test/core/ui/connection_info_panel_test.dart`, `test/core/theme/tokens_test.dart`,
+`test/core/ui/icon_ink_test.dart`.
+
+### 5.4 `settle` and `tickersEnabled` mean specific things
+
+`pumpScreen` has two flags and they are not interchangeable:
+
+- `settle: false` — the screen holds an indefinite animation (a spinner, the mascot) and
+  `pumpAndSettle` would never return.
+- `tickersEnabled: true` — the test *drives* something and needs the animation behind it to
+  land. Muted tickers freeze an ink ripple or an `AnimatedContainer` wherever the frame
+  caught it, which is not reproducible.
+
+Goldens leave both at their defaults unless they have a reason, and the reason goes next to
+the flag:
+
+```dart
+await pumpScreen(
+  tester,
+  _framed(ProviderCard(...)),
+  // The tap starts an ink ripple; with tickers muted it freezes at whatever
+  // phase the frame caught, which is not reproducible.
+  tickersEnabled: true,
+);
+```
+
+Where it lives: `test/golden/home_golden_test.dart` (both flags, both explained),
+`test/features/home/home_screen_test.dart` (a file-level note covering every pump in it).
+
+### 5.5 A test that exists because a golden cannot see the property says so
+
+Some properties are invisible to a picture — a body paying the status-bar inset twice, a
+label that fits only because the type shrank, an icon whose ink is the wrong fraction of
+its box. A test guarding one of those opens with a comment naming the property and why the
+goldens miss it. This is the `CLAUDE.md` §4 "departs from the normal way" case: without it,
+the test looks redundant next to the golden and gets deleted.
+
+```dart
+/// The goldens zero the view padding out, so a body paying the status bar twice
+/// is invisible to them: it only shows up as a dead band under the top bar on a
+/// device that has one.
+void main() { ... }
+```
+
+Where it lives: `test/app/shell/glitch_shell_test.dart`, `test/app/shell/side_rail_test.dart`,
+`test/core/ui/icon_ink_test.dart`.
+
+### 5.6 The golden matrix comes from the harness, not from literals
+
+Screen goldens iterate `goldenSizes` × `goldenVariants` and name the file
+`goldens/<subject>_<size>_<variant>.png`. A component golden that needs a tighter frame
+than a breakpoint says so with a named size, and still iterates `goldenVariants`.
+
+```dart
+// Good
+for (final size in goldenSizes.entries) {
+  for (final variant in goldenVariants.entries) {
+    testWidgets('shell ${size.key} ${variant.key}', (tester) async {
+      await pumpScreen(tester, GlitchShell(...), size: size.value, variant: variant.value);
+      await expectLater(
+        find.byType(GlitchShell),
+        matchesGoldenFile('goldens/shell_${size.key}_${variant.key}.png'),
+      );
+    });
+  }
+}
+```
+
+Where it lives: `test/golden/shell_golden_test.dart`, `test/golden/screens_golden_test.dart`.
+
+---
+
+## 6. Comments
+
+The rule is `CLAUDE.md` §4: a comment exists only to preserve a non-obvious **why**, a
+contract, or a trap the code cannot express. This section is the reviewable form of it.
+
+If a better name or a split would remove the need for the comment, that is the fix — not
+the comment.
+
+### 6.1 What earns a comment
+
+- A platform crash, a race, an ABI or FFI constraint, a license boundary.
+- Non-obvious ordering — "must run before X" — and dependency quirks.
+- Wire formats and magic numbers that look wrong and are required.
+- The value domain of a field: `// vless | trojan | ss | hysteria2 | awg`.
+
+One short line beats a paragraph. Real ones from this tree:
+
+```dart
+// Good — a Flutter constraint the reader would otherwise call a bug
+// Flutter refuses a rounded border whose sides differ, so the accent is the box
+// the surface sits inside rather than a border on it.
+
+// Good — names the trap, not the behaviour
+/// The design tracks neither family, but an omitted `letterSpacing` is not zero:
+/// `ThemeData` merges this text theme onto Material 3's, and `TextStyle.merge`
+/// fills every null slot from it.
+
+// Good — why this isolate, when a background one is the obvious choice
+// Opened on this isolate rather than a background one: the sqlite3mc build ...
+```
+
+### 6.2 What to delete
+
+1. **What, restating the code.** `// increment i`, `// Foo parses a Foo`.
+2. **Architecture essays** mirroring `CLAUDE.md` or the README.
+3. **Development history** — "we used to", "after the fix", "legacy", "replaced X".
+   Git carries this; a comment carrying it goes stale silently.
+4. **Chatbot tone** — "Note that", "This ensures", "It's worth noting".
+5. **Tutorial or proof language in tests** — "proves", "pins", numbered essays.
+6. **Doc comments restating a signature** — params and returns the types already state.
+7. **Any comment on a one-liner or a trivial getter.** Always.
+
+The rewrite is never "what the function does" mirroring its name; it is one clause on the
+constraint a reader would miss.
+
+```dart
+// Bad:  displayName returns the name if present, otherwise the host.
+// Good: (nothing — the one-line body says it)
+
+// Bad:  parseFragment decodes the URL fragment into a display name.
+// Good: Uri.fragment is not percent-decoded, unlike queryParameters.
+
+// Bad:  An action has to be read and then reached for, which four seconds do not
+//       cover. Figma states no duration for either variant.
+// Good: (nothing — the value came from the design; a comment arguing for an
+//        invented one is how the wrong value survived review)
+```
+
+That last one is real. The comment was load-bearing in the worst way: it justified a
+number nobody had checked, and reading it stopped the next person from looking.
+
+### 6.3 Editing counts
+
+Touching a function with a smelly comment includes deleting the comment. A rule applied
+only to new code leaves the tree exactly as it was.
+
+This holds for Dart, Go, YAML, JSON and text files alike.
+
+### 6.4 The one place a test comment is required
+
+§5.5 stands: a test that exists because a golden cannot see the property opens by naming
+that property. It is not an exception to §6 but an instance of it — the trap is that the
+test looks redundant beside the golden and gets deleted. Keep it to the constraint; the
+smell in item 5 above is the numbered essay, not the one-line note.

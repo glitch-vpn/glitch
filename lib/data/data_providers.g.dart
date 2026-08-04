@@ -48,7 +48,146 @@ final class AppDatabaseProvider
   }
 }
 
-String _$appDatabaseHash() => r'd58167038cae7073d10156d41a55decdc1aec520';
+String _$appDatabaseHash() => r'2f9df25f57a8195ec083f15d0f691601b1cb0d91';
+
+@ProviderFor(vpnService)
+final vpnServiceProvider = VpnServiceProvider._();
+
+final class VpnServiceProvider
+    extends $FunctionalProvider<VpnService, VpnService, VpnService>
+    with $Provider<VpnService> {
+  VpnServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'vpnServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$vpnServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<VpnService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  VpnService create(Ref ref) {
+    return vpnService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VpnService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VpnService>(value),
+    );
+  }
+}
+
+String _$vpnServiceHash() => r'4be7b7dc746eae1008a47cc9c7e09feb846f594d';
+
+/// Nothing the service offers works before this lands, and a native library
+/// that will not load is a permanent failure the user has to be told about, so
+/// the result is watched rather than started and forgotten.
+
+@ProviderFor(vpnInitialization)
+final vpnInitializationProvider = VpnInitializationProvider._();
+
+/// Nothing the service offers works before this lands, and a native library
+/// that will not load is a permanent failure the user has to be told about, so
+/// the result is watched rather than started and forgotten.
+
+final class VpnInitializationProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Result<void, ConnectFailure>>,
+          Result<void, ConnectFailure>,
+          FutureOr<Result<void, ConnectFailure>>
+        >
+    with
+        $FutureModifier<Result<void, ConnectFailure>>,
+        $FutureProvider<Result<void, ConnectFailure>> {
+  /// Nothing the service offers works before this lands, and a native library
+  /// that will not load is a permanent failure the user has to be told about, so
+  /// the result is watched rather than started and forgotten.
+  VpnInitializationProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'vpnInitializationProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$vpnInitializationHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Result<void, ConnectFailure>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Result<void, ConnectFailure>> create(Ref ref) {
+    return vpnInitialization(ref);
+  }
+}
+
+String _$vpnInitializationHash() => r'676e160d9e7cb294c82c129104e9a01d08017d22';
+
+@ProviderFor(activeConnection)
+final activeConnectionProvider = ActiveConnectionProvider._();
+
+final class ActiveConnectionProvider
+    extends
+        $FunctionalProvider<
+          ActiveConnection,
+          ActiveConnection,
+          ActiveConnection
+        >
+    with $Provider<ActiveConnection> {
+  ActiveConnectionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeConnectionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeConnectionHash();
+
+  @$internal
+  @override
+  $ProviderElement<ActiveConnection> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ActiveConnection create(Ref ref) {
+    return activeConnection(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ActiveConnection value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ActiveConnection>(value),
+    );
+  }
+}
+
+String _$activeConnectionHash() => r'e5b3835b0c61361c51e18c6058c70d38ebc4c228';
 
 @ProviderFor(configRepository)
 final configRepositoryProvider = ConfigRepositoryProvider._();
@@ -94,7 +233,55 @@ final class ConfigRepositoryProvider
   }
 }
 
-String _$configRepositoryHash() => r'0683d1c13dbccdaa128c387169b233f8f3acf0a7';
+String _$configRepositoryHash() => r'5a58df9d82b783112aedecf52e95fdde026f50d2';
+
+@ProviderFor(settingsRepository)
+final settingsRepositoryProvider = SettingsRepositoryProvider._();
+
+final class SettingsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          SettingsRepository,
+          SettingsRepository,
+          SettingsRepository
+        >
+    with $Provider<SettingsRepository> {
+  SettingsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'settingsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$settingsRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<SettingsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SettingsRepository create(Ref ref) {
+    return settingsRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SettingsRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SettingsRepository>(value),
+    );
+  }
+}
+
+String _$settingsRepositoryHash() =>
+    r'2de17899c89cd144d3e134172002d79d8b2f2dfd';
 
 @ProviderFor(configGroups)
 final configGroupsProvider = ConfigGroupsProvider._();
@@ -136,3 +323,124 @@ final class ConfigGroupsProvider
 }
 
 String _$configGroupsHash() => r'd13a58d53db798be501bb3985e0b365348cbcb95';
+
+@ProviderFor(preferences)
+final preferencesProvider = PreferencesProvider._();
+
+final class PreferencesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<AppPreferences>,
+          AppPreferences,
+          Stream<AppPreferences>
+        >
+    with $FutureModifier<AppPreferences>, $StreamProvider<AppPreferences> {
+  PreferencesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'preferencesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$preferencesHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<AppPreferences> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<AppPreferences> create(Ref ref) {
+    return preferences(ref);
+  }
+}
+
+String _$preferencesHash() => r'd0daf510fdd441378f88b3cc208d97b6bd47936c';
+
+@ProviderFor(themeVariant)
+final themeVariantProvider = ThemeVariantProvider._();
+
+final class ThemeVariantProvider
+    extends $FunctionalProvider<ThemeVariant, ThemeVariant, ThemeVariant>
+    with $Provider<ThemeVariant> {
+  ThemeVariantProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'themeVariantProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$themeVariantHash();
+
+  @$internal
+  @override
+  $ProviderElement<ThemeVariant> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ThemeVariant create(Ref ref) {
+    return themeVariant(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ThemeVariant value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ThemeVariant>(value),
+    );
+  }
+}
+
+String _$themeVariantHash() => r'4de8ebc03165761303c8965a478d444b25389b0c';
+
+@ProviderFor(interfaceScale)
+final interfaceScaleProvider = InterfaceScaleProvider._();
+
+final class InterfaceScaleProvider
+    extends $FunctionalProvider<double, double, double>
+    with $Provider<double> {
+  InterfaceScaleProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'interfaceScaleProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$interfaceScaleHash();
+
+  @$internal
+  @override
+  $ProviderElement<double> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  double create(Ref ref) {
+    return interfaceScale(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(double value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<double>(value),
+    );
+  }
+}
+
+String _$interfaceScaleHash() => r'7f7254deef1b52f5822ee0f214d4f4edb259aa22';

@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/glitch_tokens.dart';
+
+enum PingGrade {
+  low,
+  medium,
+  high,
+  unknown;
+
+  /// The design names the grades but not their boundaries; these are ours.
+  static const lowCeilingMs = 150;
+  static const mediumCeilingMs = 500;
+
+  static PingGrade forLatency(int? milliseconds) {
+    if (milliseconds == null || milliseconds < 0) return unknown;
+    if (milliseconds <= lowCeilingMs) return low;
+    if (milliseconds <= mediumCeilingMs) return medium;
+    return high;
+  }
+}
+
+class PingBadge extends StatelessWidget {
+  const PingBadge({required this.milliseconds, super.key});
+
+  final int? milliseconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final grade = PingGrade.forLatency(milliseconds);
+    final colors = tokens.colors;
+
+    final color = switch (grade) {
+      PingGrade.low => colors.accentGreen,
+      PingGrade.medium => colors.accentYellow,
+      PingGrade.high => colors.accentPink,
+      PingGrade.unknown => colors.accentPink,
+    };
+
+    if (grade == PingGrade.unknown) {
+      return Text(
+        'n/a',
+        style: tokens.typography.pingValue.copyWith(color: color),
+      );
+    }
+
+    return Text.rich(
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      TextSpan(
+        style: tokens.typography.pingValue.copyWith(color: color),
+        children: [
+          TextSpan(text: '$milliseconds'),
+          TextSpan(
+            text: 'ms',
+            style: tokens.typography.pingUnit.copyWith(color: colors.mutedFg),
+          ),
+        ],
+      ),
+    );
+  }
+}

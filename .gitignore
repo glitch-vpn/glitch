@@ -1,5 +1,3 @@
-app_icons/
-svg_glitch_effect_recorder/
 dist/
 coverage/
 # Miscellaneous
@@ -36,6 +34,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+**/build/
 
 # Symbolication related
 app.*.symbols
@@ -48,10 +47,19 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-!lib/widgets/app_logo.dart
-!lib/widgets/overlay_dialog.dart
 .vscode/launch.json
 .claude/settings.local.json
 .env.release
 
 .serena
+.playwright-mcp/
+tmp/
+
+# Golden diffs written by a failing run; regenerated on demand.
+test/golden/failures/
+
+# Device screenshots dropped in the root while debugging.
+flutter_*.png
+
+# Planning notes; they live in the tracker, not the tree.
+docs/plans/

@@ -1,13 +1,114 @@
 {
+  "navigation": {
+    "home": "主页",
+    "info": "信息",
+    "settings": "设置"
+  },
+  "connect": {
+    "connect": "连接",
+    "disconnect": "断开",
+    "error": "错误"
+  },
+  "connectFailure": {
+    "nothingSelected": "没有可连接的服务器",
+    "noEngineCarriesGroup": "没有单个内核能同时支持 $protocols，此版本仅包含 $engines",
+    "permissionDenied": "VPN 权限被拒绝 — 请允许后再连接",
+    "notificationPermissionDenied": "通知权限被拒绝 — 请允许后再连接",
+    "tunnelSetupFailed": "无法创建隧道接口",
+    "engineStartFailed": "$engine 内核未能启动",
+    "coreUnavailable": "无法加载 VPN 内核",
+    "configsUnreadable": "无法读取已保存的服务器，未启动连接",
+    "selectionNotSaved": "无法保存所选项，下次启动时将丢失"
+  },
+  "connectionInfo": {
+    "provider": "提供方",
+    "serverName": "服务器名称",
+    "country": "国家",
+    "protocol": "协议",
+    "ipv4": "IPv4:",
+    "ipv6": "IPv6:",
+    "address": {
+      "pending": "尚未获取",
+      "unsupported": "此内核不支持",
+      "disabled": "本次会话已关闭",
+      "failed": "无法获取"
+    },
+    "downloaded": "已下载",
+    "uploaded": "已上传",
+    "duration": "时长",
+    "notSelected": "未选择服务器",
+    "live": {
+      "balancing": "正在 $count 个服务器之间均衡"
+    },
+    "state": {
+      "connected": "已连接",
+      "connecting": "连接中",
+      "disconnecting": "断开中",
+      "disconnected": "未连接",
+      "error": "错误"
+    }
+  },
+  "home": {
+    "balancer": "负载均衡",
+    "updated": "更新于：$date",
+    "noServers": "没有已保存的服务器",
+    "addConfiguration": "添加配置",
+    "delete": "删除",
+    "rename": "重命名",
+    "deleteServer": {
+      "title": "正在删除服务器",
+      "countdown": {
+        "other": "服务器 $name 将在 $n 秒后删除"
+      },
+      "undo": "撤销"
+    }
+  },
+  "addConfig": {
+    "title": "添加配置",
+    "subtitle": "VPN 服务器配置或订阅：",
+    "hint": "支持的链接及其格式详见文档",
+    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\n或 AmneziaWG INI 配置\n\n[Interface]\n...",
+    "submit": "添加",
+    "qrPrompt": "请将摄像头对准二维码",
+    "added": "已添加 $count 个",
+    "duplicates": "已在分组中 $count 个",
+    "rejected": "$count 个无法解析",
+    "unstored": "$count 个无法保存"
+  },
   "configImport": {
     "unsupportedScheme": "不支持的协议 \"$scheme\"",
     "notAConfigLink": "这不是配置链接",
     "malformedLink": "无法解析该链接",
     "missingEndpoint": "该链接没有服务器地址"
   },
+  "storeFailure": {
+    "title": "无法加载已保存的服务器",
+    "keyUnavailable": "系统密钥链没有响应，加密数据库仍处于锁定状态。",
+    "unreadable": "无法打开本地数据库。",
+    "notSaved": "无法写入本地数据库，此更改未保存。",
+    "retry": "重试"
+  },
   "providerGroup": {
     "permanent": "无法删除「$name」",
     "nameEmpty": "名称不能为空",
-    "missing": "该分组已不存在"
+    "missing": "该分组已不存在",
+    "serverNameEmpty": "名称不能为空",
+    "serverMissing": "该服务器已不存在",
+    "serverManaged": "“$name”中的服务器会在每次更新时被覆盖",
+    "serverConnected": "当前正通过「$name」连接，断开连接后即可删除",
+    "groupConnected": "当前正通过「$name」中的服务器连接，断开连接后即可删除该分组",
+    "serverGroupMissing": "「$name」无法恢复，它所属的分组已不存在",
+    "serverAlreadyInGroup": "「$name」无法恢复，相同的链接已再次存在于该分组中"
+  },
+  "balancer": {
+    "title": "负载策略",
+    "default": "默认",
+    "leastping": "最低延迟",
+    "random": "随机",
+    "roundrobin": "轮询",
+    "urlTest": "URL 测试",
+    "fallback": "故障转移",
+    "loadBalance": "负载均衡",
+    "loadBalanceHash": "负载均衡（哈希）"
   }
 }

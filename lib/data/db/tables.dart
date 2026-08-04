@@ -15,9 +15,15 @@ class Providers extends Table {
   IntColumn get sortIndex => integer().withDefault(const Constant(0))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   BoolColumn get deletable => boolean().withDefault(const Constant(true))();
+  TextColumn get balancerStrategy => text().nullable()();
 }
 
 @DataClassName('SavedServer')
+@TableIndex(
+  name: 'servers_provider_link',
+  columns: {#providerId, #rawLink},
+  unique: true,
+)
 class Servers extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get providerId =>
@@ -29,7 +35,6 @@ class Servers extends Table {
   TextColumn get host => text()();
   IntColumn get port => integer()();
   TextColumn get countryCode => text().nullable()();
-  BoolColumn get favorite => boolean().withDefault(const Constant(false))();
   IntColumn get sortIndex => integer().withDefault(const Constant(0))();
   DateTimeColumn get addedAt => dateTime()();
   IntColumn get lastPingMs => integer().nullable()();
@@ -54,9 +59,21 @@ class AppSettings extends Table {
         #id,
         onDelete: KeyAction.setNull,
       )();
-  BoolColumn get balancerEnabled =>
-      boolean().withDefault(const Constant(false))();
+  IntColumn get selectedBalancerProviderId =>
+      integer().nullable().references(
+        Providers,
+        #id,
+        onDelete: KeyAction.setNull,
+      )();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  /// Two nullable ids can express "a server and a balancer at once", which the
+  /// selection type cannot, so sqlite refuses the row rather than letting the
+  /// two columns disagree.
+  @override
+  List<String> get customConstraints => [
+    'CHECK (selected_server_id IS NULL OR selected_balancer_provider_id IS NULL)',
+  ];
 }

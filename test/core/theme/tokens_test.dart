@@ -1,0 +1,155 @@
+import 'dart:math' as math;
+
+import 'package:flutter/painting.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+
+double _channel(double value) =>
+    value <= 0.03928
+        ? value / 12.92
+        : math.pow((value + 0.055) / 1.055, 2.4).toDouble();
+
+double _luminance(Color color) =>
+    0.2126 * _channel(color.r) +
+    0.7152 * _channel(color.g) +
+    0.0722 * _channel(color.b);
+
+double _contrast(Color a, Color b) {
+  final la = _luminance(a);
+  final lb = _luminance(b);
+  final lighter = math.max(la, lb);
+  final darker = math.min(la, lb);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+void main() {
+  group('every variant', () {
+    for (final variant in ThemeVariant.values) {
+      test('${variant.name} keeps body text readable', () {
+        final c = GlitchColors.of(variant);
+        expect(
+          _contrast(c.fg, c.bg),
+          greaterThanOrEqualTo(4.5),
+          reason: 'fg on bg fails WCAG AA in ${variant.name}',
+        );
+        expect(
+          _contrast(c.fg, c.surface),
+          greaterThanOrEqualTo(4.5),
+          reason: 'fg on surface fails WCAG AA in ${variant.name}',
+        );
+      });
+
+      test('${variant.name} keeps secondary text readable', () {
+        final c = GlitchColors.of(variant);
+        expect(
+          _contrast(c.mutedFg, c.surface),
+          greaterThanOrEqualTo(3),
+          reason: 'muted text on surface is too faint in ${variant.name}',
+        );
+      });
+
+      test('${variant.name} separates its surface layers', () {
+        final c = GlitchColors.of(variant);
+        expect({c.bg, c.surface, c.surface2, c.surface3}, hasLength(4));
+      });
+    }
+  });
+
+  test('brand colours are identical in every variant', () {
+    for (final variant in ThemeVariant.values) {
+      final tokens = GlitchTokens.of(variant);
+      expect(tokens.colors, isNotNull);
+    }
+    expect(GlitchColors.brandBlue, const Color(0xFF27C8F7));
+    expect(GlitchColors.brandPink, const Color(0xFFF941A4));
+    expect(GlitchColors.brandGreen, const Color(0xFF54FB43));
+    expect(GlitchColors.brandGold, const Color(0xFFFFC43D));
+  });
+
+  test('light variants move their accents off the brand colours', () {
+    // The two coincide in dark, which is exactly why a colour chosen while
+    // working only in dark silently uses the wrong token.
+    for (final variant in ThemeVariant.values.where((v) => !v.isDark)) {
+      final c = GlitchColors.of(variant);
+      expect(c.accentBlue, isNot(GlitchColors.brandBlue), reason: variant.name);
+      expect(
+        c.accentGreen,
+        isNot(GlitchColors.brandGreen),
+        reason: variant.name,
+      );
+      expect(c.accentPink, isNot(GlitchColors.brandPink), reason: variant.name);
+    }
+
+    final dark = GlitchColors.of(ThemeVariant.dark);
+    expect(dark.accentBlue, GlitchColors.brandBlue);
+  });
+
+  test('interface scale multiplies metrics and type together', () {
+    final base = GlitchTokens.of(ThemeVariant.dark);
+    final scaled = GlitchTokens.of(ThemeVariant.dark, scale: 1.5);
+
+    expect(base.metrics.spacingMd, 16);
+    expect(scaled.metrics.spacingMd, 24);
+    expect(base.typography.header5.fontSize, 16);
+    expect(scaled.typography.header5.fontSize, 24);
+  });
+
+  test('code styles keep their per-size tracking', () {
+    final t = GlitchTokens.of(ThemeVariant.dark).typography;
+
+    expect(t.codeBig.letterSpacing, closeTo(20 * 0.07, 0.001));
+    expect(t.codeMedium.letterSpacing, closeTo(16 * 0.03, 0.001));
+    expect(t.codeSmall.letterSpacing, closeTo(14 * 0.06, 0.001));
+    expect(t.linkMedium.letterSpacing, 0);
+  });
+
+  test('the mascot and logo aberrations stay on the brand colours', () {
+    final effects = GlitchTokens.of(ThemeVariant.dark).effects;
+
+    for (final shadows in [effects.thin, effects.mascot]) {
+      expect(shadows, hasLength(3));
+      expect(shadows.every((s) => s.blurRadius == 0), isTrue);
+      expect(shadows.map((s) => s.color).toSet(), {
+        GlitchColors.brandPink,
+        GlitchColors.brandBlue,
+        GlitchColors.brandGreen,
+      });
+    }
+
+    expect(effects.text.every((s) => s.blurRadius == 0), isTrue);
+  });
+
+  test(
+    'the button aberration follows the accent palette, not the brand one',
+    () {
+      for (final variant in ThemeVariant.values) {
+        final tokens = GlitchTokens.of(variant);
+        final colors = tokens.colors;
+
+        for (final shadows in [
+          tokens.effects.buttonPrimary,
+          tokens.effects.buttonPrimaryHovered,
+          tokens.effects.buttonPrimaryPressed,
+        ]) {
+          expect(shadows, hasLength(3));
+          expect(shadows.every((s) => s.blurRadius == 0), isTrue);
+          expect(
+            shadows.map((s) => s.color).toSet(),
+            {colors.accentPink, colors.accentBlue, colors.accentGreen},
+            reason:
+                '${variant.name} must keep the button legible on its own bg',
+          );
+        }
+      }
+    },
+  );
+
+  test('the secondary button shadow follows the foreground', () {
+    for (final variant in ThemeVariant.values) {
+      final tokens = GlitchTokens.of(variant);
+      expect(tokens.effects.buttonSecondary.color, tokens.colors.fg);
+    }
+  });
+}

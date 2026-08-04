@@ -1,0 +1,764 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/ui/provider_card.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/provider_container.dart';
+
+F failureOf<T, F extends Object>(Result<T, F> result) =>
+    (result as Err<T, F>).failure;
+
+/// Stands in for the core's own teardown: `connect()` force-cleans a tunnel
+/// left in `disconnecting`, and the `disconnected` it emits doing so lands
+/// while the session replacing it is already recorded.
+class _DropsWhileConnecting extends FakeVpnService {
+  @override
+  Future<Result<void, ConnectFailure>> connect({
+    required List<ParsedServer> servers,
+    String? balancerStrategy,
+  }) async {
+    emit(VpnStatus.disconnected);
+    await pumpEventQueue();
+    return super.connect(servers: servers, balancerStrategy: balancerStrategy);
+  }
+}
+
+/// The read path raises its typed failure rather than returning one, which is
+/// the shape a store that will not answer reaches the notifier in.
+class _UnreadableConfigs extends ConfigRepository {
+  _UnreadableConfigs(super.db, super.active);
+
+  @override
+  Future<List<ProviderWithServers>> loadProviders() async =>
+      throw const StoreUnreadable();
+}
+
+class _UnwritableSettings extends SettingsRepository {
+  _UnwritableSettings(super.db);
+
+  @override
+  Future<ServerSelection?> readSelection() async =>
+      throw const StoreUnreadable();
+
+  @override
+  Future<Result<void, RepositoryFailure>> setSelection(
+    ServerSelection? selection,
+  ) async => const Err(StoreUnavailable(StoreUnwritable()));
+}
+
+/// Holds a move open past the point the core has reported `disconnected` and
+/// has not yet brought the replacement up, which is the window a second pick
+/// lands in and the one the service reports as having no tunnel.
+class _HoldsTheMove extends FakeVpnService {
+  final _released = Completer<void>();
+
+  void release() => _released.complete();
+
+  @override
+  Future<void> disconnect() async {
+    emit(VpnStatus.disconnected);
+    await super.disconnect();
+  }
+
+  @override
+  Future<Result<void, ConnectFailure>> connect({
+    required List<ParsedServer> servers,
+    String? balancerStrategy,
+  }) async {
+    await _released.future;
+    return super.connect(servers: servers, balancerStrategy: balancerStrategy);
+  }
+}
+
+void main() {
+  late AppDatabase db;
+  late ProviderContainer container;
+  late FakeVpnService vpn;
+
+  setUp(() {
+    db = AppDatabase.inMemory();
+    vpn = FakeVpnService();
+    container = makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+    );
+  });
+
+  tearDown(() => db.close());
+
+  HomeController controller() =>
+      container.read(homeControllerProvider.notifier);
+
+  test('groups start collapsed and in row layout', () {
+    final state = container.read(homeControllerProvider);
+
+    expect(state.isExpanded(1), isFalse);
+    expect(state.layoutOf(1), ServerListLayout.rows);
+    expect(state.selectedServerId, isNull);
+  });
+
+  test('expansion and layout are tracked per group', () {
+    controller()
+      ..toggleExpanded(1)
+      ..toggleLayout(2);
+
+    final state = container.read(homeControllerProvider);
+    expect(state.isExpanded(1), isTrue);
+    expect(state.isExpanded(2), isFalse);
+    expect(state.layoutOf(1), ServerListLayout.rows);
+    expect(state.layoutOf(2), ServerListLayout.grid);
+
+    controller().toggleExpanded(1);
+    expect(container.read(homeControllerProvider).isExpanded(1), isFalse);
+  });
+
+  test('adding configs reports what happened to each entry', () async {
+    final outcome = await controller().addConfigs(
+      'vless://uuid@a.example.com:443#A\n'
+      'vless://uuid@a.example.com:443#A\n'
+      'vmess://unsupported',
+    );
+
+    expect(outcome.added, 1);
+    expect(outcome.duplicates, 1);
+    expect(outcome.rejected, hasLength(1));
+  });
+
+  test('deleting the selected server clears the selection', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+
+    await controller().selectServer(server.id);
+    expect(container.read(homeControllerProvider).selectedServerId, server.id);
+
+    await controller().deleteServer(server.id);
+
+    expect(container.read(homeControllerProvider).selectedServerId, isNull);
+    expect(await db.select(db.servers).get(), isEmpty);
+    expect(
+      await container.read(settingsRepositoryProvider).readSelection(),
+      isNull,
+    );
+  });
+
+  test(
+    'connecting without a selection reports it rather than throwing',
+    () async {
+      expect(failureOf(await controller().connect()), isA<NothingSelected>());
+    },
+  );
+
+  test('the balancer and a server exclude each other', () async {
+    await controller().addConfigs(
+      'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+    );
+    final servers = await db.select(db.servers).get();
+    final providerId = servers.first.providerId;
+
+    await controller().selectServer(servers.first.id);
+    expect(
+      container.read(homeControllerProvider).selectedServerId,
+      servers.first.id,
+    );
+    expect(
+      container.read(homeControllerProvider).selectedBalancerProviderId,
+      isNull,
+    );
+
+    await controller().selectBalancer(providerId);
+    expect(container.read(homeControllerProvider).selectedServerId, isNull);
+    expect(
+      container.read(homeControllerProvider).selectedBalancerProviderId,
+      providerId,
+    );
+
+    await controller().selectServer(servers.last.id);
+    expect(
+      container.read(homeControllerProvider).selectedBalancerProviderId,
+      isNull,
+    );
+  });
+
+  test('a selected server connects on its own', () async {
+    await controller().addConfigs(
+      'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+    );
+    final servers = await db.select(db.servers).get();
+
+    await controller().selectServer(servers.first.id);
+    expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+    expect(vpn.connected, hasLength(1));
+    expect(vpn.connected!.single.rawLink, servers.first.rawLink);
+  });
+
+  /// Only the home screen watches the group stream, so an action that reads it
+  /// waits on a provider disposed in the same turn from the other two
+  /// destinations.
+  test('connecting works with nothing watching the group stream', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await controller().selectServer(server.id);
+
+    expect(container.exists(configGroupsProvider), isFalse);
+    expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+    expect(vpn.connected!.single.rawLink, server.rawLink);
+  });
+
+  test('a selected balancer connects through the whole group', () async {
+    await controller().addConfigs(
+      'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+    );
+    final servers = await db.select(db.servers).get();
+    final providerId = servers.first.providerId;
+    await container
+        .read(configRepositoryProvider)
+        .setBalancerStrategy(providerId, 'leastping');
+
+    await controller().selectBalancer(providerId);
+    expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+    expect(
+      vpn.connected!.map((server) => server.rawLink),
+      servers.map((server) => server.rawLink),
+    );
+    expect(vpn.strategy, 'leastping');
+  });
+
+  test('a balancer whose group is gone reports nothing selected', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final providerId = (await db.select(db.servers).get()).single.providerId;
+    await controller().selectBalancer(providerId);
+
+    await db.customStatement('DELETE FROM providers WHERE id = ?', [
+      providerId,
+    ]);
+
+    expect(failureOf(await controller().connect()), isA<NothingSelected>());
+  });
+
+  group('deleting what the tunnel runs through', () {
+    Future<List<SavedServer>> connectedThroughFirstOfTwo() async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      await controller().selectServer(servers.first.id);
+      expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+      return servers;
+    }
+
+    test('refuses the connected server and keeps it', () async {
+      final servers = await connectedThroughFirstOfTwo();
+
+      final result = await controller().deleteServer(servers.first.id);
+
+      expect(failureOf(result), isA<ServerIsConnected>());
+      expect(await db.select(db.servers).get(), hasLength(2));
+      expect(
+        container.read(homeControllerProvider).selectedServerId,
+        servers.first.id,
+      );
+    });
+
+    /// Selecting does not reconnect, so the tunnel and the highlighted row are
+    /// free to disagree — the guard has to follow the tunnel.
+    test('guards the connected server, not the selected one', () async {
+      final servers = await connectedThroughFirstOfTwo();
+
+      await controller().selectServer(servers.last.id);
+
+      expect(
+        failureOf(await controller().deleteServer(servers.first.id)),
+        isA<ServerIsConnected>(),
+      );
+      expect(
+        await controller().deleteServer(servers.last.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+
+    test('permits it once disconnected', () async {
+      final servers = await connectedThroughFirstOfTwo();
+
+      await controller().disconnect();
+
+      expect(
+        await controller().deleteServer(servers.first.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(await db.select(db.servers).get(), hasLength(1));
+    });
+
+    test('permits it once the tunnel drops on its own', () async {
+      final servers = await connectedThroughFirstOfTwo();
+
+      vpn.emit(VpnStatus.error);
+      await pumpEventQueue();
+
+      expect(
+        await controller().deleteServer(servers.first.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+
+    test('a connection that never started guards nothing', () async {
+      final failing = FakeVpnService(failure: const VpnPermissionDenied());
+      final other = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(failing)],
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+      await notifier.addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+      await notifier.selectServer(server.id);
+
+      expect(failureOf(await notifier.connect()), isA<VpnPermissionDenied>());
+
+      expect(
+        await notifier.deleteServer(server.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+  });
+
+  group('picking another node while the tunnel is up', () {
+    Future<List<SavedServer>> connectedThroughFirstOfTwo() async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      await controller().selectServer(servers.first.id);
+      expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+      vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+      return servers;
+    }
+
+    test('moves the tunnel onto it', () async {
+      final servers = await connectedThroughFirstOfTwo();
+
+      expect(
+        await controller().selectServer(servers.last.id),
+        isA<Ok<void, ConnectFailure>>(),
+      );
+
+      expect(vpn.connected!.single.rawLink, servers.last.rawLink);
+      expect(vpn.disconnects, 1);
+    });
+
+    test('moves the tunnel onto the balancer over the whole group', () async {
+      final servers = await connectedThroughFirstOfTwo();
+
+      await controller().selectBalancer(servers.first.providerId);
+
+      expect(
+        vpn.connected!.map((server) => server.rawLink),
+        servers.map((server) => server.rawLink),
+      );
+      expect(vpn.disconnects, 1);
+    });
+
+    test('leaves it alone when the node already carrying is picked', () async {
+      final servers = await connectedThroughFirstOfTwo();
+
+      await controller().selectServer(servers.first.id);
+
+      expect(vpn.disconnects, 0);
+      expect(vpn.connected!.single.rawLink, servers.first.rawLink);
+    });
+
+    test('starts nothing while no tunnel is up', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+
+      await controller().selectServer(server.id);
+
+      expect(vpn.connected, isNull);
+      expect(vpn.disconnects, 0);
+    });
+
+    test('a pick landing mid-move is the one the tunnel ends on', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\n'
+        'vless://uuid@b.example.com:443#B\n'
+        'vless://uuid@c.example.com:443#C',
+      );
+      final servers = await db.select(db.servers).get();
+      final service = _HoldsTheMove();
+      final other = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(service)],
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+
+      await notifier.selectServer(servers[0].id);
+      service.emit(VpnStatus.connected);
+      await pumpEventQueue();
+
+      final toSecond = notifier.selectServer(servers[1].id);
+      await pumpEventQueue();
+      final toThird = notifier.selectServer(servers[2].id);
+      await pumpEventQueue();
+
+      service.release();
+      await toSecond;
+      await toThird;
+      await pumpEventQueue();
+
+      expect(
+        other.read(homeControllerProvider).selectedServerId,
+        servers[2].id,
+      );
+      expect(service.connected!.single.rawLink, servers[2].rawLink);
+    });
+
+    test('reports a move that could not start', () async {
+      final servers = await connectedThroughFirstOfTwo();
+      final refusing = FakeVpnService(failure: const VpnPermissionDenied());
+      final other = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(refusing)],
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+      await notifier.selectServer(servers.first.id);
+      refusing.emit(VpnStatus.connected);
+      await pumpEventQueue();
+
+      expect(
+        failureOf(await notifier.selectServer(servers.last.id)),
+        isA<VpnPermissionDenied>(),
+      );
+    });
+  });
+
+  /// `disconnect()` returns once the stop is issued, and the core force-cleans
+  /// a previous tunnel from inside `connect()`, so the `disconnected` those
+  /// produce arrives with the next session already recorded.
+  group('a drop reported by the session being replaced', () {
+    Future<ProviderContainer> connectedThrough(
+      FakeVpnService service,
+      SavedServer server,
+    ) async {
+      final container = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(service)],
+      );
+      final notifier = container.read(homeControllerProvider.notifier);
+      await notifier.selectServer(server.id);
+      expect(await notifier.connect(), isA<Ok<void, ConnectFailure>>());
+      service.emit(VpnStatus.connected);
+      await pumpEventQueue();
+      return container;
+    }
+
+    test('leaves the node it was replaced by guarded', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      final service = _DropsWhileConnecting();
+      final container = await connectedThrough(service, servers.first);
+      final notifier = container.read(homeControllerProvider.notifier);
+
+      await notifier.selectServer(servers.last.id);
+      await pumpEventQueue();
+
+      expect(
+        failureOf(await notifier.deleteServer(servers.last.id)),
+        isA<ServerIsConnected>(),
+      );
+    });
+
+    test('leaves a hand-started session guarded', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      final service = _DropsWhileConnecting();
+      final container = await connectedThrough(service, servers.first);
+      final notifier = container.read(homeControllerProvider.notifier);
+
+      await notifier.disconnect();
+      await notifier.selectServer(servers.last.id);
+      expect(await notifier.connect(), isA<Ok<void, ConnectFailure>>());
+      await pumpEventQueue();
+
+      expect(
+        failureOf(await notifier.deleteServer(servers.last.id)),
+        isA<ServerIsConnected>(),
+      );
+    });
+  });
+
+  group('a selection its group no longer backs', () {
+    Future<ConfigProvider> subscriptionGroup() => db
+        .into(db.providers)
+        .insertReturning(
+          ProvidersCompanion.insert(
+            name: 'Remote',
+            kind: ProviderKind.subscription,
+          ),
+        );
+
+    Future<SavedServer> serverIn(ConfigProvider group) async =>
+        (await container
+            .read(configRepositoryProvider)
+            .addConfigs(
+              'vless://uuid@a.example.com:443#A',
+              providerId: group.id,
+            )).added.single;
+
+    test('drops the balancer when the group goes', () async {
+      final group = await subscriptionGroup();
+      await serverIn(group);
+      await controller().selectBalancer(group.id);
+
+      expect(
+        await controller().deleteProvider(group.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+
+      expect(container.read(homeControllerProvider).selection, isNull);
+      expect(
+        await container.read(settingsRepositoryProvider).readSelection(),
+        isNull,
+      );
+    });
+
+    test('drops a server the group took with it', () async {
+      final group = await subscriptionGroup();
+      final server = await serverIn(group);
+      await controller().selectServer(server.id);
+
+      expect(
+        await controller().deleteProvider(group.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+
+      expect(container.read(homeControllerProvider).selection, isNull);
+    });
+
+    test('keeps the selection when the delete was refused', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+      await controller().selectBalancer(server.providerId);
+
+      expect(
+        failureOf(await controller().deleteProvider(server.providerId)),
+        isA<ProviderIsPermanent>(),
+      );
+      expect(
+        container.read(homeControllerProvider).selection,
+        SelectedBalancer(server.providerId),
+      );
+    });
+
+    test('drops the balancer once the last server under it goes', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      await controller().selectBalancer(servers.first.providerId);
+
+      await controller().deleteServer(servers.first.id);
+      expect(
+        container.read(homeControllerProvider).selection,
+        SelectedBalancer(servers.first.providerId),
+      );
+
+      await controller().deleteServer(servers.last.id);
+      expect(container.read(homeControllerProvider).selection, isNull);
+    });
+  });
+
+  group('the addresses traffic leaves by', () {
+    ExternalAddresses reported() =>
+        container.read(externalAddressesControllerProvider);
+
+    test('are unknown until the core reports them', () async {
+      expect(reported().ipv4, isA<ExternalAddressPending>());
+      expect(reported().ipv6, isA<ExternalAddressPending>());
+
+      vpn.emitExternalIp(ipv4: '203.0.113.7', ipv6Error: 'disabled');
+      await pumpEventQueue();
+
+      expect(
+        reported().ipv4,
+        isA<ExternalAddressReported>().having(
+          (a) => a.value,
+          'value',
+          '203.0.113.7',
+        ),
+      );
+      expect(reported().ipv6, isA<ExternalAddressDisabled>());
+    });
+
+    test('go back to unknown when the session ends', () async {
+      expect(reported().ipv4, isA<ExternalAddressPending>());
+
+      vpn.emitExternalIp(ipv4: '203.0.113.7', ipv6: '2001:db8::1');
+      await pumpEventQueue();
+      expect(reported().ipv4, isA<ExternalAddressReported>());
+
+      vpn.emit(VpnStatus.disconnected);
+      await pumpEventQueue();
+
+      expect(reported().ipv4, isA<ExternalAddressPending>());
+      expect(reported().ipv6, isA<ExternalAddressPending>());
+    });
+  });
+
+  group('the selection outlives the process', () {
+    Future<HomeState> restored() async {
+      final restarted = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+      );
+      restarted.listen(
+        homeControllerProvider,
+        (_, _) {},
+        fireImmediately: true,
+      );
+      await pumpEventQueue();
+      return restarted.read(homeControllerProvider);
+    }
+
+    test('a chosen server comes back', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+      await controller().selectServer(server.id);
+
+      expect((await restored()).selection, SelectedServer(server.id));
+    });
+
+    test('a chosen balancer comes back', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final providerId = (await db.select(db.servers).get()).single.providerId;
+      await controller().selectBalancer(providerId);
+
+      expect((await restored()).selection, SelectedBalancer(providerId));
+    });
+
+    test('a server deleted meanwhile comes back as nothing', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+      await controller().selectServer(server.id);
+
+      await db.customStatement('DELETE FROM servers WHERE id = ?', [server.id]);
+
+      expect((await restored()).selection, isNull);
+      expect(
+        await container.read(settingsRepositoryProvider).readSelection(),
+        isNull,
+      );
+    });
+
+    test('a balancer over an emptied group comes back as nothing', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final servers = await db.select(db.servers).get();
+      await controller().selectBalancer(servers.single.providerId);
+
+      await db.customStatement('DELETE FROM servers');
+
+      expect((await restored()).selection, isNull);
+      expect(
+        await container.read(settingsRepositoryProvider).readSelection(),
+        isNull,
+      );
+    });
+
+    test('a tap during the restore wins', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      await controller().selectServer(servers.first.id);
+
+      final restarted = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+      );
+      restarted.listen(
+        homeControllerProvider,
+        (_, _) {},
+        fireImmediately: true,
+      );
+      await restarted
+          .read(homeControllerProvider.notifier)
+          .selectServer(servers.last.id);
+      await pumpEventQueue();
+
+      expect(
+        restarted.read(homeControllerProvider).selection,
+        SelectedServer(servers.last.id),
+      );
+    });
+  });
+
+  group('a store that will not answer', () {
+    ProviderContainer overBrokenStore() => makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(FakeVpnService()),
+        configRepositoryProvider.overrideWith(
+          (ref) => _UnreadableConfigs(db, ref.watch(activeConnectionProvider)),
+        ),
+        settingsRepositoryProvider.overrideWith(
+          (ref) => _UnwritableSettings(db),
+        ),
+      ],
+    );
+
+    HomeController brokenController() =>
+        overBrokenStore().read(homeControllerProvider.notifier);
+
+    test('reports a pick it could not save', () async {
+      expect(
+        failureOf(await brokenController().selectServer(1)),
+        isA<SelectionNotSaved>(),
+      );
+    });
+
+    test('reports a connect whose configs it could not read', () async {
+      final notifier = brokenController();
+      await notifier.selectServer(1);
+
+      expect(failureOf(await notifier.connect()), isA<ConfigsUnreadable>());
+    });
+
+    test('reports a ping run it could not read the group for', () async {
+      expect(
+        failureOf(await brokenController().measurePings(1)),
+        isA<StoreUnavailable>(),
+      );
+    });
+
+    test('restores nothing on a cold start and raises nothing', () async {
+      final restarted = overBrokenStore();
+      restarted.listen(
+        homeControllerProvider,
+        (_, _) {},
+        fireImmediately: true,
+      );
+      await pumpEventQueue();
+
+      expect(restarted.read(homeControllerProvider).selection, isNull);
+    });
+  });
+}

@@ -95,6 +95,17 @@ class $ProvidersTable extends Providers
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _balancerStrategyMeta = const VerificationMeta(
+    'balancerStrategy',
+  );
+  @override
+  late final GeneratedColumn<String> balancerStrategy = GeneratedColumn<String>(
+    'balancer_strategy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -104,6 +115,7 @@ class $ProvidersTable extends Providers
     sortIndex,
     updatedAt,
     deletable,
+    balancerStrategy,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -152,6 +164,15 @@ class $ProvidersTable extends Providers
         deletable.isAcceptableOrUnknown(data['deletable']!, _deletableMeta),
       );
     }
+    if (data.containsKey('balancer_strategy')) {
+      context.handle(
+        _balancerStrategyMeta,
+        balancerStrategy.isAcceptableOrUnknown(
+          data['balancer_strategy']!,
+          _balancerStrategyMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -196,6 +217,10 @@ class $ProvidersTable extends Providers
             DriftSqlType.bool,
             data['${effectivePrefix}deletable'],
           )!,
+      balancerStrategy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}balancer_strategy'],
+      ),
     );
   }
 
@@ -216,6 +241,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
   final int sortIndex;
   final DateTime? updatedAt;
   final bool deletable;
+  final String? balancerStrategy;
   const ConfigProvider({
     required this.id,
     required this.name,
@@ -224,6 +250,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     required this.sortIndex,
     this.updatedAt,
     required this.deletable,
+    this.balancerStrategy,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -241,6 +268,9 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
     map['deletable'] = Variable<bool>(deletable);
+    if (!nullToAbsent || balancerStrategy != null) {
+      map['balancer_strategy'] = Variable<String>(balancerStrategy);
+    }
     return map;
   }
 
@@ -256,6 +286,10 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
               ? const Value.absent()
               : Value(updatedAt),
       deletable: Value(deletable),
+      balancerStrategy:
+          balancerStrategy == null && nullToAbsent
+              ? const Value.absent()
+              : Value(balancerStrategy),
     );
   }
 
@@ -274,6 +308,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       sortIndex: serializer.fromJson<int>(json['sortIndex']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       deletable: serializer.fromJson<bool>(json['deletable']),
+      balancerStrategy: serializer.fromJson<String?>(json['balancerStrategy']),
     );
   }
   @override
@@ -289,6 +324,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       'sortIndex': serializer.toJson<int>(sortIndex),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'deletable': serializer.toJson<bool>(deletable),
+      'balancerStrategy': serializer.toJson<String?>(balancerStrategy),
     };
   }
 
@@ -300,6 +336,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     int? sortIndex,
     Value<DateTime?> updatedAt = const Value.absent(),
     bool? deletable,
+    Value<String?> balancerStrategy = const Value.absent(),
   }) => ConfigProvider(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -308,6 +345,10 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     sortIndex: sortIndex ?? this.sortIndex,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
     deletable: deletable ?? this.deletable,
+    balancerStrategy:
+        balancerStrategy.present
+            ? balancerStrategy.value
+            : this.balancerStrategy,
   );
   ConfigProvider copyWithCompanion(ProvidersCompanion data) {
     return ConfigProvider(
@@ -318,6 +359,10 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       sortIndex: data.sortIndex.present ? data.sortIndex.value : this.sortIndex,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletable: data.deletable.present ? data.deletable.value : this.deletable,
+      balancerStrategy:
+          data.balancerStrategy.present
+              ? data.balancerStrategy.value
+              : this.balancerStrategy,
     );
   }
 
@@ -330,14 +375,23 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           ..write('pinned: $pinned, ')
           ..write('sortIndex: $sortIndex, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletable: $deletable')
+          ..write('deletable: $deletable, ')
+          ..write('balancerStrategy: $balancerStrategy')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, kind, pinned, sortIndex, updatedAt, deletable);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    kind,
+    pinned,
+    sortIndex,
+    updatedAt,
+    deletable,
+    balancerStrategy,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -348,7 +402,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           other.pinned == this.pinned &&
           other.sortIndex == this.sortIndex &&
           other.updatedAt == this.updatedAt &&
-          other.deletable == this.deletable);
+          other.deletable == this.deletable &&
+          other.balancerStrategy == this.balancerStrategy);
 }
 
 class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
@@ -359,6 +414,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
   final Value<int> sortIndex;
   final Value<DateTime?> updatedAt;
   final Value<bool> deletable;
+  final Value<String?> balancerStrategy;
   const ProvidersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -367,6 +423,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.sortIndex = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletable = const Value.absent(),
+    this.balancerStrategy = const Value.absent(),
   });
   ProvidersCompanion.insert({
     this.id = const Value.absent(),
@@ -376,6 +433,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.sortIndex = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletable = const Value.absent(),
+    this.balancerStrategy = const Value.absent(),
   }) : name = Value(name),
        kind = Value(kind);
   static Insertable<ConfigProvider> custom({
@@ -386,6 +444,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Expression<int>? sortIndex,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deletable,
+    Expression<String>? balancerStrategy,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -395,6 +454,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       if (sortIndex != null) 'sort_index': sortIndex,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletable != null) 'deletable': deletable,
+      if (balancerStrategy != null) 'balancer_strategy': balancerStrategy,
     });
   }
 
@@ -406,6 +466,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Value<int>? sortIndex,
     Value<DateTime?>? updatedAt,
     Value<bool>? deletable,
+    Value<String?>? balancerStrategy,
   }) {
     return ProvidersCompanion(
       id: id ?? this.id,
@@ -415,6 +476,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       sortIndex: sortIndex ?? this.sortIndex,
       updatedAt: updatedAt ?? this.updatedAt,
       deletable: deletable ?? this.deletable,
+      balancerStrategy: balancerStrategy ?? this.balancerStrategy,
     );
   }
 
@@ -444,6 +506,9 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     if (deletable.present) {
       map['deletable'] = Variable<bool>(deletable.value);
     }
+    if (balancerStrategy.present) {
+      map['balancer_strategy'] = Variable<String>(balancerStrategy.value);
+    }
     return map;
   }
 
@@ -456,7 +521,8 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
           ..write('pinned: $pinned, ')
           ..write('sortIndex: $sortIndex, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletable: $deletable')
+          ..write('deletable: $deletable, ')
+          ..write('balancerStrategy: $balancerStrategy')
           ..write(')'))
         .toString();
   }
@@ -563,21 +629,6 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, SavedServer> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _favoriteMeta = const VerificationMeta(
-    'favorite',
-  );
-  @override
-  late final GeneratedColumn<bool> favorite = GeneratedColumn<bool>(
-    'favorite',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("favorite" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   static const VerificationMeta _sortIndexMeta = const VerificationMeta(
     'sortIndex',
   );
@@ -646,7 +697,6 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, SavedServer> {
     host,
     port,
     countryCode,
-    favorite,
     sortIndex,
     addedAt,
     lastPingMs,
@@ -721,12 +771,6 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, SavedServer> {
           data['country_code']!,
           _countryCodeMeta,
         ),
-      );
-    }
-    if (data.containsKey('favorite')) {
-      context.handle(
-        _favoriteMeta,
-        favorite.isAcceptableOrUnknown(data['favorite']!, _favoriteMeta),
       );
     }
     if (data.containsKey('sort_index')) {
@@ -820,11 +864,6 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, SavedServer> {
         DriftSqlType.string,
         data['${effectivePrefix}country_code'],
       ),
-      favorite:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.bool,
-            data['${effectivePrefix}favorite'],
-          )!,
       sortIndex:
           attachedDatabase.typeMapping.read(
             DriftSqlType.int,
@@ -869,7 +908,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
   final String host;
   final int port;
   final String? countryCode;
-  final bool favorite;
   final int sortIndex;
   final DateTime addedAt;
   final int? lastPingMs;
@@ -885,7 +923,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     required this.host,
     required this.port,
     this.countryCode,
-    required this.favorite,
     required this.sortIndex,
     required this.addedAt,
     this.lastPingMs,
@@ -912,7 +949,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     if (!nullToAbsent || countryCode != null) {
       map['country_code'] = Variable<String>(countryCode);
     }
-    map['favorite'] = Variable<bool>(favorite);
     map['sort_index'] = Variable<int>(sortIndex);
     map['added_at'] = Variable<DateTime>(addedAt);
     if (!nullToAbsent || lastPingMs != null) {
@@ -944,7 +980,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
           countryCode == null && nullToAbsent
               ? const Value.absent()
               : Value(countryCode),
-      favorite: Value(favorite),
       sortIndex: Value(sortIndex),
       addedAt: Value(addedAt),
       lastPingMs:
@@ -977,7 +1012,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
       host: serializer.fromJson<String>(json['host']),
       port: serializer.fromJson<int>(json['port']),
       countryCode: serializer.fromJson<String?>(json['countryCode']),
-      favorite: serializer.fromJson<bool>(json['favorite']),
       sortIndex: serializer.fromJson<int>(json['sortIndex']),
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
       lastPingMs: serializer.fromJson<int?>(json['lastPingMs']),
@@ -1000,7 +1034,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
       'host': serializer.toJson<String>(host),
       'port': serializer.toJson<int>(port),
       'countryCode': serializer.toJson<String?>(countryCode),
-      'favorite': serializer.toJson<bool>(favorite),
       'sortIndex': serializer.toJson<int>(sortIndex),
       'addedAt': serializer.toJson<DateTime>(addedAt),
       'lastPingMs': serializer.toJson<int?>(lastPingMs),
@@ -1019,7 +1052,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     String? host,
     int? port,
     Value<String?> countryCode = const Value.absent(),
-    bool? favorite,
     int? sortIndex,
     DateTime? addedAt,
     Value<int?> lastPingMs = const Value.absent(),
@@ -1035,7 +1067,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     host: host ?? this.host,
     port: port ?? this.port,
     countryCode: countryCode.present ? countryCode.value : this.countryCode,
-    favorite: favorite ?? this.favorite,
     sortIndex: sortIndex ?? this.sortIndex,
     addedAt: addedAt ?? this.addedAt,
     lastPingMs: lastPingMs.present ? lastPingMs.value : this.lastPingMs,
@@ -1055,7 +1086,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
       port: data.port.present ? data.port.value : this.port,
       countryCode:
           data.countryCode.present ? data.countryCode.value : this.countryCode,
-      favorite: data.favorite.present ? data.favorite.value : this.favorite,
       sortIndex: data.sortIndex.present ? data.sortIndex.value : this.sortIndex,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
       lastPingMs:
@@ -1078,7 +1108,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
           ..write('host: $host, ')
           ..write('port: $port, ')
           ..write('countryCode: $countryCode, ')
-          ..write('favorite: $favorite, ')
           ..write('sortIndex: $sortIndex, ')
           ..write('addedAt: $addedAt, ')
           ..write('lastPingMs: $lastPingMs, ')
@@ -1099,7 +1128,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     host,
     port,
     countryCode,
-    favorite,
     sortIndex,
     addedAt,
     lastPingMs,
@@ -1119,7 +1147,6 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
           other.host == this.host &&
           other.port == this.port &&
           other.countryCode == this.countryCode &&
-          other.favorite == this.favorite &&
           other.sortIndex == this.sortIndex &&
           other.addedAt == this.addedAt &&
           other.lastPingMs == this.lastPingMs &&
@@ -1137,7 +1164,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
   final Value<String> host;
   final Value<int> port;
   final Value<String?> countryCode;
-  final Value<bool> favorite;
   final Value<int> sortIndex;
   final Value<DateTime> addedAt;
   final Value<int?> lastPingMs;
@@ -1153,7 +1179,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     this.host = const Value.absent(),
     this.port = const Value.absent(),
     this.countryCode = const Value.absent(),
-    this.favorite = const Value.absent(),
     this.sortIndex = const Value.absent(),
     this.addedAt = const Value.absent(),
     this.lastPingMs = const Value.absent(),
@@ -1170,7 +1195,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     required String host,
     required int port,
     this.countryCode = const Value.absent(),
-    this.favorite = const Value.absent(),
     this.sortIndex = const Value.absent(),
     required DateTime addedAt,
     this.lastPingMs = const Value.absent(),
@@ -1193,7 +1217,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     Expression<String>? host,
     Expression<int>? port,
     Expression<String>? countryCode,
-    Expression<bool>? favorite,
     Expression<int>? sortIndex,
     Expression<DateTime>? addedAt,
     Expression<int>? lastPingMs,
@@ -1210,7 +1233,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
       if (host != null) 'host': host,
       if (port != null) 'port': port,
       if (countryCode != null) 'country_code': countryCode,
-      if (favorite != null) 'favorite': favorite,
       if (sortIndex != null) 'sort_index': sortIndex,
       if (addedAt != null) 'added_at': addedAt,
       if (lastPingMs != null) 'last_ping_ms': lastPingMs,
@@ -1229,7 +1251,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     Value<String>? host,
     Value<int>? port,
     Value<String?>? countryCode,
-    Value<bool>? favorite,
     Value<int>? sortIndex,
     Value<DateTime>? addedAt,
     Value<int?>? lastPingMs,
@@ -1246,7 +1267,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
       host: host ?? this.host,
       port: port ?? this.port,
       countryCode: countryCode ?? this.countryCode,
-      favorite: favorite ?? this.favorite,
       sortIndex: sortIndex ?? this.sortIndex,
       addedAt: addedAt ?? this.addedAt,
       lastPingMs: lastPingMs ?? this.lastPingMs,
@@ -1287,9 +1307,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     if (countryCode.present) {
       map['country_code'] = Variable<String>(countryCode.value);
     }
-    if (favorite.present) {
-      map['favorite'] = Variable<bool>(favorite.value);
-    }
     if (sortIndex.present) {
       map['sort_index'] = Variable<int>(sortIndex.value);
     }
@@ -1320,7 +1337,6 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
           ..write('host: $host, ')
           ..write('port: $port, ')
           ..write('countryCode: $countryCode, ')
-          ..write('favorite: $favorite, ')
           ..write('sortIndex: $sortIndex, ')
           ..write('addedAt: $addedAt, ')
           ..write('lastPingMs: $lastPingMs, ')
@@ -1413,21 +1429,20 @@ class $AppSettingsTable extends AppSettings
       'REFERENCES servers (id) ON DELETE SET NULL',
     ),
   );
-  static const VerificationMeta _balancerEnabledMeta = const VerificationMeta(
-    'balancerEnabled',
-  );
+  static const VerificationMeta _selectedBalancerProviderIdMeta =
+      const VerificationMeta('selectedBalancerProviderId');
   @override
-  late final GeneratedColumn<bool> balancerEnabled = GeneratedColumn<bool>(
-    'balancer_enabled',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("balancer_enabled" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
+  late final GeneratedColumn<int> selectedBalancerProviderId =
+      GeneratedColumn<int>(
+        'selected_balancer_provider_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES providers (id) ON DELETE SET NULL',
+        ),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1437,7 +1452,7 @@ class $AppSettingsTable extends AppSettings
     localeCode,
     engineMode,
     selectedServerId,
-    balancerEnabled,
+    selectedBalancerProviderId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1478,12 +1493,12 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
-    if (data.containsKey('balancer_enabled')) {
+    if (data.containsKey('selected_balancer_provider_id')) {
       context.handle(
-        _balancerEnabledMeta,
-        balancerEnabled.isAcceptableOrUnknown(
-          data['balancer_enabled']!,
-          _balancerEnabledMeta,
+        _selectedBalancerProviderIdMeta,
+        selectedBalancerProviderId.isAcceptableOrUnknown(
+          data['selected_balancer_provider_id']!,
+          _selectedBalancerProviderIdMeta,
         ),
       );
     }
@@ -1532,11 +1547,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.int,
         data['${effectivePrefix}selected_server_id'],
       ),
-      balancerEnabled:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.bool,
-            data['${effectivePrefix}balancer_enabled'],
-          )!,
+      selectedBalancerProviderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}selected_balancer_provider_id'],
+      ),
     );
   }
 
@@ -1563,7 +1577,7 @@ class Settings extends DataClass implements Insertable<Settings> {
   final String? localeCode;
   final EngineMode engineMode;
   final int? selectedServerId;
-  final bool balancerEnabled;
+  final int? selectedBalancerProviderId;
   const Settings({
     required this.id,
     required this.themeMode,
@@ -1572,7 +1586,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.localeCode,
     required this.engineMode,
     this.selectedServerId,
-    required this.balancerEnabled,
+    this.selectedBalancerProviderId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1600,7 +1614,11 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || selectedServerId != null) {
       map['selected_server_id'] = Variable<int>(selectedServerId);
     }
-    map['balancer_enabled'] = Variable<bool>(balancerEnabled);
+    if (!nullToAbsent || selectedBalancerProviderId != null) {
+      map['selected_balancer_provider_id'] = Variable<int>(
+        selectedBalancerProviderId,
+      );
+    }
     return map;
   }
 
@@ -1619,7 +1637,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           selectedServerId == null && nullToAbsent
               ? const Value.absent()
               : Value(selectedServerId),
-      balancerEnabled: Value(balancerEnabled),
+      selectedBalancerProviderId:
+          selectedBalancerProviderId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(selectedBalancerProviderId),
     );
   }
 
@@ -1642,7 +1663,9 @@ class Settings extends DataClass implements Insertable<Settings> {
         serializer.fromJson<String>(json['engineMode']),
       ),
       selectedServerId: serializer.fromJson<int?>(json['selectedServerId']),
-      balancerEnabled: serializer.fromJson<bool>(json['balancerEnabled']),
+      selectedBalancerProviderId: serializer.fromJson<int?>(
+        json['selectedBalancerProviderId'],
+      ),
     );
   }
   @override
@@ -1662,7 +1685,9 @@ class Settings extends DataClass implements Insertable<Settings> {
         $AppSettingsTable.$converterengineMode.toJson(engineMode),
       ),
       'selectedServerId': serializer.toJson<int?>(selectedServerId),
-      'balancerEnabled': serializer.toJson<bool>(balancerEnabled),
+      'selectedBalancerProviderId': serializer.toJson<int?>(
+        selectedBalancerProviderId,
+      ),
     };
   }
 
@@ -1674,7 +1699,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<String?> localeCode = const Value.absent(),
     EngineMode? engineMode,
     Value<int?> selectedServerId = const Value.absent(),
-    bool? balancerEnabled,
+    Value<int?> selectedBalancerProviderId = const Value.absent(),
   }) => Settings(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -1686,7 +1711,10 @@ class Settings extends DataClass implements Insertable<Settings> {
         selectedServerId.present
             ? selectedServerId.value
             : this.selectedServerId,
-    balancerEnabled: balancerEnabled ?? this.balancerEnabled,
+    selectedBalancerProviderId:
+        selectedBalancerProviderId.present
+            ? selectedBalancerProviderId.value
+            : this.selectedBalancerProviderId,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
     return Settings(
@@ -1708,10 +1736,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.selectedServerId.present
               ? data.selectedServerId.value
               : this.selectedServerId,
-      balancerEnabled:
-          data.balancerEnabled.present
-              ? data.balancerEnabled.value
-              : this.balancerEnabled,
+      selectedBalancerProviderId:
+          data.selectedBalancerProviderId.present
+              ? data.selectedBalancerProviderId.value
+              : this.selectedBalancerProviderId,
     );
   }
 
@@ -1725,7 +1753,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('localeCode: $localeCode, ')
           ..write('engineMode: $engineMode, ')
           ..write('selectedServerId: $selectedServerId, ')
-          ..write('balancerEnabled: $balancerEnabled')
+          ..write('selectedBalancerProviderId: $selectedBalancerProviderId')
           ..write(')'))
         .toString();
   }
@@ -1739,7 +1767,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     localeCode,
     engineMode,
     selectedServerId,
-    balancerEnabled,
+    selectedBalancerProviderId,
   );
   @override
   bool operator ==(Object other) =>
@@ -1752,7 +1780,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.localeCode == this.localeCode &&
           other.engineMode == this.engineMode &&
           other.selectedServerId == this.selectedServerId &&
-          other.balancerEnabled == this.balancerEnabled);
+          other.selectedBalancerProviderId == this.selectedBalancerProviderId);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<Settings> {
@@ -1763,7 +1791,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<String?> localeCode;
   final Value<EngineMode> engineMode;
   final Value<int?> selectedServerId;
-  final Value<bool> balancerEnabled;
+  final Value<int?> selectedBalancerProviderId;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -1772,7 +1800,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.localeCode = const Value.absent(),
     this.engineMode = const Value.absent(),
     this.selectedServerId = const Value.absent(),
-    this.balancerEnabled = const Value.absent(),
+    this.selectedBalancerProviderId = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -1782,7 +1810,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.localeCode = const Value.absent(),
     this.engineMode = const Value.absent(),
     this.selectedServerId = const Value.absent(),
-    this.balancerEnabled = const Value.absent(),
+    this.selectedBalancerProviderId = const Value.absent(),
   });
   static Insertable<Settings> custom({
     Expression<int>? id,
@@ -1792,7 +1820,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? localeCode,
     Expression<String>? engineMode,
     Expression<int>? selectedServerId,
-    Expression<bool>? balancerEnabled,
+    Expression<int>? selectedBalancerProviderId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1802,7 +1830,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (localeCode != null) 'locale_code': localeCode,
       if (engineMode != null) 'engine_mode': engineMode,
       if (selectedServerId != null) 'selected_server_id': selectedServerId,
-      if (balancerEnabled != null) 'balancer_enabled': balancerEnabled,
+      if (selectedBalancerProviderId != null)
+        'selected_balancer_provider_id': selectedBalancerProviderId,
     });
   }
 
@@ -1814,7 +1843,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<String?>? localeCode,
     Value<EngineMode>? engineMode,
     Value<int?>? selectedServerId,
-    Value<bool>? balancerEnabled,
+    Value<int?>? selectedBalancerProviderId,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -1824,7 +1853,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       localeCode: localeCode ?? this.localeCode,
       engineMode: engineMode ?? this.engineMode,
       selectedServerId: selectedServerId ?? this.selectedServerId,
-      balancerEnabled: balancerEnabled ?? this.balancerEnabled,
+      selectedBalancerProviderId:
+          selectedBalancerProviderId ?? this.selectedBalancerProviderId,
     );
   }
 
@@ -1858,8 +1888,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (selectedServerId.present) {
       map['selected_server_id'] = Variable<int>(selectedServerId.value);
     }
-    if (balancerEnabled.present) {
-      map['balancer_enabled'] = Variable<bool>(balancerEnabled.value);
+    if (selectedBalancerProviderId.present) {
+      map['selected_balancer_provider_id'] = Variable<int>(
+        selectedBalancerProviderId.value,
+      );
     }
     return map;
   }
@@ -1874,7 +1906,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('localeCode: $localeCode, ')
           ..write('engineMode: $engineMode, ')
           ..write('selectedServerId: $selectedServerId, ')
-          ..write('balancerEnabled: $balancerEnabled')
+          ..write('selectedBalancerProviderId: $selectedBalancerProviderId')
           ..write(')'))
         .toString();
   }
@@ -1886,6 +1918,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProvidersTable providers = $ProvidersTable(this);
   late final $ServersTable servers = $ServersTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final Index serversProviderLink = Index(
+    'servers_provider_link',
+    'CREATE UNIQUE INDEX servers_provider_link ON servers (provider_id, raw_link)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1894,6 +1930,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     providers,
     servers,
     appSettings,
+    serversProviderLink,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1911,6 +1948,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('app_settings', kind: UpdateKind.update)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'providers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('app_settings', kind: UpdateKind.update)],
+    ),
   ]);
 }
 
@@ -1923,6 +1967,7 @@ typedef $$ProvidersTableCreateCompanionBuilder =
       Value<int> sortIndex,
       Value<DateTime?> updatedAt,
       Value<bool> deletable,
+      Value<String?> balancerStrategy,
     });
 typedef $$ProvidersTableUpdateCompanionBuilder =
     ProvidersCompanion Function({
@@ -1933,6 +1978,7 @@ typedef $$ProvidersTableUpdateCompanionBuilder =
       Value<int> sortIndex,
       Value<DateTime?> updatedAt,
       Value<bool> deletable,
+      Value<String?> balancerStrategy,
     });
 
 final class $$ProvidersTableReferences
@@ -1952,6 +1998,27 @@ final class $$ProvidersTableReferences
     ).filter((f) => f.providerId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_serversRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AppSettingsTable, List<Settings>>
+  _appSettingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.appSettings,
+    aliasName: 'providers__id__app_settings__selected_balancer_provider_id',
+  );
+
+  $$AppSettingsTableProcessedTableManager get appSettingsRefs {
+    final manager = $$AppSettingsTableTableManager(
+      $_db,
+      $_db.appSettings,
+    ).filter(
+      (f) =>
+          f.selectedBalancerProviderId.id.sqlEquals($_itemColumn<int>('id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_appSettingsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2003,6 +2070,11 @@ class $$ProvidersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get balancerStrategy => $composableBuilder(
+    column: $table.balancerStrategy,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> serversRefs(
     Expression<bool> Function($$ServersTableFilterComposer f) f,
   ) {
@@ -2019,6 +2091,31 @@ class $$ProvidersTableFilterComposer
           }) => $$ServersTableFilterComposer(
             $db: $db,
             $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> appSettingsRefs(
+    Expression<bool> Function($$AppSettingsTableFilterComposer f) f,
+  ) {
+    final $$AppSettingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.selectedBalancerProviderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableFilterComposer(
+            $db: $db,
+            $table: $db.appSettings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2072,6 +2169,11 @@ class $$ProvidersTableOrderingComposer
     column: $table.deletable,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get balancerStrategy => $composableBuilder(
+    column: $table.balancerStrategy,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProvidersTableAnnotationComposer
@@ -2104,6 +2206,11 @@ class $$ProvidersTableAnnotationComposer
   GeneratedColumn<bool> get deletable =>
       $composableBuilder(column: $table.deletable, builder: (column) => column);
 
+  GeneratedColumn<String> get balancerStrategy => $composableBuilder(
+    column: $table.balancerStrategy,
+    builder: (column) => column,
+  );
+
   Expression<T> serversRefs<T extends Object>(
     Expression<T> Function($$ServersTableAnnotationComposer a) f,
   ) {
@@ -2128,6 +2235,31 @@ class $$ProvidersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> appSettingsRefs<T extends Object>(
+    Expression<T> Function($$AppSettingsTableAnnotationComposer a) f,
+  ) {
+    final $$AppSettingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.selectedBalancerProviderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProvidersTableTableManager
@@ -2143,7 +2275,7 @@ class $$ProvidersTableTableManager
           $$ProvidersTableUpdateCompanionBuilder,
           (ConfigProvider, $$ProvidersTableReferences),
           ConfigProvider,
-          PrefetchHooks Function({bool serversRefs})
+          PrefetchHooks Function({bool serversRefs, bool appSettingsRefs})
         > {
   $$ProvidersTableTableManager(_$AppDatabase db, $ProvidersTable table)
     : super(
@@ -2165,6 +2297,7 @@ class $$ProvidersTableTableManager
                 Value<int> sortIndex = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<bool> deletable = const Value.absent(),
+                Value<String?> balancerStrategy = const Value.absent(),
               }) => ProvidersCompanion(
                 id: id,
                 name: name,
@@ -2173,6 +2306,7 @@ class $$ProvidersTableTableManager
                 sortIndex: sortIndex,
                 updatedAt: updatedAt,
                 deletable: deletable,
+                balancerStrategy: balancerStrategy,
               ),
           createCompanionCallback:
               ({
@@ -2183,6 +2317,7 @@ class $$ProvidersTableTableManager
                 Value<int> sortIndex = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<bool> deletable = const Value.absent(),
+                Value<String?> balancerStrategy = const Value.absent(),
               }) => ProvidersCompanion.insert(
                 id: id,
                 name: name,
@@ -2191,6 +2326,7 @@ class $$ProvidersTableTableManager
                 sortIndex: sortIndex,
                 updatedAt: updatedAt,
                 deletable: deletable,
+                balancerStrategy: balancerStrategy,
               ),
           withReferenceMapper:
               (p0) =>
@@ -2202,10 +2338,16 @@ class $$ProvidersTableTableManager
                         ),
                       )
                       .toList(),
-          prefetchHooksCallback: ({serversRefs = false}) {
+          prefetchHooksCallback: ({
+            serversRefs = false,
+            appSettingsRefs = false,
+          }) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (serversRefs) db.servers],
+              explicitlyWatchedTables: [
+                if (serversRefs) db.servers,
+                if (appSettingsRefs) db.appSettings,
+              ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -2231,6 +2373,28 @@ class $$ProvidersTableTableManager
                           ),
                       typedResults: items,
                     ),
+                  if (appSettingsRefs)
+                    await $_getPrefetchedData<
+                      ConfigProvider,
+                      $ProvidersTable,
+                      Settings
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ProvidersTableReferences
+                          ._appSettingsRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ProvidersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).appSettingsRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.selectedBalancerProviderId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
                 ];
               },
             );
@@ -2251,7 +2415,7 @@ typedef $$ProvidersTableProcessedTableManager =
       $$ProvidersTableUpdateCompanionBuilder,
       (ConfigProvider, $$ProvidersTableReferences),
       ConfigProvider,
-      PrefetchHooks Function({bool serversRefs})
+      PrefetchHooks Function({bool serversRefs, bool appSettingsRefs})
     >;
 typedef $$ServersTableCreateCompanionBuilder =
     ServersCompanion Function({
@@ -2264,7 +2428,6 @@ typedef $$ServersTableCreateCompanionBuilder =
       required String host,
       required int port,
       Value<String?> countryCode,
-      Value<bool> favorite,
       Value<int> sortIndex,
       required DateTime addedAt,
       Value<int?> lastPingMs,
@@ -2282,7 +2445,6 @@ typedef $$ServersTableUpdateCompanionBuilder =
       Value<String> host,
       Value<int> port,
       Value<String?> countryCode,
-      Value<bool> favorite,
       Value<int> sortIndex,
       Value<DateTime> addedAt,
       Value<int?> lastPingMs,
@@ -2377,11 +2539,6 @@ class $$ServersTableFilterComposer
 
   ColumnFilters<String> get countryCode => $composableBuilder(
     column: $table.countryCode,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get favorite => $composableBuilder(
-    column: $table.favorite,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2508,11 +2665,6 @@ class $$ServersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get favorite => $composableBuilder(
-    column: $table.favorite,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get sortIndex => $composableBuilder(
     column: $table.sortIndex,
     builder: (column) => ColumnOrderings(column),
@@ -2596,9 +2748,6 @@ class $$ServersTableAnnotationComposer
     column: $table.countryCode,
     builder: (column) => column,
   );
-
-  GeneratedColumn<bool> get favorite =>
-      $composableBuilder(column: $table.favorite, builder: (column) => column);
 
   GeneratedColumn<int> get sortIndex =>
       $composableBuilder(column: $table.sortIndex, builder: (column) => column);
@@ -2705,7 +2854,6 @@ class $$ServersTableTableManager
                 Value<String> host = const Value.absent(),
                 Value<int> port = const Value.absent(),
                 Value<String?> countryCode = const Value.absent(),
-                Value<bool> favorite = const Value.absent(),
                 Value<int> sortIndex = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
                 Value<int?> lastPingMs = const Value.absent(),
@@ -2721,7 +2869,6 @@ class $$ServersTableTableManager
                 host: host,
                 port: port,
                 countryCode: countryCode,
-                favorite: favorite,
                 sortIndex: sortIndex,
                 addedAt: addedAt,
                 lastPingMs: lastPingMs,
@@ -2739,7 +2886,6 @@ class $$ServersTableTableManager
                 required String host,
                 required int port,
                 Value<String?> countryCode = const Value.absent(),
-                Value<bool> favorite = const Value.absent(),
                 Value<int> sortIndex = const Value.absent(),
                 required DateTime addedAt,
                 Value<int?> lastPingMs = const Value.absent(),
@@ -2755,7 +2901,6 @@ class $$ServersTableTableManager
                 host: host,
                 port: port,
                 countryCode: countryCode,
-                favorite: favorite,
                 sortIndex: sortIndex,
                 addedAt: addedAt,
                 lastPingMs: lastPingMs,
@@ -2866,7 +3011,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String?> localeCode,
       Value<EngineMode> engineMode,
       Value<int?> selectedServerId,
-      Value<bool> balancerEnabled,
+      Value<int?> selectedBalancerProviderId,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -2877,7 +3022,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String?> localeCode,
       Value<EngineMode> engineMode,
       Value<int?> selectedServerId,
-      Value<bool> balancerEnabled,
+      Value<int?> selectedBalancerProviderId,
     });
 
 final class $$AppSettingsTableReferences
@@ -2895,6 +3040,27 @@ final class $$AppSettingsTableReferences
       $_db.servers,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_selectedServerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProvidersTable _selectedBalancerProviderIdTable(_$AppDatabase db) =>
+      db.providers.createAlias(
+        'app_settings__selected_balancer_provider_id__providers__id',
+      );
+
+  $$ProvidersTableProcessedTableManager? get selectedBalancerProviderId {
+    final $_column = $_itemColumn<int>('selected_balancer_provider_id');
+    if ($_column == null) return null;
+    final manager = $$ProvidersTableTableManager(
+      $_db,
+      $_db.providers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _selectedBalancerProviderIdTable($_db),
+    );
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -2944,11 +3110,6 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
-  ColumnFilters<bool> get balancerEnabled => $composableBuilder(
-    column: $table.balancerEnabled,
-    builder: (column) => ColumnFilters(column),
-  );
-
   $$ServersTableFilterComposer get selectedServerId {
     final $$ServersTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -2963,6 +3124,29 @@ class $$AppSettingsTableFilterComposer
           }) => $$ServersTableFilterComposer(
             $db: $db,
             $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableFilterComposer get selectedBalancerProviderId {
+    final $$ProvidersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.selectedBalancerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableFilterComposer(
+            $db: $db,
+            $table: $db.providers,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3012,11 +3196,6 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get balancerEnabled => $composableBuilder(
-    column: $table.balancerEnabled,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   $$ServersTableOrderingComposer get selectedServerId {
     final $$ServersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3031,6 +3210,29 @@ class $$AppSettingsTableOrderingComposer
           }) => $$ServersTableOrderingComposer(
             $db: $db,
             $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableOrderingComposer get selectedBalancerProviderId {
+    final $$ProvidersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.selectedBalancerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableOrderingComposer(
+            $db: $db,
+            $table: $db.providers,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3078,11 +3280,6 @@ class $$AppSettingsTableAnnotationComposer
         builder: (column) => column,
       );
 
-  GeneratedColumn<bool> get balancerEnabled => $composableBuilder(
-    column: $table.balancerEnabled,
-    builder: (column) => column,
-  );
-
   $$ServersTableAnnotationComposer get selectedServerId {
     final $$ServersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -3097,6 +3294,29 @@ class $$AppSettingsTableAnnotationComposer
           }) => $$ServersTableAnnotationComposer(
             $db: $db,
             $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableAnnotationComposer get selectedBalancerProviderId {
+    final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.selectedBalancerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.providers,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3120,7 +3340,10 @@ class $$AppSettingsTableTableManager
           $$AppSettingsTableUpdateCompanionBuilder,
           (Settings, $$AppSettingsTableReferences),
           Settings,
-          PrefetchHooks Function({bool selectedServerId})
+          PrefetchHooks Function({
+            bool selectedServerId,
+            bool selectedBalancerProviderId,
+          })
         > {
   $$AppSettingsTableTableManager(_$AppDatabase db, $AppSettingsTable table)
     : super(
@@ -3143,7 +3366,7 @@ class $$AppSettingsTableTableManager
                 Value<String?> localeCode = const Value.absent(),
                 Value<EngineMode> engineMode = const Value.absent(),
                 Value<int?> selectedServerId = const Value.absent(),
-                Value<bool> balancerEnabled = const Value.absent(),
+                Value<int?> selectedBalancerProviderId = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -3152,7 +3375,7 @@ class $$AppSettingsTableTableManager
                 localeCode: localeCode,
                 engineMode: engineMode,
                 selectedServerId: selectedServerId,
-                balancerEnabled: balancerEnabled,
+                selectedBalancerProviderId: selectedBalancerProviderId,
               ),
           createCompanionCallback:
               ({
@@ -3163,7 +3386,7 @@ class $$AppSettingsTableTableManager
                 Value<String?> localeCode = const Value.absent(),
                 Value<EngineMode> engineMode = const Value.absent(),
                 Value<int?> selectedServerId = const Value.absent(),
-                Value<bool> balancerEnabled = const Value.absent(),
+                Value<int?> selectedBalancerProviderId = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -3172,7 +3395,7 @@ class $$AppSettingsTableTableManager
                 localeCode: localeCode,
                 engineMode: engineMode,
                 selectedServerId: selectedServerId,
-                balancerEnabled: balancerEnabled,
+                selectedBalancerProviderId: selectedBalancerProviderId,
               ),
           withReferenceMapper:
               (p0) =>
@@ -3184,7 +3407,10 @@ class $$AppSettingsTableTableManager
                         ),
                       )
                       .toList(),
-          prefetchHooksCallback: ({selectedServerId = false}) {
+          prefetchHooksCallback: ({
+            selectedServerId = false,
+            selectedBalancerProviderId = false,
+          }) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -3217,6 +3443,20 @@ class $$AppSettingsTableTableManager
                           )
                           as T;
                 }
+                if (selectedBalancerProviderId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.selectedBalancerProviderId,
+                            referencedTable: $$AppSettingsTableReferences
+                                ._selectedBalancerProviderIdTable(db),
+                            referencedColumn:
+                                $$AppSettingsTableReferences
+                                    ._selectedBalancerProviderIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
 
                 return state;
               },
@@ -3241,7 +3481,10 @@ typedef $$AppSettingsTableProcessedTableManager =
       $$AppSettingsTableUpdateCompanionBuilder,
       (Settings, $$AppSettingsTableReferences),
       Settings,
-      PrefetchHooks Function({bool selectedServerId})
+      PrefetchHooks Function({
+        bool selectedServerId,
+        bool selectedBalancerProviderId,
+      })
     >;
 
 class $AppDatabaseManager {

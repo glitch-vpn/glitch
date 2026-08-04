@@ -1,13 +1,114 @@
 {
+  "navigation": {
+    "home": "Ana sayfa",
+    "info": "Bilgi",
+    "settings": "Ayarlar"
+  },
+  "connect": {
+    "connect": "BAĞLAN",
+    "disconnect": "KES",
+    "error": "HATA"
+  },
+  "connectFailure": {
+    "nothingSelected": "Bağlanılacak bir şey yok",
+    "noEngineCarriesGroup": "Tek bir motor $protocols protokollerini birlikte taşıyamıyor — bu sürümde yalnızca $engines var",
+    "permissionDenied": "VPN izni reddedildi — bağlanmak için izin verin",
+    "notificationPermissionDenied": "Bildirim izni reddedildi — bağlanmak için izin verin",
+    "tunnelSetupFailed": "Tünel arayüzü oluşturulamadı",
+    "engineStartFailed": "$engine motoru başlamadı",
+    "coreUnavailable": "VPN çekirdeği yüklenemedi",
+    "configsUnreadable": "Kayıtlı sunucular okunamadı, bağlantı başlatılmadı",
+    "selectionNotSaved": "Seçim kaydedilemedi — bir sonraki açılışta kaybolacak"
+  },
+  "connectionInfo": {
+    "provider": "Sağlayıcı",
+    "serverName": "Sunucu Adı",
+    "country": "Ülke",
+    "protocol": "Protokol",
+    "ipv4": "IPv4:",
+    "ipv6": "IPv6:",
+    "address": {
+      "pending": "Henüz bildirilmedi",
+      "unsupported": "Bu motorda kullanılamıyor",
+      "disabled": "Bu oturum için kapalı",
+      "failed": "Belirlenemedi"
+    },
+    "downloaded": "İndirilen",
+    "uploaded": "Yüklenen",
+    "duration": "Süre",
+    "notSelected": "Sunucu seçilmedi",
+    "live": {
+      "balancing": "$count sunucu arasında dengeleniyor"
+    },
+    "state": {
+      "connected": "Bağlandı",
+      "connecting": "Bağlanıyor",
+      "disconnecting": "Kesiliyor",
+      "disconnected": "Bağlı değil",
+      "error": "Hata"
+    }
+  },
+  "home": {
+    "balancer": "Dengeleyici",
+    "updated": "Güncellendi: $date",
+    "noServers": "Kayıtlı sunucu yok",
+    "addConfiguration": "Yapılandırma ekle",
+    "delete": "Sil",
+    "rename": "Yeniden adlandır",
+    "deleteServer": {
+      "title": "Sunucu siliniyor",
+      "countdown": {
+        "other": "$name sunucusu $n saniye içinde silinecek"
+      },
+      "undo": "Geri al"
+    }
+  },
+  "addConfig": {
+    "title": "Yapılandırma ekle",
+    "subtitle": "Bir VPN sunucu yapılandırması veya abonelik:",
+    "hint": "Desteklenen bağlantılar ve biçimleri belgelerde",
+    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\nveya bir AmneziaWG INI\n\n[Interface]\n...",
+    "submit": "Ekle",
+    "qrPrompt": "Kamerayı QR koda doğrultun",
+    "added": "$count eklendi",
+    "duplicates": "$count zaten grupta",
+    "rejected": "$count okunamadı",
+    "unstored": "$count kaydedilemedi"
+  },
   "configImport": {
     "unsupportedScheme": "\"$scheme\" şeması desteklenmiyor",
     "notAConfigLink": "Bu bir yapılandırma bağlantısı değil",
     "malformedLink": "Bağlantı okunamadı",
     "missingEndpoint": "Bağlantıda sunucu adresi yok"
   },
+  "storeFailure": {
+    "title": "Kayıtlı sunucular yüklenemedi",
+    "keyUnavailable": "Sistem anahtar zinciri yanıt vermedi, bu yüzden şifreli veritabanı kilitli kaldı.",
+    "unreadable": "Yerel veritabanı açılamadı.",
+    "notSaved": "Yerel veritabanına yazılamadı, bu yüzden bu değişiklik kaydedilmedi.",
+    "retry": "Yeniden dene"
+  },
   "providerGroup": {
     "permanent": "\"$name\" silinemez",
     "nameEmpty": "Ad boş olamaz",
-    "missing": "Bu grup artık mevcut değil"
+    "missing": "Bu grup artık mevcut değil",
+    "serverNameEmpty": "Ad boş olamaz",
+    "serverMissing": "Bu sunucu artık yok",
+    "serverManaged": "\"$name\" içindeki sunucular her güncellemede yeniden yazılır",
+    "serverConnected": "Şu anda \"$name\" üzerinden bağlısınız — silmek için bağlantıyı kesin",
+    "groupConnected": "Şu anda \"$name\" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin",
+    "serverGroupMissing": "\"$name\" geri getirilemiyor — ait olduğu grup artık yok",
+    "serverAlreadyInGroup": "\"$name\" geri getirilemiyor — aynı bağlantı grupta yeniden var"
+  },
+  "balancer": {
+    "title": "Dengeleyici stratejisi",
+    "default": "Varsayılan",
+    "leastping": "En düşük gecikme",
+    "random": "Rastgele",
+    "roundrobin": "Sırayla",
+    "urlTest": "URL testi",
+    "fallback": "Yedek",
+    "loadBalance": "Yük dengeleme",
+    "loadBalanceHash": "Yük dengeleme (hash)"
   }
 }

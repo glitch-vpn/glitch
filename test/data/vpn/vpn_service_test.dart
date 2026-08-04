@@ -1,0 +1,301 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_ip_channel.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _CoreSpy extends Mock implements GlitchVpnCore {}
+
+/// `availableEngines()` asks the loaded binary through a static, so what a build
+/// links is fixed by overriding it rather than by the injected core.
+class _Build extends VpnService {
+  _Build(this.engines, {required super.core});
+
+  final Set<VpnEngine> engines;
+
+  @override
+  Future<Set<VpnEngine>> availableEngines() async => engines;
+}
+
+ParsedServer _server(ServerProtocol protocol) => ParsedServer(
+  rawLink: '${protocol.label}://uuid@${protocol.label}.example.com:443',
+  protocol: protocol,
+  name: protocol.label,
+  host: '${protocol.label}.example.com',
+  port: 443,
+);
+
+F _failureOf<T, F extends Object>(Result<T, F> result) =>
+    (result as Err<T, F>).failure;
+
+void main() {
+  setUpAll(() => registerFallbackValue(VpnEngine.mihomo));
+
+  late _CoreSpy core;
+
+  void answerConnectWith(Object? error) {
+    when(
+      () => core.connect(
+        engine: any(named: 'engine'),
+        config: any(named: 'config'),
+        balancerStrategy: any(named: 'balancerStrategy'),
+      ),
+    ).thenAnswer((_) async {
+      if (error != null) throw error;
+    });
+  }
+
+  setUp(() {
+    core = _CoreSpy();
+    answerConnectWith(null);
+  });
+
+  test('an empty group never reaches the core', () async {
+    final service = _Build(const {VpnEngine.mihomo}, core: core);
+
+    expect(
+      _failureOf(await service.connect(servers: const [])),
+      isA<NothingSelected>(),
+    );
+    verifyNever(
+      () => core.connect(
+        engine: any(named: 'engine'),
+        config: any(named: 'config'),
+      ),
+    );
+  });
+
+  test('a build without mihomo cannot carry a mixed group', () async {
+    final service = _Build(const {VpnEngine.xray, VpnEngine.awg}, core: core);
+
+    final failure = _failureOf(
+      await service.connect(
+        servers: [
+          _server(ServerProtocol.vless),
+          _server(ServerProtocol.amneziaWg),
+        ],
+      ),
+    );
+
+    expect(
+      failure,
+      isA<NoEngineCarriesGroup>()
+          .having((f) => f.protocols, 'protocols', {
+            ServerProtocol.vless,
+            ServerProtocol.amneziaWg,
+          })
+          .having((f) => f.available, 'available', {
+            VpnEngine.xray,
+            VpnEngine.awg,
+          }),
+    );
+  });
+
+  test('a build without mihomo cannot carry hysteria2 at all', () async {
+    final service = _Build(const {VpnEngine.xray, VpnEngine.awg}, core: core);
+
+    expect(
+      _failureOf(
+        await service.connect(servers: [_server(ServerProtocol.hysteria2)]),
+      ),
+      isA<NoEngineCarriesGroup>().having((f) => f.protocols, 'protocols', {
+        ServerProtocol.hysteria2,
+      }),
+    );
+  });
+
+  test('mihomo carries the same mixed group without complaint', () async {
+    final service = _Build(const {VpnEngine.mihomo}, core: core);
+    final servers = [
+      _server(ServerProtocol.vless),
+      _server(ServerProtocol.amneziaWg),
+    ];
+
+    expect(
+      await service.connect(servers: servers),
+      isA<Ok<void, ConnectFailure>>(),
+    );
+
+    final captured =
+        verify(
+          () => core.connect(
+            engine: captureAny(named: 'engine'),
+            config: captureAny(named: 'config'),
+            balancerStrategy: captureAny(named: 'balancerStrategy'),
+          ),
+        ).captured;
+
+    expect(captured[0], VpnEngine.mihomo);
+    expect(captured[1], servers.map((s) => s.rawLink).join('\n'));
+    expect(captured[2], 'url-test');
+  });
+
+  group('capabilities the core could not read', () {
+    test('still connect, on the engine the group needs', () async {
+      final service = _Build(const {}, core: core);
+
+      expect(
+        await service.connect(servers: [_server(ServerProtocol.vless)]),
+        isA<Ok<void, ConnectFailure>>(),
+      );
+      expect(
+        verify(
+          () => core.connect(
+            engine: captureAny(named: 'engine'),
+            config: any(named: 'config'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+          ),
+        ).captured.single,
+        VpnEngine.xray,
+      );
+    });
+
+    test('leave every engine a candidate rather than none', () {
+      expect(
+        engineForGroup(
+          protocols: const [ServerProtocol.hysteria2],
+          available: const {},
+        ),
+        VpnEngine.mihomo,
+      );
+    });
+
+    test('are not remembered, so a later read can still succeed', () async {
+      var reads = 0;
+      final service = VpnService(
+        core: core,
+        readLinkedEngines: () async {
+          reads++;
+          return reads == 1 ? const {} : const {VpnEngine.mihomo};
+        },
+      );
+
+      expect(await service.availableEngines(), isEmpty);
+      expect(await service.availableEngines(), {VpnEngine.mihomo});
+      expect(await service.availableEngines(), {VpnEngine.mihomo});
+      expect(reads, 2);
+    });
+  });
+
+  group('a core that throws instead of connecting', () {
+    Future<Object> failureFor(String code) async {
+      answerConnectWith(PlatformException(code: code));
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      return _failureOf(
+        await service.connect(servers: [_server(ServerProtocol.vless)]),
+      );
+    }
+
+    test('reports a declined consent dialog as its own failure', () async {
+      expect(await failureFor('DENIED'), isA<VpnPermissionDenied>());
+      expect(await failureFor('NEEDS_PERMISSION'), isA<VpnPermissionDenied>());
+    });
+
+    test('tells declined notifications apart from declined VPN', () async {
+      expect(
+        await failureFor('NOTIFICATIONS_DENIED'),
+        isA<NotificationPermissionDenied>(),
+      );
+    });
+
+    test('names the engine that would not start', () async {
+      expect(
+        await failureFor('XRAY_START_FAILED'),
+        isA<EngineStartFailed>().having(
+          (f) => f.engine,
+          'engine',
+          VpnEngine.xray,
+        ),
+      );
+    });
+
+    test('reads an unfamiliar code as a tunnel that never came up', () async {
+      expect(
+        await failureFor('PREPARE_TUNNEL_FAILED'),
+        isA<TunnelSetupFailed>(),
+      );
+      expect(await failureFor('TUN_ERROR'), isA<TunnelSetupFailed>());
+    });
+  });
+
+  group('the addresses traffic leaves by', () {
+    ExternalAddresses read({
+      String? ipv4,
+      String? ipv6,
+      String? ipv4Error,
+      String? ipv6Error,
+    }) => ExternalAddresses.from(
+      VpnExternalIp(
+        ipv4: ipv4,
+        ipv6: ipv6,
+        ipv4Error: ipv4Error,
+        ipv6Error: ipv6Error,
+        at: DateTime.utc(2026),
+      ),
+    );
+
+    test('come through as reported', () {
+      final addresses = read(ipv4: '203.0.113.7', ipv6: '2001:db8::1');
+
+      expect(
+        addresses.ipv4,
+        isA<ExternalAddressReported>().having(
+          (a) => a.value,
+          'value',
+          '203.0.113.7',
+        ),
+      );
+      expect(
+        addresses.ipv6,
+        isA<ExternalAddressReported>().having(
+          (a) => a.value,
+          'value',
+          '2001:db8::1',
+        ),
+      );
+    });
+
+    test('tell the three reasons for an absent one apart', () {
+      expect(
+        read(ipv4Error: 'unsupported', ipv6Error: 'unsupported').ipv4,
+        isA<ExternalAddressUnsupported>(),
+      );
+      expect(
+        read(ipv4: '203.0.113.7', ipv6Error: 'disabled').ipv6,
+        isA<ExternalAddressDisabled>(),
+      );
+      expect(
+        read(
+          ipv4: '203.0.113.7',
+          ipv6Error:
+              'Get "https://api6.ipify.org": '
+              'dial tcp: lookup failed',
+        ).ipv6,
+        isA<ExternalAddressFailed>(),
+      );
+    });
+
+    /// The fetch error names the echo host and can carry a whole URL, so the
+    /// failure has to be the only thing that survives the translation.
+    test('keep no part of the fetch error', () {
+      final failed =
+          read(
+                ipv4Error: 'Get "https://api.ipify.org": dial tcp 1.2.3.4:443',
+                ipv6Error: 'disabled',
+              ).ipv4
+              as ExternalAddressFailed;
+
+      expect(failed.toString(), isNot(contains('ipify')));
+    });
+
+    test('read a report with neither address nor reason as pending', () {
+      final addresses = read();
+
+      expect(addresses.ipv4, isA<ExternalAddressPending>());
+      expect(addresses.ipv6, isA<ExternalAddressPending>());
+    });
+  });
+}

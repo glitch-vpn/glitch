@@ -51,7 +51,7 @@ void main() {
       expect(settings.engineMode, EngineMode.auto);
       expect(settings.interfaceScale, 1.0);
       expect(settings.selectedServerId, isNull);
-      expect(settings.balancerEnabled, isFalse);
+      expect(settings.selectedBalancerProviderId, isNull);
     });
   });
 
@@ -98,6 +98,47 @@ void main() {
       expect(
         (await db.select(db.appSettings).getSingle()).selectedServerId,
         isNull,
+      );
+    });
+
+    test('deleting the selected provider clears the balancer', () async {
+      final providerId = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Temporary',
+              kind: ProviderKind.subscription,
+            ),
+          );
+
+      await (db.update(db.appSettings)
+        ..where((s) => s.id.equals(settingsRowId))).write(
+        AppSettingsCompanion(selectedBalancerProviderId: Value(providerId)),
+      );
+
+      await (db.delete(db.providers)
+        ..where((p) => p.id.equals(providerId))).go();
+
+      expect(
+        (await db.select(db.appSettings).getSingle())
+            .selectedBalancerProviderId,
+        isNull,
+      );
+    });
+
+    test('refuses a server and a balancer chosen at the same time', () async {
+      final provider = await db.select(db.providers).getSingle();
+      final serverId = await insertServer(provider.id);
+
+      await expectLater(
+        (db.update(db.appSettings)
+          ..where((s) => s.id.equals(settingsRowId))).write(
+          AppSettingsCompanion(
+            selectedServerId: Value(serverId),
+            selectedBalancerProviderId: Value(provider.id),
+          ),
+        ),
+        throwsA(isA<SqliteException>()),
       );
     });
   });

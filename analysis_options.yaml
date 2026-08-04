@@ -11,6 +11,7 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   exclude:
+    - lib/core/theme/glitch_icons.g.dart
     - plugins/**/*_generated.dart
 
 linter:

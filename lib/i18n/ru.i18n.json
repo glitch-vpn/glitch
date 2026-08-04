@@ -1,13 +1,117 @@
 {
+  "navigation": {
+    "home": "Главная",
+    "info": "Инфо",
+    "settings": "Настройки"
+  },
+  "connect": {
+    "connect": "ПОДКЛЮЧИТЬ",
+    "disconnect": "ОТКЛЮЧИТЬ",
+    "error": "ОШИБКА"
+  },
+  "connectFailure": {
+    "nothingSelected": "Не к чему подключаться",
+    "noEngineCarriesGroup": "Ни один движок не поддерживает $protocols вместе — в этой сборке есть только $engines",
+    "permissionDenied": "Разрешение на VPN отклонено — разрешите его, чтобы подключиться",
+    "notificationPermissionDenied": "Разрешение на уведомления отклонено — разрешите его, чтобы подключиться",
+    "tunnelSetupFailed": "Не удалось создать туннельный интерфейс",
+    "engineStartFailed": "Движок $engine не запустился",
+    "coreUnavailable": "Не удалось загрузить ядро VPN",
+    "configsUnreadable": "Не удалось прочитать сохранённые серверы, подключение не начато",
+    "selectionNotSaved": "Не удалось сохранить выбор — он пропадёт при следующем запуске"
+  },
+  "connectionInfo": {
+    "provider": "Провайдер",
+    "serverName": "Имя сервера",
+    "country": "Страна",
+    "protocol": "Протокол",
+    "ipv4": "IPv4:",
+    "ipv6": "IPv6:",
+    "address": {
+      "pending": "Ещё не получен",
+      "unsupported": "Недоступно на этом движке",
+      "disabled": "Отключено для этого сеанса",
+      "failed": "Не удалось определить"
+    },
+    "downloaded": "Загружено",
+    "uploaded": "Отправлено",
+    "duration": "Длительность",
+    "notSelected": "Сервер не выбран",
+    "live": {
+      "balancing": "Балансировка по $count серверам"
+    },
+    "state": {
+      "connected": "Подключено",
+      "connecting": "Подключение",
+      "disconnecting": "Отключение",
+      "disconnected": "Отключено",
+      "error": "Ошибка"
+    }
+  },
+  "home": {
+    "balancer": "Балансер",
+    "updated": "Обновлено: $date",
+    "noServers": "Нет сохранённых серверов",
+    "addConfiguration": "Добавить конфигурацию",
+    "delete": "Удалить",
+    "rename": "Переименовать",
+    "deleteServer": {
+      "title": "Удаление сервера",
+      "countdown": {
+        "one": "Сервер $name будет удалён через $n секунду",
+        "few": "Сервер $name будет удалён через $n секунды",
+        "many": "Сервер $name будет удалён через $n секунд",
+        "other": "Сервер $name будет удалён через $n секунды"
+      },
+      "undo": "Отмена"
+    }
+  },
+  "addConfig": {
+    "title": "Добавление конфигурации",
+    "subtitle": "Конфигурация впн сервера или подписка на сервера:",
+    "hint": "Полный список поддерживаемых протоколов и ссылок, а также их формат см. в документации",
+    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\nили INI-конфиг AmneziaWG\n\n[Interface]\n...",
+    "submit": "Добавить",
+    "qrPrompt": "Наведите камеру на QR-код",
+    "added": "Добавлено: $count",
+    "duplicates": "Уже в группе: $count",
+    "rejected": "Не удалось разобрать: $count",
+    "unstored": "Не удалось сохранить: $count"
+  },
   "configImport": {
     "unsupportedScheme": "Схема \"$scheme\" не поддерживается",
     "notAConfigLink": "Это не ссылка на конфигурацию",
     "malformedLink": "Не удалось разобрать ссылку",
     "missingEndpoint": "В ссылке нет адреса сервера"
   },
+  "storeFailure": {
+    "title": "Не удалось загрузить сохранённые серверы",
+    "keyUnavailable": "Системное хранилище ключей не ответило, поэтому зашифрованная база данных осталась заблокированной.",
+    "unreadable": "Не удалось открыть локальную базу данных.",
+    "notSaved": "Не удалось записать локальную базу данных, поэтому изменение не сохранено.",
+    "retry": "Повторить"
+  },
   "providerGroup": {
     "permanent": "«$name» нельзя удалить",
     "nameEmpty": "Название не может быть пустым",
-    "missing": "Этой группы больше нет"
+    "missing": "Этой группы больше нет",
+    "serverNameEmpty": "Имя не может быть пустым",
+    "serverMissing": "Этого сервера больше нет",
+    "serverManaged": "Серверы в «$name» перезаписываются при каждом обновлении",
+    "serverConnected": "Вы подключены через «$name» — отключитесь, чтобы удалить сервер",
+    "groupConnected": "Вы подключены через сервер из «$name» — отключитесь, чтобы удалить группу",
+    "serverGroupMissing": "«$name» нельзя вернуть — его группы больше нет",
+    "serverAlreadyInGroup": "«$name» нельзя вернуть — эта ссылка снова есть в группе"
+  },
+  "balancer": {
+    "title": "Стратегия балансера",
+    "default": "По умолчанию",
+    "leastping": "Мин. задержка",
+    "random": "Случайно",
+    "roundrobin": "По кругу",
+    "urlTest": "URL-тест",
+    "fallback": "Резервный",
+    "loadBalance": "Балансировка",
+    "loadBalanceHash": "Балансировка (хеш)"
   }
 }

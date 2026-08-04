@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The database is encrypted under a key held in the AndroidKeyStore, which is
+  non-exportable by design. Copying the database without it produces a file no
+  device can open, so both transfer paths are refused rather than restoring a
+  store that reads as corrupt.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+    </device-transfer>
+</data-extraction-rules>

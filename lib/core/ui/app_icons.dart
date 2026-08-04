@@ -1,0 +1,79 @@
+import 'package:flutter/widgets.dart';
+
+import '../theme/glitch_icons.g.dart';
+
+/// Names the design's icons by role rather than by glyph, so a screen asks for
+/// "the icon that measures latency" and the mapping to `earthquake` lives here.
+///
+/// The glyphs come from the project's own font, built from the same Figma
+/// vectors the design is drawn with. A stock icon font cannot reproduce it:
+/// its glyphs share one em box and fill it by wildly different amounts, so one
+/// size renders visibly different icons. Here every glyph is normalised to its
+/// longest side — the rule the design itself uses — which is what lets a single
+/// correction turn a design size into a font size.
+class AppIcons {
+  const AppIcons();
+
+  IconData get home => GlitchIcons.home;
+  IconData get info => GlitchIcons.mobiledataArrows;
+  IconData get settings => GlitchIcons.settings;
+
+  IconData get connect => GlitchIcons.playArrow;
+  IconData get disconnect => GlitchIcons.pause;
+
+  IconData get themeLight => GlitchIcons.lightMode;
+  IconData get themeDark => GlitchIcons.darkMode;
+
+  IconData get expand => GlitchIcons.arrowForwardIos;
+  IconData get collapse => GlitchIcons.arrowBackIos;
+  IconData get chevronUp => GlitchIcons.keyboardArrowUp;
+  IconData get chevronDown => GlitchIcons.keyboardArrowDown;
+
+  IconData get rename => GlitchIcons.edit;
+  IconData get add => GlitchIcons.add;
+  IconData get close => GlitchIcons.close;
+  IconData get delete => GlitchIcons.deleteForever;
+  IconData get more => GlitchIcons.moreVert;
+  IconData get refresh => GlitchIcons.restartAlt;
+  IconData get paste => GlitchIcons.contentPaste;
+
+  IconData get scanQr => GlitchIcons.qrCodeScanner;
+  IconData get notifications => GlitchIcons.notifications;
+
+  IconData get vpnLock => GlitchIcons.vpnLock;
+  IconData get globe => GlitchIcons.public;
+  IconData get account => GlitchIcons.accountCircle;
+  IconData get measurePing => GlitchIcons.earthquake;
+
+  IconData get layoutGrid => GlitchIcons.gridView;
+  IconData get layoutRows => GlitchIcons.tableRows;
+
+  List<IconData> get all => [
+    home,
+    info,
+    settings,
+    connect,
+    disconnect,
+    themeLight,
+    themeDark,
+    expand,
+    collapse,
+    chevronUp,
+    chevronDown,
+    rename,
+    add,
+    close,
+    delete,
+    more,
+    refresh,
+    paste,
+    scanQr,
+    notifications,
+    vpnLock,
+    globe,
+    account,
+    measurePing,
+    layoutGrid,
+    layoutRows,
+  ];
+}
