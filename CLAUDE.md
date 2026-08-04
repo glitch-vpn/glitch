@@ -126,6 +126,19 @@ and Riverpod; never restore a file wholesale.
 - Drift owns schema, migrations and queries. Every schema change bumps `schemaVersion` and
   ships a migration plus a migration test. Existing migrations are immutable.
 - Key material never lands in a plain column — secure storage or an encrypted column.
+- **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite
+  takes no bound parameter for a pragma, so the key has to be inlined — which means a
+  `SqliteException` raised on that statement stringifies *with the key in it*, and one raised
+  on a write stringifies with the bound `raw_link`. Two consequences that govern every change
+  down here: the statement never escapes its closure (`setup:` converts the exception to
+  `DatabaseKeyRejected`), and **no raw store error is ever logged or surfaced** — only a type
+  name and sqlite's result code, because `debugPrint` survives a release build. The cipher is
+  asserted on open (`PRAGMA cipher`) rather than assumed: an unrecognised pragma is silently
+  ignored, so without the check a build that lost sqlite3mc would write every config to disk
+  in plaintext and say nothing.
+- Android backup is off (`allowBackup="false"` plus data-extraction rules). The key is
+  wrapped by the AndroidKeyStore and cannot travel, so a restored database is one nothing can
+  decrypt — and the app would silently re-key and orphan it.
 
 ### Naming and style
 
