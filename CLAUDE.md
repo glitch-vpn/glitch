@@ -213,7 +213,10 @@ This is the most common place to get it wrong. They are **not** synonyms.
 - **`process`** is a desktop concept (raw exe name). Do not offer this rule type on Android —
   `app` covers it there.
 
-- Changing split tunneling requires a reconnect. Routing rules do not.
+- **Every routing change requires a reconnect**, split tunneling included. Routing reaches the
+  engine only as `connect()` options — the FFI surface is start/stop plus the env, inspector and
+  verbosity setters, with no update path — so the UI applies a change on the next connect and
+  says so, rather than implying it took effect.
 
 One service layer (`RoutingRulesService`) owns this split. It decides where each rule goes
 and exposes a per-rule "supported by the current engine/platform" flag so the UI can show
