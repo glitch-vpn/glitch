@@ -1,0 +1,463 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/net/response_policy.dart';
+import 'package:glitch_vpn/data/net/subscription_client.dart';
+
+/// Headers dart:io adds on its own. The contract lists three of ours and
+/// nothing else, so the assertion is what may appear rather than what may not.
+const _protocolHeaders = [
+  'host',
+  'accept-encoding',
+  'content-length',
+  'connection',
+  'transfer-encoding',
+];
+
+void main() {
+  final servers = <HttpServer>[];
+  final transports = <HttpSubscriptionTransport>[];
+
+  Future<HttpServer> serve(
+    void Function(HttpRequest request) handle, {
+    String host = '127.0.0.1',
+  }) async {
+    final server = await HttpServer.bind(host, 0);
+    server.listen(handle);
+    servers.add(server);
+    return server;
+  }
+
+  Uri urlOf(HttpServer server, [String path = '/sub']) =>
+      Uri.parse('http://${server.address.host}:${server.port}$path');
+
+  HttpSubscriptionTransport transport({
+    String version = '9.9.9',
+    String? platform = 'testos',
+    Duration stallTimeout = const Duration(seconds: 10),
+    Duration totalTimeout = const Duration(minutes: 5),
+    int maximumBodyBytes = 8 * 1024 * 1024,
+  }) {
+    final client = HttpSubscriptionTransport(
+      version: version,
+      platform: platform,
+      stallTimeout: stallTimeout,
+      totalTimeout: totalTimeout,
+      maximumBodyBytes: maximumBodyBytes,
+    );
+    transports.add(client);
+    return client;
+  }
+
+  Map<String, List<String>> captureOf(HttpRequest request) {
+    final headers = <String, List<String>>{};
+    request.headers.forEach((name, values) => headers[name] = values);
+    return headers;
+  }
+
+  tearDown(() async {
+    for (final client in transports) {
+      client.close();
+    }
+    transports.clear();
+    for (final server in servers) {
+      await server.close(force: true);
+    }
+    servers.clear();
+  });
+
+  group('the request', () {
+    test('names the app, its version and the platform', () async {
+      late Map<String, List<String>> sent;
+      final server = await serve((request) {
+        sent = captureOf(request);
+        request.response
+          ..write('vless://token@example.com:443')
+          ..close();
+      });
+
+      await transport().get(urlOf(server));
+
+      expect(sent['user-agent'], ['GlitchVPN/9.9.9 (testos)']);
+    });
+
+    test('takes the platform from the host when none is given', () async {
+      late Map<String, List<String>> sent;
+      final server = await serve((request) {
+        sent = captureOf(request);
+        request.response.close();
+      });
+
+      await transport(version: '1.2.3', platform: null).get(urlOf(server));
+
+      expect(sent['user-agent'], [
+        'GlitchVPN/1.2.3 (${Platform.operatingSystem})',
+      ]);
+    });
+
+    test('accepts anything and says nothing about the device', () async {
+      late Map<String, List<String>> sent;
+      final server = await serve((request) {
+        sent = captureOf(request);
+        request.response.close();
+      });
+
+      await transport().get(urlOf(server));
+
+      expect(sent['accept'], ['*/*']);
+      expect(
+        sent.keys.where(
+          (name) => !_protocolHeaders.contains(name) && name != 'user-agent',
+        ),
+        ['accept'],
+      );
+    });
+
+    test('carries no identifier unless one is passed', () async {
+      late Map<String, List<String>> sent;
+      final server = await serve((request) {
+        sent = captureOf(request);
+        request.response.close();
+      });
+
+      await transport().get(urlOf(server));
+
+      expect(sent.containsKey('x-hwid'), isFalse);
+    });
+
+    test('carries the identifier it is given', () async {
+      late Map<String, List<String>> sent;
+      final server = await serve((request) {
+        sent = captureOf(request);
+        request.response.close();
+      });
+
+      await transport().get(
+        urlOf(server),
+        hwid: '8f14e45f-ea2c-4f9c-b1ab-6c5f4d2e7a13',
+      );
+
+      expect(sent['x-hwid'], ['8f14e45f-ea2c-4f9c-b1ab-6c5f4d2e7a13']);
+    });
+  });
+
+  group('a conditional fetch', () {
+    test('sends both validators exactly as they were stored', () async {
+      late Map<String, List<String>> sent;
+      final server = await serve((request) {
+        sent = captureOf(request);
+        request.response
+          ..statusCode = HttpStatus.notModified
+          ..close();
+      });
+
+      await transport().get(
+        urlOf(server),
+        etag: 'W/"33a64df5"',
+        lastModified: 'Wed, 21 Oct 2026 07:28:00 GMT',
+      );
+
+      expect(sent['if-none-match'], ['W/"33a64df5"']);
+      expect(sent['if-modified-since'], ['Wed, 21 Oct 2026 07:28:00 GMT']);
+    });
+
+    test('surfaces an unchanged subscription as 304', () async {
+      final server = await serve((request) {
+        request.response
+          ..statusCode = HttpStatus.notModified
+          ..close();
+      });
+
+      final response = await transport().get(urlOf(server), etag: '"abc"');
+
+      expect(response.status, isA<StatusCode>());
+      expect((response.status as StatusCode).value, 304);
+      expect(response.body, isEmpty);
+    });
+
+    test('hands back the validators the response carried', () async {
+      final server = await serve((request) {
+        request.response.headers
+          ..set(HttpHeaders.etagHeader, '"33a64df5"')
+          ..set(
+            HttpHeaders.lastModifiedHeader,
+            'Wed, 21 Oct 2026 07:28:00 GMT',
+          );
+        request.response
+          ..write('vless://token@example.com:443')
+          ..close();
+      });
+
+      final response = await transport().get(urlOf(server));
+
+      expect(response.etag, '"33a64df5"');
+      expect(response.lastModified, 'Wed, 21 Oct 2026 07:28:00 GMT');
+    });
+  });
+
+  group('redirects', () {
+    Future<HttpServer> chainOf(int hops) => serve((request) {
+      final hop = int.parse(request.uri.pathSegments.last);
+      if (hop < hops) {
+        request.response.redirect(
+          Uri.parse('/hop/${hop + 1}'),
+          status: HttpStatus.movedTemporarily,
+        );
+        return;
+      }
+      request.response
+        ..write('vless://token@example.com:443')
+        ..close();
+    });
+
+    test('are followed for five hops', () async {
+      final server = await chainOf(5);
+
+      final response = await transport().get(urlOf(server, '/hop/0'));
+
+      expect((response.status as StatusCode).value, 200);
+      expect(response.text, 'vless://token@example.com:443');
+    });
+
+    test('give up on the sixth', () async {
+      final server = await chainOf(6);
+
+      final response = await transport().get(urlOf(server, '/hop/0'));
+
+      expect(response.status, isA<TransportFailed>());
+    });
+
+    test('reach another host, and the address they end on is not reported',
+        () async {
+      final elsewhere = await serve((request) {
+        request.response
+          ..write('vless://token@elsewhere.example.com:443')
+          ..close();
+      }, host: 'localhost');
+      final server = await serve((request) {
+        request.response.redirect(
+          urlOf(elsewhere),
+          status: HttpStatus.movedPermanently,
+        );
+      });
+
+      expect(urlOf(elsewhere).host, isNot(urlOf(server).host));
+
+      final response = await transport().get(urlOf(server));
+
+      expect(response.text, 'vless://token@elsewhere.example.com:443');
+      expect('$response', isNot(contains(urlOf(elsewhere).host)));
+      expect('$response', isNot(contains('${elsewhere.port}')));
+    });
+
+    test('keep the app named on the host they land on', () async {
+      late Map<String, List<String>> sent;
+      final elsewhere = await serve((request) {
+        sent = captureOf(request);
+        request.response.close();
+      }, host: 'localhost');
+      final server = await serve((request) {
+        request.response.redirect(
+          urlOf(elsewhere),
+          status: HttpStatus.movedPermanently,
+        );
+      });
+
+      expect(urlOf(elsewhere).host, isNot(urlOf(server).host));
+
+      await transport().get(urlOf(server), hwid: 'a-b-c');
+
+      expect(sent['user-agent'], ['GlitchVPN/9.9.9 (testos)']);
+      expect(sent['x-hwid'], ['a-b-c']);
+    });
+
+    test('a Location off http(s) is refused rather than followed', () async {
+      final client = transport();
+      for (final location in const [
+        'ftp://example.com/servers.txt',
+        'file:///etc/passwd',
+        'data:text/plain,vless://x',
+      ]) {
+        final server = await serve((request) {
+          request.response
+            ..statusCode = HttpStatus.movedPermanently
+            ..headers.set(HttpHeaders.locationHeader, location)
+            ..close();
+        });
+
+        final response = await client.get(urlOf(server));
+
+        expect(response.status, isA<TransportFailed>(), reason: location);
+      }
+    });
+  });
+
+  group('a body past the size cap', () {
+    test('is abandoned as a transport failure', () async {
+      final server = await serve((request) {
+        request.response
+          ..add(List.filled(64 * 1024, 0x61))
+          ..close();
+      });
+
+      final response = await transport(maximumBodyBytes: 4096).get(urlOf(server));
+
+      expect(response.status, isA<TransportFailed>());
+    });
+
+    test('a body up to the cap is delivered whole', () async {
+      final server = await serve((request) {
+        request.response
+          ..add(List.filled(4096, 0x61))
+          ..close();
+      });
+
+      final response = await transport(maximumBodyBytes: 4096).get(urlOf(server));
+
+      expect((response.status as StatusCode).value, 200);
+      expect(response.body, hasLength(4096));
+    });
+  });
+
+  group('a fetch that produces nothing', () {
+    test('is abandoned when no response ever starts', () async {
+      final server = await serve((request) {});
+
+      final response = await transport(
+        stallTimeout: const Duration(milliseconds: 150),
+      ).get(urlOf(server));
+
+      expect(response.status, isA<TransportFailed>());
+      expect(
+        (response.status as TransportFailed).failure,
+        TransportFailure.timeout,
+      );
+    });
+
+    test('is abandoned when the body stops part way', () async {
+      final server = await serve((request) async {
+        request.response.write('#profile-title: half a subscription\n');
+        await request.response.flush();
+      });
+
+      final response = await transport(
+        stallTimeout: const Duration(milliseconds: 150),
+      ).get(urlOf(server));
+
+      expect(
+        (response.status as TransportFailed).failure,
+        TransportFailure.timeout,
+      );
+    });
+
+    test('is abandoned when a body drips forever', () async {
+      Timer? drip;
+      final server = await serve((request) {
+        drip = Timer.periodic(const Duration(milliseconds: 10), (timer) async {
+          try {
+            request.response.write('.');
+            await request.response.flush();
+          } on Object {
+            timer.cancel();
+          }
+        });
+      });
+      addTearDown(() => drip?.cancel());
+
+      final elapsed = Stopwatch()..start();
+      final response = await transport(
+        stallTimeout: const Duration(seconds: 5),
+        totalTimeout: const Duration(milliseconds: 300),
+      ).get(urlOf(server));
+
+      expect(
+        (response.status as TransportFailed).failure,
+        TransportFailure.timeout,
+      );
+      // A drip either side of the stall timeout never stalls, so this can only
+      // have been the guard on the whole read.
+      expect(elapsed.elapsed, lessThan(const Duration(seconds: 3)));
+    });
+
+    test('reports a refused connection rather than throwing', () async {
+      final closed = await HttpServer.bind('127.0.0.1', 0);
+      final url = urlOf(closed);
+      await closed.close(force: true);
+
+      final response = await transport().get(url);
+
+      expect(response.status, isA<TransportFailed>());
+    });
+  });
+
+  group('a Retry-After header', () {
+    test('is read as seconds', () async {
+      final server = await serve((request) {
+        request.response
+          ..statusCode = HttpStatus.tooManyRequests
+          ..headers.set(HttpHeaders.retryAfterHeader, '120')
+          ..close();
+      });
+
+      final response = await transport().get(urlOf(server));
+
+      expect(response.retryAfter, const Duration(seconds: 120));
+    });
+
+    test('is read as a date', () async {
+      final server = await serve((request) {
+        request.response
+          ..statusCode = HttpStatus.serviceUnavailable
+          ..headers.set(
+            HttpHeaders.retryAfterHeader,
+            HttpDate.format(DateTime.now().add(const Duration(minutes: 10))),
+          )
+          ..close();
+      });
+
+      final response = await transport().get(urlOf(server));
+
+      expect(response.retryAfter, isNotNull);
+      expect(response.retryAfter!.inMinutes, inInclusiveRange(8, 10));
+    });
+
+    test('is absent when the response carries none', () async {
+      final server = await serve((request) => request.response.close());
+
+      expect((await transport().get(urlOf(server))).retryAfter, isNull);
+    });
+  });
+
+  group('the response', () {
+    test('decodes its body as utf-8', () async {
+      final server = await serve((request) {
+        request.response
+          ..write('vless://token@example.com:443#🇩🇪 Germany')
+          ..close();
+      });
+
+      final response = await transport().get(urlOf(server));
+
+      expect(response.text, 'vless://token@example.com:443#🇩🇪 Germany');
+    });
+
+    test('repeats none of the body when it is described', () async {
+      final server = await serve((request) {
+        request.response
+          ..write('vless://6f1c-secret-token@example.com:443#Germany')
+          ..close();
+      });
+
+      final response = await transport().get(urlOf(server));
+
+      expect('$response', isNot(contains('secret')));
+      expect('$response', isNot(contains('vless')));
+      expect('$response', contains('${response.body.length} bytes'));
+    });
+  });
+}

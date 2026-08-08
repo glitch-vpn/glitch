@@ -1,0 +1,151 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
+import 'dart:io';
+
+/// One response the test scripts for the next request the client makes. Headers
+/// are written raw so a test controls exact casing and can send the parameters
+/// panels put on the wire — `subscription-userinfo`, `profile-title`, `ETag`,
+/// `Retry-After`, `content-disposition`, `Location`.
+class ScriptedResponse {
+  const ScriptedResponse({
+    this.status = 200,
+    this.headers = const {},
+    this.body,
+    this.chunked = false,
+    this.stall = false,
+  });
+
+  /// A body carried as UTF-8 bytes.
+  factory ScriptedResponse.text(
+    int status,
+    String body, {
+    Map<String, String> headers = const {},
+    bool chunked = false,
+  }) => ScriptedResponse(
+    status: status,
+    headers: headers,
+    body: utf8.encode(body),
+    chunked: chunked,
+  );
+
+  /// A status with no body — an empty 200/204, a 4xx/5xx, a bare 304.
+  factory ScriptedResponse.empty(
+    int status, {
+    Map<String, String> headers = const {},
+  }) => ScriptedResponse(status: status, headers: headers);
+
+  /// A redirect the client is expected to follow. [location] may be relative
+  /// (resolved against the request) or absolute (a hop to another host).
+  factory ScriptedResponse.redirect(int status, String location) =>
+      ScriptedResponse(status: status, headers: {'location': location});
+
+  /// Accept the socket and never answer, so the client's stall timeout fires.
+  factory ScriptedResponse.stalled() => const ScriptedResponse(stall: true);
+
+  final int status;
+  final Map<String, String> headers;
+  final List<int>? body;
+
+  /// Send the body without a content-length, in real transfer-encoding chunks.
+  final bool chunked;
+  final bool stall;
+}
+
+/// What one request arrived carrying, captured before any response is written.
+/// Header names are lowercased, as `dart:io` hands them over, so a lookup is
+/// case-insensitive by construction.
+class CapturedRequest {
+  CapturedRequest({
+    required this.method,
+    required this.uri,
+    required this.headers,
+  });
+
+  final String method;
+  final Uri uri;
+  final Map<String, String> headers;
+
+  String get path => uri.path;
+
+  String? header(String name) => headers[name.toLowerCase()];
+}
+
+/// A loopback `HttpServer` that answers scripted responses in order and records
+/// what the client sent. It exists so a test can drive the real
+/// `HttpSubscriptionTransport` against real header casing, real redirects and
+/// real 304 / Retry-After / chunked / empty bodies — the things a fake
+/// transport cannot reproduce.
+class ScriptedServer {
+  ScriptedServer._(this._server) {
+    _server.listen(_handle);
+  }
+
+  static Future<ScriptedServer> start() async =>
+      ScriptedServer._(await HttpServer.bind(InternetAddress.loopbackIPv4, 0));
+
+  final HttpServer _server;
+  final Queue<ScriptedResponse> _scripted = Queue<ScriptedResponse>();
+  final List<CapturedRequest> requests = <CapturedRequest>[];
+
+  /// The answer given once the script runs dry. A 500 makes an unscripted
+  /// request visible as a failure rather than silently satisfied.
+  ScriptedResponse whenExhausted = ScriptedResponse.empty(500);
+
+  int get port => _server.port;
+
+  Uri url([String path = '/sub']) => Uri(
+    scheme: 'http',
+    host: InternetAddress.loopbackIPv4.address,
+    port: port,
+    path: path,
+  );
+
+  void script(ScriptedResponse response) => _scripted.add(response);
+
+  void scriptAll(Iterable<ScriptedResponse> responses) =>
+      _scripted.addAll(responses);
+
+  Future<void> _handle(HttpRequest request) async {
+    final headers = <String, String>{};
+    request.headers.forEach((name, values) => headers[name] = values.join(', '));
+    requests.add(
+      CapturedRequest(
+        method: request.method,
+        uri: request.uri,
+        headers: headers,
+      ),
+    );
+
+    await request.drain<void>();
+
+    final response = _scripted.isEmpty ? whenExhausted : _scripted.removeFirst();
+    if (response.stall) return;
+
+    final http = request.response;
+    http.statusCode = response.status;
+    response.headers.forEach(
+      (name, value) => http.headers.add(name, value, preserveHeaderCase: true),
+    );
+
+    final body = response.body;
+    if (body != null) {
+      if (response.chunked) {
+        http.headers.chunkedTransferEncoding = true;
+        final half = (body.length / 2).ceil();
+        http.add(body.sublist(0, half));
+        await http.flush();
+        http.add(body.sublist(half));
+      } else {
+        http.add(body);
+      }
+    }
+    await http.close();
+  }
+
+  Future<void> close() => _server.close(force: true);
+}

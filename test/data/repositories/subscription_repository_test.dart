@@ -307,6 +307,27 @@ void main() {
       expect(row.supportUrl, 'https://t.me/support');
       expect(row.webPageUrl, 'http://panel.example.com');
     });
+
+    test('stores a fetchable fallback and drops one it could not dial', () async {
+      final providerId = await create();
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        fallbackUrl: ' https://backup.example.com/sub ',
+      );
+      expect(
+        (await repository.read(providerId))!.fallbackUrl,
+        'https://backup.example.com/sub',
+      );
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 6),
+        fallbackUrl: 'ftp://backup.example.com/sub',
+      );
+      expect((await repository.read(providerId))!.fallbackUrl, isNull);
+    });
   });
 
   group('a failed fetch', () {
@@ -429,6 +450,116 @@ void main() {
       expect(row.expiresAt, DateTime(2026, 9, 1));
       expect(row.state, SubscriptionState.ok);
       expect(row.lastSuccessAt, DateTime(2026, 8, 5));
+    });
+  });
+
+  group('a not-modified fetch', () {
+    test('moves the timestamps and leaves the metadata standing', () async {
+      final providerId = await create();
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'Remote',
+        supportUrl: 'https://t.me/support',
+        updateIntervalHours: 12,
+        trafficTotal: 100,
+      );
+
+      await repository.touchFetched(providerId, DateTime(2026, 8, 6));
+
+      final row = (await repository.read(providerId))!;
+      expect(row.state, SubscriptionState.ok);
+      expect(row.lastFetchAt, DateTime(2026, 8, 6));
+      expect(row.lastSuccessAt, DateTime(2026, 8, 6));
+      expect(row.supportUrl, 'https://t.me/support');
+      expect(row.updateIntervalHours, 12);
+      expect(row.trafficTotal, 100);
+
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.name, 'Remote');
+    });
+
+    test('clears a rejection it recovers from', () async {
+      final providerId = await create();
+      await repository.applyFailure(
+        providerId,
+        at: DateTime(2026, 8, 1),
+        state: SubscriptionState.rejected,
+        rejectedSince: DateTime(2026, 8, 1),
+      );
+
+      await repository.touchFetched(providerId, DateTime(2026, 8, 6));
+
+      final row = (await repository.read(providerId))!;
+      expect(row.state, SubscriptionState.ok);
+      expect(row.rejectedSince, isNull);
+    });
+
+    test('names the group it could not find', () async {
+      expect(
+        failureOf(await repository.touchFetched(4242, DateTime(2026, 8, 5))),
+        isA<ProviderMissing>(),
+      );
+    });
+  });
+
+  group('a payment-required success', () {
+    test('raises the notice while still storing the metadata', () async {
+      final providerId = await create();
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'Remote',
+        supportUrl: 'https://t.me/support',
+        trafficTotal: 100,
+        paymentRequired: true,
+      );
+
+      final row = (await repository.read(providerId))!;
+      expect(row.state, SubscriptionState.paymentRequired);
+      expect(row.supportUrl, 'https://t.me/support');
+      expect(row.trafficTotal, 100);
+      expect(row.rejectedSince, isNull);
+
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.name, 'Remote');
+    });
+
+    test('is cleared by a following plain success', () async {
+      final providerId = await create();
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'Remote',
+        paymentRequired: true,
+      );
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 6),
+        title: 'Remote',
+      );
+
+      expect((await repository.read(providerId))!.state, SubscriptionState.ok);
+    });
+  });
+
+  group('the insecure flag', () {
+    test('is raised for a subscription fetched over plain http', () async {
+      await create('http://panel.example.com/sub');
+
+      expect((await repository.watchAll().first).single.insecure, isTrue);
+    });
+
+    test('is not raised for one fetched over https', () async {
+      await create('https://panel.example.com/sub');
+
+      expect((await repository.watchAll().first).single.insecure, isFalse);
     });
   });
 

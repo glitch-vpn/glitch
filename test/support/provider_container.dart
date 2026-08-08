@@ -13,7 +13,11 @@ ProviderContainer makeContainer(
   List<Override> overrides = const [],
 }) {
   final container = ProviderContainer(
-    overrides: [appDatabaseProvider.overrideWithValue(db), ...overrides],
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      appVersionProvider.overrideWithValue('0.0.0-test'),
+      ...overrides,
+    ],
   );
   addTearDown(container.dispose);
   return container;

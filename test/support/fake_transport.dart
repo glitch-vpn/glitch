@@ -1,0 +1,49 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:glitch_vpn/data/net/response_policy.dart';
+import 'package:glitch_vpn/data/net/subscription_client.dart';
+
+typedef FetchCall = ({Uri url, String? etag, String? lastModified, String? hwid});
+
+/// Hands back queued responses in order and records how it was asked. The last
+/// queued response answers any call past the end, so a test that only cares
+/// about the first fetch need not pad the list.
+class FakeSubscriptionTransport implements SubscriptionTransport {
+  FakeSubscriptionTransport(this.responses);
+
+  final List<FetchResponse> responses;
+  final List<FetchCall> calls = [];
+  int _index = 0;
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) async {
+    calls.add((url: url, etag: etag, lastModified: lastModified, hwid: hwid));
+    final at = _index < responses.length ? _index : responses.length - 1;
+    _index++;
+    return responses[at];
+  }
+}
+
+FetchResponse fetchResponse(
+  int status, {
+  String body = '',
+  String? etag,
+  String? lastModified,
+  Duration? retryAfter,
+}) => FetchResponse(
+  status: StatusCode(status),
+  etag: etag,
+  lastModified: lastModified,
+  retryAfter: retryAfter,
+  body: Uint8List.fromList(utf8.encode(body)),
+);

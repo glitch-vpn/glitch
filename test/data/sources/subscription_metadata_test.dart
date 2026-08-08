@@ -1,0 +1,277 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/sources/subscription_metadata.dart';
+
+/// The response of `docs/providers/subscription.md`, header for header.
+const _documentedHeaders = {
+  'profile-title': 'My VPN',
+  'subscription-userinfo':
+      'upload=0; download=2153701362; total=107374182400; expire=1790951622',
+  'profile-update-interval': '12',
+  'support-url': 'https://t.me/example_support',
+  'profile-web-page-url': 'https://example.com/account',
+};
+
+/// The same subscription described in the body instead, as the doc writes it.
+const _documentedLines = [
+  '#profile-title: My VPN',
+  '#subscription-userinfo: upload=0; download=2153701362; total=0; '
+      'expire=1790951622',
+];
+
+TrafficInfo? _userinfo(String value) =>
+    parseMetadataHeaders({'subscription-userinfo': value}).userinfo;
+
+String? _title(Map<String, String> headers) =>
+    parseMetadataHeaders(headers).title;
+
+void main() {
+  group('documented response headers', () {
+    final metadata = parseMetadataHeaders(_documentedHeaders);
+
+    test('reads every field the table names', () {
+      expect(metadata.title, 'My VPN');
+      expect(metadata.updateIntervalHours, 12);
+      expect(metadata.supportUrl, 'https://t.me/example_support');
+      expect(metadata.webPageUrl, 'https://example.com/account');
+    });
+
+    test('reads traffic and expiry off the userinfo header', () {
+      expect(metadata.userinfo?.up, 0);
+      expect(metadata.userinfo?.down, 2153701362);
+      expect(metadata.userinfo?.total, 107374182400);
+      expect(
+        metadata.userinfo?.expiresAt,
+        DateTime.fromMillisecondsSinceEpoch(1790951622000, isUtc: true),
+      );
+    });
+
+    test('matches header names whatever case they arrived in', () {
+      final shouted = parseMetadataHeaders({
+        'Profile-Title': 'My VPN',
+        'PROFILE-UPDATE-INTERVAL': '12',
+      });
+
+      expect(shouted.title, 'My VPN');
+      expect(shouted.updateIntervalHours, 12);
+    });
+
+    test('leaves every field null when nothing was carried', () {
+      expect(parseMetadataHeaders(const {}), SubscriptionMetadata.empty);
+    });
+
+    test('reads the fields the table lists beside the five in the example', () {
+      final metadata = parseMetadataHeaders(const {
+        'routing': 'https://example.com/routing.json',
+        'new-url': 'https://new.example.com/sub',
+        'new-domain': 'new.example.com',
+        'fallback-url': 'https://mirror.example.com/sub',
+      });
+
+      expect(metadata.routing, 'https://example.com/routing.json');
+      expect(metadata.newUrl, 'https://new.example.com/sub');
+      expect(metadata.newDomain, 'new.example.com');
+      expect(metadata.fallbackUrl, 'https://mirror.example.com/sub');
+    });
+  });
+
+  group('documented body lines', () {
+    final metadata = parseMetadataLines(_documentedLines);
+
+    test('reads the same fields the headers carry', () {
+      expect(metadata.title, 'My VPN');
+      expect(metadata.userinfo?.down, 2153701362);
+    });
+
+    test('reads total zero as unlimited rather than as absent', () {
+      expect(metadata.userinfo?.total, 0);
+      expect(metadata.userinfo?.hidden, isFalse);
+    });
+
+    test('takes a line whose hash was already stripped', () {
+      expect(parseMetadataLines(['profile-title: My VPN']).title, 'My VPN');
+    });
+
+    test('ignores a hash line that is not a key and a value', () {
+      expect(
+        parseMetadataLines(['# just a note', '#', '#: nothing']),
+        SubscriptionMetadata.empty,
+      );
+    });
+
+    test('keeps the colons inside a value', () {
+      expect(
+        parseMetadataLines(['#support-url: https://t.me/x']).supportUrl,
+        'https://t.me/x',
+      );
+    });
+  });
+
+  group('title', () {
+    test('decodes a base64 value as utf-8', () {
+      final encoded = base64.encode(utf8.encode('🇩🇪 Meine VPN'));
+
+      expect(_title({'profile-title': 'base64:$encoded'}), '🇩🇪 Meine VPN');
+    });
+
+    test('uses a base64 value that does not decode verbatim', () {
+      expect(_title({'profile-title': 'base64:!!!'}), 'base64:!!!');
+    });
+
+    test('falls back to subscription-name', () {
+      expect(_title({'subscription-name': 'Mirror'}), 'Mirror');
+    });
+
+    test('prefers profile-title over the fallbacks', () {
+      expect(
+        _title({
+          'profile-title': 'My VPN',
+          'subscription-name': 'Mirror',
+          'content-disposition': 'attachment; filename="Third.txt"',
+        }),
+        'My VPN',
+      );
+    });
+
+    test('takes the content-disposition filename without its extension', () {
+      expect(
+        _title({'content-disposition': 'attachment; filename="My VPN.txt"'}),
+        'My VPN',
+      );
+      expect(
+        _title({'content-disposition': 'attachment; filename=config.yaml'}),
+        'config',
+      );
+    });
+
+    test('keeps a dot the filename ends on for another reason', () {
+      expect(
+        _title({'content-disposition': 'attachment; filename="VPN 2.0"'}),
+        'VPN 2.0',
+      );
+    });
+
+    test('reads the extended filename form', () {
+      expect(
+        _title({
+          'content-disposition':
+              "attachment; filename*=UTF-8''%D0%9C%D0%BE%D0%B9%20VPN.txt",
+        }),
+        'Мой VPN',
+      );
+    });
+  });
+
+  group('update interval', () {
+    int? hours(String value) =>
+        parseMetadataHeaders({
+          'profile-update-interval': value,
+        }).updateIntervalHours;
+
+    test('reads whole hours', () => expect(hours('12'), 12));
+
+    test('refuses a value that is not a whole number', () {
+      expect(hours('12.5'), isNull);
+      expect(hours('soon'), isNull);
+    });
+
+    test('refuses zero and negative hours', () {
+      expect(hours('0'), isNull);
+      expect(hours('-1'), isNull);
+    });
+  });
+
+  group('traffic and expiry', () {
+    test('defaults the numbers the header left out to zero', () {
+      final info = _userinfo('total=107374182400')!;
+
+      expect(info.up, 0);
+      expect(info.down, 0);
+      expect(info.total, 107374182400);
+      expect(info.expiresAt, isNull);
+    });
+
+    test('reads a value at the millisecond cutoff as seconds', () {
+      expect(
+        _userinfo('expire=32000000000')?.expiresAt,
+        DateTime.fromMillisecondsSinceEpoch(32000000000000, isUtc: true),
+      );
+    });
+
+    test('reads a value above the cutoff as milliseconds', () {
+      expect(
+        _userinfo('expire=32000000001')?.expiresAt,
+        DateTime.fromMillisecondsSinceEpoch(32000000000, isUtc: true),
+      );
+    });
+
+    test('reads expiry zero as no expiry', () {
+      expect(_userinfo('total=0; expire=0')?.expiresAt, isNull);
+    });
+
+    test('reads a bare zero as the request to hide the traffic block', () {
+      expect(_userinfo('0'), const TrafficInfo.hidden());
+    });
+
+    test('tells hiding apart from a header that carried nothing usable', () {
+      expect(_userinfo('nonsense'), isNull);
+      expect(_userinfo(''), isNull);
+    });
+
+    test('keeps the pairs it understands when one is unreadable', () {
+      final info = _userinfo('upload=oops; download=17; total=0')!;
+
+      expect(info.up, 0);
+      expect(info.down, 17);
+      expect(info.hidden, isFalse);
+    });
+  });
+
+  group('merging a header over a body', () {
+    test('lets the header win field by field', () {
+      final merged = mergeMetadata(
+        parseMetadataHeaders(const {'profile-title': 'From the header'}),
+        parseMetadataLines(const [
+          '#profile-title: From the body',
+          '#support-url: https://t.me/body',
+        ]),
+      );
+
+      expect(merged.title, 'From the header');
+      expect(merged.supportUrl, 'https://t.me/body');
+    });
+
+    test('lets the body fill in a traffic block the header left out', () {
+      final merged = mergeMetadata(
+        parseMetadataHeaders(const {'profile-title': 'My VPN'}),
+        parseMetadataLines(_documentedLines),
+      );
+
+      expect(merged.userinfo?.down, 2153701362);
+    });
+
+    test('keeps the header traffic block over a body asking to hide it', () {
+      final merged = mergeMetadata(
+        parseMetadataHeaders(_documentedHeaders),
+        parseMetadataLines(const ['#subscription-userinfo: 0']),
+      );
+
+      expect(merged.userinfo?.hidden, isFalse);
+      expect(merged.userinfo?.total, 107374182400);
+    });
+
+    test('takes hiding from the body when the header said nothing', () {
+      final merged = mergeMetadata(
+        SubscriptionMetadata.empty,
+        parseMetadataLines(const ['#subscription-userinfo: 0']),
+      );
+
+      expect(merged.userinfo, const TrafficInfo.hidden());
+    });
+  });
+}

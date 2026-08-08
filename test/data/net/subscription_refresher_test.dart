@@ -1,0 +1,250 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/net/subscription_client.dart';
+import 'package:glitch_vpn/data/net/subscription_refresher.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+
+import '../../support/console.dart';
+import '../../support/fake_transport.dart';
+import '../../support/fake_vpn_service.dart';
+import '../../support/results.dart';
+
+const _url = 'https://panel.example.com/sub';
+const _one = 'vless://uuid@one.example.com:443#One';
+
+void main() {
+  final now = DateTime.utc(2026, 8, 8, 12);
+
+  late AppDatabase db;
+  late SubscriptionRepository subscriptions;
+  late ConfigRepository configs;
+  late SettingsRepository settings;
+  late ActiveConnection active;
+  late FakeSubscriptionTransport transport;
+
+  setUp(() {
+    db = AppDatabase.inMemory();
+    subscriptions = SubscriptionRepository(db);
+    active = ActiveConnection(FakeVpnService());
+    configs = ConfigRepository(db, active);
+    settings = SettingsRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  Future<int> create([String url = _url]) async =>
+      valueOf(await subscriptions.createSubscription(url)).providerId;
+
+  SubscriptionRefresher refresherWith(List<FetchResponse> responses) {
+    transport = FakeSubscriptionTransport(responses);
+    return SubscriptionRefresher(
+      transport: transport,
+      subscriptions: subscriptions,
+      configs: configs,
+      settings: settings,
+      active: active,
+      nowUtc: () => now,
+    );
+  }
+
+  Future<List<SavedServer>> serversOf(int providerId) =>
+      (db.select(db.servers)
+        ..where((s) => s.providerId.equals(providerId))).get();
+
+  Future<String> nameOf(int providerId) async =>
+      (await (db.select(db.providers)
+        ..where((p) => p.id.equals(providerId))).getSingle()).name;
+
+  group('the body-bearing outcomes', () {
+    test('a 200 replaces the servers and names the subscription', () async {
+      final id = await create();
+
+      final result = await refresherWith([
+        fetchResponse(200, body: '#profile-title: Remote\n$_one'),
+      ]).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect((await serversOf(id)).map((s) => s.host), ['one.example.com']);
+      expect(await nameOf(id), 'Remote');
+      final row = (await subscriptions.read(id))!;
+      expect(row.state, SubscriptionState.ok);
+      expect(row.lastSuccessAt!.isAtSameMomentAs(now), isTrue);
+    });
+
+    test('a 402 raises the notice and keeps the servers', () async {
+      final id = await create();
+
+      await refresherWith([fetchResponse(402, body: _one)]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect((await subscriptions.read(id))!.state,
+          SubscriptionState.paymentRequired);
+    });
+
+    test('a 200 with no links clears the list but keeps the subscription',
+        () async {
+      final id = await create();
+      await configs.addConfigs(_one, providerId: id);
+      expect(await serversOf(id), hasLength(1));
+
+      await refresherWith([fetchResponse(200)]).refresh(id);
+
+      expect(await serversOf(id), isEmpty);
+      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+    });
+
+    test('a body of only unsupported links keeps the previous list', () async {
+      final id = await create();
+      await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
+
+      await refresherWith([fetchResponse(200, body: 'vmess://unsupported')])
+          .refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+    });
+  });
+
+  group('the answered non-body outcomes', () {
+    test('a 304 keeps the list and the metadata', () async {
+      final id = await create();
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: '#profile-title: Remote\n#support-url: https://t.me/s\n'
+              '#profile-update-interval: 12\n$_one',
+        ),
+      ]).refresh(id);
+
+      await refresherWith([fetchResponse(304)]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(await nameOf(id), 'Remote');
+      final row = (await subscriptions.read(id))!;
+      expect(row.state, SubscriptionState.ok);
+      expect(row.supportUrl, 'https://t.me/s');
+      expect(row.updateIntervalHours, 12);
+    });
+
+    test('a 401 marks it rejected and opens the retry window', () async {
+      final id = await create();
+
+      await refresherWith([fetchResponse(401)]).refresh(id);
+
+      final row = (await subscriptions.read(id))!;
+      expect(row.state, SubscriptionState.rejected);
+      expect(row.rejectedSince!.isAtSameMomentAs(now), isTrue);
+    });
+
+    test('a 410 ends it', () async {
+      final id = await create();
+
+      await refresherWith([fetchResponse(410)]).refresh(id);
+
+      expect((await subscriptions.read(id))!.state, SubscriptionState.ended);
+    });
+
+    test('a 500 is transient and opens no window', () async {
+      final id = await create();
+
+      await refresherWith([fetchResponse(500)]).refresh(id);
+
+      final row = (await subscriptions.read(id))!;
+      expect(row.state, SubscriptionState.transient);
+      expect(row.rejectedSince, isNull);
+    });
+  });
+
+  group('the fallback', () {
+    Future<void> withFallback(int id, String url) =>
+        (db.update(db.subscriptions)..where((s) => s.providerId.equals(id)))
+            .write(SubscriptionsCompanion(fallbackUrl: Value(url)));
+
+    test('is fetched on a primary 5xx and its body is the one applied',
+        () async {
+      final id = await create();
+      await withFallback(id, 'https://fallback.example.com/sub');
+
+      await refresherWith([
+        fetchResponse(500),
+        fetchResponse(200, body: _one),
+      ]).refresh(id);
+
+      expect(transport.calls, hasLength(2));
+      expect(transport.calls[1].url.toString(),
+          'https://fallback.example.com/sub');
+      expect(await serversOf(id), hasLength(1));
+      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+    });
+
+    test('is not tried when the primary answers', () async {
+      final id = await create();
+      await withFallback(id, 'https://fallback.example.com/sub');
+
+      await refresherWith([fetchResponse(402, body: _one)]).refresh(id);
+
+      expect(transport.calls, hasLength(1));
+    });
+  });
+
+  group('the device identifier', () {
+    test('rides only when the user shares it', () async {
+      final id = await create();
+
+      await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
+      expect(transport.calls.single.hwid, isNotNull);
+      expect(transport.calls.single.hwid, await settings.hwid());
+
+      await settings.setShareHwid(false);
+      await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
+      expect(transport.calls.single.hwid, isNull);
+    });
+  });
+
+  group('a subscription asking to move', () {
+    test('is surfaced without changing the stored address', () async {
+      final id = await create();
+
+      final result = await refresherWith([
+        fetchResponse(200, body: '#new-url: https://moved.example.com/sub\n$_one'),
+      ]).refresh(id);
+
+      final move = valueOf(result).move;
+      expect(move, isA<PendingMove>());
+      expect(move!.newUrl, 'https://moved.example.com/sub');
+      expect(await subscriptions.subscriptionUrl(id), _url);
+    });
+  });
+
+  group('failures the pipeline propagates', () {
+    silenceDebugPrint();
+
+    test('a store that refuses the write comes back as a failure', () async {
+      final id = await create();
+      await db.customStatement('DROP TABLE servers');
+
+      final result =
+          await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
+
+      expect(failureOf(result), isA<StoreUnavailable>());
+    });
+
+    test('reports a subscription it cannot find', () async {
+      expect(
+        failureOf(await refresherWith([fetchResponse(200)]).refresh(4242)),
+        isA<ProviderMissing>(),
+      );
+    });
+  });
+}

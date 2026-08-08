@@ -1,0 +1,135 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/results.dart';
+
+ParsedServer _server(String link, {String name = 'S', String host = 'h.example.com'}) =>
+    ParsedServer(
+      rawLink: link,
+      protocol: ServerProtocol.vless,
+      name: name,
+      host: host,
+      port: 443,
+    );
+
+bool _none(SavedServer server) => false;
+
+void main() {
+  late AppDatabase db;
+  late ConfigRepository repository;
+  late int providerId;
+
+  final a = _server('vless://a', name: 'A', host: 'a.example.com');
+  final b = _server('vless://b', name: 'B', host: 'b.example.com');
+  final c = _server('vless://c', name: 'C', host: 'c.example.com');
+
+  setUp(() async {
+    db = AppDatabase.inMemory();
+    repository = ConfigRepository(db, ActiveConnection(FakeVpnService()));
+    providerId = await repository.manualProviderId();
+  });
+
+  tearDown(() => db.close());
+
+  Future<List<SavedServer>> rows() =>
+      (db.select(db.servers)..where((s) => s.providerId.equals(providerId))).get();
+
+  SavedServer byLink(List<SavedServer> servers, String link) =>
+      servers.firstWhere((s) => s.rawLink == link);
+
+  group('refreshServers', () {
+    test('keeps a surviving row, inserts a new one, deletes a gone one', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      final seeded = await rows();
+      final keptId = byLink(seeded, 'vless://a').id;
+      await repository.savePings([
+        ServerPing(serverId: keptId, alive: true, delayMs: 87),
+      ]);
+
+      await repository.refreshServers(providerId, [a, c], isConnected: _none);
+
+      final after = await rows();
+      expect(after.map((s) => s.rawLink).toSet(), {'vless://a', 'vless://c'});
+      final kept = byLink(after, 'vless://a');
+      expect(kept.id, keptId);
+      expect(kept.lastPingMs, 87);
+      expect(byLink(after, 'vless://c').sortIndex, greaterThan(kept.sortIndex));
+    });
+
+    test('marks a gone-but-connected row instead of deleting it', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+
+      await repository.refreshServers(
+        providerId,
+        [a],
+        isConnected: (s) => s.rawLink == 'vless://b',
+      );
+
+      final after = await rows();
+      expect(after.map((s) => s.rawLink).toSet(), {'vless://a', 'vless://b'});
+      expect(byLink(after, 'vless://b').pendingRemoval, isTrue);
+    });
+
+    test('clears the mark when a dropped link returns', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(
+        providerId,
+        [a],
+        isConnected: (s) => s.rawLink == 'vless://b',
+      );
+
+      await repository.refreshServers(
+        providerId,
+        [a, b],
+        isConnected: (s) => s.rawLink == 'vless://b',
+      );
+
+      expect(byLink(await rows(), 'vless://b').pendingRemoval, isFalse);
+    });
+
+    test('reports a provider it cannot find', () async {
+      expect(
+        failureOf(
+          await repository.refreshServers(4242, [a], isConnected: _none),
+        ),
+        isA<ProviderMissing>(),
+      );
+    });
+  });
+
+  group('clearServers', () {
+    test('removes every row but the one the tunnel is carrying', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+
+      await repository.clearServers(
+        providerId,
+        isConnected: (s) => s.rawLink == 'vless://a',
+      );
+
+      final after = await rows();
+      expect(after.map((s) => s.rawLink), ['vless://a']);
+      expect(after.single.pendingRemoval, isTrue);
+    });
+  });
+
+  group('dropPendingRemovals', () {
+    test('sweeps the rows a refresh could not delete', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.clearServers(providerId, isConnected: (s) => true);
+      expect(await rows(), hasLength(2));
+
+      await repository.dropPendingRemovals();
+
+      expect(await rows(), isEmpty);
+    });
+  });
+}
