@@ -180,15 +180,18 @@ engine exists**. Solo builds ship mihomo only.
 | Capability | xray | mihomo | awg |
 |---|---|---|---|
 | Routing rules (`VpnRouting`) | yes | yes | **ignored entirely** |
-| DNS config (`VpnDns`) | yes | yes | first plain server only |
+| DNS config (`VpnDns`) | yes | yes | first plain server only, verbatim |
+| `VpnDns.hosts` / `directServers` | yes | `hosts` ignores prefixed keys | **ignored** |
+| `domainStrategy` | `domainStrategiesFor(engine)` | **no equivalent** | **no equivalent** |
 | `process:` matcher | desktop only (tun2socks dialer) | Windows + Android/Linux | no |
 | Proxy mode (`proxyPort`) | yes | yes | **rejected** |
 | Balancer strategies | `balancerStrategiesFor(engine)` | ditto | ditto |
 | uTLS fingerprints | `fingerprintsFor(engine)` | ditto | empty |
 | `mux` / `xudp` | yes | no | no |
 
-Validate `balancerStrategy` and `fingerprint` against the per-engine list before passing
-them — `connect()` emits `VpnStatus.error` instead of connecting if they do not match.
+Validate `balancerStrategy`, `fingerprint` and `domainStrategy` against the per-engine list
+before passing them — `connect()` emits `VpnStatus.error` instead of connecting if they do not
+match.
 
 ### `app` rules vs `process` rules — different execution paths
 
@@ -225,10 +228,29 @@ or engine itself.
 
 ### Routing matchers
 
-Three flat lists (`proxy` / `direct` / `block`), each entry typed by prefix:
-`geoip:` `geosite:` `domain:` `full:` `keyword:` `regexp:` `process:`, or a bare IP/CIDR, or
-a bare host (treated as a domain suffix). Priority: **block → direct → proxy → local →
-mode catch-all**.
+`VpnRouting` carries an **ordered list of `VpnRoutingTier`**, each with `block` / `direct` /
+`proxy`. Entries are typed by prefix: `geoip:` `geosite:` `domain:` `full:` `keyword:` `regexp:`
+`process:`, or a bare IP/CIDR, or a bare host (treated as a domain suffix). `domain:` and `full:`
+match on label boundaries and the dots around the zone are stripped, so `domain:.ru` ≡
+`domain:ru`; `keyword:` is a substring and keeps its dots.
+
+Priority: **kill-switches → tiers in list order (`block` → `direct` → `proxy` within each) →
+local networks → mode catch-all**, first match wins across the whole sequence. Precedence between
+two rule sets is therefore the caller's to choose — put the set that must win in an earlier tier
+rather than reasoning about outcomes.
+
+Two exceptions, both traps:
+
+- **`process:` rules ignore tiers.** Wherever the desktop tun2socks dialer owns the per-process
+  split — xray on desktop, and mihomo on Windows — the dialer takes one flat map, so the same
+  process name resolves by the global `block > direct > proxy` regardless of which tier it sat
+  in. Never promise a caller's precedence for `process:`.
+- **`disableIPv6` / `disableUDP` sit above every tier** and no tier can override them.
+
+Geo tag charset is validated per matcher: `geosite:` accepts `@` (attribute form,
+`geosite:cn@ads`) and `!` inside a segment (`geosite:geolocation-!cn`) but not a leading `!`;
+`geoip:` accepts a leading `!` (inverse, `geoip:!ru`) but not `@`. A code that fails validation is
+**dropped silently**, taking its rule with it.
 
 ### Other things to know
 
@@ -241,9 +263,34 @@ mode catch-all**.
   Inspector screen only. Turn it off when leaving that screen.
 - `setLogsVerbosity(level)`: `-1` off (default), `0` errors, `1` info+warn, `2` all. Maps to
   the OFF / ERRORS / INFO / DEBUG control in the design.
-- Geo databases are downloaded at runtime by `GeoManager`, never bundled. URLs are
-  user-configurable; `checkGeoUpdate()` / `refreshGeoAssets()` back the update buttons.
 - Connect/disconnect are serialized by an internal mutex — do not add your own queue.
+
+### Geo databases are ours, not the core's
+
+The plugin has no downloader and bundles nothing. `connect(geoAssetsDir:)` takes an **absolute**
+path to a directory holding `geoip.dat` and `geosite.dat`; a relative one is refused before
+dispatch. Everything else about those files is `data/` work — fetching, revalidating, rotating,
+deduplicating, and slimming them to the tags a session actually references.
+
+Five constraints, each of which fails silently or confusingly if missed:
+
+- **On Android an empty `geoAssetsDir` has no fallback at all**, so geo rules there require the
+  path. On desktop the engine looks beside the core binary.
+- **The directory must already exist.** The Windows service deliberately refuses to create a
+  caller-supplied path — doing so would hand its unauthenticated command pipe a filesystem
+  primitive. Create it app-side before connecting.
+- **A new directory per version.** mihomo memoises geo matchers per directory and only clears
+  that cache when the path changes, so rewriting files in place and reconnecting keeps serving the
+  old data until the process restarts. Old directories are ours to delete.
+- **mihomo refuses a file with no `cn` entry** — it validates by loading that list. A slimmed file
+  that xray accepts can fail there. An entry named `cn` with zero records is enough (verified,
+  6 bytes); keep the real one when a rule references it, and never emit an empty `cn` ahead of a
+  real one, because the loader returns the first match.
+- **Windows: the service reads the directory as LocalSystem.** Keep the files under
+  `getApplicationCacheDirectory()` — that is `LocalAppData`, which stays on the machine.
+  `getApplicationSupportDirectory()` is `RoamingAppData` and can be redirected to a share the
+  service cannot reach. A shared machine-wide directory writable by all users is not the fix: the
+  service builds routes from those files, so any local account could steer another user's traffic.
 
 ## 6. Data model and sources
 
@@ -255,7 +302,8 @@ A **provider** is a source of servers. v1 supports all of:
 2. **Clash / mihomo YAML** subscriptions.
 3. **Single links**: `vless://` `ss://` `hysteria2://` `awg://`, plus raw AmneziaWG INI
    (`[Interface]`). This is the "My own" tab.
-4. **Deep links**: own `glitch://` scheme, plus import of `happ://` and `incy://`.
+4. **Deep links**: own `glitchvpn://` scheme — that is what the installer registers
+   (`installer/inno/glitch_vpn.iss`) — plus import of `happ://` and `incy://`.
 
 Providers may ship their own routing rules and their own `geoip.dat` / `geosite.dat` URLs —
 delivered with the subscription or via a separate deep link. Those appear under
@@ -491,8 +539,10 @@ goldens cannot see. It is not part of the routine gate.
   contains xray or mihomo (via `sing`). `NOTICE.md` states this; keep it accurate.
 - `assets/` (mascot, logo, brand fonts) are **not** under the code license — separate
   `assets/LICENSE`, all rights reserved.
-- The name "Glitch" and the logo are trademarks and are not licensed. Forks must rebrand;
-  `TRADEMARK.md` says so.
+- **No *registered* trademark exists, so do not write that one does** — and do not write the opposite
+  either, because unregistered rights arise from use and a public waiver gives them away. `TRADEMARK.md`
+  states what is licensed, what is not, and what forks are asked to do, and stays silent on legal
+  status. Copyright in `assets/` is the part that holds without any of this.
 - Any new dependency must have its license checked and be compatible. GPL-incompatible
   dependencies are rejected.
 
@@ -506,6 +556,12 @@ flutter test                            # unit + golden tests
 flutter test --update-goldens           # only when the design intentionally changed
 dart run build_runner build --delete-conflicting-outputs   # drift + riverpod codegen
 dart run slang                          # regenerate translations
+
+# drift migration artifacts — after any schema change, in this order.
+# (`make-migrations` does not work here: it wants a build.yaml this repo does not have.)
+dart run drift_dev schema dump lib/data/db/app_database.dart drift_schemas/
+dart run drift_dev schema generate drift_schemas/ test/data/db/schema/
+dart run drift_dev schema steps drift_schemas/ lib/data/db/schema_versions.dart
 
 # icon font — only after adding or replacing an SVG in assets/icons_src/
 dart run icon_font_generator:generator assets/icons_src/ \
