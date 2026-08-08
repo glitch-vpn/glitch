@@ -20,6 +20,7 @@ class SubscriptionWithProvider {
     required this.providerName,
     required this.state,
     required this.hideTraffic,
+    required this.insecure,
     this.lastSuccessAt,
     this.rejectedSince,
     this.updateIntervalHours,
@@ -35,6 +36,10 @@ class SubscriptionWithProvider {
   final String providerName;
   final SubscriptionState state;
   final bool hideTraffic;
+
+  /// True when the subscription is fetched over plain `http`. The URL itself is
+  /// a credential and stays out of the projection; only this fact leaves it.
+  final bool insecure;
   final DateTime? lastSuccessAt;
   final DateTime? rejectedSince;
   final int? updateIntervalHours;
@@ -113,12 +118,14 @@ class SubscriptionRepository {
     String? title,
     String? supportUrl,
     String? webPageUrl,
+    String? fallbackUrl,
     int? updateIntervalHours,
     int? trafficUp,
     int? trafficDown,
     int? trafficTotal,
     DateTime? expiresAt,
     bool hideTraffic = false,
+    bool paymentRequired = false,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       if (await _find(providerId) == null) {
@@ -128,7 +135,11 @@ class SubscriptionRepository {
       await _update(
         providerId,
         SubscriptionsCompanion(
-          state: const Value(SubscriptionState.ok),
+          state: Value(
+            paymentRequired
+                ? SubscriptionState.paymentRequired
+                : SubscriptionState.ok,
+          ),
           lastFetchAt: Value(at),
           lastSuccessAt: Value(at),
           rejectedSince: const Value(null),
@@ -137,6 +148,14 @@ class SubscriptionRepository {
           updateIntervalHours: Value(updateIntervalHours),
           supportUrl: Value(_openableUrl(supportUrl)),
           webPageUrl: Value(_openableUrl(webPageUrl)),
+          // A fallback that authorises a fetch has to clear the same http(s)
+          // bar the primary URL does; a bad one is dropped, not a refresh
+          // failure, because the fallback is optional.
+          fallbackUrl: Value(
+            fallbackUrl != null && isFetchableUrl(fallbackUrl)
+                ? fallbackUrl.trim()
+                : null,
+          ),
           trafficUp: Value(trafficUp),
           trafficDown: Value(trafficDown),
           trafficTotal: Value(trafficTotal),
@@ -190,6 +209,31 @@ class SubscriptionRepository {
     );
   }
 
+  /// A `304 Not Modified`: the list stands and only the "updated" time moves.
+  /// It cannot go through [applySuccess], which writes every metadata field as
+  /// it arrives and would wipe the title and URLs a 304 carries none of.
+  Future<Result<void, RepositoryFailure>> touchFetched(
+    int providerId,
+    DateTime at,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (await _find(providerId) == null) {
+        return Err(ProviderMissing(providerId));
+      }
+
+      await _update(
+        providerId,
+        SubscriptionsCompanion(
+          state: const Value(SubscriptionState.ok),
+          lastFetchAt: Value(at),
+          lastSuccessAt: Value(at),
+          rejectedSince: const Value(null),
+        ),
+      );
+      return const Ok(null);
+    }),
+  );
+
   JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
       _db.select(_db.subscriptions).join([
         innerJoin(
@@ -213,6 +257,7 @@ class SubscriptionRepository {
       providerName: joined.readTable(_db.providers).name,
       state: row.state,
       hideTraffic: row.hideTraffic,
+      insecure: Uri.tryParse(row.url)?.scheme == 'http',
       lastSuccessAt: row.lastSuccessAt,
       rejectedSince: row.rejectedSince,
       updateIntervalHours: row.updateIntervalHours,

@@ -1,0 +1,284 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import '../../core/result.dart';
+import '../db/app_database.dart';
+import '../db/tables.dart';
+import '../repositories/active_connection.dart';
+import '../repositories/config_repository.dart';
+import '../repositories/repository_failure.dart';
+import '../repositories/settings_repository.dart';
+import '../repositories/store_failure.dart';
+import '../repositories/subscription_repository.dart';
+import '../sources/parse_failure.dart';
+import '../sources/subscription_body.dart';
+import '../sources/subscription_metadata.dart';
+import 'response_policy.dart';
+import 'subscription_client.dart';
+
+/// A subscription asking to relocate: `new-url` moves the whole address,
+/// `new-domain` only its host. It is surfaced for a confirmation step the user
+/// drives and never acted on here — a move applied silently loses every
+/// user who never confirmed it. No `toString`: [newUrl] authorises a fetch the
+/// way the stored address does.
+class PendingMove {
+  const PendingMove({this.newUrl, this.newDomain});
+
+  final String? newUrl;
+  final String? newDomain;
+}
+
+/// The success payload of a refresh. [move] is set when the response asked to
+/// relocate; [retryAfter] carries a transient response's `Retry-After` so the
+/// scheduler can hold this provider back until it elapses.
+class RefreshOutcome {
+  const RefreshOutcome({this.move, this.retryAfter});
+
+  final PendingMove? move;
+  final Duration? retryAfter;
+}
+
+/// Runs one subscription's refresh end to end: fetch, classify, and hand the
+/// [FetchOutcome] the published contract dictates to the repositories. The
+/// timing that decides retries lives in the response policy and the scheduler;
+/// this only carries a result to storage.
+///
+/// The fallback address is read from the stored row and refreshed from a
+/// response's `fallback-url` metadata, kept only when it clears the same http(s)
+/// bar the primary URL must.
+class SubscriptionRefresher {
+  SubscriptionRefresher({
+    required SubscriptionTransport transport,
+    required SubscriptionRepository subscriptions,
+    required ConfigRepository configs,
+    required SettingsRepository settings,
+    required ActiveConnection active,
+    required DateTime Function() nowUtc,
+  }) : _transport = transport,
+       _subscriptions = subscriptions,
+       _configs = configs,
+       _settings = settings,
+       _active = active,
+       _nowUtc = nowUtc;
+
+  final SubscriptionTransport _transport;
+  final SubscriptionRepository _subscriptions;
+  final ConfigRepository _configs;
+  final SettingsRepository _settings;
+  final ActiveConnection _active;
+  final DateTime Function() _nowUtc;
+
+  /// [Ok] carries a [RefreshOutcome] — a [PendingMove] when the response asked
+  /// to relocate, and a `Retry-After` when a transient response named one. A
+  /// store that refuses a write comes back as an [Err] the caller can log or
+  /// ignore — a refresh is a background action.
+  Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
+    int providerId,
+  ) async {
+    try {
+      final row = await _subscriptions.read(providerId);
+      if (row == null) return Err(ProviderMissing(providerId));
+
+      final url = await _subscriptions.subscriptionUrl(providerId);
+      final hwid = await _hwid();
+
+      var response = await _transport.get(
+        Uri.parse(url),
+        etag: row.etag,
+        lastModified: row.lastModified,
+        hwid: hwid,
+      );
+      var read = _interpret(response);
+
+      final fallbackUrl = row.fallbackUrl;
+      if (fallbackUrl != null &&
+          shouldTryFallback(outcome: read.outcome, triedFallback: false)) {
+        // The stored validators belong to the primary host, so the fallback is
+        // fetched fresh: a 304 to headers it never set would read as an answer.
+        response = await _transport.get(Uri.parse(fallbackUrl), hwid: hwid);
+        read = _interpret(response);
+      }
+
+      return await _apply(providerId, row, response, read);
+    } on StoreFailure catch (failure) {
+      return Err(StoreUnavailable(failure));
+    }
+  }
+
+  Future<Result<RefreshOutcome, RepositoryFailure>> _apply(
+    int providerId,
+    Subscription row,
+    FetchResponse response,
+    _Read read,
+  ) async {
+    final now = _nowUtc();
+    final outcome = read.outcome;
+    final parsed = read.parsed;
+    final metadata = read.metadata;
+
+    switch (outcome) {
+      case ApplyBody(:final paymentRequired):
+        // The only body that parses to no servers and still applies is one whose
+        // links are all unsupported; the contract keeps the previous list there.
+        if (parsed!.servers.isNotEmpty) {
+          final written = await _configs.refreshServers(
+            providerId,
+            parsed.servers,
+            isConnected: _active.carries,
+          );
+          if (written case Err(:final failure)) return Err(failure);
+        }
+        return _then(
+          await _applySuccess(
+            providerId,
+            now,
+            response,
+            metadata,
+            paymentRequired: paymentRequired,
+          ),
+          RefreshOutcome(move: _moveFrom(metadata)),
+        );
+
+      case ClearServers(:final paymentRequired):
+        final cleared = await _configs.clearServers(
+          providerId,
+          isConnected: _active.carries,
+        );
+        if (cleared case Err(:final failure)) return Err(failure);
+
+        return _then(
+          await _applySuccess(
+            providerId,
+            now,
+            response,
+            metadata,
+            paymentRequired: paymentRequired,
+          ),
+          RefreshOutcome(move: _moveFrom(metadata)),
+        );
+
+      case NotModified():
+        return _then(
+          await _subscriptions.touchFetched(providerId, now),
+          const RefreshOutcome(),
+        );
+
+      case Transient(:final retryAfter):
+        return _then(
+          await _subscriptions.applyFailure(
+            providerId,
+            at: now,
+            state: SubscriptionState.transient,
+          ),
+          RefreshOutcome(retryAfter: retryAfter),
+        );
+
+      case Rejected(:final stopsImmediately):
+        return _then(
+          await _subscriptions.applyFailure(
+            providerId,
+            at: now,
+            state:
+                stopsImmediately
+                    ? SubscriptionState.ended
+                    : SubscriptionState.rejected,
+            rejectedSince: row.rejectedSince ?? now,
+          ),
+          const RefreshOutcome(),
+        );
+    }
+  }
+
+  Future<Result<void, RepositoryFailure>> _applySuccess(
+    int providerId,
+    DateTime now,
+    FetchResponse response,
+    SubscriptionMetadata metadata, {
+    required bool paymentRequired,
+  }) {
+    final traffic = metadata.userinfo;
+    final hidden = traffic?.hidden ?? false;
+
+    return _subscriptions.applySuccess(
+      providerId,
+      at: now,
+      etag: response.etag,
+      lastModified: response.lastModified,
+      title: metadata.title,
+      supportUrl: metadata.supportUrl,
+      webPageUrl: metadata.webPageUrl,
+      fallbackUrl: metadata.fallbackUrl,
+      updateIntervalHours: metadata.updateIntervalHours,
+      trafficUp: hidden ? null : traffic?.up,
+      trafficDown: hidden ? null : traffic?.down,
+      trafficTotal: hidden ? null : traffic?.total,
+      expiresAt: hidden ? null : traffic?.expiresAt,
+      hideTraffic: hidden,
+      paymentRequired: paymentRequired,
+    );
+  }
+
+  Future<String?> _hwid() async {
+    final preferences = await _settings.watch().first;
+    return preferences.shareHwid ? await _settings.hwid() : null;
+  }
+
+  _Read _interpret(FetchResponse response) {
+    final header = parseMetadataHeaders(response.headers);
+    final status = response.status;
+    if (status is StatusCode && (status.value == 200 || status.value == 402)) {
+      final parsed = parseSubscriptionBody(response.text);
+      return (
+        outcome: outcomeFor(
+          status: status,
+          body: _classify(parsed),
+          retryAfter: response.retryAfter,
+        ),
+        parsed: parsed,
+        metadata: mergeMetadata(header, parsed.metadata),
+      );
+    }
+    return (
+      outcome: outcomeFor(
+        status: status,
+        body: ResponseBody.empty,
+        retryAfter: response.retryAfter,
+      ),
+      parsed: null,
+      metadata: mergeMetadata(header, SubscriptionMetadata.empty),
+    );
+  }
+}
+
+ResponseBody _classify(SubscriptionBody parsed) {
+  if (parsed.servers.isNotEmpty) return ResponseBody.servers;
+  if (parsed.failures.isNotEmpty) {
+    return parsed.failures.every((failure) => failure is UnsupportedScheme)
+        ? ResponseBody.unsupportedOnly
+        : ResponseBody.empty;
+  }
+  return parsed.metadata == SubscriptionMetadata.empty
+      ? ResponseBody.empty
+      : ResponseBody.metadataOnly;
+}
+
+PendingMove? _moveFrom(SubscriptionMetadata metadata) =>
+    metadata.newUrl == null && metadata.newDomain == null
+        ? null
+        : PendingMove(newUrl: metadata.newUrl, newDomain: metadata.newDomain);
+
+Result<RefreshOutcome, RepositoryFailure> _then(
+  Result<void, RepositoryFailure> written,
+  RefreshOutcome outcome,
+) => switch (written) {
+  Ok() => Ok(outcome),
+  Err(:final failure) => Err(failure),
+};
+
+typedef _Read =
+    ({
+      FetchOutcome outcome,
+      SubscriptionBody? parsed,
+      SubscriptionMetadata metadata,
+    });

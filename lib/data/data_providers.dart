@@ -7,6 +7,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import 'db/app_database.dart';
+import 'net/refresh_scheduler.dart';
+import 'net/subscription_client.dart';
+import 'net/subscription_refresher.dart';
 import 'repositories/active_connection.dart';
 import 'repositories/config_repository.dart';
 import 'repositories/geo_repository.dart';
@@ -53,6 +56,44 @@ SettingsRepository settingsRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 SubscriptionRepository subscriptionRepository(Ref ref) =>
     SubscriptionRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+String appVersion(Ref ref) =>
+    throw UnimplementedError(
+      'appVersion is overridden at the composition root',
+    );
+
+@Riverpod(keepAlive: true)
+SubscriptionTransport subscriptionTransport(Ref ref) {
+  final transport = HttpSubscriptionTransport(
+    version: ref.watch(appVersionProvider),
+  );
+  ref.onDispose(transport.close);
+  return transport;
+}
+
+@Riverpod(keepAlive: true)
+SubscriptionRefresher subscriptionRefresher(Ref ref) => SubscriptionRefresher(
+  transport: ref.watch(subscriptionTransportProvider),
+  subscriptions: ref.watch(subscriptionRepositoryProvider),
+  configs: ref.watch(configRepositoryProvider),
+  settings: ref.watch(settingsRepositoryProvider),
+  active: ref.watch(activeConnectionProvider),
+  nowUtc: () => DateTime.now().toUtc(),
+);
+
+/// Provided but not started here: the shell drives [RefreshScheduler.start] and
+/// [RefreshScheduler.dispose] off the foreground lifecycle.
+@Riverpod(keepAlive: true)
+RefreshScheduler refreshScheduler(Ref ref) {
+  final scheduler = RefreshScheduler(
+    subscriptions: ref.watch(subscriptionRepositoryProvider),
+    refresher: ref.watch(subscriptionRefresherProvider),
+    nowUtc: () => DateTime.now().toUtc(),
+  );
+  ref.onDispose(scheduler.dispose);
+  return scheduler;
+}
 
 @Riverpod(keepAlive: true)
 RuleRepository ruleRepository(Ref ref) =>

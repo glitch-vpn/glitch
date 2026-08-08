@@ -331,6 +331,197 @@ final class SubscriptionRepositoryProvider
 String _$subscriptionRepositoryHash() =>
     r'79bdc0d421679115dfc54f9f196ca281c81f56ff';
 
+@ProviderFor(appVersion)
+final appVersionProvider = AppVersionProvider._();
+
+final class AppVersionProvider
+    extends $FunctionalProvider<String, String, String>
+    with $Provider<String> {
+  AppVersionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appVersionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appVersionHash();
+
+  @$internal
+  @override
+  $ProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String create(Ref ref) {
+    return appVersion(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$appVersionHash() => r'1fbc56f1f74d7ec882548ca7cf54f69351c0d276';
+
+@ProviderFor(subscriptionTransport)
+final subscriptionTransportProvider = SubscriptionTransportProvider._();
+
+final class SubscriptionTransportProvider
+    extends
+        $FunctionalProvider<
+          SubscriptionTransport,
+          SubscriptionTransport,
+          SubscriptionTransport
+        >
+    with $Provider<SubscriptionTransport> {
+  SubscriptionTransportProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'subscriptionTransportProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$subscriptionTransportHash();
+
+  @$internal
+  @override
+  $ProviderElement<SubscriptionTransport> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SubscriptionTransport create(Ref ref) {
+    return subscriptionTransport(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubscriptionTransport value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubscriptionTransport>(value),
+    );
+  }
+}
+
+String _$subscriptionTransportHash() =>
+    r'9490d7e1d4e16e2f168643de1deb408164affbf0';
+
+@ProviderFor(subscriptionRefresher)
+final subscriptionRefresherProvider = SubscriptionRefresherProvider._();
+
+final class SubscriptionRefresherProvider
+    extends
+        $FunctionalProvider<
+          SubscriptionRefresher,
+          SubscriptionRefresher,
+          SubscriptionRefresher
+        >
+    with $Provider<SubscriptionRefresher> {
+  SubscriptionRefresherProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'subscriptionRefresherProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$subscriptionRefresherHash();
+
+  @$internal
+  @override
+  $ProviderElement<SubscriptionRefresher> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SubscriptionRefresher create(Ref ref) {
+    return subscriptionRefresher(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubscriptionRefresher value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubscriptionRefresher>(value),
+    );
+  }
+}
+
+String _$subscriptionRefresherHash() =>
+    r'726721e4030b99e92cc959ae9c187ecb4875be70';
+
+/// Provided but not started here: the shell drives [RefreshScheduler.start] and
+/// [RefreshScheduler.dispose] off the foreground lifecycle.
+
+@ProviderFor(refreshScheduler)
+final refreshSchedulerProvider = RefreshSchedulerProvider._();
+
+/// Provided but not started here: the shell drives [RefreshScheduler.start] and
+/// [RefreshScheduler.dispose] off the foreground lifecycle.
+
+final class RefreshSchedulerProvider
+    extends
+        $FunctionalProvider<
+          RefreshScheduler,
+          RefreshScheduler,
+          RefreshScheduler
+        >
+    with $Provider<RefreshScheduler> {
+  /// Provided but not started here: the shell drives [RefreshScheduler.start] and
+  /// [RefreshScheduler.dispose] off the foreground lifecycle.
+  RefreshSchedulerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'refreshSchedulerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$refreshSchedulerHash();
+
+  @$internal
+  @override
+  $ProviderElement<RefreshScheduler> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RefreshScheduler create(Ref ref) {
+    return refreshScheduler(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RefreshScheduler value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RefreshScheduler>(value),
+    );
+  }
+}
+
+String _$refreshSchedulerHash() => r'bd79409d387383d69b7ccb5854947a4270526d37';
+
 @ProviderFor(ruleRepository)
 final ruleRepositoryProvider = RuleRepositoryProvider._();
 

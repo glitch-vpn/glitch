@@ -9,6 +9,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../sources/link_parser.dart';
 import '../sources/parse_failure.dart';
+import '../sources/parsed_server.dart';
 import 'active_connection.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
@@ -181,6 +182,110 @@ class ConfigRepository {
       );
     }
   }
+
+  /// A subscription refresh diffs its response against the group by `rawLink`:
+  /// a link in both keeps its row — id, ping history and sort index survive; a
+  /// new link is appended after the current maximum; a link the response dropped
+  /// is deleted, unless the tunnel is carrying it, when the row is marked
+  /// [Servers.pendingRemoval] and kept. A dropped link that returns clears the
+  /// mark. The predicate is passed rather than read off a field so the diff is
+  /// testable without a live connection.
+  Future<Result<void, RepositoryFailure>> refreshServers(
+    int providerId,
+    List<ParsedServer> servers, {
+    required bool Function(SavedServer) isConnected,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(
+      () => _replaceServers(providerId, servers, isConnected),
+    ),
+  );
+
+  /// The subscription answered with no servers. Everything but a link the tunnel
+  /// is carrying is removed, on the carve-out [refreshServers] applies.
+  Future<Result<void, RepositoryFailure>> clearServers(
+    int providerId, {
+    required bool Function(SavedServer) isConnected,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(
+      () => _replaceServers(providerId, const [], isConnected),
+    ),
+  );
+
+  /// Sweeps the rows a refresh could not delete because the tunnel was on them.
+  /// Called once a session ends, so the carve-out does not outlive its reason.
+  Future<Result<void, RepositoryFailure>> dropPendingRemovals() =>
+      guardedWrite(() async {
+        await (_db.delete(_db.servers)
+          ..where((s) => s.pendingRemoval.equals(true))).go();
+        return const Ok(null);
+      });
+
+  Future<Result<void, RepositoryFailure>> _replaceServers(
+    int providerId,
+    List<ParsedServer> servers,
+    bool Function(SavedServer) isConnected,
+  ) async {
+    if (await _findProvider(providerId) == null) {
+      return Err(ProviderMissing(providerId));
+    }
+
+    final existing =
+        await (_db.select(_db.servers)
+          ..where((s) => s.providerId.equals(providerId))).get();
+    final incoming = {for (final server in servers) server.rawLink};
+    var nextIndex = existing.fold<int>(
+      -1,
+      (max, s) => s.sortIndex > max ? s.sortIndex : max,
+    );
+
+    for (final row in existing) {
+      if (incoming.contains(row.rawLink)) {
+        if (row.pendingRemoval) {
+          await _writeServer(
+            row.id,
+            const ServersCompanion(pendingRemoval: Value(false)),
+          );
+        }
+      } else if (isConnected(row)) {
+        if (!row.pendingRemoval) {
+          await _writeServer(
+            row.id,
+            const ServersCompanion(pendingRemoval: Value(true)),
+          );
+        }
+      } else {
+        await (_db.delete(_db.servers)..where((s) => s.id.equals(row.id))).go();
+      }
+    }
+
+    final known = existing.map((s) => s.rawLink).toSet();
+    final addedAt = DateTime.now();
+    for (final server in servers) {
+      if (!known.add(server.rawLink)) continue;
+      nextIndex++;
+      await _db
+          .into(_db.servers)
+          .insert(
+            ServersCompanion.insert(
+              providerId: providerId,
+              rawLink: server.rawLink,
+              protocol: server.protocol,
+              transport: Value(server.transport),
+              name: server.name,
+              host: server.host,
+              port: server.port,
+              countryCode: Value(server.countryCode),
+              sortIndex: Value(nextIndex),
+              addedAt: addedAt,
+            ),
+          );
+    }
+
+    return const Ok(null);
+  }
+
+  Future<void> _writeServer(int id, ServersCompanion values) =>
+      (_db.update(_db.servers)..where((s) => s.id.equals(id))).write(values);
 
   /// Hands the row back so an undo can re-insert it unchanged.
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(int serverId) =>

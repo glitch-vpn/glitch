@@ -4,10 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'app/desktop_window.dart';
 import 'app/glitch_app.dart';
 import 'core/l10n/plural_resolvers.dart';
+import 'data/data_providers.dart';
 import 'i18n/translations.g.dart';
 
 Future<void> main() async {
@@ -15,6 +17,12 @@ Future<void> main() async {
   await applyPluralResolvers();
   await LocaleSettings.useDeviceLocale();
   await showDesktopWindow();
+  final info = await PackageInfo.fromPlatform();
 
-  runApp(ProviderScope(child: TranslationProvider(child: const GlitchApp())));
+  runApp(
+    ProviderScope(
+      overrides: [appVersionProvider.overrideWithValue(info.version)],
+      child: TranslationProvider(child: const GlitchApp()),
+    ),
+  );
 }

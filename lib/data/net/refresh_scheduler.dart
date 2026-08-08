@@ -1,0 +1,132 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import '../../core/result.dart';
+import '../db/app_database.dart';
+import '../db/tables.dart';
+import '../repositories/repository_failure.dart';
+import '../repositories/subscription_repository.dart';
+import 'response_policy.dart';
+import 'subscription_refresher.dart';
+
+/// The cadence used when a subscription names none of its own with
+/// `profile-update-interval`.
+const defaultRefreshInterval = Duration(hours: 12);
+
+/// How often the scheduler re-evaluates which subscriptions are due. It gates
+/// nothing on the network by itself — a tick only reads the rows and fetches the
+/// ones whose interval has elapsed.
+const defaultSchedulerTick = Duration(minutes: 15);
+
+/// Whether a subscription's interval has elapsed and it still refreshes on its
+/// own. An `ended` subscription never does; a `rejected` one stops once its
+/// retry window is spent. Manual refresh ignores this.
+bool refreshDue(
+  Subscription row,
+  DateTime now, {
+  required Duration fallbackInterval,
+}) {
+  if (row.state == SubscriptionState.ended) return false;
+  if (row.state == SubscriptionState.rejected &&
+      retriesExhausted(row.rejectedSince, now)) {
+    return false;
+  }
+
+  final last = row.lastFetchAt;
+  if (last == null) return true;
+
+  final hours = row.updateIntervalHours;
+  final interval = hours == null ? fallbackInterval : Duration(hours: hours);
+  return now.difference(last) >= interval;
+}
+
+/// Drives [SubscriptionRefresher] on the subscription's own schedule: once when
+/// started and then on a timer, for as long as the app holds it. There is no OS
+/// background worker behind this — it runs only while something keeps it alive.
+class RefreshScheduler {
+  RefreshScheduler({
+    required SubscriptionRepository subscriptions,
+    required SubscriptionRefresher refresher,
+    required DateTime Function() nowUtc,
+    Duration tick = defaultSchedulerTick,
+    Duration fallbackInterval = defaultRefreshInterval,
+  }) : _subscriptions = subscriptions,
+       _refresher = refresher,
+       _nowUtc = nowUtc,
+       _tick = tick,
+       _fallbackInterval = fallbackInterval;
+
+  final SubscriptionRepository _subscriptions;
+  final SubscriptionRefresher _refresher;
+  final DateTime Function() _nowUtc;
+  final Duration _tick;
+  final Duration _fallbackInterval;
+
+  Timer? _timer;
+
+  /// A `Retry-After` a transient response asked for, held only in memory: a
+  /// restart forgets it and may retry once early, which is no worse than the
+  /// schedule-only behaviour it replaces.
+  final Map<int, DateTime> _notBefore = {};
+
+  void start() {
+    _timer?.cancel();
+    unawaited(refreshDueNow());
+    _timer = Timer.periodic(_tick, (_) => unawaited(refreshDueNow()));
+  }
+
+  /// The manual refresh button. Ignores the schedule and the retry window, so a
+  /// fix on the provider's side is picked up even after automatic retries stop.
+  Future<void> refreshNow(int providerId) async =>
+      _recordBackoff(providerId, await _refresher.refresh(providerId));
+
+  Future<void> refreshDueNow() async {
+    final now = _nowUtc();
+    for (final providerId in await _dueProviderIds(now)) {
+      _recordBackoff(providerId, await _refresher.refresh(providerId));
+    }
+  }
+
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  void _recordBackoff(
+    int providerId,
+    Result<RefreshOutcome, RepositoryFailure> result,
+  ) {
+    final retryAfter = switch (result) {
+      Ok(:final value) => value.retryAfter,
+      Err() => null,
+    };
+    if (retryAfter != null) _notBefore[providerId] = _nowUtc().add(retryAfter);
+  }
+
+  bool _heldBack(int providerId, DateTime now) {
+    final until = _notBefore[providerId];
+    return until != null && now.isBefore(until);
+  }
+
+  Future<List<int>> _dueProviderIds(DateTime now) async {
+    try {
+      final due = <int>[];
+      for (final projection in await _subscriptions.watchAll().first) {
+        final row = await _subscriptions.read(projection.providerId);
+        if (row != null &&
+            refreshDue(row, now, fallbackInterval: _fallbackInterval) &&
+            !_heldBack(projection.providerId, now)) {
+          due.add(projection.providerId);
+        }
+      }
+      return due;
+    } on Object {
+      // A store that will not answer is retried on the next tick, not surfaced
+      // out of a background sweep.
+      return const [];
+    }
+  }
+}
