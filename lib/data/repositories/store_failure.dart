@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
+import '../../core/result.dart';
 import '../db/database_key.dart';
+import 'repository_failure.dart';
 
 /// Why the local store could not be reached. The server list is fed by a stream
 /// that fails for reasons outside any query — a keychain that never answers, a
@@ -35,6 +39,43 @@ StoreFailure storeFailureOf(Object error) => switch (error) {
   StoreFailure() => error,
   _ => const StoreUnreadable(),
 };
+
+/// The stream form of a query reports a failure by erroring, so a one-shot read
+/// of the same rows raises the typed failure rather than returning it.
+///
+/// A failure reported deeper down keeps the label it was given: a write nested
+/// inside a read is still a write, and only its own step knows that.
+Future<T> guardedRead<T>(Future<T> Function() query) async {
+  try {
+    return await query();
+  } on StoreFailure {
+    rethrow;
+  } on Object catch (error, stackTrace) {
+    throw reportReadFailure(error, stackTrace);
+  }
+}
+
+Future<Result<T, RepositoryFailure>> guardedWrite<T>(
+  Future<Result<T, RepositoryFailure>> Function() change,
+) async {
+  try {
+    return await change();
+  } on StoreFailure catch (failure) {
+    return Err(StoreUnavailable(failure));
+  } on Object catch (error, stackTrace) {
+    return Err(StoreUnavailable(reportWriteFailure(error, stackTrace)));
+  }
+}
+
+extension ReadFailureReporting<T> on Stream<T> {
+  Stream<T> reportingReadFailures() => transform(
+    StreamTransformer<T, T>.fromHandlers(
+      handleError:
+          (error, stackTrace, sink) =>
+              sink.addError(reportReadFailure(error, stackTrace), stackTrace),
+    ),
+  );
+}
 
 StoreFailure _report(
   Object error,

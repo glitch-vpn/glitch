@@ -1,0 +1,706 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/geo/geo_defaults.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+
+import '../../support/results.dart';
+
+void main() {
+  late AppDatabase db;
+  late RuleRepository repository;
+  late int userGroup;
+
+  setUp(() async {
+    db = AppDatabase.inMemory();
+    repository = RuleRepository(db);
+    userGroup = await repository.userGroupId();
+  });
+
+  tearDown(() => db.close());
+
+  Future<int> insertProvider([String name = 'Remote']) => db
+      .into(db.providers)
+      .insert(
+        ProvidersCompanion.insert(name: name, kind: ProviderKind.subscription),
+      );
+
+  Future<int> addRule({
+    int? groupId,
+    RuleKind kind = RuleKind.domain,
+    String value = 'example.com',
+    RuleOutcome outcome = RuleOutcome.proxy,
+  }) async {
+    final result = await repository.addRule(
+      groupId: groupId ?? userGroup,
+      kind: kind,
+      value: value,
+      outcome: outcome,
+    );
+    expect(result, isA<Ok<void, RepositoryFailure>>());
+    return (await db.select(db.rules).get()).last.id;
+  }
+
+  Future<int> provisionGroup(int providerId, List<RuleSpec> rules) async {
+    final result = await repository.replaceProviderGroup(
+      providerId,
+      RuleGroupContent(rules: rules, name: 'Remote rules'),
+    );
+    expect(result, isA<Ok<void, RepositoryFailure>>());
+    return (await (db.select(db.ruleGroups)
+          ..where((g) => g.providerId.equals(providerId))).getSingle())
+        .id;
+  }
+
+  group('the seeded group', () {
+    test('is the one without a provider, carrying the geo defaults', () async {
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(userGroup))).getSingle();
+
+      expect(group.providerId, isNull);
+      expect(group.enabled, isTrue);
+      expect(group.geoipUrl, defaultGeoipUrl);
+      expect(group.geositeUrl, defaultGeositeUrl);
+    });
+
+    test('is watched as loaded and empty, not as nothing', () async {
+      final groups = await repository.watchGroups().first;
+
+      expect(groups, hasLength(1));
+      expect(groups.single.rules, isEmpty);
+      expect(groups.single.providerName, isNull);
+    });
+  });
+
+  group('adding a rule', () {
+    test('appends rather than reordering what is there', () async {
+      await addRule(value: 'one.example.com');
+      await addRule(value: 'two.example.com');
+
+      final rules = await db.select(db.rules).get();
+      expect(rules.map((r) => r.sortIndex), [0, 1]);
+    });
+
+    test('stores the value without the whitespace around it', () async {
+      await addRule(value: '  example.com  ');
+
+      expect((await db.select(db.rules).getSingle()).value, 'example.com');
+    });
+
+    test('refuses a group that is gone', () async {
+      final failure = failureOf(
+        await repository.addRule(
+          groupId: 4242,
+          kind: RuleKind.domain,
+          value: 'example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      );
+
+      expect(failure, isA<RuleGroupMissing>());
+      expect((failure as RuleGroupMissing).id, 4242);
+    });
+
+    test("refuses a provider's group and names the provider", () async {
+      final providerId = await insertProvider();
+      final managed = await provisionGroup(providerId, const []);
+
+      final failure = failureOf(
+        await repository.addRule(
+          groupId: managed,
+          kind: RuleKind.domain,
+          value: 'example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      );
+
+      expect(failure, isA<RuleGroupIsManaged>());
+      expect((failure as RuleGroupIsManaged).name, 'Remote');
+    });
+
+    test('refuses a value that is only whitespace', () async {
+      final failure = failureOf(
+        await repository.addRule(
+          groupId: userGroup,
+          kind: RuleKind.domain,
+          value: '   ',
+          outcome: RuleOutcome.proxy,
+        ),
+      );
+
+      expect(failure, isA<RuleValueEmpty>());
+      expect(await db.select(db.rules).get(), isEmpty);
+    });
+
+    test('refuses to block an app, which VpnService cannot express', () async {
+      final failure = failureOf(
+        await repository.addRule(
+          groupId: userGroup,
+          kind: RuleKind.app,
+          value: 'org.example.browser',
+          outcome: RuleOutcome.reject,
+        ),
+      );
+
+      expect(failure, isA<AppRuleCannotReject>());
+    });
+
+    test('accepts an app rule that routes', () async {
+      final result = await repository.addRule(
+        groupId: userGroup,
+        kind: RuleKind.app,
+        value: 'org.example.browser',
+        outcome: RuleOutcome.direct,
+      );
+
+      expect(result, isA<Ok<void, RepositoryFailure>>());
+    });
+
+    test('refuses a matcher the core would silently ignore', () async {
+      for (final (kind, value) in const [
+        (RuleKind.geosite, '!cn'),
+        (RuleKind.geoip, 'cn@ads'),
+        (RuleKind.ip, '10.0.0.0/33'),
+        (RuleKind.regexp, r'(unclosed'),
+      ]) {
+        final failure = failureOf(
+          await repository.addRule(
+            groupId: userGroup,
+            kind: kind,
+            value: value,
+            outcome: RuleOutcome.proxy,
+          ),
+        );
+
+        expect(failure, isA<RuleEntryInvalid>(), reason: '$kind $value');
+        expect((failure as RuleEntryInvalid).value, value);
+      }
+      expect(await db.select(db.rules).get(), isEmpty);
+    });
+
+    test('takes the matchers the core does', () async {
+      for (final (kind, value) in const [
+        (RuleKind.geosite, 'geolocation-!cn'),
+        (RuleKind.geosite, 'google@ads'),
+        (RuleKind.geoip, '!ru'),
+        (RuleKind.ip, '2001:db8::/64'),
+        (RuleKind.ip, '10.0.0.0/8'),
+        (RuleKind.regexp, r'^ads\.'),
+      ]) {
+        expect(
+          await repository.addRule(
+            groupId: userGroup,
+            kind: kind,
+            value: value,
+            outcome: RuleOutcome.proxy,
+          ),
+          isA<Ok<void, RepositoryFailure>>(),
+          reason: '$kind $value',
+        );
+      }
+    });
+
+    test('judges the value against the kind it is given', () async {
+      expect(
+        failureOf(
+          await repository.addRule(
+            groupId: userGroup,
+            kind: RuleKind.geoip,
+            value: 'geolocation-!cn',
+            outcome: RuleOutcome.proxy,
+          ),
+        ),
+        isA<RuleEntryInvalid>(),
+      );
+      expect(
+        await repository.addRule(
+          groupId: userGroup,
+          kind: RuleKind.domain,
+          value: 'geolocation-!cn',
+          outcome: RuleOutcome.proxy,
+        ),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+  });
+
+  group('editing a rule', () {
+    test('changes only the fields it was given', () async {
+      final ruleId = await addRule(value: 'example.com');
+
+      await repository.updateRule(ruleId, outcome: RuleOutcome.direct);
+
+      final rule = await db.select(db.rules).getSingle();
+      expect(rule.value, 'example.com');
+      expect(rule.kind, RuleKind.domain);
+      expect(rule.outcome, RuleOutcome.direct);
+    });
+
+    test('refuses a rule that is gone', () async {
+      expect(
+        failureOf(await repository.updateRule(4242, value: 'example.com')),
+        isA<RuleMissing>(),
+      );
+    });
+
+    test("refuses one inside a provider's group", () async {
+      final providerId = await insertProvider();
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      ]);
+      final ruleId = (await db.select(db.rules).getSingle()).id;
+
+      expect(
+        failureOf(await repository.updateRule(ruleId, value: 'other.example')),
+        isA<RuleGroupIsManaged>(),
+      );
+    });
+
+    test('refuses to empty the value', () async {
+      final ruleId = await addRule();
+
+      expect(
+        failureOf(await repository.updateRule(ruleId, value: ' ')),
+        isA<RuleValueEmpty>(),
+      );
+      expect((await db.select(db.rules).getSingle()).value, 'example.com');
+    });
+
+    test('judges the outcome against the kind it will have', () async {
+      final ruleId = await addRule(
+        kind: RuleKind.app,
+        value: 'org.example.browser',
+        outcome: RuleOutcome.direct,
+      );
+
+      expect(
+        failureOf(
+          await repository.updateRule(ruleId, outcome: RuleOutcome.reject),
+        ),
+        isA<AppRuleCannotReject>(),
+      );
+    });
+
+    test('judges the value against the kind it will have', () async {
+      final ruleId = await addRule(
+        kind: RuleKind.geosite,
+        value: 'geolocation-!cn',
+      );
+
+      expect(
+        failureOf(await repository.updateRule(ruleId, kind: RuleKind.geoip)),
+        isA<RuleEntryInvalid>(),
+      );
+      expect((await db.select(db.rules).getSingle()).kind, RuleKind.geosite);
+    });
+
+    test('judges the kind against the outcome it will have', () async {
+      final ruleId = await addRule(
+        value: 'ads.example.com',
+        outcome: RuleOutcome.reject,
+      );
+
+      expect(
+        failureOf(await repository.updateRule(ruleId, kind: RuleKind.app)),
+        isA<AppRuleCannotReject>(),
+      );
+    });
+  });
+
+  group('deleting a rule', () {
+    test('takes the row it names', () async {
+      final ruleId = await addRule(value: 'one.example.com');
+      await addRule(value: 'two.example.com');
+
+      expect(
+        await repository.deleteRule(ruleId),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(await db.select(db.rules).get(), hasLength(1));
+    });
+
+    test('refuses a rule that is gone', () async {
+      expect(failureOf(await repository.deleteRule(4242)), isA<RuleMissing>());
+    });
+
+    test("refuses one inside a provider's group", () async {
+      final providerId = await insertProvider();
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.geosite,
+          value: 'category-ads',
+          outcome: RuleOutcome.reject,
+        ),
+      ]);
+      final ruleId = (await db.select(db.rules).getSingle()).id;
+
+      expect(
+        failureOf(await repository.deleteRule(ruleId)),
+        isA<RuleGroupIsManaged>(),
+      );
+    });
+  });
+
+  group('the enabled switch', () {
+    test("answers for a provider's group too", () async {
+      final providerId = await insertProvider();
+      final managed = await provisionGroup(providerId, const []);
+
+      expect(
+        await repository.setGroupEnabled(managed, false),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(managed))).getSingle();
+      expect(group.enabled, isFalse);
+    });
+
+    test('refuses a group that is gone', () async {
+      expect(
+        failureOf(await repository.setGroupEnabled(4242, false)),
+        isA<RuleGroupMissing>(),
+      );
+    });
+  });
+
+  group('the geo urls of the user group', () {
+    test('are replaced by the pair given', () async {
+      await repository.setUserGeoUrls(
+        geoipUrl: 'https://example.com/geoip.dat',
+        geositeUrl: 'https://example.com/geosite.dat',
+      );
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(userGroup))).getSingle();
+      expect(group.geoipUrl, 'https://example.com/geoip.dat');
+      expect(group.geositeUrl, 'https://example.com/geosite.dat');
+    });
+
+    test('go back to nothing when the pair is empty', () async {
+      await repository.setUserGeoUrls(geoipUrl: null, geositeUrl: null);
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(userGroup))).getSingle();
+      expect(group.geoipUrl, isNull);
+      expect(group.geositeUrl, isNull);
+    });
+
+    test('refuse a scheme the app will not fetch', () async {
+      final failure = failureOf(
+        await repository.setUserGeoUrls(
+          geoipUrl: 'file:///tmp/geoip.dat',
+          geositeUrl: null,
+        ),
+      );
+
+      expect(failure, isA<UrlSchemeUnsupported>());
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(userGroup))).getSingle();
+      expect(group.geoipUrl, defaultGeoipUrl);
+    });
+
+    test('refuse an address with no host', () async {
+      expect(
+        failureOf(
+          await repository.setUserGeoUrls(
+            geoipUrl: 'https://example.com/geoip.dat',
+            geositeUrl: 'https:///geosite.dat',
+          ),
+        ),
+        isA<UrlSchemeUnsupported>(),
+      );
+    });
+
+    test("leave a provider's group alone", () async {
+      final providerId = await insertProvider();
+      await repository.replaceProviderGroup(
+        providerId,
+        const RuleGroupContent(
+          rules: [],
+          geoipUrl: 'https://provider.example.com/geoip.dat',
+        ),
+      );
+
+      await repository.setUserGeoUrls(
+        geoipUrl: 'https://example.com/geoip.dat',
+        geositeUrl: null,
+      );
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.providerId.equals(providerId))).getSingle();
+      expect(group.geoipUrl, 'https://provider.example.com/geoip.dat');
+    });
+  });
+
+  group('a group delivered by a provider', () {
+    test('lands with its rules in the order it listed them', () async {
+      final providerId = await insertProvider();
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.geosite,
+          value: 'category-ads',
+          outcome: RuleOutcome.reject,
+        ),
+        RuleSpec(
+          kind: RuleKind.geoip,
+          value: 'private',
+          outcome: RuleOutcome.direct,
+        ),
+      ]);
+
+      final rules =
+          await (db.select(db.rules)
+            ..orderBy([(r) => OrderingTerm.asc(r.sortIndex)])).get();
+      expect(rules.map((r) => r.value), ['category-ads', 'private']);
+      expect(rules.map((r) => r.sortIndex), [0, 1]);
+    });
+
+    test('replaces the rules and the metadata together', () async {
+      final providerId = await insertProvider();
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'old.example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      ]);
+
+      await repository.replaceProviderGroup(
+        providerId,
+        const RuleGroupContent(
+          rules: [
+            RuleSpec(
+              kind: RuleKind.domain,
+              value: 'new.example.com',
+              outcome: RuleOutcome.direct,
+            ),
+          ],
+          name: 'Remote rules',
+          domainStrategy: 'IPIfNonMatch',
+          dnsServers: '["1.1.1.1"]',
+        ),
+      );
+
+      final rules = await db.select(db.rules).get();
+      expect(rules.map((r) => r.value), ['new.example.com']);
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.providerId.equals(providerId))).getSingle();
+      expect(group.domainStrategy, 'IPIfNonMatch');
+      expect(group.dnsServers, '["1.1.1.1"]');
+      expect(await db.select(db.ruleGroups).get(), hasLength(2));
+    });
+
+    test('keeps the switch the user set on it', () async {
+      final providerId = await insertProvider();
+      final managed = await provisionGroup(providerId, const []);
+      await repository.setGroupEnabled(managed, false);
+
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      ]);
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(managed))).getSingle();
+      expect(group.enabled, isFalse);
+    });
+
+    test(
+      'names the entry it could not apply and stores none of them',
+      () async {
+        final providerId = await insertProvider();
+
+        final failure = failureOf(
+          await repository.replaceProviderGroup(
+            providerId,
+            const RuleGroupContent(
+              rules: [
+                RuleSpec(
+                  kind: RuleKind.domain,
+                  value: 'example.com',
+                  outcome: RuleOutcome.proxy,
+                ),
+                RuleSpec(
+                  kind: RuleKind.app,
+                  value: 'org.example.browser',
+                  outcome: RuleOutcome.reject,
+                ),
+              ],
+            ),
+          ),
+        );
+
+        expect(failure, isA<RuleEntryInvalid>());
+        expect((failure as RuleEntryInvalid).value, 'org.example.browser');
+        expect(await db.select(db.rules).get(), isEmpty);
+        expect(await db.select(db.ruleGroups).get(), hasLength(1));
+      },
+    );
+
+    test(
+      'names a geo address it would not fetch and stores none of it',
+      () async {
+        final providerId = await insertProvider();
+
+        final failure = failureOf(
+          await repository.replaceProviderGroup(
+            providerId,
+            const RuleGroupContent(
+              rules: [],
+              geositeUrl: 'file:///data/geosite.dat',
+            ),
+          ),
+        );
+
+        expect(failure, isA<RuleEntryInvalid>());
+        expect((failure as RuleEntryInvalid).value, 'file:///data/geosite.dat');
+        expect(await db.select(db.ruleGroups).get(), hasLength(1));
+      },
+    );
+
+    test('clamps the entry it names', () async {
+      final providerId = await insertProvider();
+
+      final failure =
+          failureOf(
+                await repository.replaceProviderGroup(
+                  providerId,
+                  RuleGroupContent(
+                    rules: [
+                      RuleSpec(
+                        kind: RuleKind.geosite,
+                        value: '\u202eevil\n${'a' * 200}',
+                        outcome: RuleOutcome.proxy,
+                      ),
+                    ],
+                  ),
+                ),
+              )
+              as RuleEntryInvalid;
+
+      expect(failure.value, hasLength(RuleEntryInvalid.valueLimit));
+      expect(failure.value, startsWith('evil a'));
+      expect(failure.value, endsWith('…'));
+      expect(failure.value, isNot(contains('\u202e')));
+      expect(failure.value, isNot(contains('\n')));
+    });
+
+    test('clamps the name it was delivered under', () async {
+      final providerId = await insertProvider();
+
+      await repository.replaceProviderGroup(
+        providerId,
+        RuleGroupContent(rules: const [], name: '  ${'R' * 200}  '),
+      );
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.providerId.equals(providerId))).getSingle();
+      expect(group.name, hasLength(128));
+      expect(group.name, endsWith('…'));
+    });
+
+    test('refuses a provider that is gone', () async {
+      expect(
+        failureOf(
+          await repository.replaceProviderGroup(
+            4242,
+            const RuleGroupContent(rules: []),
+          ),
+        ),
+        isA<ProviderMissing>(),
+      );
+    });
+
+    test('is removed with its rules, and removing it again is fine', () async {
+      final providerId = await insertProvider();
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      ]);
+
+      expect(
+        await repository.removeProviderGroup(providerId),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(await db.select(db.rules).get(), isEmpty);
+      expect(
+        await repository.removeProviderGroup(providerId),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+
+    test('goes with the provider it came from', () async {
+      final providerId = await insertProvider();
+      await provisionGroup(providerId, const []);
+
+      await (db.delete(db.providers)
+        ..where((p) => p.id.equals(providerId))).go();
+
+      expect(await db.select(db.ruleGroups).get(), hasLength(1));
+    });
+  });
+
+  group('watching the groups', () {
+    test('puts the user first, then the providers, rules in order', () async {
+      await addRule(value: 'two.example.com');
+      await addRule(value: 'one.example.com');
+      final providerId = await insertProvider('Remote');
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.geosite,
+          value: 'category-ads',
+          outcome: RuleOutcome.reject,
+        ),
+      ]);
+
+      final groups = await repository.watchGroups().first;
+
+      expect(groups, hasLength(2));
+      expect(groups.first.group.providerId, isNull);
+      expect(groups.first.providerName, isNull);
+      expect(groups.first.rules.map((r) => r.value), [
+        'two.example.com',
+        'one.example.com',
+      ]);
+      expect(groups.last.providerName, 'Remote');
+      expect(groups.last.rules.map((r) => r.value), ['category-ads']);
+    });
+
+    test('a new rule reaches an open watcher', () async {
+      final seen = <int>[];
+      final subscription = repository.watchGroups().listen(
+        (groups) => seen.add(groups.single.rules.length),
+      );
+      addTearDown(subscription.cancel);
+
+      await pumpEventQueue();
+      await addRule();
+      await pumpEventQueue();
+
+      expect(seen, [0, 1]);
+    });
+  });
+}

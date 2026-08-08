@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
@@ -15,7 +14,9 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
+import '../../support/console.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/results.dart';
 
 const _vless = 'vless://uuid@one.example.com:443?type=xhttp#One';
 const _trojan = 'trojan://pass@two.example.com:443#Two';
@@ -45,13 +46,8 @@ void main() {
         ),
       );
 
-  F failureOf<T, F extends Object>(Result<T, F> result) =>
-      (result as Err<T, F>).failure;
-
   Future<SavedServer> delete(int serverId) async =>
-      (await repository.deleteServer(serverId)
-              as Ok<SavedServer, RepositoryFailure>)
-          .value;
+      valueOf(await repository.deleteServer(serverId));
 
   group('addConfigs', () {
     test('stores parsed servers in the manual group by default', () async {
@@ -532,16 +528,7 @@ void main() {
   });
 
   group('a store that refuses a write', () {
-    late List<String> console;
-    late DebugPrintCallback restore;
-
-    setUp(() {
-      console = <String>[];
-      restore = debugPrint;
-      debugPrint = (message, {wrapWidth}) => console.add(message ?? '');
-    });
-
-    tearDown(() => debugPrint = restore);
+    final console = silenceDebugPrint();
 
     test('hands the caller a typed failure rather than throwing', () async {
       final added = (await repository.addConfigs(_vless)).added.single;
@@ -623,18 +610,10 @@ void main() {
   });
 
   group('a store the stream cannot read', () {
-    late DebugPrintCallback console;
+    silenceDebugPrint();
 
-    setUp(() {
-      console = debugPrint;
-      debugPrint = (message, {wrapWidth}) {};
-      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-    });
-
-    tearDown(() {
-      debugPrint = console;
-      driftRuntimeOptions.dontWarnAboutMultipleDatabases = false;
-    });
+    setUp(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+    tearDown(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = false);
 
     Future<Object?> errorFrom(Stream<Object?> stream) =>
         stream.first.then<Object?>((_) => null, onError: (Object e) => e);

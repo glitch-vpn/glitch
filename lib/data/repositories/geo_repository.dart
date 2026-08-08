@@ -1,0 +1,148 @@
+import 'package:drift/drift.dart';
+
+import '../../core/result.dart';
+import '../db/app_database.dart';
+import '../db/tables.dart';
+import 'repository_failure.dart';
+import 'store_failure.dart';
+
+class GeoTagSpec {
+  const GeoTagSpec({
+    required this.kind,
+    required this.tag,
+    required this.entries,
+    required this.bytes,
+  });
+
+  final GeoTagKind kind;
+  final String tag;
+  final int entries;
+  final int bytes;
+}
+
+class GeoRepository {
+  GeoRepository(this._db);
+
+  final AppDatabase _db;
+
+  /// One row per address, shared by every group that names it, so a database
+  /// downloaded for one provider is not downloaded again for the next.
+  Future<Result<GeoSource, RepositoryFailure>> ensureSource(String url) =>
+      guardedWrite(
+        () => _db.transaction<Result<GeoSource, RepositoryFailure>>(() async {
+          final existing = await _findSourceByUrl(url);
+          if (existing != null) return Ok(existing);
+
+          return Ok(
+            await _db
+                .into(_db.geoSources)
+                .insertReturning(GeoSourcesCompanion.insert(url: url)),
+          );
+        }),
+      );
+
+  Future<Result<void, RepositoryFailure>> recordFetch(
+    int sourceId, {
+    required String sha256,
+    required int bytes,
+    required DateTime at,
+    String? etag,
+    String? lastModified,
+  }) => guardedWrite(() async {
+    if (await _findSource(sourceId) == null) {
+      return Err(GeoSourceMissing(sourceId));
+    }
+
+    await _update(
+      sourceId,
+      GeoSourcesCompanion(
+        sha256: Value(sha256),
+        bytes: Value(bytes),
+        etag: Value(etag),
+        lastModified: Value(lastModified),
+        fetchedAt: Value(at),
+        refusedTooLarge: const Value(false),
+      ),
+    );
+    return const Ok(null);
+  });
+
+  Future<Result<void, RepositoryFailure>> markRefused(
+    int sourceId, {
+    required int bytes,
+    required DateTime at,
+  }) => guardedWrite(() async {
+    if (await _findSource(sourceId) == null) {
+      return Err(GeoSourceMissing(sourceId));
+    }
+
+    await _update(
+      sourceId,
+      GeoSourcesCompanion(
+        bytes: Value(bytes),
+        fetchedAt: Value(at),
+        refusedTooLarge: const Value(true),
+      ),
+    );
+    return const Ok(null);
+  });
+
+  Future<Result<void, RepositoryFailure>> replaceTags(
+    int sourceId,
+    List<GeoTagSpec> tags,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      await (_db.delete(_db.geoTags)
+        ..where((t) => t.sourceId.equals(sourceId))).go();
+
+      await _db.batch((batch) {
+        batch.insertAll(_db.geoTags, [
+          for (final tag in tags)
+            GeoTagsCompanion.insert(
+              sourceId: sourceId,
+              kind: tag.kind,
+              tag: tag.tag,
+              entries: tag.entries,
+              bytes: tag.bytes,
+            ),
+        ]);
+      });
+
+      return const Ok(null);
+    }),
+  );
+
+  Future<List<GeoTag>> tags(int sourceId) => guardedRead(
+    () =>
+        (_db.select(_db.geoTags)
+              ..where((t) => t.sourceId.equals(sourceId))
+              ..orderBy([(t) => OrderingTerm.asc(t.tag)]))
+            .get(),
+  );
+
+  Future<bool> hasTag(int sourceId, GeoTagKind kind, String tag) => guardedRead(
+    () async =>
+        await (_db.select(_db.geoTags)
+              ..where(
+                (t) =>
+                    t.sourceId.equals(sourceId) &
+                    t.kind.equalsValue(kind) &
+                    t.tag.equals(tag),
+              )
+              ..limit(1))
+            .getSingleOrNull() !=
+        null,
+  );
+
+  Future<GeoSource?> _findSourceByUrl(String url) =>
+      (_db.select(_db.geoSources)
+        ..where((s) => s.url.equals(url))).getSingleOrNull();
+
+  Future<GeoSource?> _findSource(int id) =>
+      (_db.select(_db.geoSources)
+        ..where((s) => s.id.equals(id))).getSingleOrNull();
+
+  Future<void> _update(int sourceId, GeoSourcesCompanion values) =>
+      (_db.update(_db.geoSources)
+        ..where((s) => s.id.equals(sourceId))).write(values);
+}

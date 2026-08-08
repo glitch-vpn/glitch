@@ -18,6 +18,7 @@ SavedServer savedServer(
   ServerProtocol protocol = ServerProtocol.vless,
   String? countryCode,
   int providerId = 1,
+  bool pendingRemoval = false,
 }) => SavedServer(
   id: id,
   providerId: providerId,
@@ -29,6 +30,7 @@ SavedServer savedServer(
   countryCode: countryCode,
   sortIndex: id,
   addedAt: DateTime.utc(2026),
+  pendingRemoval: pendingRemoval,
 );
 
 /// One entry of the pool as the core names it. [host] defaults to the one

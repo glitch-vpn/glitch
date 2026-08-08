@@ -36,6 +36,15 @@ extension RepositoryFailureText on RepositoryFailure {
     ServerAlreadyInGroup(:final name) => t.providerGroup.serverAlreadyInGroup(
       name: name,
     ),
+    SubscriptionUrlInvalid() => t.subscription.urlInvalid,
+    UrlSchemeUnsupported() => t.url.schemeUnsupported,
+    GeoSourceMissing() => t.geo.sourceMissing,
+    RuleGroupMissing() => t.routingRules.groupMissing,
+    RuleGroupIsManaged(:final name) => t.routingRules.groupManaged(name: name),
+    RuleMissing() => t.routingRules.ruleMissing,
+    RuleValueEmpty() => t.routingRules.valueEmpty,
+    AppRuleCannotReject() => t.routingRules.appCannotReject,
+    RuleEntryInvalid(:final value) => t.routingRules.entryInvalid(value: value),
     StoreUnavailable(:final failure) => failure.localized(t),
   };
 }

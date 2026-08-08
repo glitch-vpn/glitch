@@ -49,6 +49,10 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$configImport$en configImport = Translations$configImport$en.internal(_root);
 	late final Translations$storeFailure$en storeFailure = Translations$storeFailure$en.internal(_root);
 	late final Translations$providerGroup$en providerGroup = Translations$providerGroup$en.internal(_root);
+	late final Translations$subscription$en subscription = Translations$subscription$en.internal(_root);
+	late final Translations$url$en url = Translations$url$en.internal(_root);
+	late final Translations$geo$en geo = Translations$geo$en.internal(_root);
+	late final Translations$routingRules$en routingRules = Translations$routingRules$en.internal(_root);
 	late final Translations$balancer$en balancer = Translations$balancer$en.internal(_root);
 }
 
@@ -320,6 +324,69 @@ class Translations$providerGroup$en {
 	String serverAlreadyInGroup({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again';
 }
 
+// Path: subscription
+class Translations$subscription$en {
+	Translations$subscription$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'This is not a subscription address'
+	String get urlInvalid => 'This is not a subscription address';
+}
+
+// Path: url
+class Translations$url$en {
+	Translations$url$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Only http and https addresses are supported'
+	String get schemeUnsupported => 'Only http and https addresses are supported';
+}
+
+// Path: geo
+class Translations$geo$en {
+	Translations$geo$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'This geo database is no longer set up'
+	String get sourceMissing => 'This geo database is no longer set up';
+}
+
+// Path: routingRules
+class Translations$routingRules$en {
+	Translations$routingRules$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'This rule group no longer exists'
+	String get groupMissing => 'This rule group no longer exists';
+
+	/// en: 'Rules from "$name" are replaced on every update'
+	String groupManaged({required Object name}) => 'Rules from "${name}" are replaced on every update';
+
+	/// en: 'This rule no longer exists'
+	String get ruleMissing => 'This rule no longer exists';
+
+	/// en: 'Value cannot be empty'
+	String get valueEmpty => 'Value cannot be empty';
+
+	/// en: 'An app rule can route traffic but not block it'
+	String get appCannotReject => 'An app rule can route traffic but not block it';
+
+	/// en: '"$value" is not a rule this app can apply'
+	String entryInvalid({required Object value}) => '"${value}" is not a rule this app can apply';
+}
+
 // Path: balancer
 class Translations$balancer$en {
 	Translations$balancer$en.internal(this._root);
@@ -515,6 +582,15 @@ extension on Translations {
 			'providerGroup.groupConnected' => ({required Object name}) => 'You\'re connected through a server in "${name}" — disconnect to delete the group',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back — its group is gone',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again',
+			'subscription.urlInvalid' => 'This is not a subscription address',
+			'url.schemeUnsupported' => 'Only http and https addresses are supported',
+			'geo.sourceMissing' => 'This geo database is no longer set up',
+			'routingRules.groupMissing' => 'This rule group no longer exists',
+			'routingRules.groupManaged' => ({required Object name}) => 'Rules from "${name}" are replaced on every update',
+			'routingRules.ruleMissing' => 'This rule no longer exists',
+			'routingRules.valueEmpty' => 'Value cannot be empty',
+			'routingRules.appCannotReject' => 'An app rule can route traffic but not block it',
+			'routingRules.entryInvalid' => ({required Object value}) => '"${value}" is not a rule this app can apply',
 			'balancer.title' => 'Balancer strategy',
 			'balancer.kDefault' => 'Default',
 			'balancer.leastping' => 'Least ping',

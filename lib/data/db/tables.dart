@@ -6,10 +6,32 @@ import '../vpn/engine_support.dart';
 
 enum ProviderKind { manual, subscription }
 
+enum SubscriptionState { ok, transient, paymentRequired, rejected, ended }
+
+enum RuleKind {
+  domain,
+  full,
+  keyword,
+  regexp,
+  geosite,
+  geoip,
+  app,
+  process,
+  ip,
+}
+
+enum RuleOutcome { proxy, direct, reject }
+
+enum GeoTagKind { site, ip }
+
+enum CatchAll { proxyAll, directAll }
+
 @DataClassName('ConfigProvider')
 class Providers extends Table {
+  static const nameLimit = 128;
+
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text().withLength(min: 1, max: 128)();
+  TextColumn get name => text().withLength(min: 1, max: nameLimit)();
   TextColumn get kind => textEnum<ProviderKind>()();
   BoolColumn get pinned => boolean().withDefault(const Constant(false))();
   IntColumn get sortIndex => integer().withDefault(const Constant(0))();
@@ -40,6 +62,12 @@ class Servers extends Table {
   IntColumn get lastPingMs => integer().nullable()();
   DateTimeColumn get lastPingAt => dateTime().nullable()();
   BoolColumn get alive => boolean().nullable()();
+
+  /// A refresh that no longer lists the server cannot delete it while the
+  /// tunnel is running on it, so the row is marked instead and swept once the
+  /// session ends.
+  BoolColumn get pendingRemoval =>
+      boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('Settings')
@@ -65,6 +93,19 @@ class AppSettings extends Table {
         #id,
         onDelete: KeyAction.setNull,
       )();
+  TextColumn get catchAll =>
+      textEnum<CatchAll>().withDefault(const Constant('proxyAll'))();
+  BoolColumn get overrideProviderRules =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get shareHwid => boolean().withDefault(const Constant(true))();
+
+  /// Null means "not minted yet", not "sharing is off" — [shareHwid] is the
+  /// switch. The identifier is minted on first use by the settings repository,
+  /// because sqlite cannot add a NOT NULL column without a constant default and
+  /// a constant would be the same value on every install.
+  TextColumn get hwid => text().nullable()();
+  BoolColumn get disableIpv6 => boolean().withDefault(const Constant(false))();
+  BoolColumn get disableUdp => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -76,4 +117,96 @@ class AppSettings extends Table {
   List<String> get customConstraints => [
     'CHECK (selected_server_id IS NULL OR selected_balancer_provider_id IS NULL)',
   ];
+}
+
+@DataClassName('Subscription')
+class Subscriptions extends Table {
+  IntColumn get providerId =>
+      integer().references(Providers, #id, onDelete: KeyAction.cascade)();
+  TextColumn get url => text()();
+  TextColumn get fallbackUrl => text().nullable()();
+
+  /// Both validators are stored exactly as the server sent them — an ETag keeps
+  /// its quotes and any weak prefix — because they go back on the wire
+  /// unchanged and any normalisation makes the conditional request miss.
+  TextColumn get etag => text().nullable()();
+  TextColumn get lastModified => text().nullable()();
+  IntColumn get updateIntervalHours => integer().nullable()();
+  DateTimeColumn get lastFetchAt => dateTime().nullable()();
+  DateTimeColumn get lastSuccessAt => dateTime().nullable()();
+  TextColumn get state =>
+      textEnum<SubscriptionState>().withDefault(const Constant('ok'))();
+  DateTimeColumn get rejectedSince => dateTime().nullable()();
+  TextColumn get supportUrl => text().nullable()();
+  TextColumn get webPageUrl => text().nullable()();
+  IntColumn get trafficUp => integer().nullable()();
+  IntColumn get trafficDown => integer().nullable()();
+  IntColumn get trafficTotal => integer().nullable()();
+  DateTimeColumn get expiresAt => dateTime().nullable()();
+  BoolColumn get hideTraffic => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {providerId};
+}
+
+@DataClassName('RuleGroup')
+class RuleGroups extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Null on the user's own group, which is why [name] is nullable too: that
+  /// group is labelled from i18n rather than from data.
+  IntColumn get providerId =>
+      integer().nullable().references(
+        Providers,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+  TextColumn get name => text().nullable()();
+  TextColumn get geoipUrl => text().nullable()();
+  TextColumn get geositeUrl => text().nullable()();
+  TextColumn get domainStrategy => text().nullable()();
+  TextColumn get dnsServers => text().nullable()();
+  TextColumn get dnsDirectServers => text().nullable()();
+  TextColumn get dnsHosts => text().nullable()();
+}
+
+@DataClassName('RoutingRule')
+class Rules extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get groupId =>
+      integer().references(RuleGroups, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => textEnum<RuleKind>()();
+  TextColumn get value => text()();
+  TextColumn get outcome => textEnum<RuleOutcome>()();
+  IntColumn get sortIndex => integer().withDefault(const Constant(0))();
+}
+
+@DataClassName('GeoSource')
+class GeoSources extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get url => text().unique()();
+  TextColumn get sha256 => text().nullable()();
+  IntColumn get bytes => integer().nullable()();
+  TextColumn get etag => text().nullable()();
+  TextColumn get lastModified => text().nullable()();
+  DateTimeColumn get fetchedAt => dateTime().nullable()();
+  BoolColumn get refusedTooLarge =>
+      boolean().withDefault(const Constant(false))();
+}
+
+@DataClassName('GeoTag')
+@TableIndex(
+  name: 'geo_tags_source_kind_tag',
+  columns: {#sourceId, #kind, #tag},
+  unique: true,
+)
+class GeoTags extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sourceId =>
+      integer().references(GeoSources, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => textEnum<GeoTagKind>()();
+  TextColumn get tag => text()();
+  IntColumn get entries => integer()();
+  IntColumn get bytes => integer()();
 }

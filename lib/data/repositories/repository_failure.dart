@@ -1,4 +1,5 @@
 import 'store_failure.dart';
+import 'untrusted_input.dart';
 
 sealed class RepositoryFailure {
   const RepositoryFailure();
@@ -77,4 +78,64 @@ final class ServerAlreadyInGroup extends RepositoryFailure {
   const ServerAlreadyInGroup(this.name);
 
   final String name;
+}
+
+/// Carries nothing: the address is what authorises the fetch, so it is treated
+/// as key material and never rides on a failure.
+final class SubscriptionUrlInvalid extends RepositoryFailure {
+  const SubscriptionUrlInvalid();
+}
+
+/// The address parses but names a scheme the app will not dial. Carries nothing
+/// for the same reason [SubscriptionUrlInvalid] does.
+final class UrlSchemeUnsupported extends RepositoryFailure {
+  const UrlSchemeUnsupported();
+}
+
+/// A download outlives the row it was started for: the source it writes back to
+/// can be pruned while the request is still in flight.
+final class GeoSourceMissing extends RepositoryFailure {
+  const GeoSourceMissing(this.id);
+
+  final int id;
+}
+
+final class RuleGroupMissing extends RepositoryFailure {
+  const RuleGroupMissing(this.id);
+
+  final int id;
+}
+
+/// A provider's group is replaced whole on every refresh, so an edit inside it
+/// would be gone at the next update.
+final class RuleGroupIsManaged extends RepositoryFailure {
+  const RuleGroupIsManaged(this.name);
+
+  final String name;
+}
+
+final class RuleMissing extends RepositoryFailure {
+  const RuleMissing(this.id);
+
+  final int id;
+}
+
+final class RuleValueEmpty extends RepositoryFailure {
+  const RuleValueEmpty();
+}
+
+final class AppRuleCannotReject extends RepositoryFailure {
+  const AppRuleCannotReject();
+}
+
+/// One entry of a group delivered by a provider. Rule values are matchers
+/// rather than credentials, so the refused one is named — clamped on the way
+/// in, because it arrives over the wire and lands in a toast.
+final class RuleEntryInvalid extends RepositoryFailure {
+  RuleEntryInvalid(String value)
+    : value = clampedForDisplay(value, maximum: valueLimit);
+
+  static const valueLimit = 64;
+
+  final String value;
 }

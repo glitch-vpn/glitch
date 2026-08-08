@@ -48,6 +48,10 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$configImport$es configImport = _Translations$configImport$es._(_root);
 	@override late final _Translations$storeFailure$es storeFailure = _Translations$storeFailure$es._(_root);
 	@override late final _Translations$providerGroup$es providerGroup = _Translations$providerGroup$es._(_root);
+	@override late final _Translations$subscription$es subscription = _Translations$subscription$es._(_root);
+	@override late final _Translations$url$es url = _Translations$url$es._(_root);
+	@override late final _Translations$geo$es geo = _Translations$geo$es._(_root);
+	@override late final _Translations$routingRules$es routingRules = _Translations$routingRules$es._(_root);
 	@override late final _Translations$balancer$es balancer = _Translations$balancer$es._(_root);
 }
 
@@ -194,6 +198,51 @@ class _Translations$providerGroup$es extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Estás conectado a través de un servidor de «${name}»: desconéctate para eliminar el grupo';
 	@override String serverGroupMissing({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe';
 	@override String serverAlreadyInGroup({required Object name}) => '«${name}» no se puede recuperar: el mismo enlace está de nuevo en el grupo';
+}
+
+// Path: subscription
+class _Translations$subscription$es extends Translations$subscription$en {
+	_Translations$subscription$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get urlInvalid => 'Esta no es una dirección de suscripción';
+}
+
+// Path: url
+class _Translations$url$es extends Translations$url$en {
+	_Translations$url$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get schemeUnsupported => 'Solo se admiten direcciones http y https';
+}
+
+// Path: geo
+class _Translations$geo$es extends Translations$geo$en {
+	_Translations$geo$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get sourceMissing => 'Esta base de datos geo ya no existe';
+}
+
+// Path: routingRules
+class _Translations$routingRules$es extends Translations$routingRules$en {
+	_Translations$routingRules$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get groupMissing => 'Este grupo de reglas ya no existe';
+	@override String groupManaged({required Object name}) => 'Las reglas de «${name}» se reemplazan en cada actualización';
+	@override String get ruleMissing => 'Esta regla ya no existe';
+	@override String get valueEmpty => 'El valor no puede estar vacío';
+	@override String get appCannotReject => 'Una regla de aplicación puede enrutar el tráfico, pero no bloquearlo';
+	@override String entryInvalid({required Object value}) => '«${value}» no es una regla que esta app pueda aplicar';
 }
 
 // Path: balancer
@@ -347,6 +396,15 @@ extension on TranslationsEs {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Estás conectado a través de un servidor de «${name}»: desconéctate para eliminar el grupo',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» no se puede recuperar: el mismo enlace está de nuevo en el grupo',
+			'subscription.urlInvalid' => 'Esta no es una dirección de suscripción',
+			'url.schemeUnsupported' => 'Solo se admiten direcciones http y https',
+			'geo.sourceMissing' => 'Esta base de datos geo ya no existe',
+			'routingRules.groupMissing' => 'Este grupo de reglas ya no existe',
+			'routingRules.groupManaged' => ({required Object name}) => 'Las reglas de «${name}» se reemplazan en cada actualización',
+			'routingRules.ruleMissing' => 'Esta regla ya no existe',
+			'routingRules.valueEmpty' => 'El valor no puede estar vacío',
+			'routingRules.appCannotReject' => 'Una regla de aplicación puede enrutar el tráfico, pero no bloquearlo',
+			'routingRules.entryInvalid' => ({required Object value}) => '«${value}» no es una regla que esta app pueda aplicar',
 			'balancer.title' => 'Estrategia del balanceador',
 			'balancer.kDefault' => 'Predeterminada',
 			'balancer.leastping' => 'Menor latencia',

@@ -283,6 +283,136 @@ final class SettingsRepositoryProvider
 String _$settingsRepositoryHash() =>
     r'2de17899c89cd144d3e134172002d79d8b2f2dfd';
 
+@ProviderFor(subscriptionRepository)
+final subscriptionRepositoryProvider = SubscriptionRepositoryProvider._();
+
+final class SubscriptionRepositoryProvider
+    extends
+        $FunctionalProvider<
+          SubscriptionRepository,
+          SubscriptionRepository,
+          SubscriptionRepository
+        >
+    with $Provider<SubscriptionRepository> {
+  SubscriptionRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'subscriptionRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$subscriptionRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<SubscriptionRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SubscriptionRepository create(Ref ref) {
+    return subscriptionRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubscriptionRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubscriptionRepository>(value),
+    );
+  }
+}
+
+String _$subscriptionRepositoryHash() =>
+    r'79bdc0d421679115dfc54f9f196ca281c81f56ff';
+
+@ProviderFor(ruleRepository)
+final ruleRepositoryProvider = RuleRepositoryProvider._();
+
+final class RuleRepositoryProvider
+    extends $FunctionalProvider<RuleRepository, RuleRepository, RuleRepository>
+    with $Provider<RuleRepository> {
+  RuleRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'ruleRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$ruleRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<RuleRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RuleRepository create(Ref ref) {
+    return ruleRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RuleRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RuleRepository>(value),
+    );
+  }
+}
+
+String _$ruleRepositoryHash() => r'e3365601694ff1a726b727a8cfd38eb39cdf8b44';
+
+@ProviderFor(geoRepository)
+final geoRepositoryProvider = GeoRepositoryProvider._();
+
+final class GeoRepositoryProvider
+    extends $FunctionalProvider<GeoRepository, GeoRepository, GeoRepository>
+    with $Provider<GeoRepository> {
+  GeoRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeoRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GeoRepository create(Ref ref) {
+    return geoRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoRepository>(value),
+    );
+  }
+}
+
+String _$geoRepositoryHash() => r'b3e3218d89869926c60f0dba806af2005d00acdc';
+
 @ProviderFor(configGroups)
 final configGroupsProvider = ConfigGroupsProvider._();
 

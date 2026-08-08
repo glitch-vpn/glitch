@@ -100,6 +100,23 @@
     "serverGroupMissing": "「$name」无法恢复，它所属的分组已不存在",
     "serverAlreadyInGroup": "「$name」无法恢复，相同的链接已再次存在于该分组中"
   },
+  "subscription": {
+    "urlInvalid": "这不是订阅地址"
+  },
+  "url": {
+    "schemeUnsupported": "仅支持 http 和 https 地址"
+  },
+  "geo": {
+    "sourceMissing": "该 geo 数据库已不存在"
+  },
+  "routingRules": {
+    "groupMissing": "该规则分组已不存在",
+    "groupManaged": "「$name」的规则会在每次更新时被替换",
+    "ruleMissing": "该规则已不存在",
+    "valueEmpty": "值不能为空",
+    "appCannotReject": "应用规则只能分流流量，不能拦截",
+    "entryInvalid": "「$value」不是本应用可以使用的规则"
+  },
   "balancer": {
     "title": "负载策略",
     "default": "默认",

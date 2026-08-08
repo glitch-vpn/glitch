@@ -582,7 +582,11 @@ good batch, so it returns a report of what happened to each entry —
 `AddConfigsResult`, `BlobParseResult`.
 
 Where it lives: `config_repository.dart` and `settings_repository.dart` return a `Result`
-from every mutating method; `link_parser.dart` returns the sealed `LinkParseResult`.
+from every mutating method; `link_parser.dart` returns the sealed `LinkParseResult`. The
+three shapes a repository wraps a store error in — `guardedRead`, `guardedWrite` and
+`Stream.reportingReadFailures()` — live in `store_failure.dart` and are not retyped per
+repository; `guardedRead` lets a failure reported deeper down through unchanged, which is
+what keeps a write nested inside a read labelled as a write.
 
 ### 4.2 Switch a sealed type; do not `is`-test it
 
@@ -607,6 +611,36 @@ Where it lives: `link_parser.dart` (`parseConfigBlob` switches on `LinkParseResu
 `settings_repository.dart` (`_selection` switches on the row's shape),
 `core/l10n/failure_text.dart` (one exhaustive switch per failure family),
 `engine_support.dart`, `home_notifier.dart` (`HomeState`'s selection getters).
+
+### 4.3 `Result` gets one shortcut: the `Err` guard
+
+`Result` is sealed and has exactly two variants, so the third case §4.2 exists to catch
+cannot appear. A step that has already produced a failure may hand it straight back instead
+of writing out an `Ok` arm that says nothing.
+
+```dart
+// Bad — two cases to express one, and the Ok arm exists only to fall through.
+switch (await _editable(groupId)) {
+  case Ok():
+    break;
+  case Err(:final failure):
+    return Err(failure);
+}
+
+// Good
+final editable = await _editable(groupId);
+if (editable case Err()) return editable;
+```
+
+Return the value that matched rather than a rebuilt one — `return editable` carries the
+failure the step reported and keeps its type without a cast, which is §4.1.
+
+`Result` is the only type this applies to. Every other sealed family here — `RepositoryFailure`,
+`LinkParseResult`, `ServerSelection`, `StoreFailure` — is open to another variant, and §4.2
+stands for all of them.
+
+Where it lives: `rule_repository.dart`, where `addRule`, `updateRule` and `deleteRule` all
+guard on `_editable` this way, and the first two on `_applicable` as well.
 
 ---
 
@@ -660,7 +694,9 @@ import '../support/pump_screen.dart';
 ```
 
 Where it lives: `test/support/pump_screen.dart` and `test/support/fake_vpn_service.dart` —
-every test file in the tree already imports the first of them.
+every test file in the tree already imports the first of them. `test/support/results.dart`
+holds `valueOf` / `failureOf`, and `test/support/console.dart` holds `silenceDebugPrint()`,
+which registers its own `setUp`/`tearDown` at group scope and hands back what it swallowed.
 
 ### 5.3 Assert the token when you can name it; take a picture when you cannot
 

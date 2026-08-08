@@ -103,6 +103,23 @@
     "serverGroupMissing": "«$name» нельзя вернуть — его группы больше нет",
     "serverAlreadyInGroup": "«$name» нельзя вернуть — эта ссылка снова есть в группе"
   },
+  "subscription": {
+    "urlInvalid": "Это не адрес подписки"
+  },
+  "url": {
+    "schemeUnsupported": "Поддерживаются только адреса http и https"
+  },
+  "geo": {
+    "sourceMissing": "Этой базы geo больше нет"
+  },
+  "routingRules": {
+    "groupMissing": "Этой группы правил больше нет",
+    "groupManaged": "Правила из «$name» заменяются при каждом обновлении",
+    "ruleMissing": "Этого правила больше нет",
+    "valueEmpty": "Значение не может быть пустым",
+    "appCannotReject": "Правило для приложения направляет трафик, но не блокирует его",
+    "entryInvalid": "«$value» — правило, которое приложение не может применить"
+  },
   "balancer": {
     "title": "Стратегия балансера",
     "default": "По умолчанию",

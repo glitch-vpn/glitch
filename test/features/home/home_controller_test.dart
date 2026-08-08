@@ -19,9 +19,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/provider_container.dart';
-
-F failureOf<T, F extends Object>(Result<T, F> result) =>
-    (result as Err<T, F>).failure;
+import '../../support/results.dart';
 
 /// Stands in for the core's own teardown: `connect()` force-cleans a tunnel
 /// left in `disconnecting`, and the `disconnected` it emits doing so lands

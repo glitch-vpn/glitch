@@ -100,6 +100,23 @@
     "serverGroupMissing": "\"$name\" geri getirilemiyor — ait olduğu grup artık yok",
     "serverAlreadyInGroup": "\"$name\" geri getirilemiyor — aynı bağlantı grupta yeniden var"
   },
+  "subscription": {
+    "urlInvalid": "Bu bir abonelik adresi değil"
+  },
+  "url": {
+    "schemeUnsupported": "Yalnızca http ve https adresleri desteklenir"
+  },
+  "geo": {
+    "sourceMissing": "Bu geo veritabanı artık yok"
+  },
+  "routingRules": {
+    "groupMissing": "Bu kural grubu artık yok",
+    "groupManaged": "\"$name\" kuralları her güncellemede değiştirilir",
+    "ruleMissing": "Bu kural artık yok",
+    "valueEmpty": "Değer boş olamaz",
+    "appCannotReject": "Uygulama kuralı trafiği yönlendirir, engelleyemez",
+    "entryInvalid": "\"$value\" bu uygulamanın uygulayabileceği bir kural değil"
+  },
   "balancer": {
     "title": "Dengeleyici stratejisi",
     "default": "Varsayılan",

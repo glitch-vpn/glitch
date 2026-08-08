@@ -7,6 +7,8 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../support/results.dart';
+
 class _CoreSpy extends Mock implements GlitchVpnCore {}
 
 /// `availableEngines()` asks the loaded binary through a static, so what a build
@@ -27,9 +29,6 @@ ParsedServer _server(ServerProtocol protocol) => ParsedServer(
   host: '${protocol.label}.example.com',
   port: 443,
 );
-
-F _failureOf<T, F extends Object>(Result<T, F> result) =>
-    (result as Err<T, F>).failure;
 
 void main() {
   setUpAll(() => registerFallbackValue(VpnEngine.mihomo));
@@ -57,7 +56,7 @@ void main() {
     final service = _Build(const {VpnEngine.mihomo}, core: core);
 
     expect(
-      _failureOf(await service.connect(servers: const [])),
+      failureOf(await service.connect(servers: const [])),
       isA<NothingSelected>(),
     );
     verifyNever(
@@ -71,7 +70,7 @@ void main() {
   test('a build without mihomo cannot carry a mixed group', () async {
     final service = _Build(const {VpnEngine.xray, VpnEngine.awg}, core: core);
 
-    final failure = _failureOf(
+    final failure = failureOf(
       await service.connect(
         servers: [
           _server(ServerProtocol.vless),
@@ -98,7 +97,7 @@ void main() {
     final service = _Build(const {VpnEngine.xray, VpnEngine.awg}, core: core);
 
     expect(
-      _failureOf(
+      failureOf(
         await service.connect(servers: [_server(ServerProtocol.hysteria2)]),
       ),
       isA<NoEngineCarriesGroup>().having((f) => f.protocols, 'protocols', {
@@ -184,7 +183,7 @@ void main() {
     Future<Object> failureFor(String code) async {
       answerConnectWith(PlatformException(code: code));
       final service = _Build(const {VpnEngine.xray}, core: core);
-      return _failureOf(
+      return failureOf(
         await service.connect(servers: [_server(ServerProtocol.vless)]),
       );
     }

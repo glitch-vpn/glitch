@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
@@ -53,28 +51,13 @@ class ConfigRepository {
   final AppDatabase _db;
   final ActiveConnection _active;
 
-  Stream<List<ProviderWithServers>> watchProviders() => _providersWithServers()
-      .watch()
-      .map(_group)
-      .transform(
-        StreamTransformer<
-          List<ProviderWithServers>,
-          List<ProviderWithServers>
-        >.fromHandlers(
-          handleError:
-              (error, stackTrace, sink) => sink.addError(
-                reportReadFailure(error, stackTrace),
-                stackTrace,
-              ),
-        ),
-      );
+  Stream<List<ProviderWithServers>> watchProviders() =>
+      _providersWithServers().watch().map(_group).reportingReadFailures();
 
-  /// The stream form of this query reports a failure by erroring, and this is
-  /// the same query, so it raises the typed failure rather than returning it.
   Future<List<ProviderWithServers>> loadProviders() =>
-      _read(() async => _group(await _providersWithServers().get()));
+      guardedRead(() async => _group(await _providersWithServers().get()));
 
-  Future<int> manualProviderId() => _read(_manualProviderId);
+  Future<int> manualProviderId() => guardedRead(_manualProviderId);
 
   JoinedSelectStatement<HasResultSet, dynamic> _providersWithServers() =>
       _db.select(_db.providers).join([
@@ -197,7 +180,7 @@ class ConfigRepository {
 
   /// Hands the row back so an undo can re-insert it unchanged.
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(int serverId) =>
-      _write(() async {
+      guardedWrite(() async {
         final server = await _findServer(serverId);
         if (server == null) return Err(ServerMissing(serverId));
         if (_active.carries(server)) return Err(ServerIsConnected(server.name));
@@ -214,7 +197,7 @@ class ConfigRepository {
   /// link re-added between them would reach the caller as a constraint error
   /// rather than as one of these failures.
   Future<Result<void, RepositoryFailure>> restoreServer(SavedServer server) =>
-      _write(
+      guardedWrite(
         () => _db.transaction<Result<void, RepositoryFailure>>(() async {
           final provider = await _findProvider(server.providerId);
           if (provider == null) return Err(ServerGroupMissing(server.name));
@@ -228,7 +211,7 @@ class ConfigRepository {
       );
 
   Future<Result<void, RepositoryFailure>> deleteProvider(int providerId) =>
-      _write(() async {
+      guardedWrite(() async {
         final provider = await _findProvider(providerId);
         if (provider == null) return Err(ProviderMissing(providerId));
         if (!provider.deletable) return Err(ProviderIsPermanent(provider.name));
@@ -244,7 +227,7 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> renameProvider(
     int providerId,
     String name,
-  ) => _write(() async {
+  ) => guardedWrite(() async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return const Err(ProviderNameEmpty());
 
@@ -260,7 +243,7 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> renameServer(
     int serverId,
     String name,
-  ) => _write(() async {
+  ) => guardedWrite(() async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return const Err(ServerNameEmpty());
 
@@ -282,7 +265,7 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> setBalancerStrategy(
     int providerId,
     String? strategy,
-  ) => _write(() async {
+  ) => guardedWrite(() async {
     final provider = await _findProvider(providerId);
     if (provider == null) return Err(ProviderMissing(providerId));
 
@@ -294,7 +277,7 @@ class ConfigRepository {
 
   Future<Result<void, RepositoryFailure>> savePings(
     Iterable<ServerPing> pings,
-  ) => _write(() async {
+  ) => guardedWrite(() async {
     final measuredAt = DateTime.now();
     await _db.batch((batch) {
       for (final ping in pings) {
@@ -311,24 +294,6 @@ class ConfigRepository {
     });
     return const Ok(null);
   });
-
-  Future<T> _read<T>(Future<T> Function() query) async {
-    try {
-      return await query();
-    } on Object catch (error, stackTrace) {
-      throw reportReadFailure(error, stackTrace);
-    }
-  }
-
-  Future<Result<T, RepositoryFailure>> _write<T>(
-    Future<Result<T, RepositoryFailure>> Function() change,
-  ) async {
-    try {
-      return await change();
-    } on Object catch (error, stackTrace) {
-      return Err(StoreUnavailable(reportWriteFailure(error, stackTrace)));
-    }
-  }
 
   Future<ConfigProvider?> _findProvider(int id) =>
       (_db.select(_db.providers)

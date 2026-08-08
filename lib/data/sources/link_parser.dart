@@ -98,17 +98,19 @@ LinkParseResult _parseAuthorityLink(String link, ServerProtocol protocol) {
               'tcp')
           : null;
 
-  final name = _decodeFragment(uri.fragment) ?? '${uri.host}:${uri.port}';
+  final (:name, :countryCode) = splitCountryFlag(
+    _decodeFragment(uri.fragment) ?? '',
+  );
 
   return LinkParsed(
     ParsedServer(
       rawLink: link,
       protocol: protocol,
-      name: name,
+      name: name.nullIfEmpty ?? '${uri.host}:${uri.port}',
       host: uri.host,
       port: uri.port,
       transport: transport,
-      countryCode: countryCodeFromName(name),
+      countryCode: countryCode,
     ),
   );
 }
@@ -149,16 +151,18 @@ LinkParseResult _parseShadowsocks(String link) {
     return LinkFailed(MissingEndpoint(redactEntry(link)));
   }
 
-  final name = _decodeFragment(fragment) ?? '$host:$port';
+  final (:name, :countryCode) = splitCountryFlag(
+    _decodeFragment(fragment) ?? '',
+  );
 
   return LinkParsed(
     ParsedServer(
       rawLink: link,
       protocol: ServerProtocol.shadowsocks,
-      name: name,
+      name: name.nullIfEmpty ?? '$host:$port',
       host: host,
       port: port,
-      countryCode: countryCodeFromName(name),
+      countryCode: countryCode,
     ),
   );
 }
@@ -195,7 +199,7 @@ LinkParseResult _parseWireguardIni(
     return LinkFailed(MissingEndpoint(redactEntry(rawLink ?? ini)));
   }
 
-  final displayName = name ?? '${config.host}:${config.port}';
+  final (name: displayName, :countryCode) = splitCountryFlag(name ?? '');
 
   return LinkParsed(
     ParsedServer(
@@ -204,10 +208,10 @@ LinkParseResult _parseWireguardIni(
           config.isAmnezia
               ? ServerProtocol.amneziaWg
               : ServerProtocol.wireguard,
-      name: displayName,
+      name: displayName.nullIfEmpty ?? '${config.host}:${config.port}',
       host: config.host,
       port: config.port,
-      countryCode: countryCodeFromName(displayName),
+      countryCode: countryCode,
     ),
   );
 }
@@ -243,25 +247,38 @@ final _standardSpace = RegExp('%20| ');
 
 /// Matches only regional-indicator flags, not country words or two-letter
 /// prefixes, which produce false positives such as "US" inside "RUSSIA".
-String? countryCodeFromName(String name) {
+///
+/// The pair is cut out of the name because the country icon already draws it;
+/// a second flag and every other emoji stay as text.
+({String name, String? countryCode}) splitCountryFlag(String raw) {
   const firstRegionalIndicator = 0x1F1E6;
   const lastRegionalIndicator = 0x1F1FF;
 
-  final runes = name.runes.toList(growable: false);
+  bool isRegionalIndicator(int rune) =>
+      rune >= firstRegionalIndicator && rune <= lastRegionalIndicator;
+
+  final runes = raw.runes.toList(growable: false);
   for (var i = 0; i < runes.length - 1; i++) {
-    final a = runes[i];
-    final b = runes[i + 1];
-    if (a >= firstRegionalIndicator &&
-        a <= lastRegionalIndicator &&
-        b >= firstRegionalIndicator &&
-        b <= lastRegionalIndicator) {
-      return String.fromCharCodes([
-        a - firstRegionalIndicator + 0x61,
-        b - firstRegionalIndicator + 0x61,
-      ]);
+    if (!isRegionalIndicator(runes[i]) || !isRegionalIndicator(runes[i + 1])) {
+      continue;
     }
+
+    final before = String.fromCharCodes(runes.take(i));
+    final after = String.fromCharCodes(runes.skip(i + 2));
+    final head = before.trimRight();
+    final tail = after.trimLeft();
+    final spaced = head.length < before.length || tail.length < after.length;
+
+    return (
+      name: (spaced ? '$head $tail' : '$head$tail').trim(),
+      countryCode: String.fromCharCodes([
+        runes[i] - firstRegionalIndicator + 0x61,
+        runes[i + 1] - firstRegionalIndicator + 0x61,
+      ]),
+    );
   }
-  return null;
+
+  return (name: raw, countryCode: null);
 }
 
 extension on String {

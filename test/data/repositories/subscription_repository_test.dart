@@ -1,0 +1,443 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+
+import '../../support/console.dart';
+import '../../support/results.dart';
+
+const _url = 'https://panel.example.com/sub/token';
+
+void main() {
+  late AppDatabase db;
+  late SubscriptionRepository repository;
+
+  setUp(() {
+    db = AppDatabase.inMemory();
+    repository = SubscriptionRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  Future<int> create([String url = _url]) async =>
+      valueOf(await repository.createSubscription(url)).providerId;
+
+  group('creating one', () {
+    test('adds a subscription group and its row together', () async {
+      final providerId = await create();
+
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.kind, ProviderKind.subscription);
+
+      final subscription = await repository.read(providerId);
+      expect(subscription!.url, _url);
+      expect(subscription.state, SubscriptionState.ok);
+      expect(subscription.lastFetchAt, isNull);
+    });
+
+    test('names the group after the host until a fetch retitles it', () async {
+      final providerId = await create();
+
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.name, 'panel.example.com');
+    });
+
+    test('refuses an address with no host and stores nothing', () async {
+      final result = await repository.createSubscription('not a url');
+
+      expect(failureOf(result), isA<SubscriptionUrlInvalid>());
+      expect(await db.select(db.providers).get(), hasLength(1));
+      expect(await db.select(db.subscriptions).get(), isEmpty);
+    });
+
+    test('the refusal repeats nothing of the address', () async {
+      final failure = failureOf(
+        await repository.createSubscription('token@secret'),
+      );
+
+      expect('$failure', isNot(contains('secret')));
+    });
+
+    test('refuses a scheme the app will not dial', () async {
+      for (final address in const [
+        'ftp://panel.example.com/sub',
+        'ws://panel.example.com/sub',
+        'file://host/share/servers.txt',
+        'javascript://panel.example.com/%0afetch(1)',
+      ]) {
+        expect(
+          failureOf(await repository.createSubscription(address)),
+          isA<UrlSchemeUnsupported>(),
+          reason: '$address was taken',
+        );
+      }
+      expect(await db.select(db.subscriptions).get(), isEmpty);
+    });
+
+    test('refuses a scheme carrying no host at all', () async {
+      for (final address in const [
+        'file:///etc/passwd',
+        'data:text/plain;base64,dmxlc3M6Ly8=',
+        'javascript:fetch("http://evil.example")',
+      ]) {
+        expect(
+          failureOf(await repository.createSubscription(address)),
+          isA<SubscriptionUrlInvalid>(),
+          reason: '$address was taken',
+        );
+      }
+      expect(await db.select(db.subscriptions).get(), isEmpty);
+    });
+
+    test('the scheme refusal repeats nothing of the address', () async {
+      final failure = failureOf(
+        await repository.createSubscription('ftp://user:secret@panel.example'),
+      );
+
+      expect('$failure', isNot(contains('secret')));
+      expect('$failure', isNot(contains('panel.example')));
+    });
+
+    test('takes plain http as well as https', () async {
+      expect(
+        await repository.createSubscription('http://panel.example.com/sub'),
+        isA<Ok<Subscription, RepositoryFailure>>(),
+      );
+    });
+  });
+
+  group('a successful fetch', () {
+    test('records what the response carried', () async {
+      final providerId = await create();
+      final at = DateTime(2026, 8, 5, 12);
+
+      final result = await repository.applySuccess(
+        providerId,
+        at: at,
+        etag: 'W/"abc"',
+        lastModified: 'Wed, 05 Aug 2026 10:00:00 GMT',
+        title: 'Remote',
+        supportUrl: 'https://t.me/support',
+        updateIntervalHours: 12,
+        trafficUp: 10,
+        trafficDown: 20,
+        trafficTotal: 100,
+        expiresAt: DateTime(2026, 9, 1),
+        hideTraffic: true,
+      );
+
+      expect(result, isA<Ok<void, RepositoryFailure>>());
+
+      final row = (await repository.read(providerId))!;
+      expect(row.state, SubscriptionState.ok);
+      expect(row.lastFetchAt, at);
+      expect(row.lastSuccessAt, at);
+      expect(row.etag, 'W/"abc"');
+      expect(row.updateIntervalHours, 12);
+      expect(row.trafficTotal, 100);
+      expect(row.hideTraffic, isTrue);
+    });
+
+    test('retitles the group when a title arrives', () async {
+      final providerId = await create();
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'Remote',
+      );
+
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.name, 'Remote');
+    });
+
+    test('keeps the title the last response gave when none comes', () async {
+      final providerId = await create();
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'Remote',
+      );
+
+      await repository.applySuccess(providerId, at: DateTime(2026, 8, 6));
+
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.name, 'Remote');
+    });
+
+    test('un-sets a header that stopped arriving', () async {
+      final providerId = await create();
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        etag: 'W/"abc"',
+        trafficTotal: 100,
+        expiresAt: DateTime(2026, 9, 1),
+        hideTraffic: true,
+      );
+
+      await repository.applySuccess(providerId, at: DateTime(2026, 8, 6));
+
+      final row = (await repository.read(providerId))!;
+      expect(row.etag, isNull);
+      expect(row.trafficTotal, isNull);
+      expect(row.expiresAt, isNull);
+      expect(row.hideTraffic, isFalse);
+    });
+
+    test('clears the state and the rejection it was in', () async {
+      final providerId = await create();
+      await repository.applyFailure(
+        providerId,
+        at: DateTime(2026, 8, 1),
+        state: SubscriptionState.rejected,
+        rejectedSince: DateTime(2026, 8, 1),
+      );
+
+      await repository.applySuccess(providerId, at: DateTime(2026, 8, 5));
+
+      final row = (await repository.read(providerId))!;
+      expect(row.state, SubscriptionState.ok);
+      expect(row.rejectedSince, isNull);
+    });
+
+    test('names the group it could not find', () async {
+      final failure = failureOf(
+        await repository.applySuccess(4242, at: DateTime(2026, 8, 5)),
+      );
+
+      expect(failure, isA<ProviderMissing>());
+      expect((failure as ProviderMissing).id, 4242);
+    });
+
+    test('truncates a title longer than the column takes', () async {
+      final providerId = await create();
+
+      final result = await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'A' * 200,
+      );
+
+      expect(result, isA<Ok<void, RepositoryFailure>>());
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.name, hasLength(128));
+      expect(provider.name, endsWith('…'));
+    });
+
+    test('strips what a title uses to reorder the words beside it', () async {
+      final providerId = await create();
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'Free\u202eVPN\nfor\u0000all',
+      );
+
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.name, 'FreeVPN for all');
+    });
+
+    test('keeps ignoring a title that is blank once clamped', () async {
+      final providerId = await create();
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'Remote',
+      );
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 6),
+        title: '\u202a \u0007 ',
+      );
+
+      final provider =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(providerId))).getSingle();
+      expect(provider.name, 'Remote');
+    });
+
+    test('stores a link it would not open as nothing', () async {
+      final providerId = await create();
+
+      final result = await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        supportUrl: 'javascript:fetch("http://evil.example")',
+        webPageUrl: 'not a url',
+      );
+
+      expect(result, isA<Ok<void, RepositoryFailure>>());
+      final row = (await repository.read(providerId))!;
+      expect(row.supportUrl, isNull);
+      expect(row.webPageUrl, isNull);
+    });
+
+    test('keeps the links it would open', () async {
+      final providerId = await create();
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        supportUrl: ' https://t.me/support ',
+        webPageUrl: 'http://panel.example.com',
+      );
+
+      final row = (await repository.read(providerId))!;
+      expect(row.supportUrl, 'https://t.me/support');
+      expect(row.webPageUrl, 'http://panel.example.com');
+    });
+  });
+
+  group('a failed fetch', () {
+    test('records the state and when it was tried', () async {
+      final providerId = await create();
+      final at = DateTime(2026, 8, 5);
+
+      await repository.applyFailure(
+        providerId,
+        at: at,
+        state: SubscriptionState.transient,
+      );
+
+      final row = (await repository.read(providerId))!;
+      expect(row.state, SubscriptionState.transient);
+      expect(row.lastFetchAt, at);
+      expect(row.lastSuccessAt, isNull);
+      expect(row.rejectedSince, isNull);
+    });
+
+    test('leaves the mark the first rejection made', () async {
+      final providerId = await create();
+      final first = DateTime(2026, 8, 1);
+      await repository.applyFailure(
+        providerId,
+        at: first,
+        state: SubscriptionState.rejected,
+        rejectedSince: first,
+      );
+
+      await repository.applyFailure(
+        providerId,
+        at: DateTime(2026, 8, 3),
+        state: SubscriptionState.rejected,
+        rejectedSince: DateTime(2026, 8, 3),
+      );
+
+      expect((await repository.read(providerId))!.rejectedSince, first);
+    });
+
+    test('reports the group it could not find', () async {
+      final failure = failureOf(
+        await repository.applyFailure(
+          4242,
+          at: DateTime(2026, 8, 5),
+          state: SubscriptionState.ended,
+        ),
+      );
+
+      expect(failure, isA<ProviderMissing>());
+    });
+  });
+
+  group('watching', () {
+    test('starts empty rather than never answering', () async {
+      expect(await repository.watchAll().first, isEmpty);
+    });
+
+    test('lists pinned groups first, then by sort index', () async {
+      final first = await create('https://a.example.com/sub');
+      final second = await create('https://b.example.com/sub');
+      final third = await create('https://c.example.com/sub');
+
+      await (db.update(db.providers)..where(
+        (p) => p.id.equals(third),
+      )).write(const ProvidersCompanion(pinned: Value(true)));
+      await (db.update(db.providers)..where(
+        (p) => p.id.equals(second),
+      )).write(const ProvidersCompanion(sortIndex: Value(-1)));
+
+      final rows = await repository.watchAll().first;
+
+      expect(rows.map((r) => r.providerId), [third, second, first]);
+      expect(rows.first.providerName, 'c.example.com');
+    });
+
+    test('a fetch reaches an open watcher', () async {
+      final providerId = await create();
+      final seen = <SubscriptionState>[];
+      final subscription = repository.watchAll().listen(
+        (rows) => seen.add(rows.single.state),
+      );
+      addTearDown(subscription.cancel);
+
+      await pumpEventQueue();
+      await repository.applyFailure(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        state: SubscriptionState.paymentRequired,
+      );
+      await pumpEventQueue();
+
+      expect(seen, [SubscriptionState.ok, SubscriptionState.paymentRequired]);
+    });
+  });
+
+  group('the address the fetcher dials', () {
+    test('is asked for one group at a time rather than watched', () async {
+      final providerId = await create();
+
+      expect(await repository.subscriptionUrl(providerId), _url);
+    });
+
+    test('never reaches a row the watcher hands out', () async {
+      final providerId = await create();
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        title: 'Remote',
+        trafficTotal: 100,
+        supportUrl: 'https://t.me/support',
+        expiresAt: DateTime(2026, 9, 1),
+      );
+
+      final row = (await repository.watchAll().first).single;
+
+      expect(row.providerName, 'Remote');
+      expect(row.trafficTotal, 100);
+      expect(row.supportUrl, 'https://t.me/support');
+      expect(row.expiresAt, DateTime(2026, 9, 1));
+      expect(row.state, SubscriptionState.ok);
+      expect(row.lastSuccessAt, DateTime(2026, 8, 5));
+    });
+  });
+
+  group('a store that refuses a write', () {
+    silenceDebugPrint();
+
+    setUp(() => db.customStatement('DROP TABLE subscriptions'));
+
+    test('the failure names the store rather than the statement', () async {
+      final failure = failureOf(await repository.createSubscription(_url));
+
+      expect(failure, isA<StoreUnavailable>());
+      expect('$failure', isNot(contains(_url)));
+    });
+  });
+}

@@ -1,12 +1,16 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+
+import '../../support/console.dart';
+import '../../support/results.dart';
 
 void main() {
   late AppDatabase db;
@@ -142,16 +146,126 @@ void main() {
     });
   });
 
-  group('a store that refuses a write', () {
-    late DebugPrintCallback restore;
+  group('routing preferences', () {
+    test('start on the defaults the design draws', () async {
+      final preferences = await repository.watch().first;
 
-    setUp(() async {
-      restore = debugPrint;
-      debugPrint = (message, {wrapWidth}) {};
-      await db.customStatement('DROP TABLE app_settings');
+      expect(preferences.catchAll, CatchAll.proxyAll);
+      expect(preferences.overrideProviderRules, isFalse);
+      expect(preferences.shareHwid, isTrue);
+      expect(preferences.disableIpv6, isFalse);
+      expect(preferences.disableUdp, isFalse);
     });
 
-    tearDown(() => debugPrint = restore);
+    test('each one round-trips', () async {
+      await repository.setCatchAll(CatchAll.directAll);
+      await repository.setOverrideProviderRules(true);
+      await repository.setShareHwid(false);
+      await repository.setDisableIpv6(true);
+      await repository.setDisableUdp(true);
+
+      final preferences = await repository.watch().first;
+
+      expect(preferences.catchAll, CatchAll.directAll);
+      expect(preferences.overrideProviderRules, isTrue);
+      expect(preferences.shareHwid, isFalse);
+      expect(preferences.disableIpv6, isTrue);
+      expect(preferences.disableUdp, isTrue);
+    });
+  });
+
+  group('hwid', () {
+    final v4 = RegExp(
+      r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+    );
+
+    test('is not minted before it is asked for', () async {
+      expect((await db.select(db.appSettings).getSingle()).hwid, isNull);
+    });
+
+    test('is a version 4 uuid', () async {
+      expect(await repository.hwid(), matches(v4));
+    });
+
+    test('minting never repeats itself and always answers the format', () {
+      final minted = {for (var i = 0; i < 500; i++) mintHwid()};
+
+      expect(minted, hasLength(500));
+      expect(minted.every(v4.hasMatch), isTrue);
+    });
+
+    test('the second call answers with the first value', () async {
+      final first = await repository.hwid();
+
+      expect(await repository.hwid(), first);
+    });
+
+    test('two callers racing on the first launch agree', () async {
+      final minted = await Future.wait([repository.hwid(), repository.hwid()]);
+
+      expect(minted.first, minted.last);
+      expect((await db.select(db.appSettings).getSingle()).hwid, minted.first);
+    });
+
+    test('a later launch reads the stored value rather than minting', () async {
+      final first = await repository.hwid();
+
+      expect(await SettingsRepository(db).hwid(), first);
+    });
+
+    test('rotating hands back a value nothing has met', () async {
+      final first = await repository.hwid();
+
+      final rotated = valueOf(await repository.regenerateHwid());
+
+      expect(rotated, matches(v4));
+      expect(rotated, isNot(first));
+      expect((await db.select(db.appSettings).getSingle()).hwid, rotated);
+      expect(await repository.hwid(), rotated);
+    });
+
+    test('rotating on a first launch mints rather than reading', () async {
+      final rotated = valueOf(await repository.regenerateHwid());
+
+      expect(rotated, matches(v4));
+      expect(await repository.hwid(), rotated);
+    });
+  });
+
+  group('a store that refuses the mint', () {
+    silenceDebugPrint();
+
+    setUp(
+      () => db.customStatement(
+        'CREATE TRIGGER refuse_hwid BEFORE UPDATE OF hwid ON app_settings '
+        "BEGIN SELECT RAISE(ABORT, 'no'); END",
+      ),
+    );
+
+    test('says the write was refused rather than the read', () async {
+      await expectLater(repository.hwid(), throwsA(isA<StoreUnwritable>()));
+
+      final failure = failureOf(await repository.regenerateHwid());
+      expect(failure, isA<StoreUnavailable>());
+      expect((failure as StoreUnavailable).failure, isA<StoreUnwritable>());
+    });
+
+    test('leaves a stored identifier readable', () async {
+      await db.customStatement('DROP TRIGGER refuse_hwid');
+      final first = await repository.hwid();
+      await db.customStatement(
+        'CREATE TRIGGER refuse_hwid BEFORE UPDATE OF hwid ON app_settings '
+        "BEGIN SELECT RAISE(ABORT, 'no'); END",
+      );
+
+      expect(await repository.hwid(), first);
+    });
+  });
+
+  group('a store that refuses a write', () {
+    silenceDebugPrint();
+
+    setUp(() => db.customStatement('DROP TABLE app_settings'));
 
     test('every setter comes back with a typed failure', () async {
       expect(
@@ -173,11 +287,16 @@ void main() {
     });
 
     test('the failure names the store rather than the statement', () async {
-      final result = await repository.setThemeMode(AppThemeMode.light);
-      final failure = (result as Err<void, RepositoryFailure>).failure;
+      final failure = failureOf(
+        await repository.setThemeMode(AppThemeMode.light),
+      );
 
       expect(failure, isA<StoreUnavailable>());
       expect('$failure', isNot(contains('app_settings')));
+    });
+
+    test('a read of the identifier raises rather than answering', () async {
+      await expectLater(repository.hwid(), throwsA(isA<StoreUnreadable>()));
     });
   });
 }

@@ -101,6 +101,23 @@
     "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr",
     "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe"
   },
+  "subscription": {
+    "urlInvalid": "Das ist keine Abo-Adresse"
+  },
+  "url": {
+    "schemeUnsupported": "Nur http- und https-Adressen werden unterstützt"
+  },
+  "geo": {
+    "sourceMissing": "Diese Geo-Datenbank existiert nicht mehr"
+  },
+  "routingRules": {
+    "groupMissing": "Diese Regelgruppe existiert nicht mehr",
+    "groupManaged": "Regeln aus „$name“ werden bei jeder Aktualisierung ersetzt",
+    "ruleMissing": "Diese Regel existiert nicht mehr",
+    "valueEmpty": "Der Wert darf nicht leer sein",
+    "appCannotReject": "Eine App-Regel kann den Verkehr leiten, aber nicht blockieren",
+    "entryInvalid": "„$value“ ist keine Regel, die diese App anwenden kann"
+  },
   "balancer": {
     "title": "Balancer-Strategie",
     "default": "Standard",

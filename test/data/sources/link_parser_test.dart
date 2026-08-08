@@ -39,7 +39,7 @@ void main() {
       expect(server.host, 'mirror-static.example.com');
       expect(server.port, 443);
       expect(server.transport, 'tcp');
-      expect(server.name, '🇳🇱 server-b');
+      expect(server.name, 'server-b');
       expect(server.countryCode, 'nl');
       expect(server.badgeLabel, 'vless • tcp');
       expect(server.rawLink, _vlessReality);
@@ -148,7 +148,7 @@ void main() {
       expect(server.protocol, ServerProtocol.amneziaWg);
       expect(server.host, 'awg.example.com');
       expect(server.port, 51820);
-      expect(server.name, '🇳🇱 Amsterdam');
+      expect(server.name, 'Amsterdam');
       expect(server.countryCode, 'nl');
       expect(server.rawLink, link);
     });
@@ -171,7 +171,7 @@ void main() {
         '+%7C+gobzugog',
       );
 
-      expect(server.name, '🇵🇱 | Польша | gobzugog');
+      expect(server.name, '| Польша | gobzugog');
       expect(server.countryCode, 'pl');
     });
 
@@ -198,6 +198,67 @@ void main() {
       final payload = base64Url.encode(utf8.encode(ini)).replaceAll('=', '');
 
       expect(_parse('awg://$payload#Frankfurt+1').name, 'Frankfurt 1');
+    });
+  });
+
+  group('country flags', () {
+    test('closes the gap the flag leaves mid-name', () {
+      final server = _parse('vless://uuid@example.com:443#US 🇺🇸 Node');
+
+      expect(server.name, 'US Node');
+      expect(server.countryCode, 'us');
+    });
+
+    test('falls back to host:port when the name was only a flag', () {
+      final server = _parse('vless://uuid@example.com:443#🇳🇱');
+
+      expect(server.name, 'example.com:443');
+      expect(server.countryCode, 'nl');
+    });
+
+    test('keeps a second flag as text', () {
+      final server = _parse('vless://uuid@example.com:443#🇳🇱 Mirror 🇩🇪');
+
+      expect(server.name, 'Mirror 🇩🇪');
+      expect(server.countryCode, 'nl');
+    });
+
+    test('leaves a name without a flag alone', () {
+      final server = _parse('vless://uuid@example.com:443#RUSSIA  node');
+
+      expect(server.name, 'RUSSIA  node');
+      expect(server.countryCode, isNull);
+    });
+
+    test('reads a percent-encoded flag exactly like a literal one', () {
+      final encoded = _parse(
+        'vless://uuid@example.com:443#%F0%9F%87%B3%F0%9F%87%B1%20Amsterdam',
+      );
+      final literal = _parse('vless://uuid@example.com:443#🇳🇱 Amsterdam');
+
+      expect(encoded.name, 'Amsterdam');
+      expect(encoded.countryCode, 'nl');
+      expect(literal.name, encoded.name);
+      expect(literal.countryCode, encoded.countryCode);
+    });
+
+    test('strips the flag from a shadowsocks name', () {
+      final server = _parse(
+        'ss://aes-256-gcm:hunter2@ss.example.com:8388#🇯🇵 Tokyo',
+      );
+
+      expect(server.name, 'Tokyo');
+      expect(server.countryCode, 'jp');
+    });
+
+    test('falls back to the wireguard endpoint for a flag-only name', () {
+      final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
+      final payload = base64Url.encode(utf8.encode(ini)).replaceAll('=', '');
+
+      final server = _parse('awg://$payload#🇩🇪');
+
+      expect(server.name, 'awg.example.com:51820');
+      expect(server.countryCode, 'de');
     });
   });
 

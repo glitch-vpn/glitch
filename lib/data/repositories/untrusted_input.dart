@@ -1,0 +1,42 @@
+/// The only schemes the app dials or opens on its own. A subscription is free
+/// to deliver `file:` or `data:`, and every other check here takes them.
+bool isFetchableUrl(String value) {
+  final url = Uri.tryParse(value.trim());
+  return url != null &&
+      (url.scheme == 'http' || url.scheme == 'https') &&
+      url.host.isNotEmpty;
+}
+
+/// Text the app did not write, made safe to draw beside text it did: the bidi
+/// overrides reorder the words around whatever they land in, and the control
+/// characters break a single-line box into several.
+///
+/// [maximum] counts code units rather than characters, because that is what
+/// sqlite's own length check counts.
+String clampedForDisplay(String value, {required int maximum}) {
+  final buffer = StringBuffer();
+  for (final unit in value.codeUnits) {
+    if (_isBidiOverride(unit)) continue;
+    buffer.writeCharCode(_isControl(unit) ? _space : unit);
+  }
+
+  final line = buffer.toString().replaceAll(_whitespaceRun, ' ').trim();
+  if (line.length <= maximum) return line;
+
+  // A cut between the halves of a surrogate pair leaves behind a code unit that
+  // is not a character.
+  final end = maximum - 1;
+  final kept = _isHighSurrogate(line.codeUnitAt(end - 1)) ? end - 1 : end;
+  return '${line.substring(0, kept)}…';
+}
+
+const _space = 0x20;
+
+bool _isControl(int unit) => unit <= 0x1f || (unit >= 0x7f && unit <= 0x9f);
+
+bool _isBidiOverride(int unit) =>
+    (unit >= 0x202a && unit <= 0x202e) || (unit >= 0x2066 && unit <= 0x2069);
+
+bool _isHighSurrogate(int unit) => unit >= 0xd800 && unit <= 0xdbff;
+
+final _whitespaceRun = RegExp(r'\s+');

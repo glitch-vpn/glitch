@@ -1,10 +1,11 @@
-import 'dart:async';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
 import '../../core/theme/theme_variant.dart';
 import '../db/app_database.dart';
+import '../db/tables.dart';
 import '../vpn/engine_support.dart';
 import 'repository_failure.dart';
 import 'server_selection.dart';
@@ -16,6 +17,11 @@ class AppPreferences {
     required this.lightPalette,
     required this.interfaceScale,
     required this.engineMode,
+    required this.catchAll,
+    required this.overrideProviderRules,
+    required this.shareHwid,
+    required this.disableIpv6,
+    required this.disableUdp,
     this.localeCode,
     this.selection,
   });
@@ -24,6 +30,11 @@ class AppPreferences {
   final LightPalette lightPalette;
   final double interfaceScale;
   final EngineMode engineMode;
+  final CatchAll catchAll;
+  final bool overrideProviderRules;
+  final bool shareHwid;
+  final bool disableIpv6;
+  final bool disableUdp;
   final String? localeCode;
   final ServerSelection? selection;
 
@@ -38,28 +49,11 @@ class SettingsRepository {
 
   final AppDatabase _db;
 
-  Stream<AppPreferences> watch() => _row()
-      .watchSingle()
-      .map(_preferences)
-      .transform(
-        StreamTransformer<AppPreferences, AppPreferences>.fromHandlers(
-          handleError:
-              (error, stackTrace, sink) => sink.addError(
-                reportReadFailure(error, stackTrace),
-                stackTrace,
-              ),
-        ),
-      );
+  Stream<AppPreferences> watch() =>
+      _row().watchSingle().map(_preferences).reportingReadFailures();
 
-  /// The stream form of this row reports a failure by erroring, and this is the
-  /// same row, so it raises the typed failure rather than returning it.
-  Future<ServerSelection?> readSelection() async {
-    try {
-      return _selection(await _row().getSingle());
-    } on Object catch (error, stackTrace) {
-      throw reportReadFailure(error, stackTrace);
-    }
-  }
+  Future<ServerSelection?> readSelection() =>
+      guardedRead(() async => _selection(await _row().getSingle()));
 
   Future<Result<void, RepositoryFailure>> setSelection(
     ServerSelection? selection,
@@ -90,6 +84,59 @@ class SettingsRepository {
         ),
       );
 
+  Future<Result<void, RepositoryFailure>> setCatchAll(CatchAll catchAll) =>
+      _write(AppSettingsCompanion(catchAll: Value(catchAll)));
+
+  Future<Result<void, RepositoryFailure>> setOverrideProviderRules(
+    bool override,
+  ) => _write(AppSettingsCompanion(overrideProviderRules: Value(override)));
+
+  Future<Result<void, RepositoryFailure>> setShareHwid(bool share) =>
+      _write(AppSettingsCompanion(shareHwid: Value(share)));
+
+  Future<Result<void, RepositoryFailure>> setDisableIpv6(bool disable) =>
+      _write(AppSettingsCompanion(disableIpv6: Value(disable)));
+
+  Future<Result<void, RepositoryFailure>> setDisableUdp(bool disable) =>
+      _write(AppSettingsCompanion(disableUdp: Value(disable)));
+
+  /// Raises rather than answering with a [Result]: the identifier is always
+  /// there to be read, and minting it is what the first read does with a column
+  /// still null.
+  ///
+  /// Reading, minting and storing share a transaction: two first callers would
+  /// otherwise each mint an identifier and one of them would walk away with a
+  /// value the row does not hold.
+  Future<String> hwid() => guardedRead(
+    () => _db.transaction(() async {
+      final stored = (await _row().getSingle()).hwid;
+      return stored ?? await _storeMintedHwid();
+    }),
+  );
+
+  /// The rotation the settings screen offers: a panel that binds a session to
+  /// the identifier sees the next one start from a value nothing has met.
+  /// Raises for the same reason [hwid] does.
+  /// Unlike [hwid], this is a mutation the user asks for by name, so a refusal
+  /// comes back as a value the caller can show rather than as a raise.
+  Future<Result<String, RepositoryFailure>> regenerateHwid() => guardedWrite(
+    () async => Ok(await _db.transaction(_storeMintedHwid)),
+  );
+
+  /// The write is caught on its own so a store that refuses it is reported as
+  /// a refused write, which is what it was.
+  Future<String> _storeMintedHwid() async {
+    final minted = mintHwid();
+    try {
+      await (_db.update(_db.appSettings)..where(
+        (s) => s.id.equals(settingsRowId),
+      )).write(AppSettingsCompanion(hwid: Value(minted)));
+    } on Object catch (error, stackTrace) {
+      throw reportWriteFailure(error, stackTrace);
+    }
+    return minted;
+  }
+
   SimpleSelectStatement<$AppSettingsTable, Settings> _row() =>
       _db.select(_db.appSettings)..where((s) => s.id.equals(settingsRowId));
 
@@ -98,6 +145,11 @@ class SettingsRepository {
     lightPalette: row.lightPalette,
     interfaceScale: row.interfaceScale,
     engineMode: row.engineMode,
+    catchAll: row.catchAll,
+    overrideProviderRules: row.overrideProviderRules,
+    shareHwid: row.shareHwid,
+    disableIpv6: row.disableIpv6,
+    disableUdp: row.disableUdp,
     localeCode: row.localeCode,
     selection: _selection(row),
   );
@@ -108,15 +160,23 @@ class SettingsRepository {
     _ => null,
   };
 
-  Future<Result<void, RepositoryFailure>> _write(
-    AppSettingsCompanion values,
-  ) async {
-    try {
-      await (_db.update(_db.appSettings)
-        ..where((s) => s.id.equals(settingsRowId))).write(values);
-      return const Ok(null);
-    } on Object catch (error, stackTrace) {
-      return Err(StoreUnavailable(reportWriteFailure(error, stackTrace)));
-    }
-  }
+  Future<Result<void, RepositoryFailure>> _write(AppSettingsCompanion values) =>
+      guardedWrite(() async {
+        await (_db.update(_db.appSettings)
+          ..where((s) => s.id.equals(settingsRowId))).write(values);
+        return const Ok(null);
+      });
+}
+
+/// A UUID v4 is sixteen random bytes with the version and the variant written
+/// over six of their bits, which is the whole of the format.
+String mintHwid() {
+  final random = Random.secure();
+  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }

@@ -1,7 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/database_key.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
+
+import '../../support/console.dart';
 
 const _path = r'C:\Users\someone\AppData\Roaming\app.glitch.vpn\glitch.db';
 const _keyFragment = 'aG9sZHRoaXNrZXk9PQ';
@@ -16,16 +17,7 @@ class _NoisyError implements Exception {
 }
 
 void main() {
-  late List<String> printed;
-  late DebugPrintCallback restore;
-
-  setUp(() {
-    printed = <String>[];
-    restore = debugPrint;
-    debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
-  });
-
-  tearDown(() => debugPrint = restore);
+  final printed = silenceDebugPrint();
 
   group('a store that will not read', () {
     test('names the keychain when the database key never arrived', () {

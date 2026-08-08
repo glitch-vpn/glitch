@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
@@ -11,6 +12,7 @@ import 'schema/schema.dart';
 import 'schema/schema_v1.dart';
 import 'schema/schema_v2.dart';
 import 'schema/schema_v3.dart';
+import 'schema/schema_v4.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
 const _otherLink = 'vless://uuid@b.example.com:443#Two';
@@ -184,5 +186,81 @@ void main() {
         throwsA(isA<SqliteException>()),
       );
     });
+  });
+
+  group('v4 rows survive the schema that adds subscriptions and rules', () {
+    late AppDatabase db;
+
+    setUp(() async {
+      final schema = await verifier.schemaAt(4);
+      final old = DatabaseAtV4(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO providers (id, name, kind) VALUES (1, ?, ?)',
+        ['Remote', ProviderKind.subscription.name],
+      );
+      await old.customStatement(
+        'INSERT INTO servers (id, provider_id, raw_link, protocol, name, host, '
+        'port, added_at) VALUES (7, 1, ?, ?, ?, ?, 443, 0)',
+        [_link, ServerProtocol.vless.name, 'One', 'a.example.com'],
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings (id, theme_mode, engine_mode, '
+        'selected_server_id) VALUES (0, ?, ?, 7)',
+        [AppThemeMode.light.name, EngineMode.mihomo.name],
+      );
+      await old.close();
+
+      db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+    });
+
+    test('the server keeps its row and is not marked for removal', () async {
+      final server = await db.select(db.servers).getSingle();
+
+      expect(server.id, 7);
+      expect(server.providerId, 1);
+      expect(server.rawLink, _link);
+      expect(server.pendingRemoval, isFalse);
+    });
+
+    test('settings keep their values and gain the new defaults', () async {
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.themeMode, AppThemeMode.light);
+      expect(settings.engineMode, EngineMode.mihomo);
+      expect(settings.selectedServerId, 7);
+      expect(settings.catchAll, CatchAll.proxyAll);
+      expect(settings.overrideProviderRules, isFalse);
+      expect(settings.shareHwid, isTrue);
+      expect(settings.hwid, isNull);
+      expect(settings.disableIpv6, isFalse);
+      expect(settings.disableUdp, isFalse);
+    });
+
+    test(
+      'the user rule group arrives once with the default geo urls',
+      () async {
+        final groups = await db.select(db.ruleGroups).get();
+
+        expect(groups, hasLength(1));
+        expect(groups.single.providerId, isNull);
+        expect(groups.single.name, isNull);
+        expect(groups.single.enabled, isTrue);
+        expect(groups.single.geoipUrl, defaultGeoipUrl);
+        expect(groups.single.geositeUrl, defaultGeositeUrl);
+      },
+    );
+  });
+
+  test('a database created from scratch seeds the same one group', () async {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+
+    final groups = await db.select(db.ruleGroups).get();
+
+    expect(groups, hasLength(1));
+    expect(groups.single.providerId, isNull);
+    expect(groups.single.geoipUrl, defaultGeoipUrl);
+    expect(groups.single.geositeUrl, defaultGeositeUrl);
   });
 }

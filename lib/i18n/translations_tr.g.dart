@@ -48,6 +48,10 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$configImport$tr configImport = _Translations$configImport$tr._(_root);
 	@override late final _Translations$storeFailure$tr storeFailure = _Translations$storeFailure$tr._(_root);
 	@override late final _Translations$providerGroup$tr providerGroup = _Translations$providerGroup$tr._(_root);
+	@override late final _Translations$subscription$tr subscription = _Translations$subscription$tr._(_root);
+	@override late final _Translations$url$tr url = _Translations$url$tr._(_root);
+	@override late final _Translations$geo$tr geo = _Translations$geo$tr._(_root);
+	@override late final _Translations$routingRules$tr routingRules = _Translations$routingRules$tr._(_root);
 	@override late final _Translations$balancer$tr balancer = _Translations$balancer$tr._(_root);
 }
 
@@ -194,6 +198,51 @@ class _Translations$providerGroup$tr extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin';
 	@override String serverGroupMissing({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok';
 	@override String serverAlreadyInGroup({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var';
+}
+
+// Path: subscription
+class _Translations$subscription$tr extends Translations$subscription$en {
+	_Translations$subscription$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get urlInvalid => 'Bu bir abonelik adresi değil';
+}
+
+// Path: url
+class _Translations$url$tr extends Translations$url$en {
+	_Translations$url$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get schemeUnsupported => 'Yalnızca http ve https adresleri desteklenir';
+}
+
+// Path: geo
+class _Translations$geo$tr extends Translations$geo$en {
+	_Translations$geo$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sourceMissing => 'Bu geo veritabanı artık yok';
+}
+
+// Path: routingRules
+class _Translations$routingRules$tr extends Translations$routingRules$en {
+	_Translations$routingRules$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get groupMissing => 'Bu kural grubu artık yok';
+	@override String groupManaged({required Object name}) => '"${name}" kuralları her güncellemede değiştirilir';
+	@override String get ruleMissing => 'Bu kural artık yok';
+	@override String get valueEmpty => 'Değer boş olamaz';
+	@override String get appCannotReject => 'Uygulama kuralı trafiği yönlendirir, engelleyemez';
+	@override String entryInvalid({required Object value}) => '"${value}" bu uygulamanın uygulayabileceği bir kural değil';
 }
 
 // Path: balancer
@@ -346,6 +395,15 @@ extension on TranslationsTr {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var',
+			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
+			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
+			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
+			'routingRules.groupMissing' => 'Bu kural grubu artık yok',
+			'routingRules.groupManaged' => ({required Object name}) => '"${name}" kuralları her güncellemede değiştirilir',
+			'routingRules.ruleMissing' => 'Bu kural artık yok',
+			'routingRules.valueEmpty' => 'Değer boş olamaz',
+			'routingRules.appCannotReject' => 'Uygulama kuralı trafiği yönlendirir, engelleyemez',
+			'routingRules.entryInvalid' => ({required Object value}) => '"${value}" bu uygulamanın uygulayabileceği bir kural değil',
 			'balancer.title' => 'Dengeleyici stratejisi',
 			'balancer.kDefault' => 'Varsayılan',
 			'balancer.leastping' => 'En düşük gecikme',

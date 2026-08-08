@@ -5,7 +5,10 @@ import '../core/theme/theme_variant.dart';
 import 'db/app_database.dart';
 import 'repositories/active_connection.dart';
 import 'repositories/config_repository.dart';
+import 'repositories/geo_repository.dart';
+import 'repositories/rule_repository.dart';
 import 'repositories/settings_repository.dart';
+import 'repositories/subscription_repository.dart';
 import 'vpn/vpn_service.dart';
 
 part 'data_providers.g.dart';
@@ -42,6 +45,18 @@ ConfigRepository configRepository(Ref ref) => ConfigRepository(
 @Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) =>
     SettingsRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+SubscriptionRepository subscriptionRepository(Ref ref) =>
+    SubscriptionRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+RuleRepository ruleRepository(Ref ref) =>
+    RuleRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+GeoRepository geoRepository(Ref ref) =>
+    GeoRepository(ref.watch(appDatabaseProvider));
 
 @riverpod
 Stream<List<ProviderWithServers>> configGroups(Ref ref) =>

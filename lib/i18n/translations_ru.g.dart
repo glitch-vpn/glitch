@@ -48,6 +48,10 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$configImport$ru configImport = _Translations$configImport$ru._(_root);
 	@override late final _Translations$storeFailure$ru storeFailure = _Translations$storeFailure$ru._(_root);
 	@override late final _Translations$providerGroup$ru providerGroup = _Translations$providerGroup$ru._(_root);
+	@override late final _Translations$subscription$ru subscription = _Translations$subscription$ru._(_root);
+	@override late final _Translations$url$ru url = _Translations$url$ru._(_root);
+	@override late final _Translations$geo$ru geo = _Translations$geo$ru._(_root);
+	@override late final _Translations$routingRules$ru routingRules = _Translations$routingRules$ru._(_root);
 	@override late final _Translations$balancer$ru balancer = _Translations$balancer$ru._(_root);
 }
 
@@ -194,6 +198,51 @@ class _Translations$providerGroup$ru extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу';
 	@override String serverGroupMissing({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет';
 	@override String serverAlreadyInGroup({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе';
+}
+
+// Path: subscription
+class _Translations$subscription$ru extends Translations$subscription$en {
+	_Translations$subscription$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get urlInvalid => 'Это не адрес подписки';
+}
+
+// Path: url
+class _Translations$url$ru extends Translations$url$en {
+	_Translations$url$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get schemeUnsupported => 'Поддерживаются только адреса http и https';
+}
+
+// Path: geo
+class _Translations$geo$ru extends Translations$geo$en {
+	_Translations$geo$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get sourceMissing => 'Этой базы geo больше нет';
+}
+
+// Path: routingRules
+class _Translations$routingRules$ru extends Translations$routingRules$en {
+	_Translations$routingRules$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get groupMissing => 'Этой группы правил больше нет';
+	@override String groupManaged({required Object name}) => 'Правила из «${name}» заменяются при каждом обновлении';
+	@override String get ruleMissing => 'Этого правила больше нет';
+	@override String get valueEmpty => 'Значение не может быть пустым';
+	@override String get appCannotReject => 'Правило для приложения направляет трафик, но не блокирует его';
+	@override String entryInvalid({required Object value}) => '«${value}» — правило, которое приложение не может применить';
 }
 
 // Path: balancer
@@ -349,6 +398,15 @@ extension on TranslationsRu {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе',
+			'subscription.urlInvalid' => 'Это не адрес подписки',
+			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
+			'geo.sourceMissing' => 'Этой базы geo больше нет',
+			'routingRules.groupMissing' => 'Этой группы правил больше нет',
+			'routingRules.groupManaged' => ({required Object name}) => 'Правила из «${name}» заменяются при каждом обновлении',
+			'routingRules.ruleMissing' => 'Этого правила больше нет',
+			'routingRules.valueEmpty' => 'Значение не может быть пустым',
+			'routingRules.appCannotReject' => 'Правило для приложения направляет трафик, но не блокирует его',
+			'routingRules.entryInvalid' => ({required Object value}) => '«${value}» — правило, которое приложение не может применить',
 			'balancer.title' => 'Стратегия балансера',
 			'balancer.kDefault' => 'По умолчанию',
 			'balancer.leastping' => 'Мин. задержка',

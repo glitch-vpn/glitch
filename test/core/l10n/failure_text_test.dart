@@ -32,6 +32,28 @@ const _storeFailures = <StoreFailure>[
   StoreUnwritable(),
 ];
 
+final _repositoryFailures = <RepositoryFailure>[
+  const ProviderIsPermanent('Remote'),
+  const ProviderNameEmpty(),
+  const ProviderMissing(1),
+  const ServerNameEmpty(),
+  const ServerMissing(1),
+  const ServerIsManaged('Remote'),
+  const ServerIsConnected('Tokyo'),
+  const ProviderIsConnected('Remote'),
+  const ServerGroupMissing('Tokyo'),
+  const ServerAlreadyInGroup('Tokyo'),
+  const SubscriptionUrlInvalid(),
+  const UrlSchemeUnsupported(),
+  const GeoSourceMissing(1),
+  const RuleGroupMissing(1),
+  const RuleGroupIsManaged('Remote'),
+  const RuleMissing(1),
+  const RuleValueEmpty(),
+  const AppRuleCannotReject(),
+  RuleEntryInvalid('org.example.browser'),
+];
+
 void main() {
   test('every connect failure has a message in every locale', () async {
     for (final locale in AppLocale.values) {
@@ -176,6 +198,63 @@ void main() {
       expect(
         const ExternalAddressReported('203.0.113.7').localized(translations),
         '203.0.113.7',
+      );
+    }
+  });
+
+  test('every repository failure has a message in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      for (final failure in _repositoryFailures) {
+        expect(
+          failure.localized(translations).trim(),
+          isNotEmpty,
+          reason:
+              '${failure.runtimeType} says nothing in ${locale.languageCode}',
+        );
+      }
+    }
+  });
+
+  test('a refused rule names the entry it refused, in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final entry = RuleEntryInvalid(
+        'org.example.browser',
+      ).localized(translations);
+      final group = const RuleGroupIsManaged('Remote').localized(translations);
+
+      expect(
+        entry,
+        contains('org.example.browser'),
+        reason: '${locale.languageCode} drops the entry',
+      );
+      expect(
+        group,
+        contains('Remote'),
+        reason: '${locale.languageCode} drops the group name',
+      );
+    }
+  });
+
+  test('no two rule refusals read the same', () async {
+    final refusals = <RepositoryFailure>[
+      const RuleGroupMissing(1),
+      const RuleGroupIsManaged('Remote'),
+      const RuleMissing(1),
+      const RuleValueEmpty(),
+      const AppRuleCannotReject(),
+      RuleEntryInvalid('org.example.browser'),
+    ];
+
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final messages = refusals.map((f) => f.localized(translations)).toSet();
+
+      expect(
+        messages,
+        hasLength(refusals.length),
+        reason: '${locale.languageCode} reuses a message across variants',
       );
     }
   });

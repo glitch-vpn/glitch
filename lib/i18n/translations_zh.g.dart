@@ -48,6 +48,10 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$configImport$zh configImport = _Translations$configImport$zh._(_root);
 	@override late final _Translations$storeFailure$zh storeFailure = _Translations$storeFailure$zh._(_root);
 	@override late final _Translations$providerGroup$zh providerGroup = _Translations$providerGroup$zh._(_root);
+	@override late final _Translations$subscription$zh subscription = _Translations$subscription$zh._(_root);
+	@override late final _Translations$url$zh url = _Translations$url$zh._(_root);
+	@override late final _Translations$geo$zh geo = _Translations$geo$zh._(_root);
+	@override late final _Translations$routingRules$zh routingRules = _Translations$routingRules$zh._(_root);
 	@override late final _Translations$balancer$zh balancer = _Translations$balancer$zh._(_root);
 }
 
@@ -194,6 +198,51 @@ class _Translations$providerGroup$zh extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组';
 	@override String serverGroupMissing({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在';
 	@override String serverAlreadyInGroup({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中';
+}
+
+// Path: subscription
+class _Translations$subscription$zh extends Translations$subscription$en {
+	_Translations$subscription$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get urlInvalid => '这不是订阅地址';
+}
+
+// Path: url
+class _Translations$url$zh extends Translations$url$en {
+	_Translations$url$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get schemeUnsupported => '仅支持 http 和 https 地址';
+}
+
+// Path: geo
+class _Translations$geo$zh extends Translations$geo$en {
+	_Translations$geo$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get sourceMissing => '该 geo 数据库已不存在';
+}
+
+// Path: routingRules
+class _Translations$routingRules$zh extends Translations$routingRules$en {
+	_Translations$routingRules$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get groupMissing => '该规则分组已不存在';
+	@override String groupManaged({required Object name}) => '「${name}」的规则会在每次更新时被替换';
+	@override String get ruleMissing => '该规则已不存在';
+	@override String get valueEmpty => '值不能为空';
+	@override String get appCannotReject => '应用规则只能分流流量，不能拦截';
+	@override String entryInvalid({required Object value}) => '「${value}」不是本应用可以使用的规则';
 }
 
 // Path: balancer
@@ -346,6 +395,15 @@ extension on TranslationsZh {
 			'providerGroup.groupConnected' => ({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中',
+			'subscription.urlInvalid' => '这不是订阅地址',
+			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
+			'geo.sourceMissing' => '该 geo 数据库已不存在',
+			'routingRules.groupMissing' => '该规则分组已不存在',
+			'routingRules.groupManaged' => ({required Object name}) => '「${name}」的规则会在每次更新时被替换',
+			'routingRules.ruleMissing' => '该规则已不存在',
+			'routingRules.valueEmpty' => '值不能为空',
+			'routingRules.appCannotReject' => '应用规则只能分流流量，不能拦截',
+			'routingRules.entryInvalid' => ({required Object value}) => '「${value}」不是本应用可以使用的规则',
 			'balancer.title' => '负载策略',
 			'balancer.kDefault' => '默认',
 			'balancer.leastping' => '最低延迟',

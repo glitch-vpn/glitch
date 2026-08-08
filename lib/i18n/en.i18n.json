@@ -101,6 +101,23 @@
     "serverGroupMissing": "\"$name\" cannot be brought back — its group is gone",
     "serverAlreadyInGroup": "\"$name\" cannot be brought back — the same link is in the group again"
   },
+  "subscription": {
+    "urlInvalid": "This is not a subscription address"
+  },
+  "url": {
+    "schemeUnsupported": "Only http and https addresses are supported"
+  },
+  "geo": {
+    "sourceMissing": "This geo database is no longer set up"
+  },
+  "routingRules": {
+    "groupMissing": "This rule group no longer exists",
+    "groupManaged": "Rules from \"$name\" are replaced on every update",
+    "ruleMissing": "This rule no longer exists",
+    "valueEmpty": "Value cannot be empty",
+    "appCannotReject": "An app rule can route traffic but not block it",
+    "entryInvalid": "\"$value\" is not a rule this app can apply"
+  },
   "balancer": {
     "title": "Balancer strategy",
     "default": "Default",

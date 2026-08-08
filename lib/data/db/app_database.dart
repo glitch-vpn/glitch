@@ -8,9 +8,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 
 import '../../core/theme/theme_variant.dart';
+import '../geo/geo_defaults.dart';
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
+import 'schema_versions.dart' show Schema3, Schema5;
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -18,13 +20,24 @@ part 'app_database.g.dart';
 const manualProviderDefaultName = 'My configs';
 const settingsRowId = 0;
 
-@DriftDatabase(tables: [Providers, Servers, AppSettings])
+@DriftDatabase(
+  tables: [
+    Providers,
+    Servers,
+    AppSettings,
+    Subscriptions,
+    RuleGroups,
+    Rules,
+    GeoSources,
+    GeoTags,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 4;
+  static const latestSchemaVersion = 5;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -43,16 +56,22 @@ class AppDatabase extends _$AppDatabase {
       await into(
         appSettings,
       ).insert(const AppSettingsCompanion(id: Value(settingsRowId)));
+      await _seedUserRuleGroup();
     },
+    // `alterTable` and `createTable` emit whatever shape they are handed, so a
+    // step naming a live table silently starts writing a later version's
+    // columns. Both name the schema they were written against; `addColumn` and
+    // `createIndex` emit one fixed fragment and cannot drift.
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(providers, providers.balancerStrategy);
       }
       if (from < 3) {
+        final settings = Schema3(database: this).appSettings;
         await m.alterTable(
           TableMigration(
-            appSettings,
-            newColumns: [appSettings.selectedBalancerProviderId],
+            settings,
+            newColumns: [settings.selectedBalancerProviderId],
           ),
         );
       }
@@ -73,10 +92,35 @@ class AppDatabase extends _$AppDatabase {
         );
         await m.createIndex(serversProviderLink);
       }
+      if (from < 5) {
+        final schema = Schema5(database: this);
+        await m.createTable(schema.subscriptions);
+        await m.createTable(schema.ruleGroups);
+        await m.createTable(schema.rules);
+        await m.createTable(schema.geoSources);
+        await m.createTable(schema.geoTags);
+        await m.createIndex(geoTagsSourceKindTag);
+        await m.addColumn(servers, servers.pendingRemoval);
+        await m.addColumn(appSettings, appSettings.catchAll);
+        await m.addColumn(appSettings, appSettings.overrideProviderRules);
+        await m.addColumn(appSettings, appSettings.shareHwid);
+        await m.addColumn(appSettings, appSettings.hwid);
+        await m.addColumn(appSettings, appSettings.disableIpv6);
+        await m.addColumn(appSettings, appSettings.disableUdp);
+        await _seedUserRuleGroup();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
+  );
+
+  /// Raw SQL rather than a companion, for the same reason the upgrade steps
+  /// name a schema: a companion always spells the latest version's columns,
+  /// which the v5 database being migrated does not have yet.
+  Future<void> _seedUserRuleGroup() => customStatement(
+    'INSERT INTO rule_groups (geoip_url, geosite_url) VALUES (?, ?)',
+    [defaultGeoipUrl, defaultGeositeUrl],
   );
 }
 

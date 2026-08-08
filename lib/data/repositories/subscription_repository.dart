@@ -1,0 +1,236 @@
+import 'package:drift/drift.dart';
+
+import '../../core/result.dart';
+import '../db/app_database.dart';
+import '../db/tables.dart';
+import 'repository_failure.dart';
+import 'store_failure.dart';
+import 'untrusted_input.dart';
+
+/// A projection rather than the row: `Subscription`'s generated `toString`
+/// spells the url, which is what authorises the fetch, and a widget that logs
+/// what it was handed would carry it out of the app.
+class SubscriptionWithProvider {
+  const SubscriptionWithProvider({
+    required this.providerId,
+    required this.providerName,
+    required this.state,
+    required this.hideTraffic,
+    this.lastSuccessAt,
+    this.rejectedSince,
+    this.updateIntervalHours,
+    this.supportUrl,
+    this.webPageUrl,
+    this.trafficUp,
+    this.trafficDown,
+    this.trafficTotal,
+    this.expiresAt,
+  });
+
+  final int providerId;
+  final String providerName;
+  final SubscriptionState state;
+  final bool hideTraffic;
+  final DateTime? lastSuccessAt;
+  final DateTime? rejectedSince;
+  final int? updateIntervalHours;
+  final String? supportUrl;
+  final String? webPageUrl;
+  final int? trafficUp;
+  final int? trafficDown;
+  final int? trafficTotal;
+  final DateTime? expiresAt;
+}
+
+class SubscriptionRepository {
+  SubscriptionRepository(this._db);
+
+  final AppDatabase _db;
+
+  Stream<List<SubscriptionWithProvider>> watchAll() =>
+      _joined().watch().map(_rows).reportingReadFailures();
+
+  Future<Subscription?> read(int providerId) =>
+      guardedRead(() => _find(providerId));
+
+  /// What the fetcher dials. Kept off [watchAll] and asked for one group at a
+  /// time, so the address reaches nothing that only means to draw a card.
+  Future<String> subscriptionUrl(int providerId) =>
+      guardedRead(() async => (await _find(providerId))!.url);
+
+  /// The group is named after the host until a fetch carries a title, so the
+  /// card has something to show before the first response arrives.
+  Future<Result<Subscription, RepositoryFailure>> createSubscription(
+    String url,
+  ) async {
+    final address = url.trim();
+    final host = Uri.tryParse(address)?.host ?? '';
+    if (host.isEmpty) return const Err(SubscriptionUrlInvalid());
+    if (!isFetchableUrl(address)) return const Err(UrlSchemeUnsupported());
+
+    return guardedWrite(
+      () => _db.transaction<Result<Subscription, RepositoryFailure>>(() async {
+        final providerId = await _db
+            .into(_db.providers)
+            .insert(
+              ProvidersCompanion.insert(
+                name: host,
+                kind: ProviderKind.subscription,
+              ),
+            );
+
+        return Ok(
+          await _db
+              .into(_db.subscriptions)
+              .insertReturning(
+                SubscriptionsCompanion.insert(
+                  providerId: Value(providerId),
+                  url: address,
+                ),
+              ),
+        );
+      }),
+    );
+  }
+
+  /// Every optional is written as it arrives: a header that stopped coming
+  /// un-sets what it used to carry, because the row states what the last fetch
+  /// said rather than everything ever said.
+  ///
+  /// The three fields the response controls are taken as far as they can be
+  /// rather than refused: a title longer than `providers.name` takes, or a
+  /// support address the app would not open, would otherwise fail the whole
+  /// refresh over a field the design draws as optional.
+  Future<Result<void, RepositoryFailure>> applySuccess(
+    int providerId, {
+    required DateTime at,
+    String? etag,
+    String? lastModified,
+    String? title,
+    String? supportUrl,
+    String? webPageUrl,
+    int? updateIntervalHours,
+    int? trafficUp,
+    int? trafficDown,
+    int? trafficTotal,
+    DateTime? expiresAt,
+    bool hideTraffic = false,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (await _find(providerId) == null) {
+        return Err(ProviderMissing(providerId));
+      }
+
+      await _update(
+        providerId,
+        SubscriptionsCompanion(
+          state: const Value(SubscriptionState.ok),
+          lastFetchAt: Value(at),
+          lastSuccessAt: Value(at),
+          rejectedSince: const Value(null),
+          etag: Value(etag),
+          lastModified: Value(lastModified),
+          updateIntervalHours: Value(updateIntervalHours),
+          supportUrl: Value(_openableUrl(supportUrl)),
+          webPageUrl: Value(_openableUrl(webPageUrl)),
+          trafficUp: Value(trafficUp),
+          trafficDown: Value(trafficDown),
+          trafficTotal: Value(trafficTotal),
+          expiresAt: Value(expiresAt),
+          hideTraffic: Value(hideTraffic),
+        ),
+      );
+
+      final name =
+          title == null
+              ? null
+              : clampedForDisplay(title, maximum: Providers.nameLimit);
+      if (name != null && name.isNotEmpty) {
+        await (_db.update(_db.providers)..where(
+          (p) => p.id.equals(providerId),
+        )).write(ProvidersCompanion(name: Value(name)));
+      }
+
+      return const Ok(null);
+    }),
+  );
+
+  /// The first refusal opens the window the retry policy measures, so a later
+  /// one leaves the mark where it is and only a success clears it.
+  Future<Result<void, RepositoryFailure>> applyFailure(
+    int providerId, {
+    required DateTime at,
+    required SubscriptionState state,
+    DateTime? rejectedSince,
+  }) {
+    assert(state != SubscriptionState.ok, 'a failed fetch is not an ok state');
+
+    return guardedWrite(
+      () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+        final row = await _find(providerId);
+        if (row == null) return Err(ProviderMissing(providerId));
+
+        await _update(
+          providerId,
+          SubscriptionsCompanion(
+            state: Value(state),
+            lastFetchAt: Value(at),
+            rejectedSince:
+                rejectedSince != null && row.rejectedSince == null
+                    ? Value(rejectedSince)
+                    : const Value.absent(),
+          ),
+        );
+        return const Ok(null);
+      }),
+    );
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
+      _db.select(_db.subscriptions).join([
+        innerJoin(
+          _db.providers,
+          _db.providers.id.equalsExp(_db.subscriptions.providerId),
+        ),
+      ])..orderBy([
+        OrderingTerm.desc(_db.providers.pinned),
+        OrderingTerm.asc(_db.providers.sortIndex),
+        OrderingTerm.asc(_db.providers.id),
+      ]);
+
+  List<SubscriptionWithProvider> _rows(List<TypedResult> rows) => [
+    for (final row in rows) _projected(row),
+  ];
+
+  SubscriptionWithProvider _projected(TypedResult joined) {
+    final row = joined.readTable(_db.subscriptions);
+    return SubscriptionWithProvider(
+      providerId: row.providerId,
+      providerName: joined.readTable(_db.providers).name,
+      state: row.state,
+      hideTraffic: row.hideTraffic,
+      lastSuccessAt: row.lastSuccessAt,
+      rejectedSince: row.rejectedSince,
+      updateIntervalHours: row.updateIntervalHours,
+      supportUrl: row.supportUrl,
+      webPageUrl: row.webPageUrl,
+      trafficUp: row.trafficUp,
+      trafficDown: row.trafficDown,
+      trafficTotal: row.trafficTotal,
+      expiresAt: row.expiresAt,
+    );
+  }
+
+  /// The public docs promise that an address the app cannot open hides its
+  /// button, so a refusal here would break a working refresh over a dead link.
+  String? _openableUrl(String? url) =>
+      url != null && isFetchableUrl(url) ? url.trim() : null;
+
+  Future<Subscription?> _find(int providerId) =>
+      (_db.select(_db.subscriptions)
+        ..where((s) => s.providerId.equals(providerId))).getSingleOrNull();
+
+  Future<void> _update(int providerId, SubscriptionsCompanion values) =>
+      (_db.update(_db.subscriptions)
+        ..where((s) => s.providerId.equals(providerId))).write(values);
+}

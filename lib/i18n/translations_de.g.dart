@@ -48,6 +48,10 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$configImport$de configImport = _Translations$configImport$de._(_root);
 	@override late final _Translations$storeFailure$de storeFailure = _Translations$storeFailure$de._(_root);
 	@override late final _Translations$providerGroup$de providerGroup = _Translations$providerGroup$de._(_root);
+	@override late final _Translations$subscription$de subscription = _Translations$subscription$de._(_root);
+	@override late final _Translations$url$de url = _Translations$url$de._(_root);
+	@override late final _Translations$geo$de geo = _Translations$geo$de._(_root);
+	@override late final _Translations$routingRules$de routingRules = _Translations$routingRules$de._(_root);
 	@override late final _Translations$balancer$de balancer = _Translations$balancer$de._(_root);
 }
 
@@ -194,6 +198,51 @@ class _Translations$providerGroup$de extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen';
 	@override String serverGroupMissing({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr';
 	@override String serverAlreadyInGroup({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe';
+}
+
+// Path: subscription
+class _Translations$subscription$de extends Translations$subscription$en {
+	_Translations$subscription$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get urlInvalid => 'Das ist keine Abo-Adresse';
+}
+
+// Path: url
+class _Translations$url$de extends Translations$url$en {
+	_Translations$url$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get schemeUnsupported => 'Nur http- und https-Adressen werden unterstützt';
+}
+
+// Path: geo
+class _Translations$geo$de extends Translations$geo$en {
+	_Translations$geo$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get sourceMissing => 'Diese Geo-Datenbank existiert nicht mehr';
+}
+
+// Path: routingRules
+class _Translations$routingRules$de extends Translations$routingRules$en {
+	_Translations$routingRules$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get groupMissing => 'Diese Regelgruppe existiert nicht mehr';
+	@override String groupManaged({required Object name}) => 'Regeln aus „${name}“ werden bei jeder Aktualisierung ersetzt';
+	@override String get ruleMissing => 'Diese Regel existiert nicht mehr';
+	@override String get valueEmpty => 'Der Wert darf nicht leer sein';
+	@override String get appCannotReject => 'Eine App-Regel kann den Verkehr leiten, aber nicht blockieren';
+	@override String entryInvalid({required Object value}) => '„${value}“ ist keine Regel, die diese App anwenden kann';
 }
 
 // Path: balancer
@@ -347,6 +396,15 @@ extension on TranslationsDe {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe',
+			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
+			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
+			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',
+			'routingRules.groupMissing' => 'Diese Regelgruppe existiert nicht mehr',
+			'routingRules.groupManaged' => ({required Object name}) => 'Regeln aus „${name}“ werden bei jeder Aktualisierung ersetzt',
+			'routingRules.ruleMissing' => 'Diese Regel existiert nicht mehr',
+			'routingRules.valueEmpty' => 'Der Wert darf nicht leer sein',
+			'routingRules.appCannotReject' => 'Eine App-Regel kann den Verkehr leiten, aber nicht blockieren',
+			'routingRules.entryInvalid' => ({required Object value}) => '„${value}“ ist keine Regel, die diese App anwenden kann',
 			'balancer.title' => 'Balancer-Strategie',
 			'balancer.kDefault' => 'Standard',
 			'balancer.leastping' => 'Geringste Latenz',
