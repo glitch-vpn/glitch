@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 /// The only schemes the app dials or opens on its own. A subscription is free
 /// to deliver `file:` or `data:`, and every other check here takes them.
 bool isFetchableUrl(String value) {

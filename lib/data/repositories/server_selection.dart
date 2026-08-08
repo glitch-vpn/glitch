@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 /// Pinning one server and handing the whole group to the engine's balancer are
 /// two ways to answer the same question, so callers hold one of them rather
 /// than two fields that could disagree.
