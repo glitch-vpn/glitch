@@ -1,0 +1,22 @@
+Assets — all rights reserved.
+
+Everything in this directory is excluded from the Mozilla Public License 2.0 that covers the
+Dart sources of this project. That includes the mascot, the logo, the icon set and every image
+here, in every variant and every resolution.
+
+No licence to use, copy, modify or redistribute them is granted. A fork of this project is free
+to take the code and has to replace these files with its own; see TRADEMARK.md in the repository
+root for what else we ask of a redistributed build.
+
+Exceptions, which are third-party works and carry their own terms:
+
+  fonts/tektur/           SIL Open Font License 1.1 — see OFL.txt beside the font
+  fonts/fira_sans/        SIL Open Font License 1.1 — see OFL.txt beside the font
+  fonts/jetbrains_mono/   SIL Open Font License 1.1 — see OFL.txt beside the font
+
+  icons_src/              Substantially derived from Google's Material Symbols, under the
+                          Apache License 2.0 — see icons_src/LICENSE and icons_src/NOTICE.
+                          Which files are derivatives and which are original to this project
+                          is not marked per file.
+
+  fonts/glitch_icons/     Generated from icons_src/, so it inherits the same terms.
