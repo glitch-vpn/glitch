@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 import 'dart:math';
 
 import 'package:drift/drift.dart';
@@ -116,12 +120,10 @@ class SettingsRepository {
 
   /// The rotation the settings screen offers: a panel that binds a session to
   /// the identifier sees the next one start from a value nothing has met.
-  /// Raises for the same reason [hwid] does.
   /// Unlike [hwid], this is a mutation the user asks for by name, so a refusal
   /// comes back as a value the caller can show rather than as a raise.
-  Future<Result<String, RepositoryFailure>> regenerateHwid() => guardedWrite(
-    () async => Ok(await _db.transaction(_storeMintedHwid)),
-  );
+  Future<Result<String, RepositoryFailure>> regenerateHwid() =>
+      guardedWrite(() async => Ok(await _db.transaction(_storeMintedHwid)));
 
   /// The write is caught on its own so a store that refuses it is reported as
   /// a refused write, which is what it was.
