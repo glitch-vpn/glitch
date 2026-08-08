@@ -642,6 +642,32 @@ stands for all of them.
 Where it lives: `rule_repository.dart`, where `addRule`, `updateRule` and `deleteRule` all
 guard on `_editable` this way, and the first two on `_applicable` as well.
 
+### 4.4 A runtime value the graph needs is a provider that throws, overridden at the root
+
+A dependency that can only be known at startup — the app version from the platform bundle, a
+handle from an async `initialize()` — does not get read inside a widget or threaded through
+constructors. It is a `@riverpod` provider that `throw`s, overridden once where the app is
+composed.
+
+```dart
+// The provider states the dependency; the throw says it must be supplied.
+@Riverpod(keepAlive: true)
+String appVersion(Ref ref) =>
+    throw UnimplementedError('appVersion is overridden at the composition root');
+
+// main.dart — the one place that knows the real value.
+final info = await PackageInfo.fromPlatform();
+runApp(ProviderScope(
+  overrides: [appVersionProvider.overrideWithValue(info.version)],
+  child: ...,
+));
+```
+
+The graph below stays synchronous — nothing has to `await` to read it — and a test supplies
+its own value the same way (`provider_container.dart` overrides it with a fixed string), so a
+missing override fails loudly at the root rather than silently defaulting. Where it lives:
+`appVersion` in `data_providers.dart`.
+
 ---
 
 ## 5. Tests
@@ -697,6 +723,10 @@ Where it lives: `test/support/pump_screen.dart` and `test/support/fake_vpn_servi
 every test file in the tree already imports the first of them. `test/support/results.dart`
 holds `valueOf` / `failureOf`, and `test/support/console.dart` holds `silenceDebugPrint()`,
 which registers its own `setUp`/`tearDown` at group scope and hands back what it swallowed.
+`test/support/scripted_server.dart` holds `ScriptedServer`, the loopback-HTTP fixture the
+pipeline suite scripts whole responses against. The transport suite keeps its own byte-level
+server for the stall-timing and cross-host cases `ScriptedServer` cannot express — reach for
+`ScriptedServer` first and drop to a hand-rolled one only when you need that control.
 
 ### 5.3 Assert the token when you can name it; take a picture when you cannot
 
