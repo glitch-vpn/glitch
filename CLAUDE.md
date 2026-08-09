@@ -453,26 +453,81 @@ different offsets. In Flutter these map to `BoxShadow` lists (containers) and
 Consult these by node id via the Figma MCP when you need geometry. Load the
 `figma-design-to-code` skill before calling `get_design_context`.
 
-| Component | Node |
+The board is organised into top-level **sections** — consult a section id for the whole group, a
+component id for one piece. Node ids move when a component is reworked; the section is the stable
+entry point.
+
+| Section | Node |
+|---|---|
+| General (shared kit) | `2726:24851` |
+| For main screen | `2726:24850` (sub: General `2726:24889`; Provider Cards `2726:24848` → Subscription `2726:24846`, My Configs `2726:24847`, General `2726:24849`) |
+| For settings screen | `2726:24890` (sub: Routing `2726:24845`, DNS `2726:24891`) |
+| For Connection Info screen | `2726:24892` |
+
+**Assembled screens** (whole layouts, outside the component sections)
+
+| Screen | Node |
 |---|---|
 | Main screen (mobile + desktop) | `2591:22913` |
 | Connection info screen | `2591:22914` |
+| Settings (mobile, assembled) | `2544:27161` |
 | Add config flow | `2571:37806` |
-| Provider card (rows / grid / collapsed) | `2468:13820` |
+
+**General — shared kit** (`2726:24851`)
+
+| Component | Node |
+|---|---|
+| App bar (bottom-bar + sidebar variants) | `2476:16356` |
+| Top bar with platform header · top bar | `2490:32342` · `2490:32211` |
+| App input (text / checkbox / save-cancel) · cancel-confirm | `2705:26240` · `2705:28475` |
+| Toast (common / action / stack …) | `2648:23416` |
+| Icon button (calm/hover/pressed) | `2544:23980` |
+| Search input | `2547:31933` |
+| Plain-text ↔ table toggler · import/export · logo text | `2727:25447` · `2730:26110` · `2542:19777` |
+
+**Main screen** (`2726:24850`)
+
+| Component | Node |
+|---|---|
 | Connect button (4 states) | `2516:23173` |
-| App bar (bottom bar + sidebar variants) | `2476:16356` |
-| App header | `2490:32342` |
-| Connection Info panel | `2490:16575` |
-| Routing inspector | `2490:30799` |
-| Logs inspector | `2490:30965` |
-| Routing rules | `2591:23361` |
-| Rule / rule-type / rule-out / rule-entity-input | `2594:27224` / `2594:26574` / `2594:27173` / `2594:27877` |
-| Add-config sheet (filled / empty / qr) | `2575:23663` |
-| Empty state card | `2544:27029` |
-| Country row · ping · protocol badge · flags | `2454:14003` · `2454:14090` · `2464:13552` · `2454:13944` |
-| Subscription header / traffic bar | `2490:17098` / `2490:17004` |
-| Search input · layout toggle · favourite · pin | `2547:31933` · `2490:26388` · `2549:33540` · `2549:34295` |
+| Selected server name (server / balancer) | `2568:25634` |
+| No-servers (empty) card · square flags | `2544:27029` · `2454:13944` |
+| Add-vpn-config (filled / empty / qr) | `2575:23663` |
+| Provider card (rows / grid / collapsed) · options · bullets | `2468:13820` · `2468:13903` · `2468:16483` |
+| Provider server (calm / selected) | `2454:14003` |
+| Subscription header (opened/collapsed/limits/payment/http) · traffic | `2490:17098` · `2490:17004` |
+| My-config provider · server (calm/rename/selected) · header | `2618:21563` · `2618:22264` · `2682:25421` |
+| My-config options · server-options | `2682:25583` · `2618:22329` |
+| Ping badge · protocol underline | `2454:14090` · `2464:13552` |
+| Balancer · balancer options | `2468:18079` · `2490:16017` |
+| Server layout toggle (grid / rows) | `2490:26388` |
+
+**Settings screen** (`2726:24890`) — Routing section `2726:24845`, DNS section `2726:24891`
+
+| Component | Node |
+|---|---|
+| Routing settings card (opened / collapsed) | `2724:23858` |
+| Rules group (collapsed / list / text view) | `2592:25909` |
+| Rule (calm / invalid / edit) | `2594:27224` |
+| Rule type · rule-out · rule-entity-input | `2594:26574` · `2594:27173` · `2594:27877` |
+| Rule-type dropdown · item · rule-out selector | `2594:26528` · `2594:26555` · `2703:26061` |
+| Routing rule text (collapsed / opened) | `2710:22953` |
+| Routing select app/process sheet · app-or-process row | `2706:28991` · `2706:29123` |
+| DNS settings card (opened / collapsed) | `2591:23361` |
+| DNS properties (user / provider) | `2731:26548` |
+| DNS server · DNS hosts (each user / provider) | `2731:27080` · `2731:27086` |
+| DNS domain-strategy setting (user / provider) · property-with-checkbox | `2731:27233` · `2730:25931` |
+| Domain-strategy dropdown · item · values (asis/ifnonmatch/ondemand) | `2724:24122` · `2724:24165` · `2724:24152` |
 | Language dropdown | `2595:28973` |
+| HWID · IPv6 · UDP togglers | `2714:23005` · `2726:24452` · `2726:24520` |
+| Connection-Settings group | `2726:24760` |
+
+**Connection Info screen** (`2726:24892`)
+
+| Component | Node |
+|---|---|
+| Connection Info panel (states) | `2490:16575` |
+| Routing inspector · logs inspector | `2490:30799` · `2490:30965` |
 
 ## 8. Adaptive layout
 
