@@ -10,6 +10,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/sources/rule_content.dart';
 
 import '../../support/results.dart';
 

@@ -2,8 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../../core/utils/untrusted_input.dart';
 import 'store_failure.dart';
-import 'untrusted_input.dart';
 
 sealed class RepositoryFailure {
   const RepositoryFailure();

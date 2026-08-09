@@ -5,12 +5,13 @@
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
+import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../sources/rule_content.dart';
 import '../sources/rule_values.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
-import 'untrusted_input.dart';
 
 class RuleGroupWithRules {
   const RuleGroupWithRules({
@@ -22,42 +23,6 @@ class RuleGroupWithRules {
   final RuleGroup group;
   final List<RoutingRule> rules;
   final String? providerName;
-}
-
-class RuleSpec {
-  const RuleSpec({
-    required this.kind,
-    required this.value,
-    required this.outcome,
-  });
-
-  final RuleKind kind;
-  final String value;
-  final RuleOutcome outcome;
-}
-
-/// What a provider delivers with its rules. The three dns fields are JSON as it
-/// sent them — reading them belongs to the routing layer, not to storage.
-class RuleGroupContent {
-  const RuleGroupContent({
-    required this.rules,
-    this.name,
-    this.geoipUrl,
-    this.geositeUrl,
-    this.domainStrategy,
-    this.dnsServers,
-    this.dnsDirectServers,
-    this.dnsHosts,
-  });
-
-  final List<RuleSpec> rules;
-  final String? name;
-  final String? geoipUrl;
-  final String? geositeUrl;
-  final String? domainStrategy;
-  final String? dnsServers;
-  final String? dnsDirectServers;
-  final String? dnsHosts;
 }
 
 class RuleRepository {
@@ -216,7 +181,6 @@ class RuleRepository {
         domainStrategy: Value(content.domainStrategy),
         dnsServers: Value(content.dnsServers),
         dnsDirectServers: Value(content.dnsDirectServers),
-        dnsHosts: Value(content.dnsHosts),
       );
 
       final existing = await _findProviderGroup(providerId);

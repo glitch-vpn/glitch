@@ -5,11 +5,11 @@
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
+import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
-import 'untrusted_input.dart';
 
 /// A projection rather than the row: `Subscription`'s generated `toString`
 /// spells the url, which is what authorises the fetch, and a widget that logs

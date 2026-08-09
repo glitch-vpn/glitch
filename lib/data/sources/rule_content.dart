@@ -1,0 +1,39 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import '../db/tables.dart';
+
+class RuleSpec {
+  const RuleSpec({
+    required this.kind,
+    required this.value,
+    required this.outcome,
+  });
+
+  final RuleKind kind;
+  final String value;
+  final RuleOutcome outcome;
+}
+
+/// What a provider delivers with its rules. The two dns fields are JSON as it
+/// sent them — reading them belongs to the routing layer, not to storage.
+class RuleGroupContent {
+  const RuleGroupContent({
+    required this.rules,
+    this.name,
+    this.geoipUrl,
+    this.geositeUrl,
+    this.domainStrategy,
+    this.dnsServers,
+    this.dnsDirectServers,
+  });
+
+  final List<RuleSpec> rules;
+  final String? name;
+  final String? geoipUrl;
+  final String? geositeUrl;
+  final String? domainStrategy;
+  final String? dnsServers;
+  final String? dnsDirectServers;
+}
