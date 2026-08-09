@@ -29,6 +29,7 @@ import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
@@ -100,6 +101,7 @@ void main() {
     configs: configs,
     settings: settings,
     active: active,
+    rules: RuleRepository(db),
     nowUtc: () => now,
   );
 

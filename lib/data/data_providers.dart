@@ -79,6 +79,7 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) => SubscriptionRefresher(
   configs: ref.watch(configRepositoryProvider),
   settings: ref.watch(settingsRepositoryProvider),
   active: ref.watch(activeConnectionProvider),
+  rules: ref.watch(ruleRepositoryProvider),
   nowUtc: () => DateTime.now().toUtc(),
 );
 

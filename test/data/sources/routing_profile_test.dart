@@ -1,0 +1,243 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/sources/rule_content.dart';
+import 'package:glitch_vpn/data/sources/routing_profile.dart';
+
+import '../../support/results.dart';
+
+/// The "Format" example of `docs/providers/routing.md`, verbatim.
+const _native = '''
+{
+  "name": "example-rules",
+  "geoip": "https://example.com/geo/geoip.dat",
+  "geosite": "https://example.com/geo/geosite.dat",
+  "domainStrategy": "ipifnonmatch",
+  "dns": {
+    "servers": ["https://cloudflare-dns.com/dns-query"],
+    "directServers": ["77.88.8.8"],
+    "hosts": { "cloudflare-dns.com": ["1.1.1.1"] }
+  },
+  "reject": ["geosite:category-ads-all"],
+  "direct": ["geosite:category-ru", "geoip:ru", "app:com.my.bank"],
+  "proxy": ["example.com", "process:Discord.exe"]
+}
+''';
+
+/// The "Other formats accepted" example of `docs/providers/routing.md`,
+/// verbatim, with all five read-and-ignore fields present.
+const _legacy = '''
+{
+  "Name": "example-rules",
+  "Geoipurl": "https://example.com/geo/geoip.dat",
+  "Geositeurl": "https://example.com/geo/geosite.dat",
+  "DomainStrategy": "IPIfNonMatch",
+  "RemoteDNSDomain": "https://cloudflare-dns.com/dns-query",
+  "RemoteDNSIP": "1.1.1.1",
+  "DomesticDNSIP": "77.88.8.8",
+  "DnsHosts": { "cloudflare-dns.com": "1.1.1.1" },
+  "BlockSites": ["geosite:category-ads-all"],
+  "BlockIp": [],
+  "DirectSites": ["geosite:category-ru"],
+  "DirectIp": ["geoip:ru"],
+  "ProxySites": ["example.com"],
+  "ProxyIp": [],
+  "GlobalProxy": "true",
+  "RemoteDNSType": "DoH",
+  "DomesticDNSType": "DoH",
+  "FakeDNS": "false",
+  "LastUpdated": "1790951622"
+}
+''';
+
+List<(RuleKind, String, RuleOutcome)> _specs(RuleGroupContent content) => [
+  for (final rule in content.rules) (rule.kind, rule.value, rule.outcome),
+];
+
+void main() {
+  group('native profile', () {
+    final content = valueOf(parseRoutingProfile(_native));
+
+    test('reads the name, geo urls and lowercased strategy', () {
+      expect(content.name, 'example-rules');
+      expect(content.geoipUrl, 'https://example.com/geo/geoip.dat');
+      expect(content.geositeUrl, 'https://example.com/geo/geosite.dat');
+      expect(content.domainStrategy, 'ipifnonmatch');
+    });
+
+    test('classifies every prefix, including app and process', () {
+      expect(_specs(content), [
+        (RuleKind.geosite, 'category-ads-all', RuleOutcome.reject),
+        (RuleKind.geosite, 'category-ru', RuleOutcome.direct),
+        (RuleKind.geoip, 'ru', RuleOutcome.direct),
+        (RuleKind.app, 'com.my.bank', RuleOutcome.direct),
+        (RuleKind.domain, 'example.com', RuleOutcome.proxy),
+        (RuleKind.process, 'Discord.exe', RuleOutcome.proxy),
+      ]);
+    });
+
+    test('carries the dns servers and directServers, dropping hosts', () {
+      expect(jsonDecode(content.dnsServers!), [
+        'https://cloudflare-dns.com/dns-query',
+      ]);
+      expect(jsonDecode(content.dnsDirectServers!), ['77.88.8.8']);
+    });
+  });
+
+  group('legacy profile', () {
+    final content = valueOf(parseRoutingProfile(_legacy));
+
+    test('reads the PascalCase name, geo urls and lowercased strategy', () {
+      expect(content.name, 'example-rules');
+      expect(content.geoipUrl, 'https://example.com/geo/geoip.dat');
+      expect(content.geositeUrl, 'https://example.com/geo/geosite.dat');
+      expect(content.domainStrategy, 'ipifnonmatch');
+    });
+
+    test('maps the block/direct/proxy lists to outcomes', () {
+      expect(_specs(content), [
+        (RuleKind.geosite, 'category-ads-all', RuleOutcome.reject),
+        (RuleKind.geosite, 'category-ru', RuleOutcome.direct),
+        (RuleKind.geoip, 'ru', RuleOutcome.direct),
+        (RuleKind.domain, 'example.com', RuleOutcome.proxy),
+      ]);
+    });
+
+    test('gathers the split dns fields, dropping hosts', () {
+      expect(jsonDecode(content.dnsServers!), [
+        'https://cloudflare-dns.com/dns-query',
+        '1.1.1.1',
+      ]);
+      expect(jsonDecode(content.dnsDirectServers!), ['77.88.8.8']);
+    });
+
+    test('reads and ignores GlobalProxy, the DNS types, FakeDNS and '
+        'LastUpdated — GlobalProxy false flips nothing', () {
+      final withoutGlobalProxy = valueOf(
+        parseRoutingProfile('''
+{
+  "Name": "example-rules",
+  "ProxySites": ["example.com"],
+  "GlobalProxy": "false"
+}
+'''),
+      );
+      expect(_specs(withoutGlobalProxy), [
+        (RuleKind.domain, 'example.com', RuleOutcome.proxy),
+      ]);
+    });
+  });
+
+  group('bare, no-prefix entries', () {
+    test('an IP or CIDR becomes an ip rule, a host becomes a domain rule', () {
+      final content = valueOf(
+        parseRoutingProfile('''
+{
+  "name": "bare",
+  "proxy": ["10.0.0.0/8", "255.255.255.255", "2001:db8::/32", "sub.example.com"]
+}
+'''),
+      );
+      expect(_specs(content), [
+        (RuleKind.ip, '10.0.0.0/8', RuleOutcome.proxy),
+        (RuleKind.ip, '255.255.255.255', RuleOutcome.proxy),
+        (RuleKind.ip, '2001:db8::/32', RuleOutcome.proxy),
+        (RuleKind.domain, 'sub.example.com', RuleOutcome.proxy),
+      ]);
+    });
+  });
+
+  // A provider-delivered host pin (`bank.com -> attacker.ip`) is a redirect,
+  // so `hosts` is dropped from a provider profile even when well-formed;
+  // servers and directServers survive.
+  group('providers cannot pin hosts', () {
+    test('a native profile including dns.hosts parses, drops hosts, keeps '
+        'all else', () {
+      final content = valueOf(parseRoutingProfile(_native));
+      expect(content.name, 'example-rules');
+      expect(content.geoipUrl, 'https://example.com/geo/geoip.dat');
+      expect(content.geositeUrl, 'https://example.com/geo/geosite.dat');
+      expect(content.domainStrategy, 'ipifnonmatch');
+      expect(jsonDecode(content.dnsServers!), [
+        'https://cloudflare-dns.com/dns-query',
+      ]);
+      expect(jsonDecode(content.dnsDirectServers!), ['77.88.8.8']);
+      expect(_specs(content), [
+        (RuleKind.geosite, 'category-ads-all', RuleOutcome.reject),
+        (RuleKind.geosite, 'category-ru', RuleOutcome.direct),
+        (RuleKind.geoip, 'ru', RuleOutcome.direct),
+        (RuleKind.app, 'com.my.bank', RuleOutcome.direct),
+        (RuleKind.domain, 'example.com', RuleOutcome.proxy),
+        (RuleKind.process, 'Discord.exe', RuleOutcome.proxy),
+      ]);
+    });
+
+    test('a legacy profile including DnsHosts parses, drops hosts, keeps '
+        'all else', () {
+      final content = valueOf(parseRoutingProfile(_legacy));
+      expect(content.name, 'example-rules');
+      expect(content.geoipUrl, 'https://example.com/geo/geoip.dat');
+      expect(content.geositeUrl, 'https://example.com/geo/geosite.dat');
+      expect(content.domainStrategy, 'ipifnonmatch');
+      expect(jsonDecode(content.dnsServers!), [
+        'https://cloudflare-dns.com/dns-query',
+        '1.1.1.1',
+      ]);
+      expect(jsonDecode(content.dnsDirectServers!), ['77.88.8.8']);
+      expect(_specs(content), [
+        (RuleKind.geosite, 'category-ads-all', RuleOutcome.reject),
+        (RuleKind.geosite, 'category-ru', RuleOutcome.direct),
+        (RuleKind.geoip, 'ru', RuleOutcome.direct),
+        (RuleKind.domain, 'example.com', RuleOutcome.proxy),
+      ]);
+    });
+  });
+
+  group('failures', () {
+    test('malformed JSON is a single failure, not a crash', () {
+      expect(
+        failureOf(parseRoutingProfile('{ not json')),
+        isA<RoutingProfileMalformed>(),
+      );
+    });
+
+    test('a non-object top level is malformed', () {
+      expect(
+        failureOf(parseRoutingProfile('[1, 2, 3]')),
+        isA<RoutingProfileMalformed>(),
+      );
+      expect(
+        failureOf(parseRoutingProfile('"a string"')),
+        isA<RoutingProfileMalformed>(),
+      );
+    });
+
+    test('an unknown-prefix matcher is a failure naming the entry', () {
+      final failure = failureOf(
+        parseRoutingProfile('{"name": "x", "proxy": ["frobnicate:foo"]}'),
+      );
+      expect(failure, isA<RoutingRuleUnclassified>());
+      expect((failure as RoutingRuleUnclassified).entry, 'frobnicate:foo');
+    });
+
+    test('a known prefix with an empty value is a failure', () {
+      final failure = failureOf(
+        parseRoutingProfile('{"name": "x", "direct": ["geosite:"]}'),
+      );
+      expect(failure, isA<RoutingRuleUnclassified>());
+      expect((failure as RoutingRuleUnclassified).entry, 'geosite:');
+    });
+
+    test('a rule list that is not a list is malformed', () {
+      expect(
+        failureOf(parseRoutingProfile('{"name": "x", "proxy": "example.com"}')),
+        isA<RoutingProfileMalformed>(),
+      );
+    });
+  });
+}

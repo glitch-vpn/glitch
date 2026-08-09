@@ -25,9 +25,16 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
     RuleKind.full ||
     RuleKind.keyword ||
     RuleKind.app ||
-    RuleKind.process => true,
+    RuleKind.process => _isSeparatorFree(matcher),
   };
 }
+
+/// `VpnRouting.toOpts()` comma-joins a bucket and the core re-splits it, so a
+/// comma in a free-form value silently turns one reviewed rule into several,
+/// and a newline breaks its single line. regexp is exempt — a comma is legal
+/// inside a quantifier like `a{1,2}`.
+bool _isSeparatorFree(String value) =>
+    !value.contains(',') && !value.contains('\n') && !value.contains('\r');
 
 /// A bare IP or CIDR block, in either family. The prefix length is checked
 /// against the family it was written in: `10.0.0.0/33` addresses nothing, and

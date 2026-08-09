@@ -8,10 +8,13 @@ import '../db/tables.dart';
 import '../repositories/active_connection.dart';
 import '../repositories/config_repository.dart';
 import '../repositories/repository_failure.dart';
+import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/store_failure.dart';
 import '../repositories/subscription_repository.dart';
 import '../sources/parse_failure.dart';
+import '../sources/routing_delivery.dart';
+import '../sources/routing_profile.dart';
 import '../sources/subscription_body.dart';
 import '../sources/subscription_metadata.dart';
 import 'response_policy.dart';
@@ -54,12 +57,14 @@ class SubscriptionRefresher {
     required ConfigRepository configs,
     required SettingsRepository settings,
     required ActiveConnection active,
+    required RuleRepository rules,
     required DateTime Function() nowUtc,
   }) : _transport = transport,
        _subscriptions = subscriptions,
        _configs = configs,
        _settings = settings,
        _active = active,
+       _rules = rules,
        _nowUtc = nowUtc;
 
   final SubscriptionTransport _transport;
@@ -67,6 +72,7 @@ class SubscriptionRefresher {
   final ConfigRepository _configs;
   final SettingsRepository _settings;
   final ActiveConnection _active;
+  final RuleRepository _rules;
   final DateTime Function() _nowUtc;
 
   /// [Ok] carries a [RefreshOutcome] — a [PendingMove] when the response asked
@@ -129,6 +135,7 @@ class SubscriptionRefresher {
           );
           if (written case Err(:final failure)) return Err(failure);
         }
+        await _applyRoutingCarrier(providerId, response);
         return _then(
           await _applySuccess(
             providerId,
@@ -147,6 +154,7 @@ class SubscriptionRefresher {
         );
         if (cleared case Err(:final failure)) return Err(failure);
 
+        await _applyRoutingCarrier(providerId, response);
         return _then(
           await _applySuccess(
             providerId,
@@ -217,6 +225,26 @@ class SubscriptionRefresher {
       hideTraffic: hidden,
       paymentRequired: paymentRequired,
     );
+  }
+
+  /// A routing profile on the `routing` response header is applied best-effort:
+  /// it rides a body-applying response but never fails it. A missing header, a
+  /// payload that is not a profile, or a group the store refuses all leave the
+  /// refresh's own result untouched. Absence is a no-op, never a retraction —
+  /// there is no documented signal to remove a delivered group.
+  Future<void> _applyRoutingCarrier(
+    int providerId,
+    FetchResponse response,
+  ) async {
+    final header = response.headers['routing'];
+    if (header == null) return;
+
+    final payload = routingPayloadFrom(header);
+    if (payload == null) return;
+
+    if (parseRoutingProfile(payload) case Ok(:final value)) {
+      await _rules.replaceProviderGroup(providerId, value);
+    }
   }
 
   Future<String?> _hwid() async {

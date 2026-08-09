@@ -10,6 +10,8 @@ import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
@@ -42,6 +44,10 @@ class FakeVpnService extends VpnService {
 
   List<ParsedServer>? connected;
   String? strategy;
+  AppPreferences? preferences;
+  RuleGroupWithRules? userRules;
+  RuleGroupWithRules? providerRules;
+  String? geoAssetsDir;
   int disconnects = 0;
 
   @override
@@ -78,9 +84,17 @@ class FakeVpnService extends VpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,
+    RuleGroupWithRules? userRules,
+    RuleGroupWithRules? providerRules,
+    AppPreferences? preferences,
+    String geoAssetsDir = '',
   }) async {
     connected = servers;
     strategy = balancerStrategy;
+    this.userRules = userRules;
+    this.providerRules = providerRules;
+    this.preferences = preferences;
+    this.geoAssetsDir = geoAssetsDir;
     final refused = failure;
     return refused == null ? const Ok(null) : Err(refused);
   }

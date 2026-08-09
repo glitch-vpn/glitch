@@ -13,6 +13,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
@@ -33,10 +34,21 @@ class _DropsWhileConnecting extends FakeVpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,
+    RuleGroupWithRules? userRules,
+    RuleGroupWithRules? providerRules,
+    AppPreferences? preferences,
+    String geoAssetsDir = '',
   }) async {
     emit(VpnStatus.disconnected);
     await pumpEventQueue();
-    return super.connect(servers: servers, balancerStrategy: balancerStrategy);
+    return super.connect(
+      servers: servers,
+      balancerStrategy: balancerStrategy,
+      userRules: userRules,
+      providerRules: providerRules,
+      preferences: preferences,
+      geoAssetsDir: geoAssetsDir,
+    );
   }
 }
 
@@ -81,9 +93,20 @@ class _HoldsTheMove extends FakeVpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,
+    RuleGroupWithRules? userRules,
+    RuleGroupWithRules? providerRules,
+    AppPreferences? preferences,
+    String geoAssetsDir = '',
   }) async {
     await _released.future;
-    return super.connect(servers: servers, balancerStrategy: balancerStrategy);
+    return super.connect(
+      servers: servers,
+      balancerStrategy: balancerStrategy,
+      userRules: userRules,
+      providerRules: providerRules,
+      preferences: preferences,
+      geoAssetsDir: geoAssetsDir,
+    );
   }
 }
 

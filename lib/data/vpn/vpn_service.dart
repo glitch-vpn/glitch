@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
@@ -10,8 +11,11 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../core/result.dart';
+import '../repositories/rule_repository.dart';
+import '../repositories/settings_repository.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
+import 'routing_rules_service.dart';
 
 sealed class ConnectFailure {
   const ConnectFailure();
@@ -145,10 +149,17 @@ ExternalAddress _addressOf(String? value, String? error) => switch ((
 VpnEngine? engineForGroup({
   required Iterable<ServerProtocol> protocols,
   required Set<VpnEngine> available,
+  EngineMode mode = EngineMode.auto,
 }) => selectEngine(
   protocols: protocols,
   available: available.isEmpty ? VpnEngine.values.toSet() : available,
+  mode: mode,
 );
+
+RoutingPlatform _defaultPlatform() =>
+    defaultTargetPlatform == TargetPlatform.android
+        ? RoutingPlatform.android
+        : RoutingPlatform.desktop;
 
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
@@ -156,12 +167,17 @@ Future<Set<VpnEngine>> _linkedEngines() async =>
     (await GlitchVpnCore.availableEngines()).toSet();
 
 class VpnService {
-  VpnService({GlitchVpnCore? core, LinkedEngineReader? readLinkedEngines})
-    : _core = core ?? GlitchVpnCore.instance,
-      _readLinkedEngines = readLinkedEngines ?? _linkedEngines;
+  VpnService({
+    GlitchVpnCore? core,
+    LinkedEngineReader? readLinkedEngines,
+    RoutingPlatform? platform,
+  }) : _core = core ?? GlitchVpnCore.instance,
+       _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
+       _platform = platform ?? _defaultPlatform();
 
   final GlitchVpnCore _core;
   final LinkedEngineReader _readLinkedEngines;
+  final RoutingPlatform _platform;
   Set<VpnEngine>? _available;
   bool _unavailable = false;
 
@@ -221,16 +237,30 @@ class VpnService {
   /// set per engine and answers `VpnStatus.error` instead of connecting when it
   /// is handed a name the engine does not know, so one it does not accept falls
   /// back to that engine's default rather than reaching it.
+  ///
+  /// [preferences] switches the routing path on: without it the engine is
+  /// picked automatically and nothing but the config and balancer reaches the
+  /// core, which is the shape the home connect uses. With it the pinned engine
+  /// mode applies and the rule groups are assembled into routing, DNS, split
+  /// tunneling and the router strategy.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,
+    RuleGroupWithRules? userRules,
+    RuleGroupWithRules? providerRules,
+    AppPreferences? preferences,
+    String geoAssetsDir = '',
   }) async {
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());
 
     final available = await availableEngines();
     final protocols = servers.map((s) => s.protocol).toSet();
-    final engine = engineForGroup(protocols: protocols, available: available);
+    final engine = engineForGroup(
+      protocols: protocols,
+      available: available,
+      mode: preferences?.engineMode ?? EngineMode.auto,
+    );
     if (engine == null) {
       return Err(
         NoEngineCarriesGroup(protocols: protocols, available: available),
@@ -243,12 +273,36 @@ class VpnService {
             ? balancerStrategy
             : balancerStrategyFor(engine);
 
+    final config = servers.map((s) => s.rawLink).join('\n');
+    final effectiveStrategy = servers.length > 1 ? strategy : '';
+
     try {
-      await _core.connect(
-        engine: engine,
-        config: servers.map((s) => s.rawLink).join('\n'),
-        balancerStrategy: servers.length > 1 ? strategy : '',
-      );
+      if (preferences == null) {
+        await _core.connect(
+          engine: engine,
+          config: config,
+          balancerStrategy: effectiveStrategy,
+        );
+      } else {
+        final assembled = const RoutingRulesService().assemble(
+          engine: engine,
+          platform: _platform,
+          userRules: userRules,
+          providerRules: providerRules,
+          preferences: preferences,
+        );
+        await _core.connect(
+          engine: engine,
+          config: config,
+          balancerStrategy: effectiveStrategy,
+          routing: assembled.routing,
+          dns: assembled.dns,
+          domainStrategy: assembled.domainStrategy,
+          splitTunnelingType: assembled.splitTunnelingType,
+          splitTunnelingApps: assembled.splitTunnelingApps,
+          geoAssetsDir: geoAssetsDir,
+        );
+      }
     } on PlatformException catch (error) {
       return Err(_connectFailureOf(error.code, engine));
     } catch (_) {

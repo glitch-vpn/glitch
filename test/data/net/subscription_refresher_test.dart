@@ -2,23 +2,29 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/data/sources/rule_content.dart';
 
 import '../../support/console.dart';
 import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/results.dart';
+import '../../support/routing_fixtures.dart';
 
 const _url = 'https://panel.example.com/sub';
 const _one = 'vless://uuid@one.example.com:443#One';
@@ -30,6 +36,7 @@ void main() {
   late SubscriptionRepository subscriptions;
   late ConfigRepository configs;
   late SettingsRepository settings;
+  late RuleRepository rules;
   late ActiveConnection active;
   late FakeSubscriptionTransport transport;
 
@@ -39,6 +46,7 @@ void main() {
     active = ActiveConnection(FakeVpnService());
     configs = ConfigRepository(db, active);
     settings = SettingsRepository(db);
+    rules = RuleRepository(db);
   });
 
   tearDown(() => db.close());
@@ -54,17 +62,42 @@ void main() {
       configs: configs,
       settings: settings,
       active: active,
+      rules: rules,
       nowUtc: () => now,
     );
   }
+
+  FetchResponse routingResponse(
+    int status, {
+    String body = '',
+    required String routing,
+  }) => FetchResponse(
+    status: StatusCode(status),
+    headers: {'routing': routing},
+    body: Uint8List.fromList(utf8.encode(body)),
+  );
 
   Future<List<SavedServer>> serversOf(int providerId) =>
       (db.select(db.servers)
         ..where((s) => s.providerId.equals(providerId))).get();
 
+  Future<RuleGroup?> groupOf(int providerId) =>
+      (db.select(db.ruleGroups)
+        ..where((g) => g.providerId.equals(providerId))).getSingleOrNull();
+
+  Future<List<RoutingRule>> rulesOf(int providerId) async {
+    final group = await groupOf(providerId);
+    if (group == null) return const [];
+    return (db.select(db.rules)
+          ..where((r) => r.groupId.equals(group.id))
+          ..orderBy([(r) => OrderingTerm.asc(r.sortIndex)]))
+        .get();
+  }
+
   Future<String> nameOf(int providerId) async =>
       (await (db.select(db.providers)
-        ..where((p) => p.id.equals(providerId))).getSingle()).name;
+            ..where((p) => p.id.equals(providerId))).getSingle())
+          .name;
 
   group('the body-bearing outcomes', () {
     test('a 200 replaces the servers and names the subscription', () async {
@@ -88,28 +121,33 @@ void main() {
       await refresherWith([fetchResponse(402, body: _one)]).refresh(id);
 
       expect(await serversOf(id), hasLength(1));
-      expect((await subscriptions.read(id))!.state,
-          SubscriptionState.paymentRequired);
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.paymentRequired,
+      );
     });
 
-    test('a 200 with no links clears the list but keeps the subscription',
-        () async {
-      final id = await create();
-      await configs.addConfigs(_one, providerId: id);
-      expect(await serversOf(id), hasLength(1));
+    test(
+      'a 200 with no links clears the list but keeps the subscription',
+      () async {
+        final id = await create();
+        await configs.addConfigs(_one, providerId: id);
+        expect(await serversOf(id), hasLength(1));
 
-      await refresherWith([fetchResponse(200)]).refresh(id);
+        await refresherWith([fetchResponse(200)]).refresh(id);
 
-      expect(await serversOf(id), isEmpty);
-      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
-    });
+        expect(await serversOf(id), isEmpty);
+        expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+      },
+    );
 
     test('a body of only unsupported links keeps the previous list', () async {
       final id = await create();
       await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
 
-      await refresherWith([fetchResponse(200, body: 'vmess://unsupported')])
-          .refresh(id);
+      await refresherWith([
+        fetchResponse(200, body: 'vmess://unsupported'),
+      ]).refresh(id);
 
       expect(await serversOf(id), hasLength(1));
       expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
@@ -122,7 +160,8 @@ void main() {
       await refresherWith([
         fetchResponse(
           200,
-          body: '#profile-title: Remote\n#support-url: https://t.me/s\n'
+          body:
+              '#profile-title: Remote\n#support-url: https://t.me/s\n'
               '#profile-update-interval: 12\n$_one',
         ),
       ]).refresh(id);
@@ -168,25 +207,30 @@ void main() {
 
   group('the fallback', () {
     Future<void> withFallback(int id, String url) =>
-        (db.update(db.subscriptions)..where((s) => s.providerId.equals(id)))
-            .write(SubscriptionsCompanion(fallbackUrl: Value(url)));
+        (db.update(db.subscriptions)..where(
+          (s) => s.providerId.equals(id),
+        )).write(SubscriptionsCompanion(fallbackUrl: Value(url)));
 
-    test('is fetched on a primary 5xx and its body is the one applied',
-        () async {
-      final id = await create();
-      await withFallback(id, 'https://fallback.example.com/sub');
+    test(
+      'is fetched on a primary 5xx and its body is the one applied',
+      () async {
+        final id = await create();
+        await withFallback(id, 'https://fallback.example.com/sub');
 
-      await refresherWith([
-        fetchResponse(500),
-        fetchResponse(200, body: _one),
-      ]).refresh(id);
+        await refresherWith([
+          fetchResponse(500),
+          fetchResponse(200, body: _one),
+        ]).refresh(id);
 
-      expect(transport.calls, hasLength(2));
-      expect(transport.calls[1].url.toString(),
-          'https://fallback.example.com/sub');
-      expect(await serversOf(id), hasLength(1));
-      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
-    });
+        expect(transport.calls, hasLength(2));
+        expect(
+          transport.calls[1].url.toString(),
+          'https://fallback.example.com/sub',
+        );
+        expect(await serversOf(id), hasLength(1));
+        expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+      },
+    );
 
     test('is not tried when the primary answers', () async {
       final id = await create();
@@ -217,13 +261,98 @@ void main() {
       final id = await create();
 
       final result = await refresherWith([
-        fetchResponse(200, body: '#new-url: https://moved.example.com/sub\n$_one'),
+        fetchResponse(
+          200,
+          body: '#new-url: https://moved.example.com/sub\n$_one',
+        ),
       ]).refresh(id);
 
       final move = valueOf(result).move;
       expect(move, isA<PendingMove>());
       expect(move!.newUrl, 'https://moved.example.com/sub');
       expect(await subscriptions.subscriptionUrl(id), _url);
+    });
+  });
+
+  group('a routing profile on the response header', () {
+    Future<void> seed(int id) => rules.replaceProviderGroup(
+      id,
+      const RuleGroupContent(
+        name: 'seeded',
+        rules: [
+          RuleSpec(
+            kind: RuleKind.domain,
+            value: 'seed.example.com',
+            outcome: RuleOutcome.proxy,
+          ),
+        ],
+      ),
+    );
+
+    test('a base64 native profile lands as the provider group', () async {
+      final id = await create();
+
+      final result = await refresherWith([
+        routingResponse(200, body: _one, routing: nativeRoutingBase64),
+      ]).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect(await serversOf(id), hasLength(1));
+      expect((await groupOf(id))!.name, 'example-rules');
+      expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
+    });
+
+    test('a routing/add link header lands as the provider group', () async {
+      final id = await create();
+
+      await refresherWith([
+        routingResponse(
+          200,
+          body: _one,
+          routing: 'glitchvpn://routing/add/$nativeRoutingBase64',
+        ),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'example-rules');
+      expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
+    });
+
+    test('a response without the header leaves the group untouched', () async {
+      final id = await create();
+      await seed(id);
+
+      final result = await refresherWith([
+        fetchResponse(200, body: _one),
+      ]).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect((await groupOf(id))!.name, 'seeded');
+      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+    });
+
+    test('a malformed header leaves the group untouched', () async {
+      final id = await create();
+      await seed(id);
+
+      final result = await refresherWith([
+        routingResponse(200, body: _one, routing: 'aGVsbG8='),
+      ]).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect((await groupOf(id))!.name, 'seeded');
+      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+    });
+
+    test('the header on a 304 is not applied', () async {
+      final id = await create();
+      await seed(id);
+
+      await refresherWith([
+        routingResponse(304, routing: nativeRoutingBase64),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'seeded');
+      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
     });
   });
 
@@ -234,8 +363,9 @@ void main() {
       final id = await create();
       await db.customStatement('DROP TABLE servers');
 
-      final result =
-          await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
+      final result = await refresherWith([
+        fetchResponse(200, body: _one),
+      ]).refresh(id);
 
       expect(failureOf(result), isA<StoreUnavailable>());
     });

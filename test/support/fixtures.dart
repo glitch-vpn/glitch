@@ -2,9 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 
 final manualProvider = ConfigProvider(
@@ -67,4 +71,58 @@ VpnServerSelection reportedPool({
   selected: selected,
   servers: servers,
   at: DateTime.utc(2026),
+);
+
+AppPreferences preferences({
+  EngineMode engineMode = EngineMode.auto,
+  CatchAll catchAll = CatchAll.proxyAll,
+  bool overrideProviderRules = false,
+  bool disableIpv6 = false,
+  bool disableUdp = false,
+}) => AppPreferences(
+  themeMode: AppThemeMode.dark,
+  lightPalette: LightPalette.neutral,
+  interfaceScale: 1,
+  engineMode: engineMode,
+  catchAll: catchAll,
+  overrideProviderRules: overrideProviderRules,
+  shareHwid: false,
+  disableIpv6: disableIpv6,
+  disableUdp: disableUdp,
+);
+
+RoutingRule routingRule(
+  int id,
+  RuleKind kind,
+  String value,
+  RuleOutcome outcome, {
+  int groupId = 0,
+}) => RoutingRule(
+  id: id,
+  groupId: groupId,
+  kind: kind,
+  value: value,
+  outcome: outcome,
+  sortIndex: id,
+);
+
+RuleGroupWithRules ruleGroupWithRules({
+  int id = 1,
+  bool provider = false,
+  bool enabled = true,
+  String? domainStrategy,
+  String? dnsServers,
+  String? dnsDirectServers,
+  List<RoutingRule> rules = const [],
+}) => RuleGroupWithRules(
+  group: RuleGroup(
+    id: id,
+    providerId: provider ? 42 : null,
+    enabled: enabled,
+    domainStrategy: domainStrategy,
+    dnsServers: dnsServers,
+    dnsDirectServers: dnsDirectServers,
+  ),
+  rules: rules,
+  providerName: provider ? 'ACME' : null,
 );

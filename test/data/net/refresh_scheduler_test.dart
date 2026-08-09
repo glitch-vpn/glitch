@@ -9,6 +9,7 @@ import 'package:glitch_vpn/data/net/refresh_scheduler.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 
@@ -137,6 +138,7 @@ void main() {
         configs: ConfigRepository(db, ActiveConnection(FakeVpnService())),
         settings: SettingsRepository(db),
         active: ActiveConnection(FakeVpnService()),
+        rules: RuleRepository(db),
         nowUtc: () => now,
       );
       final scheduler = RefreshScheduler(
@@ -167,6 +169,7 @@ void main() {
         configs: ConfigRepository(db, ActiveConnection(FakeVpnService())),
         settings: SettingsRepository(db),
         active: ActiveConnection(FakeVpnService()),
+        rules: RuleRepository(db),
         nowUtc: () => clock,
       );
       // A one-second fallback keeps the schedule from being the gate, so the

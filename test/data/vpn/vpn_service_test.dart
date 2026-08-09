@@ -5,12 +5,15 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../support/fixtures.dart';
 import '../../support/results.dart';
 
 class _CoreSpy extends Mock implements GlitchVpnCore {}
@@ -222,6 +225,77 @@ void main() {
       );
       expect(await failureFor('TUN_ERROR'), isA<TunnelSetupFailed>());
     });
+  });
+
+  test('preferences route the assembled config into the core', () async {
+    when(
+      () => core.connect(
+        engine: any(named: 'engine'),
+        config: any(named: 'config'),
+        balancerStrategy: any(named: 'balancerStrategy'),
+        routing: any(named: 'routing'),
+        dns: any(named: 'dns'),
+        domainStrategy: any(named: 'domainStrategy'),
+        splitTunnelingType: any(named: 'splitTunnelingType'),
+        splitTunnelingApps: any(named: 'splitTunnelingApps'),
+        geoAssetsDir: any(named: 'geoAssetsDir'),
+      ),
+    ).thenAnswer((_) async {});
+
+    final service = _Build(const {VpnEngine.mihomo}, core: core);
+
+    final result = await service.connect(
+      servers: [_server(ServerProtocol.vless)],
+      preferences: preferences(engineMode: EngineMode.mihomo),
+      providerRules: ruleGroupWithRules(
+        id: 2,
+        provider: true,
+        rules: [
+          routingRule(
+            1,
+            RuleKind.domain,
+            'example.com',
+            RuleOutcome.proxy,
+            groupId: 2,
+          ),
+          routingRule(
+            2,
+            RuleKind.app,
+            'com.my.bank',
+            RuleOutcome.direct,
+            groupId: 2,
+          ),
+        ],
+      ),
+      geoAssetsDir: '/geo/assets',
+    );
+
+    expect(result, isA<Ok<void, ConnectFailure>>());
+
+    final captured =
+        verify(
+          () => core.connect(
+            engine: any(named: 'engine'),
+            config: any(named: 'config'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+            routing: captureAny(named: 'routing'),
+            dns: any(named: 'dns'),
+            domainStrategy: any(named: 'domainStrategy'),
+            splitTunnelingType: captureAny(named: 'splitTunnelingType'),
+            splitTunnelingApps: captureAny(named: 'splitTunnelingApps'),
+            geoAssetsDir: captureAny(named: 'geoAssetsDir'),
+          ),
+        ).captured;
+
+    expect(captured.whereType<VpnRouting>().single.tiers.single.proxy, [
+      'domain:example.com',
+    ]);
+    expect(
+      captured.whereType<SplitTunnelingType>().single,
+      SplitTunnelingType.blacklist,
+    );
+    expect(captured.whereType<List<String>>().single, ['com.my.bank']);
+    expect(captured.whereType<String>().single, '/geo/assets');
   });
 
   group('the addresses traffic leaves by', () {

@@ -128,17 +128,35 @@ void main() {
   });
 
   group('the kinds with no alphabet of their own', () {
+    const freeForm = [
+      RuleKind.domain,
+      RuleKind.full,
+      RuleKind.keyword,
+      RuleKind.app,
+      RuleKind.process,
+    ];
+
     test('take any non-empty value', () {
-      for (final kind in const [
-        RuleKind.domain,
-        RuleKind.full,
-        RuleKind.keyword,
-        RuleKind.app,
-        RuleKind.process,
-      ]) {
+      for (final kind in freeForm) {
         expect(isWellFormedMatcher(kind, 'org.example.browser'), isTrue);
         expect(isWellFormedMatcher(kind, '   '), isFalse);
       }
+    });
+
+    test('refuse the separators a comma-joined bucket re-splits on', () {
+      for (final kind in freeForm) {
+        expect(
+          isWellFormedMatcher(kind, 'a,b'),
+          isFalse,
+          reason: '$kind comma',
+        );
+        expect(isWellFormedMatcher(kind, 'a\nb'), isFalse, reason: '$kind lf');
+        expect(isWellFormedMatcher(kind, 'a\rb'), isFalse, reason: '$kind cr');
+      }
+    });
+
+    test('a regexp keeps a comma, which a quantifier needs', () {
+      expect(isWellFormedMatcher(RuleKind.regexp, r'a{1,2}'), isTrue);
     });
   });
 }
