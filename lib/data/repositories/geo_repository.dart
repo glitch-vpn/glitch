@@ -138,6 +138,12 @@ class GeoRepository {
         null,
   );
 
+  /// The source row for [url], or null when none is stored. Guarded like every
+  /// other read so a store error surfaces as a typed failure rather than a raw
+  /// exception carrying the statement.
+  Future<GeoSource?> sourceByUrl(String url) =>
+      guardedRead(() => _findSourceByUrl(url));
+
   Future<GeoSource?> _findSourceByUrl(String url) =>
       (_db.select(_db.geoSources)
         ..where((s) => s.url.equals(url))).getSingleOrNull();
