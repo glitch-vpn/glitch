@@ -1,0 +1,334 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/geo/geo_transport.dart';
+
+const _smallCap = 4096;
+
+void main() {
+  final servers = <HttpServer>[];
+  final transports = <GeoTransport>[];
+
+  Future<HttpServer> serve(
+    void Function(HttpRequest request) handle, {
+    String host = '127.0.0.1',
+  }) async {
+    final server = await HttpServer.bind(host, 0);
+    server.listen(handle);
+    servers.add(server);
+    return server;
+  }
+
+  Uri urlOf(HttpServer server, [String path = '/geoip.dat']) =>
+      Uri.parse('http://${server.address.host}:${server.port}$path');
+
+  GeoTransport transport({
+    Duration stallTimeout = const Duration(seconds: 5),
+    Duration totalTimeout = const Duration(minutes: 1),
+    int maximumBytes = _smallCap,
+  }) {
+    final client = GeoTransport(
+      version: '9.9.9',
+      platform: 'testos',
+      stallTimeout: stallTimeout,
+      totalTimeout: totalTimeout,
+      maximumBytes: maximumBytes,
+    );
+    transports.add(client);
+    return client;
+  }
+
+  tearDown(() async {
+    for (final client in transports) {
+      client.close();
+    }
+    transports.clear();
+    for (final server in servers) {
+      await server.close(force: true);
+    }
+    servers.clear();
+  });
+
+  test('the ceiling is forty megabytes and inclusive of it', () {
+    expect(maximumGeoBytes, 40 * 1024 * 1024);
+  });
+
+  group('a conditional fetch', () {
+    test('sends the stored validators and reads back a 304', () async {
+      late Map<String, List<String>> sent;
+      final server = await serve((request) {
+        sent = {};
+        request.headers.forEach((name, values) => sent[name] = values);
+        request.response
+          ..statusCode = HttpStatus.notModified
+          ..close();
+      });
+
+      final result = await transport().fetch(
+        urlOf(server),
+        etag: 'W/"v1"',
+        lastModified: 'Wed, 21 Oct 2026 07:28:00 GMT',
+      );
+
+      expect(result, isA<GeoHttpNotModified>());
+      expect(sent['if-none-match'], ['W/"v1"']);
+      expect(sent['if-modified-since'], ['Wed, 21 Oct 2026 07:28:00 GMT']);
+    });
+
+    test('hands back the body and the validators it carried', () async {
+      final server = await serve((request) {
+        request.response.headers
+          ..set(HttpHeaders.etagHeader, '"abc"')
+          ..set(HttpHeaders.lastModifiedHeader, 'Wed, 21 Oct 2026 07:28:00 GMT');
+        request.response
+          ..add(const [1, 2, 3, 4])
+          ..close();
+      });
+
+      final result = await transport().fetch(urlOf(server));
+
+      expect(result, isA<GeoHttpBody>());
+      final body = result as GeoHttpBody;
+      expect(body.bytes, [1, 2, 3, 4]);
+      expect(body.etag, '"abc"');
+      expect(body.lastModified, 'Wed, 21 Oct 2026 07:28:00 GMT');
+    });
+
+    test('a non-200, non-304 status is a transport failure', () async {
+      final server = await serve((request) {
+        request.response
+          ..statusCode = HttpStatus.internalServerError
+          ..close();
+      });
+
+      expect(await transport().fetch(urlOf(server)), isA<GeoHttpFailed>());
+    });
+  });
+
+  group('the size ceiling', () {
+    test(
+      'a declared Content-Length at or above the cap is refused before the '
+      'body is read',
+      () async {
+        // The head declares a length past the cap; the declared body never
+        // follows. A single byte is written so the head is committed to the wire
+        // — a flush with nothing buffered sends nothing — and no more. A
+        // transport that read the body rather than refusing on the header would
+        // stall to a timeout; refusing on the header alone comes back as TooLarge.
+        final server = await serve((request) {
+          request.response.headers.contentLength = _smallCap + 1;
+          request.response.bufferOutput = false;
+          request.response
+            ..add(const [0x61])
+            ..flush();
+        });
+
+        final result = await transport(
+          stallTimeout: const Duration(seconds: 3),
+        ).fetch(urlOf(server));
+
+        expect(result, isA<GeoHttpTooLarge>());
+        expect((result as GeoHttpTooLarge).bytes, _smallCap + 1);
+      },
+    );
+
+    test('a body just under the cap is delivered whole', () async {
+      final server = await serve((request) {
+        request.response
+          ..add(List.filled(_smallCap - 1, 0x61))
+          ..close();
+      });
+
+      final result = await transport().fetch(urlOf(server));
+
+      expect(result, isA<GeoHttpBody>());
+      expect((result as GeoHttpBody).bytes, hasLength(_smallCap - 1));
+    });
+
+    test('a body of exactly the cap is refused', () async {
+      final server = await serve((request) {
+        request.response
+          ..add(List.filled(_smallCap, 0x61))
+          ..close();
+      });
+
+      expect(await transport().fetch(urlOf(server)), isA<GeoHttpTooLarge>());
+    });
+
+    test(
+      'a chunked body with no Content-Length is aborted the moment it crosses '
+      'the cap',
+      () async {
+        // No length is declared and the body never ends, so a full read is
+        // impossible: only the streaming abort can end this as TooLarge.
+        Timer? drip;
+        final server = await serve((request) {
+          request.response.headers.chunkedTransferEncoding = true;
+          // The default 8 KB output buffer would hold the first write until a
+          // later flush; unbuffered, it reaches the client at once.
+          request.response.bufferOutput = false;
+          request.response.add(List.filled(_smallCap + 512, 0x61));
+          drip = Timer.periodic(const Duration(milliseconds: 10), (timer) async {
+            try {
+              request.response.add(const [0x61]);
+              await request.response.flush();
+            } on Object {
+              timer.cancel();
+            }
+          });
+        });
+        addTearDown(() => drip?.cancel());
+
+        final elapsed = Stopwatch()..start();
+        final result = await transport(
+          stallTimeout: const Duration(seconds: 5),
+          totalTimeout: const Duration(seconds: 30),
+        ).fetch(urlOf(server));
+
+        expect(result, isA<GeoHttpTooLarge>());
+        expect((result as GeoHttpTooLarge).bytes, greaterThanOrEqualTo(_smallCap));
+        // It cannot have read to the end, and it did not wait for either timeout.
+        expect(elapsed.elapsed, lessThan(const Duration(seconds: 3)));
+      },
+    );
+  });
+
+  group('redirects', () {
+    Future<HttpServer> chainOf(int hops) => serve((request) {
+      final hop = int.parse(request.uri.pathSegments.last);
+      if (hop < hops) {
+        request.response.redirect(
+          Uri.parse('/hop/${hop + 1}'),
+          status: HttpStatus.movedTemporarily,
+        );
+        return;
+      }
+      request.response
+        ..add(const [9])
+        ..close();
+    });
+
+    test('are followed for five hops', () async {
+      final server = await chainOf(5);
+
+      final result = await transport().fetch(urlOf(server, '/hop/0'));
+
+      expect(result, isA<GeoHttpBody>());
+      expect((result as GeoHttpBody).bytes, [9]);
+    });
+
+    test('give up on the sixth', () async {
+      final server = await chainOf(6);
+
+      expect(
+        await transport().fetch(urlOf(server, '/hop/0')),
+        isA<GeoHttpFailed>(),
+      );
+    });
+
+    test('reach another host without reporting where they landed', () async {
+      final elsewhere = await serve((request) {
+        request.response
+          ..add(const [7])
+          ..close();
+      }, host: 'localhost');
+      final server = await serve((request) {
+        request.response.redirect(
+          urlOf(elsewhere),
+          status: HttpStatus.movedPermanently,
+        );
+      });
+
+      expect(urlOf(elsewhere).host, isNot(urlOf(server).host));
+
+      final result = await transport().fetch(urlOf(server));
+
+      expect((result as GeoHttpBody).bytes, [7]);
+      expect('$result', isNot(contains(urlOf(elsewhere).host)));
+    });
+
+    test('a Location off http(s) is refused rather than followed', () async {
+      final client = transport();
+      for (final location in const [
+        'ftp://example.com/geoip.dat',
+        'file:///etc/passwd',
+        'data:application/octet-stream,AAAA',
+      ]) {
+        final server = await serve((request) {
+          request.response
+            ..statusCode = HttpStatus.movedPermanently
+            ..headers.set(HttpHeaders.locationHeader, location)
+            ..close();
+        });
+
+        expect(
+          await client.fetch(urlOf(server)),
+          isA<GeoHttpFailed>(),
+          reason: location,
+        );
+      }
+    });
+  });
+
+  group('the digest sidecar', () {
+    Future<String?> digestFrom(String body, {int status = 200}) async {
+      final server = await serve((request) {
+        request.response.statusCode = status;
+        if (status == 200) request.response.write(body);
+        request.response.close();
+      });
+      return transport().fetchDigest(urlOf(server, '/geoip.dat.sha256'));
+    }
+
+    test('reads a bare 64-hex digest', () async {
+      final digest = 'a' * 64;
+      expect(await digestFrom(digest), digest);
+    });
+
+    test('lower-cases what it reads', () async {
+      expect(await digestFrom('A' * 64), 'a' * 64);
+    });
+
+    test('takes the digest ahead of a filename', () async {
+      final digest = 'b' * 64;
+      expect(await digestFrom('$digest  geoip.dat\n'), digest);
+    });
+
+    test('is null when the body is not a digest', () async {
+      expect(await digestFrom('not a digest'), isNull);
+      expect(await digestFrom('c' * 63), isNull);
+    });
+
+    test('is null when there is no sidecar', () async {
+      expect(await digestFrom('', status: 404), isNull);
+    });
+  });
+
+  group('what a result never carries', () {
+    test('a body describes its length, never its bytes', () async {
+      final server = await serve((request) {
+        request.response
+          ..write('secret-geo-token-payload')
+          ..close();
+      });
+
+      final result = await transport().fetch(urlOf(server));
+
+      expect('$result', contains('bytes'));
+      expect('$result', isNot(contains('secret')));
+    });
+
+    test('a refused connection is a transport failure, not a throw', () async {
+      final closed = await HttpServer.bind('127.0.0.1', 0);
+      final url = urlOf(closed);
+      await closed.close(force: true);
+
+      expect(await transport().fetch(url), isA<GeoHttpFailed>());
+    });
+  });
+}

@@ -1,0 +1,253 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import '../net/redirect_policy.dart';
+import '../net/response_policy.dart';
+
+/// The ceiling a `.dat` may not reach. "At or above" is refused, so the bound is
+/// inclusive: a file of exactly this many bytes does not load.
+const maximumGeoBytes = 40 * 1024 * 1024;
+
+/// What a geo fetch came back with, one case per outcome the transport can tell
+/// apart. No case carries the URL, and a body's [toString] carries its length
+/// rather than its bytes — a `.dat` is not secret, but the address that dialled
+/// it and any validator on it are, and `debugPrint` survives a release build.
+sealed class GeoHttpResult {
+  const GeoHttpResult();
+}
+
+final class GeoHttpBody extends GeoHttpResult {
+  const GeoHttpBody({required this.bytes, this.etag, this.lastModified});
+
+  final Uint8List bytes;
+  final String? etag;
+  final String? lastModified;
+
+  @override
+  String toString() => 'GeoHttpBody(${bytes.length} bytes)';
+}
+
+final class GeoHttpNotModified extends GeoHttpResult {
+  const GeoHttpNotModified();
+}
+
+/// The response was refused for size. [bytes] is the declared `Content-Length`
+/// when the precheck caught it, or the count read before the stream was aborted.
+final class GeoHttpTooLarge extends GeoHttpResult {
+  const GeoHttpTooLarge(this.bytes);
+
+  final int bytes;
+
+  @override
+  String toString() => 'GeoHttpTooLarge($bytes bytes)';
+}
+
+final class GeoHttpFailed extends GeoHttpResult {
+  const GeoHttpFailed(this.failure);
+
+  final TransportFailure failure;
+
+  @override
+  String toString() => 'GeoHttpFailed(${failure.name})';
+}
+
+/// Fetches a geo database and its published digest sidecar. The request shape
+/// mirrors the subscription transport — manual redirect loop, no automatic
+/// following, stall and total timeouts — but the body ceiling is [maximumGeoBytes]
+/// and the `Content-Length` is checked before a byte of body is read.
+class GeoTransport {
+  GeoTransport({
+    required String version,
+    String? platform,
+    Duration stallTimeout = const Duration(seconds: 15),
+    Duration totalTimeout = const Duration(minutes: 10),
+    int maximumBytes = maximumGeoBytes,
+  }) : _stallTimeout = stallTimeout,
+       _totalTimeout = totalTimeout,
+       _maximumBytes = maximumBytes,
+       _client =
+           HttpClient()
+             ..connectionTimeout = stallTimeout
+             ..userAgent =
+                 'GlitchVPN/$version (${platform ?? Platform.operatingSystem})';
+
+  static const maximumRedirects = 5;
+
+  /// A digest sidecar is one hex line; a build that answers the sidecar URL with
+  /// anything larger is not one, and is read no further than this.
+  static const _sidecarMaxBytes = 4 * 1024;
+
+  static final _hex64 = RegExp(r'^[0-9a-fA-F]{64}$');
+
+  final HttpClient _client;
+  final Duration _stallTimeout;
+  final Duration _totalTimeout;
+  final int _maximumBytes;
+
+  /// Fetches the `.dat`, applying the stored validators as a conditional request
+  /// so an unchanged file comes back [GeoHttpNotModified] with no body.
+  Future<GeoHttpResult> fetch(Uri url, {String? etag, String? lastModified}) =>
+      _fetch(
+        url,
+        etag: etag,
+        lastModified: lastModified,
+        maximumBytes: _maximumBytes,
+      );
+
+  /// Reads a `<file>.sha256` sidecar, returning the lower-cased 64-hex digest it
+  /// carries or null when there is none to read — a missing sidecar, a body that
+  /// is not a digest, or a fetch that failed. The caller falls back to a
+  /// conditional GET on any null.
+  Future<String?> fetchDigest(Uri url) async {
+    final result = await _fetch(url, maximumBytes: _sidecarMaxBytes);
+    switch (result) {
+      case GeoHttpBody(:final bytes):
+        final text = utf8.decode(bytes, allowMalformed: true).trim();
+        final token = text.isEmpty ? '' : text.split(RegExp(r'\s')).first;
+        return _hex64.hasMatch(token) ? token.toLowerCase() : null;
+      case GeoHttpNotModified() || GeoHttpTooLarge() || GeoHttpFailed():
+        return null;
+    }
+  }
+
+  void close() => _client.close(force: true);
+
+  Future<GeoHttpResult> _fetch(
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    required int maximumBytes,
+  }) async {
+    var current = url;
+    for (var hop = 0; ; hop++) {
+      HttpClientRequest? request;
+      try {
+        request = await _client.getUrl(current).timeout(_stallTimeout);
+        request
+          ..followRedirects = false
+          ..headers.set(HttpHeaders.acceptHeader, '*/*');
+        // Validators belong to the first address only: a redirect points at a
+        // different resource, and a 304 to headers it never set reads as an answer.
+        if (hop == 0 && etag != null) {
+          request.headers.set(HttpHeaders.ifNoneMatchHeader, etag);
+        }
+        if (hop == 0 && lastModified != null) {
+          request.headers.set(HttpHeaders.ifModifiedSinceHeader, lastModified);
+        }
+
+        final response = await request.close().timeout(_stallTimeout);
+
+        if (response.isRedirect) {
+          final next = _redirectTarget(current, response);
+          await response.drain<void>().timeout(_stallTimeout);
+          if (next == null || hop >= maximumRedirects) {
+            return const GeoHttpFailed(TransportFailure.unreachable);
+          }
+          current = next;
+          continue;
+        }
+
+        final status = response.statusCode;
+        if (status == HttpStatus.notModified) {
+          await response.drain<void>();
+          return const GeoHttpNotModified();
+        }
+        if (status != HttpStatus.ok) {
+          await response.drain<void>();
+          return const GeoHttpFailed(TransportFailure.unreachable);
+        }
+
+        // The header is trusted to refuse before the body is dialled for; the
+        // stream guard below still stands for a response that omits it or lies.
+        final declared = response.contentLength;
+        if (declared >= 0 && declared >= maximumBytes) {
+          await _discard(response);
+          return GeoHttpTooLarge(declared);
+        }
+
+        final body = await _collect(response, maximumBytes);
+        return GeoHttpBody(
+          bytes: body,
+          etag: response.headers.value(HttpHeaders.etagHeader),
+          lastModified: response.headers.value(HttpHeaders.lastModifiedHeader),
+        );
+      } on _GeoTooLarge catch (tooLarge) {
+        request?.abort();
+        return GeoHttpTooLarge(tooLarge.bytes);
+      } on Object catch (error) {
+        request?.abort();
+        return GeoHttpFailed(_transportFailure(error));
+      }
+    }
+  }
+
+  /// Drops the body without reading it, so an oversized response the precheck
+  /// caught costs no transfer beyond its headers.
+  Future<void> _discard(HttpClientResponse response) async {
+    final subscription = response.listen(null);
+    await subscription.cancel();
+  }
+
+  Uri? _redirectTarget(Uri from, HttpClientResponse response) {
+    final location = response.headers.value(HttpHeaders.locationHeader);
+    if (location == null) return null;
+    final to = from.resolveUri(Uri.parse(location));
+    return redirectAllowed(from, to) ? to : null;
+  }
+
+  Future<Uint8List> _collect(Stream<List<int>> body, int maximumBytes) {
+    final bytes = BytesBuilder(copy: false);
+    final collected = Completer<Uint8List>();
+    late final StreamSubscription<List<int>> chunks;
+
+    void fail(Object error, StackTrace stackTrace) {
+      if (collected.isCompleted) return;
+      chunks.cancel();
+      collected.completeError(error, stackTrace);
+    }
+
+    final whole = Timer(
+      _totalTimeout,
+      () => fail(TimeoutException('body', _totalTimeout), StackTrace.current),
+    );
+
+    chunks = body
+        .timeout(_stallTimeout)
+        .listen(
+          (chunk) {
+            bytes.add(chunk);
+            if (bytes.length >= maximumBytes) {
+              fail(_GeoTooLarge(bytes.length), StackTrace.current);
+            }
+          },
+          onError: fail,
+          onDone: () {
+            if (!collected.isCompleted) collected.complete(bytes.takeBytes());
+          },
+          cancelOnError: true,
+        );
+
+    return collected.future.whenComplete(whole.cancel);
+  }
+
+  TransportFailure _transportFailure(Object error) => switch (error) {
+    TimeoutException() => TransportFailure.timeout,
+    TlsException() => TransportFailure.tls,
+    SocketException(address: null) => TransportFailure.dns,
+    _ => TransportFailure.unreachable,
+  };
+}
+
+/// A body that reached the ceiling mid-stream, carrying the count read so far so
+/// a refusal can record the size that refused it.
+class _GeoTooLarge implements Exception {
+  const _GeoTooLarge(this.bytes);
+
+  final int bytes;
+}
