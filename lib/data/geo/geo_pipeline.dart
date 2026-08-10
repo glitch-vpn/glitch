@@ -1,0 +1,363 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
+
+import '../../core/result.dart';
+import '../db/app_database.dart';
+import '../db/tables.dart' show GeoTagKind;
+import '../repositories/geo_repository.dart';
+import '../repositories/repository_failure.dart';
+import 'geo_blob_store.dart';
+import 'geo_dat.dart';
+import 'geo_fetch_result.dart';
+import 'geo_fetcher.dart';
+import 'temp_suffix.dart';
+
+/// The on-disk geoip/geosite pair `connect(geoAssetsDir:)` points at: the
+/// absolute [directory] holding them and which halves it holds. A half is
+/// absent when its URL was not supplied — the directory is still complete for
+/// what the rules reference.
+final class GeoAssets {
+  const GeoAssets({
+    required this.directory,
+    required this.hasGeoip,
+    required this.hasGeosite,
+  });
+
+  final String directory;
+  final bool hasGeoip;
+  final bool hasGeosite;
+}
+
+/// Why a sliced pair could not be produced, one case per real cause. A source is
+/// named by its `sourceId`, never its URL: a geo URL can carry a token that
+/// authorises the fetch, so it is treated as key material, and the id is what a
+/// failure carries for the UI to resolve a name from.
+sealed class GeoPipelineFailure {
+  const GeoPipelineFailure();
+}
+
+/// The store would not resolve or record the source. Carries the typed
+/// repository failure — itself a coarse kind, never a raw store error — and no
+/// id, because the source could not be resolved to one.
+final class GeoSourceUnavailable extends GeoPipelineFailure {
+  const GeoSourceUnavailable(this.failure);
+
+  final RepositoryFailure failure;
+}
+
+/// The source was resolved but never fetched — its row carries no digest — so a
+/// geo rule naming it cannot be honoured and is reported rather than dropped.
+final class GeoSourceNotFetched extends GeoPipelineFailure {
+  const GeoSourceNotFetched(this.sourceId);
+
+  final int sourceId;
+}
+
+/// The source records a digest, but the blob it addresses is gone from the
+/// cache — evicted or never written.
+final class GeoBlobMissing extends GeoPipelineFailure {
+  const GeoBlobMissing(this.sourceId);
+
+  final int sourceId;
+}
+
+/// The stored bytes are not a well-formed geo list and could not be parsed or
+/// sliced.
+final class GeoDatUnparseable extends GeoPipelineFailure {
+  const GeoDatUnparseable(this.sourceId);
+
+  final int sourceId;
+}
+
+/// The slice re-read to a tag set other than the one asked for. Serving mihomo
+/// a file it cannot match is worse than not connecting, so this is a hard block.
+final class GeoSliceUnsound extends GeoPipelineFailure {
+  const GeoSliceUnsound(this.sourceId);
+
+  final int sourceId;
+}
+
+/// The sliced pair could not be written to disk — the staging build or the swap
+/// into place was refused, notably on Windows where the service may hold the
+/// destination. Not tied to one source, and coarse by design: no path, no id and
+/// no raw error.
+final class GeoAssetsUnwritable extends GeoPipelineFailure {
+  const GeoAssetsUnwritable();
+}
+
+/// Turns fetched geo sources into a versioned, sliced on-disk pair `connect`
+/// can point at. The heavy parse and slice run off the main isolate; the
+/// directory is named by its content so identical inputs reuse it and any
+/// change lands under a fresh path, because mihomo memoises geo matchers per
+/// directory and clears that cache only when the path changes.
+class GeoPipeline {
+  GeoPipeline({
+    required GeoFetcher fetcher,
+    required GeoBlobStore blobStore,
+    required GeoRepository repository,
+    required Future<Directory> Function() cacheDirectory,
+  }) : _fetcher = fetcher,
+       _blobs = blobStore,
+       _repository = repository,
+       _cacheDirectory = cacheDirectory;
+
+  final GeoFetcher _fetcher;
+  final GeoBlobStore _blobs;
+  final GeoRepository _repository;
+  final Future<Directory> Function() _cacheDirectory;
+
+  /// Fetches [url] and, on a fresh body, extracts its tag inventory off the main
+  /// isolate and records it. An honest fetch outcome — fetched, not-modified,
+  /// refused for size or a transport failure — is returned as `Ok`; a pipeline
+  /// cause is an `Err`. [GeoNotModified] leaves the stored tags standing.
+  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+    String url,
+    GeoTagKind kind,
+  ) async {
+    final ensured = await _repository.ensureSource(url);
+    final GeoSource source;
+    switch (ensured) {
+      case Err(:final failure):
+        return Err(GeoSourceUnavailable(failure));
+      case Ok(:final value):
+        source = value;
+    }
+
+    final result = await _fetcher.fetch(source);
+    final GeoFetched fetched;
+    switch (result) {
+      case GeoNotModified() || GeoTransportFailed() || GeoRefusedTooLarge():
+        return Ok(result);
+      case GeoStoreFailed(:final failure):
+        return Err(GeoSourceUnavailable(failure));
+      case GeoFetched():
+        fetched = result;
+    }
+
+    final bytes = await _blobs.read(fetched.sha256);
+    if (bytes == null) return Err(GeoBlobMissing(fetched.sourceId));
+
+    final List<GeoTagSpec> specs;
+    try {
+      specs = await Isolate.run(() => geoInventory(bytes, kind));
+    } on Object {
+      // The recorded digest now addresses bytes that will not parse. Clearing
+      // the inventory stops validateGeoRules from showing the previous tags
+      // green against a file it can no longer read.
+      await _repository.replaceTags(fetched.sourceId, const []);
+      return Err(GeoDatUnparseable(fetched.sourceId));
+    }
+
+    final recorded = await _repository.replaceTags(fetched.sourceId, specs);
+    return switch (recorded) {
+      Err(:final failure) => Err(GeoSourceUnavailable(failure)),
+      Ok() => Ok(result),
+    };
+  }
+
+  /// Slices each supplied half to the tags it references and writes the pair to
+  /// a content-versioned directory, creating it before returning so the Windows
+  /// service — which refuses to create a caller-supplied path — finds it there.
+  /// Both halves carry `cn`, real or injected, because mihomo validates a geo
+  /// file by loading that list.
+  Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
+    String? geoipUrl,
+    String? geositeUrl,
+    required Set<String> geoipTags,
+    required Set<String> geositeTags,
+  }) async {
+    final wantGeoip = geoipUrl != null;
+    final wantGeosite = geositeUrl != null;
+    final effectiveGeoipTags = wantGeoip ? geoipTags : const <String>{};
+    final effectiveGeositeTags = wantGeosite ? geositeTags : const <String>{};
+
+    Uint8List? geoipBytes;
+    Uint8List? geositeBytes;
+    String? geoipSha;
+    String? geositeSha;
+    int? geoipSourceId;
+    int? geositeSourceId;
+
+    if (wantGeoip) {
+      switch (await _resolve(geoipUrl)) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          geoipBytes = value.bytes;
+          geoipSha = value.sha256;
+          geoipSourceId = value.sourceId;
+      }
+    }
+    if (wantGeosite) {
+      switch (await _resolve(geositeUrl)) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          geositeBytes = value.bytes;
+          geositeSha = value.sha256;
+          geositeSourceId = value.sourceId;
+      }
+    }
+
+    final version = _version(
+      geoipSha: geoipSha,
+      geositeSha: geositeSha,
+      geoipTags: effectiveGeoipTags,
+      geositeTags: effectiveGeositeTags,
+    );
+
+    final versions = Directory(
+      p.join((await _cacheDirectory()).path, 'geo', 'versions'),
+    );
+    final dir = Directory(p.join(versions.path, version));
+    final geoipFile = File(p.join(dir.path, 'geoip.dat'));
+    final geositeFile = File(p.join(dir.path, 'geosite.dat'));
+
+    if (await dir.exists() &&
+        (!wantGeoip || await geoipFile.exists()) &&
+        (!wantGeosite || await geositeFile.exists())) {
+      return Ok(
+        GeoAssets(
+          directory: dir.path,
+          hasGeoip: wantGeoip,
+          hasGeosite: wantGeosite,
+        ),
+      );
+    }
+
+    // Built in a sibling staging directory and swapped into place, so a reused
+    // version is always a complete pair: a crash mid-build leaves only the
+    // staging directory, which prune removes.
+    final staging = Directory(
+      p.join(versions.path, '$version.${uniqueTempSuffix()}.tmp'),
+    );
+    try {
+      await staging.create(recursive: true);
+      if (wantGeoip) {
+        switch (await _slice(geoipBytes!, effectiveGeoipTags, geoipSourceId!)) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(:final value):
+            await File(
+              p.join(staging.path, 'geoip.dat'),
+            ).writeAsBytes(value, flush: true);
+        }
+      }
+      if (wantGeosite) {
+        switch (await _slice(
+          geositeBytes!,
+          effectiveGeositeTags,
+          geositeSourceId!,
+        )) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(:final value):
+            await File(
+              p.join(staging.path, 'geosite.dat'),
+            ).writeAsBytes(value, flush: true);
+        }
+      }
+
+      if (await dir.exists()) await dir.delete(recursive: true);
+      await staging.rename(dir.path);
+    } on Object {
+      return const Err(GeoAssetsUnwritable());
+    } finally {
+      try {
+        if (await staging.exists()) await staging.delete(recursive: true);
+      } on Object {
+        // Best-effort: a leftover staging directory is removed by the next prune.
+      }
+    }
+
+    return Ok(
+      GeoAssets(
+        directory: dir.path,
+        hasGeoip: wantGeoip,
+        hasGeosite: wantGeosite,
+      ),
+    );
+  }
+
+  /// Deletes every version directory except [keep] — its basename or full path
+  /// — so an inactive version stops occupying disk. Called on disconnect and at
+  /// startup by the shell; safe before any pair has been built.
+  Future<void> pruneStale({String? keep}) async {
+    final versions = Directory(
+      p.join((await _cacheDirectory()).path, 'geo', 'versions'),
+    );
+    if (!await versions.exists()) return;
+
+    final kept = keep == null ? null : p.basename(keep);
+    await for (final entry in versions.list()) {
+      if (entry is Directory && p.basename(entry.path) != kept) {
+        await entry.delete(recursive: true);
+      }
+    }
+  }
+
+  Future<
+    Result<({int sourceId, Uint8List bytes, String sha256}), GeoPipelineFailure>
+  >
+  _resolve(String url) async {
+    final ensured = await _repository.ensureSource(url);
+    final GeoSource source;
+    switch (ensured) {
+      case Err(:final failure):
+        return Err(GeoSourceUnavailable(failure));
+      case Ok(:final value):
+        source = value;
+    }
+
+    final sha = source.sha256;
+    if (sha == null) return Err(GeoSourceNotFetched(source.id));
+
+    final bytes = await _blobs.read(sha);
+    if (bytes == null) return Err(GeoBlobMissing(source.id));
+
+    return Ok((sourceId: source.id, bytes: bytes, sha256: sha));
+  }
+
+  Future<Result<Uint8List, GeoPipelineFailure>> _slice(
+    Uint8List bytes,
+    Set<String> tags,
+    int sourceId,
+  ) async {
+    try {
+      final (:sliced, :sound) = await Isolate.run(() {
+        final out = geoSlice(bytes, tags, ensureCn: true);
+        return (sliced: out, sound: geoSliceIsSound(out, tags, ensureCn: true));
+      });
+      return sound ? Ok(sliced) : Err(GeoSliceUnsound(sourceId));
+    } on Object {
+      return Err(GeoDatUnparseable(sourceId));
+    }
+  }
+
+  String _version({
+    required String? geoipSha,
+    required String? geositeSha,
+    required Set<String> geoipTags,
+    required Set<String> geositeTags,
+  }) {
+    final canonical = [
+      geoipSha ?? '',
+      geositeSha ?? '',
+      _sortedLower(geoipTags),
+      _sortedLower(geositeTags),
+    ].join('\n');
+    return sha256.convert(utf8.encode(canonical)).toString();
+  }
+
+  String _sortedLower(Set<String> tags) =>
+      (tags.map((tag) => tag.toLowerCase()).toSet().toList()..sort()).join(',');
+}

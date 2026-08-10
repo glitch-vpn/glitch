@@ -2,11 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import 'db/app_database.dart';
+import 'geo/geo_blob_store.dart';
+import 'geo/geo_fetcher.dart';
+import 'geo/geo_pipeline.dart';
+import 'geo/geo_transport.dart';
 import 'net/refresh_scheduler.dart';
 import 'net/subscription_client.dart';
 import 'net/subscription_refresher.dart';
@@ -103,6 +108,30 @@ RuleRepository ruleRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 GeoRepository geoRepository(Ref ref) =>
     GeoRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+GeoBlobStore geoBlobStore(Ref ref) =>
+    GeoBlobStore(getApplicationCacheDirectory);
+
+@Riverpod(keepAlive: true)
+GeoFetcher geoFetcher(Ref ref) {
+  final transport = GeoTransport(version: ref.watch(appVersionProvider));
+  ref.onDispose(transport.close);
+  return GeoFetcher(
+    transport: transport,
+    blobStore: ref.watch(geoBlobStoreProvider),
+    repository: ref.watch(geoRepositoryProvider),
+    now: () => DateTime.now().toUtc(),
+  );
+}
+
+@Riverpod(keepAlive: true)
+GeoPipeline geoPipeline(Ref ref) => GeoPipeline(
+  fetcher: ref.watch(geoFetcherProvider),
+  blobStore: ref.watch(geoBlobStoreProvider),
+  repository: ref.watch(geoRepositoryProvider),
+  cacheDirectory: getApplicationCacheDirectory,
+);
 
 @riverpod
 Stream<List<ProviderWithServers>> configGroups(Ref ref) =>

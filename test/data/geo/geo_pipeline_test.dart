@@ -1,0 +1,454 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
+import 'package:glitch_vpn/data/geo/geo_dat.dart';
+import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
+import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
+import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
+import 'package:glitch_vpn/data/repositories/geo_repository.dart';
+import 'package:path/path.dart' as p;
+
+import '../../support/geo_dat_fixtures.dart';
+import '../../support/results.dart';
+
+/// A fetcher whose result is scripted per call, standing in for the network.
+class _FakeGeoFetcher implements GeoFetcher {
+  GeoFetchResult Function(GeoSource source) onFetch =
+      (source) => GeoNotModified(source.id);
+
+  final List<GeoSource> calls = [];
+
+  @override
+  Future<GeoFetchResult> fetch(GeoSource source) async {
+    calls.add(source);
+    return onFetch(source);
+  }
+}
+
+/// An in-memory blob store keyed by content digest, matching what the real one
+/// does on disk so the pipeline reads exactly what a fetch would have written.
+class _FakeGeoBlobStore implements GeoBlobStore {
+  final Map<String, Uint8List> blobs = {};
+
+  String seed(Uint8List bytes) {
+    final digest = sha256.convert(bytes).toString();
+    blobs[digest] = bytes;
+    return digest;
+  }
+
+  @override
+  Future<String> write(Uint8List bytes) async => seed(bytes);
+
+  @override
+  Future<Uint8List?> read(String digest) async => blobs[digest];
+
+  @override
+  Future<File> fileFor(String digest) async => throw UnimplementedError();
+}
+
+void main() {
+  const geoipUrl = 'https://example.com/geoip.dat';
+  const geositeUrl = 'https://example.com/geosite.dat';
+  final now = DateTime.utc(2026, 8, 9);
+
+  late AppDatabase db;
+  late GeoRepository repository;
+  late _FakeGeoFetcher fetcher;
+  late _FakeGeoBlobStore blobs;
+  late Directory cache;
+  late GeoPipeline pipeline;
+
+  setUp(() async {
+    db = AppDatabase.inMemory();
+    repository = GeoRepository(db);
+    fetcher = _FakeGeoFetcher();
+    blobs = _FakeGeoBlobStore();
+    cache = await Directory.systemTemp.createTemp('geo_pipeline_');
+    pipeline = GeoPipeline(
+      fetcher: fetcher,
+      blobStore: blobs,
+      repository: repository,
+      cacheDirectory: () async => cache,
+    );
+  });
+
+  tearDown(() async {
+    await db.close();
+    if (await cache.exists()) await cache.delete(recursive: true);
+  });
+
+  Directory versionsDir() => Directory(p.join(cache.path, 'geo', 'versions'));
+
+  List<Directory> versionDirs() =>
+      versionsDir().existsSync()
+          ? versionsDir().listSync().whereType<Directory>().toList()
+          : const [];
+
+  Set<String> tagsIn(Uint8List bytes) =>
+      geoInventory(bytes, GeoTagKind.ip).map((s) => s.tag).toSet();
+
+  /// Records a fetched source and puts its content in the blob store, the state
+  /// the pipeline needs before it can slice.
+  Future<int> fetched(String url, Uint8List content) async {
+    final source = valueOf(await repository.ensureSource(url));
+    final sha = blobs.seed(content);
+    valueOf(
+      await repository.recordFetch(
+        source.id,
+        sha256: sha,
+        bytes: content.length,
+        at: now,
+      ),
+    );
+    return source.id;
+  }
+
+  group('refreshSource', () {
+    test('a fresh body has its inventory extracted and recorded', () async {
+      final content = datOf([
+        record('cn', entries: 2),
+        record('ru', entries: 3),
+        record('us'),
+      ]);
+      final source = valueOf(await repository.ensureSource(geoipUrl));
+      final sha = blobs.seed(content);
+      fetcher.onFetch =
+          (s) => GeoFetched(s.id, sha256: sha, bytes: content.length);
+
+      final result = valueOf(
+        await pipeline.refreshSource(geoipUrl, GeoTagKind.ip),
+      );
+
+      expect(result, isA<GeoFetched>());
+      final stored = await repository.tags(source.id);
+      expect(stored.map((t) => t.tag), ['cn', 'ru', 'us']);
+      expect(stored.map((t) => t.entries), [2, 3, 0]);
+      expect(stored.map((t) => t.kind), everyElement(GeoTagKind.ip));
+    });
+
+    test(
+      'a not-modified response leaves the stored tags as they are',
+      () async {
+        final source = valueOf(await repository.ensureSource(geoipUrl));
+        valueOf(
+          await repository.replaceTags(source.id, const [
+            GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 5, bytes: 9),
+          ]),
+        );
+        fetcher.onFetch = (s) => GeoNotModified(s.id);
+
+        final result = valueOf(
+          await pipeline.refreshSource(geoipUrl, GeoTagKind.ip),
+        );
+
+        expect(result, isA<GeoNotModified>());
+        final stored = await repository.tags(source.id);
+        expect(stored.map((t) => t.tag), ['ru']);
+        expect(stored.single.entries, 5);
+      },
+    );
+
+    test(
+      'a malformed fetched body clears stale tags and is unparseable',
+      () async {
+        final source = valueOf(await repository.ensureSource(geoipUrl));
+        valueOf(
+          await repository.replaceTags(source.id, const [
+            GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 5, bytes: 9),
+          ]),
+        );
+        // A truncated top-level frame: the length claims a body that is not there.
+        final corrupt = Uint8List.fromList(const [0x0A, 0x05, 0x0A]);
+        final sha = blobs.seed(corrupt);
+        fetcher.onFetch =
+            (s) => GeoFetched(s.id, sha256: sha, bytes: corrupt.length);
+
+        final result = await pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
+
+        final failure = failureOf(result);
+        expect(failure, isA<GeoDatUnparseable>());
+        expect((failure as GeoDatUnparseable).sourceId, source.id);
+        // The stale inventory is gone, so validateGeoRules cannot show it green
+        // against bytes that no longer parse.
+        expect(await repository.tags(source.id), isEmpty);
+      },
+    );
+  });
+
+  group('buildAssets', () {
+    test('writes a versioned pair whose slices carry the named tags', () async {
+      await fetched(
+        geoipUrl,
+        datOf([record('cn', entries: 1), record('ru'), record('us')]),
+      );
+      await fetched(
+        geositeUrl,
+        datOf([record('google'), record('cn'), record('netflix')]),
+      );
+
+      final assets = valueOf(
+        await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geositeUrl: geositeUrl,
+          geoipTags: {'ru'},
+          geositeTags: {'google'},
+        ),
+      );
+
+      expect(p.isAbsolute(assets.directory), isTrue);
+      expect(Directory(assets.directory).existsSync(), isTrue);
+      expect(assets.hasGeoip, isTrue);
+      expect(assets.hasGeosite, isTrue);
+
+      final geoip =
+          File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
+      final geosite =
+          File(p.join(assets.directory, 'geosite.dat')).readAsBytesSync();
+      // The named tag survives; the empty cn is injected because neither slice
+      // kept a real one.
+      expect(tagsIn(geoip), {'ru', 'cn'});
+      expect(tagsIn(geosite), {'google', 'cn'});
+    });
+
+    test('keeps a real cn instead of injecting the empty one', () async {
+      await fetched(geoipUrl, datOf([record('cn', entries: 4), record('ru')]));
+
+      final assets = valueOf(
+        await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'ru', 'cn'},
+          geositeTags: const {},
+        ),
+      );
+
+      expect(assets.hasGeosite, isFalse);
+      expect(
+        File(p.join(assets.directory, 'geosite.dat')).existsSync(),
+        isFalse,
+      );
+      final geoip =
+          File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
+      final specs = geoInventory(geoip, GeoTagKind.ip);
+      expect(specs.firstWhere((s) => s.tag == 'cn').entries, 4);
+    });
+
+    test('identical inputs reuse the directory without rewriting', () async {
+      await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+
+      final first = valueOf(
+        await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'ru'},
+          geositeTags: const {},
+        ),
+      );
+
+      // Corrupt the written file; a reuse leaves the sentinel, a rewrite would
+      // restore the real slice.
+      final file = File(p.join(first.directory, 'geoip.dat'));
+      file.writeAsBytesSync(Uint8List.fromList(const [0xFF, 0xFF]));
+
+      final second = valueOf(
+        await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'ru'},
+          geositeTags: const {},
+        ),
+      );
+
+      expect(second.directory, first.directory);
+      expect(file.readAsBytesSync(), const [0xFF, 0xFF]);
+      expect(versionDirs(), hasLength(1));
+    });
+
+    test('a different tag set yields a new directory', () async {
+      await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+
+      final ru = valueOf(
+        await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'ru'},
+          geositeTags: const {},
+        ),
+      );
+      final us = valueOf(
+        await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'us'},
+          geositeTags: const {},
+        ),
+      );
+
+      expect(us.directory, isNot(ru.directory));
+      expect(versionDirs(), hasLength(2));
+    });
+
+    test('a changed source digest yields a new directory', () async {
+      await fetched(geoipUrl, datOf([record('ru')]));
+      final before = valueOf(
+        await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'ru'},
+          geositeTags: const {},
+        ),
+      );
+
+      // Same URL, new content and digest — the file changed under the rule.
+      await fetched(geoipUrl, datOf([record('ru', entries: 2)]));
+      final after = valueOf(
+        await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'ru'},
+          geositeTags: const {},
+        ),
+      );
+
+      expect(after.directory, isNot(before.directory));
+    });
+
+    test(
+      'a slice that re-reads to the wrong tag set blocks activation',
+      () async {
+        // 'de' is requested but absent from the source, so the slice cannot carry
+        // it and fails its own soundness check.
+        final id = await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+
+        final result = await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'ru', 'de'},
+          geositeTags: const {},
+        );
+
+        final failure = failureOf(result);
+        expect(failure, isA<GeoSliceUnsound>());
+        expect((failure as GeoSliceUnsound).sourceId, id);
+        expect(versionDirs(), isEmpty);
+      },
+    );
+
+    test('malformed stored bytes are unparseable, nothing activated', () async {
+      // A truncated top-level frame: key present, length claims a body that is
+      // not there.
+      final id = await fetched(
+        geoipUrl,
+        Uint8List.fromList(const [0x0A, 0x05, 0x0A]),
+      );
+
+      final result = await pipeline.buildAssets(
+        geoipUrl: geoipUrl,
+        geoipTags: {'cn'},
+        geositeTags: const {},
+      );
+
+      final failure = failureOf(result);
+      expect(failure, isA<GeoDatUnparseable>());
+      expect((failure as GeoDatUnparseable).sourceId, id);
+      expect(versionDirs(), isEmpty);
+    });
+
+    test('a source that was never fetched is reported by its id', () async {
+      final source = valueOf(await repository.ensureSource(geoipUrl));
+
+      final result = await pipeline.buildAssets(
+        geoipUrl: geoipUrl,
+        geoipTags: {'ru'},
+        geositeTags: const {},
+      );
+
+      final failure = failureOf(result);
+      expect(failure, isA<GeoSourceNotFetched>());
+      expect((failure as GeoSourceNotFetched).sourceId, source.id);
+      expect(versionDirs(), isEmpty);
+    });
+
+    test('a fetched source whose blob is gone is reported by its id', () async {
+      final source = valueOf(await repository.ensureSource(geositeUrl));
+      valueOf(
+        await repository.recordFetch(
+          source.id,
+          sha256: 'a' * 64,
+          bytes: 10,
+          at: now,
+        ),
+      );
+
+      final result = await pipeline.buildAssets(
+        geositeUrl: geositeUrl,
+        geoipTags: const {},
+        geositeTags: {'google'},
+      );
+
+      final failure = failureOf(result);
+      expect(failure, isA<GeoBlobMissing>());
+      expect((failure as GeoBlobMissing).sourceId, source.id);
+    });
+
+    test(
+      'a filesystem failure building the pair is reported as unwritable',
+      () async {
+        await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+        // Make the versions parent a plain file, so creating the staging
+        // directory under it throws rather than the pipeline letting the
+        // FileSystemException escape.
+        File(p.join(cache.path, 'geo')).createSync();
+
+        final result = await pipeline.buildAssets(
+          geoipUrl: geoipUrl,
+          geoipTags: {'ru'},
+          geositeTags: const {},
+        );
+
+        expect(failureOf(result), isA<GeoAssetsUnwritable>());
+      },
+    );
+  });
+
+  group('pruneStale', () {
+    Directory makeVersion(String name) =>
+        Directory(p.join(versionsDir().path, name))
+          ..createSync(recursive: true);
+
+    test('deletes every version but the one kept', () async {
+      makeVersion('aaa');
+      final keep = makeVersion('bbb');
+      makeVersion('ccc');
+
+      await pipeline.pruneStale(keep: keep.path);
+
+      expect(versionDirs().map((d) => p.basename(d.path)), ['bbb']);
+    });
+
+    test('accepts a bare basename as the one kept', () async {
+      makeVersion('aaa');
+      makeVersion('bbb');
+
+      await pipeline.pruneStale(keep: 'bbb');
+
+      expect(versionDirs().map((d) => p.basename(d.path)), ['bbb']);
+    });
+
+    test('a null keep clears them all', () async {
+      makeVersion('aaa');
+      makeVersion('bbb');
+
+      await pipeline.pruneStale();
+
+      expect(versionDirs(), isEmpty);
+    });
+
+    test('is a no-op when no versions directory exists', () async {
+      expect(versionsDir().existsSync(), isFalse);
+      await pipeline.pruneStale(keep: 'anything');
+      expect(versionsDir().existsSync(), isFalse);
+    });
+  });
+}

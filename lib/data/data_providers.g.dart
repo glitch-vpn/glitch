@@ -466,7 +466,7 @@ final class SubscriptionRefresherProvider
 }
 
 String _$subscriptionRefresherHash() =>
-    r'726721e4030b99e92cc959ae9c187ecb4875be70';
+    r'b75c4c69bffafbbb725da9dd613a623dc81bd7fa';
 
 /// Provided but not started here: the shell drives [RefreshScheduler.start] and
 /// [RefreshScheduler.dispose] off the foreground lifecycle.
@@ -603,6 +603,129 @@ final class GeoRepositoryProvider
 }
 
 String _$geoRepositoryHash() => r'b3e3218d89869926c60f0dba806af2005d00acdc';
+
+@ProviderFor(geoBlobStore)
+final geoBlobStoreProvider = GeoBlobStoreProvider._();
+
+final class GeoBlobStoreProvider
+    extends $FunctionalProvider<GeoBlobStore, GeoBlobStore, GeoBlobStore>
+    with $Provider<GeoBlobStore> {
+  GeoBlobStoreProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoBlobStoreProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoBlobStoreHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeoBlobStore> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GeoBlobStore create(Ref ref) {
+    return geoBlobStore(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoBlobStore value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoBlobStore>(value),
+    );
+  }
+}
+
+String _$geoBlobStoreHash() => r'10c4c5e94bc0ad42499acaeff5a78d5baaa8e0d1';
+
+@ProviderFor(geoFetcher)
+final geoFetcherProvider = GeoFetcherProvider._();
+
+final class GeoFetcherProvider
+    extends $FunctionalProvider<GeoFetcher, GeoFetcher, GeoFetcher>
+    with $Provider<GeoFetcher> {
+  GeoFetcherProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoFetcherProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoFetcherHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeoFetcher> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GeoFetcher create(Ref ref) {
+    return geoFetcher(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoFetcher value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoFetcher>(value),
+    );
+  }
+}
+
+String _$geoFetcherHash() => r'3c6e41f7ef13ea81f51cbfea3b615f33f4bb35d9';
+
+@ProviderFor(geoPipeline)
+final geoPipelineProvider = GeoPipelineProvider._();
+
+final class GeoPipelineProvider
+    extends $FunctionalProvider<GeoPipeline, GeoPipeline, GeoPipeline>
+    with $Provider<GeoPipeline> {
+  GeoPipelineProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoPipelineProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoPipelineHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeoPipeline> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GeoPipeline create(Ref ref) {
+    return geoPipeline(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoPipeline value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoPipeline>(value),
+    );
+  }
+}
+
+String _$geoPipelineHash() => r'4e1a5f1689694c9fd1c2e491cf87bd4748601bdc';
 
 @ProviderFor(configGroups)
 final configGroupsProvider = ConfigGroupsProvider._();
