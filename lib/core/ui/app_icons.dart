@@ -35,11 +35,13 @@ class AppIcons {
 
   IconData get rename => GlitchIcons.edit;
   IconData get add => GlitchIcons.add;
+  IconData get check => GlitchIcons.check;
   IconData get close => GlitchIcons.close;
   IconData get delete => GlitchIcons.deleteForever;
   IconData get more => GlitchIcons.moreVert;
   IconData get refresh => GlitchIcons.restartAlt;
   IconData get paste => GlitchIcons.contentPaste;
+  IconData get search => GlitchIcons.search;
 
   IconData get scanQr => GlitchIcons.qrCodeScanner;
   IconData get notifications => GlitchIcons.notifications;
@@ -51,6 +53,21 @@ class AppIcons {
 
   IconData get layoutGrid => GlitchIcons.gridView;
   IconData get layoutRows => GlitchIcons.tableRows;
+
+  /// The routing rules-group toggler swaps between the row list and the three
+  /// outcome text boxes: the edit-note glyph offers the text view, the grid the
+  /// list.
+  IconData get rulesAsText => GlitchIcons.editNote;
+  IconData get rulesAsList => GlitchIcons.gridView;
+
+  IconData get language => GlitchIcons.language;
+  IconData get interfaceScale => GlitchIcons.tune;
+  IconData get shareHwid => GlitchIcons.personAlert;
+  IconData get routing => GlitchIcons.route;
+  IconData get selectApp => GlitchIcons.categorySearch;
+  IconData get dns => GlitchIcons.dns;
+  IconData get disableIpv6 => GlitchIcons.globe2Question;
+  IconData get disableUdp => GlitchIcons.phoneCancel;
 
   List<IconData> get all => [
     home,
@@ -66,11 +83,13 @@ class AppIcons {
     chevronDown,
     rename,
     add,
+    check,
     close,
     delete,
     more,
     refresh,
     paste,
+    search,
     scanQr,
     notifications,
     vpnLock,
@@ -79,5 +98,14 @@ class AppIcons {
     measurePing,
     layoutGrid,
     layoutRows,
+    rulesAsText,
+    language,
+    interfaceScale,
+    shareHwid,
+    routing,
+    selectApp,
+    dns,
+    disableIpv6,
+    disableUdp,
   ];
 }

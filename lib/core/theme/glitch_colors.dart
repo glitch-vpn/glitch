@@ -30,6 +30,8 @@ class GlitchColors {
     required this.accentBgPink,
     required this.accentBgYellow,
     required this.danger,
+    required this.mascotActive,
+    required this.mascotInactive,
     required this.overlay,
     required this.overlayInverse,
   });
@@ -52,6 +54,8 @@ class GlitchColors {
   final Color accentBgPink;
   final Color accentBgYellow;
   final Color danger;
+  final Color mascotActive;
+  final Color mascotInactive;
   final Color overlay;
   final Color overlayInverse;
 
@@ -79,6 +83,8 @@ class GlitchColors {
     accentBgPink: Color(0xFF352C34),
     accentBgYellow: Color(0xFF32322D),
     danger: Color(0xFFD12E6F),
+    mascotActive: Color(0xFFFEFEF1),
+    mascotInactive: Color(0xFF2D2D2D),
     overlay: Color(0x80080808),
     overlayInverse: Color(0x403C3C3C),
   );
@@ -102,6 +108,8 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFB81E5A),
+    mascotActive: Color(0xFFF7F7F7),
+    mascotInactive: Color(0xFFCFCFCF),
     overlay: Color(0x59FFFFFF),
     overlayInverse: Color(0x59080808),
   );
@@ -125,6 +133,8 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFBD0052),
+    mascotActive: Color(0xFFFAF1F1),
+    mascotInactive: Color(0xFFD2BFBE),
     overlay: Color(0x59FFFAFA),
     overlayInverse: Color(0x59080808),
   );
@@ -148,6 +158,8 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFBD0052),
+    mascotActive: Color(0xFFEEF4F6),
+    mascotInactive: Color(0xFFB7C7CC),
     overlay: Color(0x59F9FCFE),
     overlayInverse: Color(0x59080808),
   );
@@ -178,6 +190,8 @@ class GlitchColors {
     accentBgPink: Color.lerp(accentBgPink, other.accentBgPink, t)!,
     accentBgYellow: Color.lerp(accentBgYellow, other.accentBgYellow, t)!,
     danger: Color.lerp(danger, other.danger, t)!,
+    mascotActive: Color.lerp(mascotActive, other.mascotActive, t)!,
+    mascotInactive: Color.lerp(mascotInactive, other.mascotInactive, t)!,
     overlay: Color.lerp(overlay, other.overlay, t)!,
     overlayInverse: Color.lerp(overlayInverse, other.overlayInverse, t)!,
   );
