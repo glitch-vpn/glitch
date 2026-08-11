@@ -50,7 +50,7 @@ void main() {
       expect(isValidDnsHosts('   '), isTrue);
     });
 
-    test('a JSON object is accepted', () {
+    test('a JSON object of string and non-empty-list values is accepted', () {
       expect(
         isValidDnsHosts('{"example.com": ["168.0.1.23"], "a": "168.0.1.11"}'),
         isTrue,
@@ -61,6 +61,15 @@ void main() {
       expect(isValidDnsHosts('["1.1.1.1"]'), isFalse);
       expect(isValidDnsHosts('"example.com"'), isFalse);
       expect(isValidDnsHosts('{ not json'), isFalse);
+    });
+
+    test('a value the assembler would drop is refused', () {
+      expect(isValidDnsHosts('{"bank.com": []}'), isFalse);
+      expect(isValidDnsHosts('{"bank.com": ["", ""]}'), isFalse);
+      expect(isValidDnsHosts('{"bank.com": 123}'), isFalse);
+      expect(isValidDnsHosts('{"bank.com": {}}'), isFalse);
+      expect(isValidDnsHosts('{"bank.com": null}'), isFalse);
+      expect(isValidDnsHosts('{"": ["1.1.1.1"]}'), isFalse);
     });
   });
 }

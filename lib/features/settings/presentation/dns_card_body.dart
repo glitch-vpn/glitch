@@ -279,9 +279,8 @@ class _GroupHeader extends StatelessWidget {
   }
 }
 
-/// The user group's expanded body: the FakeIp switch and the domain-strategy
-/// selector, with the import/export seam above and the servers-and-hosts seams
-/// below.
+/// The user group's expanded body: the FakeIp switch, the domain-strategy
+/// selector, and the resolver and custom-hosts fields.
 class _GroupBody extends StatelessWidget {
   const _GroupBody({
     required this.fakeIp,
@@ -309,7 +308,6 @@ class _GroupBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Seam: import/export of the user's DNS block lands here.
           _EnableFakeIpRow(value: fakeIp),
           SizedBox(height: gap),
           _DomainStrategySetting(value: domainStrategy),

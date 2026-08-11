@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/layout_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_expandable_card.dart';
@@ -64,25 +63,13 @@ final _routingState = RoutingState(
 Widget _dnsCard() => Builder(
   builder: (context) {
     final tokens = context.tokens;
-    final compact = context.layoutMode == LayoutMode.compact;
-    final scroller = SingleChildScrollView(
+    return SingleChildScrollView(
       padding: EdgeInsets.all(tokens.metrics.spacingMd),
       child: GlitchExpandableCard(
         icon: tokens.icons.dns,
         title: context.t.settings.dns.title,
         initiallyExpanded: true,
         child: const DnsCardBody(),
-      ),
-    );
-    if (compact) return scroller;
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth:
-              (SettingsScreen.maxContentWidth + tokens.metrics.spacingMd * 2) *
-              tokens.metrics.scale,
-        ),
-        child: scroller,
       ),
     );
   },
