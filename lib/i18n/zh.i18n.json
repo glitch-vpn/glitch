@@ -239,7 +239,19 @@
         "asis": "AsIs",
         "ifNonMatch": "IpIfNonMatch",
         "onDemand": "IpOnDemand"
-      }
+      },
+      "servers": {
+        "label": "DNS"
+      },
+      "directServers": {
+        "label": "直连域名的 DNS"
+      },
+      "hosts": {
+        "label": "自定义 hosts",
+        "invalid": "自定义 hosts 必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址"
+      },
+      "serverFormats": "支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://",
+      "dotNote": "DoT (tls://) - 仅适用于 mihomo 引擎"
     },
     "disableIpv6": {
       "title": "禁用 IPv6"

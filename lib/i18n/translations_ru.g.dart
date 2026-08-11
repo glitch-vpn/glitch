@@ -443,6 +443,11 @@ class _Translations$settings$dns$ru extends Translations$settings$dns$en {
 	@override String get userRules => 'Правила пользователя';
 	@override late final _Translations$settings$dns$fakeIp$ru fakeIp = _Translations$settings$dns$fakeIp$ru._(_root);
 	@override late final _Translations$settings$dns$domainStrategy$ru domainStrategy = _Translations$settings$dns$domainStrategy$ru._(_root);
+	@override late final _Translations$settings$dns$servers$ru servers = _Translations$settings$dns$servers$ru._(_root);
+	@override late final _Translations$settings$dns$directServers$ru directServers = _Translations$settings$dns$directServers$ru._(_root);
+	@override late final _Translations$settings$dns$hosts$ru hosts = _Translations$settings$dns$hosts$ru._(_root);
+	@override String get serverFormats => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://';
+	@override String get dotNote => 'DoT (tls://) — работает только с движком mihomo';
 }
 
 // Path: settings.disableIpv6
@@ -605,6 +610,37 @@ class _Translations$settings$dns$domainStrategy$ru extends Translations$settings
 	@override String get asis => 'AsIs';
 	@override String get ifNonMatch => 'IpIfNonMatch';
 	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.dns.servers
+class _Translations$settings$dns$servers$ru extends Translations$settings$dns$servers$en {
+	_Translations$settings$dns$servers$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'DNS';
+}
+
+// Path: settings.dns.directServers
+class _Translations$settings$dns$directServers$ru extends Translations$settings$dns$directServers$en {
+	_Translations$settings$dns$directServers$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'DNS для прямых доменов';
+}
+
+// Path: settings.dns.hosts
+class _Translations$settings$dns$hosts$ru extends Translations$settings$dns$hosts$en {
+	_Translations$settings$dns$hosts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Свои хосты';
+	@override String get invalid => 'Свои хосты должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами';
 }
 
 /// The flat map containing all translations for locale <ru>.
@@ -782,6 +818,12 @@ extension on TranslationsRu {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.dns.servers.label' => 'DNS',
+			'settings.dns.directServers.label' => 'DNS для прямых доменов',
+			'settings.dns.hosts.label' => 'Свои хосты',
+			'settings.dns.hosts.invalid' => 'Свои хосты должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами',
+			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
+			'settings.dns.dotNote' => 'DoT (tls://) — работает только с движком mihomo',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Приведёт к проблемам с QUIC, DoH и WebRTC',

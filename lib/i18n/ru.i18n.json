@@ -242,7 +242,19 @@
         "asis": "AsIs",
         "ifNonMatch": "IpIfNonMatch",
         "onDemand": "IpOnDemand"
-      }
+      },
+      "servers": {
+        "label": "DNS"
+      },
+      "directServers": {
+        "label": "DNS для прямых доменов"
+      },
+      "hosts": {
+        "label": "Свои хосты",
+        "invalid": "Свои хосты должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами"
+      },
+      "serverFormats": "Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://",
+      "dotNote": "DoT (tls://) — работает только с движком mihomo"
     },
     "disableIpv6": {
       "title": "Отключить IPv6"

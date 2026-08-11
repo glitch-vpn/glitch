@@ -440,6 +440,11 @@ class _Translations$settings$dns$zh extends Translations$settings$dns$en {
 	@override String get userRules => '用户规则';
 	@override late final _Translations$settings$dns$fakeIp$zh fakeIp = _Translations$settings$dns$fakeIp$zh._(_root);
 	@override late final _Translations$settings$dns$domainStrategy$zh domainStrategy = _Translations$settings$dns$domainStrategy$zh._(_root);
+	@override late final _Translations$settings$dns$servers$zh servers = _Translations$settings$dns$servers$zh._(_root);
+	@override late final _Translations$settings$dns$directServers$zh directServers = _Translations$settings$dns$directServers$zh._(_root);
+	@override late final _Translations$settings$dns$hosts$zh hosts = _Translations$settings$dns$hosts$zh._(_root);
+	@override String get serverFormats => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://';
+	@override String get dotNote => 'DoT (tls://) - 仅适用于 mihomo 引擎';
 }
 
 // Path: settings.disableIpv6
@@ -602,6 +607,37 @@ class _Translations$settings$dns$domainStrategy$zh extends Translations$settings
 	@override String get asis => 'AsIs';
 	@override String get ifNonMatch => 'IpIfNonMatch';
 	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.dns.servers
+class _Translations$settings$dns$servers$zh extends Translations$settings$dns$servers$en {
+	_Translations$settings$dns$servers$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'DNS';
+}
+
+// Path: settings.dns.directServers
+class _Translations$settings$dns$directServers$zh extends Translations$settings$dns$directServers$en {
+	_Translations$settings$dns$directServers$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => '直连域名的 DNS';
+}
+
+// Path: settings.dns.hosts
+class _Translations$settings$dns$hosts$zh extends Translations$settings$dns$hosts$en {
+	_Translations$settings$dns$hosts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => '自定义 hosts';
+	@override String get invalid => '自定义 hosts 必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -779,6 +815,12 @@ extension on TranslationsZh {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.dns.servers.label' => 'DNS',
+			'settings.dns.directServers.label' => '直连域名的 DNS',
+			'settings.dns.hosts.label' => '自定义 hosts',
+			'settings.dns.hosts.invalid' => '自定义 hosts 必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址',
+			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
+			'settings.dns.dotNote' => 'DoT (tls://) - 仅适用于 mihomo 引擎',
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 出现问题',

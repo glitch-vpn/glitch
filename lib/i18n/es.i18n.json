@@ -240,7 +240,19 @@
         "asis": "AsIs",
         "ifNonMatch": "IpIfNonMatch",
         "onDemand": "IpOnDemand"
-      }
+      },
+      "servers": {
+        "label": "DNS"
+      },
+      "directServers": {
+        "label": "DNS para dominios directos"
+      },
+      "hosts": {
+        "label": "Hosts personalizados",
+        "invalid": "Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP"
+      },
+      "serverFormats": "Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://",
+      "dotNote": "DoT (tls://) - solo funciona con el motor mihomo"
     },
     "disableIpv6": {
       "title": "Desactivar IPv6"

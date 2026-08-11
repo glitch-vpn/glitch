@@ -240,7 +240,19 @@
         "asis": "AsIs",
         "ifNonMatch": "IpIfNonMatch",
         "onDemand": "IpOnDemand"
-      }
+      },
+      "servers": {
+        "label": "DNS"
+      },
+      "directServers": {
+        "label": "DNS für direkte Domains"
+      },
+      "hosts": {
+        "label": "Eigene Hosts",
+        "invalid": "Eigene Hosts müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet"
+      },
+      "serverFormats": "Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://",
+      "dotNote": "DoT (tls://) - funktioniert nur mit der mihomo-Engine"
     },
     "disableIpv6": {
       "title": "IPv6 deaktivieren"

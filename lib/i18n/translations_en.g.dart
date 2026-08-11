@@ -705,6 +705,15 @@ class Translations$settings$dns$en {
 
 	late final Translations$settings$dns$fakeIp$en fakeIp = Translations$settings$dns$fakeIp$en.internal(_root);
 	late final Translations$settings$dns$domainStrategy$en domainStrategy = Translations$settings$dns$domainStrategy$en.internal(_root);
+	late final Translations$settings$dns$servers$en servers = Translations$settings$dns$servers$en.internal(_root);
+	late final Translations$settings$dns$directServers$en directServers = Translations$settings$dns$directServers$en.internal(_root);
+	late final Translations$settings$dns$hosts$en hosts = Translations$settings$dns$hosts$en.internal(_root);
+
+	/// en: 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://'
+	String get serverFormats => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://';
+
+	/// en: 'DoT (tls://) - works only with mihomo engine'
+	String get dotNote => 'DoT (tls://) - works only with mihomo engine';
 }
 
 // Path: settings.disableIpv6
@@ -959,6 +968,45 @@ class Translations$settings$dns$domainStrategy$en {
 	String get onDemand => 'IpOnDemand';
 }
 
+// Path: settings.dns.servers
+class Translations$settings$dns$servers$en {
+	Translations$settings$dns$servers$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'DNS'
+	String get label => 'DNS';
+}
+
+// Path: settings.dns.directServers
+class Translations$settings$dns$directServers$en {
+	Translations$settings$dns$directServers$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'DNS for direct domains'
+	String get label => 'DNS for direct domains';
+}
+
+// Path: settings.dns.hosts
+class Translations$settings$dns$hosts$en {
+	Translations$settings$dns$hosts$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Custom hosts'
+	String get label => 'Custom hosts';
+
+	/// en: 'Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses'
+	String get invalid => 'Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1134,6 +1182,12 @@ extension on Translations {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.dns.servers.label' => 'DNS',
+			'settings.dns.directServers.label' => 'DNS for direct domains',
+			'settings.dns.hosts.label' => 'Custom hosts',
+			'settings.dns.hosts.invalid' => 'Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses',
+			'settings.dns.serverFormats' => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://',
+			'settings.dns.dotNote' => 'DoT (tls://) - works only with mihomo engine',
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Will lead to trouble with QUIC, DoH and WebRTC',

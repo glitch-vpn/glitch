@@ -440,6 +440,11 @@ class _Translations$settings$dns$tr extends Translations$settings$dns$en {
 	@override String get userRules => 'Kullanıcı kuralları';
 	@override late final _Translations$settings$dns$fakeIp$tr fakeIp = _Translations$settings$dns$fakeIp$tr._(_root);
 	@override late final _Translations$settings$dns$domainStrategy$tr domainStrategy = _Translations$settings$dns$domainStrategy$tr._(_root);
+	@override late final _Translations$settings$dns$servers$tr servers = _Translations$settings$dns$servers$tr._(_root);
+	@override late final _Translations$settings$dns$directServers$tr directServers = _Translations$settings$dns$directServers$tr._(_root);
+	@override late final _Translations$settings$dns$hosts$tr hosts = _Translations$settings$dns$hosts$tr._(_root);
+	@override String get serverFormats => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://';
+	@override String get dotNote => 'DoT (tls://) - yalnızca mihomo motoruyla çalışır';
 }
 
 // Path: settings.disableIpv6
@@ -602,6 +607,37 @@ class _Translations$settings$dns$domainStrategy$tr extends Translations$settings
 	@override String get asis => 'AsIs';
 	@override String get ifNonMatch => 'IpIfNonMatch';
 	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.dns.servers
+class _Translations$settings$dns$servers$tr extends Translations$settings$dns$servers$en {
+	_Translations$settings$dns$servers$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'DNS';
+}
+
+// Path: settings.dns.directServers
+class _Translations$settings$dns$directServers$tr extends Translations$settings$dns$directServers$en {
+	_Translations$settings$dns$directServers$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Doğrudan alan adları için DNS';
+}
+
+// Path: settings.dns.hosts
+class _Translations$settings$dns$hosts$tr extends Translations$settings$dns$hosts$en {
+	_Translations$settings$dns$hosts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Özel hosts';
+	@override String get invalid => 'Özel hosts, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır';
 }
 
 /// The flat map containing all translations for locale <tr>.
@@ -779,6 +815,12 @@ extension on TranslationsTr {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.dns.servers.label' => 'DNS',
+			'settings.dns.directServers.label' => 'Doğrudan alan adları için DNS',
+			'settings.dns.hosts.label' => 'Özel hosts',
+			'settings.dns.hosts.invalid' => 'Özel hosts, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır',
+			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://',
+			'settings.dns.dotNote' => 'DoT (tls://) - yalnızca mihomo motoruyla çalışır',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC ile sorunlara yol açar',

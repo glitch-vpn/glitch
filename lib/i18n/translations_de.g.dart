@@ -441,6 +441,11 @@ class _Translations$settings$dns$de extends Translations$settings$dns$en {
 	@override String get userRules => 'Benutzerregeln';
 	@override late final _Translations$settings$dns$fakeIp$de fakeIp = _Translations$settings$dns$fakeIp$de._(_root);
 	@override late final _Translations$settings$dns$domainStrategy$de domainStrategy = _Translations$settings$dns$domainStrategy$de._(_root);
+	@override late final _Translations$settings$dns$servers$de servers = _Translations$settings$dns$servers$de._(_root);
+	@override late final _Translations$settings$dns$directServers$de directServers = _Translations$settings$dns$directServers$de._(_root);
+	@override late final _Translations$settings$dns$hosts$de hosts = _Translations$settings$dns$hosts$de._(_root);
+	@override String get serverFormats => 'Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://';
+	@override String get dotNote => 'DoT (tls://) - funktioniert nur mit der mihomo-Engine';
 }
 
 // Path: settings.disableIpv6
@@ -603,6 +608,37 @@ class _Translations$settings$dns$domainStrategy$de extends Translations$settings
 	@override String get asis => 'AsIs';
 	@override String get ifNonMatch => 'IpIfNonMatch';
 	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.dns.servers
+class _Translations$settings$dns$servers$de extends Translations$settings$dns$servers$en {
+	_Translations$settings$dns$servers$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'DNS';
+}
+
+// Path: settings.dns.directServers
+class _Translations$settings$dns$directServers$de extends Translations$settings$dns$directServers$en {
+	_Translations$settings$dns$directServers$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'DNS für direkte Domains';
+}
+
+// Path: settings.dns.hosts
+class _Translations$settings$dns$hosts$de extends Translations$settings$dns$hosts$en {
+	_Translations$settings$dns$hosts$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Eigene Hosts';
+	@override String get invalid => 'Eigene Hosts müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet';
 }
 
 /// The flat map containing all translations for locale <de>.
@@ -780,6 +816,12 @@ extension on TranslationsDe {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.dns.servers.label' => 'DNS',
+			'settings.dns.directServers.label' => 'DNS für direkte Domains',
+			'settings.dns.hosts.label' => 'Eigene Hosts',
+			'settings.dns.hosts.invalid' => 'Eigene Hosts müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet',
+			'settings.dns.serverFormats' => 'Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://',
+			'settings.dns.dotNote' => 'DoT (tls://) - funktioniert nur mit der mihomo-Engine',
 			'settings.disableIpv6.title' => 'IPv6 deaktivieren',
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'Führt zu Problemen mit QUIC, DoH und WebRTC',

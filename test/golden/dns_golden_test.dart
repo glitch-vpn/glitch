@@ -56,6 +56,10 @@ List<Override> _overrides(ThemeVariant variant) => [
         themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
         lightPalette: LightPalette.neutral,
         domainStrategy: 'ipifnonmatch',
+        dnsServers: '["1.1.1.1", "https://dns.google/dns-query"]',
+        dnsDirectServers: '["223.5.5.5"]',
+        dnsHosts:
+            '{\n  "example.com": ["168.0.1.23"],\n  "internal.work": "168.0.1.11"\n}',
       ),
     ),
   ),

@@ -441,6 +441,11 @@ class _Translations$settings$dns$es extends Translations$settings$dns$en {
 	@override String get userRules => 'Reglas del usuario';
 	@override late final _Translations$settings$dns$fakeIp$es fakeIp = _Translations$settings$dns$fakeIp$es._(_root);
 	@override late final _Translations$settings$dns$domainStrategy$es domainStrategy = _Translations$settings$dns$domainStrategy$es._(_root);
+	@override late final _Translations$settings$dns$servers$es servers = _Translations$settings$dns$servers$es._(_root);
+	@override late final _Translations$settings$dns$directServers$es directServers = _Translations$settings$dns$directServers$es._(_root);
+	@override late final _Translations$settings$dns$hosts$es hosts = _Translations$settings$dns$hosts$es._(_root);
+	@override String get serverFormats => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://';
+	@override String get dotNote => 'DoT (tls://) - solo funciona con el motor mihomo';
 }
 
 // Path: settings.disableIpv6
@@ -603,6 +608,37 @@ class _Translations$settings$dns$domainStrategy$es extends Translations$settings
 	@override String get asis => 'AsIs';
 	@override String get ifNonMatch => 'IpIfNonMatch';
 	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.dns.servers
+class _Translations$settings$dns$servers$es extends Translations$settings$dns$servers$en {
+	_Translations$settings$dns$servers$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'DNS';
+}
+
+// Path: settings.dns.directServers
+class _Translations$settings$dns$directServers$es extends Translations$settings$dns$directServers$en {
+	_Translations$settings$dns$directServers$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'DNS para dominios directos';
+}
+
+// Path: settings.dns.hosts
+class _Translations$settings$dns$hosts$es extends Translations$settings$dns$hosts$en {
+	_Translations$settings$dns$hosts$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Hosts personalizados';
+	@override String get invalid => 'Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP';
 }
 
 /// The flat map containing all translations for locale <es>.
@@ -780,6 +816,12 @@ extension on TranslationsEs {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.dns.servers.label' => 'DNS',
+			'settings.dns.directServers.label' => 'DNS para dominios directos',
+			'settings.dns.hosts.label' => 'Hosts personalizados',
+			'settings.dns.hosts.invalid' => 'Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP',
+			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',
+			'settings.dns.dotNote' => 'DoT (tls://) - solo funciona con el motor mihomo',
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableUdp.title' => 'Desactivar UDP',
 			'settings.disableUdp.warning' => 'Provocará problemas con QUIC, DoH y WebRTC',

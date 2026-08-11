@@ -18,6 +18,7 @@ import '../../../core/ui/surface_stroke.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
+import '../../../data/sources/dns_editor_text.dart';
 import '../../../i18n/translations.g.dart';
 
 /// The three domain-strategy choices the design offers. The stored preference is
@@ -79,6 +80,9 @@ class _Body extends StatelessWidget {
       _UserRulesGroup(
         fakeIp: preferences.fakeIp,
         domainStrategy: preferences.domainStrategy,
+        dnsServers: preferences.dnsServers,
+        dnsDirectServers: preferences.dnsDirectServers,
+        dnsHosts: preferences.dnsHosts,
       ),
       // Seam: the provider DNS group renders here as a read-only, toggleable
       // card once provider-delivered DNS is parsed.
@@ -128,10 +132,19 @@ class _AllowProvidersRow extends ConsumerWidget {
 /// The user's own DNS block as a collapsible, `bg`-filled card. The header
 /// carries the expand gesture and the whole card lightens with it.
 class _UserRulesGroup extends StatefulWidget {
-  const _UserRulesGroup({required this.fakeIp, required this.domainStrategy});
+  const _UserRulesGroup({
+    required this.fakeIp,
+    required this.domainStrategy,
+    required this.dnsServers,
+    required this.dnsDirectServers,
+    required this.dnsHosts,
+  });
 
   final bool fakeIp;
   final String? domainStrategy;
+  final String? dnsServers;
+  final String? dnsDirectServers;
+  final String? dnsHosts;
 
   static const chevronSize = 12.0;
   static const headerControlBox = 40.0;
@@ -177,6 +190,9 @@ class _UserRulesGroupState extends State<_UserRulesGroup> {
             _GroupBody(
               fakeIp: widget.fakeIp,
               domainStrategy: widget.domainStrategy,
+              dnsServers: widget.dnsServers,
+              dnsDirectServers: widget.dnsDirectServers,
+              dnsHosts: widget.dnsHosts,
             ),
           ],
         ],
@@ -229,15 +245,25 @@ class _GroupHeader extends StatelessWidget {
 /// selector, with the import/export seam above and the servers-and-hosts seams
 /// below.
 class _GroupBody extends StatelessWidget {
-  const _GroupBody({required this.fakeIp, required this.domainStrategy});
+  const _GroupBody({
+    required this.fakeIp,
+    required this.domainStrategy,
+    required this.dnsServers,
+    required this.dnsDirectServers,
+    required this.dnsHosts,
+  });
 
   final bool fakeIp;
   final String? domainStrategy;
+  final String? dnsServers;
+  final String? dnsDirectServers;
+  final String? dnsHosts;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final gap = tokens.metrics.spacingLg;
+    final labels = context.t.settings.dns;
 
     return Padding(
       padding: EdgeInsets.all(tokens.metrics.spacingSm),
@@ -249,8 +275,275 @@ class _GroupBody extends StatelessWidget {
           _EnableFakeIpRow(value: fakeIp),
           SizedBox(height: gap),
           _DomainStrategySetting(value: domainStrategy),
-          // Seam: the DNS servers, direct-only servers and custom hosts follow.
+          SizedBox(height: gap),
+          _DnsResolverField(
+            key: ValueKey('dns-servers:$dnsServers'),
+            label: labels.servers.label,
+            stored: dnsServers,
+            target: _DnsResolverTarget.servers,
+          ),
+          SizedBox(height: gap),
+          _DnsResolverField(
+            key: ValueKey('dns-direct-servers:$dnsDirectServers'),
+            label: labels.directServers.label,
+            stored: dnsDirectServers,
+            target: _DnsResolverTarget.directServers,
+          ),
+          SizedBox(height: gap),
+          _DnsHostsField(
+            key: ValueKey('dns-hosts:$dnsHosts'),
+            stored: dnsHosts,
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Which resolver list a [_DnsResolverField] edits — the DNS servers or the
+/// servers used only for direct domains. Both share their layout, styling and
+/// commit path; only the setter differs.
+enum _DnsResolverTarget { servers, directServers }
+
+/// A resolver list editor: a label, a multi-line field with one resolver per
+/// line, and the two-line format hint. Like the routing text boxes it owns its
+/// text and commits on losing focus — the field has no save control — so a
+/// resolver the core would refuse comes back as a toast and the text stays for
+/// the user to fix. The stored form is a JSON array of strings.
+class _DnsResolverField extends ConsumerStatefulWidget {
+  const _DnsResolverField({
+    required this.label,
+    required this.stored,
+    required this.target,
+    super.key,
+  });
+
+  final String label;
+  final String? stored;
+  final _DnsResolverTarget target;
+
+  @override
+  ConsumerState<_DnsResolverField> createState() => _DnsResolverFieldState();
+}
+
+class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: _seed,
+  );
+  late final FocusNode _focus = FocusNode()..addListener(_onFocusChange);
+
+  String get _seed => dnsResolverLines(widget.stored).join('\n');
+
+  void _onFocusChange() {
+    setState(() {});
+    if (!_focus.hasFocus) _commit();
+  }
+
+  Future<void> _commit() async {
+    final text = _controller.text;
+    if (text == _seed) return;
+
+    final report = repositoryFailureReporter(context);
+    final repository = ref.read(settingsRepositoryProvider);
+    final json = encodeDnsResolvers(text);
+
+    report(
+      await switch (widget.target) {
+        _DnsResolverTarget.servers => repository.setDnsServers(json),
+        _DnsResolverTarget.directServers => repository.setDnsDirectServers(
+          json,
+        ),
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocusChange);
+    _focus.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final labels = context.t.settings.dns;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.label,
+          style: tokens.typography.header6.copyWith(color: colors.fg),
+        ),
+        SizedBox(height: tokens.metrics.spacingSm),
+        _DnsInputBox(
+          controller: _controller,
+          focusNode: _focus,
+          focused: _focus.hasFocus,
+          invalid: false,
+          textStyle: tokens.typography.plain.copyWith(color: colors.fg),
+          padding: EdgeInsets.symmetric(
+            horizontal: tokens.metrics.spacingSm,
+            vertical: tokens.metrics.spacingXs,
+          ),
+        ),
+        SizedBox(height: tokens.metrics.spacingXs),
+        Text(
+          labels.serverFormats,
+          style: tokens.typography.plainXs.copyWith(color: colors.mutedFg),
+        ),
+        Text(
+          labels.dotNote,
+          style: tokens.typography.plainXs.copyWith(color: colors.mutedFg),
+        ),
+      ],
+    );
+  }
+}
+
+/// The custom-hosts editor: a label over a monospace field showing the stored
+/// map verbatim. It commits on losing focus, but unlike the resolver lists it
+/// validates first — a value that is not a JSON object blocks the write, turns
+/// the border danger and shows the reason, mirroring the rule editor's
+/// invalid-blocks-write behaviour. The user's JSON is never reformatted.
+class _DnsHostsField extends ConsumerStatefulWidget {
+  const _DnsHostsField({required this.stored, super.key});
+
+  final String? stored;
+
+  @override
+  ConsumerState<_DnsHostsField> createState() => _DnsHostsFieldState();
+}
+
+class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: _seed,
+  );
+  late final FocusNode _focus = FocusNode()..addListener(_onFocusChange);
+  bool _invalid = false;
+
+  String get _seed => widget.stored ?? '';
+
+  void _onFocusChange() {
+    setState(() {});
+    if (!_focus.hasFocus) _commit();
+  }
+
+  Future<void> _commit() async {
+    final text = _controller.text;
+    if (text == _seed) return;
+
+    if (!isValidDnsHosts(text)) {
+      setState(() => _invalid = true);
+      return;
+    }
+    setState(() => _invalid = false);
+
+    final report = repositoryFailureReporter(context);
+    report(
+      await ref
+          .read(settingsRepositoryProvider)
+          .setDnsHosts(text.trim().isEmpty ? null : text),
+    );
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocusChange);
+    _focus.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final labels = context.t.settings.dns;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          labels.hosts.label,
+          style: tokens.typography.header6.copyWith(color: colors.fg),
+        ),
+        SizedBox(height: tokens.metrics.spacingSm),
+        _DnsInputBox(
+          controller: _controller,
+          focusNode: _focus,
+          focused: _focus.hasFocus,
+          invalid: _invalid,
+          textStyle: tokens.typography.codeXs.copyWith(color: colors.fg),
+          padding: EdgeInsets.all(tokens.metrics.spacingSm),
+        ),
+        if (_invalid) ...[
+          SizedBox(height: tokens.metrics.spacingXs),
+          Text(
+            labels.hosts.invalid,
+            style: tokens.typography.plainXs.copyWith(color: colors.danger),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The `app-input` box the DNS editors share: a `bg`-filled, rounded field whose
+/// border reads its state — danger when invalid, accent-blue when focused,
+/// `strong-muted` at rest — drawn on the box itself so it wraps a multi-line
+/// [TextField] cleanly.
+class _DnsInputBox extends StatelessWidget {
+  const _DnsInputBox({
+    required this.controller,
+    required this.focusNode,
+    required this.focused,
+    required this.invalid,
+    required this.textStyle,
+    required this.padding,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final bool focused;
+  final bool invalid;
+  final TextStyle textStyle;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final border =
+        invalid
+            ? colors.danger
+            : focused
+            ? colors.accentBlue
+            : colors.strongMuted;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.bg,
+        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        border: Border.all(color: border, width: tokens.metrics.scale),
+      ),
+      child: Padding(
+        padding: padding,
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          style: textStyle,
+          cursorColor: colors.accentBlue,
+          minLines: 1,
+          maxLines: null,
+          onTapOutside: (_) => focusNode.unfocus(),
+          decoration: const InputDecoration.collapsed(hintText: ''),
+        ),
       ),
     );
   }
