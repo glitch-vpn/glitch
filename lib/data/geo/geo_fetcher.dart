@@ -33,7 +33,10 @@ class GeoFetcher {
   final GeoRepository _repository;
   final DateTime Function() _now;
 
-  Future<GeoFetchResult> fetch(GeoSource source) async {
+  Future<GeoFetchResult> fetch(
+    GeoSource source, {
+    void Function(int received, int total)? onProgress,
+  }) async {
     final url = Uri.tryParse(source.url);
     if (url == null || !(url.isScheme('https') || url.isScheme('http'))) {
       return GeoTransportFailed(source.id, TransportFailure.unreachable);
@@ -53,6 +56,7 @@ class GeoFetcher {
       url,
       etag: source.etag,
       lastModified: source.lastModified,
+      onProgress: onProgress,
     );
     switch (result) {
       case GeoHttpNotModified():

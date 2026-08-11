@@ -20,7 +20,11 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
     RuleKind.geosite => _isGeositeTag(matcher),
     RuleKind.geoip => _isGeoipTag(matcher),
     RuleKind.ip => _isAddressOrRange(matcher),
-    RuleKind.regexp => _compiles(matcher),
+    // A comma re-splits the comma-joined tier the core receives, so a `reject`/
+    // `block` regexp with one silently stops matching and its traffic escapes;
+    // `{m,n}` quantifiers are refused until the plugin serializes a single tier
+    // without commas.
+    RuleKind.regexp => _compiles(matcher) && _isSeparatorFree(matcher),
     RuleKind.domain ||
     RuleKind.full ||
     RuleKind.keyword ||
@@ -30,9 +34,8 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
 }
 
 /// `VpnRouting.toOpts()` comma-joins a bucket and the core re-splits it, so a
-/// comma in a free-form value silently turns one reviewed rule into several,
-/// and a newline breaks its single line. regexp is exempt — a comma is legal
-/// inside a quantifier like `a{1,2}`.
+/// comma in a value silently turns one reviewed rule into several, and a newline
+/// breaks its single line.
 bool _isSeparatorFree(String value) =>
     !value.contains(',') && !value.contains('\n') && !value.contains('\r');
 

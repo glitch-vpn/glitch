@@ -17,6 +17,7 @@ import 'schema/schema_v1.dart';
 import 'schema/schema_v2.dart';
 import 'schema/schema_v3.dart';
 import 'schema/schema_v4.dart';
+import 'schema/schema_v5.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
 const _otherLink = 'vless://uuid@b.example.com:443#Two';
@@ -254,6 +255,50 @@ void main() {
         expect(groups.single.geositeUrl, defaultGeositeUrl);
       },
     );
+  });
+
+  group('v5 settings survive the schema that adds global DNS', () {
+    late AppDatabase db;
+
+    setUp(() async {
+      final schema = await verifier.schemaAt(5);
+      final old = DatabaseAtV5(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings (id, theme_mode, engine_mode, catch_all, '
+        'share_hwid, disable_ipv6, disable_udp) VALUES (0, ?, ?, ?, 0, 1, 1)',
+        [
+          AppThemeMode.light.name,
+          EngineMode.mihomo.name,
+          CatchAll.directAll.name,
+        ],
+      );
+      await old.close();
+
+      db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+    });
+
+    test('kept columns keep their values', () async {
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.themeMode, AppThemeMode.light);
+      expect(settings.engineMode, EngineMode.mihomo);
+      expect(settings.catchAll, CatchAll.directAll);
+      expect(settings.shareHwid, isFalse);
+      expect(settings.disableIpv6, isTrue);
+      expect(settings.disableUdp, isTrue);
+    });
+
+    test('the new DNS columns arrive with their defaults', () async {
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.fakeIp, isTrue);
+      expect(settings.allowProviderDnsSettings, isFalse);
+      expect(settings.dnsServers, isNull);
+      expect(settings.dnsDirectServers, isNull);
+      expect(settings.dnsHosts, isNull);
+      expect(settings.domainStrategy, isNull);
+    });
   });
 
   test('a database created from scratch seeds the same one group', () async {

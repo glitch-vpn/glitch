@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
@@ -156,11 +155,6 @@ VpnEngine? engineForGroup({
   mode: mode,
 );
 
-RoutingPlatform _defaultPlatform() =>
-    defaultTargetPlatform == TargetPlatform.android
-        ? RoutingPlatform.android
-        : RoutingPlatform.desktop;
-
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
 Future<Set<VpnEngine>> _linkedEngines() async =>
@@ -173,7 +167,7 @@ class VpnService {
     RoutingPlatform? platform,
   }) : _core = core ?? GlitchVpnCore.instance,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
-       _platform = platform ?? _defaultPlatform();
+       _platform = platform ?? defaultRoutingPlatform();
 
   final GlitchVpnCore _core;
   final LinkedEngineReader _readLinkedEngines;

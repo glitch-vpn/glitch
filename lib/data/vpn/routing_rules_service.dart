@@ -4,6 +4,8 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../db/app_database.dart';
@@ -11,9 +13,57 @@ import '../db/tables.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 
-/// Where the assembled routing will run. A data-layer input rather than a
-/// sniff: nothing in `data/` reads `Platform.isX`, so the caller states it.
+/// Where the assembled routing will run. A data-layer input rather than a sniff
+/// inside the assembler: platform resolution is isolated to
+/// [defaultRoutingPlatform], and everything downstream is a pure function of the
+/// platform it is handed.
 enum RoutingPlatform { android, desktop }
+
+/// The one place the running platform is resolved for routing. Android is its
+/// own split-tunnel world; every other target is treated as desktop. Callers
+/// take this at a boundary and pass it in — the assembler above stays a pure
+/// function of the platform it is handed.
+RoutingPlatform defaultRoutingPlatform() =>
+    defaultTargetPlatform == TargetPlatform.android
+        ? RoutingPlatform.android
+        : RoutingPlatform.desktop;
+
+/// The rule kinds a routing group offers for editing on [platform]. `app` is
+/// Android's split-tunnel handle and appears there only; `process` is the
+/// desktop exe matcher and is withheld on Android, where `app` already covers
+/// it (`CLAUDE.md` §5). Every other kind is offered everywhere. This is the
+/// offer set, not the support set: whether an offered rule then takes effect on
+/// the active engine is [RuleSupport], resolved at assembly.
+List<RuleKind> offerableRuleKinds(RoutingPlatform platform) => [
+  for (final kind in _offerOrder)
+    if (_offerable(kind, platform)) kind,
+];
+
+/// The order the dropdown lists them in: free-form matchers first, then the
+/// address and geo matchers, then the platform-specific app/process handles.
+const _offerOrder = <RuleKind>[
+  RuleKind.domain,
+  RuleKind.full,
+  RuleKind.keyword,
+  RuleKind.regexp,
+  RuleKind.ip,
+  RuleKind.geosite,
+  RuleKind.geoip,
+  RuleKind.app,
+  RuleKind.process,
+];
+
+bool _offerable(RuleKind kind, RoutingPlatform platform) => switch (kind) {
+  RuleKind.app => platform == RoutingPlatform.android,
+  RuleKind.process => platform == RoutingPlatform.desktop,
+  RuleKind.domain ||
+  RuleKind.full ||
+  RuleKind.keyword ||
+  RuleKind.regexp ||
+  RuleKind.geosite ||
+  RuleKind.geoip ||
+  RuleKind.ip => true,
+};
 
 /// Whether a single rule can take effect on the current engine and platform.
 /// The UI shows an unsupported rule as such instead of implying it works.
@@ -24,9 +74,10 @@ class RuleSupport {
   final bool supported;
 }
 
-/// Everything the connect call needs that comes out of the rule groups: the
-/// tiers and kill-switches ([routing]), the provider's DNS, the xray router
-/// strategy, and the native split tunnel derived from `app:` rules.
+/// Everything the connect call needs that comes out of the rule groups and
+/// settings: the tiers and kill-switches ([routing]), the DNS ([dns], always
+/// present), the xray router strategy, and the native split tunnel derived from
+/// `app:` rules.
 class AssembledRouting {
   const AssembledRouting({
     this.routing,
@@ -72,6 +123,16 @@ class RoutingRulesService {
       if (includeProvider) providerRules,
     ];
 
+    // DNS is user-owned and global. A single toggle lets an enabled provider's
+    // DNS take over — as a whole, field by field, with the user's value as the
+    // fallback wherever the provider left one empty. Off (default) or a disabled
+    // provider means user-only. This is DNS-scoped: the routing tiers above are
+    // governed by `overrideProviderRules`, not by this toggle.
+    final providerDns =
+        preferences.allowProviderDnsSettings && includeProvider
+            ? providerRules.group
+            : null;
+
     // Split tunneling is VpnService.Builder, which exists only on Android; on
     // desktop an `app:` intention is a `process:` rule resolved upstream. It is
     // engine-agnostic though — awg included — so it is not gated on the engine.
@@ -97,13 +158,17 @@ class RoutingRulesService {
     }
 
     final domainStrategy =
-        !isAwg && includeProvider
-            ? _domainStrategy(providerRules.group.domainStrategy, engine)
-            : '';
+        isAwg
+            ? ''
+            : _domainStrategy(
+              engine,
+              preferences.domainStrategy,
+              providerDns?.domainStrategy,
+            );
 
     return AssembledRouting(
       routing: routing,
-      dns: includeProvider ? _dns(providerRules.group) : null,
+      dns: _dns(preferences, providerDns),
       domainStrategy: domainStrategy,
       splitTunnelingType:
           split == null || split.apps.isEmpty ? null : split.type,
@@ -190,10 +255,24 @@ class RoutingRulesService {
     CatchAll.directAll => 'direct-all',
   };
 
-  String _domainStrategy(String? stored, VpnEngine engine) {
+  /// The provider's strategy when the toggle put its group in charge and it set
+  /// one, otherwise the user's — the same per-field fallback the resolvers use.
+  /// Passed through only when [engine] lists it (xray alone); anything else,
+  /// including a null/empty value, is `''` (asis).
+  String _domainStrategy(
+    VpnEngine engine,
+    String? userStrategy,
+    String? providerStrategy,
+  ) {
+    final effective =
+        _cleanStrategy(providerStrategy) ?? _cleanStrategy(userStrategy);
+    if (effective == null) return '';
+    return domainStrategiesFor(engine).contains(effective) ? effective : '';
+  }
+
+  String? _cleanStrategy(String? stored) {
     final value = stored?.trim().toLowerCase();
-    if (value == null || value.isEmpty) return '';
-    return domainStrategiesFor(engine).contains(value) ? value : '';
+    return value == null || value.isEmpty ? null : value;
   }
 
   bool _supported(RuleKind kind, VpnEngine engine, RoutingPlatform platform) =>
@@ -215,21 +294,69 @@ class RoutingRulesService {
         RuleKind.ip => engine != VpnEngine.awg,
       };
 
-  /// The two columns are JSON as the provider sent them. A column that is
-  /// absent or does not parse leaves its part empty rather than raising — one
-  /// bad field never sinks the rest. `tls://` (DoT) is unsupported and dropped.
-  VpnDns? _dns(RuleGroup group) {
-    final servers = _resolvers(group.dnsServers);
-    final directServers = _resolvers(group.dnsDirectServers);
+  /// Resolvers and `domainStrategy` fall to the provider only when
+  /// [providerDns] is non-null (toggle on, group enabled) and it names the
+  /// field; otherwise, and per empty field, the user's stands. `hosts` are
+  /// always the user's — providers cannot pin them. Mode is `preferences.fakeIp`
+  /// verbatim, so a `VpnDns` is always emitted: dropping it would silently lose
+  /// the user's `normal` choice, and even the default fake-ip is stated so the
+  /// core is never left to assume. Every column is JSON as stored; one that is
+  /// absent or does not parse leaves its part empty rather than raising.
+  /// Resolvers pass through as written, whatever their scheme — mihomo honours
+  /// `plain`/`tls://`/`https://`/`quic://`/`tcp://` and xray/awg ignore what
+  /// they cannot dial — so the app never downgrades an encrypted resolver to
+  /// plaintext by dropping it.
+  VpnDns _dns(AppPreferences preferences, RuleGroup? providerDns) => VpnDns(
+    mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
+    servers: _resolvers(providerDns?.dnsServers, preferences.dnsServers),
+    directServers: _resolvers(
+      providerDns?.dnsDirectServers,
+      preferences.dnsDirectServers,
+    ),
+    hosts: _hosts(preferences.dnsHosts),
+  );
 
-    if (servers.isEmpty && directServers.isEmpty) return null;
-    return VpnDns(servers: servers, directServers: directServers);
+  List<String> _resolvers(String? providerJson, String? userJson) {
+    if (providerJson != null) {
+      final provider = _stringList(providerJson);
+      if (provider.isNotEmpty) return provider;
+    }
+    return _stringList(userJson);
   }
 
-  List<String> _resolvers(String? json) => [
-    for (final entry in _stringList(json))
-      if (!entry.toLowerCase().startsWith('tls://')) entry,
-  ];
+  /// name → addresses, tolerant of a single-string value; a name or an address
+  /// that is not a non-empty string is skipped, and a name left with none is
+  /// dropped. Malformed JSON yields no hosts rather than raising.
+  Map<String, List<String>> _hosts(String? json) {
+    if (json == null) return const {};
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is Map) {
+        final hosts = <String, List<String>>{};
+        decoded.forEach((key, value) {
+          if (key is! String || key.trim().isEmpty) return;
+          final addresses = _addresses(value);
+          if (addresses.isNotEmpty) hosts[key.trim()] = addresses;
+        });
+        return hosts;
+      }
+    } on FormatException catch (_) {}
+    return const {};
+  }
+
+  List<String> _addresses(Object? value) {
+    if (value is String) {
+      final trimmed = value.trim();
+      return trimmed.isEmpty ? const [] : [trimmed];
+    }
+    if (value is List) {
+      return [
+        for (final entry in value)
+          if (entry is String && entry.trim().isNotEmpty) entry.trim(),
+      ];
+    }
+    return const [];
+  }
 
   List<String> _stringList(String? json) {
     if (json == null) return const [];

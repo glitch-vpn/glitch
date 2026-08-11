@@ -110,6 +110,13 @@ class AppSettings extends Table {
   TextColumn get hwid => text().nullable()();
   BoolColumn get disableIpv6 => boolean().withDefault(const Constant(false))();
   BoolColumn get disableUdp => boolean().withDefault(const Constant(false))();
+  TextColumn get dnsServers => text().nullable()();
+  TextColumn get dnsDirectServers => text().nullable()();
+  TextColumn get dnsHosts => text().nullable()();
+  BoolColumn get fakeIp => boolean().withDefault(const Constant(true))();
+  TextColumn get domainStrategy => text().nullable()();
+  BoolColumn get allowProviderDnsSettings =>
+      boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

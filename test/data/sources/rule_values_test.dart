@@ -155,8 +155,8 @@ void main() {
       }
     });
 
-    test('a regexp keeps a comma, which a quantifier needs', () {
-      expect(isWellFormedMatcher(RuleKind.regexp, r'a{1,2}'), isTrue);
+    test('a regexp is held to the separator guard, so a comma is refused', () {
+      expect(isWellFormedMatcher(RuleKind.regexp, r'a{1,2}'), isFalse);
     });
   });
 }

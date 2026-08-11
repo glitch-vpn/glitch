@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 5;
+  static const latestSchemaVersion = 6;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -112,6 +112,14 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(appSettings, appSettings.disableIpv6);
         await m.addColumn(appSettings, appSettings.disableUdp);
         await _seedUserRuleGroup();
+      }
+      if (from < 6) {
+        await m.addColumn(appSettings, appSettings.dnsServers);
+        await m.addColumn(appSettings, appSettings.dnsDirectServers);
+        await m.addColumn(appSettings, appSettings.dnsHosts);
+        await m.addColumn(appSettings, appSettings.fakeIp);
+        await m.addColumn(appSettings, appSettings.domainStrategy);
+        await m.addColumn(appSettings, appSettings.allowProviderDnsSettings);
       }
     },
     beforeOpen: (details) async {

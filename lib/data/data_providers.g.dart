@@ -91,6 +91,54 @@ final class VpnServiceProvider
 
 String _$vpnServiceHash() => r'4be7b7dc746eae1008a47cc9c7e09feb846f594d';
 
+@ProviderFor(installedAppsSource)
+final installedAppsSourceProvider = InstalledAppsSourceProvider._();
+
+final class InstalledAppsSourceProvider
+    extends
+        $FunctionalProvider<
+          InstalledAppsSource,
+          InstalledAppsSource,
+          InstalledAppsSource
+        >
+    with $Provider<InstalledAppsSource> {
+  InstalledAppsSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'installedAppsSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$installedAppsSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<InstalledAppsSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  InstalledAppsSource create(Ref ref) {
+    return installedAppsSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(InstalledAppsSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<InstalledAppsSource>(value),
+    );
+  }
+}
+
+String _$installedAppsSourceHash() =>
+    r'2dc8be9f575c063d784358bfad88135ef25583d5';
+
 /// Nothing the service offers works before this lands, and a native library
 /// that will not load is a permanent failure the user has to be told about, so
 /// the result is watched rather than started and forgotten.

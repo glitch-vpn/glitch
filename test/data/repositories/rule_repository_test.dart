@@ -450,6 +450,114 @@ void main() {
     });
   });
 
+  group('replacing the user rules of one outcome', () {
+    Future<List<RoutingRule>> userRulesOf(RuleOutcome outcome) async =>
+        (db.select(db.rules)
+              ..where((r) => r.groupId.equals(userGroup))
+              ..where((r) => r.outcome.equalsValue(outcome)))
+            .get();
+
+    test('swaps that outcome and leaves the others standing', () async {
+      await addRule(value: 'keep.example.com', outcome: RuleOutcome.proxy);
+      await addRule(value: 'old.example.com', outcome: RuleOutcome.direct);
+
+      final result = await repository.replaceUserRulesForOutcome(
+        RuleOutcome.direct,
+        const [(RuleKind.ip, '10.0.0.0/8'), (RuleKind.geoip, '!ru')],
+      );
+
+      expect(result, isA<Ok<void, RepositoryFailure>>());
+      expect((await userRulesOf(RuleOutcome.proxy)).map((r) => r.value), [
+        'keep.example.com',
+      ]);
+      expect((await userRulesOf(RuleOutcome.direct)).map((r) => r.value), [
+        '10.0.0.0/8',
+        '!ru',
+      ]);
+    });
+
+    test('clears the outcome when given no rules', () async {
+      await addRule(value: 'a.example.com', outcome: RuleOutcome.direct);
+      await addRule(value: 'b.example.com', outcome: RuleOutcome.direct);
+
+      expect(
+        await repository.replaceUserRulesForOutcome(
+          RuleOutcome.direct,
+          const [],
+        ),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(await userRulesOf(RuleOutcome.direct), isEmpty);
+    });
+
+    test('keeps the order it was given', () async {
+      await repository.replaceUserRulesForOutcome(RuleOutcome.proxy, const [
+        (RuleKind.domain, 'one.example.com'),
+        (RuleKind.domain, 'two.example.com'),
+        (RuleKind.domain, 'three.example.com'),
+      ]);
+
+      final proxy =
+          await (db.select(db.rules)
+                ..where((r) => r.outcome.equalsValue(RuleOutcome.proxy))
+                ..orderBy([(r) => OrderingTerm.asc(r.sortIndex)]))
+              .get();
+      expect(proxy.map((r) => r.value), [
+        'one.example.com',
+        'two.example.com',
+        'three.example.com',
+      ]);
+    });
+
+    test('refuses a matcher the core would ignore and stores none', () async {
+      await addRule(value: 'kept.example.com', outcome: RuleOutcome.direct);
+
+      final failure = failureOf(
+        await repository.replaceUserRulesForOutcome(RuleOutcome.direct, const [
+          (RuleKind.domain, 'fresh.example.com'),
+          (RuleKind.geoip, 'cn@ads'),
+        ]),
+      );
+
+      expect(failure, isA<RuleEntryInvalid>());
+      expect((await userRulesOf(RuleOutcome.direct)).map((r) => r.value), [
+        'kept.example.com',
+      ]);
+    });
+
+    test('refuses to block an app', () async {
+      expect(
+        failureOf(
+          await repository.replaceUserRulesForOutcome(
+            RuleOutcome.reject,
+            const [(RuleKind.app, 'ru.oneme.app')],
+          ),
+        ),
+        isA<AppRuleCannotReject>(),
+      );
+    });
+
+    test("never touches a provider's group", () async {
+      final providerId = await insertProvider();
+      final managed = await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'provider.example.com',
+          outcome: RuleOutcome.direct,
+        ),
+      ]);
+
+      await repository.replaceUserRulesForOutcome(RuleOutcome.direct, const [
+        (RuleKind.domain, 'user.example.com'),
+      ]);
+
+      final providerRules =
+          await (db.select(db.rules)
+            ..where((r) => r.groupId.equals(managed))).get();
+      expect(providerRules.map((r) => r.value), ['provider.example.com']);
+    });
+  });
+
   group('a group delivered by a provider', () {
     test('lands with its rules in the order it listed them', () async {
       final providerId = await insertProvider();
@@ -562,7 +670,7 @@ void main() {
     );
 
     test(
-      'names a geo address it would not fetch and stores none of it',
+      'refuses a geo address it would not fetch without echoing it',
       () async {
         final providerId = await insertProvider();
 
@@ -576,8 +684,7 @@ void main() {
           ),
         );
 
-        expect(failure, isA<RuleEntryInvalid>());
-        expect((failure as RuleEntryInvalid).value, 'file:///data/geosite.dat');
+        expect(failure, isA<UrlSchemeUnsupported>());
         expect(await db.select(db.ruleGroups).get(), hasLength(1));
       },
     );

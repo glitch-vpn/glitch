@@ -74,21 +74,36 @@ VpnServerSelection reportedPool({
 );
 
 AppPreferences preferences({
+  AppThemeMode themeMode = AppThemeMode.dark,
+  LightPalette lightPalette = LightPalette.neutral,
   EngineMode engineMode = EngineMode.auto,
   CatchAll catchAll = CatchAll.proxyAll,
   bool overrideProviderRules = false,
+  bool shareHwid = false,
   bool disableIpv6 = false,
   bool disableUdp = false,
+  bool fakeIp = true,
+  bool allowProviderDnsSettings = false,
+  String? dnsServers,
+  String? dnsDirectServers,
+  String? dnsHosts,
+  String? domainStrategy,
 }) => AppPreferences(
-  themeMode: AppThemeMode.dark,
-  lightPalette: LightPalette.neutral,
+  themeMode: themeMode,
+  lightPalette: lightPalette,
   interfaceScale: 1,
   engineMode: engineMode,
   catchAll: catchAll,
   overrideProviderRules: overrideProviderRules,
-  shareHwid: false,
+  shareHwid: shareHwid,
   disableIpv6: disableIpv6,
   disableUdp: disableUdp,
+  fakeIp: fakeIp,
+  allowProviderDnsSettings: allowProviderDnsSettings,
+  dnsServers: dnsServers,
+  dnsDirectServers: dnsDirectServers,
+  dnsHosts: dnsHosts,
+  domainStrategy: domainStrategy,
 );
 
 RoutingRule routingRule(

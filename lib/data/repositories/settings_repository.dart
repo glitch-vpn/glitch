@@ -26,8 +26,14 @@ class AppPreferences {
     required this.shareHwid,
     required this.disableIpv6,
     required this.disableUdp,
+    required this.fakeIp,
+    required this.allowProviderDnsSettings,
     this.localeCode,
     this.selection,
+    this.dnsServers,
+    this.dnsDirectServers,
+    this.dnsHosts,
+    this.domainStrategy,
   });
 
   final AppThemeMode themeMode;
@@ -39,8 +45,14 @@ class AppPreferences {
   final bool shareHwid;
   final bool disableIpv6;
   final bool disableUdp;
+  final bool fakeIp;
+  final bool allowProviderDnsSettings;
   final String? localeCode;
   final ServerSelection? selection;
+  final String? dnsServers;
+  final String? dnsDirectServers;
+  final String? dnsHosts;
+  final String? domainStrategy;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -48,8 +60,8 @@ class AppPreferences {
 class SettingsRepository {
   SettingsRepository(this._db);
 
-  static const minimumScale = 0.8;
-  static const maximumScale = 1.6;
+  static const minimumScale = 0.75;
+  static const maximumScale = 1.5;
 
   final AppDatabase _db;
 
@@ -88,6 +100,11 @@ class SettingsRepository {
         ),
       );
 
+  /// Null follows the device locale — the app applies whatever slang resolves
+  /// from the platform — so it is stored as null rather than a sentinel code.
+  Future<Result<void, RepositoryFailure>> setLocaleCode(String? code) =>
+      _write(AppSettingsCompanion(localeCode: Value(code)));
+
   Future<Result<void, RepositoryFailure>> setCatchAll(CatchAll catchAll) =>
       _write(AppSettingsCompanion(catchAll: Value(catchAll)));
 
@@ -103,6 +120,25 @@ class SettingsRepository {
 
   Future<Result<void, RepositoryFailure>> setDisableUdp(bool disable) =>
       _write(AppSettingsCompanion(disableUdp: Value(disable)));
+
+  Future<Result<void, RepositoryFailure>> setDnsServers(String? json) =>
+      _write(AppSettingsCompanion(dnsServers: Value(json)));
+
+  Future<Result<void, RepositoryFailure>> setDnsDirectServers(String? json) =>
+      _write(AppSettingsCompanion(dnsDirectServers: Value(json)));
+
+  Future<Result<void, RepositoryFailure>> setDnsHosts(String? json) =>
+      _write(AppSettingsCompanion(dnsHosts: Value(json)));
+
+  Future<Result<void, RepositoryFailure>> setFakeIp(bool enabled) =>
+      _write(AppSettingsCompanion(fakeIp: Value(enabled)));
+
+  Future<Result<void, RepositoryFailure>> setDomainStrategy(String? strategy) =>
+      _write(AppSettingsCompanion(domainStrategy: Value(strategy)));
+
+  Future<Result<void, RepositoryFailure>> setAllowProviderDnsSettings(
+    bool allow,
+  ) => _write(AppSettingsCompanion(allowProviderDnsSettings: Value(allow)));
 
   /// Raises rather than answering with a [Result]: the identifier is always
   /// there to be read, and minting it is what the first read does with a column
@@ -152,8 +188,14 @@ class SettingsRepository {
     shareHwid: row.shareHwid,
     disableIpv6: row.disableIpv6,
     disableUdp: row.disableUdp,
+    fakeIp: row.fakeIp,
+    allowProviderDnsSettings: row.allowProviderDnsSettings,
     localeCode: row.localeCode,
     selection: _selection(row),
+    dnsServers: row.dnsServers,
+    dnsDirectServers: row.dnsDirectServers,
+    dnsHosts: row.dnsHosts,
+    domainStrategy: row.domainStrategy,
   );
 
   ServerSelection? _selection(Settings row) => switch (row) {

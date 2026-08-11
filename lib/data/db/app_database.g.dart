@@ -1579,6 +1579,78 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _dnsServersMeta = const VerificationMeta(
+    'dnsServers',
+  );
+  @override
+  late final GeneratedColumn<String> dnsServers = GeneratedColumn<String>(
+    'dns_servers',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dnsDirectServersMeta = const VerificationMeta(
+    'dnsDirectServers',
+  );
+  @override
+  late final GeneratedColumn<String> dnsDirectServers = GeneratedColumn<String>(
+    'dns_direct_servers',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dnsHostsMeta = const VerificationMeta(
+    'dnsHosts',
+  );
+  @override
+  late final GeneratedColumn<String> dnsHosts = GeneratedColumn<String>(
+    'dns_hosts',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fakeIpMeta = const VerificationMeta('fakeIp');
+  @override
+  late final GeneratedColumn<bool> fakeIp = GeneratedColumn<bool>(
+    'fake_ip',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("fake_ip" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _domainStrategyMeta = const VerificationMeta(
+    'domainStrategy',
+  );
+  @override
+  late final GeneratedColumn<String> domainStrategy = GeneratedColumn<String>(
+    'domain_strategy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _allowProviderDnsSettingsMeta =
+      const VerificationMeta('allowProviderDnsSettings');
+  @override
+  late final GeneratedColumn<bool> allowProviderDnsSettings =
+      GeneratedColumn<bool>(
+        'allow_provider_dns_settings',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("allow_provider_dns_settings" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1595,6 +1667,12 @@ class $AppSettingsTable extends AppSettings
     hwid,
     disableIpv6,
     disableUdp,
+    dnsServers,
+    dnsDirectServers,
+    dnsHosts,
+    fakeIp,
+    domainStrategy,
+    allowProviderDnsSettings,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1680,6 +1758,51 @@ class $AppSettingsTable extends AppSettings
         disableUdp.isAcceptableOrUnknown(data['disable_udp']!, _disableUdpMeta),
       );
     }
+    if (data.containsKey('dns_servers')) {
+      context.handle(
+        _dnsServersMeta,
+        dnsServers.isAcceptableOrUnknown(data['dns_servers']!, _dnsServersMeta),
+      );
+    }
+    if (data.containsKey('dns_direct_servers')) {
+      context.handle(
+        _dnsDirectServersMeta,
+        dnsDirectServers.isAcceptableOrUnknown(
+          data['dns_direct_servers']!,
+          _dnsDirectServersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dns_hosts')) {
+      context.handle(
+        _dnsHostsMeta,
+        dnsHosts.isAcceptableOrUnknown(data['dns_hosts']!, _dnsHostsMeta),
+      );
+    }
+    if (data.containsKey('fake_ip')) {
+      context.handle(
+        _fakeIpMeta,
+        fakeIp.isAcceptableOrUnknown(data['fake_ip']!, _fakeIpMeta),
+      );
+    }
+    if (data.containsKey('domain_strategy')) {
+      context.handle(
+        _domainStrategyMeta,
+        domainStrategy.isAcceptableOrUnknown(
+          data['domain_strategy']!,
+          _domainStrategyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('allow_provider_dns_settings')) {
+      context.handle(
+        _allowProviderDnsSettingsMeta,
+        allowProviderDnsSettings.isAcceptableOrUnknown(
+          data['allow_provider_dns_settings']!,
+          _allowProviderDnsSettingsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1759,6 +1882,32 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}disable_udp'],
           )!,
+      dnsServers: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dns_servers'],
+      ),
+      dnsDirectServers: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dns_direct_servers'],
+      ),
+      dnsHosts: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dns_hosts'],
+      ),
+      fakeIp:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}fake_ip'],
+          )!,
+      domainStrategy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}domain_strategy'],
+      ),
+      allowProviderDnsSettings:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}allow_provider_dns_settings'],
+          )!,
     );
   }
 
@@ -1799,6 +1948,12 @@ class Settings extends DataClass implements Insertable<Settings> {
   final String? hwid;
   final bool disableIpv6;
   final bool disableUdp;
+  final String? dnsServers;
+  final String? dnsDirectServers;
+  final String? dnsHosts;
+  final bool fakeIp;
+  final String? domainStrategy;
+  final bool allowProviderDnsSettings;
   const Settings({
     required this.id,
     required this.themeMode,
@@ -1814,6 +1969,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.hwid,
     required this.disableIpv6,
     required this.disableUdp,
+    this.dnsServers,
+    this.dnsDirectServers,
+    this.dnsHosts,
+    required this.fakeIp,
+    this.domainStrategy,
+    required this.allowProviderDnsSettings,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1858,6 +2019,22 @@ class Settings extends DataClass implements Insertable<Settings> {
     }
     map['disable_ipv6'] = Variable<bool>(disableIpv6);
     map['disable_udp'] = Variable<bool>(disableUdp);
+    if (!nullToAbsent || dnsServers != null) {
+      map['dns_servers'] = Variable<String>(dnsServers);
+    }
+    if (!nullToAbsent || dnsDirectServers != null) {
+      map['dns_direct_servers'] = Variable<String>(dnsDirectServers);
+    }
+    if (!nullToAbsent || dnsHosts != null) {
+      map['dns_hosts'] = Variable<String>(dnsHosts);
+    }
+    map['fake_ip'] = Variable<bool>(fakeIp);
+    if (!nullToAbsent || domainStrategy != null) {
+      map['domain_strategy'] = Variable<String>(domainStrategy);
+    }
+    map['allow_provider_dns_settings'] = Variable<bool>(
+      allowProviderDnsSettings,
+    );
     return map;
   }
 
@@ -1886,6 +2063,24 @@ class Settings extends DataClass implements Insertable<Settings> {
       hwid: hwid == null && nullToAbsent ? const Value.absent() : Value(hwid),
       disableIpv6: Value(disableIpv6),
       disableUdp: Value(disableUdp),
+      dnsServers:
+          dnsServers == null && nullToAbsent
+              ? const Value.absent()
+              : Value(dnsServers),
+      dnsDirectServers:
+          dnsDirectServers == null && nullToAbsent
+              ? const Value.absent()
+              : Value(dnsDirectServers),
+      dnsHosts:
+          dnsHosts == null && nullToAbsent
+              ? const Value.absent()
+              : Value(dnsHosts),
+      fakeIp: Value(fakeIp),
+      domainStrategy:
+          domainStrategy == null && nullToAbsent
+              ? const Value.absent()
+              : Value(domainStrategy),
+      allowProviderDnsSettings: Value(allowProviderDnsSettings),
     );
   }
 
@@ -1921,6 +2116,14 @@ class Settings extends DataClass implements Insertable<Settings> {
       hwid: serializer.fromJson<String?>(json['hwid']),
       disableIpv6: serializer.fromJson<bool>(json['disableIpv6']),
       disableUdp: serializer.fromJson<bool>(json['disableUdp']),
+      dnsServers: serializer.fromJson<String?>(json['dnsServers']),
+      dnsDirectServers: serializer.fromJson<String?>(json['dnsDirectServers']),
+      dnsHosts: serializer.fromJson<String?>(json['dnsHosts']),
+      fakeIp: serializer.fromJson<bool>(json['fakeIp']),
+      domainStrategy: serializer.fromJson<String?>(json['domainStrategy']),
+      allowProviderDnsSettings: serializer.fromJson<bool>(
+        json['allowProviderDnsSettings'],
+      ),
     );
   }
   @override
@@ -1951,6 +2154,14 @@ class Settings extends DataClass implements Insertable<Settings> {
       'hwid': serializer.toJson<String?>(hwid),
       'disableIpv6': serializer.toJson<bool>(disableIpv6),
       'disableUdp': serializer.toJson<bool>(disableUdp),
+      'dnsServers': serializer.toJson<String?>(dnsServers),
+      'dnsDirectServers': serializer.toJson<String?>(dnsDirectServers),
+      'dnsHosts': serializer.toJson<String?>(dnsHosts),
+      'fakeIp': serializer.toJson<bool>(fakeIp),
+      'domainStrategy': serializer.toJson<String?>(domainStrategy),
+      'allowProviderDnsSettings': serializer.toJson<bool>(
+        allowProviderDnsSettings,
+      ),
     };
   }
 
@@ -1969,6 +2180,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<String?> hwid = const Value.absent(),
     bool? disableIpv6,
     bool? disableUdp,
+    Value<String?> dnsServers = const Value.absent(),
+    Value<String?> dnsDirectServers = const Value.absent(),
+    Value<String?> dnsHosts = const Value.absent(),
+    bool? fakeIp,
+    Value<String?> domainStrategy = const Value.absent(),
+    bool? allowProviderDnsSettings,
   }) => Settings(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -1990,6 +2207,17 @@ class Settings extends DataClass implements Insertable<Settings> {
     hwid: hwid.present ? hwid.value : this.hwid,
     disableIpv6: disableIpv6 ?? this.disableIpv6,
     disableUdp: disableUdp ?? this.disableUdp,
+    dnsServers: dnsServers.present ? dnsServers.value : this.dnsServers,
+    dnsDirectServers:
+        dnsDirectServers.present
+            ? dnsDirectServers.value
+            : this.dnsDirectServers,
+    dnsHosts: dnsHosts.present ? dnsHosts.value : this.dnsHosts,
+    fakeIp: fakeIp ?? this.fakeIp,
+    domainStrategy:
+        domainStrategy.present ? domainStrategy.value : this.domainStrategy,
+    allowProviderDnsSettings:
+        allowProviderDnsSettings ?? this.allowProviderDnsSettings,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
     return Settings(
@@ -2026,6 +2254,22 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.disableIpv6.present ? data.disableIpv6.value : this.disableIpv6,
       disableUdp:
           data.disableUdp.present ? data.disableUdp.value : this.disableUdp,
+      dnsServers:
+          data.dnsServers.present ? data.dnsServers.value : this.dnsServers,
+      dnsDirectServers:
+          data.dnsDirectServers.present
+              ? data.dnsDirectServers.value
+              : this.dnsDirectServers,
+      dnsHosts: data.dnsHosts.present ? data.dnsHosts.value : this.dnsHosts,
+      fakeIp: data.fakeIp.present ? data.fakeIp.value : this.fakeIp,
+      domainStrategy:
+          data.domainStrategy.present
+              ? data.domainStrategy.value
+              : this.domainStrategy,
+      allowProviderDnsSettings:
+          data.allowProviderDnsSettings.present
+              ? data.allowProviderDnsSettings.value
+              : this.allowProviderDnsSettings,
     );
   }
 
@@ -2045,7 +2289,13 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('shareHwid: $shareHwid, ')
           ..write('hwid: $hwid, ')
           ..write('disableIpv6: $disableIpv6, ')
-          ..write('disableUdp: $disableUdp')
+          ..write('disableUdp: $disableUdp, ')
+          ..write('dnsServers: $dnsServers, ')
+          ..write('dnsDirectServers: $dnsDirectServers, ')
+          ..write('dnsHosts: $dnsHosts, ')
+          ..write('fakeIp: $fakeIp, ')
+          ..write('domainStrategy: $domainStrategy, ')
+          ..write('allowProviderDnsSettings: $allowProviderDnsSettings')
           ..write(')'))
         .toString();
   }
@@ -2066,6 +2316,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     hwid,
     disableIpv6,
     disableUdp,
+    dnsServers,
+    dnsDirectServers,
+    dnsHosts,
+    fakeIp,
+    domainStrategy,
+    allowProviderDnsSettings,
   );
   @override
   bool operator ==(Object other) =>
@@ -2084,7 +2340,13 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.shareHwid == this.shareHwid &&
           other.hwid == this.hwid &&
           other.disableIpv6 == this.disableIpv6 &&
-          other.disableUdp == this.disableUdp);
+          other.disableUdp == this.disableUdp &&
+          other.dnsServers == this.dnsServers &&
+          other.dnsDirectServers == this.dnsDirectServers &&
+          other.dnsHosts == this.dnsHosts &&
+          other.fakeIp == this.fakeIp &&
+          other.domainStrategy == this.domainStrategy &&
+          other.allowProviderDnsSettings == this.allowProviderDnsSettings);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<Settings> {
@@ -2102,6 +2364,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<String?> hwid;
   final Value<bool> disableIpv6;
   final Value<bool> disableUdp;
+  final Value<String?> dnsServers;
+  final Value<String?> dnsDirectServers;
+  final Value<String?> dnsHosts;
+  final Value<bool> fakeIp;
+  final Value<String?> domainStrategy;
+  final Value<bool> allowProviderDnsSettings;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -2117,6 +2385,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.hwid = const Value.absent(),
     this.disableIpv6 = const Value.absent(),
     this.disableUdp = const Value.absent(),
+    this.dnsServers = const Value.absent(),
+    this.dnsDirectServers = const Value.absent(),
+    this.dnsHosts = const Value.absent(),
+    this.fakeIp = const Value.absent(),
+    this.domainStrategy = const Value.absent(),
+    this.allowProviderDnsSettings = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -2133,6 +2407,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.hwid = const Value.absent(),
     this.disableIpv6 = const Value.absent(),
     this.disableUdp = const Value.absent(),
+    this.dnsServers = const Value.absent(),
+    this.dnsDirectServers = const Value.absent(),
+    this.dnsHosts = const Value.absent(),
+    this.fakeIp = const Value.absent(),
+    this.domainStrategy = const Value.absent(),
+    this.allowProviderDnsSettings = const Value.absent(),
   });
   static Insertable<Settings> custom({
     Expression<int>? id,
@@ -2149,6 +2429,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? hwid,
     Expression<bool>? disableIpv6,
     Expression<bool>? disableUdp,
+    Expression<String>? dnsServers,
+    Expression<String>? dnsDirectServers,
+    Expression<String>? dnsHosts,
+    Expression<bool>? fakeIp,
+    Expression<String>? domainStrategy,
+    Expression<bool>? allowProviderDnsSettings,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2167,6 +2453,13 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (hwid != null) 'hwid': hwid,
       if (disableIpv6 != null) 'disable_ipv6': disableIpv6,
       if (disableUdp != null) 'disable_udp': disableUdp,
+      if (dnsServers != null) 'dns_servers': dnsServers,
+      if (dnsDirectServers != null) 'dns_direct_servers': dnsDirectServers,
+      if (dnsHosts != null) 'dns_hosts': dnsHosts,
+      if (fakeIp != null) 'fake_ip': fakeIp,
+      if (domainStrategy != null) 'domain_strategy': domainStrategy,
+      if (allowProviderDnsSettings != null)
+        'allow_provider_dns_settings': allowProviderDnsSettings,
     });
   }
 
@@ -2185,6 +2478,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<String?>? hwid,
     Value<bool>? disableIpv6,
     Value<bool>? disableUdp,
+    Value<String?>? dnsServers,
+    Value<String?>? dnsDirectServers,
+    Value<String?>? dnsHosts,
+    Value<bool>? fakeIp,
+    Value<String?>? domainStrategy,
+    Value<bool>? allowProviderDnsSettings,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -2203,6 +2502,13 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       hwid: hwid ?? this.hwid,
       disableIpv6: disableIpv6 ?? this.disableIpv6,
       disableUdp: disableUdp ?? this.disableUdp,
+      dnsServers: dnsServers ?? this.dnsServers,
+      dnsDirectServers: dnsDirectServers ?? this.dnsDirectServers,
+      dnsHosts: dnsHosts ?? this.dnsHosts,
+      fakeIp: fakeIp ?? this.fakeIp,
+      domainStrategy: domainStrategy ?? this.domainStrategy,
+      allowProviderDnsSettings:
+          allowProviderDnsSettings ?? this.allowProviderDnsSettings,
     );
   }
 
@@ -2263,6 +2569,26 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (disableUdp.present) {
       map['disable_udp'] = Variable<bool>(disableUdp.value);
     }
+    if (dnsServers.present) {
+      map['dns_servers'] = Variable<String>(dnsServers.value);
+    }
+    if (dnsDirectServers.present) {
+      map['dns_direct_servers'] = Variable<String>(dnsDirectServers.value);
+    }
+    if (dnsHosts.present) {
+      map['dns_hosts'] = Variable<String>(dnsHosts.value);
+    }
+    if (fakeIp.present) {
+      map['fake_ip'] = Variable<bool>(fakeIp.value);
+    }
+    if (domainStrategy.present) {
+      map['domain_strategy'] = Variable<String>(domainStrategy.value);
+    }
+    if (allowProviderDnsSettings.present) {
+      map['allow_provider_dns_settings'] = Variable<bool>(
+        allowProviderDnsSettings.value,
+      );
+    }
     return map;
   }
 
@@ -2282,7 +2608,13 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('shareHwid: $shareHwid, ')
           ..write('hwid: $hwid, ')
           ..write('disableIpv6: $disableIpv6, ')
-          ..write('disableUdp: $disableUdp')
+          ..write('disableUdp: $disableUdp, ')
+          ..write('dnsServers: $dnsServers, ')
+          ..write('dnsDirectServers: $dnsDirectServers, ')
+          ..write('dnsHosts: $dnsHosts, ')
+          ..write('fakeIp: $fakeIp, ')
+          ..write('domainStrategy: $domainStrategy, ')
+          ..write('allowProviderDnsSettings: $allowProviderDnsSettings')
           ..write(')'))
         .toString();
   }
@@ -6648,6 +6980,12 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String?> hwid,
       Value<bool> disableIpv6,
       Value<bool> disableUdp,
+      Value<String?> dnsServers,
+      Value<String?> dnsDirectServers,
+      Value<String?> dnsHosts,
+      Value<bool> fakeIp,
+      Value<String?> domainStrategy,
+      Value<bool> allowProviderDnsSettings,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -6665,6 +7003,12 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String?> hwid,
       Value<bool> disableIpv6,
       Value<bool> disableUdp,
+      Value<String?> dnsServers,
+      Value<String?> dnsDirectServers,
+      Value<String?> dnsHosts,
+      Value<bool> fakeIp,
+      Value<String?> domainStrategy,
+      Value<bool> allowProviderDnsSettings,
     });
 
 final class $$AppSettingsTableReferences
@@ -6780,6 +7124,36 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get disableUdp => $composableBuilder(
     column: $table.disableUdp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dnsServers => $composableBuilder(
+    column: $table.dnsServers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dnsDirectServers => $composableBuilder(
+    column: $table.dnsDirectServers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dnsHosts => $composableBuilder(
+    column: $table.dnsHosts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fakeIp => $composableBuilder(
+    column: $table.fakeIp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get domainStrategy => $composableBuilder(
+    column: $table.domainStrategy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allowProviderDnsSettings => $composableBuilder(
+    column: $table.allowProviderDnsSettings,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6899,6 +7273,36 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get dnsServers => $composableBuilder(
+    column: $table.dnsServers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dnsDirectServers => $composableBuilder(
+    column: $table.dnsDirectServers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dnsHosts => $composableBuilder(
+    column: $table.dnsHosts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get fakeIp => $composableBuilder(
+    column: $table.fakeIp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get domainStrategy => $composableBuilder(
+    column: $table.domainStrategy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allowProviderDnsSettings => $composableBuilder(
+    column: $table.allowProviderDnsSettings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ServersTableOrderingComposer get selectedServerId {
     final $$ServersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7007,6 +7411,32 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get dnsServers => $composableBuilder(
+    column: $table.dnsServers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dnsDirectServers => $composableBuilder(
+    column: $table.dnsDirectServers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dnsHosts =>
+      $composableBuilder(column: $table.dnsHosts, builder: (column) => column);
+
+  GeneratedColumn<bool> get fakeIp =>
+      $composableBuilder(column: $table.fakeIp, builder: (column) => column);
+
+  GeneratedColumn<String> get domainStrategy => $composableBuilder(
+    column: $table.domainStrategy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get allowProviderDnsSettings => $composableBuilder(
+    column: $table.allowProviderDnsSettings,
+    builder: (column) => column,
+  );
+
   $$ServersTableAnnotationComposer get selectedServerId {
     final $$ServersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -7100,6 +7530,12 @@ class $$AppSettingsTableTableManager
                 Value<String?> hwid = const Value.absent(),
                 Value<bool> disableIpv6 = const Value.absent(),
                 Value<bool> disableUdp = const Value.absent(),
+                Value<String?> dnsServers = const Value.absent(),
+                Value<String?> dnsDirectServers = const Value.absent(),
+                Value<String?> dnsHosts = const Value.absent(),
+                Value<bool> fakeIp = const Value.absent(),
+                Value<String?> domainStrategy = const Value.absent(),
+                Value<bool> allowProviderDnsSettings = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -7115,6 +7551,12 @@ class $$AppSettingsTableTableManager
                 hwid: hwid,
                 disableIpv6: disableIpv6,
                 disableUdp: disableUdp,
+                dnsServers: dnsServers,
+                dnsDirectServers: dnsDirectServers,
+                dnsHosts: dnsHosts,
+                fakeIp: fakeIp,
+                domainStrategy: domainStrategy,
+                allowProviderDnsSettings: allowProviderDnsSettings,
               ),
           createCompanionCallback:
               ({
@@ -7132,6 +7574,12 @@ class $$AppSettingsTableTableManager
                 Value<String?> hwid = const Value.absent(),
                 Value<bool> disableIpv6 = const Value.absent(),
                 Value<bool> disableUdp = const Value.absent(),
+                Value<String?> dnsServers = const Value.absent(),
+                Value<String?> dnsDirectServers = const Value.absent(),
+                Value<String?> dnsHosts = const Value.absent(),
+                Value<bool> fakeIp = const Value.absent(),
+                Value<String?> domainStrategy = const Value.absent(),
+                Value<bool> allowProviderDnsSettings = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -7147,6 +7595,12 @@ class $$AppSettingsTableTableManager
                 hwid: hwid,
                 disableIpv6: disableIpv6,
                 disableUdp: disableUdp,
+                dnsServers: dnsServers,
+                dnsDirectServers: dnsDirectServers,
+                dnsHosts: dnsHosts,
+                fakeIp: fakeIp,
+                domainStrategy: domainStrategy,
+                allowProviderDnsSettings: allowProviderDnsSettings,
               ),
           withReferenceMapper:
               (p0) =>

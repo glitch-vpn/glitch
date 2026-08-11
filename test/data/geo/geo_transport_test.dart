@@ -84,7 +84,10 @@ void main() {
       final server = await serve((request) {
         request.response.headers
           ..set(HttpHeaders.etagHeader, '"abc"')
-          ..set(HttpHeaders.lastModifiedHeader, 'Wed, 21 Oct 2026 07:28:00 GMT');
+          ..set(
+            HttpHeaders.lastModifiedHeader,
+            'Wed, 21 Oct 2026 07:28:00 GMT',
+          );
         request.response
           ..add(const [1, 2, 3, 4])
           ..close();
@@ -111,31 +114,28 @@ void main() {
   });
 
   group('the size ceiling', () {
-    test(
-      'a declared Content-Length at or above the cap is refused before the '
-      'body is read',
-      () async {
-        // The head declares a length past the cap; the declared body never
-        // follows. A single byte is written so the head is committed to the wire
-        // — a flush with nothing buffered sends nothing — and no more. A
-        // transport that read the body rather than refusing on the header would
-        // stall to a timeout; refusing on the header alone comes back as TooLarge.
-        final server = await serve((request) {
-          request.response.headers.contentLength = _smallCap + 1;
-          request.response.bufferOutput = false;
-          request.response
-            ..add(const [0x61])
-            ..flush();
-        });
+    test('a declared Content-Length at or above the cap is refused before the '
+        'body is read', () async {
+      // The head declares a length past the cap; the declared body never
+      // follows. A single byte is written so the head is committed to the wire
+      // — a flush with nothing buffered sends nothing — and no more. A
+      // transport that read the body rather than refusing on the header would
+      // stall to a timeout; refusing on the header alone comes back as TooLarge.
+      final server = await serve((request) {
+        request.response.headers.contentLength = _smallCap + 1;
+        request.response.bufferOutput = false;
+        request.response
+          ..add(const [0x61])
+          ..flush();
+      });
 
-        final result = await transport(
-          stallTimeout: const Duration(seconds: 3),
-        ).fetch(urlOf(server));
+      final result = await transport(
+        stallTimeout: const Duration(seconds: 3),
+      ).fetch(urlOf(server));
 
-        expect(result, isA<GeoHttpTooLarge>());
-        expect((result as GeoHttpTooLarge).bytes, _smallCap + 1);
-      },
-    );
+      expect(result, isA<GeoHttpTooLarge>());
+      expect((result as GeoHttpTooLarge).bytes, _smallCap + 1);
+    });
 
     test('a body just under the cap is delivered whole', () async {
       final server = await serve((request) {
@@ -160,42 +160,42 @@ void main() {
       expect(await transport().fetch(urlOf(server)), isA<GeoHttpTooLarge>());
     });
 
-    test(
-      'a chunked body with no Content-Length is aborted the moment it crosses '
-      'the cap',
-      () async {
-        // No length is declared and the body never ends, so a full read is
-        // impossible: only the streaming abort can end this as TooLarge.
-        Timer? drip;
-        final server = await serve((request) {
-          request.response.headers.chunkedTransferEncoding = true;
-          // The default 8 KB output buffer would hold the first write until a
-          // later flush; unbuffered, it reaches the client at once.
-          request.response.bufferOutput = false;
-          request.response.add(List.filled(_smallCap + 512, 0x61));
-          drip = Timer.periodic(const Duration(milliseconds: 10), (timer) async {
-            try {
-              request.response.add(const [0x61]);
-              await request.response.flush();
-            } on Object {
-              timer.cancel();
-            }
-          });
+    test('a chunked body with no Content-Length is aborted the moment it crosses '
+        'the cap', () async {
+      // No length is declared and the body never ends, so a full read is
+      // impossible: only the streaming abort can end this as TooLarge.
+      Timer? drip;
+      final server = await serve((request) {
+        request.response.headers.chunkedTransferEncoding = true;
+        // The default 8 KB output buffer would hold the first write until a
+        // later flush; unbuffered, it reaches the client at once.
+        request.response.bufferOutput = false;
+        request.response.add(List.filled(_smallCap + 512, 0x61));
+        drip = Timer.periodic(const Duration(milliseconds: 10), (timer) async {
+          try {
+            request.response.add(const [0x61]);
+            await request.response.flush();
+          } on Object {
+            timer.cancel();
+          }
         });
-        addTearDown(() => drip?.cancel());
+      });
+      addTearDown(() => drip?.cancel());
 
-        final elapsed = Stopwatch()..start();
-        final result = await transport(
-          stallTimeout: const Duration(seconds: 5),
-          totalTimeout: const Duration(seconds: 30),
-        ).fetch(urlOf(server));
+      final elapsed = Stopwatch()..start();
+      final result = await transport(
+        stallTimeout: const Duration(seconds: 5),
+        totalTimeout: const Duration(seconds: 30),
+      ).fetch(urlOf(server));
 
-        expect(result, isA<GeoHttpTooLarge>());
-        expect((result as GeoHttpTooLarge).bytes, greaterThanOrEqualTo(_smallCap));
-        // It cannot have read to the end, and it did not wait for either timeout.
-        expect(elapsed.elapsed, lessThan(const Duration(seconds: 3)));
-      },
-    );
+      expect(result, isA<GeoHttpTooLarge>());
+      expect(
+        (result as GeoHttpTooLarge).bytes,
+        greaterThanOrEqualTo(_smallCap),
+      );
+      // It cannot have read to the end, and it did not wait for either timeout.
+      expect(elapsed.elapsed, lessThan(const Duration(seconds: 3)));
+    });
   });
 
   group('redirects', () {
@@ -272,6 +272,61 @@ void main() {
           reason: location,
         );
       }
+    });
+  });
+
+  group('download progress', () {
+    test('reports a running total against the declared length', () async {
+      // Dripped in three flushed chunks with a gap between, so the client reads
+      // them as separate chunks rather than one coalesced body.
+      final server = await serve((request) {
+        request.response.headers.contentLength = 30;
+        request.response.bufferOutput = false;
+        () async {
+          for (var i = 0; i < 3; i++) {
+            request.response.add(List.filled(10, 0x61));
+            await request.response.flush();
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          }
+          await request.response.close();
+        }();
+      });
+
+      final received = <int>[];
+      final totals = <int>[];
+      final result = await transport().fetch(
+        urlOf(server),
+        onProgress: (r, t) {
+          received.add(r);
+          totals.add(t);
+        },
+      );
+
+      expect(result, isA<GeoHttpBody>());
+      expect(received, hasLength(greaterThanOrEqualTo(2)));
+      expect(received.last, 30);
+      for (var i = 1; i < received.length; i++) {
+        expect(received[i], greaterThan(received[i - 1]));
+      }
+      expect(totals, everyElement(30));
+    });
+
+    test('reports -1 as the total when the length is undeclared', () async {
+      final server = await serve((request) {
+        request.response.headers.chunkedTransferEncoding = true;
+        request.response
+          ..add(const [1, 2, 3, 4])
+          ..close();
+      });
+
+      int? seenTotal;
+      final result = await transport().fetch(
+        urlOf(server),
+        onProgress: (_, total) => seenTotal = total,
+      );
+
+      expect(result, isA<GeoHttpBody>());
+      expect(seenTotal, -1);
     });
   });
 

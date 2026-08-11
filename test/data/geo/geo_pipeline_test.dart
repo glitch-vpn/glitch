@@ -28,7 +28,10 @@ class _FakeGeoFetcher implements GeoFetcher {
   final List<GeoSource> calls = [];
 
   @override
-  Future<GeoFetchResult> fetch(GeoSource source) async {
+  Future<GeoFetchResult> fetch(
+    GeoSource source, {
+    void Function(int received, int total)? onProgress,
+  }) async {
     calls.add(source);
     return onFetch(source);
   }

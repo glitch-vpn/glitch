@@ -149,6 +149,54 @@ class RuleRepository {
     return const Ok(null);
   });
 
+  /// Replaces the user group's rules of one [outcome] with the given ones, in
+  /// order — the write the text view commits. Only the user's own group is
+  /// touched: [_editable] refuses a provider group, so the read-only text view
+  /// of a delivered group can never reach here. Each rule is re-validated the
+  /// way [addRule] validates one, so a malformed matcher or an `app`→`reject`
+  /// takes the whole batch down rather than landing a broken set.
+  Future<Result<void, RepositoryFailure>> replaceUserRulesForOutcome(
+    RuleOutcome outcome,
+    List<(RuleKind, String)> rules,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final group =
+          await (_db.select(_db.ruleGroups)
+            ..where((g) => g.providerId.isNull())).getSingleOrNull();
+      // The user group is seeded at first launch and never deleted, so this
+      // guard is unreachable and the id 0 never surfaces.
+      if (group == null) return const Err(RuleGroupMissing(0));
+
+      final editable = await _editable(group.id);
+      if (editable case Err()) return editable;
+
+      for (final (kind, value) in rules) {
+        final applicable = _applicable(kind, value, outcome);
+        if (applicable case Err()) return applicable;
+      }
+
+      await (_db.delete(_db.rules)..where(
+        (r) => r.groupId.equals(group.id) & r.outcome.equalsValue(outcome),
+      )).go();
+
+      final start = await _nextIndex(group.id);
+      await _db.batch((batch) {
+        batch.insertAll(_db.rules, [
+          for (final (index, (kind, value)) in rules.indexed)
+            RulesCompanion.insert(
+              groupId: group.id,
+              kind: kind,
+              value: value.trim(),
+              outcome: outcome,
+              sortIndex: Value(start + index),
+            ),
+        ]);
+      });
+
+      return const Ok(null);
+    }),
+  );
+
   /// The rules and the metadata around them are replaced together, and the
   /// enabled switch is left alone because it is the user's rather than the
   /// provider's.
@@ -161,16 +209,19 @@ class RuleRepository {
         return Err(ProviderMissing(providerId));
       }
 
-      // A delivered group is taken or refused whole, so every entry in it is
-      // reported by which one the app would not apply rather than by why — the
-      // addresses the provider named its own geo databases at included.
+      // A delivered group is taken or refused whole. A refused rule is reported
+      // by which entry the app would not apply; a geo address that fails is
+      // reported without the URL, which is key material and never rides on a
+      // failure.
       for (final rule in content.rules) {
         if (_applicable(rule.kind, rule.value, rule.outcome) case Err()) {
           return Err(RuleEntryInvalid(rule.value));
         }
       }
       for (final url in [content.geoipUrl, content.geositeUrl]) {
-        if (!_isFetchableOrAbsent(url)) return Err(RuleEntryInvalid(url!));
+        if (!_isFetchableOrAbsent(url)) {
+          return const Err(UrlSchemeUnsupported());
+        }
       }
 
       final values = RuleGroupsCompanion(

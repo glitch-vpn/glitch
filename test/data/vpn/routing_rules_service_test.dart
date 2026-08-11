@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
@@ -422,9 +423,24 @@ void main() {
       expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
       expect(assembled.splitTunnelingApps, ['com.my.bank']);
     });
+
+    test(
+      'dns is still assembled — the core reduces it to one plain server',
+      () {
+        final assembled = _service.assemble(
+          engine: VpnEngine.awg,
+          platform: RoutingPlatform.android,
+          preferences: preferences(dnsServers: '["1.1.1.1"]'),
+        );
+
+        expect(assembled.dns, isNotNull);
+        expect(assembled.dns!.servers, ['1.1.1.1']);
+        expect(assembled.domainStrategy, '');
+      },
+    );
   });
 
-  group('mode, kill-switches, dns and domainStrategy', () {
+  group('mode and kill-switches', () {
     test('mode maps from Catch All', () {
       expect(
         _service
@@ -453,117 +469,280 @@ void main() {
       expect(routing.disableUDP, isTrue);
       expect(routing.localNetworksDirect, isTrue);
     });
+  });
 
-    test('dns round-trips the JSON columns and drops DoT', () {
-      final assembled = _service.assemble(
+  group('dns', () {
+    VpnDns dnsFrom({
+      required VpnEngine engine,
+      RuleGroupWithRules? providerRules,
+      required AppPreferences preferences,
+    }) =>
+        _service
+            .assemble(
+              engine: engine,
+              platform: RoutingPlatform.desktop,
+              providerRules: providerRules,
+              preferences: preferences,
+            )
+            .dns!;
+
+    test('a VpnDns is always emitted so the mode reaches the core', () {
+      final dns = dnsFrom(engine: VpnEngine.xray, preferences: preferences());
+
+      expect(dns.mode, VpnDnsMode.fakeIp);
+      expect(dns.servers, isEmpty);
+      expect(dns.directServers, isEmpty);
+      expect(dns.hosts, isEmpty);
+    });
+
+    test('fakeIp true is fake-ip mode, false is normal mode', () {
+      expect(
+        dnsFrom(engine: VpnEngine.xray, preferences: preferences()).mode,
+        VpnDnsMode.fakeIp,
+      );
+      expect(
+        dnsFrom(
+          engine: VpnEngine.xray,
+          preferences: preferences(fakeIp: false),
+        ).mode,
+        VpnDnsMode.normal,
+      );
+    });
+
+    test('the toggle off takes the user resolvers and keeps DoT', () {
+      final dns = dnsFrom(
         engine: VpnEngine.xray,
-        platform: RoutingPlatform.desktop,
         providerRules: ruleGroupWithRules(
           provider: true,
+          dnsServers: '["9.9.9.9"]',
+          dnsDirectServers: '["8.8.8.8"]',
+        ),
+        preferences: preferences(
           dnsServers:
               '["https://cloudflare-dns.com/dns-query","tls://1.1.1.1"]',
           dnsDirectServers: '["77.88.8.8"]',
         ),
-        preferences: preferences(),
       );
 
-      final dns = assembled.dns!;
-      expect(dns.mode, VpnDnsMode.fakeIp);
-      expect(dns.servers, ['https://cloudflare-dns.com/dns-query']);
+      expect(dns.servers, [
+        'https://cloudflare-dns.com/dns-query',
+        'tls://1.1.1.1',
+      ]);
       expect(dns.directServers, ['77.88.8.8']);
     });
 
-    test('dns comes from the provider group, not the user group', () {
-      final assembled = _service.assemble(
+    test('the toggle on takes the provider resolvers, DoT included', () {
+      final dns = dnsFrom(
         engine: VpnEngine.xray,
-        platform: RoutingPlatform.desktop,
-        userRules: ruleGroupWithRules(id: 1, dnsServers: '["9.9.9.9"]'),
-        providerRules: ruleGroupWithRules(id: 2, provider: true),
-        preferences: preferences(overrideProviderRules: true),
-      );
-
-      expect(assembled.dns, isNull);
-    });
-
-    test('dns is dropped when the provider group is disabled', () {
-      final assembled = _service.assemble(
-        engine: VpnEngine.xray,
-        platform: RoutingPlatform.desktop,
         providerRules: ruleGroupWithRules(
           provider: true,
-          enabled: false,
-          dnsServers: '["1.1.1.1"]',
+          dnsServers: '["9.9.9.9","tls://1.1.1.1"]',
+          dnsDirectServers: '["8.8.8.8"]',
         ),
-        preferences: preferences(),
+        preferences: preferences(
+          allowProviderDnsSettings: true,
+          dnsServers: '["77.88.8.8"]',
+          dnsDirectServers: '["1.0.0.1"]',
+        ),
       );
 
-      expect(assembled.dns, isNull);
+      expect(dns.servers, ['9.9.9.9', 'tls://1.1.1.1']);
+      expect(dns.directServers, ['8.8.8.8']);
+    });
+
+    test('the toggle on falls back to the user per empty provider field', () {
+      final dns = dnsFrom(
+        engine: VpnEngine.xray,
+        providerRules: ruleGroupWithRules(
+          provider: true,
+          dnsServers: '["9.9.9.9"]',
+        ),
+        preferences: preferences(
+          allowProviderDnsSettings: true,
+          dnsServers: '["77.88.8.8"]',
+          dnsDirectServers: '["1.0.0.1"]',
+        ),
+      );
+
+      expect(dns.servers, ['9.9.9.9']);
+      expect(dns.directServers, ['1.0.0.1']);
+    });
+
+    test(
+      'a disabled provider group is not consulted even with the toggle on',
+      () {
+        final dns = dnsFrom(
+          engine: VpnEngine.xray,
+          providerRules: ruleGroupWithRules(
+            provider: true,
+            enabled: false,
+            dnsServers: '["9.9.9.9"]',
+          ),
+          preferences: preferences(
+            allowProviderDnsSettings: true,
+            dnsServers: '["77.88.8.8"]',
+          ),
+        );
+
+        expect(dns.servers, ['77.88.8.8']);
+      },
+    );
+
+    test('hosts are always the user\'s and parse name to addresses', () {
+      final dns = dnsFrom(
+        engine: VpnEngine.xray,
+        providerRules: ruleGroupWithRules(provider: true),
+        preferences: preferences(
+          allowProviderDnsSettings: true,
+          dnsHosts:
+              '{"dns.google":["8.8.8.8","8.8.4.4"],"alias.example":"1.2.3.4"}',
+        ),
+      );
+
+      expect(dns.hosts, {
+        'dns.google': ['8.8.8.8', '8.8.4.4'],
+        'alias.example': ['1.2.3.4'],
+      });
     });
 
     test('malformed dns JSON yields empty parts, never a throw', () {
-      final assembled = _service.assemble(
+      final dns = dnsFrom(
         engine: VpnEngine.xray,
-        platform: RoutingPlatform.desktop,
-        providerRules: ruleGroupWithRules(
-          provider: true,
+        preferences: preferences(
           dnsServers: 'not json',
           dnsDirectServers: '{"unexpected":"object"}',
+          dnsHosts: '["not","an","object"]',
         ),
-        preferences: preferences(),
       );
 
-      expect(assembled.dns, isNull);
+      expect(dns.servers, isEmpty);
+      expect(dns.directServers, isEmpty);
+      expect(dns.hosts, isEmpty);
     });
+  });
 
-    test('domainStrategy passes for xray and lowercases', () {
-      expect(
+  group('domainStrategy', () {
+    String strategyFrom({
+      required VpnEngine engine,
+      RuleGroupWithRules? providerRules,
+      required AppPreferences preferences,
+    }) =>
         _service
             .assemble(
-              engine: VpnEngine.xray,
+              engine: engine,
               platform: RoutingPlatform.desktop,
-              providerRules: ruleGroupWithRules(
-                provider: true,
-                domainStrategy: 'IPIfNonMatch',
-              ),
-              preferences: preferences(),
+              providerRules: providerRules,
+              preferences: preferences,
             )
-            .domainStrategy,
+            .domainStrategy;
+
+    test('defaults to the user value and lowercases', () {
+      expect(
+        strategyFrom(
+          engine: VpnEngine.xray,
+          providerRules: ruleGroupWithRules(
+            provider: true,
+            domainStrategy: 'asis',
+          ),
+          preferences: preferences(domainStrategy: 'IPIfNonMatch'),
+        ),
         'ipifnonmatch',
       );
     });
 
-    test('domainStrategy is dropped for mihomo, which has none', () {
+    test('the toggle on takes the provider value', () {
       expect(
-        _service
-            .assemble(
-              engine: VpnEngine.mihomo,
-              platform: RoutingPlatform.desktop,
-              providerRules: ruleGroupWithRules(
-                provider: true,
-                domainStrategy: 'ipifnonmatch',
-              ),
-              preferences: preferences(),
-            )
-            .domainStrategy,
+        strategyFrom(
+          engine: VpnEngine.xray,
+          providerRules: ruleGroupWithRules(
+            provider: true,
+            domainStrategy: 'ipondemand',
+          ),
+          preferences: preferences(
+            allowProviderDnsSettings: true,
+            domainStrategy: 'ipifnonmatch',
+          ),
+        ),
+        'ipondemand',
+      );
+    });
+
+    test('the toggle on falls back to the user when the provider set none', () {
+      expect(
+        strategyFrom(
+          engine: VpnEngine.xray,
+          providerRules: ruleGroupWithRules(provider: true),
+          preferences: preferences(
+            allowProviderDnsSettings: true,
+            domainStrategy: 'ipifnonmatch',
+          ),
+        ),
+        'ipifnonmatch',
+      );
+    });
+
+    test('an unknown value is dropped to asis', () {
+      expect(
+        strategyFrom(
+          engine: VpnEngine.xray,
+          preferences: preferences(domainStrategy: 'bogus'),
+        ),
         '',
       );
     });
 
-    test('an unknown domainStrategy is dropped', () {
+    test('mihomo has no strategy, so it is dropped', () {
       expect(
-        _service
-            .assemble(
-              engine: VpnEngine.xray,
-              platform: RoutingPlatform.desktop,
-              providerRules: ruleGroupWithRules(
-                provider: true,
-                domainStrategy: 'bogus',
-              ),
-              preferences: preferences(),
-            )
-            .domainStrategy,
+        strategyFrom(
+          engine: VpnEngine.mihomo,
+          preferences: preferences(domainStrategy: 'ipifnonmatch'),
+        ),
         '',
       );
+    });
+
+    test('awg has no strategy, so it is dropped', () {
+      expect(
+        strategyFrom(
+          engine: VpnEngine.awg,
+          preferences: preferences(domainStrategy: 'ipifnonmatch'),
+        ),
+        '',
+      );
+    });
+  });
+
+  group('offerable rule kinds', () {
+    test('Android offers app and withholds process', () {
+      final kinds = offerableRuleKinds(RoutingPlatform.android);
+      expect(kinds, contains(RuleKind.app));
+      expect(kinds, isNot(contains(RuleKind.process)));
+    });
+
+    test('desktop offers process and withholds app', () {
+      final kinds = offerableRuleKinds(RoutingPlatform.desktop);
+      expect(kinds, contains(RuleKind.process));
+      expect(kinds, isNot(contains(RuleKind.app)));
+    });
+
+    test('every non-platform kind is offered on both', () {
+      const shared = {
+        RuleKind.domain,
+        RuleKind.full,
+        RuleKind.keyword,
+        RuleKind.regexp,
+        RuleKind.ip,
+        RuleKind.geosite,
+        RuleKind.geoip,
+      };
+      expect(offerableRuleKinds(RoutingPlatform.android).toSet(), {
+        ...shared,
+        RuleKind.app,
+      });
+      expect(offerableRuleKinds(RoutingPlatform.desktop).toSet(), {
+        ...shared,
+        RuleKind.process,
+      });
     });
   });
 }

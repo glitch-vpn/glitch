@@ -1,0 +1,151 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
+import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../support/results.dart';
+
+class _FakeCore extends Mock implements GlitchVpnCore {}
+
+void main() {
+  setUpAll(() => registerFallbackValue(<String>[]));
+
+  late _FakeCore core;
+
+  setUp(() => core = _FakeCore());
+
+  void answerAndroidListing(List<AndroidAppInfo> items) {
+    when(
+      () => core.appsListing(
+        any(),
+        query: any(named: 'query'),
+        includeSystem: any(named: 'includeSystem'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async => AndroidAppsPage(items: items, total: items.length));
+  }
+
+  group('on Android', () {
+    InstalledAppsSource source() =>
+        InstalledAppsSource(core: core, platform: RoutingPlatform.android);
+
+    test('maps each listed app to a pickable package', () async {
+      answerAndroidListing(const [
+        AndroidAppInfo(packageName: 'org.telegram.messenger', appName: 'Telegram'),
+      ]);
+
+      final app = valueOf(await source().list()).single;
+
+      expect(app.value, 'org.telegram.messenger');
+      expect(app.label, 'Telegram');
+      expect(app.subtitle, 'org.telegram.messenger');
+      expect(app.iconKey, 'org.telegram.messenger');
+    });
+
+    test('reports a listing that threw as a core error', () async {
+      when(
+        () => core.appsListing(
+          any(),
+          query: any(named: 'query'),
+          includeSystem: any(named: 'includeSystem'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenThrow(Exception('platform channel died'));
+
+      expect(failureOf(await source().list()), isA<InstalledAppsCoreError>());
+    });
+
+    test('returns the icon bytes the core hands back', () async {
+      final bytes = Uint8List.fromList(const [1, 2, 3]);
+      when(
+        () => core.appsIcon(any(), any()),
+      ).thenAnswer((_) async => {'org.telegram.messenger': bytes});
+
+      expect(await source().icons(const ['org.telegram.messenger']), {
+        'org.telegram.messenger': bytes,
+      });
+    });
+
+    test('swallows an icon lookup that threw into an empty map', () async {
+      when(() => core.appsIcon(any(), any())).thenThrow(Exception('no icons'));
+
+      expect(await source().icons(const ['org.telegram.messenger']), isEmpty);
+    });
+  });
+
+  group('on Windows', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.windows);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    InstalledAppsSource source() =>
+        InstalledAppsSource(core: core, platform: RoutingPlatform.desktop);
+
+    test('maps each installed program to a pickable process', () async {
+      when(() => core.listInstalledApps()).thenAnswer(
+        (_) async => const [
+          InstalledApp(
+            name: 'Google Chrome',
+            path: r'C:\Program Files\Google\Chrome\chrome.exe',
+            process: 'chrome.exe',
+          ),
+        ],
+      );
+
+      final app = valueOf(await source().list()).single;
+
+      expect(app.value, 'chrome.exe');
+      expect(app.label, 'Google Chrome');
+      expect(app.subtitle, r'C:\Program Files\Google\Chrome\chrome.exe');
+      expect(app.iconKey, r'C:\Program Files\Google\Chrome\chrome.exe');
+    });
+
+    test('filters the list by the query, name or path', () async {
+      when(() => core.listInstalledApps()).thenAnswer(
+        (_) async => const [
+          InstalledApp(name: 'Google Chrome', path: r'C:\chrome.exe', process: 'chrome.exe'),
+          InstalledApp(name: 'Mozilla Firefox', path: r'C:\firefox.exe', process: 'firefox.exe'),
+          InstalledApp(name: 'Notepad', path: r'C:\notepad.exe', process: 'notepad.exe'),
+        ],
+      );
+
+      final apps = valueOf(await source().list(query: 'fire'));
+
+      expect(apps.map((app) => app.value), ['firefox.exe']);
+    });
+
+    test('returns the icon bytes keyed by exe path', () async {
+      final bytes = Uint8List.fromList(const [9, 9]);
+      when(
+        () => core.appIcons(any()),
+      ).thenAnswer((_) async => {r'C:\chrome.exe': bytes});
+
+      expect(await source().icons(const [r'C:\chrome.exe']), {
+        r'C:\chrome.exe': bytes,
+      });
+    });
+
+    test('swallows an icon lookup that threw into an empty map', () async {
+      when(() => core.appIcons(any())).thenThrow(Exception('no icons'));
+
+      expect(await source().icons(const [r'C:\chrome.exe']), isEmpty);
+    });
+  });
+
+  test('a desktop that is neither Windows nor Android is unsupported', () async {
+    // The default test target is Android, so a desktop platform here stands in
+    // for macOS/Linux — a backend the plugin does not implement.
+    final source = InstalledAppsSource(
+      core: core,
+      platform: RoutingPlatform.desktop,
+    );
+
+    expect(failureOf(await source.list()), isA<InstalledAppsUnsupported>());
+    verifyNever(() => core.listInstalledApps());
+  });
+}

@@ -119,10 +119,13 @@ class GeoPipeline {
   /// isolate and records it. An honest fetch outcome — fetched, not-modified,
   /// refused for size or a transport failure — is returned as `Ok`; a pipeline
   /// cause is an `Err`. [GeoNotModified] leaves the stored tags standing.
+  /// [onProgress] reports bytes read during the transfer only; the off-isolate
+  /// parse and slice that follow carry no byte count.
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
-    GeoTagKind kind,
-  ) async {
+    GeoTagKind kind, {
+    void Function(int received, int total)? onProgress,
+  }) async {
     final ensured = await _repository.ensureSource(url);
     final GeoSource source;
     switch (ensured) {
@@ -132,7 +135,7 @@ class GeoPipeline {
         source = value;
     }
 
-    final result = await _fetcher.fetch(source);
+    final result = await _fetcher.fetch(source, onProgress: onProgress);
     final GeoFetched fetched;
     switch (result) {
       case GeoNotModified() || GeoTransportFailed() || GeoRefusedTooLarge():

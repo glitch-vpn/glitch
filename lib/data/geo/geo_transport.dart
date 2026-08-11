@@ -92,13 +92,20 @@ class GeoTransport {
 
   /// Fetches the `.dat`, applying the stored validators as a conditional request
   /// so an unchanged file comes back [GeoHttpNotModified] with no body.
-  Future<GeoHttpResult> fetch(Uri url, {String? etag, String? lastModified}) =>
-      _fetch(
-        url,
-        etag: etag,
-        lastModified: lastModified,
-        maximumBytes: _maximumBytes,
-      );
+  /// [onProgress] fires per chunk with the bytes read so far and the declared
+  /// total, `-1` when the server omits `Content-Length`.
+  Future<GeoHttpResult> fetch(
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    void Function(int received, int total)? onProgress,
+  }) => _fetch(
+    url,
+    etag: etag,
+    lastModified: lastModified,
+    maximumBytes: _maximumBytes,
+    onProgress: onProgress,
+  );
 
   /// Reads a `<file>.sha256` sidecar, returning the lower-cased 64-hex digest it
   /// carries or null when there is none to read — a missing sidecar, a body that
@@ -123,6 +130,7 @@ class GeoTransport {
     String? etag,
     String? lastModified,
     required int maximumBytes,
+    void Function(int received, int total)? onProgress,
   }) async {
     var current = url;
     for (var hop = 0; ; hop++) {
@@ -171,7 +179,12 @@ class GeoTransport {
           return GeoHttpTooLarge(declared);
         }
 
-        final body = await _collect(response, maximumBytes);
+        final body = await _collect(
+          response,
+          maximumBytes,
+          total: declared,
+          onProgress: onProgress,
+        );
         return GeoHttpBody(
           bytes: body,
           etag: response.headers.value(HttpHeaders.etagHeader),
@@ -201,7 +214,12 @@ class GeoTransport {
     return redirectAllowed(from, to) ? to : null;
   }
 
-  Future<Uint8List> _collect(Stream<List<int>> body, int maximumBytes) {
+  Future<Uint8List> _collect(
+    Stream<List<int>> body,
+    int maximumBytes, {
+    int total = -1,
+    void Function(int received, int total)? onProgress,
+  }) {
     final bytes = BytesBuilder(copy: false);
     final collected = Completer<Uint8List>();
     late final StreamSubscription<List<int>> chunks;
@@ -222,6 +240,7 @@ class GeoTransport {
         .listen(
           (chunk) {
             bytes.add(chunk);
+            onProgress?.call(bytes.length, total);
             if (bytes.length >= maximumBytes) {
               fail(_GeoTooLarge(bytes.length), StackTrace.current);
             }

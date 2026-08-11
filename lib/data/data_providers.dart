@@ -21,6 +21,7 @@ import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/subscription_repository.dart';
+import 'vpn/installed_apps_source.dart';
 import 'vpn/vpn_service.dart';
 
 part 'data_providers.g.dart';
@@ -36,6 +37,9 @@ AppDatabase appDatabase(Ref ref) {
 
 @Riverpod(keepAlive: true)
 VpnService vpnService(Ref ref) => VpnService();
+
+@Riverpod(keepAlive: true)
+InstalledAppsSource installedAppsSource(Ref ref) => InstalledAppsSource();
 
 /// Nothing the service offers works before this lands, and a native library
 /// that will not load is a permanent failure the user has to be told about, so
