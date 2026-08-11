@@ -1,0 +1,128 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
+import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
+import 'package:glitch_vpn/features/settings/presentation/app_picker_sheet.dart';
+
+import '../support/pump_screen.dart';
+
+/// Seeds the picker with a fixed state so the golden never touches the plugin or
+/// the platform. Icons are left empty on purpose: real icon bytes are runtime
+/// PNGs and non-deterministic, so every row draws its placeholder circle.
+class _StaticAppPickerController extends AppPickerController {
+  _StaticAppPickerController(this._value);
+
+  final AppPickerState _value;
+
+  @override
+  AppPickerState build() => _value;
+}
+
+const _apps = [
+  PickableApp(
+    value: 'org.telegram.messenger',
+    label: 'Telegram',
+    subtitle: 'org.telegram.messenger',
+    iconKey: 'org.telegram.messenger',
+  ),
+  PickableApp(
+    value: 'com.weather.tracker',
+    label: 'Weather Tracker',
+    subtitle: 'com.weather.tracker',
+    iconKey: 'com.weather.tracker',
+  ),
+  PickableApp(
+    value: 'com.spotify.music',
+    label: 'Spotify',
+    subtitle: 'com.spotify.music',
+    iconKey: 'com.spotify.music',
+  ),
+];
+
+Widget _sheet() => AppPickerSheet(
+  kind: RuleKind.app,
+  onSelected: (_) {},
+  onDismiss: () {},
+);
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required AppPickerState state,
+  required ThemeVariant variant,
+}) => pumpScreen(
+  tester,
+  framed(_sheet()),
+  size: compactSize,
+  variant: variant,
+  overrides: [
+    appPickerControllerProvider.overrideWith(
+      () => _StaticAppPickerController(state),
+    ),
+  ],
+);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  for (final variant in goldenVariants.entries) {
+    testWidgets('app picker rows compact ${variant.key}', (tester) async {
+      await _pump(
+        tester,
+        state: const AppPickerReady(apps: _apps, icons: {}),
+        variant: variant.value,
+      );
+
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile('goldens/app_picker_rows_compact_${variant.key}.png'),
+      );
+    });
+  }
+
+  testWidgets('app picker few compact dark', (tester) async {
+    // One result: the list area stays its fixed ~5.5-row height with the left
+    // rail spanning it, rather than collapsing to a single row.
+    await _pump(
+      tester,
+      state: AppPickerReady(apps: [_apps.first], icons: const {}),
+      variant: ThemeVariant.dark,
+    );
+
+    await expectLater(
+      find.byKey(frameKey),
+      matchesGoldenFile('goldens/app_picker_few_compact_dark.png'),
+    );
+  });
+
+  testWidgets('app picker unsupported compact dark', (tester) async {
+    await _pump(
+      tester,
+      state: const AppPickerUnavailable(InstalledAppsUnsupported()),
+      variant: ThemeVariant.dark,
+    );
+
+    await expectLater(
+      find.byKey(frameKey),
+      matchesGoldenFile('goldens/app_picker_unsupported_compact_dark.png'),
+    );
+  });
+
+  testWidgets('app picker empty compact dark', (tester) async {
+    await _pump(
+      tester,
+      state: const AppPickerReady(apps: [], icons: {}),
+      variant: ThemeVariant.dark,
+    );
+
+    await expectLater(
+      find.byKey(frameKey),
+      matchesGoldenFile('goldens/app_picker_empty_compact_dark.png'),
+    );
+  });
+}

@@ -15,6 +15,7 @@ import '../../../core/layout/layout_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_info_panel.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_toast.dart';
@@ -636,41 +637,3 @@ List<GlitchMenuItem> _balancerMenu(
   ];
 }
 
-typedef FailureReport<F extends Object> =
-    void Function(Result<Object?, F> result);
-
-FailureReport<RepositoryFailure> repositoryFailureReporter(
-  BuildContext context,
-) => _reporter(
-  context,
-  (failure, translations) => failure.localized(translations),
-);
-
-FailureReport<ConnectFailure> connectFailureReporter(BuildContext context) =>
-    _reporter(
-      context,
-      (failure, translations) => failure.localized(translations),
-    );
-
-/// Taken before the write is awaited, never after: a toast lives in the root
-/// overlay and outlives the widget that asked for it, so by the time a result
-/// lands the context it came from may be gone.
-FailureReport<F> _reporter<F extends Object>(
-  BuildContext context,
-  String Function(F failure, Translations translations) localize,
-) {
-  final toasts = GlitchToastMessenger.maybeOf(context);
-  final translations = context.t;
-
-  return (result) {
-    switch (result) {
-      case Ok():
-        return;
-      case Err(:final failure):
-        toasts?.show(
-          type: GlitchToastType.danger,
-          message: localize(failure, translations),
-        );
-    }
-  };
-}

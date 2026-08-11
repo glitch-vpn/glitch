@@ -108,7 +108,16 @@
     "schemeUnsupported": "Nur http- und https-Adressen werden unterstützt"
   },
   "geo": {
-    "sourceMissing": "Diese Geo-Datenbank existiert nicht mehr"
+    "sourceMissing": "Diese Geo-Datenbank existiert nicht mehr",
+    "refresh": {
+      "tooLarge": "Die Geo-Datenbank ist zu groß zum Herunterladen",
+      "unreachable": "Die Geo-Datenbank konnte nicht heruntergeladen werden",
+      "notFetched": "Die Geo-Datenbank wurde noch nicht heruntergeladen",
+      "blobMissing": "Die heruntergeladene Geo-Datenbank fehlt — lade sie erneut herunter",
+      "unparseable": "Die heruntergeladene Datei ist keine gültige Geo-Datenbank",
+      "sliceUnsound": "Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden",
+      "unwritable": "Die Geo-Datenbank konnte nicht gespeichert werden"
+    }
   },
   "routingRules": {
     "groupMissing": "Diese Regelgruppe existiert nicht mehr",
@@ -128,5 +137,101 @@
     "fallback": "Fallback",
     "loadBalance": "Lastverteilung",
     "loadBalanceHash": "Lastverteilung (Hash)"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "interfaceSection": "Oberflächeneinstellungen",
+    "connectionSection": "Verbindungseinstellungen",
+    "language": {
+      "title": "Sprache",
+      "en": "English",
+      "ru": "Русский",
+      "de": "Deutsch",
+      "es": "Español",
+      "tr": "Türkçe",
+      "zh": "中文"
+    },
+    "theme": {
+      "title": "App-Design"
+    },
+    "scale": {
+      "title": "Oberflächenskalierung"
+    },
+    "hwid": {
+      "title": "HWID an Anbieter senden",
+      "description": "Eine eindeutige Kennung, die einmalig bei der Installation erzeugt wird. Sie gibt Ihre Identität nicht preis, erlaubt dem Anbieter aber, sein Gerätelimit durchzusetzen."
+    },
+    "routing": {
+      "title": "Routing",
+      "catchAll": {
+        "title": "Standardregel",
+        "description": "Wohin der Verkehr geht, wenn keine Regel passt"
+      },
+      "overrideGroup": {
+        "title": "Anbietergruppe überschreiben",
+        "description": "Wenn aktiviert, werden deine Regeln in die aktive Anbietergruppe eingefügt und haben bei Konflikten Vorrang.",
+        "exception": "Ausnahme: Prozessregeln eines Anbieters lassen sich nicht überschreiben."
+      },
+      "userRules": "Meine Regeln",
+      "providerRules": "Anbieterregeln",
+      "rulesLabel": "Regeln",
+      "noRules": "Noch keine Regeln",
+      "addRule": "Regel hinzufügen",
+      "invalid": {
+        "geosite": "Kategorie nicht in der geosite-Datei gefunden",
+        "geoip": "Land nicht in der geoip-Datei gefunden"
+      },
+      "ruleKind": {
+        "domain": "domain",
+        "full": "full",
+        "keyword": "keyword",
+        "regexp": "regexp",
+        "geosite": "geosite",
+        "geoip": "geoip",
+        "app": "app",
+        "process": "process",
+        "ip": "ip/cidr"
+      },
+      "ruleOutcome": {
+        "proxy": "proxy",
+        "direct": "direct",
+        "reject": "reject"
+      },
+      "selectApp": "App auswählen",
+      "selectProcess": "Prozess auswählen",
+      "appPicker": {
+        "search": "Suchen",
+        "empty": "Keine Apps gefunden",
+        "unsupported": "Das Auswählen von Apps ist auf diesem Gerät nicht verfügbar",
+        "loadFailed": "Die installierten Apps konnten nicht geladen werden"
+      },
+      "entityHint": "Wert",
+      "editInvalid": "Für diesen Regeltyp ungültig",
+      "applyOnConnect": "Routing-Änderungen gelten ab der nächsten Verbindung.",
+      "textView": {
+        "block": "block",
+        "unknownType": "„$line“ ist kein Regeltyp",
+        "malformed": "„$line“ ist keine gültige Regel",
+        "appCannotBlock": "„$line“ — eine App-Regel kann Datenverkehr nicht blockieren"
+      },
+      "geo": {
+        "geoip": "Geoip.dat",
+        "geosite": "Geosite.dat",
+        "updated": "aktualisiert $date",
+        "never": "noch nicht heruntergeladen",
+        "downloading": "wird heruntergeladen…"
+      }
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "disableIpv6": {
+      "title": "IPv6 deaktivieren"
+    },
+    "disableUdp": {
+      "title": "UDP deaktivieren",
+      "warning": "Führt zu Problemen mit QUIC, DoH und WebRTC"
+    },
+    "comingSoon": "Noch nicht verfügbar"
   }
 }

@@ -110,7 +110,16 @@
     "schemeUnsupported": "Поддерживаются только адреса http и https"
   },
   "geo": {
-    "sourceMissing": "Этой базы geo больше нет"
+    "sourceMissing": "Этой базы geo больше нет",
+    "refresh": {
+      "tooLarge": "База geo слишком большая для загрузки",
+      "unreachable": "Не удалось загрузить базу geo",
+      "notFetched": "База geo ещё не загружена",
+      "blobMissing": "Загруженная база geo отсутствует — загрузите её снова",
+      "unparseable": "Загруженный файл не является корректной базой geo",
+      "sliceUnsound": "Не удалось подготовить базу geo для этого подключения",
+      "unwritable": "Не удалось сохранить базу geo"
+    }
   },
   "routingRules": {
     "groupMissing": "Этой группы правил больше нет",
@@ -130,5 +139,101 @@
     "fallback": "Резервный",
     "loadBalance": "Балансировка",
     "loadBalanceHash": "Балансировка (хеш)"
+  },
+  "settings": {
+    "title": "Настройки",
+    "interfaceSection": "Настройки интерфейса",
+    "connectionSection": "Настройки соединения",
+    "language": {
+      "title": "Язык",
+      "en": "English",
+      "ru": "Русский",
+      "de": "Deutsch",
+      "es": "Español",
+      "tr": "Türkçe",
+      "zh": "中文"
+    },
+    "theme": {
+      "title": "Тема приложения"
+    },
+    "scale": {
+      "title": "Масштаб интерфейса"
+    },
+    "hwid": {
+      "title": "Передавать HWID провайдерам",
+      "description": "Уникальный идентификатор, создаётся один раз при установке. Сам по себе он не раскрывает вашу личность, но позволяет провайдеру соблюдать лимит устройств."
+    },
+    "routing": {
+      "title": "Маршрутизация",
+      "catchAll": {
+        "title": "По умолчанию",
+        "description": "Куда идёт трафик, если ни одно правило не подошло"
+      },
+      "overrideGroup": {
+        "title": "Переопределять правила провайдера",
+        "description": "Когда включено, ваши правила добавляются к активной группе провайдера и имеют приоритет в конфликтах.",
+        "exception": "Исключение: правила провайдера для процессов переопределить нельзя."
+      },
+      "userRules": "Мои правила",
+      "providerRules": "Правила провайдеров",
+      "rulesLabel": "правила",
+      "noRules": "Правил пока нет",
+      "addRule": "Добавить правило",
+      "invalid": {
+        "geosite": "Категория не найдена в файле geosite",
+        "geoip": "Страна не найдена в файле geoip"
+      },
+      "ruleKind": {
+        "domain": "domain",
+        "full": "full",
+        "keyword": "keyword",
+        "regexp": "regexp",
+        "geosite": "geosite",
+        "geoip": "geoip",
+        "app": "app",
+        "process": "process",
+        "ip": "ip/cidr"
+      },
+      "ruleOutcome": {
+        "proxy": "proxy",
+        "direct": "direct",
+        "reject": "reject"
+      },
+      "selectApp": "Выбрать приложение",
+      "selectProcess": "Выбрать процесс",
+      "appPicker": {
+        "search": "Поиск",
+        "empty": "Приложения не найдены",
+        "unsupported": "Выбор приложений недоступен на этом устройстве",
+        "loadFailed": "Не удалось загрузить установленные приложения"
+      },
+      "entityHint": "значение",
+      "editInvalid": "Недопустимо для этого типа правила",
+      "applyOnConnect": "Изменения маршрутизации применятся при следующем подключении.",
+      "textView": {
+        "block": "block",
+        "unknownType": "«$line» — неизвестный тип правила",
+        "malformed": "«$line» — недопустимое правило",
+        "appCannotBlock": "«$line» — правило для приложения не может блокировать трафик"
+      },
+      "geo": {
+        "geoip": "Geoip.dat",
+        "geosite": "Geosite.dat",
+        "updated": "обновлено $date",
+        "never": "ещё не загружено",
+        "downloading": "загрузка…"
+      }
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "disableIpv6": {
+      "title": "Отключить IPv6"
+    },
+    "disableUdp": {
+      "title": "Отключить UDP",
+      "warning": "Приведёт к проблемам с QUIC, DoH и WebRTC"
+    },
+    "comingSoon": "Пока недоступно"
   }
 }

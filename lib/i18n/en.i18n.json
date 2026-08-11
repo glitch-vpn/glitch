@@ -108,7 +108,16 @@
     "schemeUnsupported": "Only http and https addresses are supported"
   },
   "geo": {
-    "sourceMissing": "This geo database is no longer set up"
+    "sourceMissing": "This geo database is no longer set up",
+    "refresh": {
+      "tooLarge": "The geo database is too large to download",
+      "unreachable": "The geo database could not be downloaded",
+      "notFetched": "The geo database has not been downloaded yet",
+      "blobMissing": "The downloaded geo database is missing — download it again",
+      "unparseable": "The downloaded file is not a valid geo database",
+      "sliceUnsound": "The geo database could not be prepared for this connection",
+      "unwritable": "The geo database could not be saved"
+    }
   },
   "routingRules": {
     "groupMissing": "This rule group no longer exists",
@@ -128,5 +137,101 @@
     "fallback": "Fallback",
     "loadBalance": "Load balance",
     "loadBalanceHash": "Load balance (hash)"
+  },
+  "settings": {
+    "title": "Settings",
+    "interfaceSection": "Interface Settings",
+    "connectionSection": "Connection Settings",
+    "language": {
+      "title": "Language",
+      "en": "English",
+      "ru": "Русский",
+      "de": "Deutsch",
+      "es": "Español",
+      "tr": "Türkçe",
+      "zh": "中文"
+    },
+    "theme": {
+      "title": "App theme"
+    },
+    "scale": {
+      "title": "Interface scale"
+    },
+    "hwid": {
+      "title": "Share HWID to providers",
+      "description": "A unique identifier, generated once when the app is installed. It cannot reveal your identity on its own, but it lets a provider enforce its device limit."
+    },
+    "routing": {
+      "title": "Routing",
+      "catchAll": {
+        "title": "Catch All",
+        "description": "Where traffic goes when no rule matches it"
+      },
+      "overrideGroup": {
+        "title": "Override provider's group",
+        "description": "When enabled, your rules merge into the active provider's group and win on conflict.",
+        "exception": "Exception: a provider's process rules cannot be overridden."
+      },
+      "userRules": "My rules",
+      "providerRules": "Providers rules",
+      "rulesLabel": "rules",
+      "noRules": "No rules yet",
+      "addRule": "Add rule",
+      "invalid": {
+        "geosite": "Category not found in the geosite file",
+        "geoip": "Country not found in the geoip file"
+      },
+      "ruleKind": {
+        "domain": "domain",
+        "full": "full",
+        "keyword": "keyword",
+        "regexp": "regexp",
+        "geosite": "geosite",
+        "geoip": "geoip",
+        "app": "app",
+        "process": "process",
+        "ip": "ip/cidr"
+      },
+      "ruleOutcome": {
+        "proxy": "proxy",
+        "direct": "direct",
+        "reject": "reject"
+      },
+      "selectApp": "Select app",
+      "selectProcess": "Select process",
+      "appPicker": {
+        "search": "Search",
+        "empty": "No apps found",
+        "unsupported": "Selecting apps isn't available on this device",
+        "loadFailed": "The installed apps couldn't be loaded"
+      },
+      "entityHint": "value",
+      "editInvalid": "Not valid for this rule type",
+      "applyOnConnect": "Routing changes apply on the next connection.",
+      "textView": {
+        "block": "block",
+        "unknownType": "\"$line\" is not a rule type",
+        "malformed": "\"$line\" is not a valid rule",
+        "appCannotBlock": "\"$line\" — an app rule cannot block traffic"
+      },
+      "geo": {
+        "geoip": "Geoip.dat",
+        "geosite": "Geosite.dat",
+        "updated": "updated $date",
+        "never": "not downloaded yet",
+        "downloading": "downloading…"
+      }
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "disableIpv6": {
+      "title": "Disable IPv6"
+    },
+    "disableUdp": {
+      "title": "Disable UDP",
+      "warning": "Will lead to trouble with QUIC, DoH and WebRTC"
+    },
+    "comingSoon": "Not available yet"
   }
 }

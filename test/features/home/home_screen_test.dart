@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connection_info_panel.dart';
+import 'package:glitch_vpn/core/ui/failure_reporter.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/provider_card.dart';
 import 'package:glitch_vpn/core/result.dart';

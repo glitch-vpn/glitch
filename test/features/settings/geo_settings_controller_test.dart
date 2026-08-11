@@ -1,0 +1,310 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/geo/geo_defaults.dart';
+import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
+import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
+import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
+import 'package:glitch_vpn/data/repositories/geo_repository.dart';
+import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
+
+import '../../support/provider_container.dart';
+import '../../support/results.dart';
+
+/// A pipeline whose refresh returns a scripted outcome and, on the way, runs
+/// [onRefresh] — handed the progress callback so a test can drive it — so it can
+/// stand in the fetch and the bytes the real one would report and record.
+class _FakePipeline implements GeoPipeline {
+  _FakePipeline(this.result, {this.onRefresh, this.gate});
+
+  final Result<GeoFetchResult, GeoPipelineFailure> result;
+  final Future<void> Function(
+    String url,
+    void Function(int received, int total)? onProgress,
+  )?
+  onRefresh;
+  final Future<void>? gate;
+  int calls = 0;
+
+  @override
+  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+    String url,
+    GeoTagKind kind, {
+    void Function(int received, int total)? onProgress,
+  }) async {
+    calls++;
+    if (gate != null) await gate;
+    if (onRefresh != null) await onRefresh!(url, onProgress);
+    return result;
+  }
+
+  @override
+  Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
+    String? geoipUrl,
+    String? geositeUrl,
+    required Set<String> geoipTags,
+    required Set<String> geositeTags,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> pruneStale({String? keep}) => throw UnimplementedError();
+}
+
+void main() {
+  late AppDatabase db;
+  late GeoRepository geo;
+
+  setUp(() {
+    db = AppDatabase.inMemory();
+    geo = GeoRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> recordFetch(String url, DateTime at) async {
+    final source = valueOf(await geo.ensureSource(url));
+    await geo.recordFetch(source.id, sha256: 'sha', bytes: 1, at: at);
+  }
+
+  test('a source with no fetch reports its default url and no time', () async {
+    final container = makeContainer(db);
+
+    final state = await container.read(
+      geoSettingsControllerProvider(
+        groupId: 1,
+        geoipUrl: null,
+        geositeUrl: null,
+      ).future,
+    );
+
+    expect(state.geoip.url, defaultGeoipUrl);
+    expect(state.geoip.fetchedAt, isNull);
+    expect(state.geoip.bytes, isNull);
+    expect(state.geoip.download, isNull);
+  });
+
+  test('a fetched source reports when it was last fetched', () async {
+    const url = 'https://example.com/geoip.dat';
+    final at = DateTime.utc(2026, 8, 2, 14, 1);
+    await recordFetch(url, at);
+
+    final container = makeContainer(db);
+    final state = await container.read(
+      geoSettingsControllerProvider(
+        groupId: 1,
+        geoipUrl: url,
+        geositeUrl: null,
+      ).future,
+    );
+
+    expect(state.geoip.url, url);
+    // Drift returns the instant in local time, so the moment is what matches,
+    // not the UTC value handed in.
+    expect(state.geoip.fetchedAt!.isAtSameMomentAs(at), isTrue);
+  });
+
+  test(
+    'a refresh shows a download until the fetch lands, then updates its time and size',
+    () async {
+      const url = 'https://example.com/geoip.dat';
+      await recordFetch(url, DateTime.utc(2026));
+      final landed = DateTime.utc(2026, 8, 3, 9, 30);
+      final gate = Completer<void>();
+
+      final pipeline = _FakePipeline(
+        const Ok(GeoNotModified(1)),
+        gate: gate.future,
+        onRefresh: (u, _) => recordFetch(u, landed),
+      );
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+
+      final args = geoSettingsControllerProvider(
+        groupId: 1,
+        geoipUrl: url,
+        geositeUrl: null,
+      );
+      // Hold a subscription so the auto-dispose provider keeps its state across
+      // the reads either side of the refresh.
+      container.listen(args, (_, _) {});
+      await container.read(args.future);
+
+      final pending = container.read(args.notifier).refresh(GeoTagKind.ip);
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(args).value!.geoip.download, isNotNull);
+
+      gate.complete();
+      final outcome = await pending;
+
+      expect(outcome, isA<Ok<void, GeoRefreshFailure>>());
+      final settled = container.read(args).value!;
+      expect(settled.geoip.download, isNull);
+      expect(settled.geoip.fetchedAt!.isAtSameMomentAs(landed), isTrue);
+      expect(settled.geoip.bytes, 1);
+      expect(pipeline.calls, 1);
+    },
+  );
+
+  test('a refresh carries the transport progress onto the card', () async {
+    const url = 'https://example.com/geoip.dat';
+    await recordFetch(url, DateTime.utc(2026));
+    final gate = Completer<void>();
+
+    final pipeline = _FakePipeline(
+      const Ok(GeoFetched(1, sha256: 'sha', bytes: 32)),
+      onRefresh: (u, onProgress) async {
+        onProgress?.call(8, 32);
+        onProgress?.call(20, 32);
+        await gate.future;
+      },
+    );
+    final container = makeContainer(
+      db,
+      overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+    );
+
+    final args = geoSettingsControllerProvider(
+      groupId: 1,
+      geoipUrl: url,
+      geositeUrl: null,
+    );
+    container.listen(args, (_, _) {});
+    await container.read(args.future);
+
+    final pending = container.read(args.notifier).refresh(GeoTagKind.ip);
+    await Future<void>.delayed(Duration.zero);
+
+    final download = container.read(args).value!.geoip.download;
+    expect(download, isNotNull);
+    expect(download!.received, 20);
+    expect(download.total, 32);
+
+    gate.complete();
+    await pending;
+    expect(container.read(args).value!.geoip.download, isNull);
+  });
+
+  test(
+    'a refresh with no declared length leaves the total indeterminate',
+    () async {
+      const url = 'https://example.com/geoip.dat';
+      await recordFetch(url, DateTime.utc(2026));
+      final gate = Completer<void>();
+
+      final pipeline = _FakePipeline(
+        const Ok(GeoFetched(1, sha256: 'sha', bytes: 8)),
+        onRefresh: (u, onProgress) async {
+          onProgress?.call(8, -1);
+          await gate.future;
+        },
+      );
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+
+      final args = geoSettingsControllerProvider(
+        groupId: 1,
+        geoipUrl: url,
+        geositeUrl: null,
+      );
+      container.listen(args, (_, _) {});
+      await container.read(args.future);
+
+      final pending = container.read(args.notifier).refresh(GeoTagKind.ip);
+      await Future<void>.delayed(Duration.zero);
+
+      final download = container.read(args).value!.geoip.download;
+      expect(download!.received, 8);
+      expect(download.total, isNull);
+
+      gate.complete();
+      await pending;
+    },
+  );
+
+  test(
+    'a refused refresh surfaces the size cause and stops spinning',
+    () async {
+      const url = 'https://example.com/geoip.dat';
+      await recordFetch(url, DateTime.utc(2026));
+
+      final pipeline = _FakePipeline(
+        const Ok(GeoRefusedTooLarge(1, bytes: 999)),
+      );
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+
+      final args = geoSettingsControllerProvider(
+        groupId: 1,
+        geoipUrl: url,
+        geositeUrl: null,
+      );
+      container.listen(args, (_, _) {});
+      await container.read(args.future);
+
+      final outcome = await container
+          .read(args.notifier)
+          .refresh(GeoTagKind.ip);
+
+      expect((outcome as Err).failure, isA<GeoRefreshTooLarge>());
+      expect(container.read(args).value!.geoip.download, isNull);
+    },
+  );
+
+  test('editing one url leaves the other as it was', () async {
+    const geoip = 'https://example.com/geoip.dat';
+    const geosite = 'https://example.com/geosite.dat';
+    const replacement = 'https://mirror.example.com/geoip.dat';
+    final container = makeContainer(db);
+
+    final args = geoSettingsControllerProvider(
+      groupId: 1,
+      geoipUrl: geoip,
+      geositeUrl: geosite,
+    );
+    await container.read(args.future);
+
+    final result = await container
+        .read(args.notifier)
+        .setUrl(GeoTagKind.ip, replacement);
+    expect(result, isA<Ok>());
+
+    final group =
+        await (db.select(db.ruleGroups)
+          ..where((g) => g.providerId.isNull())).getSingle();
+    expect(group.geoipUrl, replacement);
+    expect(group.geositeUrl, geosite);
+  });
+
+  test('emptying a url clears it back to the default', () async {
+    const geoip = 'https://example.com/geoip.dat';
+    final container = makeContainer(db);
+
+    final args = geoSettingsControllerProvider(
+      groupId: 1,
+      geoipUrl: geoip,
+      geositeUrl: null,
+    );
+    await container.read(args.future);
+
+    await container.read(args.notifier).setUrl(GeoTagKind.ip, '   ');
+
+    final group =
+        await (db.select(db.ruleGroups)
+          ..where((g) => g.providerId.isNull())).getSingle();
+    expect(group.geoipUrl, isNull);
+  });
+}

@@ -107,7 +107,16 @@
     "schemeUnsupported": "Yalnızca http ve https adresleri desteklenir"
   },
   "geo": {
-    "sourceMissing": "Bu geo veritabanı artık yok"
+    "sourceMissing": "Bu geo veritabanı artık yok",
+    "refresh": {
+      "tooLarge": "Geo veritabanı indirilemeyecek kadar büyük",
+      "unreachable": "Geo veritabanı indirilemedi",
+      "notFetched": "Geo veritabanı henüz indirilmedi",
+      "blobMissing": "İndirilen geo veritabanı eksik — tekrar indirin",
+      "unparseable": "İndirilen dosya geçerli bir geo veritabanı değil",
+      "sliceUnsound": "Geo veritabanı bu bağlantı için hazırlanamadı",
+      "unwritable": "Geo veritabanı kaydedilemedi"
+    }
   },
   "routingRules": {
     "groupMissing": "Bu kural grubu artık yok",
@@ -127,5 +136,101 @@
     "fallback": "Yedek",
     "loadBalance": "Yük dengeleme",
     "loadBalanceHash": "Yük dengeleme (hash)"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "interfaceSection": "Arayüz Ayarları",
+    "connectionSection": "Bağlantı Ayarları",
+    "language": {
+      "title": "Dil",
+      "en": "English",
+      "ru": "Русский",
+      "de": "Deutsch",
+      "es": "Español",
+      "tr": "Türkçe",
+      "zh": "中文"
+    },
+    "theme": {
+      "title": "Uygulama teması"
+    },
+    "scale": {
+      "title": "Arayüz ölçeği"
+    },
+    "hwid": {
+      "title": "HWID'yi sağlayıcılarla paylaş",
+      "description": "Uygulama kurulduğunda bir kez oluşturulan benzersiz bir tanımlayıcı. Tek başına kimliğinizi açığa çıkarmaz, ancak sağlayıcının cihaz sınırını uygulamasına olanak tanır."
+    },
+    "routing": {
+      "title": "Yönlendirme",
+      "catchAll": {
+        "title": "Varsayılan yönlendirme",
+        "description": "Hiçbir kural eşleşmediğinde trafiğin nereye gideceği"
+      },
+      "overrideGroup": {
+        "title": "Sağlayıcı grubunu geçersiz kıl",
+        "description": "Etkinleştirildiğinde kurallarınız etkin sağlayıcı grubuna eklenir ve çakışmalarda önceliklidir.",
+        "exception": "İstisna: bir sağlayıcının süreç kuralları geçersiz kılınamaz."
+      },
+      "userRules": "Kurallarım",
+      "providerRules": "Sağlayıcı kuralları",
+      "rulesLabel": "kurallar",
+      "noRules": "Henüz kural yok",
+      "addRule": "Kural ekle",
+      "invalid": {
+        "geosite": "Kategori geosite dosyasında bulunamadı",
+        "geoip": "Ülke geoip dosyasında bulunamadı"
+      },
+      "ruleKind": {
+        "domain": "domain",
+        "full": "full",
+        "keyword": "keyword",
+        "regexp": "regexp",
+        "geosite": "geosite",
+        "geoip": "geoip",
+        "app": "app",
+        "process": "process",
+        "ip": "ip/cidr"
+      },
+      "ruleOutcome": {
+        "proxy": "proxy",
+        "direct": "direct",
+        "reject": "reject"
+      },
+      "selectApp": "Uygulama seç",
+      "selectProcess": "İşlem seç",
+      "appPicker": {
+        "search": "Ara",
+        "empty": "Uygulama bulunamadı",
+        "unsupported": "Uygulama seçimi bu cihazda kullanılamıyor",
+        "loadFailed": "Yüklü uygulamalar yüklenemedi"
+      },
+      "entityHint": "değer",
+      "editInvalid": "Bu kural türü için geçersiz",
+      "applyOnConnect": "Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.",
+      "textView": {
+        "block": "block",
+        "unknownType": "\"$line\" bir kural türü değil",
+        "malformed": "\"$line\" geçerli bir kural değil",
+        "appCannotBlock": "\"$line\" — bir uygulama kuralı trafiği engelleyemez"
+      },
+      "geo": {
+        "geoip": "Geoip.dat",
+        "geosite": "Geosite.dat",
+        "updated": "güncellendi $date",
+        "never": "henüz indirilmedi",
+        "downloading": "indiriliyor…"
+      }
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "disableIpv6": {
+      "title": "IPv6'yı devre dışı bırak"
+    },
+    "disableUdp": {
+      "title": "UDP'yi devre dışı bırak",
+      "warning": "QUIC, DoH ve WebRTC ile sorunlara yol açar"
+    },
+    "comingSoon": "Henüz kullanılamıyor"
   }
 }

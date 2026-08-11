@@ -53,6 +53,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$geo$ru geo = _Translations$geo$ru._(_root);
 	@override late final _Translations$routingRules$ru routingRules = _Translations$routingRules$ru._(_root);
 	@override late final _Translations$balancer$ru balancer = _Translations$balancer$ru._(_root);
+	@override late final _Translations$settings$ru settings = _Translations$settings$ru._(_root);
 }
 
 // Path: navigation
@@ -228,6 +229,7 @@ class _Translations$geo$ru extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Этой базы geo больше нет';
+	@override late final _Translations$geo$refresh$ru refresh = _Translations$geo$refresh$ru._(_root);
 }
 
 // Path: routingRules
@@ -261,6 +263,27 @@ class _Translations$balancer$ru extends Translations$balancer$en {
 	@override String get fallback => 'Резервный';
 	@override String get loadBalance => 'Балансировка';
 	@override String get loadBalanceHash => 'Балансировка (хеш)';
+}
+
+// Path: settings
+class _Translations$settings$ru extends Translations$settings$en {
+	_Translations$settings$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Настройки';
+	@override String get interfaceSection => 'Настройки интерфейса';
+	@override String get connectionSection => 'Настройки соединения';
+	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
+	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
+	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
+	@override late final _Translations$settings$hwid$ru hwid = _Translations$settings$hwid$ru._(_root);
+	@override late final _Translations$settings$routing$ru routing = _Translations$settings$routing$ru._(_root);
+	@override late final _Translations$settings$dns$ru dns = _Translations$settings$dns$ru._(_root);
+	@override late final _Translations$settings$disableIpv6$ru disableIpv6 = _Translations$settings$disableIpv6$ru._(_root);
+	@override late final _Translations$settings$disableUdp$ru disableUdp = _Translations$settings$disableUdp$ru._(_root);
+	@override String get comingSoon => 'Пока недоступно';
 }
 
 // Path: connectionInfo.address
@@ -315,6 +338,232 @@ class _Translations$home$deleteServer$ru extends Translations$home$deleteServer$
 		other: 'Сервер ${name} будет удалён через ${n} секунды',
 	);
 	@override String get undo => 'Отмена';
+}
+
+// Path: geo.refresh
+class _Translations$geo$refresh$ru extends Translations$geo$refresh$en {
+	_Translations$geo$refresh$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get tooLarge => 'База geo слишком большая для загрузки';
+	@override String get unreachable => 'Не удалось загрузить базу geo';
+	@override String get notFetched => 'База geo ещё не загружена';
+	@override String get blobMissing => 'Загруженная база geo отсутствует — загрузите её снова';
+	@override String get unparseable => 'Загруженный файл не является корректной базой geo';
+	@override String get sliceUnsound => 'Не удалось подготовить базу geo для этого подключения';
+	@override String get unwritable => 'Не удалось сохранить базу geo';
+}
+
+// Path: settings.language
+class _Translations$settings$language$ru extends Translations$settings$language$en {
+	_Translations$settings$language$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Язык';
+	@override String get en => 'English';
+	@override String get ru => 'Русский';
+	@override String get de => 'Deutsch';
+	@override String get es => 'Español';
+	@override String get tr => 'Türkçe';
+	@override String get zh => '中文';
+}
+
+// Path: settings.theme
+class _Translations$settings$theme$ru extends Translations$settings$theme$en {
+	_Translations$settings$theme$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Тема приложения';
+}
+
+// Path: settings.scale
+class _Translations$settings$scale$ru extends Translations$settings$scale$en {
+	_Translations$settings$scale$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Масштаб интерфейса';
+}
+
+// Path: settings.hwid
+class _Translations$settings$hwid$ru extends Translations$settings$hwid$en {
+	_Translations$settings$hwid$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Передавать HWID провайдерам';
+	@override String get description => 'Уникальный идентификатор, создаётся один раз при установке. Сам по себе он не раскрывает вашу личность, но позволяет провайдеру соблюдать лимит устройств.';
+}
+
+// Path: settings.routing
+class _Translations$settings$routing$ru extends Translations$settings$routing$en {
+	_Translations$settings$routing$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Маршрутизация';
+	@override late final _Translations$settings$routing$catchAll$ru catchAll = _Translations$settings$routing$catchAll$ru._(_root);
+	@override late final _Translations$settings$routing$overrideGroup$ru overrideGroup = _Translations$settings$routing$overrideGroup$ru._(_root);
+	@override String get userRules => 'Мои правила';
+	@override String get providerRules => 'Правила провайдеров';
+	@override String get rulesLabel => 'правила';
+	@override String get noRules => 'Правил пока нет';
+	@override String get addRule => 'Добавить правило';
+	@override late final _Translations$settings$routing$invalid$ru invalid = _Translations$settings$routing$invalid$ru._(_root);
+	@override late final _Translations$settings$routing$ruleKind$ru ruleKind = _Translations$settings$routing$ruleKind$ru._(_root);
+	@override late final _Translations$settings$routing$ruleOutcome$ru ruleOutcome = _Translations$settings$routing$ruleOutcome$ru._(_root);
+	@override String get selectApp => 'Выбрать приложение';
+	@override String get selectProcess => 'Выбрать процесс';
+	@override late final _Translations$settings$routing$appPicker$ru appPicker = _Translations$settings$routing$appPicker$ru._(_root);
+	@override String get entityHint => 'значение';
+	@override String get editInvalid => 'Недопустимо для этого типа правила';
+	@override String get applyOnConnect => 'Изменения маршрутизации применятся при следующем подключении.';
+	@override late final _Translations$settings$routing$textView$ru textView = _Translations$settings$routing$textView$ru._(_root);
+	@override late final _Translations$settings$routing$geo$ru geo = _Translations$settings$routing$geo$ru._(_root);
+}
+
+// Path: settings.dns
+class _Translations$settings$dns$ru extends Translations$settings$dns$en {
+	_Translations$settings$dns$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS';
+}
+
+// Path: settings.disableIpv6
+class _Translations$settings$disableIpv6$ru extends Translations$settings$disableIpv6$en {
+	_Translations$settings$disableIpv6$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Отключить IPv6';
+}
+
+// Path: settings.disableUdp
+class _Translations$settings$disableUdp$ru extends Translations$settings$disableUdp$en {
+	_Translations$settings$disableUdp$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Отключить UDP';
+	@override String get warning => 'Приведёт к проблемам с QUIC, DoH и WebRTC';
+}
+
+// Path: settings.routing.catchAll
+class _Translations$settings$routing$catchAll$ru extends Translations$settings$routing$catchAll$en {
+	_Translations$settings$routing$catchAll$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'По умолчанию';
+	@override String get description => 'Куда идёт трафик, если ни одно правило не подошло';
+}
+
+// Path: settings.routing.overrideGroup
+class _Translations$settings$routing$overrideGroup$ru extends Translations$settings$routing$overrideGroup$en {
+	_Translations$settings$routing$overrideGroup$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Переопределять правила провайдера';
+	@override String get description => 'Когда включено, ваши правила добавляются к активной группе провайдера и имеют приоритет в конфликтах.';
+	@override String get exception => 'Исключение: правила провайдера для процессов переопределить нельзя.';
+}
+
+// Path: settings.routing.invalid
+class _Translations$settings$routing$invalid$ru extends Translations$settings$routing$invalid$en {
+	_Translations$settings$routing$invalid$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get geosite => 'Категория не найдена в файле geosite';
+	@override String get geoip => 'Страна не найдена в файле geoip';
+}
+
+// Path: settings.routing.ruleKind
+class _Translations$settings$routing$ruleKind$ru extends Translations$settings$routing$ruleKind$en {
+	_Translations$settings$routing$ruleKind$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get domain => 'domain';
+	@override String get full => 'full';
+	@override String get keyword => 'keyword';
+	@override String get regexp => 'regexp';
+	@override String get geosite => 'geosite';
+	@override String get geoip => 'geoip';
+	@override String get app => 'app';
+	@override String get process => 'process';
+	@override String get ip => 'ip/cidr';
+}
+
+// Path: settings.routing.ruleOutcome
+class _Translations$settings$routing$ruleOutcome$ru extends Translations$settings$routing$ruleOutcome$en {
+	_Translations$settings$routing$ruleOutcome$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get proxy => 'proxy';
+	@override String get direct => 'direct';
+	@override String get reject => 'reject';
+}
+
+// Path: settings.routing.appPicker
+class _Translations$settings$routing$appPicker$ru extends Translations$settings$routing$appPicker$en {
+	_Translations$settings$routing$appPicker$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get search => 'Поиск';
+	@override String get empty => 'Приложения не найдены';
+	@override String get unsupported => 'Выбор приложений недоступен на этом устройстве';
+	@override String get loadFailed => 'Не удалось загрузить установленные приложения';
+}
+
+// Path: settings.routing.textView
+class _Translations$settings$routing$textView$ru extends Translations$settings$routing$textView$en {
+	_Translations$settings$routing$textView$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get block => 'block';
+	@override String unknownType({required Object line}) => '«${line}» — неизвестный тип правила';
+	@override String malformed({required Object line}) => '«${line}» — недопустимое правило';
+	@override String appCannotBlock({required Object line}) => '«${line}» — правило для приложения не может блокировать трафик';
+}
+
+// Path: settings.routing.geo
+class _Translations$settings$routing$geo$ru extends Translations$settings$routing$geo$en {
+	_Translations$settings$routing$geo$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoip => 'Geoip.dat';
+	@override String get geosite => 'Geosite.dat';
+	@override String updated({required Object date}) => 'обновлено ${date}';
+	@override String get never => 'ещё не загружено';
+	@override String get downloading => 'загрузка…';
 }
 
 /// The flat map containing all translations for locale <ru>.
@@ -401,6 +650,13 @@ extension on TranslationsRu {
 			'subscription.urlInvalid' => 'Это не адрес подписки',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
+			'geo.refresh.tooLarge' => 'База geo слишком большая для загрузки',
+			'geo.refresh.unreachable' => 'Не удалось загрузить базу geo',
+			'geo.refresh.notFetched' => 'База geo ещё не загружена',
+			'geo.refresh.blobMissing' => 'Загруженная база geo отсутствует — загрузите её снова',
+			'geo.refresh.unparseable' => 'Загруженный файл не является корректной базой geo',
+			'geo.refresh.sliceUnsound' => 'Не удалось подготовить базу geo для этого подключения',
+			'geo.refresh.unwritable' => 'Не удалось сохранить базу geo',
 			'routingRules.groupMissing' => 'Этой группы правил больше нет',
 			'routingRules.groupManaged' => ({required Object name}) => 'Правила из «${name}» заменяются при каждом обновлении',
 			'routingRules.ruleMissing' => 'Этого правила больше нет',
@@ -416,6 +672,68 @@ extension on TranslationsRu {
 			'balancer.fallback' => 'Резервный',
 			'balancer.loadBalance' => 'Балансировка',
 			'balancer.loadBalanceHash' => 'Балансировка (хеш)',
+			'settings.title' => 'Настройки',
+			'settings.interfaceSection' => 'Настройки интерфейса',
+			'settings.connectionSection' => 'Настройки соединения',
+			'settings.language.title' => 'Язык',
+			'settings.language.en' => 'English',
+			'settings.language.ru' => 'Русский',
+			'settings.language.de' => 'Deutsch',
+			'settings.language.es' => 'Español',
+			'settings.language.tr' => 'Türkçe',
+			'settings.language.zh' => '中文',
+			'settings.theme.title' => 'Тема приложения',
+			'settings.scale.title' => 'Масштаб интерфейса',
+			'settings.hwid.title' => 'Передавать HWID провайдерам',
+			'settings.hwid.description' => 'Уникальный идентификатор, создаётся один раз при установке. Сам по себе он не раскрывает вашу личность, но позволяет провайдеру соблюдать лимит устройств.',
+			'settings.routing.title' => 'Маршрутизация',
+			'settings.routing.catchAll.title' => 'По умолчанию',
+			'settings.routing.catchAll.description' => 'Куда идёт трафик, если ни одно правило не подошло',
+			'settings.routing.overrideGroup.title' => 'Переопределять правила провайдера',
+			'settings.routing.overrideGroup.description' => 'Когда включено, ваши правила добавляются к активной группе провайдера и имеют приоритет в конфликтах.',
+			'settings.routing.overrideGroup.exception' => 'Исключение: правила провайдера для процессов переопределить нельзя.',
+			'settings.routing.userRules' => 'Мои правила',
+			'settings.routing.providerRules' => 'Правила провайдеров',
+			'settings.routing.rulesLabel' => 'правила',
+			'settings.routing.noRules' => 'Правил пока нет',
+			'settings.routing.addRule' => 'Добавить правило',
+			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
+			'settings.routing.invalid.geoip' => 'Страна не найдена в файле geoip',
+			'settings.routing.ruleKind.domain' => 'domain',
+			'settings.routing.ruleKind.full' => 'full',
+			'settings.routing.ruleKind.keyword' => 'keyword',
+			'settings.routing.ruleKind.regexp' => 'regexp',
+			'settings.routing.ruleKind.geosite' => 'geosite',
+			'settings.routing.ruleKind.geoip' => 'geoip',
+			'settings.routing.ruleKind.app' => 'app',
+			'settings.routing.ruleKind.process' => 'process',
+			'settings.routing.ruleKind.ip' => 'ip/cidr',
+			'settings.routing.ruleOutcome.proxy' => 'proxy',
+			'settings.routing.ruleOutcome.direct' => 'direct',
+			'settings.routing.ruleOutcome.reject' => 'reject',
+			'settings.routing.selectApp' => 'Выбрать приложение',
+			'settings.routing.selectProcess' => 'Выбрать процесс',
+			'settings.routing.appPicker.search' => 'Поиск',
+			'settings.routing.appPicker.empty' => 'Приложения не найдены',
+			'settings.routing.appPicker.unsupported' => 'Выбор приложений недоступен на этом устройстве',
+			'settings.routing.appPicker.loadFailed' => 'Не удалось загрузить установленные приложения',
+			'settings.routing.entityHint' => 'значение',
+			'settings.routing.editInvalid' => 'Недопустимо для этого типа правила',
+			'settings.routing.applyOnConnect' => 'Изменения маршрутизации применятся при следующем подключении.',
+			'settings.routing.textView.block' => 'block',
+			'settings.routing.textView.unknownType' => ({required Object line}) => '«${line}» — неизвестный тип правила',
+			'settings.routing.textView.malformed' => ({required Object line}) => '«${line}» — недопустимое правило',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '«${line}» — правило для приложения не может блокировать трафик',
+			'settings.routing.geo.geoip' => 'Geoip.dat',
+			'settings.routing.geo.geosite' => 'Geosite.dat',
+			'settings.routing.geo.updated' => ({required Object date}) => 'обновлено ${date}',
+			'settings.routing.geo.never' => 'ещё не загружено',
+			'settings.routing.geo.downloading' => 'загрузка…',
+			'settings.dns.title' => 'DNS',
+			'settings.disableIpv6.title' => 'Отключить IPv6',
+			'settings.disableUdp.title' => 'Отключить UDP',
+			'settings.disableUdp.warning' => 'Приведёт к проблемам с QUIC, DoH и WebRTC',
+			'settings.comingSoon' => 'Пока недоступно',
 			_ => null,
 		};
 	}

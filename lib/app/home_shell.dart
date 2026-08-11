@@ -7,9 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
+import '../core/ui/failure_reporter.dart';
 import '../data/data_providers.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 import '../i18n/translations.g.dart';
 import 'shell/connect_action_button.dart';
 import 'shell/glitch_shell.dart';
@@ -65,7 +67,8 @@ class HomeShell extends ConsumerWidget {
       onScanQr: () => showAddConfig(context, ref),
       body: switch (shell.destination) {
         ShellDestination.home => const HomeScreen(),
-        ShellDestination.info || ShellDestination.settings => _DestinationBody(
+        ShellDestination.settings => const SettingsScreen(),
+        ShellDestination.info => _DestinationBody(
           destination: shell.destination,
         ),
       },

@@ -11,11 +11,39 @@ import '../data/data_providers.dart';
 import '../i18n/translations.g.dart';
 import 'home_shell.dart';
 
-class GlitchApp extends ConsumerWidget {
+class GlitchApp extends ConsumerStatefulWidget {
   const GlitchApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GlitchApp> createState() => _GlitchAppState();
+}
+
+class _GlitchAppState extends ConsumerState<GlitchApp> {
+  /// The last code handed to slang, so a rebuild does not re-apply it. A stored
+  /// `null` means "follow the device", distinct from the sentinel that means
+  /// "nothing applied yet".
+  Object? _applied = _nothing;
+  static const Object _nothing = Object();
+
+  void _applyLocale(String? code) {
+    if (!identical(_applied, _nothing) && _applied == code) return;
+    _applied = code;
+    if (code == null) {
+      LocaleSettings.useDeviceLocale();
+    } else {
+      LocaleSettings.setLocale(AppLocaleUtils.parse(code));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Applied off the preferences stream rather than watched into the tree: the
+    // theme is a pure value MaterialApp takes, but the locale reaches the tree
+    // only by driving slang, which rebuilds the TranslationProvider itself.
+    ref.listen(preferencesProvider, (_, next) {
+      _applyLocale(next.value?.localeCode);
+    });
+
     return MaterialApp(
       title: 'Glitch',
       theme: glitchTheme(

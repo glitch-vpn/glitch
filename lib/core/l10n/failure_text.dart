@@ -2,9 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../../data/geo/geo_pipeline.dart';
+import '../../data/geo/geo_refresh_failure.dart';
 import '../../data/repositories/repository_failure.dart';
 import '../../data/repositories/store_failure.dart';
 import '../../data/sources/parse_failure.dart';
+import '../../data/sources/rule_text.dart';
+import '../../data/vpn/installed_apps_source.dart';
 import '../../data/vpn/vpn_service.dart';
 import '../../i18n/translations.g.dart';
 
@@ -50,6 +54,43 @@ extension RepositoryFailureText on RepositoryFailure {
     AppRuleCannotReject() => t.routingRules.appCannotReject,
     RuleEntryInvalid(:final value) => t.routingRules.entryInvalid(value: value),
     StoreUnavailable(:final failure) => failure.localized(t),
+  };
+}
+
+extension InstalledAppsFailureText on InstalledAppsFailure {
+  String localized(Translations t) => switch (this) {
+    InstalledAppsUnsupported() => t.settings.routing.appPicker.unsupported,
+    InstalledAppsCoreError() => t.settings.routing.appPicker.loadFailed,
+  };
+}
+
+extension RuleLineInvalidText on RuleLineInvalid {
+  String localized(Translations t) {
+    final labels = t.settings.routing.textView;
+    return switch (fault) {
+      RuleLineFault.unknownKind => labels.unknownType(line: line),
+      RuleLineFault.malformedValue => labels.malformed(line: line),
+      RuleLineFault.appCannotReject => labels.appCannotBlock(line: line),
+    };
+  }
+}
+
+extension GeoPipelineFailureText on GeoPipelineFailure {
+  String localized(Translations t) => switch (this) {
+    GeoSourceUnavailable(:final failure) => failure.localized(t),
+    GeoSourceNotFetched() => t.geo.refresh.notFetched,
+    GeoBlobMissing() => t.geo.refresh.blobMissing,
+    GeoDatUnparseable() => t.geo.refresh.unparseable,
+    GeoSliceUnsound() => t.geo.refresh.sliceUnsound,
+    GeoAssetsUnwritable() => t.geo.refresh.unwritable,
+  };
+}
+
+extension GeoRefreshFailureText on GeoRefreshFailure {
+  String localized(Translations t) => switch (this) {
+    GeoRefreshTooLarge() => t.geo.refresh.tooLarge,
+    GeoRefreshUnreachable() => t.geo.refresh.unreachable,
+    GeoRefreshPipelineFailed(:final failure) => failure.localized(t),
   };
 }
 

@@ -53,6 +53,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$geo$de geo = _Translations$geo$de._(_root);
 	@override late final _Translations$routingRules$de routingRules = _Translations$routingRules$de._(_root);
 	@override late final _Translations$balancer$de balancer = _Translations$balancer$de._(_root);
+	@override late final _Translations$settings$de settings = _Translations$settings$de._(_root);
 }
 
 // Path: navigation
@@ -228,6 +229,7 @@ class _Translations$geo$de extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Diese Geo-Datenbank existiert nicht mehr';
+	@override late final _Translations$geo$refresh$de refresh = _Translations$geo$refresh$de._(_root);
 }
 
 // Path: routingRules
@@ -261,6 +263,27 @@ class _Translations$balancer$de extends Translations$balancer$en {
 	@override String get fallback => 'Fallback';
 	@override String get loadBalance => 'Lastverteilung';
 	@override String get loadBalanceHash => 'Lastverteilung (Hash)';
+}
+
+// Path: settings
+class _Translations$settings$de extends Translations$settings$en {
+	_Translations$settings$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Einstellungen';
+	@override String get interfaceSection => 'Oberflächeneinstellungen';
+	@override String get connectionSection => 'Verbindungseinstellungen';
+	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
+	@override late final _Translations$settings$theme$de theme = _Translations$settings$theme$de._(_root);
+	@override late final _Translations$settings$scale$de scale = _Translations$settings$scale$de._(_root);
+	@override late final _Translations$settings$hwid$de hwid = _Translations$settings$hwid$de._(_root);
+	@override late final _Translations$settings$routing$de routing = _Translations$settings$routing$de._(_root);
+	@override late final _Translations$settings$dns$de dns = _Translations$settings$dns$de._(_root);
+	@override late final _Translations$settings$disableIpv6$de disableIpv6 = _Translations$settings$disableIpv6$de._(_root);
+	@override late final _Translations$settings$disableUdp$de disableUdp = _Translations$settings$disableUdp$de._(_root);
+	@override String get comingSoon => 'Noch nicht verfügbar';
 }
 
 // Path: connectionInfo.address
@@ -313,6 +336,232 @@ class _Translations$home$deleteServer$de extends Translations$home$deleteServer$
 		other: 'Server ${name} wird in ${n} Sekunden gelöscht',
 	);
 	@override String get undo => 'Rückgängig';
+}
+
+// Path: geo.refresh
+class _Translations$geo$refresh$de extends Translations$geo$refresh$en {
+	_Translations$geo$refresh$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get tooLarge => 'Die Geo-Datenbank ist zu groß zum Herunterladen';
+	@override String get unreachable => 'Die Geo-Datenbank konnte nicht heruntergeladen werden';
+	@override String get notFetched => 'Die Geo-Datenbank wurde noch nicht heruntergeladen';
+	@override String get blobMissing => 'Die heruntergeladene Geo-Datenbank fehlt — lade sie erneut herunter';
+	@override String get unparseable => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank';
+	@override String get sliceUnsound => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden';
+	@override String get unwritable => 'Die Geo-Datenbank konnte nicht gespeichert werden';
+}
+
+// Path: settings.language
+class _Translations$settings$language$de extends Translations$settings$language$en {
+	_Translations$settings$language$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Sprache';
+	@override String get en => 'English';
+	@override String get ru => 'Русский';
+	@override String get de => 'Deutsch';
+	@override String get es => 'Español';
+	@override String get tr => 'Türkçe';
+	@override String get zh => '中文';
+}
+
+// Path: settings.theme
+class _Translations$settings$theme$de extends Translations$settings$theme$en {
+	_Translations$settings$theme$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'App-Design';
+}
+
+// Path: settings.scale
+class _Translations$settings$scale$de extends Translations$settings$scale$en {
+	_Translations$settings$scale$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Oberflächenskalierung';
+}
+
+// Path: settings.hwid
+class _Translations$settings$hwid$de extends Translations$settings$hwid$en {
+	_Translations$settings$hwid$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HWID an Anbieter senden';
+	@override String get description => 'Eine eindeutige Kennung, die einmalig bei der Installation erzeugt wird. Sie gibt Ihre Identität nicht preis, erlaubt dem Anbieter aber, sein Gerätelimit durchzusetzen.';
+}
+
+// Path: settings.routing
+class _Translations$settings$routing$de extends Translations$settings$routing$en {
+	_Translations$settings$routing$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Routing';
+	@override late final _Translations$settings$routing$catchAll$de catchAll = _Translations$settings$routing$catchAll$de._(_root);
+	@override late final _Translations$settings$routing$overrideGroup$de overrideGroup = _Translations$settings$routing$overrideGroup$de._(_root);
+	@override String get userRules => 'Meine Regeln';
+	@override String get providerRules => 'Anbieterregeln';
+	@override String get rulesLabel => 'Regeln';
+	@override String get noRules => 'Noch keine Regeln';
+	@override String get addRule => 'Regel hinzufügen';
+	@override late final _Translations$settings$routing$invalid$de invalid = _Translations$settings$routing$invalid$de._(_root);
+	@override late final _Translations$settings$routing$ruleKind$de ruleKind = _Translations$settings$routing$ruleKind$de._(_root);
+	@override late final _Translations$settings$routing$ruleOutcome$de ruleOutcome = _Translations$settings$routing$ruleOutcome$de._(_root);
+	@override String get selectApp => 'App auswählen';
+	@override String get selectProcess => 'Prozess auswählen';
+	@override late final _Translations$settings$routing$appPicker$de appPicker = _Translations$settings$routing$appPicker$de._(_root);
+	@override String get entityHint => 'Wert';
+	@override String get editInvalid => 'Für diesen Regeltyp ungültig';
+	@override String get applyOnConnect => 'Routing-Änderungen gelten ab der nächsten Verbindung.';
+	@override late final _Translations$settings$routing$textView$de textView = _Translations$settings$routing$textView$de._(_root);
+	@override late final _Translations$settings$routing$geo$de geo = _Translations$settings$routing$geo$de._(_root);
+}
+
+// Path: settings.dns
+class _Translations$settings$dns$de extends Translations$settings$dns$en {
+	_Translations$settings$dns$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS';
+}
+
+// Path: settings.disableIpv6
+class _Translations$settings$disableIpv6$de extends Translations$settings$disableIpv6$en {
+	_Translations$settings$disableIpv6$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'IPv6 deaktivieren';
+}
+
+// Path: settings.disableUdp
+class _Translations$settings$disableUdp$de extends Translations$settings$disableUdp$en {
+	_Translations$settings$disableUdp$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'UDP deaktivieren';
+	@override String get warning => 'Führt zu Problemen mit QUIC, DoH und WebRTC';
+}
+
+// Path: settings.routing.catchAll
+class _Translations$settings$routing$catchAll$de extends Translations$settings$routing$catchAll$en {
+	_Translations$settings$routing$catchAll$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Standardregel';
+	@override String get description => 'Wohin der Verkehr geht, wenn keine Regel passt';
+}
+
+// Path: settings.routing.overrideGroup
+class _Translations$settings$routing$overrideGroup$de extends Translations$settings$routing$overrideGroup$en {
+	_Translations$settings$routing$overrideGroup$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Anbietergruppe überschreiben';
+	@override String get description => 'Wenn aktiviert, werden deine Regeln in die aktive Anbietergruppe eingefügt und haben bei Konflikten Vorrang.';
+	@override String get exception => 'Ausnahme: Prozessregeln eines Anbieters lassen sich nicht überschreiben.';
+}
+
+// Path: settings.routing.invalid
+class _Translations$settings$routing$invalid$de extends Translations$settings$routing$invalid$en {
+	_Translations$settings$routing$invalid$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get geosite => 'Kategorie nicht in der geosite-Datei gefunden';
+	@override String get geoip => 'Land nicht in der geoip-Datei gefunden';
+}
+
+// Path: settings.routing.ruleKind
+class _Translations$settings$routing$ruleKind$de extends Translations$settings$routing$ruleKind$en {
+	_Translations$settings$routing$ruleKind$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get domain => 'domain';
+	@override String get full => 'full';
+	@override String get keyword => 'keyword';
+	@override String get regexp => 'regexp';
+	@override String get geosite => 'geosite';
+	@override String get geoip => 'geoip';
+	@override String get app => 'app';
+	@override String get process => 'process';
+	@override String get ip => 'ip/cidr';
+}
+
+// Path: settings.routing.ruleOutcome
+class _Translations$settings$routing$ruleOutcome$de extends Translations$settings$routing$ruleOutcome$en {
+	_Translations$settings$routing$ruleOutcome$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get proxy => 'proxy';
+	@override String get direct => 'direct';
+	@override String get reject => 'reject';
+}
+
+// Path: settings.routing.appPicker
+class _Translations$settings$routing$appPicker$de extends Translations$settings$routing$appPicker$en {
+	_Translations$settings$routing$appPicker$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get search => 'Suchen';
+	@override String get empty => 'Keine Apps gefunden';
+	@override String get unsupported => 'Das Auswählen von Apps ist auf diesem Gerät nicht verfügbar';
+	@override String get loadFailed => 'Die installierten Apps konnten nicht geladen werden';
+}
+
+// Path: settings.routing.textView
+class _Translations$settings$routing$textView$de extends Translations$settings$routing$textView$en {
+	_Translations$settings$routing$textView$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get block => 'block';
+	@override String unknownType({required Object line}) => '„${line}“ ist kein Regeltyp';
+	@override String malformed({required Object line}) => '„${line}“ ist keine gültige Regel';
+	@override String appCannotBlock({required Object line}) => '„${line}“ — eine App-Regel kann Datenverkehr nicht blockieren';
+}
+
+// Path: settings.routing.geo
+class _Translations$settings$routing$geo$de extends Translations$settings$routing$geo$en {
+	_Translations$settings$routing$geo$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoip => 'Geoip.dat';
+	@override String get geosite => 'Geosite.dat';
+	@override String updated({required Object date}) => 'aktualisiert ${date}';
+	@override String get never => 'noch nicht heruntergeladen';
+	@override String get downloading => 'wird heruntergeladen…';
 }
 
 /// The flat map containing all translations for locale <de>.
@@ -399,6 +648,13 @@ extension on TranslationsDe {
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
 			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
 			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',
+			'geo.refresh.tooLarge' => 'Die Geo-Datenbank ist zu groß zum Herunterladen',
+			'geo.refresh.unreachable' => 'Die Geo-Datenbank konnte nicht heruntergeladen werden',
+			'geo.refresh.notFetched' => 'Die Geo-Datenbank wurde noch nicht heruntergeladen',
+			'geo.refresh.blobMissing' => 'Die heruntergeladene Geo-Datenbank fehlt — lade sie erneut herunter',
+			'geo.refresh.unparseable' => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank',
+			'geo.refresh.sliceUnsound' => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden',
+			'geo.refresh.unwritable' => 'Die Geo-Datenbank konnte nicht gespeichert werden',
 			'routingRules.groupMissing' => 'Diese Regelgruppe existiert nicht mehr',
 			'routingRules.groupManaged' => ({required Object name}) => 'Regeln aus „${name}“ werden bei jeder Aktualisierung ersetzt',
 			'routingRules.ruleMissing' => 'Diese Regel existiert nicht mehr',
@@ -414,6 +670,68 @@ extension on TranslationsDe {
 			'balancer.fallback' => 'Fallback',
 			'balancer.loadBalance' => 'Lastverteilung',
 			'balancer.loadBalanceHash' => 'Lastverteilung (Hash)',
+			'settings.title' => 'Einstellungen',
+			'settings.interfaceSection' => 'Oberflächeneinstellungen',
+			'settings.connectionSection' => 'Verbindungseinstellungen',
+			'settings.language.title' => 'Sprache',
+			'settings.language.en' => 'English',
+			'settings.language.ru' => 'Русский',
+			'settings.language.de' => 'Deutsch',
+			'settings.language.es' => 'Español',
+			'settings.language.tr' => 'Türkçe',
+			'settings.language.zh' => '中文',
+			'settings.theme.title' => 'App-Design',
+			'settings.scale.title' => 'Oberflächenskalierung',
+			'settings.hwid.title' => 'HWID an Anbieter senden',
+			'settings.hwid.description' => 'Eine eindeutige Kennung, die einmalig bei der Installation erzeugt wird. Sie gibt Ihre Identität nicht preis, erlaubt dem Anbieter aber, sein Gerätelimit durchzusetzen.',
+			'settings.routing.title' => 'Routing',
+			'settings.routing.catchAll.title' => 'Standardregel',
+			'settings.routing.catchAll.description' => 'Wohin der Verkehr geht, wenn keine Regel passt',
+			'settings.routing.overrideGroup.title' => 'Anbietergruppe überschreiben',
+			'settings.routing.overrideGroup.description' => 'Wenn aktiviert, werden deine Regeln in die aktive Anbietergruppe eingefügt und haben bei Konflikten Vorrang.',
+			'settings.routing.overrideGroup.exception' => 'Ausnahme: Prozessregeln eines Anbieters lassen sich nicht überschreiben.',
+			'settings.routing.userRules' => 'Meine Regeln',
+			'settings.routing.providerRules' => 'Anbieterregeln',
+			'settings.routing.rulesLabel' => 'Regeln',
+			'settings.routing.noRules' => 'Noch keine Regeln',
+			'settings.routing.addRule' => 'Regel hinzufügen',
+			'settings.routing.invalid.geosite' => 'Kategorie nicht in der geosite-Datei gefunden',
+			'settings.routing.invalid.geoip' => 'Land nicht in der geoip-Datei gefunden',
+			'settings.routing.ruleKind.domain' => 'domain',
+			'settings.routing.ruleKind.full' => 'full',
+			'settings.routing.ruleKind.keyword' => 'keyword',
+			'settings.routing.ruleKind.regexp' => 'regexp',
+			'settings.routing.ruleKind.geosite' => 'geosite',
+			'settings.routing.ruleKind.geoip' => 'geoip',
+			'settings.routing.ruleKind.app' => 'app',
+			'settings.routing.ruleKind.process' => 'process',
+			'settings.routing.ruleKind.ip' => 'ip/cidr',
+			'settings.routing.ruleOutcome.proxy' => 'proxy',
+			'settings.routing.ruleOutcome.direct' => 'direct',
+			'settings.routing.ruleOutcome.reject' => 'reject',
+			'settings.routing.selectApp' => 'App auswählen',
+			'settings.routing.selectProcess' => 'Prozess auswählen',
+			'settings.routing.appPicker.search' => 'Suchen',
+			'settings.routing.appPicker.empty' => 'Keine Apps gefunden',
+			'settings.routing.appPicker.unsupported' => 'Das Auswählen von Apps ist auf diesem Gerät nicht verfügbar',
+			'settings.routing.appPicker.loadFailed' => 'Die installierten Apps konnten nicht geladen werden',
+			'settings.routing.entityHint' => 'Wert',
+			'settings.routing.editInvalid' => 'Für diesen Regeltyp ungültig',
+			'settings.routing.applyOnConnect' => 'Routing-Änderungen gelten ab der nächsten Verbindung.',
+			'settings.routing.textView.block' => 'block',
+			'settings.routing.textView.unknownType' => ({required Object line}) => '„${line}“ ist kein Regeltyp',
+			'settings.routing.textView.malformed' => ({required Object line}) => '„${line}“ ist keine gültige Regel',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '„${line}“ — eine App-Regel kann Datenverkehr nicht blockieren',
+			'settings.routing.geo.geoip' => 'Geoip.dat',
+			'settings.routing.geo.geosite' => 'Geosite.dat',
+			'settings.routing.geo.updated' => ({required Object date}) => 'aktualisiert ${date}',
+			'settings.routing.geo.never' => 'noch nicht heruntergeladen',
+			'settings.routing.geo.downloading' => 'wird heruntergeladen…',
+			'settings.dns.title' => 'DNS',
+			'settings.disableIpv6.title' => 'IPv6 deaktivieren',
+			'settings.disableUdp.title' => 'UDP deaktivieren',
+			'settings.disableUdp.warning' => 'Führt zu Problemen mit QUIC, DoH und WebRTC',
+			'settings.comingSoon' => 'Noch nicht verfügbar',
 			_ => null,
 		};
 	}

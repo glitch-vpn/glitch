@@ -108,7 +108,16 @@
     "schemeUnsupported": "Solo se admiten direcciones http y https"
   },
   "geo": {
-    "sourceMissing": "Esta base de datos geo ya no existe"
+    "sourceMissing": "Esta base de datos geo ya no existe",
+    "refresh": {
+      "tooLarge": "La base de datos geo es demasiado grande para descargarla",
+      "unreachable": "No se pudo descargar la base de datos geo",
+      "notFetched": "La base de datos geo aún no se ha descargado",
+      "blobMissing": "Falta la base de datos geo descargada: descárgala de nuevo",
+      "unparseable": "El archivo descargado no es una base de datos geo válida",
+      "sliceUnsound": "No se pudo preparar la base de datos geo para esta conexión",
+      "unwritable": "No se pudo guardar la base de datos geo"
+    }
   },
   "routingRules": {
     "groupMissing": "Este grupo de reglas ya no existe",
@@ -128,5 +137,101 @@
     "fallback": "Reserva",
     "loadBalance": "Balanceo de carga",
     "loadBalanceHash": "Balanceo de carga (hash)"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "interfaceSection": "Ajustes de interfaz",
+    "connectionSection": "Ajustes de conexión",
+    "language": {
+      "title": "Idioma",
+      "en": "English",
+      "ru": "Русский",
+      "de": "Deutsch",
+      "es": "Español",
+      "tr": "Türkçe",
+      "zh": "中文"
+    },
+    "theme": {
+      "title": "Tema de la app"
+    },
+    "scale": {
+      "title": "Escala de la interfaz"
+    },
+    "hwid": {
+      "title": "Compartir HWID con proveedores",
+      "description": "Un identificador único que se genera una vez al instalar la app. No revela tu identidad por sí solo, pero permite al proveedor aplicar su límite de dispositivos."
+    },
+    "routing": {
+      "title": "Enrutamiento",
+      "catchAll": {
+        "title": "Por defecto",
+        "description": "A dónde va el tráfico cuando ninguna regla coincide"
+      },
+      "overrideGroup": {
+        "title": "Anular el grupo del proveedor",
+        "description": "Cuando está activado, tus reglas se combinan con el grupo activo del proveedor y prevalecen en caso de conflicto.",
+        "exception": "Excepción: las reglas de proceso de un proveedor no se pueden anular."
+      },
+      "userRules": "Mis reglas",
+      "providerRules": "Reglas de proveedores",
+      "rulesLabel": "reglas",
+      "noRules": "Aún no hay reglas",
+      "addRule": "Añadir regla",
+      "invalid": {
+        "geosite": "Categoría no encontrada en el archivo geosite",
+        "geoip": "País no encontrado en el archivo geoip"
+      },
+      "ruleKind": {
+        "domain": "domain",
+        "full": "full",
+        "keyword": "keyword",
+        "regexp": "regexp",
+        "geosite": "geosite",
+        "geoip": "geoip",
+        "app": "app",
+        "process": "process",
+        "ip": "ip/cidr"
+      },
+      "ruleOutcome": {
+        "proxy": "proxy",
+        "direct": "direct",
+        "reject": "reject"
+      },
+      "selectApp": "Seleccionar app",
+      "selectProcess": "Seleccionar proceso",
+      "appPicker": {
+        "search": "Buscar",
+        "empty": "No se encontraron apps",
+        "unsupported": "La selección de apps no está disponible en este dispositivo",
+        "loadFailed": "No se pudieron cargar las apps instaladas"
+      },
+      "entityHint": "valor",
+      "editInvalid": "No válido para este tipo de regla",
+      "applyOnConnect": "Los cambios de enrutamiento se aplican en la próxima conexión.",
+      "textView": {
+        "block": "block",
+        "unknownType": "«$line» no es un tipo de regla",
+        "malformed": "«$line» no es una regla válida",
+        "appCannotBlock": "«$line»: una regla de app no puede bloquear el tráfico"
+      },
+      "geo": {
+        "geoip": "Geoip.dat",
+        "geosite": "Geosite.dat",
+        "updated": "actualizado $date",
+        "never": "aún no descargado",
+        "downloading": "descargando…"
+      }
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "disableIpv6": {
+      "title": "Desactivar IPv6"
+    },
+    "disableUdp": {
+      "title": "Desactivar UDP",
+      "warning": "Provocará problemas con QUIC, DoH y WebRTC"
+    },
+    "comingSoon": "Aún no disponible"
   }
 }

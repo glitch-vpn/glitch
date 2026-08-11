@@ -53,6 +53,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$geo$zh geo = _Translations$geo$zh._(_root);
 	@override late final _Translations$routingRules$zh routingRules = _Translations$routingRules$zh._(_root);
 	@override late final _Translations$balancer$zh balancer = _Translations$balancer$zh._(_root);
+	@override late final _Translations$settings$zh settings = _Translations$settings$zh._(_root);
 }
 
 // Path: navigation
@@ -228,6 +229,7 @@ class _Translations$geo$zh extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => '该 geo 数据库已不存在';
+	@override late final _Translations$geo$refresh$zh refresh = _Translations$geo$refresh$zh._(_root);
 }
 
 // Path: routingRules
@@ -261,6 +263,27 @@ class _Translations$balancer$zh extends Translations$balancer$en {
 	@override String get fallback => '故障转移';
 	@override String get loadBalance => '负载均衡';
 	@override String get loadBalanceHash => '负载均衡（哈希）';
+}
+
+// Path: settings
+class _Translations$settings$zh extends Translations$settings$en {
+	_Translations$settings$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '设置';
+	@override String get interfaceSection => '界面设置';
+	@override String get connectionSection => '连接设置';
+	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
+	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
+	@override late final _Translations$settings$scale$zh scale = _Translations$settings$scale$zh._(_root);
+	@override late final _Translations$settings$hwid$zh hwid = _Translations$settings$hwid$zh._(_root);
+	@override late final _Translations$settings$routing$zh routing = _Translations$settings$routing$zh._(_root);
+	@override late final _Translations$settings$dns$zh dns = _Translations$settings$dns$zh._(_root);
+	@override late final _Translations$settings$disableIpv6$zh disableIpv6 = _Translations$settings$disableIpv6$zh._(_root);
+	@override late final _Translations$settings$disableUdp$zh disableUdp = _Translations$settings$disableUdp$zh._(_root);
+	@override String get comingSoon => '尚不可用';
 }
 
 // Path: connectionInfo.address
@@ -312,6 +335,232 @@ class _Translations$home$deleteServer$zh extends Translations$home$deleteServer$
 		other: '服务器 ${name} 将在 ${n} 秒后删除',
 	);
 	@override String get undo => '撤销';
+}
+
+// Path: geo.refresh
+class _Translations$geo$refresh$zh extends Translations$geo$refresh$en {
+	_Translations$geo$refresh$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get tooLarge => 'geo 数据库太大，无法下载';
+	@override String get unreachable => '无法下载 geo 数据库';
+	@override String get notFetched => 'geo 数据库尚未下载';
+	@override String get blobMissing => '下载的 geo 数据库丢失 — 请重新下载';
+	@override String get unparseable => '下载的文件不是有效的 geo 数据库';
+	@override String get sliceUnsound => '无法为此连接准备 geo 数据库';
+	@override String get unwritable => '无法保存 geo 数据库';
+}
+
+// Path: settings.language
+class _Translations$settings$language$zh extends Translations$settings$language$en {
+	_Translations$settings$language$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '语言';
+	@override String get en => 'English';
+	@override String get ru => 'Русский';
+	@override String get de => 'Deutsch';
+	@override String get es => 'Español';
+	@override String get tr => 'Türkçe';
+	@override String get zh => '中文';
+}
+
+// Path: settings.theme
+class _Translations$settings$theme$zh extends Translations$settings$theme$en {
+	_Translations$settings$theme$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '应用主题';
+}
+
+// Path: settings.scale
+class _Translations$settings$scale$zh extends Translations$settings$scale$en {
+	_Translations$settings$scale$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '界面缩放';
+}
+
+// Path: settings.hwid
+class _Translations$settings$hwid$zh extends Translations$settings$hwid$en {
+	_Translations$settings$hwid$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '向提供商共享 HWID';
+	@override String get description => '安装应用时生成一次的唯一标识符。它本身不会泄露你的身份，但可帮助提供商执行设备数量限制。';
+}
+
+// Path: settings.routing
+class _Translations$settings$routing$zh extends Translations$settings$routing$en {
+	_Translations$settings$routing$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '路由';
+	@override late final _Translations$settings$routing$catchAll$zh catchAll = _Translations$settings$routing$catchAll$zh._(_root);
+	@override late final _Translations$settings$routing$overrideGroup$zh overrideGroup = _Translations$settings$routing$overrideGroup$zh._(_root);
+	@override String get userRules => '我的规则';
+	@override String get providerRules => '提供者规则';
+	@override String get rulesLabel => '规则';
+	@override String get noRules => '暂无规则';
+	@override String get addRule => '添加规则';
+	@override late final _Translations$settings$routing$invalid$zh invalid = _Translations$settings$routing$invalid$zh._(_root);
+	@override late final _Translations$settings$routing$ruleKind$zh ruleKind = _Translations$settings$routing$ruleKind$zh._(_root);
+	@override late final _Translations$settings$routing$ruleOutcome$zh ruleOutcome = _Translations$settings$routing$ruleOutcome$zh._(_root);
+	@override String get selectApp => '选择应用';
+	@override String get selectProcess => '选择进程';
+	@override late final _Translations$settings$routing$appPicker$zh appPicker = _Translations$settings$routing$appPicker$zh._(_root);
+	@override String get entityHint => '值';
+	@override String get editInvalid => '对此规则类型无效';
+	@override String get applyOnConnect => '路由更改将在下次连接时生效。';
+	@override late final _Translations$settings$routing$textView$zh textView = _Translations$settings$routing$textView$zh._(_root);
+	@override late final _Translations$settings$routing$geo$zh geo = _Translations$settings$routing$geo$zh._(_root);
+}
+
+// Path: settings.dns
+class _Translations$settings$dns$zh extends Translations$settings$dns$en {
+	_Translations$settings$dns$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS';
+}
+
+// Path: settings.disableIpv6
+class _Translations$settings$disableIpv6$zh extends Translations$settings$disableIpv6$en {
+	_Translations$settings$disableIpv6$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '禁用 IPv6';
+}
+
+// Path: settings.disableUdp
+class _Translations$settings$disableUdp$zh extends Translations$settings$disableUdp$en {
+	_Translations$settings$disableUdp$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '禁用 UDP';
+	@override String get warning => '会导致 QUIC、DoH 和 WebRTC 出现问题';
+}
+
+// Path: settings.routing.catchAll
+class _Translations$settings$routing$catchAll$zh extends Translations$settings$routing$catchAll$en {
+	_Translations$settings$routing$catchAll$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '默认去向';
+	@override String get description => '没有任何规则匹配时流量的去向';
+}
+
+// Path: settings.routing.overrideGroup
+class _Translations$settings$routing$overrideGroup$zh extends Translations$settings$routing$overrideGroup$en {
+	_Translations$settings$routing$overrideGroup$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '覆盖提供者的规则组';
+	@override String get description => '启用后，你的规则会并入当前提供者的规则组，并在冲突时优先。';
+	@override String get exception => '例外：提供者的进程规则无法被覆盖。';
+}
+
+// Path: settings.routing.invalid
+class _Translations$settings$routing$invalid$zh extends Translations$settings$routing$invalid$en {
+	_Translations$settings$routing$invalid$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get geosite => '在 geosite 文件中未找到该类别';
+	@override String get geoip => '在 geoip 文件中未找到该国家/地区';
+}
+
+// Path: settings.routing.ruleKind
+class _Translations$settings$routing$ruleKind$zh extends Translations$settings$routing$ruleKind$en {
+	_Translations$settings$routing$ruleKind$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get domain => 'domain';
+	@override String get full => 'full';
+	@override String get keyword => 'keyword';
+	@override String get regexp => 'regexp';
+	@override String get geosite => 'geosite';
+	@override String get geoip => 'geoip';
+	@override String get app => 'app';
+	@override String get process => 'process';
+	@override String get ip => 'ip/cidr';
+}
+
+// Path: settings.routing.ruleOutcome
+class _Translations$settings$routing$ruleOutcome$zh extends Translations$settings$routing$ruleOutcome$en {
+	_Translations$settings$routing$ruleOutcome$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get proxy => 'proxy';
+	@override String get direct => 'direct';
+	@override String get reject => 'reject';
+}
+
+// Path: settings.routing.appPicker
+class _Translations$settings$routing$appPicker$zh extends Translations$settings$routing$appPicker$en {
+	_Translations$settings$routing$appPicker$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get search => '搜索';
+	@override String get empty => '未找到应用';
+	@override String get unsupported => '此设备不支持选择应用';
+	@override String get loadFailed => '无法加载已安装的应用';
+}
+
+// Path: settings.routing.textView
+class _Translations$settings$routing$textView$zh extends Translations$settings$routing$textView$en {
+	_Translations$settings$routing$textView$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get block => 'block';
+	@override String unknownType({required Object line}) => '“${line}” 不是规则类型';
+	@override String malformed({required Object line}) => '“${line}” 不是有效规则';
+	@override String appCannotBlock({required Object line}) => '“${line}” — 应用规则无法拦截流量';
+}
+
+// Path: settings.routing.geo
+class _Translations$settings$routing$geo$zh extends Translations$settings$routing$geo$en {
+	_Translations$settings$routing$geo$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoip => 'Geoip.dat';
+	@override String get geosite => 'Geosite.dat';
+	@override String updated({required Object date}) => '更新于 ${date}';
+	@override String get never => '尚未下载';
+	@override String get downloading => '下载中…';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -398,6 +647,13 @@ extension on TranslationsZh {
 			'subscription.urlInvalid' => '这不是订阅地址',
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',
+			'geo.refresh.tooLarge' => 'geo 数据库太大，无法下载',
+			'geo.refresh.unreachable' => '无法下载 geo 数据库',
+			'geo.refresh.notFetched' => 'geo 数据库尚未下载',
+			'geo.refresh.blobMissing' => '下载的 geo 数据库丢失 — 请重新下载',
+			'geo.refresh.unparseable' => '下载的文件不是有效的 geo 数据库',
+			'geo.refresh.sliceUnsound' => '无法为此连接准备 geo 数据库',
+			'geo.refresh.unwritable' => '无法保存 geo 数据库',
 			'routingRules.groupMissing' => '该规则分组已不存在',
 			'routingRules.groupManaged' => ({required Object name}) => '「${name}」的规则会在每次更新时被替换',
 			'routingRules.ruleMissing' => '该规则已不存在',
@@ -413,6 +669,68 @@ extension on TranslationsZh {
 			'balancer.fallback' => '故障转移',
 			'balancer.loadBalance' => '负载均衡',
 			'balancer.loadBalanceHash' => '负载均衡（哈希）',
+			'settings.title' => '设置',
+			'settings.interfaceSection' => '界面设置',
+			'settings.connectionSection' => '连接设置',
+			'settings.language.title' => '语言',
+			'settings.language.en' => 'English',
+			'settings.language.ru' => 'Русский',
+			'settings.language.de' => 'Deutsch',
+			'settings.language.es' => 'Español',
+			'settings.language.tr' => 'Türkçe',
+			'settings.language.zh' => '中文',
+			'settings.theme.title' => '应用主题',
+			'settings.scale.title' => '界面缩放',
+			'settings.hwid.title' => '向提供商共享 HWID',
+			'settings.hwid.description' => '安装应用时生成一次的唯一标识符。它本身不会泄露你的身份，但可帮助提供商执行设备数量限制。',
+			'settings.routing.title' => '路由',
+			'settings.routing.catchAll.title' => '默认去向',
+			'settings.routing.catchAll.description' => '没有任何规则匹配时流量的去向',
+			'settings.routing.overrideGroup.title' => '覆盖提供者的规则组',
+			'settings.routing.overrideGroup.description' => '启用后，你的规则会并入当前提供者的规则组，并在冲突时优先。',
+			'settings.routing.overrideGroup.exception' => '例外：提供者的进程规则无法被覆盖。',
+			'settings.routing.userRules' => '我的规则',
+			'settings.routing.providerRules' => '提供者规则',
+			'settings.routing.rulesLabel' => '规则',
+			'settings.routing.noRules' => '暂无规则',
+			'settings.routing.addRule' => '添加规则',
+			'settings.routing.invalid.geosite' => '在 geosite 文件中未找到该类别',
+			'settings.routing.invalid.geoip' => '在 geoip 文件中未找到该国家/地区',
+			'settings.routing.ruleKind.domain' => 'domain',
+			'settings.routing.ruleKind.full' => 'full',
+			'settings.routing.ruleKind.keyword' => 'keyword',
+			'settings.routing.ruleKind.regexp' => 'regexp',
+			'settings.routing.ruleKind.geosite' => 'geosite',
+			'settings.routing.ruleKind.geoip' => 'geoip',
+			'settings.routing.ruleKind.app' => 'app',
+			'settings.routing.ruleKind.process' => 'process',
+			'settings.routing.ruleKind.ip' => 'ip/cidr',
+			'settings.routing.ruleOutcome.proxy' => 'proxy',
+			'settings.routing.ruleOutcome.direct' => 'direct',
+			'settings.routing.ruleOutcome.reject' => 'reject',
+			'settings.routing.selectApp' => '选择应用',
+			'settings.routing.selectProcess' => '选择进程',
+			'settings.routing.appPicker.search' => '搜索',
+			'settings.routing.appPicker.empty' => '未找到应用',
+			'settings.routing.appPicker.unsupported' => '此设备不支持选择应用',
+			'settings.routing.appPicker.loadFailed' => '无法加载已安装的应用',
+			'settings.routing.entityHint' => '值',
+			'settings.routing.editInvalid' => '对此规则类型无效',
+			'settings.routing.applyOnConnect' => '路由更改将在下次连接时生效。',
+			'settings.routing.textView.block' => 'block',
+			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}” 不是规则类型',
+			'settings.routing.textView.malformed' => ({required Object line}) => '“${line}” 不是有效规则',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '“${line}” — 应用规则无法拦截流量',
+			'settings.routing.geo.geoip' => 'Geoip.dat',
+			'settings.routing.geo.geosite' => 'Geosite.dat',
+			'settings.routing.geo.updated' => ({required Object date}) => '更新于 ${date}',
+			'settings.routing.geo.never' => '尚未下载',
+			'settings.routing.geo.downloading' => '下载中…',
+			'settings.dns.title' => 'DNS',
+			'settings.disableIpv6.title' => '禁用 IPv6',
+			'settings.disableUdp.title' => '禁用 UDP',
+			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 出现问题',
+			'settings.comingSoon' => '尚不可用',
 			_ => null,
 		};
 	}

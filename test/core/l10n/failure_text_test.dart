@@ -4,6 +4,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/l10n/failure_text.dart';
+import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
+import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
@@ -34,6 +36,21 @@ const _storeFailures = <StoreFailure>[
   StoreKeyUnavailable(),
   StoreUnreadable(),
   StoreUnwritable(),
+];
+
+const _geoPipelineFailures = <GeoPipelineFailure>[
+  GeoSourceUnavailable(GeoSourceMissing(1)),
+  GeoSourceNotFetched(1),
+  GeoBlobMissing(1),
+  GeoDatUnparseable(1),
+  GeoSliceUnsound(1),
+  GeoAssetsUnwritable(),
+];
+
+const _geoRefreshFailures = <GeoRefreshFailure>[
+  GeoRefreshTooLarge(),
+  GeoRefreshUnreachable(),
+  GeoRefreshPipelineFailed(GeoBlobMissing(1)),
 ];
 
 final _repositoryFailures = <RepositoryFailure>[
@@ -300,6 +317,60 @@ void main() {
           reason: '${locale.languageCode} would show the same words twice',
         );
       }
+    }
+  });
+
+  test('every geo pipeline failure has a message in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      for (final failure in _geoPipelineFailures) {
+        expect(
+          failure.localized(translations).trim(),
+          isNotEmpty,
+          reason:
+              '${failure.runtimeType} says nothing in ${locale.languageCode}',
+        );
+      }
+    }
+  });
+
+  test('no two geo pipeline failures read the same', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final messages =
+          _geoPipelineFailures.map((f) => f.localized(translations)).toSet();
+      expect(
+        messages,
+        hasLength(_geoPipelineFailures.length),
+        reason: '${locale.languageCode} reuses a message across variants',
+      );
+    }
+  });
+
+  test('every geo refresh failure has a message in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      for (final failure in _geoRefreshFailures) {
+        expect(
+          failure.localized(translations).trim(),
+          isNotEmpty,
+          reason:
+              '${failure.runtimeType} says nothing in ${locale.languageCode}',
+        );
+      }
+    }
+  });
+
+  test('no two geo refresh failures read the same', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final messages =
+          _geoRefreshFailures.map((f) => f.localized(translations)).toSet();
+      expect(
+        messages,
+        hasLength(_geoRefreshFailures.length),
+        reason: '${locale.languageCode} reuses a message across variants',
+      );
     }
   });
 }

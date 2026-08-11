@@ -53,6 +53,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$geo$tr geo = _Translations$geo$tr._(_root);
 	@override late final _Translations$routingRules$tr routingRules = _Translations$routingRules$tr._(_root);
 	@override late final _Translations$balancer$tr balancer = _Translations$balancer$tr._(_root);
+	@override late final _Translations$settings$tr settings = _Translations$settings$tr._(_root);
 }
 
 // Path: navigation
@@ -228,6 +229,7 @@ class _Translations$geo$tr extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Bu geo veritabanı artık yok';
+	@override late final _Translations$geo$refresh$tr refresh = _Translations$geo$refresh$tr._(_root);
 }
 
 // Path: routingRules
@@ -261,6 +263,27 @@ class _Translations$balancer$tr extends Translations$balancer$en {
 	@override String get fallback => 'Yedek';
 	@override String get loadBalance => 'Yük dengeleme';
 	@override String get loadBalanceHash => 'Yük dengeleme (hash)';
+}
+
+// Path: settings
+class _Translations$settings$tr extends Translations$settings$en {
+	_Translations$settings$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ayarlar';
+	@override String get interfaceSection => 'Arayüz Ayarları';
+	@override String get connectionSection => 'Bağlantı Ayarları';
+	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
+	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
+	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
+	@override late final _Translations$settings$hwid$tr hwid = _Translations$settings$hwid$tr._(_root);
+	@override late final _Translations$settings$routing$tr routing = _Translations$settings$routing$tr._(_root);
+	@override late final _Translations$settings$dns$tr dns = _Translations$settings$dns$tr._(_root);
+	@override late final _Translations$settings$disableIpv6$tr disableIpv6 = _Translations$settings$disableIpv6$tr._(_root);
+	@override late final _Translations$settings$disableUdp$tr disableUdp = _Translations$settings$disableUdp$tr._(_root);
+	@override String get comingSoon => 'Henüz kullanılamıyor';
 }
 
 // Path: connectionInfo.address
@@ -312,6 +335,232 @@ class _Translations$home$deleteServer$tr extends Translations$home$deleteServer$
 		other: '${name} sunucusu ${n} saniye içinde silinecek',
 	);
 	@override String get undo => 'Geri al';
+}
+
+// Path: geo.refresh
+class _Translations$geo$refresh$tr extends Translations$geo$refresh$en {
+	_Translations$geo$refresh$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get tooLarge => 'Geo veritabanı indirilemeyecek kadar büyük';
+	@override String get unreachable => 'Geo veritabanı indirilemedi';
+	@override String get notFetched => 'Geo veritabanı henüz indirilmedi';
+	@override String get blobMissing => 'İndirilen geo veritabanı eksik — tekrar indirin';
+	@override String get unparseable => 'İndirilen dosya geçerli bir geo veritabanı değil';
+	@override String get sliceUnsound => 'Geo veritabanı bu bağlantı için hazırlanamadı';
+	@override String get unwritable => 'Geo veritabanı kaydedilemedi';
+}
+
+// Path: settings.language
+class _Translations$settings$language$tr extends Translations$settings$language$en {
+	_Translations$settings$language$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Dil';
+	@override String get en => 'English';
+	@override String get ru => 'Русский';
+	@override String get de => 'Deutsch';
+	@override String get es => 'Español';
+	@override String get tr => 'Türkçe';
+	@override String get zh => '中文';
+}
+
+// Path: settings.theme
+class _Translations$settings$theme$tr extends Translations$settings$theme$en {
+	_Translations$settings$theme$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Uygulama teması';
+}
+
+// Path: settings.scale
+class _Translations$settings$scale$tr extends Translations$settings$scale$en {
+	_Translations$settings$scale$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Arayüz ölçeği';
+}
+
+// Path: settings.hwid
+class _Translations$settings$hwid$tr extends Translations$settings$hwid$en {
+	_Translations$settings$hwid$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HWID\'yi sağlayıcılarla paylaş';
+	@override String get description => 'Uygulama kurulduğunda bir kez oluşturulan benzersiz bir tanımlayıcı. Tek başına kimliğinizi açığa çıkarmaz, ancak sağlayıcının cihaz sınırını uygulamasına olanak tanır.';
+}
+
+// Path: settings.routing
+class _Translations$settings$routing$tr extends Translations$settings$routing$en {
+	_Translations$settings$routing$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yönlendirme';
+	@override late final _Translations$settings$routing$catchAll$tr catchAll = _Translations$settings$routing$catchAll$tr._(_root);
+	@override late final _Translations$settings$routing$overrideGroup$tr overrideGroup = _Translations$settings$routing$overrideGroup$tr._(_root);
+	@override String get userRules => 'Kurallarım';
+	@override String get providerRules => 'Sağlayıcı kuralları';
+	@override String get rulesLabel => 'kurallar';
+	@override String get noRules => 'Henüz kural yok';
+	@override String get addRule => 'Kural ekle';
+	@override late final _Translations$settings$routing$invalid$tr invalid = _Translations$settings$routing$invalid$tr._(_root);
+	@override late final _Translations$settings$routing$ruleKind$tr ruleKind = _Translations$settings$routing$ruleKind$tr._(_root);
+	@override late final _Translations$settings$routing$ruleOutcome$tr ruleOutcome = _Translations$settings$routing$ruleOutcome$tr._(_root);
+	@override String get selectApp => 'Uygulama seç';
+	@override String get selectProcess => 'İşlem seç';
+	@override late final _Translations$settings$routing$appPicker$tr appPicker = _Translations$settings$routing$appPicker$tr._(_root);
+	@override String get entityHint => 'değer';
+	@override String get editInvalid => 'Bu kural türü için geçersiz';
+	@override String get applyOnConnect => 'Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.';
+	@override late final _Translations$settings$routing$textView$tr textView = _Translations$settings$routing$textView$tr._(_root);
+	@override late final _Translations$settings$routing$geo$tr geo = _Translations$settings$routing$geo$tr._(_root);
+}
+
+// Path: settings.dns
+class _Translations$settings$dns$tr extends Translations$settings$dns$en {
+	_Translations$settings$dns$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS';
+}
+
+// Path: settings.disableIpv6
+class _Translations$settings$disableIpv6$tr extends Translations$settings$disableIpv6$en {
+	_Translations$settings$disableIpv6$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'IPv6\'yı devre dışı bırak';
+}
+
+// Path: settings.disableUdp
+class _Translations$settings$disableUdp$tr extends Translations$settings$disableUdp$en {
+	_Translations$settings$disableUdp$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'UDP\'yi devre dışı bırak';
+	@override String get warning => 'QUIC, DoH ve WebRTC ile sorunlara yol açar';
+}
+
+// Path: settings.routing.catchAll
+class _Translations$settings$routing$catchAll$tr extends Translations$settings$routing$catchAll$en {
+	_Translations$settings$routing$catchAll$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Varsayılan yönlendirme';
+	@override String get description => 'Hiçbir kural eşleşmediğinde trafiğin nereye gideceği';
+}
+
+// Path: settings.routing.overrideGroup
+class _Translations$settings$routing$overrideGroup$tr extends Translations$settings$routing$overrideGroup$en {
+	_Translations$settings$routing$overrideGroup$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Sağlayıcı grubunu geçersiz kıl';
+	@override String get description => 'Etkinleştirildiğinde kurallarınız etkin sağlayıcı grubuna eklenir ve çakışmalarda önceliklidir.';
+	@override String get exception => 'İstisna: bir sağlayıcının süreç kuralları geçersiz kılınamaz.';
+}
+
+// Path: settings.routing.invalid
+class _Translations$settings$routing$invalid$tr extends Translations$settings$routing$invalid$en {
+	_Translations$settings$routing$invalid$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get geosite => 'Kategori geosite dosyasında bulunamadı';
+	@override String get geoip => 'Ülke geoip dosyasında bulunamadı';
+}
+
+// Path: settings.routing.ruleKind
+class _Translations$settings$routing$ruleKind$tr extends Translations$settings$routing$ruleKind$en {
+	_Translations$settings$routing$ruleKind$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get domain => 'domain';
+	@override String get full => 'full';
+	@override String get keyword => 'keyword';
+	@override String get regexp => 'regexp';
+	@override String get geosite => 'geosite';
+	@override String get geoip => 'geoip';
+	@override String get app => 'app';
+	@override String get process => 'process';
+	@override String get ip => 'ip/cidr';
+}
+
+// Path: settings.routing.ruleOutcome
+class _Translations$settings$routing$ruleOutcome$tr extends Translations$settings$routing$ruleOutcome$en {
+	_Translations$settings$routing$ruleOutcome$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get proxy => 'proxy';
+	@override String get direct => 'direct';
+	@override String get reject => 'reject';
+}
+
+// Path: settings.routing.appPicker
+class _Translations$settings$routing$appPicker$tr extends Translations$settings$routing$appPicker$en {
+	_Translations$settings$routing$appPicker$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get search => 'Ara';
+	@override String get empty => 'Uygulama bulunamadı';
+	@override String get unsupported => 'Uygulama seçimi bu cihazda kullanılamıyor';
+	@override String get loadFailed => 'Yüklü uygulamalar yüklenemedi';
+}
+
+// Path: settings.routing.textView
+class _Translations$settings$routing$textView$tr extends Translations$settings$routing$textView$en {
+	_Translations$settings$routing$textView$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get block => 'block';
+	@override String unknownType({required Object line}) => '"${line}" bir kural türü değil';
+	@override String malformed({required Object line}) => '"${line}" geçerli bir kural değil';
+	@override String appCannotBlock({required Object line}) => '"${line}" — bir uygulama kuralı trafiği engelleyemez';
+}
+
+// Path: settings.routing.geo
+class _Translations$settings$routing$geo$tr extends Translations$settings$routing$geo$en {
+	_Translations$settings$routing$geo$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoip => 'Geoip.dat';
+	@override String get geosite => 'Geosite.dat';
+	@override String updated({required Object date}) => 'güncellendi ${date}';
+	@override String get never => 'henüz indirilmedi';
+	@override String get downloading => 'indiriliyor…';
 }
 
 /// The flat map containing all translations for locale <tr>.
@@ -398,6 +647,13 @@ extension on TranslationsTr {
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
+			'geo.refresh.tooLarge' => 'Geo veritabanı indirilemeyecek kadar büyük',
+			'geo.refresh.unreachable' => 'Geo veritabanı indirilemedi',
+			'geo.refresh.notFetched' => 'Geo veritabanı henüz indirilmedi',
+			'geo.refresh.blobMissing' => 'İndirilen geo veritabanı eksik — tekrar indirin',
+			'geo.refresh.unparseable' => 'İndirilen dosya geçerli bir geo veritabanı değil',
+			'geo.refresh.sliceUnsound' => 'Geo veritabanı bu bağlantı için hazırlanamadı',
+			'geo.refresh.unwritable' => 'Geo veritabanı kaydedilemedi',
 			'routingRules.groupMissing' => 'Bu kural grubu artık yok',
 			'routingRules.groupManaged' => ({required Object name}) => '"${name}" kuralları her güncellemede değiştirilir',
 			'routingRules.ruleMissing' => 'Bu kural artık yok',
@@ -413,6 +669,68 @@ extension on TranslationsTr {
 			'balancer.fallback' => 'Yedek',
 			'balancer.loadBalance' => 'Yük dengeleme',
 			'balancer.loadBalanceHash' => 'Yük dengeleme (hash)',
+			'settings.title' => 'Ayarlar',
+			'settings.interfaceSection' => 'Arayüz Ayarları',
+			'settings.connectionSection' => 'Bağlantı Ayarları',
+			'settings.language.title' => 'Dil',
+			'settings.language.en' => 'English',
+			'settings.language.ru' => 'Русский',
+			'settings.language.de' => 'Deutsch',
+			'settings.language.es' => 'Español',
+			'settings.language.tr' => 'Türkçe',
+			'settings.language.zh' => '中文',
+			'settings.theme.title' => 'Uygulama teması',
+			'settings.scale.title' => 'Arayüz ölçeği',
+			'settings.hwid.title' => 'HWID\'yi sağlayıcılarla paylaş',
+			'settings.hwid.description' => 'Uygulama kurulduğunda bir kez oluşturulan benzersiz bir tanımlayıcı. Tek başına kimliğinizi açığa çıkarmaz, ancak sağlayıcının cihaz sınırını uygulamasına olanak tanır.',
+			'settings.routing.title' => 'Yönlendirme',
+			'settings.routing.catchAll.title' => 'Varsayılan yönlendirme',
+			'settings.routing.catchAll.description' => 'Hiçbir kural eşleşmediğinde trafiğin nereye gideceği',
+			'settings.routing.overrideGroup.title' => 'Sağlayıcı grubunu geçersiz kıl',
+			'settings.routing.overrideGroup.description' => 'Etkinleştirildiğinde kurallarınız etkin sağlayıcı grubuna eklenir ve çakışmalarda önceliklidir.',
+			'settings.routing.overrideGroup.exception' => 'İstisna: bir sağlayıcının süreç kuralları geçersiz kılınamaz.',
+			'settings.routing.userRules' => 'Kurallarım',
+			'settings.routing.providerRules' => 'Sağlayıcı kuralları',
+			'settings.routing.rulesLabel' => 'kurallar',
+			'settings.routing.noRules' => 'Henüz kural yok',
+			'settings.routing.addRule' => 'Kural ekle',
+			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
+			'settings.routing.invalid.geoip' => 'Ülke geoip dosyasında bulunamadı',
+			'settings.routing.ruleKind.domain' => 'domain',
+			'settings.routing.ruleKind.full' => 'full',
+			'settings.routing.ruleKind.keyword' => 'keyword',
+			'settings.routing.ruleKind.regexp' => 'regexp',
+			'settings.routing.ruleKind.geosite' => 'geosite',
+			'settings.routing.ruleKind.geoip' => 'geoip',
+			'settings.routing.ruleKind.app' => 'app',
+			'settings.routing.ruleKind.process' => 'process',
+			'settings.routing.ruleKind.ip' => 'ip/cidr',
+			'settings.routing.ruleOutcome.proxy' => 'proxy',
+			'settings.routing.ruleOutcome.direct' => 'direct',
+			'settings.routing.ruleOutcome.reject' => 'reject',
+			'settings.routing.selectApp' => 'Uygulama seç',
+			'settings.routing.selectProcess' => 'İşlem seç',
+			'settings.routing.appPicker.search' => 'Ara',
+			'settings.routing.appPicker.empty' => 'Uygulama bulunamadı',
+			'settings.routing.appPicker.unsupported' => 'Uygulama seçimi bu cihazda kullanılamıyor',
+			'settings.routing.appPicker.loadFailed' => 'Yüklü uygulamalar yüklenemedi',
+			'settings.routing.entityHint' => 'değer',
+			'settings.routing.editInvalid' => 'Bu kural türü için geçersiz',
+			'settings.routing.applyOnConnect' => 'Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.',
+			'settings.routing.textView.block' => 'block',
+			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" bir kural türü değil',
+			'settings.routing.textView.malformed' => ({required Object line}) => '"${line}" geçerli bir kural değil',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" — bir uygulama kuralı trafiği engelleyemez',
+			'settings.routing.geo.geoip' => 'Geoip.dat',
+			'settings.routing.geo.geosite' => 'Geosite.dat',
+			'settings.routing.geo.updated' => ({required Object date}) => 'güncellendi ${date}',
+			'settings.routing.geo.never' => 'henüz indirilmedi',
+			'settings.routing.geo.downloading' => 'indiriliyor…',
+			'settings.dns.title' => 'DNS',
+			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
+			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
+			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC ile sorunlara yol açar',
+			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			_ => null,
 		};
 	}

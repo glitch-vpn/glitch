@@ -107,7 +107,16 @@
     "schemeUnsupported": "仅支持 http 和 https 地址"
   },
   "geo": {
-    "sourceMissing": "该 geo 数据库已不存在"
+    "sourceMissing": "该 geo 数据库已不存在",
+    "refresh": {
+      "tooLarge": "geo 数据库太大，无法下载",
+      "unreachable": "无法下载 geo 数据库",
+      "notFetched": "geo 数据库尚未下载",
+      "blobMissing": "下载的 geo 数据库丢失 — 请重新下载",
+      "unparseable": "下载的文件不是有效的 geo 数据库",
+      "sliceUnsound": "无法为此连接准备 geo 数据库",
+      "unwritable": "无法保存 geo 数据库"
+    }
   },
   "routingRules": {
     "groupMissing": "该规则分组已不存在",
@@ -127,5 +136,101 @@
     "fallback": "故障转移",
     "loadBalance": "负载均衡",
     "loadBalanceHash": "负载均衡（哈希）"
+  },
+  "settings": {
+    "title": "设置",
+    "interfaceSection": "界面设置",
+    "connectionSection": "连接设置",
+    "language": {
+      "title": "语言",
+      "en": "English",
+      "ru": "Русский",
+      "de": "Deutsch",
+      "es": "Español",
+      "tr": "Türkçe",
+      "zh": "中文"
+    },
+    "theme": {
+      "title": "应用主题"
+    },
+    "scale": {
+      "title": "界面缩放"
+    },
+    "hwid": {
+      "title": "向提供商共享 HWID",
+      "description": "安装应用时生成一次的唯一标识符。它本身不会泄露你的身份，但可帮助提供商执行设备数量限制。"
+    },
+    "routing": {
+      "title": "路由",
+      "catchAll": {
+        "title": "默认去向",
+        "description": "没有任何规则匹配时流量的去向"
+      },
+      "overrideGroup": {
+        "title": "覆盖提供者的规则组",
+        "description": "启用后，你的规则会并入当前提供者的规则组，并在冲突时优先。",
+        "exception": "例外：提供者的进程规则无法被覆盖。"
+      },
+      "userRules": "我的规则",
+      "providerRules": "提供者规则",
+      "rulesLabel": "规则",
+      "noRules": "暂无规则",
+      "addRule": "添加规则",
+      "invalid": {
+        "geosite": "在 geosite 文件中未找到该类别",
+        "geoip": "在 geoip 文件中未找到该国家/地区"
+      },
+      "ruleKind": {
+        "domain": "domain",
+        "full": "full",
+        "keyword": "keyword",
+        "regexp": "regexp",
+        "geosite": "geosite",
+        "geoip": "geoip",
+        "app": "app",
+        "process": "process",
+        "ip": "ip/cidr"
+      },
+      "ruleOutcome": {
+        "proxy": "proxy",
+        "direct": "direct",
+        "reject": "reject"
+      },
+      "selectApp": "选择应用",
+      "selectProcess": "选择进程",
+      "appPicker": {
+        "search": "搜索",
+        "empty": "未找到应用",
+        "unsupported": "此设备不支持选择应用",
+        "loadFailed": "无法加载已安装的应用"
+      },
+      "entityHint": "值",
+      "editInvalid": "对此规则类型无效",
+      "applyOnConnect": "路由更改将在下次连接时生效。",
+      "textView": {
+        "block": "block",
+        "unknownType": "“$line” 不是规则类型",
+        "malformed": "“$line” 不是有效规则",
+        "appCannotBlock": "“$line” — 应用规则无法拦截流量"
+      },
+      "geo": {
+        "geoip": "Geoip.dat",
+        "geosite": "Geosite.dat",
+        "updated": "更新于 $date",
+        "never": "尚未下载",
+        "downloading": "下载中…"
+      }
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "disableIpv6": {
+      "title": "禁用 IPv6"
+    },
+    "disableUdp": {
+      "title": "禁用 UDP",
+      "warning": "会导致 QUIC、DoH 和 WebRTC 出现问题"
+    },
+    "comingSoon": "尚不可用"
   }
 }
