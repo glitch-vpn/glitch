@@ -20,6 +20,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/dns_editor_text.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/routing_notifier.dart';
 
 /// The three domain-strategy choices the design offers. The stored preference is
 /// the xray-core name — `null` for the default — while the labels stay the
@@ -38,6 +39,24 @@ _DomainStrategy _domainStrategyOf(String? stored) => switch (stored) {
   _ => _DomainStrategy.asIs,
 };
 
+String _domainStrategyLabel(Translations translations, String? stored) {
+  final labels = translations.settings.dns.domainStrategy;
+  return switch (_domainStrategyOf(stored)) {
+    _DomainStrategy.asIs => labels.asis,
+    _DomainStrategy.ipIfNonMatch => labels.ifNonMatch,
+    _DomainStrategy.ipOnDemand => labels.onDemand,
+  };
+}
+
+/// A delivered group belongs in the DNS card only when it actually carries a DNS
+/// setting; one that sets nothing DNS-related is a routing-only group and stays
+/// out of this card. Its resolver columns are JSON arrays, so an empty array
+/// counts as a setting the provider made and is shown as such.
+bool _carriesDnsSettings(RoutingGroupView group) =>
+    group.group.domainStrategy != null ||
+    group.group.dnsServers != null ||
+    group.group.dnsDirectServers != null;
+
 /// The body of the settings DNS card: the provider-settings gate and the user's
 /// own DNS group. It sits inside [GlitchExpandableCard], which paints the
 /// surface — so this is a plain column, not another bordered panel.
@@ -50,6 +69,18 @@ class DnsCardBody extends ConsumerWidget {
     final translations = context.t;
     final preferences = ref.watch(preferencesProvider);
 
+    // The delivered groups are read from the same controller the routing card
+    // watches; a hiccup there leaves the user's own DNS block usable, so it does
+    // not gate this card — the provider groups simply wait for it to load.
+    final routing = ref.watch(routingControllerProvider);
+    final providerGroups = [
+      for (final group in switch (routing) {
+        AsyncValue(:final value?) => value.providerGroups,
+        _ => const <RoutingGroupView>[],
+      })
+        if (_carriesDnsSettings(group)) group,
+    ];
+
     return switch (preferences) {
       AsyncValue(:final error?) => RetryCard(
         title: translations.storeFailure.title,
@@ -57,7 +88,10 @@ class DnsCardBody extends ConsumerWidget {
         actionLabel: translations.storeFailure.retry,
         onRetry: () => ref.invalidate(appDatabaseProvider),
       ),
-      AsyncValue(:final value?) => _Body(preferences: value),
+      AsyncValue(:final value?) => _Body(
+        preferences: value,
+        providerGroups: providerGroups,
+      ),
       _ => Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingLg),
         child: const Center(child: GlitchLoader()),
@@ -67,13 +101,15 @@ class DnsCardBody extends ConsumerWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.preferences});
+  const _Body({required this.preferences, required this.providerGroups});
 
   final AppPreferences preferences;
+  final List<RoutingGroupView> providerGroups;
 
   @override
   Widget build(BuildContext context) {
     final gap = context.tokens.metrics.spacingLg;
+    final labels = context.t.settings.dns;
 
     final sections = <Widget>[
       _AllowProvidersRow(value: preferences.allowProviderDnsSettings),
@@ -84,8 +120,10 @@ class _Body extends StatelessWidget {
         dnsDirectServers: preferences.dnsDirectServers,
         dnsHosts: preferences.dnsHosts,
       ),
-      // Seam: the provider DNS group renders here as a read-only, toggleable
-      // card once provider-delivered DNS is parsed.
+      if (providerGroups.isNotEmpty) ...[
+        _MutedLabel(labels.providerRules),
+        for (final group in providerGroups) _ProviderRulesGroup(group: group),
+      ],
     ];
 
     return Column(
@@ -671,6 +709,254 @@ class _CheckboxRow extends StatelessWidget {
           GlitchCheckbox(value: value),
         ],
       ),
+    );
+  }
+}
+
+/// The `Providers rules` divider that heads the delivered DNS groups, in the
+/// same muted tone the routing card gives its own provider section.
+class _MutedLabel extends StatelessWidget {
+  const _MutedLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Text(
+      label,
+      style: tokens.typography.labelXs.copyWith(color: tokens.colors.divider),
+    );
+  }
+}
+
+/// A delivered provider's DNS block as a read-only, collapsible card. The header
+/// carries only the expand gesture — the group's enable switch lives on the
+/// routing card, which owns the same [RuleGroup] — and the whole card lightens
+/// with its surface state, matching the user's own group beside it.
+class _ProviderRulesGroup extends StatefulWidget {
+  const _ProviderRulesGroup({required this.group});
+
+  final RoutingGroupView group;
+
+  /// The design dims the read-only body to 80% against the full-opacity header,
+  /// the same per-component treatment the routing provider group carries. No
+  /// token names it.
+  static const bodyOpacity = 0.8;
+
+  @override
+  State<_ProviderRulesGroup> createState() => _ProviderRulesGroupState();
+}
+
+class _ProviderRulesGroupState extends State<_ProviderRulesGroup> {
+  bool _expanded = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final scale = tokens.metrics.scale;
+    final group = widget.group;
+    final title = group.providerName ?? context.t.settings.dns.providerRule;
+
+    return GlitchSurface(
+      calm: colors.bg,
+      decoration:
+          (fill, surfaceState) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            border: Border.all(
+              color: surfaceStroke(colors, surfaceState),
+              width: scale,
+            ),
+          ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GlitchSurfaceTarget(
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: _GroupHeader(title: title, expanded: _expanded),
+          ),
+          if (_expanded) ...[
+            Divider(height: scale, thickness: scale, color: colors.border),
+            Opacity(
+              opacity: _ProviderRulesGroup.bodyOpacity,
+              child: _ProviderGroupBody(group: group),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The read-only body of a delivered group: its domain strategy and its two
+/// resolver lists, each shown as a disabled field. Providers cannot set custom
+/// hosts, so no hosts field appears here.
+class _ProviderGroupBody extends StatelessWidget {
+  const _ProviderGroupBody({required this.group});
+
+  final RoutingGroupView group;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final gap = tokens.metrics.spacingSm;
+    final labels = context.t.settings.dns;
+    final ruleGroup = group.group;
+
+    return Padding(
+      padding: EdgeInsets.all(tokens.metrics.spacingXs),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ProviderDomainStrategy(value: ruleGroup.domainStrategy),
+          SizedBox(height: gap),
+          _ProviderResolverField(
+            label: labels.servers.label,
+            stored: ruleGroup.dnsServers,
+          ),
+          SizedBox(height: gap),
+          _ProviderResolverField(
+            label: labels.directServers.label,
+            stored: ruleGroup.dnsDirectServers,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The delivered group's domain strategy, read-only: the same title, engine note
+/// and leak warning the user's setting carries, over a disabled value box in
+/// place of the live selector.
+class _ProviderDomainStrategy extends StatelessWidget {
+  const _ProviderDomainStrategy({required this.value});
+
+  static const chevronSize = 8.0;
+
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final translations = context.t;
+    final labels = translations.settings.dns.domainStrategy;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          labels.label,
+          style: tokens.typography.header6.copyWith(color: colors.mutedFg),
+        ),
+        SizedBox(height: tokens.metrics.spacingXs),
+        Text(
+          labels.engineNote,
+          style: tokens.typography.plainXs.copyWith(color: colors.mutedFg),
+        ),
+        SizedBox(height: tokens.metrics.spacingSm),
+        _ReadOnlyField(
+          padding: EdgeInsets.symmetric(
+            horizontal: tokens.metrics.spacingSm,
+            vertical: tokens.metrics.spacingSm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _domainStrategyLabel(translations, value),
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.labelSm.copyWith(
+                    color: colors.mutedFg,
+                  ),
+                ),
+              ),
+              SizedBox(width: tokens.metrics.spacingSm),
+              GlyphSlot(
+                icon: tokens.icons.chevronDown,
+                size: chevronSize,
+                color: colors.mutedFg,
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: tokens.metrics.spacingXs),
+        Text(
+          labels.warning,
+          style: tokens.typography.plainXs.copyWith(color: colors.accentYellow),
+        ),
+      ],
+    );
+  }
+}
+
+/// One of a delivered group's resolver lists, read-only: a label over a disabled
+/// box showing the stored resolvers one per line, or a muted "not set" when the
+/// provider left the list empty.
+class _ProviderResolverField extends StatelessWidget {
+  const _ProviderResolverField({required this.label, required this.stored});
+
+  final String label;
+  final String? stored;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final labels = context.t.settings.dns;
+    final lines = dnsResolverLines(stored);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          label,
+          style: tokens.typography.header6.copyWith(color: colors.mutedFg),
+        ),
+        SizedBox(height: tokens.metrics.spacingSm),
+        _ReadOnlyField(
+          padding: EdgeInsets.symmetric(
+            horizontal: tokens.metrics.spacingSm,
+            vertical: tokens.metrics.spacingXs,
+          ),
+          child: Text(
+            lines.isEmpty ? labels.notSet : lines.join('\n'),
+            style: tokens.typography.plain.copyWith(color: colors.mutedFg),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The disabled input the read-only DNS values share: a `border`-filled, rounded
+/// box — the design's muted app-input — that paints itself and never answers a
+/// tap.
+class _ReadOnlyField extends StatelessWidget {
+  const _ReadOnlyField({required this.child, required this.padding});
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.border,
+        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        border: Border.all(color: colors.border, width: tokens.metrics.scale),
+      ),
+      child: Padding(padding: padding, child: child),
     );
   }
 }

@@ -445,6 +445,9 @@ class _Translations$settings$dns$zh extends Translations$settings$dns$en {
 	@override late final _Translations$settings$dns$hosts$zh hosts = _Translations$settings$dns$hosts$zh._(_root);
 	@override String get serverFormats => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://';
 	@override String get dotNote => 'DoT (tls://) - 仅适用于 mihomo 引擎';
+	@override String get providerRules => '提供者规则';
+	@override String get providerRule => '提供者规则';
+	@override String get notSet => '未设置';
 }
 
 // Path: settings.disableIpv6
@@ -821,6 +824,9 @@ extension on TranslationsZh {
 			'settings.dns.hosts.invalid' => '自定义 hosts 必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址',
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - 仅适用于 mihomo 引擎',
+			'settings.dns.providerRules' => '提供者规则',
+			'settings.dns.providerRule' => '提供者规则',
+			'settings.dns.notSet' => '未设置',
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 出现问题',

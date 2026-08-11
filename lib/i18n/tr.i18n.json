@@ -251,7 +251,10 @@
         "invalid": "Özel hosts, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır"
       },
       "serverFormats": "Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://",
-      "dotNote": "DoT (tls://) - yalnızca mihomo motoruyla çalışır"
+      "dotNote": "DoT (tls://) - yalnızca mihomo motoruyla çalışır",
+      "providerRules": "Sağlayıcı kuralları",
+      "providerRule": "Sağlayıcı kuralı",
+      "notSet": "Ayarlanmadı"
     },
     "disableIpv6": {
       "title": "IPv6'yı devre dışı bırak"

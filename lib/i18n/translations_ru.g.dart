@@ -448,6 +448,9 @@ class _Translations$settings$dns$ru extends Translations$settings$dns$en {
 	@override late final _Translations$settings$dns$hosts$ru hosts = _Translations$settings$dns$hosts$ru._(_root);
 	@override String get serverFormats => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://';
 	@override String get dotNote => 'DoT (tls://) — работает только с движком mihomo';
+	@override String get providerRules => 'Правила провайдеров';
+	@override String get providerRule => 'Правило провайдера';
+	@override String get notSet => 'Не задано';
 }
 
 // Path: settings.disableIpv6
@@ -824,6 +827,9 @@ extension on TranslationsRu {
 			'settings.dns.hosts.invalid' => 'Свои хосты должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами',
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) — работает только с движком mihomo',
+			'settings.dns.providerRules' => 'Правила провайдеров',
+			'settings.dns.providerRule' => 'Правило провайдера',
+			'settings.dns.notSet' => 'Не задано',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Приведёт к проблемам с QUIC, DoH и WebRTC',

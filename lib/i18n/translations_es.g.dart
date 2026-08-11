@@ -446,6 +446,9 @@ class _Translations$settings$dns$es extends Translations$settings$dns$en {
 	@override late final _Translations$settings$dns$hosts$es hosts = _Translations$settings$dns$hosts$es._(_root);
 	@override String get serverFormats => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://';
 	@override String get dotNote => 'DoT (tls://) - solo funciona con el motor mihomo';
+	@override String get providerRules => 'Reglas de proveedores';
+	@override String get providerRule => 'Regla del proveedor';
+	@override String get notSet => 'Sin definir';
 }
 
 // Path: settings.disableIpv6
@@ -822,6 +825,9 @@ extension on TranslationsEs {
 			'settings.dns.hosts.invalid' => 'Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP',
 			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - solo funciona con el motor mihomo',
+			'settings.dns.providerRules' => 'Reglas de proveedores',
+			'settings.dns.providerRule' => 'Regla del proveedor',
+			'settings.dns.notSet' => 'Sin definir',
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableUdp.title' => 'Desactivar UDP',
 			'settings.disableUdp.warning' => 'Provocará problemas con QUIC, DoH y WebRTC',

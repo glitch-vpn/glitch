@@ -445,6 +445,9 @@ class _Translations$settings$dns$tr extends Translations$settings$dns$en {
 	@override late final _Translations$settings$dns$hosts$tr hosts = _Translations$settings$dns$hosts$tr._(_root);
 	@override String get serverFormats => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://';
 	@override String get dotNote => 'DoT (tls://) - yalnızca mihomo motoruyla çalışır';
+	@override String get providerRules => 'Sağlayıcı kuralları';
+	@override String get providerRule => 'Sağlayıcı kuralı';
+	@override String get notSet => 'Ayarlanmadı';
 }
 
 // Path: settings.disableIpv6
@@ -821,6 +824,9 @@ extension on TranslationsTr {
 			'settings.dns.hosts.invalid' => 'Özel hosts, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır',
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - yalnızca mihomo motoruyla çalışır',
+			'settings.dns.providerRules' => 'Sağlayıcı kuralları',
+			'settings.dns.providerRule' => 'Sağlayıcı kuralı',
+			'settings.dns.notSet' => 'Ayarlanmadı',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC ile sorunlara yol açar',

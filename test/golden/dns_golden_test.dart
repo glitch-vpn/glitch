@@ -10,12 +10,51 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_expandable_card.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/dns_card_body.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
+
+/// The tall frame the provider golden pumps: the user group fills the compact
+/// viewport on its own, so the delivered group below it only lands on screen
+/// when the frame is given room for the whole scrolled card.
+const _providerSize = Size(390, 1700);
+
+/// The rule-group stream the real controller feeds off the encrypted store is
+/// stood in with a fixed state, so the golden neither opens the database nor
+/// depends on it — the DNS card reads only the delivered groups from it.
+class _StaticRoutingController extends RoutingController {
+  _StaticRoutingController(this._value);
+
+  final RoutingState _value;
+
+  @override
+  Stream<RoutingState> build() => Stream.value(_value);
+}
+
+/// A delivered group carrying a full DNS block — a domain strategy and both
+/// resolver lists — so the golden captures the read-only provider group. Its
+/// rules are irrelevant to the DNS card, which reads only the DNS columns.
+final _routingState = RoutingState(
+  groups: [
+    RoutingGroupView(
+      group: RuleGroup(
+        id: 2,
+        providerId: 42,
+        enabled: true,
+        domainStrategy: 'ipondemand',
+        dnsServers: '["8.8.8.8", "https://provider.example/dns-query"]',
+        dnsDirectServers: '["223.5.5.5"]',
+      ),
+      providerName: 'glitch-vpn-rules',
+      rules: const [],
+    ),
+  ],
+);
 
 /// The DNS card as it sits in the settings screen — seeded open, in the same
 /// padding and rail-width column [SettingsScreen] frames it in — so the golden
@@ -50,6 +89,9 @@ Widget _dnsCard() => Builder(
 );
 
 List<Override> _overrides(ThemeVariant variant) => [
+  routingControllerProvider.overrideWith(
+    () => _StaticRoutingController(_routingState),
+  ),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(
@@ -89,6 +131,31 @@ void main() {
         find.byKey(frameKey),
         matchesGoldenFile(
           'goldens/settings_dns_expanded_compact_${variant.key}.png',
+        ),
+      );
+    });
+  }
+
+  // The delivered provider group sits well below the user group, so this golden
+  // pumps a tall frame to bring the whole card — the read-only domain strategy
+  // and both resolver boxes — onto screen.
+  for (final variant in goldenVariants.entries) {
+    testWidgets('settings dns provider compact ${variant.key}', (tester) async {
+      await pumpScreen(
+        tester,
+        framed(_dnsCard()),
+        size: _providerSize,
+        variant: variant.value,
+        overrides: _overrides(variant.value),
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile(
+          'goldens/settings_dns_provider_compact_${variant.key}.png',
         ),
       );
     });

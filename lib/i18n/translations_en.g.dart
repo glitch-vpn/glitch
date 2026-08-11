@@ -714,6 +714,15 @@ class Translations$settings$dns$en {
 
 	/// en: 'DoT (tls://) - works only with mihomo engine'
 	String get dotNote => 'DoT (tls://) - works only with mihomo engine';
+
+	/// en: 'Providers rules'
+	String get providerRules => 'Providers rules';
+
+	/// en: 'Provider Rule'
+	String get providerRule => 'Provider Rule';
+
+	/// en: 'Not set'
+	String get notSet => 'Not set';
 }
 
 // Path: settings.disableIpv6
@@ -1188,6 +1197,9 @@ extension on Translations {
 			'settings.dns.hosts.invalid' => 'Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses',
 			'settings.dns.serverFormats' => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - works only with mihomo engine',
+			'settings.dns.providerRules' => 'Providers rules',
+			'settings.dns.providerRule' => 'Provider Rule',
+			'settings.dns.notSet' => 'Not set',
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Will lead to trouble with QUIC, DoH and WebRTC',
