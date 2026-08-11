@@ -25,6 +25,7 @@ import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../i18n/translations.g.dart';
+import 'dns_card_body.dart';
 import 'routing_card_body.dart';
 
 /// The language dropdown draws its chevron a touch larger than the expandable
@@ -118,7 +119,7 @@ class _SettingsList extends StatelessWidget {
             GlitchExpandableCard(
               icon: tokens.icons.dns,
               title: labels.dns.title,
-              child: const _DnsCardBody(),
+              child: const DnsCardBody(),
             ),
             _ToggleCard(
               icon: tokens.icons.disableIpv6,
@@ -323,25 +324,6 @@ class _SettingRow extends StatelessWidget {
         SizedBox(width: tokens.metrics.spacingSm),
         trailing,
       ],
-    );
-  }
-}
-
-/// The DNS card body. It renders inside [GlitchExpandableCard], so DNS reads as
-/// a collapsible card rather than a route.
-class _DnsCardBody extends StatelessWidget {
-  const _DnsCardBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        context.t.settings.comingSoon,
-        style: tokens.typography.plainXs.copyWith(color: tokens.colors.mutedFg),
-      ),
     );
   }
 }

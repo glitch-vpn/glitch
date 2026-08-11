@@ -223,7 +223,24 @@
       }
     },
     "dns": {
-      "title": "DNS"
+      "title": "DNS",
+      "allowProviders": {
+        "title": "Allow providers use their own settings",
+        "description": "Make sure provider has setup it's rules properly. Wrong settings can lead to DNS leaks."
+      },
+      "userRules": "User's rules",
+      "fakeIp": {
+        "title": "Enable FakeIp",
+        "description": "When disabled - Routing Inspector couldn't show domains"
+      },
+      "domainStrategy": {
+        "label": "Domain Strategy",
+        "engineNote": "Xray-Core engine only",
+        "warning": "IpIfNonMatch and IpOnDemand may lead to DNS leaks",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      }
     },
     "disableIpv6": {
       "title": "Disable IPv6"

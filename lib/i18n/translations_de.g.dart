@@ -437,6 +437,10 @@ class _Translations$settings$dns$de extends Translations$settings$dns$en {
 
 	// Translations
 	@override String get title => 'DNS';
+	@override late final _Translations$settings$dns$allowProviders$de allowProviders = _Translations$settings$dns$allowProviders$de._(_root);
+	@override String get userRules => 'Benutzerregeln';
+	@override late final _Translations$settings$dns$fakeIp$de fakeIp = _Translations$settings$dns$fakeIp$de._(_root);
+	@override late final _Translations$settings$dns$domainStrategy$de domainStrategy = _Translations$settings$dns$domainStrategy$de._(_root);
 }
 
 // Path: settings.disableIpv6
@@ -562,6 +566,43 @@ class _Translations$settings$routing$geo$de extends Translations$settings$routin
 	@override String updated({required Object date}) => 'aktualisiert ${date}';
 	@override String get never => 'noch nicht heruntergeladen';
 	@override String get downloading => 'wird heruntergeladen…';
+}
+
+// Path: settings.dns.allowProviders
+class _Translations$settings$dns$allowProviders$de extends Translations$settings$dns$allowProviders$en {
+	_Translations$settings$dns$allowProviders$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Anbietern erlauben, eigene Einstellungen zu verwenden';
+	@override String get description => 'Stelle sicher, dass der Anbieter seine Regeln richtig eingerichtet hat. Falsche Einstellungen können zu DNS-Lecks führen.';
+}
+
+// Path: settings.dns.fakeIp
+class _Translations$settings$dns$fakeIp$de extends Translations$settings$dns$fakeIp$en {
+	_Translations$settings$dns$fakeIp$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'FakeIp aktivieren';
+	@override String get description => 'Wenn deaktiviert, kann der Routing-Inspektor keine Domains anzeigen';
+}
+
+// Path: settings.dns.domainStrategy
+class _Translations$settings$dns$domainStrategy$de extends Translations$settings$dns$domainStrategy$en {
+	_Translations$settings$dns$domainStrategy$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Domain-Strategie';
+	@override String get engineNote => 'Nur Xray-Core-Engine';
+	@override String get warning => 'IpIfNonMatch und IpOnDemand können zu DNS-Lecks führen';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
 }
 
 /// The flat map containing all translations for locale <de>.
@@ -728,6 +769,17 @@ extension on TranslationsDe {
 			'settings.routing.geo.never' => 'noch nicht heruntergeladen',
 			'settings.routing.geo.downloading' => 'wird heruntergeladen…',
 			'settings.dns.title' => 'DNS',
+			'settings.dns.allowProviders.title' => 'Anbietern erlauben, eigene Einstellungen zu verwenden',
+			'settings.dns.allowProviders.description' => 'Stelle sicher, dass der Anbieter seine Regeln richtig eingerichtet hat. Falsche Einstellungen können zu DNS-Lecks führen.',
+			'settings.dns.userRules' => 'Benutzerregeln',
+			'settings.dns.fakeIp.title' => 'FakeIp aktivieren',
+			'settings.dns.fakeIp.description' => 'Wenn deaktiviert, kann der Routing-Inspektor keine Domains anzeigen',
+			'settings.dns.domainStrategy.label' => 'Domain-Strategie',
+			'settings.dns.domainStrategy.engineNote' => 'Nur Xray-Core-Engine',
+			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch und IpOnDemand können zu DNS-Lecks führen',
+			'settings.dns.domainStrategy.asis' => 'AsIs',
+			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
 			'settings.disableIpv6.title' => 'IPv6 deaktivieren',
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'Führt zu Problemen mit QUIC, DoH und WebRTC',

@@ -437,6 +437,10 @@ class _Translations$settings$dns$es extends Translations$settings$dns$en {
 
 	// Translations
 	@override String get title => 'DNS';
+	@override late final _Translations$settings$dns$allowProviders$es allowProviders = _Translations$settings$dns$allowProviders$es._(_root);
+	@override String get userRules => 'Reglas del usuario';
+	@override late final _Translations$settings$dns$fakeIp$es fakeIp = _Translations$settings$dns$fakeIp$es._(_root);
+	@override late final _Translations$settings$dns$domainStrategy$es domainStrategy = _Translations$settings$dns$domainStrategy$es._(_root);
 }
 
 // Path: settings.disableIpv6
@@ -562,6 +566,43 @@ class _Translations$settings$routing$geo$es extends Translations$settings$routin
 	@override String updated({required Object date}) => 'actualizado ${date}';
 	@override String get never => 'aún no descargado';
 	@override String get downloading => 'descargando…';
+}
+
+// Path: settings.dns.allowProviders
+class _Translations$settings$dns$allowProviders$es extends Translations$settings$dns$allowProviders$en {
+	_Translations$settings$dns$allowProviders$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Permitir que los proveedores usen su propia configuración';
+	@override String get description => 'Asegúrate de que el proveedor haya configurado bien sus reglas. Una configuración incorrecta puede provocar fugas de DNS.';
+}
+
+// Path: settings.dns.fakeIp
+class _Translations$settings$dns$fakeIp$es extends Translations$settings$dns$fakeIp$en {
+	_Translations$settings$dns$fakeIp$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Activar FakeIp';
+	@override String get description => 'Cuando está desactivado, el Inspector de enrutamiento no puede mostrar los dominios';
+}
+
+// Path: settings.dns.domainStrategy
+class _Translations$settings$dns$domainStrategy$es extends Translations$settings$dns$domainStrategy$en {
+	_Translations$settings$dns$domainStrategy$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Estrategia de dominio';
+	@override String get engineNote => 'Solo para el motor Xray-Core';
+	@override String get warning => 'IpIfNonMatch e IpOnDemand pueden provocar fugas de DNS';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
 }
 
 /// The flat map containing all translations for locale <es>.
@@ -728,6 +769,17 @@ extension on TranslationsEs {
 			'settings.routing.geo.never' => 'aún no descargado',
 			'settings.routing.geo.downloading' => 'descargando…',
 			'settings.dns.title' => 'DNS',
+			'settings.dns.allowProviders.title' => 'Permitir que los proveedores usen su propia configuración',
+			'settings.dns.allowProviders.description' => 'Asegúrate de que el proveedor haya configurado bien sus reglas. Una configuración incorrecta puede provocar fugas de DNS.',
+			'settings.dns.userRules' => 'Reglas del usuario',
+			'settings.dns.fakeIp.title' => 'Activar FakeIp',
+			'settings.dns.fakeIp.description' => 'Cuando está desactivado, el Inspector de enrutamiento no puede mostrar los dominios',
+			'settings.dns.domainStrategy.label' => 'Estrategia de dominio',
+			'settings.dns.domainStrategy.engineNote' => 'Solo para el motor Xray-Core',
+			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch e IpOnDemand pueden provocar fugas de DNS',
+			'settings.dns.domainStrategy.asis' => 'AsIs',
+			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableUdp.title' => 'Desactivar UDP',
 			'settings.disableUdp.warning' => 'Provocará problemas con QUIC, DoH y WebRTC',

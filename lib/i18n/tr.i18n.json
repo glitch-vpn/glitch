@@ -222,7 +222,24 @@
       }
     },
     "dns": {
-      "title": "DNS"
+      "title": "DNS",
+      "allowProviders": {
+        "title": "Sağlayıcıların kendi ayarlarını kullanmasına izin ver",
+        "description": "Sağlayıcının kurallarını doğru yapılandırdığından emin olun. Yanlış ayarlar DNS sızıntılarına yol açabilir."
+      },
+      "userRules": "Kullanıcı kuralları",
+      "fakeIp": {
+        "title": "FakeIp'i etkinleştir",
+        "description": "Devre dışı bırakıldığında Yönlendirme Denetleyicisi alan adlarını gösteremez"
+      },
+      "domainStrategy": {
+        "label": "Alan Adı Stratejisi",
+        "engineNote": "Yalnızca Xray-Core motoru",
+        "warning": "IpIfNonMatch ve IpOnDemand DNS sızıntılarına yol açabilir",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      }
     },
     "disableIpv6": {
       "title": "IPv6'yı devre dışı bırak"

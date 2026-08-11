@@ -223,7 +223,24 @@
       }
     },
     "dns": {
-      "title": "DNS"
+      "title": "DNS",
+      "allowProviders": {
+        "title": "Anbietern erlauben, eigene Einstellungen zu verwenden",
+        "description": "Stelle sicher, dass der Anbieter seine Regeln richtig eingerichtet hat. Falsche Einstellungen können zu DNS-Lecks führen."
+      },
+      "userRules": "Benutzerregeln",
+      "fakeIp": {
+        "title": "FakeIp aktivieren",
+        "description": "Wenn deaktiviert, kann der Routing-Inspektor keine Domains anzeigen"
+      },
+      "domainStrategy": {
+        "label": "Domain-Strategie",
+        "engineNote": "Nur Xray-Core-Engine",
+        "warning": "IpIfNonMatch und IpOnDemand können zu DNS-Lecks führen",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      }
     },
     "disableIpv6": {
       "title": "IPv6 deaktivieren"

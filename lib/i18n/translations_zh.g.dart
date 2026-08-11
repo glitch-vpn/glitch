@@ -436,6 +436,10 @@ class _Translations$settings$dns$zh extends Translations$settings$dns$en {
 
 	// Translations
 	@override String get title => 'DNS';
+	@override late final _Translations$settings$dns$allowProviders$zh allowProviders = _Translations$settings$dns$allowProviders$zh._(_root);
+	@override String get userRules => '用户规则';
+	@override late final _Translations$settings$dns$fakeIp$zh fakeIp = _Translations$settings$dns$fakeIp$zh._(_root);
+	@override late final _Translations$settings$dns$domainStrategy$zh domainStrategy = _Translations$settings$dns$domainStrategy$zh._(_root);
 }
 
 // Path: settings.disableIpv6
@@ -561,6 +565,43 @@ class _Translations$settings$routing$geo$zh extends Translations$settings$routin
 	@override String updated({required Object date}) => '更新于 ${date}';
 	@override String get never => '尚未下载';
 	@override String get downloading => '下载中…';
+}
+
+// Path: settings.dns.allowProviders
+class _Translations$settings$dns$allowProviders$zh extends Translations$settings$dns$allowProviders$en {
+	_Translations$settings$dns$allowProviders$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '允许提供商使用自己的设置';
+	@override String get description => '请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。';
+}
+
+// Path: settings.dns.fakeIp
+class _Translations$settings$dns$fakeIp$zh extends Translations$settings$dns$fakeIp$en {
+	_Translations$settings$dns$fakeIp$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '启用 FakeIp';
+	@override String get description => '禁用后，路由检查器将无法显示域名';
+}
+
+// Path: settings.dns.domainStrategy
+class _Translations$settings$dns$domainStrategy$zh extends Translations$settings$dns$domainStrategy$en {
+	_Translations$settings$dns$domainStrategy$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => '域名策略';
+	@override String get engineNote => '仅限 Xray-Core 引擎';
+	@override String get warning => 'IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -727,6 +768,17 @@ extension on TranslationsZh {
 			'settings.routing.geo.never' => '尚未下载',
 			'settings.routing.geo.downloading' => '下载中…',
 			'settings.dns.title' => 'DNS',
+			'settings.dns.allowProviders.title' => '允许提供商使用自己的设置',
+			'settings.dns.allowProviders.description' => '请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。',
+			'settings.dns.userRules' => '用户规则',
+			'settings.dns.fakeIp.title' => '启用 FakeIp',
+			'settings.dns.fakeIp.description' => '禁用后，路由检查器将无法显示域名',
+			'settings.dns.domainStrategy.label' => '域名策略',
+			'settings.dns.domainStrategy.engineNote' => '仅限 Xray-Core 引擎',
+			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露',
+			'settings.dns.domainStrategy.asis' => 'AsIs',
+			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 出现问题',

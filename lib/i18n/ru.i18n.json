@@ -225,7 +225,24 @@
       }
     },
     "dns": {
-      "title": "DNS"
+      "title": "DNS",
+      "allowProviders": {
+        "title": "Разрешить провайдерам использовать свои настройки",
+        "description": "Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS."
+      },
+      "userRules": "Правила пользователя",
+      "fakeIp": {
+        "title": "Включить FakeIp",
+        "description": "Когда отключено — инспектор маршрутизации не сможет показывать домены"
+      },
+      "domainStrategy": {
+        "label": "Стратегия доменов",
+        "engineNote": "Только для движка Xray-Core",
+        "warning": "IpIfNonMatch и IpOnDemand могут привести к утечкам DNS",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      }
     },
     "disableIpv6": {
       "title": "Отключить IPv6"

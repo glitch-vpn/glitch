@@ -436,6 +436,10 @@ class _Translations$settings$dns$tr extends Translations$settings$dns$en {
 
 	// Translations
 	@override String get title => 'DNS';
+	@override late final _Translations$settings$dns$allowProviders$tr allowProviders = _Translations$settings$dns$allowProviders$tr._(_root);
+	@override String get userRules => 'Kullanıcı kuralları';
+	@override late final _Translations$settings$dns$fakeIp$tr fakeIp = _Translations$settings$dns$fakeIp$tr._(_root);
+	@override late final _Translations$settings$dns$domainStrategy$tr domainStrategy = _Translations$settings$dns$domainStrategy$tr._(_root);
 }
 
 // Path: settings.disableIpv6
@@ -561,6 +565,43 @@ class _Translations$settings$routing$geo$tr extends Translations$settings$routin
 	@override String updated({required Object date}) => 'güncellendi ${date}';
 	@override String get never => 'henüz indirilmedi';
 	@override String get downloading => 'indiriliyor…';
+}
+
+// Path: settings.dns.allowProviders
+class _Translations$settings$dns$allowProviders$tr extends Translations$settings$dns$allowProviders$en {
+	_Translations$settings$dns$allowProviders$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Sağlayıcıların kendi ayarlarını kullanmasına izin ver';
+	@override String get description => 'Sağlayıcının kurallarını doğru yapılandırdığından emin olun. Yanlış ayarlar DNS sızıntılarına yol açabilir.';
+}
+
+// Path: settings.dns.fakeIp
+class _Translations$settings$dns$fakeIp$tr extends Translations$settings$dns$fakeIp$en {
+	_Translations$settings$dns$fakeIp$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'FakeIp\'i etkinleştir';
+	@override String get description => 'Devre dışı bırakıldığında Yönlendirme Denetleyicisi alan adlarını gösteremez';
+}
+
+// Path: settings.dns.domainStrategy
+class _Translations$settings$dns$domainStrategy$tr extends Translations$settings$dns$domainStrategy$en {
+	_Translations$settings$dns$domainStrategy$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Alan Adı Stratejisi';
+	@override String get engineNote => 'Yalnızca Xray-Core motoru';
+	@override String get warning => 'IpIfNonMatch ve IpOnDemand DNS sızıntılarına yol açabilir';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
 }
 
 /// The flat map containing all translations for locale <tr>.
@@ -727,6 +768,17 @@ extension on TranslationsTr {
 			'settings.routing.geo.never' => 'henüz indirilmedi',
 			'settings.routing.geo.downloading' => 'indiriliyor…',
 			'settings.dns.title' => 'DNS',
+			'settings.dns.allowProviders.title' => 'Sağlayıcıların kendi ayarlarını kullanmasına izin ver',
+			'settings.dns.allowProviders.description' => 'Sağlayıcının kurallarını doğru yapılandırdığından emin olun. Yanlış ayarlar DNS sızıntılarına yol açabilir.',
+			'settings.dns.userRules' => 'Kullanıcı kuralları',
+			'settings.dns.fakeIp.title' => 'FakeIp\'i etkinleştir',
+			'settings.dns.fakeIp.description' => 'Devre dışı bırakıldığında Yönlendirme Denetleyicisi alan adlarını gösteremez',
+			'settings.dns.domainStrategy.label' => 'Alan Adı Stratejisi',
+			'settings.dns.domainStrategy.engineNote' => 'Yalnızca Xray-Core motoru',
+			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch ve IpOnDemand DNS sızıntılarına yol açabilir',
+			'settings.dns.domainStrategy.asis' => 'AsIs',
+			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC ile sorunlara yol açar',

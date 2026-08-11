@@ -222,7 +222,24 @@
       }
     },
     "dns": {
-      "title": "DNS"
+      "title": "DNS",
+      "allowProviders": {
+        "title": "允许提供商使用自己的设置",
+        "description": "请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。"
+      },
+      "userRules": "用户规则",
+      "fakeIp": {
+        "title": "启用 FakeIp",
+        "description": "禁用后，路由检查器将无法显示域名"
+      },
+      "domainStrategy": {
+        "label": "域名策略",
+        "engineNote": "仅限 Xray-Core 引擎",
+        "warning": "IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      }
     },
     "disableIpv6": {
       "title": "禁用 IPv6"

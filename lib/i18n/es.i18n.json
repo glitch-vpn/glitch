@@ -223,7 +223,24 @@
       }
     },
     "dns": {
-      "title": "DNS"
+      "title": "DNS",
+      "allowProviders": {
+        "title": "Permitir que los proveedores usen su propia configuración",
+        "description": "Asegúrate de que el proveedor haya configurado bien sus reglas. Una configuración incorrecta puede provocar fugas de DNS."
+      },
+      "userRules": "Reglas del usuario",
+      "fakeIp": {
+        "title": "Activar FakeIp",
+        "description": "Cuando está desactivado, el Inspector de enrutamiento no puede mostrar los dominios"
+      },
+      "domainStrategy": {
+        "label": "Estrategia de dominio",
+        "engineNote": "Solo para el motor Xray-Core",
+        "warning": "IpIfNonMatch e IpOnDemand pueden provocar fugas de DNS",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      }
     },
     "disableIpv6": {
       "title": "Desactivar IPv6"

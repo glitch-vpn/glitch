@@ -697,6 +697,14 @@ class Translations$settings$dns$en {
 
 	/// en: 'DNS'
 	String get title => 'DNS';
+
+	late final Translations$settings$dns$allowProviders$en allowProviders = Translations$settings$dns$allowProviders$en.internal(_root);
+
+	/// en: 'User's rules'
+	String get userRules => 'User\'s rules';
+
+	late final Translations$settings$dns$fakeIp$en fakeIp = Translations$settings$dns$fakeIp$en.internal(_root);
+	late final Translations$settings$dns$domainStrategy$en domainStrategy = Translations$settings$dns$domainStrategy$en.internal(_root);
 }
 
 // Path: settings.disableIpv6
@@ -894,6 +902,63 @@ class Translations$settings$routing$geo$en {
 	String get downloading => 'downloading…';
 }
 
+// Path: settings.dns.allowProviders
+class Translations$settings$dns$allowProviders$en {
+	Translations$settings$dns$allowProviders$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Allow providers use their own settings'
+	String get title => 'Allow providers use their own settings';
+
+	/// en: 'Make sure provider has setup it's rules properly. Wrong settings can lead to DNS leaks.'
+	String get description => 'Make sure provider has setup it\'s rules properly. Wrong settings can lead to DNS leaks.';
+}
+
+// Path: settings.dns.fakeIp
+class Translations$settings$dns$fakeIp$en {
+	Translations$settings$dns$fakeIp$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Enable FakeIp'
+	String get title => 'Enable FakeIp';
+
+	/// en: 'When disabled - Routing Inspector couldn't show domains'
+	String get description => 'When disabled - Routing Inspector couldn\'t show domains';
+}
+
+// Path: settings.dns.domainStrategy
+class Translations$settings$dns$domainStrategy$en {
+	Translations$settings$dns$domainStrategy$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Domain Strategy'
+	String get label => 'Domain Strategy';
+
+	/// en: 'Xray-Core engine only'
+	String get engineNote => 'Xray-Core engine only';
+
+	/// en: 'IpIfNonMatch and IpOnDemand may lead to DNS leaks'
+	String get warning => 'IpIfNonMatch and IpOnDemand may lead to DNS leaks';
+
+	/// en: 'AsIs'
+	String get asis => 'AsIs';
+
+	/// en: 'IpIfNonMatch'
+	String get ifNonMatch => 'IpIfNonMatch';
+
+	/// en: 'IpOnDemand'
+	String get onDemand => 'IpOnDemand';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1058,6 +1123,17 @@ extension on Translations {
 			'settings.routing.geo.never' => 'not downloaded yet',
 			'settings.routing.geo.downloading' => 'downloading…',
 			'settings.dns.title' => 'DNS',
+			'settings.dns.allowProviders.title' => 'Allow providers use their own settings',
+			'settings.dns.allowProviders.description' => 'Make sure provider has setup it\'s rules properly. Wrong settings can lead to DNS leaks.',
+			'settings.dns.userRules' => 'User\'s rules',
+			'settings.dns.fakeIp.title' => 'Enable FakeIp',
+			'settings.dns.fakeIp.description' => 'When disabled - Routing Inspector couldn\'t show domains',
+			'settings.dns.domainStrategy.label' => 'Domain Strategy',
+			'settings.dns.domainStrategy.engineNote' => 'Xray-Core engine only',
+			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch and IpOnDemand may lead to DNS leaks',
+			'settings.dns.domainStrategy.asis' => 'AsIs',
+			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Will lead to trouble with QUIC, DoH and WebRTC',

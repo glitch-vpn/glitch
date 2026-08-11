@@ -439,6 +439,10 @@ class _Translations$settings$dns$ru extends Translations$settings$dns$en {
 
 	// Translations
 	@override String get title => 'DNS';
+	@override late final _Translations$settings$dns$allowProviders$ru allowProviders = _Translations$settings$dns$allowProviders$ru._(_root);
+	@override String get userRules => 'Правила пользователя';
+	@override late final _Translations$settings$dns$fakeIp$ru fakeIp = _Translations$settings$dns$fakeIp$ru._(_root);
+	@override late final _Translations$settings$dns$domainStrategy$ru domainStrategy = _Translations$settings$dns$domainStrategy$ru._(_root);
 }
 
 // Path: settings.disableIpv6
@@ -564,6 +568,43 @@ class _Translations$settings$routing$geo$ru extends Translations$settings$routin
 	@override String updated({required Object date}) => 'обновлено ${date}';
 	@override String get never => 'ещё не загружено';
 	@override String get downloading => 'загрузка…';
+}
+
+// Path: settings.dns.allowProviders
+class _Translations$settings$dns$allowProviders$ru extends Translations$settings$dns$allowProviders$en {
+	_Translations$settings$dns$allowProviders$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Разрешить провайдерам использовать свои настройки';
+	@override String get description => 'Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS.';
+}
+
+// Path: settings.dns.fakeIp
+class _Translations$settings$dns$fakeIp$ru extends Translations$settings$dns$fakeIp$en {
+	_Translations$settings$dns$fakeIp$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Включить FakeIp';
+	@override String get description => 'Когда отключено — инспектор маршрутизации не сможет показывать домены';
+}
+
+// Path: settings.dns.domainStrategy
+class _Translations$settings$dns$domainStrategy$ru extends Translations$settings$dns$domainStrategy$en {
+	_Translations$settings$dns$domainStrategy$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Стратегия доменов';
+	@override String get engineNote => 'Только для движка Xray-Core';
+	@override String get warning => 'IpIfNonMatch и IpOnDemand могут привести к утечкам DNS';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
 }
 
 /// The flat map containing all translations for locale <ru>.
@@ -730,6 +771,17 @@ extension on TranslationsRu {
 			'settings.routing.geo.never' => 'ещё не загружено',
 			'settings.routing.geo.downloading' => 'загрузка…',
 			'settings.dns.title' => 'DNS',
+			'settings.dns.allowProviders.title' => 'Разрешить провайдерам использовать свои настройки',
+			'settings.dns.allowProviders.description' => 'Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS.',
+			'settings.dns.userRules' => 'Правила пользователя',
+			'settings.dns.fakeIp.title' => 'Включить FakeIp',
+			'settings.dns.fakeIp.description' => 'Когда отключено — инспектор маршрутизации не сможет показывать домены',
+			'settings.dns.domainStrategy.label' => 'Стратегия доменов',
+			'settings.dns.domainStrategy.engineNote' => 'Только для движка Xray-Core',
+			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch и IpOnDemand могут привести к утечкам DNS',
+			'settings.dns.domainStrategy.asis' => 'AsIs',
+			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Приведёт к проблемам с QUIC, DoH и WebRTC',
