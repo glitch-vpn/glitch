@@ -82,4 +82,40 @@ void main() {
     expect(find.byType(AnimatedContainer), findsNothing);
     expect(ink(tester).overlayColor, isNull);
   });
+
+  testWidgets('a busy button spins its glyph, dims, and stops answering', (
+    tester,
+  ) async {
+    var taps = 0;
+    await pumpScreen(
+      tester,
+      Center(
+        child: GlitchIconButton(
+          icon: icons.refresh,
+          busy: true,
+          onPressed: () => taps++,
+        ),
+      ),
+      size: const Size(393, 200),
+      // The busy glyph turns on a repeating ticker `pumpAndSettle` would wait on
+      // forever, so this frame is pumped rather than settled.
+      settle: false,
+      tickersEnabled: true,
+    );
+
+    expect(find.byType(RotationTransition), findsOneWidget);
+    final opacity = tester.widget<Opacity>(
+      find
+          .descendant(
+            of: find.byType(GlitchIconButton),
+            matching: find.byType(Opacity),
+          )
+          .first,
+    );
+    expect(opacity.opacity, GlitchIconButton.disabledOpacity);
+
+    await tester.tap(find.byType(GlitchIconButton));
+    await tester.pump();
+    expect(taps, 0);
+  });
 }

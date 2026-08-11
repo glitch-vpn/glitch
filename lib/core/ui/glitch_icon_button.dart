@@ -19,12 +19,17 @@ class GlitchIconButton extends StatelessWidget {
     this.iconSize = defaultIconSize,
     this.color,
     this.bordered = true,
+    this.busy = false,
     super.key,
   });
 
   static const defaultSize = 44.0;
   static const defaultIconSize = 24.0;
   static const disabledOpacity = 0.5;
+
+  /// One full turn per this while [busy]: the glyph spins for the length of the
+  /// work behind the tap, which — a geo refresh, for one — reports no progress.
+  static const spinDuration = Duration(milliseconds: 900);
 
   final IconData icon;
   final VoidCallback? onPressed;
@@ -33,17 +38,23 @@ class GlitchIconButton extends StatelessWidget {
   final Color? color;
   final bool bordered;
 
+  /// The control has started work it cannot cancel: it stops answering and its
+  /// glyph turns until the work lands.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
+    final interactive = onPressed != null && !busy;
+    final glyphColor = color ?? colors.fg;
+    final glyphSize = tokens.metrics.icon(iconSize);
 
-    final glyph = Icon(
-      icon,
-      size: tokens.metrics.icon(iconSize),
-      color: color ?? colors.fg,
-    );
+    final Widget glyph =
+        busy
+            ? _SpinningGlyph(icon: icon, size: glyphSize, color: glyphColor)
+            : Icon(icon, size: glyphSize, color: glyphColor);
 
     final child = SizedBox(
       width: size * scale,
@@ -52,7 +63,7 @@ class GlitchIconButton extends StatelessWidget {
           bordered
               ? GlitchSurface(
                 calm: colors.surface2,
-                onTap: onPressed,
+                onTap: interactive ? onPressed : null,
                 decoration:
                     (fill, state) => BoxDecoration(
                       color: fill,
@@ -70,12 +81,50 @@ class GlitchIconButton extends StatelessWidget {
                 type: MaterialType.transparency,
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
-                child: InkWell(onTap: onPressed, child: glyph),
+                child: InkWell(
+                  onTap: interactive ? onPressed : null,
+                  child: glyph,
+                ),
               ),
     );
 
-    return onPressed != null
+    return interactive
         ? child
         : Opacity(opacity: GlitchIconButton.disabledOpacity, child: child);
   }
+}
+
+class _SpinningGlyph extends StatefulWidget {
+  const _SpinningGlyph({
+    required this.icon,
+    required this.size,
+    required this.color,
+  });
+
+  final IconData icon;
+  final double size;
+  final Color color;
+
+  @override
+  State<_SpinningGlyph> createState() => _SpinningGlyphState();
+}
+
+class _SpinningGlyphState extends State<_SpinningGlyph>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: GlitchIconButton.spinDuration,
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(
+    turns: _controller,
+    child: Icon(widget.icon, size: widget.size, color: widget.color),
+  );
 }
