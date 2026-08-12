@@ -745,4 +745,147 @@ void main() {
       });
     });
   });
+
+  group('includedRuleGroups', () {
+    final user = ruleGroupWithRules(id: 1);
+    final provider = ruleGroupWithRules(id: 2, provider: true);
+
+    test('override off includes only the enabled provider group', () {
+      final included = includedRuleGroups(
+        userRules: user,
+        providerRules: provider,
+        preferences: preferences(),
+      );
+
+      expect(included, [provider]);
+    });
+
+    test('override on includes both, the user group first', () {
+      final included = includedRuleGroups(
+        userRules: user,
+        providerRules: provider,
+        preferences: preferences(overrideProviderRules: true),
+      );
+
+      expect(included, [user, provider]);
+    });
+
+    test('a disabled provider group is excluded', () {
+      final included = includedRuleGroups(
+        userRules: user,
+        providerRules: ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          enabled: false,
+        ),
+        preferences: preferences(overrideProviderRules: true),
+      );
+
+      expect(included, [user]);
+    });
+
+    test('null groups yield an empty result', () {
+      expect(
+        includedRuleGroups(
+          preferences: preferences(overrideProviderRules: true),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('override on but the user group disabled excludes the user', () {
+      final included = includedRuleGroups(
+        userRules: ruleGroupWithRules(id: 1, enabled: false),
+        providerRules: provider,
+        preferences: preferences(overrideProviderRules: true),
+      );
+
+      expect(included, [provider]);
+    });
+  });
+
+  group('resolveGeoInputs', () {
+    test('unions the geoip and geosite tags across groups, trimmed and deduped', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(
+          id: 1,
+          rules: [
+            routingRule(1, RuleKind.geoip, ' ru ', RuleOutcome.direct),
+            routingRule(2, RuleKind.geosite, 'cn', RuleOutcome.proxy),
+          ],
+        ),
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          rules: [
+            routingRule(3, RuleKind.geoip, 'ru', RuleOutcome.reject),
+            routingRule(4, RuleKind.geosite, ' ads ', RuleOutcome.reject),
+            routingRule(5, RuleKind.domain, 'example.com', RuleOutcome.proxy),
+          ],
+        ),
+      ]);
+
+      expect(geo.geoipTags, {'ru'});
+      expect(geo.geositeTags, {'cn', 'ads'});
+    });
+
+    test('the user group url wins when both set geoip', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(id: 1, geoipUrl: 'https://user/geoip.dat'),
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          geoipUrl: 'https://provider/geoip.dat',
+        ),
+      ]);
+
+      expect(geo.geoipUrl, 'https://user/geoip.dat');
+    });
+
+    test('the provider url is used when only it sets geosite', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(id: 1),
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          geositeUrl: 'https://provider/geosite.dat',
+        ),
+      ]);
+
+      expect(geo.geositeUrl, 'https://provider/geosite.dat');
+    });
+
+    test('neither group setting a url yields null', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(id: 1),
+        ruleGroupWithRules(id: 2, provider: true),
+      ]);
+
+      expect(geo.geoipUrl, isNull);
+      expect(geo.geositeUrl, isNull);
+    });
+
+    test('no geo rules yield empty tag sets', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(
+          id: 1,
+          rules: [
+            routingRule(1, RuleKind.domain, 'example.com', RuleOutcome.proxy),
+          ],
+        ),
+      ]);
+
+      expect(geo.geoipTags, isEmpty);
+      expect(geo.geositeTags, isEmpty);
+    });
+
+    test('a whitespace-only url is treated as absent', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(id: 1, geoipUrl: '   '),
+        ruleGroupWithRules(id: 2, provider: true, geoipUrl: '  '),
+      ]);
+
+      expect(geo.geoipUrl, isNull);
+    });
+  });
 }

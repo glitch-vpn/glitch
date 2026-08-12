@@ -96,6 +96,97 @@ class AssembledRouting {
   final List<RuleSupport> ruleSupport;
 }
 
+/// The rule groups that feed a connect, in the order the router reads them:
+/// the user group first, the provider group second. A caller deriving geo
+/// inputs must start from this same set, so the files fetched match the tiers
+/// assembled.
+List<RuleGroupWithRules> includedRuleGroups({
+  RuleGroupWithRules? userRules,
+  RuleGroupWithRules? providerRules,
+  required AppPreferences preferences,
+}) {
+  final includeUser =
+      userRules != null &&
+      preferences.overrideProviderRules &&
+      userRules.group.enabled;
+  final includeProvider = providerRules != null && providerRules.group.enabled;
+  return [
+    if (includeUser) userRules,
+    if (includeProvider) providerRules,
+  ];
+}
+
+/// The geo databases a session references: the source URLs to fetch them from
+/// and the tags the rules name. Engine-agnostic — the caller gates on the
+/// engine before acting on it.
+class GeoInputs {
+  const GeoInputs({
+    this.geoipUrl,
+    this.geositeUrl,
+    this.geoipTags = const {},
+    this.geositeTags = const {},
+  });
+
+  final String? geoipUrl;
+  final String? geositeUrl;
+  final Set<String> geoipTags;
+  final Set<String> geositeTags;
+}
+
+/// The geo source URLs and referenced tags across [included]. Tags are the
+/// trimmed, deduplicated values of the `geoip:`/`geosite:` rules. URL
+/// precedence is user-wins: the user group's URL when that group is present and
+/// names one, else the first included group in list order that does, else null.
+/// A URL that trims to empty counts as absent.
+GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) {
+  final geoipTags = <String>{};
+  final geositeTags = <String>{};
+  for (final group in included) {
+    for (final rule in group.rules) {
+      final value = rule.value.trim();
+      if (value.isEmpty) continue;
+      switch (rule.kind) {
+        case RuleKind.geoip:
+          geoipTags.add(value);
+        case RuleKind.geosite:
+          geositeTags.add(value);
+        case RuleKind.domain ||
+            RuleKind.full ||
+            RuleKind.keyword ||
+            RuleKind.regexp ||
+            RuleKind.ip ||
+            RuleKind.app ||
+            RuleKind.process:
+          break;
+      }
+    }
+  }
+
+  return GeoInputs(
+    geoipUrl: _resolveGeoUrl(included, (group) => group.geoipUrl),
+    geositeUrl: _resolveGeoUrl(included, (group) => group.geositeUrl),
+    geoipTags: geoipTags,
+    geositeTags: geositeTags,
+  );
+}
+
+String? _resolveGeoUrl(
+  List<RuleGroupWithRules> included,
+  String? Function(RuleGroup group) url,
+) {
+  for (final group in included) {
+    if (group.group.providerId == null) {
+      final userUrl = url(group.group)?.trim();
+      if (userUrl != null && userUrl.isNotEmpty) return userUrl;
+    }
+  }
+  for (final group in included) {
+    final groupUrl = url(group.group)?.trim();
+    if (groupUrl != null && groupUrl.isNotEmpty) return groupUrl;
+  }
+  return null;
+}
+
 /// Turns the stored rule groups into the shapes `connect()` takes. Pure and
 /// synchronous: it buckets and orders, and leaves reject-beats-direct and the
 /// cross-tier resolution to the core.
@@ -111,17 +202,13 @@ class RoutingRulesService {
   }) {
     final isAwg = engine == VpnEngine.awg;
 
-    final includeUser =
-        userRules != null &&
-        preferences.overrideProviderRules &&
-        userRules.group.enabled;
+    final included = includedRuleGroups(
+      userRules: userRules,
+      providerRules: providerRules,
+      preferences: preferences,
+    );
     final includeProvider =
-        providerRules != null && providerRules.group.enabled;
-
-    final included = <RuleGroupWithRules>[
-      if (includeUser) userRules,
-      if (includeProvider) providerRules,
-    ];
+        providerRules != null && included.contains(providerRules);
 
     // DNS is user-owned and global. A single toggle lets an enabled provider's
     // DNS take over — as a whole, field by field, with the user's value as the

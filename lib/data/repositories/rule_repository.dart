@@ -33,6 +33,9 @@ class RuleRepository {
   Stream<List<RuleGroupWithRules>> watchGroups() =>
       _joined().watch().map(_group).reportingReadFailures();
 
+  Future<List<RuleGroupWithRules>> loadGroups() =>
+      guardedRead(() async => _group(await _joined().get()));
+
   Future<int> userGroupId() => guardedRead(
     () async =>
         (await (_db.select(_db.ruleGroups)

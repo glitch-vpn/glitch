@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -11,6 +12,8 @@ import 'package:glitch_vpn/core/ui/provider_card.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
+import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
@@ -108,6 +111,65 @@ class _HoldsTheMove extends FakeVpnService {
       geoAssetsDir: geoAssetsDir,
     );
   }
+}
+
+/// A geo pipeline that answers `buildAssets` with a fixed result and records
+/// nothing else, so a connect can be driven past geo preparation without the
+/// fetch, blob store and slice the real one needs.
+class _FakeGeoPipeline implements GeoPipeline {
+  _FakeGeoPipeline(this._result);
+
+  final Result<GeoAssets, GeoPipelineFailure> _result;
+
+  @override
+  Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
+    String? geoipUrl,
+    String? geositeUrl,
+    required Set<String> geoipTags,
+    required Set<String> geositeTags,
+  }) async => _result;
+
+  @override
+  Future<void> pruneStale({String? keep}) async {}
+
+  @override
+  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+    String url,
+    GeoTagKind kind, {
+    void Function(int received, int total)? onProgress,
+  }) => throw UnimplementedError();
+}
+
+/// Gives the user group a geoip rule and a geoip URL so a connect resolves geo
+/// inputs and reaches the pipeline. Written straight to the store to skip the
+/// repository's tag validation, which a fixed test file cannot satisfy.
+Future<void> _seedUserGeoRule(AppDatabase db) async {
+  final userGroup =
+      await (db.select(db.ruleGroups)
+        ..where((g) => g.providerId.isNull())).getSingle();
+  await db
+      .into(db.rules)
+      .insert(
+        RulesCompanion.insert(
+          groupId: userGroup.id,
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.direct,
+          sortIndex: const Value(0),
+        ),
+      );
+  await (db.update(db.ruleGroups)..where((g) => g.id.equals(userGroup.id)))
+      .write(
+        const RuleGroupsCompanion(
+          enabled: Value(true),
+          geoipUrl: Value('https://example.test/geoip.dat'),
+        ),
+      );
+  // The user group's routing — geo included — reaches a connect only when it is
+  // set to override the provider's; the seed defaults that off.
+  await db
+      .update(db.appSettings)
+      .write(const AppSettingsCompanion(overrideProviderRules: Value(true)));
 }
 
 void main() {
@@ -230,6 +292,71 @@ void main() {
 
     expect(vpn.connected, hasLength(1));
     expect(vpn.connected!.single.rawLink, servers.first.rawLink);
+  });
+
+  test('a connect carries the settings and the user group', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+
+    await controller().selectServer(server.id);
+    expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+    expect(vpn.preferences, isNotNull);
+    expect(vpn.userRules, isNotNull);
+    expect(vpn.userRules!.group.providerId, isNull);
+    expect(vpn.providerRules, isNull);
+    expect(vpn.geoAssetsDir, '');
+  });
+
+  test('a geo rule builds the assets directory and passes it on', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await _seedUserGeoRule(db);
+
+    final geoVpn = FakeVpnService();
+    final geoContainer = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(geoVpn),
+        geoPipelineProvider.overrideWithValue(
+          _FakeGeoPipeline(
+            const Ok(
+              GeoAssets(directory: '/geo/v1', hasGeoip: true, hasGeosite: false),
+            ),
+          ),
+        ),
+      ],
+    );
+    final geoController = geoContainer.read(homeControllerProvider.notifier);
+
+    await geoController.selectServer(server.id);
+    expect(await geoController.connect(), isA<Ok<void, ConnectFailure>>());
+
+    expect(geoVpn.geoAssetsDir, '/geo/v1');
+  });
+
+  test('a geo build failure connects without geo and warns', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await _seedUserGeoRule(db);
+
+    final geoVpn = FakeVpnService();
+    final geoContainer = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(geoVpn),
+        geoPipelineProvider.overrideWithValue(
+          _FakeGeoPipeline(const Err(GeoSourceNotFetched(1))),
+        ),
+      ],
+    );
+    final geoController = geoContainer.read(homeControllerProvider.notifier);
+
+    await geoController.selectServer(server.id);
+    expect(await geoController.connect(), isA<Ok<void, ConnectFailure>>());
+
+    expect(geoVpn.geoAssetsDir, '');
+    expect(geoContainer.read(geoPrepWarningProvider), isNotNull);
   });
 
   /// Only the home screen watches the group stream, so an action that reads it

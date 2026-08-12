@@ -351,6 +351,58 @@ final class ConnectionPhaseProvider
 
 String _$connectionPhaseHash() => r'712b3e440bd8e9376a5017a8487b2248040e36c1';
 
+@ProviderFor(GeoPrepWarning)
+final geoPrepWarningProvider = GeoPrepWarningProvider._();
+
+final class GeoPrepWarningProvider
+    extends $NotifierProvider<GeoPrepWarning, GeoPrepWarningSignal?> {
+  GeoPrepWarningProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoPrepWarningProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoPrepWarningHash();
+
+  @$internal
+  @override
+  GeoPrepWarning create() => GeoPrepWarning();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoPrepWarningSignal? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoPrepWarningSignal?>(value),
+    );
+  }
+}
+
+String _$geoPrepWarningHash() => r'e0fba203a45b4de3a54d13fe4b7878b28e077d53';
+
+abstract class _$GeoPrepWarning extends $Notifier<GeoPrepWarningSignal?> {
+  GeoPrepWarningSignal? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<GeoPrepWarningSignal?, GeoPrepWarningSignal?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<GeoPrepWarningSignal?, GeoPrepWarningSignal?>,
+              GeoPrepWarningSignal?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway
 /// through a connect.
@@ -393,7 +445,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'08c7a125cadc61642a5289d92a34abbaa5e7b678';
+String _$homeControllerHash() => r'846c742820aef619547d7ee7cdb15e77c87d0bf2';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

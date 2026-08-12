@@ -15,14 +15,18 @@ import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/provider_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/geo/geo_pipeline.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/server_selection.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/link_parser.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/parsed_server.dart';
+import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/vpn_service.dart';
 
 part 'home_notifier.g.dart';
@@ -112,6 +116,29 @@ ConnectionPhase connectionPhase(Ref ref) {
     VpnStatus.error => ConnectionPhase.error,
     VpnStatus.disconnected || null => ConnectionPhase.disconnected,
   };
+}
+
+/// The geo-preparation outcome of the last connect, surfaced for the shell to
+/// toast. It rides its own signal rather than the connect result because the
+/// connect reporter speaks only on failure, and a session prepared without its
+/// geo files still connects. The counter makes a repeat of the same failure a
+/// fresh state the listener fires on.
+class GeoPrepWarningSignal {
+  const GeoPrepWarningSignal(this.failure, this.serial);
+
+  final GeoPipelineFailure failure;
+  final int serial;
+}
+
+@Riverpod(keepAlive: true)
+class GeoPrepWarning extends _$GeoPrepWarning {
+  int _serial = 0;
+
+  @override
+  GeoPrepWarningSignal? build() => null;
+
+  void raise(GeoPipelineFailure failure) =>
+      state = GeoPrepWarningSignal(failure, ++_serial);
 }
 
 /// [rejected] is what could not be parsed and [unstored] what parsed and the
@@ -399,8 +426,10 @@ class HomeController extends _$HomeController {
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
     }
-    final service = ref.read(vpnServiceProvider);
 
+    final List<ParsedServer> servers;
+    final String? balancerStrategy;
+    final int connectingProviderId;
     switch (selection) {
       case SelectedServer(:final serverId):
         final saved =
@@ -412,31 +441,106 @@ class HomeController extends _$HomeController {
 
         switch (parseLink(saved.rawLink)) {
           case LinkParsed(:final server):
-            return service.connect(servers: [server]);
+            servers = [server];
           case LinkFailed():
             return const Err(NothingSelected());
         }
+        balancerStrategy = null;
+        connectingProviderId = saved.providerId;
 
       case SelectedBalancer(:final providerId):
         final group =
             groups.where((g) => g.provider.id == providerId).firstOrNull;
         if (group == null) return const Err(NothingSelected());
 
-        final servers = <ParsedServer>[];
+        final parsed = <ParsedServer>[];
         for (final saved in group.servers) {
           switch (parseLink(saved.rawLink)) {
             case LinkParsed(:final server):
-              servers.add(server);
+              parsed.add(server);
             case LinkFailed():
               break;
           }
         }
-        if (servers.isEmpty) return const Err(NothingSelected());
+        if (parsed.isEmpty) return const Err(NothingSelected());
+        servers = parsed;
+        balancerStrategy = group.provider.balancerStrategy;
+        connectingProviderId = providerId;
+    }
 
-        return service.connect(
+    // Routing, DNS and geo are in the same encrypted store the configs came
+    // from, so a read that fails here is the same unavailability, not a
+    // settings-specific one.
+    final AppPreferences preferences;
+    final List<RuleGroupWithRules> ruleGroups;
+    try {
+      preferences = await ref.read(settingsRepositoryProvider).read();
+      ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
+    } on StoreFailure {
+      return const Err(ConfigsUnreadable());
+    }
+
+    final userRules =
+        ruleGroups.where((g) => g.group.providerId == null).firstOrNull;
+    final providerRules =
+        ruleGroups
+            .where((g) => g.group.providerId == connectingProviderId)
+            .firstOrNull;
+
+    final geoAssetsDir = await _prepareGeo(
+      userRules: userRules,
+      providerRules: providerRules,
+      preferences: preferences,
+    );
+
+    return ref
+        .read(vpnServiceProvider)
+        .connect(
           servers: servers,
-          balancerStrategy: group.provider.balancerStrategy,
+          balancerStrategy: balancerStrategy,
+          userRules: userRules,
+          providerRules: providerRules,
+          preferences: preferences,
+          geoAssetsDir: geoAssetsDir,
         );
+  }
+
+  /// Slices the geo tags the session's rules reference out of their source
+  /// files into a versioned directory the tunnel points at, and prunes the
+  /// versions it replaces. No geo rule in play returns the empty path and
+  /// builds nothing. A build that fails does not block the connect — the path
+  /// stays empty and the shell is warned — because a session missing its geo
+  /// files still runs, and holding it back on a stale download is worse than
+  /// the routing gap it leaves.
+  Future<String> _prepareGeo({
+    required RuleGroupWithRules? userRules,
+    required RuleGroupWithRules? providerRules,
+    required AppPreferences preferences,
+  }) async {
+    final included = includedRuleGroups(
+      userRules: userRules,
+      providerRules: providerRules,
+      preferences: preferences,
+    );
+    final geo = resolveGeoInputs(included);
+    final geoipUrl = geo.geoipTags.isEmpty ? null : geo.geoipUrl;
+    final geositeUrl = geo.geositeTags.isEmpty ? null : geo.geositeUrl;
+    if (geoipUrl == null && geositeUrl == null) return '';
+
+    final pipeline = ref.read(geoPipelineProvider);
+    final built = await pipeline.buildAssets(
+      geoipUrl: geoipUrl,
+      geositeUrl: geositeUrl,
+      geoipTags: geo.geoipTags,
+      geositeTags: geo.geositeTags,
+    );
+    switch (built) {
+      case Ok(:final value):
+        unawaited(pipeline.pruneStale(keep: value.directory));
+        return value.directory;
+      case Err(:final failure):
+        ref.read(geoPrepWarningProvider.notifier).raise(failure);
+        return '';
     }
   }
 

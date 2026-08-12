@@ -35,6 +35,15 @@ void main() {
     expect(preferences.themeVariant, ThemeVariant.dark);
   });
 
+  test('returns the current preferences in one shot', () async {
+    await repository.setThemeMode(AppThemeMode.light);
+
+    final preferences = await repository.read();
+
+    expect(preferences.themeMode, AppThemeMode.light);
+    expect(preferences.lightPalette, LightPalette.neutral);
+  });
+
   test('switching to light keeps the chosen palette', () async {
     await repository.setLightPalette(LightPalette.cyan);
     await repository.setThemeMode(AppThemeMode.light);

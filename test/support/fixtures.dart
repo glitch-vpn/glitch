@@ -128,6 +128,8 @@ RuleGroupWithRules ruleGroupWithRules({
   String? domainStrategy,
   String? dnsServers,
   String? dnsDirectServers,
+  String? geoipUrl,
+  String? geositeUrl,
   List<RoutingRule> rules = const [],
 }) => RuleGroupWithRules(
   group: RuleGroup(
@@ -137,6 +139,8 @@ RuleGroupWithRules ruleGroupWithRules({
     domainStrategy: domainStrategy,
     dnsServers: dnsServers,
     dnsDirectServers: dnsDirectServers,
+    geoipUrl: geoipUrl,
+    geositeUrl: geositeUrl,
   ),
   rules: rules,
   providerName: provider ? 'ACME' : null,

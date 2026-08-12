@@ -68,6 +68,13 @@ class SettingsRepository {
   Stream<AppPreferences> watch() =>
       _row().watchSingle().map(_preferences).reportingReadFailures();
 
+  /// A one-shot read of the same row [watch] streams, for a caller that needs
+  /// the current preferences once — a connect assembling its settings — rather
+  /// than a subscription. Raises the typed failure the stream reports by
+  /// erroring.
+  Future<AppPreferences> read() =>
+      guardedRead(() async => _preferences(await _row().getSingle()));
+
   Future<ServerSelection?> readSelection() =>
       guardedRead(() async => _selection(await _row().getSingle()));
 

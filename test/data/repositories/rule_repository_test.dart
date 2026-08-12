@@ -815,4 +815,70 @@ void main() {
       expect(seen, [0, 1]);
     });
   });
+
+  group('loading the groups once', () {
+    test('reads the seeded user group with its rules', () async {
+      await addRule(value: 'one.example.com');
+      await addRule(value: 'two.example.com');
+
+      final groups = await repository.loadGroups();
+
+      expect(groups, hasLength(1));
+      expect(groups.single.group.id, userGroup);
+      expect(groups.single.group.providerId, isNull);
+      expect(groups.single.providerName, isNull);
+      expect(groups.single.rules.map((r) => r.value), [
+        'one.example.com',
+        'two.example.com',
+      ]);
+    });
+
+    test('reads a provider group with its rules alongside the user one', () async {
+      await addRule(value: 'user.example.com');
+      final providerId = await insertProvider('Remote');
+      final managed = await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.geosite,
+          value: 'category-ads',
+          outcome: RuleOutcome.reject,
+        ),
+      ]);
+
+      final groups = await repository.loadGroups();
+
+      expect(groups, hasLength(2));
+      expect(groups.first.group.id, userGroup);
+      expect(groups.first.rules.map((r) => r.value), ['user.example.com']);
+      expect(groups.last.group.id, managed);
+      expect(groups.last.group.providerId, providerId);
+      expect(groups.last.providerName, 'Remote');
+      expect(groups.last.rules.map((r) => r.value), ['category-ads']);
+    });
+
+    test('is a faithful one-shot of what the watcher would give', () async {
+      await addRule(value: 'two.example.com');
+      await addRule(value: 'one.example.com');
+      final providerId = await insertProvider('Remote');
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.geosite,
+          value: 'category-ads',
+          outcome: RuleOutcome.reject,
+        ),
+      ]);
+
+      final loaded = await repository.loadGroups();
+      final watched = await repository.watchGroups().first;
+
+      expect(loaded.map((g) => g.group.id), watched.map((g) => g.group.id));
+      expect(
+        loaded.map((g) => g.rules.map((r) => r.value).toList()),
+        watched.map((g) => g.rules.map((r) => r.value).toList()),
+      );
+      expect(
+        loaded.map((g) => g.providerName),
+        watched.map((g) => g.providerName),
+      );
+    });
+  });
 }
