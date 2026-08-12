@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
 import '../core/ui/failure_reporter.dart';
+import '../core/ui/glitch_toast.dart';
 import '../data/data_providers.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/home_screen.dart';
@@ -31,6 +32,15 @@ class HomeShell extends ConsumerWidget {
     ref.listen(vpnInitializationProvider, (_, next) {
       final result = next.value;
       if (result != null) connectFailureReporter(context)(result);
+    });
+
+    // The connect button lives here on every destination, so a geo-prep failure
+    // it raises is toasted from the shell rather than the home body.
+    ref.listen(geoPrepWarningProvider, (_, _) {
+      GlitchToastMessenger.maybeOf(context)?.show(
+        type: GlitchToastType.warning,
+        message: context.t.geo.prepFailed,
+      );
     });
 
     final action = switch (phase) {

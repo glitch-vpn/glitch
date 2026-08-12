@@ -15,7 +15,6 @@ import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/provider_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/geo/geo_pipeline.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -118,27 +117,16 @@ ConnectionPhase connectionPhase(Ref ref) {
   };
 }
 
-/// The geo-preparation outcome of the last connect, surfaced for the shell to
-/// toast. It rides its own signal rather than the connect result because the
-/// connect reporter speaks only on failure, and a session prepared without its
-/// geo files still connects. The counter makes a repeat of the same failure a
-/// fresh state the listener fires on.
-class GeoPrepWarningSignal {
-  const GeoPrepWarningSignal(this.failure, this.serial);
-
-  final GeoPipelineFailure failure;
-  final int serial;
-}
-
+/// A geo-preparation failure rides its own signal, not the connect result: the
+/// connect reporter speaks on failure alone, and a session without its geo files
+/// still connects. The warning reads the same whatever the cause, so the shell
+/// toasts on each increment and the count carries no more than the fact.
 @Riverpod(keepAlive: true)
 class GeoPrepWarning extends _$GeoPrepWarning {
-  int _serial = 0;
-
   @override
-  GeoPrepWarningSignal? build() => null;
+  int build() => 0;
 
-  void raise(GeoPipelineFailure failure) =>
-      state = GeoPrepWarningSignal(failure, ++_serial);
+  void raise() => state = state + 1;
 }
 
 /// [rejected] is what could not be parsed and [unstored] what parsed and the
@@ -538,8 +526,8 @@ class HomeController extends _$HomeController {
       case Ok(:final value):
         unawaited(pipeline.pruneStale(keep: value.directory));
         return value.directory;
-      case Err(:final failure):
-        ref.read(geoPrepWarningProvider.notifier).raise(failure);
+      case Err():
+        ref.read(geoPrepWarningProvider.notifier).raise();
         return '';
     }
   }

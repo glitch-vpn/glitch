@@ -229,6 +229,7 @@ class _Translations$geo$es extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Esta base de datos geo ya no existe';
+	@override String get prepFailed => 'No se pudieron preparar las bases de datos geo — revisa tus ajustes';
 	@override late final _Translations$geo$refresh$es refresh = _Translations$geo$refresh$es._(_root);
 }
 
@@ -729,6 +730,7 @@ extension on TranslationsEs {
 			'subscription.urlInvalid' => 'Esta no es una dirección de suscripción',
 			'url.schemeUnsupported' => 'Solo se admiten direcciones http y https',
 			'geo.sourceMissing' => 'Esta base de datos geo ya no existe',
+			'geo.prepFailed' => 'No se pudieron preparar las bases de datos geo — revisa tus ajustes',
 			'geo.refresh.tooLarge' => 'La base de datos geo es demasiado grande para descargarla',
 			'geo.refresh.unreachable' => 'No se pudo descargar la base de datos geo',
 			'geo.refresh.notFetched' => 'La base de datos geo aún no se ha descargado',

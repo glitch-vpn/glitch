@@ -229,6 +229,7 @@ class _Translations$geo$tr extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Bu geo veritabanı artık yok';
+	@override String get prepFailed => 'Geo veritabanları hazırlanamadı — ayarlarınızı kontrol edin';
 	@override late final _Translations$geo$refresh$tr refresh = _Translations$geo$refresh$tr._(_root);
 }
 
@@ -728,6 +729,7 @@ extension on TranslationsTr {
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
+			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı — ayarlarınızı kontrol edin',
 			'geo.refresh.tooLarge' => 'Geo veritabanı indirilemeyecek kadar büyük',
 			'geo.refresh.unreachable' => 'Geo veritabanı indirilemedi',
 			'geo.refresh.notFetched' => 'Geo veritabanı henüz indirilmedi',

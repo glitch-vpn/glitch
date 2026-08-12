@@ -229,6 +229,7 @@ class _Translations$geo$de extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Diese Geo-Datenbank existiert nicht mehr';
+	@override String get prepFailed => 'Die Geo-Datenbanken konnten nicht vorbereitet werden — überprüfe deine Einstellungen';
 	@override late final _Translations$geo$refresh$de refresh = _Translations$geo$refresh$de._(_root);
 }
 
@@ -729,6 +730,7 @@ extension on TranslationsDe {
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
 			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
 			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',
+			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden — überprüfe deine Einstellungen',
 			'geo.refresh.tooLarge' => 'Die Geo-Datenbank ist zu groß zum Herunterladen',
 			'geo.refresh.unreachable' => 'Die Geo-Datenbank konnte nicht heruntergeladen werden',
 			'geo.refresh.notFetched' => 'Die Geo-Datenbank wurde noch nicht heruntergeladen',

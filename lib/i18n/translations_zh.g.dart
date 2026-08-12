@@ -229,6 +229,7 @@ class _Translations$geo$zh extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => '该 geo 数据库已不存在';
+	@override String get prepFailed => '无法准备 geo 数据库 — 请检查设置';
 	@override late final _Translations$geo$refresh$zh refresh = _Translations$geo$refresh$zh._(_root);
 }
 
@@ -728,6 +729,7 @@ extension on TranslationsZh {
 			'subscription.urlInvalid' => '这不是订阅地址',
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',
+			'geo.prepFailed' => '无法准备 geo 数据库 — 请检查设置',
 			'geo.refresh.tooLarge' => 'geo 数据库太大，无法下载',
 			'geo.refresh.unreachable' => '无法下载 geo 数据库',
 			'geo.refresh.notFetched' => 'geo 数据库尚未下载',

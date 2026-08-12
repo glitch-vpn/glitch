@@ -356,7 +356,7 @@ void main() {
     expect(await geoController.connect(), isA<Ok<void, ConnectFailure>>());
 
     expect(geoVpn.geoAssetsDir, '');
-    expect(geoContainer.read(geoPrepWarningProvider), isNotNull);
+    expect(geoContainer.read(geoPrepWarningProvider), greaterThan(0));
   });
 
   /// Only the home screen watches the group stream, so an action that reads it

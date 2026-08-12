@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/shell/connect_action_button.dart';
@@ -12,6 +13,7 @@ import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -152,5 +154,25 @@ void main() {
     await _pumpShell(tester);
 
     expect(find.byType(GlitchToast), findsNothing);
+  });
+
+  /// A connect whose geo files will not build still connects, so the failure
+  /// never reaches the connect reporter; it rides its own signal, which the
+  /// shell toasts from wherever the connect was pressed.
+  testWidgets('a geo preparation failure surfaces as a warning', (tester) async {
+    await _pumpShell(tester);
+    expect(find.byType(GlitchToast), findsNothing);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+      listen: false,
+    ).read(geoPrepWarningProvider.notifier).raise();
+    await pumpFrames(tester);
+
+    expect(find.text(_labels.geo.prepFailed), findsOneWidget);
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.warning,
+    );
   });
 }

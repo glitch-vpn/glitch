@@ -108,6 +108,7 @@
   },
   "geo": {
     "sourceMissing": "Bu geo veritabanı artık yok",
+    "prepFailed": "Geo veritabanları hazırlanamadı — ayarlarınızı kontrol edin",
     "refresh": {
       "tooLarge": "Geo veritabanı indirilemeyecek kadar büyük",
       "unreachable": "Geo veritabanı indirilemedi",

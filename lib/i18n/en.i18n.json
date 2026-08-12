@@ -109,6 +109,7 @@
   },
   "geo": {
     "sourceMissing": "This geo database is no longer set up",
+    "prepFailed": "Couldn't prepare the geo databases — check your settings",
     "refresh": {
       "tooLarge": "The geo database is too large to download",
       "unreachable": "The geo database could not be downloaded",

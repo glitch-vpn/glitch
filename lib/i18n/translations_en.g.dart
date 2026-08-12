@@ -360,6 +360,9 @@ class Translations$geo$en {
 	/// en: 'This geo database is no longer set up'
 	String get sourceMissing => 'This geo database is no longer set up';
 
+	/// en: 'Couldn't prepare the geo databases — check your settings'
+	String get prepFailed => 'Couldn\'t prepare the geo databases — check your settings';
+
 	late final Translations$geo$refresh$en refresh = Translations$geo$refresh$en.internal(_root);
 }
 
@@ -1103,6 +1106,7 @@ extension on Translations {
 			'subscription.urlInvalid' => 'This is not a subscription address',
 			'url.schemeUnsupported' => 'Only http and https addresses are supported',
 			'geo.sourceMissing' => 'This geo database is no longer set up',
+			'geo.prepFailed' => 'Couldn\'t prepare the geo databases — check your settings',
 			'geo.refresh.tooLarge' => 'The geo database is too large to download',
 			'geo.refresh.unreachable' => 'The geo database could not be downloaded',
 			'geo.refresh.notFetched' => 'The geo database has not been downloaded yet',

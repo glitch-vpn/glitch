@@ -351,11 +351,30 @@ final class ConnectionPhaseProvider
 
 String _$connectionPhaseHash() => r'712b3e440bd8e9376a5017a8487b2248040e36c1';
 
+/// A running count of the geo preparations that failed this session, bumped
+/// each time a connect could not build its geo files. The shell toasts on every
+/// increment; the connect succeeds without them regardless, so this is the only
+/// trace the failure leaves, and it rides its own signal because the connect
+/// reporter speaks on failure alone. The warning reads the same whatever the
+/// cause, so the count is all the UI needs.
+
 @ProviderFor(GeoPrepWarning)
 final geoPrepWarningProvider = GeoPrepWarningProvider._();
 
+/// A running count of the geo preparations that failed this session, bumped
+/// each time a connect could not build its geo files. The shell toasts on every
+/// increment; the connect succeeds without them regardless, so this is the only
+/// trace the failure leaves, and it rides its own signal because the connect
+/// reporter speaks on failure alone. The warning reads the same whatever the
+/// cause, so the count is all the UI needs.
 final class GeoPrepWarningProvider
-    extends $NotifierProvider<GeoPrepWarning, GeoPrepWarningSignal?> {
+    extends $NotifierProvider<GeoPrepWarning, int> {
+  /// A running count of the geo preparations that failed this session, bumped
+  /// each time a connect could not build its geo files. The shell toasts on every
+  /// increment; the connect succeeds without them regardless, so this is the only
+  /// trace the failure leaves, and it rides its own signal because the connect
+  /// reporter speaks on failure alone. The warning reads the same whatever the
+  /// cause, so the count is all the UI needs.
   GeoPrepWarningProvider._()
     : super(
         from: null,
@@ -375,27 +394,34 @@ final class GeoPrepWarningProvider
   GeoPrepWarning create() => GeoPrepWarning();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(GeoPrepWarningSignal? value) {
+  Override overrideWithValue(int value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<GeoPrepWarningSignal?>(value),
+      providerOverride: $SyncValueProvider<int>(value),
     );
   }
 }
 
-String _$geoPrepWarningHash() => r'e0fba203a45b4de3a54d13fe4b7878b28e077d53';
+String _$geoPrepWarningHash() => r'ba60801940805049ed4ddc66da79ad614a1cefd5';
 
-abstract class _$GeoPrepWarning extends $Notifier<GeoPrepWarningSignal?> {
-  GeoPrepWarningSignal? build();
+/// A running count of the geo preparations that failed this session, bumped
+/// each time a connect could not build its geo files. The shell toasts on every
+/// increment; the connect succeeds without them regardless, so this is the only
+/// trace the failure leaves, and it rides its own signal because the connect
+/// reporter speaks on failure alone. The warning reads the same whatever the
+/// cause, so the count is all the UI needs.
+
+abstract class _$GeoPrepWarning extends $Notifier<int> {
+  int build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<GeoPrepWarningSignal?, GeoPrepWarningSignal?>;
+    final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<GeoPrepWarningSignal?, GeoPrepWarningSignal?>,
-              GeoPrepWarningSignal?,
+              AnyNotifier<int, int>,
+              int,
               Object?,
               Object?
             >;
@@ -445,7 +471,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'846c742820aef619547d7ee7cdb15e77c87d0bf2';
+String _$homeControllerHash() => r'265e427a161344af686a7d6d5810a24aaa15236e';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

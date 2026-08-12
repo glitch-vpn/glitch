@@ -229,6 +229,7 @@ class _Translations$geo$ru extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Этой базы geo больше нет';
+	@override String get prepFailed => 'Не удалось подготовить гео-базы — проверьте настройки';
 	@override late final _Translations$geo$refresh$ru refresh = _Translations$geo$refresh$ru._(_root);
 }
 
@@ -731,6 +732,7 @@ extension on TranslationsRu {
 			'subscription.urlInvalid' => 'Это не адрес подписки',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
+			'geo.prepFailed' => 'Не удалось подготовить гео-базы — проверьте настройки',
 			'geo.refresh.tooLarge' => 'База geo слишком большая для загрузки',
 			'geo.refresh.unreachable' => 'Не удалось загрузить базу geo',
 			'geo.refresh.notFetched' => 'База geo ещё не загружена',
