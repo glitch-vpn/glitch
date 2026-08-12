@@ -242,14 +242,14 @@
         "onDemand": "IpOnDemand"
       },
       "servers": {
-        "label": "DNS"
+        "label": "DNS für Datenverkehr über das VPN"
       },
       "directServers": {
-        "label": "DNS für direkte Domains"
+        "label": "DNS für Datenverkehr am VPN vorbei"
       },
       "hosts": {
-        "label": "Eigene Hosts",
-        "invalid": "Eigene Hosts müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet"
+        "label": "Eigene DNS-Einträge",
+        "invalid": "Eigene DNS-Einträge müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet"
       },
       "serverPlaceholder": "1.1.1.1",
       "serverFormats": "Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://",

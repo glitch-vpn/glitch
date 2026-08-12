@@ -621,7 +621,7 @@ class _Translations$settings$dns$servers$es extends Translations$settings$dns$se
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'DNS';
+	@override String get label => 'DNS para el tráfico a través de la VPN';
 }
 
 // Path: settings.dns.directServers
@@ -631,7 +631,7 @@ class _Translations$settings$dns$directServers$es extends Translations$settings$
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'DNS para dominios directos';
+	@override String get label => 'DNS para el tráfico que omite la VPN';
 }
 
 // Path: settings.dns.hosts
@@ -641,8 +641,8 @@ class _Translations$settings$dns$hosts$es extends Translations$settings$dns$host
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'Hosts personalizados';
-	@override String get invalid => 'Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP';
+	@override String get label => 'Registros DNS personalizados';
+	@override String get invalid => 'Los registros DNS personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP';
 }
 
 /// The flat map containing all translations for locale <es>.
@@ -820,10 +820,10 @@ extension on TranslationsEs {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS',
-			'settings.dns.directServers.label' => 'DNS para dominios directos',
-			'settings.dns.hosts.label' => 'Hosts personalizados',
-			'settings.dns.hosts.invalid' => 'Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP',
+			'settings.dns.servers.label' => 'DNS para el tráfico a través de la VPN',
+			'settings.dns.directServers.label' => 'DNS para el tráfico que omite la VPN',
+			'settings.dns.hosts.label' => 'Registros DNS personalizados',
+			'settings.dns.hosts.invalid' => 'Los registros DNS personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - solo funciona con el motor mihomo',

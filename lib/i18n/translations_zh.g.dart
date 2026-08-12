@@ -620,7 +620,7 @@ class _Translations$settings$dns$servers$zh extends Translations$settings$dns$se
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'DNS';
+	@override String get label => '通过 VPN 的流量的 DNS';
 }
 
 // Path: settings.dns.directServers
@@ -630,7 +630,7 @@ class _Translations$settings$dns$directServers$zh extends Translations$settings$
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => '直连域名的 DNS';
+	@override String get label => '绕过 VPN 的流量的 DNS';
 }
 
 // Path: settings.dns.hosts
@@ -640,8 +640,8 @@ class _Translations$settings$dns$hosts$zh extends Translations$settings$dns$host
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => '自定义 hosts';
-	@override String get invalid => '自定义 hosts 必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址';
+	@override String get label => '自定义 DNS 记录';
+	@override String get invalid => '自定义 DNS 记录必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -819,10 +819,10 @@ extension on TranslationsZh {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS',
-			'settings.dns.directServers.label' => '直连域名的 DNS',
-			'settings.dns.hosts.label' => '自定义 hosts',
-			'settings.dns.hosts.invalid' => '自定义 hosts 必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址',
+			'settings.dns.servers.label' => '通过 VPN 的流量的 DNS',
+			'settings.dns.directServers.label' => '绕过 VPN 的流量的 DNS',
+			'settings.dns.hosts.label' => '自定义 DNS 记录',
+			'settings.dns.hosts.invalid' => '自定义 DNS 记录必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - 仅适用于 mihomo 引擎',

@@ -620,7 +620,7 @@ class _Translations$settings$dns$servers$tr extends Translations$settings$dns$se
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'DNS';
+	@override String get label => 'VPN üzerinden geçen trafik için DNS';
 }
 
 // Path: settings.dns.directServers
@@ -630,7 +630,7 @@ class _Translations$settings$dns$directServers$tr extends Translations$settings$
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'Doğrudan alan adları için DNS';
+	@override String get label => 'VPN\'i atlayan trafik için DNS';
 }
 
 // Path: settings.dns.hosts
@@ -640,8 +640,8 @@ class _Translations$settings$dns$hosts$tr extends Translations$settings$dns$host
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'Özel hosts';
-	@override String get invalid => 'Özel hosts, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır';
+	@override String get label => 'Özel DNS kayıtları';
+	@override String get invalid => 'Özel DNS kayıtları, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır';
 }
 
 /// The flat map containing all translations for locale <tr>.
@@ -819,10 +819,10 @@ extension on TranslationsTr {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS',
-			'settings.dns.directServers.label' => 'Doğrudan alan adları için DNS',
-			'settings.dns.hosts.label' => 'Özel hosts',
-			'settings.dns.hosts.invalid' => 'Özel hosts, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır',
+			'settings.dns.servers.label' => 'VPN üzerinden geçen trafik için DNS',
+			'settings.dns.directServers.label' => 'VPN\'i atlayan trafik için DNS',
+			'settings.dns.hosts.label' => 'Özel DNS kayıtları',
+			'settings.dns.hosts.invalid' => 'Özel DNS kayıtları, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - yalnızca mihomo motoruyla çalışır',

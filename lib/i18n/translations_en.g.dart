@@ -988,8 +988,8 @@ class Translations$settings$dns$servers$en {
 
 	// Translations
 
-	/// en: 'DNS'
-	String get label => 'DNS';
+	/// en: 'DNS for traffic through the VPN'
+	String get label => 'DNS for traffic through the VPN';
 }
 
 // Path: settings.dns.directServers
@@ -1000,8 +1000,8 @@ class Translations$settings$dns$directServers$en {
 
 	// Translations
 
-	/// en: 'DNS for direct domains'
-	String get label => 'DNS for direct domains';
+	/// en: 'DNS for traffic bypassing the VPN'
+	String get label => 'DNS for traffic bypassing the VPN';
 }
 
 // Path: settings.dns.hosts
@@ -1012,11 +1012,11 @@ class Translations$settings$dns$hosts$en {
 
 	// Translations
 
-	/// en: 'Custom hosts'
-	String get label => 'Custom hosts';
+	/// en: 'Custom DNS records'
+	String get label => 'Custom DNS records';
 
-	/// en: 'Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses'
-	String get invalid => 'Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses';
+	/// en: 'Custom DNS records must be a valid JSON object mapping each domain to one or more IP addresses'
+	String get invalid => 'Custom DNS records must be a valid JSON object mapping each domain to one or more IP addresses';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -1194,10 +1194,10 @@ extension on Translations {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS',
-			'settings.dns.directServers.label' => 'DNS for direct domains',
-			'settings.dns.hosts.label' => 'Custom hosts',
-			'settings.dns.hosts.invalid' => 'Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses',
+			'settings.dns.servers.label' => 'DNS for traffic through the VPN',
+			'settings.dns.directServers.label' => 'DNS for traffic bypassing the VPN',
+			'settings.dns.hosts.label' => 'Custom DNS records',
+			'settings.dns.hosts.invalid' => 'Custom DNS records must be a valid JSON object mapping each domain to one or more IP addresses',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - works only with mihomo engine',

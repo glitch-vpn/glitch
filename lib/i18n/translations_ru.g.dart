@@ -623,7 +623,7 @@ class _Translations$settings$dns$servers$ru extends Translations$settings$dns$se
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'DNS';
+	@override String get label => 'DNS для трафика через VPN';
 }
 
 // Path: settings.dns.directServers
@@ -633,7 +633,7 @@ class _Translations$settings$dns$directServers$ru extends Translations$settings$
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'DNS для прямых доменов';
+	@override String get label => 'DNS для трафика в обход VPN';
 }
 
 // Path: settings.dns.hosts
@@ -643,8 +643,8 @@ class _Translations$settings$dns$hosts$ru extends Translations$settings$dns$host
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'Свои хосты';
-	@override String get invalid => 'Свои хосты должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами';
+	@override String get label => 'Свои DNS-записи';
+	@override String get invalid => 'Свои DNS-записи должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами';
 }
 
 /// The flat map containing all translations for locale <ru>.
@@ -822,10 +822,10 @@ extension on TranslationsRu {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS',
-			'settings.dns.directServers.label' => 'DNS для прямых доменов',
-			'settings.dns.hosts.label' => 'Свои хосты',
-			'settings.dns.hosts.invalid' => 'Свои хосты должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами',
+			'settings.dns.servers.label' => 'DNS для трафика через VPN',
+			'settings.dns.directServers.label' => 'DNS для трафика в обход VPN',
+			'settings.dns.hosts.label' => 'Свои DNS-записи',
+			'settings.dns.hosts.invalid' => 'Свои DNS-записи должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) — работает только с движком mihomo',

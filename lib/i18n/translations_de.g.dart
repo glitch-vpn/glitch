@@ -621,7 +621,7 @@ class _Translations$settings$dns$servers$de extends Translations$settings$dns$se
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'DNS';
+	@override String get label => 'DNS für Datenverkehr über das VPN';
 }
 
 // Path: settings.dns.directServers
@@ -631,7 +631,7 @@ class _Translations$settings$dns$directServers$de extends Translations$settings$
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'DNS für direkte Domains';
+	@override String get label => 'DNS für Datenverkehr am VPN vorbei';
 }
 
 // Path: settings.dns.hosts
@@ -641,8 +641,8 @@ class _Translations$settings$dns$hosts$de extends Translations$settings$dns$host
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get label => 'Eigene Hosts';
-	@override String get invalid => 'Eigene Hosts müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet';
+	@override String get label => 'Eigene DNS-Einträge';
+	@override String get invalid => 'Eigene DNS-Einträge müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet';
 }
 
 /// The flat map containing all translations for locale <de>.
@@ -820,10 +820,10 @@ extension on TranslationsDe {
 			'settings.dns.domainStrategy.asis' => 'AsIs',
 			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
 			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS',
-			'settings.dns.directServers.label' => 'DNS für direkte Domains',
-			'settings.dns.hosts.label' => 'Eigene Hosts',
-			'settings.dns.hosts.invalid' => 'Eigene Hosts müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet',
+			'settings.dns.servers.label' => 'DNS für Datenverkehr über das VPN',
+			'settings.dns.directServers.label' => 'DNS für Datenverkehr am VPN vorbei',
+			'settings.dns.hosts.label' => 'Eigene DNS-Einträge',
+			'settings.dns.hosts.invalid' => 'Eigene DNS-Einträge müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - funktioniert nur mit der mihomo-Engine',

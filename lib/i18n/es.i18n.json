@@ -242,14 +242,14 @@
         "onDemand": "IpOnDemand"
       },
       "servers": {
-        "label": "DNS"
+        "label": "DNS para el tráfico a través de la VPN"
       },
       "directServers": {
-        "label": "DNS para dominios directos"
+        "label": "DNS para el tráfico que omite la VPN"
       },
       "hosts": {
-        "label": "Hosts personalizados",
-        "invalid": "Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP"
+        "label": "Registros DNS personalizados",
+        "invalid": "Los registros DNS personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP"
       },
       "serverPlaceholder": "1.1.1.1",
       "serverFormats": "Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://",
