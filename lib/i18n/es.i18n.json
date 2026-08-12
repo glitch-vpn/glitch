@@ -102,7 +102,16 @@
     "serverAlreadyInGroup": "«$name» no se puede recuperar: el mismo enlace está de nuevo en el grupo"
   },
   "subscription": {
-    "urlInvalid": "Esta no es una dirección de suscripción"
+    "urlInvalid": "Esta no es una dirección de suscripción",
+    "limit": "Límite: $value",
+    "limitReached": "Límite (alcanzado): $value",
+    "unlimited": "∞",
+    "expires": "Vence: $date",
+    "insecure": "Advertencia: este proveedor usa una conexión insegura (http)",
+    "paymentRequired": "Pago requerido — contacta con el proveedor",
+    "updateFailed": "No se pudo actualizar — se reintentará",
+    "updateRejected": "El proveedor rechazó la actualización",
+    "ended": "Esta suscripción ha finalizado"
   },
   "url": {
     "schemeUnsupported": "Solo se admiten direcciones http y https"

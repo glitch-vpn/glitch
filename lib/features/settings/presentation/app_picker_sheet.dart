@@ -445,15 +445,17 @@ class _AppRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: tokens.typography.labelSm.copyWith(color: colors.fg),
                   ),
-                  if (app.subtitle case final subtitle?)
+                  if (app.subtitle case final subtitle?) ...[
+                    SizedBox(height: tokens.metrics.spacing2xs),
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.plainXs.copyWith(
+                      style: tokens.typography.plainXxs.copyWith(
                         color: colors.mutedFg,
                       ),
                     ),
+                  ],
                 ],
               ),
             ),

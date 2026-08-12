@@ -4,10 +4,16 @@
 
 import 'package:flutter/material.dart';
 
+import '../../data/db/tables.dart';
+import '../../data/repositories/subscription_repository.dart';
+import '../format/units.dart';
 import '../theme/glitch_tokens.dart';
+import '../utils/timestamp_format.dart';
+import '../../i18n/translations.g.dart';
 import 'balancer_row.dart';
 import 'glitch/gradient_ring.dart';
 import 'glitch_options_menu.dart';
+import 'glitch_progress_bar.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'inline_name_field.dart';
@@ -47,6 +53,8 @@ class ProviderCard extends StatelessWidget {
     required this.onToggleExpanded,
     required this.onToggleLayout,
     this.kind = ProviderCardKind.manual,
+    this.subscription,
+    this.onOpenLink,
     this.updatedLabel,
     this.balancerLabel,
     this.balancerSelected = false,
@@ -82,6 +90,11 @@ class ProviderCard extends StatelessWidget {
   static const layoutToggleIconSize = 12.0;
   static const rowGap = 8.0;
 
+  /// The support and site links are a smaller round control than the refresh
+  /// and ping buttons — 32 with a 14 glyph, against their 40 with 18.
+  static const linkButtonSize = 32.0;
+  static const linkIconSize = 14.0;
+
   /// Flutter takes the border out of the content box where Figma draws it on
   /// the edge, so a grid cell is the design's row height plus both edges.
   static double gridRowHeight({required bool withMenu}) =>
@@ -95,6 +108,16 @@ class ProviderCard extends StatelessWidget {
   final VoidCallback onToggleLayout;
 
   final ProviderCardKind kind;
+
+  /// The last fetch's projection for a subscription group, or null before the
+  /// first fetch has landed. Ignored for a manual group. Never carries the
+  /// subscription URL — that stays behind the repository.
+  final SubscriptionWithProvider? subscription;
+
+  /// Hands a support or site address to the browser. The address is a plain
+  /// documentation-style link the app never dials itself, so opening it on an
+  /// explicit tap is not a first-party endpoint.
+  final void Function(String url)? onOpenLink;
 
   final String? updatedLabel;
 
@@ -134,6 +157,15 @@ class ProviderCard extends StatelessWidget {
       ProviderCardKind.subscription => tokens.metrics.spacingXs,
     };
 
+    // A manual group never carries a subscription row. The warning sits above
+    // the title and the traffic block below it, both between the two kinds'
+    // shared edges, so the seams take the gap and the card's edges keep the
+    // outer padding.
+    final status = kind == ProviderCardKind.subscription ? subscription : null;
+    final hasWarning = status?.insecure ?? false;
+    final hasStatus = status != null && _hasStatusBody(status);
+    final seam = tokens.metrics.spacingXs;
+
     // The border stays on the Material instead of moving into the surface's
     // decoration, which would inset the card's content by its width the way
     // `gridRowHeight` accounts for on a row.
@@ -152,6 +184,10 @@ class ProviderCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (hasWarning)
+              _InsecureWarning(
+                padding: EdgeInsets.fromLTRB(horizontal, vertical, horizontal, 0),
+              ),
             // The header carries the card's padding rather than sitting inside
             // it, so that collapsed — where the header is the whole card — the
             // card's own edges answer a hover and a tap.
@@ -169,11 +205,21 @@ class ProviderCard extends StatelessWidget {
               onRenameCancelled: onTitleRenameCancelled,
               padding: EdgeInsets.fromLTRB(
                 horizontal,
-                vertical,
+                hasWarning ? seam : vertical,
                 horizontal,
-                expanded ? 0 : vertical,
+                hasStatus ? seam : (expanded ? 0 : vertical),
               ),
             ),
+            if (hasStatus)
+              _SubscriptionStatus(
+                subscription: status,
+                padding: EdgeInsets.fromLTRB(
+                  horizontal,
+                  0,
+                  horizontal,
+                  expanded ? 0 : vertical,
+                ),
+              ),
             if (expanded)
               Padding(
                 padding: EdgeInsets.fromLTRB(
@@ -193,6 +239,9 @@ class ProviderCard extends StatelessWidget {
                               : null,
                       onMeasurePings: onMeasurePings,
                       measuring: measuring,
+                      siteUrl: status?.webPageUrl,
+                      supportUrl: status?.supportUrl,
+                      onOpenLink: onOpenLink,
                     ),
                     if (balancerLabel != null) ...[
                       SizedBox(height: tokens.metrics.spacingSm),
@@ -334,48 +383,85 @@ class _Actions extends StatelessWidget {
     required this.onRefresh,
     required this.onMeasurePings,
     required this.measuring,
+    required this.siteUrl,
+    required this.supportUrl,
+    required this.onOpenLink,
   });
 
   final VoidCallback? onRefresh;
   final VoidCallback? onMeasurePings;
   final bool measuring;
+  final String? siteUrl;
+  final String? supportUrl;
+  final void Function(String url)? onOpenLink;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final colors = tokens.colors;
     final scale = tokens.metrics.scale;
 
-    Widget button(IconData icon, VoidCallback? onPressed) => SizedBox(
-      width: ProviderCard.actionButtonSize * scale,
-      height: ProviderCard.actionButtonSize * scale,
+    Widget round(
+      double box,
+      double glyph,
+      IconData icon,
+      VoidCallback? onPressed,
+    ) => SizedBox(
+      width: box * scale,
+      height: box * scale,
       child: Material(
-        color: tokens.colors.surface2,
-        shape: CircleBorder(
-          side: BorderSide(color: tokens.colors.border, width: scale),
-        ),
+        color: colors.surface2,
+        shape: CircleBorder(side: BorderSide(color: colors.border, width: scale)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
           child: Icon(
             icon,
-            size: tokens.metrics.icon(ProviderCard.actionIconSize),
-            color: tokens.colors.fg,
+            size: tokens.metrics.icon(glyph),
+            color: colors.fg,
           ),
         ),
       ),
     );
 
+    Widget action(IconData icon, VoidCallback? onPressed) => round(
+      ProviderCard.actionButtonSize,
+      ProviderCard.actionIconSize,
+      icon,
+      onPressed,
+    );
+
+    Widget? link(String? url, IconData icon) =>
+        url == null || onOpenLink == null
+            ? null
+            : round(
+              ProviderCard.linkButtonSize,
+              ProviderCard.linkIconSize,
+              icon,
+              () => onOpenLink!(url),
+            );
+
+    final site = link(siteUrl, tokens.icons.account);
+    final support = link(supportUrl, tokens.icons.support);
+
     return Row(
       children: [
         if (onRefresh != null) ...[
-          button(tokens.icons.refresh, onRefresh),
+          action(tokens.icons.refresh, onRefresh),
           SizedBox(width: tokens.metrics.spacingSm),
         ],
         GradientRing(
           active: measuring,
           strokeWidth: GradientRing.designStroke * scale,
-          child: button(tokens.icons.measurePing, onMeasurePings),
+          child: action(tokens.icons.measurePing, onMeasurePings),
         ),
+        if (site != null || support != null) ...[
+          const Spacer(),
+          if (site != null) site,
+          if (site != null && support != null)
+            SizedBox(width: tokens.metrics.spacingSm),
+          if (support != null) support,
+        ],
       ],
     );
   }
@@ -404,7 +490,7 @@ class _ListHeader extends StatelessWidget {
           if (updatedLabel != null)
             Text(
               updatedLabel!,
-              style: tokens.typography.plainXs.copyWith(
+              style: tokens.typography.plainXxs.copyWith(
                 color: tokens.colors.mutedFg,
               ),
             ),
@@ -522,6 +608,143 @@ class _ServerList extends StatelessWidget {
             scale,
       ),
       itemBuilder: (context, index) => row(servers[index]),
+    );
+  }
+}
+
+/// Whether the subscription's status area draws anything below the title: a
+/// message for every non-`ok` state, and the traffic block when the last fetch
+/// carried usage the group does not hide.
+bool _hasStatusBody(SubscriptionWithProvider s) =>
+    s.state != SubscriptionState.ok || _hasTraffic(s);
+
+bool _hasTraffic(SubscriptionWithProvider s) =>
+    !s.hideTraffic &&
+    (s.trafficUp != null || s.trafficDown != null || s.trafficTotal != null);
+
+/// The second row of the subscription header: the traffic bar and its limit /
+/// expiry line while the last fetch stands, or a single danger line naming why
+/// it does not — payment owed, an update that failed or was refused, a plan
+/// that ended.
+class _SubscriptionStatus extends StatelessWidget {
+  const _SubscriptionStatus({required this.subscription, required this.padding});
+
+  final SubscriptionWithProvider subscription;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final labels = context.t.subscription;
+    final style = tokens.typography.plainXxs;
+
+    Widget message(String text) =>
+        Text(text, style: style.copyWith(color: colors.danger));
+
+    final body = switch (subscription.state) {
+      SubscriptionState.paymentRequired => message(labels.paymentRequired),
+      SubscriptionState.transient => message(labels.updateFailed),
+      SubscriptionState.rejected => message(labels.updateRejected),
+      SubscriptionState.ended => message(labels.ended),
+      SubscriptionState.ok => _traffic(tokens, labels, style),
+    };
+
+    return Padding(padding: padding, child: body);
+  }
+
+  Widget _traffic(
+    GlitchTokens tokens,
+    Translations$subscription$en labels,
+    TextStyle style,
+  ) {
+    final colors = tokens.colors;
+    final s = subscription;
+
+    final used = (s.trafficUp ?? 0) + (s.trafficDown ?? 0);
+    final total = s.trafficTotal;
+    final metered = total != null && total > 0;
+    final exhausted = metered && used >= total;
+
+    // A group with usage but no cap draws a full solid-green bar; a metered one
+    // fills to its usage and its gradient runs green through gold into danger.
+    final barValue = metered ? (used / total).clamp(0.0, 1.0) : 1.0;
+    final barColors =
+        metered
+            ? [colors.accentGreen, colors.accentYellow, colors.danger]
+            : [colors.accentGreen, colors.accentGreen];
+    final usage =
+        '${formatBytes(used)} / '
+        '${metered ? formatBytes(total) : labels.unlimited}';
+    final expires = s.expiresAt;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _TrafficBar(value: barValue, colors: barColors),
+        SizedBox(height: tokens.metrics.spacing2xs),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                exhausted
+                    ? labels.limitReached(value: usage)
+                    : labels.limit(value: usage),
+                overflow: TextOverflow.ellipsis,
+                style: style.copyWith(
+                  color: exhausted ? colors.danger : colors.mutedFg,
+                ),
+              ),
+            ),
+            if (expires != null) ...[
+              SizedBox(width: tokens.metrics.spacingSm),
+              Text(
+                labels.expires(date: formatDate(expires.toLocal())),
+                style: style.copyWith(color: colors.mutedFg),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The usage bar: the shared [GlitchProgressBar] track drawn in a usage-severity
+/// gradient instead of the brand one — green while there is headroom, through
+/// gold, into danger as the allowance runs out. An unmetered plan draws a full
+/// solid-green bar.
+class _TrafficBar extends StatelessWidget {
+  const _TrafficBar({required this.value, required this.colors});
+
+  final double value;
+  final List<Color> colors;
+
+  @override
+  Widget build(BuildContext context) =>
+      GlitchProgressBar(value: value, colors: colors);
+}
+
+/// The plain-http warning the design draws above the title in `accent-yellow`,
+/// legibility over identity, so it re-tints per theme.
+class _InsecureWarning extends StatelessWidget {
+  const _InsecureWarning({required this.padding});
+
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Padding(
+      padding: padding,
+      child: Text(
+        context.t.subscription.insecure,
+        style: tokens.typography.plainXxs.copyWith(
+          color: tokens.colors.accentYellow,
+        ),
+      ),
     );
   }
 }

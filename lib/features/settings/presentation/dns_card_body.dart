@@ -251,9 +251,9 @@ class _GroupHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         tokens.metrics.spacingXs,
-        SettingsGroup.headerPadV * tokens.metrics.scale,
+        tokens.metrics.spacing2xs,
         tokens.metrics.spacingSm,
-        SettingsGroup.headerPadV * tokens.metrics.scale,
+        tokens.metrics.spacing2xs,
       ),
       child: Row(
         children: [
@@ -429,11 +429,11 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
         SizedBox(height: tokens.metrics.spacingXs),
         Text(
           labels.serverFormats,
-          style: tokens.typography.plainXs.copyWith(color: colors.mutedFg),
+          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
         ),
         Text(
           labels.dotNote,
-          style: tokens.typography.plainXs.copyWith(color: colors.mutedFg),
+          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
         ),
       ],
     );
@@ -528,7 +528,7 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
           SizedBox(height: tokens.metrics.spacingXs),
           Text(
             labels.hosts.invalid,
-            style: tokens.typography.plainXs.copyWith(color: colors.danger),
+            style: tokens.typography.plainXxs.copyWith(color: colors.danger),
           ),
         ],
       ],
@@ -643,13 +643,13 @@ class _DomainStrategySetting extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
+          labels.engineNote,
+          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
+        ),
+        SizedBox(height: tokens.metrics.spacing2xs),
+        Text(
           labels.label,
           style: tokens.typography.header6.copyWith(color: colors.fg),
-        ),
-        SizedBox(height: tokens.metrics.spacingXs),
-        Text(
-          labels.engineNote,
-          style: tokens.typography.plainXs.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
         GlitchSelect<_DomainStrategy>(
@@ -668,10 +668,12 @@ class _DomainStrategySetting extends ConsumerWidget {
             );
           },
         ),
-        SizedBox(height: tokens.metrics.spacingXs),
+        SizedBox(height: tokens.metrics.spacing2xs),
         Text(
           labels.warning,
-          style: tokens.typography.plainXs.copyWith(color: colors.accentYellow),
+          style: tokens.typography.plainXxs.copyWith(
+            color: colors.accentYellow,
+          ),
         ),
       ],
     );
@@ -715,7 +717,7 @@ class _CheckboxRow extends StatelessWidget {
                 SizedBox(height: tokens.metrics.spacingXs),
                 Text(
                   description,
-                  style: tokens.typography.plainXs.copyWith(
+                  style: tokens.typography.plainXxs.copyWith(
                     color: colors.mutedFg,
                   ),
                 ),
@@ -846,13 +848,13 @@ class _ProviderDomainStrategy extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
+          labels.engineNote,
+          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
+        ),
+        SizedBox(height: tokens.metrics.spacing2xs),
+        Text(
           labels.label,
           style: tokens.typography.header6.copyWith(color: colors.mutedFg),
-        ),
-        SizedBox(height: tokens.metrics.spacingXs),
-        Text(
-          labels.engineNote,
-          style: tokens.typography.plainXs.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
         _ReadOnlyField(
@@ -880,10 +882,12 @@ class _ProviderDomainStrategy extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: tokens.metrics.spacingXs),
+        SizedBox(height: tokens.metrics.spacing2xs),
         Text(
           labels.warning,
-          style: tokens.typography.plainXs.copyWith(color: colors.accentYellow),
+          style: tokens.typography.plainXxs.copyWith(
+            color: colors.accentYellow,
+          ),
         ),
       ],
     );

@@ -101,7 +101,16 @@
     "serverAlreadyInGroup": "「$name」无法恢复，相同的链接已再次存在于该分组中"
   },
   "subscription": {
-    "urlInvalid": "这不是订阅地址"
+    "urlInvalid": "这不是订阅地址",
+    "limit": "限额：$value",
+    "limitReached": "限额（已用尽）：$value",
+    "unlimited": "∞",
+    "expires": "到期：$date",
+    "insecure": "警告：此提供商使用不安全的连接 (http)",
+    "paymentRequired": "需要付款 — 请联系提供商",
+    "updateFailed": "更新失败 — 将重试",
+    "updateRejected": "提供商拒绝了此次更新",
+    "ended": "此订阅已结束"
   },
   "url": {
     "schemeUnsupported": "仅支持 http 和 https 地址"

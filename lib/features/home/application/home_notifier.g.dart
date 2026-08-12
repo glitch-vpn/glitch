@@ -351,30 +351,24 @@ final class ConnectionPhaseProvider
 
 String _$connectionPhaseHash() => r'712b3e440bd8e9376a5017a8487b2248040e36c1';
 
-/// A running count of the geo preparations that failed this session, bumped
-/// each time a connect could not build its geo files. The shell toasts on every
-/// increment; the connect succeeds without them regardless, so this is the only
-/// trace the failure leaves, and it rides its own signal because the connect
-/// reporter speaks on failure alone. The warning reads the same whatever the
-/// cause, so the count is all the UI needs.
+/// A geo-preparation failure rides its own signal, not the connect result: the
+/// connect reporter speaks on failure alone, and a session without its geo files
+/// still connects. The warning reads the same whatever the cause, so the shell
+/// toasts on each increment and the count carries no more than the fact.
 
 @ProviderFor(GeoPrepWarning)
 final geoPrepWarningProvider = GeoPrepWarningProvider._();
 
-/// A running count of the geo preparations that failed this session, bumped
-/// each time a connect could not build its geo files. The shell toasts on every
-/// increment; the connect succeeds without them regardless, so this is the only
-/// trace the failure leaves, and it rides its own signal because the connect
-/// reporter speaks on failure alone. The warning reads the same whatever the
-/// cause, so the count is all the UI needs.
+/// A geo-preparation failure rides its own signal, not the connect result: the
+/// connect reporter speaks on failure alone, and a session without its geo files
+/// still connects. The warning reads the same whatever the cause, so the shell
+/// toasts on each increment and the count carries no more than the fact.
 final class GeoPrepWarningProvider
     extends $NotifierProvider<GeoPrepWarning, int> {
-  /// A running count of the geo preparations that failed this session, bumped
-  /// each time a connect could not build its geo files. The shell toasts on every
-  /// increment; the connect succeeds without them regardless, so this is the only
-  /// trace the failure leaves, and it rides its own signal because the connect
-  /// reporter speaks on failure alone. The warning reads the same whatever the
-  /// cause, so the count is all the UI needs.
+  /// A geo-preparation failure rides its own signal, not the connect result: the
+  /// connect reporter speaks on failure alone, and a session without its geo files
+  /// still connects. The warning reads the same whatever the cause, so the shell
+  /// toasts on each increment and the count carries no more than the fact.
   GeoPrepWarningProvider._()
     : super(
         from: null,
@@ -404,12 +398,10 @@ final class GeoPrepWarningProvider
 
 String _$geoPrepWarningHash() => r'ba60801940805049ed4ddc66da79ad614a1cefd5';
 
-/// A running count of the geo preparations that failed this session, bumped
-/// each time a connect could not build its geo files. The shell toasts on every
-/// increment; the connect succeeds without them regardless, so this is the only
-/// trace the failure leaves, and it rides its own signal because the connect
-/// reporter speaks on failure alone. The warning reads the same whatever the
-/// cause, so the count is all the UI needs.
+/// A geo-preparation failure rides its own signal, not the connect result: the
+/// connect reporter speaks on failure alone, and a session without its geo files
+/// still connects. The warning reads the same whatever the cause, so the shell
+/// toasts on each increment and the count carries no more than the fact.
 
 abstract class _$GeoPrepWarning extends $Notifier<int> {
   int build();

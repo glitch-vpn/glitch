@@ -209,6 +209,15 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 
 	// Translations
 	@override String get urlInvalid => 'Это не адрес подписки';
+	@override String limit({required Object value}) => 'Лимит: ${value}';
+	@override String limitReached({required Object value}) => 'Лимит (исчерпан): ${value}';
+	@override String get unlimited => '∞';
+	@override String expires({required Object date}) => 'Истекает: ${date}';
+	@override String get insecure => 'Внимание: этот провайдер использует небезопасное соединение (http)';
+	@override String get paymentRequired => 'Требуется оплата — свяжитесь с провайдером';
+	@override String get updateFailed => 'Не удалось обновить — повторим попытку';
+	@override String get updateRejected => 'Провайдер отклонил обновление';
+	@override String get ended => 'Срок действия подписки истёк';
 }
 
 // Path: url
@@ -730,6 +739,15 @@ extension on TranslationsRu {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе',
 			'subscription.urlInvalid' => 'Это не адрес подписки',
+			'subscription.limit' => ({required Object value}) => 'Лимит: ${value}',
+			'subscription.limitReached' => ({required Object value}) => 'Лимит (исчерпан): ${value}',
+			'subscription.unlimited' => '∞',
+			'subscription.expires' => ({required Object date}) => 'Истекает: ${date}',
+			'subscription.insecure' => 'Внимание: этот провайдер использует небезопасное соединение (http)',
+			'subscription.paymentRequired' => 'Требуется оплата — свяжитесь с провайдером',
+			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',
+			'subscription.updateRejected' => 'Провайдер отклонил обновление',
+			'subscription.ended' => 'Срок действия подписки истёк',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
 			'geo.prepFailed' => 'Не удалось подготовить гео-базы — проверьте настройки',

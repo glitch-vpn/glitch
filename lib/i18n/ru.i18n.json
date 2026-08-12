@@ -104,7 +104,16 @@
     "serverAlreadyInGroup": "«$name» нельзя вернуть — эта ссылка снова есть в группе"
   },
   "subscription": {
-    "urlInvalid": "Это не адрес подписки"
+    "urlInvalid": "Это не адрес подписки",
+    "limit": "Лимит: $value",
+    "limitReached": "Лимит (исчерпан): $value",
+    "unlimited": "∞",
+    "expires": "Истекает: $date",
+    "insecure": "Внимание: этот провайдер использует небезопасное соединение (http)",
+    "paymentRequired": "Требуется оплата — свяжитесь с провайдером",
+    "updateFailed": "Не удалось обновить — повторим попытку",
+    "updateRejected": "Провайдер отклонил обновление",
+    "ended": "Срок действия подписки истёк"
   },
   "url": {
     "schemeUnsupported": "Поддерживаются только адреса http и https"

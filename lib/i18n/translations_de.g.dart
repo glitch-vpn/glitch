@@ -209,6 +209,15 @@ class _Translations$subscription$de extends Translations$subscription$en {
 
 	// Translations
 	@override String get urlInvalid => 'Das ist keine Abo-Adresse';
+	@override String limit({required Object value}) => 'Limit: ${value}';
+	@override String limitReached({required Object value}) => 'Limit (erreicht): ${value}';
+	@override String get unlimited => '∞';
+	@override String expires({required Object date}) => 'Läuft ab: ${date}';
+	@override String get insecure => 'Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)';
+	@override String get paymentRequired => 'Zahlung erforderlich — Anbieter kontaktieren';
+	@override String get updateFailed => 'Aktualisierung fehlgeschlagen — wird wiederholt';
+	@override String get updateRejected => 'Der Anbieter hat die Aktualisierung abgelehnt';
+	@override String get ended => 'Dieses Abo ist beendet';
 }
 
 // Path: url
@@ -728,6 +737,15 @@ extension on TranslationsDe {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe',
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
+			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
+			'subscription.limitReached' => ({required Object value}) => 'Limit (erreicht): ${value}',
+			'subscription.unlimited' => '∞',
+			'subscription.expires' => ({required Object date}) => 'Läuft ab: ${date}',
+			'subscription.insecure' => 'Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)',
+			'subscription.paymentRequired' => 'Zahlung erforderlich — Anbieter kontaktieren',
+			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen — wird wiederholt',
+			'subscription.updateRejected' => 'Der Anbieter hat die Aktualisierung abgelehnt',
+			'subscription.ended' => 'Dieses Abo ist beendet',
 			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
 			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',
 			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden — überprüfe deine Einstellungen',

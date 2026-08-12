@@ -141,6 +141,14 @@ GeoPipeline geoPipeline(Ref ref) => GeoPipeline(
 Stream<List<ProviderWithServers>> configGroups(Ref ref) =>
     ref.watch(configRepositoryProvider).watchProviders();
 
+/// The subscription state keyed by provider, so a card can look up its own
+/// without the address that authorises the fetch: the projection carries none.
+@riverpod
+Stream<Map<int, SubscriptionWithProvider>> subscriptions(Ref ref) =>
+    ref.watch(subscriptionRepositoryProvider).watchAll().map(
+      (rows) => {for (final row in rows) row.providerId: row},
+    );
+
 @Riverpod(keepAlive: true)
 Stream<AppPreferences> preferences(Ref ref) =>
     ref.watch(settingsRepositoryProvider).watch();

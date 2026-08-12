@@ -44,10 +44,6 @@ class GeoSettingsSection extends ConsumerWidget {
   /// `spacing-xs` (8) and `spacing-sm` (12).
   static const gap = 10.0;
 
-  /// The updated / size footer reads in Tektur Regular at 10, a size the type
-  /// ramp has no token for.
-  static const footerFontSize = 10.0;
-
   GeoSettingsController _controller(WidgetRef ref) => ref.read(
     geoSettingsControllerProvider(
       groupId: groupId,
@@ -272,11 +268,9 @@ class _FooterMeta extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
 
     final (leading, trailing) = _lines(context.t);
-    final style = tokens.typography.labelXs.copyWith(
-      fontSize: GeoSettingsSection.footerFontSize * scale,
+    final style = tokens.typography.plainXxs.copyWith(
       color: danger ? colors.danger : colors.mutedFg,
     );
 

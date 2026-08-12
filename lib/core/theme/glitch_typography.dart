@@ -31,6 +31,7 @@ class GlitchTypography {
   TextStyle get plain => _prose(16, 24);
   TextStyle get plainSmall => _prose(14, 18);
   TextStyle get plainXs => _prose(12, null);
+  TextStyle get plainXxs => _prose(10, null);
   TextStyle get tooltip => _prose(12, 16);
 
   TextStyle get codeBig => _mono(20, 22, 0.07);
@@ -43,6 +44,7 @@ class GlitchTypography {
   /// the header weight, which `header6` cannot stand in for.
   TextStyle get labelSm => _tekturStyle(14, FontWeight.w400);
   TextStyle get labelXs => _tekturStyle(12, FontWeight.w400);
+
   TextStyle get pingValue => labelXs.copyWith(
     height: 1,
     leadingDistribution: TextLeadingDistribution.even,

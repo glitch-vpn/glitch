@@ -49,6 +49,7 @@ class AppIcons {
   IconData get vpnLock => GlitchIcons.vpnLock;
   IconData get globe => GlitchIcons.public;
   IconData get account => GlitchIcons.accountCircle;
+  IconData get support => GlitchIcons.helpCenter;
   IconData get measurePing => GlitchIcons.earthquake;
 
   IconData get layoutGrid => GlitchIcons.gridView;
@@ -95,6 +96,7 @@ class AppIcons {
     vpnLock,
     globe,
     account,
+    support,
     measurePing,
     layoutGrid,
     layoutRows,

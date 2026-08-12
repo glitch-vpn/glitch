@@ -132,6 +132,7 @@ class _SettingsList extends StatelessWidget {
               title: labels.disableUdp.title,
               subtitle: labels.disableUdp.warning,
               subtitleColor: tokens.colors.danger,
+              subtitleGap: tokens.metrics.spacing2xs,
               value: preferences.disableUdp,
               write: (repo) => repo.setDisableUdp(!preferences.disableUdp),
             ),
@@ -270,6 +271,7 @@ class _SettingRow extends StatelessWidget {
     required this.trailing,
     this.subtitle,
     this.subtitleColor,
+    this.subtitleGap,
   });
 
   final IconData icon;
@@ -277,6 +279,9 @@ class _SettingRow extends StatelessWidget {
   final Widget trailing;
   final String? subtitle;
   final Color? subtitleColor;
+
+  /// Already-scaled gap between title and subtitle; null keeps `spacing-xs`.
+  final double? subtitleGap;
 
   @override
   Widget build(BuildContext context) {
@@ -307,10 +312,10 @@ class _SettingRow extends StatelessWidget {
                       ),
                     ),
                     if (subtitle case final subtitle?) ...[
-                      SizedBox(height: tokens.metrics.spacingXs),
+                      SizedBox(height: subtitleGap ?? tokens.metrics.spacingXs),
                       Text(
                         subtitle,
-                        style: tokens.typography.plainXs.copyWith(
+                        style: tokens.typography.plainXxs.copyWith(
                           color: subtitleColor ?? colors.mutedFg,
                         ),
                       ),
@@ -336,6 +341,7 @@ class _ToggleCard extends ConsumerWidget {
     required this.write,
     this.subtitle,
     this.subtitleColor,
+    this.subtitleGap,
   });
 
   final IconData icon;
@@ -345,6 +351,7 @@ class _ToggleCard extends ConsumerWidget {
   write;
   final String? subtitle;
   final Color? subtitleColor;
+  final double? subtitleGap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -358,6 +365,7 @@ class _ToggleCard extends ConsumerWidget {
         title: title,
         subtitle: subtitle,
         subtitleColor: subtitleColor,
+        subtitleGap: subtitleGap,
         trailing: GlitchToggle(value: value),
       ),
     );
@@ -794,7 +802,7 @@ class _LanguageHeader extends StatelessWidget {
                         color: colors.fg,
                       ),
                     ),
-                    SizedBox(height: tokens.metrics.spacingXs),
+                    SizedBox(height: tokens.metrics.spacing2xs),
                     Text(
                       endonym,
                       style: tokens.typography.plainXs.copyWith(

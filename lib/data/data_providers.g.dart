@@ -816,6 +816,55 @@ final class ConfigGroupsProvider
 
 String _$configGroupsHash() => r'd13a58d53db798be501bb3985e0b365348cbcb95';
 
+/// The subscription state keyed by provider, so a card can look up its own
+/// without the address that authorises the fetch: the projection carries none.
+
+@ProviderFor(subscriptions)
+final subscriptionsProvider = SubscriptionsProvider._();
+
+/// The subscription state keyed by provider, so a card can look up its own
+/// without the address that authorises the fetch: the projection carries none.
+
+final class SubscriptionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<int, SubscriptionWithProvider>>,
+          Map<int, SubscriptionWithProvider>,
+          Stream<Map<int, SubscriptionWithProvider>>
+        >
+    with
+        $FutureModifier<Map<int, SubscriptionWithProvider>>,
+        $StreamProvider<Map<int, SubscriptionWithProvider>> {
+  /// The subscription state keyed by provider, so a card can look up its own
+  /// without the address that authorises the fetch: the projection carries none.
+  SubscriptionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'subscriptionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$subscriptionsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<int, SubscriptionWithProvider>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<int, SubscriptionWithProvider>> create(Ref ref) {
+    return subscriptions(ref);
+  }
+}
+
+String _$subscriptionsHash() => r'150656e80718f06766fa150af0ddef0a988c97e2';
+
 @ProviderFor(preferences)
 final preferencesProvider = PreferencesProvider._();
 

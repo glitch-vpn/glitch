@@ -102,7 +102,16 @@
     "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe"
   },
   "subscription": {
-    "urlInvalid": "Das ist keine Abo-Adresse"
+    "urlInvalid": "Das ist keine Abo-Adresse",
+    "limit": "Limit: $value",
+    "limitReached": "Limit (erreicht): $value",
+    "unlimited": "∞",
+    "expires": "Läuft ab: $date",
+    "insecure": "Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)",
+    "paymentRequired": "Zahlung erforderlich — Anbieter kontaktieren",
+    "updateFailed": "Aktualisierung fehlgeschlagen — wird wiederholt",
+    "updateRejected": "Der Anbieter hat die Aktualisierung abgelehnt",
+    "ended": "Dieses Abo ist beendet"
   },
   "url": {
     "schemeUnsupported": "Nur http- und https-Adressen werden unterstützt"

@@ -23,6 +23,8 @@ import '../../../core/ui/no_servers_card.dart';
 import '../../../core/ui/provider_card.dart';
 import '../../../core/ui/retry_card.dart';
 import '../../../core/ui/server_row.dart';
+import '../../../core/utils/open_url.dart';
+import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -30,6 +32,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/store_failure.dart';
+import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
@@ -409,6 +412,11 @@ class _GroupsState extends ConsumerState<_Groups> {
     final home = ref.watch(homeControllerProvider);
     final controller = ref.read(homeControllerProvider.notifier);
     final tokens = context.tokens;
+    // The projection is keyed by provider and carries no address, so a card
+    // reads only what it draws — usage, expiry, state, the openable links.
+    final subscriptions =
+        ref.watch(subscriptionsProvider).value ??
+        const <int, SubscriptionWithProvider>{};
 
     final populated = groups.where((g) => g.servers.isNotEmpty).toList();
     if (populated.isEmpty) {
@@ -435,6 +443,12 @@ class _GroupsState extends ConsumerState<_Groups> {
               ProviderKind.manual => ProviderCardKind.manual,
               ProviderKind.subscription => ProviderCardKind.subscription,
             },
+            subscription: subscriptions[group.provider.id],
+            updatedLabel: _updatedLabel(
+              context,
+              subscriptions[group.provider.id],
+            ),
+            onOpenLink: openExternalUrl,
             onToggleExpanded:
                 () => controller.toggleExpanded(group.provider.id),
             onToggleLayout: () => controller.toggleLayout(group.provider.id),
@@ -511,6 +525,18 @@ class _GroupsState extends ConsumerState<_Groups> {
       ],
     );
   }
+}
+
+/// The server-list toolbar's "updated" line, from the last successful fetch of
+/// a subscription group. Null for a manual group and before a first fetch.
+String? _updatedLabel(
+  BuildContext context,
+  SubscriptionWithProvider? subscription,
+) {
+  final at = subscription?.lastSuccessAt;
+  return at == null
+      ? null
+      : context.t.home.updated(date: formatDate(at.toLocal()));
 }
 
 List<GlitchMenuItem> _serverMenu(

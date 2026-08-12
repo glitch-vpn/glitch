@@ -21,6 +21,7 @@ import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
@@ -46,6 +47,9 @@ List<Override> _overrides(List<SavedServer> servers, FakeVpnService vpn) => [
     (ref) => Stream.value([
       ProviderWithServers(provider: manualProvider, servers: servers),
     ]),
+  ),
+  subscriptionsProvider.overrideWith(
+    (ref) => Stream.value(const <int, SubscriptionWithProvider>{}),
   ),
 ];
 
@@ -122,6 +126,9 @@ Future<void> _pumpLiveHome(
         (ref) => Stream.value([
           ProviderWithServers(provider: provider, servers: servers),
         ]),
+      ),
+      subscriptionsProvider.overrideWith(
+        (ref) => Stream.value(const <int, SubscriptionWithProvider>{}),
       ),
     ],
     size: _tallCompact,

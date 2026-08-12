@@ -102,7 +102,16 @@
     "serverAlreadyInGroup": "\"$name\" cannot be brought back — the same link is in the group again"
   },
   "subscription": {
-    "urlInvalid": "This is not a subscription address"
+    "urlInvalid": "This is not a subscription address",
+    "limit": "Limit: $value",
+    "limitReached": "Limit (reached): $value",
+    "unlimited": "∞",
+    "expires": "Expires: $date",
+    "insecure": "Warning: this provider uses an insecure (http) connection",
+    "paymentRequired": "Payment required — contact the provider",
+    "updateFailed": "Couldn't update — it will retry",
+    "updateRejected": "The provider rejected the update",
+    "ended": "This subscription has ended"
   },
   "url": {
     "schemeUnsupported": "Only http and https addresses are supported"

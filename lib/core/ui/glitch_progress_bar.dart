@@ -7,17 +7,23 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_tokens.dart';
 
-/// A thin progress bar in the brand's chromatic gradient — brand green through
-/// gold to pink, revealed left to right as it fills. A null [value] runs an
-/// indeterminate sweep for work whose size is unknown (a download with no
-/// declared length, or the parse that follows one). The fill is brand, not
-/// accent: a download is passive identity, not an interactive response, so it
-/// stays theme-invariant across the light palettes.
+/// A thin progress bar. The fill defaults to the brand's chromatic gradient —
+/// brand green through gold to pink, revealed left to right as it fills: a
+/// download is passive identity, not an interactive response, so it stays
+/// theme-invariant across the light palettes. A caller may supply its own
+/// [colors] instead, as the subscription traffic bar does with its
+/// usage-severity accent gradient. A null [value] runs an indeterminate sweep
+/// for work whose size is unknown (a download with no declared length, or the
+/// parse that follows one).
 class GlitchProgressBar extends StatefulWidget {
-  const GlitchProgressBar({this.value, super.key});
+  const GlitchProgressBar({this.value, this.colors, super.key});
 
   /// The fraction filled, `0`–`1`. Null draws the indeterminate sweep.
   final double? value;
+
+  /// The gradient stops the fill is drawn in, left to right. Null falls back to
+  /// the brand gradient. A [LinearGradient] needs at least two colours.
+  final List<Color>? colors;
 
   static const barHeight = 4.0;
 
@@ -77,11 +83,13 @@ class _GlitchProgressBarState extends State<GlitchProgressBar>
     final scale = tokens.metrics.scale;
 
     final gradient = LinearGradient(
-      colors: [
-        GlitchColors.brandGreen,
-        GlitchColors.brandGold,
-        GlitchColors.brandPink,
-      ],
+      colors:
+          widget.colors ??
+          const [
+            GlitchColors.brandGreen,
+            GlitchColors.brandGold,
+            GlitchColors.brandPink,
+          ],
     );
 
     final Widget fill;

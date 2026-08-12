@@ -209,6 +209,15 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 
 	// Translations
 	@override String get urlInvalid => '这不是订阅地址';
+	@override String limit({required Object value}) => '限额：${value}';
+	@override String limitReached({required Object value}) => '限额（已用尽）：${value}';
+	@override String get unlimited => '∞';
+	@override String expires({required Object date}) => '到期：${date}';
+	@override String get insecure => '警告：此提供商使用不安全的连接 (http)';
+	@override String get paymentRequired => '需要付款 — 请联系提供商';
+	@override String get updateFailed => '更新失败 — 将重试';
+	@override String get updateRejected => '提供商拒绝了此次更新';
+	@override String get ended => '此订阅已结束';
 }
 
 // Path: url
@@ -727,6 +736,15 @@ extension on TranslationsZh {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中',
 			'subscription.urlInvalid' => '这不是订阅地址',
+			'subscription.limit' => ({required Object value}) => '限额：${value}',
+			'subscription.limitReached' => ({required Object value}) => '限额（已用尽）：${value}',
+			'subscription.unlimited' => '∞',
+			'subscription.expires' => ({required Object date}) => '到期：${date}',
+			'subscription.insecure' => '警告：此提供商使用不安全的连接 (http)',
+			'subscription.paymentRequired' => '需要付款 — 请联系提供商',
+			'subscription.updateFailed' => '更新失败 — 将重试',
+			'subscription.updateRejected' => '提供商拒绝了此次更新',
+			'subscription.ended' => '此订阅已结束',
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',
 			'geo.prepFailed' => '无法准备 geo 数据库 — 请检查设置',

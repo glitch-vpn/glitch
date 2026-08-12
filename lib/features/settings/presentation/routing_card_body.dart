@@ -332,13 +332,13 @@ class _OverrideRow extends ConsumerWidget {
                 SizedBox(height: tokens.metrics.spacingXs),
                 Text(
                   labels.description,
-                  style: tokens.typography.plainXs.copyWith(
+                  style: tokens.typography.plainXxs.copyWith(
                     color: colors.mutedFg,
                   ),
                 ),
                 Text(
                   labels.exception,
-                  style: tokens.typography.plainXs.copyWith(
+                  style: tokens.typography.plainXxs.copyWith(
                     color: colors.accentYellow,
                   ),
                 ),
@@ -375,7 +375,7 @@ class _TitleBlock extends StatelessWidget {
         SizedBox(height: tokens.metrics.spacingXs),
         Text(
           description,
-          style: tokens.typography.plainXs.copyWith(color: colors.mutedFg),
+          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
         ),
       ],
     );
@@ -485,9 +485,9 @@ class _GroupHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         tokens.metrics.spacingXs,
-        SettingsGroup.headerPadV * tokens.metrics.scale,
+        tokens.metrics.spacing2xs,
         tokens.metrics.spacingSm,
-        SettingsGroup.headerPadV * tokens.metrics.scale,
+        tokens.metrics.spacing2xs,
       ),
       child: Row(
         children: [
@@ -1097,7 +1097,9 @@ class _RuleRow extends StatelessWidget {
               SizedBox(height: tokens.metrics.spacingXs),
               Text(
                 reason,
-                style: tokens.typography.plainXs.copyWith(color: colors.danger),
+                style: tokens.typography.plainXxs.copyWith(
+                  color: colors.danger,
+                ),
               ),
             ],
           ],
@@ -1372,7 +1374,9 @@ class _RuleEditRow extends ConsumerWidget {
               SizedBox(height: tokens.metrics.spacingXs),
               Text(
                 labels.editInvalid,
-                style: tokens.typography.plainXs.copyWith(color: colors.danger),
+                style: tokens.typography.plainXxs.copyWith(
+                  color: colors.danger,
+                ),
               ),
             ],
           ],
@@ -1651,7 +1655,9 @@ class _ApplyNote extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
       child: Text(
         note,
-        style: tokens.typography.plainXs.copyWith(color: tokens.colors.mutedFg),
+        style: tokens.typography.plainXxs.copyWith(
+          color: tokens.colors.mutedFg,
+        ),
       ),
     );
   }

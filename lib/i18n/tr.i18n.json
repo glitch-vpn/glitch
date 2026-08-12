@@ -101,7 +101,16 @@
     "serverAlreadyInGroup": "\"$name\" geri getirilemiyor — aynı bağlantı grupta yeniden var"
   },
   "subscription": {
-    "urlInvalid": "Bu bir abonelik adresi değil"
+    "urlInvalid": "Bu bir abonelik adresi değil",
+    "limit": "Sınır: $value",
+    "limitReached": "Sınır (doldu): $value",
+    "unlimited": "∞",
+    "expires": "Bitiş: $date",
+    "insecure": "Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor",
+    "paymentRequired": "Ödeme gerekli — sağlayıcıyla iletişime geçin",
+    "updateFailed": "Güncellenemedi — yeniden denenecek",
+    "updateRejected": "Sağlayıcı güncellemeyi reddetti",
+    "ended": "Bu abonelik sona erdi"
   },
   "url": {
     "schemeUnsupported": "Yalnızca http ve https adresleri desteklenir"

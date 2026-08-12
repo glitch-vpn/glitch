@@ -13,6 +13,7 @@ import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -47,6 +48,9 @@ Future<FakeVpnService> _pumpShell(
             servers: [savedServer(1, 'A')],
           ),
         ]),
+      ),
+      subscriptionsProvider.overrideWith(
+        (ref) => Stream.value(const <int, SubscriptionWithProvider>{}),
       ),
     ],
     settle: false,

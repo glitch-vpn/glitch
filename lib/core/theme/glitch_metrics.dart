@@ -12,6 +12,7 @@ class GlitchMetrics {
 
   final double scale;
 
+  double get spacing2xs => 4 * scale;
   double get spacingXs => 8 * scale;
   double get spacingSm => 12 * scale;
   double get spacingMd => 16 * scale;

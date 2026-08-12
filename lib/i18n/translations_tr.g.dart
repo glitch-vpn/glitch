@@ -209,6 +209,15 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 
 	// Translations
 	@override String get urlInvalid => 'Bu bir abonelik adresi değil';
+	@override String limit({required Object value}) => 'Sınır: ${value}';
+	@override String limitReached({required Object value}) => 'Sınır (doldu): ${value}';
+	@override String get unlimited => '∞';
+	@override String expires({required Object date}) => 'Bitiş: ${date}';
+	@override String get insecure => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor';
+	@override String get paymentRequired => 'Ödeme gerekli — sağlayıcıyla iletişime geçin';
+	@override String get updateFailed => 'Güncellenemedi — yeniden denenecek';
+	@override String get updateRejected => 'Sağlayıcı güncellemeyi reddetti';
+	@override String get ended => 'Bu abonelik sona erdi';
 }
 
 // Path: url
@@ -727,6 +736,15 @@ extension on TranslationsTr {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var',
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
+			'subscription.limit' => ({required Object value}) => 'Sınır: ${value}',
+			'subscription.limitReached' => ({required Object value}) => 'Sınır (doldu): ${value}',
+			'subscription.unlimited' => '∞',
+			'subscription.expires' => ({required Object date}) => 'Bitiş: ${date}',
+			'subscription.insecure' => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor',
+			'subscription.paymentRequired' => 'Ödeme gerekli — sağlayıcıyla iletişime geçin',
+			'subscription.updateFailed' => 'Güncellenemedi — yeniden denenecek',
+			'subscription.updateRejected' => 'Sağlayıcı güncellemeyi reddetti',
+			'subscription.ended' => 'Bu abonelik sona erdi',
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
 			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı — ayarlarınızı kontrol edin',

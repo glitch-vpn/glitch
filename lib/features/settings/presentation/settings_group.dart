@@ -26,8 +26,6 @@ class MutedLabel extends StatelessWidget {
 class SettingsGroup {
   const SettingsGroup._();
 
-  static const headerPadV = 4.0;
-
   /// The design dims a read-only provider body to 80% against its full-opacity
   /// header. No token names it — it is a per-component treatment.
   static const bodyOpacity = 0.8;

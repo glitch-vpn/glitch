@@ -6,9 +6,15 @@
 /// conversion — the caller passes an already-local [DateTime] (a UTC instant
 /// goes through `toLocal()` first), which keeps this pure and a golden that
 /// seeds a local value independent of the machine's zone.
-String formatTimestamp(DateTime value) {
-  String pad(int component) => component.toString().padLeft(2, '0');
+String formatTimestamp(DateTime value) => '${formatDate(value)} '
+    '${_pad(value.hour)}:${_pad(value.minute)}';
+
+/// Formats [value] as `dd.MM.yyyy`, for the dates the design draws without a
+/// time — a subscription's expiry and its last update. Same purity contract as
+/// [formatTimestamp]: the caller has already converted to local time.
+String formatDate(DateTime value) {
   final year = value.year.toString().padLeft(4, '0');
-  return '${pad(value.day)}.${pad(value.month)}.$year '
-      '${pad(value.hour)}:${pad(value.minute)}';
+  return '${_pad(value.day)}.${_pad(value.month)}.$year';
 }
+
+String _pad(int component) => component.toString().padLeft(2, '0');

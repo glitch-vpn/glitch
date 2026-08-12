@@ -209,6 +209,15 @@ class _Translations$subscription$es extends Translations$subscription$en {
 
 	// Translations
 	@override String get urlInvalid => 'Esta no es una dirección de suscripción';
+	@override String limit({required Object value}) => 'Límite: ${value}';
+	@override String limitReached({required Object value}) => 'Límite (alcanzado): ${value}';
+	@override String get unlimited => '∞';
+	@override String expires({required Object date}) => 'Vence: ${date}';
+	@override String get insecure => 'Advertencia: este proveedor usa una conexión insegura (http)';
+	@override String get paymentRequired => 'Pago requerido — contacta con el proveedor';
+	@override String get updateFailed => 'No se pudo actualizar — se reintentará';
+	@override String get updateRejected => 'El proveedor rechazó la actualización';
+	@override String get ended => 'Esta suscripción ha finalizado';
 }
 
 // Path: url
@@ -728,6 +737,15 @@ extension on TranslationsEs {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» no se puede recuperar: el mismo enlace está de nuevo en el grupo',
 			'subscription.urlInvalid' => 'Esta no es una dirección de suscripción',
+			'subscription.limit' => ({required Object value}) => 'Límite: ${value}',
+			'subscription.limitReached' => ({required Object value}) => 'Límite (alcanzado): ${value}',
+			'subscription.unlimited' => '∞',
+			'subscription.expires' => ({required Object date}) => 'Vence: ${date}',
+			'subscription.insecure' => 'Advertencia: este proveedor usa una conexión insegura (http)',
+			'subscription.paymentRequired' => 'Pago requerido — contacta con el proveedor',
+			'subscription.updateFailed' => 'No se pudo actualizar — se reintentará',
+			'subscription.updateRejected' => 'El proveedor rechazó la actualización',
+			'subscription.ended' => 'Esta suscripción ha finalizado',
 			'url.schemeUnsupported' => 'Solo se admiten direcciones http y https',
 			'geo.sourceMissing' => 'Esta base de datos geo ya no existe',
 			'geo.prepFailed' => 'No se pudieron preparar las bases de datos geo — revisa tus ajustes',

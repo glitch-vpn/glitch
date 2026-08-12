@@ -335,6 +335,33 @@ class Translations$subscription$en {
 
 	/// en: 'This is not a subscription address'
 	String get urlInvalid => 'This is not a subscription address';
+
+	/// en: 'Limit: $value'
+	String limit({required Object value}) => 'Limit: ${value}';
+
+	/// en: 'Limit (reached): $value'
+	String limitReached({required Object value}) => 'Limit (reached): ${value}';
+
+	/// en: '∞'
+	String get unlimited => '∞';
+
+	/// en: 'Expires: $date'
+	String expires({required Object date}) => 'Expires: ${date}';
+
+	/// en: 'Warning: this provider uses an insecure (http) connection'
+	String get insecure => 'Warning: this provider uses an insecure (http) connection';
+
+	/// en: 'Payment required — contact the provider'
+	String get paymentRequired => 'Payment required — contact the provider';
+
+	/// en: 'Couldn't update — it will retry'
+	String get updateFailed => 'Couldn\'t update — it will retry';
+
+	/// en: 'The provider rejected the update'
+	String get updateRejected => 'The provider rejected the update';
+
+	/// en: 'This subscription has ended'
+	String get ended => 'This subscription has ended';
 }
 
 // Path: url
@@ -1104,6 +1131,15 @@ extension on Translations {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back — its group is gone',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again',
 			'subscription.urlInvalid' => 'This is not a subscription address',
+			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
+			'subscription.limitReached' => ({required Object value}) => 'Limit (reached): ${value}',
+			'subscription.unlimited' => '∞',
+			'subscription.expires' => ({required Object date}) => 'Expires: ${date}',
+			'subscription.insecure' => 'Warning: this provider uses an insecure (http) connection',
+			'subscription.paymentRequired' => 'Payment required — contact the provider',
+			'subscription.updateFailed' => 'Couldn\'t update — it will retry',
+			'subscription.updateRejected' => 'The provider rejected the update',
+			'subscription.ended' => 'This subscription has ended',
 			'url.schemeUnsupported' => 'Only http and https addresses are supported',
 			'geo.sourceMissing' => 'This geo database is no longer set up',
 			'geo.prepFailed' => 'Couldn\'t prepare the geo databases — check your settings',
