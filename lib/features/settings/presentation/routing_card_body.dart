@@ -13,6 +13,7 @@ import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
 import '../../../core/ui/glitch_icon_button.dart';
 import '../../../core/ui/glitch_loader.dart';
+import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
@@ -1320,10 +1321,16 @@ class _RuleEditRow extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _RuleTypeDropdown(
+                  GlitchSelect<RuleKind>(
                     value: draft.kind,
-                    options: offerable,
-                    onSelected: draftController.setKind,
+                    options: [
+                      for (final kind in offerable)
+                        (value: kind, label: _kindLabel(context.t, kind)),
+                    ],
+                    onChanged: draftController.setKind,
+                    triggerMinWidth: 107,
+                    triggerHorizontalPadding: tokens.metrics.spacingXs,
+                    itemHoveredFill: colors.accentBgBlue,
                   ),
                   SizedBox(width: tokens.metrics.spacingXs),
                   Expanded(
@@ -1385,226 +1392,6 @@ class _RuleEditRow extends ConsumerWidget {
 /// it as a [MenuAnchor] menu — Material's standard anchored popover. The
 /// framework owns the anchoring, the tap-out barrier and the scroll, so the
 /// menu fits itself to the screen instead of running off its bottom edge.
-class _RuleTypeDropdown extends StatefulWidget {
-  const _RuleTypeDropdown({
-    required this.value,
-    required this.options,
-    required this.onSelected,
-  });
-
-  /// The trigger holds `min-w-107` in the design; the entity field beside it
-  /// matches [fieldHeight] so the two controls read as one row.
-  static const triggerMinWidth = 107.0;
-  static const fieldHeight = 42.0;
-  static const chevronSize = 8.0;
-
-  /// The design draws the list at full height, which walks a long list off the
-  /// screen bottom; the opened body caps at this many rows — measured against
-  /// [_RuleTypeItem.rowHeight], the real laid-out row — and scrolls the rest.
-  static const maxVisibleItems = 3.5;
-
-  final RuleKind value;
-  final List<RuleKind> options;
-  final ValueChanged<RuleKind> onSelected;
-
-  @override
-  State<_RuleTypeDropdown> createState() => _RuleTypeDropdownState();
-}
-
-class _RuleTypeDropdownState extends State<_RuleTypeDropdown> {
-  final _menuController = MenuController();
-  final _triggerKey = GlobalKey();
-
-  /// The opened menu is sized to the trigger so its body is never narrower than
-  /// the control it drops from; measured off the laid-out trigger on open.
-  double? _menuWidth;
-
-  void _toggle() {
-    if (_menuController.isOpen) {
-      _menuController.close();
-      return;
-    }
-    final box = _triggerKey.currentContext?.findRenderObject() as RenderBox?;
-    setState(() => _menuWidth = box?.size.width);
-    _menuController.open();
-  }
-
-  void _select(RuleKind kind) {
-    _menuController.close();
-    widget.onSelected(kind);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-    final radius = Radius.circular(tokens.metrics.roundXs);
-    final width = _menuWidth ?? _RuleTypeDropdown.triggerMinWidth * scale;
-
-    return MenuAnchor(
-      controller: _menuController,
-      // Pull the menu up onto the trigger's bottom edge so the two accent-blue
-      // borders read as one continuous outline rather than a hairline seam.
-      alignmentOffset: Offset(0, -scale),
-      clipBehavior: Clip.antiAlias,
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(colors.bg),
-        elevation: const WidgetStatePropertyAll(0),
-        shadowColor: const WidgetStatePropertyAll(Colors.transparent),
-        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        // The design sits every item flush to the accent-blue border, each
-        // carrying its own divider, so the panel keeps no padding of its own.
-        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-        minimumSize: WidgetStatePropertyAll(Size(width, 0)),
-        maximumSize: WidgetStatePropertyAll(
-          Size(
-            double.infinity,
-            _RuleTypeItem.rowHeight * _RuleTypeDropdown.maxVisibleItems * scale,
-          ),
-        ),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(tokens.metrics.roundSm),
-            ),
-            side: BorderSide(color: colors.accentBlue, width: scale),
-          ),
-        ),
-      ),
-      menuChildren: [
-        for (final (index, kind) in widget.options.indexed)
-          SizedBox(
-            width: width,
-            child: _RuleTypeItem(
-              kind: kind,
-              selected: kind == widget.value,
-              showDivider: index < widget.options.length - 1,
-              onTap: () => _select(kind),
-            ),
-          ),
-      ],
-      builder: (context, controller, _) {
-        final open = controller.isOpen;
-        return GlitchSurface(
-          key: _triggerKey,
-          calm: colors.bg,
-          onTap: _toggle,
-          decoration:
-              (fill, state) => BoxDecoration(
-                color: fill,
-                borderRadius:
-                    open
-                        ? BorderRadius.vertical(top: radius)
-                        : BorderRadius.all(radius),
-                border: Border.all(
-                  color:
-                      open ? colors.accentBlue : surfaceStroke(colors, state),
-                  width: scale,
-                ),
-              ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: _RuleTypeDropdown.triggerMinWidth * scale,
-              minHeight: _RuleTypeDropdown.fieldHeight * scale,
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: tokens.metrics.spacingXs,
-                vertical: tokens.metrics.spacingSm,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      _kindLabel(context.t, widget.value),
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.labelSm.copyWith(
-                        color: colors.fg,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: tokens.metrics.spacingLg),
-                  GlyphSlot(
-                    icon: tokens.icons.chevronDown,
-                    size: _RuleTypeDropdown.chevronSize,
-                    color: colors.fg,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _RuleTypeItem extends StatelessWidget {
-  const _RuleTypeItem({
-    required this.kind,
-    required this.selected,
-    required this.showDivider,
-    required this.onTap,
-  });
-
-  static const minHeight = 32.0;
-
-  /// The height the item actually lays out to: its `spacing-sm` padding and the
-  /// `labelSm` line box carry it past the [minHeight] floor, and the divider
-  /// adds a pixel. This is what the dropdown's row cap measures against, so it
-  /// tracks the real row rather than the design's minimum.
-  static const rowHeight = 46.0;
-
-  final RuleKind kind;
-  final bool selected;
-  final bool showDivider;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-
-    return GlitchSurface(
-      // Both fills sit off the surface ladder: the design's rule-type dropdown
-      // item (2594:26555) tints hover `accent-bg-blue` and selection
-      // `accent-bg-green`, so it names its own rungs rather than stepping.
-      calm: selected ? colors.accentBgGreen : colors.bg,
-      hovered: selected ? colors.accentBgGreen : colors.accentBgBlue,
-      pressed: selected ? colors.accentBgGreen : colors.accentBgBlue,
-      onTap: onTap,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            border: Border(
-              bottom: BorderSide(
-                color: showDivider ? colors.divider : Colors.transparent,
-                width: scale,
-              ),
-            ),
-          ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: _RuleTypeItem.minHeight * scale),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.metrics.spacingMd,
-            vertical: tokens.metrics.spacingSm,
-          ),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              _kindLabel(context.t, kind),
-              style: tokens.typography.labelSm.copyWith(color: colors.fg),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// The `rule-entity-input` for the typed kinds: a validated field whose border
 /// turns danger the moment a non-empty value the core would refuse is entered.
@@ -1746,7 +1533,7 @@ class _RuleEntitySeam extends ConsumerWidget {
           ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: _RuleTypeDropdown.fieldHeight * scale,
+          minHeight: GlitchSelect.fieldHeight * scale,
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(

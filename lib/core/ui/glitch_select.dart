@@ -19,13 +19,15 @@ class GlitchSelect<T> extends StatefulWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.triggerMinWidth = defaultTriggerMinWidth,
+    this.triggerHorizontalPadding,
+    this.itemHoveredFill,
     super.key,
   });
 
-  /// The trigger sizes itself to its label with this floor; the menu matches the
-  /// laid-out trigger width so its body is never narrower than the control it
-  /// drops from.
-  static const triggerMinWidth = 127.0;
+  /// The trigger's floor width; the menu matches the laid-out trigger width so
+  /// its body is never narrower than the control it drops from.
+  static const defaultTriggerMinWidth = 127.0;
   static const fieldHeight = 42.0;
   static const chevronSize = 8.0;
 
@@ -37,6 +39,17 @@ class GlitchSelect<T> extends StatefulWidget {
   final T value;
   final List<({T value, String label})> options;
   final ValueChanged<T> onChanged;
+
+  /// The trigger's minimum width — the routing rule-type select is narrower than
+  /// the DNS default.
+  final double triggerMinWidth;
+
+  /// The trigger's horizontal inner padding; null → `spacing-sm`.
+  final double? triggerHorizontalPadding;
+
+  /// The unselected item's hover and pressed fill; null → `surface`. Routing's
+  /// rule-type select overrides it to `accent-bg-blue` per its item design.
+  final Color? itemHoveredFill;
 
   @override
   State<GlitchSelect<T>> createState() => _GlitchSelectState<T>();
@@ -74,7 +87,7 @@ class _GlitchSelectState<T> extends State<GlitchSelect<T>> {
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final radius = Radius.circular(tokens.metrics.roundXs);
-    final width = _menuWidth ?? GlitchSelect.triggerMinWidth * scale;
+    final width = _menuWidth ?? widget.triggerMinWidth * scale;
 
     return MenuAnchor(
       controller: _menuController,
@@ -113,6 +126,7 @@ class _GlitchSelectState<T> extends State<GlitchSelect<T>> {
             child: _GlitchSelectItem(
               label: option.label,
               selected: option.value == widget.value,
+              hoveredFill: widget.itemHoveredFill ?? colors.surface,
               showDivider: index < widget.options.length - 1,
               onTap: () => _select(option.value),
             ),
@@ -139,12 +153,14 @@ class _GlitchSelectState<T> extends State<GlitchSelect<T>> {
               ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minWidth: GlitchSelect.triggerMinWidth * scale,
+              minWidth: widget.triggerMinWidth * scale,
               minHeight: GlitchSelect.fieldHeight * scale,
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: tokens.metrics.spacingSm,
+                horizontal:
+                    widget.triggerHorizontalPadding ??
+                    tokens.metrics.spacingSm,
                 vertical: tokens.metrics.spacingSm,
               ),
               child: Row(
@@ -179,6 +195,7 @@ class _GlitchSelectItem extends StatelessWidget {
   const _GlitchSelectItem({
     required this.label,
     required this.selected,
+    required this.hoveredFill,
     required this.showDivider,
     required this.onTap,
   });
@@ -193,6 +210,7 @@ class _GlitchSelectItem extends StatelessWidget {
 
   final String label;
   final bool selected;
+  final Color hoveredFill;
   final bool showDivider;
   final VoidCallback onTap;
 
@@ -203,12 +221,12 @@ class _GlitchSelectItem extends StatelessWidget {
     final scale = tokens.metrics.scale;
 
     return GlitchSurface(
-      // Both fills sit off the surface ladder: the domain-strategy dropdown item
-      // (2724:24165) tints hover `surface` and selection `accent-bg-green`, so it
-      // names its own rungs rather than stepping.
+      // The fills sit off the surface ladder: selection is `accent-bg-green`,
+      // and the unselected hover is the caller's [hoveredFill] — `surface` for
+      // the domain-strategy item (2724:24165), `accent-bg-blue` for routing's.
       calm: selected ? colors.accentBgGreen : colors.bg,
-      hovered: selected ? colors.accentBgGreen : colors.surface,
-      pressed: selected ? colors.accentBgGreen : colors.surface,
+      hovered: selected ? colors.accentBgGreen : hoveredFill,
+      pressed: selected ? colors.accentBgGreen : hoveredFill,
       onTap: onTap,
       decoration:
           (fill, _) => BoxDecoration(
