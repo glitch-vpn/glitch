@@ -5,10 +5,10 @@
 import 'dart:convert';
 
 /// Decodes a stored DNS resolver list — a JSON array of strings — into the
-/// lines the editor shows, one resolver per line. A null, blank, malformed, or
-/// non-array value yields no lines, so the field opens empty rather than
-/// surfacing raw JSON.
-List<String> dnsResolverLines(String? stored) {
+/// resolvers the editor shows, comma-separated on one line. A null, blank,
+/// malformed, or non-array value yields none, so the field opens empty rather
+/// than surfacing raw JSON.
+List<String> dnsResolvers(String? stored) {
   if (stored == null || stored.trim().isEmpty) return const [];
   try {
     final decoded = jsonDecode(stored);
@@ -19,15 +19,16 @@ List<String> dnsResolverLines(String? stored) {
   }
 }
 
-/// Encodes the editor's text back to a JSON array of strings: each line is
-/// trimmed and blank lines are dropped. An empty result is `null`, so the column
-/// clears rather than persisting an empty array.
+/// Encodes the editor's single line back to a JSON array of strings: it splits on
+/// commas — a resolver never carries one — trims each entry and drops blanks. An
+/// empty result is `null`, so the column clears rather than persisting an empty
+/// array.
 String? encodeDnsResolvers(String text) {
-  final lines = [
-    for (final line in text.split('\n'))
-      if (line.trim().isNotEmpty) line.trim(),
+  final entries = [
+    for (final entry in text.split(','))
+      if (entry.trim().isNotEmpty) entry.trim(),
   ];
-  return lines.isEmpty ? null : jsonEncode(lines);
+  return entries.isEmpty ? null : jsonEncode(entries);
 }
 
 /// Whether the custom-hosts text is a value the store accepts: empty (which

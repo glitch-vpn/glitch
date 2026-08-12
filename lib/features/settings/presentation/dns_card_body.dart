@@ -368,7 +368,7 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
   );
   late final FocusNode _focus = FocusNode()..addListener(_onFocusChange);
 
-  String get _seed => dnsResolverLines(widget.stored).join('\n');
+  String get _seed => dnsResolvers(widget.stored).join(', ');
 
   void _onFocusChange() {
     setState(() {});
@@ -524,6 +524,7 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
           textStyle: tokens.typography.codeXs.copyWith(color: colors.fg),
           padding: EdgeInsets.all(tokens.metrics.spacingSm),
           hint: _DnsHostsField.placeholder,
+          maxLines: null,
         ),
         if (_invalid) ...[
           SizedBox(height: tokens.metrics.spacingXs),
@@ -550,6 +551,7 @@ class _DnsInputBox extends StatelessWidget {
     required this.textStyle,
     required this.padding,
     this.hint = '',
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -562,6 +564,10 @@ class _DnsInputBox extends StatelessWidget {
   /// Shown, in [textStyle] muted, while the field is empty — the design's
   /// example value inside an unfilled input.
   final String hint;
+
+  /// `1` for the single-line resolver fields, `null` for the custom-hosts JSON
+  /// which grows with its content.
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -588,7 +594,7 @@ class _DnsInputBox extends StatelessWidget {
           style: textStyle,
           cursorColor: colors.accentBlue,
           minLines: 1,
-          maxLines: null,
+          maxLines: maxLines,
           onTapOutside: (_) => focusNode.unfocus(),
           decoration: InputDecoration.collapsed(
             hintText: hint,
@@ -910,8 +916,8 @@ class _ProviderDomainStrategy extends StatelessWidget {
 }
 
 /// One of a delivered group's resolver lists, read-only: a label over a disabled
-/// box showing the stored resolvers one per line, or a muted "not set" when the
-/// provider left the list empty.
+/// box showing the stored resolvers comma-separated, or a muted "not set" when
+/// the provider left the list empty.
 class _ProviderResolverField extends StatelessWidget {
   const _ProviderResolverField({required this.label, required this.stored});
 
@@ -923,7 +929,7 @@ class _ProviderResolverField extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.dns;
-    final lines = dnsResolverLines(stored);
+    final resolvers = dnsResolvers(stored);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -940,7 +946,7 @@ class _ProviderResolverField extends StatelessWidget {
             vertical: tokens.metrics.spacingXs,
           ),
           child: Text(
-            lines.isEmpty ? labels.notSet : lines.join('\n'),
+            resolvers.isEmpty ? labels.notSet : resolvers.join(', '),
             style: tokens.typography.plain.copyWith(color: colors.mutedFg),
           ),
         ),

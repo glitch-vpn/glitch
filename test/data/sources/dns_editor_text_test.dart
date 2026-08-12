@@ -6,41 +6,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/dns_editor_text.dart';
 
 void main() {
-  group('dnsResolverLines', () {
-    test('decodes a JSON array of strings into lines', () {
+  group('dnsResolvers', () {
+    test('decodes a JSON array of strings', () {
       expect(
-        dnsResolverLines('["1.1.1.1", "https://dns.google/dns-query"]'),
+        dnsResolvers('["1.1.1.1", "https://dns.google/dns-query"]'),
         ['1.1.1.1', 'https://dns.google/dns-query'],
       );
     });
 
-    test('null, blank, malformed and non-array all yield no lines', () {
-      expect(dnsResolverLines(null), isEmpty);
-      expect(dnsResolverLines('   '), isEmpty);
-      expect(dnsResolverLines('not json'), isEmpty);
-      expect(dnsResolverLines('{"a": 1}'), isEmpty);
+    test('null, blank, malformed and non-array all yield nothing', () {
+      expect(dnsResolvers(null), isEmpty);
+      expect(dnsResolvers('   '), isEmpty);
+      expect(dnsResolvers('not json'), isEmpty);
+      expect(dnsResolvers('{"a": 1}'), isEmpty);
     });
   });
 
   group('encodeDnsResolvers', () {
-    test('trims lines, drops blanks and encodes a JSON array', () {
+    test('splits on commas, trims, drops blanks and encodes a JSON array', () {
       expect(
-        encodeDnsResolvers('  1.1.1.1 \n\n tls://8.8.8.8\n'),
+        encodeDnsResolvers('  1.1.1.1 , , tls://8.8.8.8 ,'),
         '["1.1.1.1","tls://8.8.8.8"]',
       );
     });
 
-    test('an empty or whitespace-only field clears to null', () {
+    test('an empty or blanks-only field clears to null', () {
       expect(encodeDnsResolvers(''), isNull);
-      expect(encodeDnsResolvers('\n   \n'), isNull);
+      expect(encodeDnsResolvers('  ,  , '), isNull);
     });
 
-    test('round-trips a stored list back to the same lines', () {
+    test('round-trips a stored list back to the same value', () {
       const stored = '["1.1.1.1","tls://8.8.8.8"]';
-      expect(
-        encodeDnsResolvers(dnsResolverLines(stored).join('\n')),
-        stored,
-      );
+      expect(encodeDnsResolvers(dnsResolvers(stored).join(', ')), stored);
     });
   });
 
