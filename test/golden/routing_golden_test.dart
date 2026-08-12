@@ -24,17 +24,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
-
-/// The stream the real controller feeds off a database is stood in with a fixed
-/// state, so the golden never touches the encrypted store.
-class _StaticRoutingController extends RoutingController {
-  _StaticRoutingController(this._value);
-
-  final RoutingState _value;
-
-  @override
-  Stream<RoutingState> build() => Stream.value(_value);
-}
+import '../support/routing_fixtures.dart';
 
 /// Seeds the inline editor so a golden captures a rule expanded into its edit
 /// state — the dropdown, entity field, outcome selector and confirm — instead
@@ -222,7 +212,7 @@ final _state = RoutingState(
 
 List<Override> _overrides(ThemeVariant variant) => [
   routingControllerProvider.overrideWith(
-    () => _StaticRoutingController(_state),
+    () => StaticRoutingController(_state),
   ),
   geoSettingsControllerProvider(
     groupId: 1,
@@ -248,7 +238,7 @@ List<Override> _overrides(ThemeVariant variant) => [
 
 List<Override> _downloadingOverrides(ThemeVariant variant) => [
   routingControllerProvider.overrideWith(
-    () => _StaticRoutingController(_state),
+    () => StaticRoutingController(_state),
   ),
   geoSettingsControllerProvider(
     groupId: 1,
@@ -305,7 +295,7 @@ final _textState = RoutingState(
 
 List<Override> _textOverrides(ThemeVariant variant) => [
   routingControllerProvider.overrideWith(
-    () => _StaticRoutingController(_textState),
+    () => StaticRoutingController(_textState),
   ),
   geoSettingsControllerProvider(
     groupId: 1,

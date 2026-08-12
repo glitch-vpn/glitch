@@ -477,13 +477,13 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
 
   Future<void> _commit() async {
     final text = _controller.text;
-    if (text == _seed) return;
 
     if (!isValidDnsHosts(text)) {
       setState(() => _invalid = true);
       return;
     }
     setState(() => _invalid = false);
+    if (text == _seed) return;
 
     final report = repositoryFailureReporter(context);
     report(

@@ -17,23 +17,12 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
+import '../support/routing_fixtures.dart';
 
 /// The tall frame the provider golden pumps: the user group fills the compact
 /// viewport on its own, so the delivered group below it only lands on screen
 /// when the frame is given room for the whole scrolled card.
 const _providerSize = Size(390, 1700);
-
-/// The rule-group stream the real controller feeds off the encrypted store is
-/// stood in with a fixed state, so the golden neither opens the database nor
-/// depends on it — the DNS card reads only the delivered groups from it.
-class _StaticRoutingController extends RoutingController {
-  _StaticRoutingController(this._value);
-
-  final RoutingState _value;
-
-  @override
-  Stream<RoutingState> build() => Stream.value(_value);
-}
 
 /// A delivered group carrying a full DNS block — a domain strategy and both
 /// resolver lists — so the golden captures the read-only provider group. Its
@@ -77,7 +66,7 @@ Widget _dnsCard() => Builder(
 
 List<Override> _overrides(ThemeVariant variant) => [
   routingControllerProvider.overrideWith(
-    () => _StaticRoutingController(_routingState),
+    () => StaticRoutingController(_routingState),
   ),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
@@ -96,7 +85,7 @@ List<Override> _overrides(ThemeVariant variant) => [
 
 List<Override> _emptyOverrides(ThemeVariant variant) => [
   routingControllerProvider.overrideWith(
-    () => _StaticRoutingController(_routingState),
+    () => StaticRoutingController(_routingState),
   ),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
