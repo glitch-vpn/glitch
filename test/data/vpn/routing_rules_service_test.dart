@@ -150,6 +150,24 @@ void main() {
       expect(assembled.routing!.mode, 'proxy-all');
       expect(assembled.routing!.disableUDP, isTrue);
     });
+
+    test('the user tier applies without override when there is no provider', () {
+      final assembled = _service.assemble(
+        engine: VpnEngine.xray,
+        platform: RoutingPlatform.desktop,
+        userRules: ruleGroupWithRules(
+          id: 1,
+          rules: [
+            routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
+          ],
+        ),
+        providerRules: null,
+        preferences: preferences(),
+      );
+
+      expect(assembled.routing!.tiers, hasLength(1));
+      expect(assembled.routing!.tiers.single.proxy, ['domain:user.example']);
+    });
   });
 
   group('bucketing and matcher rendering', () {
@@ -330,6 +348,24 @@ void main() {
         'com.user.app',
         'com.provider.app',
       ]);
+    });
+
+    test('app rules apply without override when there is no provider', () {
+      final assembled = _service.assemble(
+        engine: VpnEngine.mihomo,
+        platform: RoutingPlatform.android,
+        userRules: ruleGroupWithRules(
+          id: 1,
+          rules: [
+            routingRule(1, RuleKind.app, 'com.user.app', RuleOutcome.direct),
+          ],
+        ),
+        providerRules: null,
+        preferences: preferences(),
+      );
+
+      expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
+      expect(assembled.splitTunnelingApps, ['com.user.app']);
     });
   });
 
@@ -801,6 +837,16 @@ void main() {
       );
 
       expect(included, [provider]);
+    });
+
+    test('with no provider group the user applies even with override off', () {
+      final included = includedRuleGroups(
+        userRules: user,
+        providerRules: null,
+        preferences: preferences(),
+      );
+
+      expect(included, [user]);
     });
   });
 

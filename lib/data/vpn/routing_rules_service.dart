@@ -105,11 +105,14 @@ List<RuleGroupWithRules> includedRuleGroups({
   RuleGroupWithRules? providerRules,
   required AppPreferences preferences,
 }) {
+  final includeProvider = providerRules != null && providerRules.group.enabled;
+  // With no active provider group — a pasted config, or a provider that shipped
+  // no rules — there is nothing to override, so gating the user's rules on the
+  // toggle would leave those servers unrouted until it was turned on.
   final includeUser =
       userRules != null &&
-      preferences.overrideProviderRules &&
-      userRules.group.enabled;
-  final includeProvider = providerRules != null && providerRules.group.enabled;
+      userRules.group.enabled &&
+      (preferences.overrideProviderRules || !includeProvider);
   return [
     if (includeUser) userRules,
     if (includeProvider) providerRules,
