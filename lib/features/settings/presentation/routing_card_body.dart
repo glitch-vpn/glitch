@@ -33,6 +33,7 @@ import '../application/rule_draft_controller.dart';
 import '../application/rule_view_mode_controller.dart';
 import 'app_picker_sheet.dart';
 import 'geo_settings_section.dart';
+import 'settings_group.dart';
 
 /// The design labels the address matcher `ip/cidr` and shows every kind and
 /// outcome as words, so the enum name never reaches the screen directly.
@@ -132,7 +133,7 @@ class _Body extends StatelessWidget {
       if (state.userGroup case final userGroup?)
         _GroupCard(group: userGroup, title: labels.userRules, editable: true),
       if (providerGroups.isNotEmpty) ...[
-        _MutedLabel(labels.providerRules),
+        MutedLabel(labels.providerRules),
         for (final group in providerGroups)
           _GroupCard(
             group: group,
@@ -398,14 +399,7 @@ class _GroupCard extends ConsumerStatefulWidget {
   /// A delivered group is read-only; only its enable switch answers.
   final bool editable;
 
-  static const headerControlBox = 40.0;
-  static const chevronSize = 12.0;
   static const countBadgeSize = 24.0;
-  static const headerPadV = 4.0;
-
-  /// The design dims the whole rule-list body to 80% against the full-opacity
-  /// header. No token names it — it is a per-component treatment.
-  static const bodyOpacity = 0.8;
 
   @override
   ConsumerState<_GroupCard> createState() => _GroupCardState();
@@ -458,7 +452,7 @@ class _GroupCardState extends ConsumerState<_GroupCard> {
           if (_expanded) ...[
             Divider(height: scale, thickness: scale, color: colors.border),
             Opacity(
-              opacity: _GroupCard.bodyOpacity,
+              opacity: SettingsGroup.bodyOpacity,
               child: _GroupBody(group: group, editable: widget.editable),
             ),
           ],
@@ -491,16 +485,16 @@ class _GroupHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         tokens.metrics.spacingXs,
-        _GroupCard.headerPadV * tokens.metrics.scale,
+        SettingsGroup.headerPadV * tokens.metrics.scale,
         tokens.metrics.spacingSm,
-        _GroupCard.headerPadV * tokens.metrics.scale,
+        SettingsGroup.headerPadV * tokens.metrics.scale,
       ),
       child: Row(
         children: [
           GlyphSlot(
             icon: expanded ? tokens.icons.chevronDown : tokens.icons.expand,
-            size: _GroupCard.chevronSize,
-            box: _GroupCard.headerControlBox,
+            size: GlitchExpandableCard.chevronGlyphSize,
+            box: GlitchExpandableCard.trailingBox,
             color: colors.fg,
           ),
           SizedBox(width: tokens.metrics.spacingSm),
@@ -593,7 +587,7 @@ class _GroupBody extends ConsumerWidget {
             child: _ViewModeToggle(mode: mode, groupId: group.id),
           ),
           SizedBox(height: tokens.metrics.spacingSm),
-          _MutedLabel(labels.rulesLabel),
+          MutedLabel(labels.rulesLabel),
           switch (mode) {
             RuleViewMode.list => _RuleListView(
               group: group,
@@ -1640,22 +1634,6 @@ class _CancelConfirm extends StatelessWidget {
           enabled: onConfirm != null,
         ),
       ],
-    );
-  }
-}
-
-class _MutedLabel extends StatelessWidget {
-  const _MutedLabel(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Text(
-      label,
-      style: tokens.typography.labelXs.copyWith(color: tokens.colors.divider),
     );
   }
 }

@@ -9,6 +9,7 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_checkbox.dart';
+import '../../../core/ui/glitch_expandable_card.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -21,6 +22,7 @@ import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/dns_editor_text.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
+import 'settings_group.dart';
 
 /// The three domain-strategy choices the design offers. The stored preference is
 /// the xray-core name — `null` for the default — while the labels stay the
@@ -121,7 +123,7 @@ class _Body extends StatelessWidget {
         dnsHosts: preferences.dnsHosts,
       ),
       if (providerGroups.isNotEmpty) ...[
-        _MutedLabel(labels.providerRules),
+        MutedLabel(labels.providerRules),
         for (final group in providerGroups) _ProviderRulesGroup(group: group),
       ],
     ];
@@ -183,10 +185,6 @@ class _UserRulesGroup extends StatefulWidget {
   final String? dnsServers;
   final String? dnsDirectServers;
   final String? dnsHosts;
-
-  static const chevronSize = 12.0;
-  static const headerControlBox = 40.0;
-  static const headerPadV = 4.0;
 
   @override
   State<_UserRulesGroup> createState() => _UserRulesGroupState();
@@ -253,16 +251,16 @@ class _GroupHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         tokens.metrics.spacingXs,
-        _UserRulesGroup.headerPadV * tokens.metrics.scale,
+        SettingsGroup.headerPadV * tokens.metrics.scale,
         tokens.metrics.spacingSm,
-        _UserRulesGroup.headerPadV * tokens.metrics.scale,
+        SettingsGroup.headerPadV * tokens.metrics.scale,
       ),
       child: Row(
         children: [
           GlyphSlot(
             icon: expanded ? tokens.icons.chevronDown : tokens.icons.expand,
-            size: _UserRulesGroup.chevronSize,
-            box: _UserRulesGroup.headerControlBox,
+            size: GlitchExpandableCard.chevronGlyphSize,
+            box: GlitchExpandableCard.trailingBox,
             color: colors.fg,
           ),
           SizedBox(width: tokens.metrics.spacingSm),
@@ -732,24 +730,6 @@ class _CheckboxRow extends StatelessWidget {
   }
 }
 
-/// The `Providers rules` divider that heads the delivered DNS groups, in the
-/// same muted tone the routing card gives its own provider section.
-class _MutedLabel extends StatelessWidget {
-  const _MutedLabel(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Text(
-      label,
-      style: tokens.typography.labelXs.copyWith(color: tokens.colors.divider),
-    );
-  }
-}
-
 /// A delivered provider's DNS block as a read-only, collapsible card. The header
 /// carries only the expand gesture — the group's enable switch lives on the
 /// routing card, which owns the same [RuleGroup] — and the whole card lightens
@@ -758,11 +738,6 @@ class _ProviderRulesGroup extends StatefulWidget {
   const _ProviderRulesGroup({required this.group});
 
   final RoutingGroupView group;
-
-  /// The design dims the read-only body to 80% against the full-opacity header,
-  /// the same per-component treatment the routing provider group carries. No
-  /// token names it.
-  static const bodyOpacity = 0.8;
 
   @override
   State<_ProviderRulesGroup> createState() => _ProviderRulesGroupState();
@@ -801,7 +776,7 @@ class _ProviderRulesGroupState extends State<_ProviderRulesGroup> {
           if (_expanded) ...[
             Divider(height: scale, thickness: scale, color: colors.border),
             Opacity(
-              opacity: _ProviderRulesGroup.bodyOpacity,
+              opacity: SettingsGroup.bodyOpacity,
               child: _ProviderGroupBody(group: group),
             ),
           ],
