@@ -250,6 +250,7 @@
         "label": "Özel hosts",
         "invalid": "Özel hosts, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır"
       },
+      "serverPlaceholder": "1.1.1.1",
       "serverFormats": "Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://",
       "dotNote": "DoT (tls://) - yalnızca mihomo motoruyla çalışır",
       "providerRules": "Sağlayıcı kuralları",

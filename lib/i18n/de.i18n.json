@@ -251,6 +251,7 @@
         "label": "Eigene Hosts",
         "invalid": "Eigene Hosts müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet"
       },
+      "serverPlaceholder": "1.1.1.1",
       "serverFormats": "Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://",
       "dotNote": "DoT (tls://) - funktioniert nur mit der mihomo-Engine",
       "providerRules": "Anbieterregeln",

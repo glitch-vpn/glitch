@@ -94,6 +94,20 @@ List<Override> _overrides(ThemeVariant variant) => [
   ),
 ];
 
+List<Override> _emptyOverrides(ThemeVariant variant) => [
+  routingControllerProvider.overrideWith(
+    () => _StaticRoutingController(_routingState),
+  ),
+  preferencesProvider.overrideWith(
+    (ref) => Stream.value(
+      preferences(
+        themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
+        lightPalette: LightPalette.neutral,
+      ),
+    ),
+  ),
+];
+
 // The card reads the async preferences stream Riverpod reschedules on a ticker,
 // so this golden runs its tickers live and pumps a fixed number of frames rather
 // than settling; the loaded card holds no indefinite animation, so the captured
@@ -143,6 +157,28 @@ void main() {
         find.byKey(frameKey),
         matchesGoldenFile(
           'goldens/settings_dns_provider_compact_${variant.key}.png',
+        ),
+      );
+    });
+  }
+
+  for (final variant in goldenVariants.entries) {
+    testWidgets('settings dns empty compact ${variant.key}', (tester) async {
+      await pumpScreen(
+        tester,
+        framed(_dnsCard()),
+        size: compactSize,
+        variant: variant.value,
+        overrides: _emptyOverrides(variant.value),
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile(
+          'goldens/settings_dns_empty_compact_${variant.key}.png',
         ),
       );
     });

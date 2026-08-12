@@ -426,6 +426,7 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
             horizontal: tokens.metrics.spacingSm,
             vertical: tokens.metrics.spacingXs,
           ),
+          hint: labels.serverPlaceholder,
         ),
         SizedBox(height: tokens.metrics.spacingXs),
         Text(
@@ -448,6 +449,11 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
 /// invalid-blocks-write behaviour. The user's JSON is never reformatted.
 class _DnsHostsField extends ConsumerStatefulWidget {
   const _DnsHostsField({required this.stored, super.key});
+
+  /// The empty-field example: a minimal hosts map, shown muted while the field
+  /// is blank. A const rather than a slang key because slang reads the `{}` as
+  /// interpolation; the JSON is the same in every locale regardless.
+  static const placeholder = '{\n  "example.com": ["168.0.1.23"]\n}';
 
   final String? stored;
 
@@ -517,6 +523,7 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
           invalid: _invalid,
           textStyle: tokens.typography.codeXs.copyWith(color: colors.fg),
           padding: EdgeInsets.all(tokens.metrics.spacingSm),
+          hint: _DnsHostsField.placeholder,
         ),
         if (_invalid) ...[
           SizedBox(height: tokens.metrics.spacingXs),
@@ -542,6 +549,7 @@ class _DnsInputBox extends StatelessWidget {
     required this.invalid,
     required this.textStyle,
     required this.padding,
+    this.hint = '',
   });
 
   final TextEditingController controller;
@@ -550,6 +558,10 @@ class _DnsInputBox extends StatelessWidget {
   final bool invalid;
   final TextStyle textStyle;
   final EdgeInsets padding;
+
+  /// Shown, in [textStyle] muted, while the field is empty — the design's
+  /// example value inside an unfilled input.
+  final String hint;
 
   @override
   Widget build(BuildContext context) {
@@ -578,7 +590,10 @@ class _DnsInputBox extends StatelessWidget {
           minLines: 1,
           maxLines: null,
           onTapOutside: (_) => focusNode.unfocus(),
-          decoration: const InputDecoration.collapsed(hintText: ''),
+          decoration: InputDecoration.collapsed(
+            hintText: hint,
+            hintStyle: textStyle.copyWith(color: colors.mutedFg),
+          ),
         ),
       ),
     );

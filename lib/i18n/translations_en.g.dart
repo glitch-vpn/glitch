@@ -709,6 +709,9 @@ class Translations$settings$dns$en {
 	late final Translations$settings$dns$directServers$en directServers = Translations$settings$dns$directServers$en.internal(_root);
 	late final Translations$settings$dns$hosts$en hosts = Translations$settings$dns$hosts$en.internal(_root);
 
+	/// en: '1.1.1.1'
+	String get serverPlaceholder => '1.1.1.1';
+
 	/// en: 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://'
 	String get serverFormats => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://';
 
@@ -1195,6 +1198,7 @@ extension on Translations {
 			'settings.dns.directServers.label' => 'DNS for direct domains',
 			'settings.dns.hosts.label' => 'Custom hosts',
 			'settings.dns.hosts.invalid' => 'Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses',
+			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - works only with mihomo engine',
 			'settings.dns.providerRules' => 'Providers rules',

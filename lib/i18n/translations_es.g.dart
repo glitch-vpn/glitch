@@ -444,6 +444,7 @@ class _Translations$settings$dns$es extends Translations$settings$dns$en {
 	@override late final _Translations$settings$dns$servers$es servers = _Translations$settings$dns$servers$es._(_root);
 	@override late final _Translations$settings$dns$directServers$es directServers = _Translations$settings$dns$directServers$es._(_root);
 	@override late final _Translations$settings$dns$hosts$es hosts = _Translations$settings$dns$hosts$es._(_root);
+	@override String get serverPlaceholder => '1.1.1.1';
 	@override String get serverFormats => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://';
 	@override String get dotNote => 'DoT (tls://) - solo funciona con el motor mihomo';
 	@override String get providerRules => 'Reglas de proveedores';
@@ -823,6 +824,7 @@ extension on TranslationsEs {
 			'settings.dns.directServers.label' => 'DNS para dominios directos',
 			'settings.dns.hosts.label' => 'Hosts personalizados',
 			'settings.dns.hosts.invalid' => 'Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP',
+			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) - solo funciona con el motor mihomo',
 			'settings.dns.providerRules' => 'Reglas de proveedores',

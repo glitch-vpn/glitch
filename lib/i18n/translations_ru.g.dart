@@ -446,6 +446,7 @@ class _Translations$settings$dns$ru extends Translations$settings$dns$en {
 	@override late final _Translations$settings$dns$servers$ru servers = _Translations$settings$dns$servers$ru._(_root);
 	@override late final _Translations$settings$dns$directServers$ru directServers = _Translations$settings$dns$directServers$ru._(_root);
 	@override late final _Translations$settings$dns$hosts$ru hosts = _Translations$settings$dns$hosts$ru._(_root);
+	@override String get serverPlaceholder => '1.1.1.1';
 	@override String get serverFormats => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://';
 	@override String get dotNote => 'DoT (tls://) — работает только с движком mihomo';
 	@override String get providerRules => 'Правила провайдеров';
@@ -825,6 +826,7 @@ extension on TranslationsRu {
 			'settings.dns.directServers.label' => 'DNS для прямых доменов',
 			'settings.dns.hosts.label' => 'Свои хосты',
 			'settings.dns.hosts.invalid' => 'Свои хосты должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами',
+			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
 			'settings.dns.dotNote' => 'DoT (tls://) — работает только с движком mihomo',
 			'settings.dns.providerRules' => 'Правила провайдеров',

@@ -251,6 +251,7 @@
         "label": "Custom hosts",
         "invalid": "Custom hosts must be a valid JSON object mapping each domain to one or more IP addresses"
       },
+      "serverPlaceholder": "1.1.1.1",
       "serverFormats": "Supported formats: ip (port optional), https://, quic://, tls://, tcp://",
       "dotNote": "DoT (tls://) - works only with mihomo engine",
       "providerRules": "Providers rules",

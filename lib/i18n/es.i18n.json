@@ -251,6 +251,7 @@
         "label": "Hosts personalizados",
         "invalid": "Los hosts personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP"
       },
+      "serverPlaceholder": "1.1.1.1",
       "serverFormats": "Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://",
       "dotNote": "DoT (tls://) - solo funciona con el motor mihomo",
       "providerRules": "Reglas de proveedores",
