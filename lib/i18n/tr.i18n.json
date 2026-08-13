@@ -110,6 +110,7 @@
     "paymentRequired": "Ödeme gerekli — sağlayıcıyla iletişime geçin",
     "updateFailed": "Güncellenemedi — yeniden denenecek",
     "updateRejected": "Sağlayıcı güncellemeyi reddetti",
+    "addFetchFailed": "Abonelik alınamadı — yeniden denemek için yenileyin",
     "ended": "Bu abonelik sona erdi"
   },
   "url": {

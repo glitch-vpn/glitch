@@ -360,6 +360,9 @@ class Translations$subscription$en {
 	/// en: 'The provider rejected the update'
 	String get updateRejected => 'The provider rejected the update';
 
+	/// en: 'Couldn't fetch the subscription — refresh it to retry'
+	String get addFetchFailed => 'Couldn\'t fetch the subscription — refresh it to retry';
+
 	/// en: 'This subscription has ended'
 	String get ended => 'This subscription has ended';
 }
@@ -1139,6 +1142,7 @@ extension on Translations {
 			'subscription.paymentRequired' => 'Payment required — contact the provider',
 			'subscription.updateFailed' => 'Couldn\'t update — it will retry',
 			'subscription.updateRejected' => 'The provider rejected the update',
+			'subscription.addFetchFailed' => 'Couldn\'t fetch the subscription — refresh it to retry',
 			'subscription.ended' => 'This subscription has ended',
 			'url.schemeUnsupported' => 'Only http and https addresses are supported',
 			'geo.sourceMissing' => 'This geo database is no longer set up',

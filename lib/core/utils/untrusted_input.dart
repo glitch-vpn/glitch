@@ -4,12 +4,23 @@
 
 /// The only schemes the app dials or opens on its own. A subscription is free
 /// to deliver `file:` or `data:`, and every other check here takes them.
+///
+/// Interior whitespace and control characters are refused before parsing:
+/// `Uri.parse` folds a space, tab or bare CR into the path instead of failing,
+/// so `https://host/a vless://…` parses with host `host` and would carry the
+/// pasted config — key material — into the dialled address.
 bool isFetchableUrl(String value) {
-  final url = Uri.tryParse(value.trim());
+  final address = value.trim();
+  if (_urlUnsafe.hasMatch(address)) return false;
+  final url = Uri.tryParse(address);
   return url != null &&
       (url.scheme == 'http' || url.scheme == 'https') &&
       url.host.isNotEmpty;
 }
+
+final _urlUnsafe = RegExp(
+  r'[\u0000-\u0020\u007f-\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]',
+);
 
 /// Text the app did not write, made safe to draw beside text it did: the bidi
 /// overrides reorder the words around whatever they land in, and the control

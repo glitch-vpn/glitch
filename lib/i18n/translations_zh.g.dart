@@ -217,6 +217,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get paymentRequired => '需要付款 — 请联系提供商';
 	@override String get updateFailed => '更新失败 — 将重试';
 	@override String get updateRejected => '提供商拒绝了此次更新';
+	@override String get addFetchFailed => '无法获取订阅 — 请刷新以重试';
 	@override String get ended => '此订阅已结束';
 }
 
@@ -744,6 +745,7 @@ extension on TranslationsZh {
 			'subscription.paymentRequired' => '需要付款 — 请联系提供商',
 			'subscription.updateFailed' => '更新失败 — 将重试',
 			'subscription.updateRejected' => '提供商拒绝了此次更新',
+			'subscription.addFetchFailed' => '无法获取订阅 — 请刷新以重试',
 			'subscription.ended' => '此订阅已结束',
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',

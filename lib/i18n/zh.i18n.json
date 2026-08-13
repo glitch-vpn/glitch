@@ -110,6 +110,7 @@
     "paymentRequired": "需要付款 — 请联系提供商",
     "updateFailed": "更新失败 — 将重试",
     "updateRejected": "提供商拒绝了此次更新",
+    "addFetchFailed": "无法获取订阅 — 请刷新以重试",
     "ended": "此订阅已结束"
   },
   "url": {

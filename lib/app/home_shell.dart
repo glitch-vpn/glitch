@@ -37,9 +37,15 @@ class HomeShell extends ConsumerWidget {
     // The connect button lives here on every destination, so a geo-prep failure
     // it raises is toasted from the shell rather than the home body.
     ref.listen(geoPrepWarningProvider, (_, _) {
+      GlitchToastMessenger.maybeOf(
+        context,
+      )?.show(type: GlitchToastType.warning, message: context.t.geo.prepFailed);
+    });
+
+    ref.listen(subscriptionRefreshWarningProvider, (_, _) {
       GlitchToastMessenger.maybeOf(context)?.show(
         type: GlitchToastType.warning,
-        message: context.t.geo.prepFailed,
+        message: context.t.subscription.addFetchFailed,
       );
     });
 

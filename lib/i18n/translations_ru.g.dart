@@ -217,6 +217,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get paymentRequired => 'Требуется оплата — свяжитесь с провайдером';
 	@override String get updateFailed => 'Не удалось обновить — повторим попытку';
 	@override String get updateRejected => 'Провайдер отклонил обновление';
+	@override String get addFetchFailed => 'Не удалось загрузить подписку — обновите вручную';
 	@override String get ended => 'Срок действия подписки истёк';
 }
 
@@ -747,6 +748,7 @@ extension on TranslationsRu {
 			'subscription.paymentRequired' => 'Требуется оплата — свяжитесь с провайдером',
 			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',
+			'subscription.addFetchFailed' => 'Не удалось загрузить подписку — обновите вручную',
 			'subscription.ended' => 'Срок действия подписки истёк',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',

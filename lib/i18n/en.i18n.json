@@ -111,6 +111,7 @@
     "paymentRequired": "Payment required — contact the provider",
     "updateFailed": "Couldn't update — it will retry",
     "updateRejected": "The provider rejected the update",
+    "addFetchFailed": "Couldn't fetch the subscription — refresh it to retry",
     "ended": "This subscription has ended"
   },
   "url": {

@@ -217,6 +217,7 @@ class _Translations$subscription$es extends Translations$subscription$en {
 	@override String get paymentRequired => 'Pago requerido — contacta con el proveedor';
 	@override String get updateFailed => 'No se pudo actualizar — se reintentará';
 	@override String get updateRejected => 'El proveedor rechazó la actualización';
+	@override String get addFetchFailed => 'No se pudo obtener la suscripción; actualízala para reintentar';
 	@override String get ended => 'Esta suscripción ha finalizado';
 }
 
@@ -745,6 +746,7 @@ extension on TranslationsEs {
 			'subscription.paymentRequired' => 'Pago requerido — contacta con el proveedor',
 			'subscription.updateFailed' => 'No se pudo actualizar — se reintentará',
 			'subscription.updateRejected' => 'El proveedor rechazó la actualización',
+			'subscription.addFetchFailed' => 'No se pudo obtener la suscripción; actualízala para reintentar',
 			'subscription.ended' => 'Esta suscripción ha finalizado',
 			'url.schemeUnsupported' => 'Solo se admiten direcciones http y https',
 			'geo.sourceMissing' => 'Esta base de datos geo ya no existe',

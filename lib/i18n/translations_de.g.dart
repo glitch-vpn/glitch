@@ -217,6 +217,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String get paymentRequired => 'Zahlung erforderlich — Anbieter kontaktieren';
 	@override String get updateFailed => 'Aktualisierung fehlgeschlagen — wird wiederholt';
 	@override String get updateRejected => 'Der Anbieter hat die Aktualisierung abgelehnt';
+	@override String get addFetchFailed => 'Abonnement konnte nicht geladen werden — zum erneuten Versuch aktualisieren';
 	@override String get ended => 'Dieses Abo ist beendet';
 }
 
@@ -745,6 +746,7 @@ extension on TranslationsDe {
 			'subscription.paymentRequired' => 'Zahlung erforderlich — Anbieter kontaktieren',
 			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen — wird wiederholt',
 			'subscription.updateRejected' => 'Der Anbieter hat die Aktualisierung abgelehnt',
+			'subscription.addFetchFailed' => 'Abonnement konnte nicht geladen werden — zum erneuten Versuch aktualisieren',
 			'subscription.ended' => 'Dieses Abo ist beendet',
 			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
 			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',

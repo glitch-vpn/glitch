@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
 
 /// The raw JSON of a routing profile, peeled from whichever carrier delivered
@@ -25,7 +26,7 @@ String? routingPayloadFrom(String raw) {
 String? _peelRoutingLink(String value) {
   final schemeEnd = value.indexOf('://');
   if (schemeEnd <= 0) return null;
-  if (!_schemes.contains(value.substring(0, schemeEnd).toLowerCase())) {
+  if (!deepLinkSchemes.contains(value.substring(0, schemeEnd).toLowerCase())) {
     return null;
   }
 
@@ -44,7 +45,5 @@ String? _decodeProfilePayload(String payload) {
   final decoded = decodeBase64Flexible(trimmed.replaceAll(_whitespace, ''));
   return decoded != null && decoded.trimLeft().startsWith('{') ? decoded : null;
 }
-
-const _schemes = {'glitchvpn', 'glitch', 'happ', 'incy'};
 
 final _whitespace = RegExp(r'\s');

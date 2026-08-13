@@ -15,6 +15,7 @@ import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/provider_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/db/tables.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -123,6 +124,18 @@ ConnectionPhase connectionPhase(Ref ref) {
 /// toasts on each increment and the count carries no more than the fact.
 @Riverpod(keepAlive: true)
 class GeoPrepWarning extends _$GeoPrepWarning {
+  @override
+  int build() => 0;
+
+  void raise() => state = state + 1;
+}
+
+/// A subscription's first fetch runs after the add sheet has closed, so a
+/// failure has nowhere to report but the shell. The provider group already
+/// carries the error state and a refresh control; this only tells the user the
+/// automatic try did not land.
+@Riverpod(keepAlive: true)
+class SubscriptionRefreshWarning extends _$SubscriptionRefreshWarning {
   @override
   int build() => 0;
 
@@ -307,6 +320,46 @@ class HomeController extends _$HomeController {
       rejected: result.rejected,
       unstored: result.unstored,
     );
+  }
+
+  /// Creates the provider group under the address' host and returns before the
+  /// first fetch, so the sheet can close over a group that is already in the
+  /// list. The fetch runs detached; a failure raises
+  /// [subscriptionRefreshWarningProvider] and the group keeps a refresh control
+  /// for the manual retry the user drives.
+  Future<Result<void, RepositoryFailure>> addSubscription(String url) async {
+    final created = await ref
+        .read(subscriptionRepositoryProvider)
+        .createSubscription(url);
+    switch (created) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        unawaited(_fetchNewSubscription(value.providerId));
+        return const Ok(null);
+    }
+  }
+
+  Future<void> _fetchNewSubscription(int providerId) async {
+    final outcome = await ref
+        .read(subscriptionRefresherProvider)
+        .refresh(providerId);
+    final landed = switch (outcome) {
+      Err() => false,
+      Ok() => switch ((await ref
+          .read(subscriptionRepositoryProvider)
+          .read(providerId))?.state) {
+        null ||
+        SubscriptionState.ok ||
+        SubscriptionState.paymentRequired => true,
+        SubscriptionState.transient ||
+        SubscriptionState.rejected ||
+        SubscriptionState.ended => false,
+      },
+    };
+    if (!landed) {
+      ref.read(subscriptionRefreshWarningProvider.notifier).raise();
+    }
   }
 
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(

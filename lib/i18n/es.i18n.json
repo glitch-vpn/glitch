@@ -111,6 +111,7 @@
     "paymentRequired": "Pago requerido — contacta con el proveedor",
     "updateFailed": "No se pudo actualizar — se reintentará",
     "updateRejected": "El proveedor rechazó la actualización",
+    "addFetchFailed": "No se pudo obtener la suscripción; actualízala para reintentar",
     "ended": "Esta suscripción ha finalizado"
   },
   "url": {

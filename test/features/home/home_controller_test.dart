@@ -25,6 +25,7 @@ import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
@@ -158,13 +159,13 @@ Future<void> _seedUserGeoRule(AppDatabase db) async {
           sortIndex: const Value(0),
         ),
       );
-  await (db.update(db.ruleGroups)..where((g) => g.id.equals(userGroup.id)))
-      .write(
-        const RuleGroupsCompanion(
-          enabled: Value(true),
-          geoipUrl: Value('https://example.test/geoip.dat'),
-        ),
-      );
+  await (db.update(db.ruleGroups)
+    ..where((g) => g.id.equals(userGroup.id))).write(
+    const RuleGroupsCompanion(
+      enabled: Value(true),
+      geoipUrl: Value('https://example.test/geoip.dat'),
+    ),
+  );
   // The user group's routing — geo included — reaches a connect only when it is
   // set to override the provider's; the seed defaults that off.
   await db
@@ -321,7 +322,11 @@ void main() {
         geoPipelineProvider.overrideWithValue(
           _FakeGeoPipeline(
             const Ok(
-              GeoAssets(directory: '/geo/v1', hasGeoip: true, hasGeosite: false),
+              GeoAssets(
+                directory: '/geo/v1',
+                hasGeoip: true,
+                hasGeosite: false,
+              ),
             ),
           ),
         ),
@@ -911,6 +916,56 @@ void main() {
       await pumpEventQueue();
 
       expect(restarted.read(homeControllerProvider).selection, isNull);
+    });
+  });
+
+  group('adding a subscription URL', () {
+    ProviderContainer overTransport(FakeSubscriptionTransport transport) =>
+        makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(FakeVpnService()),
+            subscriptionTransportProvider.overrideWithValue(transport),
+          ],
+        );
+
+    test('creates the group and fetches it, raising nothing', () async {
+      final other = overTransport(
+        FakeSubscriptionTransport([
+          fetchResponse(200, body: 'vless://uuid@a.example.com:443#A'),
+        ]),
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+
+      expect(
+        await notifier.addSubscription('https://panel.example.com/sub'),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      await pumpEventQueue();
+
+      final subscriptions =
+          await other.read(subscriptionRepositoryProvider).watchAll().first;
+      expect(subscriptions, hasLength(1));
+      expect(subscriptions.single.state, SubscriptionState.ok);
+      expect(other.read(subscriptionRefreshWarningProvider), 0);
+    });
+
+    test('warns and marks the group when the first fetch fails', () async {
+      final other = overTransport(
+        FakeSubscriptionTransport([fetchResponse(500)]),
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+
+      expect(
+        await notifier.addSubscription('https://panel.example.com/sub'),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      await pumpEventQueue();
+
+      final subscriptions =
+          await other.read(subscriptionRepositoryProvider).watchAll().first;
+      expect(subscriptions.single.state, SubscriptionState.transient);
+      expect(other.read(subscriptionRefreshWarningProvider), 1);
     });
   });
 }

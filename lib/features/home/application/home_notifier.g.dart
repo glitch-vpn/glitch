@@ -421,6 +421,78 @@ abstract class _$GeoPrepWarning extends $Notifier<int> {
   }
 }
 
+/// A subscription's first fetch runs after the add sheet has closed, so a
+/// failure has nowhere to report but the shell. The provider group already
+/// carries the error state and a refresh control; this only tells the user the
+/// automatic try did not land.
+
+@ProviderFor(SubscriptionRefreshWarning)
+final subscriptionRefreshWarningProvider =
+    SubscriptionRefreshWarningProvider._();
+
+/// A subscription's first fetch runs after the add sheet has closed, so a
+/// failure has nowhere to report but the shell. The provider group already
+/// carries the error state and a refresh control; this only tells the user the
+/// automatic try did not land.
+final class SubscriptionRefreshWarningProvider
+    extends $NotifierProvider<SubscriptionRefreshWarning, int> {
+  /// A subscription's first fetch runs after the add sheet has closed, so a
+  /// failure has nowhere to report but the shell. The provider group already
+  /// carries the error state and a refresh control; this only tells the user the
+  /// automatic try did not land.
+  SubscriptionRefreshWarningProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'subscriptionRefreshWarningProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$subscriptionRefreshWarningHash();
+
+  @$internal
+  @override
+  SubscriptionRefreshWarning create() => SubscriptionRefreshWarning();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$subscriptionRefreshWarningHash() =>
+    r'90721288d25ec52fb070e3ceae44fb0dcbffbf05';
+
+/// A subscription's first fetch runs after the add sheet has closed, so a
+/// failure has nowhere to report but the shell. The provider group already
+/// carries the error state and a refresh control; this only tells the user the
+/// automatic try did not land.
+
+abstract class _$SubscriptionRefreshWarning extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway
 /// through a connect.
@@ -463,7 +535,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'265e427a161344af686a7d6d5810a24aaa15236e';
+String _$homeControllerHash() => r'732e596e570c5e9fc0a49fd07beeb8cf7f74a404';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

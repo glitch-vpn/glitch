@@ -20,53 +20,24 @@ Supported platforms:
 Core functionality separated from app into a plugin - Glitch Vpn Core Plugin
 This plugin connected through git submodule.
 
-## Deep Link Guide
+## Deep links
 
-### 1. Adding a new deep link
+The app registers the `glitchvpn://` scheme (the Android manifest; on Windows the
+installer, `installer/inno/glitch_vpn.iss`) and imports `happ://` and `incy://`
+links. Today these arrive only through the add-config sheet, where the user pastes
+and submits them — there is no OS-level deep-link listener, and `lib/` carries no
+`app_links`/`uni_links` dependency.
 
-```
-lib/services/deep_link_registry.dart        # register scheme/host and path
-android/app/src/main/AndroidManifest.xml    # extend intent-filter data entries
-lib/screens/<target>.dart                   # consume DeepLinkMatch
-lib/screens/profile_screen.dart             # update QR/links when needed
-```
+`data/sources/subscription_link.dart` resolves an import link to the subscription
+URL to fetch; `data/sources/routing_delivery.dart` peels a routing profile. Both
+draw their scheme set from `data/sources/deep_link_schemes.dart`.
 
-### 2. Android auto-verify setup
-
-```
-https://<domain>/.well-known/assetlinks.json
-```
-
-Example payload:
-
-```json
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "com.yourcompany.glitchvpn",
-      "sha256_cert_fingerprints": ["12:34:56:78:90:AB:CD:EF:..."]
-    }
-  }
-]
-```
-
-Fingerprint comes from the release signing key (keystore or Play App Signing). Once the file is served, Android auto-verify opens matching URLs directly in the app.
-
-### 3. Windows support (glitchvpn://)
-
-```
-MSIX manifest    : <uap:Extension Category="windows.protocol"> ... </uap:Extension>
-Optional HTTPS   : <uap:Extension Category="windows.appUriHandler">
-Runner           : forward activation args to Flutter (app_links handles the bridge).
-```
-
-Steps:
-
-1. Package as MSIX and declare the protocol or domain association.
-2. Install the package so Windows registers the handler (or add test keys under HKCU\Software\Classes\glitchvpn\shell\open\command).
-3. With the association in place, app_links delivers URIs on Windows just like on Android/iOS.
+When an OS listener is eventually wired, an incoming link must never be applied on
+its own. `glitchvpn://` is `BROWSABLE`, so any other app can launch it; a link that
+added a subscription or changed routing with no confirmation would let one app
+repoint another's VPN. Route every deep-link import through the same explicit
+confirmation the paste flow uses, showing the resolved host — never straight from
+`getInitialLink` into the parser.
 
 ## Build
 

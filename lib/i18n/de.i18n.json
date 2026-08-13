@@ -111,6 +111,7 @@
     "paymentRequired": "Zahlung erforderlich — Anbieter kontaktieren",
     "updateFailed": "Aktualisierung fehlgeschlagen — wird wiederholt",
     "updateRejected": "Der Anbieter hat die Aktualisierung abgelehnt",
+    "addFetchFailed": "Abonnement konnte nicht geladen werden — zum erneuten Versuch aktualisieren",
     "ended": "Dieses Abo ist beendet"
   },
   "url": {

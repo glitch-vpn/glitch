@@ -217,6 +217,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String get paymentRequired => 'Ödeme gerekli — sağlayıcıyla iletişime geçin';
 	@override String get updateFailed => 'Güncellenemedi — yeniden denenecek';
 	@override String get updateRejected => 'Sağlayıcı güncellemeyi reddetti';
+	@override String get addFetchFailed => 'Abonelik alınamadı — yeniden denemek için yenileyin';
 	@override String get ended => 'Bu abonelik sona erdi';
 }
 
@@ -744,6 +745,7 @@ extension on TranslationsTr {
 			'subscription.paymentRequired' => 'Ödeme gerekli — sağlayıcıyla iletişime geçin',
 			'subscription.updateFailed' => 'Güncellenemedi — yeniden denenecek',
 			'subscription.updateRejected' => 'Sağlayıcı güncellemeyi reddetti',
+			'subscription.addFetchFailed' => 'Abonelik alınamadı — yeniden denemek için yenileyin',
 			'subscription.ended' => 'Bu abonelik sona erdi',
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
