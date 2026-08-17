@@ -6,35 +6,35 @@ import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
 
 /// The raw JSON of a routing profile, peeled from whichever carrier delivered
-/// it, or null when the input is not a routing payload at all.
+/// it — a `routing` header, the subscription-body line of the same name, or a
+/// deep link — or null when the value is not a profile at all.
 ///
-/// A `routing` header or a subscription-body line is either base64 of the JSON
-/// or a link; a deep link is the link form. The link is `<scheme>://routing/`
-/// followed by `add/` or `onadd/` and the base64 — the two differ only in
-/// whether the client activates the profile, which is not this layer's call.
+/// A carrier holds base64 of the JSON, the JSON itself, or a link. The link is
+/// `routing/` after the scheme, followed by `add/` or `onadd/` and the base64 —
+/// the two differ only in whether the client activates the profile, which is not
+/// this layer's call.
 String? routingPayloadFrom(String raw) {
   final trimmed = raw.trim();
   if (trimmed.isEmpty) return null;
 
-  return _decodeProfilePayload(_peelRoutingLink(trimmed) ?? trimmed);
+  final action = afterDeepLinkScheme(trimmed);
+  return action == null ? _profileFrom(trimmed) : _fromRoutingAction(action);
 }
 
-/// The base64 after a routing link's `add/` or `onadd/`, or null for any other
-/// link. The payload is cut by offset rather than read as a URI path segment:
-/// standard base64 carries `/`, which a URI would split, and `Uri.fragment`
-/// would arrive still percent-encoded.
-String? _peelRoutingLink(String value) {
-  final rest = afterDeepLinkScheme(value);
-  if (rest == null) return null;
-
-  final lower = rest.toLowerCase();
-  for (final action in const ['routing/add/', 'routing/onadd/']) {
-    if (lower.startsWith(action)) return rest.substring(action.length);
+/// The payload is cut by offset rather than read as a URI path segment: standard
+/// base64 carries `/`, which a URI would split, and `Uri.fragment` would arrive
+/// still percent-encoded.
+String? _fromRoutingAction(String action) {
+  final lower = action.toLowerCase();
+  for (final prefix in const ['routing/add/', 'routing/onadd/']) {
+    if (lower.startsWith(prefix)) {
+      return _profileFrom(action.substring(prefix.length));
+    }
   }
   return null;
 }
 
-String? _decodeProfilePayload(String payload) {
+String? _profileFrom(String payload) {
   final trimmed = payload.trim();
   if (trimmed.startsWith('{')) return trimmed;
 

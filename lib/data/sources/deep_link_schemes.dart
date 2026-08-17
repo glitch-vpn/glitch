@@ -9,14 +9,17 @@
 const deepLinkSchemes = {'glitchvpn', 'glitch', 'happ', 'incy'};
 
 /// What follows `://` when [value] is a deep link this app answers for, or null
-/// when the scheme is not one of [deepLinkSchemes]. The action that comes next
-/// is the caller's to recognise: routing delivery and the import flow accept
-/// different ones.
+/// when the scheme is not one of [deepLinkSchemes]. A value that opens on `://`
+/// with no scheme at all is taken for every action, INCY being where that form
+/// comes from: the action following the separator is what identifies a link, so
+/// dropping the scheme costs nothing. The action itself is the caller's to
+/// recognise: routing delivery and the import flow accept different ones.
 String? afterDeepLinkScheme(String value) {
   final schemeEnd = value.indexOf('://');
-  if (schemeEnd <= 0) return null;
+  if (schemeEnd < 0) return null;
 
-  return deepLinkSchemes.contains(value.substring(0, schemeEnd).toLowerCase())
+  final scheme = value.substring(0, schemeEnd).toLowerCase();
+  return scheme.isEmpty || deepLinkSchemes.contains(scheme)
       ? value.substring(schemeEnd + 3)
       : null;
 }

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -25,6 +27,12 @@ import '../../support/results.dart';
 import '../../support/routing_fixtures.dart';
 
 const _url = 'https://panel.example.com/sub';
+
+/// A profile for the body carrier, named apart from the header fixture so a test
+/// reading the stored group can tell which of the two won.
+final _bodyRoutingBase64 = base64.encode(
+  utf8.encode('{"name": "body-rules", "proxy": ["body.example.com"]}'),
+);
 
 void main() {
   final now = DateTime.utc(2026, 8, 8, 12);
@@ -359,7 +367,7 @@ void main() {
     });
   });
 
-  group('a routing profile on the response header', () {
+  group('the routing carrier a response delivers', () {
     Future<void> seed(int id) => rules.replaceProviderGroup(
       id,
       const RuleGroupContent(
@@ -446,6 +454,35 @@ void main() {
 
       expect((await groupOf(id))!.name, 'seeded');
       expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+    });
+
+    test('a body line lands as the provider group', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: '#routing: $_bodyRoutingBase64\n$oneServerLink',
+        ),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'body-rules');
+      expect((await rulesOf(id)).map((r) => r.value), ['body.example.com']);
+    });
+
+    test('the header profile wins over the one in the body', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: '#routing: $_bodyRoutingBase64\n$oneServerLink',
+          headers: {'routing': nativeRoutingBase64},
+        ),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'example-rules');
+      expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
     });
   });
 

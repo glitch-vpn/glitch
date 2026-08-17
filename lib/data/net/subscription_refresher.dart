@@ -137,7 +137,7 @@ class SubscriptionRefresher {
           );
           if (written case Err(:final failure)) return Err(failure);
         }
-        await _applyRoutingCarrier(providerId, response);
+        await _applyRoutingCarrier(providerId, metadata);
         return _then(
           await _applySuccess(
             providerId,
@@ -159,7 +159,7 @@ class SubscriptionRefresher {
         );
         if (cleared case Err(:final failure)) return Err(failure);
 
-        await _applyRoutingCarrier(providerId, response);
+        await _applyRoutingCarrier(providerId, metadata);
         return _then(
           await _applySuccess(
             providerId,
@@ -238,19 +238,23 @@ class SubscriptionRefresher {
     );
   }
 
-  /// A routing profile on the `routing` response header is applied best-effort:
-  /// it rides a body-applying response but never fails it. A missing header, a
+  /// What the `routing` carrier asked for is applied best-effort: it rides a
+  /// body-applying response but never fails it. A carrier that is absent, a
   /// payload that is not a profile, or a group the store refuses all leave the
   /// refresh's own result untouched. Absence is a no-op, never a retraction —
   /// there is no documented signal to remove a delivered group.
+  ///
+  /// Asking for it to stop applying switches the group off instead, keeping its
+  /// rules and leaving the user's own group alone. The reverse is not honoured:
+  /// a group switched back on is the user's call, not the subscription's.
   Future<void> _applyRoutingCarrier(
     int providerId,
-    FetchResponse response,
+    SubscriptionMetadata metadata,
   ) async {
-    final header = response.headers['routing'];
-    if (header == null) return;
+    final carrier = metadata.routing;
+    if (carrier == null) return;
 
-    final payload = routingPayloadFrom(header);
+    final payload = routingPayloadFrom(carrier);
     if (payload == null) return;
 
     if (parseRoutingProfile(payload) case Ok(:final value)) {

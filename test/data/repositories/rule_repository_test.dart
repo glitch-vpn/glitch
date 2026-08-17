@@ -833,27 +833,30 @@ void main() {
       ]);
     });
 
-    test('reads a provider group with its rules alongside the user one', () async {
-      await addRule(value: 'user.example.com');
-      final providerId = await insertProvider('Remote');
-      final managed = await provisionGroup(providerId, const [
-        RuleSpec(
-          kind: RuleKind.geosite,
-          value: 'category-ads',
-          outcome: RuleOutcome.reject,
-        ),
-      ]);
+    test(
+      'reads a provider group with its rules alongside the user one',
+      () async {
+        await addRule(value: 'user.example.com');
+        final providerId = await insertProvider('Remote');
+        final managed = await provisionGroup(providerId, const [
+          RuleSpec(
+            kind: RuleKind.geosite,
+            value: 'category-ads',
+            outcome: RuleOutcome.reject,
+          ),
+        ]);
 
-      final groups = await repository.loadGroups();
+        final groups = await repository.loadGroups();
 
-      expect(groups, hasLength(2));
-      expect(groups.first.group.id, userGroup);
-      expect(groups.first.rules.map((r) => r.value), ['user.example.com']);
-      expect(groups.last.group.id, managed);
-      expect(groups.last.group.providerId, providerId);
-      expect(groups.last.providerName, 'Remote');
-      expect(groups.last.rules.map((r) => r.value), ['category-ads']);
-    });
+        expect(groups, hasLength(2));
+        expect(groups.first.group.id, userGroup);
+        expect(groups.first.rules.map((r) => r.value), ['user.example.com']);
+        expect(groups.last.group.id, managed);
+        expect(groups.last.group.providerId, providerId);
+        expect(groups.last.providerName, 'Remote');
+        expect(groups.last.rules.map((r) => r.value), ['category-ads']);
+      },
+    );
 
     test('is a faithful one-shot of what the watcher would give', () async {
       await addRule(value: 'two.example.com');

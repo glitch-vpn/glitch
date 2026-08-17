@@ -96,6 +96,17 @@ void main() {
       }
     });
 
+    test('takes the schemeless form INCY sends', () {
+      expect(
+        importedLinkFrom('://import/$url'),
+        isA<ImportedSubscription>().having((i) => i.url, 'url', url),
+      );
+      expect(
+        importedLinkFrom('://add/$config'),
+        isA<ImportedConfigs>().having((i) => i.blob, 'blob', config),
+      );
+    });
+
     test('a truncated crypt link is still named as one', () {
       expect(importedLinkFrom('happ://crypt2'), isA<ImportedEncrypted>());
       expect(importedLinkFrom('HAPP://CRYPT4/QUJD'), isA<ImportedEncrypted>());

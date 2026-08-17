@@ -22,11 +22,11 @@ const _happBase64 =
     'a0lwIjogW10sCiAgICAiRG9tYWluU3RyYXRlZ3kiOiAiQXNJcyIKfQ==';
 
 void main() {
-  group('routingPayloadFrom', () {
+  group('a routing carrier', () {
     test('unwraps a bare base64 header body to JSON', () {
-      final payload = routingPayloadFrom(nativeRoutingBase64);
-      expect(payload, isNotNull);
-      expect(jsonDecode(payload!), isA<Map<String, Object?>>());
+      final json = routingPayloadFrom(nativeRoutingBase64);
+      expect(json, isNotNull);
+      expect(jsonDecode(json!), isA<Map<String, Object?>>());
     });
 
     test('unwraps already-decoded JSON unchanged', () {
@@ -35,37 +35,47 @@ void main() {
     });
 
     test('peels a glitchvpn routing/add link', () {
-      final payload = routingPayloadFrom(
+      final json = routingPayloadFrom(
         'glitchvpn://routing/add/$nativeRoutingBase64',
       );
-      expect(valueOf(parseRoutingProfile(payload!)).name, 'example-rules');
+      expect(valueOf(parseRoutingProfile(json!)).name, 'example-rules');
     });
 
     test('peels a happ routing/onadd link', () {
-      final payload = routingPayloadFrom('happ://routing/onadd/$_happBase64');
-      final content = valueOf(parseRoutingProfile(payload!));
+      final json = routingPayloadFrom('happ://routing/onadd/$_happBase64');
+      final content = valueOf(parseRoutingProfile(json!));
       expect(content.name, 'test');
       expect(content.domainStrategy, 'asis');
       expect(content.rules, isEmpty);
     });
 
     test('peels an incy routing/add link', () {
-      final payload = routingPayloadFrom(
+      final json = routingPayloadFrom(
         'incy://routing/add/$nativeRoutingBase64',
       );
-      expect(valueOf(parseRoutingProfile(payload!)).name, 'example-rules');
+      expect(valueOf(parseRoutingProfile(json!)).name, 'example-rules');
+    });
+
+    test('peels the link INCY sends with no scheme at all', () {
+      for (final action in const ['add', 'onadd']) {
+        final json = routingPayloadFrom(
+          '://routing/$action/$nativeRoutingBase64',
+        );
+        expect(valueOf(parseRoutingProfile(json!)).name, 'example-rules');
+      }
     });
 
     test('a full base64 profile survives the whole round trip', () {
-      const json = '{"name": "wrapped", "proxy": ["example.com"]}';
-      final wrapped = base64.encode(utf8.encode(json));
-      final payload = routingPayloadFrom(wrapped);
-      final content = valueOf(parseRoutingProfile(payload!));
+      const profile = '{"name": "wrapped", "proxy": ["example.com"]}';
+      final wrapped = base64.encode(utf8.encode(profile));
+      final content = valueOf(
+        parseRoutingProfile(routingPayloadFrom(wrapped)!),
+      );
       expect(content.name, 'wrapped');
       expect(content.rules.single.value, 'example.com');
     });
 
-    test('a non-routing deep link is not a payload', () {
+    test('a non-routing deep link carries nothing', () {
       expect(
         routingPayloadFrom('glitchvpn://add/https://sub.example.com/token'),
         isNull,
@@ -73,11 +83,7 @@ void main() {
       expect(routingPayloadFrom('vless://uuid@host.example.com:443'), isNull);
     });
 
-    test('routing/off carries no payload', () {
-      expect(routingPayloadFrom('happ://routing/off'), isNull);
-    });
-
-    test('plain text and an empty string are not payloads', () {
+    test('plain text and an empty string carry nothing', () {
       expect(routingPayloadFrom('https://example.com'), isNull);
       expect(routingPayloadFrom('   '), isNull);
     });
