@@ -211,6 +211,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String get urlInvalid => 'Bu bir abonelik adresi değil';
 	@override String limit({required Object value}) => 'Sınır: ${value}';
 	@override String limitReached({required Object value}) => 'Sınır (doldu): ${value}';
+	@override String limitResets({required Object date}) => 'Sınır sıfırlanır: ${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Bitiş: ${date}';
 	@override String get insecure => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor';
@@ -739,6 +740,7 @@ extension on TranslationsTr {
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
 			'subscription.limit' => ({required Object value}) => 'Sınır: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Sınır (doldu): ${value}',
+			'subscription.limitResets' => ({required Object date}) => 'Sınır sıfırlanır: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Bitiş: ${date}',
 			'subscription.insecure' => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor',

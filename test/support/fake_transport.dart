@@ -65,10 +65,12 @@ FetchResponse fetchResponse(
   String? etag,
   String? lastModified,
   Duration? retryAfter,
+  Map<String, String> headers = const {},
 }) => FetchResponse(
   status: StatusCode(status),
   etag: etag,
   lastModified: lastModified,
   retryAfter: retryAfter,
+  headers: headers,
   body: Uint8List.fromList(utf8.encode(body)),
 );

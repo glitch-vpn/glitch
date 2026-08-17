@@ -107,6 +107,7 @@
     "urlInvalid": "Это не адрес подписки",
     "limit": "Лимит: $value",
     "limitReached": "Лимит (исчерпан): $value",
+    "limitResets": "Лимит обновится: $date",
     "unlimited": "∞",
     "expires": "Истекает: $date",
     "insecure": "Внимание: этот провайдер использует небезопасное соединение (http)",

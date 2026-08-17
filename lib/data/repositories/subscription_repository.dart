@@ -30,6 +30,7 @@ class SubscriptionWithProvider {
     this.trafficDown,
     this.trafficTotal,
     this.expiresAt,
+    this.refillAt,
   });
 
   final int providerId;
@@ -49,6 +50,7 @@ class SubscriptionWithProvider {
   final int? trafficDown;
   final int? trafficTotal;
   final DateTime? expiresAt;
+  final DateTime? refillAt;
 }
 
 class SubscriptionRepository {
@@ -124,6 +126,7 @@ class SubscriptionRepository {
     int? trafficDown,
     int? trafficTotal,
     DateTime? expiresAt,
+    DateTime? refillAt,
     bool hideTraffic = false,
     bool paymentRequired = false,
   }) => guardedWrite(
@@ -160,6 +163,7 @@ class SubscriptionRepository {
           trafficDown: Value(trafficDown),
           trafficTotal: Value(trafficTotal),
           expiresAt: Value(expiresAt),
+          refillAt: Value(refillAt),
           hideTraffic: Value(hideTraffic),
         ),
       );
@@ -267,6 +271,7 @@ class SubscriptionRepository {
       trafficDown: row.trafficDown,
       trafficTotal: row.trafficTotal,
       expiresAt: row.expiresAt,
+      refillAt: row.refillAt,
     );
   }
 

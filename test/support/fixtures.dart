@@ -7,6 +7,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
@@ -22,6 +23,47 @@ final manualProvider = ConfigProvider(
 
 /// A link that parses, for a subscription body that needs one good entry.
 const oneServerLink = 'vless://uuid@one.example.com:443#One';
+
+/// The unit the traffic figures on a subscription card are written in.
+const gb = 1024 * 1024 * 1024;
+
+/// A local instant, so `toLocal()` is a no-op and the rendered timestamp does
+/// not depend on the machine's zone.
+final refillDate = DateTime(2026, 8, 12, 22, 30);
+
+/// The last fetch's projection for one subscription group, healthy and carrying
+/// nothing by default: every figure a card draws is named by the caller.
+SubscriptionWithProvider subscriptionWithProvider({
+  int providerId = 1,
+  String providerName = 'Glitch VPN',
+  SubscriptionState state = SubscriptionState.ok,
+  bool hideTraffic = false,
+  bool insecure = false,
+  DateTime? lastSuccessAt,
+  int? updateIntervalHours,
+  String? supportUrl,
+  String? webPageUrl,
+  int? trafficUp,
+  int? trafficDown,
+  int? trafficTotal,
+  DateTime? expiresAt,
+  DateTime? refillAt,
+}) => SubscriptionWithProvider(
+  providerId: providerId,
+  providerName: providerName,
+  state: state,
+  hideTraffic: hideTraffic,
+  insecure: insecure,
+  lastSuccessAt: lastSuccessAt,
+  updateIntervalHours: updateIntervalHours,
+  supportUrl: supportUrl,
+  webPageUrl: webPageUrl,
+  trafficUp: trafficUp,
+  trafficDown: trafficDown,
+  trafficTotal: trafficTotal,
+  expiresAt: expiresAt,
+  refillAt: refillAt,
+);
 
 SavedServer savedServer(
   int id,

@@ -211,6 +211,7 @@ class _Translations$subscription$es extends Translations$subscription$en {
 	@override String get urlInvalid => 'Esta no es una dirección de suscripción';
 	@override String limit({required Object value}) => 'Límite: ${value}';
 	@override String limitReached({required Object value}) => 'Límite (alcanzado): ${value}';
+	@override String limitResets({required Object date}) => 'El límite se restablece: ${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Vence: ${date}';
 	@override String get insecure => 'Advertencia: este proveedor usa una conexión insegura (http)';
@@ -740,6 +741,7 @@ extension on TranslationsEs {
 			'subscription.urlInvalid' => 'Esta no es una dirección de suscripción',
 			'subscription.limit' => ({required Object value}) => 'Límite: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Límite (alcanzado): ${value}',
+			'subscription.limitResets' => ({required Object date}) => 'El límite se restablece: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Vence: ${date}',
 			'subscription.insecure' => 'Advertencia: este proveedor usa una conexión insegura (http)',

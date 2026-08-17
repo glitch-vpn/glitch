@@ -211,6 +211,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get urlInvalid => 'Это не адрес подписки';
 	@override String limit({required Object value}) => 'Лимит: ${value}';
 	@override String limitReached({required Object value}) => 'Лимит (исчерпан): ${value}';
+	@override String limitResets({required Object date}) => 'Лимит обновится: ${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Истекает: ${date}';
 	@override String get insecure => 'Внимание: этот провайдер использует небезопасное соединение (http)';
@@ -742,6 +743,7 @@ extension on TranslationsRu {
 			'subscription.urlInvalid' => 'Это не адрес подписки',
 			'subscription.limit' => ({required Object value}) => 'Лимит: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Лимит (исчерпан): ${value}',
+			'subscription.limitResets' => ({required Object date}) => 'Лимит обновится: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Истекает: ${date}',
 			'subscription.insecure' => 'Внимание: этот провайдер использует небезопасное соединение (http)',

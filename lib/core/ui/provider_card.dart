@@ -634,10 +634,10 @@ bool _hasTraffic(SubscriptionWithProvider s) =>
     !s.hideTraffic &&
     (s.trafficUp != null || s.trafficDown != null || s.trafficTotal != null);
 
-/// The second row of the subscription header: the traffic bar and its limit /
-/// expiry line while the last fetch stands, or a single danger line naming why
-/// it does not — payment owed, an update that failed or was refused, a plan
-/// that ended.
+/// The second row of the subscription header: the traffic bar and the lines
+/// that date its limit while the last fetch stands, or a single danger line
+/// naming why it does not — payment owed, an update that failed or was refused,
+/// a plan that ended.
 class _SubscriptionStatus extends StatelessWidget {
   const _SubscriptionStatus({
     required this.subscription,
@@ -679,18 +679,11 @@ class _SubscriptionStatus extends StatelessWidget {
     final used = (s.trafficUp ?? 0) + (s.trafficDown ?? 0);
     final total = s.trafficTotal;
     final metered = total != null && total > 0;
-    final exhausted = metered && used >= total;
-
-    // A group with usage but no cap draws a full solid-green bar; a metered one
-    // fills to its usage and its gradient runs green through gold into danger.
     final barValue = metered ? (used / total).clamp(0.0, 1.0) : 1.0;
     final barColors =
         metered
             ? [colors.accentGreen, colors.accentYellow, colors.danger]
             : [colors.accentGreen, colors.accentGreen];
-    final usage =
-        '${formatBytes(used)} / '
-        '${metered ? formatBytes(total) : labels.unlimited}';
     final expires = s.expiresAt;
 
     return Column(
@@ -701,16 +694,15 @@ class _SubscriptionStatus extends StatelessWidget {
         SizedBox(height: tokens.metrics.spacing2xs),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Flexible(
-              child: Text(
-                exhausted
-                    ? labels.limitReached(value: usage)
-                    : labels.limit(value: usage),
-                overflow: TextOverflow.ellipsis,
-                style: style.copyWith(
-                  color: exhausted ? colors.danger : colors.mutedFg,
-                ),
+              child: _LimitLines(
+                usage:
+                    '${formatBytes(used)} / '
+                    '${metered ? formatBytes(total) : labels.unlimited}',
+                exhausted: metered && used >= total,
+                refillAt: s.refillAt,
               ),
             ),
             if (expires != null) ...[
@@ -740,6 +732,54 @@ class _TrafficBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       GlitchProgressBar(value: value, colors: colors);
+}
+
+/// What the bar reads as in words: the allowance against its cap, turning danger
+/// once it is spent, and below it the moment the cap comes back when the last
+/// fetch dated one.
+class _LimitLines extends StatelessWidget {
+  const _LimitLines({
+    required this.usage,
+    required this.exhausted,
+    required this.refillAt,
+  });
+
+  final String usage;
+  final bool exhausted;
+  final DateTime? refillAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final labels = context.t.subscription;
+    final style = tokens.typography.plainXxs;
+    final refill = refillAt;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          exhausted
+              ? labels.limitReached(value: usage)
+              : labels.limit(value: usage),
+          overflow: TextOverflow.ellipsis,
+          style: style.copyWith(
+            color: exhausted ? colors.danger : colors.mutedFg,
+          ),
+        ),
+        if (refill != null) ...[
+          SizedBox(height: tokens.metrics.spacing2xs),
+          Text(
+            labels.limitResets(date: formatTimestamp(refill.toLocal())),
+            overflow: TextOverflow.ellipsis,
+            style: style.copyWith(color: colors.accentYellow),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// The plain-http warning the design draws above the title in `accent-yellow`,

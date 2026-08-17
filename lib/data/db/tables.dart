@@ -154,6 +154,7 @@ class Subscriptions extends Table {
   IntColumn get trafficDown => integer().nullable()();
   IntColumn get trafficTotal => integer().nullable()();
   DateTimeColumn get expiresAt => dateTime().nullable()();
+  DateTimeColumn get refillAt => dateTime().nullable()();
   BoolColumn get hideTraffic => boolean().withDefault(const Constant(false))();
 
   @override

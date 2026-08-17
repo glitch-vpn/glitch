@@ -18,6 +18,7 @@ import 'schema/schema_v2.dart';
 import 'schema/schema_v3.dart';
 import 'schema/schema_v4.dart';
 import 'schema/schema_v5.dart';
+import 'schema/schema_v6.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
 const _otherLink = 'vless://uuid@b.example.com:443#Two';
@@ -298,6 +299,60 @@ void main() {
       expect(settings.dnsDirectServers, isNull);
       expect(settings.dnsHosts, isNull);
       expect(settings.domainStrategy, isNull);
+    });
+  });
+
+  group('v6 subscriptions survive the schema that adds the refill date', () {
+    late AppDatabase db;
+    final expires = DateTime.fromMillisecondsSinceEpoch(
+      1790951622000,
+      isUtc: true,
+    );
+
+    setUp(() async {
+      final schema = await verifier.schemaAt(6);
+      final old = DatabaseAtV6(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO providers (id, name, kind) VALUES (1, ?, ?)',
+        ['Remote', ProviderKind.subscription.name],
+      );
+      await old.customStatement(
+        'INSERT INTO subscriptions (provider_id, url, etag, '
+        'update_interval_hours, state, traffic_up, traffic_down, '
+        'traffic_total, expires_at, hide_traffic) '
+        'VALUES (1, ?, ?, 12, ?, 10, 20, 100, ?, 1)',
+        [
+          'https://panel.example.com/sub',
+          'W/"abc"',
+          SubscriptionState.ok.name,
+          expires.millisecondsSinceEpoch ~/ 1000,
+        ],
+      );
+      await old.close();
+
+      db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+    });
+
+    test('kept columns keep their values', () async {
+      final row = await db.select(db.subscriptions).getSingle();
+
+      expect(row.providerId, 1);
+      expect(row.url, 'https://panel.example.com/sub');
+      expect(row.etag, 'W/"abc"');
+      expect(row.updateIntervalHours, 12);
+      expect(row.state, SubscriptionState.ok);
+      expect(row.trafficUp, 10);
+      expect(row.trafficDown, 20);
+      expect(row.trafficTotal, 100);
+      expect(row.expiresAt!.isAtSameMomentAs(expires), isTrue);
+      expect(row.hideTraffic, isTrue);
+    });
+
+    test('the new refill column arrives empty', () async {
+      final row = await db.select(db.subscriptions).getSingle();
+
+      expect(row.refillAt, isNull);
     });
   });
 

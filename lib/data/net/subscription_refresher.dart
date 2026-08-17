@@ -230,6 +230,9 @@ class SubscriptionRefresher {
       trafficDown: hidden ? null : traffic?.down,
       trafficTotal: hidden ? null : traffic?.total,
       expiresAt: hidden ? null : traffic?.expiresAt,
+      // Not gated on `hidden`: the date arrives on a header of its own, so it is
+      // not one of the traffic figures the response asked to withhold.
+      refillAt: metadata.refillAt,
       hideTraffic: hidden,
       paymentRequired: paymentRequired,
     );

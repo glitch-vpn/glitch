@@ -11,9 +11,8 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
+import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
-
-const _gb = 1024 * 1024 * 1024;
 
 const _servers = <ProviderCardServer>[
   ProviderCardServer(
@@ -45,51 +44,44 @@ final _expires = DateTime(2026, 8, 1);
 final _updated = DateTime(2026, 7, 6);
 
 /// A healthy metered plan, roughly half used, with both openable links.
-final _ok = SubscriptionWithProvider(
-  providerId: 1,
-  providerName: 'Glitch VPN',
-  state: SubscriptionState.ok,
-  hideTraffic: false,
-  insecure: false,
+final _ok = subscriptionWithProvider(
   lastSuccessAt: _updated,
   updateIntervalHours: 12,
   supportUrl: 'https://support.example',
   webPageUrl: 'https://site.example',
-  trafficUp: 5 * _gb,
-  trafficDown: (_gb * 15) ~/ 2,
-  trafficTotal: 20 * _gb,
+  trafficUp: 5 * gb,
+  trafficDown: (gb * 15) ~/ 2,
+  trafficTotal: 20 * gb,
   expiresAt: _expires,
 );
 
 /// The same plan with its allowance spent — the exhausted, danger-tinted bar.
-final _limits = SubscriptionWithProvider(
-  providerId: 1,
-  providerName: 'Glitch VPN',
-  state: SubscriptionState.ok,
-  hideTraffic: false,
-  insecure: false,
+final _limits = subscriptionWithProvider(
   lastSuccessAt: _updated,
-  trafficUp: 20 * _gb,
+  trafficUp: 20 * gb,
   trafficDown: 0,
-  trafficTotal: 20 * _gb,
+  trafficTotal: 20 * gb,
   expiresAt: _expires,
 );
 
+/// The spent plan again, dated with the moment its allowance comes back.
+final _refilling = subscriptionWithProvider(
+  lastSuccessAt: _updated,
+  trafficUp: 20 * gb,
+  trafficDown: 0,
+  trafficTotal: 20 * gb,
+  expiresAt: _expires,
+  refillAt: refillDate,
+);
+
 /// A plan the provider has gated behind a payment.
-const _payment = SubscriptionWithProvider(
-  providerId: 1,
-  providerName: 'Glitch VPN',
+final _payment = subscriptionWithProvider(
   state: SubscriptionState.paymentRequired,
-  hideTraffic: false,
-  insecure: false,
 );
 
 /// A refused refresh over a plain-http subscription: warning above, error below.
-const _httpError = SubscriptionWithProvider(
-  providerId: 1,
-  providerName: 'Glitch VPN',
+final _httpError = subscriptionWithProvider(
   state: SubscriptionState.rejected,
-  hideTraffic: false,
   insecure: true,
 );
 
@@ -158,6 +150,22 @@ void main() {
         find.byKey(frameKey),
         matchesGoldenFile(
           'goldens/subscription_card_limits_${variant.key}.png',
+        ),
+      );
+    });
+
+    testWidgets('subscription card refill ${variant.key}', (tester) async {
+      await _pump(
+        tester,
+        _card(subscription: _refilling, expanded: false),
+        size: const Size(393, 180),
+        variant: variant.value,
+      );
+
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile(
+          'goldens/subscription_card_refill_${variant.key}.png',
         ),
       );
     });

@@ -196,11 +196,8 @@ void main() {
       expect(info.expiresAt, isNull);
     });
 
-    test('reads a value at the millisecond cutoff as seconds', () {
-      expect(
-        _userinfo('expire=32000000000')?.expiresAt,
-        DateTime.fromMillisecondsSinceEpoch(32000000000000, isUtc: true),
-      );
+    test('reads a value below the millisecond cutoff as seconds', () {
+      expect(_userinfo('expire=4102444800')?.expiresAt, DateTime.utc(2100));
     });
 
     test('reads a value above the cutoff as milliseconds', () {
@@ -208,6 +205,21 @@ void main() {
         _userinfo('expire=32000000001')?.expiresAt,
         DateTime.fromMillisecondsSinceEpoch(32000000000, isUtc: true),
       );
+    });
+
+    test('refuses an expiry the window cannot hold', () {
+      expect(_userinfo('expire=4102444801')?.expiresAt, isNull);
+      expect(_userinfo('expire=32000000000')?.expiresAt, isNull);
+    });
+
+    test('keeps the traffic figures beside an expiry out of range', () {
+      final info =
+          _userinfo('upload=1;download=2;total=3;expire=9000000000000000')!;
+
+      expect(info.up, 1);
+      expect(info.down, 2);
+      expect(info.total, 3);
+      expect(info.expiresAt, isNull);
     });
 
     test('reads expiry zero as no expiry', () {
@@ -229,6 +241,55 @@ void main() {
       expect(info.up, 0);
       expect(info.down, 17);
       expect(info.hidden, isFalse);
+    });
+  });
+
+  group('the refill date', () {
+    final reset = DateTime.fromMillisecondsSinceEpoch(
+      1790951622000,
+      isUtc: true,
+    );
+
+    DateTime? refill(String value) =>
+        parseMetadataHeaders({'subscription-refill-date': value}).refillAt;
+
+    test('reads epoch seconds as the instant they name', () {
+      expect(refill('1790951622'), reset);
+    });
+
+    test('reads the same instant handed over in milliseconds', () {
+      expect(refill('1790951622000'), reset);
+    });
+
+    test('leaves the field null when nothing usable arrived', () {
+      expect(parseMetadataHeaders(const {}).refillAt, isNull);
+      expect(refill('0'), isNull);
+      expect(refill('next month'), isNull);
+    });
+
+    test('refuses a value the window cannot hold', () {
+      expect(refill('9000000000000000'), isNull);
+      expect(refill('1790951622000000000'), isNull);
+      expect(
+        parseMetadataLines(const [
+          '#subscription-refill-date: 9000000000000000',
+        ]).refillAt,
+        isNull,
+      );
+    });
+
+    test('refuses a value that is not plain decimal digits', () {
+      expect(refill('0x7FFFFFFFFFFFFFFF'), isNull);
+      expect(refill('+1790951622'), isNull);
+    });
+
+    test('reads the body line as well as the header', () {
+      expect(
+        parseMetadataLines(const [
+          '#subscription-refill-date: 1790951622',
+        ]).refillAt,
+        reset,
+      );
     });
   });
 
@@ -272,6 +333,30 @@ void main() {
       );
 
       expect(merged.userinfo, const TrafficInfo.hidden());
+    });
+
+    test('keeps the header refill date over the one the body names', () {
+      final merged = mergeMetadata(
+        parseMetadataHeaders(const {'subscription-refill-date': '1790951622'}),
+        parseMetadataLines(const ['#subscription-refill-date: 1759329222']),
+      );
+
+      expect(
+        merged.refillAt,
+        DateTime.fromMillisecondsSinceEpoch(1790951622000, isUtc: true),
+      );
+    });
+
+    test('takes the refill date from the body when the header left it out', () {
+      final merged = mergeMetadata(
+        parseMetadataHeaders(_documentedHeaders),
+        parseMetadataLines(const ['#subscription-refill-date: 1790951622']),
+      );
+
+      expect(
+        merged.refillAt,
+        DateTime.fromMillisecondsSinceEpoch(1790951622000, isUtc: true),
+      );
     });
   });
 }

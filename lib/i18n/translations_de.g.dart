@@ -211,6 +211,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String get urlInvalid => 'Das ist keine Abo-Adresse';
 	@override String limit({required Object value}) => 'Limit: ${value}';
 	@override String limitReached({required Object value}) => 'Limit (erreicht): ${value}';
+	@override String limitResets({required Object date}) => 'Limit wird zurückgesetzt: ${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Läuft ab: ${date}';
 	@override String get insecure => 'Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)';
@@ -740,6 +741,7 @@ extension on TranslationsDe {
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (erreicht): ${value}',
+			'subscription.limitResets' => ({required Object date}) => 'Limit wird zurückgesetzt: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Läuft ab: ${date}',
 			'subscription.insecure' => 'Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)',

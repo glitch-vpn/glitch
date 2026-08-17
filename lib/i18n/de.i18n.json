@@ -105,6 +105,7 @@
     "urlInvalid": "Das ist keine Abo-Adresse",
     "limit": "Limit: $value",
     "limitReached": "Limit (erreicht): $value",
+    "limitResets": "Limit wird zurückgesetzt: $date",
     "unlimited": "∞",
     "expires": "Läuft ab: $date",
     "insecure": "Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)",

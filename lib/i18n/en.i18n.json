@@ -105,6 +105,7 @@
     "urlInvalid": "This is not a subscription address",
     "limit": "Limit: $value",
     "limitReached": "Limit (reached): $value",
+    "limitResets": "Limit resets on: $date",
     "unlimited": "∞",
     "expires": "Expires: $date",
     "insecure": "Warning: this provider uses an insecure (http) connection",

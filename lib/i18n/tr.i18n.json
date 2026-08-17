@@ -104,6 +104,7 @@
     "urlInvalid": "Bu bir abonelik adresi değil",
     "limit": "Sınır: $value",
     "limitReached": "Sınır (doldu): $value",
+    "limitResets": "Sınır sıfırlanır: $date",
     "unlimited": "∞",
     "expires": "Bitiş: $date",
     "insecure": "Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor",

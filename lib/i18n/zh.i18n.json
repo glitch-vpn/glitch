@@ -104,6 +104,7 @@
     "urlInvalid": "这不是订阅地址",
     "limit": "限额：$value",
     "limitReached": "限额（已用尽）：$value",
+    "limitResets": "限额重置：$date",
     "unlimited": "∞",
     "expires": "到期：$date",
     "insecure": "警告：此提供商使用不安全的连接 (http)",

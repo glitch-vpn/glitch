@@ -200,6 +200,25 @@ void main() {
       expect(row.hideTraffic, isFalse);
     });
 
+    test('carries the refill date to the row the watcher hands out', () async {
+      final providerId = await create();
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        refillAt: DateTime(2026, 9, 1),
+      );
+
+      expect(
+        (await repository.read(providerId))!.refillAt,
+        DateTime(2026, 9, 1),
+      );
+      expect(
+        (await repository.watchAll().first).single.refillAt,
+        DateTime(2026, 9, 1),
+      );
+    });
+
     test('clears the state and the rejection it was in', () async {
       final providerId = await create();
       await repository.applyFailure(
@@ -308,26 +327,29 @@ void main() {
       expect(row.webPageUrl, 'http://panel.example.com');
     });
 
-    test('stores a fetchable fallback and drops one it could not dial', () async {
-      final providerId = await create();
+    test(
+      'stores a fetchable fallback and drops one it could not dial',
+      () async {
+        final providerId = await create();
 
-      await repository.applySuccess(
-        providerId,
-        at: DateTime(2026, 8, 5),
-        fallbackUrl: ' https://backup.example.com/sub ',
-      );
-      expect(
-        (await repository.read(providerId))!.fallbackUrl,
-        'https://backup.example.com/sub',
-      );
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 5),
+          fallbackUrl: ' https://backup.example.com/sub ',
+        );
+        expect(
+          (await repository.read(providerId))!.fallbackUrl,
+          'https://backup.example.com/sub',
+        );
 
-      await repository.applySuccess(
-        providerId,
-        at: DateTime(2026, 8, 6),
-        fallbackUrl: 'ftp://backup.example.com/sub',
-      );
-      expect((await repository.read(providerId))!.fallbackUrl, isNull);
-    });
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 6),
+          fallbackUrl: 'ftp://backup.example.com/sub',
+        );
+        expect((await repository.read(providerId))!.fallbackUrl, isNull);
+      },
+    );
   });
 
   group('a failed fetch', () {

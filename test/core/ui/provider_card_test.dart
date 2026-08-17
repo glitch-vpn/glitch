@@ -10,8 +10,19 @@ import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch/gradient_ring.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/provider_card.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
+
+/// A plan with its whole allowance spent, so the limit line is drawn.
+SubscriptionWithProvider _spent({DateTime? refillAt}) =>
+    subscriptionWithProvider(
+      trafficUp: 20 * gb,
+      trafficDown: 0,
+      trafficTotal: 20 * gb,
+      refillAt: refillAt,
+    );
 
 void main() {
   setUpAll(loadAppFonts);
@@ -34,6 +45,7 @@ void main() {
     bool expanded = true,
     bool editingTitle = false,
     ProviderCardKind kind = ProviderCardKind.manual,
+    SubscriptionWithProvider? subscription,
     VoidCallback? onRefresh,
     bool refreshing = false,
   }) => pumpScreen(
@@ -46,6 +58,7 @@ void main() {
         expanded: expanded,
         layout: ServerListLayout.rows,
         kind: kind,
+        subscription: subscription,
         onRefresh: onRefresh,
         refreshing: refreshing,
         onToggleExpanded: () => expandToggles++,
@@ -239,5 +252,26 @@ void main() {
       refreshing: true,
     );
     expect(ring(tester).active, isTrue);
+  });
+
+  testWidgets('the traffic block dates the refill only when one is known', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      expanded: false,
+      kind: ProviderCardKind.subscription,
+      subscription: _spent(refillAt: refillDate),
+    );
+    expect(find.textContaining('Limit resets on: '), findsOneWidget);
+    expect(find.textContaining('12.08.2026 22:30'), findsOneWidget);
+
+    await pump(
+      tester,
+      expanded: false,
+      kind: ProviderCardKind.subscription,
+      subscription: _spent(),
+    );
+    expect(find.textContaining('Limit resets on: '), findsNothing);
   });
 }

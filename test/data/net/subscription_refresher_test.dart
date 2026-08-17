@@ -2,14 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
-
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
@@ -66,16 +63,6 @@ void main() {
       nowUtc: () => now,
     );
   }
-
-  FetchResponse routingResponse(
-    int status, {
-    String body = '',
-    required String routing,
-  }) => FetchResponse(
-    status: StatusCode(status),
-    headers: {'routing': routing},
-    body: Uint8List.fromList(utf8.encode(body)),
-  );
 
   Future<List<SavedServer>> serversOf(int providerId) =>
       (db.select(db.servers)
@@ -155,6 +142,68 @@ void main() {
 
       expect(await serversOf(id), hasLength(1));
       expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+    });
+  });
+
+  group('the refill date', () {
+    final refill = DateTime.fromMillisecondsSinceEpoch(
+      1790951622000,
+      isUtc: true,
+    );
+
+    FetchResponse carrying(Map<String, String> headers) =>
+        fetchResponse(200, body: oneServerLink, headers: headers);
+
+    test('is stored as the instant the header names', () async {
+      final id = await create();
+
+      await refresherWith([
+        carrying(const {'subscription-refill-date': '1790951622'}),
+      ]).refresh(id);
+
+      final stored = (await subscriptions.read(id))!.refillAt;
+      expect(stored!.isAtSameMomentAs(refill), isTrue);
+    });
+
+    test('is cleared by a later response that carries none', () async {
+      final id = await create();
+      await refresherWith([
+        carrying(const {'subscription-refill-date': '1790951622'}),
+      ]).refresh(id);
+
+      await refresherWith([carrying(const {})]).refresh(id);
+
+      expect((await subscriptions.read(id))!.refillAt, isNull);
+    });
+
+    test('out of range costs the date, not the response', () async {
+      final id = await create();
+
+      final result = await refresherWith([
+        carrying(const {'subscription-refill-date': '9000000000000000'}),
+      ]).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect(await serversOf(id), hasLength(1));
+      final row = (await subscriptions.read(id))!;
+      expect(row.state, SubscriptionState.ok);
+      expect(row.refillAt, isNull);
+    });
+
+    test('stands while the traffic block asks to be hidden', () async {
+      final id = await create();
+
+      await refresherWith([
+        carrying(const {
+          'subscription-userinfo': '0',
+          'subscription-refill-date': '1790951622',
+        }),
+      ]).refresh(id);
+
+      final row = (await subscriptions.read(id))!;
+      expect(row.hideTraffic, isTrue);
+      expect(row.trafficTotal, isNull);
+      expect(row.refillAt!.isAtSameMomentAs(refill), isTrue);
     });
   });
 
@@ -329,7 +378,11 @@ void main() {
       final id = await create();
 
       final result = await refresherWith([
-        routingResponse(200, body: oneServerLink, routing: nativeRoutingBase64),
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': nativeRoutingBase64},
+        ),
       ]).refresh(id);
 
       expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
@@ -342,10 +395,10 @@ void main() {
       final id = await create();
 
       await refresherWith([
-        routingResponse(
+        fetchResponse(
           200,
           body: oneServerLink,
-          routing: 'glitchvpn://routing/add/$nativeRoutingBase64',
+          headers: {'routing': 'glitchvpn://routing/add/$nativeRoutingBase64'},
         ),
       ]).refresh(id);
 
@@ -371,7 +424,11 @@ void main() {
       await seed(id);
 
       final result = await refresherWith([
-        routingResponse(200, body: oneServerLink, routing: 'aGVsbG8='),
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': 'aGVsbG8='},
+        ),
       ]).refresh(id);
 
       expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
@@ -384,7 +441,7 @@ void main() {
       await seed(id);
 
       await refresherWith([
-        routingResponse(304, routing: nativeRoutingBase64),
+        fetchResponse(304, headers: {'routing': nativeRoutingBase64}),
       ]).refresh(id);
 
       expect((await groupOf(id))!.name, 'seeded');

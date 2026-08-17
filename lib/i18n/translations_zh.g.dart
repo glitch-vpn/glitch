@@ -211,6 +211,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get urlInvalid => '这不是订阅地址';
 	@override String limit({required Object value}) => '限额：${value}';
 	@override String limitReached({required Object value}) => '限额（已用尽）：${value}';
+	@override String limitResets({required Object date}) => '限额重置：${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => '到期：${date}';
 	@override String get insecure => '警告：此提供商使用不安全的连接 (http)';
@@ -739,6 +740,7 @@ extension on TranslationsZh {
 			'subscription.urlInvalid' => '这不是订阅地址',
 			'subscription.limit' => ({required Object value}) => '限额：${value}',
 			'subscription.limitReached' => ({required Object value}) => '限额（已用尽）：${value}',
+			'subscription.limitResets' => ({required Object date}) => '限额重置：${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => '到期：${date}',
 			'subscription.insecure' => '警告：此提供商使用不安全的连接 (http)',

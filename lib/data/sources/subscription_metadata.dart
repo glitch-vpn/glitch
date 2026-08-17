@@ -70,6 +70,7 @@ class SubscriptionMetadata {
     this.newDomain,
     this.fallbackUrl,
     this.userinfo,
+    this.refillAt,
   });
 
   static const empty = SubscriptionMetadata();
@@ -89,6 +90,10 @@ class SubscriptionMetadata {
   final String? fallbackUrl;
   final TrafficInfo? userinfo;
 
+  /// When the traffic quota next resets. Its own header rather than a
+  /// `subscription-userinfo` field.
+  final DateTime? refillAt;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -101,7 +106,8 @@ class SubscriptionMetadata {
           other.newUrl == newUrl &&
           other.newDomain == newDomain &&
           other.fallbackUrl == fallbackUrl &&
-          other.userinfo == userinfo;
+          other.userinfo == userinfo &&
+          other.refillAt == refillAt;
 
   @override
   int get hashCode => Object.hash(
@@ -114,6 +120,7 @@ class SubscriptionMetadata {
     newDomain,
     fallbackUrl,
     userinfo,
+    refillAt,
   );
 }
 
@@ -160,6 +167,7 @@ SubscriptionMetadata mergeMetadata(
   newDomain: header.newDomain ?? body.newDomain,
   fallbackUrl: header.fallbackUrl ?? body.fallbackUrl,
   userinfo: header.userinfo ?? body.userinfo,
+  refillAt: header.refillAt ?? body.refillAt,
 );
 
 SubscriptionMetadata _read(Map<String, String> fields) {
@@ -175,6 +183,7 @@ SubscriptionMetadata _read(Map<String, String> fields) {
     newDomain: value('new-domain'),
     fallbackUrl: value('fallback-url'),
     userinfo: _userinfo(value('subscription-userinfo')),
+    refillAt: _epochDate(value('subscription-refill-date')),
   );
 }
 
@@ -273,20 +282,34 @@ TrafficInfo? _userinfo(String? value) {
     up: numbers['upload'] ?? 0,
     down: numbers['download'] ?? 0,
     total: numbers['total'] ?? 0,
-    expiresAt: _expiry(numbers['expire']),
+    expiresAt: _epochInstant(numbers['expire']),
   );
 }
 
-/// Panels disagree on the unit and send both. The documented cutoff decides:
-/// a value above it is centuries away in seconds, so it was milliseconds.
-DateTime? _expiry(int? expire) {
-  if (expire == null || expire <= 0) return null;
+/// Panels disagree on the unit and send both. The documented cutoff decides: a
+/// value above it is centuries away in seconds, so it was milliseconds. One
+/// outside the plausible window is refused rather than thrown, because this
+/// reads inside a refresh whose only handler is for a store failure.
+///
+/// `int.tryParse` also takes `0x` and a sign, either of which reaches the same
+/// range, so only decimal digits are handed to it.
+DateTime? _epochDate(String? value) =>
+    value != null && _decimal.hasMatch(value)
+        ? _epochInstant(int.tryParse(value))
+        : null;
 
-  final seconds = expire > _millisecondsAbove ? expire ~/ 1000 : expire;
-  return DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
+DateTime? _epochInstant(int? epoch) {
+  if (epoch == null || epoch <= 0) return null;
+
+  final seconds = epoch > _millisecondsAbove ? epoch ~/ 1000 : epoch;
+  return seconds > _secondsAt2100
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
 }
 
+final _decimal = RegExp(r'^\d+$');
 const _millisecondsAbove = 32000000000;
+const _secondsAt2100 = 4102444800;
 const _userinfoKeys = {'upload', 'download', 'total', 'expire'};
 const _fileExtensions = {'txt', 'yaml', 'yml', 'json', 'conf', 'dat', 'b64'};
 

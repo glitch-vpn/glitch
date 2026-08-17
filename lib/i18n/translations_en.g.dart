@@ -342,6 +342,9 @@ class Translations$subscription$en {
 	/// en: 'Limit (reached): $value'
 	String limitReached({required Object value}) => 'Limit (reached): ${value}';
 
+	/// en: 'Limit resets on: $date'
+	String limitResets({required Object date}) => 'Limit resets on: ${date}';
+
 	/// en: '∞'
 	String get unlimited => '∞';
 
@@ -1136,6 +1139,7 @@ extension on Translations {
 			'subscription.urlInvalid' => 'This is not a subscription address',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (reached): ${value}',
+			'subscription.limitResets' => ({required Object date}) => 'Limit resets on: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Expires: ${date}',
 			'subscription.insecure' => 'Warning: this provider uses an insecure (http) connection',
