@@ -214,6 +214,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String limitResets({required Object date}) => 'Limit wird zurückgesetzt: ${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Läuft ab: ${date}';
+	@override String get expired => 'Abgelaufen';
 	@override String get insecure => 'Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)';
 	@override String get paymentRequired => 'Zahlung erforderlich — Anbieter kontaktieren';
 	@override String get updateFailed => 'Aktualisierung fehlgeschlagen — wird wiederholt';
@@ -744,6 +745,7 @@ extension on TranslationsDe {
 			'subscription.limitResets' => ({required Object date}) => 'Limit wird zurückgesetzt: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Läuft ab: ${date}',
+			'subscription.expired' => 'Abgelaufen',
 			'subscription.insecure' => 'Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)',
 			'subscription.paymentRequired' => 'Zahlung erforderlich — Anbieter kontaktieren',
 			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen — wird wiederholt',

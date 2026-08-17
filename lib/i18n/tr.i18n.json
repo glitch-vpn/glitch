@@ -107,6 +107,7 @@
     "limitResets": "Sınır sıfırlanır: $date",
     "unlimited": "∞",
     "expires": "Bitiş: $date",
+    "expired": "Süresi doldu",
     "insecure": "Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor",
     "paymentRequired": "Ödeme gerekli — sağlayıcıyla iletişime geçin",
     "updateFailed": "Güncellenemedi — yeniden denenecek",

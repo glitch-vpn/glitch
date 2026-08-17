@@ -546,6 +546,27 @@ Where it lives: almost every `build` in `lib/core/ui/` and `lib/app/shell/` open
 exactly these three lines — `glitch_button.dart`, `server_row.dart`, `bottom_bar.dart`,
 `glitch_toast.dart`, `provider_card.dart`.
 
+### 3.4 A widget never reads the clock; the caller decides and passes a flag
+
+Anything a widget draws from "now" makes its golden expire: the image was recorded on one
+day and the comparison runs on another. So a shared widget takes the *answer* — a bool, a
+label — and the screen that owns the data works it out.
+
+```dart
+// Bad — the golden passes until the date goes by, then fails for no change of ours.
+if (subscription.expiresAt!.isBefore(DateTime.now())) Text(labels.expired)
+
+// Good — the card is told, and a golden states which case it is drawing.
+ProviderCard(expired: _hasExpired(subscription), ...)
+```
+
+The same reason keeps a date's *formatting* out of the widget when the string is what the
+design draws (`updatedLabel`), and it is why `nowUtc` is injected into the repositories
+rather than called inside them.
+
+Where it lives: `ProviderCard.expired` with `_hasExpired` beside `_updatedLabel` in
+`home_screen.dart`.
+
 ---
 
 ## 4. Results and state across layers

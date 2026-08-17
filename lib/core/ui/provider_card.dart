@@ -54,6 +54,7 @@ class ProviderCard extends StatelessWidget {
     required this.onToggleLayout,
     this.kind = ProviderCardKind.manual,
     this.subscription,
+    this.expired = false,
     this.onOpenLink,
     this.updatedLabel,
     this.balancerLabel,
@@ -114,6 +115,11 @@ class ProviderCard extends StatelessWidget {
   /// first fetch has landed. Ignored for a manual group. Never carries the
   /// subscription URL — that stays behind the repository.
   final SubscriptionWithProvider? subscription;
+
+  /// Whether the subscription's own date has passed. Decided by the caller
+  /// rather than read off the clock here, so a golden draws the same picture
+  /// whenever it runs.
+  final bool expired;
 
   /// Hands a support or site address to the browser. The address is a plain
   /// documentation-style link the app never dials itself, so opening it on an
@@ -220,6 +226,7 @@ class ProviderCard extends StatelessWidget {
             if (hasStatus)
               _SubscriptionStatus(
                 subscription: status,
+                expired: expired,
                 padding: EdgeInsets.fromLTRB(
                   horizontal,
                   0,
@@ -625,10 +632,11 @@ class _ServerList extends StatelessWidget {
 }
 
 /// Whether the subscription's status area draws anything below the title: a
-/// message for every non-`ok` state, and the traffic block when the last fetch
-/// carried usage the group does not hide.
+/// message for every non-`ok` state, the traffic block when the last fetch
+/// carried usage the group does not hide, and a refill date on its own when it
+/// hides its figures but dated their return.
 bool _hasStatusBody(SubscriptionWithProvider s) =>
-    s.state != SubscriptionState.ok || _hasTraffic(s);
+    s.state != SubscriptionState.ok || _hasTraffic(s) || s.refillAt != null;
 
 bool _hasTraffic(SubscriptionWithProvider s) =>
     !s.hideTraffic &&
@@ -637,14 +645,17 @@ bool _hasTraffic(SubscriptionWithProvider s) =>
 /// The second row of the subscription header: the traffic bar and the lines
 /// that date its limit while the last fetch stands, or a single danger line
 /// naming why it does not — payment owed, an update that failed or was refused,
-/// a plan that ended.
+/// a plan that ended. A group that hides its usage still gets the row when the
+/// refill date has somewhere to go.
 class _SubscriptionStatus extends StatelessWidget {
   const _SubscriptionStatus({
     required this.subscription,
+    required this.expired,
     required this.padding,
   });
 
   final SubscriptionWithProvider subscription;
+  final bool expired;
   final EdgeInsets padding;
 
   @override
@@ -675,45 +686,57 @@ class _SubscriptionStatus extends StatelessWidget {
   ) {
     final colors = tokens.colors;
     final s = subscription;
+    final hasFigures = _hasTraffic(s);
 
     final used = (s.trafficUp ?? 0) + (s.trafficDown ?? 0);
     final total = s.trafficTotal;
     final metered = total != null && total > 0;
-    final barValue = metered ? (used / total).clamp(0.0, 1.0) : 1.0;
-    final barColors =
-        metered
-            ? [colors.accentGreen, colors.accentYellow, colors.danger]
-            : [colors.accentGreen, colors.accentGreen];
     final expires = s.expiresAt;
+    final gap = SizedBox(width: tokens.metrics.spacingSm);
+
+    final lines = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Flexible(
+          child: _LimitLines(
+            usage:
+                hasFigures
+                    ? '${formatBytes(used)} / '
+                        '${metered ? formatBytes(total) : labels.unlimited}'
+                    : null,
+            exhausted: hasFigures && metered && used >= total,
+            refillAt: s.refillAt,
+          ),
+        ),
+        if (expired) ...[
+          gap,
+          Text(labels.expired, style: style.copyWith(color: colors.danger)),
+        ] else if (expires != null) ...[
+          gap,
+          Text(
+            labels.expires(date: formatDate(expires.toLocal())),
+            style: style.copyWith(color: colors.mutedFg),
+          ),
+        ],
+      ],
+    );
+
+    if (!hasFigures) return lines;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TrafficBar(value: barValue, colors: barColors),
-        SizedBox(height: tokens.metrics.spacing2xs),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Flexible(
-              child: _LimitLines(
-                usage:
-                    '${formatBytes(used)} / '
-                    '${metered ? formatBytes(total) : labels.unlimited}',
-                exhausted: metered && used >= total,
-                refillAt: s.refillAt,
-              ),
-            ),
-            if (expires != null) ...[
-              SizedBox(width: tokens.metrics.spacingSm),
-              Text(
-                labels.expires(date: formatDate(expires.toLocal())),
-                style: style.copyWith(color: colors.mutedFg),
-              ),
-            ],
-          ],
+        _TrafficBar(
+          value: metered ? (used / total).clamp(0.0, 1.0) : 1.0,
+          colors:
+              metered
+                  ? [colors.accentGreen, colors.accentYellow, colors.danger]
+                  : [colors.accentGreen, colors.accentGreen],
         ),
+        SizedBox(height: tokens.metrics.spacing2xs),
+        lines,
       ],
     );
   }
@@ -736,7 +759,8 @@ class _TrafficBar extends StatelessWidget {
 
 /// What the bar reads as in words: the allowance against its cap, turning danger
 /// once it is spent, and below it the moment the cap comes back when the last
-/// fetch dated one.
+/// fetch dated one. A null [usage] is a group that hides its figures — then the
+/// refill date is the whole line.
 class _LimitLines extends StatelessWidget {
   const _LimitLines({
     required this.usage,
@@ -744,7 +768,7 @@ class _LimitLines extends StatelessWidget {
     required this.refillAt,
   });
 
-  final String usage;
+  final String? usage;
   final bool exhausted;
   final DateTime? refillAt;
 
@@ -755,22 +779,24 @@ class _LimitLines extends StatelessWidget {
     final labels = context.t.subscription;
     final style = tokens.typography.plainXxs;
     final refill = refillAt;
+    final allowance = usage;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          exhausted
-              ? labels.limitReached(value: usage)
-              : labels.limit(value: usage),
-          overflow: TextOverflow.ellipsis,
-          style: style.copyWith(
-            color: exhausted ? colors.danger : colors.mutedFg,
+        if (allowance != null)
+          Text(
+            exhausted
+                ? labels.limitReached(value: allowance)
+                : labels.limit(value: allowance),
+            overflow: TextOverflow.ellipsis,
+            style: style.copyWith(
+              color: exhausted ? colors.danger : colors.mutedFg,
+            ),
           ),
-        ),
         if (refill != null) ...[
-          SizedBox(height: tokens.metrics.spacing2xs),
+          if (allowance != null) SizedBox(height: tokens.metrics.spacing2xs),
           Text(
             labels.limitResets(date: formatTimestamp(refill.toLocal())),
             overflow: TextOverflow.ellipsis,

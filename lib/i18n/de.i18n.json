@@ -108,6 +108,7 @@
     "limitResets": "Limit wird zurückgesetzt: $date",
     "unlimited": "∞",
     "expires": "Läuft ab: $date",
+    "expired": "Abgelaufen",
     "insecure": "Warnung: Dieser Anbieter nutzt eine unsichere Verbindung (http)",
     "paymentRequired": "Zahlung erforderlich — Anbieter kontaktieren",
     "updateFailed": "Aktualisierung fehlgeschlagen — wird wiederholt",

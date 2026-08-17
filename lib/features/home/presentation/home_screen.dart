@@ -455,6 +455,7 @@ class _GroupsState extends ConsumerState<_Groups> {
               ProviderKind.subscription => ProviderCardKind.subscription,
             },
             subscription: subscriptions[group.provider.id],
+            expired: _hasExpired(subscriptions[group.provider.id]),
             updatedLabel: _updatedLabel(
               context,
               subscriptions[group.provider.id],
@@ -551,6 +552,13 @@ String? _updatedLabel(
   return at == null
       ? null
       : context.t.home.updated(date: formatDate(at.toLocal()));
+}
+
+/// The plan's own date, against the clock. What the provider still answers with
+/// is not part of it: a date in the past reads as expired either way.
+bool _hasExpired(SubscriptionWithProvider? subscription) {
+  final at = subscription?.expiresAt;
+  return at != null && at.isBefore(DateTime.now());
 }
 
 List<GlitchMenuItem> _serverMenu(

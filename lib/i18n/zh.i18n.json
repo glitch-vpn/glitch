@@ -107,6 +107,7 @@
     "limitResets": "限额重置：$date",
     "unlimited": "∞",
     "expires": "到期：$date",
+    "expired": "已到期",
     "insecure": "警告：此提供商使用不安全的连接 (http)",
     "paymentRequired": "需要付款 — 请联系提供商",
     "updateFailed": "更新失败 — 将重试",

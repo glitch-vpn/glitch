@@ -214,6 +214,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String limitResets({required Object date}) => '限额重置：${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => '到期：${date}';
+	@override String get expired => '已到期';
 	@override String get insecure => '警告：此提供商使用不安全的连接 (http)';
 	@override String get paymentRequired => '需要付款 — 请联系提供商';
 	@override String get updateFailed => '更新失败 — 将重试';
@@ -743,6 +744,7 @@ extension on TranslationsZh {
 			'subscription.limitResets' => ({required Object date}) => '限额重置：${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => '到期：${date}',
+			'subscription.expired' => '已到期',
 			'subscription.insecure' => '警告：此提供商使用不安全的连接 (http)',
 			'subscription.paymentRequired' => '需要付款 — 请联系提供商',
 			'subscription.updateFailed' => '更新失败 — 将重试',

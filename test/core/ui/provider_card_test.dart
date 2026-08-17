@@ -9,6 +9,7 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch/gradient_ring.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/core/ui/glitch_progress_bar.dart';
 import 'package:glitch_vpn/core/ui/provider_card.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 
@@ -23,6 +24,13 @@ SubscriptionWithProvider _spent({DateTime? refillAt}) =>
       trafficTotal: 20 * gb,
       refillAt: refillAt,
     );
+
+/// A plan with headroom left and a date of its own, for the expiry slot.
+SubscriptionWithProvider _dated() => subscriptionWithProvider(
+  trafficUp: gb,
+  trafficTotal: 20 * gb,
+  expiresAt: DateTime(2026, 8, 12),
+);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -46,6 +54,7 @@ void main() {
     bool editingTitle = false,
     ProviderCardKind kind = ProviderCardKind.manual,
     SubscriptionWithProvider? subscription,
+    bool expired = false,
     VoidCallback? onRefresh,
     bool refreshing = false,
   }) => pumpScreen(
@@ -59,6 +68,7 @@ void main() {
         layout: ServerListLayout.rows,
         kind: kind,
         subscription: subscription,
+        expired: expired,
         onRefresh: onRefresh,
         refreshing: refreshing,
         onToggleExpanded: () => expandToggles++,
@@ -273,5 +283,50 @@ void main() {
       subscription: _spent(),
     );
     expect(find.textContaining('Limit resets on: '), findsNothing);
+  });
+
+  testWidgets('a plan past its date says so instead of dating it', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      expanded: false,
+      kind: ProviderCardKind.subscription,
+      subscription: _dated(),
+      expired: true,
+    );
+    expect(find.text('Expired'), findsOneWidget);
+    expect(find.textContaining('Expires: '), findsNothing);
+    expect(
+      tester.widget<Text>(find.text('Expired')).style?.color,
+      colors.danger,
+    );
+
+    await pump(
+      tester,
+      expanded: false,
+      kind: ProviderCardKind.subscription,
+      subscription: _dated(),
+    );
+    expect(find.textContaining('Expires: 12.08.2026'), findsOneWidget);
+    expect(find.text('Expired'), findsNothing);
+  });
+
+  testWidgets('a hidden allowance keeps the refill date and drops the bar', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      expanded: false,
+      kind: ProviderCardKind.subscription,
+      subscription: subscriptionWithProvider(
+        hideTraffic: true,
+        refillAt: refillDate,
+      ),
+    );
+
+    expect(find.textContaining('Limit resets on: '), findsOneWidget);
+    expect(find.byType(GlitchProgressBar), findsNothing);
+    expect(find.textContaining('Limit: '), findsNothing);
   });
 }

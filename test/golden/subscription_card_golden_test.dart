@@ -74,6 +74,23 @@ final _refilling = subscriptionWithProvider(
   refillAt: refillDate,
 );
 
+/// A plan whose own date has passed, which the header names rather than dates.
+final _lapsed = subscriptionWithProvider(
+  lastSuccessAt: _updated,
+  trafficUp: 5 * gb,
+  trafficDown: 0,
+  trafficTotal: 20 * gb,
+  expiresAt: _expires,
+);
+
+/// A plan that hides its figures and dates only its refill: no bar, one line.
+final _hidden = subscriptionWithProvider(
+  lastSuccessAt: _updated,
+  hideTraffic: true,
+  expiresAt: _expires,
+  refillAt: refillDate,
+);
+
 /// A plan the provider has gated behind a payment.
 final _payment = subscriptionWithProvider(
   state: SubscriptionState.paymentRequired,
@@ -88,10 +105,12 @@ final _httpError = subscriptionWithProvider(
 Widget _card({
   required SubscriptionWithProvider subscription,
   required bool expanded,
+  bool expired = false,
 }) => ProviderCard(
   title: subscription.providerName,
   kind: ProviderCardKind.subscription,
   subscription: subscription,
+  expired: expired,
   servers: expanded ? _servers : const [],
   expanded: expanded,
   layout: ServerListLayout.rows,
@@ -166,6 +185,38 @@ void main() {
         find.byKey(frameKey),
         matchesGoldenFile(
           'goldens/subscription_card_refill_${variant.key}.png',
+        ),
+      );
+    });
+
+    testWidgets('subscription card lapsed ${variant.key}', (tester) async {
+      await _pump(
+        tester,
+        _card(subscription: _lapsed, expanded: false, expired: true),
+        size: const Size(393, 160),
+        variant: variant.value,
+      );
+
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile(
+          'goldens/subscription_card_lapsed_${variant.key}.png',
+        ),
+      );
+    });
+
+    testWidgets('subscription card hidden ${variant.key}', (tester) async {
+      await _pump(
+        tester,
+        _card(subscription: _hidden, expanded: false),
+        size: const Size(393, 140),
+        variant: variant.value,
+      );
+
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile(
+          'goldens/subscription_card_hidden_${variant.key}.png',
         ),
       );
     });

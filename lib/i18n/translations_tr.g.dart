@@ -214,6 +214,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String limitResets({required Object date}) => 'Sınır sıfırlanır: ${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Bitiş: ${date}';
+	@override String get expired => 'Süresi doldu';
 	@override String get insecure => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor';
 	@override String get paymentRequired => 'Ödeme gerekli — sağlayıcıyla iletişime geçin';
 	@override String get updateFailed => 'Güncellenemedi — yeniden denenecek';
@@ -743,6 +744,7 @@ extension on TranslationsTr {
 			'subscription.limitResets' => ({required Object date}) => 'Sınır sıfırlanır: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Bitiş: ${date}',
+			'subscription.expired' => 'Süresi doldu',
 			'subscription.insecure' => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor',
 			'subscription.paymentRequired' => 'Ödeme gerekli — sağlayıcıyla iletişime geçin',
 			'subscription.updateFailed' => 'Güncellenemedi — yeniden denenecek',

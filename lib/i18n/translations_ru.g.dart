@@ -214,6 +214,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String limitResets({required Object date}) => 'Лимит обновится: ${date}';
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Истекает: ${date}';
+	@override String get expired => 'Истекла';
 	@override String get insecure => 'Внимание: этот провайдер использует небезопасное соединение (http)';
 	@override String get paymentRequired => 'Требуется оплата — свяжитесь с провайдером';
 	@override String get updateFailed => 'Не удалось обновить — повторим попытку';
@@ -746,6 +747,7 @@ extension on TranslationsRu {
 			'subscription.limitResets' => ({required Object date}) => 'Лимит обновится: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Истекает: ${date}',
+			'subscription.expired' => 'Истекла',
 			'subscription.insecure' => 'Внимание: этот провайдер использует небезопасное соединение (http)',
 			'subscription.paymentRequired' => 'Требуется оплата — свяжитесь с провайдером',
 			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',

@@ -351,6 +351,9 @@ class Translations$subscription$en {
 	/// en: 'Expires: $date'
 	String expires({required Object date}) => 'Expires: ${date}';
 
+	/// en: 'Expired'
+	String get expired => 'Expired';
+
 	/// en: 'Warning: this provider uses an insecure (http) connection'
 	String get insecure => 'Warning: this provider uses an insecure (http) connection';
 
@@ -1142,6 +1145,7 @@ extension on Translations {
 			'subscription.limitResets' => ({required Object date}) => 'Limit resets on: ${date}',
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Expires: ${date}',
+			'subscription.expired' => 'Expired',
 			'subscription.insecure' => 'Warning: this provider uses an insecure (http) connection',
 			'subscription.paymentRequired' => 'Payment required — contact the provider',
 			'subscription.updateFailed' => 'Couldn\'t update — it will retry',
