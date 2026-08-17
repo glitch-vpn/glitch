@@ -516,14 +516,16 @@ final class SubscriptionRefresherProvider
 String _$subscriptionRefresherHash() =>
     r'b75c4c69bffafbbb725da9dd613a623dc81bd7fa';
 
-/// Provided but not started here: the shell drives [RefreshScheduler.start] and
-/// [RefreshScheduler.dispose] off the foreground lifecycle.
+/// Provided but not started here: `refreshLifecycle` drives
+/// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
+/// lifecycle.
 
 @ProviderFor(refreshScheduler)
 final refreshSchedulerProvider = RefreshSchedulerProvider._();
 
-/// Provided but not started here: the shell drives [RefreshScheduler.start] and
-/// [RefreshScheduler.dispose] off the foreground lifecycle.
+/// Provided but not started here: `refreshLifecycle` drives
+/// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
+/// lifecycle.
 
 final class RefreshSchedulerProvider
     extends
@@ -533,8 +535,9 @@ final class RefreshSchedulerProvider
           RefreshScheduler
         >
     with $Provider<RefreshScheduler> {
-  /// Provided but not started here: the shell drives [RefreshScheduler.start] and
-  /// [RefreshScheduler.dispose] off the foreground lifecycle.
+  /// Provided but not started here: `refreshLifecycle` drives
+  /// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
+  /// lifecycle.
   RefreshSchedulerProvider._()
     : super(
         from: null,
@@ -568,7 +571,7 @@ final class RefreshSchedulerProvider
   }
 }
 
-String _$refreshSchedulerHash() => r'bd79409d387383d69b7ccb5854947a4270526d37';
+String _$refreshSchedulerHash() => r'8a56b0ed81e39ef289ad9843622ccdd024cccef6';
 
 @ProviderFor(ruleRepository)
 final ruleRepositoryProvider = RuleRepositoryProvider._();

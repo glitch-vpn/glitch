@@ -67,6 +67,10 @@ class RefreshScheduler {
 
   Timer? _timer;
 
+  /// The providers a fetch is open for, so neither a resume landing mid-sweep
+  /// nor a manual tap dials one a second time.
+  final Set<int> _inFlight = {};
+
   /// A `Retry-After` a transient response asked for, held only in memory: a
   /// restart forgets it and may retry once early, which is no worse than the
   /// schedule-only behaviour it replaces.
@@ -80,17 +84,32 @@ class RefreshScheduler {
 
   /// The manual refresh button. Ignores the schedule and the retry window, so a
   /// fix on the provider's side is picked up even after automatic retries stop.
-  Future<void> refreshNow(int providerId) async =>
-      _recordBackoff(providerId, await _refresher.refresh(providerId));
+  Future<Result<RefreshOutcome, RepositoryFailure>> refreshNow(
+    int providerId,
+  ) async {
+    if (!_inFlight.add(providerId)) return const Ok(RefreshOutcome());
+    try {
+      final result = await _refresher.refresh(providerId);
+      _recordBackoff(providerId, result);
+      return result;
+    } finally {
+      _inFlight.remove(providerId);
+    }
+  }
 
   Future<void> refreshDueNow() async {
     final now = _nowUtc();
     for (final providerId in await _dueProviderIds(now)) {
-      _recordBackoff(providerId, await _refresher.refresh(providerId));
+      if (!_inFlight.add(providerId)) continue;
+      try {
+        _recordBackoff(providerId, await _refresher.refresh(providerId));
+      } finally {
+        _inFlight.remove(providerId);
+      }
     }
   }
 
-  void dispose() {
+  void stop() {
     _timer?.cancel();
     _timer = null;
   }

@@ -179,9 +179,9 @@
         "description": "Wohin der Verkehr geht, wenn keine Regel passt"
       },
       "overrideGroup": {
-        "title": "Anbietergruppe überschreiben",
-        "description": "Wenn aktiviert, werden deine Regeln in die aktive Anbietergruppe eingefügt und haben bei Konflikten Vorrang.",
-        "exception": "Ausnahme: Prozessregeln eines Anbieters lassen sich nicht überschreiben."
+        "title": "Meinen Regeln Vorrang geben",
+        "description": "Beide Regelsätze gelten immer. Dies entscheidet, welcher einen Konflikt gewinnt.",
+        "exception": "Ausnahme: Der Vorrang gilt nicht für Prozessregeln eines Anbieters."
       },
       "userRules": "Meine Regeln",
       "providerRules": "Anbieterregeln",

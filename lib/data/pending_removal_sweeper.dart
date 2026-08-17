@@ -1,0 +1,37 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import 'data_providers.dart';
+
+part 'pending_removal_sweeper.g.dart';
+
+/// Runs `ConfigRepository.dropPendingRemovals` on the live-to-ended edge of a
+/// session. Watched from the composition root; nothing else reads it.
+@Riverpod(keepAlive: true)
+void pendingRemovalSweeper(Ref ref) {
+  final service = ref.watch(vpnServiceProvider);
+  final configs = ref.watch(configRepositoryProvider);
+
+  var live = _sessionLive(service.status.status);
+  final subscription = service.onStatusChanged.listen((update) {
+    final nowLive = _sessionLive(update.status);
+    // A store that will not answer is not surfaced out of a status listener;
+    // the next session end sweeps again.
+    if (live && !nowLive) unawaited(configs.dropPendingRemovals());
+    live = nowLive;
+  });
+  ref.onDispose(subscription.cancel);
+}
+
+bool _sessionLive(VpnStatus status) => switch (status) {
+  VpnStatus.connecting ||
+  VpnStatus.connected ||
+  VpnStatus.disconnecting => true,
+  VpnStatus.disconnected || VpnStatus.error => false,
+};

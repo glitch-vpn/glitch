@@ -179,9 +179,9 @@
         "description": "Where traffic goes when no rule matches it"
       },
       "overrideGroup": {
-        "title": "Override provider's group",
-        "description": "When enabled, your rules merge into the active provider's group and win on conflict.",
-        "exception": "Exception: a provider's process rules cannot be overridden."
+        "title": "Give my rules priority",
+        "description": "Both sets of rules always apply. This decides which of them wins a conflict.",
+        "exception": "Exception: priority does not apply to a provider's process rules."
       },
       "userRules": "My rules",
       "providerRules": "Providers rules",

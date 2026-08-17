@@ -23,11 +23,11 @@ import 'package:glitch_vpn/data/sources/rule_content.dart';
 import '../../support/console.dart';
 import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
 import '../../support/results.dart';
 import '../../support/routing_fixtures.dart';
 
 const _url = 'https://panel.example.com/sub';
-const _one = 'vless://uuid@one.example.com:443#One';
 
 void main() {
   final now = DateTime.utc(2026, 8, 8, 12);
@@ -104,7 +104,7 @@ void main() {
       final id = await create();
 
       final result = await refresherWith([
-        fetchResponse(200, body: '#profile-title: Remote\n$_one'),
+        fetchResponse(200, body: '#profile-title: Remote\n$oneServerLink'),
       ]).refresh(id);
 
       expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
@@ -118,7 +118,9 @@ void main() {
     test('a 402 raises the notice and keeps the servers', () async {
       final id = await create();
 
-      await refresherWith([fetchResponse(402, body: _one)]).refresh(id);
+      await refresherWith([
+        fetchResponse(402, body: oneServerLink),
+      ]).refresh(id);
 
       expect(await serversOf(id), hasLength(1));
       expect(
@@ -131,7 +133,7 @@ void main() {
       'a 200 with no links clears the list but keeps the subscription',
       () async {
         final id = await create();
-        await configs.addConfigs(_one, providerId: id);
+        await configs.addConfigs(oneServerLink, providerId: id);
         expect(await serversOf(id), hasLength(1));
 
         await refresherWith([fetchResponse(200)]).refresh(id);
@@ -143,7 +145,9 @@ void main() {
 
     test('a body of only unsupported links keeps the previous list', () async {
       final id = await create();
-      await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink),
+      ]).refresh(id);
 
       await refresherWith([
         fetchResponse(200, body: 'vmess://unsupported'),
@@ -151,6 +155,32 @@ void main() {
 
       expect(await serversOf(id), hasLength(1));
       expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+    });
+  });
+
+  group('the skipped count', () {
+    test(
+      'reports the entries that did not parse beside the ones that did',
+      () async {
+        final id = await create();
+
+        final result = await refresherWith([
+          fetchResponse(200, body: '$oneServerLink\nnonsense-not-a-link'),
+        ]).refresh(id);
+
+        expect(valueOf(result).skipped, 1);
+        expect((await serversOf(id)).map((s) => s.host), ['one.example.com']);
+      },
+    );
+
+    test('is zero for a body that parsed whole', () async {
+      final id = await create();
+
+      final result = await refresherWith([
+        fetchResponse(200, body: oneServerLink),
+      ]).refresh(id);
+
+      expect(valueOf(result).skipped, 0);
     });
   });
 
@@ -162,7 +192,7 @@ void main() {
           200,
           body:
               '#profile-title: Remote\n#support-url: https://t.me/s\n'
-              '#profile-update-interval: 12\n$_one',
+              '#profile-update-interval: 12\n$oneServerLink',
         ),
       ]).refresh(id);
 
@@ -219,7 +249,7 @@ void main() {
 
         await refresherWith([
           fetchResponse(500),
-          fetchResponse(200, body: _one),
+          fetchResponse(200, body: oneServerLink),
         ]).refresh(id);
 
         expect(transport.calls, hasLength(2));
@@ -236,7 +266,9 @@ void main() {
       final id = await create();
       await withFallback(id, 'https://fallback.example.com/sub');
 
-      await refresherWith([fetchResponse(402, body: _one)]).refresh(id);
+      await refresherWith([
+        fetchResponse(402, body: oneServerLink),
+      ]).refresh(id);
 
       expect(transport.calls, hasLength(1));
     });
@@ -246,12 +278,16 @@ void main() {
     test('rides only when the user shares it', () async {
       final id = await create();
 
-      await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink),
+      ]).refresh(id);
       expect(transport.calls.single.hwid, isNotNull);
       expect(transport.calls.single.hwid, await settings.hwid());
 
       await settings.setShareHwid(false);
-      await refresherWith([fetchResponse(200, body: _one)]).refresh(id);
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink),
+      ]).refresh(id);
       expect(transport.calls.single.hwid, isNull);
     });
   });
@@ -263,7 +299,7 @@ void main() {
       final result = await refresherWith([
         fetchResponse(
           200,
-          body: '#new-url: https://moved.example.com/sub\n$_one',
+          body: '#new-url: https://moved.example.com/sub\n$oneServerLink',
         ),
       ]).refresh(id);
 
@@ -293,7 +329,7 @@ void main() {
       final id = await create();
 
       final result = await refresherWith([
-        routingResponse(200, body: _one, routing: nativeRoutingBase64),
+        routingResponse(200, body: oneServerLink, routing: nativeRoutingBase64),
       ]).refresh(id);
 
       expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
@@ -308,7 +344,7 @@ void main() {
       await refresherWith([
         routingResponse(
           200,
-          body: _one,
+          body: oneServerLink,
           routing: 'glitchvpn://routing/add/$nativeRoutingBase64',
         ),
       ]).refresh(id);
@@ -322,7 +358,7 @@ void main() {
       await seed(id);
 
       final result = await refresherWith([
-        fetchResponse(200, body: _one),
+        fetchResponse(200, body: oneServerLink),
       ]).refresh(id);
 
       expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
@@ -335,7 +371,7 @@ void main() {
       await seed(id);
 
       final result = await refresherWith([
-        routingResponse(200, body: _one, routing: 'aGVsbG8='),
+        routingResponse(200, body: oneServerLink, routing: 'aGVsbG8='),
       ]).refresh(id);
 
       expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
@@ -364,7 +400,7 @@ void main() {
       await db.customStatement('DROP TABLE servers');
 
       final result = await refresherWith([
-        fetchResponse(200, body: _one),
+        fetchResponse(200, body: oneServerLink),
       ]).refresh(id);
 
       expect(failureOf(result), isA<StoreUnavailable>());

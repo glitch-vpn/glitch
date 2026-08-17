@@ -15,7 +15,7 @@ const _service = RoutingRulesService();
 
 void main() {
   group('tier order and inclusion', () {
-    test('user tier precedes the provider tier', () {
+    test('the user tier precedes the provider tier when override is on', () {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
@@ -46,7 +46,7 @@ void main() {
       expect(tiers[1].proxy, ['domain:provider.example']);
     });
 
-    test('the user tier is absent when override is off', () {
+    test('the provider tier precedes the user tier when override is off', () {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
@@ -72,8 +72,9 @@ void main() {
       );
 
       final tiers = assembled.routing!.tiers;
-      expect(tiers, hasLength(1));
-      expect(tiers.single.proxy, ['domain:provider.example']);
+      expect(tiers, hasLength(2));
+      expect(tiers[0].proxy, ['domain:provider.example']);
+      expect(tiers[1].proxy, ['domain:user.example']);
     });
 
     test('the user tier is absent when the user group is disabled', () {
@@ -151,23 +152,31 @@ void main() {
       expect(assembled.routing!.disableUDP, isTrue);
     });
 
-    test('the user tier applies without override when there is no provider', () {
-      final assembled = _service.assemble(
-        engine: VpnEngine.xray,
-        platform: RoutingPlatform.desktop,
-        userRules: ruleGroupWithRules(
-          id: 1,
-          rules: [
-            routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
-          ],
-        ),
-        providerRules: null,
-        preferences: preferences(),
-      );
+    test(
+      'the user tier applies without override when there is no provider',
+      () {
+        final assembled = _service.assemble(
+          engine: VpnEngine.xray,
+          platform: RoutingPlatform.desktop,
+          userRules: ruleGroupWithRules(
+            id: 1,
+            rules: [
+              routingRule(
+                1,
+                RuleKind.domain,
+                'user.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+          providerRules: null,
+          preferences: preferences(),
+        );
 
-      expect(assembled.routing!.tiers, hasLength(1));
-      expect(assembled.routing!.tiers.single.proxy, ['domain:user.example']);
-    });
+        expect(assembled.routing!.tiers, hasLength(1));
+        expect(assembled.routing!.tiers.single.proxy, ['domain:user.example']);
+      },
+    );
   });
 
   group('bucketing and matcher rendering', () {
@@ -786,14 +795,14 @@ void main() {
     final user = ruleGroupWithRules(id: 1);
     final provider = ruleGroupWithRules(id: 2, provider: true);
 
-    test('override off includes only the enabled provider group', () {
+    test('override off includes both, the provider group first', () {
       final included = includedRuleGroups(
         userRules: user,
         providerRules: provider,
         preferences: preferences(),
       );
 
-      expect(included, [provider]);
+      expect(included, [provider, user]);
     });
 
     test('override on includes both, the user group first', () {
@@ -851,29 +860,32 @@ void main() {
   });
 
   group('resolveGeoInputs', () {
-    test('unions the geoip and geosite tags across groups, trimmed and deduped', () {
-      final geo = resolveGeoInputs([
-        ruleGroupWithRules(
-          id: 1,
-          rules: [
-            routingRule(1, RuleKind.geoip, ' ru ', RuleOutcome.direct),
-            routingRule(2, RuleKind.geosite, 'cn', RuleOutcome.proxy),
-          ],
-        ),
-        ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          rules: [
-            routingRule(3, RuleKind.geoip, 'ru', RuleOutcome.reject),
-            routingRule(4, RuleKind.geosite, ' ads ', RuleOutcome.reject),
-            routingRule(5, RuleKind.domain, 'example.com', RuleOutcome.proxy),
-          ],
-        ),
-      ]);
+    test(
+      'unions the geoip and geosite tags across groups, trimmed and deduped',
+      () {
+        final geo = resolveGeoInputs([
+          ruleGroupWithRules(
+            id: 1,
+            rules: [
+              routingRule(1, RuleKind.geoip, ' ru ', RuleOutcome.direct),
+              routingRule(2, RuleKind.geosite, 'cn', RuleOutcome.proxy),
+            ],
+          ),
+          ruleGroupWithRules(
+            id: 2,
+            provider: true,
+            rules: [
+              routingRule(3, RuleKind.geoip, 'ru', RuleOutcome.reject),
+              routingRule(4, RuleKind.geosite, ' ads ', RuleOutcome.reject),
+              routingRule(5, RuleKind.domain, 'example.com', RuleOutcome.proxy),
+            ],
+          ),
+        ]);
 
-      expect(geo.geoipTags, {'ru'});
-      expect(geo.geositeTags, {'cn', 'ads'});
-    });
+        expect(geo.geoipTags, {'ru'});
+        expect(geo.geositeTags, {'cn', 'ads'});
+      },
+    );
 
     test('the user group url wins when both set geoip', () {
       final geo = resolveGeoInputs([

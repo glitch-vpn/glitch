@@ -502,9 +502,9 @@ class _Translations$settings$routing$overrideGroup$de extends Translations$setti
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Anbietergruppe überschreiben';
-	@override String get description => 'Wenn aktiviert, werden deine Regeln in die aktive Anbietergruppe eingefügt und haben bei Konflikten Vorrang.';
-	@override String get exception => 'Ausnahme: Prozessregeln eines Anbieters lassen sich nicht überschreiben.';
+	@override String get title => 'Meinen Regeln Vorrang geben';
+	@override String get description => 'Beide Regelsätze gelten immer. Dies entscheidet, welcher einen Konflikt gewinnt.';
+	@override String get exception => 'Ausnahme: Der Vorrang gilt nicht für Prozessregeln eines Anbieters.';
 }
 
 // Path: settings.routing.invalid
@@ -790,9 +790,9 @@ extension on TranslationsDe {
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Standardregel',
 			'settings.routing.catchAll.description' => 'Wohin der Verkehr geht, wenn keine Regel passt',
-			'settings.routing.overrideGroup.title' => 'Anbietergruppe überschreiben',
-			'settings.routing.overrideGroup.description' => 'Wenn aktiviert, werden deine Regeln in die aktive Anbietergruppe eingefügt und haben bei Konflikten Vorrang.',
-			'settings.routing.overrideGroup.exception' => 'Ausnahme: Prozessregeln eines Anbieters lassen sich nicht überschreiben.',
+			'settings.routing.overrideGroup.title' => 'Meinen Regeln Vorrang geben',
+			'settings.routing.overrideGroup.description' => 'Beide Regelsätze gelten immer. Dies entscheidet, welcher einen Konflikt gewinnt.',
+			'settings.routing.overrideGroup.exception' => 'Ausnahme: Der Vorrang gilt nicht für Prozessregeln eines Anbieters.',
 			'settings.routing.userRules' => 'Meine Regeln',
 			'settings.routing.providerRules' => 'Anbieterregeln',
 			'settings.routing.rulesLabel' => 'Regeln',

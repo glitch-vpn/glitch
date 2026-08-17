@@ -167,12 +167,14 @@ class HomeState {
     this.expandedProviders = const {},
     this.layouts = const {},
     this.selection,
+    this.refreshing = const {},
     this.pinging = const {},
   });
 
   final Set<int> expandedProviders;
   final Map<int, ServerListLayout> layouts;
   final ServerSelection? selection;
+  final Set<int> refreshing;
   final Set<int> pinging;
 
   int? get selectedServerId => switch (selection) {
@@ -193,11 +195,13 @@ class HomeState {
   HomeState copyWith({
     Set<int>? expandedProviders,
     Map<int, ServerListLayout>? layouts,
+    Set<int>? refreshing,
     Set<int>? pinging,
   }) => HomeState(
     expandedProviders: expandedProviders ?? this.expandedProviders,
     layouts: layouts ?? this.layouts,
     selection: selection,
+    refreshing: refreshing ?? this.refreshing,
     pinging: pinging ?? this.pinging,
   );
 
@@ -205,6 +209,7 @@ class HomeState {
     expandedProviders: expandedProviders,
     layouts: layouts,
     selection: selection,
+    refreshing: refreshing,
     pinging: pinging,
   );
 }
@@ -359,6 +364,33 @@ class HomeController extends _$HomeController {
     };
     if (!landed) {
       ref.read(subscriptionRefreshWarningProvider.notifier).raise();
+    }
+  }
+
+  /// Goes through the scheduler so the response's `Retry-After` is recorded.
+  /// Answers with the number of entries the response dropped: the outcome itself
+  /// carries the address a relocation would move to, which is key material the
+  /// widget layer has no use for.
+  Future<Result<int, RepositoryFailure>> refreshSubscription(
+    int providerId,
+  ) async {
+    // A second tap while the first fetch is open would dial the provider again
+    // and stack a second toast over the first one's.
+    if (state.refreshing.contains(providerId)) return const Ok(0);
+
+    state = state.copyWith(refreshing: {...state.refreshing, providerId});
+    try {
+      final refreshed = await ref
+          .read(refreshSchedulerProvider)
+          .refreshNow(providerId);
+      return switch (refreshed) {
+        Ok(:final value) => Ok(value.skipped),
+        Err(:final failure) => Err(failure),
+      };
+    } finally {
+      state = state.copyWith(
+        refreshing: {...state.refreshing}..remove(providerId),
+      );
     }
   }
 

@@ -27,6 +27,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
 
@@ -166,11 +167,6 @@ Future<void> _seedUserGeoRule(AppDatabase db) async {
       geoipUrl: Value('https://example.test/geoip.dat'),
     ),
   );
-  // The user group's routing — geo included — reaches a connect only when it is
-  // set to override the provider's; the seed defaults that off.
-  await db
-      .update(db.appSettings)
-      .write(const AppSettingsCompanion(overrideProviderRules: Value(true)));
 }
 
 void main() {
@@ -191,6 +187,15 @@ void main() {
 
   HomeController controller() =>
       container.read(homeControllerProvider.notifier);
+
+  ProviderContainer overTransport(FakeSubscriptionTransport transport) =>
+      makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(FakeVpnService()),
+          subscriptionTransportProvider.overrideWithValue(transport),
+        ],
+      );
 
   test('groups start collapsed and in row layout', () {
     final state = container.read(homeControllerProvider);
@@ -920,15 +925,6 @@ void main() {
   });
 
   group('adding a subscription URL', () {
-    ProviderContainer overTransport(FakeSubscriptionTransport transport) =>
-        makeContainer(
-          db,
-          overrides: [
-            vpnServiceProvider.overrideWithValue(FakeVpnService()),
-            subscriptionTransportProvider.overrideWithValue(transport),
-          ],
-        );
-
     test('creates the group and fetches it, raising nothing', () async {
       final other = overTransport(
         FakeSubscriptionTransport([
@@ -967,5 +963,38 @@ void main() {
       expect(subscriptions.single.state, SubscriptionState.transient);
       expect(other.read(subscriptionRefreshWarningProvider), 1);
     });
+  });
+
+  group('refreshing a subscription by hand', () {
+    test(
+      'a second tap while the first fetch is open does not dial again',
+      () async {
+        final transport = HeldSubscriptionTransport([
+          fetchResponse(200, body: oneServerLink),
+        ]);
+        final other = overTransport(transport);
+        final id =
+            valueOf(
+              await other
+                  .read(subscriptionRepositoryProvider)
+                  .createSubscription('https://panel.example.com/sub'),
+            ).providerId;
+        final notifier = other.read(homeControllerProvider.notifier);
+
+        final first = notifier.refreshSubscription(id);
+        await transport.entered.future;
+        expect(other.read(homeControllerProvider).refreshing, {id});
+        final second = notifier.refreshSubscription(id);
+
+        transport.release();
+        expect(valueOf(await first), 0);
+        expect(valueOf(await second), 0);
+        expect(transport.calls, hasLength(1));
+        expect(other.read(homeControllerProvider).refreshing, isEmpty);
+
+        await notifier.refreshSubscription(id);
+        expect(transport.calls, hasLength(2));
+      },
+    );
   });
 }

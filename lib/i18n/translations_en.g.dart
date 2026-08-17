@@ -811,14 +811,14 @@ class Translations$settings$routing$overrideGroup$en {
 
 	// Translations
 
-	/// en: 'Override provider's group'
-	String get title => 'Override provider\'s group';
+	/// en: 'Give my rules priority'
+	String get title => 'Give my rules priority';
 
-	/// en: 'When enabled, your rules merge into the active provider's group and win on conflict.'
-	String get description => 'When enabled, your rules merge into the active provider\'s group and win on conflict.';
+	/// en: 'Both sets of rules always apply. This decides which of them wins a conflict.'
+	String get description => 'Both sets of rules always apply. This decides which of them wins a conflict.';
 
-	/// en: 'Exception: a provider's process rules cannot be overridden.'
-	String get exception => 'Exception: a provider\'s process rules cannot be overridden.';
+	/// en: 'Exception: priority does not apply to a provider's process rules.'
+	String get exception => 'Exception: priority does not apply to a provider\'s process rules.';
 }
 
 // Path: settings.routing.invalid
@@ -1186,9 +1186,9 @@ extension on Translations {
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Catch All',
 			'settings.routing.catchAll.description' => 'Where traffic goes when no rule matches it',
-			'settings.routing.overrideGroup.title' => 'Override provider\'s group',
-			'settings.routing.overrideGroup.description' => 'When enabled, your rules merge into the active provider\'s group and win on conflict.',
-			'settings.routing.overrideGroup.exception' => 'Exception: a provider\'s process rules cannot be overridden.',
+			'settings.routing.overrideGroup.title' => 'Give my rules priority',
+			'settings.routing.overrideGroup.description' => 'Both sets of rules always apply. This decides which of them wins a conflict.',
+			'settings.routing.overrideGroup.exception' => 'Exception: priority does not apply to a provider\'s process rules.',
 			'settings.routing.userRules' => 'My rules',
 			'settings.routing.providerRules' => 'Providers rules',
 			'settings.routing.rulesLabel' => 'rules',

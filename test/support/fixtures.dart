@@ -20,6 +20,9 @@ final manualProvider = ConfigProvider(
   deletable: false,
 );
 
+/// A link that parses, for a subscription body that needs one good entry.
+const oneServerLink = 'vless://uuid@one.example.com:443#One';
+
 SavedServer savedServer(
   int id,
   String name, {

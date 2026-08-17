@@ -178,9 +178,9 @@
         "description": "Hiçbir kural eşleşmediğinde trafiğin nereye gideceği"
       },
       "overrideGroup": {
-        "title": "Sağlayıcı grubunu geçersiz kıl",
-        "description": "Etkinleştirildiğinde kurallarınız etkin sağlayıcı grubuna eklenir ve çakışmalarda önceliklidir.",
-        "exception": "İstisna: bir sağlayıcının süreç kuralları geçersiz kılınamaz."
+        "title": "Kurallarıma öncelik ver",
+        "description": "Her iki kural kümesi de her zaman uygulanır. Bu, çakışmada hangisinin kazanacağını belirler.",
+        "exception": "İstisna: öncelik, bir sağlayıcının süreç kuralları için geçerli değildir."
       },
       "userRules": "Kurallarım",
       "providerRules": "Sağlayıcı kuralları",

@@ -501,9 +501,9 @@ class _Translations$settings$routing$overrideGroup$zh extends Translations$setti
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '覆盖提供者的规则组';
-	@override String get description => '启用后，你的规则会并入当前提供者的规则组，并在冲突时优先。';
-	@override String get exception => '例外：提供者的进程规则无法被覆盖。';
+	@override String get title => '优先使用我的规则';
+	@override String get description => '两套规则始终都会生效。此项决定冲突时谁优先。';
+	@override String get exception => '例外：优先级不适用于提供者的进程规则。';
 }
 
 // Path: settings.routing.invalid
@@ -789,9 +789,9 @@ extension on TranslationsZh {
 			'settings.routing.title' => '路由',
 			'settings.routing.catchAll.title' => '默认去向',
 			'settings.routing.catchAll.description' => '没有任何规则匹配时流量的去向',
-			'settings.routing.overrideGroup.title' => '覆盖提供者的规则组',
-			'settings.routing.overrideGroup.description' => '启用后，你的规则会并入当前提供者的规则组，并在冲突时优先。',
-			'settings.routing.overrideGroup.exception' => '例外：提供者的进程规则无法被覆盖。',
+			'settings.routing.overrideGroup.title' => '优先使用我的规则',
+			'settings.routing.overrideGroup.description' => '两套规则始终都会生效。此项决定冲突时谁优先。',
+			'settings.routing.overrideGroup.exception' => '例外：优先级不适用于提供者的进程规则。',
 			'settings.routing.userRules' => '我的规则',
 			'settings.routing.providerRules' => '提供者规则',
 			'settings.routing.rulesLabel' => '规则',

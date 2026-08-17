@@ -179,9 +179,9 @@
         "description": "A dónde va el tráfico cuando ninguna regla coincide"
       },
       "overrideGroup": {
-        "title": "Anular el grupo del proveedor",
-        "description": "Cuando está activado, tus reglas se combinan con el grupo activo del proveedor y prevalecen en caso de conflicto.",
-        "exception": "Excepción: las reglas de proceso de un proveedor no se pueden anular."
+        "title": "Dar prioridad a mis reglas",
+        "description": "Ambos conjuntos de reglas se aplican siempre. Esto decide cuál gana un conflicto.",
+        "exception": "Excepción: la prioridad no se aplica a las reglas de proceso de un proveedor."
       },
       "userRules": "Mis reglas",
       "providerRules": "Reglas de proveedores",

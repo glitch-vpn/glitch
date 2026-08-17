@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/glitch/gradient_ring.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/provider_card.dart';
 
@@ -32,6 +33,9 @@ void main() {
     WidgetTester tester, {
     bool expanded = true,
     bool editingTitle = false,
+    ProviderCardKind kind = ProviderCardKind.manual,
+    VoidCallback? onRefresh,
+    bool refreshing = false,
   }) => pumpScreen(
     tester,
     Align(
@@ -41,6 +45,9 @@ void main() {
         servers: const [],
         expanded: expanded,
         layout: ServerListLayout.rows,
+        kind: kind,
+        onRefresh: onRefresh,
+        refreshing: refreshing,
         onToggleExpanded: () => expandToggles++,
         onToggleLayout: () => layoutToggles++,
         editingTitle: editingTitle,
@@ -67,6 +74,13 @@ void main() {
 
   BoxDecoration toggle(WidgetTester tester) =>
       decorationAroundIcon(tester, icons.layoutGrid);
+
+  GradientRing ring(WidgetTester tester) => tester.widget<GradientRing>(
+    find.ancestor(
+      of: find.byIcon(icons.refresh),
+      matching: find.byType(GradientRing),
+    ),
+  );
 
   testWidgets(
     'the layout toggle climbs the surface ladder on hover and press',
@@ -210,5 +224,20 @@ void main() {
     await hoverOver(tester, find.byType(GlitchOptionsMenu));
 
     expect(cardColor(tester), colors.surface);
+  });
+
+  testWidgets('the refresh control wears the ring while a fetch is open', (
+    tester,
+  ) async {
+    await pump(tester, kind: ProviderCardKind.subscription, onRefresh: () {});
+    expect(ring(tester).active, isFalse);
+
+    await pump(
+      tester,
+      kind: ProviderCardKind.subscription,
+      onRefresh: () {},
+      refreshing: true,
+    );
+    expect(ring(tester).active, isTrue);
   });
 }

@@ -96,28 +96,28 @@ class AssembledRouting {
   final List<RuleSupport> ruleSupport;
 }
 
-/// The rule groups that feed a connect, in the order the router reads them:
-/// the user group first, the provider group second. A caller deriving geo
-/// inputs must start from this same set, so the files fetched match the tiers
-/// assembled.
+/// The rule groups that feed a connect, in the order the router reads them. A
+/// caller deriving geo inputs must start from this same set, so the files
+/// fetched match the tiers assembled.
 List<RuleGroupWithRules> includedRuleGroups({
   RuleGroupWithRules? userRules,
   RuleGroupWithRules? providerRules,
   required AppPreferences preferences,
 }) {
-  final includeProvider = providerRules != null && providerRules.group.enabled;
-  // With no active provider group — a pasted config, or a provider that shipped
-  // no rules — there is nothing to override, so gating the user's rules on the
-  // toggle would leave those servers unrouted until it was turned on.
-  final includeUser =
-      userRules != null &&
-      userRules.group.enabled &&
-      (preferences.overrideProviderRules || !includeProvider);
+  final user = _ifEnabled(userRules);
+  final provider = _ifEnabled(providerRules);
+  // Both enabled sets always reach the engine; the toggle only chooses which
+  // tier is read first, and the first match across tiers wins.
+  final ordered =
+      preferences.overrideProviderRules ? [user, provider] : [provider, user];
   return [
-    if (includeUser) userRules,
-    if (includeProvider) providerRules,
+    for (final group in ordered)
+      if (group != null) group,
   ];
 }
+
+RuleGroupWithRules? _ifEnabled(RuleGroupWithRules? group) =>
+    group != null && group.group.enabled ? group : null;
 
 /// The geo databases a session references: the source URLs to fetch them from
 /// and the tags the rules name. Engine-agnostic — the caller gates on the

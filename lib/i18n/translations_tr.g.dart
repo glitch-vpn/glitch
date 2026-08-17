@@ -501,9 +501,9 @@ class _Translations$settings$routing$overrideGroup$tr extends Translations$setti
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Sağlayıcı grubunu geçersiz kıl';
-	@override String get description => 'Etkinleştirildiğinde kurallarınız etkin sağlayıcı grubuna eklenir ve çakışmalarda önceliklidir.';
-	@override String get exception => 'İstisna: bir sağlayıcının süreç kuralları geçersiz kılınamaz.';
+	@override String get title => 'Kurallarıma öncelik ver';
+	@override String get description => 'Her iki kural kümesi de her zaman uygulanır. Bu, çakışmada hangisinin kazanacağını belirler.';
+	@override String get exception => 'İstisna: öncelik, bir sağlayıcının süreç kuralları için geçerli değildir.';
 }
 
 // Path: settings.routing.invalid
@@ -789,9 +789,9 @@ extension on TranslationsTr {
 			'settings.routing.title' => 'Yönlendirme',
 			'settings.routing.catchAll.title' => 'Varsayılan yönlendirme',
 			'settings.routing.catchAll.description' => 'Hiçbir kural eşleşmediğinde trafiğin nereye gideceği',
-			'settings.routing.overrideGroup.title' => 'Sağlayıcı grubunu geçersiz kıl',
-			'settings.routing.overrideGroup.description' => 'Etkinleştirildiğinde kurallarınız etkin sağlayıcı grubuna eklenir ve çakışmalarda önceliklidir.',
-			'settings.routing.overrideGroup.exception' => 'İstisna: bir sağlayıcının süreç kuralları geçersiz kılınamaz.',
+			'settings.routing.overrideGroup.title' => 'Kurallarıma öncelik ver',
+			'settings.routing.overrideGroup.description' => 'Her iki kural kümesi de her zaman uygulanır. Bu, çakışmada hangisinin kazanacağını belirler.',
+			'settings.routing.overrideGroup.exception' => 'İstisna: öncelik, bir sağlayıcının süreç kuralları için geçerli değildir.',
 			'settings.routing.userRules' => 'Kurallarım',
 			'settings.routing.providerRules' => 'Sağlayıcı kuralları',
 			'settings.routing.rulesLabel' => 'kurallar',

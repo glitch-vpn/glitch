@@ -668,6 +668,53 @@ its own value the same way (`provider_container.dart` overrides it with a fixed 
 missing override fails loudly at the root rather than silently defaulting. Where it lives:
 `appVersion` in `data_providers.dart`.
 
+### 4.5 A keepAlive provider that only has a side effect is watched from the root
+
+Some work has to live for the process — a timer, a stream subscription — but nothing in the
+tree needs its value. That is a `@Riverpod(keepAlive: true)` provider returning `void`. The
+body starts the work; `ref.onDispose` stops it. The composition root watches it from `build`,
+because a `read` never rebuilds: a provider whose dependency is replaced — the database a
+store retry swaps — would keep running against the dead one, and its `onDispose` would never
+run.
+
+```dart
+// Bad — a widget owns the observer and has to remember every pause/resume path.
+class _GlitchAppState extends ConsumerState<GlitchApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+}
+
+// Good — the provider is the observer; the widget only keeps it alive.
+@Riverpod(keepAlive: true)
+void refreshLifecycle(Ref ref) {
+  final scheduler = ref.watch(refreshSchedulerProvider);
+  scheduler.start();
+  final listener = AppLifecycleListener(
+    onResume: scheduler.start,
+    onPause: scheduler.stop,
+    onHide: scheduler.stop,
+  );
+  ref.onDispose(() {
+    listener.dispose();
+    scheduler.stop();
+  });
+}
+
+// glitch_app.dart, at the top of build
+ref.watch(refreshLifecycleProvider);
+ref.watch(pendingRemovalSweeperProvider);
+```
+
+`keepAlive` is what stops an unrelated rebuild from starting a second copy of the work. A
+provider that returns a value the tree watches, or a startup handle that must be supplied from
+outside, is §4.4; this shape is only for work whose value has no readers.
+
+Where it lives: `refresh_lifecycle.dart`, `pending_removal_sweeper.dart`, both watched from
+`GlitchApp.build`.
+
 ---
 
 ## 5. Tests

@@ -66,6 +66,7 @@ class ProviderCard extends StatelessWidget {
     this.serverMenuItems,
     this.onServerTap,
     this.emptyPlaceholder,
+    this.refreshing = false,
     this.measuring = false,
     this.editingTitle = false,
     this.onTitleRenamed,
@@ -137,6 +138,7 @@ class ProviderCard extends StatelessWidget {
   final void Function(int serverId)? onServerTap;
 
   final Widget? emptyPlaceholder;
+  final bool refreshing;
   final bool measuring;
 
   final bool editingTitle;
@@ -186,7 +188,12 @@ class ProviderCard extends StatelessWidget {
           children: [
             if (hasWarning)
               _InsecureWarning(
-                padding: EdgeInsets.fromLTRB(horizontal, vertical, horizontal, 0),
+                padding: EdgeInsets.fromLTRB(
+                  horizontal,
+                  vertical,
+                  horizontal,
+                  0,
+                ),
               ),
             // The header carries the card's padding rather than sitting inside
             // it, so that collapsed — where the header is the whole card — the
@@ -238,6 +245,7 @@ class ProviderCard extends StatelessWidget {
                               ? onRefresh
                               : null,
                       onMeasurePings: onMeasurePings,
+                      refreshing: refreshing,
                       measuring: measuring,
                       siteUrl: status?.webPageUrl,
                       supportUrl: status?.supportUrl,
@@ -382,6 +390,7 @@ class _Actions extends StatelessWidget {
   const _Actions({
     required this.onRefresh,
     required this.onMeasurePings,
+    required this.refreshing,
     required this.measuring,
     required this.siteUrl,
     required this.supportUrl,
@@ -390,6 +399,7 @@ class _Actions extends StatelessWidget {
 
   final VoidCallback? onRefresh;
   final VoidCallback? onMeasurePings;
+  final bool refreshing;
   final bool measuring;
   final String? siteUrl;
   final String? supportUrl;
@@ -411,15 +421,13 @@ class _Actions extends StatelessWidget {
       height: box * scale,
       child: Material(
         color: colors.surface2,
-        shape: CircleBorder(side: BorderSide(color: colors.border, width: scale)),
+        shape: CircleBorder(
+          side: BorderSide(color: colors.border, width: scale),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
-          child: Icon(
-            icon,
-            size: tokens.metrics.icon(glyph),
-            color: colors.fg,
-          ),
+          child: Icon(icon, size: tokens.metrics.icon(glyph), color: colors.fg),
         ),
       ),
     );
@@ -447,7 +455,11 @@ class _Actions extends StatelessWidget {
     return Row(
       children: [
         if (onRefresh != null) ...[
-          action(tokens.icons.refresh, onRefresh),
+          GradientRing(
+            active: refreshing,
+            strokeWidth: GradientRing.designStroke * scale,
+            child: action(tokens.icons.refresh, onRefresh),
+          ),
           SizedBox(width: tokens.metrics.spacingSm),
         ],
         GradientRing(
@@ -627,7 +639,10 @@ bool _hasTraffic(SubscriptionWithProvider s) =>
 /// it does not — payment owed, an update that failed or was refused, a plan
 /// that ended.
 class _SubscriptionStatus extends StatelessWidget {
-  const _SubscriptionStatus({required this.subscription, required this.padding});
+  const _SubscriptionStatus({
+    required this.subscription,
+    required this.padding,
+  });
 
   final SubscriptionWithProvider subscription;
   final EdgeInsets padding;

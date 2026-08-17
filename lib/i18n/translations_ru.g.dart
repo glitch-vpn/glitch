@@ -504,9 +504,9 @@ class _Translations$settings$routing$overrideGroup$ru extends Translations$setti
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Переопределять правила провайдера';
-	@override String get description => 'Когда включено, ваши правила добавляются к активной группе провайдера и имеют приоритет в конфликтах.';
-	@override String get exception => 'Исключение: правила провайдера для процессов переопределить нельзя.';
+	@override String get title => 'Отдавать приоритет моим правилам';
+	@override String get description => 'Оба набора правил применяются всегда. Это решает, чьи побеждают в конфликте.';
+	@override String get exception => 'Исключение: приоритет не действует для правил провайдера по процессам.';
 }
 
 // Path: settings.routing.invalid
@@ -792,9 +792,9 @@ extension on TranslationsRu {
 			'settings.routing.title' => 'Маршрутизация',
 			'settings.routing.catchAll.title' => 'По умолчанию',
 			'settings.routing.catchAll.description' => 'Куда идёт трафик, если ни одно правило не подошло',
-			'settings.routing.overrideGroup.title' => 'Переопределять правила провайдера',
-			'settings.routing.overrideGroup.description' => 'Когда включено, ваши правила добавляются к активной группе провайдера и имеют приоритет в конфликтах.',
-			'settings.routing.overrideGroup.exception' => 'Исключение: правила провайдера для процессов переопределить нельзя.',
+			'settings.routing.overrideGroup.title' => 'Отдавать приоритет моим правилам',
+			'settings.routing.overrideGroup.description' => 'Оба набора правил применяются всегда. Это решает, чьи побеждают в конфликте.',
+			'settings.routing.overrideGroup.exception' => 'Исключение: приоритет не действует для правил провайдера по процессам.',
 			'settings.routing.userRules' => 'Мои правила',
 			'settings.routing.providerRules' => 'Правила провайдеров',
 			'settings.routing.rulesLabel' => 'правила',

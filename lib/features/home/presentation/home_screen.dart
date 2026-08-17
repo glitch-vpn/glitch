@@ -463,10 +463,13 @@ class _GroupsState extends ConsumerState<_Groups> {
             onToggleExpanded:
                 () => controller.toggleExpanded(group.provider.id),
             onToggleLayout: () => controller.toggleLayout(group.provider.id),
+            onRefresh:
+                () => _refreshSubscription(context, ref, group.provider.id),
             onMeasurePings: () async {
               final report = repositoryFailureReporter(context);
               report(await controller.measurePings(group.provider.id));
             },
+            refreshing: home.refreshing.contains(group.provider.id),
             measuring: home.pinging.contains(group.provider.id),
             balancerLabel:
                 group.servers.length > 1 ? context.t.home.balancer : null,
@@ -601,6 +604,26 @@ Future<void> _deleteServer(
         actionLabel: translations.home.deleteServer.undo,
         onAction: () async => report(await controller.restoreServer(server)),
       );
+  }
+}
+
+Future<void> _refreshSubscription(
+  BuildContext context,
+  WidgetRef ref,
+  int providerId,
+) async {
+  final controller = ref.read(homeControllerProvider.notifier);
+  final translations = context.t;
+  final toasts = GlitchToastMessenger.maybeOf(context);
+  final report = repositoryFailureReporter(context);
+  final result = await controller.refreshSubscription(providerId);
+
+  report(result);
+  if (result case Ok(:final value) when value > 0) {
+    toasts?.show(
+      type: GlitchToastType.info,
+      message: translations.addConfig.rejected(count: value),
+    );
   }
 }
 

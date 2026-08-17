@@ -34,12 +34,14 @@ class PendingMove {
 
 /// The success payload of a refresh. [move] is set when the response asked to
 /// relocate; [retryAfter] carries a transient response's `Retry-After` so the
-/// scheduler can hold this provider back until it elapses.
+/// scheduler can hold this provider back until it elapses. [skipped] counts the
+/// response's entries that did not parse.
 class RefreshOutcome {
-  const RefreshOutcome({this.move, this.retryAfter});
+  const RefreshOutcome({this.move, this.retryAfter, this.skipped = 0});
 
   final PendingMove? move;
   final Duration? retryAfter;
+  final int skipped;
 }
 
 /// Runs one subscription's refresh end to end: fetch, classify, and hand the
@@ -144,7 +146,10 @@ class SubscriptionRefresher {
             metadata,
             paymentRequired: paymentRequired,
           ),
-          RefreshOutcome(move: _moveFrom(metadata)),
+          RefreshOutcome(
+            move: _moveFrom(metadata),
+            skipped: parsed.failures.length,
+          ),
         );
 
       case ClearServers(:final paymentRequired):
@@ -163,7 +168,10 @@ class SubscriptionRefresher {
             metadata,
             paymentRequired: paymentRequired,
           ),
-          RefreshOutcome(move: _moveFrom(metadata)),
+          RefreshOutcome(
+            move: _moveFrom(metadata),
+            skipped: parsed?.failures.length ?? 0,
+          ),
         );
 
       case NotModified():

@@ -2,13 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 
-typedef FetchCall = ({Uri url, String? etag, String? lastModified, String? hwid});
+typedef FetchCall =
+    ({Uri url, String? etag, String? lastModified, String? hwid});
 
 /// Hands back queued responses in order and records how it was asked. The last
 /// queued response answers any call past the end, so a test that only cares
@@ -31,6 +33,29 @@ class FakeSubscriptionTransport implements SubscriptionTransport {
     final at = _index < responses.length ? _index : responses.length - 1;
     _index++;
     return responses[at];
+  }
+}
+
+/// Holds every fetch until [release], so a caller can be caught mid-request
+/// while a second call is made. [entered] completes as the first one arrives.
+class HeldSubscriptionTransport extends FakeSubscriptionTransport {
+  HeldSubscriptionTransport(super.responses);
+
+  final Completer<void> _hold = Completer<void>();
+  final Completer<void> entered = Completer<void>();
+
+  void release() => _hold.complete();
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) async {
+    if (!entered.isCompleted) entered.complete();
+    await _hold.future;
+    return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
   }
 }
 

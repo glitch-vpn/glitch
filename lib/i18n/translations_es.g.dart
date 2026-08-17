@@ -502,9 +502,9 @@ class _Translations$settings$routing$overrideGroup$es extends Translations$setti
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Anular el grupo del proveedor';
-	@override String get description => 'Cuando está activado, tus reglas se combinan con el grupo activo del proveedor y prevalecen en caso de conflicto.';
-	@override String get exception => 'Excepción: las reglas de proceso de un proveedor no se pueden anular.';
+	@override String get title => 'Dar prioridad a mis reglas';
+	@override String get description => 'Ambos conjuntos de reglas se aplican siempre. Esto decide cuál gana un conflicto.';
+	@override String get exception => 'Excepción: la prioridad no se aplica a las reglas de proceso de un proveedor.';
 }
 
 // Path: settings.routing.invalid
@@ -790,9 +790,9 @@ extension on TranslationsEs {
 			'settings.routing.title' => 'Enrutamiento',
 			'settings.routing.catchAll.title' => 'Por defecto',
 			'settings.routing.catchAll.description' => 'A dónde va el tráfico cuando ninguna regla coincide',
-			'settings.routing.overrideGroup.title' => 'Anular el grupo del proveedor',
-			'settings.routing.overrideGroup.description' => 'Cuando está activado, tus reglas se combinan con el grupo activo del proveedor y prevalecen en caso de conflicto.',
-			'settings.routing.overrideGroup.exception' => 'Excepción: las reglas de proceso de un proveedor no se pueden anular.',
+			'settings.routing.overrideGroup.title' => 'Dar prioridad a mis reglas',
+			'settings.routing.overrideGroup.description' => 'Ambos conjuntos de reglas se aplican siempre. Esto decide cuál gana un conflicto.',
+			'settings.routing.overrideGroup.exception' => 'Excepción: la prioridad no se aplica a las reglas de proceso de un proveedor.',
 			'settings.routing.userRules' => 'Mis reglas',
 			'settings.routing.providerRules' => 'Reglas de proveedores',
 			'settings.routing.rulesLabel' => 'reglas',

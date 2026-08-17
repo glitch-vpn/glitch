@@ -92,8 +92,9 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) => SubscriptionRefresher(
   nowUtc: () => DateTime.now().toUtc(),
 );
 
-/// Provided but not started here: the shell drives [RefreshScheduler.start] and
-/// [RefreshScheduler.dispose] off the foreground lifecycle.
+/// Provided but not started here: `refreshLifecycle` drives
+/// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
+/// lifecycle.
 @Riverpod(keepAlive: true)
 RefreshScheduler refreshScheduler(Ref ref) {
   final scheduler = RefreshScheduler(
@@ -101,7 +102,7 @@ RefreshScheduler refreshScheduler(Ref ref) {
     refresher: ref.watch(subscriptionRefresherProvider),
     nowUtc: () => DateTime.now().toUtc(),
   );
-  ref.onDispose(scheduler.dispose);
+  ref.onDispose(scheduler.stop);
   return scheduler;
 }
 
@@ -144,10 +145,10 @@ Stream<List<ProviderWithServers>> configGroups(Ref ref) =>
 /// The subscription state keyed by provider, so a card can look up its own
 /// without the address that authorises the fetch: the projection carries none.
 @riverpod
-Stream<Map<int, SubscriptionWithProvider>> subscriptions(Ref ref) =>
-    ref.watch(subscriptionRepositoryProvider).watchAll().map(
-      (rows) => {for (final row in rows) row.providerId: row},
-    );
+Stream<Map<int, SubscriptionWithProvider>> subscriptions(Ref ref) => ref
+    .watch(subscriptionRepositoryProvider)
+    .watchAll()
+    .map((rows) => {for (final row in rows) row.providerId: row});
 
 @Riverpod(keepAlive: true)
 Stream<AppPreferences> preferences(Ref ref) =>

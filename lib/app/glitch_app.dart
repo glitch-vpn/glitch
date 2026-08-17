@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/glitch_theme.dart';
 import '../data/data_providers.dart';
+import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
 import 'home_shell.dart';
+import 'refresh_lifecycle.dart';
 
 class GlitchApp extends ConsumerStatefulWidget {
   const GlitchApp({super.key});
@@ -37,6 +39,11 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Watched, not read: a read never rebuilds, so a store retry that replaces
+    // the database would leave both running against the closed one.
+    ref.watch(refreshLifecycleProvider);
+    ref.watch(pendingRemovalSweeperProvider);
+
     // Applied off the preferences stream rather than watched into the tree: the
     // theme is a pure value MaterialApp takes, but the locale reaches the tree
     // only by driving slang, which rebuilds the TranslationProvider itself.
