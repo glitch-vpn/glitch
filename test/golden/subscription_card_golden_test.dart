@@ -91,6 +91,13 @@ final _hidden = subscriptionWithProvider(
   refillAt: refillDate,
 );
 
+/// A plan that hides its figures and carries only its own date.
+final _dateOnly = subscriptionWithProvider(
+  lastSuccessAt: _updated,
+  hideTraffic: true,
+  expiresAt: _expires,
+);
+
 /// A plan the provider has gated behind a payment.
 final _payment = subscriptionWithProvider(
   state: SubscriptionState.paymentRequired,
@@ -218,6 +225,20 @@ void main() {
         matchesGoldenFile(
           'goldens/subscription_card_hidden_${variant.key}.png',
         ),
+      );
+    });
+
+    testWidgets('subscription card dated ${variant.key}', (tester) async {
+      await _pump(
+        tester,
+        _card(subscription: _dateOnly, expanded: false),
+        size: const Size(393, 140),
+        variant: variant.value,
+      );
+
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile('goldens/subscription_card_dated_${variant.key}.png'),
       );
     });
 

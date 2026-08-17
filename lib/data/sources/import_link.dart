@@ -1,0 +1,105 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import '../../core/utils/untrusted_input.dart';
+import 'deep_link_schemes.dart';
+import 'flexible_base64.dart';
+import 'link_parser.dart';
+
+/// What a pasted blob or a handed-over deep link turns out to be.
+sealed class ImportedLink {
+  const ImportedLink();
+}
+
+/// An address to fetch a server list from. Carries a URL that authorises that
+/// fetch, so it is handed to the repository and never drawn.
+final class ImportedSubscription extends ImportedLink {
+  const ImportedSubscription(this.url);
+
+  final String url;
+}
+
+/// Server configs to store as they are — a deep link can wrap a single link or
+/// a whole `.conf` instead of a subscription address.
+final class ImportedConfigs extends ImportedLink {
+  const ImportedConfigs(this.blob);
+
+  final String blob;
+}
+
+/// A `crypt` link: the payload is encrypted with a key the issuing client keeps
+/// (`happ://crypt2…` is RSA, `incy://crypt1` is AES-GCM), so no third-party
+/// client can read it. Recognised only to say so.
+final class ImportedEncrypted extends ImportedLink {
+  const ImportedEncrypted();
+}
+
+/// A link this app answers for, carrying something it cannot use. Kept apart
+/// from [ImportedConfigs] so the address is not handed to the config parser only
+/// to come back as an unreadable entry, which would blame the wrong thing.
+final class ImportedUnreadable extends ImportedLink {
+  const ImportedUnreadable();
+}
+
+/// Reads what the user pasted, or what a deep link handed over. Everything gets
+/// an answer: text this layer has no claim on is [ImportedConfigs] verbatim, so
+/// no caller has to invent a case for it.
+///
+/// A lone http(s) address is a subscription. A deep link is
+/// `<scheme>://import|add/<payload>`, the scheme drawn from the set routing
+/// delivery already accepts, and its payload — plain or base64 — is a
+/// subscription address when it reads as one and configs when it parses as one.
+ImportedLink importedLinkFrom(String input) {
+  final deepLink = _fromDeepLink(input.trim());
+  if (deepLink != null) return deepLink;
+
+  final lines = [
+    for (final line in input.split('\n'))
+      if (line.trim().isNotEmpty) line.trim(),
+  ];
+  return lines.length == 1 && isFetchableUrl(lines.single)
+      ? ImportedSubscription(lines.single)
+      : ImportedConfigs(input);
+}
+
+ImportedLink? _fromDeepLink(String value) {
+  final rest = afterDeepLinkScheme(value);
+  if (rest == null) return null;
+
+  final lower = rest.toLowerCase();
+  if (_cryptAction.hasMatch(lower)) return const ImportedEncrypted();
+
+  for (final action in const ['import/', 'add/']) {
+    if (lower.startsWith(action)) {
+      return _fromPayload(rest.substring(action.length));
+    }
+  }
+  return null;
+}
+
+/// The payload is tried plain before base64, so a bare address is never fed
+/// through the decoder. An address wins over configs because a subscription is
+/// the shape both actions were documented for.
+ImportedLink _fromPayload(String payload) {
+  final trimmed = payload.trim();
+  if (isFetchableUrl(trimmed)) return ImportedSubscription(trimmed);
+  if (_carriesConfig(trimmed)) return ImportedConfigs(trimmed);
+
+  final decoded = decodeBase64Flexible(trimmed)?.trim();
+  if (decoded == null) return const ImportedUnreadable();
+  if (isFetchableUrl(decoded)) return ImportedSubscription(decoded);
+  return _carriesConfig(decoded)
+      ? ImportedConfigs(decoded)
+      : const ImportedUnreadable();
+}
+
+/// Asked of the parser rather than guessed from the text: a payload only counts
+/// as configs when at least one entry in it actually reads as a server, so a
+/// `file:` or a stray word is refused instead of being handed on as a config
+/// that cannot parse.
+bool _carriesConfig(String value) => parseConfigBlob(value).servers.isNotEmpty;
+
+/// `crypt2/…` and a bare `crypt2` alike, so a truncated link is still named for
+/// what it is rather than falling through to "could not be read".
+final _cryptAction = RegExp(r'^crypt\d+(?:/|$)');

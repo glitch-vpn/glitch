@@ -153,6 +153,8 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String duplicates({required Object count}) => '已在分组中 ${count} 个';
 	@override String rejected({required Object count}) => '${count} 个无法解析';
 	@override String unstored({required Object count}) => '${count} 个无法保存';
+	@override String get cryptUnsupported => '不支持 crypt 链接';
+	@override String get linkUnreadable => '无法读取该链接';
 }
 
 // Path: configImport
@@ -719,6 +721,8 @@ extension on TranslationsZh {
 			'addConfig.duplicates' => ({required Object count}) => '已在分组中 ${count} 个',
 			'addConfig.rejected' => ({required Object count}) => '${count} 个无法解析',
 			'addConfig.unstored' => ({required Object count}) => '${count} 个无法保存',
+			'addConfig.cryptUnsupported' => '不支持 crypt 链接',
+			'addConfig.linkUnreadable' => '无法读取该链接',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',

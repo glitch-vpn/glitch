@@ -24,13 +24,9 @@ String? routingPayloadFrom(String raw) {
 /// standard base64 carries `/`, which a URI would split, and `Uri.fragment`
 /// would arrive still percent-encoded.
 String? _peelRoutingLink(String value) {
-  final schemeEnd = value.indexOf('://');
-  if (schemeEnd <= 0) return null;
-  if (!deepLinkSchemes.contains(value.substring(0, schemeEnd).toLowerCase())) {
-    return null;
-  }
+  final rest = afterDeepLinkScheme(value);
+  if (rest == null) return null;
 
-  final rest = value.substring(schemeEnd + 3);
   final lower = rest.toLowerCase();
   for (final action in const ['routing/add/', 'routing/onadd/']) {
     if (lower.startsWith(action)) return rest.substring(action.length);

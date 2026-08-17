@@ -631,12 +631,12 @@ class _ServerList extends StatelessWidget {
   }
 }
 
-/// Whether the subscription's status area draws anything below the title: a
-/// message for every non-`ok` state, the traffic block when the last fetch
-/// carried usage the group does not hide, and a refill date on its own when it
-/// hides its figures but dated their return.
+/// Whether the subscription's status area draws anything below the title.
 bool _hasStatusBody(SubscriptionWithProvider s) =>
-    s.state != SubscriptionState.ok || _hasTraffic(s) || s.refillAt != null;
+    s.state != SubscriptionState.ok ||
+    _hasTraffic(s) ||
+    s.refillAt != null ||
+    s.expiresAt != null;
 
 bool _hasTraffic(SubscriptionWithProvider s) =>
     !s.hideTraffic &&
@@ -645,8 +645,7 @@ bool _hasTraffic(SubscriptionWithProvider s) =>
 /// The second row of the subscription header: the traffic bar and the lines
 /// that date its limit while the last fetch stands, or a single danger line
 /// naming why it does not — payment owed, an update that failed or was refused,
-/// a plan that ended. A group that hides its usage still gets the row when the
-/// refill date has somewhere to go.
+/// a plan that ended.
 class _SubscriptionStatus extends StatelessWidget {
   const _SubscriptionStatus({
     required this.subscription,

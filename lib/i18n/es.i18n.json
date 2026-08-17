@@ -74,7 +74,9 @@
     "added": "$count añadidos",
     "duplicates": "$count ya en el grupo",
     "rejected": "$count no se pudieron leer",
-    "unstored": "$count no se pudieron guardar"
+    "unstored": "$count no se pudieron guardar",
+    "cryptUnsupported": "Los enlaces crypt no son compatibles",
+    "linkUnreadable": "No se pudo leer este enlace"
   },
   "configImport": {
     "unsupportedScheme": "Esquema \"$scheme\" no admitido",

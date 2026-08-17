@@ -76,7 +76,9 @@
     "added": "Добавлено: $count",
     "duplicates": "Уже в группе: $count",
     "rejected": "Не удалось разобрать: $count",
-    "unstored": "Не удалось сохранить: $count"
+    "unstored": "Не удалось сохранить: $count",
+    "cryptUnsupported": "crypt-ссылки не поддерживаются",
+    "linkUnreadable": "Не удалось прочитать ссылку"
   },
   "configImport": {
     "unsupportedScheme": "Схема \"$scheme\" не поддерживается",

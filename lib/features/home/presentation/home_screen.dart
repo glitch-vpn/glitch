@@ -33,7 +33,7 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/repositories/subscription_repository.dart';
-import '../../../data/sources/subscription_link.dart';
+import '../../../data/sources/import_link.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
@@ -108,35 +108,58 @@ Future<void> showAddConfig(BuildContext context, WidgetRef ref) async {
         (dialogContext) => AddConfigSheet(
           onClose: () => Navigator.of(dialogContext).pop(),
           onSubmit: (blob) async {
-            final subscriptionUrl = subscriptionUrlFrom(blob);
-            if (subscriptionUrl != null) {
-              final result = await ref
-                  .read(homeControllerProvider.notifier)
-                  .addSubscription(subscriptionUrl);
+            void close() {
               if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-              report(result);
-              return;
             }
-            final outcome = await ref
-                .read(homeControllerProvider.notifier)
-                .addConfigs(blob);
-            if (dialogContext.mounted) Navigator.of(dialogContext).pop();
 
-            final parts = <String>[
-              if (outcome.added > 0)
-                translations.addConfig.added(count: outcome.added),
-              if (outcome.duplicates > 0)
-                translations.addConfig.duplicates(count: outcome.duplicates),
-              if (outcome.rejected.isNotEmpty)
-                translations.addConfig.rejected(count: outcome.rejected.length),
-              if (outcome.unstored.isNotEmpty)
-                translations.addConfig.unstored(count: outcome.unstored.length),
-            ];
-            if (parts.isEmpty) return;
-            toasts?.show(
-              type: GlitchToastType.info,
-              message: parts.join(' · '),
-            );
+            final controller = ref.read(homeControllerProvider.notifier);
+
+            switch (importedLinkFrom(blob)) {
+              case ImportedEncrypted():
+                close();
+                toasts?.show(
+                  type: GlitchToastType.warning,
+                  message: translations.addConfig.cryptUnsupported,
+                );
+
+              case ImportedUnreadable():
+                close();
+                toasts?.show(
+                  type: GlitchToastType.warning,
+                  message: translations.addConfig.linkUnreadable,
+                );
+
+              case ImportedSubscription(:final url):
+                final result = await controller.addSubscription(url);
+                close();
+                report(result);
+
+              case ImportedConfigs(:final blob):
+                final outcome = await controller.addConfigs(blob);
+                close();
+
+                final parts = <String>[
+                  if (outcome.added > 0)
+                    translations.addConfig.added(count: outcome.added),
+                  if (outcome.duplicates > 0)
+                    translations.addConfig.duplicates(
+                      count: outcome.duplicates,
+                    ),
+                  if (outcome.rejected.isNotEmpty)
+                    translations.addConfig.rejected(
+                      count: outcome.rejected.length,
+                    ),
+                  if (outcome.unstored.isNotEmpty)
+                    translations.addConfig.unstored(
+                      count: outcome.unstored.length,
+                    ),
+                ];
+                if (parts.isEmpty) return;
+                toasts?.show(
+                  type: GlitchToastType.info,
+                  message: parts.join(' · '),
+                );
+            }
           },
         ),
   );

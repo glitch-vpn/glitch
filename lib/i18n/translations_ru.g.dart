@@ -153,6 +153,8 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String duplicates({required Object count}) => 'Уже в группе: ${count}';
 	@override String rejected({required Object count}) => 'Не удалось разобрать: ${count}';
 	@override String unstored({required Object count}) => 'Не удалось сохранить: ${count}';
+	@override String get cryptUnsupported => 'crypt-ссылки не поддерживаются';
+	@override String get linkUnreadable => 'Не удалось прочитать ссылку';
 }
 
 // Path: configImport
@@ -722,6 +724,8 @@ extension on TranslationsRu {
 			'addConfig.duplicates' => ({required Object count}) => 'Уже в группе: ${count}',
 			'addConfig.rejected' => ({required Object count}) => 'Не удалось разобрать: ${count}',
 			'addConfig.unstored' => ({required Object count}) => 'Не удалось сохранить: ${count}',
+			'addConfig.cryptUnsupported' => 'crypt-ссылки не поддерживаются',
+			'addConfig.linkUnreadable' => 'Не удалось прочитать ссылку',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',

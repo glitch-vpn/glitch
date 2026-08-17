@@ -239,6 +239,12 @@ class Translations$addConfig$en {
 
 	/// en: '$count could not be saved'
 	String unstored({required Object count}) => '${count} could not be saved';
+
+	/// en: 'crypt links are not supported'
+	String get cryptUnsupported => 'crypt links are not supported';
+
+	/// en: 'This link could not be read'
+	String get linkUnreadable => 'This link could not be read';
 }
 
 // Path: configImport
@@ -1120,6 +1126,8 @@ extension on Translations {
 			'addConfig.duplicates' => ({required Object count}) => '${count} already in the group',
 			'addConfig.rejected' => ({required Object count}) => '${count} could not be read',
 			'addConfig.unstored' => ({required Object count}) => '${count} could not be saved',
+			'addConfig.cryptUnsupported' => 'crypt links are not supported',
+			'addConfig.linkUnreadable' => 'This link could not be read',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',

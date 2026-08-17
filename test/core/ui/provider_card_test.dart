@@ -25,12 +25,14 @@ SubscriptionWithProvider _spent({DateTime? refillAt}) =>
       refillAt: refillAt,
     );
 
-/// A plan with headroom left and a date of its own, for the expiry slot.
-SubscriptionWithProvider _dated() => subscriptionWithProvider(
-  trafficUp: gb,
-  trafficTotal: 20 * gb,
-  expiresAt: DateTime(2026, 8, 12),
-);
+/// A plan with a date of its own, with or without figures to show beside it.
+SubscriptionWithProvider _dated({bool hideTraffic = false}) =>
+    subscriptionWithProvider(
+      hideTraffic: hideTraffic,
+      trafficUp: hideTraffic ? null : gb,
+      trafficTotal: hideTraffic ? null : 20 * gb,
+      expiresAt: DateTime(2026, 8, 12),
+    );
 
 void main() {
   setUpAll(loadAppFonts);
@@ -328,5 +330,20 @@ void main() {
     expect(find.textContaining('Limit resets on: '), findsOneWidget);
     expect(find.byType(GlitchProgressBar), findsNothing);
     expect(find.textContaining('Limit: '), findsNothing);
+  });
+
+  testWidgets('a hidden allowance still carries the plan out to its date', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      expanded: false,
+      kind: ProviderCardKind.subscription,
+      subscription: _dated(hideTraffic: true),
+    );
+
+    expect(find.textContaining('Expires: 12.08.2026'), findsOneWidget);
+    expect(find.byType(GlitchProgressBar), findsNothing);
+    expect(find.textContaining('Limit'), findsNothing);
   });
 }

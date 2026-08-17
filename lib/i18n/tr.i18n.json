@@ -73,7 +73,9 @@
     "added": "$count eklendi",
     "duplicates": "$count zaten grupta",
     "rejected": "$count okunamadı",
-    "unstored": "$count kaydedilemedi"
+    "unstored": "$count kaydedilemedi",
+    "cryptUnsupported": "crypt bağlantıları desteklenmiyor",
+    "linkUnreadable": "Bu bağlantı okunamadı"
   },
   "configImport": {
     "unsupportedScheme": "\"$scheme\" şeması desteklenmiyor",

@@ -153,6 +153,8 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String duplicates({required Object count}) => '${count} zaten grupta';
 	@override String rejected({required Object count}) => '${count} okunamadı';
 	@override String unstored({required Object count}) => '${count} kaydedilemedi';
+	@override String get cryptUnsupported => 'crypt bağlantıları desteklenmiyor';
+	@override String get linkUnreadable => 'Bu bağlantı okunamadı';
 }
 
 // Path: configImport
@@ -719,6 +721,8 @@ extension on TranslationsTr {
 			'addConfig.duplicates' => ({required Object count}) => '${count} zaten grupta',
 			'addConfig.rejected' => ({required Object count}) => '${count} okunamadı',
 			'addConfig.unstored' => ({required Object count}) => '${count} kaydedilemedi',
+			'addConfig.cryptUnsupported' => 'crypt bağlantıları desteklenmiyor',
+			'addConfig.linkUnreadable' => 'Bu bağlantı okunamadı',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',

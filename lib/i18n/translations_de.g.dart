@@ -153,6 +153,8 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String duplicates({required Object count}) => '${count} bereits in der Gruppe';
 	@override String rejected({required Object count}) => '${count} konnten nicht gelesen werden';
 	@override String unstored({required Object count}) => '${count} konnten nicht gespeichert werden';
+	@override String get cryptUnsupported => 'crypt-Links werden nicht unterstützt';
+	@override String get linkUnreadable => 'Dieser Link konnte nicht gelesen werden';
 }
 
 // Path: configImport
@@ -720,6 +722,8 @@ extension on TranslationsDe {
 			'addConfig.duplicates' => ({required Object count}) => '${count} bereits in der Gruppe',
 			'addConfig.rejected' => ({required Object count}) => '${count} konnten nicht gelesen werden',
 			'addConfig.unstored' => ({required Object count}) => '${count} konnten nicht gespeichert werden',
+			'addConfig.cryptUnsupported' => 'crypt-Links werden nicht unterstützt',
+			'addConfig.linkUnreadable' => 'Dieser Link konnte nicht gelesen werden',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
 			'configImport.malformedLink' => 'Der Link konnte nicht gelesen werden',

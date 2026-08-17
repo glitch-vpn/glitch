@@ -73,7 +73,9 @@
     "added": "已添加 $count 个",
     "duplicates": "已在分组中 $count 个",
     "rejected": "$count 个无法解析",
-    "unstored": "$count 个无法保存"
+    "unstored": "$count 个无法保存",
+    "cryptUnsupported": "不支持 crypt 链接",
+    "linkUnreadable": "无法读取该链接"
   },
   "configImport": {
     "unsupportedScheme": "不支持的协议 \"$scheme\"",
