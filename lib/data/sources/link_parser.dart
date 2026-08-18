@@ -242,6 +242,11 @@ String? _decodeFragment(String fragment) {
   try {
     final decoded = Uri.decodeComponent(source).trim();
     return decoded.isEmpty ? null : decoded;
+  } on FormatException {
+    // A malformed escape reaches `utf8.decode` inside `decodeComponent`, which
+    // throws where a bad name should only cost its own decoding: one unreadable
+    // entry must never take the batch it arrived with.
+    return source.trim();
   } on ArgumentError {
     return source.trim();
   }

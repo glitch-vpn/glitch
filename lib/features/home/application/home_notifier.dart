@@ -346,22 +346,33 @@ class HomeController extends _$HomeController {
   }
 
   Future<void> _fetchNewSubscription(int providerId) async {
-    final outcome = await ref
+    final refreshed = await ref
         .read(subscriptionRefresherProvider)
         .refresh(providerId);
-    final landed = switch (outcome) {
+    // The fetch outlives the sheet that started it, so a gap here can land after
+    // the container went away.
+    if (!ref.mounted) return;
+
+    var landed = switch (refreshed) {
+      Ok() => true,
       Err() => false,
-      Ok() => switch ((await ref
+    };
+    if (landed) {
+      final row = await ref
           .read(subscriptionRepositoryProvider)
-          .read(providerId))?.state) {
+          .read(providerId);
+      if (!ref.mounted) return;
+
+      landed = switch (row?.state) {
         null ||
         SubscriptionState.ok ||
         SubscriptionState.paymentRequired => true,
         SubscriptionState.transient ||
         SubscriptionState.rejected ||
         SubscriptionState.ended => false,
-      },
-    };
+      };
+    }
+
     if (!landed) {
       ref.read(subscriptionRefreshWarningProvider.notifier).raise();
     }

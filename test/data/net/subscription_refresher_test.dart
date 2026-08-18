@@ -215,6 +215,26 @@ void main() {
     });
   });
 
+  group('a body read on a worker', () {
+    test('carries a long list back whole', () async {
+      final id = await create();
+      final links = [
+        for (var i = 0; i < 500; i++) 'vless://uuid@host$i.example.com:443#S$i',
+      ];
+
+      final result = await refresherWith([
+        fetchResponse(200, body: links.join(String.fromCharCode(10))),
+      ]).refresh(id);
+
+      expect(valueOf(result).skipped, 0);
+      final stored = await serversOf(id);
+      expect(stored, hasLength(500));
+      final hosts = stored.map((s) => s.host).toSet();
+      expect(hosts, contains('host0.example.com'));
+      expect(hosts, contains('host499.example.com'));
+    });
+  });
+
   group('the skipped count', () {
     test(
       'reports the entries that did not parse beside the ones that did',

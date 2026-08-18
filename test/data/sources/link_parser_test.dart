@@ -35,6 +35,30 @@ ParseFailure _failure(String link) {
 }
 
 void main() {
+  group('a name the sender mangled', () {
+    test('costs its own decoding, not the entry', () {
+      final result = parseLink('vless://uuid@h.example.com:443#%C3');
+
+      expect(result, isA<LinkParsed>());
+      expect((result as LinkParsed).server.host, 'h.example.com');
+    });
+
+    test('never takes the batch it arrived with', () {
+      final parsed = parseConfigBlob(
+        [
+          'vless://uuid@good.example.com:443#Good',
+          'vless://uuid@bad.example.com:443#%C3',
+        ].join(String.fromCharCode(10)),
+      );
+
+      expect(parsed.servers.map((s) => s.host), [
+        'good.example.com',
+        'bad.example.com',
+      ]);
+      expect(parsed.failures, isEmpty);
+    });
+  });
+
   group('vless', () {
     test('reads endpoint, transport and flag country', () {
       final server = _parse(_vlessReality);

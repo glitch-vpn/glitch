@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:isolate';
+
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
@@ -97,7 +99,7 @@ class SubscriptionRefresher {
         lastModified: row.lastModified,
         hwid: hwid,
       );
-      var read = _interpret(response);
+      var read = await _interpret(response);
 
       final fallbackUrl = row.fallbackUrl;
       if (fallbackUrl != null &&
@@ -105,7 +107,7 @@ class SubscriptionRefresher {
         // The stored validators belong to the primary host, so the fallback is
         // fetched fresh: a 304 to headers it never set would read as an answer.
         response = await _transport.get(Uri.parse(fallbackUrl), hwid: hwid);
-        read = _interpret(response);
+        read = await _interpret(response);
       }
 
       return await _apply(providerId, row, response, read);
@@ -267,11 +269,33 @@ class SubscriptionRefresher {
     return preferences.shareHwid ? await _settings.hwid() : null;
   }
 
-  _Read _interpret(FetchResponse response) {
+  /// The body is read on a worker isolate. It runs to megabytes, the parsers
+  /// walk it line by line, and the scheduler sweeps at launch and on every
+  /// resume — so parsing here would stall the interface with no user action
+  /// behind it.
+  Future<_Read> _interpret(FetchResponse response) async {
     final header = parseMetadataHeaders(response.headers);
     final status = response.status;
     if (status is StatusCode && (status.value == 200 || status.value == 402)) {
-      final parsed = parseSubscriptionBody(response.text);
+      final text = response.text;
+      final SubscriptionBody parsed;
+      try {
+        parsed = await Isolate.run(() => parseSubscriptionBody(text));
+      } on Object {
+        // Whatever the worker could not finish — a body the parsers choke on, an
+        // isolate that would not spawn — reads as a response that did not
+        // arrive. Letting it throw would leave this refresh's only handler, for
+        // store failures, to miss it and abandon the rest of the sweep.
+        return (
+          outcome: outcomeFor(
+            status: const TransportFailed(TransportFailure.unreachable),
+            body: ResponseBody.empty,
+            retryAfter: response.retryAfter,
+          ),
+          parsed: null,
+          metadata: mergeMetadata(header, SubscriptionMetadata.empty),
+        );
+      }
       return (
         outcome: outcomeFor(
           status: status,
