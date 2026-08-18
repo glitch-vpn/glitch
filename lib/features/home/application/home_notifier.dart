@@ -621,6 +621,12 @@ class HomeController extends _$HomeController {
     switch (built) {
       case Ok(:final value):
         unawaited(pipeline.pruneStale(keep: value.directory));
+        unawaited(
+          ref
+              .read(ruleRepositoryProvider)
+              .geoUrlsInUse()
+              .then(pipeline.pruneUnreferencedSources),
+        );
         return value.directory;
       case Err():
         ref.read(geoPrepWarningProvider.notifier).raise();

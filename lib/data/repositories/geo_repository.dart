@@ -141,6 +141,19 @@ class GeoRepository {
   /// The source row for [url], or null when none is stored. Guarded like every
   /// other read so a store error surfaces as a typed failure rather than a raw
   /// exception carrying the statement.
+  Future<List<GeoSource>> sources() =>
+      guardedRead(() => _db.select(_db.geoSources).get());
+
+  /// Drops the source and, by cascade, the tags indexed from it. The bytes it
+  /// addressed are the blob store's to remove: another source may name the same
+  /// digest, so only the caller that knows the whole set can say.
+  Future<Result<void, RepositoryFailure>> deleteSource(int sourceId) =>
+      guardedWrite(() async {
+        await (_db.delete(_db.geoSources)
+          ..where((s) => s.id.equals(sourceId))).go();
+        return const Ok(null);
+      });
+
   Future<GeoSource?> sourceByUrl(String url) =>
       guardedRead(() => _findSourceByUrl(url));
 

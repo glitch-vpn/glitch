@@ -476,6 +476,112 @@ void main() {
       expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
     });
 
+    test('off takes the delivered group away', () async {
+      final id = await create();
+      await seed(id);
+
+      final result = await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': 'off'}),
+      ]).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      final group = (await groupOf(id))!;
+      expect(await rulesOf(id), isEmpty);
+      expect(group.name, isNull);
+      expect(group.domainStrategy, isNull);
+      expect(group.dnsServers, isNull);
+      expect(group.geoipUrl, isNull);
+      expect(await serversOf(id), hasLength(1));
+    });
+
+    test('routing-enable zero takes it away the same way', () async {
+      final id = await create();
+      await seed(id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing-enable': '0'},
+        ),
+      ]).refresh(id);
+
+      expect(await rulesOf(id), isEmpty);
+    });
+
+    test('a withdrawal beats a profile in the same response', () async {
+      final id = await create();
+      await seed(id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': nativeRoutingBase64, 'routing-enable': '0'},
+        ),
+      ]).refresh(id);
+
+      expect(await rulesOf(id), isEmpty);
+    });
+
+    test('a withdrawal leaves the user group alone', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': 'off'}),
+      ]).refresh(id);
+
+      final user =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.providerId.isNull())).getSingle();
+      expect(user.enabled, isTrue);
+    });
+
+    test('a later profile brings the group back', () async {
+      final id = await create();
+      await seed(id);
+
+      final refresher = refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': 'off'}),
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': nativeRoutingBase64},
+        ),
+      ]);
+
+      await refresher.refresh(id);
+      expect(await rulesOf(id), isEmpty);
+
+      await refresher.refresh(id);
+      expect((await groupOf(id))!.name, 'example-rules');
+    });
+
+    test('a withdrawal keeps the switch the user set on the group', () async {
+      final id = await create();
+      await seed(id);
+      final group = (await groupOf(id))!;
+      await rules.setGroupEnabled(group.id, false);
+
+      final refresher = refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': 'off'}),
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': nativeRoutingBase64},
+        ),
+      ]);
+
+      await refresher.refresh(id);
+      expect((await groupOf(id))!.enabled, isFalse);
+
+      // The provider re-delivering must not launder the refusal back to on.
+      await refresher.refresh(id);
+      final back = (await groupOf(id))!;
+      expect(back.name, 'example-rules');
+      expect(back.enabled, isFalse);
+    });
+
     test('a body line lands as the provider group', () async {
       final id = await create();
 

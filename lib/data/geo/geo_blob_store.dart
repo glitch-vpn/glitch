@@ -25,6 +25,11 @@ class GeoBlobStore {
 
   Directory? _blobs;
 
+  /// Digests being written right now. The bytes land before the row that names
+  /// them, so a sweep that ran in between would delete a file its owner is about
+  /// to record — and [write] would report success for a blob that is gone.
+  final Set<String> _writing = {};
+
   /// Stores [bytes] and returns their digest. A blob whose content is already
   /// present is not rewritten, so two providers naming one file cost one write.
   Future<String> write(Uint8List bytes) async {
@@ -33,17 +38,23 @@ class GeoBlobStore {
     final target = File(p.join(blobs.path, '$digest.dat'));
     if (await target.exists()) return digest;
 
-    // Written under a scratch name and renamed into place, so a crash mid-write
-    // never leaves a truncated blob standing under a digest it does not hash to.
-    final temp = File('${target.path}.${uniqueTempSuffix()}.tmp');
-    await temp.writeAsBytes(bytes, flush: true);
+    _writing.add(digest);
     try {
-      await temp.rename(target.path);
-    } on FileSystemException {
-      // A racing writer won the name; its content is this content.
-      if (await temp.exists()) await temp.delete();
+      // Written under a scratch name and renamed into place, so a crash
+      // mid-write never leaves a truncated blob standing under a digest it does
+      // not hash to.
+      final temp = File('${target.path}.${uniqueTempSuffix()}.tmp');
+      await temp.writeAsBytes(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        // A racing writer won the name; its content is this content.
+        if (await temp.exists()) await temp.delete();
+      }
+      return digest;
+    } finally {
+      _writing.remove(digest);
     }
-    return digest;
   }
 
   Future<Uint8List?> read(String digest) async {
@@ -53,6 +64,33 @@ class GeoBlobStore {
 
   Future<File> fileFor(String digest) async =>
       File(p.join((await _ensureBlobs()).path, '$digest.dat'));
+
+  /// Drops every stored blob whose digest is not in [keep], and the scratch files
+  /// a crash mid-write leaves behind.
+  ///
+  /// Named by basename rather than by joining a caller's string into a path, so
+  /// only this directory can be swept whatever the digests say. A file the OS
+  /// holds is left for the next pass instead of aborting this one.
+  Future<void> sweepExcept(Set<String> keep) async {
+    final blobs = await _ensureBlobs();
+    final spared = {...keep, ..._writing};
+
+    await for (final entry in blobs.list()) {
+      if (entry is! File) continue;
+
+      // A scratch file belongs to the digest it was named after, so an in-flight
+      // write keeps both its halves.
+      final name = p.basename(entry.path);
+      final digest = name.split('.').first;
+      if (spared.contains(digest)) continue;
+
+      try {
+        await entry.delete();
+      } on FileSystemException {
+        continue;
+      }
+    }
+  }
 
   Future<Directory> _ensureBlobs() async {
     final existing = _blobs;

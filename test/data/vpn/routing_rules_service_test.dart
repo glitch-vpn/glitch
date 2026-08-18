@@ -4,6 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
@@ -913,14 +914,14 @@ void main() {
       expect(geo.geositeUrl, 'https://provider/geosite.dat');
     });
 
-    test('neither group setting a url yields null', () {
+    test('neither group setting a url falls back to the built-in pair', () {
       final geo = resolveGeoInputs([
         ruleGroupWithRules(id: 1),
         ruleGroupWithRules(id: 2, provider: true),
       ]);
 
-      expect(geo.geoipUrl, isNull);
-      expect(geo.geositeUrl, isNull);
+      expect(geo.geoipUrl, defaultGeoipUrl);
+      expect(geo.geositeUrl, defaultGeositeUrl);
     });
 
     test('no geo rules yield empty tag sets', () {
@@ -943,7 +944,7 @@ void main() {
         ruleGroupWithRules(id: 2, provider: true, geoipUrl: '  '),
       ]);
 
-      expect(geo.geoipUrl, isNull);
+      expect(geo.geoipUrl, defaultGeoipUrl);
     });
   });
 }

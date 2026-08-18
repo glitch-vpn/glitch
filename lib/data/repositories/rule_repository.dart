@@ -8,6 +8,7 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../geo/geo_defaults.dart';
 import '../sources/rule_content.dart';
 import '../sources/rule_values.dart';
 import 'repository_failure.dart';
@@ -266,11 +267,52 @@ class RuleRepository {
     }),
   );
 
-  /// A group that is already gone is the state the caller asked for.
-  Future<Result<void, RepositoryFailure>> removeProviderGroup(int providerId) =>
+  /// Every geo address still spoken for, so a caller can tell which downloads to
+  /// keep.
+  ///
+  /// The built-in pair is always in it. They are what a connect resolves to when
+  /// no included group names an address, and what the settings card offers to
+  /// re-fetch for any group that names none — so they stay reachable however the
+  /// groups are switched, and a sweep that dropped them would delete a file the
+  /// next connect needs.
+  Future<Set<String>> geoUrlsInUse() => guardedRead(() async {
+    final groups = await _db.select(_db.ruleGroups).get();
+
+    return {
+      defaultGeoipUrl,
+      defaultGeositeUrl,
+      for (final group in groups)
+        for (final url in [group.geoipUrl, group.geositeUrl])
+          if (url?.trim() case final named? when named.isNotEmpty) named,
+    };
+  });
+
+  /// Takes back everything a provider delivered — its rules and the geo, DNS and
+  /// strategy that rode with them — and keeps the row.
+  ///
+  /// The row is what holds [RuleGroups.enabled], and that switch is the user's:
+  /// deleting the row would drop their refusal, and the next delivery would
+  /// insert a group enabled by default and quietly reinstate rules they had
+  /// turned off.
+  Future<Result<void, RepositoryFailure>> clearProviderGroup(int providerId) =>
       guardedWrite(() async {
-        await (_db.delete(_db.ruleGroups)
-          ..where((g) => g.providerId.equals(providerId))).go();
+        final group = await _findProviderGroup(providerId);
+        if (group == null) return const Ok(null);
+
+        await (_db.delete(_db.rules)
+          ..where((r) => r.groupId.equals(group.id))).go();
+        await (_db.update(_db.ruleGroups)
+          ..where((g) => g.id.equals(group.id))).write(
+          const RuleGroupsCompanion(
+            name: Value(null),
+            geoipUrl: Value(null),
+            geositeUrl: Value(null),
+            domainStrategy: Value(null),
+            dnsServers: Value(null),
+            dnsDirectServers: Value(null),
+            dnsHosts: Value(null),
+          ),
+        );
         return const Ok(null);
       });
 

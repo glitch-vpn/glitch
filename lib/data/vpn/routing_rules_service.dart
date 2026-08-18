@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart'
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../db/app_database.dart';
+import '../geo/geo_defaults.dart';
 import '../db/tables.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -166,8 +167,16 @@ GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) {
   }
 
   return GeoInputs(
-    geoipUrl: _resolveGeoUrl(included, (group) => group.geoipUrl),
-    geositeUrl: _resolveGeoUrl(included, (group) => group.geositeUrl),
+    geoipUrl: _resolveGeoUrl(
+      included,
+      (group) => group.geoipUrl,
+      defaultGeoipUrl,
+    ),
+    geositeUrl: _resolveGeoUrl(
+      included,
+      (group) => group.geositeUrl,
+      defaultGeositeUrl,
+    ),
     geoipTags: geoipTags,
     geositeTags: geositeTags,
   );
@@ -176,6 +185,7 @@ GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) {
 String? _resolveGeoUrl(
   List<RuleGroupWithRules> included,
   String? Function(RuleGroup group) url,
+  String fallback,
 ) {
   for (final group in included) {
     if (group.group.providerId == null) {
@@ -187,7 +197,11 @@ String? _resolveGeoUrl(
     final groupUrl = url(group.group)?.trim();
     if (groupUrl != null && groupUrl.isNotEmpty) return groupUrl;
   }
-  return null;
+  // An emptied field is the settings card's way of saying "the built-in one",
+  // which is what it draws in place of a blank. Reading it as "no geo file"
+  // would drop every geo rule at connect while the card still showed an
+  // address — and leave the download it names looking unreferenced.
+  return fallback;
 }
 
 /// Turns the stored rule groups into the shapes `connect()` takes. Pure and

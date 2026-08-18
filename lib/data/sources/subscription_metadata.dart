@@ -66,6 +66,7 @@ class SubscriptionMetadata {
     this.supportUrl,
     this.webPageUrl,
     this.routing,
+    this.routingEnabled,
     this.newUrl,
     this.newDomain,
     this.fallbackUrl,
@@ -85,6 +86,10 @@ class SubscriptionMetadata {
 
   /// Base64 or a link, left as it arrived: the routing profile parser owns it.
   final String? routing;
+
+  /// `routing-enable`, the other spelling of the same request: false is the
+  /// provider taking its rules back.
+  final bool? routingEnabled;
   final String? newUrl;
   final String? newDomain;
   final String? fallbackUrl;
@@ -103,6 +108,7 @@ class SubscriptionMetadata {
           other.supportUrl == supportUrl &&
           other.webPageUrl == webPageUrl &&
           other.routing == routing &&
+          other.routingEnabled == routingEnabled &&
           other.newUrl == newUrl &&
           other.newDomain == newDomain &&
           other.fallbackUrl == fallbackUrl &&
@@ -116,6 +122,7 @@ class SubscriptionMetadata {
     supportUrl,
     webPageUrl,
     routing,
+    routingEnabled,
     newUrl,
     newDomain,
     fallbackUrl,
@@ -163,6 +170,7 @@ SubscriptionMetadata mergeMetadata(
   supportUrl: header.supportUrl ?? body.supportUrl,
   webPageUrl: header.webPageUrl ?? body.webPageUrl,
   routing: header.routing ?? body.routing,
+  routingEnabled: header.routingEnabled ?? body.routingEnabled,
   newUrl: header.newUrl ?? body.newUrl,
   newDomain: header.newDomain ?? body.newDomain,
   fallbackUrl: header.fallbackUrl ?? body.fallbackUrl,
@@ -179,6 +187,7 @@ SubscriptionMetadata _read(Map<String, String> fields) {
     supportUrl: value('support-url'),
     webPageUrl: value('profile-web-page-url') ?? value('homepage'),
     routing: value('routing'),
+    routingEnabled: _onOff(value('routing-enable')),
     newUrl: value('new-url'),
     newDomain: value('new-domain'),
     fallbackUrl: value('fallback-url'),
@@ -260,6 +269,14 @@ int? _wholeHours(String? value) {
   final hours = value == null ? null : int.tryParse(value);
   return hours != null && hours > 0 ? hours : null;
 }
+
+/// The spellings panels write a switch in, and nothing else: a value neither
+/// list recognises leaves the field unset rather than reading as off.
+bool? _onOff(String? value) => switch (value?.toLowerCase()) {
+  '0' || 'false' || 'off' => false,
+  '1' || 'true' || 'on' => true,
+  _ => null,
+};
 
 TrafficInfo? _userinfo(String? value) {
   if (value == null) return null;

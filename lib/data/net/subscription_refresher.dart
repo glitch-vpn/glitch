@@ -242,25 +242,37 @@ class SubscriptionRefresher {
 
   /// What the `routing` carrier asked for is applied best-effort: it rides a
   /// body-applying response but never fails it. A carrier that is absent, a
-  /// payload that is not a profile, or a group the store refuses all leave the
-  /// refresh's own result untouched. Absence is a no-op, never a retraction —
-  /// there is no documented signal to remove a delivered group.
+  /// payload that is not a profile, or a store that refuses the write all leave
+  /// the refresh's own result untouched. Saying nothing leaves a delivered group
+  /// standing, because silence is not the same as taking it back.
   ///
-  /// Asking for it to stop applying switches the group off instead, keeping its
-  /// rules and leaving the user's own group alone. The reverse is not honoured:
-  /// a group switched back on is the user's call, not the subscription's.
+  /// Taking it back empties the group: a profile carries the provider's rules,
+  /// its geo sources, its DNS and its domain strategy, so a withdrawal withdraws
+  /// all of them. The row itself stays, because it holds the switch the user set
+  /// on it. `routing-enable` is read first, so a response spelling it both ways
+  /// withdraws rather than attaches.
   Future<void> _applyRoutingCarrier(
     int providerId,
     SubscriptionMetadata metadata,
   ) async {
+    if (metadata.routingEnabled == false) {
+      await _rules.clearProviderGroup(providerId);
+      return;
+    }
+
     final carrier = metadata.routing;
     if (carrier == null) return;
 
-    final payload = routingPayloadFrom(carrier);
-    if (payload == null) return;
+    final delivery = routingDeliveryFrom(carrier);
+    if (delivery == null) return;
 
-    if (parseRoutingProfile(payload) case Ok(:final value)) {
-      await _rules.replaceProviderGroup(providerId, value);
+    switch (delivery) {
+      case RoutingWithdrawn():
+        await _rules.clearProviderGroup(providerId);
+      case RoutingProfileDelivered(:final json):
+        if (parseRoutingProfile(json) case Ok(:final value)) {
+          await _rules.replaceProviderGroup(providerId, value);
+        }
     }
   }
 

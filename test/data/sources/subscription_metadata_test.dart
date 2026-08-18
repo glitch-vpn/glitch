@@ -293,6 +293,45 @@ void main() {
     });
   });
 
+  group('the routing switch', () {
+    bool? enabled(String value) =>
+        parseMetadataHeaders({'routing-enable': value}).routingEnabled;
+
+    test('reads every spelling of off', () {
+      for (final value in const ['0', 'false', 'OFF']) {
+        expect(enabled(value), isFalse, reason: value);
+      }
+    });
+
+    test('reads every spelling of on', () {
+      for (final value in const ['1', 'true', 'On']) {
+        expect(enabled(value), isTrue, reason: value);
+      }
+    });
+
+    test('leaves the field unset when nothing usable arrived', () {
+      expect(parseMetadataHeaders(const {}).routingEnabled, isNull);
+      expect(enabled('maybe'), isNull);
+      expect(enabled(''), isNull);
+    });
+
+    test('reads the body line as well as the header', () {
+      expect(
+        parseMetadataLines(const ['#routing-enable: 0']).routingEnabled,
+        isFalse,
+      );
+    });
+
+    test('lets the header win over the body line', () {
+      final merged = mergeMetadata(
+        parseMetadataHeaders(const {'routing-enable': '1'}),
+        parseMetadataLines(const ['#routing-enable: 0']),
+      );
+
+      expect(merged.routingEnabled, isTrue);
+    });
+  });
+
   group('merging a header over a body', () {
     test('lets the header win field by field', () {
       final merged = mergeMetadata(

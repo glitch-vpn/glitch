@@ -57,3 +57,58 @@ final class PendingRemovalSweeperProvider
 
 String _$pendingRemovalSweeperHash() =>
     r'4ff2d2f1a394894f259dd1e7f693fe0cc2f384b5';
+
+/// Geo downloads outlive the rules that named them: a provider taking its
+/// profile back, or a user editing a URL, leaves tens of megabytes on disk that
+/// nothing points at. Swept once on the way up, so a withdrawal that landed in
+/// the background does not keep its file until the next connect.
+
+@ProviderFor(geoSourceSweeper)
+final geoSourceSweeperProvider = GeoSourceSweeperProvider._();
+
+/// Geo downloads outlive the rules that named them: a provider taking its
+/// profile back, or a user editing a URL, leaves tens of megabytes on disk that
+/// nothing points at. Swept once on the way up, so a withdrawal that landed in
+/// the background does not keep its file until the next connect.
+
+final class GeoSourceSweeperProvider
+    extends $FunctionalProvider<void, void, void>
+    with $Provider<void> {
+  /// Geo downloads outlive the rules that named them: a provider taking its
+  /// profile back, or a user editing a URL, leaves tens of megabytes on disk that
+  /// nothing points at. Swept once on the way up, so a withdrawal that landed in
+  /// the background does not keep its file until the next connect.
+  GeoSourceSweeperProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoSourceSweeperProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoSourceSweeperHash();
+
+  @$internal
+  @override
+  $ProviderElement<void> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  void create(Ref ref) {
+    return geoSourceSweeper(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$geoSourceSweeperHash() => r'8ba9ad5ef4a03538aff1d8d6671ecfe7789265eb';

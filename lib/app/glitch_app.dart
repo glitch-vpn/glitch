@@ -43,6 +43,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     // the database would leave both running against the closed one.
     ref.watch(refreshLifecycleProvider);
     ref.watch(pendingRemovalSweeperProvider);
+    ref.watch(geoSourceSweeperProvider);
 
     // Applied off the preferences stream rather than watched into the tree: the
     // theme is a pure value MaterialApp takes, but the locale reaches the tree

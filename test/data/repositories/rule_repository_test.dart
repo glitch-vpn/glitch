@@ -354,6 +354,42 @@ void main() {
     });
   });
 
+  group('the geo addresses in use', () {
+    test('always count the built-in pair, however groups are set', () async {
+      expect(await repository.geoUrlsInUse(), {
+        defaultGeoipUrl,
+        defaultGeositeUrl,
+      });
+
+      await repository.setUserGeoUrls(
+        geoipUrl: 'https://mirror.example/geoip.dat',
+        geositeUrl: null,
+      );
+
+      expect(await repository.geoUrlsInUse(), {
+        'https://mirror.example/geoip.dat',
+        defaultGeoipUrl,
+        defaultGeositeUrl,
+      });
+    });
+
+    test('count what a provider delivered too', () async {
+      final providerId = await insertProvider();
+      await repository.replaceProviderGroup(
+        providerId,
+        const RuleGroupContent(
+          rules: [],
+          geoipUrl: 'https://provider.example/geoip.dat',
+        ),
+      );
+
+      expect(
+        await repository.geoUrlsInUse(),
+        contains('https://provider.example/geoip.dat'),
+      );
+    });
+  });
+
   group('the enabled switch', () {
     test("answers for a provider's group too", () async {
       final providerId = await insertProvider();
@@ -743,25 +779,43 @@ void main() {
       );
     });
 
-    test('is removed with its rules, and removing it again is fine', () async {
+    test('is emptied of everything it delivered, switch aside', () async {
       final providerId = await insertProvider();
-      await provisionGroup(providerId, const [
+      final groupId = await provisionGroup(providerId, const [
         RuleSpec(
           kind: RuleKind.domain,
           value: 'example.com',
           outcome: RuleOutcome.proxy,
         ),
       ]);
+      await repository.setGroupEnabled(groupId, false);
 
       expect(
-        await repository.removeProviderGroup(providerId),
+        await repository.clearProviderGroup(providerId),
         isA<Ok<void, RepositoryFailure>>(),
       );
+
       expect(await db.select(db.rules).get(), isEmpty);
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.providerId.equals(providerId))).getSingle();
+      expect(group.name, isNull);
+      expect(group.geoipUrl, isNull);
+      expect(group.geositeUrl, isNull);
+      expect(group.domainStrategy, isNull);
+      expect(group.dnsServers, isNull);
+      expect(group.dnsDirectServers, isNull);
+      expect(group.enabled, isFalse, reason: 'the switch is not theirs');
+    });
+
+    test('emptying one that was never delivered is a no-op success', () async {
+      final providerId = await insertProvider();
+
       expect(
-        await repository.removeProviderGroup(providerId),
+        await repository.clearProviderGroup(providerId),
         isA<Ok<void, RepositoryFailure>>(),
       );
+      expect(await db.select(db.ruleGroups).get(), hasLength(1));
     });
 
     test('goes with the provider it came from', () async {

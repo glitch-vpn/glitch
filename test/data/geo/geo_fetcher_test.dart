@@ -80,6 +80,11 @@ class _FakeGeoBlobStore implements GeoBlobStore {
 
   @override
   Future<File> fileFor(String digest) async => throw UnimplementedError();
+
+  @override
+  Future<void> sweepExcept(Set<String> keep) async => swept.add(keep);
+
+  final List<Set<String>> swept = [];
 }
 
 void main() {

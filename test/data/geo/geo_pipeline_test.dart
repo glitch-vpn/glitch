@@ -56,6 +56,10 @@ class _FakeGeoBlobStore implements GeoBlobStore {
 
   @override
   Future<File> fileFor(String digest) async => throw UnimplementedError();
+
+  @override
+  Future<void> sweepExcept(Set<String> keep) async =>
+      blobs.removeWhere((digest, _) => !keep.contains(digest));
 }
 
 void main() {
@@ -413,6 +417,58 @@ void main() {
         expect(failureOf(result), isA<GeoAssetsUnwritable>());
       },
     );
+  });
+
+  group('pruneUnreferencedSources', () {
+    test('drops a source no group names, rows and bytes together', () async {
+      final content = datOf([record('ru'), record('us')]);
+      final id = await fetched(geoipUrl, content);
+      final digest = sha256.convert(content).toString();
+      expect(blobs.blobs, contains(digest));
+
+      await pipeline.pruneUnreferencedSources(const {});
+
+      expect(await repository.sourceByUrl(geoipUrl), isNull);
+      expect(blobs.blobs, isNot(contains(digest)));
+      expect(await repository.tags(id), isEmpty);
+    });
+
+    test('sweeps even while a source has no digest recorded', () async {
+      final content = datOf([record('ru')]);
+      await fetched(geoipUrl, content);
+      // A named-but-never-fetched source: the row exists with no digest, which
+      // must not hold the pass back for the life of the install.
+      valueOf(await repository.ensureSource(geositeUrl));
+      final digest = sha256.convert(content).toString();
+
+      await pipeline.pruneUnreferencedSources({geositeUrl});
+
+      expect(await repository.sourceByUrl(geoipUrl), isNull);
+      expect(blobs.blobs, isNot(contains(digest)));
+    });
+
+    test('keeps a source that is still named', () async {
+      final content = datOf([record('ru'), record('us')]);
+      await fetched(geoipUrl, content);
+
+      await pipeline.pruneUnreferencedSources({geoipUrl});
+
+      expect(await repository.sourceByUrl(geoipUrl), isNotNull);
+      expect(blobs.blobs, contains(sha256.convert(content).toString()));
+    });
+
+    test('leaves bytes a surviving source shares', () async {
+      final content = datOf([record('ru'), record('us')]);
+      await fetched(geoipUrl, content);
+      await fetched(geositeUrl, content);
+      final digest = sha256.convert(content).toString();
+
+      await pipeline.pruneUnreferencedSources({geositeUrl});
+
+      expect(await repository.sourceByUrl(geoipUrl), isNull);
+      expect(await repository.sourceByUrl(geositeUrl), isNotNull);
+      expect(blobs.blobs, contains(digest));
+    });
   });
 
   group('pruneStale', () {

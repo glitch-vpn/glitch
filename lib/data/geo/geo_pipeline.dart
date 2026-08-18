@@ -291,6 +291,34 @@ class GeoPipeline {
     );
   }
 
+  /// Drops every download no rule group names any more, rows and bytes alike.
+  ///
+  /// A geo file runs to tens of megabytes, so a source nothing points at is not
+  /// worth keeping against the chance that the same address comes back. The rows
+  /// go first, then the blob directory is swept against what survived: a blob is
+  /// kept only while a live row names its digest, which also collects the bytes
+  /// left behind by a write whose row never landed, and the scratch files a
+  /// crash mid-write leaves.
+  ///
+  /// A fetch writes its bytes before the row that names them — and a re-fetch
+  /// still names the old digest — so the store spares whatever it is writing.
+  /// Holding the whole pass back on an unrecorded digest instead would starve it:
+  /// a URL that never fetches leaves a row with no digest for the life of the
+  /// install.
+  Future<void> pruneUnreferencedSources(Set<String> urlsInUse) async {
+    final sources = await _repository.sources();
+    for (final source in sources) {
+      if (urlsInUse.contains(source.url)) continue;
+      await _repository.deleteSource(source.id);
+    }
+
+    final surviving = await _repository.sources();
+    await _blobs.sweepExcept({
+      for (final source in surviving)
+        if (source.sha256 case final digest?) digest,
+    });
+  }
+
   /// Deletes every version directory except [keep] — its basename or full path
   /// — so an inactive version stops occupying disk. Called on disconnect and at
   /// startup by the shell; safe before any pair has been built.

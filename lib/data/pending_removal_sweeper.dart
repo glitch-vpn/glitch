@@ -35,3 +35,19 @@ bool _sessionLive(VpnStatus status) => switch (status) {
   VpnStatus.disconnecting => true,
   VpnStatus.disconnected || VpnStatus.error => false,
 };
+
+/// Geo downloads outlive the rules that named them: a provider taking its
+/// profile back, or a user editing a URL, leaves tens of megabytes on disk that
+/// nothing points at. Swept once on the way up, so a withdrawal that landed in
+/// the background does not keep its file until the next connect.
+@Riverpod(keepAlive: true)
+void geoSourceSweeper(Ref ref) {
+  final rules = ref.watch(ruleRepositoryProvider);
+  final pipeline = ref.watch(geoPipelineProvider);
+
+  unawaited(
+    Future(() async {
+      await pipeline.pruneUnreferencedSources(await rules.geoUrlsInUse());
+    }),
+  );
+}
