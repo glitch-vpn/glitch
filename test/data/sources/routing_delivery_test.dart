@@ -23,7 +23,7 @@ const _happBase64 =
 
 String? _json(String raw) => switch (routingDeliveryFrom(raw)) {
   RoutingProfileDelivered(:final json) => json,
-  RoutingWithdrawn() || null => null,
+  RoutingProfileAt() || RoutingWithdrawn() || null => null,
 };
 
 void main() {
@@ -78,6 +78,29 @@ void main() {
         isNull,
       );
       expect(routingDeliveryFrom('vless://uuid@host.example.com:443'), isNull);
+    });
+
+    test('reads autorouting as an address to fetch, not a payload', () {
+      for (final action in const ['add', 'onadd']) {
+        expect(
+          routingDeliveryFrom('incy://autorouting/$action/https://p.example/r'),
+          isA<RoutingProfileAt>().having(
+            (d) => d.url,
+            'url',
+            'https://p.example/r',
+          ),
+          reason: action,
+        );
+      }
+      expect(
+        routingDeliveryFrom('://autorouting/add/https://p.example/r'),
+        isA<RoutingProfileAt>(),
+      );
+    });
+
+    test('autorouting with no address carries nothing', () {
+      expect(routingDeliveryFrom('incy://autorouting/add/'), isNull);
+      expect(routingDeliveryFrom('incy://autorouting/add/   '), isNull);
     });
 
     test('reads the bare off value as a withdrawal', () {

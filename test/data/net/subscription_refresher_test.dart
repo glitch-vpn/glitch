@@ -476,6 +476,125 @@ void main() {
       expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
     });
 
+    test('autorouting is fetched from the address it names', () async {
+      final id = await create();
+      final refresher = refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
+        ),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]);
+
+      await refresher.refresh(id);
+
+      expect((await groupOf(id))!.name, 'example-rules');
+      expect(transport.calls.map((c) => c.url.toString()), [
+        _url,
+        'https://p.example/r',
+      ]);
+      expect(
+        transport.calls.last.hwid,
+        isNull,
+        reason: 'the profile fetch identifies nothing',
+      );
+    });
+
+    test('a plaintext address is refused when the carrier was not', () async {
+      final id = await create();
+      await seed(id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': 'incy://autorouting/add/http://p.example/r'},
+        ),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'seeded');
+      expect(
+        transport.calls,
+        hasLength(1),
+        reason: 'a profile fetched in the clear is one an attacker writes',
+      );
+    });
+
+    test('a plaintext carrier may name a plaintext address', () async {
+      final id = await create('http://panel.example.com/sub');
+      final refresher = refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': 'incy://autorouting/add/http://p.example/r'},
+        ),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]);
+
+      await refresher.refresh(id);
+
+      expect((await groupOf(id))!.name, 'example-rules');
+    });
+
+    test('an autorouting address the app will not dial is skipped', () async {
+      final id = await create();
+      await seed(id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': 'incy://autorouting/add/file:///etc/passwd'},
+        ),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'seeded');
+      expect(transport.calls, hasLength(1));
+    });
+
+    test(
+      'a refused profile fetch costs the profile, not the refresh',
+      () async {
+        final id = await create();
+        final result = await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
+          ),
+          fetchResponse(500),
+        ]).refresh(id);
+
+        expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+        expect(await groupOf(id), isNull);
+        expect(await serversOf(id), hasLength(1));
+      },
+    );
+
+    test(
+      'a fetched profile that names another address is not followed',
+      () async {
+        final id = await create();
+        final refresher = refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
+          ),
+          fetchResponse(
+            200,
+            body: 'incy://autorouting/add/https://p.example/r2',
+          ),
+        ]);
+
+        await refresher.refresh(id);
+
+        expect(await groupOf(id), isNull);
+        expect(transport.calls, hasLength(2));
+      },
+    );
+
     test('off takes the delivered group away', () async {
       final id = await create();
       await seed(id);

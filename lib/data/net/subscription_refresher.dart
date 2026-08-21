@@ -5,6 +5,7 @@
 import 'dart:isolate';
 
 import '../../core/result.dart';
+import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../repositories/active_connection.dart';
@@ -19,6 +20,7 @@ import '../sources/routing_delivery.dart';
 import '../sources/routing_profile.dart';
 import '../sources/subscription_body.dart';
 import '../sources/subscription_metadata.dart';
+import 'redirect_policy.dart';
 import 'response_policy.dart';
 import 'subscription_client.dart';
 
@@ -110,7 +112,7 @@ class SubscriptionRefresher {
         read = await _interpret(response);
       }
 
-      return await _apply(providerId, row, response, read);
+      return await _apply(providerId, row, response, read, Uri.parse(url));
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
@@ -121,6 +123,7 @@ class SubscriptionRefresher {
     Subscription row,
     FetchResponse response,
     _Read read,
+    Uri from,
   ) async {
     final now = _nowUtc();
     final outcome = read.outcome;
@@ -139,7 +142,7 @@ class SubscriptionRefresher {
           );
           if (written case Err(:final failure)) return Err(failure);
         }
-        await _applyRoutingCarrier(providerId, metadata);
+        await _applyRoutingCarrier(providerId, metadata, from);
         return _then(
           await _applySuccess(
             providerId,
@@ -161,7 +164,7 @@ class SubscriptionRefresher {
         );
         if (cleared case Err(:final failure)) return Err(failure);
 
-        await _applyRoutingCarrier(providerId, metadata);
+        await _applyRoutingCarrier(providerId, metadata, from);
         return _then(
           await _applySuccess(
             providerId,
@@ -254,6 +257,7 @@ class SubscriptionRefresher {
   Future<void> _applyRoutingCarrier(
     int providerId,
     SubscriptionMetadata metadata,
+    Uri from,
   ) async {
     if (metadata.routingEnabled == false) {
       await _rules.clearProviderGroup(providerId);
@@ -270,9 +274,54 @@ class SubscriptionRefresher {
       case RoutingWithdrawn():
         await _rules.clearProviderGroup(providerId);
       case RoutingProfileDelivered(:final json):
-        if (parseRoutingProfile(json) case Ok(:final value)) {
-          await _rules.replaceProviderGroup(providerId, value);
-        }
+        await _attachProfile(providerId, json);
+      case RoutingProfileAt(:final url):
+        final json = await _profileAt(url, from);
+        if (json != null) await _attachProfile(providerId, json);
+    }
+  }
+
+  Future<void> _attachProfile(int providerId, String json) async {
+    if (parseRoutingProfile(json) case Ok(:final value)) {
+      await _rules.replaceProviderGroup(providerId, value);
+    }
+  }
+
+  /// Reads the profile an `autorouting` carrier named. The address arrives on the
+  /// subscription's own response, so it is the provider naming where its rules
+  /// live rather than a stranger choosing what this app dials — but it is still
+  /// held to the http(s) bar the subscription address is, and to that address'
+  /// own transport, and a body that names another address is not followed: one
+  /// hop, or nothing.
+  ///
+  /// Nothing about the binding is kept. The address is read again on the next
+  /// refresh, which is what the published contract promises instead of a
+  /// schedule of its own.
+  Future<String?> _profileAt(String url, Uri from) async {
+    if (!isFetchableUrl(url)) return null;
+
+    final address = Uri.parse(url);
+    // The same bar a redirect answers to: an address may keep or raise the
+    // carrier's transport, never lower it. A profile rewrites the whole group,
+    // so a response fetched in cleartext is one an on-path attacker writes.
+    if (!redirectAllowed(from, address)) return null;
+
+    final response = await _transport.get(address);
+    final status = response.status;
+    if (status is! StatusCode || status.value != 200) return null;
+
+    // Read on a worker for the reason the subscription body is: it arrives under
+    // the same 8 MB ceiling, and this runs on a sweep the user did not ask for.
+    final text = response.text;
+    try {
+      return await Isolate.run(
+        () => switch (routingDeliveryFrom(text)) {
+          RoutingProfileDelivered(:final json) => json,
+          RoutingProfileAt() || RoutingWithdrawn() || null => null,
+        },
+      );
+    } on Object {
+      return null;
     }
   }
 

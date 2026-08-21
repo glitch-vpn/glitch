@@ -10,9 +10,10 @@ local-first VPN client** in the style of Happ / v2rayNG / Hiddify.
 There is **no backend, no account, no payments, no device registry**. Every server the
 app knows about came from a subscription link or a config the user pasted. The only
 outbound traffic the app makes on its own is: fetching user-supplied subscription URLs,
-downloading geo databases from user-configurable URLs, and — inside the tunnel, only while
-connected — one echo request per session that tells Connection Info which external IPv4 and
-IPv6 the traffic leaves by.
+fetching a routing profile from an address one of those subscriptions named in its own
+answer (`autorouting`, held to that subscription's own transport), downloading geo databases
+from user-configurable URLs, and — inside the tunnel, only while connected — one echo request
+per session that tells Connection Info which external IPv4 and IPv6 the traffic leaves by.
 
 That last one belongs to the core, not to the app: `connect()` takes `resolveExternalIp`
 (default on) and `ipv4EchoUrl` / `ipv6EchoUrl` (default `api.ipify.org` / `api6.ipify.org`),

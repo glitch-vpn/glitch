@@ -17,6 +17,15 @@ final class RoutingProfileDelivered extends RoutingDelivery {
   final String json;
 }
 
+/// A profile to fetch rather than one delivered inline: `autorouting` names the
+/// address it lives at. The address is the caller's to dial — nothing here goes
+/// to the network.
+final class RoutingProfileAt extends RoutingDelivery {
+  const RoutingProfileAt(this.url);
+
+  final String url;
+}
+
 /// The provider taking its rules back. It is not the same as sending no carrier
 /// at all: absence leaves what was delivered standing, this asks for it to go.
 final class RoutingWithdrawn extends RoutingDelivery {
@@ -31,6 +40,7 @@ final class RoutingWithdrawn extends RoutingDelivery {
 /// `routing/` after the scheme, followed by `add/` or `onadd/` and the base64 —
 /// the two differ only in whether the client activates the profile, which is not
 /// this layer's call — or by `off`, which a header spells as the bare word.
+/// `autorouting/` carries an address instead of a payload.
 RoutingDelivery? routingDeliveryFrom(String raw) {
   final trimmed = raw.trim();
   if (trimmed.isEmpty) return null;
@@ -50,6 +60,12 @@ RoutingDelivery? _fromRoutingAction(String action) {
   for (final prefix in const ['routing/add/', 'routing/onadd/']) {
     if (lower.startsWith(prefix)) {
       return _profileFrom(action.substring(prefix.length));
+    }
+  }
+  for (final prefix in const ['autorouting/add/', 'autorouting/onadd/']) {
+    if (lower.startsWith(prefix)) {
+      final url = action.substring(prefix.length).trim();
+      return url.isEmpty ? null : RoutingProfileAt(url);
     }
   }
   return null;
