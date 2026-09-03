@@ -33,27 +33,27 @@ class AppIcons {
   IconData get chevronUp => GlitchIcons.keyboardArrowUp;
   IconData get chevronDown => GlitchIcons.keyboardArrowDown;
 
-  IconData get rename => GlitchIcons.edit;
+  IconData get rename => GlitchIcons.pencil;
   IconData get add => GlitchIcons.add;
   IconData get check => GlitchIcons.check;
   IconData get close => GlitchIcons.close;
   IconData get delete => GlitchIcons.deleteForever;
   IconData get more => GlitchIcons.moreVert;
-  IconData get refresh => GlitchIcons.restartAlt;
+  IconData get refresh => GlitchIcons.reset;
   IconData get paste => GlitchIcons.contentPaste;
   IconData get search => GlitchIcons.search;
 
-  IconData get scanQr => GlitchIcons.qrCodeScanner;
+  IconData get scanQr => GlitchIcons.qrScan;
   IconData get notifications => GlitchIcons.notifications;
 
   IconData get vpnLock => GlitchIcons.vpnLock;
   IconData get globe => GlitchIcons.public;
   IconData get account => GlitchIcons.accountCircle;
   IconData get support => GlitchIcons.helpCenter;
-  IconData get measurePing => GlitchIcons.earthquake;
+  IconData get measurePing => GlitchIcons.pulse;
 
   IconData get layoutGrid => GlitchIcons.gridView;
-  IconData get layoutRows => GlitchIcons.tableRows;
+  IconData get layoutRows => GlitchIcons.rowsView;
 
   /// The routing rules-group toggler swaps between the row list and the three
   /// outcome text boxes: the edit-note glyph offers the text view, the grid the
