@@ -17,7 +17,7 @@ class MutedLabel extends StatelessWidget {
 
     return Text(
       label,
-      style: tokens.typography.labelXs.copyWith(color: tokens.colors.divider),
+      style: tokens.typography.headerXs.copyWith(color: tokens.colors.divider),
     );
   }
 }

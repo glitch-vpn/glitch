@@ -34,6 +34,7 @@ class GlitchMetrics {
   /// icon size goes through here so the two never drift apart.
   double icon(double design) => design * scale * iconEmScale;
 
+  double get iconXxs => icon(8);
   double get iconXs => icon(12);
   double get iconSm => icon(16);
   double get iconMd => icon(24);

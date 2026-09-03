@@ -64,6 +64,11 @@ class GlitchColors {
   static const brandGreen = Color(0xFF54FB43);
   static const brandGold = Color(0xFFFFC43D);
 
+  /// Theme-invariant strokes the button effects draw in every variant — the
+  /// design binds these as literals, not as the same-valued dark tokens.
+  static const buttonSecondaryStroke = Color(0xFFD5D5C9);
+  static const buttonDangerActiveStroke = Color(0xFFD12E6F);
+
   static const _dark = GlitchColors(
     bg: Color(0xFF000000),
     surface: Color(0xFF1C1C1C),
@@ -94,7 +99,7 @@ class GlitchColors {
     surface: Color(0xFFF7F7F7),
     surface2: Color(0xFFECECEC),
     surface3: Color(0xFFDEDEDE),
-    fg: Color(0xFF0A0A0A),
+    fg: Color(0xFF1C1C1C),
     strongMuted: Color(0xFF3D3D3D),
     mutedFg: Color(0xFF6B6B6B),
     border: Color(0xFFCFCFCF),
@@ -152,7 +157,7 @@ class GlitchColors {
     accentBlue: Color(0xFF1F9CEA),
     accentGreen: Color(0xFF36B366),
     accentPink: Color(0xFFCF0360),
-    accentYellow: Color(0xFFEDB935),
+    accentYellow: Color(0xFFC98300),
     accentBgBlue: Color(0xFFD1F3FF),
     accentBgGreen: Color(0xFFDBF5DB),
     accentBgPink: Color(0xFFFFE1E9),

@@ -214,7 +214,7 @@ class _Row extends StatelessWidget {
 
     final label = Text(
       entry.label,
-      style: tokens.typography.labelXs.copyWith(color: colors.mutedFg),
+      style: tokens.typography.headerXs.copyWith(color: colors.mutedFg),
     );
 
     final gap = ConnectionInfoPanel.valueGap * scale;
@@ -225,7 +225,7 @@ class _Row extends StatelessWidget {
         value,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.right,
-        style: tokens.typography.labelXs.copyWith(color: colors.fg),
+        style: tokens.typography.headerXs.copyWith(color: colors.fg),
       ),
       ConnectionInfoCountry(:final value, :final countryCode) => Row(
         mainAxisSize: MainAxisSize.min,

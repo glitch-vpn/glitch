@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 
@@ -105,11 +106,30 @@ void main() {
 
     expect(t.codeBig.letterSpacing, closeTo(20 * 0.07, 0.001));
     expect(t.codeMedium.letterSpacing, closeTo(16 * 0.03, 0.001));
-    expect(t.codeSmall.letterSpacing, closeTo(14 * 0.06, 0.001));
+    expect(t.codeSmall.letterSpacing, closeTo(14 * 0.03, 0.001));
+    expect(t.plainSmall.letterSpacing, closeTo(14 * 0.03, 0.001));
+    expect(t.plainXs.letterSpacing, closeTo(12 * 0.02, 0.001));
     expect(t.linkMedium.letterSpacing, 0);
   });
 
-  test('the mascot and logo aberrations stay on the brand colours', () {
+  test('the small ramp entries resolve in every variant', () {
+    for (final variant in ThemeVariant.values) {
+      final tokens = GlitchTokens.of(variant);
+      final t = tokens.typography;
+
+      expect(t.headerXs.fontSize, 12, reason: variant.name);
+      expect(t.headerXs.height, closeTo(1.15, 0.001), reason: variant.name);
+      expect(t.tooltipXs.fontSize, 10, reason: variant.name);
+      expect(t.tooltipXs.height, 1, reason: variant.name);
+      expect(
+        tokens.metrics.iconXxs,
+        closeTo(8 * GlitchMetrics.iconEmScale, 0.001),
+        reason: variant.name,
+      );
+    }
+  });
+
+  test('the mascot and thin aberrations stay on the brand colours', () {
     final effects = GlitchTokens.of(ThemeVariant.dark).effects;
 
     for (final shadows in [effects.thin, effects.mascot]) {
@@ -121,8 +141,6 @@ void main() {
         GlitchColors.brandGreen,
       });
     }
-
-    expect(effects.text.every((s) => s.blurRadius == 0), isTrue);
   });
 
   test(
@@ -150,10 +168,31 @@ void main() {
     },
   );
 
-  test('the secondary button shadow follows the foreground', () {
+  test('the secondary and danger button ladders resolve in every variant', () {
     for (final variant in ThemeVariant.values) {
-      final tokens = GlitchTokens.of(variant);
-      expect(tokens.effects.buttonSecondary.color, tokens.colors.fg);
+      final effects = GlitchTokens.of(variant).effects;
+
+      expect(effects.buttonSecondary.color, GlitchColors.buttonSecondaryStroke);
+      expect(effects.buttonSecondary.spreadRadius, 1);
+
+      expect(effects.buttonSecondaryHovered, hasLength(4));
+      expect(
+        effects.buttonSecondaryHovered.every((s) => s.blurRadius == 0),
+        isTrue,
+      );
+      expect(effects.buttonSecondaryHovered.map((s) => s.color).toSet(), {
+        GlitchColors.brandGold,
+        GlitchColors.brandBlue,
+        GlitchColors.brandGreen,
+        GlitchColors.brandPink,
+      });
+
+      expect(effects.buttonDanger.color, GlitchColors.brandPink);
+      expect(
+        effects.buttonDangerHovered.color,
+        GlitchColors.buttonDangerActiveStroke,
+      );
+      expect(effects.buttonDangerPressed, effects.buttonDangerHovered);
     }
   });
 }

@@ -40,14 +40,15 @@ Future<void> showAppPickerSheet(
   barrierColor: Colors.transparent,
   barrierDismissible: false,
   transitionDuration: AppPickerSheet.slideDuration,
-  pageBuilder: (dialogContext, _, _) => AppPickerSheet(
-    kind: kind,
-    onSelected: (app) {
-      onSelected(app);
-      Navigator.of(dialogContext).pop();
-    },
-    onDismiss: () => Navigator.of(dialogContext).pop(),
-  ),
+  pageBuilder:
+      (dialogContext, _, _) => AppPickerSheet(
+        kind: kind,
+        onSelected: (app) {
+          onSelected(app);
+          Navigator.of(dialogContext).pop();
+        },
+        onDismiss: () => Navigator.of(dialogContext).pop(),
+      ),
 );
 
 /// The routing app/process picker: a bottom sheet over a blurred `overlay-inv`
@@ -120,10 +121,7 @@ class AppPickerSheet extends ConsumerWidget {
             // `container-is` is an inner top shadow, which a BoxDecoration cannot
             // express; approximated as a one-pixel `divider` hairline just inside
             // the top edge.
-            SizedBox(
-              height: scale,
-              child: ColoredBox(color: colors.divider),
-            ),
+            SizedBox(height: scale, child: ColoredBox(color: colors.divider)),
             Flexible(
               child: Padding(
                 padding: EdgeInsets.all(tokens.metrics.spacingMd),
@@ -148,9 +146,10 @@ class AppPickerSheet extends ConsumerWidget {
                     SizedBox(height: tokens.metrics.spacingLg),
                     _SearchField(
                       hint: labels.appPicker.search,
-                      onChanged: (query) => ref
-                          .read(appPickerControllerProvider.notifier)
-                          .search(query),
+                      onChanged:
+                          (query) => ref
+                              .read(appPickerControllerProvider.notifier)
+                              .search(query),
                     ),
                     SizedBox(height: tokens.metrics.spacingSm),
                     // A fixed list area — not one that grows with the result
@@ -160,13 +159,17 @@ class AppPickerSheet extends ConsumerWidget {
                     // than the ideal.
                     Flexible(
                       child: LayoutBuilder(
-                        builder: (context, constraints) => SizedBox(
-                          height: math.min(
-                            rowHeight * visibleRows * scale,
-                            constraints.maxHeight,
-                          ),
-                          child: _Body(state: state, onSelected: onSelected),
-                        ),
+                        builder:
+                            (context, constraints) => SizedBox(
+                              height: math.min(
+                                rowHeight * visibleRows * scale,
+                                constraints.maxHeight,
+                              ),
+                              child: _Body(
+                                state: state,
+                                onSelected: onSelected,
+                              ),
+                            ),
                       ),
                     ),
                   ],
@@ -223,7 +226,8 @@ class _Header extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing;
-    final title = kind == RuleKind.app ? labels.selectApp : labels.selectProcess;
+    final title =
+        kind == RuleKind.app ? labels.selectApp : labels.selectProcess;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -280,13 +284,13 @@ class _SearchField extends StatelessWidget {
           Expanded(
             child: TextField(
               onChanged: onChanged,
-              style: tokens.typography.labelXs.copyWith(color: colors.fg),
+              style: tokens.typography.headerXs.copyWith(color: colors.fg),
               cursorColor: colors.accentBlue,
               decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
                 hintText: hint,
-                hintStyle: tokens.typography.labelXs.copyWith(
+                hintStyle: tokens.typography.headerXs.copyWith(
                   color: colors.mutedFg,
                 ),
               ),
@@ -313,8 +317,12 @@ class _Body extends StatelessWidget {
 
     return switch (state) {
       AppPickerLoading() => const _Centered(child: GlitchLoader()),
-      AppPickerUnavailable(:final failure) => _Note(failure.localized(context.t)),
-      AppPickerReady(:final apps) when apps.isEmpty => _Note(labels.appPicker.empty),
+      AppPickerUnavailable(:final failure) => _Note(
+        failure.localized(context.t),
+      ),
+      AppPickerReady(:final apps) when apps.isEmpty => _Note(
+        labels.appPicker.empty,
+      ),
       AppPickerReady(:final apps, :final icons) => _AppList(
         apps: apps,
         icons: icons,
@@ -354,7 +362,9 @@ class _Note extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: tokens.typography.plainXs.copyWith(color: tokens.colors.mutedFg),
+          style: tokens.typography.plainXs.copyWith(
+            color: tokens.colors.mutedFg,
+          ),
         ),
       ),
     );
@@ -418,13 +428,16 @@ class _AppRow extends StatelessWidget {
     return GlitchSurface(
       calm: colors.surface,
       onTap: onTap,
-      decoration: (fill, _) => BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.horizontal(
-          right: Radius.circular(tokens.metrics.roundSm),
-        ),
-        border: Border(bottom: BorderSide(color: colors.border, width: scale)),
-      ),
+      decoration:
+          (fill, _) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.horizontal(
+              right: Radius.circular(tokens.metrics.roundSm),
+            ),
+            border: Border(
+              bottom: BorderSide(color: colors.border, width: scale),
+            ),
+          ),
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: tokens.metrics.spacingSm,

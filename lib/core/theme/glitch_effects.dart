@@ -48,22 +48,41 @@ class GlitchEffects {
     pink: const Offset(-2, 0),
   );
 
-  List<Shadow> get text => _textAberration(
-    green: const Offset(-6, 1),
-    blue: const Offset(3, -5),
-    pink: const Offset(0, 4),
-  );
-
-  List<Shadow> get logo => text;
-
   BoxShadow get buttonSecondary =>
-      BoxShadow(color: colors.fg, spreadRadius: scale);
+      BoxShadow(color: GlitchColors.buttonSecondaryStroke, spreadRadius: scale);
+
+  List<BoxShadow> get buttonSecondaryHovered => [
+    BoxShadow(
+      color: GlitchColors.brandGold,
+      offset: const Offset(0, -1) * scale,
+    ),
+    BoxShadow(
+      color: GlitchColors.brandBlue,
+      offset: const Offset(0, 1) * scale,
+    ),
+    BoxShadow(
+      color: GlitchColors.brandGreen,
+      offset: const Offset(-1, 0) * scale,
+    ),
+    BoxShadow(
+      color: GlitchColors.brandPink,
+      offset: const Offset(1, 0) * scale,
+    ),
+  ];
 
   BoxShadow get buttonDanger =>
       BoxShadow(color: GlitchColors.brandPink, spreadRadius: scale);
 
+  BoxShadow get buttonDangerHovered => BoxShadow(
+    color: GlitchColors.buttonDangerActiveStroke,
+    spreadRadius: scale,
+  );
+
+  /// The design draws hover and pressed identically for the danger button.
+  BoxShadow get buttonDangerPressed => buttonDangerHovered;
+
   BoxShadow get card => BoxShadow(
-    color: const Color(0x26B4B2AB),
+    color: const Color(0x403C3C3C),
     offset: Offset(0, 10 * scale),
     blurRadius: 14 * scale,
   );
@@ -81,14 +100,11 @@ class GlitchEffects {
   );
 
   BoxShadow get floatingOptions => BoxShadow(
-    color: const Color(0x40000000),
+    color: const Color(0x80080808),
     offset: Offset(5 * scale, 9 * scale),
     blurRadius: 20 * scale,
     spreadRadius: 5 * scale,
   );
-
-  BoxShadow get selectedIcon =>
-      BoxShadow(color: const Color(0xFF0499FF), blurRadius: 22 * scale);
 
   List<BoxShadow> _brandAberration({
     required Offset pink,
@@ -108,16 +124,6 @@ class GlitchEffects {
     BoxShadow(color: colors.accentPink, offset: pink * scale),
     BoxShadow(color: colors.accentBlue, offset: blue * scale),
     BoxShadow(color: colors.accentGreen, offset: green * scale),
-  ];
-
-  List<Shadow> _textAberration({
-    required Offset pink,
-    required Offset blue,
-    required Offset green,
-  }) => [
-    Shadow(color: GlitchColors.brandGreen, offset: green * scale),
-    Shadow(color: GlitchColors.brandBlue, offset: blue * scale),
-    Shadow(color: GlitchColors.brandPink, offset: pink * scale),
   ];
 
   GlitchEffects lerpTo(GlitchEffects other, double t) => GlitchEffects(

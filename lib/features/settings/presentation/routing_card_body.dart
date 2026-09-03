@@ -1071,7 +1071,7 @@ class _RuleRow extends StatelessWidget {
                           child: Text(
                             displayValue,
                             overflow: TextOverflow.ellipsis,
-                            style: tokens.typography.labelXs.copyWith(
+                            style: tokens.typography.headerXs.copyWith(
                               color: colors.fg,
                             ),
                           ),

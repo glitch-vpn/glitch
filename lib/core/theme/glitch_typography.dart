@@ -20,32 +20,32 @@ class GlitchTypography {
 
   final double scale;
 
-  TextStyle get header1 => _tekturStyle(24, FontWeight.w600);
-  TextStyle get header2 => _tekturStyle(22, FontWeight.w400);
-  TextStyle get header3 => _tekturStyle(20, FontWeight.w400);
-  TextStyle get header4 => _tekturStyle(18, FontWeight.w400);
-  TextStyle get header5 => _tekturStyle(16, FontWeight.w600);
-  TextStyle get header6 => _tekturStyle(14, FontWeight.w600);
+  TextStyle get header1 => _header(24, FontWeight.w600);
+  TextStyle get header2 => _header(22, FontWeight.w400);
+  TextStyle get header3 => _header(20, FontWeight.w400);
+  TextStyle get header4 => _header(18, FontWeight.w400);
+  TextStyle get header5 => _header(16, FontWeight.w400);
+  TextStyle get header6 => _header(14, FontWeight.w600);
+  TextStyle get headerXs => _header(12, FontWeight.w400);
 
-  TextStyle get plainLarge => _prose(18, 22);
-  TextStyle get plain => _prose(16, 24);
-  TextStyle get plainSmall => _prose(14, 18);
-  TextStyle get plainXs => _prose(12, null);
-  TextStyle get plainXxs => _prose(10, null);
-  TextStyle get tooltip => _prose(12, 16);
+  TextStyle get plainLarge => _prose(18, height: 1);
+  TextStyle get plain => _prose(16, height: 1.15);
+  TextStyle get plainSmall => _prose(14, height: 1.15, tracking: 0.03);
+  TextStyle get plainXs => _prose(12, height: 1.2, tracking: 0.02);
+  TextStyle get plainXxs => _prose(10);
+  TextStyle get tooltip => _prose(12, height: 1);
+  TextStyle get tooltipXs => _prose(10, height: 1);
 
-  TextStyle get codeBig => _mono(20, 22, 0.07);
-  TextStyle get codeMedium => _mono(16, 22, 0.03);
-  TextStyle get codeSmall => _mono(14, 18, 0.06);
-  TextStyle get codeXs => _mono(12, 13.2, 0);
+  TextStyle get codeBig => _mono(20, 1, 0.07);
+  TextStyle get codeMedium => _mono(16, 1, 0.03);
+  TextStyle get codeSmall => _mono(14, 1.4, 0.03);
+  TextStyle get codeXs => _mono(12, 1.2, 0);
 
-  /// Row labels and latency both read in Tektur at 12, and the latency unit is
-  /// a third smaller than its number. The design also sets Tektur at 14 without
-  /// the header weight, which `header6` cannot stand in for.
+  /// The design also sets Tektur at 14 without the header weight, which
+  /// `header6` cannot stand in for.
   TextStyle get labelSm => _tekturStyle(14, FontWeight.w400);
-  TextStyle get labelXs => _tekturStyle(12, FontWeight.w400);
 
-  TextStyle get pingValue => labelXs.copyWith(
+  TextStyle get pingValue => headerXs.copyWith(
     height: 1,
     leadingDistribution: TextLeadingDistribution.even,
   );
@@ -69,9 +69,9 @@ class GlitchTypography {
     letterSpacing: 10 * scale * -0.05,
   );
 
-  TextStyle get linkBig => _mono(20, 22, 0);
-  TextStyle get linkMedium => _mono(16, 22, 0);
-  TextStyle get linkSmall => _mono(14, 18, 0);
+  TextStyle get linkBig => _mono(20, 1, 0);
+  TextStyle get linkMedium => _mono(16, 1, 0);
+  TextStyle get linkSmall => _mono(14, 1, 0);
 
   /// The design tracks neither family, but an omitted `letterSpacing` is not
   /// zero: `ThemeData` merges this text theme onto Material 3's, and
@@ -84,20 +84,23 @@ class GlitchTypography {
     letterSpacing: 0,
   );
 
-  TextStyle _prose(double size, double? lineHeight) => TextStyle(
-    fontFamily: _firaSans,
-    fontSize: size * scale,
-    height: lineHeight == null ? null : lineHeight / size,
-    letterSpacing: 0,
-  );
+  TextStyle _header(double size, FontWeight weight) =>
+      _tekturStyle(size, weight).copyWith(height: 1.15);
 
-  TextStyle _mono(double size, double lineHeight, double trackingRatio) =>
+  TextStyle _prose(double size, {double? height, double tracking = 0}) =>
       TextStyle(
-        fontFamily: _jetBrainsMono,
+        fontFamily: _firaSans,
         fontSize: size * scale,
-        height: lineHeight / size,
-        letterSpacing: size * scale * trackingRatio,
+        height: height,
+        letterSpacing: size * scale * tracking,
       );
+
+  TextStyle _mono(double size, double height, double tracking) => TextStyle(
+    fontFamily: _jetBrainsMono,
+    fontSize: size * scale,
+    height: height,
+    letterSpacing: size * scale * tracking,
+  );
 
   GlitchTypography lerpTo(GlitchTypography other, double t) =>
       GlitchTypography(scale: scale + (other.scale - scale) * t);
