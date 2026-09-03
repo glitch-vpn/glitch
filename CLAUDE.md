@@ -310,6 +310,31 @@ Providers may ship their own routing rules and their own `geoip.dat` / `geosite.
 delivered with the subscription or via a separate deep link. Those appear under
 "Providers rules" as a read-only, toggleable group, separate from the user's own rules.
 
+**The published contract lives in the `glitch-vpn/docs` repository**, under `docs/providers/`. `docs/`
+here is development documentation and holds nothing provider-facing. Several test fixtures quote the
+published pages by that path and two claim to be verbatim; the conformance suite was written line by
+line against `responses.md`.
+
+**Those pages are the specification the app is aimed at, not a description of it.** The spec covers
+the whole scope up front, so it deliberately describes behaviour that is not built yet. When code and
+page disagree, the page is right by default and the difference is **app work** — raise it, record it,
+and leave the page alone. Rewriting a page to match the code destroys the only record of what was
+decided, and it is the one mistake that cannot be caught by a test.
+
+**The provider pages do not describe the user's own rules.** A provider defines, updates and withdraws
+its own group; how the user manages theirs, and whose wins an overlap, is the user's business. State
+the limits on a provider — its rules are visible, switchable and cannot be hidden — and stop there.
+The `x-hwid` switch is the deliberate exception: a provider has to know the identifier can stop
+arriving and that nothing they send brings it back.
+
+Three edits to a page are legitimate, and no others:
+
+1. The page is stale against a decision that was settled later. Find the decision before claiming this.
+2. An implemented parameter or behaviour the page never covered.
+3. A contract change the user asked for.
+
+Anything else is a question, not an edit.
+
 Rules for this layer:
 
 - Parsers are **pure functions over strings**, live in `data/sources/`, and are unit-tested
@@ -322,7 +347,17 @@ Rules for this layer:
 
 ## 7. Design system
 
-Source of truth: Figma file `OLD_FIGMA_FILE_KEY`, section **Redesign App** (`2451:13034`).
+Source of truth: Figma file `l5Kiis8finPGtgMJaxiqPw` (audited 31 Aug 2026; the previous file
+`OLD_FIGMA_FILE_KEY` is superseded, its node map lives in this file's git history). Screens
+built against the old file are being redone against this one.
+
+**The window model changed.** Desktop is its own design with two modes — **simple, a 900×730
+window** and **advanced, 1180×730** — not a resized mobile layout. Mobile is one set at 390×844
+with no mode split. Desktop nav is a 76px left rail (`app-bar`), mobile a 120px bottom bar of the
+same component. Selection and add flows open in a **`right-drawer`** on desktop and a **`sheet`**
+on mobile. Simple mode keeps a one-line `bottom-status-bar`; advanced replaces it with inline
+tables and detail panels, and the logs / routing-inspector screens exist **only** in advanced and
+on mobile.
 
 Figma has two variable collections. **Code uses the semantic layer only.**
 
@@ -449,101 +484,192 @@ different offsets. In Flutter these map to `BoxShadow` lists (containers) and
 `lg` (glass + `LINEAR_BURN` drop shadow) has no direct Flutter equivalent — approximate with
 `BackdropFilter` and flag it in review rather than inventing a lookalike silently.
 
-### Figma node map
+### Figma node map (audited 31 Aug 2026)
 
 Consult these by node id via the Figma MCP when you need geometry. Load the
 `figma-design-to-code` skill before calling `get_design_context`.
 
-The board is organised into top-level **sections** — consult a section id for the whole group, a
-component id for one piece. Node ids move when a component is reworked; the section is the stable
-entry point.
+**The component sections mix old and new components** (Max's own warning) — an old component's
+presence in a section is not evidence it survives. Trust the assembled screens: a component the
+screens instance is current, one nothing instances is suspect. Component descriptions still carry
+spec — read them.
 
 | Section | Node |
 |---|---|
-| General (shared kit) | `2726:24851` |
-| For main screen | `2726:24850` (sub: General `2726:24889`; Provider Cards `2726:24848` → Subscription `2726:24846`, My Configs `2726:24847`, General `2726:24849`) |
-| For settings screen | `2726:24890` (sub: Routing `2726:24845`, DNS `2726:24891`) |
-| For Connection Info screen | `2726:24892` |
+| Server selection (the main screens) | `82:16637` |
+| Add Config | `126:22414` |
+| Settings | `179:8598` |
+| Connection Info | `200:16267` |
 
-**Assembled screens** (whole layouts, outside the component sections)
+**Component sections**
 
-| Screen | Node |
+| Section | Node |
 |---|---|
-| Main screen (mobile + desktop) | `2591:22913` |
-| Connection info screen | `2591:22914` |
-| Settings (mobile, assembled) | `2544:27161` |
-| Add config flow | `2571:37806` |
+| General (shared kit) | `1:1802` |
+| Comp (buttons, icons, loader) | `1:9867` |
+| For main screen | `1:834` (sub: General `1:835`; Provider Cards `1:1053` → Subscription `1:1054`, My Configs `1:1373`, General `1:1592`) |
+| For settings screen | `1:2105` (sub: Routing `1:2106`, DNS `1:2492`) |
+| For Connection Info screen | `1:2914` |
 
-**General — shared kit** (`2726:24851`)
+**General — shared kit** (`1:1802`)
 
 | Component | Node |
 |---|---|
-| App bar (bottom-bar + sidebar variants) | `2476:16356` |
-| Top bar with platform header · top bar | `2490:32342` · `2490:32211` |
-| App input (text / checkbox / save-cancel) · cancel-confirm | `2705:26240` · `2705:28475` |
-| Toast (common / action / stack …) | `2648:23416` |
-| Icon button (calm/hover/pressed) | `2544:23980` |
-| Search input | `2547:31933` |
-| Plain-text ↔ table toggler · import/export · logo text | `2727:25447` · `2730:26110` · `2542:19777` |
+| app-bar (bottom-bar ×3 · with-servers · sidebar-collapsed 76 · sidebar-opened 140) | `1:1803` |
+| top-bar-with-platform-header (mobile 120 / desktop 60) · top-bar | `1:1907` · `158:8064` |
+| **mode-toggler — the simple↔advanced switch** · quick-theme-toggler | `158:8114` · `161:8732` |
+| toast (common / with-action / without-title / without-subtitle / stack) | `1:1963` |
+| app-input (8 types) · checkbox · icon-btn · search-input | `1:2049` · `183:9690` · `1:1953` · `1:9970` |
+| sheet · right-drawer | `1:2094` · `99:17297` |
+| cancel-confirm · Logo Text · plain-text↔table toggler · import/export | `1:2072` · `1:9977` · `1:2078` · `1:2085` |
 
-**Main screen** (`2726:24850`)
-
-| Component | Node |
-|---|---|
-| Connect button (4 states) | `2516:23173` |
-| Selected server name (server / balancer) | `2568:25634` |
-| No-servers (empty) card · square flags | `2544:27029` · `2454:13944` |
-| Add-vpn-config (filled / empty / qr) | `2575:23663` |
-| Provider card (rows / grid / collapsed) · options · bullets | `2468:13820` · `2468:13903` · `2468:16483` |
-| Provider server (calm / selected) | `2454:14003` |
-| Subscription header (opened/collapsed/limits/payment/http) · traffic | `2490:17098` · `2490:17004` |
-| My-config provider · server (calm/rename/selected) · header | `2618:21563` · `2618:22264` · `2682:25421` |
-| My-config options · server-options | `2682:25583` · `2618:22329` |
-| Ping badge · protocol underline | `2454:14090` · `2464:13552` |
-| Balancer · balancer options | `2468:18079` · `2490:16017` |
-| Server layout toggle (grid / rows) | `2490:26388` |
-
-**Settings screen** (`2726:24890`) — Routing section `2726:24845`, DNS section `2726:24891`
+**Comp** (`1:9867`)
 
 | Component | Node |
 |---|---|
-| Routing settings card (opened / collapsed) | `2724:23858` |
-| Rules group (collapsed / list / text view) | `2592:25909` |
-| Rule (calm / invalid / edit) | `2594:27224` |
-| Rule type · rule-out · rule-entity-input | `2594:26574` · `2594:27173` · `2594:27877` |
-| Rule-type dropdown · item · rule-out selector | `2594:26528` · `2594:26555` · `2703:26061` |
-| Routing rule text (collapsed / opened) | `2710:22953` |
-| Routing select app/process sheet · app-or-process row | `2706:28991` · `2706:29123` |
-| DNS settings card (opened / collapsed) | `2591:23361` |
-| DNS properties (user / provider) | `2731:26548` |
-| DNS server · DNS hosts (each user / provider) | `2731:27080` · `2731:27086` |
-| DNS domain-strategy setting (user / provider) · property-with-checkbox | `2731:27233` · `2730:25931` |
-| Domain-strategy dropdown · item · values (asis/ifnonmatch/ondemand) | `2724:24122` · `2724:24165` · `2724:24152` |
-| Language dropdown | `2595:28973` |
-| HWID · IPv6 · UDP togglers | `2714:23005` · `2726:24452` · `2726:24520` |
-| Connection-Settings group | `2726:24760` |
+| icons — ~96 glyphs, many new against `assets/icons_src` (font rebuild due) | `1:9653` |
+| btn-primary · btn-secondary (now with loading and disabled states) · btn-danger | `1:9897` · `1:9876` · `1:9913` |
+| toggler · loader | `1:10060` · `99:18793` |
+| animals-pictogram (10 animals — purpose unconfirmed, ask) | `1:10098` |
 
-**Connection Info screen** (`2726:24892`)
+**Main screen** (`1:834`)
 
 | Component | Node |
 |---|---|
-| Connection Info panel (states) | `2490:16575` |
-| Routing inspector · logs inspector | `2490:30799` · `2490:30965` |
+| connect-btn (disconnected / connected / error / connecting) | `1:867` |
+| selected-server-name (server / balancer) · select-server-btn (desktop / mobile) | `1:904` · `18:8496` |
+| no-servers-card · square flags | `1:836` · `1:854` |
+| add-vpn-config (filled / empty / **qr-scan**) · on-slots | `1:911` · `1:993` |
+| Provider card (rows / grid / collapsed) · options · bullets | `1:1070` · `1:1204` · `1:1222` |
+| provider-server (calm / selected) | `1:1055` |
+| **Subscription Header** (opened / collapsed / unlimited-with-expire / limits-reached / limit-reached-with-refill-date / payment-required / http-config-subscription) | `1:1297` |
+| subscription-info — the traffic bar variants | `1:1226` |
+| announce-container (contradicts the no-provider-text contract — ask before building) | `1:1371` |
+| my-config provider · server (calm / rename / selected) · header | `1:1399` · `1:1374` · `1:1564` |
+| my-config options · server-options | `1:1533` · `1:1547` |
+| ping (high / medium / low / n-a) · protocol underline | `1:1593` · `1:1605` |
+| balancer · balancer options · server layout toggle | `1:1638` · `1:1618` · `1:1649` |
+
+**Settings** (`1:2105`) — Routing section `1:2106`, DNS section `1:2492`
+
+| Component | Node |
+|---|---|
+| settings-desktop-menu-item (the desktop tabs) | `154:7692` |
+| interface-settings · theme-setting · interface-scale-setting | `1:2909` · `1:2724` · `1:2741` |
+| language: classic dropdown · expandable · bullet · option · item | `146:24173` · `1:2466` · `194:9510` · `146:24258` · `146:24265` |
+| Connection-Settings group · HWID · IPv6 · UDP togglers | `1:2894` · `1:2664` · `1:2775` · `1:2834` |
+| engine-selector · engine-enum (auto / xray / mihomo / awg) · item | `222:11951` · `222:11884` · `222:11894` |
+| mobile settings screen (assembled; **stays as built** — Max) | `1:2901` / `144:23181` |
+| mcp-server — **future feature, not v1**: an in-app MCP server for LLMs whose web requests ride the VPN through proxy mode | `194:13015` |
+| routing-settings card · rules-group (collapsed / list / text view) | `1:2376` · `1:2141` |
+| rule (calm / invalid / edit) · rule-type · rule-out · rule-entity-input · rule-out-selector | `1:2240` · `1:2309` · `1:2233` · `1:2266` · `1:2285` |
+| rule-type dropdown · item · routing-rule-text | `1:2210` / `188:11869` · `1:2226` · `1:2293` |
+| routing-select-app (select-app / select-process / drawer) · app-or-process row | `1:2107` · `1:2322` |
+| geodat-settings (not-downloaded / desktop / loaded / downloading) · geo-settings | `1:2333` · `182:8871` |
+| rules-table · table row · outbound types · enum · actions · dropdown items | `186:11116` · `183:10732` · `183:10888` · `183:10769` · `183:10800` · `188:11903` |
+| rule-desktop-provider-group · split-tunneling · mini-icon-btn | `188:11571` · `183:10083` · `188:12127` |
+| dns-settings card · dns-properties (user / provider) | `1:2493` · `1:2597` |
+| dns-server · dns-hosts (each user / provider) | `1:2632` · `1:2640` |
+| dns-domain-strategy-setting (unlocked / locked) · property-with-checkbox | `1:2649` · `1:2565` |
+| domain-strategy dropdown · item · values (asis / ifnonmatch / ondemand) | `1:2570` · `1:2583` · `1:2590` |
+
+**Connection Info** (`1:2914`)
+
+| Component | Node |
+|---|---|
+| Connection Info panel (7 states) | `1:2915` |
+| routing-inspector · logs-inspector | `1:3217` · `1:3338` |
+| log-row · log-level · log-verbosity · verbosity toggler · item | `211:10255` · `210:10230` · `221:11684` · `211:10331` · `211:10282` |
+| routing-inspector-row · net attr · outcome message | `224:12004` · `224:12001` · `224:12054` |
+
+**QR** has no screens of its own and none are planned: on mobile the Add Config sheet's input swaps
+to the scanner (`add-vpn-config` variant `type=qr-scan`, `1:966`), and desktop has no QR at all.
+
+**Server selection** — one row per screen: simple · advanced · mobile ("—" = does not exist there).
+Advanced mode has no selection drawer: its `servers-table` is inline on the main screen.
+
+| Screen | simple | advanced | mobile |
+|---|---|---|---|
+| Main disconnected | `10:6293` | `13:7175` | `18:8318` |
+| Main connected | `13:7066` | `29:10625` | `15:7276` |
+| Provider selection (drawer / sheet) | `29:10508` | — | `59:12607` |
+| Server selection (drawer / sheet) | `40:12213` | — | `64:13244` |
+
+Key components inside: `connect-btn`, `select-server-btn`, `bottom-status-bar`, `choose-provider`,
+`choose-server`, `Auto server`, `advanced-mode-table-group`, `advanced-mode-details`,
+`search-input`, `top-bar-with-platform-header`, `app-bar`, `right-drawer`, `sheet`.
+
+**Add Config**
+
+| Screen | simple | advanced | mobile |
+|---|---|---|---|
+| No servers (empty) | `126:21499` (variants `125:20891`, `125:21209`) | `73:16000` | `82:16540` |
+| Add step 1 | `70:15501` | `126:21367` | `85:16663` |
+| Step 2.1 — raw config insert | `125:20506` | `126:21739` | `99:18164` |
+| Step 2.2 — subscription insert | `125:20731` | `126:21926` | `99:18354` · `99:18519` |
+| Step 3 — loading | `125:21051` | `126:22085` | `99:18643` |
+| Step 4 — done | — | `126:22240` | `106:18924` |
+
+Key components: `add-config-stepper`, `btn-primary` / `btn-secondary`, `right-drawer` / `sheet`.
+
+**Settings** — desktop pages are tabs of `settings-desktop-menu-item`; mobile has a single
+assembled screen so far.
+
+| Page | simple | advanced |
+|---|---|---|
+| General | `144:23169` | `144:23365` |
+| Connection | `158:8571` | `170:8028` |
+| Routing | `170:8366` | `173:9010` |
+| Routing, split tunneling opened | `194:10421` | `183:10182` |
+| DNS | `194:10818` | `194:11702` |
+| About | `194:12363` | `194:12642` |
+| Mobile settings main | `144:23181` | |
+
+Key components: `interface-settings` (theme · language · scale: `theme-setting`,
+`language-classic-dropdown`, `interface-scale-setting`), `Connection-Settings`,
+`engine-selector`, `geo-settings`, `import/export`, `dns-server`, `dns-hosts`,
+`dns-domain-strategy-setting`, `Property with Checkbox`, `rules-table`, `rule`,
+`rule-desktop-provider-group`, `rule-out-selector`, `routing-select-app`, `split-tunneling`,
+`toggler`, `app-input`, `mcp-server` (purpose unconfirmed — ask before building).
+
+**Connection Info** — advanced-only on desktop, plus one mobile screen.
+
+| Screen | advanced | mobile |
+|---|---|---|
+| Logs | `216:10449` | `233:11269` (whole info screen) |
+| Logs, row inspected | `218:11015` | |
+| Routing inspector | `218:11354` | |
+
+Key components: `connection-info` (top strip), `log-row`, `log-level`, `log-verbosity-toggler`,
+`routing-inspector-row`, `engine-enum`, `square-flags`. The routing-inspector detail panel carries
+an engine-unsupported note ("Matched rule is not supported by … engines") — the surfacing decided
+on 10 Aug 2026 lands here as well as in the engine setting.
+
+### Verified against the new file, and what shifted
+
+`GlitchTheme` semantic tokens keep their names and dark values one for one (checked via variable
+definitions on a settings screen), and the four theme swatches exist (`main-light/dark/rorse/
+cyan-theme` — "rorse" is the file's own spelling). New tokens: `icon-xss` (8), `plain-xxs`
+(Fira Sans 10), `mascot-active`, the four `main-*-theme` swatches. **Typography shifted**:
+`header5` is now Tektur Regular (was SemiBold), `plain-small`/`plain-xs` carry letter-spacing,
+`code-small` line-height changed. The token and typography tables below are the previous file's
+— re-export both from the new file before building any new screen, and verify the light modes
+then (the variable check above returns the active mode only).
 
 ## 8. Adaptive layout
 
-Layout is chosen by **window width, never by platform** — a narrow Windows window must
-render the compact shell.
+The audited model (31 Aug 2026), replacing the old width-breakpoint one:
 
-| Mode | Width | Shell |
-|---|---|---|
-| compact | `< 600` | floating pill bottom bar + connect FAB, single column |
-| medium | `600–900` | 76px rail, single column (connect on top, lists below) |
-| expanded | `> 900` | rail 76 / drawer 140 + two columns (412 connect · 441 servers) |
+| Shell | Frame | Nav | Selection flows |
+|---|---|---|---|
+| Mobile | 390×844 | 120px bottom `app-bar` | `sheet` |
+| Desktop, simple | 900×730 | 76px left rail | `right-drawer` |
+| Desktop, advanced | 1180×730 | 76px left rail | inline tables + detail panels |
 
-Navigation is the same three destinations at every width — home, info, settings. Figma has
-frames for compact (393) and expanded (971) only; medium is derived, keep it consistent with
-both.
+Navigation is the same three destinations everywhere — home, info, settings. **Simple↔advanced is
+the user's toggle (`mode-toggler`, `158:8114`), never the window size** — Max, 31 Aug 2026. What a
+free resize between and beyond the two frame widths does is still undecided; ask before wiring
+resize behaviour into the shell.
 
 ## 9. Localization
 
