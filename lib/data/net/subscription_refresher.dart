@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
 import 'dart:isolate';
 
 import '../../core/result.dart';
@@ -18,9 +19,10 @@ import '../repositories/subscription_repository.dart';
 import '../sources/parse_failure.dart';
 import '../sources/routing_delivery.dart';
 import '../sources/routing_profile.dart';
+import '../sources/rule_content.dart';
 import '../sources/subscription_body.dart';
 import '../sources/subscription_metadata.dart';
-import 'redirect_policy.dart';
+import 'address_policy.dart';
 import 'response_policy.dart';
 import 'subscription_client.dart';
 
@@ -54,8 +56,7 @@ class RefreshOutcome {
 /// this only carries a result to storage.
 ///
 /// The fallback address is read from the stored row and refreshed from a
-/// response's `fallback-url` metadata, kept only when it clears the same http(s)
-/// bar the primary URL must.
+/// response's `fallback-url` metadata, kept only when `_urlAllowed` takes it.
 class SubscriptionRefresher {
   SubscriptionRefresher({
     required SubscriptionTransport transport,
@@ -95,8 +96,9 @@ class SubscriptionRefresher {
       final url = await _subscriptions.subscriptionUrl(providerId);
       final hwid = await _hwid();
 
+      var origin = Uri.parse(url);
       var response = await _transport.get(
-        Uri.parse(url),
+        origin,
         etag: row.etag,
         lastModified: row.lastModified,
         hwid: hwid,
@@ -108,11 +110,14 @@ class SubscriptionRefresher {
           shouldTryFallback(outcome: read.outcome, triedFallback: false)) {
         // The stored validators belong to the primary host, so the fallback is
         // fetched fresh: a 304 to headers it never set would read as an answer.
-        response = await _transport.get(Uri.parse(fallbackUrl), hwid: hwid);
+        origin = Uri.parse(fallbackUrl);
+        response = await _transport.get(origin, hwid: hwid);
         read = await _interpret(response);
       }
 
-      return await _apply(providerId, row, response, read, Uri.parse(url));
+      // The host that answered, not the primary: what a response may name is
+      // measured against where it came from, and the two differ on a fallback.
+      return await _apply(providerId, row, response, read, origin);
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
@@ -123,7 +128,7 @@ class SubscriptionRefresher {
     Subscription row,
     FetchResponse response,
     _Read read,
-    Uri from,
+    Uri origin,
   ) async {
     final now = _nowUtc();
     final outcome = read.outcome;
@@ -142,13 +147,14 @@ class SubscriptionRefresher {
           );
           if (written case Err(:final failure)) return Err(failure);
         }
-        await _applyRoutingCarrier(providerId, metadata, from);
+        await _applyRoutingCarrier(providerId, metadata, origin);
         return _then(
           await _applySuccess(
             providerId,
             now,
             response,
             metadata,
+            origin,
             paymentRequired: paymentRequired,
           ),
           RefreshOutcome(
@@ -164,13 +170,14 @@ class SubscriptionRefresher {
         );
         if (cleared case Err(:final failure)) return Err(failure);
 
-        await _applyRoutingCarrier(providerId, metadata, from);
+        await _applyRoutingCarrier(providerId, metadata, origin);
         return _then(
           await _applySuccess(
             providerId,
             now,
             response,
             metadata,
+            origin,
             paymentRequired: paymentRequired,
           ),
           RefreshOutcome(
@@ -215,7 +222,8 @@ class SubscriptionRefresher {
     int providerId,
     DateTime now,
     FetchResponse response,
-    SubscriptionMetadata metadata, {
+    SubscriptionMetadata metadata,
+    Uri origin, {
     required bool paymentRequired,
   }) {
     final traffic = metadata.userinfo;
@@ -229,7 +237,7 @@ class SubscriptionRefresher {
       title: metadata.title,
       supportUrl: metadata.supportUrl,
       webPageUrl: metadata.webPageUrl,
-      fallbackUrl: metadata.fallbackUrl,
+      fallbackUrl: _allowedFallback(metadata.fallbackUrl, origin),
       updateIntervalHours: metadata.updateIntervalHours,
       trafficUp: hidden ? null : traffic?.up,
       trafficDown: hidden ? null : traffic?.down,
@@ -257,7 +265,7 @@ class SubscriptionRefresher {
   Future<void> _applyRoutingCarrier(
     int providerId,
     SubscriptionMetadata metadata,
-    Uri from,
+    Uri origin,
   ) async {
     if (metadata.routingEnabled == false) {
       await _rules.clearProviderGroup(providerId);
@@ -274,39 +282,92 @@ class SubscriptionRefresher {
       case RoutingWithdrawn():
         await _rules.clearProviderGroup(providerId);
       case RoutingProfileDelivered(:final json):
-        await _attachProfile(providerId, json);
+        await _attachProfile(providerId, json, origin);
       case RoutingProfileAt(:final url):
-        final json = await _profileAt(url, from);
-        if (json != null) await _attachProfile(providerId, json);
+        final json = await _profileAt(url, origin);
+        if (json != null) await _attachProfile(providerId, json, origin);
     }
   }
 
-  Future<void> _attachProfile(int providerId, String json) async {
+  Future<void> _attachProfile(int providerId, String json, Uri origin) async {
     if (parseRoutingProfile(json) case Ok(:final value)) {
-      await _rules.replaceProviderGroup(providerId, value);
+      final content = _dialableContent(value, origin);
+      if (content != null) {
+        await _rules.replaceProviderGroup(providerId, content);
+      }
     }
+  }
+
+  /// The profile with the resolvers it may not name removed, or null when it
+  /// names a geo address it may not: a geo address is refused whole rather than
+  /// nulled, which is what the store already does with one that is not http(s).
+  /// Why the two differ is `docs/code-style.md` §4.6.
+  RuleGroupContent? _dialableContent(RuleGroupContent content, Uri origin) {
+    if (!_urlAllowed(content.geoipUrl, origin) ||
+        !_urlAllowed(content.geositeUrl, origin)) {
+      return null;
+    }
+
+    final servers = _allowedResolvers(content.dnsServers, origin);
+    final directServers = _allowedResolvers(content.dnsDirectServers, origin);
+    if (servers == content.dnsServers &&
+        directServers == content.dnsDirectServers) {
+      return content;
+    }
+    return content.withResolvers(
+      servers: servers,
+      directServers: directServers,
+    );
+  }
+
+  String? _allowedResolvers(String? encoded, Uri origin) {
+    if (encoded == null) return null;
+
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(encoded);
+    } on FormatException {
+      return encoded;
+    }
+    if (decoded is! List) return encoded;
+
+    final kept = [
+      for (final entry in decoded)
+        if (entry is! String || localResolverAllowed(origin, entry)) entry,
+    ];
+    if (kept.length == decoded.length) return encoded;
+    return kept.isEmpty ? null : jsonEncode(kept);
+  }
+
+  String? _allowedFallback(String? url, Uri origin) =>
+      _urlAllowed(url, origin) ? url : null;
+
+  /// Held to the transport as well as the address, because a stored second
+  /// address is dialled on every failed fetch and the provider decides when a
+  /// fetch fails: without this, answering `404` on an https subscription moves
+  /// the app onto a cleartext one it named itself, carrying the token and the
+  /// identifier. An address that will not parse is refused for the same reason.
+  bool _urlAllowed(String? url, Uri origin) {
+    if (url == null) return true;
+    final address = Uri.tryParse(url.trim());
+    return address != null &&
+        redirectAllowed(origin, address) &&
+        localTargetAllowed(origin, address);
   }
 
   /// Reads the profile an `autorouting` carrier named. The address arrives on the
   /// subscription's own response, so it is the provider naming where its rules
-  /// live rather than a stranger choosing what this app dials — but it is still
-  /// held to the http(s) bar the subscription address is, and to that address'
-  /// own transport, and a body that names another address is not followed: one
-  /// hop, or nothing.
+  /// live rather than a stranger choosing what this app dials — but it is held
+  /// to the same bar as every other address a response names, and a body that
+  /// names another address is not followed: one hop, or nothing.
   ///
   /// Nothing about the binding is kept. The address is read again on the next
   /// refresh, which is what the published contract promises instead of a
   /// schedule of its own.
-  Future<String?> _profileAt(String url, Uri from) async {
-    if (!isFetchableUrl(url)) return null;
+  Future<String?> _profileAt(String url, Uri origin) async {
+    if (!isFetchableUrl(url) || !_urlAllowed(url, origin)) return null;
 
-    final address = Uri.parse(url);
-    // The same bar a redirect answers to: an address may keep or raise the
-    // carrier's transport, never lower it. A profile rewrites the whole group,
-    // so a response fetched in cleartext is one an on-path attacker writes.
-    if (!redirectAllowed(from, address)) return null;
-
-    final response = await _transport.get(address);
+    final response = await _transport.get(Uri.parse(url));
     final status = response.status;
     if (status is! StatusCode || status.value != 200) return null;
 

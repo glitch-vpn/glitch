@@ -145,7 +145,7 @@ void main() {
 
     /// Both the refresher and the scheduler read [clock], so a test can move
     /// time on and sweep again. [through] replaces the transport the responses
-    /// would have been queued in, for a test that needs to hold a fetch open.
+    /// would have been queued in, for a test that needs its own.
     RefreshScheduler schedulerWith({
       List<FetchResponse> responses = const [],
       FakeSubscriptionTransport? through,
@@ -189,6 +189,38 @@ void main() {
       expect(transport.calls.map((c) => c.url.toString()), [
         'https://stale.example.com/sub',
       ]);
+    });
+
+    test('sweeps past a provider whose refresh throws', () async {
+      final first =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://broken.example.com/sub',
+            ),
+          ).providerId;
+      final second =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://healthy.example.com/sub',
+            ),
+          ).providerId;
+
+      await schedulerWith(
+        through: ThrowingSubscriptionTransport([
+          fetchResponse(200, body: 'vless://uuid@one.example.com:443#One'),
+        ], throwingHost: 'broken.example.com'),
+      ).refreshDueNow();
+
+      expect(transport.calls.map((c) => c.url.host), ['healthy.example.com']);
+      expect(
+        await subscriptions.read(second).then((r) => r!.lastFetchAt),
+        isNotNull,
+      );
+      expect(
+        await subscriptions.read(first).then((r) => r!.lastFetchAt),
+        isNull,
+        reason: 'the thrower records nothing and comes due again',
+      );
     });
 
     test('holds a provider back for the Retry-After it was handed', () async {

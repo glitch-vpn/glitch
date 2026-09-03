@@ -36,6 +36,27 @@ class FakeSubscriptionTransport implements SubscriptionTransport {
   }
 }
 
+/// Throws for one host and answers normally for the rest, so a test can put a
+/// defect in the middle of a sweep.
+class ThrowingSubscriptionTransport extends FakeSubscriptionTransport {
+  ThrowingSubscriptionTransport(super.responses, {required this.throwingHost});
+
+  final String throwingHost;
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) {
+    if (url.host == throwingHost) {
+      throw const FormatException('Invalid UTF-8 byte');
+    }
+    return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
+  }
+}
+
 /// Holds every fetch until [release], so a caller can be caught mid-request
 /// while a second call is made. [entered] completes as the first one arrives.
 class HeldSubscriptionTransport extends FakeSubscriptionTransport {

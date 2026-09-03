@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 
@@ -23,3 +24,5 @@ class StaticRoutingController extends RoutingController {
 const nativeRoutingBase64 =
     'ewogICJuYW1lIjogImV4YW1wbGUtcnVsZXMiLAogICJkaXJlY3QiOiBbImdlb3NpdGU6Y2F0'
     'ZWdvcnktcnUiLCAiZ2VvaXA6cnUiXQp9';
+
+String routingProfile(String json) => base64.encode(utf8.encode(json));

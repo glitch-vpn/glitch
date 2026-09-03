@@ -36,4 +36,20 @@ class RuleGroupContent {
   final String? domainStrategy;
   final String? dnsServers;
   final String? dnsDirectServers;
+
+  /// Named rather than a `copyWith` because both replacements are meaningfully
+  /// null — an emptied list means "fall back to the user's own" — which
+  /// `copyWith` cannot say.
+  RuleGroupContent withResolvers({
+    required String? servers,
+    required String? directServers,
+  }) => RuleGroupContent(
+    rules: rules,
+    name: name,
+    geoipUrl: geoipUrl,
+    geositeUrl: geositeUrl,
+    domainStrategy: domainStrategy,
+    dnsServers: servers,
+    dnsDirectServers: directServers,
+  );
 }

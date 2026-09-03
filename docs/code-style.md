@@ -569,7 +569,7 @@ Where it lives: `ProviderCard.expired` with `_hasExpired` beside `_updatedLabel`
 
 ---
 
-## 4. Results and state across layers
+## 4. Results, state and policy across layers
 
 ### 4.1 One failure channel out of a repository or service: `Result`
 
@@ -735,6 +735,73 @@ outside, is §4.4; this shape is only for work whose value has no readers.
 
 Where it lives: `refresh_lifecycle.dart`, `pending_removal_sweeper.dart`, both watched from
 `GlitchApp.build`.
+
+### 4.6 Three ways untrusted input may degrade, and which one to reach for
+
+Everything a subscription sends is untrusted, and there are exactly three shapes for handling a
+part of it the client will not take. Picking the wrong one either loses a user's servers or
+silently narrows a rule set they think is complete.
+
+| Shape | Reach for it when | Example |
+|---|---|---|
+| Fail the whole payload | The payload is a boundary and a partial one is misleading | A routing profile with an entry the parser cannot type: `parseRoutingProfile` returns `Err`, and the group is refused whole rather than attached with the blocking rule missing |
+| Report per entry, keep the rest | The payload is a list of independent items | A subscription body: one malformed link is named as skipped and every other server still loads — §4.1's batch case, and `CLAUDE.md` §4 |
+| Drop the field, keep the payload | The field is an optional attachment to something that stands without it | A `fallback-url` the app will not dial: the subscription updates, the second address goes |
+
+The third one is the newest and the easiest to misuse, so it carries a condition: **drop a field
+only when what is left still means what it says.** Ask what fills the gap. A `fallback-url` leaves
+none — there is simply no second address. One resolver out of a list leaves the others, and an
+emptied list falls back to the user's own, which is a resolver either way.
+
+A geo URL fails that test, which is why `_dialableContent` refuses the profile instead of nulling the
+address: the rules name tags *in that file*, and an absent address resolves to the user's database or
+to the built-in one, where the same tag holds different records or none. Dropping it would leave
+rules that read as applied and quietly match something else — and in `direct-all` a `proxy` rule
+that stops matching sends that traffic out in the clear.
+
+```dart
+// Good — the field has a stand-in, so dropping it is honest.
+fallbackUrl: _allowedFallback(metadata.fallbackUrl, origin),
+
+// Bad — nulling a geo address leaves rules matching a different database.
+geoipUrl: allowed ? content.geoipUrl : null,
+```
+
+There is a fourth shape and it is always wrong: keep the payload and pass the part you could not
+judge through unread. A filter that cannot parse an entry has to decide, and for anything a provider
+sent the decision is to refuse — `resolverIsLocal` returns a nullable bool for exactly that, so the
+caller refuses instead of guessing.
+
+Where it lives: `routing_profile.dart` (`parseRoutingProfile`) and `subscription_refresher.dart`
+(`_dialableContent`) fail whole; `subscription_body.dart` and `link_parser.dart` (`parseConfigBlob`)
+report per entry; `subscription_refresher.dart` (`_allowedResolvers`, `_allowedFallback`) drops a
+field.
+
+### 4.7 An address that arrived over the wire is judged against the one already trusted
+
+Every call site that asks "may this be dialled" answers against the **origin** — the address already
+trusted at this layer — not against whatever answered last. The parameter is called `origin` at all
+of them, and the policy lives in `address_policy.dart` rather than in the caller.
+
+```dart
+// Good — one policy, one word for the anchor, applied per hop.
+redirectTarget(origin: url, from: current, location: header)
+
+// Bad — the previous hop as the yardstick: a chain then walks anywhere in five
+// steps, each hop vouching for the next.
+redirectAllowed(current, next) ? next : null
+```
+
+A redirect chain is what makes it necessary, but the same anchor governs an address named in a
+response body: `fallback-url`, an `autorouting` address, a profile's geo URLs and its resolvers are
+all measured against the subscription that carried them. What counts as already trusted is per layer,
+not global — a geo download's anchor is the geo URL, and a body fetched from `fallback-url` is
+measured against that address, because that is the host that answered. Transport and address are
+separate questions and both get asked — `redirectAllowed` for the scheme, `localTargetAllowed` and
+`localResolverAllowed` for the host.
+
+Where it lives: `address_policy.dart`, called from `subscription_client.dart`, `geo_transport.dart`
+and `subscription_refresher.dart`.
 
 ---
 

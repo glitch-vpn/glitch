@@ -19,6 +19,19 @@ const _protocolHeaders = [
   'transfer-encoding',
 ];
 
+/// Resolves every host to the loopback server listening on the port it names.
+/// The address checks read the URL rather than what it resolves to, so an origin
+/// they call public is one this machine cannot listen on — and `127.0.0.1` as
+/// the origin permits the very hop under test.
+class _LoopbackNames extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) =>
+      super.createHttpClient(context)
+        ..connectionFactory =
+            (url, proxyHost, proxyPort) =>
+                Socket.startConnect(InternetAddress.loopbackIPv4, url.port);
+}
+
 void main() {
   final servers = <HttpServer>[];
   final transports = <HttpSubscriptionTransport>[];
@@ -35,6 +48,20 @@ void main() {
 
   Uri urlOf(HttpServer server, [String path = '/sub']) =>
       Uri.parse('http://${server.address.host}:${server.port}$path');
+
+  Future<HttpServer> redirectingTo(String location) => serve((request) {
+    request.response
+      ..statusCode = HttpStatus.movedTemporarily
+      ..headers.set(HttpHeaders.locationHeader, location)
+      ..close();
+  });
+
+  /// An address on a host the policy reads as public, answered by a loopback
+  /// server all the same: the checks read the URL rather than what it resolves
+  /// to, and a public origin is what makes a hop into the loopback range a hop
+  /// the transport must refuse.
+  Uri publicOrigin(HttpServer server) =>
+      Uri.parse('http://panel.example.com:${server.port}/sub');
 
   HttpSubscriptionTransport transport({
     String version = '9.9.9',
@@ -58,6 +85,13 @@ void main() {
     final headers = <String, List<String>>{};
     request.headers.forEach((name, values) => headers[name] = values);
     return headers;
+  }
+
+  /// Installed before the transport is built: it reads the override once, when
+  /// its client is constructed.
+  void resolveHostsToLoopback() {
+    HttpOverrides.global = _LoopbackNames();
+    addTearDown(() => HttpOverrides.global = null);
   }
 
   tearDown(() async {
@@ -232,28 +266,30 @@ void main() {
       expect(response.status, isA<TransportFailed>());
     });
 
-    test('reach another host, and the address they end on is not reported',
-        () async {
-      final elsewhere = await serve((request) {
-        request.response
-          ..write('vless://token@elsewhere.example.com:443')
-          ..close();
-      }, host: 'localhost');
-      final server = await serve((request) {
-        request.response.redirect(
-          urlOf(elsewhere),
-          status: HttpStatus.movedPermanently,
-        );
-      });
+    test(
+      'reach another host, and the address they end on is not reported',
+      () async {
+        final elsewhere = await serve((request) {
+          request.response
+            ..write('vless://token@elsewhere.example.com:443')
+            ..close();
+        }, host: 'localhost');
+        final server = await serve((request) {
+          request.response.redirect(
+            urlOf(elsewhere),
+            status: HttpStatus.movedPermanently,
+          );
+        });
 
-      expect(urlOf(elsewhere).host, isNot(urlOf(server).host));
+        expect(urlOf(elsewhere).host, isNot(urlOf(server).host));
 
-      final response = await transport().get(urlOf(server));
+        final response = await transport().get(urlOf(server));
 
-      expect(response.text, 'vless://token@elsewhere.example.com:443');
-      expect('$response', isNot(contains(urlOf(elsewhere).host)));
-      expect('$response', isNot(contains('${elsewhere.port}')));
-    });
+        expect(response.text, 'vless://token@elsewhere.example.com:443');
+        expect('$response', isNot(contains(urlOf(elsewhere).host)));
+        expect('$response', isNot(contains('${elsewhere.port}')));
+      },
+    );
 
     test('keep the app named on the host they land on', () async {
       late Map<String, List<String>> sent;
@@ -276,6 +312,25 @@ void main() {
       expect(sent['x-hwid'], ['a-b-c']);
     });
 
+    test(
+      'are still followed between two hosts neither of which is local',
+      () async {
+        resolveHostsToLoopback();
+        final mirror = await serve((request) {
+          request.response
+            ..write('vless://token@mirror.example.com:443')
+            ..close();
+        });
+        final server = await redirectingTo(
+          'http://mirror.example.com:${mirror.port}/sub',
+        );
+
+        final response = await transport().get(publicOrigin(server));
+
+        expect(response.text, 'vless://token@mirror.example.com:443');
+      },
+    );
+
     test('a Location off http(s) is refused rather than followed', () async {
       final client = transport();
       for (final location in const [
@@ -283,18 +338,61 @@ void main() {
         'file:///etc/passwd',
         'data:text/plain,vless://x',
       ]) {
-        final server = await serve((request) {
-          request.response
-            ..statusCode = HttpStatus.movedPermanently
-            ..headers.set(HttpHeaders.locationHeader, location)
-            ..close();
-        });
+        final server = await redirectingTo(location);
 
         final response = await client.get(urlOf(server));
 
         expect(response.status, isA<TransportFailed>(), reason: location);
       }
     });
+  });
+
+  group("a redirect into the user's own network", () {
+    test('is refused when the subscription came from a public host', () async {
+      resolveHostsToLoopback();
+      final inside = await serve((request) {
+        request.response
+          ..write('vless://token@inside.example.com:443')
+          ..close();
+      });
+      final server = await redirectingTo(urlOf(inside, '/moved').toString());
+
+      final response = await transport().get(publicOrigin(server));
+
+      expect(response.status, isA<TransportFailed>());
+    });
+
+    test('leaves the address it named undialled', () async {
+      resolveHostsToLoopback();
+      var dialled = 0;
+      final inside = await serve((request) {
+        dialled++;
+        request.response.close();
+      });
+      final server = await redirectingTo(
+        'http://192.168.13.7:${inside.port}/moved',
+      );
+
+      await transport().get(publicOrigin(server));
+
+      expect(dialled, isZero);
+    });
+
+    test(
+      'is followed when the subscription is served from there too',
+      () async {
+        final inside = await serve((request) {
+          request.response
+            ..write('vless://token@inside.example.com:443')
+            ..close();
+        });
+        final server = await redirectingTo(urlOf(inside, '/moved').toString());
+
+        final response = await transport().get(urlOf(server));
+
+        expect(response.text, 'vless://token@inside.example.com:443');
+      },
+    );
   });
 
   group('a body past the size cap', () {
@@ -305,7 +403,9 @@ void main() {
           ..close();
       });
 
-      final response = await transport(maximumBodyBytes: 4096).get(urlOf(server));
+      final response = await transport(
+        maximumBodyBytes: 4096,
+      ).get(urlOf(server));
 
       expect(response.status, isA<TransportFailed>());
     });
@@ -317,7 +417,9 @@ void main() {
           ..close();
       });
 
-      final response = await transport(maximumBodyBytes: 4096).get(urlOf(server));
+      final response = await transport(
+        maximumBodyBytes: 4096,
+      ).get(urlOf(server));
 
       expect((response.status as StatusCode).value, 200);
       expect(response.body, hasLength(4096));

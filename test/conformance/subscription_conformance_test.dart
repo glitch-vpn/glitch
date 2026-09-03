@@ -5,8 +5,8 @@
 // End-to-end conformance for a subscription refresh. Every group and test name
 // quotes a row of the published contract, which is the source of truth:
 //
-//   docs/docs/providers/responses.md    — status codes, fallback, redirects
-//   docs/docs/providers/subscription.md — the request shape and the metadata
+//   docs/providers/responses.md    — status codes, fallback, redirects
+//   docs/providers/subscription.md — the request shape and the metadata
 //
 // Unlike the unit suites, this drives the real HttpSubscriptionTransport against
 // a real loopback HttpServer, through the real SubscriptionRefresher and the

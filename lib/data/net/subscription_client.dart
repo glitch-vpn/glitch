@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'redirect_policy.dart';
+import 'address_policy.dart';
 import 'response_policy.dart';
 
 /// One fetch, as far as the transport can describe it.
@@ -118,7 +118,11 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         final response = await request.close().timeout(_stallTimeout);
 
         if (response.isRedirect) {
-          final next = _redirectTarget(current, response);
+          final next = redirectTarget(
+            origin: url,
+            from: current,
+            location: response.headers.value(HttpHeaders.locationHeader),
+          );
           await response.drain<void>().timeout(_stallTimeout);
           // A refused downgrade, an absent Location and an exhausted budget are
           // all transient: the caller keeps its list and retries, never a
@@ -157,15 +161,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   }
 
   void close() => _client.close(force: true);
-
-  /// The address a redirect points at, or null when it must not be followed:
-  /// [redirectAllowed] refused it, or there is no `Location` to resolve.
-  Uri? _redirectTarget(Uri from, HttpClientResponse response) {
-    final location = response.headers.value(HttpHeaders.locationHeader);
-    if (location == null) return null;
-    final to = from.resolveUri(Uri.parse(location));
-    return redirectAllowed(from, to) ? to : null;
-  }
 
   Future<Uint8List> _collect(Stream<List<int>> body) {
     final bytes = BytesBuilder(copy: false);

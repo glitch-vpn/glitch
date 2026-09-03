@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
-
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -30,8 +28,8 @@ const _url = 'https://panel.example.com/sub';
 
 /// A profile for the body carrier, named apart from the header fixture so a test
 /// reading the stored group can tell which of the two won.
-final _bodyRoutingBase64 = base64.encode(
-  utf8.encode('{"name": "body-rules", "proxy": ["body.example.com"]}'),
+final _bodyRoutingBase64 = routingProfile(
+  '{"name": "body-rules", "proxy": ["body.example.com"]}',
 );
 
 void main() {
@@ -93,6 +91,20 @@ void main() {
       (await (db.select(db.providers)
             ..where((p) => p.id.equals(providerId))).getSingle())
           .name;
+
+  Future<void> seed(int id) => rules.replaceProviderGroup(
+    id,
+    const RuleGroupContent(
+      name: 'seeded',
+      rules: [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'seed.example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      ],
+    ),
+  );
 
   group('the body-bearing outcomes', () {
     test('a 200 replaces the servers and names the subscription', () async {
@@ -339,6 +351,59 @@ void main() {
       },
     );
 
+    test("is dropped when a response names the user's own network", () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'fallback-url': 'http://192.168.1.10/sub'},
+        ),
+      ]).refresh(id);
+
+      final row = (await subscriptions.read(id))!;
+      expect(row.fallbackUrl, isNull);
+      expect(row.state, SubscriptionState.ok);
+      expect(await serversOf(id), hasLength(1));
+    });
+
+    test(
+      'is dropped when an https subscription names a cleartext one',
+      () async {
+        final id = await create();
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {'fallback-url': 'http://backup.example.com/sub'},
+          ),
+        ]).refresh(id);
+
+        final row = (await subscriptions.read(id))!;
+        expect(row.fallbackUrl, isNull);
+        expect(row.state, SubscriptionState.ok);
+      },
+    );
+
+    test('may be cleartext when the subscription itself is', () async {
+      final id = await create('http://panel.example.com/sub');
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'fallback-url': 'http://backup.example.com/sub'},
+        ),
+      ]).refresh(id);
+
+      expect(
+        (await subscriptions.read(id))!.fallbackUrl,
+        'http://backup.example.com/sub',
+      );
+    });
+
     test('is not tried when the primary answers', () async {
       final id = await create();
       await withFallback(id, 'https://fallback.example.com/sub');
@@ -388,20 +453,6 @@ void main() {
   });
 
   group('the routing carrier a response delivers', () {
-    Future<void> seed(int id) => rules.replaceProviderGroup(
-      id,
-      const RuleGroupContent(
-        name: 'seeded',
-        rules: [
-          RuleSpec(
-            kind: RuleKind.domain,
-            value: 'seed.example.com',
-            outcome: RuleOutcome.proxy,
-          ),
-        ],
-      ),
-    );
-
     test('a base64 native profile lands as the provider group', () async {
       final id = await create();
 
@@ -500,6 +551,183 @@ void main() {
         reason: 'the profile fetch identifies nothing',
       );
     });
+  });
+
+  group('what a delivered profile may name', () {
+    test(
+      'refuses a local address to a subscription that is not local',
+      () async {
+        final id = await create();
+        await seed(id);
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {
+              'routing': 'incy://autorouting/add/http://192.168.1.10/r',
+            },
+          ),
+        ]).refresh(id);
+
+        expect((await groupOf(id))!.name, 'seeded');
+        expect(transport.calls, hasLength(1));
+      },
+    );
+
+    test('a local subscription may name a local address', () async {
+      final id = await create('http://192.168.1.10/sub');
+      final refresher = refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': 'incy://autorouting/add/http://192.168.1.10/r'},
+        ),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]);
+
+      await refresher.refresh(id);
+
+      expect((await groupOf(id))!.name, 'example-rules');
+    });
+
+    test('a local geo address refuses the whole profile', () async {
+      final id = await create();
+      await seed(id);
+      final profile = routingProfile(
+        '{"name": "local-geo", "proxy": ["example.com"], '
+        '"geoip": "http://127.0.0.1:8080/geoip.dat"}',
+      );
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'seeded');
+    });
+
+    test('a cleartext geo address refuses the whole profile', () async {
+      final id = await create();
+      await seed(id);
+      final profile = routingProfile(
+        '{"name": "http-geo", "proxy": ["example.com"], '
+        '"geoip": "http://geo.example.com/geoip.dat"}',
+      );
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'seeded');
+      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+    });
+
+    test(
+      'a local resolver is dropped and the public one beside it kept',
+      () async {
+        final id = await create();
+        final profile = routingProfile(
+          '{"name": "mixed-dns", "proxy": ["example.com"], '
+          '"dns": {"servers": ["https://dns.example.com/dns-query", '
+          '"192.168.1.1"], "directServers": ["10.0.0.53", "9.9.9.9"]}}',
+        );
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {'routing': profile},
+          ),
+        ]).refresh(id);
+
+        final group = (await groupOf(id))!;
+        expect(group.dnsServers, '["https://dns.example.com/dns-query"]');
+        expect(group.dnsDirectServers, '["9.9.9.9"]');
+      },
+    );
+
+    test('a profile whose only resolver is local stands without it', () async {
+      final id = await create();
+      final profile = routingProfile(
+        '{"name": "local-dns", "proxy": ["example.com"], '
+        '"dns": {"servers": ["10.0.0.53"]}}',
+      );
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id);
+
+      final group = (await groupOf(id))!;
+      expect(group.name, 'local-dns');
+      expect(group.dnsServers, isNull);
+      expect((await rulesOf(id)).map((r) => r.value), ['example.com']);
+    });
+
+    test('a local subscription keeps a local resolver', () async {
+      final id = await create('http://192.168.1.10/sub');
+      final profile = routingProfile(
+        '{"name": "home-dns", "proxy": ["example.com"], '
+        '"dns": {"servers": ["10.0.0.53"]}}',
+      );
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.dnsServers, '["10.0.0.53"]');
+    });
+
+    test('a local resolver written with a port is dropped as well', () async {
+      final id = await create();
+      final profile = routingProfile(
+        '{"name": "ported-dns", "proxy": ["example.com"], '
+        '"dns": {"servers": ["127.0.0.1:53", "1.1.1.1"]}}',
+      );
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.dnsServers, '["1.1.1.1"]');
+    });
+
+    test(
+      'every spelling of a local resolver is dropped, a public one is not',
+      () async {
+        final id = await create();
+        final profile = routingProfile(
+          '{"name": "bound-dns", "proxy": ["example.com"], '
+          '"dns": {"servers": ["10.0.0.1#DIRECT", "https://%310.0.0.1/x", '
+          '"dhcp://en0", "1.1.1.1"]}}',
+        );
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {'routing': profile},
+          ),
+        ]).refresh(id);
+
+        expect((await groupOf(id))!.dnsServers, '["1.1.1.1"]');
+      },
+    );
+
+    test('a resolver in a shape nothing can judge is dropped too', () async {
+      final id = await create();
+      final profile = routingProfile(
+        '{"name": "odd-dns", "proxy": ["example.com"], '
+        '"dns": {"servers": ["tls:127.0.0.1:853"]}}',
+      );
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id);
+
+      final group = (await groupOf(id))!;
+      expect(group.name, 'odd-dns');
+      expect(group.dnsServers, isNull);
+    });
 
     test('a plaintext address is refused when the carrier was not', () async {
       final id = await create();
@@ -594,7 +822,9 @@ void main() {
         expect(transport.calls, hasLength(2));
       },
     );
+  });
 
+  group('a provider taking its rules back', () {
     test('off takes the delivered group away', () async {
       final id = await create();
       await seed(id);

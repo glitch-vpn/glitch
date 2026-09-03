@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../net/redirect_policy.dart';
+import '../net/address_policy.dart';
 import '../net/response_policy.dart';
 
 /// The ceiling a `.dat` may not reach. "At or above" is refused, so the bound is
@@ -152,7 +152,11 @@ class GeoTransport {
         final response = await request.close().timeout(_stallTimeout);
 
         if (response.isRedirect) {
-          final next = _redirectTarget(current, response);
+          final next = redirectTarget(
+            origin: url,
+            from: current,
+            location: response.headers.value(HttpHeaders.locationHeader),
+          );
           await response.drain<void>().timeout(_stallTimeout);
           if (next == null || hop >= maximumRedirects) {
             return const GeoHttpFailed(TransportFailure.unreachable);
@@ -205,13 +209,6 @@ class GeoTransport {
   Future<void> _discard(HttpClientResponse response) async {
     final subscription = response.listen(null);
     await subscription.cancel();
-  }
-
-  Uri? _redirectTarget(Uri from, HttpClientResponse response) {
-    final location = response.headers.value(HttpHeaders.locationHeader);
-    if (location == null) return null;
-    final to = from.resolveUri(Uri.parse(location));
-    return redirectAllowed(from, to) ? to : null;
   }
 
   Future<Uint8List> _collect(

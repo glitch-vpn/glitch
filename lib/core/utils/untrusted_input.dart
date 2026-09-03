@@ -22,6 +22,267 @@ final _urlUnsafe = RegExp(
   r'[\u0000-\u0020\u007f-\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]',
 );
 
+/// Whether [value] names a host on the machine the app runs on or on the network
+/// that machine sits in.
+///
+/// Only literals are read. A public name resolving to a private address still
+/// passes, and closing that needs the resolver rather than the string. What the
+/// resolver *does* read as a literal is matched though, `inet_aton` forms
+/// included: bionic resolves `2130706433` and `0177.0.0.1` to loopback, so a
+/// predicate that only understood dotted quads would disagree with the platform
+/// about the same text.
+bool isLocalHost(String value) {
+  final host = _normalisedHost(value);
+  if (host.isEmpty) return false;
+
+  final name = host.endsWith('.') ? host.substring(0, host.length - 1) : host;
+  if (_loopbackNames.contains(name) ||
+      name.endsWith('.localhost') ||
+      name.endsWith('.local')) {
+    return true;
+  }
+
+  final address = _ipv4Bytes(name) ?? _ipv6Bytes(name);
+  return address != null && _isLocalAddressBytes(address);
+}
+
+/// The two spellings that name no address at all and ask for whichever resolvers
+/// this network hands out — `dhcp://` by an interface, `system` by the host OS's
+/// own set. Both are the user's network by definition, so neither is a resolver
+/// a subscription gets to choose.
+bool _networkOwned(String value) => switch (value.toLowerCase()) {
+  'dhcp' || 'system' || 'system://' || 'dhcp://' => true,
+  _ => false,
+};
+
+/// A host as the thing that will dial it reads it, because `１９２.１６８.１.１` and
+/// `%310.0.0.1` would otherwise read as names nothing recognises, and a name is
+/// not a local address. Nothing outside the characters UTS-46 maps one-to-one is
+/// folded: a real internationalised name is judged as a name rather than refused.
+String _normalisedHost(String value) {
+  final host = value.contains('%') ? _percentDecoded(value) : value;
+  if (!host.codeUnits.any((unit) => unit > 0x7f)) return host.toLowerCase();
+
+  return String.fromCharCodes([
+    for (final unit in host.codeUnits)
+      switch (unit) {
+        >= 0xff10 && <= 0xff19 => unit - 0xff10 + 0x30,
+        >= 0xff21 && <= 0xff3a => unit - 0xff21 + 0x61,
+        >= 0xff41 && <= 0xff5a => unit - 0xff41 + 0x61,
+        0xff0e || 0x3002 || 0xff61 => 0x2e,
+        0xff1a => 0x3a,
+        0xff0d => 0x2d,
+        _ => unit,
+      },
+  ]).toLowerCase();
+}
+
+bool _isLocalAddressBytes(List<int> address) {
+  if (address.length == 4) {
+    return switch (address) {
+      [0, ...] || [127, ...] || [10, ...] => true,
+      [172, final second, ...] when second >= 16 && second <= 31 => true,
+      [100, final second, ...] when second >= 64 && second <= 127 => true,
+      [192, 168, ...] || [169, 254, ...] => true,
+      _ => false,
+    };
+  }
+
+  // `::ffff:a.b.c.d` and `::a.b.c.d` reach the v4 address they embed, so they
+  // are judged as that address rather than as a v6 one.
+  final mapped = address.take(10).every((byte) => byte == 0);
+  if (mapped && (address[10] == 0xff && address[11] == 0xff)) {
+    return _isLocalAddressBytes(address.sublist(12));
+  }
+
+  if (address.every((byte) => byte == 0)) return true;
+  if (mapped && address[11] == 0 && _isLocalAddressBytes(address.sublist(12))) {
+    return true;
+  }
+
+  final first = address[0];
+  final second = address[1];
+  return (first == 0xfe && second >= 0x80 && second <= 0xbf) ||
+      (first & 0xfe) == 0xfc;
+}
+
+/// The four forms `inet_aton` takes — `a.b.c.d`, `a.b.c`, `a.b`, `a` — with a
+/// part written in decimal, octal or hex, which is what makes `0177.0.0.1` and
+/// `0x7f.1` addresses rather than names.
+List<int>? _ipv4Bytes(String host) {
+  final parts = host.split('.');
+  if (parts.isEmpty || parts.length > 4) return null;
+
+  final numbers = <int>[];
+  for (final part in parts) {
+    final number = _inetNumber(part);
+    if (number == null) return null;
+    numbers.add(number);
+  }
+
+  final last = numbers.removeLast();
+  if (numbers.any((number) => number > 0xff)) return null;
+  if (last >= 1 << (8 * (4 - numbers.length))) return null;
+
+  final bytes = [...numbers];
+  for (var shift = 3 - numbers.length; shift >= 0; shift--) {
+    bytes.add((last >> (8 * shift)) & 0xff);
+  }
+  return bytes;
+}
+
+int? _inetNumber(String part) {
+  if (part.isEmpty) return null;
+  if (part.length > 1 && (part.startsWith('0x'))) {
+    return _digitsOnly(part.substring(2), _hexDigits)
+        ? int.tryParse(part.substring(2), radix: 16)
+        : null;
+  }
+  if (part.length > 1 && part.startsWith('0')) {
+    return _digitsOnly(part.substring(1), _octalDigits)
+        ? int.tryParse(part.substring(1), radix: 8)
+        : null;
+  }
+  return _digitsOnly(part, _decimalDigits) ? int.tryParse(part) : null;
+}
+
+bool _digitsOnly(String value, String allowed) =>
+    value.isNotEmpty && value.split('').every(allowed.contains);
+
+/// Sixteen bytes out of any spelling: `::` expanded wherever it sits, and a
+/// trailing dotted quad taken as the last four bytes. The zone id is cut because
+/// it names an interface rather than part of the address, and hex is matched in
+/// lower case only, which holds because the caller has already lowercased.
+List<int>? _ipv6Bytes(String host) {
+  final zone = host.indexOf('%');
+  final address = zone < 0 ? host : host.substring(0, zone);
+  if (!address.contains(':')) return null;
+
+  final halves = address.split('::');
+  if (halves.length > 2) return null;
+
+  final head = _hextetBytes(halves.first);
+  final tail = halves.length == 2 ? _hextetBytes(halves.last) : const <int>[];
+  if (head == null || tail == null) return null;
+
+  final filled = head.length + tail.length;
+  if (halves.length == 1) return filled == 16 ? head : null;
+  if (filled > 14) return null;
+  return [...head, ...List.filled(16 - filled, 0), ...tail];
+}
+
+List<int>? _hextetBytes(String half) {
+  if (half.isEmpty) return const [];
+
+  final groups = half.split(':');
+  final bytes = <int>[];
+  for (var index = 0; index < groups.length; index++) {
+    final group = groups[index];
+    if (index == groups.length - 1 && group.contains('.')) {
+      final tail = _ipv4Bytes(group);
+      if (tail == null) return null;
+      bytes.addAll(tail);
+      continue;
+    }
+    if (group.isEmpty || group.length > 4 || !_digitsOnly(group, _hexDigits)) {
+      return null;
+    }
+    final hextet = int.parse(group, radix: 16);
+    bytes.addAll([hextet >> 8, hextet & 0xff]);
+  }
+  return bytes;
+}
+
+/// `ip6-localhost` is mapped to `::1` by AOSP's own `/system/etc/hosts` and
+/// `ip6-loopback` by glibc's, which makes them as built in as `localhost`.
+const _loopbackNames = {'localhost', 'ip6-localhost', 'ip6-loopback'};
+
+const _decimalDigits = '0123456789';
+const _octalDigits = '01234567';
+const _hexDigits = '0123456789abcdef';
+
+/// Whether [entry] — a DNS resolver in any of the forms the engines take one —
+/// names a host on the user's own network, or null when it is not a shape this
+/// can read.
+///
+/// Null is the answer that matters: a caller filtering an untrusted list has to
+/// refuse what it could not judge, and every legitimate spelling is readable
+/// here — a bare address or name, either with a port, an IPv6 literal with or
+/// without brackets, and a URL carrying a scheme. Anything else is a form no
+/// engine documents, and dropping it costs a resolver that would not have
+/// resolved.
+bool? resolverIsLocal(String entry) {
+  var rest = entry.trim();
+  if (rest.isEmpty || _urlUnsafe.hasMatch(rest)) return null;
+  if (_networkOwned(rest)) return true;
+
+  if (rest.contains('://')) {
+    final url = Uri.tryParse(rest);
+    if (url == null) return null;
+    if (_networkOwned(url.scheme)) return true;
+    return url.host.isEmpty ? null : isLocalHost(url.host);
+  }
+
+  // Bare forms `Uri` cannot take: an unbracketed IPv6 literal reads as a host
+  // and a port, and bracketing a `host:port` to get around that produces
+  // `dns://[10.0.0.53:53]`, which parses to null. The authority still ends where
+  // a URI's does, and a client is free to append to it — mihomo writes the
+  // interface or proxy to dial a resolver through as `10.0.0.1#DIRECT`.
+  rest = rest.split(_authorityEnd).first;
+  // Split at the last `@`, which is where an authority's userinfo ends and
+  // where Go's parser splits: without it `8.8.8.8@192.168.1.1:53` reads as a
+  // name nothing recognises, and a name is not a local address.
+  rest = rest.substring(rest.lastIndexOf('@') + 1);
+  if (rest.isEmpty) return null;
+
+  if (rest.startsWith('[')) {
+    final close = rest.indexOf(']');
+    if (close < 0 || !_portOrNothing(rest.substring(close + 1))) return null;
+    return _literalIsLocal(rest.substring(1, close));
+  }
+
+  final colon = rest.indexOf(':');
+  if (colon < 0) return isLocalHost(rest);
+
+  // One colon is a port; more than one is an IPv6 literal written bare.
+  if (!rest.contains(':', colon + 1)) {
+    return _portOrNothing(rest.substring(colon))
+        ? isLocalHost(rest.substring(0, colon))
+        : null;
+  }
+  return _literalIsLocal(rest);
+}
+
+/// Both failures are real and they are different types: a malformed escape
+/// (`%z`) raises `ArgumentError`, while one that is well formed and not valid
+/// UTF-8 (`%FF`, an overlong form, an encoded surrogate) raises
+/// `FormatException`. The second is the range Go leaves in a host as raw bytes,
+/// so it is the one an engine carries and the one that must not escape here.
+String _percentDecoded(String host) {
+  if (!host.contains('%')) return host;
+  try {
+    return Uri.decodeComponent(host);
+  } on FormatException {
+    return host;
+  } on ArgumentError {
+    return host;
+  }
+}
+
+final _authorityEnd = RegExp(r'[/?#]');
+
+bool? _literalIsLocal(String literal) {
+  final host = _normalisedHost(literal);
+  final address = _ipv6Bytes(host) ?? _ipv4Bytes(host);
+  return address == null ? null : _isLocalAddressBytes(address);
+}
+
+bool _portOrNothing(String tail) =>
+    tail.isEmpty ||
+    (tail.startsWith(':') &&
+        _digitsOnly(tail.substring(1), _decimalDigits) &&
+        tail.length <= 6);
+
 /// Text the app did not write, made safe to draw beside text it did: the bidi
 /// overrides reorder the words around whatever they land in, and the control
 /// characters break a single-line box into several.

@@ -86,6 +86,10 @@ bool _compiles(String pattern) {
   return true;
 }
 
+/// Deliberately not the parser `untrusted_input.dart` uses for the same job. A
+/// matcher is held to the dotted quad alone: `127.1` here is a domain suffix,
+/// and reading it as an address the way a resolver does would reclassify the
+/// rule. Merging the two would change what a rule matches.
 bool _isIpv4(String value) {
   final parts = value.split('.');
   if (parts.length != 4) return false;

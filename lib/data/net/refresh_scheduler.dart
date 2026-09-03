@@ -103,6 +103,9 @@ class RefreshScheduler {
       if (!_inFlight.add(providerId)) continue;
       try {
         _recordBackoff(providerId, await _refresher.refresh(providerId));
+      } on Object {
+        // One provider never takes the sweep with it: the response it came from
+        // is a stranger's.
       } finally {
         _inFlight.remove(providerId);
       }

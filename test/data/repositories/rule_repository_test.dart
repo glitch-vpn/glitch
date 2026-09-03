@@ -437,6 +437,21 @@ void main() {
       expect(group.geositeUrl, isNull);
     });
 
+    test("take an address on the user's own network", () async {
+      expect(
+        await repository.setUserGeoUrls(
+          geoipUrl: 'http://192.168.1.10/geoip.dat',
+          geositeUrl: 'http://localhost:8080/geosite.dat',
+        ),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(userGroup))).getSingle();
+      expect(group.geoipUrl, 'http://192.168.1.10/geoip.dat');
+    });
+
     test('refuse a scheme the app will not fetch', () async {
       final failure = failureOf(
         await repository.setUserGeoUrls(

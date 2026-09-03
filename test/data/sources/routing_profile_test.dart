@@ -11,7 +11,8 @@ import 'package:glitch_vpn/data/sources/routing_profile.dart';
 
 import '../../support/results.dart';
 
-/// The "Format" example of `docs/providers/routing.md`, verbatim.
+/// The "Format" example of `docs/providers/routing.md`, plus the `hosts` block
+/// the page names as dropped rather than printing.
 const _native = '''
 {
   "name": "example-rules",
@@ -30,7 +31,7 @@ const _native = '''
 ''';
 
 /// The "Other formats accepted" example of `docs/providers/routing.md`,
-/// verbatim, with all five read-and-ignore fields present.
+/// verbatim, with every read-and-ignore field present.
 const _legacy = '''
 {
   "Name": "example-rules",
