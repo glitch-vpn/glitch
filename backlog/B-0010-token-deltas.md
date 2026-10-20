@@ -28,7 +28,7 @@ roles. `header5Strong` and `headerXsStrong` wait for B-0019, which replaces the 
 
 ## Done
 
-`74aeb94`, `5ce30f8`: `connectLabel` in JetBrains Mono Medium on the visor, the four theme swatches drawn by the theme controls, the effect bindings taken from F1, and the tooltip theme. `spacingXs = 10`, `spacingXxs`, the header ramp and the unused roles stayed out.
+`92ee92f`, `910c64b`: `connectLabel` in JetBrains Mono Medium on the visor, the four theme swatches drawn by the theme controls, the effect bindings taken from F1, and the tooltip theme. `spacingXs = 10`, `spacingXxs`, the header ramp and the unused roles stayed out.
 
 ## Cost
 

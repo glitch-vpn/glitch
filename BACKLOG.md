@@ -12,8 +12,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave
   - [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker
+  - [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — the byte figure landed, the rest parked until its screens
   - [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
-  - [B-0011](backlog/B-0011-style-guide-rules.md) `repo` Land the style guide's new rules, corrected
   - [B-0012](backlog/B-0012-old-figma-ui-as-reference.md) `app-ui` `design` Keep the UI built against the old Figma file as a reference, out of the tree
 
 ## Later
@@ -68,12 +68,12 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0011](backlog/B-0011-style-guide-rules.md) `repo` Land the style guide's new rules, corrected — 1e9e581
 - [B-0002](backlog/B-0002-format-churn.md) `repo` Files written under the old formatter are rewritten by the current one — 8e0ed41
 - [B-0003](backlog/B-0003-schema-v8-v9.md) `data` Land schema v8 and v9, with every step naming itself and every added column guarded — 7594981
-- [B-0005](backlog/B-0005-engine-and-core-versions.md) `vpn` `data` Land the engine choice and the core versions in the data layer — fe27d4b, 7b9f76d
+- [B-0005](backlog/B-0005-engine-and-core-versions.md) `vpn` `data` Land the engine choice and the core versions in the data layer — 37b930a, 805bfe1
 - [B-0006](backlog/B-0006-clash-document-pasted.md) `data` `platform` Read a Clash document that is pasted or picked, not only one a subscription answers — 3e1672b, 0611b41
-- [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — a5a62db, 0fdf814
-- [B-0009](backlog/B-0009-shell-model-and-harness.md) `app-ui` `platform` Land the shell model, the window sizing and the three-shell golden harness — f47cc99 to 2403b5f
-- [B-0010](backlog/B-0010-token-deltas.md) `app-ui` Land the token changes that survive the redesign, and drop the ones it reversed — 74aeb94, 5ce30f8
+- [B-0009](backlog/B-0009-shell-model-and-harness.md) `app-ui` `platform` Land the shell model, the window sizing and the three-shell golden harness — cc80f33 to 36d2ed2
+- [B-0010](backlog/B-0010-token-deltas.md) `app-ui` Land the token changes that survive the redesign, and drop the ones it reversed — 92ee92f, 910c64b
 - [B-0036](backlog/B-0036-width-named-golden-matrix.md) `app-ui` Some goldens are still drawn at the old width breakpoints — with B-0009
 - [B-0017](backlog/B-0017-missing-glyphs.md) `app-ui` `design` Draw the missing glyphs — 5128d9a

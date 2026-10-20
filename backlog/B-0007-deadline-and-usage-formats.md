@@ -39,9 +39,27 @@ in 1 day» in `accent-green`, and `DeadlineTone` has only calm, warning and dang
 
 The day-count rule is in `docs/map/app-ui.md`, *Dates and deadlines*.
 
-## Done
+## Done in part
 
-`a5a62db`, `0fdf814`: the deadline, usage, ping and protocol logic by slot as the pages draw it (K5, K10, K11), with no positive refill tone. `formatBytes` drops `.0`, which moved the routing and subscription-card goldens and nothing else. `json_highlight.dart` stayed out: the pages draw the custom hosts field plain.
+`a500c4d`: `formatBytes` drops a trailing `.0`, which the routing and subscription-card screens draw.
+
+## Parked, 2026-10-20
+
+The rest is on branch `parked/B-0007-slot-formats` (one commit on the landing line): the deadline,
+usage, ping and protocol logic by slot, as the pages draw it (K5, K10, K11), with its tests. It
+lands with the screens that draw those slots. Nothing in the app calls it yet, and a function with
+no caller is dead code (CLAUDE.md, *Hard rules*). What the branch settled against the pages:
+
+- forms follow the slot, not the platform: K5's desktop bar shows the full date and time, K5's
+  phone bar and the advanced subscription rows show the short note, K11 shows the expiry in full,
+  muted, and «Expired» in `danger` once past, the refill short and only once the limit is reached,
+  and K10 counts days;
+- a refill has no positive tone;
+- K10 shows one fact, in the pages' order;
+- an unmeasured ping is `danger`.
+
+`json_highlight.dart` stays on `wip/old-figma-ui`, because the pages draw the custom hosts field
+plain.
 
 ## Cost
 
@@ -49,4 +67,4 @@ From the agents' notifications.
 
 | Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
 |---|---|---|---|---|---|---|
-| fullstack | opus | medium | 186k | 93 | 20.2 | 0 (read by the coordinator) |
+| fullstack | opus | medium | 186k | 93 | 20.2 | 0 (read by the coordinator; the dead code found by B-0011's review) |

@@ -19,4 +19,4 @@ of them.
 
 ## Done
 
-With B-0009 (`7bed27c`): the goldens are drawn per shell through `goldenShells`. `goldenSizes`, `mediumSize` and `expandedSize` are gone from `lib/` and `test/`, and the width-named images with them.
+With B-0009 (`771c070`): the goldens are drawn per shell through `goldenShells`. `goldenSizes`, `mediumSize` and `expandedSize` are gone from `lib/` and `test/`, and the width-named images with them.

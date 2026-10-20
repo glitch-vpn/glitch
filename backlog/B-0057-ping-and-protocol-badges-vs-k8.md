@@ -19,8 +19,8 @@ K8 on the Cross-platform page (`design/cross-platform/kit-servers.jsx`, `system.
 - **Protocol:** plain text in the protocol's colour, with no badge — vless, ss and trojan in blue,
   hysteria2 in green, wg in pink and awg in yellow.
 
-B-0007 landed both as functions, `pingGradeColor` and `protocolAccent`. The widgets draw from those,
-and the copy each widget keeps today goes.
+Branch `parked/B-0007-slot-formats` holds both as functions, `pingGradeColor` and `protocolAccent`.
+The widgets draw from those, and the copy each widget keeps today goes.
 
 ## Notes
 
