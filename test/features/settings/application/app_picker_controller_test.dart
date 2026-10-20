@@ -103,16 +103,23 @@ void main() {
     );
   });
 
-  test('a debounced search re-queries with the term', () async {
+  test('a debounced search re-queries behind the rows it has', () async {
     answerListing();
     final container = harness(RoutingPlatform.android);
     await pumpEventQueue();
+
+    final states = <AppPickerState>[];
+    container.listen(
+      appPickerControllerProvider,
+      (_, next) => states.add(next),
+    );
 
     container.read(appPickerControllerProvider.notifier).search('tele');
     // Past the 250ms debounce window.
     await Future<void>.delayed(const Duration(milliseconds: 300));
     await pumpEventQueue();
 
+    expect(states, isNot(contains(isA<AppPickerLoading>())));
     expect(
       (stateOf(container) as AppPickerReady).apps.map((app) => app.value),
       ['org.telegram.messenger'],

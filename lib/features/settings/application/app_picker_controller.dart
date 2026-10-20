@@ -22,7 +22,7 @@ sealed class AppPickerState {
   const AppPickerState();
 }
 
-/// The apps are being read: the initial open, and each re-query behind a search.
+/// The apps are being read and no rows are shown yet.
 final class AppPickerLoading extends AppPickerState {
   const AppPickerLoading();
 }
@@ -77,7 +77,14 @@ class AppPickerController extends _$AppPickerController {
 
   Future<void> _load(InstalledAppsSource source, String? query) async {
     final generation = ++_generation;
-    state = const AppPickerLoading();
+    // A re-query keeps the rows it has: a spinner here would flash the list
+    // empty between each keystroke's debounce and its answer.
+    switch (state) {
+      case AppPickerReady():
+        break;
+      case AppPickerLoading() || AppPickerUnavailable():
+        state = const AppPickerLoading();
+    }
     final result = await source.list(query: query);
     if (generation != _generation) return;
     switch (result) {

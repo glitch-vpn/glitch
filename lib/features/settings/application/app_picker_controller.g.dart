@@ -54,7 +54,7 @@ final class AppPickerControllerProvider
 }
 
 String _$appPickerControllerHash() =>
-    r'e16088daff4359449dd1d77e975ea2e86c53efd8';
+    r'aa2dfd8c3b8eff30690d3f110edbed2fa827a63d';
 
 /// Drives the picker sheet: a debounced search over [InstalledAppsSource], with
 /// row artwork loaded lazily and best-effort behind the list. It reads the
