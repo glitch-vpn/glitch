@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Screenshots cards of a design page side by side, cloned out of the page in one theme.
-#   python tool/design/cardshot.py <page> <id>[,<id>...] <theme> <out.png> <width> <height> [--out-dir <folder>]
+#   python tool/design/cardshot.py <page> <id>[,<id>...] <theme> <out.png> <width> <height> [--scale 2] [--out-dir <folder>]
 # <page> is a path, or a page name inside design/. <out.png> lands in --out-dir, or in
 # glitch-design-shots under the system's temp folder.
 
@@ -26,6 +26,7 @@ parser.add_argument('theme')
 parser.add_argument('out')
 parser.add_argument('width', type=int)
 parser.add_argument('height', type=int)
+parser.add_argument('--scale', type=int, default=1)
 parser.add_argument('--out-dir')
 arguments = parser.parse_args()
 
@@ -45,6 +46,7 @@ if os.path.exists(target):
     os.remove(target)
 try:
     chrome.run_headless(['--hide-scrollbars', '--window-size=%d,%d' % (arguments.width, arguments.height),
+                         '--force-device-scale-factor=%d' % arguments.scale,
                          '--virtual-time-budget=20000', '--screenshot=' + target, chrome.file_url(probe)], timeout=240)
 finally:
     os.remove(probe)
