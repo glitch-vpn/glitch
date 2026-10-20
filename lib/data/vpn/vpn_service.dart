@@ -234,9 +234,8 @@ class VpnService {
   ///
   /// [preferences] switches the routing path on: without it the engine is
   /// picked automatically and nothing but the config and balancer reaches the
-  /// core, which is the shape the home connect uses. With it the pinned engine
-  /// mode applies and the rule groups are assembled into routing, DNS, split
-  /// tunneling and the router strategy.
+  /// core. With it the pinned engine mode applies and the rule groups are
+  /// assembled into routing, DNS, split tunneling and the router strategy.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,

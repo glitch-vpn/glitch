@@ -128,6 +128,25 @@ void main() {
     });
   });
 
+  group('the engine a mode names', () {
+    test('auto names none', () {
+      expect(engineFor(EngineMode.auto), isNull);
+    });
+
+    test('each pinned mode names its engine', () {
+      expect(engineFor(EngineMode.xray), VpnEngine.xray);
+      expect(engineFor(EngineMode.mihomo), VpnEngine.mihomo);
+      expect(engineFor(EngineMode.awg), VpnEngine.awg);
+    });
+
+    test('every engine is named by one mode', () {
+      expect(
+        {for (final mode in EngineMode.values) engineFor(mode)}.nonNulls,
+        VpnEngine.values.toSet(),
+      );
+    });
+  });
+
   group('manual override', () {
     test('honours the pinned engine even when it cannot carry everything', () {
       expect(

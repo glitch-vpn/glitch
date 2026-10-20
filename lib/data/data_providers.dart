@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -153,6 +154,10 @@ Stream<Map<int, SubscriptionWithProvider>> subscriptions(Ref ref) => ref
 @Riverpod(keepAlive: true)
 Stream<AppPreferences> preferences(Ref ref) =>
     ref.watch(settingsRepositoryProvider).watch();
+
+@Riverpod(keepAlive: true)
+Future<Set<VpnEngine>> availableEngines(Ref ref) =>
+    ref.watch(vpnServiceProvider).availableEngines();
 
 @Riverpod(keepAlive: true)
 ThemeVariant themeVariant(Ref ref) =>

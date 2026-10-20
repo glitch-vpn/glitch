@@ -33,6 +33,13 @@ bool supportsProtocol(VpnEngine engine, ServerProtocol protocol) =>
 bool supportsAll(VpnEngine engine, Iterable<ServerProtocol> protocols) =>
     protocols.every((p) => supportsProtocol(engine, p));
 
+VpnEngine? engineFor(EngineMode mode) => switch (mode) {
+  EngineMode.auto => null,
+  EngineMode.xray => VpnEngine.xray,
+  EngineMode.mihomo => VpnEngine.mihomo,
+  EngineMode.awg => VpnEngine.awg,
+};
+
 /// [EngineMode.auto] never resolves to awg even for an all-WireGuard group:
 /// awg is L3 and ignores routing and DNS entirely, while mihomo carries the
 /// same links with both intact.
@@ -44,13 +51,7 @@ VpnEngine? selectEngine({
   final wanted = protocols.toSet();
   if (wanted.isEmpty || available.isEmpty) return null;
 
-  if (mode != EngineMode.auto) {
-    final pinned = switch (mode) {
-      EngineMode.xray => VpnEngine.xray,
-      EngineMode.mihomo => VpnEngine.mihomo,
-      EngineMode.awg => VpnEngine.awg,
-      EngineMode.auto => throw StateError('unreachable'),
-    };
+  if (engineFor(mode) case final pinned?) {
     return available.contains(pinned) ? pinned : null;
   }
 

@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -38,10 +37,6 @@ Stream<VpnStatusUpdate> vpnStatus(Ref ref) =>
 @Riverpod(keepAlive: true)
 Stream<VpnStats> vpnStats(Ref ref) =>
     ref.watch(vpnServiceProvider).onStatsChanged;
-
-@Riverpod(keepAlive: true)
-Future<Set<VpnEngine>> availableEngines(Ref ref) =>
-    ref.watch(vpnServiceProvider).availableEngines();
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing

@@ -907,6 +907,45 @@ final class PreferencesProvider
 
 String _$preferencesHash() => r'd0daf510fdd441378f88b3cc208d97b6bd47936c';
 
+@ProviderFor(availableEngines)
+final availableEnginesProvider = AvailableEnginesProvider._();
+
+final class AvailableEnginesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Set<VpnEngine>>,
+          Set<VpnEngine>,
+          FutureOr<Set<VpnEngine>>
+        >
+    with $FutureModifier<Set<VpnEngine>>, $FutureProvider<Set<VpnEngine>> {
+  AvailableEnginesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'availableEnginesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$availableEnginesHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Set<VpnEngine>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Set<VpnEngine>> create(Ref ref) {
+    return availableEngines(ref);
+  }
+}
+
+String _$availableEnginesHash() => r'ff3c7f6eb5f4ffa5c2909525b0e08be5809d2e2f';
+
 @ProviderFor(themeVariant)
 final themeVariantProvider = ThemeVariantProvider._();
 

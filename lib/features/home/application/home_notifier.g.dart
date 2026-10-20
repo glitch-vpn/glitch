@@ -82,45 +82,6 @@ final class VpnStatsProvider
 
 String _$vpnStatsHash() => r'3b91f09de04c6fea7be67f2b8e0e89c27294d4d2';
 
-@ProviderFor(availableEngines)
-final availableEnginesProvider = AvailableEnginesProvider._();
-
-final class AvailableEnginesProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<Set<VpnEngine>>,
-          Set<VpnEngine>,
-          FutureOr<Set<VpnEngine>>
-        >
-    with $FutureModifier<Set<VpnEngine>>, $FutureProvider<Set<VpnEngine>> {
-  AvailableEnginesProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'availableEnginesProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$availableEnginesHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<Set<VpnEngine>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<Set<VpnEngine>> create(Ref ref) {
-    return availableEngines(ref);
-  }
-}
-
-String _$availableEnginesHash() => r'ff3c7f6eb5f4ffa5c2909525b0e08be5809d2e2f';
-
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
 /// once a session ends, so the status stream is what clears the last report.
