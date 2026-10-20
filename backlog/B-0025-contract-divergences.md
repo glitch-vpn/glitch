@@ -1,0 +1,31 @@
+# B-0025: Where the app still diverges from the published contract
+
+Domain: data, vpn
+Kind: debt
+Weight: blocks a release
+Found: 2026-08-21, the contract audit (38f–38p)
+Related: B-0022, B-0023, B-0024, B-0026
+
+## What happens
+
+Each line is app work against `docs/providers/` in `glitch-vpn/docs`, not a page to edit:
+
+| | The contract says | The app does |
+|---|---|---|
+| 38f | `per-app-proxy-list` becomes `app:` rules in the provider's group | Not read |
+| 38g | A profile's `name` is required, shown, and the key a later profile replaces by | Optional, stored, never shown; replacement is per subscription |
+| 38h | At least one rule list is non-empty | An empty profile is accepted, and is how a group is emptied |
+| 38j | A geo tag is checked against the file on import, a missing one marked | Checked against the inventory recorded at download, on the routing screen; an unfetched source reads as unverified |
+| 38k | A refused entry is named in the error | Three failure channels are dropped and nothing is shown |
+| 38l | `fallback-url` is not stored | Persisted on the subscription row, cleared by a later response that omits it |
+| 38m | Redirects followed: 301, 302, 307, 308 | 303 is followed too |
+| 38n | — | A slice failure connects with no geo databases at all, and no page says so |
+| 38o | Unknown profile fields are ignored | A stray PascalCase key switches the document to the other shape, yielding an empty group |
+| 38p | A body line carries the link form | The body line takes all four forms, as the header does |
+
+## What should happen
+
+Each line becomes a fix with a test, or — where the page is stale against a decision settled later —
+the decision found first and the page corrected as one of the three legitimate edits
+(`docs/map/data.md`, *The published pages are the spec*). The audit walks every claim on every page
+to a test or a fix.

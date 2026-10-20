@@ -1,0 +1,83 @@
+<!-- ABOUT: The design domain: the Claude Design project the screens are held against, its local copy in design/,
+and how work on it is done and checked. The coordinator's alone. Its rules and traps, then its map. -->
+
+# design
+
+The coordinating session works this domain; agents read the `glitch-design-system` skill, its
+digest, rather than the pages.
+
+## Rules and traps
+
+### Where the design lives
+
+- The source of truth is the person's Claude Design project «Glitch Extension». Figma is not updated
+  any more: the old file `l5Kiis8finPGtgMJaxiqPw` is history, and nothing is built from it.
+- `design/` is a full file-for-file copy of that project — every page, asset and video — plus a
+  `README.md` saying what changed against the download. It is gitignored. The person attaches the
+  folder in Claude Design and its agent moves it in; DesignSync is not used, because this is a
+  regular project (`PROJECT_TYPE_PROJECT`) and the tool serves design-system projects alone.
+- **One system.** «UI-kit - Design System» is the design system for the extension and the app: it
+  owns structure, sizes, type, icons and the colour tokens, in four themes. A product page —
+  «Extension New», «Cross-platform app» — holds only what is unique to its platform, and a shared
+  component redrawn on a product page is a bug. A variant the kit lacks is added to its card and to
+  its replica in `design/cross-platform/system.jsx` together.
+- The pages' colours are CSS variables named as the `GlitchTheme` tokens; which way the tokens flow:
+  CLAUDE.md, *One number lives in one place*. Icons on the pages are drawn from the app's own font
+  (`design/glitch-icons.js`, built from `assets/icons_src/`).
+- The pages' annotations and rule text are in Russian and are documentation. The product copy the
+  app's frames draw is English, quoted from `lib/i18n/en.i18n.json`.
+
+### Reading the pages
+
+- **The assembled frame decides the container.** Before building a screen, check what holds it — a
+  screen, a card that expands in place, a sheet, a drawer — against the assembled frame, and list its
+  children so nothing prominent is dropped. A component shows what a piece looks like, not where it
+  lives. Hand an agent the structure; never let it decide the container.
+- **A card's rules outrank its specimens.** A component's card carries rules its variants cannot draw
+  — sort orders, auto-dismiss times, colour bands. Where a drawn sample contradicts the card's rule,
+  the rule wins and the difference is a question.
+- **A question names the path and the breakage**: page › section or card › frame id › element, the
+  measured values that conflict, and the one sentence saying what the code cannot do until it is
+  answered. Never a menu of options, never a bare node id.
+- The digest is the `glitch-design-system` skill. The `design-system-sync` agent rebuilds it from the
+  pages and keeps its «Review rules» section verbatim; run it after any change to the kit. UI briefs
+  point at the skill, not at the pages.
+
+### Working on the pages
+
+- Work directly in `design/`. It is untracked, so git cannot roll a file back: back one up before
+  editing it.
+- Two agents work on it in parallel through a copy in the scratchpad: a `base/` snapshot beside the
+  working copy, new work in new files, and every edit to a shared file logged in `MERGE.md` (the file,
+  an anchor present in `base/`, the exact text) for the coordinator to replay onto the real folder.
+  A three-way merge with `git merge-file` works once line endings are normalised: agents have written
+  CRLF into LF files.
+- The UI-kit's cards F6 and F12–F18 are written by `tool/design/cards/apply.py`: change the card's
+  generator and run it, never the card on the page, which the next run overwrites.
+- A page holds its text and data in `renderVals()`; visuals are JSX registered as `XP.specs.K<n>` and
+  `XP.screens.<id>` and rendered through `<x-import>`.
+- Pages render for a check straight from disk: headless Chrome with `--allow-file-access-from-files`
+  and a `file://` address, no server. `--virtual-time-budget` does not step compositor animations
+  (opacity), so a looping demo can show a state it never reaches: check motion with paused
+  negative-delay frames, or a real-time `Page.captureScreenshot` over CDP. The Playwright MCP refuses
+  `file://`. A preview that renders one spec or screen reaches `design/` through a `<base href>` and
+  lives outside it; parallel runs of Chrome are serialised. The tools for this are in `tool/design/`,
+  each with its command line in `tool/design/README.md`.
+- A frame is reviewed as the skill's «Review rules», *Verification*, says.
+
+## Map
+
+### Where it is
+
+- `design/README.md` — what the copy holds and the one-system rules.
+- `design/UI-kit - Design System.dc.html` — the system: the token block, `renderVals()` with the F
+  cards, S1 palette, S2 type, geometry and icons, the hand-written cards F6, F8–F18.
+- `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
+  of kit components), `base.jsx`, `kit-shell.jsx`, `kit-controls.jsx`, `kit-servers.jsx`,
+  `kit-settings.jsx` (the K cards), `screens-add-config.jsx`, `screens-server-selection.jsx`,
+  `screens-settings.jsx` (the frames).
+- `design/Extension New.dc.html` — the extension's screens.
+- `design/glitch-icons.js`, `design/glitch-art.js` — the icon font and the mascot on the pages.
+- `.claude/skills/glitch-design-system/SKILL.md`, `.claude/agents/design-system-sync.md`.
+- `tool/design/` — the screenshot and probe tools and the UI-kit card generator; `tool/design/README.md`
+  says what each does and how to run it.

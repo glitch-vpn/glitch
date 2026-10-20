@@ -1,0 +1,275 @@
+<!-- ABOUT: The vpn domain: the wrapper over the glitch_vpn_core plugin — connect, engines, routing assembly,
+split tunnelling and the geo databases. Its rules and traps, then its map. -->
+
+# vpn
+
+How the core is pinned, and what of it is never edited: CLAUDE.md, *Hard rules*. What crosses into
+the rest of the app: `docs/map/README.md`, *The core and the app*.
+
+## Rules and traps
+
+### The plugin is the only way in
+
+`GlitchVpnCore.instance` is the only way to touch the VPN, and only `lib/data/vpn/` calls it. A
+widget or a notifier asks `VpnService` (`lib/data/vpn/vpn_service.dart`), never the plugin.
+
+The authority on what the plugin does is its own `CLAUDE.md` and source, in the pub cache under
+`git/glitch_vpn_core_plugin-<ref>/` — not the app's reading of its Dart surface. Two reviews once
+agreed that the core loses the server selection after process death, both reading
+`glitch_vpn_core.dart` alone; the plugin's `CLAUDE.md` says the core replays it.
+
+Native libraries are fetched by the platform builds, pinned by `libglitchcore_version` and
+`libglitchcore_sha256` in the plugin's `pubspec.yaml`. How unreleased core work builds: CLAUDE.md,
+*A build does not run what it did not generate*.
+
+### Reattach, and what the core owns
+
+- `initialize()` is idempotent and runs on every UI restore: it re-registers the FFI callbacks after
+  process death and restores `connected` through `ActiveEngine()`. On reattach — a hot restart, a
+  relaunch over a live tunnel, the Windows service — the core replays `connected`, the server
+  selection (302), the external IP (303) and the stats once the status port is registered, and
+  `initialize()` registers it.
+- Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
+- The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default) and
+  `ipv4EchoUrl` / `ipv6EchoUrl` (`api.ipify.org` / `api6.ipify.org` by default), and the answer
+  arrives on `onExternalIpChanged`. It is dialled through the tunnel, so the echo host learns the exit
+  node's address and never the user's. It is not a setting; the plugin's defaults stand. On Android
+  the whole app package is excluded from the tunnel, so in-app HTTP would not traverse it — which is
+  why the lookup lives in the core.
+- `measurePings(links)` needs no connection, no TUN and no administrator; the ping badges use it.
+- `setConnectionInspector(true)` is opt-in, drives the Routing Inspector alone, and is turned off on
+  leaving that screen.
+- `setLogsVerbosity(level)`: `-1` off (the default), `0` errors, `1` info and warnings, `2` all — the
+  OFF / ERRORS / INFO / DEBUG control.
+- `getCoreVersions()` answers for xray and AmneziaWG. mihomo reports no version, and a failed read
+  comes back as unknown.
+
+### Engines are not interchangeable
+
+`availableEngines()` reports what the loaded binary links; never assume an engine exists. A solo
+build ships mihomo alone.
+
+| Capability | xray | mihomo | awg |
+|---|---|---|---|
+| Routing rules (`VpnRouting`) | yes | yes | **ignored entirely** |
+| DNS config (`VpnDns`) | yes | yes | first plain server only, verbatim |
+| `VpnDns.hosts` / `directServers` | yes | `hosts` ignores prefixed keys | **ignored** |
+| `domainStrategy` | `domainStrategiesFor(engine)` | **no equivalent** | **no equivalent** |
+| `process:` matcher | desktop only (tun2socks dialer) | Windows, Android, Linux | no |
+| Proxy mode (`proxyPort`) | yes | yes | **rejected** |
+| Balancer strategies | `balancerStrategiesFor(engine)` | the same | the same |
+| uTLS fingerprints | `fingerprintsFor(engine)` | the same | empty |
+| `mux` / `xudp` | yes | no | no |
+
+Validate `balancerStrategy`, `fingerprint` and `domainStrategy` against the engine's list before
+passing them: `connect()` emits `VpnStatus.error` instead of connecting when one does not match.
+`lib/data/vpn/engine_support.dart` holds the per-engine lists the app reads.
+
+### Choosing an engine
+
+A group runs on one engine, and `auto` picks the engine that accepts every link in it, so no link is
+ever dropped. xray takes `vless://`, `ss://` and `trojan://`; awg takes `awg://` and raw
+`[Interface]`; mihomo takes all of them, `hysteria2://` / `hy2://` included, and runs AmneziaWG through
+its WireGuard outbound. A group of vless, ss and trojan alone runs on xray with `leastping`; any other
+mix runs on mihomo with `url-test`, mihomo's least-ping, since it has no `leastping`. `auto` never
+picks awg: awg ignores routing and DNS, and mihomo carries the same links with both intact. awg runs
+only when the user pins it. The choice is then intersected with `availableEngines()`, and mihomo is the
+fallback, since a solo build carries nothing else. The balancer hands the whole group to one
+`connect()`, links newline-separated.
+
+The engine the user pins is stored without validation: what the binary links is a runtime answer,
+so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
+
+### What the plugin already has, and what it does not do
+
+Already there, and not to be rebuilt: the app listing on Android (`appsListing`, `appsIcon`) and on
+Windows (`listInstalledApps`, `pickExecutable`, `appIcons`), `measurePings`, the inspector and the log
+verbosity, `splitTunnelingType` / `splitTunnelingApps`, the `routing:` and `dns:` parameters of
+`connect()`, and state replay on reattach. Nothing is needed from it for the HWID, which is made
+app-side.
+
+Not done by the plugin, by decision: any geo download, revalidation or trimming (that is
+`lib/data/geo/`); a channel reporting geo tags missing from a file (the app validates tags itself);
+more than one geo pair per connection; a live update of routing (a change applies on reconnect).
+
+### DNS, by engine
+
+- **Resolvers.** `servers` resolve proxied names, `directServers` direct-routed names, and `hosts` are
+  static pins, mainly to bootstrap a DoH resolver by name. `tls://` (DoT) is mihomo's alone; xray
+  drops it. Never drop DoT on the app's side: the plugin takes `plain`, `tls`, `https`, `quic` and
+  `tcp`, and dropping one silently downgrades DNS to plaintext.
+- **awg's ladder.** awg reads the first plain `servers` entry, then the WireGuard config's `DNS=`,
+  then the scalar `dnsAddress`, 1.1.1.1.
+- **`domainStrategy` is the user's**, default AsIs, xray's alone. Under fake-ip, `ipifnonmatch` and
+  `ipondemand` resolve the xray router's domains out of the direct outbound in the clear — a DNS
+  leak, and effectively always, because the assembler sets `localNetworksDirect`, so a direct
+  outbound always exists. The cost of AsIs is that xray matches a `geoip:` rule only against an
+  address, so a profile whose direct list is `["geoip:ru"]` never matches a request that arrives as a
+  name — which is why a provider asks for another strategy, and why it gets one only behind the user's
+  consent (`docs/map/data.md`, *What a provider may set*). The stored value is the xray router's own
+  name, and AsIs is stored as unset. `auto` may resolve to xray, so it offers xray's list; mihomo and awg offer none, which locks
+  the control.
+- **fake-ip is the user's toggle, on by default.** Off, the Routing Inspector shows addresses rather
+  than names, since fake-ip is what recovers the name. mihomo is already AsIs-equivalent
+  (`no-resolve` on every IP rule), so this bites xray alone.
+
+### `app` rules and `process` rules take different paths
+
+They are not synonyms, and this is the commonest place to get it wrong.
+
+- **`app` on Android is native split tunnelling**, not the routing engine: the rule becomes
+  `splitTunnelingApps` plus `splitTunnelingType`, applied by `VpnService.Builder`, so it works on all
+  three engines, awg included. The list type follows the routing mode:
+
+  | Routing mode | VpnService | Rules that carry meaning |
+  |---|---|---|
+  | `proxy-all` (default) | blacklist, `addDisallowedApplication` | `app → direct` |
+  | `direct-all` | whitelist, `addAllowedApplication` | `app → proxy` |
+
+  The opposite rule in each mode is a no-op by definition, so a mixed list expresses correctly.
+  `reject` is never offered for `app`: VpnService cannot express it, so the design's Block card has
+  no apps.
+- **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a
+  `process:<exe>` routing rule, where `reject` is available.
+- **`process`** is the desktop's raw exe name. It is not offered on Android, where `app` covers it.
+
+`RoutingRulesService` (`lib/data/vpn/routing_rules_service.dart`) owns this split: it decides where
+each rule goes and reports, per rule, whether the current engine and platform honour it
+(`ruleSupport`); the offer set per platform is `offerableRuleKinds`. A rule the engine ignores — any
+tier rule on an awg server, a `process:` rule on Android — keeps its traffic in the tunnel: it
+over-tunnels rather than leaks, and the design shows the limit on the affected row. A screen shows
+what it is told and never decides support, or branches on engine or platform, itself.
+
+### Routing reaches the engine only on connect
+
+The FFI surface is start and stop plus the env, inspector and verbosity setters, with no update
+path, so routing — split tunnelling included — reaches the engine only as `connect()` options. Every
+routing change applies on the next connection, and the UI says so (`docs/map/copy.md`, *Terms*)
+rather than implying it took effect.
+
+### Tiers and matchers
+
+- `VpnRouting` carries an ordered list of `VpnRoutingTier`, each with `block`, `direct` and `proxy`.
+  An entry is typed by its prefix — `geoip:` `geosite:` `domain:` `full:` `keyword:` `regexp:`
+  `process:` — or is a bare IP or CIDR, or a bare host, read as a domain suffix. `domain:` and
+  `full:` match on label boundaries with the dots round the zone stripped, so `domain:.ru` is
+  `domain:ru`; `keyword:` is a substring and keeps its dots.
+- Priority is kill-switches, then the tiers in list order (`block`, `direct`, `proxy` within each),
+  then local networks, then the mode's catch-all, first match winning across the whole sequence. A
+  rule set that must win goes in an earlier tier; do not reason about outcomes.
+- **`process:` ignores tiers.** Where the desktop tun2socks dialer owns the per-process split — xray on
+  a desktop, mihomo on Windows — it takes one flat map, so a process name resolves by `block >
+  direct > proxy` whatever tier it sat in. Never promise a caller's precedence for `process:`.
+- **`disableIPv6` and `disableUDP` sit above every tier**, and no tier overrides them.
+- Geo tags are validated per matcher: `geosite:` takes `@` (`geosite:cn@ads`) and `!` inside a segment
+  (`geosite:geolocation-!cn`) but not a leading `!`; `geoip:` takes a leading `!` (`geoip:!ru`) but not
+  `@`. A code that fails is dropped silently, and its rule with it.
+
+### Both rule sets always reach the engine
+
+One provider group is in at a time — the group of the provider whose server is connected; provider
+groups never combine with each other. The user's rules and that group are both assembled on every
+connect. The setting the design
+calls «When rules disagree: Mine / Provider's» (`overrideProviderRules` in the settings) only chooses
+which tier is read first. A provider group never silences the user's rules: a user's `reject` holds
+under any subscription.
+
+Which groups are in is decided once, by `includedRuleGroups`; the assembler and the geo build both
+call it, so routing and geo cannot disagree about a group. Geo addresses belong to each rule group,
+the user's and each provider's. Where two included groups name a file for the same half, the user's
+wins, and a provider's tags missing from the user's file drop silently — the core takes one
+`geoip.dat` and one `geosite.dat`. With «Provider's» chosen, which file wins is the person's open
+choice (B-0053).
+
+### A single tier is comma-joined
+
+The pinned plugin's `VpnRouting.toOpts()` writes a single included tier's lists as
+`bucket.join(',')` and the core splits them on commas, so a matcher holding a comma — a `regexp:` with
+a `{m,n}` quantifier — becomes two broken ones, and a block it carried silently matches nothing. The
+multi-tier path JSON-encodes its lists and is safe; the single tier is the default shape (the
+user's rules alone, or a provider's alone). Until the plugin JSON-encodes that path too,
+`isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses `,`, `\n` and `\r` in a `regexp`,
+which also refuses a legitimate quantifier.
+
+### The geo databases are ours, not the core's
+
+The plugin has no downloader and bundles nothing. `connect(geoAssetsDir:)` takes an absolute path to
+a folder holding `geoip.dat` and `geosite.dat`; a relative one is refused before dispatch. Fetching,
+revalidating, rotating, deduplicating and slicing to the tags a session references are this
+domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly when missed:
+
+- **Android has no fallback** for an empty `geoAssetsDir`, so geo rules there need the path. A
+  desktop engine looks beside the core binary.
+- **The folder must already exist.** The Windows service refuses to create a path a caller hands it,
+  since that would give its unauthenticated command pipe a filesystem primitive. Create it on the
+  app's side before connecting.
+- **A new folder per version.** mihomo memoises geo matchers per folder and clears them only when the
+  path changes, so files rewritten in place keep serving the old data until the process restarts.
+  `GeoPipeline` builds a content-versioned folder before connect; `pruneStale` deletes old ones.
+- **mihomo refuses a file with no `cn` entry**: it validates by loading that list. A slice xray takes
+  can fail there. An entry named `cn` with no records is enough (6 bytes); keep the real one when a
+  rule references it, and never put an empty `cn` ahead of a real one, since the loader takes the
+  first match.
+- **On Windows the service reads the folder as LocalSystem.** Keep the files under
+  `getApplicationCacheDirectory()`, which is LocalAppData and stays on the machine.
+  `getApplicationSupportDirectory()` is RoamingAppData and can be redirected to a share the service
+  cannot reach. A machine-wide folder every user can write is not the fix: the service builds routes
+  from these files, so any local account could steer another user's traffic.
+- **A tag means something only against the file it is read from.** Sources do not share a vocabulary:
+  one popular `geoip.dat` has no `RU` tag and calls the same 25,166 CIDRs `WHITELIST`; `category-tr`
+  exists in neither v2fly's `dlc.dat` nor Loyalsoldier's `geosite.dat`; `ru` is no geosite tag
+  anywhere, where `category-ru` is. So a provider's tags are resolved against the source that provider
+  named, never a global file. A tag the file lacks is the provider's mistake: the app validates a rule
+  against that source's tag inventory, draws the rule invalid, and the engine ignores the tag.
+- **Tags are never expanded into explicit rules app-side.** The plugin passes each list as one
+  comma-joined option string, and expanded, the whole v2fly geoip is 22.39 MB on every connect, with
+  the engine's own matcher thrown away.
+- **A download is bounded and revalidated**: 40 MB at most, refused loudly above it; revalidated by
+  `.sha256`, then `ETag` or `Last-Modified`; deduplicated by address and content; stored
+  content-addressed under the cache folder. Inventory and slicing run in `Isolate.run`. A malformed
+  `.dat` clears the tags it had recorded, so validation cannot show them as present.
+- **A failure names its source, never its address**: `GeoPipelineFailure` carries the source id, since
+  a provider's geo address may carry a token.
+
+### Its tests
+
+Routing assembly and split-tunnel derivation decide what leaves the device outside the tunnel, so
+neither is done untested: assert where each rule lands per platform, the list type for both routing
+modes including a mixed list, an unsupported rule reported as unsupported, and the tier order above.
+
+## Map
+
+Areas: `docs/map/areas/vpn.yaml`.
+
+### Where it is
+
+- `lib/data/vpn/vpn_service.dart` — `VpnService`: `initialize`, `connect`, `disconnect`,
+  `availableEngines`, `measurePings`, `coreVersions`; the one class that holds `GlitchVpnCore`.
+- `lib/data/vpn/routing_rules_service.dart` — `RoutingRulesService.assemble`, `includedRuleGroups`,
+  `ruleSupport`, the offer set per platform (`offerableRuleKinds`).
+- `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.
+- `lib/data/vpn/installed_apps_source.dart` — `listInstalledApps()` for the app and process pickers.
+- `lib/data/geo/` — `geo_transport` (fetch, revalidation, the cap), `geo_fetcher`, `geo_blob_store`,
+  `geo_dat` (the `.dat` inventory, the slice, the `cn` entry), `geo_pipeline` (`buildAssets`,
+  `pruneStale`), `geo_rule_validation`, `geo_defaults`.
+- The plugin: `pubspec.yaml`'s `glitch_vpn_core` ref; its source in the pub cache.
+
+### Talks to
+
+- data — the rule groups, preferences and geo sources it assembles from (`lib/data/repositories/`);
+  `ActiveConnection` (`docs/map/data.md`).
+- app-ui — `home_notifier.dart` builds geo and calls `VpnService.connect`; the settings read
+  `ruleSupport` and `availableEngines` (`docs/map/README.md`, *Routing reaches the engine*).
+- platform — the Android `VpnService` and the Windows service, both inside the plugin.
+
+### Tests
+
+- `test/data/vpn/` — `vpn_service_test`, `routing_rules_service_test`, `engine_support_test`,
+  `installed_apps_source_test`.
+- `test/data/geo/` — one file per `lib/data/geo` source.
+- `test/support/fake_vpn_service.dart`, `routing_fixtures.dart`, `geo_dat_fixtures.dart`.
+
+```sh
+flutter test test/data/vpn
+flutter test test/data/geo
+```

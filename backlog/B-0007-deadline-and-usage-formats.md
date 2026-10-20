@@ -1,0 +1,40 @@
+# B-0007: Land the deadline, usage and ping formatting as pure, tested logic
+
+Domain: app-ui
+Kind: debt
+Weight: gets in the way
+Found: 2026-10-20, the uncommitted work's analysis (W6)
+Related: B-0012
+
+## What happens
+
+The uncommitted work holds presentation logic with no clock and no words, well tested:
+
+- `lib/core/format/deadline.dart` (with `test/core/format/deadline_test.dart`): a subscription's refill
+  and expiry resolved to a form and a tone — `12.08` this year, `08.2026` beyond, `HH:MM` today, the
+  full `12.08.2026 22:30` on a desktop; on the phone, an expiry within a week replaces the refill; a
+  refill within days is counted; tones calm, warning (a week to four days) and danger (under four days);
+  days counted between UTC midnights of local days, so a daylight-saving change cannot shift them.
+- `lib/core/format/subscription_usage.dart`: spent at 100 % or more, near at 70 %, calm otherwise.
+- `formatBytes` drops a trailing `.0`.
+- `pingGradeColor`: the worst grade and an unmeasured server draw `danger`.
+- `protocolAccent`: one palette for the protocol, as a function.
+- `lib/core/ui/json_highlight.dart`: a JSON tokenizer and a highlighting `TextEditingController`, for
+  the custom hosts field.
+
+## What should happen
+
+Land it, after checking each threshold and form against the pages: the K10 provider-meta rule (expiry
+`danger` under four days and `accent-yellow` under seven, traffic 70–100 % `accent-yellow`), the ping
+grades in the `glitch-design-system` skill (green to 150, yellow to 500, `danger` above) against
+`PingGrade.forLatency`, and K10's "one most urgent fact" rather than a refill and an expiry together.
+`json_highlight.dart` lands with the custom hosts validation or on its own in `lib/core/ui/`.
+
+Two answers the old Figma file left open, to settle against the pages before landing: whether the
+compact date forms are the phone's alone (the old description said so, and its desktop sample drew the
+full date), and whether a refill a day away has a positive tone — the old provider row drew «refill
+in 1 day» in `accent-green`, and `DeadlineTone` has only calm, warning and danger.
+
+## Notes
+
+The day-count rule is in `docs/map/app-ui.md`, *Dates and deadlines*.

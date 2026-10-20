@@ -1,0 +1,92 @@
+<!-- ABOUT: The platform domain: what the app has of its machine — the Android manifest and activity, the Windows
+runner and window, elevation, the pickers, and the behaviour still to be ported from history. Its rules and traps,
+then its map. -->
+
+# platform
+
+The platforms the app runs on, and that no shared layer assumes one: the opening of CLAUDE.md.
+Platform branching sits behind `lib/data/vpn/` or a callback a widget is handed
+(`docs/map/README.md`, *A capability, not an OS*). The VPN's own platform glue — `VpnService` and
+the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/map/vpn.md`).
+
+## Rules and traps
+
+### Android
+
+- **Backup is off**: `allowBackup="false"` plus `res/xml/data_extraction_rules.xml`. The database key
+  is wrapped by the AndroidKeyStore and cannot travel, so a restored database is one nothing can
+  decrypt, and the app would silently make a new key and orphan it.
+- **`QUERY_ALL_PACKAGES` stays.** The manifest declares it, with `tools:ignore`, for the app picker.
+  A review flagged it as a permission Play polices, where the plugin's narrower `<queries>` for
+  MAIN/LAUNCHER would do; it stays because the listing already carries it and was accepted with it,
+  and the list it reads never leaves the device. Accepted; do not reopen it.
+- The manifest registers `glitchvpn://` as BROWSABLE, so any app can launch the scheme. Nothing in
+  Dart consumes it yet; the listener that does must confirm before acting (`docs/map/data.md`, *Where
+  a server comes from*, and the backlog).
+- An exported component, the disconnect action and the headless entry point are never triggerable
+  by another app, and the foreground notification never shows a config.
+
+### Windows
+
+- **`ensureAdmin()` returning false is not an error**: UAC launched an elevated process and this one
+  is about to exit. Code that carries on unelevated is the bug.
+- The installer installs the `GlitchVpnCore` service, which runs as LocalSystem and takes commands on
+  a pipe without authenticating them; what that means for the geo folder is in `docs/map/vpn.md`.
+- The window can be resized, with its shell's frame as both its default size and its minimum. What a
+  free resize between and beyond the two desktop frames does is undecided: ask before wiring any
+  resize behaviour (B-0033).
+- `window_manager` drives one window for the whole process, so two resizes in flight can land out of
+  order and leave the window below its new minimum: chain them.
+- A window without the system title bar moves only where the app gives it a drag area. Goldens cannot
+  see that; a live run can.
+- What closing the window does — quit, or go to the tray — is ported from history before a
+  frameless window's own close ships.
+
+### Pickers and plugins
+
+- A widget takes a platform action as a callback and never imports a plugin; the root wires the
+  plugin in.
+- A `process:` rule carries the exe's basename alone, because the dialer matches names, not paths.
+  `listInstalledApps()` reads what the registry knows and misses portable binaries, which is why the
+  process picker offers a browse for the file.
+- A config file read through the system dialog is capped at 2 MB (a Clash file of a thousand proxies is
+  under 400 KB). Android matches a type group by MIME type, not by extension, so give both. A file that
+  cannot be read, or is not UTF-8, is no file — not a parse failure.
+
+### Ported from history
+
+The proprietary app is deleted, and `lib/` was written new. Git history is the only reference for
+behaviour the design does not show — permission flows, battery optimisation, UAC, the tray, autostart,
+the glitch SVG animator — and nothing else about it is worth reading. Port each deliberately, rewired
+to tokens and Riverpod; never restore a file whole. Tray, autostart and battery optimisation are not
+built yet.
+
+### Live runs
+
+Which changes are walked live: CLAUDE.md, *Finishing the work*; that this kind of machine builds and
+runs the Windows app: CLAUDE.md, *Environment*. The flows are in `docs/qa/agent-flows.md`; running the
+app is the `windows-host` and `android-device` skills.
+
+## Map
+
+Areas: `docs/map/areas/platform.yaml`.
+
+### Where it is
+
+- `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
+  `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
+- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `Runner.rc`;
+  `windows/CMakeLists.txt`.
+- `lib/app/desktop_window.dart` — the window's frames, minimums and controls.
+- `ios/` — the future target, kept building; `web/` — committed.
+
+### Talks to
+
+- vpn — the plugin carries `VpnService` and the Windows service.
+- release — the installer registers `glitchvpn://` and installs the service; the manifest's
+  `applicationId` `app.glitch.vpn` is the store's.
+- app-ui — the window's frames come from the shell mode.
+
+### Tests
+
+The manifest and the runner have no unit tests; they are walked live (`docs/qa/agent-flows.md`).

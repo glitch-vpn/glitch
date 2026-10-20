@@ -32,7 +32,7 @@ RoutingPlatform defaultRoutingPlatform() =>
 /// The rule kinds a routing group offers for editing on [platform]. `app` is
 /// Android's split-tunnel handle and appears there only; `process` is the
 /// desktop exe matcher and is withheld on Android, where `app` already covers
-/// it (`CLAUDE.md` §5). Every other kind is offered everywhere. This is the
+/// it (`docs/map/vpn.md`). Every other kind is offered everywhere. This is the
 /// offer set, not the support set: whether an offered rule then takes effect on
 /// the active engine is [RuleSupport], resolved at assembly.
 List<RuleKind> offerableRuleKinds(RoutingPlatform platform) => [

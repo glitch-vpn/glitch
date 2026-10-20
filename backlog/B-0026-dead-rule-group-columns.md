@@ -1,0 +1,18 @@
+# B-0026: Two rule-group columns nobody writes, and one the contract needs
+
+Domain: data
+Kind: decision
+Weight: cosmetic
+Found: 2026-08-17, backlog "dead columns"
+Related: B-0003, B-0025
+
+## What happens
+
+`RuleGroups.dnsHosts` has no writer and no reader, and a provider cannot set hosts at all.
+`RuleGroups.name` is read by nothing either — but the contract says a profile's `name` is the group
+name the user sees (B-0025, 38g).
+
+## What should happen
+
+Drop `dnsHosts` with a migration and its test — in B-0003's bump, or as v10. Decide 38g first for
+`name`: dropping it commits to the opposite of the contract.

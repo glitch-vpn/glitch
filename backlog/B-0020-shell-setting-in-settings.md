@@ -1,0 +1,20 @@
+# B-0020: The shell's depth is a setting in Settings, «Standard / Advanced»
+
+Domain: app-ui, copy
+Kind: debt
+Weight: gets in the way
+Found: 2026-10-19, the design review (`design/cross-platform/kit-shell.jsx`)
+Related: B-0009
+
+## What happens
+
+The Figma redesign put a `mode-toggler` in the desktop top bar, labelled SIMPLE / PRO, and the
+uncommitted work built it there. The pages move it out of the top bar into Settings as «Обычный /
+Продвинутый», in English «Standard / Advanced». On the phone the same setting changes only how deep
+Routing and DNS go.
+
+## What should happen
+
+A Settings row on every platform, with the copy approved through the `copywriter`: on a desktop it
+switches the shell and the window's frame; on the phone it switches Routing and DNS between their two
+depths. The top bar has no mode control.

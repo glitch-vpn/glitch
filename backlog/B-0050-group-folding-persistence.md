@@ -1,0 +1,16 @@
+# B-0050: Whether a folded group in the advanced servers table stays folded after a restart
+
+Domain: app-ui, data
+Kind: decision
+Weight: cosmetic
+Found: 2026-09-04, the person's audit of the built screens (backlog 54)
+
+## What happens
+
+The advanced shell's servers table folds a provider's group under its header. A fold lasts as long as
+the screen; a restart opens every group again.
+
+## What should happen
+
+The person decides whether a fold survives a restart. If it does, it is a stored preference, with its
+migration.

@@ -1,0 +1,261 @@
+<!-- ABOUT: The app-ui domain: lib/app, the features, the shared kit in lib/core/ui, the theme and the icon font,
+with the widget tests and the goldens. Its rules and traps, then its map. -->
+
+# app-ui
+
+The design every screen is held against: `docs/map/design.md` and the `glitch-design-system` skill.
+Load the skill before building or reviewing any screen; it holds the geometry, the type scale, the
+components and the containers, and this file does not repeat them.
+
+## Rules and traps
+
+### Where code lives
+
+- A feature folder holds `application/` (Riverpod notifiers and their state) and `presentation/`
+  (screens and widgets), and `data/` for a repository only that feature uses; a repository two features
+  use lives in `lib/data/repositories/`. `application/` never imports `presentation/`.
+- A widget used by more than one feature lives in `lib/core/ui/`. A feature never imports another
+  feature: shared code moves down into `lib/core/` or `lib/data/`.
+- Providers are generated — `@riverpod`, never written by hand. Dependencies arrive through
+  `ref.watch`: no global singletons, no `get_it`.
+- One immutable state class per notifier, with a named case for everything the screen draws. "Not
+  loaded yet" and "loaded and empty" are different states: the design draws them differently.
+- Subscriptions to core streams live in notifiers and are cancelled in `ref.onDispose`; the core is
+  reached through `VpnService` alone (`docs/map/vpn.md`, *The plugin is the only way in*). Nothing
+  platform- or engine-specific sits in `application/`: a notifier asks `lib/data/vpn/` for a
+  capability, never which OS it is on.
+- `ref.read(provider.future)` on an autoDispose provider gives it no listener, so it can be disposed
+  before the future completes. Hold a listener for as long as the future is awaited, and reproduce a
+  failure of this kind before fixing it.
+- Files are `snake_case` after their primary class; providers are `<thing>Provider`, notifiers
+  `<Thing>Notifier`, states `<Thing>State`.
+- The app's version comes from the bundle (`package_info_plus`), read in `main()` and handed to the
+  graph as a root override, never a constant kept by hand.
+
+### The shells
+
+| Shell | Frame | Navigation | Selection and add flows |
+|---|---|---|---|
+| Mobile | 390×844 | the 120 bottom `app-bar` | a sheet |
+| Desktop, simple | 900×730 | the 76 left rail | a drawer |
+| Desktop, advanced | 1180×730 | the 76 left rail | the same drawer, beside inline tables and detail panels |
+
+- The same three destinations everywhere: home, info, settings. The rail is icons with tooltips.
+- **Simple or advanced is the user's setting, never the window's width.** The design moves the
+  control into Settings as «Standard / Advanced». On the phone the same setting changes only how deep
+  Routing and DNS go; the phone has no shell split.
+- Simple keeps a one-line `bottom-status-bar`, and none is drawn without a subscription; advanced
+  replaces it with inline tables and panels. Logs and the Routing Inspector exist in advanced and on
+  the phone only.
+- QR exists on the phone alone: the Add Config input swaps to the scanner. Until a scanner exists, QR
+  and Add open the same panel and the QR control is hidden rather than dead.
+- The design's numbers are logical pixels, taken as drawn. Nothing zooms with the window, and the type
+  never scales with a frame. Two things scale the whole interface: the system's text scale, and the
+  user's «Interface scale» setting (1.0 by default), which every token is multiplied by.
+- Free resize of the desktop window: `docs/map/platform.md`, *Windows*.
+- An app-wide `InheritedWidget` — the shell mode, anything the whole tree reads — sits above
+  `MaterialApp`. A pushed route renders in the Navigator's overlay and does not inherit from `home:`.
+
+### Settings in two depths
+
+- One data model under both depths: ordered rule groups and a catch-all. Standard is a projection of
+  it and never rewrites what it cannot show; it says how many rules are edited in Advanced instead.
+- Standard Routing asks what goes through the VPN — everything except, or only what the user chooses —
+  and each answer keeps its own list, which is the Android blacklist or whitelist. One add field
+  detects what was typed (a site, a network, a country preset, a keyword) beside «App»; the Block card
+  mirrors it with no apps. Provider rules are cards of their own, with «When rules disagree: Mine /
+  Provider's», which is the tier order (`docs/map/vpn.md`, *Both rule sets*). Country presets list the
+  device's region first, then RU CN IR TR BY KZ UZ TM AE SA PK EG VN MM, named neutrally
+  («Services of a country»).
+- Advanced Routing orders groups by dragging, which is the core's tier order; it has a Table and a Text
+  view, an always-open input row that parses prefixes, multi-select with an action bar, and filters
+  for rows in error.
+- Standard DNS is Automatic, Provider's or Custom with presets; custom records exist in Advanced only.
+- Where an engine's limits show, and who decides them: `docs/map/vpn.md`, *`app` rules and `process`
+  rules take different paths*.
+- The engine control dims an engine the binary does not link and makes it inert; `auto` is always
+  offered. While `availableEngines()` is in flight nothing is dimmed: missing then appearing reads
+  worse.
+- The split-tunnelling picker's checked set is the group's rules of that kind. A row whose rule points
+  the other way is moved, not deleted, and draws the conflict state; rule values the listing lacks are
+  folded into the list, or they become invisible and cannot be removed. While a search re-queries,
+  the rows stay rather than blanking to a spinner. The picker is a drawer on the desktop and a sheet
+  on the phone.
+
+### Tokens, never literals
+
+- No hardcoded colour, radius, spacing or font size in a widget. `Color(0xFF…)` outside the token
+  files in `lib/core/theme/` is a review failure. Where tokens come from and how a widget reads them:
+  CLAUDE.md, *One number lives in one place*. A value with no token is a named constant on the widget
+  that owns it (`docs/code-style.md` §2.3–§2.5).
+- Themes are an enum of four — DarkTheme, Light Neutral, Light Rose, Light Cyan — and the picker
+  offers all four. The three light ones are one structure with three palettes. The shell's quick theme
+  control switches between dark and the light palette chosen in Settings, Light Neutral by default.
+- **Brand or accent is the design's call.** `brand-*` is theme-invariant and carries identity;
+  `accent-*` carries legibility. They coincide in DarkTheme, so a value that looks right there proves
+  nothing. Read the binding off the component; where it looks wrong, ask — never substitute. Agents
+  chose `accent-*` three times because brand washes out on light palettes; that is exactly the swap
+  this rule forbids. The connect button's loader binds `brand-*`, the standalone loader `accent-*`.
+- The chromatic aberration is three zero-blur shadows in the brand colours: `BoxShadow` lists on
+  containers, `TextStyle.shadows` on text, never a blur. The design's `lg` glass has no Flutter
+  equivalent: approximate it with `BackdropFilter` and flag it in review. Scrims never blur.
+- No tracking the design does not give. Tektur sets `letterSpacing: 0` explicitly, because an omitted
+  value is not zero: `ThemeData` merges the app's text theme onto Material 3's and `TextStyle.merge`
+  fills every null slot from it. `test/core/theme/tokens_test.dart` holds the type ramp: swapping two
+  weights once moved 22 goldens silently.
+
+### Icons
+
+- No stock icon set: Material Symbols and Fluent fill one em box by wildly different amounts —
+  measured, from 1.12 for `vpn_lock` to 3.69 for `keyboard_arrow_up` — so one size draws visibly
+  different icons. The design sizes every icon by its longest side, which a font can carry; the
+  GlitchIcons font is built from the Material Symbols vectors in `assets/icons_src/`, each cropped to
+  its artwork (the `icons-sync` skill).
+- A widget never names a glyph. `AppIcons` (`lib/core/ui/app_icons.dart`) maps a role to a glyph and
+  is read as `context.tokens.icons.*`. A new meaning gets a new role, never a lookalike glyph.
+- Every icon size goes through `tokens.metrics.icon(design)`: the design's number is the artwork, and
+  the font is sized by its em box. The ratio is `GlitchMetrics.iconEmScale`, measured, and
+  `test/core/ui/icon_ink_test.dart` rasterises every glyph and fails when one stops agreeing.
+
+### Widgets
+
+- **Every `core/ui` widget supplies its own `Material`** ancestor — `Material` for a surface,
+  `MaterialType.transparency` where only the ancestor is needed. One that leans on the caller's
+  `Scaffold` draws its text with a yellow debug underline the moment it sits in a golden, a sheet or a
+  stack. An ink ripple lands on the nearest `Material`'s ink layer: a control on an opaque bar gives
+  itself one, or its ripple draws under the bar.
+- `GlitchSurface` owns hover and press for any control that paints its own fills, and `GlyphSlot`
+  places any icon in a flow (`docs/code-style.md` §1.6, §2.1). Writing either by hand is a review
+  failure: every hand-rolled copy drifted from the others.
+- **Fade to the real ground, never to `Colors.transparent`.** `Color.lerp` towards a translucent
+  colour walks the alpha down while the channels go to black, so on the light palettes the fill
+  flashes grey on the way in and out. Name the ground — `bg`, or the parent's fill.
+- **Design heights are minimums.** A Figma text frame has no leading and a Flutter line box needs
+  about 1.3 em, so a fixed height from the design clips. Box a label to the design's line height so a
+  busy and a calm state keep one height.
+- A row that can sit in a narrow column keeps its trailing content `Expanded`, so grids and two-column
+  layouts do not overflow.
+- **A `Border` in a `BoxDecoration` insets its child**: a 42 minimum lays out at 44, and a border on a
+  table row shifts its columns off the header's. Use a 1 px spread shadow as a ring; keep a
+  transparent stroke in the calm state where a state adds one, so the label does not move.
+  `DecoratedBox` paints an edge without adding height, where `Container` adds it.
+- A knob as tall as a bordered track is stacked over the track; as its child it is held to the content
+  box and turns into an oval.
+- A field paints its own box — `bg`, a hairline, the radius — with the `TextField` inside stripped to
+  `InputBorder.none`. `OutlineInputBorder` reserves room for a label and fights a minimum height, and
+  `InputDecorator` honours `isCollapsed` in layout but not in its intrinsic height, which floors at 48
+  (`isDense` is honoured by both). The vertical padding is the box: without it a field collapses to a
+  hairline in a row that gives it no intrinsic height.
+- A `ConstrainedBox` cannot narrow a tight incoming width; wrap it in `Align` first.
+- A `ClipRRect` over a decoration that carries the border cuts the stroke's outer half at the corners:
+  clip inside the border, or round the decoration itself.
+- Two cards side by side in a `Row` share a height only through `IntrinsicHeight`; a `Row` in a
+  `Column` does not give them one.
+- `buildTextSpan` is the only hook for colouring a `TextField`'s text, and rebuilding the span drops
+  the IME's composing underline mid-word: keep the base span while composing.
+- Controls inside a field that commits on focus loss — a rename's ✓ and ✕ — take
+  `canRequestFocus: false`, or the commit runs before the cancel tap.
+- Material's tooltip enforces a minimum height (24 on a desktop, 32 on Android) that stretches a
+  custom box: set `constraints: BoxConstraints()`. It places a tooltip above or below its target,
+  which for a rail item lands on the rail or the top bar; place it beside the item.
+- A widget that consumes the status inset still leaves it in the `MediaQuery` its siblings read: tell
+  them. The top bar paints behind the inset rather than sitting in a `SafeArea`, which would leave the
+  Scaffold's ground showing.
+- `OverlayEntry` fights `Dismissible`.
+- **Every paste field** sets `enableIMEPersonalizedLearning: false`, `autocorrect: false` and
+  `enableSuggestions: false`: it receives UUIDs and WireGuard private keys.
+- A screen handles every state the design draws and every one it implies: empty, loading and
+  refreshing, an error that says what to do, the four connection states (disconnected, connecting,
+  connected, error), and a rule the engine cannot honour looking unsupported.
+- A number fitted rather than measured says so where it is declared, so the next design pass knows to
+  measure it. Where a line cannot hold its parts at the narrowest frame, which part gives way is the
+  design's call: ask.
+- Behaviour the design does not draw: `docs/map/platform.md`, *Ported from history*.
+
+### Home and connect
+
+- `home_notifier.dart` loads the preferences and rule groups, builds the geo folder through
+  `GeoPipeline.buildAssets` and calls `VpnService.connect` (`docs/map/README.md`, *Routing reaches the
+  engine*). A geo build that fails still connects, with an empty folder, and warns: the warning is a
+  structured `GeoPipelineFailure` on a signal of its own that the screen listens to, because
+  `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`.
+- The line under the connect button is the live node's name; no location is shown while
+  disconnected, and the line keeps its height.
+- Providers in the picker are sorted by last use, servers by ping.
+- A failed first fetch of a new subscription lands on the added step, with an empty group and a toast:
+  the design draws no error step, and this is a call made where it is silent, waiting on the person
+  (B-0049).
+
+### Dates and deadlines
+
+- A widget never reads the clock; the caller passes the moment or a flag, so goldens do not expire
+  (`docs/code-style.md` §3.4).
+- Days between two moments are counted between the UTC midnights of their local calendar days. A
+  local difference across a daylight-saving change is 23 or 25 hours and truncates to the wrong day.
+
+### Connection info, logs and the inspector
+
+The Routing Inspector holds the core's inspector only while it is open (`docs/map/vpn.md`, *Reattach,
+and what the core owns*). Its detail panel says when the matched rule is not supported by the current
+engine. Logs can be shared and the inspector shows visited hosts — both send user data off the device,
+so they redact by construction, before the string is built.
+
+### Its tests
+
+UI work ships with goldens: the `goldens` skill. Widget tests pump through `test/support/pump_screen.dart`
+(`pumpScreen`) and the home screen through `test/support/home_harness.dart`.
+
+- A drift query stream outlives the widget tree and trips the pending-timer check: hand the widget a
+  plain stream even where a real database backs the test. Open one database per file, or drift warns
+  that it was created several times.
+- A broadcast stream drops events added before anyone listens.
+- A test that exists because a golden cannot see the property says so in a comment
+  (`docs/code-style.md` §5.5).
+
+```sh
+flutter test test/core/ui/glitch_surface_test.dart
+flutter test test/features/settings
+flutter test test/golden/settings_golden_test.dart
+```
+
+## Map
+
+Areas: `docs/map/areas/app-ui.yaml`.
+
+### Where it is
+
+- `lib/main.dart` — the root: database, overrides, `runApp`. `lib/app/glitch_app.dart` — `MaterialApp`,
+  theme and locale.
+- `lib/app/home_shell.dart`, `lib/app/shell/` — the shell: `glitch_shell`, `glitch_top_bar`,
+  `side_rail`, `bottom_bar`, `shell_controller`, `shell_destination`, `connect_action_button`.
+  `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
+- `lib/features/home/` — the main screen, the server picker and the add-config flow;
+  `application/home_notifier.dart` holds the connect wiring.
+- `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls.
+- `lib/core/ui/` — the kit: `glitch_surface`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
+  `glitch_checkbox`, `glitch_select`, `glitch_expandable_card`, `glitch_toast`, `connect_button`,
+  `connection_info_panel`, the badges, the glitch animator (`glitch/`), `app_icons.dart`.
+- `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,
+  `glitch_metrics.dart`, `glitch_tokens.dart`, `glitch_theme.dart` (`context.tokens`),
+  `theme_variant.dart`, `glitch_icons.g.dart` (generated).
+- `lib/core/layout/`, `lib/core/format/`, `lib/core/utils/{open_url,timestamp_format}.dart`,
+  `lib/core/result.dart`.
+- `lib/gallery_main.dart`, `lib/gallery/` — the component gallery, a second entry point.
+- `assets/icons_src/` (the icon vectors), `assets/fonts/`, `assets/images/`.
+
+### Talks to
+
+- vpn — through `VpnService` and `RoutingRulesService` only, from notifiers.
+- data — `lib/data/data_providers.dart`.
+- copy — `t.<section>.<key>` from `lib/i18n/translations.g.dart`; failures through
+  `lib/core/l10n/failure_text.dart`.
+- platform — window sizing (`lib/app/desktop_window.dart`), the pickers, as callbacks.
+- design — the frames and the skill.
+
+### Tests
+
+- `test/app/`, `test/core/` (but `l10n`), `test/features/` — widget and notifier tests, one subject a
+  file.
+- `test/golden/` — the golden suites, images in `test/golden/goldens/`; a failed run writes
+  `test/golden/failures/`, gitignored.
+- `test/support/pump_screen.dart` (`pumpScreen`, the golden matrix), `home_harness.dart`, `console.dart`.

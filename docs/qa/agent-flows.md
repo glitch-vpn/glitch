@@ -1,0 +1,227 @@
+<!-- ABOUT: What an agent checks of Glitch VPN through the product itself, alone on a developer's machine, after a
+task merges. Each flow names its domains and needs, a setup, and sections that each show one part of the product. -->
+
+# Agent flows
+
+A task's card names on its `Flows:` line the sections of these flows that show its change, as
+`AF-NN/<section>`, from the areas the change touches (`docs/map/areas/README.md`); a flow named
+without a section is walked whole. After the merge the `qa` agent walks each flow named, on the merged
+commit: its Setup, then the named sections and no others, and reports each section as passed, failed
+or not run. The whole suite has run once before it (the `task` skill), so a flow goes through the
+product rather than repeating the suite. Every step here an agent can take alone; what needs a person
+is in `user-checklists.md`.
+
+No flow here has been walked yet. A step that turns out wrong on the first walk is corrected here in
+the same change as the report.
+
+| Id | Flow | Sections | Domains | Time |
+|---|---|---|---|---|
+| AF-01 | The Windows app, from this commit | launch, shells, window, connect, disconnect, reattach, inspector | app-ui, platform, vpn, data | 20 min |
+| AF-02 | The Android app on the phone or the emulator | install, consent, connect, split-tunnel, disconnect, reattach | app-ui, platform, vpn | 20 min |
+| AF-03 | The geo databases on a live connect | slice, accepted, new-folder | vpn, app-ui | 10 min |
+| AF-04 | Every string is in all six locales | parity | copy | 2 min |
+
+Times are for the whole flow on a machine whose builds are warm; a cold build adds what the flow says.
+
+## How a flow is laid out
+
+Each flow opens with its **Domains**, what it **Needs** and its **Time**. Its **Setup** is what every
+section needs: a build, a running app. It is walked once, first; where its **Ready when** fails, the
+flow fails before any section. **Afterwards** stops and puts back what the flow started, whichever
+sections ran.
+
+Each section, `AF-NN/<section>`, shows one part of the product on its own, with its own steps and its
+own **Passed when**. Sections are walked in the order written, each from what Setup left. Read the
+named ones before walking Setup: one that needs another's work says so.
+
+## Before any flow
+
+- Load `environment-detect`, then the skills the flow's **Needs** names. A flow or a section this
+  machine cannot run is reported as not run, with what is missing.
+- Build from the merged commit, and check the build holds it: the binary's time is later than the
+  commit's, and `dart run build_runner build --delete-conflicting-outputs` and `dart run slang` leave
+  the tree unchanged.
+- A connection a flow makes goes through a server the person has added for testing; a flow never
+  adds a real subscription of its own, and never prints a config link, a key or a subscription address
+  into its report.
+- Leave the machine as found: disconnect what the flow connected, stop what it started, by its id, and
+  touch nothing it did not start — the installed Glitch VPN and its service included.
+
+## AF-01 The Windows app, from this commit
+
+- **Domains:** app-ui, platform, vpn, data
+- **Needs:** Windows with the Flutter desktop toolchain; `windows-host`; a server added for testing.
+- **Shell:** PowerShell.
+- **Time:** 20 min cold, 8 warm.
+
+**Setup**
+
+1. Note what already runs and leave it alone: `Get-Process glitch -ErrorAction SilentlyContinue`,
+   `Get-Service GlitchVpnCore -ErrorAction SilentlyContinue`. Whether a debug build drives the installed
+   service or a core of its own is settled on the first walk and written here.
+2. `flutter build windows --debug`; compare the time of `build\windows\x64\runner\Debug\glitch.exe`
+   with the merged commit's.
+3. Start `build\windows\x64\runner\Debug\glitch.exe` from a console and keep its output.
+
+**Ready when** the window appears and the console holds no exception.
+
+A section that screenshots a screen holds when no screenshot has an overflow stripe and the console
+holds no `RenderFlex overflowed` and no exception.
+
+**Afterwards:** disconnect if connected; stop the `glitch` process this flow started, by its id.
+
+### AF-01/launch — The window opens at its shell's frame
+
+1. Screenshot the window; read its client size (`windows-host`, *Running the app*).
+
+**Passed when** the client area is the simple frame, 900×730, or the advanced, 1180×730, matching the
+stored setting, and the screenshot holds as Setup says.
+
+### AF-01/shells — Simple and advanced
+
+1. Switch the shell in Settings; screenshot home, info and settings in each.
+
+**Passed when** the window takes the other frame, the rail stays 76 wide, and every screenshot holds.
+
+### AF-01/window — Move, minimise and close
+
+1. Drag the window by its top bar; minimise it; restore it; close it.
+
+**Passed when** the window moves, minimises and restores, and closing does what the platform map says
+closing does (`docs/map/platform.md`, *Windows*).
+
+### AF-01/connect — Connect
+
+1. Pick the test server; press connect.
+
+**Passed when** the status reaches connected, the external IP line shows an address, and the console
+holds no error.
+
+### AF-01/disconnect — Disconnect
+
+1. Press the connect button again.
+
+**Passed when** the status returns to disconnected and the line under the button is empty but keeps
+its height.
+
+### AF-01/reattach — A relaunch over a live tunnel
+
+Needs `AF-01/connect` first.
+
+1. While connected, stop the app's process by its id; start it again.
+
+**Passed when** the restarted app reads connected, with the same server and external IP, without a
+new connect.
+
+### AF-01/inspector — The Routing Inspector turns off on leaving
+
+Advanced shell only.
+
+1. Open the Routing Inspector while connected; leave it.
+
+**Passed when** connections appear while it is open, and the console shows the inspector turned off
+on leaving.
+
+## AF-02 The Android app on the phone or the emulator
+
+- **Domains:** app-ui, platform, vpn
+- **Needs:** a phone on `adb` or an emulator; `android-device`; a server added for testing.
+- **Time:** 20 min cold, 8 warm.
+
+**Setup**
+
+1. `adb devices -l`; with more than one device, every command names `-s <serial>`.
+2. `flutter build apk --debug`, then `adb install -r build\app\outputs\flutter-apk\app-debug.apk`.
+3. Start the app; keep `adb logcat` for its process running into a file.
+
+**Ready when** the app's main screen is drawn.
+
+**Afterwards:** disconnect; stop the logcat; leave the app installed.
+
+### AF-02/install — It installs over the last build
+
+1. The install in Setup.
+
+**Passed when** `adb install -r` answered `Success` and the app opened with the configs it had.
+
+### AF-02/consent — The system's VPN consent
+
+1. On a fresh install, press connect; accept the system dialog.
+
+**Passed when** the dialog appears once, and connecting continues after it.
+
+### AF-02/connect — Connect
+
+1. Pick the test server; press connect.
+
+**Passed when** the status reaches connected, the key icon shows in the status bar, and logcat holds
+no exception from the app.
+
+### AF-02/split-tunnel — An app outside the tunnel
+
+1. In Routing, mark one installed app to bypass the VPN; reconnect.
+
+**Passed when** the screen says the change applies on the next connection, and after the reconnect
+`adb shell dumpsys connectivity` lists the app outside the VPN's network.
+
+### AF-02/disconnect — Disconnect
+
+1. Press the connect button again.
+
+**Passed when** the status returns to disconnected and the key icon goes.
+
+### AF-02/reattach — Back over a live tunnel
+
+Needs `AF-02/connect` first.
+
+1. While connected, leave the app with Back until its activity finishes
+   (`adb shell input keyevent KEYCODE_BACK`), then open it again from the launcher. A force-stop
+   ends the tunnel too and is not this check.
+
+**Passed when** the app reads connected, with the same server, without a new connect.
+
+## AF-03 The geo databases on a live connect
+
+- **Domains:** vpn, app-ui
+- **Needs:** Windows (AF-01's build); network access to the default geo addresses.
+- **Time:** 10 min.
+
+**Setup**
+
+1. AF-01's Setup.
+2. Add a rule naming a `geosite:` tag to the user's group.
+
+**Ready when** the geo card shows both files downloaded.
+
+### AF-03/slice — The files are sliced to the tags in use
+
+1. Connect with the mihomo engine pinned.
+
+**Passed when** a new folder appears under the app's cache directory holding `geoip.dat` and
+`geosite.dat`, each far smaller than its download.
+
+### AF-03/accepted — mihomo takes the slices
+
+1. The connect above.
+
+**Passed when** the status reaches connected and no geo warning toast appears.
+
+### AF-03/new-folder — A changed rule writes a new folder
+
+1. Disconnect; add a second `geosite:` tag; connect again.
+
+**Passed when** the connect uses a new folder, and the old one is gone after the next connect.
+
+## AF-04 Every string is in all six locales
+
+- **Domains:** copy
+- **Needs:** nothing beyond the checkout.
+- **Time:** 2 min.
+
+**Setup:** none.
+
+### AF-04/parity — Every key in every locale
+
+1. `dart run slang`, then `flutter test test/i18n/translation_parity_test.dart`.
+
+**Passed when** slang leaves the tree unchanged and the test passes.

@@ -1,0 +1,95 @@
+<!-- ABOUT: What only a person can check of Glitch VPN: real networks, real providers, administrators, the store
+and taste. Each item names the domains that call for it, the steps a person follows and what to look for. -->
+
+# User checklists
+
+A task's card names the checklists it touches on its `Flows:` line. After the merge the coordinator
+hands the person every item here whose domains intersect the card's, as a short list to tick, in their
+language; the `qa` agent lists them and runs none. An item is here because a step of it needs a
+person: an administrator, a UAC prompt, another network, a real provider's subscription, the store,
+or an eye for how it reads.
+
+No item here has been walked yet.
+
+| Id | Checklist | Domains |
+|---|---|---|
+| UC-01 | The English and the Russian read right, and every locale fits | copy, app-ui |
+| UC-02 | A finger on the phone | app-ui, platform |
+| UC-03 | Elevation on a machine without the service | platform, vpn |
+| UC-04 | Install, update and remove on Windows | release, platform |
+| UC-05 | The tray, the close button and autostart | platform, app-ui |
+| UC-06 | A real provider's subscription | data, vpn, app-ui |
+| UC-07 | Nothing leaves outside the tunnel | vpn, data |
+| UC-08 | Cut a release on GitHub | release |
+
+## Words and the screen
+
+### UC-01 The English and the Russian read right, and every locale fits
+
+- **Run after changes in:** copy, app-ui
+- **Steps:** Settings → each language in turn. Walk the screens and sheets the task touched in the
+  phone, the simple and the advanced shell.
+- **Look for:** a label cut, wrapped mid-word or set smaller than its neighbours; English where the
+  locale has a settled word; one thing called two ways; a sentence where a settings UI would use a
+  term.
+
+### UC-02 A finger on the phone
+
+- **Run after changes in:** app-ui, platform
+- **Steps:** home, the server sheet, add config, settings; in DarkTheme and a light theme, at the
+  largest system font.
+- **Look for:** presses answer at once; targets are easy to hit; sheets hug their content and drag
+  closed; Back lands where you expect; nothing cut.
+
+## The machine
+
+### UC-03 Elevation on a machine without the service
+
+- **Run after changes in:** platform, vpn
+- **Steps:** On a Windows account with no Glitch VPN service installed, start the app and connect.
+  Accept the UAC prompt.
+- **Look for:** one prompt; the elevated app comes up and connects; the first process leaves without
+  an error message.
+
+### UC-04 Install, update and remove on Windows
+
+- **Run after changes in:** release, platform
+- **Steps:** Run the installer as an administrator; open a `glitchvpn://` link from a browser; install
+  a newer build over it; uninstall from Settings → Apps.
+- **Look for:** the `GlitchVpnCore` service is running after the install and gone after the removal;
+  the link opens the app; the update keeps the configs; nothing of the app is left in Program Files.
+
+### UC-05 The tray, the close button and autostart
+
+- **Run after changes in:** platform, app-ui
+- **Steps:** Once the tray and autostart are ported: close the window while connected; sign out and
+  back in.
+- **Look for:** closing does what the design says; the tunnel's state is visible from the tray; the
+  app starts at sign-in only when asked to.
+
+## The network
+
+### UC-06 A real provider's subscription
+
+- **Run after changes in:** data, vpn, app-ui
+- **Steps:** Add a subscription from a provider you use; refresh it; connect to one of its servers;
+  switch its rules off and reconnect.
+- **Look for:** the limit and expiry match the provider's own panel; the server list matches theirs;
+  the provider's rules appear apart from yours and switch off.
+
+### UC-07 Nothing leaves outside the tunnel
+
+- **Run after changes in:** vpn, data
+- **Steps:** Connected, on a network with IPv6, open a DNS and IP leak test in a browser; then with a
+  bypass rule for one site, open that site.
+- **Look for:** only the exit node's addresses and resolvers appear, over IPv4 and IPv6 alike; the
+  bypassed site sees your own address and nothing else does.
+
+## Release
+
+### UC-08 Cut a release on GitHub
+
+- **Run after changes in:** release
+- **Steps:** Push a test tag on a fork without secrets, then on the main repository.
+- **Look for:** the fork's run skips the signed jobs and still builds; the main run attaches the APK
+  and the installer to a draft release and uploads the AAB to Play's internal track.

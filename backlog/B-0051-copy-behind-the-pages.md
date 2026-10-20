@@ -1,0 +1,42 @@
+# B-0051: The app's strings say what the pages said before their copy rounds
+
+Domain: copy, app-ui
+Kind: debt
+Weight: gets in the way
+Found: 20 Oct 2026, the design copy rounds on the Cross-platform app page
+Related: B-0020, B-0027
+
+## What happens
+
+The frames on the Cross-platform app page were rewritten to the copy rule (standard terms, no restated
+labels, one-line descriptions, no separator glyphs). `lib/i18n/en.i18n.json` still holds the earlier
+wording, and the other five locales follow it.
+
+## What should happen
+
+Every string a frame shows reads in the app as the frame has it, in all six locales.
+
+## How to see it
+
+Open a settings or server-selection frame (`NS*`, `NP*`, `NM*`, `SS*`, `SM*`) next to the same screen's
+keys in `lib/i18n/en.i18n.json`.
+
+## Evidence
+
+Known so far, frame text first:
+
+- `subscription.paymentRequired`: «Payment required. Contact the provider» (K11), where the app has
+  "Payment required — contact the provider".
+- `settings.routing.geo.downloading`, `.updated`, `.never`: sentence case (K17).
+- Connection descriptions (K15): HWID «Lets providers enforce device limits», IPv6 «Prevents IPv6
+  leaks», the UDP warning «Breaks QUIC, DoH and WebRTC»; and Mimic «Changes the app's name and icon»
+  (K14).
+- Routing (K16): `settings.routing.applyOnConnect` and a new reconnect action,
+  `settings.routing.overrideGroup.description` and `.exception`, `settings.routing.textView.*`.
+- DNS: the Standard mode's Automatic / Provider / Custom choice and its presets (K19).
+
+## Notes
+
+The list is what the copy rounds touched, not a full comparison. The task starts with the copywriter
+reading every frame against the locale file; keys a frame needs that the app lacks belong to the card
+that builds that screen, not to this one.

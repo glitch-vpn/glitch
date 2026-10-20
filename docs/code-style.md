@@ -3,7 +3,8 @@
 How this codebase solves the problems it keeps running into. Every rule here was derived
 from code already in the tree, and every example is a real one, simplified.
 
-`CLAUDE.md` is the project's rulebook — what may exist, what may not, what the layers are.
+`CLAUDE.md` and the domain files in `docs/map/` are the project's rulebook — what may exist, what
+may not, what the layers are.
 This file is narrower: given that a thing is allowed, it says which of the several working
 ways to write it this repository has settled on. The two do not overlap. Where a rule here
 depends on one there — tokens, comments, typed failures, localization — it says so in a
@@ -277,7 +278,7 @@ artwork rather than a box fill. A control that paints no fill at all — the unb
 
 The icon font normalises each glyph to its longest side inside part of the em box, so
 `tokens.metrics.icon(design)` returns a *font size* larger than the artwork it draws — see
-`CLAUDE.md` §7. That font size is what the glyph is rendered at. It is not what the icon
+`docs/map/app-ui.md`, *Icons*. That font size is what the glyph is rendered at. It is not what the icon
 occupies in a layout: an icon the design draws at 24 must take 24 of the row, not 34, or
 every gap beside it is wrong.
 
@@ -359,8 +360,8 @@ correction anywhere near it.
 Three tiers, in order:
 
 1. The value has a token — `spacing*`, `round*`, `icon*`, a typography style, a colour.
-   Use the token. This is `CLAUDE.md` §2.3, and it covers gaps, paddings, margins and
-   corner radii.
+   Use the token. This is `docs/map/app-ui.md`, *Tokens, never literals*, and it covers gaps,
+   paddings, margins and corner radii.
 2. The value is this widget's own geometry — a height, a width, a diameter, a stripe, a hit
    box — or a gap the token set has no name for. It becomes a `static const` on the widget.
 3. There is no third tier. A bare number multiplied by `scale` inside `build` is a review
@@ -377,7 +378,7 @@ SizedBox(height: ProviderCard.headerHeight * scale, child: ...),
 ```
 
 A constant that looks like it should have been a token carries a one-line reason, which is
-the "departs from the normal way" case `CLAUDE.md` §4 allows:
+a *why* §6.1 lets a comment carry:
 
 ```dart
 /// The design leaves 10 between the header and the rows, which falls between
@@ -485,8 +486,8 @@ Where it lives: `glitch_icon_button.dart`, `glitch_modal.dart` (`_ModalClose`),
 `side_rail.dart` (`_CollapseHandle`), `provider_card.dart` (`_Actions`, `_LayoutToggle`),
 `glitch_options_menu.dart` — fifteen controls in this shape.
 
-`CLAUDE.md` §4 already requires every `core/ui` widget to supply its own `Material`; this
-rule says which widget that `Material` should be under.
+`docs/map/app-ui.md`, *Widgets*, already requires every `core/ui` widget to supply its own
+`Material`; this rule says which widget that `Material` should be under.
 
 ### 3.2 A private sub-widget has a `const` constructor and required named fields
 
@@ -578,7 +579,7 @@ means success — that inverts the reader's expectation, it cannot carry a value
 forces the presentation layer to grow a second reporting helper beside the first.
 
 The failure type belongs *in* the type. Recovering it with a cast at the call site is the
-same untyped hole `CLAUDE.md` §4 closes on the failure classes themselves.
+same untyped hole `docs/map/data.md`, *Failures*, closes on the failure classes themselves.
 
 ```dart
 // Bad — null means success, and the caller needs its own helper for this shape.
@@ -745,7 +746,7 @@ silently narrows a rule set they think is complete.
 | Shape | Reach for it when | Example |
 |---|---|---|
 | Fail the whole payload | The payload is a boundary and a partial one is misleading | A routing profile with an entry the parser cannot type: `parseRoutingProfile` returns `Err`, and the group is refused whole rather than attached with the blocking rule missing |
-| Report per entry, keep the rest | The payload is a list of independent items | A subscription body: one malformed link is named as skipped and every other server still loads — §4.1's batch case, and `CLAUDE.md` §4 |
+| Report per entry, keep the rest | The payload is a list of independent items | A subscription body: one malformed link is named as skipped and every other server still loads — §4.1's batch case, and `docs/map/data.md`, *Failures* |
 | Drop the field, keep the payload | The field is an optional attachment to something that stands without it | A `fallback-url` the app will not dial: the subscription updates, the second address goes |
 
 The third one is the newest and the easiest to misuse, so it carries a condition: **drop a field
@@ -923,7 +924,7 @@ Where it lives: `test/golden/home_golden_test.dart` (both flags, both explained)
 Some properties are invisible to a picture — a body paying the status-bar inset twice, a
 label that fits only because the type shrank, an icon whose ink is the wrong fraction of
 its box. A test guarding one of those opens with a comment naming the property and why the
-goldens miss it. This is the `CLAUDE.md` §4 "departs from the normal way" case: without it,
+goldens miss it. This is the comment §6.4 requires: without it,
 the test looks redundant next to the golden and gets deleted.
 
 ```dart
@@ -963,8 +964,9 @@ Where it lives: `test/golden/shell_golden_test.dart`, `test/golden/screens_golde
 
 ## 6. Comments
 
-The rule is `CLAUDE.md` §4: a comment exists only to preserve a non-obvious **why**, a
-contract, or a trap the code cannot express. This section is the reviewable form of it.
+The rule: a comment exists only to preserve a non-obvious **why**, a contract, or a trap the
+code cannot express. This section is that rule in reviewable form, and `CLAUDE.md`, *Before
+every commit*, points here.
 
 If a better name or a split would remove the need for the comment, that is the fix — not
 the comment.

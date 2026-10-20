@@ -1,0 +1,18 @@
+# B-0029: A withdrawal published at an autorouting address does nothing
+
+Domain: data
+Kind: defect
+Weight: cosmetic
+Found: 2026-08-17, backlog "a withdrawal published at an autorouting address"
+
+## What happens
+
+`off` in a body fetched from an `autorouting` address maps to "no profile", so the group delivered
+before stays. A provider keeps a working retraction on the subscription's own response, so this is
+contract fidelity rather than a hole: if the pages make the address the source of truth, users keep
+rules the provider retracted.
+
+## What should happen
+
+`off` at the address withdraws the group, as it does on the subscription's response; or the pages say
+the address cannot withdraw. Read the pages first.

@@ -1,0 +1,242 @@
+<!-- ABOUT: The data domain: the encrypted database, the parsers, the subscription transport, the repositories,
+and the published provider contract they are held to. Its rules and traps, then its map. -->
+
+# data
+
+The contract providers integrate against is published in the `glitch-vpn/docs` repository, under
+`docs/providers/`, and served at `glitch-vpn.github.io/docs`. This repository's `docs/` holds
+development documentation only.
+
+## Rules and traps
+
+### Where a server comes from
+
+A provider is a source of servers, and every server came from one:
+
+1. **A subscription URL** answering a base64 or plain list of links. Its `subscription-userinfo`
+   header becomes the provider card's limit and expiry — the de-facto standard of Marzban,
+   Remnawave, 3x-ui and v2rayNG.
+2. **A Clash or mihomo YAML** subscription.
+3. **Single links** — `vless://`, `ss://`, `hysteria2://`, `awg://` — and raw AmneziaWG INI
+   (`[Interface]`): the «My own» tab.
+4. **Deep links**: the app's own `glitchvpn://`, which the Android manifest and the Windows installer
+   register, plus imports of `happ://` and `incy://`.
+
+A provider may ship its own routing rules and its own `geoip.dat` / `geosite.dat` addresses, with
+the subscription or through a deep link. They appear under «Providers rules» as a read-only group the
+user can switch off, apart from the user's own rules. A group delivered on a `routing` header lands
+enabled: the user added the subscription, so they trust the provider, and the protection is the
+precedence setting and switching the group off by hand.
+
+No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji
+in a server name but takes them literally in a subscription header: read both. A flag emoji in a
+server's name becomes its country and is stripped from the name, or it draws twice.
+
+The traffic limit and the expiry are shown, never enforced: the app carries traffic past both, and an
+expired plan reads «Expired» in `danger`. A provider's site and support links are shown only when
+they are valid addresses.
+
+The user's own group is permanent, and its configs are the user's to add, rename and delete. A
+subscription's servers are the provider's: the user cannot rename or delete one. A provider that
+carries the live connection is not deleted. Only the user deletes a subscription; a refresh that drops
+the connected server keeps it until the session ends, and the removal is swept after.
+
+### The published pages are the spec
+
+The pages under `docs/providers/` in `glitch-vpn/docs` are the specification the app is aimed at,
+written to cover the whole scope before it is built, so they describe behaviour that is not built
+yet. Where the code and a page disagree, the page is right by default and the difference is app
+work: raise it, file it, and leave the page alone. Rewriting a page to match the code destroys the
+only record of what was decided, and no test can catch it. Several fixtures quote those pages by
+path and two claim to be verbatim; `test/conformance/` was written line by line against
+`responses.md`.
+
+Three edits to a page are legitimate, and no others: the page is stale against a decision settled
+later (find the decision first — "why is this ignored?" is usually "it is scheduled"); a parameter or
+behaviour that is built and the page never covered; a contract change the person asked for. Anything
+else is a question. Where the contract needs the plugin changed, changing the plugin is the answer,
+not designing round it.
+
+The provider pages do not describe the user's own rules: a provider defines, updates and withdraws
+its own group, and how the user manages theirs, and whose wins an overlap, is the user's business.
+State a provider's limits — its rules are visible, can be switched off and cannot be hidden — and
+stop. The `x-hwid` switch is the exception: a provider has to know the identifier can stop arriving
+and that nothing it sends brings it back.
+
+How each response is handled — an empty `200` or `204`, `402`, the `4xx` retries, `410`,
+`fallback-url` — is `responses.md`'s, and the conformance suite holds the app to it; this file does not
+copy it.
+
+The site is mkdocs-material on GitHub Pages, published by a workflow (the Pages source is set to
+GitHub Actions by hand), `site_url` carrying the `/docs` subpath, `mkdocs build --strict` on every pull
+request without a deploy. It is English only, `lang="en"`: a translation widget would report every
+reader to a third party, on a privacy tool's documentation, and a machine-translated routing
+instruction costs a reader their traffic. A page edit — one of the three above — keeps its writing
+rules: the user's half carries no implementation detail (no engine names, no FFI); the provider's half
+states exact behaviour, every ignored parameter with its reason; every limit a reader can hit appears
+in the reader's terms; screenshots come from the goldens, one theme; terms follow `en.i18n.json`.
+
+### What a provider may set
+
+- `new-url`, `new-domain` and `fallback-url` are honoured, `new-url` after the user confirms. Every
+  `hide-*` parameter is ignored.
+- No provider text is rendered: `announce`, and INCY's banner and push surface (`banner-*`,
+  `sub-info-*`, `sub-expire*`, `premium-url`, `announce-url`), are ignored. Third-party text inside the
+  client is a channel for advertising and for "your subscription expired, pay here", with no one to
+  moderate it; a provider talks through its site and support links.
+- The routing mode's catch-all, `disableIPv6` and `disableUDP` are the user's settings. A profile's
+  `GlobalProxy` and kill-switch values are ignored, so a provider whose profile assumes direct-all sees
+  all of the user's traffic — the pages tell providers so.
+- A routing profile arrives in the app's own format or in Happ's or INCY's shape. The app's own exists
+  because theirs cannot express `process:` rules, `app` rules, or `reject` for an app.
+- A provider cannot set DNS `hosts`: a pin such as `bank.com → <its address>` is a redirect, so a
+  profile's `dns.hosts` is dropped at parse. It may deliver `servers` and `directServers`.
+- Provider DNS applies as a whole — `servers`, `directServers` and `domainStrategy` — only behind the
+  user's «Allow providers use their own settings», off by default. Off, the user's DNS applies; on,
+  the provider's applies and the user's fields fill its gaps. `hosts` is the user's alone, fake-ip is
+  the user's global setting, and a provider's routing rules apply either way.
+
+### The HWID
+
+A random identifier made per install — nothing hardware-derived — sent as `x-hwid`, on by default.
+The user can switch it off or make a new one; a provider can do neither. Since it is per install, a
+reinstall uses up a device slot and two installs on one machine count as two devices; the pages tell
+providers so. It is one value for every
+subscription, not one each: a per-subscription value would burn a device slot every time a link is
+removed and added again, and keeping ids for deleted providers would keep correlation material after
+the user asked to remove it. Correlation across providers is accepted, and a new value breaks it on
+demand. It also crosses a redirect to another host — accepted: the subscription address already holds
+a provider token, so a party reading the id learns less than it already has, and stripping it would
+break device counting when a provider moves domains.
+
+### The subscription transport
+
+- A redirect from `https` to `http` is refused; an `https` target is always followed, an `http` one
+  only from `http`, any other scheme never. Plain `http` the user typed is allowed.
+- A plain-http subscription is marked insecure, and only that boolean leaves the repository, never the
+  address: the address is a credential, and plain `http` shows it to every hop.
+- A fetched body is capped at 8 MB: a subscription is a list of links, and the cap is the guard
+  against a hostile host.
+- Plain-http subscriptions stay in the automatic refresh. A `routing` header on one can be injected on
+  the path; the insecure mark warns about it, and the risk is accepted.
+- An address a response names may reach the user's own network only when the subscription itself
+  lives there. That covers every address a response names — the `autorouting` address, a profile's
+  geo addresses, `fallback-url`, a profile's resolvers — and every redirect hop of a subscription
+  fetch or a geo download, judged against the origin rather than the previous hop. Each is also held
+  to the subscription's own transport (`docs/code-style.md` §4.7). A user-typed geo or DNS address
+  stays unrestricted. A fix that guards an address has the transport that dials it in scope: the hole
+  is often one layer down.
+- Anything carrying a scheme is read through `Uri`; only the forms `Uri` cannot take are read by
+  hand, and normalisation — percent-decode, then fold what UTS-46 maps — happens in one place, since
+  the engine resolves `１９２.１６８.１.１` as `192.168.1.1` while Dart leaves it as it arrived.
+  `Uri.decodeComponent` throws `ArgumentError` for a malformed escape and `FormatException` for a
+  well-formed one that is not UTF-8: catch both.
+- A hand-written parser that must agree with another one — `resolverIsLocal` with Go's authority
+  grammar — is checked by sweeping the input alphabet against the other parser, not by examples.
+  Examples show that a bypass exists; a swept space says when to stop looking.
+- One provider's failure never ends the refresh of the providers after it.
+
+### Failures
+
+- A repository returns a typed failure — a sealed class, one variant per real cause. A raw
+  exception does not cross the repository boundary, and `null` is never an error signal.
+- A failure carries which entry failed. "Subscription update failed" is useless when one of 200
+  entries was malformed.
+- One bad entry never discards a good batch. Which of the three ways untrusted input degrades —
+  refuse the payload, report per entry, drop the field — is `docs/code-style.md` §4.6.
+- A failure carries structured fields only; its words are copy's (`docs/map/README.md`, *Failures
+  and their words*).
+- A repository resolves what it needs from the database, not from a stream a screen owns: a write
+  made from another destination would wait on a provider disposed in the same turn.
+
+### Parsers
+
+Parsers are pure functions over strings, live in `lib/data/sources/`, and are tested with real
+payloads, redacted of live keys. A parse failure becomes a readable error on that entry and never
+drops a subscription silently. A Clash or mihomo document is read whole before a blob is split into
+lines; a blob that merely contains `proxies:` falls back to the line reader. A subscription body is
+parsed on a worker isolate; deeply nested YAML parses superlinearly, so the worker is the boundary
+that keeps a hostile body off the UI.
+
+`ActiveConnection` matches the core's reported pool to stored rows on host, port and protocol,
+folding `wireguard` into `awg`: the core names the engine carrying a link, not the scheme it was
+written with.
+
+### The encrypted database
+
+- Drift owns the schema, the migrations and the queries. Every schema change bumps `schemaVersion`
+  and ships a migration and a migration test; the SQL of an existing migration never changes.
+- Key material never lands in a plain column: secure storage or an encrypted column.
+- **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
+  parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement
+  stringifies with the key in it, and one on a write stringifies with the bound `raw_link`, a whole
+  config, AmneziaWG private key included. The key lives only in `flutter_secure_storage` (the Android
+  Keystore, DPAPI), which is what makes a stolen `glitch.db` inert; logging it undoes that.
+- So the statement never leaves its closure — `setup:` turns the exception into
+  `DatabaseKeyRejected` — and no raw store error is logged or shown: only a type name and sqlite's
+  result code (`_describe` in `lib/data/repositories/store_failure.dart`). `debugPrint` survives a
+  release build and lands in logcat. `test/data/repositories/store_failure_test.dart` holds both.
+- The cipher is asserted on open (`PRAGMA cipher`), not assumed: an unknown pragma is ignored
+  silently, so a build that lost sqlite3mc would write every config in plaintext and say nothing.
+- A schema step sqlite refuses fails with the same generic code as every other, and the exception that
+  names the statement carries the key and cannot be logged: so each step names itself in the failure
+  it reports.
+- Adding a column and bumping the version are not one write on every build. A run killed between
+  them leaves the column in place at the old version, and sqlite then refuses to add it again, which
+  stops the app at startup. A step that adds a column checks `pragma_table_info` first.
+- Android backup is off, because a restored database is one nothing can decrypt: `docs/map/platform.md`,
+  *Android*.
+
+### Its tests
+
+New logic here ships with tests: link and subscription parsers, the transport and its address rule,
+and every migration, with `migrateAndValidate` over each version to the latest.
+`test/conformance/subscription_conformance_test.dart` drives the real transport against a scripted
+loopback server, one test per row of `responses.md`.
+
+```sh
+flutter test test/data/sources
+flutter test test/data/db
+flutter test test/conformance
+```
+
+## Map
+
+Areas: `docs/map/areas/data.yaml`.
+
+### Where it is
+
+- `lib/data/db/` — `app_database.dart` (`openEncryptedDatabase`, the migrations), `tables.dart`,
+  `database_key.dart`, `schema_versions.dart` (generated by `drift_dev schema steps`);
+  `drift_schemas/` the dumps.
+- `lib/data/sources/` — `link_parser.dart` (`parseConfigBlob`), `subscription_body.dart`
+  (`parseSubscriptionBody`), `subscription_metadata.dart`, `wireguard_config.dart`,
+  `routing_profile.dart`, `routing_delivery.dart`, `rule_values.dart`, `rule_text.dart`,
+  `import_link.dart` (`importedLinkFrom`), `deep_link_schemes.dart`, `flexible_base64.dart`,
+  `parse_failure.dart`.
+- `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
+  (`redirectTarget`, the local-address rule), `subscription_refresher.dart`, `refresh_scheduler.dart`.
+- `lib/data/repositories/` — `config_repository.dart`, `subscription_repository.dart`,
+  `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `active_connection.dart`,
+  `server_selection.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),
+  `repository_failure.dart`.
+- `lib/data/data_providers.dart` — the providers the app reads the data layer through;
+  `lib/data/pending_removal_sweeper.dart`.
+- `lib/core/utils/untrusted_input.dart` — `resolverIsLocal` and the other readers of addresses that
+  arrived over the wire.
+- `docs/happ/` — Happ's own documentation, kept for reference.
+
+### Talks to
+
+- vpn — rule groups, preferences, geo sources; `ActiveConnection`.
+- copy — failures through `lib/core/l10n/failure_text.dart`.
+- app-ui — the notifiers watch `data_providers.dart`.
+- The provider contract in `glitch-vpn/docs`.
+
+### Tests
+
+- `test/data/{db,sources,net,repositories}/`, `test/data/pending_removal_sweeper_test.dart`.
+- `test/conformance/`, `test/fixtures/` (real configs, redacted).
+- `test/data/db/schema/` — generated by `drift_dev schema generate`.
+- `test/support/fake_transport.dart`, `scripted_server.dart`, `fixtures.dart`, `results.dart`,
+  `provider_container.dart`.

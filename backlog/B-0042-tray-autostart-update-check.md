@@ -1,0 +1,19 @@
+# B-0042: The tray, autostart and the update check are not built
+
+Domain: platform, release, app-ui
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the restructure; nothing in `lib/` or `pubspec.yaml` provides them
+Related: B-0009
+
+## What happens
+
+v1 ships on Windows with a tray and a start at sign-in, and both channels check GitHub Releases for a
+newer version. None of the three exists: no tray, no autostart, no update check. Battery optimisation
+on Android is not ported either.
+
+## What should happen
+
+Each is ported from git history deliberately, rewired to tokens and Riverpod (`docs/map/platform.md`,
+*Ported from history*), with what closing the window does decided first. The update check reads
+GitHub Releases and nothing else. Each is walked live (UC-05).
