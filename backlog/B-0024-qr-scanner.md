@@ -5,6 +5,9 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-08-21, the contract audit (38c); checked 2026-10-20
 Related: B-0022
+Milestone: B-0070 (M4)
+Depends on: B-0112
+Size: M
 
 ## What happens
 
@@ -14,5 +17,10 @@ The contract says any link works as a QR code scanned from the add flow. `pubspe
 ## What should happen
 
 On the phone, the add flow's input swaps to the scanner, as the pages draw it; the desktop has no QR.
-A scanned code feeds the same parsers as a paste. Until it is built, the dependency goes — delete
-rather than deprecate — and returns with the scanner.
+A scanned code feeds the same parsers as a paste. The scanner is
+ZXing-based, its licence checked first, and this card removes `mobile_scanner` in the same change.
+
+## Notes
+
+Decided by the person on 2026-10-20 (D-3): a ZXing-based scanner, not `mobile_scanner`, which pulls
+Google's ML Kit on Android.

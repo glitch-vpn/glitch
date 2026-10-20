@@ -4,6 +4,8 @@ Domain: platform, repo
 Kind: defect
 Weight: gets in the way
 Found: 2026-10-20, the restructure, `android/app/glitch_vpn.lnk`
+Milestone: B-0076 (M10)
+Size: S
 
 ## What happens
 

@@ -1,0 +1,22 @@
+# B-0086: The published pages say the app shows a provider's announcement
+
+Domain: data
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: B-0084
+Milestone: B-0067 (M1)
+Depends on: B-0085
+Size: S
+Lands in: glitch-vpn/docs
+
+## What happens
+
+The published `index.md` and the page that lists the parameters the app ignores describe a client that
+shows no provider text.
+
+## What should happen
+
+Both say what the app does: `announce` appears in the notification centre as plain text, marked as the
+provider's, at most 200 characters, links live only to the provider's own hosts, and the user can turn a
+provider's notices off. A contract change the person asked for.

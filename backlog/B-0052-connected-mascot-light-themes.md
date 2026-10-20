@@ -5,6 +5,9 @@ Kind: defect
 Weight: cosmetic
 Found: 20 Oct 2026, the person's answer on the UI-kit's F4; `lib/core/ui/connect_button.dart:84-85`
 Related: B-0018
+Milestone: B-0071 (M5)
+Depends on: B-0018
+Size: M
 
 ## What happens
 
@@ -27,3 +30,7 @@ Connect in Light Neutral and compare with SS2 in light-neutral (`tool/design/sho
 The three variables are derived from tokens on the pages, not tokens of their own; whether they become
 theme fields or stay in the widget is the builder's call against `docs/map/app-ui.md`, *Tokens, never
 literals*. The connect-button goldens move in the light themes.
+
+## Scope, 2026-10-20
+
+It also draws K9, the line under the mascot, in its four states.

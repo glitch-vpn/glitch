@@ -5,6 +5,8 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-10-19, the design review's container decisions; checked in code 2026-10-20
 Related: B-0010, B-0019
+Milestone: B-0069 (M3)
+Size: M
 
 ## What happens
 

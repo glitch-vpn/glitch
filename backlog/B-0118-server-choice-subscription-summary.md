@@ -1,0 +1,19 @@
+# B-0118: The server choice and its subscription summary
+
+Domain: app-ui, data
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+Milestone: B-0071 (M5)
+Depends on: B-0117, B-0007
+Size: M
+
+## What happens
+
+Servers are listed under their provider's card on home.
+
+## What should happen
+
+K11: the usage bar, limit, expiry and refill (B-0007's K11 forms), Account, Support, refresh, ping,
+«Updated at», and the payment-required and rejected lines (SS4, SM4).

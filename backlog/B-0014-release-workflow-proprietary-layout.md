@@ -5,6 +5,9 @@ Kind: defect
 Weight: blocks a release
 Found: 2026-10-20, the restructure inventory, `.github/workflows/release.yml`
 Related: B-0015, B-0016
+Milestone: B-0076 (M10)
+Depends on: B-0016
+Size: M
 
 ## What happens
 

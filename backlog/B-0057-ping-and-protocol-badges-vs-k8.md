@@ -5,6 +5,9 @@ Kind: defect
 Weight: cosmetic
 Found: 2026-10-20, B-0007; `lib/core/ui/badges/ping_badge.dart`, `lib/core/ui/badges/protocol_badge.dart`
 Related: B-0007, B-0018
+Milestone: B-0071 (M5)
+Depends on: B-0018, B-0195
+Size: S
 
 ## What happens
 

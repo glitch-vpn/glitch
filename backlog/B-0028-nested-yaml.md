@@ -5,6 +5,8 @@ Kind: defect
 Weight: cosmetic
 Found: 2026-08-12, backlog item 46
 Related: B-0006
+Milestone: B-0067 (M1)
+Size: S
 
 ## What happens
 

@@ -5,6 +5,9 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-10-19, the design review (`design/cross-platform/kit-shell.jsx`)
 Related: B-0009
+Milestone: B-0072 (M6)
+Depends on: B-0122
+Size: M, with B-0059
 
 ## What happens
 
@@ -18,3 +21,7 @@ Routing and DNS go.
 A Settings row on every platform, with the copy approved through the `copywriter`: on a desktop it
 switches the shell and the window's frame; on the phone it switches Routing and DNS between their two
 depths. The top bar has no mode control.
+
+## Scope, 2026-10-20
+
+It lands with B-0059 as K14's General tab: Mode, Engine, Language, Theme, Interface scale.

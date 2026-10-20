@@ -5,6 +5,8 @@ Kind: debt
 Weight: cosmetic
 Found: 2026-09-04, the shell work, from its list of debts
 Related: B-0009
+Milestone: B-0075 (M9)
+Size: S
 
 ## What happens
 
@@ -18,4 +20,6 @@ Riverpod exists — a second storage mechanism, not worth it yet.
 
 ## Evidence
 
-2026-10-20, B-0009 on this machine (Windows 11, scale 1.5): the window takes 900×730 at 684 ms, still hidden, and grows to the stored advanced frame before it first shows at 1945 ms, so the jump is not seen here. A slower machine may still show it.
+2026-10-20, B-0009 on this machine (Windows 11, scale 1.5): the window takes 900×730 at 684 ms, still
+hidden, and grows to the stored advanced frame before it first shows at 1945 ms, so the jump is not seen
+here. A slower machine may still show it.

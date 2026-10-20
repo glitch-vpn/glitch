@@ -1,0 +1,19 @@
+# B-0106: Fields in five types and seven states, with a compact search
+
+Domain: app-ui
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+Milestone: B-0069 (M3)
+Depends on: B-0018, B-0019
+Size: M
+
+## What happens
+
+The app's fields predate F2.
+
+## What should happen
+
+F2 in `lib/core/ui/`: five types, seven states, the compact search, and a config shown on one line (the
+paste field's flags), with goldens.

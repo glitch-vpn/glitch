@@ -1,0 +1,19 @@
+# B-0122: Settings has its tabs and columns on each shell, and a settings home on the phone
+
+Domain: app-ui
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+Milestone: B-0072 (M6)
+Depends on: B-0108
+Size: M
+
+## What happens
+
+Settings is one scrolling list: Interface, then Connection.
+
+## What should happen
+
+K13's tabs General, Connection, Routing, DNS and About, with the page columns of each shell; F19 blocks
+on the phone's settings home (NS1, NP1, NM1, NM2).

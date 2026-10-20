@@ -5,6 +5,8 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-10-20, the uncommitted work's analysis (W6)
 Related: B-0012
+Milestone: B-0071 (M5)
+Size: S
 
 ## What happens
 
@@ -68,3 +70,8 @@ From the agents' notifications.
 | Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
 |---|---|---|---|---|---|---|
 | fullstack | opus | medium | 186k | 93 | 20.2 | 0 (read by the coordinator; the dead code found by B-0011's review) |
+
+## Scope, 2026-10-20
+
+The parked branch lands with the screens that draw its slots: K5 and K4 with B-0116, K10 with B-0117,
+K11 with B-0118.

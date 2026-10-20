@@ -1,0 +1,20 @@
+# B-0112: The add stepper, in its drawer or sheet
+
+Domain: app-ui, data
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+Milestone: B-0070 (M4)
+Depends on: B-0106, B-0107, B-0110
+Size: L
+
+## What happens
+
+`AddConfigSheet` is one paste field in a `showDialog`, and its outcomes are reported by toasts.
+
+## What should happen
+
+K7's steps 1-4 in an F12 drawer on the desktop and an F6 sheet on the phone: empty, config,
+subscription, the http warning, fetching, «Subscription Added» and its grid; K6's formats (AS1-AS6,
+AP1-AP6, AM1-AM6). The dialog goes.

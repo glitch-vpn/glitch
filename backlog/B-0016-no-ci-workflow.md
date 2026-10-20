@@ -5,6 +5,8 @@ Kind: debt
 Weight: blocks a release
 Found: 2026-10-20, the restructure inventory; `.github/workflows/` holds `release.yml` alone
 Related: B-0014
+Milestone: B-0076 (M10)
+Size: M
 
 ## What happens
 
@@ -16,10 +18,11 @@ job to run it either.
 
 A CI workflow on push and pull request: `flutter pub get`, `dart run build_runner build
 --delete-conflicting-outputs` and `dart run slang` with the tree left unchanged, `flutter analyze`,
-`flutter test`, and `dart run tool/areas.dart --check`. The goldens need a decision: images are drawn
-on Windows today, and Skia draws text differently per platform, so either the job runs on Windows or
-the images are redrawn on the CI's system and drawn there from then on (the `goldens` skill).
+`flutter test`, and `dart run tool/areas.dart --check`. The goldens run on a Windows runner, where the
+images are drawn today, since Skia draws text differently per platform.
 
 ## Notes
 
 It needs no secrets, so it runs on forks as it is.
+
+Decided by the person on 2026-10-20 (D-4): goldens run in CI on a Windows runner.

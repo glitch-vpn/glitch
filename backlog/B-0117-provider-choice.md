@@ -1,0 +1,19 @@
+# B-0117: The provider choice
+
+Domain: app-ui, data
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+Milestone: B-0071 (M5)
+Depends on: B-0107, B-0115, B-0004, B-0007
+Size: M
+
+## What happens
+
+Home lists every provider's card with its servers inline (`_Groups`).
+
+## What should happen
+
+K10 in a drawer or sheet: a search across servers, Auto, providers by last use (B-0004), each with the
+one fact K10 picks (B-0007) (SS3, SM3).

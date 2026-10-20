@@ -1,0 +1,19 @@
+# B-0124: Standard routing
+
+Domain: app-ui, vpn
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+Milestone: B-0072 (M6)
+Depends on: B-0122
+Size: L
+
+## What happens
+
+Routing is an advanced-only editor; there is no Standard depth.
+
+## What should happen
+
+K16 Standard (NS2): the toolbar, Routing mode, the Bypass and Block lists, presets, provider groups,
+Priority, and «N more rules in Advanced mode». Standard never rewrites what it cannot show.

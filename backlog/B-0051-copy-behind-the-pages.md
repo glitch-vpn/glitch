@@ -5,6 +5,8 @@ Kind: debt
 Weight: gets in the way
 Found: 20 Oct 2026, the design copy rounds on the Cross-platform app page
 Related: B-0020, B-0027
+Milestone: B-0069 (M3)
+Size: S
 
 ## What happens
 
@@ -40,3 +42,8 @@ Known so far, frame text first:
 The list is what the copy rounds touched, not a full comparison. The task starts with the copywriter
 reading every frame against the locale file; keys a frame needs that the app lacks belong to the card
 that builds that screen, not to this one.
+
+## Scope, 2026-10-20
+
+This card is now the shared keys only. Each flow's own lines go to its copy card: B-0110, B-0115 (K11),
+B-0121 (K14-K19), B-0135 and B-0141. It closes when those land.

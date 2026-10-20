@@ -4,6 +4,9 @@ Domain: app-ui, design
 Kind: decision
 Weight: cosmetic
 Found: 2026-08-17, backlog "geo card advertises a default"
+Milestone: B-0072 (M6)
+Depends on: B-0126
+Size: S
 
 ## What happens
 

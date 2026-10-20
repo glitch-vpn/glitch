@@ -1,0 +1,19 @@
+# B-0116: The server button and the status bar
+
+Domain: app-ui
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+Milestone: B-0071 (M5)
+Depends on: B-0105, B-0057, B-0007
+Size: M
+
+## What happens
+
+Home has no F5 server button and no K4 status bar.
+
+## What should happen
+
+F5's select-server button, and K4's status bar on the simple shell and the phone, drawing B-0007's K5
+and K4 forms.

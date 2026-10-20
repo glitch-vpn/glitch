@@ -5,6 +5,8 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-10-20, B-0017; `test/core/ui/icon_ink_test.dart`
 Related: B-0017, B-0056
+Milestone: B-0069 (M3)
+Size: S, with B-0056
 
 ## What happens
 

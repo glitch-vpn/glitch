@@ -5,6 +5,9 @@ Kind: debt
 Weight: blocks a release
 Found: 2026-10-20, the restructure; nothing in `lib/` or `pubspec.yaml` provides them
 Related: B-0009
+Milestone: B-0075 (M9)
+Depends on: B-0147
+Size: M
 
 ## What happens
 
@@ -14,10 +17,15 @@ on Android is not ported either.
 
 ## What should happen
 
-Each is ported from git history deliberately, rewired to tokens and Riverpod (`docs/map/platform.md`,
-*Ported from history*), with what closing the window does decided first. The update check reads
-GitHub Releases and nothing else. Each is walked live (UC-05).
+The tray on Windows: connect, disconnect, show and quit, ported from git history deliberately and
+rewired to tokens and Riverpod (`docs/map/platform.md`, *Ported from history*), once B-0147 settles what
+closing the window does. Walked live (UC-05).
 
 ## Notes
 
 Until the tray lands, closing the window quits the app (B-0009).
+
+## Scope, 2026-10-20
+
+This card is now the tray only. What closing the window does is B-0147, the start at sign-in B-0148,
+the update check B-0149, and Android's battery-optimisation request B-0151.

@@ -4,6 +4,8 @@ Domain: data, release
 Kind: decision
 Weight: blocks a release
 Found: 2026-10-20, the restructure inventory, `docs/happ/`
+Milestone: B-0076 (M10)
+Size: S
 
 ## What happens
 

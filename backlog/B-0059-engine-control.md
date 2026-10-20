@@ -5,6 +5,9 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-10-20, B-0005's review
 Related: B-0005, B-0021
+Milestone: B-0072 (M6)
+Depends on: B-0122, B-0090
+Size: M, with B-0020
 
 ## What happens
 
@@ -26,3 +29,8 @@ choice is validated at connect), and these two hold once it does:
   `NoEngineCarriesGroup`.
 
 Walk AF-01/connect and AF-02/connect with each engine the binary links.
+
+## Scope, 2026-10-20
+
+The second trap closes on the code `connect()` throws (B-0090): the app reads `ENGINE_NOT_IN_BUILD`
+rather than a status after `Ok`.

@@ -5,6 +5,7 @@ Kind: idea
 Weight: gets in the way
 Found: 2026-08-17, backlog item 41
 Related: B-0031
+Milestone: B-0078 (After v1)
 
 ## What happens
 

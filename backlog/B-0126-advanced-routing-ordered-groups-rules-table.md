@@ -1,0 +1,19 @@
+# B-0126: Advanced routing: ordered groups and the rules table
+
+Domain: app-ui, vpn
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+Milestone: B-0072 (M6)
+Depends on: B-0122
+Size: L
+
+## What happens
+
+The Routing card is a list of groups and rules in the old style.
+
+## What should happen
+
+K16 Advanced (NP3): the groups in drag order, Catch All, the rules table with multi-select, the input
+row and its keys, the error filter. The Routing card's logic is reused.

@@ -1,0 +1,54 @@
+# B-0067: M1: Every subscription, profile and link behaves as the published pages say
+
+Domain: data, vpn
+Kind: idea
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: none
+
+## Goal
+
+The data layer does what `glitch-vpn/docs` publishes, claim by claim, before any screen is rebuilt on
+it.
+
+## Done when
+
+Every claim on `subscription.md`, `routing.md`, `geo.md`, `deep-links.md` and `devices.md` has a test in
+`test/conformance/` or a filed reason; B-0025's lines are closed; the private security cards of the data
+layer are merged; `flutter test test/data test/conformance` is green.
+
+## Depends on
+
+Nothing. Runs beside B-0068. The screens of B-0022 and B-0023 wait for B-0069's containers; B-0087 waits
+for B-0104.
+
+## Cards
+
+- B-0026 Two rule-group columns nobody writes, and one the contract needs
+- B-0025 Where the app still diverges from the published contract
+- B-0023 A provider's `new-url` and `new-domain` are read and acted on by nothing
+- B-0022 A link opened from outside the app imports nothing
+- B-0028 Deliberately nested YAML parses superlinearly
+- B-0029 A withdrawal published at an autorouting address does nothing
+- B-0079 The live server is named by the core's pool index, not its endpoint
+- B-0080 Every claim on `subscription.md` has a conformance test
+- B-0081 Every claim on `routing.md` has a conformance test
+- B-0082 Every claim on `geo.md` has a conformance test
+- B-0083 Every claim on `deep-links.md` and `devices.md` has a conformance test
+- B-0001 (private)
+- B-0043 (private)
+- B-0044 (private)
+- B-0045 (private)
+- B-0046 (private)
+- B-0053 Which geo file wins when the user puts the provider's rules first
+- B-0084 The docs' landing page names every address the app dials
+- B-0085 A provider's `announce` is read and kept for the notification centre
+- B-0086 The published pages say the app shows a provider's announcement
+- B-0087 The app pins the new plugin and lets a regexp hold a comma
+- B-0181 `routing.md` names a server or group as a rule's outcome, and a chain
+- B-0184 The app reads `vmess://` links
+- B-0185 `subscription.md` lists VMess as supported
+- B-0191 The app reads `tuic://` links
+- B-0192 `subscription.md` lists TUIC as supported
+- B-0193 The app reads `anytls://` links
+- B-0194 `subscription.md` lists AnyTLS

@@ -5,6 +5,8 @@ Kind: decision
 Weight: gets in the way
 Found: 2026-08-31, the window model; narrowed 2026-09-03
 Related: B-0009
+Milestone: B-0071 (M5)
+Size: S
 
 ## What happens
 
@@ -19,3 +21,7 @@ going below would mean drawing the phone's layout on a desktop, a fourth combina
 
 The person answers, on the advanced shell's servers table, what happens above 1180 and whether the
 window may go below its frame. Nothing is wired to width until then.
+
+## Scope, 2026-10-20
+
+The answer decides the advanced servers table's columns, B-0119.

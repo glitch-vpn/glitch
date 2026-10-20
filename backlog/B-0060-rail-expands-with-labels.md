@@ -5,6 +5,8 @@ Kind: debt
 Weight: cosmetic
 Found: 2026-10-20, B-0009
 Related: B-0009
+Milestone: B-0069 (M3)
+Size: S
 
 ## What happens
 
@@ -13,3 +15,7 @@ Related: B-0009
 ## What should happen
 
 The rail is 76 wide, icons only, with a tooltip on each (`docs/map/app-ui.md`, *The shells*; K2). The open state, its toggle and its goldens go.
+
+## Scope, 2026-10-20
+
+The simple shell's rail has two items: it has no Info destination.

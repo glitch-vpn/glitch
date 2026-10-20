@@ -5,6 +5,9 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-08-10, a security review; the answer settled 2026-10-20
 Related: B-0005
+Milestone: B-0072 (M6)
+Depends on: B-0124, B-0126
+Size: S
 
 ## What happens
 

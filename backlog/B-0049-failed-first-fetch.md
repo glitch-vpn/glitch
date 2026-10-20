@@ -4,6 +4,8 @@ Domain: app-ui, design
 Kind: decision
 Weight: cosmetic
 Found: 2026-09-04, the add-config work (backlog 53b)
+Milestone: B-0070 (M4)
+Size: S
 
 ## What happens
 

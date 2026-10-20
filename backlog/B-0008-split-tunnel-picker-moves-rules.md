@@ -6,6 +6,9 @@ Weight: gets in the way
 Found: 2026-09-04, the second pass over the settings (backlog item 58); rewritten 2026-10-20, when
 B-0047 found the defect lives only in the uncommitted picker
 Related: B-0012, B-0021
+Milestone: B-0072 (M6)
+Depends on: B-0107
+Size: M
 
 ## What happens
 

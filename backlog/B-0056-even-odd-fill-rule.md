@@ -5,6 +5,8 @@ Kind: debt
 Weight: cosmetic
 Found: 2026-10-20, B-0017's font rebuild
 Related: B-0055
+Milestone: B-0069 (M3)
+Size: S, with B-0055
 
 ## What happens
 

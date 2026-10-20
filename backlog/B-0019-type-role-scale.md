@@ -5,6 +5,9 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-10-19, the design review's type decision
 Related: B-0010, B-0018
+Milestone: B-0069 (M3)
+Depends on: B-0018
+Size: L
 
 ## What happens
 

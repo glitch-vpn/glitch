@@ -4,6 +4,8 @@ Domain: repo
 Kind: debt
 Weight: cosmetic
 Found: 2026-10-20, the restructure inventory
+Milestone: B-0076 (M10)
+Size: S
 
 ## What happens
 

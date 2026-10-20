@@ -4,6 +4,8 @@ Domain: app-ui, data
 Kind: decision
 Weight: cosmetic
 Found: 2026-09-04, the person's audit of the built screens (backlog 54)
+Milestone: B-0071 (M5)
+Size: S
 
 ## What happens
 
@@ -14,3 +16,7 @@ the screen; a restart opens every group again.
 
 The person decides whether a fold survives a restart. If it does, it is a stored preference, with its
 migration.
+
+## Scope, 2026-10-20
+
+The answer decides the advanced servers table, B-0119.

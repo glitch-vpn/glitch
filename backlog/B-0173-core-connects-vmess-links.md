@@ -1,0 +1,23 @@
+# B-0173: The core connects VMess links
+
+Domain: vpn
+Kind: idea
+Weight: blocks a release
+Found: 2026-10-20, the v1 implementation plan
+Related: B-0184, B-0185
+Milestone: B-0068 (M2)
+Depends on: nothing
+Size: S
+Lands in: libglitchcore, then a new ref here
+
+## What happens
+
+The core has no VMess parser, though xray and mihomo carry it upstream.
+
+## What should happen
+
+A VMess parser in `xrayconfig` and `mihomoconfig`, and a pinger path.
+
+## Notes
+
+Decided by the person on 2026-10-20: VMess is in v1. It is cheap.

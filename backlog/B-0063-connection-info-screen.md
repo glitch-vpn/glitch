@@ -5,6 +5,9 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-10-20, B-0040
 Related: B-0040, B-0012, B-0021, B-0054
+Milestone: B-0073 (M7)
+Depends on: B-0079, B-0096, B-0097
+Size: M
 
 ## What happens
 
@@ -15,31 +18,18 @@ Inspector, each with a detail panel. The app has none of them.
 
 ## What should happen
 
-Build the destination from the pages:
-
-- **The connection strip and card (K22).** On the advanced desktop it is the strip under the window
-  header; on the phone, the card on the Info screen. IPv4 and IPv6 sit in two labelled slots, and
-  each takes `connectionInfo.address.*` when there is no address.
-- **The logs (K23).** The level control is Off / Errors / Info / Debug, which is `setLogsVerbosity`
-  −1 / 0 / 1 / 2, Off by default. Then come the search, pause, Clear and Share, and the table, or the
-  two-line rows on the phone.
-- **The Routing Inspector (K24).** `setConnectionInspector(true)` while its tab or screen is open, and
-  off on leaving. The RULE column exists only while the engine reports a rule (Mihomo). The outbound
-  tag is drawn in its outcome colour.
-- **The detail panel (K25).** It is an inline column on the advanced desktop and an F6 sheet on the
-  phone. On an engine that does not report the rule it says so (B-0021's note). «Copy JSON» confirms
-  by turning its glyph into the check (F1, B-0054).
-- **The phone.** Logs and Routing Inspector are pushed screens behind the Info screen's navigation
-  cards (the K21 pattern).
-
-The copy goes through the copywriter before any UI is drawn. The new strings are «Connection info»,
-«Log level» and the four levels, «Search logs» and «Search hosts», Clear, the table heads, the detail
-labels, «Copy JSON» and «Not reported by Xray-Core» (with the engine as a parameter).
+The destination is built from the pages, starting with the connection strip and card (K22). On the
+advanced desktop it is the strip under the window header; on the phone, the card on the Info screen
+(IP1-IP3, IM1). It shows the server, the time, the protocol, the traffic, the status and the balancing
+pool. IPv4 and IPv6 sit in two labelled slots, and each takes `connectionInfo.address.*` when there is
+no address. `ConnectionInfoPanel` goes.
 
 ## Notes
 
-What leaves the device through Share and Copy JSON — log lines and connection records — redacts by
-construction, before the string is built (`docs/map/app-ui.md`, *Connection info, logs and the
-inspector*); the security reviewer checks it, since a core log line can carry an identifier from a
-config link.
 The uncommitted Figma-era `ConnectionInfoScreen` is on `wip/old-figma-ui` for reference (B-0012).
+
+## Scope, 2026-10-20
+
+This card is now the destination and K22 only. The rest of flow I is its own cards under B-0073: the
+copy B-0135, the logs B-0136, the Routing Inspector B-0137, the record details B-0138, the phone's
+Info screen B-0139, and the redaction of Share and Copy JSON B-0140.

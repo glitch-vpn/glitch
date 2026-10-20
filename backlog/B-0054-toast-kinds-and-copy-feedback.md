@@ -5,11 +5,15 @@ Kind: defect
 Weight: cosmetic
 Found: 20 Oct 2026, the person's answer on the UI-kit's F5 and F8; `lib/core/ui/glitch_toast.dart:11`
 Related: B-0018, B-0051
+Milestone: B-0069 (M3)
+Depends on: B-0018
+Size: S
 
 ## What happens
 
 `GlitchToastType` is `info`, `warning` and `danger`. Three places confirm a copy with an info toast
-saying "Copied": `advanced_main_body.dart:364`, `session_status_bar.dart:147`, `desktop_settings.dart:274`.
+saying "Copied": `advanced_main_body.dart:364`, `session_status_bar.dart:147`,
+`desktop_settings.dart:274`.
 
 ## What should happen
 

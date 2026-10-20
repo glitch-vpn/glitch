@@ -5,6 +5,8 @@ Kind: decision
 Weight: gets in the way
 Found: 20 Oct 2026, the restructure audit; `docs/map/vpn.md`, *Both rule sets always reach the engine*
 Related: none
+Milestone: B-0067 (M1)
+Size: M
 
 ## What happens
 
@@ -23,3 +25,8 @@ the user's still win, or are the two merged into one file per half?
 
 Merging is the only answer that keeps every tag of both sets. The geo build already slims each file to
 the tags a session references, so a merge is a step in that build, not a change in the core.
+
+## Scope, 2026-10-20
+
+This card is the answer, and the merge step in the geo build if merging wins. Drawing the answer on the
+provider's group is B-0131.

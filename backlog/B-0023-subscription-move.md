@@ -5,6 +5,9 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-08-21, the contract audit (38a)
 Related: B-0001, B-0022
+Milestone: B-0067 (M1)
+Depends on: B-0107
+Size: M
 
 ## What happens
 
@@ -17,3 +20,8 @@ A move is offered to the user and applied on their word. The confirmation judges
 stores anything, not only displays it: the local-address rule keys off the stored subscription
 address, so a move to a local address would permanently unlock local `autorouting`, geo and
 `fallback-url` addresses for that provider.
+
+## Scope, 2026-10-20
+
+The confirmation is not drawn on the pages yet: it goes to the design through the coordinator before it
+is built.

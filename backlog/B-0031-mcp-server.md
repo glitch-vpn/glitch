@@ -5,6 +5,7 @@ Kind: idea
 Weight: cosmetic
 Found: 2026-08-31, the person, on the Figma settings component `mcp-server`
 Related: B-0030
+Milestone: B-0078 (After v1)
 
 ## What happens
 

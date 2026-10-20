@@ -5,6 +5,9 @@ Kind: debt
 Weight: cosmetic
 Found: 2026-10-20, B-0005's review; the source is on `wip/old-figma-ui`
 Related: B-0005, B-0012
+Milestone: B-0072 (M6)
+Depends on: B-0089, B-0054
+Size: S
 
 ## What happens
 
@@ -25,3 +28,8 @@ so when the library does not load it throws an `ArgumentError` — an `Error`, n
 only after `initialize()` returned success, catch the `Error`, and answer `unknown`; a read before
 `initialize()` also makes the plugin initialise itself, re-registering its callbacks and emitting a
 status.
+
+## Scope, 2026-10-20
+
+The plugin's fix, B-0089, replaces the workaround in the notes: the app reads the fixed call and draws
+an engine the build lacks with no version.

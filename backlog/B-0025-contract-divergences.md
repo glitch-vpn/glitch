@@ -5,6 +5,8 @@ Kind: debt
 Weight: blocks a release
 Found: 2026-08-21, the contract audit (38f–38p)
 Related: B-0022, B-0023, B-0024, B-0026
+Milestone: B-0067 (M1)
+Size: S per line; 38j and 38k M
 
 ## What happens
 
@@ -29,3 +31,9 @@ Each line becomes a fix with a test, or — where the page is stale against a de
 the decision found first and the page corrected as one of the three legitimate edits
 (`docs/map/data.md`, *The published pages are the spec*). The audit walks every claim on every page
 to a test or a fix.
+
+## Scope, 2026-10-20
+
+Each line is fixed with its test inside B-0067: 38g with B-0026 and its v10 migration; 38h after 38g;
+38l in the same v10; 38k names every refused entry on a status line; 38j checks a geo tag when the
+profile arrives. The audit of every claim is B-0080, B-0081, B-0082 and B-0083.

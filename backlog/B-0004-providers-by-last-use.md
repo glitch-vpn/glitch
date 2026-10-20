@@ -5,6 +5,8 @@ Kind: debt
 Weight: gets in the way
 Found: 2026-10-20, the uncommitted work's analysis (W3)
 Related: B-0003
+Milestone: B-0071 (M5)
+Size: S
 
 ## What happens
 
@@ -47,3 +49,7 @@ v9's `providers.last_used_at` is in the schema already (B-0003) and stays unread
 |---|---|---|---|---|---|---|
 | fullstack | opus | medium | 170k | 164 | 30.3 | 0 |
 | domain-reviewer | opus | xhigh | 128k | 40 | 7.9 | 0 (1 should-fix and a decision: parked) |
+
+## Scope, 2026-10-20
+
+It lands with K10's provider choice, B-0117.

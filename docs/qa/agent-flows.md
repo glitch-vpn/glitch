@@ -225,3 +225,7 @@ Needs `AF-02/connect` first.
 1. `dart run slang`, then `flutter test test/i18n/translation_parity_test.dart`.
 
 **Passed when** slang leaves the tree unchanged and the test passes.
+
+## AF-05 The Windows kill switch holds, on a VM
+
+Proves nothing leaves outside the tunnel while the kill switch holds; the steps come with B-0188.
