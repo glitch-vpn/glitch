@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'desktop_window.dart';
@@ -14,6 +16,9 @@ part 'window_sizer.g.dart';
 /// shell arrives — an advanced user sees it grow rather than a wrong-sized
 /// first frame of content.
 ///
-/// Watched from the composition root; nothing else reads it.
+/// Watched from the composition root; nothing else reads it. The resize
+/// reports its own failure, so nothing waits on it.
 @Riverpod(keepAlive: true)
-void windowSizer(Ref ref) => resizeToShell(ref.watch(shellModeProvider));
+void windowSizer(Ref ref) {
+  unawaited(resizeToShell(ref.watch(shellModeProvider)));
+}

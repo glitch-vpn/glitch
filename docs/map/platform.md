@@ -36,7 +36,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   free resize between and beyond the two desktop frames does is undecided: ask before wiring any
   resize behaviour (B-0033).
 - `window_manager` drives one window for the whole process, so two resizes in flight can land out of
-  order and leave the window below its new minimum: chain them.
+  order and leave the window below its new minimum: chain them, so that one failing is reported
+  and the next still runs.
+- The frame is the client area, and the plugin truncates on the way to physical pixels — the size
+  as logical × ratio, the minimum to whole logical pixels first. `windowBounds` rounds both up, so
+  the client is never smaller than the frame; where the minimum cannot land on the exact height (an
+  odd physical height at 2.0, 1103 at 1.5), the window is one physical pixel taller.
 - A window without the system title bar moves only where the app gives it a drag area: the top bar's
   empty part, never over a control. A double click there does nothing, since maximising is a resize
   (B-0033). `test/app/shell/glitch_shell_test.dart` holds where the area lies; that the window moves,

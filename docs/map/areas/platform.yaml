@@ -26,8 +26,9 @@ areas:
     what: The desktop window — its frame per shell, its minimum and its own controls
     paths:
       - lib/app/desktop_window.dart
+      - test/app/desktop_window_test.dart
     tests:
-      - flutter test test/app/shell
+      - flutter test test/app/desktop_window_test.dart test/app/shell
     checks: [AF-01/launch, AF-01/shells, AF-01/window]
     checklists: [UC-05]
 

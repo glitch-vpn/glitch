@@ -13,7 +13,8 @@ part of 'window_sizer.dart';
 /// shell arrives — an advanced user sees it grow rather than a wrong-sized
 /// first frame of content.
 ///
-/// Watched from the composition root; nothing else reads it.
+/// Watched from the composition root; nothing else reads it. The resize
+/// reports its own failure, so nothing waits on it.
 
 @ProviderFor(windowSizer)
 final windowSizerProvider = WindowSizerProvider._();
@@ -23,7 +24,8 @@ final windowSizerProvider = WindowSizerProvider._();
 /// shell arrives — an advanced user sees it grow rather than a wrong-sized
 /// first frame of content.
 ///
-/// Watched from the composition root; nothing else reads it.
+/// Watched from the composition root; nothing else reads it. The resize
+/// reports its own failure, so nothing waits on it.
 
 final class WindowSizerProvider extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
@@ -32,7 +34,8 @@ final class WindowSizerProvider extends $FunctionalProvider<void, void, void>
   /// shell arrives — an advanced user sees it grow rather than a wrong-sized
   /// first frame of content.
   ///
-  /// Watched from the composition root; nothing else reads it.
+  /// Watched from the composition root; nothing else reads it. The resize
+  /// reports its own failure, so nothing waits on it.
   WindowSizerProvider._()
     : super(
         from: null,
@@ -66,4 +69,4 @@ final class WindowSizerProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$windowSizerHash() => r'd5794120d113f777720de422150e1a2f6e95491a';
+String _$windowSizerHash() => r'37dbec88fd7c55a38ed70c69d3439e509d41855c';
