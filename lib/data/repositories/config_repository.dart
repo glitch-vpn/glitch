@@ -13,6 +13,7 @@ import '../sources/parsed_server.dart';
 import '../sources/payload_limit.dart';
 import 'active_connection.dart';
 import 'repository_failure.dart';
+import 'server_selection.dart';
 import 'store_failure.dart';
 
 class ProviderWithServers {
@@ -294,6 +295,24 @@ class ConfigRepository {
 
   Future<void> _writeServer(int id, ServersCompanion values) =>
       (_db.update(_db.servers)..where((s) => s.id.equals(id))).write(values);
+
+  /// A selection whose group has gone writes nothing and reports nothing: the
+  /// pick it was stamped for has already been refused.
+  Future<Result<void, RepositoryFailure>> markSelectionUsed(
+    ServerSelection selection,
+  ) => guardedWrite(() async {
+    final providerId = switch (selection) {
+      SelectedBalancer(:final providerId) => providerId,
+      SelectedServer(:final serverId) =>
+        (await _findServer(serverId))?.providerId,
+    };
+    if (providerId == null) return const Ok(null);
+
+    await (_db.update(_db.providers)..where(
+      (p) => p.id.equals(providerId),
+    )).write(ProvidersCompanion(lastUsedAt: Value(DateTime.now())));
+    return const Ok(null);
+  });
 
   /// Hands the row back so an undo can re-insert it unchanged.
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(int serverId) =>

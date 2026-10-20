@@ -271,6 +271,63 @@ abstract class _$HandedOverServers extends $Notifier<List<int>?> {
   }
 }
 
+/// The picker's providers, last used first and never used last; a tie keeps
+/// the store's own order.
+
+@ProviderFor(providersByLastUse)
+final providersByLastUseProvider = ProvidersByLastUseProvider._();
+
+/// The picker's providers, last used first and never used last; a tie keeps
+/// the store's own order.
+
+final class ProvidersByLastUseProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ProviderWithServers>>,
+          AsyncValue<List<ProviderWithServers>>,
+          AsyncValue<List<ProviderWithServers>>
+        >
+    with $Provider<AsyncValue<List<ProviderWithServers>>> {
+  /// The picker's providers, last used first and never used last; a tie keeps
+  /// the store's own order.
+  ProvidersByLastUseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'providersByLastUseProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$providersByLastUseHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<ProviderWithServers>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<ProviderWithServers>> create(Ref ref) {
+    return providersByLastUse(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<ProviderWithServers>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride:
+          $SyncValueProvider<AsyncValue<List<ProviderWithServers>>>(value),
+    );
+  }
+}
+
+String _$providersByLastUseHash() =>
+    r'fae958f5fe42162c6b35937268ed01553d4159a3';
+
 /// The core reports the exit addresses only while a session is up and goes
 /// silent when one ends, so the status stream is what clears the last report.
 
@@ -562,7 +619,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'95d0b403a22f48abb422dfa77013e79329621ac0';
+String _$homeControllerHash() => r'58dba99dad69a08aa363861ffa48ab735467ece7';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

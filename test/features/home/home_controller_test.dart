@@ -75,6 +75,15 @@ class _UnreadableConfigs extends ConfigRepository {
       throw const StoreUnreadable();
 }
 
+class _RefusesStamps extends ConfigRepository {
+  _RefusesStamps(super.db, super.active);
+
+  @override
+  Future<Result<void, RepositoryFailure>> markSelectionUsed(
+    ServerSelection selection,
+  ) async => const Err(StoreUnavailable(StoreUnwritable()));
+}
+
 class _UnwritableSettings extends SettingsRepository {
   _UnwritableSettings(super.db);
 
@@ -184,6 +193,20 @@ Future<void> _seedUserGeoRule(AppDatabase db) async {
     ),
   );
 }
+
+Future<ConfigProvider> _insertSubscription(
+  AppDatabase db, {
+  String name = 'Remote',
+  DateTime? lastUsedAt,
+}) => db
+    .into(db.providers)
+    .insertReturning(
+      ProvidersCompanion.insert(
+        name: name,
+        kind: ProviderKind.subscription,
+        lastUsedAt: Value(lastUsedAt),
+      ),
+    );
 
 void main() {
   late AppDatabase db;
@@ -738,6 +761,77 @@ void main() {
     });
   });
 
+  group('the providers by last use', () {
+    Future<List<int>> idsOf(ProviderContainer over) async {
+      over.listen(providersByLastUseProvider, (_, _) {});
+      await over.read(configGroupsProvider.future);
+      await pumpEventQueue();
+      return [
+        for (final group in over.read(providersByLastUseProvider).requireValue)
+          group.provider.id,
+      ];
+    }
+
+    test('put the last used first and the never used last', () async {
+      final manual =
+          await container.read(configRepositoryProvider).manualProviderId();
+      final older = await _insertSubscription(
+        db,
+        name: 'Older',
+        lastUsedAt: DateTime.utc(2026, 9, 1),
+      );
+      final unused = await _insertSubscription(db, name: 'Unused');
+      final newer = await _insertSubscription(
+        db,
+        name: 'Newer',
+        lastUsedAt: DateTime.utc(2026, 9, 2),
+      );
+
+      expect(await idsOf(container), [newer.id, older.id, manual, unused.id]);
+    });
+
+    test('move the group of a picked server to the top', () async {
+      await _insertSubscription(
+        db,
+        name: 'Earlier',
+        lastUsedAt: DateTime.utc(2026, 9, 1),
+      );
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+
+      await controller().selectServer(server.id);
+
+      expect((await idsOf(container)).first, server.providerId);
+    });
+
+    test('a stamp the store refuses still moves the tunnel', () async {
+      final refusing = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          configRepositoryProvider.overrideWith(
+            (ref) => _RefusesStamps(db, ref.watch(activeConnectionProvider)),
+          ),
+        ],
+      );
+      final notifier = refusing.read(homeControllerProvider.notifier);
+      await notifier.addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      await notifier.selectServer(servers.first.id);
+      await notifier.connect();
+      vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+
+      expect(
+        await notifier.selectServer(servers.last.id),
+        isA<Ok<void, ConnectFailure>>(),
+      );
+      expect(vpn.connected!.single.rawLink, servers.last.rawLink);
+    });
+  });
+
   /// `disconnect()` returns once the stop is issued, and the core force-cleans
   /// a previous tunnel from inside `connect()`, so the `disconnected` those
   /// produce arrives with the next session already recorded.
@@ -798,15 +892,6 @@ void main() {
   });
 
   group('a selection its group no longer backs', () {
-    Future<ConfigProvider> subscriptionGroup() => db
-        .into(db.providers)
-        .insertReturning(
-          ProvidersCompanion.insert(
-            name: 'Remote',
-            kind: ProviderKind.subscription,
-          ),
-        );
-
     Future<SavedServer> serverIn(ConfigProvider group) async =>
         (await container
             .read(configRepositoryProvider)
@@ -816,7 +901,7 @@ void main() {
             )).added.single;
 
     test('drops the balancer when the group goes', () async {
-      final group = await subscriptionGroup();
+      final group = await _insertSubscription(db);
       await serverIn(group);
       await controller().selectBalancer(group.id);
 
@@ -833,7 +918,7 @@ void main() {
     });
 
     test('drops a server the group took with it', () async {
-      final group = await subscriptionGroup();
+      final group = await _insertSubscription(db);
       final server = await serverIn(group);
       await controller().selectServer(server.id);
 

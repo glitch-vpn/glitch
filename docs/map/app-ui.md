@@ -242,7 +242,9 @@ components and the containers, and this file does not repeat them.
   `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`.
 - The line under the connect button is the live node's name; no location is shown while
   disconnected, and the line keeps its height.
-- Providers in the picker are sorted by last use, servers by ping.
+- Providers in the picker are sorted by last use, servers by ping. A pick stamps its group
+  (`ConfigRepository.markSelectionUsed`), and `providersByLastUseProvider` in `home_notifier.dart`
+  holds the order; a stamp the store refuses is logged by the store-failure path and the pick goes on.
 - A failed first fetch of a new subscription lands on the added step, with an empty group and a toast:
   the design draws no error step, and this is a call made where it is silent, waiting on the person
   (B-0049).

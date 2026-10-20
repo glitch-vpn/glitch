@@ -14,6 +14,7 @@ import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
@@ -56,6 +57,76 @@ void main() {
 
   Future<SavedServer> delete(int serverId) async =>
       valueOf(await repository.deleteServer(serverId));
+
+  group('markSelectionUsed', () {
+    // The store keeps whole seconds, so a stamp is held to the second it
+    // was written in.
+    late DateTime pickedAt;
+    setUp(() => pickedAt = DateTime.now());
+
+    Future<DateTime?> lastUsedOf(int providerId) async =>
+        (await (db.select(db.providers)
+              ..where((p) => p.id.equals(providerId))).getSingle())
+            .lastUsedAt;
+
+    Matcher stampedNearPick() => isA<DateTime>().having(
+      (stamp) => stamp.difference(pickedAt).inSeconds.abs(),
+      'seconds from the pick',
+      lessThanOrEqualTo(1),
+    );
+
+    test('stamps the group a picked server belongs to', () async {
+      final added = await repository.addConfigs(_vless);
+
+      expect(
+        await repository.markSelectionUsed(
+          SelectedServer(added.added.single.id),
+        ),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(
+        await lastUsedOf(await repository.manualProviderId()),
+        stampedNearPick(),
+      );
+    });
+
+    test('stamps the group a picked balancer names', () async {
+      await repository.addConfigs(_vless);
+      final providerId = await repository.manualProviderId();
+
+      await repository.markSelectionUsed(SelectedBalancer(providerId));
+
+      expect(await lastUsedOf(providerId), stampedNearPick());
+    });
+
+    test('reports nothing for a server that is gone', () async {
+      expect(
+        await repository.markSelectionUsed(const SelectedServer(404)),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+
+    group('on a store that refuses the write', () {
+      final printed = silenceDebugPrint();
+
+      test('reports an unwritable store and logs no statement', () async {
+        await db.customStatement('DROP TABLE servers');
+
+        expect(
+          failureOf(
+            await repository.markSelectionUsed(const SelectedServer(1)),
+          ),
+          isA<StoreUnavailable>().having(
+            (failure) => failure.failure,
+            'failure',
+            isA<StoreUnwritable>(),
+          ),
+        );
+        expect(printed.join(), contains('local store unavailable'));
+        expect(printed.join(), isNot(contains('servers')));
+      });
+    });
+  });
 
   group('addConfigs', () {
     test('refuses a payload over the limit and stores nothing', () async {

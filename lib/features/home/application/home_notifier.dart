@@ -94,6 +94,36 @@ class HandedOverServers extends _$HandedOverServers {
   }
 }
 
+/// The picker's providers, last used first and never used last; a tie keeps
+/// the store's own order.
+@riverpod
+AsyncValue<List<ProviderWithServers>> providersByLastUse(Ref ref) =>
+    ref.watch(configGroupsProvider).whenData(_byLastUse);
+
+List<ProviderWithServers> _byLastUse(List<ProviderWithServers> groups) {
+  final ranked =
+      groups.indexed.toList()..sort((a, b) {
+        final (indexA, groupA) = a;
+        final (indexB, groupB) = b;
+        final byUse = _lastUsedFirst(
+          groupA.provider.lastUsedAt,
+          groupB.provider.lastUsedAt,
+        );
+        return byUse != 0 ? byUse : indexA.compareTo(indexB);
+      });
+  return [for (final (_, group) in ranked) group];
+}
+
+int _lastUsedFirst(DateTime? usedA, DateTime? usedB) => switch ((
+  usedA,
+  usedB,
+)) {
+  (null, null) => 0,
+  (null, _) => 1,
+  (_, null) => -1,
+  (final DateTime a?, final DateTime b?) => b.compareTo(a),
+};
+
 /// The core reports the exit addresses only while a session is up and goes
 /// silent when one ends, so the status stream is what clears the last report.
 @Riverpod(keepAlive: true)
@@ -324,6 +354,7 @@ class HomeController extends _$HomeController {
   ) async {
     final moves = state.selection != selection && _isLive();
     final stored = await _select(selection);
+    if (stored case Ok()) await _stampProvider(selection);
     if (!moves) return stored;
 
     final moved = await _reconnect();
@@ -332,6 +363,11 @@ class HomeController extends _$HomeController {
       Ok() => stored,
     };
   }
+
+  /// A stamp the store refuses costs the picker its order, not the pick: the
+  /// store-failure path has logged it, and the selection and the move go on.
+  Future<void> _stampProvider(ServerSelection selection) =>
+      ref.read(configRepositoryProvider).markSelectionUsed(selection);
 
   int _moves = 0;
 
