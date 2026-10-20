@@ -1,6 +1,6 @@
 ---
 name: glitch-design-system
-description: The Glitch design system as built in design/ (Claude Design) — tokens, geometry, typography, icons, components F1–F18, containers, motion, the app's K-cards and their exports, copy and layout rules. Load before designing, building or reviewing any Glitch UI.
+description: The Glitch design system as built in design/ (Claude Design) — tokens, geometry, typography, icons, components F1–F19, containers, motion, the app's K-cards and their exports, copy and layout rules. Load before designing, building or reviewing any Glitch UI.
 ---
 
 # Glitch design system
@@ -15,10 +15,11 @@ In order of authority:
 
 1. `design/UI-kit - Design System.dc.html` — the system: token blocks in `<style>`, `renderVals()`
    (`kit` with F1–F5 and F7, `palette`, `types`, `typeNotes`, `iconSet`), S1 palette, S2 typography /
-   geometry / icons, S3 one screen in four themes, and the hand-written cards F6, F8–F18.
+   geometry / icons, S3 one screen in four themes, and the hand-written cards F6, F8–F19.
 2. `design/cross-platform/system.jsx` — replicas of the UI-kit components the app frames use (F1
-   buttons, link and loader, F2 fields, F3 toggler and checkbox, F4 connect-btn, F5 bottom navigation
-   and select-server-btn, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, and the K8 ping).
+   buttons, link and loader, F2 fields, F3 toggler and checkbox, F4 connect-btn, F5 bottom navigation,
+   select-server-btn and the content warning, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, F19
+   settings group, and the K8 ping).
    Where a replica and its card disagree, the card wins.
 3. `design/Cross-platform app.dc.html` — the app-only components (K-cards) and the flows.
 4. `design/README.md` — project overview and the one-system rules.
@@ -245,7 +246,7 @@ Rules:
 - **Missing from the set:** nothing today. Every icon name the UI-kit, Extension New and
   Cross-platform use is in the set, and S2 no longer has a missing-icon list.
 
-## Components F1–F18
+## Components F1–F19
 
 Every component shows all types and states (calm, hover, pressed, loading, disabled) plus focus for the
 keyboard. Replicas live in `design/cross-platform/system.jsx` (named after each subsection).
@@ -396,7 +397,8 @@ card's states are idle, connecting, connected, error, offline.
 
 ### F5 — Cards, navigation, messages
 
-Replicas: `SelectServerBtn`, `BottomNav`, `Ping`.
+Replicas: `SelectServerBtn`, `BottomNav`, `Ping`, `ContentWarning({ text })` (the warning in the
+content).
 
 - **Cards:** radius 12, fill `surface`, 1px `surface3`/`border` ring, min-height 40 (56 with a
   caption), padding 8 4 8 12, gap 12, flag 24×16 (radius 4). Title label (Tektur 500 14/20) or body
@@ -557,6 +559,37 @@ checked, state })`.
   subscription gave a link); my own configs — Rename, Share (K10–K12); Auto — Default, Least ping,
   Random, Round robin (K10, K12); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
   sits under a field (suggestions) or a chip (its menu).
+
+### F19 — Settings group
+
+Replicas: `SettingsGroup({ children })`, `SettingsGroupRow({ icon, label, description, tone, value,
+control, trail, state, danger, density, children })` — `density` `phone` (default) or `popup`;
+`children` is the tall row's control.
+
+- **when:** the items of one section of settings, in the extension popup and on the phone: one block
+  per section. The section's overline stands above it, 12 to the block; blocks sit 24 apart. On the
+  desktop (simple and advanced) settings are rows without a block in the tab's column (NS, NP).
+- **block:** `surface`, a 1px `border` ring drawn over the rows (a hovered row never covers it), radius
+  12, no shadow. Between rows a 1px `border` line, inset 12 from the left (the row's padding), to the
+  right edge: rows are divided by that line, not by a gap.
+- **row:** 48, or 56 with a one-line description, on the phone; 40, or 48, in the extension popup
+  («в попапе строки 40, на телефоне 48»); padding 0 12, gap 12; icon 16, the label in label
+  14/20, the description in body-s `muted-fg` 4 under it (`danger` for a danger note). At the right
+  one of: a control (F3 toggler or checkbox, a 32 segmented row, an F1 compact), a value in body
+  `muted-fg`, or the trailing glyph 12 `muted-fg` ending on the row's padding — › a screen of its own,
+  ⌄ expands in place, ⌃ expanded, ↗ the browser; no chevron points left.
+- **tall row:** a large control (theme swatches, the scale, Mimic's tiles, the opened language list)
+  is a taller row of the same block: padding 12, the label line 24, the control 12 under it across the
+  row. Never a card of its own.
+- **states:** hover `surface2`, pressed `surface3` — only on a row that navigates or acts (a toggle row
+  toggles on the whole row); focus the F1 ring inside the row (offset −2); disabled 0.4, no hover.
+- **destructive:** icon and label `danger` («Выйти»), the block's last row; it opens F13.
+- **stand-alone card:** only for a thing with its own content and state, never for a single setting —
+  the authorisation code (E1), the subscription summary (K11), Geo files with its download (K17), a
+  rule group (K16), the connection card (K22).
+- **Kinds:** phone settings (Cross-platform NM1, NM2, the Routing and DNS screens NM3, NM6–NM8, Info
+  IM1); popup profile and settings (Extension New E1, E4, D2, D3, D4). Not a block: the desktop
+  (NS1–NS7, NP1–NP8).
 
 ## Containers
 
@@ -767,7 +800,7 @@ CSS/JS.
 App-only components on `design/Cross-platform app.dc.html`, registered as `XP.specs.K<n>`. Shared
 components come from the UI-kit through their `design/cross-platform/system.jsx` replicas; a K-card exists only for what the
 UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), I (Connection
-info), then S simple / P advanced / M mobile, then the step — AS1, NM3.
+info), D (Diagnostics for support), then S simple / P advanced / M mobile, then the step — AS1, NM3.
 
 Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
 {…})`). The exports column lists what each card's section publishes.
@@ -786,19 +819,22 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K10 | Provider choice — choose-provider: Auto, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `ProviderRow`, `ProviderList`, `PROVIDERS` |
 | K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS` |
 | K12 | Advanced servers table — rows, groups, the Automatic chip | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS` |
-| K13 | Settings page — tabs, desktop setting rows, the phone's setting card | `design/cross-platform/kit-settings.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DescribedRow`, `SettingCard`, `SettingNotes`, `SectionOverline`, `SettingsChevron`, `SettingsLeadIcon`, `SIMPLE_COLUMN` |
-| K14 | Interface — mode and engine, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings.jsx` | `Segmented`, `ModeSegmented`, `EngineSegmented`, `MODE_OPTIONS`, `ENGINE_OPTIONS`, `SettingsSelect`, `LanguageDropdown`, `LanguageExpandable`, `LANGUAGES`, `ThemePicker`, `THEMES`, `ModeCard`, `ThemeCard`, `ScaleSlider`, `ScaleCard`, `MimicToApp`, `GeneralRows` |
-| K15 | Connection — HWID, IPv6, UDP on desktop and phone | `design/cross-platform/kit-settings.jsx` | `ConnectionRows`, `ConnectionCard`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS` |
+| K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DescribedRow`, `SettingCard`, `SettingNotes`, `SectionOverline`, `SettingsChevron`, `SettingsLeadIcon`, `SIMPLE_COLUMN` |
+| K14 | Interface — mode and engine, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings.jsx` | `Segmented`, `ModeSegmented`, `EngineSegmented`, `MODE_OPTIONS`, `ENGINE_OPTIONS`, `SettingsSelect`, `LanguageDropdown`, `LanguageRow`, `LANGUAGES`, `ThemePicker`, `THEMES`, `ModeRow`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `InterfaceGroup`, `GeneralRows` |
+| K15 | Connection — HWID, IPv6, UDP on desktop and phone | `design/cross-platform/kit-settings.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, the Add rule wizard, toast; Advanced: ordered groups, Rules with a 40 toolbar, input row, text | `design/cross-platform/kit-settings.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading | `design/cross-platform/kit-settings.jsx` | `GeoFilesCard`, `GeodatCard`, `GeodatStatus`, `GEO_FILES` |
 | K18 | Split tunneling — rule type, app row, drawer and sheet | `design/cross-platform/kit-settings.jsx` | `RuleTypeRow`, `AppRow`, `SplitTunnelingBody`, `SplitTunnelingFooter`, `WINDOWS_APPS`, `ANDROID_APPS` |
-| K19 | DNS — Standard: the DNS server section; Advanced: providers, FakeIp, Domain Strategy, servers, own records; the phone screen | `design/cross-platform/kit-settings.jsx` | `DnsStandard`, `DnsServerCard`, `AllowProvidersRow`, `FakeIpCard`, `DomainStrategyCard`, `DOMAIN_STRATEGIES`, `DnsHostsCard`, `DnsGroupContent`, `PhoneDnsAdvanced`, `EngineTags`, `SAMPLE_HOSTS` |
-| K20 | About — versions and copying | `design/cross-platform/kit-settings.jsx` | `VersionsList`, `VersionRow`, `VERSIONS` |
-| K21 | The phone's Routing and DNS screens — screen header, link rows, Advanced, a rule | `design/cross-platform/kit-settings.jsx` | `NavCard` (entries `routing`, `dns`, `logs`, `inspector`), `PhoneRoutingAdvanced`, `PhoneRuleRow`, `PhoneRulesBar`, `PhoneRuleInput`, `MOBILE_RULES_SELECTED` |
+| K19 | DNS — Standard: the DNS server section; Advanced: providers, FakeIp, Domain Strategy, servers, own records; the phone screen | `design/cross-platform/kit-settings.jsx` | `DnsStandard`, `DnsServerCard`, `AllowProvidersRow`, `FakeIpCard`, `DomainStrategyCard`, `DOMAIN_STRATEGIES`, `DnsHostsCard`, `DnsGroupContent`, `PhoneDnsGroup`, `PhoneDnsAdvanced`, `EngineTags`, `SAMPLE_HOSTS` |
+| K20 | About — versions, copying and the entry to Support diagnostics | `design/cross-platform/kit-settings.jsx` | `VersionsList`, `VersionRow`, `VERSIONS`, `SupportRow`, `AboutTab` |
+| K21 | The phone's Routing and DNS screens — screen header, a block of link rows, Advanced, a rule | `design/cross-platform/kit-settings.jsx` | `NavRow`, `NavGroup` (entries `routing`, `dns`, `logs`, `inspector`), `PhoneConnection`, `PhoneRoutingAdvanced`, `PhoneRuleRow`, `PhoneRulesBar`, `PhoneRuleInput`, `MOBILE_RULES_SELECTED` |
 | K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status | `design/cross-platform/kit-info.jsx` | `ConnectionStrip`, `ConnectionSummaryCard`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
 | K23 | Logs — level, toolbar, table, row; on the phone a two-line row | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
 | K24 | Routing Inspector — toolbar, connections table, row, the outcome in its outbound's colour; on the phone a two-line row | `design/cross-platform/kit-info.jsx` | `InspectorToolbar`, `InspectorTableHead`, `InspectorRow`, `InspectorTable`, `PhoneInspectorRow`, `SAMPLE_CONNECTIONS`, `outcomeColor` |
 | K25 | Record details — the right column in advanced and the phone's sheet: fields, message, engine note, copying | `design/cross-platform/kit-info.jsx` | `RecordDetails`, `DetailField`, `LogDetails`, `ConnectionDetails`, `DETAILS_COLUMN` |
+| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses, the warning, Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesCard`, `DiagnosticsProviderStep` |
+| K27 | Diagnostics, step 2 — progress, the head and a server row: waiting, checking, done, failed | `design/cross-platform/kit-support.jsx` | `DiagnosticServerRow`, `DiagnosticsListHead`, `DiagnosticsProgress`, `DiagnosticsList`, `sampleRun`, `RUN_FAILURES`, `RUN_PARTIAL` |
+| K28 | Diagnostics, step 3 — summary, Save and Share, the provider's support link | `design/cross-platform/kit-support.jsx` | `DiagnosticsSummary`, `failureCounts`, `DiagnosticsActions`, `DiscardReportDialog` |
 
 K16 exports, by the file's sections:
 
@@ -806,7 +842,7 @@ K16 exports, by the file's sections:
   `OutboundChip`, `CatchAllRow`, `SectionCard`, `SplitTunnelingLink`, `ImportExportHeader`;
 - shared small pieces: `Section`, `Sections`, `Chip`, `ChoiceRow`, `ChoiceList`, `CountryMark`;
 - Standard: `RoutingToolbar`, `StandardRouting`, `ROUTING_MODES`, `LIST_TITLE`, `ListRow`,
-  `EntryRow`, `EntryRows`, `MoreRulesLine`, `PresetRow`, `ProviderRuleGroup` (a provider's group
+  `BlockRows`, `EntryRow`, `EntryRows`, `MoreRulesLine`, `PresetRow`, `ProviderRuleGroup` (a provider's group
   of rules: the 48 row with chevron, name, count and toggle; opened, its rules read-only in the same
   surface), `PriorityRow`, `STANDARD_ENTRIES`, `STANDARD_PROVIDERS`;
 - the Add rule wizard (F12 drawer on desktop, F6 sheet on the phone): `AddRuleWizard`,
@@ -833,9 +869,12 @@ Shared, with no card of their own:
   menus of K10–K12).
 - `design/cross-platform/kit-info.jsx`: `INFO_TABS` (the advanced Info page's tabs Logs and Routing
   Inspector, drawn by K13's tab strip), `PhoneRecordList` (the phone's list of K23 and K24 rows).
+- `design/cross-platform/kit-support.jsx`: `DiagnosticsWizard` (the wizard in its container: the F12
+  drawer on desktop, the F6 sheet on the phone).
+- `design/cross-platform/screens-settings.jsx`: `SettingsWindow`, `AboutPage`, `MobileSettings`.
 
 Frames live in `design/cross-platform/screens-add-config.jsx`, `screens-server-selection.jsx`,
-`screens-settings.jsx` and `screens-info.jsx` (same folder) as `XP.screens.<id>`. A missing variant of a
+`screens-settings.jsx`, `screens-info.jsx` and `screens-support.jsx` (same folder) as `XP.screens.<id>`. A missing variant of a
 UI-kit component goes into its card and its replica together.
 
 **Flows** (`flows` in the page's `renderVals()`):
@@ -846,9 +885,11 @@ UI-kit component goes into its card and its replica together.
 | S | Server selection («Выбор сервера») | SS1–SS4 | SP1–SP2 | SM1–SM4 |
 | N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
+| D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM4 |
 
-**Flow I — Connection info.** The destination of Info, the second item of the rail and the bottom
-navigation. Simple has no info screen of its own.
+**Flow I — Connection info.** The destination of Info, the second item of the rail in advanced and of
+the bottom navigation; simple's rail has no Info. Simple has no info screen of its own: connection
+details are Details in the status bar, support is Settings › About › Support (flow D).
 
 - **Advanced:** rail 76 with Info active, no status bar. Body 1104: the K22 strip 56, the K13 tabs
   «Logs | Routing Inspector» 64, the toolbar 56, then the table to the window's bottom, scrolling on
@@ -858,8 +899,8 @@ navigation. Simple has no info screen of its own.
   is in every frame, and the inspector without a selection is IP3 without the column. IP3's inspector
   is on Mihomo, with the RULE column.
 - **Mobile:** header 100; the Info screen is one scrolling page in the 358 column with the floating
-  navigation, Info active: the K22 connection card and two link cards «Logs» and «Routing Inspector»
-  (›). Logs and Routing Inspector are their own screens with the ← header (K21). The Logs toolbar is two
+  navigation, Info active: the K22 connection card and, 24 under it, an F19 block of two link rows «Logs»
+  and «Routing Inspector» (›). Logs and Routing Inspector are their own screens with the ← header (K21). The Logs toolbar is two
   lines: the log level full width, under it search, pause, Clear and Share at 32; the inspector's is one
   line without the level. Details are the F6 sheet without ×, by content up to 80 % (675). The phone
   inspector is shown on Xray-Core: no rule, the engine note instead.
@@ -881,8 +922,8 @@ Step rules:
    label before the value, the K8 protocol «vless xhttp», downloaded and uploaded with 12 icons, and at
    the right edge the status in label-s, «Connected» in `accent-green`. Slots 24 apart, no vertical
    lines or separator glyphs. On the phone the Info screen is the K22 connection card: the title
-   «Connected» and «label — value» rows of 24 with no zebra; the card does not collapse; below it the
-   link cards «Logs» and «Routing Inspector» (›). Without a connection the values are «-», with no
+   «Connected» and «label — value» rows of 24 with no zebra; the card does not collapse; below it, 24
+   apart, the F19 block of link rows «Logs» and «Routing Inspector» (›). Without a connection the values are «-», with no
    server selected «Server not selected»; an address the core did not report is the
    `connectionInfo.address` phrase under its label.
 2. **Logs.** The «Logs» tab is active (K13). The toolbar is one 56 line, every control 32 on one axis:
@@ -989,6 +1030,129 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`
   record's name in F6's title role, wrapping to 2 lines of 32 characters with no ellipsis (a host
   drops its brackets and port); by content up to 80 % (675). «Copy JSON» is the
   sheet's footer, an F1 secondary full width, with the same «copied».
+
+**Flow D — Diagnostics for support.** Diagnostics collects a report on a provider's servers for that
+provider's support. The entry is Settings › About › Support; on simple it is the only way to support:
+its rail has two items, home and settings. The «Diagnostics» wizard has three steps — the provider and
+the check addresses, the run, the result — in the F12 drawer on desktop in both modes and in the F6
+sheet without × on the phone, over the About tab. Nothing starts on its own; checks go only through
+the server being checked; the connection drops for the run and returns to the selected server; the
+report leaves the device only by Save or Share.
+
+- **Desktop simple:** the About tab (NS7) under the F12 drawer «Diagnostics», 536, the scrim over the
+  body; the two-item rail. The provider is Glitch VPN, which has a support-url.
+- **Desktop advanced:** the same About tab (NP7) and the same drawer, the scrim over the tab. The
+  provider is SecureNet VPN, 50 servers, no support-url. The expanded addresses are not drawn — they
+  are as in simple.
+- **Mobile:** the settings home scrolled to ABOUT (NM2), over it the F6 sheet «Diagnostics» without ×,
+  by content up to 80 % (675). The provider is My own servers: own configs never have a support-url.
+
+| step | name | frames |
+|---|---|---|
+| 0 | Entry | NS7, NP7, NM2 |
+| 1 | Provider | DS1, DP1, DM1 |
+| 2 | Check addresses | DS2, DM2 |
+| 3 | Run | DS3, DP2, DM3 |
+| 4 | Result | DS4 (with the support link), DP3, DM4; DS5 closing without saving |
+
+Step rules:
+
+0. **Entry.** Settings › About › Support: under the K20 versions a «Support» row with the F1 secondary
+   «Collect diagnostics» — on simple and advanced in the 400 column (NS7, NP7), on the phone the ABOUT
+   section at the end of the settings home (NM2). Only the user starts a run: it never starts by itself.
+   The button opens the «Diagnostics» wizard — the F12 drawer on desktop, the F6 sheet without × on the
+   phone; the step indicator is Add rule's, three bars.
+1. **Provider.** Providers as K10 choice rows, My own servers too; one is chosen, the chosen one green
+   with a check. Under the list the collapsed card «Check addresses» (K17) and the F5 warning «The VPN
+   disconnects during the run»: the core holds one session, so a live connection drops for the run and
+   then returns to the selected server. At the bottom the F1 primary «Run», full width.
+2. **Check addresses.** «Check addresses» expanded: six default addresses — generate_204 at Google and
+   Cloudflare, connecttest.txt at Microsoft, captive at Apple, and the exit address echo for IPv4 and
+   IPv6 — as F2 config fields on one line with removal, below them «Add address». Each address is
+   requested only through the server being checked and never directly, so none of them sees the
+   user's address. The frame is from the top of the step: the expanded card goes under the footer
+   with «Run».
+3. **Run.** First a ping of all the provider's servers without connecting, then a connection to each in
+   turn and, through it, each check address. A progress line «12 of 30 servers», under it the servers
+   one per row: Waiting in `muted-fg`, the one being checked the F1 loader, done — ping, connect time
+   and «6/6» in code-s, failed — the reason in a few words in `danger`. The list keeps the server being
+   checked in view, the progress stays in place. The F1 secondary «Stop» ends the run at once: the
+   connection returns to the selected server and the wizard goes to the result with what was
+   collected. × and Esc during the run (on the phone, which has no ×, swipe and back) do the same:
+   they stop the run and lead to the result; nothing closes and nothing is lost. The run does not
+   continue in the background.
+4. **Result.** The summary «28 of 30 servers answering» and the failures by kind, under it the rows with
+   results; the connection has already returned. Nothing leaves the device before Save or Share: on
+   desktop Save is primary and Share secondary, on the phone the other way round. The report is one
+   JSON: app, core and engine versions, OS, routing mode, the provider's name; for each server its
+   name, protocol, host, ping, the connection outcome, each check and the exit address; the core's log
+   for the run at Debug, sanitised by construction. It holds no keys, UUIDs, passwords, subscription
+   address, other providers or HWID. «Open provider support» is an external F1 link, only when the
+   provider set a support-url (DS4). A stopped run writes «Stopped at 12 of 30 servers» under the
+   summary, and the list holds only the servers checked. Closing the result (×, Esc, scrim; on the
+   phone swipe and back) while the report is neither saved nor shared opens the F13 dialog «Discard
+   the report?» with «Cancel» and «Discard» (danger), DS5; after Save or Share × closes at once.
+
+K-card rules of the flow (from the cards in `design/cross-platform/kit-support.jsx`,
+`design/cross-platform/kit-settings.jsx` and `design/cross-platform/kit-servers.jsx`):
+
+- **K20 Support:** the entry to diagnostics for a provider's support (K26–K28): the «Support» row with
+  the F1 secondary «Collect diagnostics». Diagnostics itself starts nothing: a run begins only with
+  «Run» in the wizard. Desktop — 24 under the versions in the same 400 column: a 56 row, `surface`,
+  radius 12, padding 8 8 8 12, the label in label at the left, the 40 button at the right edge — like
+  Change on select-server-btn; simple and advanced are the same. Phone — the ABOUT section at the end
+  of the settings home: an F19 group of one 48 row — `support_agent`, «Support» and an F1 secondary
+  compact 32 at the right edge.
+- **K10 choice:** the same provider row in a single choice of a provider (diagnostics, K26): no ⋮, ping
+  or chevron; the selected one has `check` 16 `accent-green` in the 32 slot at the right. The meta is
+  the same one fact.
+- **K26 provider:** providers are K10 rows in the choice variant, 8 apart, My own servers too: one is
+  chosen, the chosen one green with a check. The run starts only by «Run» — an F1 primary full width at
+  the bottom, the drawer's and the sheet's footer; the button is inset 3 at each side so the
+  aberration stays in the column.
+- **K26 check addresses:** a section card «Check addresses» like Geo files (K17): collapsed by default
+  (⌄); expanded (⌃) it shows the addresses 8 apart — an F2 config field on one line 32 and an icon-btn
+  `delete_forever` 32 on one axis — and under them the F1 link with icon «Add address». On the phone a
+  48 header and 12 inset. The list is visible and editable, like the geo addresses.
+- **K26 warning:** under the card the F5 warning in the content: `accent-bg-yellow`, ring and text
+  `accent-yellow`, padding 12, radius 12, `warning` 16, body-s; a few words, «The VPN disconnects during
+  the run».
+- **K27 run:** under the indicator the progress line «12 of 30 servers» in body-s `muted-fg` — no bar of
+  its own; the only bar is the step indicator's. Below, the head and the provider's servers one per
+  row; the list scrolls by itself, the progress stays. The pings are measured without connecting
+  (measurePings). The list keeps the server being checked in view; the cut at the top falls between
+  rows. At the bottom the F1 secondary «Stop», full width: the run ends at once, the connection
+  returns to the selected server, and the wizard goes to step 3 with what was collected. × and Esc
+  during the run (on the phone swipe and back; the sheet has no ×) do the same: they stop the run and
+  lead to step 3; the wizard does not close, and what was collected is not lost. The run does not
+  continue in the background.
+- **K27 row:** 40, padding 0 12, radius 12, no ring or zebra: flag 16, 8 to the name in body `fg` on one
+  line with an ellipsis, then the state. Head 24: overline `muted-fg` SERVER, PING, CONNECT, CHECKS, a
+  `border` line under it; columns 56, 72, 56, 12 apart, numbers right-aligned. Waiting — body-s
+  `muted-fg`. Checking — the F1 loader. Done — the K8 ping in its level colour, connect time in code-s
+  with ms in `muted-fg`, checks passed «6/6» — all in `accent-green`, some («4/6») in `accent-yellow`.
+  Failed — the reason in a few words, body-s `danger` («Timed out», «TLS handshake failed»). A state
+  that is not a result takes all three columns from the right edge.
+- **K27 what leaves the device:** the results accumulate in the report on the device; only the user
+  sends it out — Save or Share on step 3.
+- **K28 result:** the summary «28 of 30 servers answering» in the title role; under it the failures by
+  kind: the kind label-s `muted-fg`, 8 to the count code-s `danger`, kinds 24 apart; no failures, no
+  line. Below, the same K27 rows with results, from the top of the list. The connection has already
+  returned to the selected server. A stopped run: under the summary a body-s `muted-fg` line «Stopped
+  at 12 of 30 servers» — checked out of all the provider's servers; the list holds only those checked.
+  Closing step 3 (×, Esc, scrim; on the phone swipe and back) while the report is neither saved nor
+  shared opens the F13 dialog «Discard the report?» with «Cancel» and «Discard» (danger). After Save
+  or Share × closes at once, with no dialog (DS5). The dialog is `DiscardReportDialog` (K28).
+- **K28 actions:** two F1 buttons of equal width, gap 12, the main one at the right. Desktop: Share
+  secondary, Save primary (the save-file dialog). Phone: Save secondary, Share primary (the system
+  Share). «Open provider support» — the F1 link in its external form (`arrow_outward` 12) above the
+  buttons, only when the provider set a support-url; it opens the browser on a tap. My own servers
+  never have it.
+- **K28 report:** one JSON file: app, core and engine versions, OS, routing mode, the provider's name;
+  for each server name, protocol and host, ping, the connection outcome (time, or the failure's kind
+  and code), each check's status and time, the exit address; the core's log for the run at Debug,
+  sanitised by construction. No keys, UUIDs, passwords or subscription address, no other providers, no
+  HWID.
 
 ## Review rules
 

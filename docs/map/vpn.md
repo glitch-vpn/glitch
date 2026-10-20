@@ -241,7 +241,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   and can be changed, as the geo addresses can. A check never goes out directly: through the server
   under test or not at all, so no check address sees the user's own address.
 - The core holds one session, so the run takes it: a connection that was up drops for the run and
-  comes back on the server that was selected once the run ends or is stopped. Stop ends it at once.
+  comes back on the server that was selected once the run ends or is stopped. Stop, ×, Esc, a swipe
+  or back end it at once and keep what it collected for the report.
 - The report is one JSON file:
   - the app's, the core's and the engine's versions, the OS, the routing mode, the provider's name;
   - for each server its name, protocol and host, the ping, the connect result (the time, or the

@@ -5,7 +5,7 @@
 # Writes the hand-written UI-kit cards into the page in place, and wires the
 # page for them. Every step is idempotent: a page that already holds these
 # cards comes out byte for byte as it went in.
-#   python tool/design/cards/apply.py <page> F6 F12 F13 F14 F15 F16 F17 F18
+#   python tool/design/cards/apply.py <page> F6 F12 F13 F14 F15 F16 F17 F18 F19
 
 import importlib
 import os
@@ -63,7 +63,8 @@ toc_new = ("    const tocKit = kit.map((k) => ({ id: k.id, label: k.label })).co
            "{ id: 'F13', label: 'Dialog — анатомия, виды, ограничения' }, "
            "{ id: 'F14', label: 'Контейнеры — анимации' }, { id: 'F15', label: 'Поле кода — авторизация и 2FA' }, "
            "{ id: 'F16', label: 'Тоглер — анимация', ord: 3.5 }, { id: 'F17', label: 'Нижнее меню — анимация', ord: 5.5 }, "
-           "{ id: 'F18', label: 'Меню ⋮ — анатомия, виды, ограничения' }]).sort((a, b) => (a.ord || +a.id.slice(1)) - (b.ord || +b.id.slice(1)));")
+           "{ id: 'F18', label: 'Меню ⋮ — анатомия, виды, ограничения' }, "
+           "{ id: 'F19', label: 'Группа настроек — блок секции, строки, состояния' }]).sort((a, b) => (a.ord || +a.id.slice(1)) - (b.ord || +b.id.slice(1)));")
 s = re.sub(r"    const tocKit = kit\.map\(.*?\n", lambda _: toc_new + '\n', s, count=1)
 
 replace_once("short: 'Кнопки, поля, тоглер, маскот, карточки, sheet, длинные имена, уведомления, drawer, диалог, анимации контейнеров.'",
@@ -71,6 +72,9 @@ replace_once("short: 'Кнопки, поля, тоглер, маскот, кар
              optional=True)
 replace_once("short: 'Кнопки, поля, тоглер, маскот, карточки, sheet, длинные имена, уведомления, drawer, диалог, анимации контейнеров, поле кода.'",
              "short: 'Кнопки, поля, тоглер, маскот, карточки, sheet, длинные имена, уведомления, drawer, диалог, анимации контейнеров, поле кода, меню.'",
+             optional=True)
+replace_once("short: 'Кнопки, поля, тоглер, маскот, карточки, sheet, длинные имена, уведомления, drawer, диалог, анимации контейнеров, поле кода, меню.'",
+             "short: 'Кнопки, поля, тоглер, маскот, карточки, sheet, длинные имена, уведомления, drawer, диалог, анимации контейнеров, поле кода, меню, группа настроек.'",
              optional=True)
 
 # A container rule cites its container card (F12, F13), not a screen.
@@ -116,7 +120,7 @@ def put(card_id, html, before=None, after=None):
         s = s[:b] + '\n' + html + s[b:]
 
 
-placement = {'F6': dict(before='F8'), 'F12': dict(after='F11'), 'F13': dict(after='F12'), 'F14': dict(after='F13'), 'F15': dict(after='F14'), 'F16': dict(before='F6'), 'F17': dict(before='F6'), 'F18': dict(after='F17')}
+placement = {'F6': dict(before='F8'), 'F12': dict(after='F11'), 'F13': dict(after='F12'), 'F14': dict(after='F13'), 'F15': dict(after='F14'), 'F16': dict(before='F6'), 'F17': dict(before='F6'), 'F18': dict(after='F17'), 'F19': dict(after='F18')}
 for name in CARDS:
     mod = importlib.import_module(name.lower())
     put(name, mod.build(), **placement[name])
