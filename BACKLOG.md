@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - B-0001 private
-- [B-0040](backlog/B-0040-connection-info-design.md) `design` `app-ui` Connection info has no frames on the pages yet
 
 ## Next
 
@@ -63,9 +62,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0060](backlog/B-0060-rail-expands-with-labels.md) `app-ui` The rail still expands to 140 with labels, where the design's rail is 76 icons with tooltips
 - [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once
 - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
+- [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
 
 ## Done
 
+- [B-0040](backlog/B-0040-connection-info-design.md) `design` `app-ui` Connection info has no frames on the pages yet — flow I on the pages
 - [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave — 001f838
 - [B-0012](backlog/B-0012-old-figma-ui-as-reference.md) `app-ui` `design` Keep the UI built against the old Figma file as a reference, out of the tree — `wip/old-figma-ui`
 - [B-0011](backlog/B-0011-style-guide-rules.md) `repo` Land the style guide's new rules, corrected — 1e9e581

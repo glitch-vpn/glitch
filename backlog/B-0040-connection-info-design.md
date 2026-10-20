@@ -37,3 +37,23 @@ Flows: none.
 Done when: the flow is on the page with its K cards, every frame and card checked at 2× in dark and
 light-neutral against the layout rules, `probe_page.py` clean, the digest re-synced.
 Base: oss at a1501b6
+
+## Done
+
+2026-10-20, on the Cross-platform app page (`design/`, outside git): flow I «Сведения о подключении»,
+cards K22–K25 in `design/cross-platform/kit-info.jsx` and frames IP1–IP3, IM1–IM5 in
+`screens-info.jsx`; the UI-kit's F1 gained the copied state of a labelled secondary. Every card and
+frame was checked at 2× in dark and light-neutral, `probe_page.py` is clean for I, and the digest is
+re-synced. The coordinator settled what the Figma file left open: a copy confirms through its glyph,
+the Rule column exists only while the engine reports a rule, IPv4 and IPv6 carry their labels, and
+the phone pushes Logs and the Routing Inspector as screens. The app's screen is B-0063.
+
+With this the Figma file has nothing left to transfer.
+
+## Cost
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| inventory (general) | opus | high | 309k | 66 | 14.5 | — |
+| design build (general) | opus | high | 335k | 79 | 16.0 | 3 contradictions from the sync, fixed |
+| design-system-sync | opus | medium | 119k | 43 | 4.9 | — |

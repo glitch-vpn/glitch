@@ -252,12 +252,14 @@ keyboard. Replicas live in `design/cross-platform/system.jsx` (named after each 
 
 ### F1 — Buttons (6 types × 6 states, «copied», compact size)
 
-Replicas: `BtnPrimary`, `BtnSecondary`, `BtnDanger` (each `{ label, icon, state, block, size }`, size
-`regular` or `compact`), `BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied })`,
-`BtnLink({ label, icon, external, state })`, `Loader`.
+Replicas: `BtnPrimary`, `BtnDanger` (each `{ label, icon, state, block, size }`, size `regular` or
+`compact`), `BtnSecondary({ label, icon, state, block, size, copied })`,
+`BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied })`,
+`BtnLink({ label, icon, external, state })`, `Loader`. `copied` draws the calm look with `check` in
+`accent-green` in place of the icon; a label stays.
 
 The card's columns: calm, hover, pressed, focus, loading, disabled, «скопировано» (copied); the copied
-cell is drawn only for icon-btn and secondary-icon.
+cell is drawn only for icon-btn, secondary-icon and secondary · compact.
 
 | type | size | calm | hover | pressed |
 |---|---|---|---|---|
@@ -293,7 +295,8 @@ cell is drawn only for icon-btn and secondary-icon.
   the edges. A loading link shows «—». Primary loading keeps aberration 1.
 - **disabled:** opacity 0.4, text `muted-fg`, cursor not-allowed, no hover.
 - **copied** («скопировано») — icon-btn and secondary-icon with `copy`: after a copy the icon turns
-  into `check` in `accent-green` for 1s, then returns. No toast.
+  into `check` in `accent-green` for 1s, then returns. On a labelled secondary compact with `copy`
+  («Copy JSON») only the icon changes the same way; the label stays. No toast.
 - Height 40, radius 8, padding 0 16, icon 16, gap 8. compact — height 32, padding 0 12, text label-s
   (Tektur 500 12/16); radius, icon and gap the same. Text in label (Tektur 500 14/20); link in body-s,
   underlined. No caps, no trailing period.
@@ -763,8 +766,8 @@ CSS/JS.
 
 App-only components on `design/Cross-platform app.dc.html`, registered as `XP.specs.K<n>`. Shared
 components come from the UI-kit through their `design/cross-platform/system.jsx` replicas; a K-card exists only for what the
-UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), then S simple /
-P advanced / M mobile, then the step — AS1, NM3.
+UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), I (Connection
+info), then S simple / P advanced / M mobile, then the step — AS1, NM3.
 
 Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
 {…})`). The exports column lists what each card's section publishes.
@@ -791,7 +794,11 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K18 | Split tunneling — rule type, app row, drawer and sheet | `design/cross-platform/kit-settings.jsx` | `RuleTypeRow`, `AppRow`, `SplitTunnelingBody`, `SplitTunnelingFooter`, `WINDOWS_APPS`, `ANDROID_APPS` |
 | K19 | DNS — Standard: the DNS server section; Advanced: providers, FakeIp, Domain Strategy, servers, own records; the phone screen | `design/cross-platform/kit-settings.jsx` | `DnsStandard`, `DnsServerCard`, `AllowProvidersRow`, `FakeIpCard`, `DomainStrategyCard`, `DOMAIN_STRATEGIES`, `DnsHostsCard`, `DnsGroupContent`, `PhoneDnsAdvanced`, `EngineTags`, `SAMPLE_HOSTS` |
 | K20 | About — versions and copying | `design/cross-platform/kit-settings.jsx` | `VersionsList`, `VersionRow`, `VERSIONS` |
-| K21 | The phone's Routing and DNS screens — screen header, link rows, Advanced, a rule | `design/cross-platform/kit-settings.jsx` | `NavCard`, `PhoneRoutingAdvanced`, `PhoneRuleRow`, `PhoneRulesBar`, `PhoneRuleInput`, `MOBILE_RULES_SELECTED` |
+| K21 | The phone's Routing and DNS screens — screen header, link rows, Advanced, a rule | `design/cross-platform/kit-settings.jsx` | `NavCard` (entries `routing`, `dns`, `logs`, `inspector`), `PhoneRoutingAdvanced`, `PhoneRuleRow`, `PhoneRulesBar`, `PhoneRuleInput`, `MOBILE_RULES_SELECTED` |
+| K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status | `design/cross-platform/kit-info.jsx` | `ConnectionStrip`, `ConnectionSummaryCard`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
+| K23 | Logs — level, toolbar, table, row; on the phone a two-line row | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
+| K24 | Routing Inspector — toolbar, connections table, row, the outcome in its outbound's colour; on the phone a two-line row | `design/cross-platform/kit-info.jsx` | `InspectorToolbar`, `InspectorTableHead`, `InspectorRow`, `InspectorTable`, `PhoneInspectorRow`, `SAMPLE_CONNECTIONS`, `outcomeColor` |
+| K25 | Record details — the right column in advanced and the phone's sheet: fields, message, engine note, copying | `design/cross-platform/kit-info.jsx` | `RecordDetails`, `DetailField`, `LogDetails`, `ConnectionDetails`, `DETAILS_COLUMN` |
 
 K16 exports, by the file's sections:
 
@@ -824,9 +831,164 @@ Shared, with no card of their own:
   boxes `FILL`, `DRAWER_BOX`, `MOBILE_OVERLAY_BOX`, `SimpleHome`, `AdvancedHome`, `MobileHome`, `Stage`.
 - `design/cross-platform/kit-servers.jsx`: `PICKED` (the selected look), `Flag`, `MENUS` (the F18
   menus of K10–K12).
+- `design/cross-platform/kit-info.jsx`: `INFO_TABS` (the advanced Info page's tabs Logs and Routing
+  Inspector, drawn by K13's tab strip), `PhoneRecordList` (the phone's list of K23 and K24 rows).
 
-Frames live in `design/cross-platform/screens-add-config.jsx`, `screens-server-selection.jsx` and
-`screens-settings.jsx` (same folder) as `XP.screens.<id>`. A missing variant of a UI-kit component goes into its card and its replica together.
+Frames live in `design/cross-platform/screens-add-config.jsx`, `screens-server-selection.jsx`,
+`screens-settings.jsx` and `screens-info.jsx` (same folder) as `XP.screens.<id>`. A missing variant of a
+UI-kit component goes into its card and its replica together.
+
+**Flows** (`flows` in the page's `renderVals()`):
+
+| prefix | flow | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
+|---|---|---|---|---|
+| A | Add Config («Добавление конфига») | AS0–AS7 | AP0–AP3, AP5, AP6 | AM0–AM7 |
+| S | Server selection («Выбор сервера») | SS1–SS4 | SP1–SP2 | SM1–SM4 |
+| N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
+| I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
+
+**Flow I — Connection info.** The destination of Info, the second item of the rail and the bottom
+navigation. Simple has no info screen of its own.
+
+- **Advanced:** rail 76 with Info active, no status bar. Body 1104: the K22 strip 56, the K13 tabs
+  «Logs | Routing Inspector» 64, the toolbar 56, then the table to the window's bottom, scrolling on
+  its own. A click on a row opens the K25 details column at the right — an advanced inline panel like
+  K5's details column, not a drawer: the table narrows to 760 beside the 344 column (a `border` line on
+  its left, no scrim) and stays live and selectable. Steps 1 and 4 are not drawn separately: the strip
+  is in every frame, and the inspector without a selection is IP3 without the column. IP3's inspector
+  is on Mihomo, with the RULE column.
+- **Mobile:** header 100; the Info screen is one scrolling page in the 358 column with the floating
+  navigation, Info active: the K22 connection card and two link cards «Logs» and «Routing Inspector»
+  (›). Logs and Routing Inspector are their own screens with the ← header (K21). The Logs toolbar is two
+  lines: the log level full width, under it search, pause, Clear and Share at 32; the inspector's is one
+  line without the level. Details are the F6 sheet without ×, by content up to 80 % (675). The phone
+  inspector is shown on Xray-Core: no rule, the engine note instead.
+- The inspector runs only while its tab or screen is open; logs are switched off by the level Off. A
+  copy is confirmed by the button itself (F1 «copied»), no toast.
+
+| step | name | frames |
+|---|---|---|
+| 1 | Connection info | IM1 (on advanced, the strip in every frame) |
+| 2 | Logs | IP1, IM2 |
+| 3 | Logs, record open | IP2, IM3 |
+| 4 | Routing Inspector | IM4 (on advanced, IP3 without the column) |
+| 5 | Routing Inspector, connection open | IP3, IM5 |
+
+Step rules:
+
+1. **Connection info.** The K22 strip, 56, under the window header across the body: flag, «Amsterdam 1» and
+   «Netherlands», the session timer, «IPv4» and «IPv6» — each its own slot with a label-s `muted-fg`
+   label before the value, the K8 protocol «vless xhttp», downloaded and uploaded with 12 icons, and at
+   the right edge the status in label-s, «Connected» in `accent-green`. Slots 24 apart, no vertical
+   lines or separator glyphs. On the phone the Info screen is the K22 connection card: the title
+   «Connected» and «label — value» rows of 24 with no zebra; the card does not collapse; below it the
+   link cards «Logs» and «Routing Inspector» (›). Without a connection the values are «-», with no
+   server selected «Server not selected»; an address the core did not report is the
+   `connectionInfo.address` phrase under its label.
+2. **Logs.** The «Logs» tab is active (K13). The toolbar is one 56 line, every control 32 on one axis:
+   «Log level» and the K14 Segmented «Off | Errors | Info | Debug» (−1 / 0 / 1 / 2, Off by default),
+   Info selected, green; the F2 compact search «Search logs», pause, Clear, Share. The K23 table: an
+   overline head TIME, LEVEL, COMPONENT, MESSAGE; rows 32 in code-s with no zebra, the level in its
+   colour — error `danger`, warning `accent-yellow`, info `accent-blue`, debug `strong-muted`; at Info
+   there are no debug rows. The message on one line with an ellipsis. The frame starts at the top of
+   the list, one row under the pointer.
+3. **Logs, record open.** A click on a row marks it `PICKED` — the height does not change — and opens
+   the K25 details column at the right, 344 wide, a `border` line on its left, no scrim: the table
+   narrows to 760 and stays live. In the column a 32 header with the record's time and × (icon-btn);
+   the fields Level and Component as 20 rows; the message in code 14/20 in full, wrapping, not in an
+   input; the time is not repeated as a field. At the bottom «Copy JSON» — an F1 secondary compact
+   with `copy`; after a copy the icon turns into `check` `accent-green` for 1s. × and Esc close the
+   column. On the phone — the F6 sheet without × with the same fields and «Copy JSON» full width at the
+   bottom.
+4. **Routing Inspector.** The «Routing Inspector» tab: the open tab or screen switches the inspector
+   on, leaving it switches it off, so there is no memory warning. The toolbar has no log level:
+   «Search hosts», pause, Clear, Share. The K24 table: TIME, NET, HOST, SOURCE, INBOUND, OUTBOUND, RULE;
+   rows 32 in code-s; the outbound is the core's tag in its K16 colour: proxy and proxy-2
+   `accent-green`, direct `accent-blue`, block `accent-pink`. The RULE column exists only while the
+   engine reports the rule (Mihomo); on Xray-Core it is absent and HOST and SOURCE share its width. On
+   the phone a 48 row in two lines: the host with its port over the time, the network and the outbound.
+5. **Routing Inspector, connection open.** A click on a connection opens the K25 column, on the phone
+   the F6 sheet: the host in the header; Port, Network, Source, Inbound, Outbound in the outbound's
+   colour, Engine, Time, Rule. The core reports the rule only on Mihomo; on Xray-Core, in place of the
+   value, one body-s `muted-fg` line «Not reported by Xray-Core». «Copy JSON» at the bottom.
+
+K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`):
+
+- **K22 strip:** across the 1104 body under the window header; 56, padding 0 24, slots 24 apart on one
+  axis, a 1px `border` line under it. Flag 16×12, server name body-s `fg` and country body-s
+  `muted-fg` 8 apart; `avg_time` 12 and the session time code-s; «IPv4» and «IPv6» each a slot, label
+  label-s `muted-fg` 8 before the code-s value; the K8 protocol; `arrow_downward` 12 and downloaded,
+  `arrow_upward` 12 and uploaded (icon and value 4 apart). Session values only while connected,
+  otherwise «-» in `muted-fg`, as in K5. With no server selected the server slot says «Server not
+  selected» in body-s `muted-fg` and the protocol slot is gone. A long server name and an address give
+  way first — one line, ellipsis.
+- **K22 addresses and status:** the core reports each family separately (`onExternalIpChanged`). Until
+  an address arrives its value is the `connectionInfo.address` phrase in body-s `muted-fg`: «Not
+  reported yet», «Not available on this engine», «Off for this session», «Could not be checked»; the
+  IPv4 / IPv6 label says whose phrase it is. Status is `connectionInfo.state`: Connected
+  `accent-green`, Connecting and Disconnecting `accent-yellow`, Error `danger`, Disconnected
+  `muted-fg`.
+- **K22 phone card:** the K13 setting card (`surface`, `border`, radius 12, padding 12) with a 32 header
+  — `mobiledata_arrows` and the status word in label in its colour. It does not collapse: it is the
+  screen's main content. Under the header, 8 apart, rows of 24 with no fill and no zebra: the label
+  label-s `muted-fg` at the left, the value at the right edge — names body-s `fg`, the country with
+  its flag, the K8 protocol, addresses, traffic and time code-s. Provider, Server Name, Country,
+  Protocol, IPv4, IPv6, Downloaded, Uploaded, Duration always; without a connection a session value
+  reads «-» in `muted-fg`, as in the strip and K5. A balancer pool —
+  «Balancing across 4 servers» (`connectionInfo.live.balancing`) in place of the server name, no
+  country. No server selected — «Server not selected» body `muted-fg`.
+- **K23 level and toolbar:** one 56 strip, padding 0 24, a `border` line under it; every control 32 on
+  one axis, 12 apart: «Log level» label `muted-fg` and the K14 Segmented, the F2 compact search «Search
+  logs» across the remaining width, icon-btn pause, F1 secondary compact «Clear» with
+  `delete_forever`, icon-btn `share`. Levels are `setLogsVerbosity`: Off −1 (the default: no logs),
+  Errors 0, Info 1 (with warnings), Debug 2. The selected one is K14's green; the options have no
+  colours of their own. There is no separate logs switch — Off is it. Pause holds the stream, its icon
+  turns into `play_arrow`; Clear empties the list with no dialog; Share hands the list to the system.
+  The search narrows rows by component and message; it has no warning or error.
+- **K23 table:** head 24, overline `muted-fg`, a `border` line under it: Time 88, Level 56, Component
+  136, Message the rest; gap 24, padding 0 16 like the rows. The table is inset 8 from the edges so a
+  selected row's ring does not touch the edge. Row 32, padding 0 16, radius 12, code-s, each value one
+  line with an ellipsis: time `muted-fg`, the level as the core writes it, lower case, in its colour;
+  component `strong-muted`, message `fg`. Rows stacked with no gap on `bg`, no zebra; hover `surface`;
+  selected `PICKED` with the ring all round, the height unchanged. The list scrolls under the head;
+  nothing scrolls sideways.
+- **K23 phone:** the Logs screen is its own, with the ← header (K21). The toolbar is two lines 12
+  apart: «Log level» and the level across the remaining width; under them search, pause, Clear, Share
+  at 32. A `border` line under the toolbar; the list scrolls under it. Row 48, padding 8 12, radius 12,
+  two code-s lines: time `muted-fg` and the level in its colour 8 apart, under them the message `fg` on
+  one line with an ellipsis. The component and the whole message are in the details sheet (K25).
+- **K24 inspector:** the Routing Inspector tab or screen switches the core's inspector on
+  (`setConnectionInspector`), leaving switches it off: it cannot be left running in the background,
+  so there is no memory warning. The toolbar is the logs' 56 strip without the level — the level
+  drives logs, not the inspector: the F2 compact search «Search hosts», pause, Clear, Share.
+- **K24 table:** overline head Time 88, Net 32, Host 152, Source 136, Inbound 64, Outbound 72, Rule the
+  rest; gap 8. Row 32, padding 0 16, radius 12, code-s on one line with an ellipsis: time and network
+  `muted-fg`, host:port `strong-muted`, source and inbound `fg`, the outbound — the core's tag (proxy,
+  proxy-2, direct, block) in its K16 colour: proxy `accent-green`, direct `accent-blue`, block and a
+  rejected connection `accent-pink`; the rule `fg`. The Rule column exists only while the engine
+  reports a rule — Mihomo. On Xray-Core it is absent, and Host and Source share its width (3 : 2).
+  Hover `surface`, selected `PICKED`, the height unchanged.
+- **K24 phone:** the Routing Inspector screen is its own, with the ← header (K21); the toolbar one
+  line: search, pause, Clear, Share at 32. Row 48, padding 8 12, radius 12, two code-s lines: host:port
+  `fg` with an ellipsis, under it time and network `muted-fg` and the outbound in its colour — slots 8
+  apart.
+- **K25 advanced column:** a click on a row selects it and opens the 344 column at the right — an
+  advanced inline panel, like K5's details column, not a drawer: a 1px `border` line on its left, no
+  fill, scrim or shadow. The table narrows to 760 and stays live: a click on another row changes the
+  column's content. Padding 16, gap 12. Header 32: the record's name in code 14/20 `fg` with an
+  ellipsis — a log's time, a connection's host — and the icon-btn × at the right; × and Esc close the
+  column. Pinned at the bottom, the F1 secondary compact «Copy JSON» with `copy`: after a copy the icon
+  turns into `check` `accent-green` for 1s, the label stays (F1 «copied»), no toast.
+- **K25 fields:** rows of 20, 12 apart: the label label-s `muted-fg` in a 96 column, 8, the value in
+  code 14/20 `fg` on one line. The level and the outbound in their colours (K23, K16). A log: Level,
+  Component, Message. The time is the record's name in the header and is not repeated as a field. The
+  message stands under its label, 4 apart, and wraps in full, with no input field. A connection: Port,
+  Network, Source, Inbound, Outbound, Engine, Time, Rule. The core reports the rule only on Mihomo; on
+  Xray-Core the value's place holds one body-s `muted-fg` line «Not reported by Xray-Core».
+- **K25 phone:** the same fields in the F6 sheet without × (swipe, back, scrim): the title is the
+  record's name in F6's title role, wrapping to 2 lines of 32 characters with no ellipsis (a host
+  drops its brackets and port); by content up to 80 % (675). «Copy JSON» is the
+  sheet's footer, an F1 secondary full width, with the same «copied».
 
 ## Review rules
 
