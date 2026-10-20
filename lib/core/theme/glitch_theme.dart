@@ -21,6 +21,16 @@ ThemeData glitchTheme(ThemeVariant variant, {double scale = 1}) {
     canvasColor: colors.surface,
     dividerColor: colors.divider,
     iconTheme: IconThemeData(color: colors.fg),
+    tooltipTheme: TooltipThemeData(
+      constraints: const BoxConstraints(),
+      padding: EdgeInsets.all(tokens.metrics.spacing2xs),
+      decoration: BoxDecoration(
+        color: colors.surface2,
+        border: Border.all(color: colors.border, width: tokens.metrics.scale),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+      ),
+      textStyle: type.tooltip.copyWith(color: colors.fg),
+    ),
     colorScheme: ColorScheme.fromSeed(
       seedColor: GlitchColors.brandBlue,
       brightness: variant.isDark ? Brightness.dark : Brightness.light,

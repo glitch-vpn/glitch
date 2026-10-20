@@ -372,10 +372,8 @@ class _ToggleCard extends ConsumerWidget {
   }
 }
 
-/// The four theme previews. Each swatch paints the theme it stands for and draws
-/// its glyph in that theme's own foreground, which is what a `LINEAR_BURN`
-/// blend does in the mock — an inversion against the swatch — without a blend
-/// mode Flutter cannot compose cheaply.
+/// The four theme previews. Each swatch paints the theme it stands for, with its
+/// glyph in the opposite swatch so it reads in every theme.
 class _ThemeSelector extends ConsumerWidget {
   const _ThemeSelector({required this.selected});
 
@@ -387,6 +385,13 @@ class _ThemeSelector extends ConsumerWidget {
     ThemeVariant.lightRose,
     ThemeVariant.lightCyan,
   ];
+
+  static Color _swatch(ThemeVariant variant) => switch (variant) {
+    ThemeVariant.dark => GlitchColors.themeSwatchDark,
+    ThemeVariant.lightNeutral => GlitchColors.themeSwatchLight,
+    ThemeVariant.lightRose => GlitchColors.themeSwatchRose,
+    ThemeVariant.lightCyan => GlitchColors.themeSwatchCyan,
+  };
 
   Future<void> _select(
     BuildContext context,
@@ -431,12 +436,15 @@ class _ThemeSelector extends ConsumerWidget {
             children: [
               for (final variant in _variants)
                 _ThemeSwatch(
-                  fill: GlitchColors.of(variant).surface3,
+                  fill: _swatch(variant),
                   glyph:
                       variant.isDark
                           ? tokens.icons.themeDark
                           : tokens.icons.themeLight,
-                  glyphColor: GlitchColors.of(variant).fg,
+                  glyphColor:
+                      variant.isDark
+                          ? GlitchColors.themeSwatchLight
+                          : GlitchColors.themeSwatchDark,
                   selected: variant == selected,
                   onTap: () => _select(context, ref, variant),
                 ),

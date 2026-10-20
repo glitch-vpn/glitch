@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/glitch_colors.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_icon_button.dart';
 import '../../core/ui/glyph_slot.dart';
@@ -77,13 +78,7 @@ class GlitchSideRail extends StatelessWidget {
                   padding: EdgeInsets.all(tokens.metrics.spacingMd),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: GlitchIconButton(
-                      icon:
-                          tokens.variant.isDark
-                              ? tokens.icons.themeLight
-                              : tokens.icons.themeDark,
-                      onPressed: onToggleTheme,
-                    ),
+                    child: _ThemeToggle(onToggle: onToggleTheme),
                   ),
                 ),
               ],
@@ -243,6 +238,34 @@ class _RailItem extends StatelessWidget {
                   : Center(child: icon),
         ),
       ),
+    );
+  }
+}
+
+/// `quick-theme-toggler`, painted in the swatches rather than in tokens of the
+/// theme in use: on dark the dark swatch with the light glyph, on light the
+/// reverse.
+class _ThemeToggle extends StatelessWidget {
+  const _ThemeToggle({required this.onToggle});
+
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final toLight = tokens.variant.isDark;
+
+    return GlitchIconButton(
+      icon: toLight ? tokens.icons.themeLight : tokens.icons.themeDark,
+      fill:
+          toLight
+              ? GlitchColors.themeSwatchDark
+              : GlitchColors.themeSwatchLight,
+      color:
+          toLight
+              ? GlitchColors.themeSwatchLight
+              : GlitchColors.themeSwatchDark,
+      onPressed: onToggle,
     );
   }
 }

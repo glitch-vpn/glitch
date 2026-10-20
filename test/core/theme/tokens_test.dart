@@ -4,10 +4,11 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
+import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 
@@ -71,6 +72,13 @@ void main() {
     expect(GlitchColors.brandPink, const Color(0xFFF941A4));
     expect(GlitchColors.brandGreen, const Color(0xFF54FB43));
     expect(GlitchColors.brandGold, const Color(0xFFFFC43D));
+  });
+
+  test('each theme swatch is that theme\'s own colour', () {
+    expect(GlitchColors.themeSwatchDark, const Color(0xFF2D2D2D));
+    expect(GlitchColors.themeSwatchLight, const Color(0xFFDEDEDE));
+    expect(GlitchColors.themeSwatchRose, const Color(0xFFE3D3D2));
+    expect(GlitchColors.themeSwatchCyan, const Color(0xFFCDDADE));
   });
 
   test('light variants move their accents off the brand colours', () {
@@ -170,9 +178,10 @@ void main() {
 
   test('the secondary and danger button ladders resolve in every variant', () {
     for (final variant in ThemeVariant.values) {
-      final effects = GlitchTokens.of(variant).effects;
+      final tokens = GlitchTokens.of(variant);
+      final effects = tokens.effects;
 
-      expect(effects.buttonSecondary.color, GlitchColors.buttonSecondaryStroke);
+      expect(effects.buttonSecondary.color, tokens.colors.border);
       expect(effects.buttonSecondary.spreadRadius, 1);
 
       expect(effects.buttonSecondaryHovered, hasLength(4));
@@ -188,11 +197,20 @@ void main() {
       });
 
       expect(effects.buttonDanger.color, GlitchColors.brandPink);
-      expect(
-        effects.buttonDangerHovered.color,
-        GlitchColors.buttonDangerActiveStroke,
-      );
+      expect(effects.buttonDangerHovered.color, tokens.colors.danger);
       expect(effects.buttonDangerPressed, effects.buttonDangerHovered);
+    }
+  });
+
+  test('a tooltip hugs its label in every variant', () {
+    for (final variant in ThemeVariant.values) {
+      final tooltip = glitchTheme(variant).tooltipTheme;
+      final colors = GlitchColors.of(variant);
+      final decoration = tooltip.decoration! as BoxDecoration;
+
+      expect(tooltip.constraints, const BoxConstraints());
+      expect(decoration.color, colors.surface2);
+      expect(tooltip.textStyle!.color, colors.fg);
     }
   });
 }

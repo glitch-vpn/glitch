@@ -64,10 +64,12 @@ class GlitchColors {
   static const brandGreen = Color(0xFF54FB43);
   static const brandGold = Color(0xFFFFC43D);
 
-  /// Theme-invariant strokes the button effects draw in every variant — the
-  /// design binds these as literals, not as the same-valued dark tokens.
-  static const buttonSecondaryStroke = Color(0xFFD5D5C9);
-  static const buttonDangerActiveStroke = Color(0xFFD12E6F);
+  /// Each theme's own swatch, the same in every theme: a control that offers a
+  /// theme shows that theme, not a token of the one in use.
+  static const themeSwatchDark = Color(0xFF2D2D2D);
+  static const themeSwatchLight = Color(0xFFDEDEDE);
+  static const themeSwatchRose = Color(0xFFE3D3D2);
+  static const themeSwatchCyan = Color(0xFFCDDADE);
 
   static const _dark = GlitchColors(
     bg: Color(0xFF000000),

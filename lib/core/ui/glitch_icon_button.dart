@@ -18,6 +18,7 @@ class GlitchIconButton extends StatelessWidget {
     this.size = defaultSize,
     this.iconSize = defaultIconSize,
     this.color,
+    this.fill,
     this.bordered = true,
     this.busy = false,
     super.key,
@@ -36,6 +37,11 @@ class GlitchIconButton extends StatelessWidget {
   final double size;
   final double iconSize;
   final Color? color;
+
+  /// A fill off the surface ladder, such as a theme swatch: it holds in every
+  /// state, and the stroke carries the press.
+  final Color? fill;
+
   final bool bordered;
 
   /// The control has started work it cannot cancel: it stops answering and its
@@ -62,11 +68,13 @@ class GlitchIconButton extends StatelessWidget {
       child:
           bordered
               ? GlitchSurface(
-                calm: colors.surface2,
+                calm: fill ?? colors.surface2,
+                hovered: fill,
+                pressed: fill,
                 onTap: interactive ? onPressed : null,
                 decoration:
-                    (fill, state) => BoxDecoration(
-                      color: fill,
+                    (fillColor, state) => BoxDecoration(
+                      color: fillColor,
                       borderRadius: BorderRadius.circular(
                         tokens.metrics.roundXs,
                       ),

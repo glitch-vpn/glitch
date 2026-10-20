@@ -49,7 +49,7 @@ class GlitchEffects {
   );
 
   BoxShadow get buttonSecondary =>
-      BoxShadow(color: GlitchColors.buttonSecondaryStroke, spreadRadius: scale);
+      BoxShadow(color: colors.border, spreadRadius: scale);
 
   List<BoxShadow> get buttonSecondaryHovered => [
     BoxShadow(
@@ -73,10 +73,8 @@ class GlitchEffects {
   BoxShadow get buttonDanger =>
       BoxShadow(color: GlitchColors.brandPink, spreadRadius: scale);
 
-  BoxShadow get buttonDangerHovered => BoxShadow(
-    color: GlitchColors.buttonDangerActiveStroke,
-    spreadRadius: scale,
-  );
+  BoxShadow get buttonDangerHovered =>
+      BoxShadow(color: colors.danger, spreadRadius: scale);
 
   /// The design draws hover and pressed identically for the danger button.
   BoxShadow get buttonDangerPressed => buttonDangerHovered;
