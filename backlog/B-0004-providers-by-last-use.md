@@ -40,3 +40,10 @@ on the landing line's `69d8775`) holds the stamp (`ConfigRepository.markSelectio
 - The store keeps whole seconds, so two picks in one second tie and the store's order wins.
 
 v9's `providers.last_used_at` is in the schema already (B-0003) and stays unread until then.
+
+## Cost so far
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| fullstack | opus | medium | 170k | 164 | 30.3 | 0 |
+| domain-reviewer | opus | xhigh | 128k | 40 | 7.9 | 0 (1 should-fix and a decision: parked) |

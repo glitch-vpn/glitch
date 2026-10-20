@@ -11,15 +11,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## Next
 
 - [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave
-  - [B-0002](backlog/B-0002-format-churn.md) `repo` Files written under the old formatter are rewritten by the current one
-  - [B-0003](backlog/B-0003-schema-v8-v9.md) `data` Land schema v8 and v9, with every step naming itself and every added column guarded
   - [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker
-  - [B-0005](backlog/B-0005-engine-and-core-versions.md) `vpn` `data` Land the engine choice and the core versions in the data layer
-  - [B-0006](backlog/B-0006-clash-document-pasted.md) `data` `platform` Read a Clash document that is pasted or picked, not only one a subscription answers
-  - [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic
   - [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
-  - [B-0009](backlog/B-0009-shell-model-and-harness.md) `app-ui` `platform` Land the shell model, the window sizing and the three-shell golden harness
-  - [B-0010](backlog/B-0010-token-deltas.md) `app-ui` Land the token changes that survive the redesign, and drop the ones it reversed
   - [B-0011](backlog/B-0011-style-guide-rules.md) `repo` Land the style guide's new rules, corrected
   - [B-0012](backlog/B-0012-old-figma-ui-as-reference.md) `app-ui` `design` Keep the UI built against the old Figma file as a reference, out of the tree
 
@@ -47,7 +40,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0033](backlog/B-0033-free-resize.md) `app-ui` `design` What a free resize of the desktop window does is undecided — waiting on the person's choice
 - [B-0034](backlog/B-0034-window-opens-simple.md) `platform` The desktop window opens at the simple frame and grows when the setting arrives
 - [B-0035](backlog/B-0035-header-square-corners.md) `platform` The desktop header's top corners are square where the design rounds them
-- [B-0036](backlog/B-0036-width-named-golden-matrix.md) `app-ui` Some goldens are still drawn at the old width breakpoints
 - [B-0037](backlog/B-0037-shortcut-with-a-home-path.md) `platform` `repo` A tracked Windows shortcut names a developer's home directory
 - [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — waiting on the person's choice
 - [B-0039](backlog/B-0039-untracked-clutter.md) `repo` Untracked folders in the checkout that nothing ignores
@@ -70,7 +62,18 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
 - [B-0058](backlog/B-0058-about-page-core-versions.md) `app-ui` `vpn` The About page shows no versions of the core and its engines
 - [B-0059](backlog/B-0059-engine-control.md) `app-ui` `vpn` `data` There is no engine control, and pinning one has two traps waiting
+- [B-0060](backlog/B-0060-rail-expands-with-labels.md) `app-ui` The rail still expands to 140 with labels, where the design's rail is 76 icons with tooltips
+- [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once
+- [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
 
 ## Done
 
+- [B-0002](backlog/B-0002-format-churn.md) `repo` Files written under the old formatter are rewritten by the current one — 8e0ed41
+- [B-0003](backlog/B-0003-schema-v8-v9.md) `data` Land schema v8 and v9, with every step naming itself and every added column guarded — 7594981
+- [B-0005](backlog/B-0005-engine-and-core-versions.md) `vpn` `data` Land the engine choice and the core versions in the data layer — fe27d4b, 7b9f76d
+- [B-0006](backlog/B-0006-clash-document-pasted.md) `data` `platform` Read a Clash document that is pasted or picked, not only one a subscription answers — 3e1672b, 0611b41
+- [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — a5a62db, 0fdf814
+- [B-0009](backlog/B-0009-shell-model-and-harness.md) `app-ui` `platform` Land the shell model, the window sizing and the three-shell golden harness — f47cc99 to 2403b5f
+- [B-0010](backlog/B-0010-token-deltas.md) `app-ui` Land the token changes that survive the redesign, and drop the ones it reversed — 74aeb94, 5ce30f8
+- [B-0036](backlog/B-0036-width-named-golden-matrix.md) `app-ui` Some goldens are still drawn at the old width breakpoints — with B-0009
 - [B-0017](backlog/B-0017-missing-glyphs.md) `app-ui` `design` Draw the missing glyphs — 5128d9a

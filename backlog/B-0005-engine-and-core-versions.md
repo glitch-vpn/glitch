@@ -31,3 +31,16 @@ with the reason («AmneziaWG does not support vless»), never dropped; `supports
 backed by the scheme table in `docs/map/vpn.md`, *Choosing an engine*. The pages decide how a
 disabled row looks. The engine control shows limits on the affected rule rows, not as a warning in the
 setting (B-0021).
+
+## Done
+
+`fe27d4b`, `7b9f76d`: `availableEnginesProvider` in the data layer, `engineFor` in `selectEngine` (equal to the old choice in all 4096 cases the review ran), and `desktopAdvanced`. The core versions and `setEngineMode` had no caller and went to B-0058 and B-0059; `splitTunnelKindFor` stayed out for the same reason.
+
+## Cost
+
+From the agents' notifications.
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| domain-dev | opus | medium | 143k | 41 | 10.9 | 0 |
+| domain-reviewer | opus | xhigh | 107k | 35 | 5.0 | 0 (1 should-fix, resolved by holding the API back) |

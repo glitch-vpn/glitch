@@ -32,3 +32,11 @@ Build K18's picker against the pages, with the rule the defect taught:
 
 Landed already, by B-0047: the rows stay while a search re-queries (no spinner after the first load).
 The exe browse is not on the pages; it waits for the person's word.
+
+## Cost of the part landed
+
+`09b12b2`: the search keeps its rows.
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| fullstack | opus | medium | 109k | 33 | 6.4 | 0 |

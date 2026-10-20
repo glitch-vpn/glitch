@@ -36,3 +36,16 @@ Fix before landing:
 
 The rules this carries are in `docs/map/app-ui.md`, *The shells*, and `docs/map/platform.md`,
 *Windows*; the matrix is the `goldens` skill.
+
+## Done
+
+`f47cc99`, `7bed27c`, `fc2034d`, `2403b5f`: `ShellMode` from the stored setting; the window at its shell's frame with its own controls and a drag area over the empty bar; close quits; resizes queued and recovering from a failure; the golden matrix by shell. Launched on Windows at scale 1.5, the client is 900×730 before the setting arrives.
+
+## Cost
+
+From the agents' notifications.
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| domain-dev | opus | medium | 428k | 270 | 43.6 | 0 |
+| domain-reviewer | opus | high | 123k | 30 | 4.4 | 0 (3 should-fix, fixed) |

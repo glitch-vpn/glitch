@@ -38,3 +38,15 @@ in 1 day» in `accent-green`, and `DeadlineTone` has only calm, warning and dang
 ## Notes
 
 The day-count rule is in `docs/map/app-ui.md`, *Dates and deadlines*.
+
+## Done
+
+`a5a62db`, `0fdf814`: the deadline, usage, ping and protocol logic by slot as the pages draw it (K5, K10, K11), with no positive refill tone. `formatBytes` drops `.0`, which moved the routing and subscription-card goldens and nothing else. `json_highlight.dart` stayed out: the pages draw the custom hosts field plain.
+
+## Cost
+
+From the agents' notifications.
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| fullstack | opus | medium | 186k | 93 | 20.2 | 0 (read by the coordinator) |

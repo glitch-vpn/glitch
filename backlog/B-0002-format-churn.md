@@ -24,3 +24,15 @@ re-diff the other units so their diffs carry only substance.
 ## How to see it
 
 Format a copy of `HEAD` and a copy of the working tree in the scratchpad and diff the two.
+
+## Done
+
+`8e0ed41`: 22 files formatted, nothing else. The 13 the card named match the uncommitted versions byte for byte.
+
+## Cost
+
+From the agents' notifications.
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| fullstack | opus | low | 64k | 12 | 2.5 | 0 (read whole by the coordinator) |

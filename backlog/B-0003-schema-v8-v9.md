@@ -40,3 +40,17 @@ Fix before landing:
 
 The rules this carries — a step names itself, an added column is guarded — are in `docs/map/data.md`,
 *The encrypted database*.
+
+## Done
+
+`7594981`: v8 and v9 through `_addColumnOnce`, each with a half-applied test that fails without its guard. The SQL of the steps to v7 was compared statement by statement and is unchanged. The drop B-0026 asks for is left for v10 or later.
+
+## Cost
+
+From the agents' notifications.
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| domain-dev | opus | medium | 124k | 74 | 14.2 | 0 |
+| domain-reviewer | opus | xhigh | 118k | 36 | 9.0 | 0 (4 non-blocking, fixed) |
+| security-reviewer | opus | the type's own | 51k | 15 | 2.4 | 0 |

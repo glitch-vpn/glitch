@@ -25,3 +25,15 @@ roles. `header5Strong` and `headerXsStrong` wait for B-0019, which replaces the 
 ## How to see it
 
 `flutter test test/core/theme`, then the goldens.
+
+## Done
+
+`74aeb94`, `5ce30f8`: `connectLabel` in JetBrains Mono Medium on the visor, the four theme swatches drawn by the theme controls, the effect bindings taken from F1, and the tooltip theme. `spacingXs = 10`, `spacingXxs`, the header ramp and the unused roles stayed out.
+
+## Cost
+
+From the agents' notifications.
+
+| Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|---|
+| fullstack | opus | medium | 173k | 85 | 13.6 | 0 (read by the coordinator) |

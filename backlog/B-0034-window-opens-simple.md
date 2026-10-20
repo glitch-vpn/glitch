@@ -15,3 +15,7 @@ advanced shell sees it open at 900×730 and grow to 1180 shortly after launch.
 
 The window opens at the chosen frame. That needs the shell stored where the app can read it before
 Riverpod exists — a second storage mechanism, not worth it yet.
+
+## Evidence
+
+2026-10-20, B-0009 on this machine (Windows 11, scale 1.5): the window takes 900×730 at 684 ms, still hidden, and grows to the stored advanced frame before it first shows at 1945 ms, so the jump is not seen here. A slower machine may still show it.

@@ -16,3 +16,7 @@ connection info, the cards. The breakpoints are gone from the product; the shell
 
 Each remaining screen moves to the shell matrix once B-0009 lands, and the width sizes go with the last
 of them.
+
+## Done
+
+With B-0009 (`7bed27c`): the goldens are drawn per shell through `goldenShells`. `goldenSizes`, `mediumSize` and `expandedSize` are gone from `lib/` and `test/`, and the width-named images with them.
