@@ -184,11 +184,31 @@ InkWell(
 
 `GestureDetector` stays for gestures Material has no opinion about — the toast's horizontal
 swipe (`glitch_toast.dart`), the modal's tap-outside-to-dismiss (`glitch_modal.dart`), the
-menu's barrier (`glitch_options_menu.dart`).
+menu's barrier (`glitch_options_menu.dart`), and the top bar's window drag.
 
 Where it lives: `glitch_surface.dart` — its `InkWell` reports both for every control on it,
 and `GlitchSurfaceTarget` forwards them from a descendant. `glitch_button.dart` and
 `connect_button.dart` take them off an `InkWell` of their own.
+
+**The window drag wraps the bar's empty stretches, one by one.** Where the drag may lie is
+`docs/map/platform.md`, *Windows*. In code it is a small private widget placed around each
+empty stretch of the row, never one detector around the row:
+
+```dart
+// Bad — every control in the bar is also a drag handle.
+GestureDetector(onPanStart: (_) => onDragWindow(), child: Row(children: [logo, ...actions]))
+
+// Good — the empty stretch and the gap before the window controls drag; the controls do not.
+Row(children: [
+  Expanded(child: _DragArea(onDrag: onDragWindow, child: logo)),
+  ...actions,
+  _DragArea(onDrag: onDragWindow, child: SizedBox(width: gap)),
+  ...windowControls,
+])
+```
+
+Where it lives: `_DragArea` in `glitch_top_bar.dart`, around the wordmark's stretch and the
+gap before minimize and close; `test/app/shell/glitch_shell_test.dart` holds where it lies.
 
 ### 1.5 Two durations, one curve, both named
 
@@ -269,6 +289,28 @@ chromatic aberration is zero-blur shadows drawn outside the box that a clipping 
 destroys, and `connect_button.dart`, whose feedback is `AnimatedOpacity` over stacked
 artwork rather than a box fill. A control that paints no fill at all — the unbordered
 `GlitchIconButton` — keeps Material's ripple and stays outside too.
+
+**A control painted on a fixed swatch keeps its fill in every state.** A theme swatch shows a
+colour the ladder does not hold, and a hover that lightened it would show a colour that is
+not the theme. The fill goes in as all three rungs, and the stroke carries the press:
+
+```dart
+// Good — the swatch's colour on every rung, the press on the border.
+GlitchSurface(
+  calm: fill,
+  hovered: fill,
+  pressed: fill,
+  decoration: (fillColor, state) => BoxDecoration(
+    color: fillColor,
+    border: Border.all(color: surfaceStroke(colors, state)),
+  ),
+  ...
+)
+```
+
+Where it lives: `GlitchIconButton.fill`, which the rail's `_ThemeToggle` (`side_rail.dart`)
+sets, and `_ThemeSwatch` in `settings_screen.dart`; both read the stroke from
+`surface_stroke.dart`.
 
 ---
 
@@ -447,6 +489,37 @@ Where it lives: `glitch_options_menu.dart` (`_Menu`, `_Item`, `_MenuLayout` all 
 from `ConnectionInfoPanel`), `glitch_toast.dart` (`_Dismiss`, `_Action` read from
 `GlitchToast`).
 
+### 2.6 A design number no widget owns goes on the domain value it describes
+
+§2.4 moves a number two widgets share into `GlitchMetrics` or onto the widget that defines
+it. A few numbers fit neither: the frame each shell is drawn at is not a metric, since it
+does not scale with the interface, and no widget defines it — it is read by the window that
+opens at it, by the test harness that pumps at it and by the gallery that renders at it,
+three layers, none of them the owner. Such a number goes on the domain value, as a field of
+the enum:
+
+```dart
+// Good — the shell carries its frame.
+enum ShellMode {
+  mobile(Size(390, 844)),
+  desktopSimple(Size(900, 730)),
+  desktopAdvanced(Size(1180, 730));
+
+  const ShellMode(this.frame);
+  final Size frame;
+}
+```
+
+The harness then takes the mode and reads the frame off it, rather than being handed a size
+that has to agree with the mode (§5.6); its `size:` stays for a component or a screen taller
+than the frame.
+
+A number one widget draws with stays on that widget however many call sites pass it around.
+
+Where it lives: `ShellMode.frame` in `core/layout/shell_mode.dart`, read by `_boundsFor` in
+`desktop_window.dart`, by `pumpScreen` in `test/support/pump_screen.dart` and by
+`gallery/fake_screens.dart`.
+
 ---
 
 ## 3. Composition
@@ -567,6 +640,69 @@ rather than called inside them.
 
 Where it lives: `ProviderCard.expired` with `_hasExpired` beside `_updatedLabel` in
 `home_screen.dart`.
+
+### 3.5 A fact the whole tree needs arrives in an `InheritedWidget`, and reads assert
+
+Three kinds of value reach a widget, and they are not interchangeable. Data is a provider.
+A choice one caller makes is a constructor parameter. A fact the **root** resolved that any
+depth may ask for — which shell is on screen — is an `InheritedWidget` with a `context.`
+extension, because threading it through every constructor between the root and the leaf
+makes a wrong value representable at each one. Where such a scope is mounted and which
+layers read it is `docs/map/app-ui.md`, *The shells*: a screen or a feature reads it, and the
+`core/ui` widget it mounts is handed the variant:
+
+```dart
+// features/ — the shell is a fact, read off the scope
+final desktop = context.shellMode.isDesktop;
+return GlitchModal(notched: desktop, ...);
+```
+
+A read asserts and then bangs. It does not fall back:
+
+```dart
+// Bad — a release build silently draws the phone shell in a desktop window.
+assert(scope != null, '...');
+return scope?.mode ?? ShellMode.mobile;
+
+// Good — missing scope is a wiring bug, and it fails the same way in both builds.
+assert(scope != null, 'No ShellModeScope above this widget');
+return scope!.mode;
+```
+
+Where it lives: `ShellModeScope` and `context.shellMode` in `core/layout/shell_mode.dart`,
+mounted in `glitch_app.dart`, `test/support/pump_screen.dart`, `gallery_main.dart` and
+`gallery/fake_screens.dart`; `add_config_sheet.dart` reads it and passes `GlitchModal` its
+`notched:`. A private scope with no extension asserts and bangs the same way:
+`GlitchSurfaceTarget` reading `_SurfaceScope` in `glitch_surface.dart`.
+
+### 3.6 A widget takes a platform action as a callback; it does not import a plugin
+
+The rule is `docs/map/platform.md`, *Pickers and plugins*; this is how the code carries it.
+It is about **plugins** — a package that reaches a platform channel of its own. Flutter's
+own services are not plugins: a feature file calling `Clipboard.getData` is the tree's
+convention (`add_config_sheet.dart`).
+
+The top bar that draws the window's minimize and close controls takes `VoidCallback?`s, the
+shell forwards them, and the screen wired to the composition root supplies them, `null`
+where there is no window. The shell mode decides whether the controls are drawn; the
+callbacks only say what they do.
+
+```dart
+// Bad — the bar reaches for the window itself.
+GlitchIconButton(onPressed: windowManager.minimize, ...)
+
+// Good — the shell is handed the actions, or nothing.
+GlitchShell(
+  onDragWindow: desktop ? startWindowDrag : null,
+  onMinimize: desktop ? minimizeWindow : null,
+  onClose: desktop ? closeWindow : null,
+  ...
+)
+```
+
+Where it lives: `desktop_window.dart` is the only file that imports `window_manager`, and
+exposes the window's actions as free functions; `home_shell.dart` passes them down,
+`glitch_shell.dart` forwards them and `glitch_top_bar.dart` only calls what it was given.
 
 ---
 
@@ -803,6 +939,36 @@ separate questions and both get asked — `redirectAllowed` for the scheme, `loc
 
 Where it lives: `address_policy.dart`, called from `subscription_client.dart`, `geo_transport.dart`
 and `subscription_refresher.dart`.
+
+### 4.8 Calls into one process-wide platform object are queued, and a failure never stops the next
+
+Why the window's resizes are chained is `docs/map/platform.md`, *Windows*. The chain is one
+future each call extends, and each link catches its own failure, so the chain never holds a
+failed future:
+
+```dart
+// Bad — two calls in flight can land out of order.
+Future<void> resizeToShell(ShellMode mode) => _applyFrame(mode);
+
+// Bad — queued, but one throw fails every resize chained after it.
+Future<void> add(ShellMode mode) => _pending = _pending.then((_) => _apply(mode));
+
+// Good
+Future<void> add(ShellMode mode) => _pending = _pending.then((_) async {
+  try {
+    await _apply(mode);
+  } catch (error) {
+    debugPrint('window resize to ${mode.name} failed: ${_describe(error)}');
+  }
+});
+```
+
+The report names the error's type and a `PlatformException`'s code, not its message: the
+message is the plugin's own text.
+
+Where it lives: `WindowResizes` in `desktop_window.dart`, behind `resizeToShell`, which
+`window_sizer.dart` calls on every shell change; `test/app/desktop_window_test.dart` pins the
+order and the run after a failure.
 
 ---
 
