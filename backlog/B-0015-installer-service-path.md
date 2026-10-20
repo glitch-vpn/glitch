@@ -5,6 +5,9 @@ Kind: defect
 Weight: blocks a release
 Found: 2026-10-20, the restructure inventory, `installer/inno/glitch_vpn.iss:21`
 Related: B-0014
+Milestone: B-0076 (M10)
+Depends on: B-0099
+Size: S
 
 ## What happens
 
@@ -26,5 +29,10 @@ the file. Installing it is UC-04.
 
 ## Notes
 
-The installer installs a LocalSystem service with an unauthenticated pipe and deletes it on removal:
-a change here is reviewed as high-risk.
+The installer installs a LocalSystem service and deletes it on removal: a change here is reviewed as
+high-risk.
+
+## Scope, 2026-10-20
+
+This card is the app's half: the installer takes the service from the build output, where B-0099 puts
+it, and the WiX template goes.

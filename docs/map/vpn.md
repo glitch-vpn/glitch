@@ -201,8 +201,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - **Android has no fallback** for an empty `geoAssetsDir`, so geo rules there need the path. A
   desktop engine looks beside the core binary.
 - **The folder must already exist.** The Windows service refuses to create a path a caller hands it,
-  since that would give its unauthenticated command pipe a filesystem primitive. Create it on the
-  app's side before connecting.
+  by design. Create it on the app's side before connecting.
 - **A new folder per version.** mihomo memoises geo matchers per folder and clears them only when the
   path changes, so files rewritten in place keep serving the old data until the process restarts.
   `GeoPipeline` builds a content-versioned folder before connect; `pruneStale` deletes old ones.
