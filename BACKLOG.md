@@ -48,6 +48,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - B-0045 private
 - B-0046 private
 - B-0048 private
+- B-0065 private
+- B-0066 private
 - [B-0049](backlog/B-0049-failed-first-fetch.md) `app-ui` `design` A subscription whose first fetch fails is still shown as added — waiting on the person's choice
 - [B-0050](backlog/B-0050-group-folding-persistence.md) `app-ui` Whether a folded group in the advanced servers table stays folded after a restart — waiting on the person's choice
 - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
