@@ -1,0 +1,67 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/home_shell.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+
+import 'fake_vpn_service.dart';
+import 'pump_screen.dart';
+
+/// Closed with the test, so no drift query stream outlives the tree it was
+/// opened for.
+AppDatabase inMemoryStore() {
+  final db = AppDatabase.inMemory();
+  addTearDown(db.close);
+  return db;
+}
+
+/// What the home destination reads, with the group list handed over as a value.
+///
+/// [groups] stays a plain stream even where [db] is a real store the test
+/// writes through: drift's own query streams outlive the widget tree and trip
+/// the harness on a pending timer.
+List<Override> homeOverrides({
+  required FakeVpnService vpn,
+  AppDatabase? db,
+  List<ProviderWithServers> groups = const [],
+  Map<int, SubscriptionWithProvider> subscriptions = const {},
+  ActiveConnection? active,
+}) => [
+  if (db case final AppDatabase store)
+    appDatabaseProvider.overrideWithValue(store),
+  vpnServiceProvider.overrideWithValue(vpn),
+  if (active case final ActiveConnection connection)
+    activeConnectionProvider.overrideWithValue(connection),
+  configGroupsProvider.overrideWith((ref) => Stream.value(groups)),
+  subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
+];
+
+/// The whole shell by default, or the [root] a test names, with live tickers
+/// and a bounded run of frames (`pumpFrames`): the mascot animates forever.
+Future<void> pumpHome(
+  WidgetTester tester, {
+  required List<Override> overrides,
+  Widget root = const HomeShell(),
+  ShellMode mode = ShellMode.mobile,
+  Size? size,
+}) async {
+  await pumpScreen(
+    tester,
+    root,
+    overrides: overrides,
+    mode: mode,
+    size: size,
+    settle: false,
+    tickersEnabled: true,
+  );
+  await pumpFrames(tester);
+}

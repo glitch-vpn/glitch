@@ -55,6 +55,10 @@ components and the containers, and this file does not repeat them.
 - Free resize of the desktop window: `docs/map/platform.md`, *Windows*.
 - An app-wide `InheritedWidget` — the shell mode, anything the whole tree reads — sits above
   `MaterialApp`. A pushed route renders in the Navigator's overlay and does not inherit from `home:`.
+- `shellModeProvider` (`lib/app/shell/shell_mode_provider.dart`) answers from the platform and the
+  stored setting, and `ShellModeScope` hands it to the tree as `context.shellMode`. Screens and
+  features read the scope; a `core/ui` widget never does, and takes the variant it draws as a
+  parameter.
 
 ### Settings in two depths
 
@@ -227,7 +231,8 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/main.dart` — the root: database, overrides, `runApp`. `lib/app/glitch_app.dart` — `MaterialApp`,
   theme and locale.
 - `lib/app/home_shell.dart`, `lib/app/shell/` — the shell: `glitch_shell`, `glitch_top_bar`,
-  `side_rail`, `bottom_bar`, `shell_controller`, `shell_destination`, `connect_action_button`.
+  `side_rail`, `bottom_bar`, `shell_controller`, `shell_destination`, `connect_action_button`,
+  `shell_mode_provider`.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
 - `lib/features/home/` — the main screen, the server picker and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.

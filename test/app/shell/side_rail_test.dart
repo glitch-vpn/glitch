@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
@@ -32,7 +33,7 @@ void main() {
             onToggleTheme: () {},
             body: const SizedBox.shrink(),
           ),
-          size: expandedSize,
+          mode: ShellMode.desktopSimple,
           locale: locale,
         );
 

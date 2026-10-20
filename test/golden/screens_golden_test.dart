@@ -19,7 +19,7 @@ void main() {
         await pumpScreen(
           tester,
           FakeScreenFrame(screen: screen),
-          size: screen.size,
+          mode: screen.mode,
           variant: entry.value,
         );
 

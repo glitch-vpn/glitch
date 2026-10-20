@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -234,7 +235,7 @@ void main() {
 
     expect(newest.top, lessThan(oldest.top));
     expect(newest.top, greaterThanOrEqualTo(0));
-    expect(oldest.bottom, lessThan(compactSize.height));
+    expect(oldest.bottom, lessThan(ShellMode.mobile.frame.height));
   });
 
   for (final direction in {'right': 1.0, 'left': -1.0}.entries) {

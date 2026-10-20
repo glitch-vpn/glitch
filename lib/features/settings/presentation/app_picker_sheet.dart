@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/failure_text.dart';
-import '../../../core/layout/layout_mode.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_icon_button.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -98,7 +98,7 @@ class AppPickerSheet extends ConsumerWidget {
     final scale = tokens.metrics.scale;
     final labels = context.t.settings.routing;
     final state = ref.watch(appPickerControllerProvider);
-    final showClose = context.layoutMode.hasRail;
+    final showClose = context.shellMode.isDesktop;
 
     final panel = ConstrainedBox(
       constraints: BoxConstraints(

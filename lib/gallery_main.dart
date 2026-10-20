@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/l10n/plural_resolvers.dart';
-import 'core/layout/layout_mode.dart';
+import 'core/layout/shell_mode.dart';
 import 'core/theme/glitch_theme.dart';
 import 'core/theme/glitch_tokens.dart';
 import 'core/theme/theme_variant.dart';
@@ -63,17 +63,22 @@ class _GalleryAppState extends State<GalleryApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Glitch gallery',
-      debugShowCheckedModeBanner: false,
-      theme: glitchTheme(_variant, scale: _scale),
-      home: _GalleryHome(
-        variant: _variant,
-        scale: _scale,
-        screen: _screen,
-        onVariant: (v) => setState(() => _variant = v),
-        onScale: (s) => setState(() => _scale = s),
-        onScreen: (s) => setState(() => _screen = s),
+    // The components page draws one control at a time and has no shell of its
+    // own; a screen states its own mode inside its frame.
+    return ShellModeScope(
+      mode: ShellMode.mobile,
+      child: MaterialApp(
+        title: 'Glitch gallery',
+        debugShowCheckedModeBanner: false,
+        theme: glitchTheme(_variant, scale: _scale),
+        home: _GalleryHome(
+          variant: _variant,
+          scale: _scale,
+          screen: _screen,
+          onVariant: (v) => setState(() => _variant = v),
+          onScale: (s) => setState(() => _scale = s),
+          onScreen: (s) => setState(() => _screen = s),
+        ),
       ),
     );
   }
@@ -148,8 +153,8 @@ class _ScreenStage extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(bottom: tokens.metrics.spacingXs),
               child: Text(
-                '${screen.slug} · ${screen.size.width.toInt()}x'
-                '${screen.size.height.toInt()}',
+                '${screen.slug} · ${screen.mode.frame.width.toInt()}x'
+                '${screen.mode.frame.height.toInt()}',
                 style: tokens.typography.plainXs.copyWith(
                   color: tokens.colors.mutedFg,
                 ),
@@ -184,7 +189,7 @@ class _Components extends StatelessWidget {
         runSpacing: tokens.metrics.spacingLg,
         children: [
           _Case(
-            label: 'connect · ${context.layoutMode.name}',
+            label: 'connect · ${context.shellMode.name}',
             width: 400,
             child: Column(
               children: [

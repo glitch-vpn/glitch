@@ -8,7 +8,7 @@ import '../app/shell/bottom_bar.dart';
 import '../app/shell/connect_action_button.dart';
 import '../app/shell/glitch_shell.dart';
 import '../app/shell/shell_destination.dart';
-import '../core/layout/layout_mode.dart';
+import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
 import '../core/ui/connection_info_panel.dart';
@@ -19,21 +19,34 @@ import '../features/home/presentation/add_config_sheet.dart';
 import '../i18n/translations.g.dart';
 import 'fake_data.dart';
 
-/// The frame sizes are the ones the design is drawn at, so a screenshot of one
-/// of these lands next to the Figma frame at the same scale and the difference
-/// is the implementation's, not the viewport's.
-enum FakeScreen {
-  mobileMain('mobile-main', Size(393, 852)),
-  mobileConnected('mobile-connected', Size(393, 852)),
-  mobileEmpty('mobile-empty', Size(393, 852)),
-  mobileAddConfig('mobile-add-config', Size(393, 852)),
-  desktopMain('desktop-main', Size(971, 852)),
-  desktopAddConfig('desktop-add-config', Size(971, 852));
+enum FakeScene { main, connected, empty, addConfig }
 
-  const FakeScreen(this.slug, this.size);
+/// Each screen is drawn in the frame of the shell it belongs to, so a
+/// screenshot of one lands next to the design's frame at the same scale and the
+/// difference is the implementation's, not the viewport's.
+enum FakeScreen {
+  mobileMain('mobile-main', ShellMode.mobile, FakeScene.main),
+  mobileConnected('mobile-connected', ShellMode.mobile, FakeScene.connected),
+  mobileEmpty('mobile-empty', ShellMode.mobile, FakeScene.empty),
+  mobileAddConfig('mobile-add-config', ShellMode.mobile, FakeScene.addConfig),
+  simpleMain('simple-main', ShellMode.desktopSimple, FakeScene.main),
+  simpleAddConfig(
+    'simple-add-config',
+    ShellMode.desktopSimple,
+    FakeScene.addConfig,
+  ),
+  advancedMain('advanced-main', ShellMode.desktopAdvanced, FakeScene.main),
+  advancedAddConfig(
+    'advanced-add-config',
+    ShellMode.desktopAdvanced,
+    FakeScene.addConfig,
+  );
+
+  const FakeScreen(this.slug, this.mode, this.scene);
 
   final String slug;
-  final Size size;
+  final ShellMode mode;
+  final FakeScene scene;
 
   static FakeScreen? bySlug(String? slug) =>
       values.where((screen) => screen.slug == slug).firstOrNull;
@@ -47,34 +60,36 @@ class FakeScreenFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final frame = screen.mode.frame;
 
     return SizedBox.fromSize(
-      size: screen.size,
+      size: frame,
       child: MediaQuery(
         data: media.copyWith(
-          size: screen.size,
+          size: frame,
           padding: EdgeInsets.zero,
           viewInsets: EdgeInsets.zero,
           viewPadding: EdgeInsets.zero,
         ),
-        child: _FakeScreenBody(screen: screen),
+        child: ShellModeScope(
+          mode: screen.mode,
+          child: _FakeScreenBody(scene: screen.scene),
+        ),
       ),
     );
   }
 }
 
 class _FakeScreenBody extends StatelessWidget {
-  const _FakeScreenBody({required this.screen});
+  const _FakeScreenBody({required this.scene});
 
-  final FakeScreen screen;
+  final FakeScene scene;
 
   @override
   Widget build(BuildContext context) {
-    final connected = screen == FakeScreen.mobileConnected;
-    final empty =
-        screen == FakeScreen.mobileEmpty ||
-        screen == FakeScreen.mobileAddConfig ||
-        screen == FakeScreen.desktopAddConfig;
+    final connected = scene == FakeScene.connected;
+    final overlay = scene == FakeScene.addConfig;
+    final empty = scene == FakeScene.empty || overlay;
 
     final shell = GlitchShell(
       selected: ShellDestination.home,
@@ -93,10 +108,6 @@ class _FakeScreenBody extends StatelessWidget {
       onConnectPressed: () {},
       body: _Body(connected: connected, empty: empty),
     );
-
-    final overlay =
-        screen == FakeScreen.mobileAddConfig ||
-        screen == FakeScreen.desktopAddConfig;
 
     if (!overlay) return shell;
 
@@ -214,7 +225,7 @@ class _Body extends StatelessWidget {
               ],
             );
 
-    if (context.layoutMode.hasTwoColumns) {
+    if (context.shellMode.isDesktop) {
       return Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingMd),
         child: Row(

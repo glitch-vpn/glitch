@@ -10,53 +10,37 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch/gradient_ring.dart';
 import 'package:glitch_vpn/core/ui/glitch_loader.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
+import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
 
-/// The shell holds the mascot, which runs a ticker of its own: muting it would
-/// leave every async provider on screen as loading, and leaving it live is what
-/// puts `pumpAndSettle` out of reach.
 Future<FakeVpnService> _pumpShell(
   WidgetTester tester, {
   FakeVpnService? vpn,
 }) async {
-  final db = AppDatabase.inMemory();
-  addTearDown(db.close);
   final service = vpn ?? FakeVpnService();
 
-  await pumpScreen(
+  await pumpHome(
     tester,
-    const HomeShell(),
-    overrides: [
-      appDatabaseProvider.overrideWithValue(db),
-      vpnServiceProvider.overrideWithValue(service),
-      configGroupsProvider.overrideWith(
-        (ref) => Stream.value([
-          ProviderWithServers(
-            provider: manualProvider,
-            servers: [savedServer(1, 'A')],
-          ),
-        ]),
-      ),
-      subscriptionsProvider.overrideWith(
-        (ref) => Stream.value(const <int, SubscriptionWithProvider>{}),
-      ),
-    ],
-    settle: false,
-    tickersEnabled: true,
+    overrides: homeOverrides(
+      db: inMemoryStore(),
+      vpn: service,
+      groups: [
+        ProviderWithServers(
+          provider: manualProvider,
+          servers: [savedServer(1, 'A')],
+        ),
+      ],
+    ),
   );
-  await pumpFrames(tester);
   return service;
 }
 

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/connect_action_button.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -25,9 +26,9 @@ class _Placeholder extends StatelessWidget {
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final size in goldenSizes.entries) {
+  for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
-      testWidgets('shell ${size.key} ${variant.key}', (tester) async {
+      testWidgets('shell ${shell.key} ${variant.key}', (tester) async {
         await pumpScreen(
           tester,
           GlitchShell(
@@ -39,13 +40,13 @@ void main() {
             connectAction: ConnectAction.connect,
             body: const _Placeholder(),
           ),
-          size: size.value,
+          mode: shell.value,
           variant: variant.value,
         );
 
         await expectLater(
           find.byType(GlitchShell),
-          matchesGoldenFile('goldens/shell_${size.key}_${variant.key}.png'),
+          matchesGoldenFile('goldens/shell_${shell.key}_${variant.key}.png'),
         );
       });
     }
@@ -65,7 +66,7 @@ void main() {
           onToggleTheme: () {},
           body: const _Placeholder(),
         ),
-        size: expandedSize,
+        mode: ShellMode.desktopSimple,
         variant: variant.value,
         locale: AppLocale.de,
       );

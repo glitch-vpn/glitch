@@ -12,19 +12,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/l10n/plural_resolvers.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
-const compactSize = Size(390, 844);
-const mediumSize = Size(800, 900);
-const expandedSize = Size(1200, 852);
-
-const goldenSizes = <String, Size>{
-  'compact': compactSize,
-  'medium': mediumSize,
-  'expanded': expandedSize,
+const goldenShells = <String, ShellMode>{
+  'mobile': ShellMode.mobile,
+  'simple': ShellMode.desktopSimple,
+  'advanced': ShellMode.desktopAdvanced,
 };
 
 const goldenVariants = <String, ThemeVariant>{
@@ -106,7 +103,11 @@ Future<void> pumpFrames(WidgetTester tester, {int frames = 8}) async {
 Future<void> pumpScreen(
   WidgetTester tester,
   Widget child, {
-  Size size = compactSize,
+  ShellMode mode = ShellMode.mobile,
+
+  /// A component's own frame, or a screen drawn taller than its shell to hold
+  /// all of it; left out, the frame is the shell's.
+  Size? size,
   ThemeVariant variant = ThemeVariant.dark,
   double scale = 1,
   AppLocale locale = AppLocale.en,
@@ -121,7 +122,7 @@ Future<void> pumpScreen(
   bool tickersEnabled = false,
 }) async {
   tester.view
-    ..physicalSize = size
+    ..physicalSize = size ?? mode.frame
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -136,15 +137,19 @@ Future<void> pumpScreen(
     ProviderScope(
       overrides: overrides,
       child: TranslationProvider(
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: glitchTheme(variant, scale: scale),
-          locale: locale.flutterLocale,
-          // Widgets that run a ticker of their own — the glitch animator above
-          // all — would leave `pumpAndSettle` waiting forever and would capture
-          // a different frame on every run. Muting them is what a route does
-          // when it goes offscreen, so nothing here has to know it is a test.
-          home: TickerMode(enabled: tickersEnabled, child: child),
+        child: ShellModeScope(
+          mode: mode,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: glitchTheme(variant, scale: scale),
+            locale: locale.flutterLocale,
+            // Widgets that run a ticker of their own — the glitch animator
+            // above all — would leave `pumpAndSettle` waiting forever and would
+            // capture a different frame on every run. Muting them is what a
+            // route does when it goes offscreen, so nothing here has to know it
+            // is a test.
+            home: TickerMode(enabled: tickersEnabled, child: child),
+          ),
         ),
       ),
     ),

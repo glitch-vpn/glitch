@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/balancer_row.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -21,7 +21,6 @@ import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
@@ -33,46 +32,29 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
 
 /// Tall enough for the connect section and the whole list at once, which the
-/// compact breakpoint is not.
-const _tallCompact = Size(390, 1400);
+/// phone's frame is not.
+final _tallMobile = Size(ShellMode.mobile.frame.width, 1400);
 
-List<Override> _overrides(List<SavedServer> servers, FakeVpnService vpn) => [
-  vpnServiceProvider.overrideWithValue(vpn),
-  configGroupsProvider.overrideWith(
-    (ref) => Stream.value([
-      ProviderWithServers(provider: manualProvider, servers: servers),
-    ]),
-  ),
-  subscriptionsProvider.overrideWith(
-    (ref) => Stream.value(const <int, SubscriptionWithProvider>{}),
-  ),
-];
-
-/// Riverpod schedules a widget's rebuild on a ticker, so a muted `TickerMode`
-/// leaves every async provider on screen as loading for the whole test. Nothing
-/// here is a golden, so the harness runs with its tickers live — which is also
-/// why `pumpAndSettle` is out: the mascot and the sheet animate forever.
 Future<void> _pumpHome(
   WidgetTester tester, {
   required List<SavedServer> servers,
   FakeVpnService? vpn,
-  Size size = compactSize,
-}) async {
-  await pumpScreen(
-    tester,
-    const HomeScreen(),
-    overrides: _overrides(servers, vpn ?? FakeVpnService()),
-    size: size,
-    settle: false,
-    tickersEnabled: true,
-  );
-  await pumpFrames(tester);
-}
+  Size? size,
+}) => pumpHome(
+  tester,
+  root: const HomeScreen(),
+  overrides: homeOverrides(
+    vpn: vpn ?? FakeVpnService(),
+    groups: [ProviderWithServers(provider: manualProvider, servers: servers)],
+  ),
+  size: size,
+);
 
 Future<void> _pumpFailure(
   WidgetTester tester,
@@ -101,8 +83,7 @@ Future<void> _pumpFailure(
 /// That the row survives is asserted against the database the list reads from.
 ({AppDatabase db, ActiveConnection active, ConfigRepository repository})
 _liveStore() {
-  final db = AppDatabase.inMemory();
-  addTearDown(db.close);
+  final db = inMemoryStore();
   final active = ActiveConnection(FakeVpnService());
   return (db: db, active: active, repository: ConfigRepository(db, active));
 }
@@ -114,29 +95,17 @@ Future<void> _pumpLiveHome(
   required ConfigProvider provider,
   required List<SavedServer> servers,
   FakeVpnService? vpn,
-}) async {
-  await pumpScreen(
-    tester,
-    const HomeScreen(),
-    overrides: [
-      appDatabaseProvider.overrideWithValue(db),
-      activeConnectionProvider.overrideWithValue(active),
-      vpnServiceProvider.overrideWithValue(vpn ?? FakeVpnService()),
-      configGroupsProvider.overrideWith(
-        (ref) => Stream.value([
-          ProviderWithServers(provider: provider, servers: servers),
-        ]),
-      ),
-      subscriptionsProvider.overrideWith(
-        (ref) => Stream.value(const <int, SubscriptionWithProvider>{}),
-      ),
-    ],
-    size: _tallCompact,
-    settle: false,
-    tickersEnabled: true,
-  );
-  await pumpFrames(tester);
-}
+}) => pumpHome(
+  tester,
+  root: const HomeScreen(),
+  overrides: homeOverrides(
+    db: db,
+    active: active,
+    vpn: vpn ?? FakeVpnService(),
+    groups: [ProviderWithServers(provider: provider, servers: servers)],
+  ),
+  size: _tallMobile,
+);
 
 /// The card's expand control carries no text and no key, so it is reached
 /// through the role its glyph is bound to rather than through the glyph.
@@ -482,7 +451,7 @@ void main() {
         tester,
         servers: [savedServer(1, 'A')],
         vpn: vpn,
-        size: _tallCompact,
+        size: _tallMobile,
       );
 
       vpn.emit(VpnStatus.connected);
@@ -638,7 +607,7 @@ void main() {
     await _pumpHome(
       tester,
       servers: [savedServer(1, 'A'), savedServer(2, 'B')],
-      size: _tallCompact,
+      size: _tallMobile,
     );
 
     await _expandCard(tester);

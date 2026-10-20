@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/layout_mode.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_expandable_card.dart';
@@ -110,7 +110,7 @@ class _DownloadingGeoSettingsController extends GeoSettingsController {
 Widget _routingCard() => Builder(
   builder: (context) {
     final tokens = context.tokens;
-    final compact = context.layoutMode == LayoutMode.compact;
+    final mobile = context.shellMode == ShellMode.mobile;
     final scroller = SingleChildScrollView(
       padding: EdgeInsets.all(tokens.metrics.spacingMd),
       child: GlitchExpandableCard(
@@ -120,7 +120,7 @@ Widget _routingCard() => Builder(
         child: const RoutingCardBody(),
       ),
     );
-    if (compact) return scroller;
+    if (mobile) return scroller;
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -340,7 +340,7 @@ List<Override> _editOverrides(ThemeVariant variant) => [
 ];
 
 /// An `app` draft opened at the first rule slot of [_state] — the position the
-/// edit golden already proves sits fully in the compact frame — so the entity
+/// edit golden already proves sits fully in the phone's frame — so the entity
 /// slot renders the app/process select seam instead of the text field and the
 /// golden captures the seam holding the type dropdown's height, unclipped.
 final _editSeamDraft = RuleDraft(
@@ -404,15 +404,15 @@ List<Override> _openDropdownOverrides(ThemeVariant variant) => [
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final size in goldenSizes.entries) {
+  for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
-      testWidgets('settings routing ${size.key} ${variant.key}', (
+      testWidgets('settings routing ${shell.key} ${variant.key}', (
         tester,
       ) async {
         await pumpScreen(
           tester,
           framed(_routingCard()),
-          size: size.value,
+          mode: shell.value,
           variant: variant.value,
           overrides: _overrides(variant.value),
           settle: false,
@@ -423,7 +423,7 @@ void main() {
         await expectLater(
           find.byKey(frameKey),
           matchesGoldenFile(
-            'goldens/settings_routing_${size.key}_${variant.key}.png',
+            'goldens/settings_routing_${shell.key}_${variant.key}.png',
           ),
         );
       });
@@ -431,11 +431,10 @@ void main() {
   }
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('settings routing text compact ${variant.key}', (tester) async {
+    testWidgets('settings routing text mobile ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(_routingCard()),
-        size: compactSize,
         variant: variant.value,
         overrides: _textOverrides(variant.value),
         settle: false,
@@ -446,18 +445,17 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile(
-          'goldens/settings_routing_text_compact_${variant.key}.png',
+          'goldens/settings_routing_text_mobile_${variant.key}.png',
         ),
       );
     });
   }
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('settings routing edit compact ${variant.key}', (tester) async {
+    testWidgets('settings routing edit mobile ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(_routingCard()),
-        size: compactSize,
         variant: variant.value,
         overrides: _editOverrides(variant.value),
         settle: false,
@@ -468,20 +466,19 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile(
-          'goldens/settings_routing_edit_compact_${variant.key}.png',
+          'goldens/settings_routing_edit_mobile_${variant.key}.png',
         ),
       );
     });
   }
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('settings routing edit seam compact ${variant.key}', (
+    testWidgets('settings routing edit seam mobile ${variant.key}', (
       tester,
     ) async {
       await pumpScreen(
         tester,
         framed(_routingCard()),
-        size: compactSize,
         variant: variant.value,
         overrides: _editSeamOverrides(variant.value),
         settle: false,
@@ -492,7 +489,7 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile(
-          'goldens/settings_routing_edit_seam_compact_${variant.key}.png',
+          'goldens/settings_routing_edit_seam_mobile_${variant.key}.png',
         ),
       );
     });
@@ -503,13 +500,12 @@ void main() {
   // include it. `full` is the seeded kind and appears nowhere else in the calm
   // rows, so its trigger label is the unique thing to tap.
   for (final variant in goldenVariants.entries) {
-    testWidgets('settings routing dropdown open compact ${variant.key}', (
+    testWidgets('settings routing dropdown open mobile ${variant.key}', (
       tester,
     ) async {
       await pumpScreen(
         tester,
         framed(_routingCard()),
-        size: compactSize,
         variant: variant.value,
         overrides: _openDropdownOverrides(variant.value),
         settle: false,
@@ -523,20 +519,19 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile(
-          'goldens/settings_routing_dropdown_open_compact_${variant.key}.png',
+          'goldens/settings_routing_dropdown_open_mobile_${variant.key}.png',
         ),
       );
     });
   }
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('settings routing downloading compact ${variant.key}', (
+    testWidgets('settings routing downloading mobile ${variant.key}', (
       tester,
     ) async {
       await pumpScreen(
         tester,
         framed(_routingCard()),
-        size: compactSize,
         variant: variant.value,
         overrides: _downloadingOverrides(variant.value),
         settle: false,
@@ -547,7 +542,7 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile(
-          'goldens/settings_routing_downloading_compact_${variant.key}.png',
+          'goldens/settings_routing_downloading_mobile_${variant.key}.png',
         ),
       );
     });

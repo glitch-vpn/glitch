@@ -28,9 +28,9 @@ List<Override> _overrides(ThemeVariant variant) => [
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final size in goldenSizes.entries) {
+  for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
-      testWidgets('settings ${size.key} ${variant.key}', (tester) async {
+      testWidgets('settings ${shell.key} ${variant.key}', (tester) async {
         // The screen reads an async preferences stream, and Riverpod reschedules
         // that rebuild on a ticker a muted `TickerMode` would freeze — so this
         // golden runs its tickers live and pumps a fixed number of frames rather
@@ -39,7 +39,7 @@ void main() {
         await pumpScreen(
           tester,
           framed(const SettingsScreen()),
-          size: size.value,
+          mode: shell.value,
           variant: variant.value,
           overrides: _overrides(variant.value),
           settle: false,
@@ -49,7 +49,7 @@ void main() {
 
         await expectLater(
           find.byKey(frameKey),
-          matchesGoldenFile('goldens/settings_${size.key}_${variant.key}.png'),
+          matchesGoldenFile('goldens/settings_${shell.key}_${variant.key}.png'),
         );
       });
     }

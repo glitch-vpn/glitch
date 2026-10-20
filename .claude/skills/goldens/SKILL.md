@@ -18,11 +18,11 @@ Neutral's structure, and `test/core/theme/tokens_test.dart` asserts every token 
 which covers them without more images.
 
 A screen golden takes its sizes and themes from the harness, never from literals
-(`docs/code-style.md` §5.6): `goldenVariants` for the themes, and the shell matrix for the frames.
-Screens still on the older width matrix iterate `goldenSizes` (compact 390, medium 800, expanded
-1200) until they move to the shells; a component golden that needs a tighter frame names its size and
-still iterates the themes. An image is named for its subject, its frame and its variant
-(`<subject>_<frame>_<variant>.png`).
+(`docs/code-style.md` §5.6): `goldenVariants` for the themes, and `goldenShells` for the frames,
+passed to `pumpScreen` as `mode:`, which also puts the shell's `ShellModeScope` above the subject. A
+component golden that needs a tighter frame names its size and still iterates the themes. An image is
+named for its subject, its shell (`mobile`, `simple`, `advanced`) and its variant
+(`<subject>_<shell>_<variant>.png`).
 
 ## The harness
 

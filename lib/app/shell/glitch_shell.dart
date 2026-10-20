@@ -4,7 +4,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../../core/layout/layout_mode.dart';
+import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import 'bottom_bar.dart';
 import 'glitch_top_bar.dart';
@@ -40,7 +40,7 @@ class GlitchShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mode = context.layoutMode;
+    final mode = context.shellMode;
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,
       body: Column(
@@ -54,7 +54,7 @@ class GlitchShell extends StatelessWidget {
           ),
           Expanded(
             child:
-                mode.hasRail
+                mode.isDesktop
                     ? Row(
                       children: [
                         GlitchSideRail(

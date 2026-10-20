@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/layout/layout_mode.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_icon_button.dart';
@@ -75,12 +75,13 @@ class _AddConfigSheetState extends State<AddConfigSheet> {
     final colors = tokens.colors;
     final hasText = _controller.text.trim().isNotEmpty;
 
+    final desktop = context.shellMode.isDesktop;
+
     return GlitchModal(
       onDismiss: widget.onClose,
+      notched: desktop,
       maxWidth:
-          context.layoutMode.hasRail
-              ? AddConfigSheet.wideCardWidth
-              : AddConfigSheet.cardWidth,
+          desktop ? AddConfigSheet.wideCardWidth : AddConfigSheet.cardWidth,
       maxHeight: AddConfigSheet.cardHeight,
       child: Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingMd),

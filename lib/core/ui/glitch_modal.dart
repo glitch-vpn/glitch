@@ -6,7 +6,6 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
-import '../layout/layout_mode.dart';
 import '../theme/glitch_tokens.dart';
 
 /// Dismissal differs by form factor rather than by dialog: a phone has a back
@@ -22,6 +21,7 @@ class GlitchModal extends StatelessWidget {
     required this.child,
     required this.onDismiss,
     required this.maxWidth,
+    required this.notched,
     this.maxHeight,
     super.key,
   });
@@ -37,12 +37,14 @@ class GlitchModal extends StatelessWidget {
   final double maxWidth;
   final double? maxHeight;
 
+  /// The desktop's form, with the cross notched beside the card.
+  final bool notched;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final notched = context.layoutMode.hasRail;
     final corner = Radius.circular(tokens.metrics.roundMd);
     final stroke = BorderSide(color: colors.border, width: scale);
 

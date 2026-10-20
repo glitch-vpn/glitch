@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/l10n/failure_text.dart';
-import '../../../core/layout/layout_mode.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_colors.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -36,8 +36,8 @@ const _chevronSize = 16.0;
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
-  /// The single column stops widening past this on a rail layout; the compact
-  /// shell fills its width instead.
+  /// The single column stops widening past this on the desktop shells; the
+  /// phone's fills its width instead.
   static const maxContentWidth = 520.0;
 
   @override
@@ -75,14 +75,14 @@ class _SettingsList extends StatelessWidget {
     final tokens = context.tokens;
     final translations = context.t;
     final labels = translations.settings;
-    final compact = context.layoutMode == LayoutMode.compact;
+    final mobile = context.shellMode == ShellMode.mobile;
 
     final list = ListView(
       padding: EdgeInsets.fromLTRB(
         tokens.metrics.spacingMd,
         tokens.metrics.spacingMd,
         tokens.metrics.spacingMd,
-        compact
+        mobile
             ? GlitchBottomBar.clearance * tokens.metrics.scale
             : tokens.metrics.spacingMd,
       ),
@@ -141,7 +141,7 @@ class _SettingsList extends StatelessWidget {
       ],
     );
 
-    if (compact) return list;
+    if (mobile) return list;
 
     return Center(
       child: ConstrainedBox(

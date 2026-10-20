@@ -55,7 +55,6 @@ Future<void> _pump(
 }) => pumpScreen(
   tester,
   framed(_sheet()),
-  size: compactSize,
   variant: variant,
   overrides: [
     appPickerControllerProvider.overrideWith(
@@ -68,7 +67,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('app picker rows compact ${variant.key}', (tester) async {
+    testWidgets('app picker rows mobile ${variant.key}', (tester) async {
       await _pump(
         tester,
         state: const AppPickerReady(apps: _apps, icons: {}),
@@ -77,12 +76,12 @@ void main() {
 
       await expectLater(
         find.byKey(frameKey),
-        matchesGoldenFile('goldens/app_picker_rows_compact_${variant.key}.png'),
+        matchesGoldenFile('goldens/app_picker_rows_mobile_${variant.key}.png'),
       );
     });
   }
 
-  testWidgets('app picker few compact dark', (tester) async {
+  testWidgets('app picker few mobile dark', (tester) async {
     // One result: the list area stays its fixed ~5.5-row height with the left
     // rail spanning it, rather than collapsing to a single row.
     await _pump(
@@ -93,11 +92,11 @@ void main() {
 
     await expectLater(
       find.byKey(frameKey),
-      matchesGoldenFile('goldens/app_picker_few_compact_dark.png'),
+      matchesGoldenFile('goldens/app_picker_few_mobile_dark.png'),
     );
   });
 
-  testWidgets('app picker unsupported compact dark', (tester) async {
+  testWidgets('app picker unsupported mobile dark', (tester) async {
     await _pump(
       tester,
       state: const AppPickerUnavailable(InstalledAppsUnsupported()),
@@ -106,11 +105,11 @@ void main() {
 
     await expectLater(
       find.byKey(frameKey),
-      matchesGoldenFile('goldens/app_picker_unsupported_compact_dark.png'),
+      matchesGoldenFile('goldens/app_picker_unsupported_mobile_dark.png'),
     );
   });
 
-  testWidgets('app picker empty compact dark', (tester) async {
+  testWidgets('app picker empty mobile dark', (tester) async {
     await _pump(
       tester,
       state: const AppPickerReady(apps: [], icons: {}),
@@ -119,7 +118,7 @@ void main() {
 
     await expectLater(
       find.byKey(frameKey),
-      matchesGoldenFile('goldens/app_picker_empty_compact_dark.png'),
+      matchesGoldenFile('goldens/app_picker_empty_mobile_dark.png'),
     );
   });
 }

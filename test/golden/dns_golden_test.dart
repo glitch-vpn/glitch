@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_expandable_card.dart';
@@ -19,10 +20,10 @@ import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
 import '../support/routing_fixtures.dart';
 
-/// The tall frame the provider golden pumps: the user group fills the compact
+/// The tall frame the provider golden pumps: the user group fills the phone's
 /// viewport on its own, so the delivered group below it only lands on screen
 /// when the frame is given room for the whole scrolled card.
-const _providerSize = Size(390, 1700);
+final _providerSize = Size(ShellMode.mobile.frame.width, 1700);
 
 /// A delivered group carrying a full DNS block — a domain strategy and both
 /// resolver lists — so the golden captures the read-only provider group. Its
@@ -105,11 +106,10 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('settings dns expanded compact ${variant.key}', (tester) async {
+    testWidgets('settings dns expanded mobile ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(_dnsCard()),
-        size: compactSize,
         variant: variant.value,
         overrides: _overrides(variant.value),
         settle: false,
@@ -120,7 +120,7 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile(
-          'goldens/settings_dns_expanded_compact_${variant.key}.png',
+          'goldens/settings_dns_expanded_mobile_${variant.key}.png',
         ),
       );
     });
@@ -130,7 +130,7 @@ void main() {
   // pumps a tall frame to bring the whole card — the read-only domain strategy
   // and both resolver boxes — onto screen.
   for (final variant in goldenVariants.entries) {
-    testWidgets('settings dns provider compact ${variant.key}', (tester) async {
+    testWidgets('settings dns provider mobile ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(_dnsCard()),
@@ -145,18 +145,17 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile(
-          'goldens/settings_dns_provider_compact_${variant.key}.png',
+          'goldens/settings_dns_provider_mobile_${variant.key}.png',
         ),
       );
     });
   }
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('settings dns empty compact ${variant.key}', (tester) async {
+    testWidgets('settings dns empty mobile ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(_dnsCard()),
-        size: compactSize,
         variant: variant.value,
         overrides: _emptyOverrides(variant.value),
         settle: false,
@@ -167,7 +166,7 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile(
-          'goldens/settings_dns_empty_compact_${variant.key}.png',
+          'goldens/settings_dns_empty_mobile_${variant.key}.png',
         ),
       );
     });

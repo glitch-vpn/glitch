@@ -11,7 +11,7 @@ import '../../../core/format/units.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/result.dart';
-import '../../../core/layout/layout_mode.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_info_panel.dart';
@@ -64,7 +64,7 @@ class HomeScreen extends ConsumerWidget {
       _ => const Center(child: GlitchLoader()),
     };
 
-    if (context.layoutMode.hasTwoColumns) {
+    if (context.shellMode.isDesktop) {
       return Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingMd),
         child: Row(

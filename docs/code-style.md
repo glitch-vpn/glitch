@@ -827,7 +827,7 @@ group('deleting while connected', () {
 ```
 
 Goldens are the exception: a picture has no behaviour, so it is named for what is in it and
-which variant it was taken in — `'server rows dark'`, `'shell compact light'`.
+which variant it was taken in — `'server rows dark'`, `'shell mobile light'`.
 
 Where it lives: `test/data/repositories/config_repository_test.dart`,
 `test/features/home/home_controller_test.dart`,
@@ -835,8 +835,9 @@ Where it lives: `test/data/repositories/config_repository_test.dart`,
 
 ### 5.2 Shared harness lives in `test/support/`, and there is one of each
 
-`pumpScreen`, `loadAppFonts`, `goldenSizes`, `goldenVariants` and `compactSize` /
-`mediumSize` / `expandedSize` come from `test/support/pump_screen.dart`. So does anything
+`pumpScreen`, `loadAppFonts`, `goldenShells` and `goldenVariants` come from
+`test/support/pump_screen.dart`, and the home shell's overrides and pump from
+`test/support/home_harness.dart`. So does anything
 else more than one file needs: the coloured frame goldens capture against, the
 `ProviderContainer` factory, the fakes.
 
@@ -939,19 +940,19 @@ Where it lives: `test/app/shell/glitch_shell_test.dart`, `test/app/shell/side_ra
 
 ### 5.6 The golden matrix comes from the harness, not from literals
 
-Screen goldens iterate `goldenSizes` × `goldenVariants` and name the file
-`goldens/<subject>_<size>_<variant>.png`. A component golden that needs a tighter frame
-than a breakpoint says so with a named size, and still iterates `goldenVariants`.
+Screen goldens iterate `goldenShells` × `goldenVariants` and name the file
+`goldens/<subject>_<shell>_<variant>.png`. A component golden that needs a tighter frame
+than a shell's says so with a named size, and still iterates `goldenVariants`.
 
 ```dart
 // Good
-for (final size in goldenSizes.entries) {
+for (final shell in goldenShells.entries) {
   for (final variant in goldenVariants.entries) {
-    testWidgets('shell ${size.key} ${variant.key}', (tester) async {
-      await pumpScreen(tester, GlitchShell(...), size: size.value, variant: variant.value);
+    testWidgets('shell ${shell.key} ${variant.key}', (tester) async {
+      await pumpScreen(tester, GlitchShell(...), mode: shell.value, variant: variant.value);
       await expectLater(
         find.byType(GlitchShell),
-        matchesGoldenFile('goldens/shell_${size.key}_${variant.key}.png'),
+        matchesGoldenFile('goldens/shell_${shell.key}_${variant.key}.png'),
       );
     });
   }

@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_theme.dart';
 import '../data/data_providers.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
 import 'home_shell.dart';
 import 'refresh_lifecycle.dart';
+import 'shell/shell_mode_provider.dart';
 
 class GlitchApp extends ConsumerStatefulWidget {
   const GlitchApp({super.key});
@@ -52,16 +54,21 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
       _applyLocale(next.value?.localeCode);
     });
 
-    return MaterialApp(
-      title: 'Glitch',
-      theme: glitchTheme(
-        ref.watch(themeVariantProvider),
-        scale: ref.watch(interfaceScaleProvider),
+    // Above MaterialApp, not inside `home:`: a pushed route renders in the
+    // Navigator's overlay, which does not inherit from the home widget.
+    return ShellModeScope(
+      mode: ref.watch(shellModeProvider),
+      child: MaterialApp(
+        title: 'Glitch',
+        theme: glitchTheme(
+          ref.watch(themeVariantProvider),
+          scale: ref.watch(interfaceScaleProvider),
+        ),
+        locale: TranslationProvider.of(context).flutterLocale,
+        supportedLocales: AppLocaleUtils.supportedLocales,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: const HomeShell(),
       ),
-      locale: TranslationProvider.of(context).flutterLocale,
-      supportedLocales: AppLocaleUtils.supportedLocales,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const HomeShell(),
     );
   }
 }

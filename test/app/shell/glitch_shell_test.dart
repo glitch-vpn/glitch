@@ -36,11 +36,11 @@ Widget _shell() => Builder(
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final entry in goldenSizes.entries) {
+  for (final entry in goldenShells.entries) {
     testWidgets('the body starts at the top bar on ${entry.key}', (
       tester,
     ) async {
-      await pumpScreen(tester, _shell(), size: entry.value);
+      await pumpScreen(tester, _shell(), mode: entry.value);
 
       expect(
         tester.getRect(find.byKey(_bodyKey)).top,
