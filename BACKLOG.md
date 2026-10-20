@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - B-0001 private
-- [B-0017](backlog/B-0017-missing-glyphs.md) `app-ui` `design` Draw the missing glyphs — the first card through the new process
 
 ## Next
 
@@ -66,5 +65,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0052](backlog/B-0052-connected-mascot-light-themes.md) `app-ui` The connected mascot is drawn in `fg` in the light themes too
 - [B-0053](backlog/B-0053-geo-file-precedence-providers-first.md) `vpn` `data` Which geo file wins when the user puts the provider's rules first — waiting on the person's choice
 - [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger
+- [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
+- [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule
 
 ## Done
+
+- [B-0017](backlog/B-0017-missing-glyphs.md) `app-ui` `design` Draw the missing glyphs — 5128d9a

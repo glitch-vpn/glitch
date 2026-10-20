@@ -29,9 +29,13 @@ stand in a lookalike from the font.
 
 1. **The vector, tight to its artwork.** One SVG per glyph, its canvas equal to the artwork rather than
    a padded frame. A symbol downloaded from Google's site comes on a padded square canvas (typically
-   `viewBox="0 -960 960 960"`): crop it to the artwork and scale it, as step 2 says. Keep exactly `<svg xmlns width height viewBox><path d="…"/></svg>`, the
-   shape of an existing icon such as `route.svg`: no `fill`, no `id`, no `style`, no `overflow`, no
-   `preserveAspectRatio="none"` (it would distort the glyph). The glyph inherits `currentColor`.
+   `viewBox="0 -960 960 960"`): crop it to the artwork and scale it, as step 2 says. The set's
+   Material Symbols are the Rounded style, filled (`materialsymbolsrounded/<name>_fill1_24px.svg` in
+   `google/material-design-icons`); compare a download with a glyph the set already has before trusting
+   the style. Keep the shape the set's files share, `<svg width height viewBox fill="none" xmlns><path
+   d="…" fill="#FEFEF1"/></svg>`, with whole-number `width` and `height` that round the artwork up: no
+   `id`, no `style`, no `overflow`, no `preserveAspectRatio="none"` (it would distort the glyph). The
+   generator ignores the fill; the glyph takes `currentColor`.
 2. **Its longest side is 24.** The generator normalises each glyph's longest side into the em box, so
    the viewBox stays tight (`0 0 22.7368 24`) with 24 on the longest side, or
    `test/core/ui/icon_ink_test.dart` fails. Save it as `assets/icons_src/<snake_case_name>.svg`.
@@ -47,8 +51,9 @@ stand in a lookalike from the font.
 4. **Map the role.** Add the glyph's `AppIcons` entry in `lib/core/ui/app_icons.dart`; how roles and
    glyphs relate: `docs/map/app-ui.md`, *Icons*.
 5. **Verify.** `flutter analyze`; `flutter test test/core/ui/icon_ink_test.dart test/core/ui/app_icons_test.dart`
-   — the ink test rasterises every glyph and fails when one stops filling the em box by the same
-   fraction; then the goldens.
+   — the ink test rasterises every glyph an `AppIcons` role names and fails when one stops filling the
+   em box by the same fraction (B-0055: a glyph no role names yet escapes it — measure it with a
+   throwaway copy of the test that lists it, deleted in the same step); then the goldens.
 
 ## Rules
 
