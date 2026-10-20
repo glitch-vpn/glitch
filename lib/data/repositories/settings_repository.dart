@@ -28,6 +28,7 @@ class AppPreferences {
     required this.disableUdp,
     required this.fakeIp,
     required this.allowProviderDnsSettings,
+    required this.desktopAdvanced,
     this.localeCode,
     this.selection,
     this.dnsServers,
@@ -47,6 +48,7 @@ class AppPreferences {
   final bool disableUdp;
   final bool fakeIp;
   final bool allowProviderDnsSettings;
+  final bool desktopAdvanced;
   final String? localeCode;
   final ServerSelection? selection;
   final String? dnsServers;
@@ -106,6 +108,9 @@ class SettingsRepository {
           interfaceScale: Value(scale.clamp(minimumScale, maximumScale)),
         ),
       );
+
+  Future<Result<void, RepositoryFailure>> setDesktopAdvanced(bool advanced) =>
+      _write(AppSettingsCompanion(desktopAdvanced: Value(advanced)));
 
   /// Null follows the device locale — the app applies whatever slang resolves
   /// from the platform — so it is stored as null rather than a sentinel code.
@@ -197,6 +202,7 @@ class SettingsRepository {
     disableUdp: row.disableUdp,
     fakeIp: row.fakeIp,
     allowProviderDnsSettings: row.allowProviderDnsSettings,
+    desktopAdvanced: row.desktopAdvanced,
     localeCode: row.localeCode,
     selection: _selection(row),
     dnsServers: row.dnsServers,

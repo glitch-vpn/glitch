@@ -187,6 +187,22 @@ void main() {
     });
   });
 
+  group('desktop shell', () {
+    test('starts simple', () async {
+      expect((await repository.read()).desktopAdvanced, isFalse);
+    });
+
+    test('advanced round-trips and reaches an open watcher', () async {
+      final seen = repository.watch().map((p) => p.desktopAdvanced);
+      final expectation = expectLater(seen, emitsThrough(isTrue));
+
+      await repository.setDesktopAdvanced(true);
+
+      await expectation;
+      expect((await repository.read()).desktopAdvanced, isTrue);
+    });
+  });
+
   group('hwid', () {
     final v4 = RegExp(
       r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
@@ -295,6 +311,10 @@ void main() {
       );
       expect(
         await repository.setSelection(null),
+        isA<Err<void, RepositoryFailure>>(),
+      );
+      expect(
+        await repository.setDesktopAdvanced(true),
         isA<Err<void, RepositoryFailure>>(),
       );
     });
