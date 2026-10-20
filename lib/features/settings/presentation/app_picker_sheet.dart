@@ -52,9 +52,9 @@ Future<void> showAppPickerSheet(
 );
 
 /// The routing app/process picker: a bottom sheet over a blurred `overlay-inv`
-/// scrim, pinned to the bottom edge and capped at [maxPanelExtent]. Dismissal is
-/// form-factor, not platform: a rail width gets the notched close cross, a phone
-/// width relies on the OS back gesture or a tap on the scrim.
+/// scrim, pinned to the bottom edge and capped at [maxPanelExtent]. Dismissal
+/// follows the shell: the desktop shells get the notched close cross, the phone
+/// relies on the OS back gesture or a tap on the scrim.
 class AppPickerSheet extends ConsumerWidget {
   const AppPickerSheet({
     required this.kind,

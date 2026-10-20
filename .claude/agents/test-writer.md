@@ -2,7 +2,7 @@
 name: test-writer
 model: opus
 effort: medium
-description: Write tests to Glitch VPN conventions — Riverpod ProviderContainer, Drift in-memory + migration tests, parser fixtures, and golden tests across breakpoints and themes
+description: Write tests to Glitch VPN conventions — Riverpod ProviderContainer, Drift in-memory + migration tests, parser fixtures, and golden tests across the three shells and the themes
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
 
