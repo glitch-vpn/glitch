@@ -226,7 +226,7 @@ Rules:
 
 ## Icons
 
-- **GlitchIcons**, the app's own font built from the icon vectors, 94 glyphs. The pages load their
+- **GlitchIcons**, the app's own font built from the icon vectors, 117 glyphs. The pages load their
   copy, `design/assets/fonts/glitch-icons/GlitchIcons.otf`; the app ships
   `assets/fonts/glitch_icons/GlitchIcons.otf`, built from `assets/icons_src/` (`icons-sync`). Every
   icon on a page is `<glitch-icon name size>` from `design/glitch-icons.js`; in the app jsx,
@@ -238,16 +238,12 @@ Rules:
   glyph centred. Icons are therefore larger than they were with Material Symbols — intended. Sizes
   only 12 / 16 / 24 / 32.
 - **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
-  element gets `data-missing`: the gap shows on the page without breaking it. A new icon means a new
-  vector and a font rebuild.
-- **The set** is `GLYPHS` in `design/glitch-icons.js` (also the page's `iconSet`); check a name there
-  before using it.
-- **Missing from the set** — S2 «Нет в наборе — нарисовать вектор · 23»: names the UI-kit, Extension
-  New and Cross-platform still use that have no vector, so Material Symbols draws them
-  (`data-missing`; the glyph in the S2 chip is the fallback):
-  arrow_forward, block, bolt, celebration, check_circle, description, drag_indicator, extension,
-  flag, lan, palette, playlist_add_check, playlist_remove, queue_play_next, redeem, reviews, shield_lock,
-  smartphone, star, support_agent, timer_off, warning, workspace_premium.
+  element gets `data-missing`: the gap shows on the page without breaking it. Such a name is a vector
+  still to draw.
+- **The set** is `GLYPHS` in `design/glitch-icons.js` (also the page's `iconSet`, the S2 grid «117
+  глифов»); check a name there before using it.
+- **Missing from the set:** nothing today. Every icon name the UI-kit, Extension New and
+  Cross-platform use is in the set, and S2 no longer has a missing-icon list.
 
 ## Components F1–F18
 
