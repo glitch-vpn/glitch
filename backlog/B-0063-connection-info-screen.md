@@ -8,7 +8,8 @@ Related: B-0040, B-0012, B-0021, B-0054
 
 ## What happens
 
-The Info destination shows `ConnectionInfoPanel`. The pages' flow I («Сведения о подключении»,
+The Info destination — on the advanced desktop and the phone; the simple desktop has none — shows
+`ConnectionInfoPanel`. The pages' flow I («Сведения о подключении»,
 frames IP1–IP3 on the advanced desktop and IM1–IM5 on the phone) adds the logs and the Routing
 Inspector, each with a detail panel. The app has none of them.
 
@@ -37,8 +38,8 @@ labels, «Copy JSON» and «Not reported by Xray-Core» (with the engine as a pa
 
 ## Notes
 
-What leaves the device through Share and Copy JSON — log lines and connection records — goes past
-the security reviewer first. A log line from the core can carry a server address or an identifier
-from a config link, and nothing in the app yet says what of it may leave; the app's own rule for its
-logs is `docs/map/data.md`, *The encrypted database* (only a type name and a result code).
+What leaves the device through Share and Copy JSON — log lines and connection records — redacts by
+construction, before the string is built (`docs/map/app-ui.md`, *Connection info, logs and the
+inspector*); the security reviewer checks it, since a core log line can carry an identifier from a
+config link.
 The uncommitted Figma-era `ConnectionInfoScreen` is on `wip/old-figma-ui` for reference (B-0012).

@@ -231,6 +231,28 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - **A failure names its source, never its address**: `GeoPipelineFailure` carries the source id, since
   a provider's geo address may carry a token.
 
+### Diagnostics for a provider's support
+
+- The user starts a run (Settings › About › Support, «Collect diagnostics») and picks one provider,
+  My own included; nothing starts it on its own.
+- It pings every server of that provider (`measurePings`, no connection), then connects to each in
+  turn and, through it, requests each check address. By default these are the no-content pages of
+  Google, Cloudflare, Microsoft and Apple and the echo of the exit's IPv4 and IPv6. The list is shown
+  and can be changed, as the geo addresses can. A check never goes out directly: through the server
+  under test or not at all, so no check address sees the user's own address.
+- The core holds one session, so the run takes it: a connection that was up drops for the run and
+  comes back on the server that was selected once the run ends or is stopped. Stop ends it at once.
+- The report is one JSON file:
+  - the app's, the core's and the engine's versions, the OS, the routing mode, the provider's name;
+  - for each server its name, protocol and host, the ping, the connect result (the time, or the
+    failure's type and code), each check's status and time, and the exit address;
+  - the core's log for the run at Debug, redacted by construction (`docs/map/app-ui.md`, *Connection
+    info, logs and the inspector*).
+
+  It holds no key, UUID, password or subscription address, no other provider, and no HWID.
+- Nothing leaves the device until the user saves or shares the file. When the provider set a
+  `support-url`, the last step offers «Open provider support», a browser link on a tap.
+
 ### Its tests
 
 Routing assembly and split-tunnel derivation decide what leaves the device outside the tunnel, so

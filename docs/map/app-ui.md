@@ -40,7 +40,10 @@ components and the containers, and this file does not repeat them.
 | Desktop, simple | 900×730 | the 76 left rail | a drawer |
 | Desktop, advanced | 1180×730 | the 76 left rail | the same drawer, beside inline tables and detail panels |
 
-- The same three destinations everywhere: home, info, settings. The rail is icons with tooltips.
+- Three destinations — home, info, settings — on the phone and on the advanced desktop. The simple
+  desktop has two, home and settings: its connection details are the status bar's Details, and
+  support goes through Settings › About › Support (`docs/map/vpn.md`, *Diagnostics for a provider's
+  support*). Switching to simple from Info lands on home. The rail is icons with tooltips.
 - **Simple or advanced is the user's setting, never the window's width.** The design moves the
   control into Settings as «Standard / Advanced». On the phone the same setting changes only how deep
   Routing and DNS go; the phone has no shell split.

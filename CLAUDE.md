@@ -88,7 +88,10 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   addresses the user gave, the routing profile at an address a subscription named in its own answer
   (`autorouting`, held to that subscription's transport), geo databases from addresses the user can
   change, and, inside the tunnel while connected, one echo per session naming the exit's IPv4 and IPv6
-  (`docs/map/vpn.md`, *Reattach, and what the core owns*).
+  (`docs/map/vpn.md`, *Reattach, and what the core owns*). A diagnostics run the user starts for a
+  provider's support reaches that provider's servers and, through them only, check addresses the user
+  can see and change; none of it leaves the device until the user saves or shares the report
+  (`docs/map/vpn.md`, *Diagnostics for a provider's support*).
 - **No first-party endpoints in code**: no `glitch.zone` API host, no DNS-TXT host resolution, no
   bundled account service. A Glitch subscription is just another URL the user pastes. A documentation
   address handed to the browser on an explicit tap is not an endpoint, since the app never opens a
