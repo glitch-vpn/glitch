@@ -45,6 +45,10 @@ class GlitchTypography {
   /// `header6` cannot stand in for.
   TextStyle get labelSm => _tekturStyle(14, FontWeight.w400);
 
+  /// The mascot's own face, outside the scale.
+  TextStyle get connectLabel =>
+      _mono(24, 1, -0.02).copyWith(fontWeight: FontWeight.w500);
+
   TextStyle get pingValue => headerXs.copyWith(
     height: 1,
     leadingDistribution: TextLeadingDistribution.even,

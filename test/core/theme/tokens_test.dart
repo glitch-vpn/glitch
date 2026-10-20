@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/theme/glitch_typography.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 
 double _channel(double value) =>
@@ -107,6 +108,16 @@ void main() {
     expect(scaled.metrics.spacingMd, 24);
     expect(base.typography.header5.fontSize, 16);
     expect(scaled.typography.header5.fontSize, 24);
+  });
+
+  test('the connect label is JetBrains Mono 500 at 24, tracked -2 %', () {
+    final label = const GlitchTypography(scale: 2).connectLabel;
+
+    expect(label.fontFamily, 'JetBrains Mono');
+    expect(label.fontWeight, FontWeight.w500);
+    expect(label.fontSize, 48);
+    expect(label.height, 1);
+    expect(label.letterSpacing, closeTo(48 * -0.02, 1e-9));
   });
 
   test('code styles keep their per-size tracking', () {

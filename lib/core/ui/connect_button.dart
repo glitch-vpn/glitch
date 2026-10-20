@@ -316,7 +316,7 @@ class _Headset extends StatelessWidget {
                       child: Text(
                         label,
                         textAlign: TextAlign.center,
-                        style: tokens.typography.header4.copyWith(
+                        style: tokens.typography.connectLabel.copyWith(
                           color: tokens.colors.strongMuted,
                         ),
                       ),
