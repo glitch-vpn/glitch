@@ -17,6 +17,9 @@ dart run tool/areas.dart --files <path>…    # the same for named files
 dart run tool/areas.dart --check            # every tracked file is in an area; every name is real
 ```
 
+The browser extension's repository keeps its areas in this same format and reads them with a Node
+port, `tool/areas.mjs` there. A change to the format, the commands or the output goes into both.
+
 ## The format
 
 ```yaml
