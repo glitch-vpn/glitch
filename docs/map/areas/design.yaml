@@ -1,0 +1,20 @@
+# ABOUT: The design domain's tracked areas: the tooling that renders and probes the pages, and the digest agents
+# ABOUT: read. The pages themselves are in design/, which git does not track, so no area holds them.
+domain: design
+areas:
+  - id: design/tooling
+    what: The screenshot, probe and preview tools for the Claude Design pages
+    paths:
+      - tool/design/**
+    tests: []
+    checks: []
+    checklists: []
+
+  - id: design/digest
+    what: The glitch-design-system skill and the agent that rebuilds it from the pages
+    paths:
+      - .claude/skills/glitch-design-system/**
+      - .claude/agents/design-system-sync.md
+    tests: []
+    checks: []
+    checklists: []

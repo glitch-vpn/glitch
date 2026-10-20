@@ -1,0 +1,48 @@
+# ABOUT: The platform domain's areas: the Android app module, the Windows runner and the window, and the iOS and
+# ABOUT: web targets kept in the tree. Each is walked live; none has unit tests of its own.
+domain: platform
+areas:
+  - id: platform/android
+    what: The Android module — the manifest, MainActivity, resources, backup rules and Gradle
+    paths:
+      - android/**
+    tests:
+      - flutter build apk --debug
+    checks: [AF-02]
+    checklists: [UC-02]
+    risk: high
+
+  - id: platform/windows-runner
+    what: The Windows runner, its resources and CMake, and the tray art
+    paths:
+      - windows/**
+      - assets/images/tray_*.ico
+    tests:
+      - flutter build windows --debug
+    checks: [AF-01/launch, AF-01/window]
+    checklists: [UC-03, UC-05]
+
+  - id: platform/window
+    what: The desktop window — its frame per shell, its minimum and its own controls
+    paths:
+      - lib/app/desktop_window.dart
+    tests:
+      - flutter test test/app/shell
+    checks: [AF-01/launch, AF-01/shells, AF-01/window]
+    checklists: [UC-05]
+
+  - id: platform/ios
+    what: The iOS project, a later target kept in the tree
+    paths:
+      - ios/**
+    tests: []
+    checks: []
+    checklists: []
+
+  - id: platform/web
+    what: The web target's files, committed and unused by v1
+    paths:
+      - web/**
+    tests: []
+    checks: []
+    checklists: []

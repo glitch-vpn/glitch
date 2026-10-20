@@ -1,0 +1,159 @@
+# ABOUT: The data domain's areas: the encrypted database, store failures, the parsers, routing profiles, deep
+# ABOUT: links, the subscription transport, the refresh, the repositories and their shared test support.
+domain: data
+areas:
+  - id: data/database
+    what: The encrypted database — schema, migrations, the key, the generated schema helpers and dumps
+    paths:
+      - lib/data/db/**
+      - drift_schemas/**
+      - test/data/db/**
+    tests:
+      - flutter test test/data/db
+    checks: []
+    checklists: [UC-06]
+    risk: high
+
+  - id: data/store-failures
+    what: How a store error crosses the repository boundary — guarded reads and writes, and what may be logged
+    paths:
+      - lib/data/repositories/store_failure.dart
+      - lib/data/repositories/repository_failure.dart
+      - test/data/repositories/store_failure_test.dart
+    tests:
+      - flutter test test/data/repositories/store_failure_test.dart
+    checks: []
+    checklists: []
+    risk: high
+
+  - id: data/links
+    what: Single links, subscription bodies, Clash documents, WireGuard and AmneziaWG configs, the DNS editor's text
+    paths:
+      - lib/data/sources/link_parser.dart
+      - lib/data/sources/subscription_body.dart
+      - lib/data/sources/subscription_metadata.dart
+      - lib/data/sources/wireguard_config.dart
+      - lib/data/sources/flexible_base64.dart
+      - lib/data/sources/parse_failure.dart
+      - lib/data/sources/parsed_server.dart
+      - lib/data/sources/dns_editor_text.dart
+      - test/data/sources/link_parser_test.dart
+      - test/data/sources/subscription_body_test.dart
+      - test/data/sources/subscription_metadata_test.dart
+      - test/data/sources/dns_editor_text_test.dart
+      - test/fixtures/**
+      - test/support/fixtures.dart
+    tests:
+      - flutter test test/data/sources/link_parser_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/dns_editor_text_test.dart
+    checks: []
+    checklists: [UC-06]
+
+  - id: data/routing-profiles
+    what: A provider's routing profile and how it is delivered, and the rule values and text both sides read
+    paths:
+      - lib/data/sources/routing_profile.dart
+      - lib/data/sources/routing_delivery.dart
+      - lib/data/sources/rule_content.dart
+      - lib/data/sources/rule_values.dart
+      - lib/data/sources/rule_text.dart
+      - test/data/sources/routing_profile_test.dart
+      - test/data/sources/routing_delivery_test.dart
+      - test/data/sources/rule_values_test.dart
+      - test/data/sources/rule_text_test.dart
+    tests:
+      - flutter test test/data/sources/routing_profile_test.dart test/data/sources/routing_delivery_test.dart test/data/sources/rule_values_test.dart test/data/sources/rule_text_test.dart
+    checks: []
+    checklists: [UC-06, UC-07]
+    risk: high
+
+  - id: data/deep-links
+    what: The glitchvpn, happ and incy links, and what an imported link resolves to
+    paths:
+      - lib/data/sources/deep_link_schemes.dart
+      - lib/data/sources/import_link.dart
+      - test/data/sources/import_link_test.dart
+    tests:
+      - flutter test test/data/sources/import_link_test.dart
+    checks: []
+    checklists: [UC-04]
+    risk: high
+
+  - id: data/transport
+    what: The subscription fetch, the response policy and the local-address rule, held to the published responses
+    paths:
+      - lib/data/net/subscription_client.dart
+      - lib/data/net/response_policy.dart
+      - lib/data/net/address_policy.dart
+      - lib/core/utils/untrusted_input.dart
+      - test/data/net/subscription_client_test.dart
+      - test/data/net/response_policy_test.dart
+      - test/data/net/address_policy_test.dart
+      - test/core/utils/untrusted_input_test.dart
+      - test/conformance/**
+      - test/support/fake_transport.dart
+      - test/support/scripted_server.dart
+    tests:
+      - flutter test test/data/net/subscription_client_test.dart test/data/net/response_policy_test.dart test/data/net/address_policy_test.dart test/core/utils/untrusted_input_test.dart
+      - flutter test test/conformance
+    checks: []
+    checklists: [UC-06]
+    risk: high
+
+  - id: data/refresh
+    what: The refresh of every subscription, its scheduler, and the sweep of removals left pending
+    paths:
+      - lib/data/net/subscription_refresher.dart
+      - lib/data/net/refresh_scheduler.dart
+      - lib/data/pending_removal_sweeper.dart
+      - lib/data/pending_removal_sweeper.g.dart
+      - test/data/net/subscription_refresher_test.dart
+      - test/data/net/refresh_scheduler_test.dart
+      - test/data/pending_removal_sweeper_test.dart
+      - test/data/repositories/config_refresh_test.dart
+    tests:
+      - flutter test test/data/net/subscription_refresher_test.dart test/data/net/refresh_scheduler_test.dart test/data/pending_removal_sweeper_test.dart test/data/repositories/config_refresh_test.dart
+    checks: []
+    checklists: [UC-06]
+    risk: high
+
+  - id: data/repositories
+    what: The repositories over the database — configs, subscriptions, rules, geo sources, settings, the active connection — and the Result type
+    paths:
+      - lib/data/repositories/config_repository.dart
+      - lib/data/repositories/subscription_repository.dart
+      - lib/data/repositories/rule_repository.dart
+      - lib/data/repositories/geo_repository.dart
+      - lib/data/repositories/settings_repository.dart
+      - lib/data/repositories/active_connection.dart
+      - lib/data/repositories/server_selection.dart
+      - lib/core/result.dart
+      - test/data/repositories/config_repository_test.dart
+      - test/data/repositories/subscription_repository_test.dart
+      - test/data/repositories/rule_repository_test.dart
+      - test/data/repositories/geo_repository_test.dart
+      - test/data/repositories/settings_repository_test.dart
+      - test/data/repositories/active_connection_test.dart
+    tests:
+      - flutter test test/data/repositories
+    checks: []
+    checklists: []
+
+  - id: data/providers
+    what: The providers the app reads the data layer through, and the test support every domain shares — shared ground
+    paths:
+      - lib/data/data_providers.dart
+      - lib/data/data_providers.g.dart
+      - test/support/results.dart
+      - test/support/provider_container.dart
+    tests:
+      - flutter test test/data
+    checks: []
+    checklists: []
+
+  - id: data/happ-reference
+    what: Happ's own documentation, kept beside the parsers for reference
+    paths:
+      - docs/happ/**
+    tests: []
+    checks: []
+    checklists: []

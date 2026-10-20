@@ -1,0 +1,267 @@
+# ABOUT: The app-ui domain's areas: the root and the shell, the home screen and its connect wiring, each part of
+# ABOUT: settings, the kit, the theme and the icon font, the assets, the gallery and the golden harness.
+domain: app-ui
+areas:
+  - id: app-ui/root
+    what: The app's root — main(), its overrides, MaterialApp, theme and locale
+    paths:
+      - lib/main.dart
+      - lib/app/glitch_app.dart
+    tests:
+      - flutter test test/app/home_shell_test.dart
+    checks: [AF-01/launch, AF-02/install]
+    checklists: []
+
+  - id: app-ui/shell
+    what: The shell — top bar, rail, bottom bar, destinations, the shell mode and its controller
+    paths:
+      - lib/app/home_shell.dart
+      - lib/app/shell/**
+      - lib/core/layout/**
+      - test/app/home_shell_test.dart
+      - test/app/shell/**
+      - test/core/layout/**
+      - test/golden/shell_golden_test.dart
+      - test/golden/goldens/shell_*
+    tests:
+      - flutter test test/app/shell test/app/home_shell_test.dart test/core/layout
+      - flutter test test/golden/shell_golden_test.dart
+    checks: [AF-01/launch, AF-01/shells]
+    checklists: [UC-02]
+
+  - id: app-ui/refresh-lifecycle
+    what: When the subscriptions refresh — on the app's foreground lifecycle
+    paths:
+      - lib/app/refresh_lifecycle.dart
+      - lib/app/refresh_lifecycle.g.dart
+      - test/app/refresh_lifecycle_test.dart
+    tests:
+      - flutter test test/app/refresh_lifecycle_test.dart
+    checks: []
+    checklists: [UC-06]
+
+  - id: app-ui/home-connect
+    what: The home notifiers — the connect wiring, geo build, selection and pings
+    paths:
+      - lib/features/home/application/**
+      - test/features/home/home_controller_test.dart
+    tests:
+      - flutter test test/features/home/home_controller_test.dart
+    checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-03]
+    checklists: [UC-07]
+    risk: high
+
+  - id: app-ui/home-screens
+    what: The main screen, the server picker and the add-config flow in each shell
+    paths:
+      - lib/features/home/presentation/**
+      - test/features/home/home_screen_test.dart
+      - test/golden/home_golden_test.dart
+      - test/golden/screens_golden_test.dart
+      - test/golden/subscription_card_golden_test.dart
+      - test/golden/goldens/screen_*
+      - test/golden/goldens/subscription_card_*
+      - test/golden/goldens/add_config_sheet.png
+      - lib/core/ui/no_servers_card.dart
+    tests:
+      - flutter test test/features/home/home_screen_test.dart
+      - flutter test test/golden/home_golden_test.dart test/golden/screens_golden_test.dart test/golden/subscription_card_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: [UC-02, UC-06]
+
+  - id: app-ui/settings-routing
+    what: Routing settings — the rule groups and their editor, the text view, the app and process picker
+    paths:
+      - lib/features/settings/application/routing_notifier*
+      - lib/features/settings/application/rule_*
+      - lib/features/settings/application/app_picker_controller*
+      - lib/features/settings/presentation/routing_*
+      - lib/features/settings/presentation/app_picker_sheet.dart
+      - test/features/settings/rule_draft_controller_test.dart
+      - test/features/settings/application/app_picker_controller_test.dart
+      - test/golden/routing_golden_test.dart
+      - test/golden/app_picker_golden_test.dart
+      - test/golden/goldens/settings_routing_*
+      - test/golden/goldens/app_picker_*
+    tests:
+      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/application/app_picker_controller_test.dart
+      - flutter test test/golden/routing_golden_test.dart test/golden/app_picker_golden_test.dart
+    checks: [AF-02/split-tunnel]
+    checklists: [UC-07]
+    risk: high
+
+  - id: app-ui/settings-dns
+    what: DNS settings — resolvers, custom hosts, fake-ip, domain strategy, the provider's DNS consent
+    paths:
+      - lib/features/settings/presentation/dns_*
+      - test/features/settings/dns_hosts_field_test.dart
+      - test/golden/dns_golden_test.dart
+      - test/golden/goldens/settings_dns_*
+    tests:
+      - flutter test test/features/settings/dns_hosts_field_test.dart
+      - flutter test test/golden/dns_golden_test.dart
+    checks: []
+    checklists: [UC-07]
+    risk: high
+
+  - id: app-ui/settings-geo
+    what: The geo database cards — addresses, downloads, refresh
+    paths:
+      - lib/features/settings/application/geo_settings_controller*
+      - lib/features/settings/presentation/geo_settings_section.dart
+      - test/features/settings/geo_settings_controller_test.dart
+    tests:
+      - flutter test test/features/settings/geo_settings_controller_test.dart
+    checks: [AF-03]
+    checklists: []
+
+  - id: app-ui/settings-screen
+    what: The settings screen around its parts — groups, interface controls, language, theme, scale, the shell setting
+    paths:
+      - lib/features/settings/presentation/settings_*
+      - test/golden/settings_golden_test.dart
+      - test/golden/goldens/settings_compact_*
+      - test/golden/goldens/settings_medium_*
+      - test/golden/goldens/settings_expanded_*
+    tests:
+      - flutter test test/golden/settings_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: [UC-01, UC-02]
+
+  - id: app-ui/kit
+    what: The shared kit — surface, glyph slot, buttons, toggles, selects, cards, toasts, badges — shared ground
+    paths:
+      - lib/core/ui/glitch_*.dart
+      - lib/core/ui/glyph_slot.dart
+      - lib/core/ui/surface_stroke.dart
+      - lib/core/ui/inline_name_field.dart
+      - lib/core/ui/retry_card.dart
+      - lib/core/ui/failure_reporter.dart
+      - lib/core/ui/country_flag.dart
+      - lib/core/ui/badges/**
+      - test/core/ui/glitch_*_test.dart
+      - test/golden/glitch_button_golden_test.dart
+      - test/golden/goldens/glitch_button_*
+      - test/golden/goldens/toast_*
+    tests:
+      - flutter test test/core/ui
+      - flutter test test/golden
+    checks: []
+    checklists: [UC-02]
+
+  - id: app-ui/connect-button
+    what: The connect button, the mascot and the glitch animator
+    paths:
+      - lib/core/ui/connect_button.dart
+      - lib/core/ui/glitch/**
+      - test/core/ui/connect_button_test.dart
+      - test/core/ui/glitch_animator_test.dart
+      - test/core/ui/glitch_effect_state_test.dart
+      - test/golden/glitch_golden_test.dart
+      - test/golden/goldens/connect_*
+      - test/golden/goldens/glitch_logo.png
+      - test/golden/goldens/glitch_mascot.png
+    tests:
+      - flutter test test/core/ui/connect_button_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
+      - flutter test test/golden/glitch_golden_test.dart test/golden/home_golden_test.dart
+    checks: [AF-01/connect, AF-02/connect]
+    checklists: []
+
+  - id: app-ui/connection-info
+    what: Connection info, the logs and the Routing Inspector, which send user data off the device
+    paths:
+      - lib/core/ui/connection_info_panel.dart
+      - test/core/ui/connection_info_panel_test.dart
+    tests:
+      - flutter test test/core/ui/connection_info_panel_test.dart
+    checks: [AF-01/inspector]
+    checklists: []
+    risk: high
+
+  - id: app-ui/server-rows
+    what: The provider card, server and balancer rows
+    paths:
+      - lib/core/ui/provider_card.dart
+      - lib/core/ui/server_row.dart
+      - lib/core/ui/balancer_row.dart
+      - test/core/ui/provider_card_test.dart
+      - test/core/ui/server_row_test.dart
+      - test/core/ui/balancer_row_test.dart
+      - test/golden/server_row_golden_test.dart
+      - test/golden/goldens/provider_card_*
+      - test/golden/goldens/server_rows_*
+      - test/golden/goldens/balancer_menu_open.png
+    tests:
+      - flutter test test/core/ui/provider_card_test.dart test/core/ui/server_row_test.dart test/core/ui/balancer_row_test.dart
+      - flutter test test/golden/server_row_golden_test.dart test/golden/home_golden_test.dart
+    checks: []
+    checklists: [UC-02]
+
+  - id: app-ui/icons
+    what: The icon vectors, the GlitchIcons font built from them, and the roles widgets read
+    paths:
+      - assets/icons_src/*.svg
+      - assets/fonts/glitch_icons/**
+      - lib/core/theme/glitch_icons.g.dart
+      - lib/core/ui/app_icons.dart
+      - test/core/ui/icon_ink_test.dart
+      - test/core/ui/app_icons_test.dart
+    tests:
+      - flutter test test/core/ui/icon_ink_test.dart test/core/ui/app_icons_test.dart
+    checks: []
+    checklists: []
+
+  - id: app-ui/theme
+    what: The tokens, typography, effects and metrics in four themes — shared ground
+    paths:
+      - lib/core/theme/**
+      - test/core/theme/**
+    tests:
+      - flutter test test/core/theme
+      - flutter test test/golden
+    checks: []
+    checklists: [UC-01, UC-02]
+
+  - id: app-ui/format
+    what: Units, dates and the URL opener the screens use
+    paths:
+      - lib/core/format/**
+      - lib/core/utils/timestamp_format.dart
+      - lib/core/utils/open_url.dart
+      - test/core/utils/timestamp_format_test.dart
+    tests:
+      - flutter test test/core/utils/timestamp_format_test.dart
+    checks: []
+    checklists: []
+
+  - id: app-ui/assets
+    what: The brand fonts and the images the screens draw — shared ground
+    paths:
+      - assets/fonts/tektur/**
+      - assets/fonts/fira_sans/**
+      - assets/fonts/jetbrains_mono/**
+      - assets/images/**
+    tests:
+      - flutter test test/golden
+    checks: []
+    checklists: []
+
+  - id: app-ui/gallery
+    what: The component gallery, a second entry point drawing the kit with fake data
+    paths:
+      - lib/gallery_main.dart
+      - lib/gallery/**
+    tests:
+      - flutter analyze lib/gallery_main.dart lib/gallery
+    checks: []
+    checklists: []
+
+  - id: app-ui/test-harness
+    what: The widget and golden harness every screen test pumps through — shared ground
+    paths:
+      - test/support/pump_screen.dart
+      - test/support/console.dart
+    tests:
+      - flutter test test/golden
+    checks: []
+    checklists: []

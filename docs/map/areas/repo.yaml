@@ -1,0 +1,56 @@
+# ABOUT: What belongs to no product domain: the instructions, the style guide, the areas tool, the backlog and
+# ABOUT: the QA flows, and the repository's own settings. Nothing here has checks of its own.
+domain: repo
+areas:
+  - id: repo/instructions
+    what: The rules, the maps, the skills, the agent types and the hooks every session reads
+    paths:
+      - CLAUDE.md
+      - docs/map/**
+      - .claude/**
+    tests:
+      - dart run tool/areas.dart --check
+    checks: []
+    checklists: []
+
+  - id: repo/style
+    what: The style guide the style-reviewer holds a diff to
+    paths:
+      - docs/code-style.md
+    tests: []
+    checks: []
+    checklists: []
+
+  - id: repo/areas-tool
+    what: The tool that turns a change into its areas and checks the area files, with its tests
+    paths:
+      - tool/areas.dart
+      - test/tool/areas_test.dart
+    tests:
+      - flutter test test/tool/areas_test.dart
+    checks: []
+    checklists: []
+
+  - id: repo/plan
+    what: The backlog and its cards, and the QA flows and checklists
+    paths:
+      - BACKLOG.md
+      - backlog/**
+      - docs/qa/**
+    tests: []
+    checks: []
+    checklists: []
+
+  - id: repo/meta
+    what: The repository's own files — readme, git and analyzer settings, Flutter's metadata
+    paths:
+      - README.md
+      - .gitignore
+      - .metadata
+      - .keep
+      - analysis_options.yaml
+      - devtools_options.yaml
+    tests:
+      - flutter analyze
+    checks: []
+    checklists: []

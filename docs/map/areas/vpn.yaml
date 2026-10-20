@@ -1,0 +1,72 @@
+# ABOUT: The vpn domain's areas: the connection through the plugin, routing assembly and split tunnelling,
+# ABOUT: the engine lists, the installed-apps listing, the geo pipeline and the plugin's pin.
+domain: vpn
+areas:
+  - id: vpn/connection
+    what: VpnService — initialize, connect, disconnect, reattach, available engines, pings and core versions
+    paths:
+      - lib/data/vpn/vpn_service.dart
+      - test/data/vpn/vpn_service_test.dart
+      - test/support/fake_vpn_service.dart
+    tests:
+      - flutter test test/data/vpn/vpn_service_test.dart
+    checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-02/disconnect, AF-02/reattach]
+    checklists: [UC-03, UC-07]
+    risk: high
+
+  - id: vpn/routing
+    what: Routing assembly, the tiers, split-tunnel derivation and per-rule support
+    paths:
+      - lib/data/vpn/routing_rules_service.dart
+      - test/data/vpn/routing_rules_service_test.dart
+      - test/support/routing_fixtures.dart
+    tests:
+      - flutter test test/data/vpn/routing_rules_service_test.dart
+    checks: [AF-02/split-tunnel]
+    checklists: [UC-07]
+    risk: high
+
+  - id: vpn/engines
+    what: The per-engine lists connect() is validated against, and engine selection
+    paths:
+      - lib/data/vpn/engine_support.dart
+      - test/data/vpn/engine_support_test.dart
+    tests:
+      - flutter test test/data/vpn/engine_support_test.dart
+    checks: [AF-01/connect, AF-03/accepted]
+    checklists: []
+    risk: high
+
+  - id: vpn/installed-apps
+    what: The installed apps and executables the app and process pickers list
+    paths:
+      - lib/data/vpn/installed_apps_source.dart
+      - test/data/vpn/installed_apps_source_test.dart
+    tests:
+      - flutter test test/data/vpn/installed_apps_source_test.dart
+    checks: [AF-02/split-tunnel]
+    checklists: []
+
+  - id: vpn/geo
+    what: The geo databases — fetch, revalidation, the blob store, the .dat inventory and slice, the versioned folder
+    paths:
+      - lib/data/geo/**
+      - test/data/geo/**
+      - test/support/geo_dat_fixtures.dart
+    tests:
+      - flutter test test/data/geo
+    checks: [AF-03]
+    checklists: []
+    risk: high
+
+  - id: vpn/plugin-pin
+    what: The pinned glitch_vpn_core ref and the lock that resolves it, with every other dependency
+    paths:
+      - pubspec.yaml
+      - pubspec.lock
+    tests:
+      - flutter pub get
+      - flutter test test/data/vpn
+    checks: [AF-01/connect, AF-02/connect]
+    checklists: []
+    risk: high

@@ -1,0 +1,25 @@
+# ABOUT: The copy domain's areas: the strings in six locales with what slang writes from them, and the words
+# ABOUT: failures and balancer strategies are given.
+domain: copy
+areas:
+  - id: copy/strings
+    what: Every string the product shows, in en, ru, tr, zh, es and de, and the translations slang generates
+    paths:
+      - lib/i18n/**
+      - slang.yaml
+      - test/i18n/**
+    tests:
+      - dart run slang
+      - flutter test test/i18n/translation_parity_test.dart
+    checks: [AF-04/parity]
+    checklists: [UC-01]
+
+  - id: copy/failure-words
+    what: The words given to failures, balancer strategies and plurals slang lacks
+    paths:
+      - lib/core/l10n/**
+      - test/core/l10n/**
+    tests:
+      - flutter test test/core/l10n
+    checks: []
+    checklists: [UC-01]
