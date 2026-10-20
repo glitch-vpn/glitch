@@ -7,11 +7,11 @@ Found: 2026-10-20, the `glitch-design-system` skill, *Icons*; the source settled
 
 ## What happens
 
-The UI-kit, Extension New and Cross-platform pages use 24 names the GlitchIcons set has no vector for,
+The UI-kit, Extension New and Cross-platform pages use 23 names the GlitchIcons set has no vector for,
 so the pages fall back to Material Symbols and mark them `data-missing`: arrow_forward, block, bolt,
-celebration, check_circle, description, drag_indicator, error, extension, flag, lan, palette,
-playlist_add_check, playlist_remove, queue_play_next, reviews, shield_lock, smartphone, star,
-support_agent, timer_off, warning, wifi_off, workspace_premium. A screen built against those frames has
+celebration, check_circle, description, drag_indicator, extension, flag, lan, palette,
+playlist_add_check, playlist_remove, queue_play_next, redeem, reviews, shield_lock, smartphone, star,
+support_agent, timer_off, warning, workspace_premium. A screen built against those frames has
 no glyph to name.
 
 ## What should happen

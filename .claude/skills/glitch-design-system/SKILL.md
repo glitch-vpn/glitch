@@ -96,7 +96,8 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   Only config and code turn green when filled; app-input and rename keep `strong-muted`. Search has no
   warning and no error.
 - **Messages** (F5, F8) — a warning in the content is `accent-bg-yellow` with its ring and text in
-  `accent-yellow`. A copy is confirmed by the button itself (F1 «copied», `check` in `accent-green`),
+  `accent-yellow`. A note in the content is plain body text in `muted-fg`, with no fill, ring or icon.
+  A copy is confirmed by the button itself (F1 «copied», `check` in `accent-green`),
   with no toast. Every other message is an F8 toast of one of three kinds: success `accent-green`,
   warning `accent-yellow`, error `danger`.
 - **Ping** (F5, K8) — `code-s`, the number in its level colour, `ms` in `muted-fg`: up to 150
@@ -241,12 +242,12 @@ Rules:
   vector and a font rebuild.
 - **The set** is `GLYPHS` in `design/glitch-icons.js` (also the page's `iconSet`); check a name there
   before using it.
-- **Missing from the set** — S2 «Нет в наборе — нарисовать вектор · 24»: names the UI-kit, Extension
+- **Missing from the set** — S2 «Нет в наборе — нарисовать вектор · 23»: names the UI-kit, Extension
   New and Cross-platform still use that have no vector, so Material Symbols draws them
   (`data-missing`; the glyph in the S2 chip is the fallback):
-  arrow_forward, block, bolt, celebration, check_circle, description, drag_indicator, error, extension,
-  flag, lan, palette, playlist_add_check, playlist_remove, queue_play_next, reviews, shield_lock,
-  smartphone, star, support_agent, timer_off, warning, wifi_off, workspace_premium.
+  arrow_forward, block, bolt, celebration, check_circle, description, drag_indicator, extension,
+  flag, lan, palette, playlist_add_check, playlist_remove, queue_play_next, redeem, reviews, shield_lock,
+  smartphone, star, support_agent, timer_off, warning, workspace_premium.
 
 ## Components F1–F18
 
@@ -286,8 +287,7 @@ cell is drawn only for icon-btn and secondary-icon.
 - **link** — height 24, two forms. External — `arrow_outward` 12, opens the browser (pricing). An
   action inside the app (for example «Browse…») — no arrow. The replica's `external` picks the form.
 - **link · icon** — a 16 icon before the text, gap 4, no arrow; the icon takes the text's colour and
-  changes with the state («Начать пробный период» with `telegram` on Extension New). The replica's
-  `icon` draws it.
+  changes with the state. The replica's `icon` draws it.
 - **compact** — the same primary, secondary and danger at height 32 with label-s text; for the CTAs in
   toasts and the inbox (F8).
 - **focus** (Tab): 2px `accent-blue` ring, offset 2. The mouse shows no ring.
@@ -417,7 +417,8 @@ Replicas: `SelectServerBtn`, `BottomNav`, `Ping`.
   (`mobiledata_arrows`), Settings (`settings`).
 - **Extension top-bar:** 48, `surface`, padding 0 16, logo left, status dot 24 (8 dot) right.
 - **Messages:** a warning in the content — `accent-bg-yellow` + ring and text `accent-yellow`, padding
-  12, icon 16 (sheet D5); the specimen draws it at radius 12, gap 8, body-s. A copy is confirmed by the
+  12, icon 16 (sheet D5); the specimen draws it at radius 12, gap 8, body-s. A note in the content —
+  plain text, body `muted-fg`, with no fill, ring or icon. A copy is confirmed by the
   button itself: the F1 «copied» state, no toast. Every other message is an F8 toast of three kinds:
   success `accent-green`, warning `accent-yellow`, error `danger`.
 
@@ -443,7 +444,8 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
 - **Push toast** (extension): `surface`, 1px `accent-yellow` ring, 8px `accent-yellow` left edge,
   radius 8, padding 12, gap 8, shadow `0 8px 20px overlay-inv`. Title label 14/20, body body-s
   `strong-muted`, cta an F1 secondary compact (32, label-s); × 16 `fg`. A 2px `divider` timer bar at
-  the bottom shrinks over 5s. body and cta are nullable — their blocks are not rendered.
+  the bottom shrinks over 5s; on hover the timer and the bar are paused. body and cta are nullable —
+  their blocks are not rendered.
 - **App toast:** the same toast in the app, three kinds by the colour of the ring and the 8 left
   edge, and no others: success `accent-green`, needs attention (warning) `accent-yellow`, error
   `danger`. Without an action it hides after 3s, with an action after 5s; the timer bar runs over that
@@ -477,7 +479,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
 
 ### F10 — Notifications: interactions (extension)
 
-- Toast: auto-hide after 5s, paused on hover. × dismisses on the server, everywhere. Auto-hide and a
+- Toast: auto-hide after 5s. Hover pauses every toast in the stack, its bar included. × dismisses on the server, everywhere. Auto-hide and a
   drag up over 45px are not dismiss: the item stays unread in the panel. cta opens a new tab and the
   popup closes (`glitchvpn://`, `tg://`, `mailto:` also through a new tab, with no empty tab left). A
   click on the toast body does nothing.
@@ -613,7 +615,7 @@ unfinished work — a link pasted and verified, servers fetched, «Add» not pre
   content: ← (F1 icon-btn `arrow_back`, as in F12) stands before the title in the icon's place and
   returns the previous content. A dialog may open over a sheet; the sheet stays under its scrim.
 - **focus** on the first field, else on the main button. Tab never leaves the sheet.
-- **Kinds:** info / promo (Extension New C1–C4); choice (D6 theme); form (D5 disabling 2FA); stepper,
+- **Kinds:** info / promo (Extension New C1, C2, C3, C4); choice (D6 theme); form (D5 disabling 2FA); stepper,
   phone, no × (Cross-platform AM1–AM6); review (C5 stars and stores).
 
 ### Drawer (F12)
