@@ -6,8 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- B-0001 private
-
 ## Next
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
@@ -22,6 +20,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test
   - [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test
   - [B-0083](backlog/B-0083-every-claim-deep-links-md-devices.md) `data` Every claim on `deep-links.md` and `devices.md` has a conformance test
+  - B-0001 private
   - B-0043 private
   - B-0044 private
   - B-0045 private
