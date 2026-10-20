@@ -68,6 +68,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
 - [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule
 - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
+- [B-0058](backlog/B-0058-about-page-core-versions.md) `app-ui` `vpn` The About page shows no versions of the core and its engines
+- [B-0059](backlog/B-0059-engine-control.md) `app-ui` `vpn` `data` There is no engine control, and pinning one has two traps waiting
 
 ## Done
 
