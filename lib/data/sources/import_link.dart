@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/utils/untrusted_input.dart';
+import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
-import 'link_parser.dart';
 
 /// What a pasted blob or a handed-over deep link turns out to be.
 sealed class ImportedLink {

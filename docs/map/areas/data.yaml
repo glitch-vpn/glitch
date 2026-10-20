@@ -30,6 +30,7 @@ areas:
     what: Single links, subscription bodies, Clash documents, WireGuard and AmneziaWG configs, the DNS editor's text
     paths:
       - lib/data/sources/link_parser.dart
+      - lib/data/sources/config_blob.dart
       - lib/data/sources/subscription_body.dart
       - lib/data/sources/clash_document.dart
       - lib/data/sources/subscription_metadata.dart

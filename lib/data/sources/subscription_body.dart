@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'clash_document.dart';
+import 'config_blob.dart';
 import 'flexible_base64.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';

@@ -7,7 +7,7 @@ import 'package:drift/drift.dart';
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
-import '../sources/link_parser.dart';
+import '../sources/config_blob.dart';
 import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
 import 'active_connection.dart';
