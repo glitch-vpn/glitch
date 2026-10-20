@@ -26,3 +26,17 @@ does: a pick from another destination would otherwise wait on a provider dispose
 
 The stamp is one more awaited write before a reconnect on a live switch; measure it on the phone
 before calling it free.
+
+## Parked, 2026-10-20
+
+B-0047 built this unit and then held it back: branch `parked/B-0004-last-use` (`f74e7e1`, two commits
+on the landing line's `69d8775`) holds the stamp (`ConfigRepository.markSelectionUsed`), the order
+(`providersByLastUseProvider`) and their tests. It lands with K10's provider picker, not before:
+
+- The committed home screen keeps its list in view, so ordering it by last use moves a group to the
+  top under the user's finger. K10 is a drawer, sorted each time it opens.
+- Stamp after the reconnect, never before it: awaited first, a hanging stamp leaves the saved
+  selection on B and the tunnel on A, and a disconnect in that window brings the tunnel back on B.
+- The store keeps whole seconds, so two picks in one second tie and the store's order wins.
+
+v9's `providers.last_used_at` is in the schema already (B-0003) and stays unread until then.
