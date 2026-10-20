@@ -14,7 +14,12 @@ String formatBytes(int bytes) {
     unit++;
   }
   final digits = unit == 0 || value >= 100 ? 0 : 1;
-  return '${value.toStringAsFixed(digits)} ${_byteUnits[unit]}';
+  // The design writes a whole number without its decimal: `20 GB / 20 GB`
+  // beside `7.2 GB`.
+  final amount = value
+      .toStringAsFixed(digits)
+      .replaceFirst(RegExp(r'\.0$'), '');
+  return '$amount ${_byteUnits[unit]}';
 }
 
 String formatDuration(int milliseconds) {
