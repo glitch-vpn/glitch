@@ -80,10 +80,13 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 
 - `new-url`, `new-domain` and `fallback-url` are honoured, `new-url` after the user confirms. Every
   `hide-*` parameter is ignored.
-- No provider text is rendered: `announce`, and INCY's banner and push surface (`banner-*`,
-  `sub-info-*`, `sub-expire*`, `premium-url`, `announce-url`), are ignored. Third-party text inside the
-  client is a channel for advertising and for "your subscription expired, pay here", with no one to
-  moderate it; a provider talks through its site and support links.
+- A provider's text reaches the user in one place: its `announce` appears in the notification centre
+  (F8's inbox) as plain text, marked as the provider's, at most 200 characters. Any link in it opens
+  only when it points at the subscription's own host or at the provider's `support-url` or
+  `profile-web-page-url`; other links show as text. The user can turn a provider's notices off in
+  Settings. Third-party text in the client is a channel for advertising and for "your subscription
+  expired, pay here", which these limits keep narrow. INCY's banner and push surface (`banner-*`,
+  `sub-info-*`, `sub-expire*`, `premium-url`, `announce-url`) stays ignored.
 - The routing mode's catch-all, `disableIPv6` and `disableUDP` are the user's settings. A profile's
   `GlobalProxy` and kill-switch values are ignored, so a provider whose profile assumes direct-all sees
   all of the user's traffic — the pages tell providers so.
