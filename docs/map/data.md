@@ -180,10 +180,13 @@ written with.
   silently, so a build that lost sqlite3mc would write every config in plaintext and say nothing.
 - A schema step sqlite refuses fails with the same generic code as every other, and the exception that
   names the statement carries the key and cannot be logged: so each step names itself in the failure
-  it reports.
+  it reports. In `app_database.dart` every step runs inside `_step`, named `create`, `upgrade-to-N` or
+  `open`, which turns the `SqliteException` into `DatabaseStepFailed(step, resultCode)`.
 - Adding a column and bumping the version are not one write on every build. A run killed between
   them leaves the column in place at the old version, and sqlite then refuses to add it again, which
-  stops the app at startup. A step that adds a column checks `pragma_table_info` first.
+  stops the app at startup. A step that adds a column checks `pragma_table_info` first: from v8 on,
+  every added column goes through `_addColumnOnce`, and its migration test opens a database that
+  already has it. The steps to v7 are left as they shipped.
 - Android backup is off, because a restored database is one nothing can decrypt: `docs/map/platform.md`,
   *Android*.
 

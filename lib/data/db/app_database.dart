@@ -9,7 +9,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart' show Database;
+import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
 import '../../core/theme/theme_variant.dart';
 import '../geo/geo_defaults.dart';
@@ -41,26 +41,36 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 7;
+  static const latestSchemaVersion = 9;
 
   @override
   int get schemaVersion => latestSchemaVersion;
 
+  Future<void> _step(String step, Future<void> Function() run) async {
+    try {
+      await run();
+    } on SqliteException catch (error) {
+      throw DatabaseStepFailed(step, error.extendedResultCode);
+    }
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
-      await m.createAll();
-      await into(providers).insert(
-        ProvidersCompanion.insert(
-          name: manualProviderDefaultName,
-          kind: ProviderKind.manual,
-          deletable: const Value(false),
-        ),
-      );
-      await into(
-        appSettings,
-      ).insert(const AppSettingsCompanion(id: Value(settingsRowId)));
-      await _seedUserRuleGroup();
+      await _step('create', () async {
+        await m.createAll();
+        await into(providers).insert(
+          ProvidersCompanion.insert(
+            name: manualProviderDefaultName,
+            kind: ProviderKind.manual,
+            deletable: const Value(false),
+          ),
+        );
+        await into(
+          appSettings,
+        ).insert(const AppSettingsCompanion(id: Value(settingsRowId)));
+        await _seedUserRuleGroup();
+      });
     },
     // `alterTable` and `createTable` emit whatever shape they are handed, so a
     // step naming a live table silently starts writing a later version's
@@ -68,67 +78,111 @@ class AppDatabase extends _$AppDatabase {
     // `createIndex` emit one fixed fragment and cannot drift.
     onUpgrade: (m, from, to) async {
       if (from < 2) {
-        await m.addColumn(providers, providers.balancerStrategy);
+        await _step('upgrade-to-2', () async {
+          await m.addColumn(providers, providers.balancerStrategy);
+        });
       }
       if (from < 3) {
-        final settings = Schema3(database: this).appSettings;
-        await m.alterTable(
-          TableMigration(
-            settings,
-            newColumns: [settings.selectedBalancerProviderId],
-          ),
-        );
+        await _step('upgrade-to-3', () async {
+          final settings = Schema3(database: this).appSettings;
+          await m.alterTable(
+            TableMigration(
+              settings,
+              newColumns: [settings.selectedBalancerProviderId],
+            ),
+          );
+        });
       }
       if (from < 4) {
-        // Moving the selection first: `selected_server_id` is ON DELETE SET
-        // NULL, so a pick landing on a discarded copy would be cleared instead.
-        await customStatement(
-          'UPDATE app_settings SET selected_server_id = (SELECT MIN(kept.id) '
-          'FROM servers picked JOIN servers kept '
-          'ON kept.provider_id = picked.provider_id '
-          'AND kept.raw_link = picked.raw_link '
-          'WHERE picked.id = app_settings.selected_server_id) '
-          'WHERE selected_server_id IS NOT NULL',
-        );
-        await customStatement(
-          'DELETE FROM servers WHERE id NOT IN '
-          '(SELECT MIN(id) FROM servers GROUP BY provider_id, raw_link)',
-        );
-        await m.createIndex(serversProviderLink);
+        await _step('upgrade-to-4', () async {
+          // Moving the selection first: `selected_server_id` is ON DELETE SET
+          // NULL, so a pick landing on a discarded copy would be cleared instead.
+          await customStatement(
+            'UPDATE app_settings SET selected_server_id = (SELECT MIN(kept.id) '
+            'FROM servers picked JOIN servers kept '
+            'ON kept.provider_id = picked.provider_id '
+            'AND kept.raw_link = picked.raw_link '
+            'WHERE picked.id = app_settings.selected_server_id) '
+            'WHERE selected_server_id IS NOT NULL',
+          );
+          await customStatement(
+            'DELETE FROM servers WHERE id NOT IN '
+            '(SELECT MIN(id) FROM servers GROUP BY provider_id, raw_link)',
+          );
+          await m.createIndex(serversProviderLink);
+        });
       }
       if (from < 5) {
-        final schema = Schema5(database: this);
-        await m.createTable(schema.subscriptions);
-        await m.createTable(schema.ruleGroups);
-        await m.createTable(schema.rules);
-        await m.createTable(schema.geoSources);
-        await m.createTable(schema.geoTags);
-        await m.createIndex(geoTagsSourceKindTag);
-        await m.addColumn(servers, servers.pendingRemoval);
-        await m.addColumn(appSettings, appSettings.catchAll);
-        await m.addColumn(appSettings, appSettings.overrideProviderRules);
-        await m.addColumn(appSettings, appSettings.shareHwid);
-        await m.addColumn(appSettings, appSettings.hwid);
-        await m.addColumn(appSettings, appSettings.disableIpv6);
-        await m.addColumn(appSettings, appSettings.disableUdp);
-        await _seedUserRuleGroup();
+        await _step('upgrade-to-5', () async {
+          final schema = Schema5(database: this);
+          await m.createTable(schema.subscriptions);
+          await m.createTable(schema.ruleGroups);
+          await m.createTable(schema.rules);
+          await m.createTable(schema.geoSources);
+          await m.createTable(schema.geoTags);
+          await m.createIndex(geoTagsSourceKindTag);
+          await m.addColumn(servers, servers.pendingRemoval);
+          await m.addColumn(appSettings, appSettings.catchAll);
+          await m.addColumn(appSettings, appSettings.overrideProviderRules);
+          await m.addColumn(appSettings, appSettings.shareHwid);
+          await m.addColumn(appSettings, appSettings.hwid);
+          await m.addColumn(appSettings, appSettings.disableIpv6);
+          await m.addColumn(appSettings, appSettings.disableUdp);
+          await _seedUserRuleGroup();
+        });
       }
       if (from < 6) {
-        await m.addColumn(appSettings, appSettings.dnsServers);
-        await m.addColumn(appSettings, appSettings.dnsDirectServers);
-        await m.addColumn(appSettings, appSettings.dnsHosts);
-        await m.addColumn(appSettings, appSettings.fakeIp);
-        await m.addColumn(appSettings, appSettings.domainStrategy);
-        await m.addColumn(appSettings, appSettings.allowProviderDnsSettings);
+        await _step('upgrade-to-6', () async {
+          await m.addColumn(appSettings, appSettings.dnsServers);
+          await m.addColumn(appSettings, appSettings.dnsDirectServers);
+          await m.addColumn(appSettings, appSettings.dnsHosts);
+          await m.addColumn(appSettings, appSettings.fakeIp);
+          await m.addColumn(appSettings, appSettings.domainStrategy);
+          await m.addColumn(appSettings, appSettings.allowProviderDnsSettings);
+        });
       }
       if (from < 7) {
-        await m.addColumn(subscriptions, subscriptions.refillAt);
+        await _step('upgrade-to-7', () async {
+          await m.addColumn(subscriptions, subscriptions.refillAt);
+        });
+      }
+      if (from < 8) {
+        await _step('upgrade-to-8', () async {
+          await _addColumnOnce(m, appSettings, appSettings.desktopAdvanced);
+        });
+      }
+      if (from < 9) {
+        await _step('upgrade-to-9', () async {
+          await _addColumnOnce(m, providers, providers.lastUsedAt);
+        });
       }
     },
-    beforeOpen: (details) async {
-      await customStatement('PRAGMA foreign_keys = ON');
-    },
+    beforeOpen:
+        (details) =>
+            _step('open', () => customStatement('PRAGMA foreign_keys = ON')),
   );
+
+  /// `ALTER TABLE ... ADD COLUMN` and the version bump after it are not one
+  /// write on every build, so a run killed between them leaves the column in
+  /// place at the older version — and sqlite refuses the second attempt. The
+  /// end state is the same either way.
+  Future<void> _addColumnOnce(
+    Migrator migrator,
+    TableInfo<Table, Object?> table,
+    GeneratedColumn<Object> column,
+  ) async {
+    final rows =
+        await customSelect(
+          'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+          variables: [
+            Variable<String>(table.actualTableName),
+            Variable<String>(column.name),
+          ],
+        ).get();
+    if (rows.isEmpty) {
+      await migrator.addColumn(table, column);
+    }
+  }
 
   /// Raw SQL rather than a companion, for the same reason the upgrade steps
   /// name a schema: a companion always spells the latest version's columns,

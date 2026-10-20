@@ -95,10 +95,11 @@ StoreFailure _report(
 /// A store error stringifies with the statement that raised it and the values
 /// bound to it — for this database, the `PRAGMA key` literal and whole config
 /// links. `debugPrint` is not stripped from a release build and lands in
-/// logcat, so only the type and sqlite's own result code may go through it.
+/// logcat, so only the type, sqlite's own result code and the name of a
+/// refused schema step may go through it.
 String _describe(Object error) => switch (error) {
   SqliteException(:final extendedResultCode) =>
     'SqliteException($extendedResultCode)',
-  DatabaseKeyRejected() => '$error',
+  DatabaseKeyRejected() || DatabaseStepFailed() => '$error',
   _ => '${error.runtimeType}',
 };

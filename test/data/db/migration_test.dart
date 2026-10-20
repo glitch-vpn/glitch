@@ -6,6 +6,7 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/database_key.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
@@ -19,6 +20,8 @@ import 'schema/schema_v3.dart';
 import 'schema/schema_v4.dart';
 import 'schema/schema_v5.dart';
 import 'schema/schema_v6.dart';
+import 'schema/schema_v7.dart';
+import 'schema/schema_v8.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
 const _otherLink = 'vless://uuid@b.example.com:443#Two';
@@ -354,6 +357,150 @@ void main() {
 
       expect(row.refillAt, isNull);
     });
+  });
+
+  group('v7 settings survive the schema that adds the desktop shell mode', () {
+    late AppDatabase db;
+
+    setUp(() async {
+      final schema = await verifier.schemaAt(7);
+      final old = DatabaseAtV7(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings (id, interface_scale, share_hwid, '
+        'disable_ipv6, disable_udp, fake_ip, allow_provider_dns_settings) '
+        'VALUES (0, 1.25, 0, 1, 0, 0, 1)',
+      );
+      await old.close();
+
+      db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+    });
+
+    test('kept columns keep their values', () async {
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.interfaceScale, 1.25);
+      expect(settings.shareHwid, isFalse);
+      expect(settings.disableIpv6, isTrue);
+      expect(settings.fakeIp, isFalse);
+      expect(settings.allowProviderDnsSettings, isTrue);
+    });
+
+    test('the desktop shell starts on the simple one', () async {
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.desktopAdvanced, isFalse);
+    });
+  });
+
+  group('v8 groups survive the schema that adds the last-used date', () {
+    late AppDatabase db;
+
+    setUp(() async {
+      final schema = await verifier.schemaAt(8);
+      final old = DatabaseAtV8(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO providers (id, name, kind, pinned, sort_index, '
+        'deletable, balancer_strategy) '
+        "VALUES (7, 'Kept', 'subscription', 1, 3, 0, 'least-ping')",
+      );
+      await old.close();
+
+      db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+    });
+
+    test('kept columns keep their values', () async {
+      final row =
+          await (db.select(db.providers)
+            ..where((provider) => provider.id.equals(7))).getSingle();
+
+      expect(row.name, 'Kept');
+      expect(row.pinned, isTrue);
+      expect(row.sortIndex, 3);
+      expect(row.deletable, isFalse);
+      expect(row.balancerStrategy, 'least-ping');
+    });
+
+    test('the new last-used column arrives empty', () async {
+      final row =
+          await (db.select(db.providers)
+            ..where((provider) => provider.id.equals(7))).getSingle();
+
+      expect(row.lastUsedAt, isNull);
+    });
+  });
+
+  group('an upgrade half-applied by a killed run still opens', () {
+    test('to 8', () async {
+      final schema = await verifier.schemaAt(7);
+      final old = DatabaseAtV7(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN desktop_advanced INTEGER NOT NULL '
+        'DEFAULT 0 CHECK (desktop_advanced IN (0, 1))',
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings (id, desktop_advanced) VALUES (0, 1)',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.desktopAdvanced, isTrue);
+    });
+
+    test('to 9', () async {
+      final lastUsed = DateTime.fromMillisecondsSinceEpoch(
+        1790951622000,
+        isUtc: true,
+      );
+      final schema = await verifier.schemaAt(8);
+      final old = DatabaseAtV8(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE providers ADD COLUMN last_used_at INTEGER NULL',
+      );
+      await old.customStatement(
+        'INSERT INTO providers (name, kind, last_used_at) '
+        "VALUES ('Remote', ?, ?)",
+        [
+          ProviderKind.subscription.name,
+          lastUsed.millisecondsSinceEpoch ~/ 1000,
+        ],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final providers = await db.select(db.providers).get();
+      expect(providers.single.name, 'Remote');
+      expect(providers.single.lastUsedAt?.toUtc(), lastUsed);
+    });
+  });
+
+  test('a step that sqlite refuses reports which step it was', () async {
+    final schema = await verifier.schemaAt(8);
+    final old = DatabaseAtV8(schema.newConnection());
+    // The v9 step reads `pragma_table_info` before it writes; a `providers`
+    // that is not a table at all is the one thing it cannot recover from.
+    await old.customStatement('DROP TABLE providers');
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    await expectLater(
+      db.select(db.providers).get(),
+      throwsA(
+        isA<DatabaseStepFailed>().having(
+          (failure) => failure.step,
+          'step',
+          'upgrade-to-9',
+        ),
+      ),
+    );
   });
 
   test('a database created from scratch seeds the same one group', () async {

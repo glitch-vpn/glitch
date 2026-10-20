@@ -86,6 +86,18 @@ void main() {
 
       expect(printed.join('\n'), contains('DatabaseKeyRejected(26)'));
     });
+
+    test('names the schema step sqlite refused, and its code', () {
+      reportReadFailure(
+        const DatabaseStepFailed('upgrade-to-9', 1),
+        StackTrace.empty,
+      );
+
+      expect(
+        printed.join('\n'),
+        contains('DatabaseStepFailed(upgrade-to-9, 1)'),
+      );
+    });
   });
 
   group('a write the store refused', () {

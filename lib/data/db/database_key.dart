@@ -33,6 +33,20 @@ class DatabaseKeyRejected implements Exception {
   String toString() => 'DatabaseKeyRejected($resultCode)';
 }
 
+/// Names the step of the open that sqlite refused, since a `SqliteException`
+/// carries its statement and may not be logged: a schema step and the pragma
+/// after it fail with the same generic result code, and only the step tells
+/// them apart.
+class DatabaseStepFailed implements Exception {
+  const DatabaseStepFailed(this.step, this.resultCode);
+
+  final String step;
+  final int resultCode;
+
+  @override
+  String toString() => 'DatabaseStepFailed($step, $resultCode)';
+}
+
 class DatabaseKey {
   const DatabaseKey(this._storage);
 

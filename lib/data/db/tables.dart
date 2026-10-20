@@ -42,6 +42,9 @@ class Providers extends Table {
   DateTimeColumn get updatedAt => dateTime().nullable()();
   BoolColumn get deletable => boolean().withDefault(const Constant(true))();
   TextColumn get balancerStrategy => text().nullable()();
+
+  /// Null until the user first picks from this group.
+  DateTimeColumn get lastUsedAt => dateTime().nullable()();
 }
 
 @DataClassName('SavedServer')
@@ -116,6 +119,10 @@ class AppSettings extends Table {
   BoolColumn get fakeIp => boolean().withDefault(const Constant(true))();
   TextColumn get domainStrategy => text().nullable()();
   BoolColumn get allowProviderDnsSettings =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Mobile ignores it: the platform decides there.
+  BoolColumn get desktopAdvanced =>
       boolean().withDefault(const Constant(false))();
 
   @override

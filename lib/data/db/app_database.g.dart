@@ -103,6 +103,17 @@ class $ProvidersTable extends Providers
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _lastUsedAtMeta = const VerificationMeta(
+    'lastUsedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastUsedAt = GeneratedColumn<DateTime>(
+    'last_used_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -113,6 +124,7 @@ class $ProvidersTable extends Providers
     updatedAt,
     deletable,
     balancerStrategy,
+    lastUsedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -170,6 +182,15 @@ class $ProvidersTable extends Providers
         ),
       );
     }
+    if (data.containsKey('last_used_at')) {
+      context.handle(
+        _lastUsedAtMeta,
+        lastUsedAt.isAcceptableOrUnknown(
+          data['last_used_at']!,
+          _lastUsedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -218,6 +239,10 @@ class $ProvidersTable extends Providers
         DriftSqlType.string,
         data['${effectivePrefix}balancer_strategy'],
       ),
+      lastUsedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_used_at'],
+      ),
     );
   }
 
@@ -239,6 +264,9 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
   final DateTime? updatedAt;
   final bool deletable;
   final String? balancerStrategy;
+
+  /// Null until the user first picks from this group.
+  final DateTime? lastUsedAt;
   const ConfigProvider({
     required this.id,
     required this.name,
@@ -248,6 +276,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     this.updatedAt,
     required this.deletable,
     this.balancerStrategy,
+    this.lastUsedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -268,6 +297,9 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     if (!nullToAbsent || balancerStrategy != null) {
       map['balancer_strategy'] = Variable<String>(balancerStrategy);
     }
+    if (!nullToAbsent || lastUsedAt != null) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt);
+    }
     return map;
   }
 
@@ -287,6 +319,10 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           balancerStrategy == null && nullToAbsent
               ? const Value.absent()
               : Value(balancerStrategy),
+      lastUsedAt:
+          lastUsedAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(lastUsedAt),
     );
   }
 
@@ -306,6 +342,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       deletable: serializer.fromJson<bool>(json['deletable']),
       balancerStrategy: serializer.fromJson<String?>(json['balancerStrategy']),
+      lastUsedAt: serializer.fromJson<DateTime?>(json['lastUsedAt']),
     );
   }
   @override
@@ -322,6 +359,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'deletable': serializer.toJson<bool>(deletable),
       'balancerStrategy': serializer.toJson<String?>(balancerStrategy),
+      'lastUsedAt': serializer.toJson<DateTime?>(lastUsedAt),
     };
   }
 
@@ -334,6 +372,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     Value<DateTime?> updatedAt = const Value.absent(),
     bool? deletable,
     Value<String?> balancerStrategy = const Value.absent(),
+    Value<DateTime?> lastUsedAt = const Value.absent(),
   }) => ConfigProvider(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -346,6 +385,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
         balancerStrategy.present
             ? balancerStrategy.value
             : this.balancerStrategy,
+    lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
   );
   ConfigProvider copyWithCompanion(ProvidersCompanion data) {
     return ConfigProvider(
@@ -360,6 +400,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           data.balancerStrategy.present
               ? data.balancerStrategy.value
               : this.balancerStrategy,
+      lastUsedAt:
+          data.lastUsedAt.present ? data.lastUsedAt.value : this.lastUsedAt,
     );
   }
 
@@ -373,7 +415,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           ..write('sortIndex: $sortIndex, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletable: $deletable, ')
-          ..write('balancerStrategy: $balancerStrategy')
+          ..write('balancerStrategy: $balancerStrategy, ')
+          ..write('lastUsedAt: $lastUsedAt')
           ..write(')'))
         .toString();
   }
@@ -388,6 +431,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     updatedAt,
     deletable,
     balancerStrategy,
+    lastUsedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -400,7 +444,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           other.sortIndex == this.sortIndex &&
           other.updatedAt == this.updatedAt &&
           other.deletable == this.deletable &&
-          other.balancerStrategy == this.balancerStrategy);
+          other.balancerStrategy == this.balancerStrategy &&
+          other.lastUsedAt == this.lastUsedAt);
 }
 
 class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
@@ -412,6 +457,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
   final Value<DateTime?> updatedAt;
   final Value<bool> deletable;
   final Value<String?> balancerStrategy;
+  final Value<DateTime?> lastUsedAt;
   const ProvidersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -421,6 +467,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.updatedAt = const Value.absent(),
     this.deletable = const Value.absent(),
     this.balancerStrategy = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
   });
   ProvidersCompanion.insert({
     this.id = const Value.absent(),
@@ -431,6 +478,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.updatedAt = const Value.absent(),
     this.deletable = const Value.absent(),
     this.balancerStrategy = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
   }) : name = Value(name),
        kind = Value(kind);
   static Insertable<ConfigProvider> custom({
@@ -442,6 +490,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Expression<DateTime>? updatedAt,
     Expression<bool>? deletable,
     Expression<String>? balancerStrategy,
+    Expression<DateTime>? lastUsedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -452,6 +501,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletable != null) 'deletable': deletable,
       if (balancerStrategy != null) 'balancer_strategy': balancerStrategy,
+      if (lastUsedAt != null) 'last_used_at': lastUsedAt,
     });
   }
 
@@ -464,6 +514,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Value<DateTime?>? updatedAt,
     Value<bool>? deletable,
     Value<String?>? balancerStrategy,
+    Value<DateTime?>? lastUsedAt,
   }) {
     return ProvidersCompanion(
       id: id ?? this.id,
@@ -474,6 +525,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       updatedAt: updatedAt ?? this.updatedAt,
       deletable: deletable ?? this.deletable,
       balancerStrategy: balancerStrategy ?? this.balancerStrategy,
+      lastUsedAt: lastUsedAt ?? this.lastUsedAt,
     );
   }
 
@@ -506,6 +558,9 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     if (balancerStrategy.present) {
       map['balancer_strategy'] = Variable<String>(balancerStrategy.value);
     }
+    if (lastUsedAt.present) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
+    }
     return map;
   }
 
@@ -519,7 +574,8 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
           ..write('sortIndex: $sortIndex, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletable: $deletable, ')
-          ..write('balancerStrategy: $balancerStrategy')
+          ..write('balancerStrategy: $balancerStrategy, ')
+          ..write('lastUsedAt: $lastUsedAt')
           ..write(')'))
         .toString();
   }
@@ -1651,6 +1707,21 @@ class $AppSettingsTable extends AppSettings
         ),
         defaultValue: const Constant(false),
       );
+  static const VerificationMeta _desktopAdvancedMeta = const VerificationMeta(
+    'desktopAdvanced',
+  );
+  @override
+  late final GeneratedColumn<bool> desktopAdvanced = GeneratedColumn<bool>(
+    'desktop_advanced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("desktop_advanced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1673,6 +1744,7 @@ class $AppSettingsTable extends AppSettings
     fakeIp,
     domainStrategy,
     allowProviderDnsSettings,
+    desktopAdvanced,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1803,6 +1875,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('desktop_advanced')) {
+      context.handle(
+        _desktopAdvancedMeta,
+        desktopAdvanced.isAcceptableOrUnknown(
+          data['desktop_advanced']!,
+          _desktopAdvancedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1908,6 +1989,11 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}allow_provider_dns_settings'],
           )!,
+      desktopAdvanced:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}desktop_advanced'],
+          )!,
     );
   }
 
@@ -1954,6 +2040,9 @@ class Settings extends DataClass implements Insertable<Settings> {
   final bool fakeIp;
   final String? domainStrategy;
   final bool allowProviderDnsSettings;
+
+  /// Mobile ignores it: the platform decides there.
+  final bool desktopAdvanced;
   const Settings({
     required this.id,
     required this.themeMode,
@@ -1975,6 +2064,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.fakeIp,
     this.domainStrategy,
     required this.allowProviderDnsSettings,
+    required this.desktopAdvanced,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2035,6 +2125,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     map['allow_provider_dns_settings'] = Variable<bool>(
       allowProviderDnsSettings,
     );
+    map['desktop_advanced'] = Variable<bool>(desktopAdvanced);
     return map;
   }
 
@@ -2081,6 +2172,7 @@ class Settings extends DataClass implements Insertable<Settings> {
               ? const Value.absent()
               : Value(domainStrategy),
       allowProviderDnsSettings: Value(allowProviderDnsSettings),
+      desktopAdvanced: Value(desktopAdvanced),
     );
   }
 
@@ -2124,6 +2216,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       allowProviderDnsSettings: serializer.fromJson<bool>(
         json['allowProviderDnsSettings'],
       ),
+      desktopAdvanced: serializer.fromJson<bool>(json['desktopAdvanced']),
     );
   }
   @override
@@ -2162,6 +2255,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       'allowProviderDnsSettings': serializer.toJson<bool>(
         allowProviderDnsSettings,
       ),
+      'desktopAdvanced': serializer.toJson<bool>(desktopAdvanced),
     };
   }
 
@@ -2186,6 +2280,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? fakeIp,
     Value<String?> domainStrategy = const Value.absent(),
     bool? allowProviderDnsSettings,
+    bool? desktopAdvanced,
   }) => Settings(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -2218,6 +2313,7 @@ class Settings extends DataClass implements Insertable<Settings> {
         domainStrategy.present ? domainStrategy.value : this.domainStrategy,
     allowProviderDnsSettings:
         allowProviderDnsSettings ?? this.allowProviderDnsSettings,
+    desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
     return Settings(
@@ -2270,6 +2366,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.allowProviderDnsSettings.present
               ? data.allowProviderDnsSettings.value
               : this.allowProviderDnsSettings,
+      desktopAdvanced:
+          data.desktopAdvanced.present
+              ? data.desktopAdvanced.value
+              : this.desktopAdvanced,
     );
   }
 
@@ -2295,13 +2395,14 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('dnsHosts: $dnsHosts, ')
           ..write('fakeIp: $fakeIp, ')
           ..write('domainStrategy: $domainStrategy, ')
-          ..write('allowProviderDnsSettings: $allowProviderDnsSettings')
+          ..write('allowProviderDnsSettings: $allowProviderDnsSettings, ')
+          ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     themeMode,
     lightPalette,
@@ -2322,7 +2423,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     fakeIp,
     domainStrategy,
     allowProviderDnsSettings,
-  );
+    desktopAdvanced,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2346,7 +2448,8 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.dnsHosts == this.dnsHosts &&
           other.fakeIp == this.fakeIp &&
           other.domainStrategy == this.domainStrategy &&
-          other.allowProviderDnsSettings == this.allowProviderDnsSettings);
+          other.allowProviderDnsSettings == this.allowProviderDnsSettings &&
+          other.desktopAdvanced == this.desktopAdvanced);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<Settings> {
@@ -2370,6 +2473,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> fakeIp;
   final Value<String?> domainStrategy;
   final Value<bool> allowProviderDnsSettings;
+  final Value<bool> desktopAdvanced;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -2391,6 +2495,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.fakeIp = const Value.absent(),
     this.domainStrategy = const Value.absent(),
     this.allowProviderDnsSettings = const Value.absent(),
+    this.desktopAdvanced = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -2413,6 +2518,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.fakeIp = const Value.absent(),
     this.domainStrategy = const Value.absent(),
     this.allowProviderDnsSettings = const Value.absent(),
+    this.desktopAdvanced = const Value.absent(),
   });
   static Insertable<Settings> custom({
     Expression<int>? id,
@@ -2435,6 +2541,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? fakeIp,
     Expression<String>? domainStrategy,
     Expression<bool>? allowProviderDnsSettings,
+    Expression<bool>? desktopAdvanced,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2460,6 +2567,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (domainStrategy != null) 'domain_strategy': domainStrategy,
       if (allowProviderDnsSettings != null)
         'allow_provider_dns_settings': allowProviderDnsSettings,
+      if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
     });
   }
 
@@ -2484,6 +2592,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? fakeIp,
     Value<String?>? domainStrategy,
     Value<bool>? allowProviderDnsSettings,
+    Value<bool>? desktopAdvanced,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -2509,6 +2618,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       domainStrategy: domainStrategy ?? this.domainStrategy,
       allowProviderDnsSettings:
           allowProviderDnsSettings ?? this.allowProviderDnsSettings,
+      desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
     );
   }
 
@@ -2589,6 +2699,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         allowProviderDnsSettings.value,
       );
     }
+    if (desktopAdvanced.present) {
+      map['desktop_advanced'] = Variable<bool>(desktopAdvanced.value);
+    }
     return map;
   }
 
@@ -2614,7 +2727,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('dnsHosts: $dnsHosts, ')
           ..write('fakeIp: $fakeIp, ')
           ..write('domainStrategy: $domainStrategy, ')
-          ..write('allowProviderDnsSettings: $allowProviderDnsSettings')
+          ..write('allowProviderDnsSettings: $allowProviderDnsSettings, ')
+          ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
         .toString();
   }
@@ -5765,6 +5879,7 @@ typedef $$ProvidersTableCreateCompanionBuilder =
       Value<DateTime?> updatedAt,
       Value<bool> deletable,
       Value<String?> balancerStrategy,
+      Value<DateTime?> lastUsedAt,
     });
 typedef $$ProvidersTableUpdateCompanionBuilder =
     ProvidersCompanion Function({
@@ -5776,6 +5891,7 @@ typedef $$ProvidersTableUpdateCompanionBuilder =
       Value<DateTime?> updatedAt,
       Value<bool> deletable,
       Value<String?> balancerStrategy,
+      Value<DateTime?> lastUsedAt,
     });
 
 final class $$ProvidersTableReferences
@@ -5905,6 +6021,11 @@ class $$ProvidersTableFilterComposer
 
   ColumnFilters<String> get balancerStrategy => $composableBuilder(
     column: $table.balancerStrategy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6057,6 +6178,11 @@ class $$ProvidersTableOrderingComposer
     column: $table.balancerStrategy,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProvidersTableAnnotationComposer
@@ -6091,6 +6217,11 @@ class $$ProvidersTableAnnotationComposer
 
   GeneratedColumn<String> get balancerStrategy => $composableBuilder(
     column: $table.balancerStrategy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
     builder: (column) => column,
   );
 
@@ -6236,6 +6367,7 @@ class $$ProvidersTableTableManager
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<bool> deletable = const Value.absent(),
                 Value<String?> balancerStrategy = const Value.absent(),
+                Value<DateTime?> lastUsedAt = const Value.absent(),
               }) => ProvidersCompanion(
                 id: id,
                 name: name,
@@ -6245,6 +6377,7 @@ class $$ProvidersTableTableManager
                 updatedAt: updatedAt,
                 deletable: deletable,
                 balancerStrategy: balancerStrategy,
+                lastUsedAt: lastUsedAt,
               ),
           createCompanionCallback:
               ({
@@ -6256,6 +6389,7 @@ class $$ProvidersTableTableManager
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<bool> deletable = const Value.absent(),
                 Value<String?> balancerStrategy = const Value.absent(),
+                Value<DateTime?> lastUsedAt = const Value.absent(),
               }) => ProvidersCompanion.insert(
                 id: id,
                 name: name,
@@ -6265,6 +6399,7 @@ class $$ProvidersTableTableManager
                 updatedAt: updatedAt,
                 deletable: deletable,
                 balancerStrategy: balancerStrategy,
+                lastUsedAt: lastUsedAt,
               ),
           withReferenceMapper:
               (p0) =>
@@ -7036,6 +7171,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> fakeIp,
       Value<String?> domainStrategy,
       Value<bool> allowProviderDnsSettings,
+      Value<bool> desktopAdvanced,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -7059,6 +7195,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> fakeIp,
       Value<String?> domainStrategy,
       Value<bool> allowProviderDnsSettings,
+      Value<bool> desktopAdvanced,
     });
 
 final class $$AppSettingsTableReferences
@@ -7204,6 +7341,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get allowProviderDnsSettings => $composableBuilder(
     column: $table.allowProviderDnsSettings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get desktopAdvanced => $composableBuilder(
+    column: $table.desktopAdvanced,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7353,6 +7495,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get desktopAdvanced => $composableBuilder(
+    column: $table.desktopAdvanced,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ServersTableOrderingComposer get selectedServerId {
     final $$ServersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7487,6 +7634,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get desktopAdvanced => $composableBuilder(
+    column: $table.desktopAdvanced,
+    builder: (column) => column,
+  );
+
   $$ServersTableAnnotationComposer get selectedServerId {
     final $$ServersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -7586,6 +7738,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> fakeIp = const Value.absent(),
                 Value<String?> domainStrategy = const Value.absent(),
                 Value<bool> allowProviderDnsSettings = const Value.absent(),
+                Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -7607,6 +7760,7 @@ class $$AppSettingsTableTableManager
                 fakeIp: fakeIp,
                 domainStrategy: domainStrategy,
                 allowProviderDnsSettings: allowProviderDnsSettings,
+                desktopAdvanced: desktopAdvanced,
               ),
           createCompanionCallback:
               ({
@@ -7630,6 +7784,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> fakeIp = const Value.absent(),
                 Value<String?> domainStrategy = const Value.absent(),
                 Value<bool> allowProviderDnsSettings = const Value.absent(),
+                Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -7651,6 +7806,7 @@ class $$AppSettingsTableTableManager
                 fakeIp: fakeIp,
                 domainStrategy: domainStrategy,
                 allowProviderDnsSettings: allowProviderDnsSettings,
+                desktopAdvanced: desktopAdvanced,
               ),
           withReferenceMapper:
               (p0) =>

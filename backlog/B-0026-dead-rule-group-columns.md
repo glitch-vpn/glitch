@@ -14,5 +14,5 @@ name the user sees (B-0025, 38g).
 
 ## What should happen
 
-Drop `dnsHosts` with a migration and its test — in B-0003's bump, or as v10. Decide 38g first for
-`name`: dropping it commits to the opposite of the contract.
+Drop `dnsHosts` with a migration and its test, as v10 or later: B-0003's bump to v9 landed without
+it. Decide 38g first for `name`: dropping it commits to the opposite of the contract.
