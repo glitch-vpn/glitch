@@ -12,6 +12,21 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
 const _uuid = '00000000-0000-4000-8000-000000000000';
 
+const _clashDocument = '''
+proxies:
+  - name: "Frankfurt"
+    type: vless
+    server: de.example.com
+    port: 443
+    uuid: $_uuid
+    network: ws
+  - name: "Tokyo"
+    type: trojan
+    server: jp.example.com
+    port: 443
+    password: secret
+''';
+
 const _vlessReality =
     'vless://$_uuid@mirror-static.example.com:443'
     '?type=tcp&security=reality&encryption=none&sni=mirror.example.com&fp=chrome'
@@ -35,6 +50,34 @@ ParseFailure _failure(String link) {
 }
 
 void main() {
+  group('a clash document pasted as a blob', () {
+    test('reads its proxies rather than its lines', () {
+      final result = parseConfigBlob(_clashDocument);
+
+      expect(result.servers.map((server) => server.name), [
+        'Frankfurt',
+        'Tokyo',
+      ]);
+      expect(result.failures, isEmpty);
+    });
+
+    test('leaves a blob that only looks like yaml to the line reader', () {
+      final result = parseConfigBlob('proxies: not a document\n$_vlessXhttp');
+
+      expect(result.servers, hasLength(1));
+      expect(result.failures, hasLength(1));
+    });
+
+    test('leaves an AmneziaWG INI to the INI reader', () {
+      final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
+      final result = parseConfigBlob(ini);
+
+      expect(result.servers.single.badgeLabel, 'awg');
+      expect(result.servers.single.host, 'awg.example.com');
+      expect(result.failures, isEmpty);
+    });
+  });
+
   group('a name the sender mangled', () {
     test('costs its own decoding, not the entry', () {
       final result = parseLink('vless://uuid@h.example.com:443#%C3');

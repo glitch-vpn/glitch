@@ -31,6 +31,7 @@ areas:
     paths:
       - lib/data/sources/link_parser.dart
       - lib/data/sources/subscription_body.dart
+      - lib/data/sources/clash_document.dart
       - lib/data/sources/subscription_metadata.dart
       - lib/data/sources/wireguard_config.dart
       - lib/data/sources/flexible_base64.dart

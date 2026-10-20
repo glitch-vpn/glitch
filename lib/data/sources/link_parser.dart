@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'clash_document.dart';
 import 'flexible_base64.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
@@ -33,6 +34,11 @@ class BlobParseResult {
 }
 
 BlobParseResult parseConfigBlob(String blob) {
+  // A Clash document is one thing rather than a list of links, so it is read
+  // whole before the blob is split into entries.
+  final clash = parseClashProxies(blob);
+  if (clash != null) return clash;
+
   final servers = <ParsedServer>[];
   final failures = <ParseFailure>[];
 
