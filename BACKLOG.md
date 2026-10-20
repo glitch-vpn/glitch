@@ -17,7 +17,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0005](backlog/B-0005-engine-and-core-versions.md) `vpn` `data` Land the engine choice and the core versions in the data layer
   - [B-0006](backlog/B-0006-clash-document-pasted.md) `data` `platform` Read a Clash document that is pasted or picked, not only one a subscription answers
   - [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic
-  - [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `platform` A tap in the split-tunnelling picker deletes a rule it should move
+  - [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
   - [B-0009](backlog/B-0009-shell-model-and-harness.md) `app-ui` `platform` Land the shell model, the window sizing and the three-shell golden harness
   - [B-0010](backlog/B-0010-token-deltas.md) `app-ui` Land the token changes that survive the redesign, and drop the ones it reversed
   - [B-0011](backlog/B-0011-style-guide-rules.md) `repo` Land the style guide's new rules, corrected
@@ -67,6 +67,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger
 - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
 - [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule
+- [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
 
 ## Done
 
