@@ -11,7 +11,14 @@ Changes made to them, as Apache-2.0 section 4(b) requires stating:
     changes the drawn proportions relative to the originals.
   * Some icons were redrawn or added for this project and are not Google's work.
 
-Which of the 80 files are derivatives and which are original to this project has not been marked
+There are 117 icon files. These 23 are taken from Material Symbols (Rounded, filled) unchanged
+except that each is cropped to its artwork and scaled so its longest side is 24:
+
+  arrow_forward, block, bolt, celebration, check_circle, description, drag_indicator, extension,
+  flag, lan, palette, playlist_add_check, playlist_remove, queue_play_next, redeem, reviews,
+  shield_lock, smartphone, star, support_agent, timer_off, warning, workspace_premium
+
+Which of the other 94 are derivatives and which are original to this project has not been marked
 per file. If you intend to reuse them, treat the set as carrying the Apache-2.0 terms and check the
 individual icons you need against the upstream set:
 
