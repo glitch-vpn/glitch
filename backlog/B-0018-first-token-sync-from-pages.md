@@ -16,11 +16,18 @@ The pages settled things the Dart theme does not follow yet:
   shadows.
 - **Selected is green** — `accent-bg-green` with an `accent-green` ring — in both products;
   `server_row.dart` still selects with `accentBgYellow`.
-- **Four theme swatches** (`main-dark/light/rorse/cyan-theme`), invariant across themes, for the theme
-  picker; `glitch_colors.dart` has two, `themeSwatchDark` and `themeSwatchLight`.
 - **The toast's shadow** is `0 8px 20px` in `overlay-inv` (20 Oct 2026).
 - **The calm danger button's ring is `accent-pink`** (F1); `GlitchEffects.buttonDanger`
   (`glitch_effects.dart:73-74`) draws it in `brandPink`.
+- **F1's rings are inset** (`inset 0 0 0 1px`, `design/cross-platform/system.jsx:5`); `buttonSecondary`,
+  `buttonDanger` and `buttonDangerHovered` are outer `spreadRadius` shadows, and
+  `buttonSecondaryHovered` draws `brand-*` where F1's secondary hover outline is `accent-*`. None of the
+  four is read today — `GlitchButton` draws only the primary look — so each is defined from F1 when a
+  button draws it, and deleted if none does.
+- **The theme controls** (K14, `kit-settings.jsx:456, :474`; the quick toggler, `kit-shell.jsx:764,
+  :771`): the selected swatch is a 1px `accent-green` ring and hover a 1px `fg` ring, where
+  `_ThemeSwatch` draws a 2px `strongMuted` one; the rail's toggle is 40×40 centred 16 above the rail's
+  foot, where `side_rail.dart` draws a 44 left-aligned button.
 - **The geometry scale** (UI-kit S2): radius 4/8/12/16/24/pill, where `glitch_metrics.dart` has
   8/12/16/24/32; spacing has a 48 the code lacks; S2 has no icon size 8, which the code keeps.
 
@@ -28,3 +35,5 @@ The pages settled things the Dart theme does not follow yet:
 
 The first `tokens-sync` from the pages carries the overlay and the effects; the selection follows in
 the widgets that draw one. Goldens move in all three; look at each in a light theme.
+
+The four theme swatches landed with B-0010 (B-0047).
