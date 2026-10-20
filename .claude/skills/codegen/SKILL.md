@@ -1,52 +1,43 @@
 ---
 name: codegen
-description: Regenerate all generated code — Drift schema, Riverpod providers, and slang translations
-disable-model-invocation: true
+description: Regenerate all generated code together — Drift and Riverpod through build_runner, slang translations, and the Drift schema artefacts after a schema change. Load it after editing a Drift table or DAO, an @riverpod annotation or any lib/i18n JSON, after a merge, and whenever generated files look missing, stale or conflicting.
 ---
 
 # Regenerate generated code
 
-This project generates three separate things. Run them together — a partial regeneration
-leaves the tree inconsistent and `flutter analyze` output misleading.
+Three generators feed this tree, and a partial run leaves it inconsistent and `flutter analyze`
+misleading: run what the change needs, together. The table of what each change needs is CLAUDE.md,
+*A build does not run what it did not generate*.
 
 ## Steps
 
-1. **build_runner** (Drift tables/DAOs + Riverpod providers):
-   ```bash
+1. **build_runner** — Drift tables and DAOs, Riverpod providers:
+   ```sh
    dart run build_runner build --delete-conflicting-outputs
    ```
-
-2. **slang** (translations):
-   ```bash
+2. **slang** — the translations:
+   ```sh
    dart run slang
    ```
-
-3. **Drift schema snapshot** — only when the schema changed:
-   ```bash
+3. **The Drift schema artefacts** — only when the schema changed, in this order:
+   ```sh
    dart run drift_dev schema dump lib/data/db/app_database.dart drift_schemas/
+   dart run drift_dev schema generate drift_schemas/ test/data/db/schema/
    dart run drift_dev schema steps drift_schemas/ lib/data/db/schema_versions.dart
    ```
-   A schema change without a bumped `schemaVersion`, a migration step and a migration test
-   is incomplete — stop and say so rather than regenerating past it.
-
-4. **Verify**:
-   ```bash
-   flutter analyze
-   flutter test
-   ```
-
-5. **Report** which generated files changed and whether analysis and tests passed. If a
-   generator failed, show its actual error — do not summarise it away.
-
-## When to use
-
-- After editing Drift tables, DAOs, or `@riverpod` annotations
-- After editing any `lib/i18n/*.json`
-- When generated files are missing, stale, or conflict after a merge
+   Why not `make-migrations`: CLAUDE.md, *A build does not run what it did not generate*. A
+   schema change without a bumped `schemaVersion`, a migration step and a migration test is
+   incomplete — stop and say so rather than generating past it (`docs/map/data.md`, *The encrypted
+   database*).
+4. **Verify**: `flutter analyze`, then the tests of the areas the change touched.
+5. **Report** which generated files changed and whether analysis and tests passed. If a generator
+   failed, show its error as it printed it.
 
 ## Notes
 
-- Generated files (`*.g.dart`, `*.drift.dart`, `strings.g.dart`) are committed. Never edit
-  them by hand.
-- Never edit `plugins/glitch_vpn_core/lib/src/bindings_generated.dart` — it belongs to the
-  plugin repo and is regenerated there by ffigen.
+- Which files are generated, and that none is edited by hand: CLAUDE.md, *One number lives in one
+  place*.
+- The plugin's ffigen bindings are reached here only through the pub cache, and are never
+  regenerated from this tree (CLAUDE.md, *Hard rules*).
+- A logic change in a file whose `.g.dart` was built earlier can leave only the debug source hash
+  stale; regenerate before committing and expect at most that hash to move.

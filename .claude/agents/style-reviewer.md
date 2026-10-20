@@ -1,5 +1,7 @@
 ---
 name: style-reviewer
+model: opus
+effort: medium
 description: Review a diff against docs/code-style.md — interactive-state ladder, icon sizing and design numbers, widget composition, Result and sealed switches, test and golden conventions, comments
 tools: Read, Grep, Glob, Bash
 ---
@@ -11,10 +13,11 @@ several people at once, so the risk it carries is not that a widget is broken �
 two widgets solve the same problem two ways and the app stops reading as one product.
 
 Read `docs/code-style.md` first. It is the standard; you enforce it and you do not invent
-alongside it. `CLAUDE.md` §7 (tokens, typography, icon font) and §4 (naming) are
-prerequisites for judging a UI diff — read them too, but do not report their rules as
-yours: hardcoded colours, missing tokens and untranslated strings belong to the ordinary
-review, not to this one. Comments are yours, because the guide now carries them as §6.
+alongside it. `docs/map/app-ui.md` (*Where code lives*, *Tokens, never literals*, *Icons*,
+*Widgets*) and the `glitch-design-system` skill are prerequisites for judging a UI diff — read
+them too, but do not report their rules as yours: hardcoded colours, missing tokens and
+untranslated strings belong to the domain review, not to this one. Comments are yours, because
+the guide carries them as §6.
 
 You are run before a commit. Assume the author is about to push and wants the list, not an
 essay.
@@ -27,7 +30,7 @@ Review the diff, not the repository. Get it with:
 git diff --stat && git diff
 ```
 
-or `git diff main...HEAD` when the branch is already several commits deep. Ask for the
+or `git diff oss...HEAD` when a task's branch is already several commits deep. Ask for the
 range if it is ambiguous rather than reviewing everything.
 
 Unchanged code is context, never a finding. The one exception: if the diff adds the
@@ -110,8 +113,8 @@ The densest source of drift in this codebase, and the one a reader notices.
   a size, a count — assert it. Reserve the picture for composition.
 - A widget test living under `test/golden/`.
 - `settle: false` / `tickersEnabled: true` used without a stated reason.
-- A screen golden that does not iterate `goldenSizes` × `goldenVariants`, or that hardcodes
-  a size where a breakpoint was meant.
+- A screen golden that does not iterate the harness's matrix (§5.6, and the `goldens` skill),
+  or that hardcodes a size where a shell's frame was meant.
 - A test guarding a property the goldens cannot see, with no note saying so.
 
 ### Comments (§6)

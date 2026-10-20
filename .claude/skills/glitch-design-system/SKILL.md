@@ -1,0 +1,874 @@
+---
+name: glitch-design-system
+description: The Glitch design system as built in design/ (Claude Design) — tokens, geometry, typography, icons, components F1–F18, containers, motion, the app's K-cards and their exports, copy and layout rules. Load before designing, building or reviewing any Glitch UI.
+---
+
+# Glitch design system
+
+One system for the extension and the app (Android, Windows). The extension's screens are on
+`design/Extension New.dc.html`, the app's on `design/Cross-platform app.dc.html`; both use the UI-kit
+as is. Figma is no longer updated.
+
+## Sources
+
+In order of authority:
+
+1. `design/UI-kit - Design System.dc.html` — the system: token blocks in `<style>`, `renderVals()`
+   (`kit` with F1–F5 and F7, `palette`, `types`, `typeNotes`, `iconSet`), S1 palette, S2 typography /
+   geometry / icons, S3 one screen in four themes, and the hand-written cards F6, F8–F18.
+2. `design/cross-platform/system.jsx` — replicas of the UI-kit components the app frames use (F1
+   buttons, link and loader, F2 fields, F3 toggler and checkbox, F4 connect-btn, F5 bottom navigation
+   and select-server-btn, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, and the K8 ping).
+   Where a replica and its card disagree, the card wins.
+3. `design/Cross-platform app.dc.html` — the app-only components (K-cards) and the flows.
+4. `design/README.md` — project overview and the one-system rules.
+
+Every path in this file is relative to the repository root.
+
+**The pages win over this digest.** If this file and a page disagree, follow the page and re-sync.
+
+## Colour tokens
+
+`GlitchTheme` names, four themes. Roles and layout are the same in every theme; only values change.
+The page writes colours as `rgb()`; the hex below is the same value. All three pages carry identical
+colour token blocks.
+
+| token | dark | light-neutral | light-rose | light-cyan | use |
+|---|---|---|---|---|---|
+| `bg` | `#000000` | `#ffffff` | `#fffafa` | `#f9fcfe` | popup background, primary button, text on accent |
+| `surface` | `#1c1c1c` | `#f7f7f7` | `#faf1f1` | `#eef4f6` | top-bar, cards, sheets, toasts |
+| `surface2` | `#212121` | `#ececec` | `#f0e4e3` | `#dfe8eb` | icon-btn, search, hover |
+| `surface3` | `#2d2d2d` | `#dedede` | `#e3d3d2` | `#cddade` | card rings, dividers |
+| `border` | `#3a3a3a` | `#cfcfcf` | `#d2bfbe` | `#b7c7cc` | rings, toggler off, dog outline |
+| `divider` | `#818181` | `#9a9a9a` | `#9c8686` | `#7c8e94` | tertiary text, handle |
+| `fg` | `#fefef1` | `#1c1c1c` | `#1c1212` | `#0b171b` | main text, icons |
+| `strong-muted` | `#d5d5c9` | `#3d3d3d` | `#433535` | `#2e3c40` | location, secondary text, mascot label |
+| `muted-fg` | `#b4b2ab` | `#6b6b6b` | `#736160` | `#56686e` | captions, statuses, disabled text |
+| `accent-blue` | `#27c8f7` | `#1f9cea` | `#1f9cea` | `#1f9cea` | active tab, focus, links, aberration |
+| `accent-green` | `#54fb43` | `#36b366` | `#36b366` | `#36b366` | connected, selected card, success, aberration |
+| `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning, connecting, toasts |
+| `accent-pink` | `#f941a4` | `#c81e6f` | `#cf0360` | `#cf0360` | error, sign-out, aberration |
+| `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` | danger hover, high ping, visor frame on error |
+| `accent-bg-blue` | `#2c3035` | `#d1f3ff` | `#d1f3ff` | `#d1f3ff` | info fill, idle mascot |
+| `accent-bg-green` | `#2e352c` | `#dbf5db` | `#dbf5db` | `#dbf5db` | success and selected-card fill, connected lens |
+| `accent-bg-yellow` | `#32322d` | `#f8f3e8` | `#f8f3e8` | `#f8f3e8` | connecting mascot |
+| `accent-bg-pink` | `#352c34` | `#ffe1e9` | `#ffe1e9` | `#ffe1e9` | error fill, error mascot |
+| `mascot-active` | `#fefef1` | `#f7f7f7` | `#faf1f1` | `#eef4f6` | mascot active — not used in F4 |
+| `mascot-inactive` | `#2d2d2d` | `#cfcfcf` | `#d2bfbe` | `#b7c7cc` | mascot inactive — not used in F4 |
+| `overlay` | `rgba(8,8,8,0.5)` | `rgba(8,8,8,0.35)` | `rgba(8,8,8,0.35)` | `rgba(8,8,8,0.35)` | scrim of sheets, drawers and dialogs: darkens in every theme |
+| `overlay-inv` | `rgba(60,60,60,0.25)` | `rgba(8,8,8,0.35)` | `rgba(8,8,8,0.35)` | `rgba(8,8,8,0.35)` | shadows: bottom navigation, toasts |
+
+Theme-invariant (`:root`):
+
+- `brand-blue` `#27c8f7`, `brand-green` `#54fb43`, `brand-pink` `#f941a4`, `brand-gold` `#ffc43d` —
+  logo, visor frame, mascot loader, toggler.
+- The theme picker's swatches, constants: `main-dark-theme` `#2d2d2d`, `main-light-theme` `#dedede`,
+  `main-rose-theme` `#e3d3d2` (Light Rose), `main-cyan-theme` `#cddade` (Light Cyan). K14's four theme
+  swatches use them.
+
+The connected mascot (F4) takes its dog from three variables declared per `[data-theme]` beside the
+tokens. They derive from tokens and are not tokens themselves:
+
+| variable | dark | light-neutral, light-rose, light-cyan |
+|---|---|---|
+| `--mascot-connected-fill` | `transparent` | `accent-bg-green` |
+| `--mascot-connected-ring` | `transparent` | `accent-green` |
+| `--mascot-connected-art` | `fg` | `accent-bg-green` |
+
+**Overlay.** In the three light themes `overlay` is `rgba(8,8,8,0.35)`, deliberately not Figma's white
+veil (`#ffffff59` and its neighbours): that lightens the page, and a scrim must darken, as in dark.
+The system's value is canonical; Figma is no longer updated. `overlay` darkens in every theme.
+`overlay-inv` is a shadow colour, not a scrim.
+
+## Colour semantics
+
+- **Selected / in use** — green in both products: `accent-bg-green` fill, 1px `accent-green` ring,
+  trailing `check` in `accent-green` (F5, K10–K12 `PICKED`). The theme option in use has an
+  `accent-green` ring. Premium without access: 0.5 and `lock` in `accent-yellow`. In the app's settings
+  the selected is green everywhere, and an outbound choice takes its outbound's colour (Cross-platform,
+  Settings flow note). A selected segment of a choice that is not an outbound (mode, engine, domain
+  strategy) is `accent-bg-green` with its label in `accent-green` (K14).
+- **Active navigation** — `accent-blue` pill, icon and label in `bg` (F5, F17).
+- **Focus** — 2px `accent-blue` outline, offset 2, keyboard only.
+- **Field tones** (F2, F15) — the ring carries the tone: valid `accent-green`, warning `accent-yellow`,
+  error `danger`; the message under the field takes the same colour. A message with no tone (the
+  rename counter, help) is `divider`. Focused ring `accent-blue`, default `strong-muted`, hover `fg`.
+  Only config and code turn green when filled; app-input and rename keep `strong-muted`. Search has no
+  warning and no error.
+- **Messages** (F5, F8) — a warning in the content is `accent-bg-yellow` with its ring and text in
+  `accent-yellow`. A copy is confirmed by the button itself (F1 «copied», `check` in `accent-green`),
+  with no toast. Every other message is an F8 toast of one of three kinds: success `accent-green`,
+  warning `accent-yellow`, error `danger`.
+- **Ping** (F5, K8) — `code-s`, the number in its level colour, `ms` in `muted-fg`: up to 150
+  `accent-green`, up to 500 `accent-yellow`, above and `n/a` `danger`.
+- **Protocol** (K8) — `code-s`, protocol in its colour, one space, transport in `muted-fg`: vless,
+  vmess, trojan, shadowsocks `accent-blue`; awg `accent-yellow`; hysteria2 `accent-green`; wireguard
+  `accent-pink`.
+- **Provider meta** (K10) — the most urgent fact: traffic ended `danger`; expiry under 4 days
+  `danger`, under 7 days `accent-yellow`; traffic at 70–100 % `accent-yellow`; otherwise `muted-fg`.
+- **Outbounds** (K16 `OUTBOUND`) — proxy `accent-green` / `accent-bg-green`, direct `accent-blue` /
+  `accent-bg-blue`, reject `accent-pink` / `accent-bg-pink`. Selected segment: accent fill, text `bg`;
+  unselected: accent-bg tint, text `fg`; a table writes the outcome in the accent.
+- **Brand versus accent.** `brand-*` does not depend on the theme: logo, mascot visor frame, mascot
+  loader, toggler. `accent-*` adapts to the theme: button aberration, visor hairline, focus, statuses.
+  The visor uses both (F4).
+- **Shadow policy.** Only the navigation pill (`0 10px 14px 0 overlay-inv` plus its ring) and toasts
+  (`0 8px 20px overlay-inv`) cast a shadow. Sheet, drawer, dialog, banner and menu have none — the ring
+  is enough. The primary button's aberration and the secondary hover outline are zero-blur shadows, not
+  depth. No blur anywhere — not in scrims, not in containers (blur is CPU-expensive).
+
+## Geometry
+
+Every padding, gap, margin, radius, control height, icon size and fixed width comes only from these
+scales. Identical elements take identical values on all three pages.
+
+**Spacing** (padding, gap, margin, offsets)
+
+| px | token | use |
+|---|---|---|
+| 4 | `--spacing-2xs` | gap in a chip and a chip row, badge |
+| 8 | `--spacing-xs` | icon ↔ text in a button and row, between list rows |
+| 12 | `--spacing-sm` | row padding; card padding — popup and phone; gap in a card and inside a container |
+| 16 | `--spacing-md` | card padding — desktop; sheet and popup padding, screen edges, dialog gap |
+| 24 | `--spacing-lg` | dialog and banner padding, between groups and sections |
+| 32 | `--spacing-xl` | between large blocks |
+| 48 | `--spacing-2xl` | large empty states |
+
+Off-scale values go to the nearest step: 6 → 4 or 8, 10 → 8 or 12, 14 → 12 or 16, 18 and 20 → 16 or
+24, 22 → 24. Choose by context; identical elements always on one step.
+
+**Radius** by element class
+
+| px | class | elements |
+|---|---|---|
+| 4 | xs | badges, chips, checkbox, small tags |
+| 8 | control | buttons, fields, icon-btn, segment and mode items, theme switch |
+| 12 | card | cards, list rows, search (both sizes), menus, panels inside a container |
+| 16 | dialog | dialog card, desktop window frame |
+| 24 | sheet | sheet top corners |
+| full | pill | bottom-nav pill and its active item, toggler track and knob, dots |
+
+The Cross-platform page's `:root` names the scale by class: `--round-xs` 4, `--round-control` 8,
+`--round-card` 12, `--round-dialog` 16, `--round-sheet` 24, `--round-pill` 999px. The UI-kit page
+defines no `--round-*`.
+
+**Control heights**
+
+| px | class | elements |
+|---|---|---|
+| 24 | inline | text buttons in a row, chips |
+| 32 | compact | icon-btn, single-line F2 fields, compact search, small segment |
+| 40 | control | every F1 button including secondary-icon; search field |
+| 48 | header | header rows: win-header, drawer header, top-bar items |
+| 56 | bar | navigation pill, cards with a caption |
+
+**Icons** — 12 meta (inline beside body-s and code-s), 16 default (inside controls and rows), 24 nav
+(rail, bottom navigation, phone top-bar), 32 state (empty, error). Nothing at 8, 14, 18 or 20.
+
+**Widths and lines**
+
+- Fixed widths are multiples of 4: popup 360, phone 390 (device), sheet panel at most 500, desktop
+  dialog 400, drawer 536.
+- Frames: desktop simple 900×730, desktop advanced 1180×730 (mode chosen in Settings, «Standard /
+  Advanced»), mobile 390×844, extension popup 360×600. Desktop rail 76.
+- Stroke: 1px for every ring, frame and divider. Focus: 2px `accent-blue` ring, offset 2. Type sizes
+  are not set from these scales — they are in Typography.
+
+## Typography
+
+Three families: Tektur, Fira Sans, JetBrains Mono. One scale for both products.
+
+| role | font | weight | size / line | tracking, case | use |
+|---|---|---|---|---|---|
+| `display` | Tektur | 600 | 24/32 | — | screen title |
+| `headline` | Tektur | 400 | 20/28 | — | empty-state title, large section title |
+| `title` | Tektur | 400 | 16/24 | — | container title (sheet, drawer, dialog), card and top-bar title; location under the mascot |
+| `label` | Tektur | 500 | 14/20 | — | buttons, row titles, tabs |
+| `label-s` | Tektur | 500 | 12/16 | — | statuses, small segment, compact Tektur chips, active-tab label |
+| `overline` | Tektur | 500 | 12/16 | +8 %, caps | section captions, table headers, chip-group captions |
+| `body` | Fira Sans | 400 | 14/20 | — | default text, text in fields |
+| `body-s` | Fira Sans | 400 | 12/16 | — | captions, meta, hints, help and error under a field |
+| `code` | JetBrains Mono | 400 | 14/20 | +3 % | configs, links, codes, code and config fields |
+| `code-s` | JetBrains Mono | 400 | 12/16 | — | ping, chips, inline values, timers |
+| `micro` | Fira Sans | 500 | 10/12 | — | badges only |
+| `code-l` | JetBrains Mono | 500 | 20/28 | — | exception: only the digits of the code field (F15) — a unique field type; a digit needs its own 16 × 28 cell |
+| logo | `glitch-art` | — | own face | — | the logo only: popup top-bar, window header |
+| mascot | JetBrains Mono | 500 | 24·D/217, line 24 | −2 %, caps | the visor label; D is the dog's width: 18.6 at 168, 24 at 217, 16.8 at 151.9 (F4) |
+
+Rules:
+
+- **Old sizes map to roles.** 24 → display. 22 and 20 → headline. 18 → title, or headline if it is a
+  real heading. Tektur: 16 and 15 → title; 14 → label, 14 in caps → overline; 12 → label-s; 11 and
+  10.5 in caps → overline. Fira Sans: 13 and 14 → body; 12 → body-s; 11 and 10 → body-s, in badges →
+  micro. JetBrains Mono: 14 → code; 12, 11 and 10 → code-s.
+- **Line heights only from the table.** The one exception in the scale is code-l, the F15 digits. An
+  own face outside the scale belongs only to the logo and the mascot label.
+- **One style per field** — placeholder and value in one style: a field never has two sizes.
+  app-input, search, rename — body 14/20, Fira Sans; search is no longer in Tektur 12. code and config
+  — code 14/20, JetBrains Mono, placeholder included: «Paste config or subscription link» is
+  monospace. The message under a field is body-s, one line in the reserved 16 line; no status is
+  written inside the field. A multiline config grows by 20px lines. Details in F2.
+- **Weights.** 400 — all default text: headline, title, body, code. 500 — interactive and status:
+  label, label-s, overline, micro; and code-l in the code field. 600 — only display, the screen title.
+- **Caps** only in overline and the mascot label; emphasis by colour, not weight.
+- **Minimum** 12px; 10 only for micro in badges. Text contrast 4.5:1 (WCAG 2.2); click target from
+  24×24 — ours are 32 and 40.
+- **Wrapping.** Sheet, drawer and dialog titles wrap to at most 2 lines and are never truncated (budgets
+  in F6, F12, F13). Server, country, device and model names — one line, ellipsis (F7). The location
+  under the mascot — up to 2 lines. Message and sheet texts wrap freely. Numbers and codes are
+  monospace and do not wrap.
+- **Separators** (S2 «Разделители»). No separator glyphs in product UI: no «•», «·», «|» or « — »
+  between data. Different data take different slots: ping in its own column or slot, traffic as a bar
+  and its value, status as a colour or one phrase. Parts of one value differ by colour or weight, with
+  a plain space or gap: «vless xhttp». A phrase is written in words: «Search servers by name, protocol
+  or country», «Least ping across all providers».
+
+## Icons
+
+- **GlitchIcons**, the app's own font built from the icon vectors, 94 glyphs. The pages load their
+  copy, `design/assets/fonts/glitch-icons/GlitchIcons.otf`; the app ships
+  `assets/fonts/glitch_icons/GlitchIcons.otf`, built from `assets/icons_src/` (`icons-sync`). Every
+  icon on a page is `<glitch-icon name size>` from `design/glitch-icons.js`; in the app jsx,
+  `Icon({ name, size, color })` from `design/cross-platform/base.jsx`. The name is the vector file's
+  name in snake_case.
+- **Sizing.** `size` is the length of the artwork's longest side, as the design measures it: a 16 icon
+  is exactly 16 on its longest side. The font fits that side into part of its em box, so the glyph is
+  set at `size × 240/169` — the app's `GlitchMetrics.iconEmScale`. The element's box is size × size,
+  glyph centred. Icons are therefore larger than they were with Material Symbols — intended. Sizes
+  only 12 / 16 / 24 / 32.
+- **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
+  element gets `data-missing`: the gap shows on the page without breaking it. A new icon means a new
+  vector and a font rebuild.
+- **The set** is `GLYPHS` in `design/glitch-icons.js` (also the page's `iconSet`); check a name there
+  before using it.
+- **Missing from the set** — S2 «Нет в наборе — нарисовать вектор · 24»: names the UI-kit, Extension
+  New and Cross-platform still use that have no vector, so Material Symbols draws them
+  (`data-missing`; the glyph in the S2 chip is the fallback):
+  arrow_forward, block, bolt, celebration, check_circle, description, drag_indicator, error, extension,
+  flag, lan, palette, playlist_add_check, playlist_remove, queue_play_next, reviews, shield_lock,
+  smartphone, star, support_agent, timer_off, warning, wifi_off, workspace_premium.
+
+## Components F1–F18
+
+Every component shows all types and states (calm, hover, pressed, loading, disabled) plus focus for the
+keyboard. Replicas live in `design/cross-platform/system.jsx` (named after each subsection).
+
+### F1 — Buttons (6 types × 6 states, «copied», compact size)
+
+Replicas: `BtnPrimary`, `BtnSecondary`, `BtnDanger` (each `{ label, icon, state, block, size }`, size
+`regular` or `compact`), `BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied })`,
+`BtnLink({ label, icon, external, state })`, `Loader`.
+
+The card's columns: calm, hover, pressed, focus, loading, disabled, «скопировано» (copied); the copied
+cell is drawn only for icon-btn and secondary-icon.
+
+| type | size | calm | hover | pressed |
+|---|---|---|---|---|
+| primary | 40 × content | `bg`, aberration 3 | `surface2`, aberration 5 | `bg`, aberration 1 |
+| secondary | 40 × content | transparent, 1px `border` ring | `surface`, 4-colour 1px outline | `surface2`, text `muted-fg` |
+| secondary-icon | 40 × 40 | as secondary, icon only | as secondary | as secondary |
+| danger | 40 × content | `surface`, 1px `accent-pink` outer ring, text `accent-pink` | `danger` fill and ring, text `fg` | `danger` fill, inset 2px `danger`, text `strong-muted` |
+| icon-btn | 32 × 32 | `surface2`, `border` ring | `surface3` | `border`, `muted-fg` ring |
+| link | 24 tall | body-s underlined (offset 3), `accent-blue`; external: `arrow_outward` 12, gap 4 | `fg` | `muted-fg` |
+| link · icon | 24 tall | as link, a 16 icon before the text, gap 4, no arrow | `fg` | `muted-fg` |
+| primary, secondary, danger · compact | 32 × content | as the type, padding 0 12, text label-s | as the type | as the type |
+
+- Aberration N: `N N 0 0 accent-green, 0 −N 0 0 accent-blue, −N 0 0 0 accent-pink`, zero blur.
+  Secondary hover outline: `1px 0 accent-pink, −1px 0 accent-green, 0 1px accent-blue, 0 −1px
+  accent-yellow`.
+- **When:** primary — the one main action on a screen: connect, activate the trial, accept the terms;
+  aberration shadow 3px in accent-green / accent-blue / accent-pink. secondary — the lesser ones: «I
+  saved the code», «Copy all», «Cancel». secondary-icon 40×40 — an icon button next to a button of the
+  same height (QR next to Paste in the app). In the app's sheets (F6) and drawers (F12) the action is a
+  full-width secondary (Add, Done); there is no «large» variant. danger — the irreversible: sign out,
+  remove a device; only inside a confirmation dialog (F13). icon-btn 32×32 — copy, show code, menu,
+  close.
+- **link** — height 24, two forms. External — `arrow_outward` 12, opens the browser (pricing). An
+  action inside the app (for example «Browse…») — no arrow. The replica's `external` picks the form.
+- **link · icon** — a 16 icon before the text, gap 4, no arrow; the icon takes the text's colour and
+  changes with the state («Начать пробный период» with `telegram` on Extension New). The replica's
+  `icon` draws it.
+- **compact** — the same primary, secondary and danger at height 32 with label-s text; for the CTAs in
+  toasts and the inbox (F8).
+- **focus** (Tab): 2px `accent-blue` ring, offset 2. The mouse shows no ring.
+- **loading:** the loader replaces the text, the width does not change, clicks are blocked. Loader:
+  bars 4 wide, gap 4, in a 14 box — `accent-yellow` 5, `accent-pink` 14, `accent-blue` 10,
+  `accent-green` 7. Square icon-btn and secondary-icon use 3 bars (pink / blue / green): four run into
+  the edges. A loading link shows «—». Primary loading keeps aberration 1.
+- **disabled:** opacity 0.4, text `muted-fg`, cursor not-allowed, no hover.
+- **copied** («скопировано») — icon-btn and secondary-icon with `copy`: after a copy the icon turns
+  into `check` in `accent-green` for 1s, then returns. No toast.
+- Height 40, radius 8, padding 0 16, icon 16, gap 8. compact — height 32, padding 0 12, text label-s
+  (Tektur 500 12/16); radius, icon and gap the same. Text in label (Tektur 500 14/20); link in body-s,
+  underlined. No caps, no trailing period.
+- A full-width popup button: the popup width minus 16 + 4 px (room for the 3px shadow).
+- State transitions 200ms ease.
+
+### F2 — Fields (5 types × 7 states, search compact, config on one line)
+
+Replica: `Field({ type, state, size, value, message, placeholder, messageLine, singleLine })` with
+types `config`, `search`, `rename`, `app-input`; `size` `regular` or `compact` (search only).
+
+The card's rows: app-input, search, search · compact, rename, code, config, config · one line.
+
+- **Types:** app-input — a site URL for the lists; Enter or «+» adds. search — filters servers as you
+  type; «×» clears. search · compact — height 32, in a toolbar where every control of the row has one
+  height; the radius stays 12. rename — device name: ✓ saves, × or Esc cancels, blur saves. code — the
+  2FA recovery code: one field, not cells. config — paste a config or subscription link (app,
+  add-config-stepper): multiline, grows by 20px lines; a value that was read gets the `accent-green`
+  ring; an http link warns «insecure http link» and Add stays available; an unreadable link errors
+  «This link could not be read». config · one line — where the field stands in a row of one height
+  (a geo file's URL): height 32, the value does not wrap, what does not fit is cut with an ellipsis.
+  Codes of 16 and 6 digits are F15, not F2.
+- **States:** default — 1px `strong-muted` ring, placeholder `muted-fg`. hover — ring `fg`. focused —
+  1px `accent-blue` ring plus the 2px `accent-blue` focus ring, offset 2. filled (valid) — config and
+  code once the value is verified: `accent-green` ring, no text under the field; for app-input and
+  rename, filled keeps the `strong-muted` ring. warning — `accent-yellow` ring and message: the http
+  link in config, the character limit in rename, a site already in the other list in app-input
+  («Already in another list»); a warning, not a block — the action stays available. error — `danger`
+  ring and message; it disappears on typing. disabled — 0.4, no input.
+- **Search has no warning and no error** (the card leaves both cells empty; finding nothing is the
+  list's empty state). code has no warning.
+- **No status inside the field:** no badge, label or status icon. The ring carries the tone, the words
+  go on the line under the field.
+- **Message line** — always reserved: gap 4 and one body-s 12/16 line (Fira Sans 400); empty when
+  there is nothing to say, so a message appearing moves nothing below. For app-input, rename, code,
+  config and the F15 code field; search has none. One line, never wraps. Budget by Fira Sans 12 —
+  Cyrillic 6.087 px a character (Latin 5.269), down to a multiple of 4: popup sheet (328) — 52
+  characters, phone sheet (358) — 56, drawer body (504) — 80. Localized messages are written to it.
+- Height 32 (search 40, search compact 32), radius 8 (search 12 at both sizes), icons 16, field fill
+  `bg` (search `surface2` with a
+  leading `search` 16 and a `border` ring: hover `muted-fg`, focused `accent-blue`). config — padding
+  6 12: one line 32, each further line +20 — 52, 72 and on. rename — padding 0 4 0 12; × (`muted-fg`)
+  and ✓ (`accent-green` on `accent-bg-green`) are 24 buttons with a 12 icon, gap 4. Search clear × — a
+  12 icon in a 24 zone. Caret 1 × 16 `accent-blue`, blinking 1s.
+- Show an error after blur or submit, not on every keystroke. Character limit — a counter bottom-right
+  from 80 % of the limit; at the limit — warning: ring and counter `accent-yellow`, input refused.
+- Replica: `singleLine` draws config · one line (K17); `size` compact draws search · compact.
+  Replica only: `messageLine` false drops the line where the field replaces a row's text in place.
+
+### F3 — Toggler and checkbox
+
+Replicas: `Toggle({ on, state })`, `Checkbox({ on, state })`. States calm, hover, focus, disabled.
+
+- Toggler 48×24, radius full, 1px `muted-fg` ring (`fg` on hover) on track and knob. Off — `border`
+  track (`surface3` on hover), `bg` knob at the left. On — three horizontal stripes `brand-blue` /
+  `brand-green` / `brand-pink` (cuts at 33.4 % and 66.7 %), knob at the right.
+- Checkbox 16, radius 4, no fill: off — 1px `fg` ring; on — ring and `check` 12 in `accent-green`.
+- Focus: 2px `accent-blue` outline, offset 2. Disabled 0.4. Press and switch motion — F16.
+- A click anywhere on the setting row toggles it, not only on the toggler.
+- Extension: the allow list and the block list are mutually exclusive — enabling one disables the
+  other; 2FA on opens the setup tab, off opens a sheet with the code field (F15).
+
+### F4 — connect-btn (the mascot)
+
+Replica: `ConnectBtn({ state: disconnected | connecting | connected | error, width, dimmed })`; the
+card's states are idle, connecting, connected, error, offline.
+
+| state | dog | visor frame | hairline | lens | label |
+|---|---|---|---|---|---|
+| idle | `accent-bg-blue` | `brand-blue` | `accent-blue` | `accent-bg-blue` | CONNECT |
+| connecting / disconnecting | `accent-bg-yellow` | `brand-gold` | `accent-yellow` | `accent-bg-yellow` | loader, clicks blocked |
+| connected, light themes | `accent-bg-green`, 1px `accent-green` outline, live glitch-art layer in `accent-bg-green` | `brand-green` | `accent-green` | `accent-bg-green` | DISCONNECT |
+| connected, dark | only the live glitch-art layer in `fg`, no outline | `brand-green` | `accent-green` | `accent-bg-green` | DISCONNECT |
+| error / offline | `accent-bg-pink` | `danger` | `accent-pink` | `accent-bg-pink` | RETRY |
+
+- **Assets** (in `design/assets/images/`). `dog.svg` 168px as a mask filled with the state token, 1px `border` outline; connected —
+  a live layer: the same `dog.svg` 168px with the glitch animation on canvas (`<glitch-art
+  art="dog">`, GlitchAnimator preset mascot); in the light themes a dog mask in `accent-bg-green` with
+  a 1px `accent-green` outline sits under it, in dark there is no mask and no outline. The 168×84
+  button sits over the mascot, 35 % of the content width from the top (64px). Frame — mask
+  `vr_headset_outline.svg` with a 1px hairline outside; lens — mask `vr_headset_inner.svg` (90 % of
+  the height). The dog's outline and the hairline are drop-shadows on a wrapper: on the masked element
+  itself `filter` is cut off.
+- **The theme sets the connected dog's colour:** `--mascot-connected-fill` / `-ring` / `-art` are
+  declared per `[data-theme]` beside the tokens (Colour tokens), so one frame is right in all four
+  themes. They derive from tokens; they are not new tokens.
+- **Scale.** The app scales the same mascot by the dog's width D: 217 on simple and mobile, 151.9 on
+  advanced (the extension popup: 168). Label size = 24 × D / 217: 18.6 at 168, 24 at 217, 16.8 at
+  151.9. The visor is scaled 1.2, so its CSS says 15.5 on a 24 line on every page.
+- **Label** — own face (S2): JetBrains Mono 500, caps, tracking −2 %, `strong-muted` in every state and
+  theme; its place in the visor is fixed. Extension: ПОДКЛЮЧИТЬ / ОТКЛЮЧИТЬ; app: CONNECT / DISCONNECT
+  / RETRY.
+- **Loader** in the visor: four bars 4×12, gap 8, `brand-gold` / `brand-pink` / `brand-blue` /
+  `brand-green`, 0.5s. **hover** — the frame cycles `brand-blue` → gold → pink → green over 3s; the
+  text gets a glitch shadow 0.3s.
+- Replica only: padding 24 at D 217, 16 below; `dimmed` (no-servers home) is 60 %.
+
+### F5 — Cards, navigation, messages
+
+Replicas: `SelectServerBtn`, `BottomNav`, `Ping`.
+
+- **Cards:** radius 12, fill `surface`, 1px `surface3`/`border` ring, min-height 40 (56 with a
+  caption), padding 8 4 8 12, gap 12, flag 24×16 (radius 4). Title label (Tektur 500 14/20) or body
+  for names; caption body-s `muted-fg`; leading icon 16 in a 24 slot; trailing icon in a 32 slot.
+  Selected — `accent-bg-green` + `accent-green` ring + `check`. Premium without access — 0.5 + `lock`.
+  hover — `surface2`, pressed — `surface3`.
+- **select-server-btn** (app) — 56, padding 8 12, gap 12: flag 24×16, the server in title 16/24
+  Tektur, under it only the provider in body-s `muted-fg`; if Auto chose the server, `vpn_lock` 12
+  `muted-fg` before the provider, gap 4. Ping in its own slot right of the text, before «Change» or the
+  chevron: code-s in the K8 colour (up to 150 green, up to 500 yellow, above and n/a danger), «ms»
+  muted, as in list rows. desktop — F1 secondary «Change» 40 at the right; mobile — chevron
+  (`arrow_forward_ios`) 12 in 32. Otherwise identical.
+- **Navigation:** a floating pill at the bottom, 16 from the edge: fill `bg`, 1px `border` ring,
+  shadow `0 10px 14px overlay-inv`; 56 tall, padding 8, gap 12; items 40 tall, min-width 40, padding
+  0 12, icon 24, gap 8. The active tab is an `accent-blue` pill with icon and label (label-s) in `bg`;
+  the rest show only the icon in `fg`. Tab-switch motion — F17. The app's tabs: Home (`home`), Info
+  (`mobiledata_arrows`), Settings (`settings`).
+- **Extension top-bar:** 48, `surface`, padding 0 16, logo left, status dot 24 (8 dot) right.
+- **Messages:** a warning in the content — `accent-bg-yellow` + ring and text `accent-yellow`, padding
+  12, icon 16 (sheet D5); the specimen draws it at radius 12, gap 8, body-s. A copy is confirmed by the
+  button itself: the F1 «copied» state, no toast. Every other message is an F8 toast of three kinds:
+  success `accent-green`, warning `accent-yellow`, error `danger`.
+
+### F6 — Sheet
+
+Replica: `Sheet({ title, icon, iconColor, back, close, maxHeight, footer })`. Anatomy, constraints and
+platforms in Containers.
+
+### F7 — Long names (device and server)
+
+- Device: name at most 13 characters (a backend limit), a counter while editing; model and platform —
+  one line with ellipsis, the full text in `title` on hover; the «Основное» / «Текущее» tags never
+  shrink, the ⋮ menu is always visible.
+- Server: country and server name — one line with ellipsis; ping and arrow never shrink (flex-shrink
+  0). The location under the mascot — at most 2 lines, then ellipsis. Search matches the full name, not
+  the visible part.
+
+### F8 — Notifications: components
+
+Replica: `Toast({ title, action, tone: success | warning | error, progress, width })` — the app toast,
+328 wide by default; `TOAST_TONE` holds those three kinds and no other.
+
+- **Push toast** (extension): `surface`, 1px `accent-yellow` ring, 8px `accent-yellow` left edge,
+  radius 8, padding 12, gap 8, shadow `0 8px 20px overlay-inv`. Title label 14/20, body body-s
+  `strong-muted`, cta an F1 secondary compact (32, label-s); × 16 `fg`. A 2px `divider` timer bar at
+  the bottom shrinks over 5s. body and cta are nullable — their blocks are not rendered.
+- **App toast:** the same toast in the app, three kinds by the colour of the ring and the 8 left
+  edge, and no others: success `accent-green`, needs attention (warning) `accent-yellow`, error
+  `danger`. Without an action it hides after 3s, with an action after 5s; the timer bar runs over that
+  time. A copy shows no toast — F1 «copied». The action is an F1 secondary compact.
+- **App toast specimens:** success — «Rule removed» with Undo, «Profile imported»; warning — «Applies
+  on next connection» with Reconnect, «Subscription not updated»; error — «Could not connect» with
+  Retry, «Network error».
+- **Inbox card:** radius 12, padding 12, a `surface3` line above the footer (time code-s `muted-fg`,
+  cta right, an F1 secondary compact). Unread — `surface2` + `border`, an 8 dot in a 12 ring
+  (`accent-pink` 50 %), pulsing. Read — `surface` + `surface3`; the 16 dot slot stays, so the row does
+  not jump.
+- **Bell:** `notifications` 24 in a round 32 button before the status dot; hover `surface2`, focus 2px
+  `accent-blue`; unread — an 8 `accent-pink` dot ringed in the top-bar colour, and a sway. **Badge** on
+  the toolbar icon = unread_count while the popup is closed, `accent-pink`, above 9 → «9+». **System
+  notification** — rendered by the OS.
+- **Banner:** modal 312, radius 16, no shadow, × icon-btn 32 in the corner, `image_url` 16:9 on top;
+  without cta it closes by ×, Esc or the scrim; the title never runs under ×.
+- API: inbox → bell + panel; push → toast, or a system notification when the popup is closed; banner →
+  modal on popup open; telegram and in-app overlay are not shown.
+
+### F9 — Notifications: position and stack (extension)
+
+- **Toast** — 16 under the 48 top-bar (top 64), margins 16, width 328; above content, sheet and panel
+  (z 25), below the banner (toasts queue while it is open). At most 2 visible (`PUSH_VISIBLE_MOBILE`);
+  the new one on top, the rest queue and come out as others close.
+- **Stack:** collapsed — the front toast whole, the back one peeking 8px below at scale .95, content
+  hidden. Hover expands it into a column, gap 12, all timers paused; the pointer leaves — it collapses
+  and the timers run on.
+- **Panel** covers the whole popup including navigation — 360 has no room for two levels. **Banner** —
+  centred like a dialog (F13): flat `overlay` scrim, 312 card, no shadow.
+
+### F10 — Notifications: interactions (extension)
+
+- Toast: auto-hide after 5s, paused on hover. × dismisses on the server, everywhere. Auto-hide and a
+  drag up over 45px are not dismiss: the item stays unread in the panel. cta opens a new tab and the
+  popup closes (`glitchvpn://`, `tg://`, `mailto:` also through a new tab, with no empty tab left). A
+  click on the toast body does nothing.
+- Panel: dots pulse twice on open; read on the server after 10s but shown unread until the panel
+  closes; done_all reads all; × on a card removes it at once and restores it on error. Loading — 3
+  skeletons; error — `accent-pink` text at the left edge and retry as an F1 secondary-icon 40 (`reset`);
+  empty — one line of text. Time relative up to 7 days, then a date. The API has no pagination: when
+  the total is larger, the bottom reads «N more notifications not shown».
+- One banner at a time; a dismissed id stays hidden until the browser restarts. Popup open: `/poll` at
+  once and every 45s, `/list` and `/banners` on open. Popup closed: the service worker every 5 min;
+  a click on the system notification or its button opens `cta_url` in a new tab.
+
+### F11 — Notifications: motion → Motion
+
+### F12 — Drawer
+
+Replica: `RightDrawer({ title, back, footer })`, placed in `DRAWER_BOX` (`design/cross-platform/kit-shell.jsx`). Anatomy,
+constraints and platforms in Containers.
+
+### F13 — Dialog
+
+Replica: `Dialog({ icon, title, body, scope, cancel, verb, desktop })` — destructive only: the icon is
+always `accent-pink` on `accent-bg-pink` and the verb is always the danger button; there is no tone.
+Anatomy and constraints in Containers.
+
+### F14 — Containers: motion → Motion
+
+### F15 — Code field (sign-in and 2FA)
+
+- **Type:** its own field type, not F2: one cell per digit. Sign-in code 16 digits (Extension New A3),
+  2FA code 6 digits (A4, D5) — the same field, shorter. The recovery code is one F2 code field.
+- **Anatomy:** cell 16 × 28, a box only; digit in code-l centred; underline 12 × 2 at the cell's
+  bottom, radius full. Gap 0 inside a group, 12 between groups. 16 digits: 4 × 4 → 16 × 16 + 3 × 12 =
+  292 (of the popup card's 304). 6 digits: 2 × 3 → 6 × 16 + 12 = 108. Caret 2 × 20 `accent-blue`,
+  blinking 1s.
+- **States:** empty — placeholder «0» and underline in `border`. focus — current underline
+  `accent-blue`, caret. partial — entered digits `fg` over `strong-muted` underlines, then the focused
+  cell, then empty ones. filled — all `fg`. error — all underlines `danger`, body-s `danger` «Неверный
+  код» under the field. disabled — 0.4.
+- **Input:** digits only; typing advances, Backspace in an empty cell steps back; paste fills every
+  cell, dropping spaces and hyphens. 6 digits submit on the last digit; 16 by the screen's button.
+- **Error** after submit, gone on the next input. The line under the field is reserved in every state —
+  gap 4 and one body-s 16 line, as in F2, empty outside an error; one line, no wrap.
+- **Container:** on a screen (A3, A4) — a `surface` card, radius 12, 1px `border` ring, padding 12,
+  gap 12 (S2: a card in the popup), a body `muted-fg` hint above the field. In the popup the card has
+  304 inside — 16 digits take 292, the field centred. In a sheet (D5) no card: hint, then the field
+  centred, the sheet's gap 12. The recovery-code link under the card or the field, centred: an F1 link (body-s
+  `accent-blue`, underlined), no arrow — an action inside the app.
+
+### F16 — Toggler: motion → Motion
+
+### F17 — Bottom navigation: motion → Motion
+
+### F18 — Menu ⋮
+
+Replicas: `Menu({ items, anchor: { up, end }, open })`, `MenuPanel`, `MenuItem({ icon, label, danger,
+checked, state })`.
+
+- **when:** actions on the row the ⋮ belongs to: a provider, my own configs and their servers, Auto, an
+  extension device.
+- **anchor:** `more_vert` 16 in a 32 box; `muted-fg` while the menu is open.
+- **place:** under the anchor, 4 from it, left edge on the anchor. No room below — upward, 4 above the
+  anchor. Would cross the container's right edge — right edge on the anchor.
+- **panel:** `surface2`, 1px `border` ring, radius 12, padding 4. No shadow: only the nav pill and
+  toasts cast one. Width hugs the content, 160 to 280.
+- **item:** 48, padding 0 12, radius 8; icon 16, gap 12, label 14/20. hover `surface3`, pressed
+  `border`, focus the F1 ring (2px `accent-blue`, offset 2).
+- **destructive:** always last; icon and label `danger`. It opens dialog F13: nothing is deleted from
+  the menu itself.
+- **choice:** the balancer strategy — the current one has a trailing `check` 16 `accent-green`. Only
+  strategies the selected engine supports are listed.
+- **close:** choosing an item, a click outside, Esc. **keys:** arrows move focus, Enter chooses.
+- **motion:** appear — opacity and scale .96 → 1 from the anchor's corner, 150ms ease-out; hide —
+  opacity, 100ms ease-in.
+- **Kinds:** provider — Account, Support, Delete (K10, K12; Account and Support only when the
+  subscription gave a link); my own configs — Rename, Share (K10–K12); Auto — Default, Least ping,
+  Random, Round robin (K10, K12); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
+  sits under a field (suggestions) or a chip (its menu).
+
+## Containers
+
+Sheet (F6), drawer (F12) and dialog (F13) are one system. Scrims are a flat `overlay`, no blur, dimming
+in every theme. Motion in F14.
+
+**Which container**
+
+| content | popup 360×600 | mobile 390×844 | desktop simple 900×730 | desktop advanced 1180×730 |
+|---|---|---|---|---|
+| reading, form, steps | sheet | sheet | drawer | drawer |
+| choice and menu | sheet | sheet | by content: dropdown or drawer | by content: dropdown or drawer |
+| destructive action | dialog | dialog | dialog, top-bar outside the scrim | dialog, top-bar outside the scrim |
+| promo on open | banner (an F13 kind, G9) | — | — | — |
+
+**Title budget** (all three). The title wraps to at most 2 lines and is never truncated. Budget = title
+width ÷ the average character width of Tektur 400 16, down to a multiple of 4. The average is measured
+on five Russian and five English titles with spaces: 9.26 px for Cyrillic against 8.10 for Latin, so
+the count uses Cyrillic. Localized titles are chosen to fit — rephrase the string, never shrink the
+type.
+
+| container | title width | per line | 2 lines |
+|---|---|---|---|
+| sheet, popup 360, icon and × | 248 = 360 − 2 × 16 − icon 40 − × 40 | 24 | 48 |
+| sheet, phone 390, icon, no × | 318 = 390 − 2 × 16 − icon 40 | 32 | 64 |
+| drawer 536, × | 464 = 536 − 2 × 16 − × 40 | 48 | 96 |
+| drawer 536, ← and × | 424 | 44 | 88 |
+| dialog, popup 328 | 280 = 328 − 2 × 24 | 28 | 56 |
+| dialog, phone 358 | 310 = 358 − 2 × 24 | 32 | 64 |
+| dialog, desktop 400 | 352 = 400 − 2 × 24 | 36 | 72 |
+
+**Exit after useful work.** Closing a sheet or drawer by any means (×, Esc, scrim, swipe) after useful
+unfinished work — a link pasted and verified, servers fetched, «Add» not pressed — opens the F13 dialog
+«Close without adding?». Without such work it closes at once.
+
+### Sheet (F6)
+
+- **when:** everything except the destructive: reading, form, choice, steps. Destructive → dialog
+  (F13).
+- **scrim** `overlay`, flat, no blur; the bottom navigation goes under it.
+- **panel** `surface`, top radius 24, ring 1 `border` + inset 1 `divider` at the top, no shadow,
+  padding 8 16 16, gap 12. Width the full column (360 popup, 390 phone), never wider than 500. Height
+  by content, at most 80 %: popup 480 of 600, phone 675 of 844.
+- **handle** 48×4, radius full, `divider` at 80 %, 8 from the top, centred.
+- **header** min-height 32: an icon 16 in a 32 box, coloured by meaning; the title in title 16/24 `fg`
+  (≤ 2 lines); **close** — F1 icon-btn 32 `close`.
+- **body** by content; beyond the max it scrolls inside under a 36 fade into `surface`; the header
+  stays. **footer** — the actions, last in the content, pinned at the bottom while scrolling, the
+  panel's inner width; a stepper keeps its actions inside the body.
+- **close:** scrim tap, Esc, swipe down by the handle past 30 % of the height. × by platform: in a
+  browser and on desktop always (so the extension popup keeps it); on a phone never — swipe, back or
+  scrim. Mobile UI running on a desktop also gets ×.
+- **stacking:** one sheet at a time; a new one replaces the current. A stepper changes content inside
+  the same sheet; the height animates. A step deeper (provider → its servers, K11) also replaces the
+  content: ← (F1 icon-btn `arrow_back`, as in F12) stands before the title in the icon's place and
+  returns the previous content. A dialog may open over a sheet; the sheet stays under its scrim.
+- **focus** on the first field, else on the main button. Tab never leaves the sheet.
+- **Kinds:** info / promo (Extension New C1–C4); choice (D6 theme); form (D5 disabling 2FA); stepper,
+  phone, no × (Cross-platform AM1–AM6); review (C5 stars and stores).
+
+### Drawer (F12)
+
+- **when:** everything a sheet does on the phone: reading, form, choice, steps. Destructive → dialog.
+- **window chrome** — top-bar 48, rail 76 and the bottom-status-bar stay outside the scrim; the drawer
+  sits 8 from the top-bar and from the status bar.
+- **panel** 536, fixed (never grows with the window), `surface`, 1 `border` on the left (an inset
+  ring that takes no width), no radius or shadow, padding 12 16 (body 504).
+- **header** from 48: title 16/24 at the left, ≤ 2 lines (two 24 lines); close F1 icon-btn 32 at the
+  right; ← `arrow_back` in replaced content.
+- **body** fills the rest and scrolls inside; header and footer stay; thin scrollbar, visible on hover
+  and while scrolling. **footer** only for actions other than closing; in a stepper — a full-width
+  secondary at the body's bottom.
+- **scrim** `overlay`, flat: 288 = 900 − 76 − 536 in the simple window, the home visible under it. It
+  covers the whole body right of the rail: the drawer's own scrim takes the side, and the box's 8
+  borders in `overlay` take the strips above and below the panel (`DRAWER_BOX`: left 76, top 0, right
+  0, bottom 0, border-top and border-bottom 8 `overlay`).
+- **advanced:** the same drawer, no separate kind: it slides over the body right of the rail; box
+  left 76, right 0, top 8, bottom 8 from the body; the scrim lies over the servers table and a click on
+  it closes. After Done the drawer closes and the advanced home returns.
+- **close:** ×, Esc, scrim click. **back:** in replaced content ← returns to the previous; no «Cancel»
+  button.
+- **stacking:** a drawer never opens another drawer. A dialog may open over it; the drawer stays under
+  the dialog's scrim.
+- **Kinds:** form / stepper (Cross-platform AS1–AS5); info / reading (AS6 Subscription Added); replaced
+  content with ← (shown on the card only); the same drawer in advanced (AP1–AP6, scrim over the table).
+
+### Dialog (F13)
+
+- **when:** only the destructive — an irreversible action or the loss of done work. Everything else is
+  a sheet or drawer. **scrim** `overlay`, flat; a tap on it does nothing.
+- **card** centred, radius 16, `surface`, 1 `border` ring, no shadow, padding 24, gap 16. Width: popup
+  328 = 360 − 2 × 16 (centred in the popup), phone 358 = 390 − 2 × 16 (centred on screen), desktop 400
+  at any window width (centred in the area under the top-bar). Height by content, no inner scroll — if
+  it does not fit, it is not a dialog.
+- **icon** box 40, radius 8, glyph 24; destructive `accent-pink` on `accent-bg-pink`.
+- **title** title 16/24, a question with a verb («Удалить устройство?», «Close without adding?»), ≤ 2
+  lines. **body** body 14/20 `muted-fg`: names the consequence — never «Are you sure?».
+- **scope** (optional): the name in `fg`, one line; the detail (model) under it in `muted-fg`, ≤ 2
+  lines; icon 16; `bg`, `border` ring, radius 12, padding 12.
+- **actions:** two F1 buttons of equal width, gap 12: «Cancel» at the left, the verb at the right
+  (danger) — on every OS. No third button, no ×.
+- **dismiss:** «Cancel», Esc, system back. **focus** on «Cancel»: Enter presses Cancel; Tab and arrows
+  are trapped. **after:** focus returns to the element that opened the dialog.
+- **desktop:** the window's top-bar stays outside the scrim — add and notifications disabled at 0.4,
+  window buttons live; rail, body, status bar and an open drawer are under the scrim.
+- **stacking:** never a dialog over a dialog; over a sheet or drawer is fine.
+- **Exit dialog copy (EN):** title «Close without adding?»; body «The subscription is checked and its
+  servers are ready to add. If you close now, they won’t be added.»; actions Cancel and Close (danger).
+- **Kinds:** destructive (Extension New E2 sign-out); destructive + scope (E3b remove device); exit
+  after useful work (Cross-platform AS7 drawer, AM7 sheet); banner — the promo exception (G9: ×
+  icon-btn 32 in the corner, Esc and scrim click close it, image on top, no shadow).
+
+## Motion
+
+Demo loops on the cards repeat so the motion is visible; in the product each movement is one pass per
+event (the pulse runs twice, a toast once). Shared curve: `cubic-bezier(.32,.72,0,1)`. Shared spring:
+ζ 0.6, ω 16 — p(t) = 1 − e^(−ζωt)·(cos ω_d·t + ζ/√(1−ζ²)·sin ω_d·t), ω_d = ω·√(1−ζ²) = 12.8; in
+Flutter `SpringDescription(mass: 1, stiffness: 256, damping: 19.2)`.
+
+**Component motion:** F1 state transitions 200ms ease. Loader bars `scaleY 1 → 0.25 → 1`, 0.9s
+ease-in-out, delays 0 / 0.15 / 0.3 / 0.45s; the visor loader 0.5s. F4 hover: frame colour cycle 3s,
+label glitch shadow 0.3s. Field caret and F15 caret blink 1s. F1 «copied»: `check` for 1s, then the icon returns. F18 menu: in 150ms ease-out (opacity,
+scale .96 → 1 from the anchor's corner), out 100ms ease-in (opacity).
+
+### F11 — Notifications
+
+| element | change | time | curve | trigger |
+|---|---|---|---|---|
+| toast in | translateY −100% → 0, opacity 0 → 1 | 200ms | ease | new push (TOAST_MOTION_MS = 200) |
+| toast timer | bar scaleX 1 → 0 | 5000ms | linear, paused on hover | shown |
+| toast out | translateY → −100%, opacity → 0, the stack shifts | 200ms | ease | timer, ×, drag |
+| stack | back toast translateY 12 → 0, scale .95 → 1 | 200ms | ease | hover on the stack |
+| bell | rotate 14° → −12° … → 0, pivot at the top | 2.4s, looping | ease-in-out | unread_count > 0 |
+| dot | ring scale 1 → 1.6, opacity .5 → .15 | 0.9s × 2 | ease-in-out | panel opened |
+| panel | translateX 100% → 0 and back | 200ms | `cubic-bezier(.32,.72,0,1)` | bell / ×, Esc (PANEL_MOTION_MS = 200) |
+| card × | opacity → 0, height → 0, neighbours close up | 200ms | ease-out | × |
+| banner | scrim opacity 0 → 1, card scale .96 → 1 + opacity | 200ms | ease-out | popup opened (BANNER_MOTION_MS = 200) |
+| skeleton | opacity 1 → .5 | 2s, looping | `cubic-bezier(.4,0,.6,1)` | loading |
+| reduced motion | bell and pulse off, shifts become opacity 150ms | — | — | prefers-reduced-motion |
+
+### F14 — Containers
+
+| element | change | time | curve | trigger |
+|---|---|---|---|---|
+| sheet in | translateY 100% → 0, scrim opacity 0 → 1 | 300ms | ease-out | sheet opened |
+| sheet out | translateY → 100%, scrim → 0 | 200ms | ease-in | ×, scrim, Esc |
+| sheet swipe | follows the finger 1:1; released past 30 % or a fast flick → out, else back | back 200ms | ease-out | drag by the handle |
+| sheet step | content crossfades by opacity, height eases to the new content | 200ms | ease-out | next stepper step |
+| drawer in | translateX 100% → 0, scrim 0 → 1 | 200ms | `cubic-bezier(.32,.72,0,1)` | drawer opened (PANEL_MOTION_MS = 200) |
+| drawer out | translateX → 100%, scrim → 0 | 200ms | `cubic-bezier(.32,.72,0,1)` | ×, Esc, scrim click |
+| dialog in | scrim opacity 0 → 1, card scale .96 → 1 + opacity | 200ms | ease-out | destructive action; the same over a sheet or drawer |
+| dialog out | scrim → 0, card opacity → 0 | 150ms | ease-in | «Cancel», verb, Esc |
+| scrim | opacity only, no blur | as its container | as its container | any sheet, drawer, dialog |
+| reduced motion | every shift and scale becomes opacity | 150ms | — | prefers-reduced-motion |
+
+### F16 — Toggler
+
+Anatomy (L / R = knob edges on the 48 track): rest 24×24, L 0 R 24 → press, pill 32×24, L 0 R 32 →
+switching, leading edge at the end, L 16 R 48 → bounce ≈21.7×24, L 26.3 R 48 → rest 24×24, L 24 R 48.
+
+| element | change | time | curve | trigger |
+|---|---|---|---|---|
+| press | knob 24×24 → pill 32×24, pinned to its edge: off — R 24 → 32, on — L 24 → 16 | 150ms | `cubic-bezier(.32,.72,0,1)` | pointerdown on the toggler or its setting row; keydown Space |
+| hold | the pill holds while the press lasts | — | — | finger or button still down |
+| switch | trailing edge travels the full 24, leading edge to the track's end and stops there: the track squeezes the knob back into a circle. off → on: L = 24·p, R = min(R₀ + 24·p, 48), R₀ the leading edge at release (32 after a full press); on → off mirrored. The spring's overshoot hits the track's edge — the knob briefly squeezes to ≈21.7×24 and recovers | ≈370ms | spring ζ 0.6 · ω 16 | released over the toggler; keyup Space |
+| track | off fill ↔ stripes, opacity crossfade | 200ms | `cubic-bezier(.32,.72,0,1)` | with the switch |
+| cancel | pill → circle in place, value unchanged | ≈370ms | spring | pointer left before release |
+| from code | the knob travels without the press stretch; the same edge bounce at the end | ≈370ms | spring | sync, settings reset: no press |
+| interrupt | a new press starts from the current shape and position | — | — | pressed again mid-switch |
+| hover | ring `muted-fg` → `fg`; off track `border` → `surface3` | 200ms | ease | as F1 |
+| reduced motion | no stretch or travel: the knob crossfades from the old edge to the new, the track crossfades | 150ms | ease-out | prefers-reduced-motion |
+
+Shape: `border-radius: 999px`, as in iOS — a circle at rest, a pill when stretched; one property,
+width, no jump between shapes. A short tap releases before the press completes: R₀ < 32, a shorter
+pill, the motion still continuous.
+
+### F17 — Bottom navigation
+
+Model: one indicator — two edges and a height. The screen switches at the tap; the animation only shows
+where you went. Widths of A and B change together, so the panel does not «breathe»: it changes only by
+the difference of the labels. The drop flows toward a fixed target; the layout settles with the opening.
+
+Anatomy (Home → Settings): rest, pill A L 8 R 114 H 40 → circle on icon A, narrowest, +60ms, L 11.7
+R 57.1 H 40 → flow, the drop at its longest, +120ms, L 12 R 191 H 32 → circle on icon B, narrowest,
++315ms, L 182 R 223.1 H 39.9 → pill B, spring overshoot, +545ms, L 127.8 R 257.4 H 40.
+
+| element | change | time | curve | trigger |
+|---|---|---|---|---|
+| label A | opacity 1 → 0 | 0–100ms | ease-out | tap on tab B |
+| pill → circle | the indicator closes into a 40×40 circle on icon A; A's label slot empties | 0–150ms | `cubic-bezier(.32,.72,0,1)` | tap on tab B |
+| leading edge | from circle A's edge to the same edge of circle B | 60–300ms | `cubic-bezier(.32,.72,0,1)` | 60ms after the tap |
+| trailing edge | from circle A's edge to circle B's; lags 60ms — that makes the flow | 120–360ms | `cubic-bezier(.32,.72,0,1)` | 120ms after the tap |
+| neck | the drop thins while stretched: H = 40 − 8·min(1, s/40), s the stretch beyond the circle (R − L − 40); 40 at rest, 32 at a 40 stretch, centred | — | — | while the leading edge is ahead |
+| layout | A's width from active to 48, B's from 48 to active, at once; while the drop flows the layout stands — only A's label slot frees | 300–600ms | `cubic-bezier(.32,.72,0,1)` | the drop reached B |
+| circle → pill | the indicator opens from circle B to tab B's edges and tracks it as it grows and moves: edges = lerp(circle, pill, p) on the live layout; on the overshoot it is briefly wider than the tab, the label stays inside | 300–≈670ms | spring ζ 0.6 · ω 16 | after the flow |
+| label B | opacity 0 → 1 | 320–470ms | ease-out | while the pill opens |
+| icon colour | under the indicator `bg`, outside `fg`, the boundary exactly at the indicator; the drop inverts a middle tab's icon on the way | — | — | always |
+| panel | width = sum of the tabs, centred: both its edges move | — | — | always |
+| interrupt | a new tap retargets from the current L / R / H and layout | — | — | tap mid-animation |
+| reduced motion | no flow or neck: the old pill fades, the new appears, labels crossfade, widths jump | 150ms | ease-out | prefers-reduced-motion |
+
+Flutter: one AnimationController for the flow, `SpringSimulation(SpringDescription(mass: 1, stiffness:
+256, damping: 19.2))` for the opening, ClipRRect for the inverted icons. The extension does the same in
+CSS/JS.
+
+## App components (K-cards)
+
+App-only components on `design/Cross-platform app.dc.html`, registered as `XP.specs.K<n>`. Shared
+components come from the UI-kit through their `design/cross-platform/system.jsx` replicas; a K-card exists only for what the
+UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), then S simple /
+P advanced / M mobile, then the step — AS1, NM3.
+
+Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
+{…})`). The exports column lists what each card's section publishes.
+
+| id | label | file | exports |
+|---|---|---|---|
+| K1 | Window and header — win-header simple / advanced / under a dialog, the mobile header | `design/cross-platform/kit-shell.jsx` | `WinHeader`, `MobileHeader`, `LogoText` |
+| K2 | Rail — collapsed / opened, quick-theme-toggler | `design/cross-platform/kit-shell.jsx` | `Rail`, `QuickThemeToggler` |
+| K3 | Empty state — Nothing to Connect | `design/cross-platform/kit-shell.jsx` | `EmptyState` |
+| K4 | bottom-status-bar — subscription status and the advanced footer | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
+| K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `AdvancedDetails`, `TABLE_COLUMNS`, `SERVERS_TABLE`, `TABLE_RULE` |
+| K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats` |
+| K7 | add-config-stepper — the six add steps | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
+| K8 | Ping and protocol — ping thresholds, protocol colours | `design/cross-platform/kit-servers.jsx` | `ProtocolLine` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
+| K9 | Status under the mascot — desktop simple and mobile, four states | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus` |
+| K10 | Provider choice — choose-provider: Auto, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `ProviderRow`, `ProviderList`, `PROVIDERS` |
+| K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS` |
+| K12 | Advanced servers table — rows, groups, the Automatic chip | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS` |
+| K13 | Settings page — tabs, desktop setting rows, the phone's setting card | `design/cross-platform/kit-settings.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DescribedRow`, `SettingCard`, `SettingNotes`, `SectionOverline`, `SettingsChevron`, `SettingsLeadIcon`, `SIMPLE_COLUMN` |
+| K14 | Interface — mode and engine, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings.jsx` | `Segmented`, `ModeSegmented`, `EngineSegmented`, `MODE_OPTIONS`, `ENGINE_OPTIONS`, `SettingsSelect`, `LanguageDropdown`, `LanguageExpandable`, `LANGUAGES`, `ThemePicker`, `THEMES`, `ModeCard`, `ThemeCard`, `ScaleSlider`, `ScaleCard`, `MimicToApp`, `GeneralRows` |
+| K15 | Connection — HWID, IPv6, UDP on desktop and phone | `design/cross-platform/kit-settings.jsx` | `ConnectionRows`, `ConnectionCard`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS` |
+| K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, the Add rule wizard, toast; Advanced: ordered groups, Rules with a 40 toolbar, input row, text | `design/cross-platform/kit-settings.jsx` | below |
+| K17 | Geo files — geodat: not downloaded, loaded, downloading | `design/cross-platform/kit-settings.jsx` | `GeoFilesCard`, `GeodatCard`, `GeodatStatus`, `GEO_FILES` |
+| K18 | Split tunneling — rule type, app row, drawer and sheet | `design/cross-platform/kit-settings.jsx` | `RuleTypeRow`, `AppRow`, `SplitTunnelingBody`, `SplitTunnelingFooter`, `WINDOWS_APPS`, `ANDROID_APPS` |
+| K19 | DNS — Standard: the DNS server section; Advanced: providers, FakeIp, Domain Strategy, servers, own records; the phone screen | `design/cross-platform/kit-settings.jsx` | `DnsStandard`, `DnsServerCard`, `AllowProvidersRow`, `FakeIpCard`, `DomainStrategyCard`, `DOMAIN_STRATEGIES`, `DnsHostsCard`, `DnsGroupContent`, `PhoneDnsAdvanced`, `EngineTags`, `SAMPLE_HOSTS` |
+| K20 | About — versions and copying | `design/cross-platform/kit-settings.jsx` | `VersionsList`, `VersionRow`, `VERSIONS` |
+| K21 | The phone's Routing and DNS screens — screen header, link rows, Advanced, a rule | `design/cross-platform/kit-settings.jsx` | `NavCard`, `PhoneRoutingAdvanced`, `PhoneRuleRow`, `PhoneRulesBar`, `PhoneRuleInput`, `MOBILE_RULES_SELECTED` |
+
+K16 exports, by the file's sections:
+
+- outbounds and shared rows: `OUTBOUND`, `RULE_OUTBOUNDS`, `APP_OUTBOUNDS`, `OutboundSelector`,
+  `OutboundChip`, `CatchAllRow`, `SectionCard`, `SplitTunnelingLink`, `ImportExportHeader`;
+- shared small pieces: `Section`, `Sections`, `Chip`, `ChoiceRow`, `ChoiceList`, `CountryMark`;
+- Standard: `RoutingToolbar`, `StandardRouting`, `ROUTING_MODES`, `LIST_TITLE`, `ListRow`,
+  `EntryRow`, `EntryRows`, `MoreRulesLine`, `PresetRow`, `ProviderRuleGroup` (a provider's group
+  of rules: the 48 row with chevron, name, count and toggle; opened, its rules read-only in the same
+  surface), `PriorityRow`, `STANDARD_ENTRIES`, `STANDARD_PROVIDERS`;
+- the Add rule wizard (F12 drawer on desktop, F6 sheet on the phone): `AddRuleWizard`,
+  `StepSegments`, `WizardTypeStep`, `WizardTextStep`, `WizardCountryStep`, `WizardFooter`,
+  `COUNTRIES`; `ReconnectToast` (warning, Reconnect) and `UndoToast` (success, Undo), the two F8 app
+  toasts, both with an action, so 5s, drawn with the `Toast` replica from
+  `design/cross-platform/system.jsx`;
+- Advanced: `OrderedGroupsList`, `ORDERED_GROUPS`, `ORDERED_GROUPS_COLUMN`, `ROUTING_RIGHT_ADVANCED`,
+  `ORDER_NOTE`, `RULE_GROUPS`, `GroupRow`, `GroupsList`, `AdvancedGroupHead`;
+- the rules table: `RulesCard`, `RulesToolbar`, `RulesTableHead`, `RuleRow`, `RulesTable`,
+  `KindChip`, `RuleInputRow`, `ViewToggle`, `RulesTextEditor`, `SAMPLE_RULES`, `INVALID_RULE`,
+  `NP3_RULES`.
+
+Shared, with no card of their own:
+
+- `design/cross-platform/base.jsx`: `Icon`, `T` (the S2 roles: `display`, `headline`, `title`, `label`, `labelS`,
+  `overline`, `body`, `bodyS`, `code`, `codeS`, `micro`), `FONT`, `ART_DIR`, `XP`, the card
+  scaffolding `Spec`, `SpecGrid`, `Specimen`, `SpecRules`, `SPEC_HEAD`, `SPEC_ROW`, `SPEC_CAPTION`,
+  and the page's `XpSpec` / `XpScreen`.
+- `design/cross-platform/kit-shell.jsx`: `ScreenHeader` (a pushed phone screen's header, used by K21), `MobileNav` and
+  `MOBILE_NAV_AREA` (the 120 container around the F5 pill), `ArtLayer`, `ArtGlyph`, and the frame
+  boxes `FILL`, `DRAWER_BOX`, `MOBILE_OVERLAY_BOX`, `SimpleHome`, `AdvancedHome`, `MobileHome`, `Stage`.
+- `design/cross-platform/kit-servers.jsx`: `PICKED` (the selected look), `Flag`, `MENUS` (the F18
+  menus of K10–K12).
+
+Frames live in `design/cross-platform/screens-add-config.jsx`, `screens-server-selection.jsx` and
+`screens-settings.jsx` (same folder) as `XP.screens.<id>`. A missing variant of a UI-kit component goes into its card and its replica together.
+
+## Review rules
+
+Rules settled in design reviews that the pages do not state as rules yet. They apply to every page
+and every frame.
+
+### Copy
+
+- Write UI text like a settings interface, never like a chat. Do not ask the user questions in
+  labels or titles.
+- Use the standard term for every button, label and description: «Routing mode», «Bypass VPN»,
+  «Not set by provider», «Applies on next connection» with the action «Reconnect».
+- Never restate what the label, the content or the behaviour already shows. This holds for hints,
+  tags, status lines, tooltips and secondary text.
+- A description is at most one short line, and appears only when the control is not
+  self-explanatory. A warning is a few words.
+- Product copy drawn in the app's frames is English, quoted from `lib/i18n/en.i18n.json`; the
+  extension's frames draw its Russian copy, as the extension's design does. The Russian rule text on
+  the pages is documentation, not product copy.
+
+### Layout
+
+- **Nesting:** at most one container level inside a page. A section is an overline title plus
+  rows. A card groups only what forms one object.
+- **Collapsing:** primary sections never collapse. Only secondary detail may.
+- **Rows:** every control in one row has the same height — 40 (buttons, fields, search), 32
+  (segmented controls, small icon buttons) or 24 (chips) — never mixed, and everything in the row
+  sits on one centre line.
+- **Spacing:** use the scale only. Sections 24, a section title to its rows 12, rows 8, card
+  padding 12 in the popup and on the phone and 16 on desktop, page side padding 16 on the phone and
+  24 on desktop.
+- **Columns:** one content column per page. Controls align to the column's edge, and nothing
+  floats outside it.
+- **Scroll position:** a frame shows its initial scroll position unless the step is a scrolled
+  state. A scrolled frame is cut between rows, never through a control.
+
+### Verification
+
+- **Visual review:** review frames at 2× against the layout rules one at a time. A clean overflow
+  probe says nothing about alignment.
+- **Alignment probe:** in every flex row, the interactive children must have equal heights and be
+  centred within ±1 px.
+- **Text probe:** no clipped text in frames, and no separator glyphs in product text.

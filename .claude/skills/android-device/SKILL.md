@@ -1,0 +1,57 @@
+---
+name: android-device
+description: Installing, running and checking Glitch VPN on an Android phone or emulator over adb — the package ids, why flutter test -d and a clear lose the configs, screenshots, the VPN consent dialog, reading what the tunnel does, the emulator's ABI, and a section per vendor ROM for what it refuses (MIUI first). Load it before installing on, driving or measuring a phone or an emulator.
+---
+
+# A phone or an emulator on adb
+
+## adb
+
+- `adb devices -l` lists the devices; with more than one, every command names `-s <serial>`.
+  `CLAUDE.local.md` names this machine's phone.
+- From Git Bash, adb paths need `MSYS_NO_PATHCONV=1` (`windows-host`).
+- The package is `app.glitch.vpn`; a debug build is `app.glitch.vpn.debug` (`applicationIdSuffix` in
+  `android/app/build.gradle.kts`), so both can be on one device. Check which one a command reaches
+  before concluding anything from `dumpsys`, `pm path` or `am start`.
+- Install with `flutter build apk --debug` and `adb install -r build/app/outputs/flutter-apk/app-debug.apk`.
+  `flutter test -d` uninstalls the package first, and so does a failed reinstall: the configs go, and
+  with them the database key the AndroidKeyStore held, which nothing restores — backup is off on
+  purpose (`docs/map/platform.md`, *Android*). Never `pm clear` a device whose configs matter.
+- A screenshot: `adb exec-out screencap -p > shot.png`, into your scratch folder. A screenshot of a
+  screen holding a config link or a key is never kept.
+
+## The tunnel
+
+- The first connect raises the system's VPN consent dialog; until it is accepted nothing connects.
+  `adb shell input tap <x> <y>` presses it, read off a screenshot.
+- `adb shell dumpsys connectivity` lists the VPN network and the apps outside it; this is how split
+  tunnelling is checked, since the app's own package is excluded from the tunnel by the plugin.
+- `adb logcat --pid=$(adb shell pidof app.glitch.vpn.debug)` follows the app alone. `debugPrint`
+  lands there in a release build too, which is why no raw store error is ever printed
+  (`docs/map/data.md`, *The encrypted database*).
+
+## The emulator
+
+The core ships for `arm64-v8a` and `x86_64`, so an emulator runs an `x86_64` image. Start one with
+`<Android SDK>/emulator/emulator -avd <name>`; `-list-avds` names them, and `CLAUDE.local.md` lists this
+machine's.
+
+## MIUI
+
+`getprop ro.miui.ui.version.name` answers non-empty. MIUI refuses the ordinary flow:
+
+- `adb install -r` completes only after a confirmation MIUI raises some seconds later. Run the install
+  in the background, poll `adb shell dumpsys window | grep mCurrentFocus` for `AdbInstallActivity`, and
+  tap its install button with `adb shell input tap <x> <y>`: read the coordinates off a screenshot once,
+  and keep them in `CLAUDE.local.md`. `input tap` needs "USB debugging (Security settings)", which the
+  person switches on by hand.
+- `pm clear` is blocked.
+- MIUI keeps its own Autostart list (app op `10008`), and an app off it is not started for
+  `BOOT_COMPLETED`. `adb shell appops get <package> 10008` reads the switch and
+  `appops set <package> 10008 allow` sets it.
+- MIUI freezes a process without a battery exemption: when the app stops answering while the tunnel
+  still carries traffic, check `dumpsys deviceidle whitelist` before reading any code.
+- `/sdcard` is fuse, which the package manager may not read: push to `/data/local/tmp`.
+- When the screen sleeps the app stops drawing: `adb shell svc power stayon true`, and
+  `input keyevent KEYCODE_WAKEUP` before a run of taps. Read the orientation off a screenshot before
+  computing coordinates.

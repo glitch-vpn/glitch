@@ -1,0 +1,162 @@
+---
+name: task
+description: How the coordinating session runs any piece of work on Glitch VPN — a feature, a fix, a change asked for by the person or taken from the backlog. Load it before planning or launching agents for a task, and whenever unsure what the next step of a task is.
+---
+
+# Running a task
+
+The main session coordinates; agents build. The coordinator measures, decides, writes the card and
+the briefs, launches the agent types in `.claude/agents/`, reads their reports, merges, runs the whole
+suite and the one golden pass, hands the person their checklists, sends the design its prompt and
+keeps the backlog. It reads maps and reports, not whole domains: its context carries the decisions,
+and spending it on edits and test loops is what forces a compaction. A one-line fix it makes itself
+only where launching an agent would cost more.
+
+## 1. The card
+
+Every task has a file in `backlog/` (the `backlog` skill says how one is made). A task the person asks
+for gets one too, straight into In progress. Its `## Card` section is what every agent of the task
+reads instead of a long brief:
+
+```
+## Card
+Goal: <one or two sentences, in the product's words>
+Out of scope: <what this task does not do; what goes to the backlog instead>
+Domains: <each domain touched, with what changes in it>
+Contract: <the type, provider, method or format the domains share — or "none">
+Design: <for UI: the frames by id, the container each lives in, the measurements already taken — or "none">
+Copy: <new or changed strings: screen, intent — or "none">
+Flows: <the flow sections (AF-NN/<section>) and user checklists (UC-NN) that show this change, from the areas it touches>
+Done when: <commands to run and what each must show>
+Base: oss at <sha>
+```
+
+Read `docs/map/README.md` to name the domains and the contracts; open a domain's own file only where
+the card needs a fact from it. `docs/map/areas/<domain>.yaml` gives the areas, their tests, their flow
+sections and which are high-risk (`dart run tool/areas.dart --files <paths>`).
+
+## 2. Size: one agent or several
+
+- **fullstack** — one or two domains, no contract other code depends on, a diff of about 300 lines or
+  less. One agent, one worktree, done.
+- **domains** — anything larger. Contract first, then a `domain-dev` per domain in parallel.
+
+When unsure, split: a fullstack agent that grows carries every domain's context on every call.
+
+## 2a. Which model, and how hard it thinks
+
+Every agent here runs on Opus; the agent types say so in their frontmatter, with their usual effort.
+Pass `effort` on a launch where this table differs from the type's own:
+
+| Role | Ordinary areas | A high-risk area touched |
+|---|---|---|
+| `domain-dev`, `fullstack` | `effort: "medium"` | `effort: "medium"` |
+| `domain-reviewer` | `effort: "high"` | `effort: "xhigh"` |
+| `security-reviewer` | — | the type's own |
+| `copywriter` | `effort: "medium"` | — |
+| `qa` | `effort: "medium"` | `effort: "medium"` |
+| reading and rewriting: a map, an area file, moving text | `effort: "low"` | the same |
+| continuing a branch after a second blocking review | — | `effort: "high"` |
+
+Effort buys reasoning at each step; what an agent reads costs the same whatever it is. So it goes
+where something must be thought through — a review, a change where a mistake is quiet — and not where
+something must be carried over carefully. `max` is for the person to ask for.
+
+Blocking review findings go back to the agent that wrote the change, once. If its next round still has
+one, or it reports it is stuck, a new agent continues on the same branch, given the card, the branch
+and the findings.
+
+## 3. Copy before UI
+
+If the card has copy, launch `copywriter` with the card. It returns a table (key, screen, EN, RU,
+budget). Show it to the person for the approval CLAUDE.md, *Every string is in six locales*, names;
+the copywriter then writes all six locales and commits. Merge that before any UI is drawn, so goldens
+are drawn once.
+
+## 4. Design before UI
+
+A UI card is written against the pages, not from memory:
+
+- Check each frame the card names exists, and read its container and its children off the assembled
+  frame (`docs/map/design.md`, *Reading the pages*). The card states the container.
+- Put the measurements already taken on the card's `Design:` line, and say the pages win where they
+  disagree.
+- If the design added tokens or glyphs since the last sync, run `tokens-sync` or `icons-sync` first, or
+  the UI is off-design by construction. A builder that meets a token or glyph the code lacks stops.
+- Every UI brief carries the layout rules of the `glitch-design-system` skill's «Review rules»,
+  *Layout*, and the states the screen must draw (`docs/map/app-ui.md`, *Widgets*).
+
+## 5. Contract
+
+If the card names one, a `domain-dev` for the domain that owns it builds it with its tests. Merge it
+before the other domains start; they build against the merged contract, not a description of it.
+
+## 6. Domains
+
+Launch one `domain-dev` per remaining domain, together, each with `isolation: "worktree"`. A worktree
+branches from a commit, so the work it builds on is committed first: an uncommitted tree hands the
+agent a checkout without it. The prompt is short, because the agent type already says what to read
+and how to report:
+
+```
+Card: backlog/B-xxxx-<slug>.md
+Domain: <domain>
+Base: oss at <sha> (reset to it if your worktree started elsewhere and has no commits)
+Your part: <the domain's line from the card, sharpened>
+Contract: <where it is merged: commit and files>
+```
+
+What a brief adds, when it adds anything:
+
+- **Pin every fact the agent would look up** — a stored value's mapping, a setter's name, a file's
+  place — and cap its reads. An agent that spends ten quiet minutes reading before its first write
+  trips the stream watchdog and stalls with nothing written. Ask for incremental writes. If a previous
+  attempt stalled, say so; resume one with partial work on disk (`SendMessage`), and re-dispatch one
+  that stalled at nothing with a brief pinned harder.
+- **Name the trap** the agent will otherwise fall into (`docs/map/<domain>.md`, *Rules and traps*).
+- **Ask for the cause, not the symptom**, and for the failing case reproduced before the fix.
+- **Done when as commands**, and a report of deviations rather than a claim of success, with the files
+  it made that are not part of the deliverable.
+
+Where two agents must share one tree rather than worktrees, the `merge-parallel-work` skill, *One tree,
+several agents*.
+
+## 7. Review
+
+For each domain's branch, a `domain-reviewer` with the card, the domain and the commit range; where
+the branch touches a high-risk area that crosses a trust boundary — keys, subscription or deep-link
+input, what leaves outside the tunnel — a `security-reviewer` beside it. Ask a reviewer to measure,
+not to reason. Check a finding as CLAUDE.md, *Finishing the work*, says, and say so when a reviewer
+turns out to be wrong. Blocking findings go back to that domain's agent
+(`SendMessage`), not to a new one — once; then as step 2a says. A branch whose code diff is about 100
+lines or fewer, and touches no high-risk area, the coordinator reads whole itself instead.
+
+## 8. Merge and the whole suite
+
+Load `merge-parallel-work`. Rebase each branch onto `oss` and fast-forward. Run the generators the
+merge needs (CLAUDE.md, *A build does not run what it did not generate*). Then the whole suite, once:
+`flutter analyze`, `flutter test`, `dart run slang` with the tree left unchanged. Then the one golden
+pass (the `goldens` skill, *Redrawing*): redraw what the merged change moved and look at every
+image. Remove the worktrees and branches.
+
+## 9. QA and the person's checklists
+
+Launch `qa` with the card and the merged commit. It runs the agent flows the card's `Flows:` line
+names, and only those. Skip `qa` when the agent that built the change walked those flows on the commit
+the merge fast-forwards to, from a build that held it; say so in the close. Give the person the user
+checklists the card names, as a short list to tick, in their language.
+
+## 10. Design
+
+If the interface moved, it goes back to the design (`docs/map/design.md`). The coordinator does it.
+
+## 11. Close
+
+- Every defect an agent reported and did not fix: the `backlog` skill — a security defect as a private
+  card.
+- The card's item to Done on the board, with its commits.
+- The item's `## Cost`: for each agent its role, model and effort, its tokens, tool calls and minutes
+  from its notification, and how many blocking findings its review had. It is what step 2's size
+  threshold and step 2a's table are tuned by.
+- Tell the person: what changed, what is verified and how, what is not, their checklists, decisions
+  waiting on them. Short.

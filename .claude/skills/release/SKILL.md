@@ -1,59 +1,51 @@
 ---
 name: release
-description: Prepare a Glitch VPN release — version bump, release notes, verification, and local artifact build
-disable-model-invocation: true
+description: Prepare a Glitch VPN release — the version, the release notes, the checks, a local build of each artefact — and tag it when the person asks. Load it when a release is being cut or its artefacts checked.
 ---
 
 # Release
 
-Releases are cut by **tag push** (`v0.5.0`); CI builds and publishes. This skill prepares the
-commit and, optionally, builds artifacts locally to check them before tagging.
+This skill prepares the commit a release tag (`v0.5.0`) is cut from and, optionally, builds the
+artefacts here to check them before the tag. How a release is cut and published, what it ships and the
+rules it keeps — channels, secrets, licences, the installer — are `docs/map/release.md`.
 
 ## Arguments
 
-- `version` (required), e.g. `0.5.0`
-- `platform` (optional): `android`, `windows`, `all` (default: `all`)
-
-## Channels
-
-- **Google Play** — primary channel, AAB from CI.
-- **GitHub Releases** — sideload channel: APK and the Windows installer. In-app update
-  checks read from here.
-
-There is no S3 upload and no DNS manifest. If you find code or workflow steps referencing
-them, report it — that is leftover from the proprietary build.
+- `version` (required), such as `0.5.0`.
+- `platform` (optional): `android`, `windows` or `all` (the default).
 
 ## Steps
 
-1. **Bump `version:` in `pubspec.yaml`.** The build number comes from CI (`github.run_number`),
-   so the committed value is the semantic version.
-
-2. **Update `ReleaseNotes.md`**: new section at the top with version and date. Summarise
-   commits since the last tag, grouped user-visible first. Ask the user rather than inventing
-   a highlight.
-
-3. **Verify — all three must pass before anything is built:**
-   ```bash
+1. **Bump `version:` in `pubspec.yaml`.** The build number comes from CI's run number, so the committed
+   value is the semantic version.
+2. **Update `ReleaseNotes.md`**: a new section at the top with the version and the date, summarising
+   what changed since the last tag, what a user sees first. Ask the person for the highlights rather than
+   inventing them. Write it as the finished product, in the present tense.
+3. **Check — all must pass before anything is built:**
+   ```sh
+   dart run build_runner build --delete-conflicting-outputs   # no generated drift
+   dart run slang
    flutter analyze
    flutter test
-   dart run build_runner build --delete-conflicting-outputs   # confirm no generated drift
    ```
-   If any fail, stop and report. Do not build on red.
-
-4. **Build locally** (optional check before tagging):
-   ```bash
-   flutter build apk --release        # android
-   flutter build windows --release    # windows
+   If any fails, stop and report. Do not build on red.
+4. **Build here** (optional, before the tag):
+   ```sh
+   flutter build apk --release
+   flutter build appbundle --release
+   flutter build windows --release
    ```
-
-5. **Report** artifact paths, sizes, and any analysis or test warnings.
+   The installer compiles from the release build with `ISCC.exe` (`docs/map/release.md`, *Commands*);
+   installing it needs an administrator (`docs/qa/user-checklists.md`, UC-04).
+5. **Commit** the version and the notes, as CLAUDE.md says. **Tag and push only when the person asks.**
+6. **Report** the artefacts' paths and sizes, and any analysis or test warning.
 
 ## Rules
 
-- Never commit, tag or push automatically — the user reviews first.
-- Never bypass hooks or signing.
-- Release jobs requiring secrets must skip cleanly when the secrets are absent, so forks can
-  still build. If you touch the workflow, preserve that.
-- `NOTICE.md` must stay accurate: shipped binaries link `libglitchcore` and are GPL-3.0
-  combined works whenever xray or mihomo is included. If the engine composition changed,
-  update it in the same release.
+- Never bypass a hook or signing.
+- A change to the workflow keeps its secret-needing jobs skipping as `docs/map/release.md`,
+  *Channels*, says.
+- `NOTICE.md` is checked against the engines the build carries (`docs/map/release.md`, *What a
+  shipped build is*).
+- A step that still uploads to S3, reads a DNS manifest or initialises submodules is left over from the
+  proprietary build: report it and file it (the `backlog` skill), rather than running it.
