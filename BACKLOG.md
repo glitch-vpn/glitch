@@ -54,6 +54,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0099](backlog/B-0099-windows-build-carries-service-binary.md) `vpn` `platform` The Windows build carries the service binary
   - B-0065 private
   - B-0066 private
+- B-0197 private
   - [B-0100](backlog/B-0100-amneziawg-refuses-proxy-mode-core.md) `vpn` AmneziaWG refuses proxy mode in the core
   - [B-0101](backlog/B-0101-ipv6-travels-through-android-tunnel.md) `vpn` `platform` IPv6 travels through the Android tunnel
   - [B-0102](backlog/B-0102-system-start-or-always-never-leaves.md) `vpn` `platform` A system start or always-on never leaves a tunnel with no engine
