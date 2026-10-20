@@ -5,17 +5,28 @@
 /// Formats [value] as `dd.MM.yyyy HH:mm` from its own fields, with no time-zone
 /// conversion — the caller passes an already-local [DateTime] (a UTC instant
 /// goes through `toLocal()` first), which keeps this pure and a golden that
-/// seeds a local value independent of the machine's zone.
+/// seeds a local value independent of the machine's zone. Every formatter here
+/// keeps the same contract.
 String formatTimestamp(DateTime value) =>
-    '${formatDate(value)} '
+    '${formatDate(value)} ${formatTime(value)}';
+
+/// `dd.MM.yyyy`, for the dates the design draws without a time — a
+/// subscription's expiry and its last update.
+String formatDate(DateTime value) =>
+    '${formatDayAndMonth(value)}.${_year(value)}';
+
+/// `HH:mm`.
+String formatTime(DateTime value) =>
     '${_pad(value.hour)}:${_pad(value.minute)}';
 
-/// Formats [value] as `dd.MM.yyyy`, for the dates the design draws without a
-/// time — a subscription's expiry and its last update. Same purity contract as
-/// [formatTimestamp]: the caller has already converted to local time.
-String formatDate(DateTime value) {
-  final year = value.year.toString().padLeft(4, '0');
-  return '${_pad(value.day)}.${_pad(value.month)}.$year';
-}
+/// `dd.MM`.
+String formatDayAndMonth(DateTime value) =>
+    '${_pad(value.day)}.${_pad(value.month)}';
+
+/// `MM.yyyy`.
+String formatMonthAndYear(DateTime value) =>
+    '${_pad(value.month)}.${_year(value)}';
+
+String _year(DateTime value) => value.year.toString().padLeft(4, '0');
 
 String _pad(int component) => component.toString().padLeft(2, '0');

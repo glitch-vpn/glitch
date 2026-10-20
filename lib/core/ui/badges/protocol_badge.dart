@@ -5,7 +5,23 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/sources/parsed_server.dart';
+import '../../theme/glitch_colors.dart';
 import '../../theme/glitch_tokens.dart';
+
+/// K8's protocol colour, the protocol word's in a protocol line. [ProtocolBadge]
+/// holds a second copy, with a fill behind each.
+Color protocolAccent(GlitchColors colors, ServerProtocol protocol) =>
+    switch (protocol) {
+      ServerProtocol.vless => colors.accentBlue,
+      ServerProtocol.hysteria2 => colors.accentGreen,
+      ServerProtocol.wireguard => colors.accentPink,
+      ServerProtocol.amneziaWg => colors.accentYellow,
+      ServerProtocol.shadowsocks ||
+      ServerProtocol.trojan ||
+      ServerProtocol.vmess ||
+      ServerProtocol.tuic ||
+      ServerProtocol.anytls => colors.strongMuted,
+    };
 
 class ProtocolBadge extends StatelessWidget {
   const ProtocolBadge({
@@ -28,7 +44,7 @@ class ProtocolBadge extends StatelessWidget {
     final colors = tokens.colors;
 
     // Shadowsocks, Trojan, VMess, TUIC and AnyTLS have no colour in the design; a neutral keeps them
-    // from borrowing another protocol's meaning.
+    // from borrowing another protocol's meaning. The colours repeat [protocolAccent], with a fill.
     final (color, background) = switch (protocol) {
       ServerProtocol.vless => (colors.accentBlue, colors.accentBgBlue),
       ServerProtocol.hysteria2 => (colors.accentGreen, colors.accentBgGreen),

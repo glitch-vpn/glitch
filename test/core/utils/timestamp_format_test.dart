@@ -24,4 +24,22 @@ void main() {
       expect(formatTimestamp(local), '31.12.2026 23:59');
     });
   });
+
+  group('formatting part of a moment', () {
+    test('reads the time as padded hour and minute', () {
+      expect(formatTime(DateTime(2026, 8, 2, 9, 3)), '09:03');
+    });
+
+    test('reads the date without a time', () {
+      expect(formatDate(DateTime(2026, 8, 2, 9, 3)), '02.08.2026');
+    });
+
+    test('reads a day and a month', () {
+      expect(formatDayAndMonth(DateTime(2026, 8, 2)), '02.08');
+    });
+
+    test('reads a month and a year', () {
+      expect(formatMonthAndYear(DateTime(2027, 2, 3)), '02.2027');
+    });
+  });
 }

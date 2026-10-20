@@ -256,6 +256,10 @@ components and the containers, and this file does not repeat them.
   (`docs/code-style.md` §3.4).
 - Days between two moments are counted between the UTC midnights of their local calendar days. A
   local difference across a daylight-saving change is 23 or 25 hours and truncates to the wrong day.
+- The form of a refill or an expiry follows the slot, not the platform (`lib/core/format/deadline.dart`):
+  K5's desktop bar dates in full with the time, K5's phone bar and the advanced subscription rows take
+  the short note, K11's summary dates the expiry in full, always muted, and the refill short, and K10 counts days. A
+  refill is always dated, never counted.
 
 ### Connection info, logs and the inspector
 
