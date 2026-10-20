@@ -7,10 +7,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - B-0001 private
+- [B-0017](backlog/B-0017-missing-glyphs.md) `app-ui` `design` Draw the missing glyphs — the first card through the new process
 
 ## Next
 
-- [B-0017](backlog/B-0017-missing-glyphs.md) `app-ui` `design` Draw the missing glyphs — the first card through the new process
 - [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave
   - [B-0002](backlog/B-0002-format-churn.md) `repo` Files written under the old formatter are rewritten by the current one
   - [B-0003](backlog/B-0003-schema-v8-v9.md) `data` Land schema v8 and v9, with every step naming itself and every added column guarded
