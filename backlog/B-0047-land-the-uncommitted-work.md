@@ -31,7 +31,9 @@ The units land one by one, in this order, each its own card and each green on it
 Hand-pick each unit's hunks from the working tree (`git diff -- <paths> | git apply` per path), fix,
 run the generators, then the analyzer and the areas' tests. Keep the whole working tree as a patch or
 a branch before the first unit lands, since `git stash` is not used here. The keys of the six locales
-land only with the unit that reads them.
+land only with the unit that reads them. The working tree's `docs/map/areas/app-ui.yaml` and
+`data.yaml` already place the uncommitted files: each unit takes the lines for its own files, so
+`dart run tool/areas.dart --check` passes on every commit.
 
 ## Notes
 
