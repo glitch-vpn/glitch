@@ -44,12 +44,14 @@ void main() {
     ).thenAnswer((invocation) async {
       final query = invocation.namedArguments[#query] as String?;
       const all = [_chrome, _telegram];
-      final items = query == null
-          ? all
-          : [
-              for (final app in all)
-                if (app.appName.toLowerCase().contains(query.toLowerCase())) app,
-            ];
+      final items =
+          query == null
+              ? all
+              : [
+                for (final app in all)
+                  if (app.appName.toLowerCase().contains(query.toLowerCase()))
+                    app,
+              ];
       return AndroidAppsPage(items: items, total: items.length);
     });
   }
@@ -111,9 +113,10 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     await pumpEventQueue();
 
-    expect((stateOf(container) as AppPickerReady).apps.map((app) => app.value), [
-      'org.telegram.messenger',
-    ]);
+    expect(
+      (stateOf(container) as AppPickerReady).apps.map((app) => app.value),
+      ['org.telegram.messenger'],
+    );
   });
 
   test('an empty listing is loaded-and-empty, not still loading', () async {
@@ -133,17 +136,20 @@ void main() {
     expect((stateOf(container) as AppPickerReady).apps, isEmpty);
   });
 
-  test('an unsupported platform surfaces the failure, not an empty list', () async {
-    // The default test target is Android, so a desktop platform stands in for
-    // an OS the plugin has no installed-apps backend for.
-    final container = harness(RoutingPlatform.desktop);
-    await pumpEventQueue();
+  test(
+    'an unsupported platform surfaces the failure, not an empty list',
+    () async {
+      // The default test target is Android, so a desktop platform stands in for
+      // an OS the plugin has no installed-apps backend for.
+      final container = harness(RoutingPlatform.desktop);
+      await pumpEventQueue();
 
-    expect(
-      (stateOf(container) as AppPickerUnavailable).failure,
-      isA<InstalledAppsUnsupported>(),
-    );
-  });
+      expect(
+        (stateOf(container) as AppPickerUnavailable).failure,
+        isA<InstalledAppsUnsupported>(),
+      );
+    },
+  );
 
   test('a core that throws surfaces a core error', () async {
     when(

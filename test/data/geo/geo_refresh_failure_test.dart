@@ -43,15 +43,21 @@ void main() {
       final outcome = geoRefreshOutcome(const Err(GeoBlobMissing(1)));
       final failure = (outcome as Err).failure;
       expect(failure, isA<GeoRefreshPipelineFailed>());
-      expect((failure as GeoRefreshPipelineFailed).failure, isA<GeoBlobMissing>());
+      expect(
+        (failure as GeoRefreshPipelineFailed).failure,
+        isA<GeoBlobMissing>(),
+      );
     });
 
-    test('a store failure reported as a fetch outcome folds into the pipeline cause', () {
-      final outcome = geoRefreshOutcome(
-        const Ok(GeoStoreFailed(1, StoreUnavailable(StoreUnwritable()))),
-      );
-      final failure = (outcome as Err).failure as GeoRefreshPipelineFailed;
-      expect(failure.failure, isA<GeoSourceUnavailable>());
-    });
+    test(
+      'a store failure reported as a fetch outcome folds into the pipeline cause',
+      () {
+        final outcome = geoRefreshOutcome(
+          const Ok(GeoStoreFailed(1, StoreUnavailable(StoreUnwritable()))),
+        );
+        final failure = (outcome as Err).failure as GeoRefreshPipelineFailed;
+        expect(failure.failure, isA<GeoSourceUnavailable>());
+      },
+    );
   });
 }

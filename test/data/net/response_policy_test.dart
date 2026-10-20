@@ -9,11 +9,8 @@ FetchOutcome _outcome(
   int status, {
   ResponseBody body = ResponseBody.servers,
   Duration? retryAfter,
-}) => outcomeFor(
-  status: StatusCode(status),
-  body: body,
-  retryAfter: retryAfter,
-);
+}) =>
+    outcomeFor(status: StatusCode(status), body: body, retryAfter: retryAfter);
 
 FetchOutcome _failed(TransportFailure failure) =>
     outcomeFor(status: TransportFailed(failure), body: ResponseBody.empty);
@@ -71,8 +68,10 @@ void main() {
         ResponseBody.empty,
         ResponseBody.metadataOnly,
       ]) {
-        expect((_outcome(200, body: body) as ClearServers).paymentRequired,
-            isFalse);
+        expect(
+          (_outcome(200, body: body) as ClearServers).paymentRequired,
+          isFalse,
+        );
       }
     });
 
@@ -141,8 +140,10 @@ void main() {
     final opened = DateTime.utc(2026, 3, 1, 12);
 
     test('has not opened while nothing was rejected', () {
-      expect(retriesExhausted(null, opened.add(const Duration(days: 40))),
-          isFalse);
+      expect(
+        retriesExhausted(null, opened.add(const Duration(days: 40))),
+        isFalse,
+      );
     });
 
     test('still retries a minute before it closes', () {
@@ -156,8 +157,10 @@ void main() {
     });
 
     test('stops once three days have passed', () {
-      expect(retriesExhausted(opened, opened.add(const Duration(days: 3))),
-          isTrue);
+      expect(
+        retriesExhausted(opened, opened.add(const Duration(days: 3))),
+        isTrue,
+      );
       expect(
         retriesExhausted(
           opened,
@@ -206,8 +209,10 @@ void main() {
     });
 
     test('a request that never reached a status carries no hint', () {
-      expect((_failed(TransportFailure.timeout) as Transient).retryAfter,
-          isNull);
+      expect(
+        (_failed(TransportFailure.timeout) as Transient).retryAfter,
+        isNull,
+      );
     });
   });
 

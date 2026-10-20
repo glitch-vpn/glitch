@@ -163,7 +163,9 @@ void main() {
   /// A connect whose geo files will not build still connects, so the failure
   /// never reaches the connect reporter; it rides its own signal, which the
   /// shell toasts from wherever the connect was pressed.
-  testWidgets('a geo preparation failure surfaces as a warning', (tester) async {
+  testWidgets('a geo preparation failure surfaces as a warning', (
+    tester,
+  ) async {
     await _pumpShell(tester);
     expect(find.byType(GlitchToast), findsNothing);
 

@@ -6,7 +6,8 @@
 /// conversion — the caller passes an already-local [DateTime] (a UTC instant
 /// goes through `toLocal()` first), which keeps this pure and a golden that
 /// seeds a local value independent of the machine's zone.
-String formatTimestamp(DateTime value) => '${formatDate(value)} '
+String formatTimestamp(DateTime value) =>
+    '${formatDate(value)} '
     '${_pad(value.hour)}:${_pad(value.minute)}';
 
 /// Formats [value] as `dd.MM.yyyy`, for the dates the design draws without a

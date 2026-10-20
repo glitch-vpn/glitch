@@ -211,9 +211,7 @@ final _state = RoutingState(
 );
 
 List<Override> _overrides(ThemeVariant variant) => [
-  routingControllerProvider.overrideWith(
-    () => StaticRoutingController(_state),
-  ),
+  routingControllerProvider.overrideWith(() => StaticRoutingController(_state)),
   geoSettingsControllerProvider(
     groupId: 1,
     geoipUrl: null,
@@ -237,9 +235,7 @@ List<Override> _overrides(ThemeVariant variant) => [
 ];
 
 List<Override> _downloadingOverrides(ThemeVariant variant) => [
-  routingControllerProvider.overrideWith(
-    () => StaticRoutingController(_state),
-  ),
+  routingControllerProvider.overrideWith(() => StaticRoutingController(_state)),
   geoSettingsControllerProvider(
     groupId: 1,
     geoipUrl: null,

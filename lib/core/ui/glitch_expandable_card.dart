@@ -66,11 +66,15 @@ class _GlitchExpandableCardState extends State<GlitchExpandableCard> {
 
     return GlitchSurface(
       calm: colors.surface,
-      decoration: (fill, state) => BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
-        border: Border.all(color: surfaceStroke(colors, state), width: scale),
-      ),
+      decoration:
+          (fill, state) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            border: Border.all(
+              color: surfaceStroke(colors, state),
+              width: scale,
+            ),
+          ),
       child: Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingSm),
         child: Column(
@@ -89,12 +93,13 @@ class _GlitchExpandableCardState extends State<GlitchExpandableCard> {
               duration: GlitchExpandableCard.expandDuration,
               curve: Curves.easeOut,
               alignment: Alignment.topCenter,
-              child: _expanded
-                  ? Padding(
-                      padding: EdgeInsets.only(top: tokens.metrics.spacingLg),
-                      child: widget.child,
-                    )
-                  : const SizedBox(width: double.infinity),
+              child:
+                  _expanded
+                      ? Padding(
+                        padding: EdgeInsets.only(top: tokens.metrics.spacingLg),
+                        child: widget.child,
+                      )
+                      : const SizedBox(width: double.infinity),
             ),
           ],
         ),

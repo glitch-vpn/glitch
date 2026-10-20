@@ -116,17 +116,15 @@ bool retriesExhausted(DateTime? rejectedSince, DateTime now) =>
     rejectedSince != null &&
     now.difference(rejectedSince) >= rejectedRetryWindow;
 
-FetchOutcome _bodyOutcome(
-  ResponseBody body, {
-  required bool paymentRequired,
-}) => switch (body) {
-  ResponseBody.servers || ResponseBody.unsupportedOnly => ApplyBody(
-    paymentRequired: paymentRequired,
-  ),
-  ResponseBody.empty || ResponseBody.metadataOnly => ClearServers(
-    paymentRequired: paymentRequired,
-  ),
-};
+FetchOutcome _bodyOutcome(ResponseBody body, {required bool paymentRequired}) =>
+    switch (body) {
+      ResponseBody.servers || ResponseBody.unsupportedOnly => ApplyBody(
+        paymentRequired: paymentRequired,
+      ),
+      ResponseBody.empty || ResponseBody.metadataOnly => ClearServers(
+        paymentRequired: paymentRequired,
+      ),
+    };
 
 Duration? _capped(Duration? retryAfter) => switch (retryAfter) {
   null => null,

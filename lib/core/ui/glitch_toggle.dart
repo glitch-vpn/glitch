@@ -116,7 +116,13 @@ class _Knob extends StatelessWidget {
     final fan = size * _sliceFanRatio;
     final side = BorderSide(color: colors.mutedFg, width: scale);
 
-    Widget slice(double top, double dx, Color color, BorderRadius radius, Border border) {
+    Widget slice(
+      double top,
+      double dx,
+      Color color,
+      BorderRadius radius,
+      Border border,
+    ) {
       return Positioned(
         top: top,
         left: 0,

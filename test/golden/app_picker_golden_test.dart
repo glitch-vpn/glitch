@@ -45,11 +45,8 @@ const _apps = [
   ),
 ];
 
-Widget _sheet() => AppPickerSheet(
-  kind: RuleKind.app,
-  onSelected: (_) {},
-  onDismiss: () {},
-);
+Widget _sheet() =>
+    AppPickerSheet(kind: RuleKind.app, onSelected: (_) {}, onDismiss: () {});
 
 Future<void> _pump(
   WidgetTester tester, {

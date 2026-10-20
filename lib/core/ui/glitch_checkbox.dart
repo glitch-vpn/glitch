@@ -49,13 +49,14 @@ class GlitchCheckbox extends StatelessWidget {
           borderRadius: BorderRadius.circular(_cornerRadius * scale),
           border: Border.all(color: colors.fg, width: scale),
         ),
-        child: value
-            ? GlyphSlot(
-                icon: tokens.icons.check,
-                size: _tickSize,
-                color: colors.accentGreen,
-              )
-            : null,
+        child:
+            value
+                ? GlyphSlot(
+                  icon: tokens.icons.check,
+                  size: _tickSize,
+                  color: colors.accentGreen,
+                )
+                : null,
       ),
     );
   }

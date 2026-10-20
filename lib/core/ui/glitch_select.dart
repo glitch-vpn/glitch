@@ -159,8 +159,7 @@ class _GlitchSelectState<T> extends State<GlitchSelect<T>> {
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal:
-                    widget.triggerHorizontalPadding ??
-                    tokens.metrics.spacingSm,
+                    widget.triggerHorizontalPadding ?? tokens.metrics.spacingSm,
                 vertical: tokens.metrics.spacingSm,
               ),
               child: Row(

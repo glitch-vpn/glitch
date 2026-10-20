@@ -381,14 +381,10 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
     final repository = ref.read(settingsRepositoryProvider);
     final json = encodeDnsResolvers(text);
 
-    report(
-      await switch (widget.target) {
-        _DnsResolverTarget.servers => repository.setDnsServers(json),
-        _DnsResolverTarget.directServers => repository.setDnsDirectServers(
-          json,
-        ),
-      },
-    );
+    report(await switch (widget.target) {
+      _DnsResolverTarget.servers => repository.setDnsServers(json),
+      _DnsResolverTarget.directServers => repository.setDnsDirectServers(json),
+    });
   }
 
   @override

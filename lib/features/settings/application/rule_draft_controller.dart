@@ -73,11 +73,12 @@ class RuleDraftController extends _$RuleDraftController {
   @override
   RuleDraft? build() => null;
 
-  void startNew() => state = const RuleDraft(
-    kind: RuleKind.domain,
-    value: '',
-    outcome: RuleOutcome.proxy,
-  );
+  void startNew() =>
+      state = const RuleDraft(
+        kind: RuleKind.domain,
+        value: '',
+        outcome: RuleOutcome.proxy,
+      );
 
   void startEdit(RoutingRule rule) => state = RuleDraft.forRule(rule);
 

@@ -107,8 +107,10 @@ void main() {
         ..startNew()
         ..setOutcome(RuleOutcome.reject)
         ..setKind(RuleKind.app);
-      expect(container.read(ruleDraftControllerProvider)!.outcome,
-          RuleOutcome.proxy);
+      expect(
+        container.read(ruleDraftControllerProvider)!.outcome,
+        RuleOutcome.proxy,
+      );
     });
 
     test('clears a typed value when the kind becomes app', () {

@@ -28,7 +28,9 @@ void main() {
         includeSystem: any(named: 'includeSystem'),
         limit: any(named: 'limit'),
       ),
-    ).thenAnswer((_) async => AndroidAppsPage(items: items, total: items.length));
+    ).thenAnswer(
+      (_) async => AndroidAppsPage(items: items, total: items.length),
+    );
   }
 
   group('on Android', () {
@@ -37,7 +39,10 @@ void main() {
 
     test('maps each listed app to a pickable package', () async {
       answerAndroidListing(const [
-        AndroidAppInfo(packageName: 'org.telegram.messenger', appName: 'Telegram'),
+        AndroidAppInfo(
+          packageName: 'org.telegram.messenger',
+          appName: 'Telegram',
+        ),
       ]);
 
       final app = valueOf(await source().list()).single;
@@ -108,9 +113,21 @@ void main() {
     test('filters the list by the query, name or path', () async {
       when(() => core.listInstalledApps()).thenAnswer(
         (_) async => const [
-          InstalledApp(name: 'Google Chrome', path: r'C:\chrome.exe', process: 'chrome.exe'),
-          InstalledApp(name: 'Mozilla Firefox', path: r'C:\firefox.exe', process: 'firefox.exe'),
-          InstalledApp(name: 'Notepad', path: r'C:\notepad.exe', process: 'notepad.exe'),
+          InstalledApp(
+            name: 'Google Chrome',
+            path: r'C:\chrome.exe',
+            process: 'chrome.exe',
+          ),
+          InstalledApp(
+            name: 'Mozilla Firefox',
+            path: r'C:\firefox.exe',
+            process: 'firefox.exe',
+          ),
+          InstalledApp(
+            name: 'Notepad',
+            path: r'C:\notepad.exe',
+            process: 'notepad.exe',
+          ),
         ],
       );
 

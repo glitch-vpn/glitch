@@ -112,7 +112,9 @@ class ScriptedServer {
 
   Future<void> _handle(HttpRequest request) async {
     final headers = <String, String>{};
-    request.headers.forEach((name, values) => headers[name] = values.join(', '));
+    request.headers.forEach(
+      (name, values) => headers[name] = values.join(', '),
+    );
     requests.add(
       CapturedRequest(
         method: request.method,
@@ -123,7 +125,8 @@ class ScriptedServer {
 
     await request.drain<void>();
 
-    final response = _scripted.isEmpty ? whenExhausted : _scripted.removeFirst();
+    final response =
+        _scripted.isEmpty ? whenExhausted : _scripted.removeFirst();
     if (response.stall) return;
 
     final http = request.response;

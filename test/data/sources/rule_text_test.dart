@@ -11,14 +11,8 @@ import '../../support/fixtures.dart';
 void main() {
   group('formatting a rule line', () {
     test('joins the kind name and value with a colon', () {
-      expect(
-        formatRuleLine(RuleKind.domain, '.ru'),
-        'domain:.ru',
-      );
-      expect(
-        formatRuleLine(RuleKind.app, 'ru.oneme.app'),
-        'app:ru.oneme.app',
-      );
+      expect(formatRuleLine(RuleKind.domain, '.ru'), 'domain:.ru');
+      expect(formatRuleLine(RuleKind.app, 'ru.oneme.app'), 'app:ru.oneme.app');
     });
 
     test('uses the enum name, not the label — ip, never ip/cidr', () {
@@ -142,10 +136,10 @@ void main() {
       );
 
       expect(result.invalid, isEmpty);
-      expect(
-        result.rules.map((r) => (r.kind, r.value)),
-        [(RuleKind.ip, '10.0.0.0/8'), (RuleKind.app, 'ru.oneme.app')],
-      );
+      expect(result.rules.map((r) => (r.kind, r.value)), [
+        (RuleKind.ip, '10.0.0.0/8'),
+        (RuleKind.app, 'ru.oneme.app'),
+      ]);
     });
 
     test('skips blank and whitespace-only lines without reporting them', () {

@@ -8,10 +8,10 @@ import 'package:glitch_vpn/data/sources/dns_editor_text.dart';
 void main() {
   group('dnsResolvers', () {
     test('decodes a JSON array of strings', () {
-      expect(
-        dnsResolvers('["1.1.1.1", "https://dns.google/dns-query"]'),
-        ['1.1.1.1', 'https://dns.google/dns-query'],
-      );
+      expect(dnsResolvers('["1.1.1.1", "https://dns.google/dns-query"]'), [
+        '1.1.1.1',
+        'https://dns.google/dns-query',
+      ]);
     });
 
     test('null, blank, malformed and non-array all yield nothing', () {

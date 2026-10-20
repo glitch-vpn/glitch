@@ -4,7 +4,8 @@
 
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../core/result.dart';

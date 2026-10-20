@@ -12,14 +12,17 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/results.dart';
 
-ParsedServer _server(String link, {String name = 'S', String host = 'h.example.com'}) =>
-    ParsedServer(
-      rawLink: link,
-      protocol: ServerProtocol.vless,
-      name: name,
-      host: host,
-      port: 443,
-    );
+ParsedServer _server(
+  String link, {
+  String name = 'S',
+  String host = 'h.example.com',
+}) => ParsedServer(
+  rawLink: link,
+  protocol: ServerProtocol.vless,
+  name: name,
+  host: host,
+  port: 443,
+);
 
 bool _none(SavedServer server) => false;
 
@@ -41,38 +44,43 @@ void main() {
   tearDown(() => db.close());
 
   Future<List<SavedServer>> rows() =>
-      (db.select(db.servers)..where((s) => s.providerId.equals(providerId))).get();
+      (db.select(db.servers)
+        ..where((s) => s.providerId.equals(providerId))).get();
 
   SavedServer byLink(List<SavedServer> servers, String link) =>
       servers.firstWhere((s) => s.rawLink == link);
 
   group('refreshServers', () {
-    test('keeps a surviving row, inserts a new one, deletes a gone one', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
-      final seeded = await rows();
-      final keptId = byLink(seeded, 'vless://a').id;
-      await repository.savePings([
-        ServerPing(serverId: keptId, alive: true, delayMs: 87),
-      ]);
+    test(
+      'keeps a surviving row, inserts a new one, deletes a gone one',
+      () async {
+        await repository.refreshServers(providerId, [a, b], isConnected: _none);
+        final seeded = await rows();
+        final keptId = byLink(seeded, 'vless://a').id;
+        await repository.savePings([
+          ServerPing(serverId: keptId, alive: true, delayMs: 87),
+        ]);
 
-      await repository.refreshServers(providerId, [a, c], isConnected: _none);
+        await repository.refreshServers(providerId, [a, c], isConnected: _none);
 
-      final after = await rows();
-      expect(after.map((s) => s.rawLink).toSet(), {'vless://a', 'vless://c'});
-      final kept = byLink(after, 'vless://a');
-      expect(kept.id, keptId);
-      expect(kept.lastPingMs, 87);
-      expect(byLink(after, 'vless://c').sortIndex, greaterThan(kept.sortIndex));
-    });
+        final after = await rows();
+        expect(after.map((s) => s.rawLink).toSet(), {'vless://a', 'vless://c'});
+        final kept = byLink(after, 'vless://a');
+        expect(kept.id, keptId);
+        expect(kept.lastPingMs, 87);
+        expect(
+          byLink(after, 'vless://c').sortIndex,
+          greaterThan(kept.sortIndex),
+        );
+      },
+    );
 
     test('marks a gone-but-connected row instead of deleting it', () async {
       await repository.refreshServers(providerId, [a, b], isConnected: _none);
 
-      await repository.refreshServers(
-        providerId,
-        [a],
-        isConnected: (s) => s.rawLink == 'vless://b',
-      );
+      await repository.refreshServers(providerId, [
+        a,
+      ], isConnected: (s) => s.rawLink == 'vless://b');
 
       final after = await rows();
       expect(after.map((s) => s.rawLink).toSet(), {'vless://a', 'vless://b'});
@@ -81,17 +89,14 @@ void main() {
 
     test('clears the mark when a dropped link returns', () async {
       await repository.refreshServers(providerId, [a, b], isConnected: _none);
-      await repository.refreshServers(
-        providerId,
-        [a],
-        isConnected: (s) => s.rawLink == 'vless://b',
-      );
+      await repository.refreshServers(providerId, [
+        a,
+      ], isConnected: (s) => s.rawLink == 'vless://b');
 
-      await repository.refreshServers(
-        providerId,
-        [a, b],
-        isConnected: (s) => s.rawLink == 'vless://b',
-      );
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: (s) => s.rawLink == 'vless://b');
 
       expect(byLink(await rows(), 'vless://b').pendingRemoval, isFalse);
     });
