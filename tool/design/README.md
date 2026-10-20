@@ -1,0 +1,19 @@
+# Design tools
+
+Tools for the Claude Design pages in `design/`, run from the repository's root. They read the pages
+from disk in headless Chrome with no server, and find the repository from their own location. Chrome
+is `$CHROME` when set, else the standard install; one headless Chrome runs at a time, because every
+tool takes the same `Local\xp-headless-chrome` lock. Output goes to the folder named by `-OutDir` /
+`--out-dir`, else to `glitch-design-shots` in the system's temp folder, never into the repository.
+
+| Tool | What it does | How to run it |
+|---|---|---|
+| `shot.ps1` | Screenshots a page, or one spec card or screen through `xp-preview.html`; `-Scrollbars` shows overflow, `-Scale 2` renders at 2× | `tool/design/shot.ps1 -Query "screen=AS1&w=900&h=730&r=16&theme=dark" -Out as1.png -Width 960 -Height 790`, or `-Page "UI-kit - Design System.dc.html"` |
+| `xp-preview.html` | Renders one Cross-platform spec (`?spec=K3`) or screen (`?screen=AS1&w=&h=&r=`) alone, in `&theme=`; reads `design/` beside it | through `shot.ps1 -Query` |
+| `live-shot.ps1` | Real-time screenshots over CDP, for CSS animations virtual time does not step | `tool/design/live-shot.ps1 -File <page.html> -Out live -Count 6 -EveryMs 400` |
+| `cardshot.py` | Screenshots cards of a page side by side, cloned out in one theme | `python -I tool/design/cardshot.py "UI-kit - Design System.dc.html" F12,F13 dark f12.png 1700 1400` |
+| `probe_page.py` | Probes a Cross-platform page: frame and card ids, missing icons, separator glyphs, sideways scrollers; prints JSON | `python -I tool/design/probe_page.py ["design/Cross-platform app.dc.html"]` |
+| `cards/apply.py` | Writes the UI-kit's hand-written cards (`f6.py`, `f12.py`–`f18.py`, on `common.py`, `desk.py`, `keyframes.py`) into a page in place; idempotent | `python -I tool/design/cards/apply.py "design/UI-kit - Design System.dc.html" F6 F12 F13 F14 F15 F16 F17 F18` |
+| `chrome.ps1`, `chrome.py` | What the tools share: the folders, finding Chrome, the lock, the output folder | dot-sourced or imported |
+
+`design/` is untracked: back a page up before `cards/apply.py` writes to it.

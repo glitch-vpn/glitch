@@ -1,0 +1,179 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+from common import *
+
+SCRIM = 'background:var(--overlay);'
+
+
+def win_header(blocked=False):
+    """App top bar: logo · add · notifications, then the window controls. Blocked: a dialog is open."""
+    dim = 'opacity:0.4;' if blocked else ''
+    apps = f'<div style="display:flex;gap:12px;{dim}">{icon_btn("add")}{icon_btn("notifications")}</div>'
+    controls = ''.join(f'<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;">{glyph(n, 16)}</div>'
+                       for n in ('remove', 'close'))
+    return (f'<div style="height:48px;flex-shrink:0;background:var(--surface);box-shadow:inset 0 -1px 0 0 var(--border);'
+            f'display:flex;align-items:center;gap:48px;">'
+            f'<div style="flex:1;min-width:0;padding:0 16px;display:flex;align-items:center;justify-content:space-between;">'
+            f'{bar("72px", 12, "var(--strong-muted)")}{apps}</div><div style="display:flex;">{controls}</div></div>')
+
+
+def rail():
+    items = ''.join(
+        f'<div style="height:56px;display:flex;align-items:center;justify-content:center;background:{"var(--surface2)" if i == 0 else "transparent"};">'
+        f'{glyph(n, 24, "var(--accent-green)" if i == 0 else "var(--fg)")}</div>'
+        for i, n in enumerate(('home', 'info', 'settings')))
+    return (f'<div style="position:absolute;left:0;top:0;bottom:0;width:76px;background:var(--surface);box-shadow:inset -1px 0 0 0 var(--border);'
+            f'display:flex;flex-direction:column;">{items}</div>')
+
+
+def status_bar():
+    return (f'<div style="height:40px;flex-shrink:0;background:var(--surface);box-shadow:inset 0 1px 0 0 var(--border);'
+            f'display:flex;align-items:center;justify-content:space-between;padding:0 16px;">'
+            f'<div style="display:flex;align-items:center;gap:24px;">{bar("52px", 8, "var(--accent-green)")}{bar("72px", 8)}{bar("88px", 8)}</div>'
+            f'{bar("112px", 8)}</div>')
+
+
+def home_simple(narrow):
+    width = 348 if narrow else 816
+    return (f'<div style="position:absolute;left:84px;top:0;bottom:0;width:{width}px;display:flex;flex-direction:column;align-items:center;padding-top:80px;gap:24px;">'
+            f'<div style="width:180px;height:180px;border-radius:999px;background:var(--accent-bg-blue);box-shadow:0 0 0 1px var(--border);"></div>'
+            f'{bar("120px", 10)}{bar("200px", 12)}{bar("152px", 8)}</div>')
+
+
+# A value that reads rings green; the message line under the field is reserved, empty here.
+def config_field(subscription=False):
+    if subscription:
+        field = (f'<div style="min-height:32px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--accent-green);padding:8px 12px;'
+                 f'display:flex;align-items:center;font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">'
+                 f'<span>https://spellbox.io/sub/8f3ac91e</span></div>')
+    else:
+        lines = ''.join(f'<span>{t}</span>' for t in ('[Interface]', 'PrivateKey = qL9c', 'Address = 10.8.0.2/32', '[Peer]', '...'))
+        field = (f'<div style="border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--accent-green);padding:8px 12px;'
+                 f'display:flex;flex-direction:column;font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">{lines}</div>')
+    return (f'<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">{field}'
+            f'<span style="height:16px;font:400 12px/16px {FIRA};white-space:nowrap;"></span></div>')
+
+
+def stepper(active=2, total=4):
+    return ('<div style="display:flex;gap:4px;flex-shrink:0;">'
+            + ''.join(f'<div style="flex:1;height:4px;border-radius:999px;background:{"var(--accent-blue)" if i < active else "var(--surface3)"};"></div>' for i in range(total))
+            + '</div>')
+
+
+def formats_row():
+    return (f'<div style="height:24px;display:flex;align-items:center;gap:4px;flex-shrink:0;">'
+            f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);">Supported formats</span>{glyph("keyboard_arrow_down", 12, "var(--strong-muted)")}</div>')
+
+
+def server_preview(count=4):
+    rows = ''.join(f'<div style="height:40px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--surface3);display:flex;align-items:center;gap:12px;padding:0 12px;flex-shrink:0;">'
+                   f'{flag()}{bar(f"{4 * ((140 + (i * 37) % 90) // 4)}px", 8)}<div style="flex:1;"></div>{bar("32px", 8, "var(--accent-green)")}</div>'
+                   for i in range(count))
+    return f'<div style="display:flex;flex-direction:column;gap:8px;">{rows}</div>'
+
+
+def add_config_body(scrollbar=True, subscription=False):
+    sb = ('<div style="position:absolute;right:-8px;top:4px;width:4px;height:120px;border-radius:999px;background:var(--divider);opacity:0.6;"></div>'
+          if scrollbar else '')
+    hint = 'Subscription checked, 24 servers ready to add' if subscription else 'Paste a config or a subscription link'
+    extra = server_preview() if subscription else formats_row()
+    return (f'<div style="flex:1;min-height:0;position:relative;display:flex;flex-direction:column;gap:12px;padding-top:4px;">'
+            f'{stepper(3 if subscription else 2)}<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);">{hint}</span>'
+            f'{config_field(subscription)}{extra}'
+            f'<div style="flex:1;"></div>{secondary("Add", icon="add")}{sb}</div>')
+
+
+def drawer_panel(title, body, back=False):
+    lead = icon_btn('arrow_back') if back else ''
+    return (f'<div style="width:536px;flex-shrink:0;height:100%;background:var(--surface);box-shadow:inset 1px 0 0 0 var(--border);padding:12px 16px;display:flex;flex-direction:column;">'
+            f'<div style="min-height:48px;display:flex;align-items:center;gap:8px;flex-shrink:0;">{lead}'
+            f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);">{title}</span>{icon_btn()}</div>'
+            f'{body}</div>')
+
+
+def drawer_box(panel):
+    """The drawer's panel sits in the window body at left 76, right 0, top 8, bottom 8; the scrim covers the whole
+    body right of the rail — beside the 536 panel and in the 8 strips above and below it."""
+    return (f'<div style="position:absolute;left:76px;top:0;right:0;bottom:0;box-sizing:border-box;'
+            f'border-top:8px solid var(--overlay);border-bottom:8px solid var(--overlay);display:flex;">'
+            f'<div style="flex:1;min-width:0;{SCRIM}"></div>{panel}</div>')
+
+
+def window(width, header, body, footer=''):
+    return (f'<div style="position:relative;width:{width}px;height:730px;border-radius:16px;overflow:hidden;background:var(--bg);'
+            f'box-shadow:inset 0 0 0 1px var(--border);display:flex;flex-direction:column;">{header}'
+            f'<div style="position:relative;flex:1;min-height:0;">{body}</div>{footer}</div>')
+
+
+def dialog_layer(dialog):
+    """A dialog over a desktop window: the top bar stays outside the scrim, everything under it is covered."""
+    return (f'<div style="position:absolute;left:0;right:0;top:48px;bottom:0;{SCRIM}display:flex;align-items:center;justify-content:center;">'
+            f'{dialog}</div>')
+
+
+def simple_window(drawer=True, dialog=None, subscription=False):
+    body = rail() + home_simple(narrow=drawer)
+    if drawer:
+        body += drawer_box(drawer_panel('Add configuration', add_config_body(subscription=subscription)))
+    html = window(900, win_header(blocked=bool(dialog)), body, status_bar())
+    if dialog:
+        html = html[:-len('</div>')] + dialog_layer(dialog) + '</div>'
+    return html
+
+
+def server_rows(count, selected=1):
+    rows = ''
+    for i in range(count):
+        sel = i == selected
+        rows += (f'<div style="height:40px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;flex-shrink:0;'
+                 f'background:{"var(--accent-bg-green)" if sel else "transparent"};box-shadow:inset 0 0 0 1px {"var(--accent-green)" if sel else "var(--surface3)"};">'
+                 f'{flag()}{bar(f"{4 * ((180 + (i * 37) % 120) // 4)}px", 8)}<div style="flex:1;"></div>'
+                 f'{bar("32px", 8, "var(--accent-green)" if i % 3 else "var(--accent-yellow)")}{bar("48px", 8)}</div>')
+    return rows
+
+
+def advanced_window(drawer_body=None, title='Add configuration'):
+    table = (f'<div style="width:672px;flex-shrink:0;padding:12px;display:flex;flex-direction:column;gap:16px;box-shadow:inset -1px 0 0 0 var(--border);">'
+             f'<div style="height:40px;border-radius:12px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;gap:8px;padding:0 12px;flex-shrink:0;">'
+             f'{glyph("search", 16, "var(--muted-fg)")}{bar("140px", 8)}</div>'
+             f'<div style="display:flex;gap:12px;padding:0 12px;">{bar("60px", 6, "var(--divider)")}<div style="flex:1;"></div>{bar("40px", 6, "var(--divider)")}{bar("48px", 6, "var(--divider)")}</div>'
+             f'<div style="display:flex;flex-direction:column;gap:8px;">{server_rows(11)}</div></div>')
+    footer = (f'<div style="height:64px;flex-shrink:0;padding:0 16px;box-shadow:inset 0 1px 0 0 var(--border);display:flex;align-items:center;gap:12px;">'
+              f'{bar("24px", 24, "var(--surface3)")}<div style="flex:1;display:flex;flex-direction:column;gap:8px;">{bar("120px", 8)}{bar("200px", 6)}</div></div>')
+    connect = (f'<div style="flex:1;min-height:0;padding:16px;display:flex;flex-direction:column;align-items:center;gap:24px;padding-top:48px;">'
+               f'<div style="width:152px;height:152px;border-radius:999px;background:var(--accent-bg-blue);box-shadow:0 0 0 1px var(--border);"></div>'
+               f'{bar("120px", 10)}{bar("200px", 12)}</div>')
+    right = f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;">{connect}{footer}</div>'
+    body = rail() + f'<div style="position:absolute;left:84px;top:0;right:0;bottom:0;display:flex;">{table}{right}</div>'
+    if drawer_body is not None:
+        body += drawer_box(drawer_panel(title, drawer_body))
+    return window(1180, win_header(), body)
+
+
+def scaled(html, width, height, scale, left, top):
+    return (f'<div style="position:absolute;left:{left}px;top:{top}px;width:{width * scale:g}px;height:{height * scale:g}px;">'
+            f'<div style="width:{width}px;height:{height}px;transform:scale({scale});transform-origin:0 0;">{html}</div></div>')
+
+
+def dialog_card(icon_name, title, text, cancel, verb, verb_kind='danger', width='100%', scope=None, focus=True):
+    scope_html = ''
+    if scope:
+        s_icon, s_name, s_meta = scope
+        scope_html = (f'<div style="display:flex;align-items:flex-start;gap:8px;padding:12px;border-radius:12px;background:var(--bg);'
+                      f'box-shadow:inset 0 0 0 1px var(--border);min-width:0;">{glyph(s_icon, 16, "var(--muted-fg)", "margin-top:2px;")}'
+                      f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">'
+                      f'<span style="font:400 14px/20px {FIRA};color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{s_name}</span>'
+                      f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{s_meta}</span></div></div>')
+    cancel_btn = secondary(cancel)
+    if focus:
+        cancel_btn = f'<div style="border-radius:8px;outline:2px solid var(--accent-blue);outline-offset:2px;">{cancel_btn}</div>'
+    verb_btn = danger(verb) if verb_kind == 'danger' else primary(verb)
+    return (f'<div style="width:{width};border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:24px;'
+            f'display:flex;flex-direction:column;gap:16px;text-align:left;">'
+            f'<div style="width:40px;height:40px;border-radius:8px;background:var(--accent-bg-pink);display:flex;align-items:center;justify-content:center;">'
+            f'{glyph(icon_name, 24, "var(--accent-pink)")}</div>'
+            f'<span style="font:400 16px/24px {TEK};color:var(--fg);">{title}</span>'
+            f'<span style="font:400 14px/20px {FIRA};color:var(--muted-fg);">{text}</span>{scope_html}'
+            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">{cancel_btn}{verb_btn}</div></div>')

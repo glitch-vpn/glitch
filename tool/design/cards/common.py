@@ -1,0 +1,207 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+MONO = "'JetBrains Mono',monospace"
+FIRA = "'Fira Sans',sans-serif"
+TEK = "'Tektur',sans-serif"
+
+
+def ab(n, accent=True):
+    p = 'accent' if accent else 'brand'
+    return f"{n}px {n}px 0 0 var(--{p}-green),0 -{n}px 0 0 var(--{p}-blue),-{n}px 0 0 0 var(--{p}-pink)"
+
+
+def head(text):
+    return f'<span style="font:500 12px/16px {TEK};letter-spacing:0.08em;color:var(--muted-fg);text-transform:uppercase;">{text}</span>'
+
+
+def glyph(name, size, color='var(--fg)', extra=''):
+    return f'<glitch-icon name="{name}" size="{size}" style="color:{color};{extra}"></glitch-icon>'
+
+
+def icon_btn(name='close', size=32, glyph_size=16, radius=8):
+    return (f'<div style="width:{size}px;height:{size}px;border-radius:{radius}px;background:var(--surface2);'
+            f'box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
+            f'{glyph(name, glyph_size)}</div>')
+
+
+def primary(label, width='100%', height=40, n=3, radius=8):
+    return (f'<div style="height:{height}px;width:{width};border-radius:{radius}px;background:var(--bg);box-shadow:{ab(n)};'
+            f'display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--fg);'
+            f'font:500 14px/20px {TEK};white-space:nowrap;">{label}</div>')
+
+
+def secondary(label, width='100%', height=40, icon=None, radius=8):
+    ic = glyph(icon, 16) if icon else ''
+    return (f'<div style="height:{height}px;width:{width};border-radius:{radius}px;background:transparent;'
+            f'box-shadow:inset 0 0 0 1px var(--border);display:flex;gap:8px;align-items:center;justify-content:center;'
+            f'flex-shrink:0;color:var(--fg);font:500 14px/20px {TEK};white-space:nowrap;">{ic}{label}</div>')
+
+
+def danger(label, width='100%', height=40, icon=None, radius=8):
+    ic = glyph(icon, 16, 'var(--accent-pink)') if icon else ''
+    return (f'<div style="height:{height}px;width:{width};border-radius:{radius}px;background:var(--surface);'
+            f'box-shadow:0 0 0 1px var(--accent-pink);display:flex;gap:8px;align-items:center;justify-content:center;'
+            f'flex-shrink:0;color:var(--accent-pink);font:500 14px/20px {TEK};white-space:nowrap;">{ic}{label}</div>')
+
+
+def flag():
+    return '<div style="width:24px;height:16px;border-radius:4px;background:var(--surface3);flex-shrink:0;"></div>'
+
+
+def bar(width, height=6, color='var(--surface3)', extra=''):
+    return f'<div style="width:{width};height:{height}px;border-radius:999px;background:{color};flex-shrink:0;{extra}"></div>'
+
+
+def ctable(rows, key_width=88):
+    """rows: list of (key, [lines])."""
+    cells = []
+    for key, lines in rows:
+        cells.append(f'<span style="padding:8px 12px 8px 0;border-top:1px solid var(--border);font:400 12px/16px {MONO};color:var(--accent-blue);">{key}</span>')
+        body = ''.join(f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);text-wrap:pretty;">{line}</span>' for line in lines)
+        cells.append(f'<div style="padding:8px 0;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:4px;min-width:0;">{body}</div>')
+    return (f'<div style="display:grid;grid-template-columns:{key_width}px minmax(0,1fr);border-bottom:1px solid var(--border);">'
+            + ''.join(cells) + '</div>')
+
+
+def ptable(columns, rows, template):
+    """A plain table: mono uppercase header row, Fira rows, 1px border rules."""
+    hcell = f'padding:0 12px 8px 0;font:500 12px/16px {TEK};letter-spacing:0.08em;color:var(--muted-fg);text-transform:uppercase;'
+    out = [f'<span style="{hcell}">{c}</span>' for c in columns]
+    for row in rows:
+        for i, value in enumerate(row):
+            if i == 0:
+                out.append(f'<span style="padding:8px 12px 8px 0;border-top:1px solid var(--border);font:400 12px/16px {MONO};color:var(--fg);">{value}</span>')
+            else:
+                out.append(f'<span style="padding:8px 12px 8px 0;border-top:1px solid var(--border);font:400 12px/16px {FIRA};color:var(--strong-muted);text-wrap:pretty;">{value}</span>')
+    return (f'<div style="display:grid;grid-template-columns:{template};border-bottom:1px solid var(--border);">'
+            + ''.join(out) + '</div>')
+
+
+MONO_ADVANCE = 7.2  # JetBrains Mono at 12px: every glyph is 0.6em wide
+LABEL_GAP = 8
+
+
+def mono_lines(text, width):
+    per_line = int(width // MONO_ADVANCE)
+    lines, current = 0, 0
+    for word in text.split(' '):
+        if current and current + 1 + len(word) <= per_line:
+            current += 1 + len(word)
+        else:
+            lines += 1 + (len(word) - 1) // per_line if word else 1
+            current = len(word) % per_line or per_line
+    return lines
+
+
+def callouts(items, label_x, label_w, height):
+    """items: (anchor_x, anchor_y, slot_y, name, detail). Returns svg + labels for a positioned stage.
+
+    Labels keep their slot unless the one above would overlap it, and the column is pushed back up
+    when it would leave the stage; a label is 16 for the name, 4, then 16 per wrapped detail line.
+    """
+    tops, sizes = [], []
+    for _, _, sy, _, detail in items:
+        size = 16 + 4 + 16 * mono_lines(detail, label_w)
+        top = sy - 8
+        if tops:
+            top = max(top, tops[-1] + sizes[-1] + LABEL_GAP)
+        tops.append(top)
+        sizes.append(size)
+    limit = height - 8
+    for i in range(len(tops) - 1, -1, -1):
+        if tops[i] + sizes[i] > limit:
+            tops[i] = limit - sizes[i]
+        limit = tops[i] - LABEL_GAP
+    if tops[0] < 0:
+        raise SystemExit(f'callouts do not fit in {height}px: {[i[3] for i in items]}')
+    lines = []
+    labels = []
+    for (ax, ay, _, name, detail), top in zip(items, tops):
+        lines.append(f'<line x1="{ax}" y1="{ay}" x2="{label_x - 8}" y2="{top + 8}" style="stroke:var(--muted-fg);stroke-width:1;"></line>')
+        lines.append(f'<circle cx="{ax}" cy="{ay}" r="2.5" style="fill:var(--muted-fg);"></circle>')
+        labels.append(
+            f'<div style="position:absolute;left:{label_x}px;top:{top}px;width:{label_w}px;display:flex;flex-direction:column;gap:4px;">'
+            f'<span style="font:400 12px/16px {MONO};color:var(--fg);">{name}</span>'
+            f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{detail}</span></div>')
+    svg = ('<svg width="100%" height="100%" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none;">'
+           + ''.join(lines) + '</svg>')
+    return svg + ''.join(labels)
+
+
+def zone(x, y, w, h):
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;border:1px dashed var(--muted-fg);'
+            f'border-radius:4px;opacity:0.7;pointer-events:none;"></div>')
+
+
+def section(title, inner, gap=12, extra=''):
+    return f'<div style="display:flex;flex-direction:column;gap:{gap}px;min-width:0;{extra}">{head(title)}{inner}</div>'
+
+
+def kind(thumb, name, ids, width=220):
+    return (f'<div style="display:flex;flex-direction:column;gap:8px;width:{width}px;">{thumb}'
+            f'<span style="font:400 14px/20px {FIRA};color:var(--fg);">{name}</span>'
+            f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{ids}</span></div>')
+
+
+def notes(items):
+    cols = ''.join(
+        f'<div style="display:flex;flex-direction:column;gap:8px;">{head(t)}'
+        f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);text-wrap:pretty;">{body}</span></div>'
+        for t, body in items)
+    return f'<div style="display:grid;grid-template-columns:repeat({len(items)},1fr);gap:16px 24px;border-top:1px solid var(--surface3);padding-top:16px;">{cols}</div>'
+
+
+def card(card_id, order, label, width, inner):
+    return (f'    <div id="{card_id}" style="display:flex;flex-direction:column;gap:8px;order:{order};">\n'
+            f'      <div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,0.55);">'
+            f'<a href="#{card_id}" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,0.08);'
+            f'color:rgb(26,26,26);border-radius:5px;text-decoration:none;">{card_id}</a>{label}</div>\n'
+            f'      <div style="width:{width}px;border-radius:12px;box-shadow:0 0 0 1px var(--border);background:var(--surface);'
+            f"padding:24px;display:flex;flex-direction:column;gap:24px;color:var(--fg);font-family:{TEK};\">\n"
+            f'{inner}\n'
+            f'      </div>\n'
+            f'    </div>')
+
+
+TITLE_ADVANCE = 9.259  # Tektur 400 16 per character, spaces included, over five Russian titles; five English ones give 8.099
+
+
+def title_budget(width):
+    return int(width / TITLE_ADVANCE) // 4 * 4
+
+
+def budget_text(width):
+    n = title_budget(width)
+    return f'до {n} символов в строке, до 2 строк — {2 * n} на заголовок'
+
+
+def chars(n):
+    tail = 'знак' if n % 10 == 1 and n % 100 != 11 else 'знака' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'знаков'
+    return f'{n} {tail}'
+
+
+def header_icon(name):
+    return f'<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{glyph(name, 16)}</div>'
+
+
+def title_band(rows):
+    """rows: (name, panel_width, padding, radius, lead, close, title). Each specimen is the container's real header.
+    lead: an icon-btn name, or ('icon', name) for the sheet's header icon."""
+    items = ''
+    for name, panel_width, padding, radius, lead, close, title in rows:
+        title_width = panel_width - 2 * padding - (40 if lead else 0) - (40 if close else 0)
+        lead_html = (header_icon(lead[1]) if isinstance(lead, tuple) else icon_btn(lead)) if lead else ''
+        close_html = icon_btn() if close else ''
+        header = (f'<div style="width:{panel_width}px;border-radius:{radius};background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);'
+                  f'padding:12px {padding}px;display:flex;align-items:flex-start;gap:8px;flex-shrink:0;">{lead_html}'
+                  f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);padding:4px 0;">{title}</span>{close_html}</div>')
+        items += (f'<div style="width:{panel_width}px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">{header}'
+                  f'<span style="font:400 12px/16px {MONO};color:var(--fg);">{name} · заголовок {title_width}</span>'
+                  f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);">{budget_text(title_width)}. Пример — {chars(len(title))}, 2 строки.</span></div>')
+    note = (f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);">Заголовок переносится, до 2 строк, и никогда не обрезается. '
+            f'Бюджет = ширина заголовка ÷ средняя ширина знака Tektur 400 16, вниз до кратного 4. Средняя — замер пяти русских и пяти английских заголовков '
+            f'с пробелами: общая ширина ÷ число знаков, 9.26 px у кириллицы против 8.10 у латиницы, поэтому счёт по кириллице. Локализованные заголовки подбираются под бюджет — перефразируем строку, кегль не уменьшаем.</span>')
+    return section('Заголовок — перенос и бюджет символов',
+                   note + f'<div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">{items}</div>')

@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+     If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<html>
+<head>
+<base href="../../design/">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;600&amp;family=Fira+Sans:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;family=Fira+Mono:wght@500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;display=block">
+<style id="tokens"></style>
+<style>
+html,body{margin:0;background:rgb(233,230,224)}
+div{box-sizing:border-box}
+#root{display:inline-block;padding:24px}
+.card{border-radius:10px;box-shadow:0 0 0 1px var(--border);background:var(--surface);padding:22px 24px;display:inline-block}
+.frame{position:relative;overflow:hidden;background:var(--bg)}
+#err{position:fixed;left:0;top:0;z-index:99;background:#fff;font:12px monospace;color:#b00;white-space:pre-wrap}
+[data-glitch-pause]{display:none!important}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+<script src="glitch-art.js"></script>
+<script src="glitch-icons.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<div id="err"></div>
+<script>
+// Dev-only: renders one spec card or one screen in isolation for headless screenshots.
+// ?spec=K3, ?spec=system, ?spec=containers, ?measure=titles  or  ?screen=AS1&w=900&h=730&r=16   plus &theme=dark|light-neutral|light-rose|light-cyan, &play=1 to run glitch-art
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const root = document.getElementById('root');
+  const err = document.getElementById('err');
+  try {
+    const page = await (await fetch('./Cross-platform%20app.dc.html?' + Date.now())).text();
+    const css = page.match(/<style>([\s\S]*?)<\/style>/)[1];
+    document.getElementById('tokens').textContent = css.replace(/html,body\{[^}]*\}/, '');
+    root.setAttribute('data-theme', q.get('theme') || 'dark');
+    for (const f of ['base', 'system', 'kit-shell', 'kit-controls', 'kit-servers', 'kit-settings', 'screens-add-config', 'screens-server-selection', 'screens-settings']) {
+      const src = await (await fetch('./cross-platform/' + f + '.jsx?' + Date.now())).text();
+      const code = Babel.transform(src, { filename: f + '.jsx', presets: ['react', 'typescript'] }).code;
+      new Function('React', 'module', 'exports', 'require', code)(React, { exports: {} }, {}, () => ({}));
+    }
+    await Promise.all(['400 16px Tektur', '500 16px Tektur', '600 16px Tektur', '400 16px "Fira Sans"', '500 16px "Fira Sans"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '500 16px "Fira Mono"', '400 24px "Material Symbols Rounded"', '16px "Glitch Icons"'].map((f) => document.fonts.load(f)));
+    if (q.get('play') === '1') window.GlitchArt.play(); else window.GlitchArt.pause();
+    const theme = q.get('theme') || 'dark';
+    const h = React.createElement;
+    let tree;
+    if (q.get('spec') === 'system') {
+      // Every state of the system.jsx replicas, to hold against the UI-kit's F1 / F2 / F4 / F5 / F6.
+      const states = ['calm', 'hover', 'pressed', 'focus', 'loading', 'disabled'];
+      const fstates = ['default', 'hover', 'focused', 'filled', 'error', 'disabled'];
+      const row = (label, cells, w) => h('div', { style: { display: 'grid', gridTemplateColumns: '110px repeat(' + cells.length + ', ' + w + 'px)', gap: 14, alignItems: 'center' } },
+        h('span', { style: { font: '500 11px monospace', color: 'var(--fg)' } }, label), ...cells.map((c, i) => h('div', { key: i }, c)));
+      tree = h('div', { className: 'card', style: { display: 'flex', flexDirection: 'column', gap: 18 } },
+        row('', states.map((s) => h('span', { style: { font: '500 10px monospace', color: 'var(--muted-fg)' } }, s)), 150),
+        row('primary', states.map((s) => h(window.BtnPrimary, { label: 'Connect', state: s })), 150),
+        row('secondary', states.map((s) => h(window.BtnSecondary, { label: 'Copy', icon: 'copy', state: s })), 150),
+        row('secondary-icon', states.map((s) => h(window.BtnSecondaryIcon, { state: s })), 150),
+        row('danger', states.map((s) => h(window.BtnDanger, { label: 'Discard', state: s })), 150),
+        row('icon-btn', states.map((s) => h(window.IconBtn, { icon: 'copy', state: s })), 150),
+        row('', fstates.map((s) => h('span', { style: { font: '500 10px monospace', color: 'var(--muted-fg)' } }, s)), 160),
+        row('config', fstates.map((s) => h(window.Field, { type: 'config', state: s })), 160),
+        row('search', fstates.map((s) => h(window.Field, { type: 'search', state: s })), 160),
+        row('connect-btn', ['disconnected', 'connecting', 'connected', 'error'].map((s) => h(window.ConnectBtn, { state: s, width: 168 })), 224),
+        row('nav', [h(window.BottomNav, {})], 360),
+        h('div', { style: { position: 'relative', width: 300, height: 360, background: 'var(--bg)', overflow: 'hidden', borderRadius: 10 } },
+          h(window.Sheet, { title: 'Add configuration', icon: 'vpn_lock', close: false }, h('div', { style: { height: 80, borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--border)' } }))));
+    } else if (q.get('spec') === 'containers') {
+      // The F6 / F12 / F13 replicas: a desktop sheet that scrolls (fade + footer), the phone's sheet
+      // without ×, a drawer with ← at the simple body's 824, and the dialog on the phone and the desktop.
+      const box = (w, hh, child, plain) => h('div', { className: 'frame', style: { width: w, height: hh, borderRadius: 10, boxShadow: '0 0 0 1px var(--border)' } },
+        !plain && h('div', { style: { position: 'absolute', inset: 24, display: 'flex', flexDirection: 'column', gap: 12 } },
+          ...[0.9, 0.6, 0.8, 0.5, 0.7, 0.4, 0.85, 0.6, 0.75].map((f, i) => h('div', { key: i, style: { height: 40, width: (f * 100) + '%', borderRadius: 8, background: i % 2 ? 'var(--surface2)' : 'var(--surface3)', boxShadow: 'inset 0 0 0 1px var(--border)' } }))),
+        child);
+      const lines = (n, tall) => Array.from({ length: n }, (_, i) => h('div', { key: i, style: { height: tall, flexShrink: 0, borderRadius: 8, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' } }));
+      tree = h('div', { className: 'card', style: { display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap', width: 1700 } },
+        box(390, 520, h(window.Sheet, { title: 'Add configuration', icon: 'vpn_lock', footer: h(window.BtnSecondary, { label: 'Add', icon: 'add', block: true }) }, ...lines(6, 56))),
+        box(390, 520, h(window.Sheet, { title: 'Theme', icon: 'dark_mode', iconColor: 'var(--accent-blue)', close: false }, ...lines(2, 48))),
+        box(824, 520, h(window.RightDrawer, { title: 'Subscription details', back: true, footer: h(window.BtnSecondary, { label: 'Save', block: true }) }, h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } }, ...lines(12, 48)))),
+        box(390, 520, h(window.ExitDialog, {})),
+        box(600, 520, h(window.Dialog, { icon: 'delete_forever', tone: 'danger', title: 'Delete subscription?', body: 'Its servers and rules leave the app.', scope: { icon: 'dns', name: 'Spellbox Premium', detail: 'spellbox.io · 48 servers · expires 12.11.2026' }, verb: 'Delete', desktop: true })));
+    } else if (q.get('measure') === 'titles') {
+      // The title of each container at its real width, and the average Tektur 400 16 glyph over five
+      // English and five Russian titles, spaces included (total width ÷ total characters): the budget per
+      // line is width ÷ the larger average, rounded down to a multiple of 4. UI-kit F6, F12, F13 use the same.
+      const LONG = 'A title long enough to wrap onto a second line and then a third one';
+      const box = (id, w, hh, child) => h('div', { 'data-box': id, className: 'frame', style: { width: w, height: hh, borderRadius: 10, boxShadow: '0 0 0 1px var(--border)' } }, child);
+      tree = h('div', { className: 'card', style: { display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap', width: 1760 } },
+        box('drawer', 824, 300, h(window.RightDrawer, { title: LONG })),
+        box('drawer-back', 824, 300, h(window.RightDrawer, { title: LONG, back: true })),
+        box('phone-sheet', 390, 300, h(window.Sheet, { title: LONG, icon: 'vpn_lock', close: false })),
+        box('phone-sheet-x', 390, 300, h(window.Sheet, { title: LONG, icon: 'vpn_lock' })),
+        box('popup-sheet-x', 360, 300, h(window.Sheet, { title: LONG, icon: 'vpn_lock' })),
+        box('dialog-phone', 390, 400, h(window.Dialog, { icon: 'delete_forever', tone: 'danger', title: LONG, body: 'Body.', verb: 'Close' })),
+        box('dialog-popup', 360, 400, h(window.Dialog, { icon: 'delete_forever', tone: 'danger', title: LONG, body: 'Body.', verb: 'Close' })),
+        box('dialog-desktop', 600, 400, h(window.Dialog, { icon: 'delete_forever', tone: 'danger', title: LONG, body: 'Body.', verb: 'Close', desktop: true })));
+      window.__measure = () => {
+        const probe = document.createElement('span');
+        Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'nowrap', font: "400 16px 'Tektur', sans-serif" });
+        document.body.appendChild(probe);
+        const avg = (titles) => {
+          let width = 0;
+          titles.forEach((t) => { probe.textContent = t; width += probe.getBoundingClientRect().width; });
+          return width / titles.join('').length;
+        };
+        const LATIN = ['Close without adding?', 'Subscription Added', 'Add configuration', 'Delete subscription?', 'Subscription details'];
+        const CYRILLIC = ['Удалить устройство?', 'Активируйте бесплатно на 3 дня', 'Выйти из аккаунта?', 'Закрыть без добавления?', 'Пробный период закончился'];
+        const latin = avg(LATIN), cyrillic = avg(CYRILLIC);
+        probe.remove();
+        const rows = [...document.querySelectorAll('[data-box]')].map((b) => {
+          const t = [...b.querySelectorAll('span')].find((s) => s.textContent === LONG);
+          const width = t.clientWidth;
+          const lines = Math.round(t.getBoundingClientRect().height / 24);
+          const per = Math.floor(width / Math.max(latin, cyrillic));
+          return { box: b.getAttribute('data-box'), width, lines, latin: +(width / latin).toFixed(1), cyrillic: +(width / cyrillic).toFixed(1), budget: per - (per % 4) };
+        });
+        return { avgLatin: +latin.toFixed(3), avgCyrillic: +cyrillic.toFixed(3), tekturHasCyrillic: document.fonts.check("400 16px 'Tektur'", 'Ж'), rows };
+      };
+    } else if (q.get('spec')) {
+      tree = h('div', { className: 'card' }, h(window.XpSpec, { spec: q.get('spec'), theme }));
+    } else {
+      const w = +(q.get('w') || 900), hh = +(q.get('h') || 730), r = +(q.get('r') || 0);
+      tree = h('div', { className: 'frame', style: { width: w, height: hh, borderRadius: r } }, h(window.XpScreen, { screen: q.get('screen'), theme }));
+    }
+    ReactDOM.createRoot(root).render(tree);
+    await document.fonts.ready;
+    // Google Fonts serves Tektur's Cyrillic as a separate subset that loads on first use; without it
+    // the Cyrillic sample would be measured in the fallback font.
+    if (window.__measure) await document.fonts.load("400 16px 'Tektur'", 'Закрыть без добавления');
+    setTimeout(() => {
+      // A name GlitchIcons lacks is marked data-missing and falls back to Material Symbols; where that
+      // font lacks the ligature too, the name renders as text, wider than the icon's box.
+      const fallback = [...document.querySelectorAll('glitch-icon[data-missing]')];
+      const asText = fallback.filter((e) => e.firstElementChild && e.firstElementChild.offsetWidth > e.offsetWidth + 2).map((e) => e.getAttribute('name'));
+      const names = [...new Set(fallback.map((e) => e.getAttribute('name')))];
+      const report = [];
+      if (names.length) report.push('data-missing (Material fallback): ' + names.join(', '));
+      if (asText.length) report.push('missing glyphs shown as text: ' + [...new Set(asText)].join(', '));
+      err.textContent = report.join(' | ');
+      document.body.setAttribute('data-missing-icons', names.join(','));
+      if (window.__measure) document.body.setAttribute('data-measure', JSON.stringify(window.__measure()));
+      document.body.setAttribute('data-ready', '1');
+    }, 400);
+  } catch (e) {
+    err.textContent = String(e && e.stack || e);
+    document.body.setAttribute('data-ready', '1');
+  }
+})();
+</script>
+</body>
+</html>

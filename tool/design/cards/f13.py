@@ -1,0 +1,176 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+from common import *
+from desk import *
+from f6 import PANEL, nav_pill
+
+
+def devices_screen():
+    """Extension New E3b under the scrim: back bar, three device cards, bottom nav."""
+    cards = ''
+    for icon_name, current in [('extension', True), ('smartphone', False), ('send', False)]:
+        cards += (f'<div style="height:56px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px {"var(--accent-green)" if current else "var(--border)"};'
+                  f'display:flex;align-items:center;gap:12px;padding:0 12px;">{glyph(icon_name, 16, "var(--strong-muted)")}'
+                  f'<div style="flex:1;display:flex;flex-direction:column;gap:8px;">{bar("88px", 8)}{bar("152px", 6)}</div>{glyph("more_vert", 16, "var(--muted-fg)")}</div>')
+    return (f'<div style="height:48px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 16px;">'
+            f'{glyph("arrow_back", 24)}{bar("112px", 10)}<div style="flex:1;"></div>{bar("28px", 8)}</div>'
+            f'<div style="position:absolute;left:16px;right:16px;top:64px;display:flex;flex-direction:column;gap:8px;">{cards}</div>{nav_pill()}')
+
+
+E3B = ('delete_forever', 'Удалить устройство?', 'Устройство выйдет из аккаунта, его слот освободится.', 'Отмена', 'Удалить')
+EXIT = ('playlist_remove', 'Close without adding?',
+        'The subscription is checked and its servers are ready to add. If you close now, they won’t be added.', 'Cancel', 'Close')
+
+
+def anatomy():
+    dialog = dialog_card(*E3B, scope=('smartphone', 'Телефон мамы', 'Samsung Galaxy S24 Ultra Enterprise Edition, Android 14'))
+    frame = (f'<div style="position:absolute;left:32px;top:24px;width:360px;height:600px;border-radius:16px;overflow:hidden;'
+             f'background:var(--bg);box-shadow:0 0 0 1px var(--border);">{devices_screen()}'
+             f'<div style="position:absolute;inset:0;{SCRIM}display:flex;align-items:center;justify-content:center;padding:16px;">{dialog}</div></div>')
+    marks = callouts([
+        (332, 84, 60, 'scrim', 'overlay, плоский, без blur · тап ничего не делает'),
+        (376, 168, 132, 'card', 'по центру · радиус 16 · surface · ring 1 border · без тени · padding 24 · gap 16 · ширина колонки − 16 с каждой стороны'),
+        (112, 196, 204, 'icon', 'бокс 40 r8 · глиф 24 · деструктив: accent-bg-pink + accent-pink'),
+        (240, 248, 256, 'title', 'title 16/24 · вопрос с глаголом · до 2 строк, не обрезается'),
+        (362, 286, 304, 'body', 'body 14/20 · muted-fg · последствие, никогда не «Вы уверены?»'),
+        (364, 360, 360, 'scope', 'необязательно · имя fg в одну строку, ниже модель muted-fg до 2 строк · иконка 16 · bg, ring border, радиус 12, padding 12'),
+        (364, 440, 428, 'actions', 'две F1 равной ширины, gap 12 · «Отмена» слева, глагол справа (danger)'),
+        (137, 462, 492, 'focus', 'на «Отмена»: Enter нажимает Отмену · Tab и стрелки заперты в диалоге'),
+    ], 440, 264, 648)
+    stage = (f'<div style="position:relative;width:720px;height:648px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
+             f'{frame}{marks}</div>')
+    return section('Анатомия · Extension New E3b, попап 360 × 600', stage)
+
+
+def desktop():
+    dialog = dialog_card(*EXIT, width='400px')
+    window = scaled(simple_window(dialog=dialog, subscription=True), 900, 730, 0.5, 24, 24)
+    marks = callouts([
+        (380, 36, 36, 'top-bar вне скрима', 'add и уведомления заблокированы — 0.4 · кнопки окна живые'),
+        (440, 120, 104, 'drawer под скримом', 'F12 после полезной работы · остаётся открытым'),
+        (349, 214, 176, 'dialog 400', 'по центру области под top-bar · при любой ширине окна'),
+        (48, 300, 260, 'скрим', 'overlay, плоский · rail, тело, status bar и drawer — под ним'),
+    ], 506, 200, 416)
+    stage = (f'<div style="position:relative;width:720px;height:416px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
+             f'{window}{marks}</div>')
+    return section('Десктоп · Cross-platform AS7, окно simple 900 × 730, масштаб 0.5', stage)
+
+
+def exit_specimen():
+    dialog = dialog_card(*EXIT, width='400px')
+    stage = (f'<div style="position:relative;width:448px;height:416px;border-radius:8px;background:var(--bg);overflow:hidden;'
+             f'display:flex;align-items:center;justify-content:center;">'
+             f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{dialog}</div>'
+             f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 400</span></div>')
+    return section('Закрыть без добавления? · выход после полезной работы', stage)
+
+
+def constraints():
+    table = ctable([
+        ('when', ['Только деструктивное: необратимое действие или потеря сделанной работы. Всё остальное — sheet (F6) или drawer (F12).']),
+        ('title', ['Вопрос с глаголом: «Выйти из аккаунта?», «Удалить устройство?», «Закрыть без добавления?».',
+                   'Тело называет последствие — никогда не «Вы уверены?».',
+                   'Переносится, до 2 строк, никогда не обрезается.',
+                   f'Диалог в попапе, заголовок 280 = 328 − 2 × 24: {budget_text(280)}.',
+                   f'Диалог на телефоне, заголовок 310 = 358 − 2 × 24: {budget_text(310)}.',
+                   f'Диалог на десктопе, заголовок 352 = 400 − 2 × 24: {budget_text(352)}.',
+                   'Локализованные заголовки подбираются под бюджет.']),
+        ('exit', ['Закрытие sheet или drawer — ×, Esc, скрим, свайп — после полезной незавершённой работы (ссылка вставлена и проверена, серверы получены, «Add» не нажат) открывает «Закрыть без добавления?». Без такой работы закрытие мгновенное.',
+                  'EN: «Close without adding?» · «The subscription is checked and its servers are ready to add. If you close now, they won’t be added.» · Cancel · Close (danger).']),
+        ('actions', ['Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС. Без третьей кнопки и без ×.']),
+        ('dismiss', ['«Отмена», Esc, системный back. Тап по скриму ничего не делает.']),
+        ('focus', ['На «Отмена»: Enter нажимает «Отмену». Tab и стрелки заперты в диалоге.']),
+        ('size', ['Попап и телефон: ширина колонки минус 16 с каждой стороны.',
+                  'Десктоп: 400 при любой ширине окна. Top-bar окна — вне скрима: add и уведомления disabled 0.4, кнопки окна живые. Rail, тело, status bar и открытый drawer — под скримом.',
+                  'Высота по контенту, без внутреннего скролла. Не помещается — значит, это не диалог.']),
+        ('look', ['Скрим — плоский overlay, без blur. У карточки нет тени: хватает кольца.']),
+        ('stacking', ['Диалог никогда не открывается поверх диалога. Поверх sheet или drawer — можно.']),
+        ('after', ['Фокус возвращается на элемент, который открыл диалог.']),
+        ('motion', ['См. F14.']),
+    ], key_width=80)
+    platforms = ptable(['где', 'ширина', 'по центру'], [
+        ['попап 360×600', '328 = 360 − 2 × 16', 'попапа'],
+        ['мобильное 390×844', '358 = 390 − 2 × 16', 'экрана'],
+        ['десктоп 900 / 1180', '400', 'области под top-bar'],
+    ], '152px minmax(0,1fr) 136px')
+    return (f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px;">'
+            f'{section("Ограничения", table)}{section("Платформы", platforms)}</div>')
+
+
+def mini_dialog(icon_name, scope=False, width=196):
+    scope_html = ''
+    if scope:
+        scope_html = (f'<div style="border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:flex-start;gap:4px;padding:8px;">'
+                      f'{glyph("smartphone", 12, "var(--muted-fg)")}<div style="flex:1;display:flex;flex-direction:column;gap:4px;">{bar("44%", 4, "var(--strong-muted)")}{bar("90%", 4)}{bar("60%", 4)}</div></div>')
+    verb_btn = danger(bar('28px', 4, 'var(--accent-pink)'), height=24, radius=4)
+    return (f'<div style="width:{width}px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:12px;'
+            f'display:flex;flex-direction:column;gap:8px;">'
+            f'<div style="width:24px;height:24px;border-radius:8px;background:var(--accent-bg-pink);display:flex;align-items:center;justify-content:center;">'
+            f'{glyph(icon_name, 16, "var(--accent-pink)")}</div>{bar("62%", 8, "var(--divider)")}'
+            f'<div style="display:flex;flex-direction:column;gap:4px;">{bar("100%", 5)}{bar("70%", 5)}</div>{scope_html}'
+            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">{secondary(bar("28px", 4, "var(--divider)"), height=24, radius=4)}{verb_btn}</div></div>')
+
+
+def thumb(under, over):
+    return (f'<div style="position:relative;width:220px;height:300px;border-radius:8px;background:var(--bg);overflow:hidden;box-shadow:0 0 0 1px var(--border);">'
+            f'{under}<div style="position:absolute;inset:0;{SCRIM}display:flex;align-items:center;justify-content:center;">{over}</div></div>')
+
+
+def thumb_home():
+    return (f'<div style="height:32px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 8px;">'
+            f'{bar("56px", 8)}<div style="width:12px;height:12px;border-radius:999px;background:var(--accent-bg-green);"></div></div>'
+            f'<div style="position:absolute;left:8px;right:8px;top:40px;display:flex;flex-direction:column;gap:8px;">'
+            + ''.join(f'<div style="height:32px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);"></div>' for _ in range(3))
+            + '</div><div style="position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;">'
+              '<div style="height:32px;width:152px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);"></div></div>')
+
+
+def phone_sheet_under():
+    """Cross-platform AM7 under the dialog: the phone add sheet with a checked subscription, no ×."""
+    top = (f'<div style="height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;">{bar("20px", 5)}{bar("28px", 5)}</div>'
+           f'<div style="height:32px;display:flex;align-items:center;justify-content:center;">{bar("72px", 8)}</div>')
+    steps = ''.join(f'<div style="flex:1;height:4px;border-radius:999px;background:{"var(--accent-blue)" if i < 3 else "var(--surface3)"};"></div>' for i in range(4))
+    sheet = (f'<div style="position:absolute;left:0;right:0;bottom:0;height:232px;border-radius:16px 16px 0 0;{PANEL}padding:4px 8px 8px;display:flex;flex-direction:column;gap:8px;">'
+             f'<div style="width:32px;height:4px;border-radius:999px;background:var(--divider);opacity:0.8;align-self:center;"></div>'
+             f'<div style="display:flex;align-items:center;gap:8px;min-height:20px;">{glyph("vpn_lock", 12)}{bar("80px", 8, "var(--divider)")}</div>'
+             f'<div style="display:flex;gap:4px;">{steps}</div>'
+             f'<div style="height:24px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;padding:0 8px;">{bar("70%", 4, "var(--strong-muted)")}</div>'
+             + ''.join(f'<div style="height:20px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--surface3);display:flex;align-items:center;gap:4px;padding:0 4px;">{bar("12px", 8, "var(--surface3)")}{bar("40%", 4)}</div>' for _ in range(3))
+             + '</div>')
+    return top + f'<div style="position:absolute;inset:0;{SCRIM}"></div>{sheet}'
+
+
+def kinds():
+    e2 = thumb(thumb_home(), mini_dialog('logout'))
+    e3b = thumb(thumb_home(), mini_dialog('delete_forever', scope=True))
+    exit_kind = thumb(phone_sheet_under(), mini_dialog('playlist_remove'))
+    banner_card = (f'<div style="width:188px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);overflow:hidden;display:flex;flex-direction:column;position:relative;">'
+                   f'<div style="aspect-ratio:16/9;background:repeating-linear-gradient(135deg,var(--surface2) 0 4px,var(--surface3) 4px 8px);"></div>'
+                   f'<div style="position:absolute;top:8px;right:8px;">{icon_btn("close", 20, 12, 4)}</div>'
+                   f'<div style="padding:12px;display:flex;flex-direction:column;gap:8px;">{bar("74%", 8, "var(--divider)")}'
+                   f'<div style="display:flex;flex-direction:column;gap:4px;">{bar("100%", 5)}{bar("64%", 5)}</div>'
+                   f'<div style="margin:4px 4px 0;">{primary(bar("60px", 4, "var(--divider)"), height=24, n=2, radius=4)}</div></div></div>')
+    banner = thumb(thumb_home(), banner_card)
+    grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
+            + kind(e2, 'Деструктивный', 'Extension New E2 · выход', 240)
+            + kind(e3b, 'Деструктивный + scope', 'Extension New E3b · удаление устройства', 240)
+            + kind(exit_kind, 'Выход после полезной работы', 'Cross-platform AS7 (drawer), AM7 (шторка) · «Close without adding?»', 240)
+            + kind(banner, 'Баннер · промо — исключение', 'Extension New G9 · × icon-btn 32 в углу, Esc и клик по скриму · картинка сверху · без тени', 240)
+            + '</div>')
+    return section('Виды', grid)
+
+
+def build():
+    top = f'<div style="display:flex;gap:32px;align-items:flex-start;">{anatomy()}{constraints()}</div>'
+    mid = f'<div style="display:flex;gap:24px;align-items:flex-start;">{desktop()}{exit_specimen()}</div>'
+    titles = title_band([
+        ('диалог в попапе 328', 328, 24, '16px', None, False, 'Удалить устройство «Телефон мамы» из этого аккаунта?'),
+        ('диалог на телефоне 358', 358, 24, '16px', None, False, 'Удалить подписку «Spellbox Premium» вместе с её серверами?'),
+        ('диалог на десктопе 400', 400, 24, '16px', None, False, 'Закрыть без добавления подписки и всех её проверенных серверов?'),
+    ])
+    body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{mid}</div>'
+            + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'
+            + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>')
+    return card('F13', 13, 'Dialog — анатомия, виды, ограничения', 1240, body)
