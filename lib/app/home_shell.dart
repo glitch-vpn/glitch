@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
 import '../core/ui/failure_reporter.dart';
@@ -14,6 +15,7 @@ import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../i18n/translations.g.dart';
+import 'desktop_window.dart';
 import 'shell/connect_action_button.dart';
 import 'shell/glitch_shell.dart';
 import 'shell/shell_controller.dart';
@@ -28,6 +30,7 @@ class HomeShell extends ConsumerWidget {
     final controller = ref.read(shellControllerProvider.notifier);
     final home = ref.watch(homeControllerProvider);
     final phase = ref.watch(connectionPhaseProvider);
+    final desktop = context.shellMode.isDesktop;
 
     ref.listen(vpnInitializationProvider, (_, next) {
       final result = next.value;
@@ -81,6 +84,9 @@ class HomeShell extends ConsumerWidget {
       },
       onAdd: () => showAddConfig(context, ref),
       onScanQr: () => showAddConfig(context, ref),
+      onDragWindow: desktop ? startWindowDrag : null,
+      onMinimize: desktop ? minimizeWindow : null,
+      onClose: desktop ? closeWindow : null,
       body: switch (shell.destination) {
         ShellDestination.home => const HomeScreen(),
         ShellDestination.settings => const SettingsScreen(),

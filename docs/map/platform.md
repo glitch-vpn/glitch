@@ -37,10 +37,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   resize behaviour (B-0033).
 - `window_manager` drives one window for the whole process, so two resizes in flight can land out of
   order and leave the window below its new minimum: chain them.
-- A window without the system title bar moves only where the app gives it a drag area. Goldens cannot
-  see that; a live run can.
-- What closing the window does — quit, or go to the tray — is ported from history before a
-  frameless window's own close ships.
+- A window without the system title bar moves only where the app gives it a drag area: the top bar's
+  empty part, never over a control. A double click there does nothing, since maximising is a resize
+  (B-0033). `test/app/shell/glitch_shell_test.dart` holds where the area lies; that the window moves,
+  only a live run shows.
+- Closing the window quits the app until the tray exists; what it does then is decided with the tray
+  (B-0042).
 
 ### Pickers and plugins
 

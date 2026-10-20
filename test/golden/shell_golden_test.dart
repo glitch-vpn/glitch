@@ -29,6 +29,7 @@ void main() {
   for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
       testWidgets('shell ${shell.key} ${variant.key}', (tester) async {
+        final desktop = shell.value.isDesktop;
         await pumpScreen(
           tester,
           GlitchShell(
@@ -37,6 +38,8 @@ void main() {
             railExpanded: false,
             onToggleRail: () {},
             onToggleTheme: () {},
+            onMinimize: desktop ? () {} : null,
+            onClose: desktop ? () {} : null,
             connectAction: ConnectAction.connect,
             body: const _Placeholder(),
           ),
@@ -64,6 +67,8 @@ void main() {
           railExpanded: true,
           onToggleRail: () {},
           onToggleTheme: () {},
+          onMinimize: () {},
+          onClose: () {},
           body: const _Placeholder(),
         ),
         mode: ShellMode.desktopSimple,

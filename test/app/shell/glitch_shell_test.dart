@@ -7,13 +7,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/glitch_icon_button.dart';
 
 import '../../support/pump_screen.dart';
 
 const _bodyKey = Key('shell-body');
 const _statusBar = EdgeInsets.only(top: 48);
 
-Widget _shell() => Builder(
+Widget _shell({
+  VoidCallback? onDragWindow,
+  VoidCallback? onMinimize,
+  VoidCallback? onClose,
+}) => Builder(
   builder:
       (context) => MediaQuery(
         data: MediaQuery.of(
@@ -25,17 +32,29 @@ Widget _shell() => Builder(
           railExpanded: false,
           onToggleRail: () {},
           onToggleTheme: () {},
+          onAdd: () {},
+          onDragWindow: onDragWindow,
+          onMinimize: onMinimize,
+          onClose: onClose,
           body: const SizedBox.expand(key: _bodyKey),
         ),
       ),
 );
 
-/// The goldens zero the view padding out, so a body paying the status bar twice
-/// is invisible to them: it only shows up as a dead band under the top bar on a
-/// device that has one.
+Finder _inTopBar(Finder matching) =>
+    find.descendant(of: find.byType(GlitchTopBar), matching: matching);
+
+Finder _glyph(WidgetTester tester, IconData Function(GlitchTokens) role) =>
+    _inTopBar(
+      find.byIcon(role(tester.element(find.byType(GlitchTopBar)).tokens)),
+    );
+
 void main() {
   setUpAll(loadAppFonts);
 
+  // The goldens zero the view padding out, so a body paying the status bar
+  // twice is invisible to them: it only shows up as a dead band under the top
+  // bar on a device that has one.
   for (final entry in goldenShells.entries) {
     testWidgets('the body starts at the top bar on ${entry.key}', (
       tester,
@@ -53,5 +72,114 @@ void main() {
     await pumpScreen(tester, _shell());
 
     expect(tester.getRect(find.byType(GlitchTopBar)).top, _statusBar.top);
+  });
+
+  testWidgets('the window controls answer with their own callbacks', (
+    tester,
+  ) async {
+    final pressed = <String>[];
+    await pumpScreen(
+      tester,
+      _shell(
+        onMinimize: () => pressed.add('minimize'),
+        onClose: () => pressed.add('close'),
+      ),
+      mode: ShellMode.desktopSimple,
+    );
+
+    await tester.tap(_glyph(tester, (tokens) => tokens.icons.minimize));
+    await tester.tap(_glyph(tester, (tokens) => tokens.icons.close));
+
+    expect(pressed, ['minimize', 'close']);
+  });
+
+  testWidgets('the phone draws no window controls', (tester) async {
+    await pumpScreen(tester, _shell(onMinimize: () {}, onClose: () {}));
+
+    expect(_glyph(tester, (tokens) => tokens.icons.minimize), findsNothing);
+    expect(_glyph(tester, (tokens) => tokens.icons.close), findsNothing);
+  });
+
+  // A frameless window moves only where the app starts a drag, and a golden
+  // cannot see where that is: this holds the drag to the bar's empty part, so
+  // a press on a control is never taken for a move.
+  group('the drag area', () {
+    Future<List<Rect>> dragAreas(WidgetTester tester) async {
+      await pumpScreen(
+        tester,
+        _shell(onDragWindow: () {}, onMinimize: () {}, onClose: () {}),
+        mode: ShellMode.desktopSimple,
+      );
+      return _inTopBar(find.byType(GestureDetector))
+          .evaluate()
+          .where(
+            (element) => (element.widget as GestureDetector).onPanStart != null,
+          )
+          .map((element) => tester.getRect(find.byWidget(element.widget)))
+          .toList();
+    }
+
+    testWidgets('covers the bar from its edge to the first control', (
+      tester,
+    ) async {
+      final areas = await dragAreas(tester);
+      final bar = tester.getRect(find.byType(GlitchTopBar));
+      final firstControl = tester.getRect(
+        _inTopBar(find.byType(GlitchIconButton)).first,
+      );
+
+      expect(
+        areas,
+        contains(
+          predicate<Rect>(
+            (area) =>
+                area.left == bar.left &&
+                area.right == firstControl.left &&
+                area.height == bar.height,
+          ),
+        ),
+      );
+    });
+
+    testWidgets('lies over no control', (tester) async {
+      final areas = await dragAreas(tester);
+      final controls = [
+        for (final element
+            in _inTopBar(find.byType(InkWell)).evaluate().toList())
+          tester.getRect(find.byWidget(element.widget)),
+      ];
+
+      expect(controls, hasLength(4));
+      for (final area in areas) {
+        for (final control in controls) {
+          expect(
+            area.overlaps(control),
+            isFalse,
+            reason: '$area overlaps the control at $control',
+          );
+        }
+      }
+    });
+
+    testWidgets('a drag on the empty part moves the window', (tester) async {
+      var drags = 0;
+      await pumpScreen(
+        tester,
+        _shell(onDragWindow: () => drags++, onMinimize: () {}, onClose: () {}),
+        mode: ShellMode.desktopSimple,
+      );
+
+      final bar = tester.getRect(find.byType(GlitchTopBar));
+      final firstControl = tester.getRect(
+        _inTopBar(find.byType(GlitchIconButton)).first,
+      );
+      await tester.dragFrom(
+        Offset(firstControl.left - 40, bar.center.dy),
+        const Offset(120, 40),
+      );
+      await tester.dragFrom(firstControl.center, const Offset(120, 40));
+
+      expect(drags, 1);
+    });
   });
 }

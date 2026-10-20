@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/shell/connect_action_button.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch/gradient_ring.dart';
 import 'package:glitch_vpn/core/ui/glitch_loader.dart';
@@ -25,11 +26,13 @@ final _labels = AppLocale.en.translations;
 Future<FakeVpnService> _pumpShell(
   WidgetTester tester, {
   FakeVpnService? vpn,
+  ShellMode mode = ShellMode.mobile,
 }) async {
   final service = vpn ?? FakeVpnService();
 
   await pumpHome(
     tester,
+    mode: mode,
     overrides: homeOverrides(
       db: inMemoryStore(),
       vpn: service,
@@ -165,4 +168,18 @@ void main() {
       GlitchToastType.warning,
     );
   });
+
+  for (final entry in goldenShells.entries) {
+    testWidgets('the window controls follow the shell on ${entry.key}', (
+      tester,
+    ) async {
+      await _pumpShell(tester, mode: entry.value);
+
+      final icons = tester.element(find.byType(HomeShell)).tokens.icons;
+      expect(
+        find.byIcon(icons.minimize),
+        entry.value.isDesktop ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 }

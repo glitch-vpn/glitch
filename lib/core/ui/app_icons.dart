@@ -37,6 +37,7 @@ class AppIcons {
   IconData get add => GlitchIcons.add;
   IconData get check => GlitchIcons.check;
   IconData get close => GlitchIcons.close;
+  IconData get minimize => GlitchIcons.remove; // K1 draws it as remove
   IconData get delete => GlitchIcons.deleteForever;
   IconData get more => GlitchIcons.moreVert;
   IconData get refresh => GlitchIcons.reset;
@@ -86,6 +87,7 @@ class AppIcons {
     add,
     check,
     close,
+    minimize,
     delete,
     more,
     refresh,

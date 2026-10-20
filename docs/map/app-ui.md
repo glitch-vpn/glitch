@@ -232,7 +232,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   theme and locale.
 - `lib/app/home_shell.dart`, `lib/app/shell/` — the shell: `glitch_shell`, `glitch_top_bar`,
   `side_rail`, `bottom_bar`, `shell_controller`, `shell_destination`, `connect_action_button`,
-  `shell_mode_provider`.
+  `shell_mode_provider`. `lib/app/window_sizer.dart` — holds the window to the shell's frame.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
 - `lib/features/home/` — the main screen, the server picker and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.

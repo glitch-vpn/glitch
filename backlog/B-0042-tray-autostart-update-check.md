@@ -17,3 +17,7 @@ on Android is not ported either.
 Each is ported from git history deliberately, rewired to tokens and Riverpod (`docs/map/platform.md`,
 *Ported from history*), with what closing the window does decided first. The update check reads
 GitHub Releases and nothing else. Each is walked live (UC-05).
+
+## Notes
+
+Until the tray lands, closing the window quits the app (B-0009).

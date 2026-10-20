@@ -90,6 +90,7 @@ class _FakeScreenBody extends StatelessWidget {
     final connected = scene == FakeScene.connected;
     final overlay = scene == FakeScene.addConfig;
     final empty = scene == FakeScene.empty || overlay;
+    final desktop = context.shellMode.isDesktop;
 
     final shell = GlitchShell(
       selected: ShellDestination.home,
@@ -99,6 +100,9 @@ class _FakeScreenBody extends StatelessWidget {
       onToggleTheme: () {},
       onAdd: () {},
       onScanQr: () {},
+      onDragWindow: desktop ? () {} : null,
+      onMinimize: desktop ? () {} : null,
+      onClose: desktop ? () {} : null,
       connectAction:
           empty
               ? null

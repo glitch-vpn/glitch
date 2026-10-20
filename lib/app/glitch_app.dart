@@ -14,6 +14,7 @@ import '../i18n/translations.g.dart';
 import 'home_shell.dart';
 import 'refresh_lifecycle.dart';
 import 'shell/shell_mode_provider.dart';
+import 'window_sizer.dart';
 
 class GlitchApp extends ConsumerStatefulWidget {
   const GlitchApp({super.key});
@@ -46,6 +47,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     ref.watch(refreshLifecycleProvider);
     ref.watch(pendingRemovalSweeperProvider);
     ref.watch(geoSourceSweeperProvider);
+    ref.watch(windowSizerProvider);
 
     // Applied off the preferences stream rather than watched into the tree: the
     // theme is a pure value MaterialApp takes, but the locale reaches the tree

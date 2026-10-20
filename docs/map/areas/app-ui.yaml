@@ -17,6 +17,8 @@ areas:
     paths:
       - lib/app/home_shell.dart
       - lib/app/shell/**
+      - lib/app/window_sizer.dart
+      - lib/app/window_sizer.g.dart
       - lib/core/layout/**
       - test/app/home_shell_test.dart
       - test/app/shell/**

@@ -4,76 +4,161 @@
 
 import 'package:flutter/material.dart';
 
+import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch/glitch_animator.dart';
 import '../../core/ui/glitch/glitch_effect_state.dart';
 import '../../core/ui/glitch_icon_button.dart';
 
+/// On the desktop shells this is the window's header (K1, win-header): the
+/// window has no system frame, so the bar carries the window's own controls and
+/// moves the window from its empty part.
 class GlitchTopBar extends StatelessWidget {
   const GlitchTopBar({
+    required this.mode,
     this.onAdd,
     this.onScanQr,
     this.onNotifications,
+    this.onDragWindow,
+    this.onMinimize,
+    this.onClose,
     super.key,
   });
 
-  static const height = 76.0;
+  static const mobileHeight = 76.0;
+
+  /// K1's header, which its window controls fill as squares.
+  static const desktopHeight = 48.0;
+  static const windowButtonGlyph = 16.0;
+
+  /// What K1 leaves between the bar's own controls and the window's.
+  static const windowButtonGap = 48.0;
+
   static const logoAsset = 'assets/images/logo_static.svg';
   static const logoWidth = 116.0;
   static const logoSeed = 3;
 
+  final ShellMode mode;
   final VoidCallback? onAdd;
   final VoidCallback? onScanQr;
   final VoidCallback? onNotifications;
+  final VoidCallback? onDragWindow;
+  final VoidCallback? onMinimize;
+  final VoidCallback? onClose;
+
+  static double heightFor(ShellMode mode) =>
+      mode.isDesktop ? desktopHeight : mobileHeight;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
+    final desktop = mode.isDesktop;
 
-    return Container(
-      height: height * scale,
-      padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingMd),
+    final actions = [
+      GlitchIconButton(
+        icon: tokens.icons.add,
+        bordered: false,
+        onPressed: onAdd,
+      ),
+      // The scanner exists on the phone alone.
+      if (!desktop)
+        GlitchIconButton(
+          icon: tokens.icons.scanQr,
+          bordered: false,
+          onPressed: onScanQr,
+        ),
+      GlitchIconButton(
+        icon: tokens.icons.notifications,
+        bordered: false,
+        onPressed: onNotifications,
+      ),
+    ];
+
+    // A `DecoratedBox` paints the rule without insetting the row: the window's
+    // controls are as tall as the bar and sit over its rule (K1), where the
+    // phone's row stops above it.
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.colors.surface,
         border: Border(
           bottom: BorderSide(color: tokens.colors.border, width: scale),
         ),
       ),
-      child: Row(
-        children: [
-          // The wordmark ships as a single white shape, so on a light surface it
-          // needs the foreground colour and a subtractive aberration to exist at
-          // all. The seed only fixes where the loop starts, so a still frame
-          // taken under a disabled TickerMode is the same one every time.
-          GlitchAnimator(
-            assetPath: logoAsset,
-            width: logoWidth * scale,
-            config: GlitchEffectConfig.logo,
-            seed: logoSeed,
-            onDarkSurface: tokens.variant.isDark,
-            baseColor: tokens.colors.fg,
-          ),
-          const Spacer(),
-          GlitchIconButton(
-            icon: tokens.icons.add,
-            bordered: false,
-            onPressed: onAdd,
-          ),
-          SizedBox(width: tokens.metrics.spacingSm),
-          GlitchIconButton(
-            icon: tokens.icons.scanQr,
-            bordered: false,
-            onPressed: onScanQr,
-          ),
-          SizedBox(width: tokens.metrics.spacingSm),
-          GlitchIconButton(
-            icon: tokens.icons.notifications,
-            bordered: false,
-            onPressed: onNotifications,
-          ),
-        ],
+      child: Container(
+        height: heightFor(mode) * scale,
+        padding: EdgeInsets.only(bottom: desktop ? 0 : scale),
+        child: Row(
+          children: [
+            Expanded(
+              child: _DragArea(
+                onDrag: onDragWindow,
+                child: Container(
+                  alignment: Alignment.centerLeft,
+                  padding: EdgeInsets.only(left: metrics.spacingMd),
+                  // The wordmark ships as a single white shape, so on a light
+                  // surface it needs the foreground colour and a subtractive
+                  // aberration to exist at all. The seed only fixes where the
+                  // loop starts, so a still frame taken under a disabled
+                  // TickerMode is the same one every time.
+                  child: GlitchAnimator(
+                    assetPath: logoAsset,
+                    width: logoWidth * scale,
+                    config: GlitchEffectConfig.logo,
+                    seed: logoSeed,
+                    onDarkSurface: tokens.variant.isDark,
+                    baseColor: tokens.colors.fg,
+                  ),
+                ),
+              ),
+            ),
+            for (final (index, action) in actions.indexed) ...[
+              if (index > 0) SizedBox(width: metrics.spacingSm),
+              action,
+            ],
+            if (desktop) ...[
+              _DragArea(
+                onDrag: onDragWindow,
+                child: SizedBox(
+                  width: metrics.spacingMd + windowButtonGap * scale,
+                ),
+              ),
+              for (final (icon, onPressed) in [
+                (tokens.icons.minimize, onMinimize),
+                (tokens.icons.close, onClose),
+              ])
+                GlitchIconButton(
+                  icon: icon,
+                  bordered: false,
+                  size: desktopHeight,
+                  iconSize: windowButtonGlyph,
+                  onPressed: onPressed,
+                ),
+            ] else
+              SizedBox(width: metrics.spacingMd),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// The empty part of the bar. A double click is left alone: it would maximise
+/// the window.
+class _DragArea extends StatelessWidget {
+  const _DragArea({required this.onDrag, required this.child});
+
+  final VoidCallback? onDrag;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => switch (onDrag) {
+    null => child,
+    final drag => GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onPanStart: (_) => drag(),
+      child: SizedBox(height: double.infinity, child: child),
+    ),
+  };
 }

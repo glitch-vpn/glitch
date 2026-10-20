@@ -24,6 +24,9 @@ class GlitchShell extends StatelessWidget {
     this.onConnectPressed,
     this.onAdd,
     this.onScanQr,
+    this.onDragWindow,
+    this.onMinimize,
+    this.onClose,
     super.key,
   });
 
@@ -38,6 +41,11 @@ class GlitchShell extends StatelessWidget {
   final VoidCallback? onAdd;
   final VoidCallback? onScanQr;
 
+  /// The window's own: given on the desktop shells, which draw no system frame.
+  final VoidCallback? onDragWindow;
+  final VoidCallback? onMinimize;
+  final VoidCallback? onClose;
+
   @override
   Widget build(BuildContext context) {
     final mode = context.shellMode;
@@ -50,7 +58,14 @@ class GlitchShell extends StatelessWidget {
           // time unless it is told the bar already paid it.
           SafeArea(
             bottom: false,
-            child: GlitchTopBar(onAdd: onAdd, onScanQr: onScanQr),
+            child: GlitchTopBar(
+              mode: mode,
+              onAdd: onAdd,
+              onScanQr: onScanQr,
+              onDragWindow: onDragWindow,
+              onMinimize: onMinimize,
+              onClose: onClose,
+            ),
           ),
           Expanded(
             child:
