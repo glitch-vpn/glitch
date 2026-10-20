@@ -13,7 +13,7 @@ tool takes the same `Local\xp-headless-chrome` lock. Output goes to the folder n
 | `live-shot.ps1` | Real-time screenshots over CDP, for CSS animations virtual time does not step | `tool/design/live-shot.ps1 -File <page.html> -Out live -Count 6 -EveryMs 400` |
 | `cardshot.py` | Screenshots cards of a page side by side, cloned out in one theme; `--scale 2` renders at 2× | `python -I tool/design/cardshot.py "UI-kit - Design System.dc.html" F12,F13 dark f12.png 1700 1400` |
 | `probe_page.py` | Probes a Cross-platform page: frame and card ids, missing icons, separator glyphs, sideways scrollers; prints JSON | `python -I tool/design/probe_page.py ["design/Cross-platform app.dc.html"]` |
-| `cards/apply.py` | Writes the UI-kit's hand-written cards (`f6.py`, `f12.py`–`f18.py`, on `common.py`, `desk.py`, `keyframes.py`) into a page in place; idempotent | `python -I tool/design/cards/apply.py "design/UI-kit - Design System.dc.html" F6 F12 F13 F14 F15 F16 F17 F18` |
+| `cards/apply.py` | Writes the UI-kit's hand-written cards (`f6.py`, `f12.py`–`f19.py`, on `common.py`, `desk.py`, `keyframes.py`) into a page in place; idempotent | `python -I tool/design/cards/apply.py "design/UI-kit - Design System.dc.html" F6 F12 F13 F14 F15 F16 F17 F18 F19` |
 | `chrome.ps1`, `chrome.py` | What the tools share: the folders, finding Chrome, the lock, the output folder | dot-sourced or imported |
 
 `design/` is untracked: back a page up before `cards/apply.py` writes to it.

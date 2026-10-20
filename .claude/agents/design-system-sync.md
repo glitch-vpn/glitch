@@ -28,7 +28,7 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
      data, and `rules: [{ t, items }]`.
    - The S1 and S2 sections: palette, geometry, typography, icons, the missing-icon list, and
      the «Разделители» rule.
-   - The hand-written cards (F6, F8–F18) as rendered HTML: their anatomy callouts, constraint
+   - The hand-written cards (F6, F8–F19) as rendered HTML: their anatomy callouts, constraint
      tables, kinds and notes.
 2. **`design/cross-platform/system.jsx`** — the replicas of UI-kit components that the app frames
    use. Their header comments state sizes and states. Where a replica and its card disagree,
@@ -69,7 +69,7 @@ Russian rule text faithfully, without paraphrasing it into new rules.
    - The sizing rule and its ratio.
    - The fallback for unknown names.
    - The current missing-icon list.
-8. **Components F1–F18.** One subsection per card. Each gives:
+8. **Components F1–F19.** One subsection per card. Each gives:
    - purpose;
    - types or variants;
    - states;

@@ -52,7 +52,7 @@ digest, rather than the pages.
   an anchor present in `base/`, the exact text) for the coordinator to replay onto the real folder.
   A three-way merge with `git merge-file` works once line endings are normalised: agents have written
   CRLF into LF files.
-- The UI-kit's cards F6 and F12–F18 are written by `tool/design/cards/apply.py`: change the card's
+- The UI-kit's cards F6 and F12–F19 are written by `tool/design/cards/apply.py`: change the card's
   generator and run it, never the card on the page, which the next run overwrites.
 - A page holds its text and data in `renderVals()`; visuals are JSX registered as `XP.specs.K<n>` and
   `XP.screens.<id>` and rendered through `<x-import>`.
@@ -71,7 +71,7 @@ digest, rather than the pages.
 
 - `design/README.md` — what the copy holds and the one-system rules.
 - `design/UI-kit - Design System.dc.html` — the system: the token block, `renderVals()` with the F
-  cards, S1 palette, S2 type, geometry and icons, the hand-written cards F6, F8–F18.
+  cards, S1 palette, S2 type, geometry and icons, the hand-written cards F6, F8–F19.
 - `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
   of kit components), `base.jsx`, `kit-shell.jsx`, `kit-controls.jsx`, `kit-servers.jsx`,
   `kit-settings.jsx` (the K cards), `screens-add-config.jsx`, `screens-server-selection.jsx`,
