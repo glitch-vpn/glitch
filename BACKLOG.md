@@ -10,11 +10,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
-- [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave
-  - [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker
-  - [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — the byte figure landed, the rest parked until its screens
-  - [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
-  - [B-0012](backlog/B-0012-old-figma-ui-as-reference.md) `app-ui` `design` Keep the UI built against the old Figma file as a reference, out of the tree
+- [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker
+- [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — the byte figure landed, the rest parked until its screens
+- [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
 
 ## Later
 
@@ -68,6 +66,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave — 001f838
+- [B-0012](backlog/B-0012-old-figma-ui-as-reference.md) `app-ui` `design` Keep the UI built against the old Figma file as a reference, out of the tree — `wip/old-figma-ui`
 - [B-0011](backlog/B-0011-style-guide-rules.md) `repo` Land the style guide's new rules, corrected — 1e9e581
 - [B-0002](backlog/B-0002-format-churn.md) `repo` Files written under the old formatter are rewritten by the current one — 8e0ed41
 - [B-0003](backlog/B-0003-schema-v8-v9.md) `data` Land schema v8 and v9, with every step naming itself and every added column guarded — 7594981

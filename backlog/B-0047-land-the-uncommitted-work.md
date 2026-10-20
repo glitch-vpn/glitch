@@ -38,3 +38,16 @@ land only with the unit that reads them. The working tree's `docs/map/areas/app-
 ## Notes
 
 Each child card says what to take from the working tree and what it needs fixed first.
+
+## Done
+
+2026-10-20, fast-forwarded onto `oss` at `001f838`.
+- **Landed:** B-0002, B-0003, B-0005, B-0006, B-0009, B-0010 and B-0011, and B-0036 with B-0009.
+- **Landed in part:** B-0007 (the byte figure) and B-0008 (the search keeps its rows).
+- **Parked on branches:** B-0004 and the rest of B-0007, until the screens that draw them.
+- **The reference:** B-0012 keeps everything else on `wip/old-figma-ui`.
+
+Each unit was built in its own worktree from that branch, reviewed (domain, plus security for the
+database) and replayed onto one landing line. The whole suite ran there: 1314 tests, the analyzer
+clean, the areas check passing. A function with no caller stayed out every time, and its card says
+where it waits.
