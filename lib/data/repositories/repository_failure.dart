@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/utils/untrusted_input.dart';
+import '../sources/routing_merge_plan.dart';
 import 'store_failure.dart';
 
 sealed class RepositoryFailure {
@@ -150,4 +151,32 @@ final class RuleEntryInvalid extends RepositoryFailure {
   static const valueLimit = 64;
 
   final String value;
+}
+
+/// A geo address a routing link named that the app would not dial. Names which,
+/// never the address: it is key material.
+final class GeoAddressRefused extends RepositoryFailure {
+  const GeoAddressRefused(this.kind);
+
+  final GeoAddressKind kind;
+}
+
+/// A resolver list a routing link named that holds an entry the app would not
+/// take, or none.
+final class ResolverListRefused extends RepositoryFailure {
+  const ResolverListRefused(this.role);
+
+  final ResolverRole role;
+}
+
+/// A domain strategy the engine does not list. Carries nothing: it arrived over
+/// the wire.
+final class DomainStrategyRefused extends RepositoryFailure {
+  const DomainStrategyRefused();
+}
+
+/// What the user's routing held when a merge was planned is not what it holds
+/// now, so the rows the user chose between are no longer what they saw.
+final class RoutingMergeStale extends RepositoryFailure {
+  const RoutingMergeStale();
 }

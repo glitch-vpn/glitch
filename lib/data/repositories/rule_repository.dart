@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
@@ -10,6 +13,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
+import '../sources/routing_merge_plan.dart';
 import '../sources/rule_content.dart';
 import '../sources/rule_values.dart';
 import 'repository_failure.dart';
@@ -215,6 +219,183 @@ class RuleRepository {
     }),
   );
 
+  /// Writes the link's side of exactly the [kept] rows, in one transaction: a
+  /// rule is set to the link's outcome where the user's group holds the matcher
+  /// and appended where it does not, a geo address replaces the group's, and a
+  /// resolver list or the domain strategy replaces the user's setting, which is
+  /// where DNS lives. A `same` row writes nothing, and a provider's group is
+  /// never touched.
+  ///
+  /// The rows wait in a drawer, so each is judged again here, whatever the plan
+  /// said, and compared with what its plan read of the user's side: a row whose
+  /// user side has moved since refuses the whole write as [RoutingMergeStale].
+  /// Nothing is written when any row fails, including a write the store refuses
+  /// halfway.
+  Future<Result<void, RepositoryFailure>> applyRoutingMerge(
+    List<MergeRow> kept,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final group =
+          await (_db.select(_db.ruleGroups)
+            ..where((g) => g.providerId.isNull())).getSingleOrNull();
+      if (group == null) return const Err(RuleGroupMissing(0));
+
+      final rows = [
+        for (final row in kept)
+          if (row.status != MergeStatus.same) row,
+      ];
+      for (final row in rows) {
+        if (_refusedMergeRow(row) case final failure?) return Err(failure);
+      }
+
+      final held =
+          await (_db.select(_db.rules)
+                ..where((r) => r.groupId.equals(group.id))
+                ..orderBy([
+                  (r) => OrderingTerm.asc(r.sortIndex),
+                  (r) => OrderingTerm.asc(r.id),
+                ]))
+              .get();
+      final heldByKey = <String, List<RoutingRule>>{};
+      for (final rule in held) {
+        heldByKey
+            .putIfAbsent(matcherKey(rule.kind, rule.value), () => [])
+            .add(rule);
+      }
+      final settings =
+          await (_db.select(_db.appSettings)
+            ..where((s) => s.id.equals(settingsRowId))).getSingle();
+
+      for (final row in rows) {
+        if (_userSideMoved(row, group, settings, heldByKey)) {
+          return const Err(RoutingMergeStale());
+        }
+      }
+
+      var nextIndex = await _nextIndex(group.id);
+      var groupValues = const RuleGroupsCompanion();
+      var settingsValues = const AppSettingsCompanion();
+      var writesGroup = false;
+      var writesSettings = false;
+
+      for (final row in rows) {
+        switch (row) {
+          case RuleMergeRow(:final rule):
+            final existing = heldByKey[matcherKey(rule.kind, rule.value)];
+            if (existing == null) {
+              await _db
+                  .into(_db.rules)
+                  .insert(
+                    RulesCompanion.insert(
+                      groupId: group.id,
+                      kind: rule.kind,
+                      value: rule.value.trim(),
+                      outcome: rule.outcome,
+                      sortIndex: Value(nextIndex++),
+                    ),
+                  );
+            } else {
+              final ids = [for (final r in existing) r.id];
+              await (_db.update(_db.rules)..where(
+                (r) => r.id.isIn(ids),
+              )).write(RulesCompanion(outcome: Value(rule.outcome)));
+            }
+          case GeoAddressMergeRow(:final kind, :final url):
+            writesGroup = true;
+            groupValues = switch (kind) {
+              GeoAddressKind.geoip => groupValues.copyWith(
+                geoipUrl: Value(url.trim()),
+              ),
+              GeoAddressKind.geosite => groupValues.copyWith(
+                geositeUrl: Value(url.trim()),
+              ),
+            };
+          case ResolversMergeRow(:final role, :final resolvers):
+            writesSettings = true;
+            final encoded = Value(jsonEncode(resolvers));
+            settingsValues = switch (role) {
+              ResolverRole.servers => settingsValues.copyWith(
+                dnsServers: encoded,
+              ),
+              ResolverRole.directServers => settingsValues.copyWith(
+                dnsDirectServers: encoded,
+              ),
+            };
+          case DomainStrategyMergeRow(:final strategy):
+            writesSettings = true;
+            settingsValues = settingsValues.copyWith(
+              domainStrategy: Value(strategy.trim().toLowerCase()),
+            );
+        }
+      }
+
+      if (writesGroup) {
+        await (_db.update(_db.ruleGroups)
+          ..where((g) => g.id.equals(group.id))).write(groupValues);
+      }
+      if (writesSettings) {
+        await (_db.update(_db.appSettings)
+          ..where((s) => s.id.equals(settingsRowId))).write(settingsValues);
+      }
+      await recordGeoTagChecks(_db, groupId: group.id);
+      return const Ok(null);
+    }),
+  );
+
+  /// The checks the plan made, so a row that did not come from a plan, or one
+  /// altered on the way, is refused by what it is rather than stored.
+  RepositoryFailure? _refusedMergeRow(MergeRow row) => switch (row) {
+    RuleMergeRow(:final rule) => _ruleFailure(
+      ruleFault(rule.kind, rule.value, rule.outcome),
+      rule.value,
+    ),
+    GeoAddressMergeRow(:final kind, :final url) =>
+      linkGeoAddressAllowed(url) ? null : GeoAddressRefused(kind),
+    ResolversMergeRow(:final role, :final resolvers) =>
+      _resolversAsPlanned(resolvers) ? null : ResolverListRefused(role),
+    DomainStrategyMergeRow(:final strategy) =>
+      linkDomainStrategyAllowed(strategy)
+          ? null
+          : const DomainStrategyRefused(),
+  };
+
+  /// A list holds only what [linkResolvers] keeps as written: nothing local, no
+  /// fragment, no repeat, and at least one entry.
+  bool _resolversAsPlanned(List<String> resolvers) {
+    final (:kept, :refused, :altered) = linkResolvers(resolvers);
+    return kept.isNotEmpty &&
+        refused.isEmpty &&
+        altered.isEmpty &&
+        listEquals(kept, resolvers);
+  }
+
+  bool _userSideMoved(
+    MergeRow row,
+    RuleGroup group,
+    Settings settings,
+    Map<String, List<RoutingRule>> heldByKey,
+  ) => switch (row) {
+    RuleMergeRow(:final rule, :final userOutcome) =>
+      heldByKey[matcherKey(rule.kind, rule.value)]?.first.outcome !=
+          userOutcome,
+    GeoAddressMergeRow(:final kind, :final userUrl) =>
+      storedGeoAddress(switch (kind) {
+            GeoAddressKind.geoip => group.geoipUrl,
+            GeoAddressKind.geosite => group.geositeUrl,
+          }) !=
+          userUrl,
+    ResolversMergeRow(:final role, :final userResolvers) =>
+      !listEquals(
+        storedResolvers(switch (role) {
+          ResolverRole.servers => settings.dnsServers,
+          ResolverRole.directServers => settings.dnsDirectServers,
+        }),
+        userResolvers,
+      ),
+    DomainStrategyMergeRow(:final userStrategy) =>
+      storedDomainStrategy(settings.domainStrategy) != userStrategy,
+  };
+
   /// The rules and the metadata around them are replaced together, and the
   /// enabled switch is left alone because it is the user's rather than the
   /// provider's. The switch is read in the same transaction as the write, so a
@@ -401,14 +582,18 @@ class RuleRepository {
     RuleKind kind,
     String value,
     RuleOutcome outcome,
-  ) {
-    if (value.trim().isEmpty) return const Err(RuleValueEmpty());
-    if (kind == RuleKind.app && outcome == RuleOutcome.reject) {
-      return const Err(AppRuleCannotReject());
-    }
-    if (!isWellFormedMatcher(kind, value)) return Err(RuleEntryInvalid(value));
-    return const Ok(null);
-  }
+  ) => switch (_ruleFailure(ruleFault(kind, value, outcome), value)) {
+    final failure? => Err(failure),
+    null => const Ok(null),
+  };
+
+  RepositoryFailure? _ruleFailure(RuleFault? fault, String value) =>
+      switch (fault) {
+        null => null,
+        RuleFault.empty => const RuleValueEmpty(),
+        RuleFault.appCannotReject => const AppRuleCannotReject(),
+        RuleFault.malformed => RuleEntryInvalid(value),
+      };
 
   bool _isFetchableOrAbsent(String? url) => url == null || isFetchableUrl(url);
 

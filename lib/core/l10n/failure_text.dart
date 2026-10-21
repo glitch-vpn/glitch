@@ -7,6 +7,7 @@ import '../../data/geo/geo_refresh_failure.dart';
 import '../../data/repositories/repository_failure.dart';
 import '../../data/repositories/store_failure.dart';
 import '../../data/sources/parse_failure.dart';
+import '../../data/sources/routing_merge_plan.dart';
 import '../../data/sources/rule_text.dart';
 import '../../data/vpn/installed_apps_source.dart';
 import '../../data/vpn/vpn_service.dart';
@@ -54,7 +55,24 @@ extension RepositoryFailureText on RepositoryFailure {
     RuleValueEmpty() => t.routingRules.valueEmpty,
     AppRuleCannotReject() => t.routingRules.appCannotReject,
     RuleEntryInvalid(:final value) => t.routingRules.entryInvalid(value: value),
+    // No string yet says which field of a link was refused, or that the plan went
+    // stale; these borrow the nearest placeholder-free ones until the drawer's
+    // copy exists (B-0114).
+    GeoAddressRefused() ||
+    ResolverListRefused() ||
+    DomainStrategyRefused() => t.addConfig.linkUnreadable,
+    RoutingMergeStale() => t.storeFailure.notSaved,
     StoreUnavailable(:final failure) => failure.localized(t),
+  };
+}
+
+extension RoutingLinkRefusalText on RoutingLinkRefusal {
+  String localized(Translations t) => switch (this) {
+    RoutingLinkRuleRefused(:final entry) => t.routingRules.entryInvalid(
+      value: entry,
+    ),
+    RoutingLinkProfileRefused() ||
+    RoutingLinkGeoAddressRefused() => t.addConfig.linkUnreadable,
   };
 }
 

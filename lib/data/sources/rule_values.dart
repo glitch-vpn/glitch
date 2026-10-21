@@ -33,6 +33,85 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
   };
 }
 
+/// Why a rule would not be stored.
+enum RuleFault { empty, appCannotReject, malformed }
+
+/// What stops a rule being stored, or null when it would be: it names
+/// something, it is a matcher the core takes, and it is not an `app` sent to
+/// `reject`. The one judgement the rule repository and a link's plan share.
+RuleFault? ruleFault(RuleKind kind, String value, RuleOutcome outcome) {
+  if (value.trim().isEmpty) return RuleFault.empty;
+  if (kind == RuleKind.app && outcome == RuleOutcome.reject) {
+    return RuleFault.appCannotReject;
+  }
+  return isWellFormedMatcher(kind, value) ? null : RuleFault.malformed;
+}
+
+/// What makes two rules the same rule, folding the equivalences the published
+/// routing page states: `domain` and `full` ignore case and surrounding dots
+/// (`domain:.ru` is `domain:ru`), an address is one in canonical form
+/// (`1.1.1.1` is `1.1.1.1/32`, an IPv6 address is written out in full), and
+/// `keyword` and the geo tags ignore case. A process name, an app id and a
+/// regular expression are compared as written.
+String matcherKey(RuleKind kind, String value) {
+  final matcher = value.trim();
+  final folded = switch (kind) {
+    RuleKind.regexp || RuleKind.app || RuleKind.process => matcher,
+    RuleKind.domain ||
+    RuleKind.full => matcher.toLowerCase().replaceAll(_surroundingDots, ''),
+    RuleKind.keyword ||
+    RuleKind.geosite ||
+    RuleKind.geoip => matcher.toLowerCase(),
+    RuleKind.ip => _canonicalRange(matcher),
+  };
+  return '${kind.name}:$folded';
+}
+
+final _surroundingDots = RegExp(r'^\.+|\.+$');
+
+/// An address or a block with its prefix always written, so a bare address and
+/// its single-host block read alike. Text that is neither is returned folded.
+String _canonicalRange(String value) {
+  final slash = value.lastIndexOf('/');
+  final address = slash < 0 ? value : value.substring(0, slash);
+  final prefix = slash < 0 ? null : int.tryParse(value.substring(slash + 1));
+
+  if (_isIpv4(address)) {
+    final octets = [for (final part in address.split('.')) int.parse(part)];
+    return '${octets.join('.')}/${prefix ?? 32}';
+  }
+  final groups = _isIpv6(address) ? _ipv6Groups(address) : null;
+  if (groups != null) {
+    return '${groups.map((group) => group.toRadixString(16)).join(':')}/${prefix ?? 128}';
+  }
+  return value.toLowerCase();
+}
+
+/// The eight 16-bit groups of an address [_isIpv6] accepted.
+List<int> _ipv6Groups(String address) {
+  List<int> read(String side) {
+    if (side.isEmpty) return const [];
+    final groups = <int>[];
+    for (final part in side.split(':')) {
+      if (part.contains('.')) {
+        final octets = [for (final octet in part.split('.')) int.parse(octet)];
+        groups
+          ..add(octets[0] << 8 | octets[1])
+          ..add(octets[2] << 8 | octets[3]);
+      } else {
+        groups.add(int.parse(part, radix: 16));
+      }
+    }
+    return groups;
+  }
+
+  final sides = address.split('::');
+  final head = read(sides.first);
+  if (sides.length == 1) return head;
+  final tail = read(sides.last);
+  return [...head, ...List.filled(8 - head.length - tail.length, 0), ...tail];
+}
+
 /// `VpnRouting.toOpts()` comma-joins a bucket and the core re-splits it, so a
 /// comma in a value silently turns one reviewed rule into several, and a newline
 /// breaks its single line.
