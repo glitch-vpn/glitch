@@ -16,6 +16,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0232](backlog/B-0232-geo-files-fetched-only-from-settings.md) `data` A delivered profile's geo files are fetched only when the user refreshes them in Settings — waiting on the person's choice
   - [B-0230](backlog/B-0230-https-subscription-http-resolver.md) `data` An https subscription can name an http resolver
   - [B-0231](backlog/B-0231-process-rule-android-mihomo.md) `data` `vpn` A process rule reads as supported on mihomo on Android
+  - [B-0220](backlog/B-0220-app-refuses-matchers-core-refuses.md) `data` `app-ui` The app accepts a rule the core now refuses — the regexp change waits for the pin, the reason for copy
   - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
   - B-0001 private
