@@ -75,6 +75,11 @@ budget). Show it to the person for the approval CLAUDE.md, *Every string is in s
 the copywriter then writes all six locales and commits. Merge that before any UI is drawn, so goldens
 are drawn once.
 
+The person reviews copy as a list, one line per string: screen → section → element → where it is on
+the pages (frame id), then the English and the Russian. While they have handed a run of milestones
+over, the copywriter's draft goes in as it is and the list waits for the next time they are called;
+a change they make then moves strings, not structure.
+
 ## 4. Design before UI
 
 A UI card is written against the pages, not from memory:
@@ -161,4 +166,6 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
   from its notification, and how many blocking findings its review had. It is what step 2's size
   threshold and step 2a's table are tuned by.
 - Tell the person: what changed, what is verified and how, what is not, their checklists, decisions
-  waiting on them. Short.
+  waiting on them. Short. A user checklist goes to them only for a change they can see on a screen;
+  a theme, data or engine change is walked by the coordinator itself, on the phone over adb and on
+  Windows. Questions for them are collected and asked together, not one at a time.
