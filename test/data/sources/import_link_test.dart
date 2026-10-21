@@ -129,18 +129,19 @@ void main() {
       expect(importedLinkFrom('HAPP://CRYPT4/QUJD'), isA<ImportedEncrypted>());
     });
 
-    test('leaves a routing deep link to routing delivery', () {
-      for (final link in const [
-        'incy://routing/add/eyJ9',
-        'happ://routing/onadd/eyJ9',
-        'incy://autorouting/add/https://host/p',
-      ]) {
-        expect(
-          importedLinkFrom(link),
-          isA<ImportedConfigs>().having((i) => i.blob, 'blob', link),
-          reason: link,
-        );
-      }
+    test('names a routing deep link of any scheme for what it is', () {
+      expect(
+        importedLinkFrom('incy://routing/add/eyJ9'),
+        isA<ImportedRoutingProfile>(),
+      );
+      expect(
+        importedLinkFrom('happ://routing/onadd/eyJ9'),
+        isA<ImportedRoutingProfile>(),
+      );
+      expect(
+        importedLinkFrom('incy://autorouting/add/https://host/p'),
+        isA<ImportedUnreadable>(),
+      );
     });
 
     test('a wrapped payload it cannot use is unreadable, not config text', () {
@@ -182,6 +183,88 @@ void main() {
       expect(
         importedLinkFrom(pasted),
         isA<ImportedConfigs>().having((i) => i.blob, 'blob', pasted),
+      );
+    });
+
+    test('percent-decodes a payload, so %2F arrives as a slash', () {
+      expect(
+        importedLinkFrom('glitchvpn://add/${Uri.encodeComponent(url)}'),
+        isA<ImportedSubscription>().having((i) => i.url, 'url', url),
+      );
+      expect(
+        importedLinkFrom('glitchvpn://import/${Uri.encodeComponent(config)}'),
+        isA<ImportedConfigs>().having((i) => i.blob, 'blob', config),
+      );
+    });
+
+    test('percent-decodes the padding of a base64 payload', () {
+      final escaped = Uri.encodeComponent(_base64('$url/a'));
+      expect(escaped, contains('%3D'));
+      expect(
+        importedLinkFrom('glitchvpn://add/$escaped'),
+        isA<ImportedSubscription>().having((i) => i.url, 'url', '$url/a'),
+      );
+    });
+
+    test('keeps an escape inside an address that already reads as one', () {
+      const escaped = 'https://host.example.com/a%2Fb';
+      expect(
+        importedLinkFrom('glitchvpn://add/$escaped'),
+        isA<ImportedSubscription>().having((i) => i.url, 'url', escaped),
+      );
+    });
+
+    test('reads a malformed escape as unreadable rather than throwing', () {
+      expect(
+        importedLinkFrom('glitchvpn://add/%zz%FF'),
+        isA<ImportedUnreadable>(),
+      );
+    });
+  });
+
+  group('a routing link', () {
+    const profile = '{"name":"x","direct":["a.example"]}';
+
+    String? profileOf(String link) => switch (importedLinkFrom(link)) {
+      ImportedRoutingProfile(:final json) => json,
+      _ => null,
+    };
+
+    test('carries its profile, base64 plain or percent-encoded', () {
+      final encoded = _base64(profile);
+      expect(profileOf('glitchvpn://routing/add/$encoded'), profile);
+      expect(profileOf('glitchvpn://routing/onadd/$encoded'), profile);
+      expect(
+        profileOf('glitchvpn://routing/add/${Uri.encodeComponent(encoded)}'),
+        profile,
+      );
+    });
+
+    test('survives whitespace in the payload, as a header does', () {
+      final encoded = _base64(profile);
+      expect(
+        profileOf(
+          'glitchvpn://routing/add/${encoded.substring(0, 8)}\n${encoded.substring(8)}',
+        ),
+        profile,
+      );
+    });
+
+    test('is unreadable, never configs, when the payload is not a profile', () {
+      for (final link in [
+        'glitchvpn://routing/add/${_base64('[1]')}',
+        'glitchvpn://routing/add/!!',
+        'glitchvpn://routing/off',
+        'glitchvpn://autorouting/add/https://host.example/p',
+      ]) {
+        expect(importedLinkFrom(link), isA<ImportedUnreadable>(), reason: link);
+      }
+    });
+
+    test('is not what the add action carries', () {
+      expect(
+        importedLinkFrom('glitchvpn://add/${_base64(profile)}'),
+        isNot(isA<ImportedRoutingProfile>()),
       );
     });
   });

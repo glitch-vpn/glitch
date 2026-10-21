@@ -60,7 +60,7 @@ bool _networkOwned(String value) => switch (value.toLowerCase()) {
 /// not a local address. Nothing outside the characters UTS-46 maps one-to-one is
 /// folded: a real internationalised name is judged as a name rather than refused.
 String _normalisedHost(String value) {
-  final host = value.contains('%') ? _percentDecoded(value) : value;
+  final host = value.contains('%') ? percentDecoded(value) : value;
   if (!host.codeUnits.any((unit) => unit > 0x7f)) return host.toLowerCase();
 
   return String.fromCharCodes([
@@ -253,12 +253,14 @@ bool? resolverIsLocal(String entry) {
   return _literalIsLocal(rest);
 }
 
+/// [host] with its escapes resolved, or as it arrived when one cannot be.
+///
 /// Both failures are real and they are different types: a malformed escape
 /// (`%z`) raises `ArgumentError`, while one that is well formed and not valid
 /// UTF-8 (`%FF`, an overlong form, an encoded surrogate) raises
 /// `FormatException`. The second is the range Go leaves in a host as raw bytes,
 /// so it is the one an engine carries and the one that must not escape here.
-String _percentDecoded(String host) {
+String percentDecoded(String host) {
   if (!host.contains('%')) return host;
   try {
     return Uri.decodeComponent(host);

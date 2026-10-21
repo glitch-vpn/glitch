@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../../core/utils/untrusted_input.dart';
 import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
 
@@ -40,7 +41,8 @@ final class RoutingWithdrawn extends RoutingDelivery {
 /// `routing/` after the scheme, followed by `add/` or `onadd/` and the base64 —
 /// the two differ only in whether the client activates the profile, which is not
 /// this layer's call — or by `off`, which a header spells as the bare word.
-/// `autorouting/` carries an address instead of a payload.
+/// `autorouting/` carries an address instead of a payload. A link's payload may
+/// be percent-encoded, which is resolved before it is read.
 RoutingDelivery? routingDeliveryFrom(String raw) {
   final trimmed = raw.trim();
   if (trimmed.isEmpty) return null;
@@ -59,7 +61,7 @@ RoutingDelivery? _fromRoutingAction(String action) {
 
   for (final prefix in const ['routing/add/', 'routing/onadd/']) {
     if (lower.startsWith(prefix)) {
-      return _profileFrom(action.substring(prefix.length));
+      return _profileFrom(percentDecoded(action.substring(prefix.length)));
     }
   }
   for (final prefix in const ['autorouting/add/', 'autorouting/onadd/']) {

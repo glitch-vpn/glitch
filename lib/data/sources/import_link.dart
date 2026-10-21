@@ -7,6 +7,7 @@ import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
 import 'payload_limit.dart';
+import 'routing_delivery.dart';
 
 /// What a pasted blob or a handed-over deep link turns out to be.
 sealed class ImportedLink {
@@ -36,6 +37,15 @@ final class ImportedEncrypted extends ImportedLink {
   const ImportedEncrypted();
 }
 
+/// A `routing/add` or `routing/onadd` link's profile, as the JSON text peeled
+/// from it. It imports no server and attaches to no subscription: it is laid
+/// against the user's own rules (`planRoutingMerge`), and read by nothing else.
+final class ImportedRoutingProfile extends ImportedLink {
+  const ImportedRoutingProfile(this.json);
+
+  final String json;
+}
+
 /// A link this app answers for, carrying something it cannot use. Kept apart
 /// from [ImportedConfigs] so the address is not handed to the config parser only
 /// to come back as an unreadable entry, which would blame the wrong thing.
@@ -50,7 +60,11 @@ final class ImportedUnreadable extends ImportedLink {
 /// A lone http(s) address is a subscription. A deep link is
 /// `<scheme>://import|add/<payload>`, the scheme drawn from the set routing
 /// delivery already accepts, and its payload — plain or base64 — is a
-/// subscription address when it reads as one and configs when it parses as one.
+/// subscription address when it reads as one and configs when it parses as one,
+/// percent-encoded or not. `routing/add|onadd/<base64>` is a routing profile
+/// ([ImportedRoutingProfile]) read by the routing delivery's own peeler;
+/// `autorouting/` and `routing/off` are not something a link may ask for and read
+/// as [ImportedUnreadable].
 ///
 /// Read on a worker and capped as a subscription body is; a payload over the
 /// cap, or one the worker could not finish, is [ImportedUnreadable].
@@ -77,6 +91,14 @@ ImportedLink? _fromDeepLink(String value) {
   final lower = rest.toLowerCase();
   if (_cryptAction.hasMatch(lower)) return const ImportedEncrypted();
 
+  if (lower.startsWith('routing/') || lower.startsWith('autorouting/')) {
+    return switch (routingDeliveryFrom(value)) {
+      RoutingProfileDelivered(:final json) when lower.startsWith('routing/') =>
+        ImportedRoutingProfile(json),
+      _ => const ImportedUnreadable(),
+    };
+  }
+
   for (final action in const ['import/', 'add/']) {
     if (lower.startsWith(action)) {
       return _fromPayload(rest.substring(action.length));
@@ -85,19 +107,25 @@ ImportedLink? _fromDeepLink(String value) {
   return null;
 }
 
-/// The payload is tried plain before base64, so a bare address is never fed
-/// through the decoder. An address wins over configs because a subscription is
-/// the shape both actions were documented for.
+/// The payload is tried as written, then percent-decoded, then as base64 of the
+/// decoded text, so a bare address is never fed through the decoder and one that
+/// already reads as an address keeps its own `%2F`. Percent-decoding precedes
+/// base64 because a link may escape its padding. An address wins over configs
+/// because a subscription is the shape both actions were documented for.
 ImportedLink _fromPayload(String payload) {
-  final trimmed = payload.trim();
-  if (isFetchableUrl(trimmed)) return ImportedSubscription(trimmed);
-  if (_carriesConfig(trimmed)) return ImportedConfigs(trimmed);
+  final written = payload.trim();
+  final decoded = percentDecoded(written);
 
-  final decoded = decodeBase64Flexible(trimmed)?.trim();
-  if (decoded == null) return const ImportedUnreadable();
-  if (isFetchableUrl(decoded)) return ImportedSubscription(decoded);
-  return _carriesConfig(decoded)
-      ? ImportedConfigs(decoded)
+  for (final candidate in {written, decoded}) {
+    if (isFetchableUrl(candidate)) return ImportedSubscription(candidate);
+    if (_carriesConfig(candidate)) return ImportedConfigs(candidate);
+  }
+
+  final text = decodeBase64Flexible(decoded)?.trim();
+  if (text == null) return const ImportedUnreadable();
+  if (isFetchableUrl(text)) return ImportedSubscription(text);
+  return _carriesConfig(text)
+      ? ImportedConfigs(text)
       : const ImportedUnreadable();
 }
 

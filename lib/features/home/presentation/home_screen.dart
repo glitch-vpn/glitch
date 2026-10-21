@@ -123,7 +123,7 @@ Future<void> showAddConfig(BuildContext context, WidgetRef ref) async {
                     message: translations.addConfig.cryptUnsupported,
                   );
 
-                case ImportedUnreadable():
+                case ImportedUnreadable() || ImportedRoutingProfile():
                   close();
                   toasts?.show(
                     type: GlitchToastType.warning,
