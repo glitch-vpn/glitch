@@ -26,7 +26,7 @@ class AddConfigSheet extends StatefulWidget {
   static const wideCardWidth = 552.0;
   static const cardHeight = 600.0;
   static const headerIconSize = 24.0;
-  static const docsUrl = 'https://docs.glitch.zone';
+  static const docsUrl = 'https://glitch-vpn.github.io/docs';
 
   final Future<void> Function(String blob) onSubmit;
   final VoidCallback onClose;
