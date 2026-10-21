@@ -53,6 +53,8 @@ names its repository; a change comes back here as a new ref.
 - B-0215 (private)
 - B-0216 A per-app «proxy» rule sits at a different place in the rule order on each engine
 - B-0217 xray's liveness probe follows the routing tiers
+- B-0218 The core drops an invalid geo code and misreads a keyword
+- B-0219 A fake-ip filter entry with a partial wildcard fails the whole start on mihomo
 - B-0104 Release core v0.2.0 and a tagged plugin
 
 ## Notes

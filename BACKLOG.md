@@ -72,6 +72,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0215 private
   - [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
   - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
+  - [B-0218](backlog/B-0218-core-drops-or-misreads-matchers.md) `vpn` The core drops an invalid geo code and misreads a keyword that looks like another matcher
+  - [B-0219](backlog/B-0219-mihomo-fake-ip-filter-wildcards.md) `vpn` `data` A fake-ip filter entry with a partial wildcard fails the whole start on mihomo
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger

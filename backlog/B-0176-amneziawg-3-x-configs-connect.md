@@ -28,3 +28,5 @@ check upstream before sizing.
 ## Evidence
 
 2026-10-20: the core pins `github.com/amnezia-vpn/amneziawg-go v0.2.15`; upstream tags `v3.1.20260828`.
+
+2026-10-21, core lane A: amneziawg-go v0.2.15 puts no S4 header junk on keepalive packets (`device/send.go:603-613`), while its receiver strips S4 from every packet and mihomo's fork pads keepalives; with S4 > 0 the native awg engine's keepalives may be dropped by the peer. Send side checked, the rest inferred.

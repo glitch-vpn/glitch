@@ -21,3 +21,7 @@ Lands in: libglitchcore, then glitch_vpn_core_plugin (new ref), then this app
 mihomo moves to its latest release before TUIC and AnyTLS land on it, and the core's tests and the
 app's conformance suite pass on it. The person's rule: an engine that has fallen behind is bumped; the
 dependency bot in M10 keeps it there.
+
+## Evidence
+
+2026-10-21: v1.19.32's `DefaultRawConfig` sets TUN `ProcessorsPerChannel: 1`, which may lower throughput on multi-core phones; not measured.
