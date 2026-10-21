@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/server_row.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
@@ -72,6 +75,37 @@ void main() {
 
       await press.up();
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('renaming', () {
+    testWidgets("puts F2's rename in place of both lines and keeps the row "
+        'height', (tester) async {
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: ServerRow(
+            data: _row,
+            menuItems: [GlitchMenuItem(label: 'Rename', onSelected: () {})],
+          ),
+        ),
+        size: const Size(393, 200),
+      );
+      final resting = tester.getSize(find.byType(ServerRow)).height;
+
+      await pumpScreen(
+        tester,
+        const Align(
+          alignment: Alignment.topCenter,
+          child: ServerRow(data: _row, editing: true),
+        ),
+        size: const Size(393, 200),
+        settle: false,
+      );
+      expect(find.byType(GlitchField), findsOneWidget);
+      expect(find.byType(PingBadge), findsNothing);
+      expect(tester.getSize(find.byType(ServerRow)).height, resting);
     });
   });
 }

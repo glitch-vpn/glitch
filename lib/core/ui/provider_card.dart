@@ -370,7 +370,6 @@ class _Header extends StatelessWidget {
                           editing
                               ? InlineNameField(
                                 initialValue: title,
-                                style: titleStyle,
                                 onSubmitted: onRenamed ?? (_) {},
                                 onCancelled: onRenameCancelled ?? () {},
                               )

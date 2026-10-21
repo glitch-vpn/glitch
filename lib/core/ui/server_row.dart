@@ -120,11 +120,16 @@ class ServerRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
+              // F2's rename takes the place of the name and the badges, so the
+              // row keeps its height.
               height:
-                  (menuItems.isEmpty && !editing
-                      ? ServerRow.nameRowHeight
-                      : ServerRow.nameRowHeightWithMenu) *
-                  scale,
+                  editing
+                      ? ServerRow.heightFor(withMenu: true) -
+                          ServerRow.verticalPadding * 2
+                      : (menuItems.isEmpty
+                              ? ServerRow.nameRowHeight
+                              : ServerRow.nameRowHeightWithMenu) *
+                          scale,
               child: Row(
                 children: [
                   CountryFlag(countryCode: data.countryCode, dimmed: !enabled),
@@ -134,7 +139,6 @@ class ServerRow extends StatelessWidget {
                         editing
                             ? InlineNameField(
                               initialValue: data.name,
-                              style: nameStyle.copyWith(height: null),
                               onSubmitted: onRenamed ?? (_) {},
                               onCancelled: onRenameCancelled ?? () {},
                             )
@@ -153,26 +157,28 @@ class ServerRow extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: ServerRow.badgeRowGap * scale),
-            SizedBox(
-              height: ProtocolBadge.height * scale,
-              child: Row(
-                children: [
-                  PingBadge(milliseconds: enabled ? data.pingMs : null),
-                  SizedBox(width: tokens.metrics.spacing2xs),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: ProtocolBadge(
-                        protocol: data.protocol,
-                        transport: data.transport,
-                        dimmed: !enabled,
+            if (!editing) ...[
+              SizedBox(height: ServerRow.badgeRowGap * scale),
+              SizedBox(
+                height: ProtocolBadge.height * scale,
+                child: Row(
+                  children: [
+                    PingBadge(milliseconds: enabled ? data.pingMs : null),
+                    SizedBox(width: tokens.metrics.spacing2xs),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: ProtocolBadge(
+                          protocol: data.protocol,
+                          transport: data.transport,
+                          dimmed: !enabled,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
