@@ -9,13 +9,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## Next
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
-  - [B-0026](backlog/B-0026-dead-rule-group-columns.md) `data` A provider's group is labelled with its profile's `name`
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing
   - [B-0022](backlog/B-0022-deep-link-listener.md) `data` `platform` `app-ui` A link opened from outside the app imports nothing
-  - [B-0203](backlog/B-0203-amneziawg-i1-i5-read-as-wireguard.md) `data` A .conf carrying only AmneziaWG's I1-I5 is read as WireGuard
-  - [B-0204](backlog/B-0204-subscription-can-be-renamed.md) `data` `app-ui` A subscription can be renamed, where the page says its name is the provider's
-  - [B-0206](backlog/B-0206-pasted-text-parsed-on-calling-isolate.md) `data` Pasted text and a link from outside are parsed where they are handed in, with no size limit
   - [B-0207](backlog/B-0207-subscription-md-awg-pin-overclaims.md) `data` `vpn` `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
   - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
@@ -197,6 +193,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0026](backlog/B-0026-dead-rule-group-columns.md) `data` A provider's group is labelled with its profile's `name` — ced8119
+- [B-0206](backlog/B-0206-pasted-text-parsed-on-calling-isolate.md) `data` Pasted text and a link from outside are parsed where they are handed in, with no size limit — ae269d4
+- [B-0204](backlog/B-0204-subscription-can-be-renamed.md) `data` `app-ui` A subscription can be renamed, where the page says its name is the provider's — 7328140
+- [B-0203](backlog/B-0203-amneziawg-i1-i5-read-as-wireguard.md) `data` A .conf carrying only AmneziaWG's I1-I5 is read as WireGuard — dea6fac
 - [B-0213](backlog/B-0213-mobile-top-bar-height.md) `app-ui` The phone's top bar is 76 high, where K1 draws 56 — c3453b2
 - [B-0212](backlog/B-0212-state-transition-duration.md) `app-ui` Interactive states change in 140 ms, where F1 gives 200 — 7657dc5
 - [B-0205](backlog/B-0205-selected-row-hover-pressed-check.md) `app-ui` A selected row's hover and pressed do not follow PICKED, and it has no check — 846e855

@@ -21,3 +21,7 @@ Pasted and linked payloads are parsed on a worker with a size cap, as a subscrip
 ## Notes
 
 Which isolate the screens call these from was not checked.
+
+## Done
+
+ae269d4: A paste and a link's payload are parsed on a worker under the body's 8 MB cap (`payload_limit.dart`).

@@ -25,3 +25,7 @@ name. `glitch-vpn/docs` drops `name` as the replacement key (B-0199).
 
 With B-0025's 38g this is one card of B-0067: `name` is read and shown on the provider's group. No
 schema change; the v10 of B-0025's 38l is its own.
+
+## Done
+
+ced8119: A provider's group is labelled with its profile's `name`, falling back to the provider's name; a later profile replaces it whatever its name. `dnsHosts` stays.

@@ -19,3 +19,12 @@ every connect once the app pins the new core.
 
 The app refuses or splits such an entry when a profile arrives or the user edits a rule, naming it as
 B-0025's 38k asks; a provider's profile carrying one is refused whole, as now.
+
+## Notes, 2026-10-21
+
+Built on the M1 data batch: the app already refused a comma in domain, full, keyword, app and process
+values, and a delivered group whole; the new rule is the regexp one (a space next to a comma). That
+commit drops the app's own regexp comma refusal, which is safe only once the app pins a plugin that
+sends a single tier as `routingTiers`, so it waits on branch `hold/b0220-regexp-comma` (3754653) for
+B-0087. Still open: the editor marks a refused rule but names no reason; the reason needs copy in six
+locales (the next copy batch).

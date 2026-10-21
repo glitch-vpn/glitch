@@ -22,3 +22,7 @@ Any of I1-I5 marks the config as AmneziaWG.
 
 `flutter test test/conformance --run-skipped`: «a raw .conf is recognised as AmneziaWG by I1» to «by I5»
 fail; their `skip:` names this card.
+
+## Done
+
+dea6fac: I1-I5 alone mark a .conf as AmneziaWG; the conformance skips are gone.

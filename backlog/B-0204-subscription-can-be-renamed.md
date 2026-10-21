@@ -23,3 +23,7 @@ Support, Delete, no Rename); the repository refuses a subscription.
 
 `flutter test test/conformance --run-skipped`: «Metadata profile-title: subscriptions cannot be renamed»
 fails; its `skip:` names this card.
+
+## Done
+
+7328140: The repository refuses to rename a subscription (`ProviderIsManaged`) and the menu offers Rename only on the user's own configs.
