@@ -87,6 +87,9 @@ String _entityDisplay(RoutingRule rule, Map<String, String> appLabels) =>
 class RoutingCardBody extends ConsumerWidget {
   const RoutingCardBody({super.key});
 
+  /// K16's outbound segment and chip.
+  static const outcomeHeight = 24.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
@@ -248,8 +251,6 @@ class _Segment extends StatelessWidget {
     this.enabled = true,
   });
 
-  static const _padV = 4.0;
-
   final String label;
   final bool selected;
   final Color selectedFill;
@@ -281,14 +282,15 @@ class _Segment extends StatelessWidget {
       onTap: onTap,
       decoration:
           (resolved, _) => BoxDecoration(color: resolved, borderRadius: radius),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.metrics.spacingXs,
-          vertical: _padV * tokens.metrics.scale,
-        ),
-        child: Text(
-          label,
-          style: tokens.typography.label.copyWith(color: textColor),
+      child: Container(
+        height: RoutingCardBody.outcomeHeight * tokens.metrics.scale,
+        padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            label,
+            style: tokens.typography.label.copyWith(color: textColor),
+          ),
         ),
       ),
     );
@@ -1107,8 +1109,6 @@ class _RuleRow extends StatelessWidget {
 class _RuleOutBadge extends StatelessWidget {
   const _RuleOutBadge(this.outcome);
 
-  static const _padV = 4.0;
-
   final RuleOutcome outcome;
 
   @override
@@ -1123,17 +1123,19 @@ class _RuleOutBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: tokens.metrics.spacingXs,
-        vertical: _padV * tokens.metrics.scale,
-      ),
+      height: RoutingCardBody.outcomeHeight * tokens.metrics.scale,
+      padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        // K16's OutboundChip is rounded like a segment, not like a badge.
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
       ),
-      child: Text(
-        _outcomeLabel(context.t, outcome),
-        style: tokens.typography.label.copyWith(color: colors.fg),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          _outcomeLabel(context.t, outcome),
+          style: tokens.typography.label.copyWith(color: colors.fg),
+        ),
       ),
     );
   }

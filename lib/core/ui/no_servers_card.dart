@@ -60,7 +60,7 @@ class NoServersCard extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: tokens.typography.title.copyWith(color: tokens.colors.fg),
+              style: tokens.typography.body.copyWith(color: tokens.colors.fg),
             ),
             SizedBox(height: tokens.metrics.spacingLg),
             Row(

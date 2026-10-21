@@ -69,11 +69,12 @@ class AppPickerSheet extends ConsumerWidget {
   /// The design states no entrance duration for the sheet.
   static const slideDuration = Duration(milliseconds: 250);
 
-  /// A picker row is 49 tall in the design — a 24 icon under `spacing-xs` of
-  /// top-and-bottom padding, over a two-line label. The list area is pinned to
-  /// [visibleRows] of these so a search that narrows the results never resizes
-  /// the sheet; a viewport too short for that many rows clamps it down instead.
-  static const rowHeight = 49.0;
+  /// The height a picker row lays out to: `spacing-xs` of padding above and
+  /// below a `label` line of 20, `spacing-2xs`, a `bodyS` line of 16, and the
+  /// 1 bottom divider. The list area is pinned to [visibleRows] of these so a
+  /// search that narrows the results never resizes the sheet; a viewport too
+  /// short for that many rows clamps it down instead.
+  static const rowHeight = 57.0;
   static const visibleRows = 5.5;
 
   static const rowIconSize = 24.0;

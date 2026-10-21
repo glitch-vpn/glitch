@@ -81,6 +81,7 @@ class GlitchToast extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
+    // F8 rounds the toast like a control, not like a card.
     final radius = tokens.metrics.roundControl;
 
     final accent = switch (type) {
@@ -92,8 +93,8 @@ class GlitchToast extends StatelessWidget {
     final lead = title ?? message!;
     final leadStyle =
         title != null
-            ? tokens.typography.title.copyWith(color: colors.fg)
-            : tokens.typography.body.copyWith(color: colors.strongMuted);
+            ? tokens.typography.label.copyWith(color: colors.fg)
+            : tokens.typography.bodyS.copyWith(color: colors.strongMuted);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -145,7 +146,7 @@ class GlitchToast extends StatelessWidget {
                         message!,
                         maxLines: messageLines,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.body.copyWith(
+                        style: tokens.typography.bodyS.copyWith(
                           color: colors.strongMuted,
                         ),
                       ),
@@ -234,7 +235,7 @@ class _Action extends StatelessWidget {
         child: Text(
           label,
           softWrap: false,
-          style: tokens.typography.body.copyWith(
+          style: tokens.typography.bodyS.copyWith(
             color: color,
             decoration: TextDecoration.underline,
             decorationColor: color,

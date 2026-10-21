@@ -415,7 +415,7 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
           focusNode: _focus,
           focused: _focus.hasFocus,
           invalid: false,
-          textStyle: tokens.typography.body.copyWith(color: colors.fg),
+          textStyle: tokens.typography.code.copyWith(color: colors.fg),
           padding: EdgeInsets.symmetric(
             horizontal: tokens.metrics.spacingSm,
             vertical: tokens.metrics.spacingXs,
@@ -918,7 +918,7 @@ class _ProviderResolverField extends StatelessWidget {
           ),
           child: Text(
             resolvers.isEmpty ? labels.notSet : resolvers.join(', '),
-            style: tokens.typography.body.copyWith(color: colors.mutedFg),
+            style: tokens.typography.code.copyWith(color: colors.mutedFg),
           ),
         ),
       ],

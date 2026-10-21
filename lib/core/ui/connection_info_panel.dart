@@ -182,7 +182,7 @@ class _Body extends StatelessWidget {
       return Text(
         emptyMessage,
         textAlign: TextAlign.center,
-        style: tokens.typography.label.copyWith(color: tokens.colors.mutedFg),
+        style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
       );
     }
 
@@ -225,7 +225,7 @@ class _Row extends StatelessWidget {
         value,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.right,
-        style: tokens.typography.labelS.copyWith(color: colors.fg),
+        style: tokens.typography.bodyS.copyWith(color: colors.fg),
       ),
       ConnectionInfoCountry(:final value, :final countryCode) => Row(
         mainAxisSize: MainAxisSize.min,

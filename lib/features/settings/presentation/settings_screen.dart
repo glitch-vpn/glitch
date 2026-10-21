@@ -188,7 +188,7 @@ class _SectionLabel extends StatelessWidget {
 
     return Text(
       label,
-      style: tokens.typography.bodyS.copyWith(color: tokens.colors.strongMuted),
+      style: tokens.typography.overline.copyWith(color: tokens.colors.mutedFg),
     );
   }
 }
@@ -305,7 +305,7 @@ class _SettingRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: tokens.typography.title.copyWith(color: colors.fg),
+                      style: tokens.typography.label.copyWith(color: colors.fg),
                     ),
                     if (subtitle case final subtitle?) ...[
                       SizedBox(height: subtitleGap ?? tokens.metrics.spacingXs),

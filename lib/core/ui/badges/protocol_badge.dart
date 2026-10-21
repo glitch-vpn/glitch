@@ -15,6 +15,7 @@ class ProtocolBadge extends StatelessWidget {
     super.key,
   });
 
+  // The `codeS` role's line height, which the badge's label fills.
   static const height = 16.0;
 
   final ServerProtocol protocol;
