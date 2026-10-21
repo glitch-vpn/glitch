@@ -518,7 +518,6 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
           textStyle: tokens.typography.code.copyWith(color: colors.fg),
           padding: EdgeInsets.all(tokens.metrics.spacingSm),
           hint: _DnsHostsField.placeholder,
-          maxLines: null,
         ),
         if (_invalid) ...[
           SizedBox(height: tokens.metrics.spacingXs),
@@ -532,7 +531,8 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
   }
 }
 
-/// The `app-input` box the DNS editors share: a `bg`-filled, rounded field whose
+/// F2's `config` field, which the DNS editors share: a `bg`-filled, rounded
+/// field that grows a line at a time rather than clipping its value, whose
 /// border reads its state — danger when invalid, accent-blue when focused,
 /// `strong-muted` at rest — drawn on the box itself so it wraps a multi-line
 /// [TextField] cleanly.
@@ -545,7 +545,6 @@ class _DnsInputBox extends StatelessWidget {
     required this.textStyle,
     required this.padding,
     this.hint = '',
-    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -558,10 +557,6 @@ class _DnsInputBox extends StatelessWidget {
   /// Shown, in [textStyle] muted, while the field is empty — the design's
   /// example value inside an unfilled input.
   final String hint;
-
-  /// `1` for the single-line resolver fields, `null` for the custom-hosts JSON
-  /// which grows with its content.
-  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -588,7 +583,7 @@ class _DnsInputBox extends StatelessWidget {
           style: textStyle,
           cursorColor: colors.accentBlue,
           minLines: 1,
-          maxLines: maxLines,
+          maxLines: null,
           onTapOutside: (_) => focusNode.unfocus(),
           decoration: InputDecoration.collapsed(
             hintText: hint,

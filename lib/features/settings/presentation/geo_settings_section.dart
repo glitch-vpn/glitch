@@ -136,7 +136,8 @@ class _GeoSourceCard extends StatelessWidget {
     required this.onCommit,
   });
 
-  static const inputMinHeight = 44.0;
+  /// F2's single-line `config` field.
+  static const inputMinHeight = 32.0;
   static const refreshBox = 32.0;
   static const refreshGlyph = 16.0;
 
@@ -336,11 +337,16 @@ class _UrlDisplay extends StatelessWidget {
           minHeight: _GeoSourceCard.inputMinHeight * scale,
         ),
         child: Padding(
-          padding: EdgeInsets.all(tokens.metrics.spacingXs),
+          padding: EdgeInsets.symmetric(
+            horizontal: tokens.metrics.spacingSm,
+            vertical: tokens.metrics.spacing2xs,
+          ),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
               url,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: tokens.typography.code.copyWith(color: colors.mutedFg),
             ),
           ),
@@ -402,8 +408,7 @@ class _UrlFieldState extends State<_UrlField> {
       focusNode: _focus,
       style: tokens.typography.code.copyWith(color: colors.mutedFg),
       cursorColor: colors.accentBlue,
-      minLines: 1,
-      maxLines: null,
+      maxLines: 1,
       keyboardType: TextInputType.url,
       onSubmitted: (_) => _commit(),
       onTapOutside: (_) => _focus.unfocus(),
@@ -414,7 +419,10 @@ class _UrlFieldState extends State<_UrlField> {
         constraints: BoxConstraints(
           minHeight: _GeoSourceCard.inputMinHeight * scale,
         ),
-        contentPadding: EdgeInsets.all(tokens.metrics.spacingXs),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: tokens.metrics.spacingSm,
+          vertical: tokens.metrics.spacing2xs,
+        ),
         border: side(colors.border),
         enabledBorder: side(colors.border),
         focusedBorder: side(colors.accentBlue),
