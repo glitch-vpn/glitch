@@ -24,3 +24,9 @@ subscription carries one profile, `name` is the label of the provider's group, a
 subscription delivers later replaces the one it carries, and an `autorouting` address is kept to be
 shown to the user, never fetched from (B-0202). `subscription.md`'s `fallback-url` row says the address
 is kept to try on a failure and never replaces the subscription's own (B-0025, 38l). Contract changes the person decided.
+
+## Also, from the conformance suites, 2026-10-21
+
+`routing.md`: `name` is optional, and a profile without one is labelled with the provider's name
+(B-0026). `geo.md`: the client keeps the raw file to slice it again at each connect, rather than «never
+keeps a .dat whole»; the ceiling is 40 MiB. The skipped tests holding these follow the corrected text.

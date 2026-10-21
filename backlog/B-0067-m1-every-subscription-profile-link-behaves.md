@@ -36,6 +36,10 @@ for B-0104.
 - B-0209 The live server is looked up in a pool rebuilt from today's rows, not the one the connect passed
 - B-0210 A non-ASCII host or an ss link over IPv6 never matches the host the core reports
 - B-0220 The app accepts a rule the core now refuses
+- B-0232 A delivered profile's geo files are fetched only from Settings
+- B-0230 An https subscription can name an http resolver
+- B-0231 A process rule reads as supported on mihomo on Android
+- B-0233 A geo file behind a redirect is downloaded whole on every check
 - B-0202 A subscription keeps the routing address it named last, and its own fingerprint
 - B-0199 The published pages say a routing link merges into the user's rules, and `name` only labels
 - B-0028 Deliberately nested YAML parses superlinearly
