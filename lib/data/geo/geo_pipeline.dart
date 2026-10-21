@@ -19,6 +19,7 @@ import 'geo_blob_store.dart';
 import 'geo_dat.dart';
 import 'geo_fetch_result.dart';
 import 'geo_fetcher.dart';
+import 'geo_file_tags.dart';
 import 'temp_suffix.dart';
 
 /// The on-disk geoip/geosite pair `connect(geoAssetsDir:)` points at: the
@@ -170,53 +171,27 @@ class GeoPipeline {
   /// Slices each supplied half to the tags it references and writes the pair to
   /// a content-versioned directory, creating it before returning so the Windows
   /// service — which refuses to create a caller-supplied path — finds it there.
+  /// A half is the files listed for it, in the order the router reads them,
+  /// merged into one: a tag two files both carry comes from the earlier file.
   /// Both halves carry `cn`, real or injected, because mihomo validates a geo
   /// file by loading that list.
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
-    String? geoipUrl,
-    String? geositeUrl,
-    required Set<String> geoipTags,
-    required Set<String> geositeTags,
+    List<GeoFileTags> geoipFiles = const [],
+    List<GeoFileTags> geositeFiles = const [],
   }) async {
-    final wantGeoip = geoipUrl != null;
-    final wantGeosite = geositeUrl != null;
-    final effectiveGeoipTags = wantGeoip ? geoipTags : const <String>{};
-    final effectiveGeositeTags = wantGeosite ? geositeTags : const <String>{};
+    final wantGeoip = geoipFiles.isNotEmpty;
+    final wantGeosite = geositeFiles.isNotEmpty;
 
-    Uint8List? geoipBytes;
-    Uint8List? geositeBytes;
-    String? geoipSha;
-    String? geositeSha;
-    int? geoipSourceId;
-    int? geositeSourceId;
+    final geoip = await _resolveHalf(geoipFiles);
+    if (geoip case Err(:final failure)) return Err(failure);
+    final geosite = await _resolveHalf(geositeFiles);
+    if (geosite case Err(:final failure)) return Err(failure);
+    final geoipHalf =
+        (geoip as Ok<List<_ResolvedFile>, GeoPipelineFailure>).value;
+    final geositeHalf =
+        (geosite as Ok<List<_ResolvedFile>, GeoPipelineFailure>).value;
 
-    if (wantGeoip) {
-      switch (await _resolve(geoipUrl)) {
-        case Err(:final failure):
-          return Err(failure);
-        case Ok(:final value):
-          geoipBytes = value.bytes;
-          geoipSha = value.sha256;
-          geoipSourceId = value.sourceId;
-      }
-    }
-    if (wantGeosite) {
-      switch (await _resolve(geositeUrl)) {
-        case Err(:final failure):
-          return Err(failure);
-        case Ok(:final value):
-          geositeBytes = value.bytes;
-          geositeSha = value.sha256;
-          geositeSourceId = value.sourceId;
-      }
-    }
-
-    final version = _version(
-      geoipSha: geoipSha,
-      geositeSha: geositeSha,
-      geoipTags: effectiveGeoipTags,
-      geositeTags: effectiveGeositeTags,
-    );
+    final version = _version(geoipHalf, geositeHalf);
 
     final versions = Directory(
       p.join((await _cacheDirectory()).path, 'geo', 'versions'),
@@ -246,7 +221,7 @@ class GeoPipeline {
     try {
       await staging.create(recursive: true);
       if (wantGeoip) {
-        switch (await _slice(geoipBytes!, effectiveGeoipTags, geoipSourceId!)) {
+        switch (await _sliceHalf(geoipHalf)) {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
@@ -256,11 +231,7 @@ class GeoPipeline {
         }
       }
       if (wantGeosite) {
-        switch (await _slice(
-          geositeBytes!,
-          effectiveGeositeTags,
-          geositeSourceId!,
-        )) {
+        switch (await _sliceHalf(geositeHalf)) {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
@@ -336,59 +307,86 @@ class GeoPipeline {
     }
   }
 
-  Future<
-    Result<({int sourceId, Uint8List bytes, String sha256}), GeoPipelineFailure>
-  >
-  _resolve(String url) async {
-    final ensured = await _repository.ensureSource(url);
-    final GeoSource source;
-    switch (ensured) {
-      case Err(:final failure):
-        return Err(GeoSourceUnavailable(failure));
-      case Ok(:final value):
-        source = value;
-    }
-
-    final sha = source.sha256;
-    if (sha == null) return Err(GeoSourceNotFetched(source.id));
-
-    final bytes = await _blobs.read(sha);
-    if (bytes == null) return Err(GeoBlobMissing(source.id));
-
-    return Ok((sourceId: source.id, bytes: bytes, sha256: sha));
-  }
-
-  Future<Result<Uint8List, GeoPipelineFailure>> _slice(
-    Uint8List bytes,
-    Set<String> tags,
-    int sourceId,
+  Future<Result<List<_ResolvedFile>, GeoPipelineFailure>> _resolveHalf(
+    List<GeoFileTags> files,
   ) async {
-    try {
-      final (:sliced, :sound) = await Isolate.run(() {
-        final out = geoSlice(bytes, tags, ensureCn: true);
-        return (sliced: out, sound: geoSliceIsSound(out, tags, ensureCn: true));
-      });
-      return sound ? Ok(sliced) : Err(GeoSliceUnsound(sourceId));
-    } on Object {
-      return Err(GeoDatUnparseable(sourceId));
+    final resolved = <_ResolvedFile>[];
+    for (final file in files) {
+      final ensured = await _repository.ensureSource(file.url);
+      final GeoSource source;
+      switch (ensured) {
+        case Err(:final failure):
+          return Err(GeoSourceUnavailable(failure));
+        case Ok(:final value):
+          source = value;
+      }
+
+      final sha = source.sha256;
+      if (sha == null) return Err(GeoSourceNotFetched(source.id));
+
+      final bytes = await _blobs.read(sha);
+      if (bytes == null) return Err(GeoBlobMissing(source.id));
+
+      resolved.add(
+        _ResolvedFile(
+          sourceId: source.id,
+          bytes: bytes,
+          sha256: sha,
+          tags: file.tags,
+        ),
+      );
     }
+    return Ok(resolved);
   }
 
-  String _version({
-    required String? geoipSha,
-    required String? geositeSha,
-    required Set<String> geoipTags,
-    required Set<String> geositeTags,
-  }) {
-    final canonical = [
-      geoipSha ?? '',
-      geositeSha ?? '',
-      _sortedLower(geoipTags),
-      _sortedLower(geositeTags),
-    ].join('\n');
+  /// Each file is sliced to its own tags, so a file that will not parse is
+  /// named by its source, then the slices are merged and the result re-read.
+  Future<Result<Uint8List, GeoPipelineFailure>> _sliceHalf(
+    List<_ResolvedFile> half,
+  ) async {
+    final slices = <Uint8List>[];
+    for (final file in half) {
+      try {
+        slices.add(
+          await Isolate.run(
+            () => geoSlice(file.bytes, file.tags, ensureCn: false),
+          ),
+        );
+      } on Object {
+        return Err(GeoDatUnparseable(file.sourceId));
+      }
+    }
+
+    final tags = {for (final file in half) ...file.tags};
+    final (:merged, :sound) = await Isolate.run(() {
+      final out = geoMerge(slices, ensureCn: true);
+      return (merged: out, sound: geoSliceIsSound(out, tags, ensureCn: true));
+    });
+    return sound ? Ok(merged) : Err(GeoSliceUnsound(half.first.sourceId));
+  }
+
+  String _version(List<_ResolvedFile> geoip, List<_ResolvedFile> geosite) {
+    String half(List<_ResolvedFile> files) => [
+      for (final file in files) '${file.sha256}:${_sortedLower(file.tags)}',
+    ].join(';');
+    final canonical = [half(geoip), half(geosite)].join('\n');
     return sha256.convert(utf8.encode(canonical)).toString();
   }
 
   String _sortedLower(Set<String> tags) =>
       (tags.map((tag) => tag.toLowerCase()).toSet().toList()..sort()).join(',');
+}
+
+class _ResolvedFile {
+  const _ResolvedFile({
+    required this.sourceId,
+    required this.bytes,
+    required this.sha256,
+    required this.tags,
+  });
+
+  final int sourceId;
+  final Uint8List bytes;
+  final String sha256;
+  final Set<String> tags;
 }

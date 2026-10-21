@@ -75,6 +75,35 @@ Uint8List geoSlice(
   return out.toBytes();
 }
 
+/// The records of [slices] concatenated in order into one list. A tag a
+/// earlier slice already carries is dropped from every later one, so where two
+/// slices hold the same tag the first slice's content stands. Matching is
+/// case-insensitive, as in [geoSlice].
+///
+/// With [ensureCn] and no record tagged `cn` kept, [_emptyCnRecord] is appended
+/// last.
+Uint8List geoMerge(List<Uint8List> slices, {required bool ensureCn}) {
+  final out = BytesBuilder();
+  final kept = <String>{};
+  for (final slice in slices) {
+    final keptBySlice = <String>{};
+    var offset = 0;
+    while (offset < slice.length) {
+      final record = _frame(slice, offset);
+      final tag = _scan(slice, record.bodyStart, record.end).tag.toLowerCase();
+      if (!kept.contains(tag)) {
+        out.add(Uint8List.sublistView(slice, offset, record.end));
+        keptBySlice.add(tag);
+      }
+      offset = record.end;
+    }
+    kept.addAll(keptBySlice);
+  }
+
+  if (ensureCn && !kept.contains('cn')) out.add(_emptyCnRecord);
+  return out.toBytes();
+}
+
 /// Re-reads a slice and confirms its tag set is exactly [expected] (lower-cased),
 /// plus `cn` when [ensureCn] injected it. A malformed slice reads as unsound.
 /// The caller must treat `false` as a hard block on activating the slice.

@@ -13,6 +13,7 @@ import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
+import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
@@ -129,10 +130,8 @@ class _FakeGeoPipeline implements GeoPipeline {
 
   @override
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
-    String? geoipUrl,
-    String? geositeUrl,
-    required Set<String> geoipTags,
-    required Set<String> geositeTags,
+    List<GeoFileTags> geoipFiles = const [],
+    List<GeoFileTags> geositeFiles = const [],
   }) async => _result;
 
   @override

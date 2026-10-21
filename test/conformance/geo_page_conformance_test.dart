@@ -42,6 +42,7 @@ import 'package:glitch_vpn/data/geo/geo_dat.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
+import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
@@ -212,10 +213,10 @@ void main() {
 
       final group = (await groupOf(id))!;
       final inputs = resolveGeoInputs([group]);
-      expect(inputs.geoipUrl, 'https://example.com/geo/geoip.dat');
-      expect(inputs.geositeUrl, 'https://example.com/geo/geosite.dat');
-      expect(inputs.geoipTags, {'ru'});
-      expect(inputs.geositeTags, {'category-ru'});
+      expect(inputs.geoip.single.url, 'https://example.com/geo/geoip.dat');
+      expect(inputs.geosite.single.url, 'https://example.com/geo/geosite.dat');
+      expect(inputs.geoip.single.tags, {'ru'});
+      expect(inputs.geosite.single.tags, {'category-ru'});
     });
   });
 
@@ -512,9 +513,12 @@ void main() {
 
         final assets = valueOf(
           await pipeline.buildAssets(
-            geoipUrl: server.url('/geoip.dat').toString(),
-            geoipTags: {'ru', 'whitelist'},
-            geositeTags: const {},
+            geoipFiles: [
+              GeoFileTags(
+                url: server.url('/geoip.dat').toString(),
+                tags: {'ru', 'whitelist'},
+              ),
+            ],
           ),
         );
 
@@ -686,14 +690,20 @@ void main() {
         }
         return valueOf(
           await pipeline.buildAssets(
-            geoipUrl:
-                geoip == null ? null : geoipServer.url('/geoip.dat').toString(),
-            geositeUrl:
-                geosite == null
-                    ? null
-                    : geositeServer.url('/geosite.dat').toString(),
-            geoipTags: geoipTags,
-            geositeTags: geositeTags,
+            geoipFiles: [
+              if (geoip != null)
+                GeoFileTags(
+                  url: geoipServer.url('/geoip.dat').toString(),
+                  tags: geoipTags,
+                ),
+            ],
+            geositeFiles: [
+              if (geosite != null)
+                GeoFileTags(
+                  url: geositeServer.url('/geosite.dat').toString(),
+                  tags: geositeTags,
+                ),
+            ],
           ),
         );
       }

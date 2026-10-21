@@ -583,16 +583,12 @@ class HomeController extends _$HomeController {
       preferences: preferences,
     );
     final geo = resolveGeoInputs(included);
-    final geoipUrl = geo.geoipTags.isEmpty ? null : geo.geoipUrl;
-    final geositeUrl = geo.geositeTags.isEmpty ? null : geo.geositeUrl;
-    if (geoipUrl == null && geositeUrl == null) return '';
+    if (geo.geoip.isEmpty && geo.geosite.isEmpty) return '';
 
     final pipeline = ref.read(geoPipelineProvider);
     final built = await pipeline.buildAssets(
-      geoipUrl: geoipUrl,
-      geositeUrl: geositeUrl,
-      geoipTags: geo.geoipTags,
-      geositeTags: geo.geositeTags,
+      geoipFiles: geo.geoip,
+      geositeFiles: geo.geosite,
     );
     switch (built) {
       case Ok(:final value):

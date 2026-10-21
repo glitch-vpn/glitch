@@ -10,6 +10,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../db/app_database.dart';
 import '../geo/geo_defaults.dart';
+import '../geo/geo_file_tags.dart';
 import '../db/tables.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -120,69 +121,64 @@ List<RuleGroupWithRules> includedRuleGroups({
 RuleGroupWithRules? _ifEnabled(RuleGroupWithRules? group) =>
     group != null && group.group.enabled ? group : null;
 
-/// The geo databases a session references: the source URLs to fetch them from
-/// and the tags the rules name. Engine-agnostic — the caller gates on the
+/// The geo files a session reads, one list per half, in the order the router
+/// reads the groups that name them. Engine-agnostic — the caller gates on the
 /// engine before acting on it.
 class GeoInputs {
-  const GeoInputs({
-    this.geoipUrl,
-    this.geositeUrl,
-    this.geoipTags = const {},
-    this.geositeTags = const {},
-  });
+  const GeoInputs({this.geoip = const [], this.geosite = const []});
 
-  final String? geoipUrl;
-  final String? geositeUrl;
-  final Set<String> geoipTags;
-  final Set<String> geositeTags;
+  final List<GeoFileTags> geoip;
+  final List<GeoFileTags> geosite;
 }
 
-/// The geo source URLs and referenced tags across [included]. Tags are the
-/// trimmed, deduplicated values of the `geoip:`/`geosite:` rules. URL
-/// precedence is user-wins: the user group's URL when that group is present and
-/// names one, else the first included group in list order that does, else null.
-/// A URL that trims to empty counts as absent.
-GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) {
-  final geoipTags = <String>{};
-  final geositeTags = <String>{};
+/// The geo files and the tags taken from each across [included]. A group's
+/// `geoip:`/`geosite:` tags, trimmed and deduplicated, come from the file that
+/// group names; a group naming none reads the file [_resolveGeoUrl] settles on.
+/// Groups naming the same file share one entry, and a half no rule references
+/// has none. A tag two files both carry comes from the earlier entry, which is
+/// the group read first.
+GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) => GeoInputs(
+  geoip: _geoFiles(
+    included,
+    RuleKind.geoip,
+    (group) => group.geoipUrl,
+    defaultGeoipUrl,
+  ),
+  geosite: _geoFiles(
+    included,
+    RuleKind.geosite,
+    (group) => group.geositeUrl,
+    defaultGeositeUrl,
+  ),
+);
+
+List<GeoFileTags> _geoFiles(
+  List<RuleGroupWithRules> included,
+  RuleKind kind,
+  String? Function(RuleGroup group) url,
+  String fallback,
+) {
+  final shared = _resolveGeoUrl(included, url, fallback);
+  final tagsByUrl = <String, Set<String>>{};
   for (final group in included) {
-    for (final rule in group.rules) {
-      final value = rule.value.trim();
-      if (value.isEmpty) continue;
-      switch (rule.kind) {
-        case RuleKind.geoip:
-          geoipTags.add(value);
-        case RuleKind.geosite:
-          geositeTags.add(value);
-        case RuleKind.domain ||
-            RuleKind.full ||
-            RuleKind.keyword ||
-            RuleKind.regexp ||
-            RuleKind.ip ||
-            RuleKind.app ||
-            RuleKind.process:
-          break;
-      }
-    }
-  }
+    final tags = {
+      for (final rule in group.rules)
+        if (rule.kind == kind && rule.value.trim().isNotEmpty)
+          rule.value.trim(),
+    };
+    if (tags.isEmpty) continue;
 
-  return GeoInputs(
-    geoipUrl: _resolveGeoUrl(
-      included,
-      (group) => group.geoipUrl,
-      defaultGeoipUrl,
-    ),
-    geositeUrl: _resolveGeoUrl(
-      included,
-      (group) => group.geositeUrl,
-      defaultGeositeUrl,
-    ),
-    geoipTags: geoipTags,
-    geositeTags: geositeTags,
-  );
+    final own = url(group.group)?.trim();
+    final file = own == null || own.isEmpty ? shared : own;
+    tagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
+  }
+  return [
+    for (final MapEntry(:key, :value) in tagsByUrl.entries)
+      GeoFileTags(url: key, tags: value),
+  ];
 }
 
-String? _resolveGeoUrl(
+String _resolveGeoUrl(
   List<RuleGroupWithRules> included,
   String? Function(RuleGroup group) url,
   String fallback,

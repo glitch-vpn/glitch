@@ -195,10 +195,12 @@ under any subscription.
 
 Which groups are in is decided once, by `includedRuleGroups`; the assembler and the geo build both
 call it, so routing and geo cannot disagree about a group. Geo addresses belong to each rule group,
-the user's and each provider's. Where two included groups name a file for the same half, the user's
-wins, and a provider's tags missing from the user's file drop silently — the core takes one
-`geoip.dat` and one `geosite.dat`. With «Provider's» chosen, which file wins is the person's open
-choice (B-0053).
+the user's and each provider's. Where two included groups name different files for the same half, the
+geo build merges the tags each group references into one `geoip.dat` and one `geosite.dat`, since the
+core takes one of each: every tag of both sets reaches the engine. A tag both files carry with
+different content comes from the file of the group read first — the user's, or with «Provider's»
+chosen the provider's. Nothing in the interface says which won. A group naming no file reads the one
+the other group names, else the built-in.
 
 ### A single tier is comma-joined
 
@@ -293,7 +295,7 @@ Areas: `docs/map/areas/vpn.yaml`.
 - `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.
 - `lib/data/vpn/installed_apps_source.dart` — `listInstalledApps()` for the app and process pickers.
 - `lib/data/geo/` — `geo_transport` (fetch, revalidation, the cap), `geo_fetcher`, `geo_blob_store`,
-  `geo_dat` (the `.dat` inventory, the slice, the `cn` entry), `geo_pipeline` (`buildAssets`,
+  `geo_dat` (the `.dat` inventory, the slice, the merge of a half's slices, the `cn` entry), `geo_pipeline` (`buildAssets`,
   `pruneStale`), `geo_rule_validation`, `geo_defaults`.
 - The plugin: `pubspec.yaml`'s `glitch_vpn_core` ref; its source in the pub cache.
 

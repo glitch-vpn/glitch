@@ -13,6 +13,7 @@ import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
 import 'package:glitch_vpn/data/geo/geo_dat.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
+import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 import 'package:path/path.dart' as p;
@@ -204,10 +205,12 @@ void main() {
 
       final assets = valueOf(
         await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geositeUrl: geositeUrl,
-          geoipTags: {'ru'},
-          geositeTags: {'google'},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
+          geositeFiles: [
+            GeoFileTags(url: geositeUrl, tags: {'google'}),
+          ],
         ),
       );
 
@@ -226,14 +229,91 @@ void main() {
       expect(tagsIn(geosite), {'google', 'cn'});
     });
 
+    group('two files of one half', () {
+      const otherGeoipUrl = 'https://other.example.com/geoip.dat';
+
+      Future<Uint8List> mergedGeoip(List<GeoFileTags> files) async {
+        final assets = valueOf(await pipeline.buildAssets(geoipFiles: files));
+        return File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
+      }
+
+      test('hold the tags of both in one file', () async {
+        await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+        await fetched(otherGeoipUrl, datOf([record('de'), record('fr')]));
+
+        final merged = await mergedGeoip([
+          GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
+        ]);
+
+        expect(tagsIn(merged), {'ru', 'de', 'cn'});
+      });
+
+      test('give a tag both carry to the file listed first', () async {
+        await fetched(geoipUrl, datOf([record('ru', entries: 1)]));
+        await fetched(otherGeoipUrl, datOf([record('ru', entries: 3)]));
+
+        final firstWins = await mergedGeoip([
+          GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
+        ]);
+        final secondWins = await mergedGeoip([
+          GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
+          GeoFileTags(url: geoipUrl, tags: {'ru'}),
+        ]);
+
+        int entriesOfRu(Uint8List bytes) =>
+            geoInventory(
+              bytes,
+              GeoTagKind.ip,
+            ).where((s) => s.tag == 'ru').single.entries;
+        expect(entriesOfRu(firstWins), 1);
+        expect(entriesOfRu(secondWins), 3);
+      });
+
+      test(
+        'take a tag from the later file when the earlier lacks it',
+        () async {
+          await fetched(geoipUrl, datOf([record('us')]));
+          await fetched(otherGeoipUrl, datOf([record('ru', entries: 2)]));
+
+          final merged = await mergedGeoip([
+            GeoFileTags(url: geoipUrl, tags: {'us', 'ru'}),
+            GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
+          ]);
+
+          expect(tagsIn(merged), {'us', 'ru', 'cn'});
+        },
+      );
+
+      test('name the file that will not parse', () async {
+        await fetched(geoipUrl, datOf([record('ru')]));
+        final badId = await fetched(
+          otherGeoipUrl,
+          Uint8List.fromList(const [0x0A, 0x05, 0x0A]),
+        );
+
+        final failure = failureOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
+            ],
+          ),
+        );
+
+        expect((failure as GeoDatUnparseable).sourceId, badId);
+      });
+    });
+
     test('keeps a real cn instead of injecting the empty one', () async {
       await fetched(geoipUrl, datOf([record('cn', entries: 4), record('ru')]));
 
       final assets = valueOf(
         await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'ru', 'cn'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru', 'cn'}),
+          ],
         ),
       );
 
@@ -253,9 +333,9 @@ void main() {
 
       final first = valueOf(
         await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'ru'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
         ),
       );
 
@@ -266,9 +346,9 @@ void main() {
 
       final second = valueOf(
         await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'ru'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
         ),
       );
 
@@ -282,16 +362,16 @@ void main() {
 
       final ru = valueOf(
         await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'ru'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
         ),
       );
       final us = valueOf(
         await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'us'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'us'}),
+          ],
         ),
       );
 
@@ -303,9 +383,9 @@ void main() {
       await fetched(geoipUrl, datOf([record('ru')]));
       final before = valueOf(
         await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'ru'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
         ),
       );
 
@@ -313,9 +393,9 @@ void main() {
       await fetched(geoipUrl, datOf([record('ru', entries: 2)]));
       final after = valueOf(
         await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'ru'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
         ),
       );
 
@@ -330,9 +410,9 @@ void main() {
         final id = await fetched(geoipUrl, datOf([record('ru'), record('us')]));
 
         final result = await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'ru', 'de'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru', 'de'}),
+          ],
         );
 
         final failure = failureOf(result);
@@ -351,9 +431,9 @@ void main() {
       );
 
       final result = await pipeline.buildAssets(
-        geoipUrl: geoipUrl,
-        geoipTags: {'cn'},
-        geositeTags: const {},
+        geoipFiles: [
+          GeoFileTags(url: geoipUrl, tags: {'cn'}),
+        ],
       );
 
       final failure = failureOf(result);
@@ -366,9 +446,9 @@ void main() {
       final source = valueOf(await repository.ensureSource(geoipUrl));
 
       final result = await pipeline.buildAssets(
-        geoipUrl: geoipUrl,
-        geoipTags: {'ru'},
-        geositeTags: const {},
+        geoipFiles: [
+          GeoFileTags(url: geoipUrl, tags: {'ru'}),
+        ],
       );
 
       final failure = failureOf(result);
@@ -389,9 +469,9 @@ void main() {
       );
 
       final result = await pipeline.buildAssets(
-        geositeUrl: geositeUrl,
-        geoipTags: const {},
-        geositeTags: {'google'},
+        geositeFiles: [
+          GeoFileTags(url: geositeUrl, tags: {'google'}),
+        ],
       );
 
       final failure = failureOf(result);
@@ -409,9 +489,9 @@ void main() {
         File(p.join(cache.path, 'geo')).createSync();
 
         final result = await pipeline.buildAssets(
-          geoipUrl: geoipUrl,
-          geoipTags: {'ru'},
-          geositeTags: const {},
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
         );
 
         expect(failureOf(result), isA<GeoAssetsUnwritable>());

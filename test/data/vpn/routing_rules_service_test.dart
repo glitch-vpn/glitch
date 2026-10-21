@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
@@ -895,70 +896,113 @@ void main() {
   });
 
   group('resolveGeoInputs', () {
-    test(
-      'unions the geoip and geosite tags across groups, trimmed and deduped',
-      () {
-        final geo = resolveGeoInputs([
-          ruleGroupWithRules(
-            id: 1,
-            rules: [
-              routingRule(1, RuleKind.geoip, ' ru ', RuleOutcome.direct),
-              routingRule(2, RuleKind.geosite, 'cn', RuleOutcome.proxy),
-            ],
-          ),
-          ruleGroupWithRules(
-            id: 2,
-            provider: true,
-            rules: [
-              routingRule(3, RuleKind.geoip, 'ru', RuleOutcome.reject),
-              routingRule(4, RuleKind.geosite, ' ads ', RuleOutcome.reject),
-              routingRule(5, RuleKind.domain, 'example.com', RuleOutcome.proxy),
-            ],
-          ),
-        ]);
+    RoutingRule geoipRule(int id, String value) =>
+        routingRule(id, RuleKind.geoip, value, RuleOutcome.direct);
 
-        expect(geo.geoipTags, {'ru'});
-        expect(geo.geositeTags, {'cn', 'ads'});
-      },
-    );
-
-    test('the user group url wins when both set geoip', () {
+    test('a group\'s tags are trimmed and deduplicated', () {
       final geo = resolveGeoInputs([
-        ruleGroupWithRules(id: 1, geoipUrl: 'https://user/geoip.dat'),
+        ruleGroupWithRules(
+          id: 1,
+          rules: [
+            geoipRule(1, ' ru '),
+            geoipRule(2, 'ru'),
+            routingRule(3, RuleKind.geosite, 'cn', RuleOutcome.proxy),
+            routingRule(4, RuleKind.domain, 'example.com', RuleOutcome.proxy),
+          ],
+        ),
+      ]);
+
+      expect(geo.geoip.single.tags, {'ru'});
+      expect(geo.geosite.single.tags, {'cn'});
+    });
+
+    test('groups naming one file share an entry with the tags of both', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(
+          id: 1,
+          geoipUrl: 'https://one/geoip.dat',
+          rules: [geoipRule(1, 'ru')],
+        ),
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          geoipUrl: 'https://one/geoip.dat',
+          rules: [geoipRule(2, 'us')],
+        ),
+      ]);
+
+      expect(geo.geoip, hasLength(1));
+      expect(geo.geoip.single.url, 'https://one/geoip.dat');
+      expect(geo.geoip.single.tags, {'ru', 'us'});
+    });
+
+    test('groups naming different files give one entry each, first read '
+        'first', () {
+      final user = ruleGroupWithRules(
+        id: 1,
+        geoipUrl: 'https://user/geoip.dat',
+        rules: [geoipRule(1, 'ru')],
+      );
+      final provider = ruleGroupWithRules(
+        id: 2,
+        provider: true,
+        geoipUrl: 'https://provider/geoip.dat',
+        rules: [geoipRule(2, 'ru')],
+      );
+
+      final mineFirst = resolveGeoInputs([user, provider]);
+      final providerFirst = resolveGeoInputs([provider, user]);
+
+      expect(
+        [for (final file in mineFirst.geoip) file.url],
+        ['https://user/geoip.dat', 'https://provider/geoip.dat'],
+      );
+      expect(
+        [for (final file in providerFirst.geoip) file.url],
+        ['https://provider/geoip.dat', 'https://user/geoip.dat'],
+      );
+    });
+
+    test('a group naming no file reads the user\'s, else the provider\'s', () {
+      final userNamed = resolveGeoInputs([
+        ruleGroupWithRules(
+          id: 1,
+          geoipUrl: 'https://user/geoip.dat',
+          rules: [geoipRule(1, 'ru')],
+        ),
+        ruleGroupWithRules(id: 2, provider: true, rules: [geoipRule(2, 'us')]),
+      ]);
+      expect(userNamed.geoip.single.url, 'https://user/geoip.dat');
+      expect(userNamed.geoip.single.tags, {'ru', 'us'});
+
+      final providerNamed = resolveGeoInputs([
+        ruleGroupWithRules(id: 1, rules: [geoipRule(1, 'ru')]),
         ruleGroupWithRules(
           id: 2,
           provider: true,
           geoipUrl: 'https://provider/geoip.dat',
         ),
       ]);
-
-      expect(geo.geoipUrl, 'https://user/geoip.dat');
+      expect(providerNamed.geoip.single.url, 'https://provider/geoip.dat');
     });
 
-    test('the provider url is used when only it sets geosite', () {
+    test('neither group naming a file falls back to the built-in pair', () {
       final geo = resolveGeoInputs([
-        ruleGroupWithRules(id: 1),
         ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          geositeUrl: 'https://provider/geosite.dat',
+          id: 1,
+          rules: [
+            geoipRule(1, 'ru'),
+            routingRule(2, RuleKind.geosite, 'cn', RuleOutcome.proxy),
+          ],
         ),
-      ]);
-
-      expect(geo.geositeUrl, 'https://provider/geosite.dat');
-    });
-
-    test('neither group setting a url falls back to the built-in pair', () {
-      final geo = resolveGeoInputs([
-        ruleGroupWithRules(id: 1),
         ruleGroupWithRules(id: 2, provider: true),
       ]);
 
-      expect(geo.geoipUrl, defaultGeoipUrl);
-      expect(geo.geositeUrl, defaultGeositeUrl);
+      expect(geo.geoip.single.url, defaultGeoipUrl);
+      expect(geo.geosite.single.url, defaultGeositeUrl);
     });
 
-    test('no geo rules yield empty tag sets', () {
+    test('no geo rules yield no files', () {
       final geo = resolveGeoInputs([
         ruleGroupWithRules(
           id: 1,
@@ -968,17 +1012,17 @@ void main() {
         ),
       ]);
 
-      expect(geo.geoipTags, isEmpty);
-      expect(geo.geositeTags, isEmpty);
+      expect(geo.geoip, isEmpty);
+      expect(geo.geosite, isEmpty);
     });
 
     test('a whitespace-only url is treated as absent', () {
       final geo = resolveGeoInputs([
-        ruleGroupWithRules(id: 1, geoipUrl: '   '),
+        ruleGroupWithRules(id: 1, geoipUrl: '   ', rules: [geoipRule(1, 'ru')]),
         ruleGroupWithRules(id: 2, provider: true, geoipUrl: '  '),
       ]);
 
-      expect(geo.geoipUrl, defaultGeoipUrl);
+      expect(geo.geoip.single.url, defaultGeoipUrl);
     });
   });
 }
