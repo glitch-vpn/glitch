@@ -154,8 +154,9 @@ LiveConnection _identify(VpnServerInfo live, ConnectPool? pool) {
   );
 }
 
-/// A saved host is lowercased by `Uri.parse`, while the core reports it as the
-/// link spelled it.
+/// A host saved from a scheme read through `Uri.parse` is lowercased, while ss
+/// and raw WireGuard configs keep the link's spelling, and the core reports it
+/// as the link spelled it.
 bool _matches(VpnServerInfo live, SavedServer server) =>
     live.host.toLowerCase() == server.host.toLowerCase() &&
     live.port == server.port &&

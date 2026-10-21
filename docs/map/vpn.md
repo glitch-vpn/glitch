@@ -32,9 +32,12 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
 - The server selection names its pick by `index`, the position in the link list `connect()` was
   passed, and carries no database id. Two links on one host, port and protocol differ only there, so
   the live server is the row at that position in `connectPoolFor` (`active_connection.dart`), the
-  one list the connect hands over. It is built from the stored selection and stored rows alone, in
-  their stored order, so a reattach after process death rebuilds the same list; a row there whose
-  endpoint is not the one the core names has moved, and the report is shown under the core's name.
+  one list the connect hands over. A reattach after process death rebuilds it from the stored
+  selection and the stored rows in their stored order. A change of that order under a live tunnel —
+  a delete undone, a refresh at relaunch before the replay — moves positions, and the check that the
+  row there has the endpoint the core names catches that only where the endpoints differ: between two
+  links on one endpoint it can still name the wrong one. The report is shown under the core's own
+  name when the check fails.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
 - The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default) and
   `ipv4EchoUrl` / `ipv6EchoUrl` (`api.ipify.org` / `api6.ipify.org` by default), and the answer

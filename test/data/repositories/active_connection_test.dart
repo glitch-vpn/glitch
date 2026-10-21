@@ -86,7 +86,8 @@ void main() {
       expect(live, isA<LiveSavedServer>().having((l) => l.server.id, 'row', 2));
     });
 
-    /// The parser lowercases a host; the core reports it as the link wrote it.
+    /// A scheme read through `Uri.parse` saves its host lowercased; the core
+    /// reports it as the link wrote it.
     test('reads a host the link wrote in capitals as the saved row', () {
       final picked = liveServer('A', host: 'A.Example.COM');
 
