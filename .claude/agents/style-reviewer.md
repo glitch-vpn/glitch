@@ -1,6 +1,6 @@
 ---
 name: style-reviewer
-model: opus
+model: claude-opus-5-5
 effort: medium
 description: Review a diff against docs/code-style.md — interactive-state ladder, icon sizing and design numbers, widget composition, Result and sealed switches, test and golden conventions, comments
 tools: Read, Grep, Glob, Bash

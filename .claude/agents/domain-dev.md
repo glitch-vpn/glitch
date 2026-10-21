@@ -1,7 +1,7 @@
 ---
 name: domain-dev
-model: opus
-effort: medium
+model: claude-sonnet-5-5
+effort: high
 description: Builds one domain's part of a Glitch VPN task from its card in backlog/, against a contract already merged. Launched by the coordinator in a worktree, one per domain the card touches.
 ---
 

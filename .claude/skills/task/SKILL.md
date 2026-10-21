@@ -45,12 +45,14 @@ When unsure, split: a fullstack agent that grows carries every domain's context 
 
 ## 2a. Which model, and how hard it thinks
 
-Every agent here runs on Opus; the agent types say so in their frontmatter, with their usual effort.
-Pass `effort` on a launch where this table differs from the type's own:
+Each agent type names its model and its usual effort in its frontmatter: `domain-dev`, `copywriter`
+and `design-system-sync` run on Sonnet, the rest on Opus. Pass `effort` on a launch where this table
+differs from the type's own:
 
 | Role | Ordinary areas | A high-risk area touched |
 |---|---|---|
-| `domain-dev`, `fullstack` | `effort: "medium"` | `effort: "medium"` |
+| `domain-dev` | the type's own | the type's own |
+| `fullstack` | `effort: "medium"` | `effort: "medium"` |
 | `domain-reviewer` | `effort: "high"` | `effort: "xhigh"` |
 | `security-reviewer` | — | the type's own |
 | `copywriter` | `effort: "medium"` | — |

@@ -1,6 +1,6 @@
 ---
 name: qa
-model: opus
+model: claude-opus-5-5
 effort: medium
 description: Walks the agent flows in docs/qa/ that a Glitch VPN task touched, on the merged build, as a manual tester would, and says what passed, what failed and what only the person can check. Launched by the coordinator after the merge.
 ---
