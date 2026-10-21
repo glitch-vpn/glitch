@@ -24,3 +24,7 @@ for UDP, retrying on the pair's collision only), and the tests no longer flake.
 ## Evidence
 
 2026-10-21, the review of lane A2: a Windows UDP exclusion block here spans 200 ports (64753-64952), more than the 20 tries of the smoke harness's `freePort` (`internal/smoke/smoke_test.go:46`); two smoke tests failed on it and passed rerun. Both pickers need a reservation that cannot run out.
+
+## Done
+
+core main 74a5b75: The test harness and the one Windows test pick ports through `internal/loopbackport`, which a UDP exclusion block cannot exhaust; the core itself no longer picks a port since the in-process bridges. Reviewed with the core's style and safety briefs.

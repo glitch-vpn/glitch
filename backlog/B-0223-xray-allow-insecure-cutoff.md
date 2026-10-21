@@ -23,3 +23,7 @@ mihomo, which still takes skip-verification. The app's engine choice follows (`e
 ## Evidence
 
 2026-10-21, the review of lane A2: confirmed independently; VLESS and Trojan on xray still pass `allowInsecure`.
+
+## Done
+
+core main 0e7afa6: On xray a VLESS or Trojan link that skips certificate checks is refused, naming `pcs`; the pin is honoured on VLESS and Trojan; mihomo carries skip-verification, pins and names on VLESS and Trojan (637c09b). Reviewed with the core's style and safety briefs.
