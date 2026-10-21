@@ -291,7 +291,7 @@ void main() {
   group('config on one line', () {
     const url = 'https://cdn.example.com/geodata/releases/latest/geoip.dat';
 
-    testWidgets('is drawn as text with an ellipsis at rest, which a TextField '
+    testWidgets('draws its text with an ellipsis at rest, which a TextField '
         'cannot do', (tester) async {
       await pump(
         tester,
@@ -300,13 +300,18 @@ void main() {
         messageLine: false,
         text: url,
       );
-      expect(find.byType(TextField), findsNothing);
-      final text = tester.widget<Text>(find.text(url));
+      final text = tester.widget<Text>(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && widget.data == url,
+        ),
+      );
       expect(text.overflow, TextOverflow.ellipsis);
       expect(text.maxLines, 1);
     });
 
-    testWidgets('swaps to the editor, focused, on a tap', (tester) async {
+    testWidgets('takes focus on a tap and shows the editor\'s own text', (
+      tester,
+    ) async {
       final focus = FocusNode();
       addTearDown(focus.dispose);
       await pump(
@@ -318,12 +323,114 @@ void main() {
         focusNode: focus,
       );
 
-      await tester.tap(find.text(url));
+      await tester.tap(find.byType(GlitchField));
       await tester.pump();
       await tester.pump();
-      expect(find.byType(TextField), findsOneWidget);
       expect(focus.hasFocus, isTrue);
       expect(ring(tester), colors.accentBlue);
+      expect(find.text(url), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).style.color,
+        colors.fg,
+      );
+    });
+
+    // `autofocus` is ignored while anything in the scope has focus, so a field
+    // that waited for it would stay at rest under a second tap.
+    testWidgets('takes focus on a tap while another one-line config has it', (
+      tester,
+    ) async {
+      final first = FocusNode();
+      final second = FocusNode();
+      addTearDown(first.dispose);
+      addTearDown(second.dispose);
+      final firstText = TextEditingController(text: url);
+      final secondText = TextEditingController(text: url);
+      addTearDown(firstText.dispose);
+      addTearDown(secondText.dispose);
+      const firstKey = ValueKey('first');
+      const secondKey = ValueKey('second');
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: Column(
+            children: [
+              GlitchField(
+                key: firstKey,
+                type: GlitchFieldType.config,
+                controller: firstText,
+                focusNode: first,
+                singleLine: true,
+                messageLine: false,
+              ),
+              const SizedBox(height: 40),
+              GlitchField(
+                key: secondKey,
+                type: GlitchFieldType.config,
+                controller: secondText,
+                focusNode: second,
+                singleLine: true,
+                messageLine: false,
+              ),
+            ],
+          ),
+        ),
+        settle: false,
+      );
+
+      await tester.tap(find.byKey(firstKey));
+      await tester.pump();
+      expect(first.hasFocus, isTrue);
+
+      await tester.tap(find.byKey(secondKey));
+      await tester.pump();
+      await tester.pump();
+      expect(second.hasFocus, isTrue);
+      expect(first.hasFocus, isFalse);
+    });
+
+    testWidgets('is reached by Tab from the field before it', (tester) async {
+      final before = FocusNode();
+      final target = FocusNode();
+      addTearDown(before.dispose);
+      addTearDown(target.dispose);
+      final beforeText = TextEditingController(text: 'example.com');
+      final targetText = TextEditingController(text: url);
+      addTearDown(beforeText.dispose);
+      addTearDown(targetText.dispose);
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: Column(
+            children: [
+              GlitchField(
+                type: GlitchFieldType.appInput,
+                controller: beforeText,
+                focusNode: before,
+                messageLine: false,
+              ),
+              const SizedBox(height: 40),
+              GlitchField(
+                type: GlitchFieldType.config,
+                controller: targetText,
+                focusNode: target,
+                singleLine: true,
+                messageLine: false,
+              ),
+            ],
+          ),
+        ),
+        settle: false,
+      );
+      before.requestFocus();
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.pump();
+      expect(target.hasFocus, isTrue);
     });
 
     testWidgets('shows the placeholder at rest when empty', (tester) async {
@@ -348,7 +455,69 @@ void main() {
     });
   });
 
+  group('in a row of one height', () {
+    // The decorator's intrinsic height floors at 48 unless the editor is
+    // dense, which a golden of the finished row would show only as a taller
+    // row.
+    testWidgets('holds 32 under an IntrinsicHeight', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: GlitchField(
+                    type: GlitchFieldType.appInput,
+                    controller: controller,
+                    messageLine: false,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        settle: false,
+      );
+      expect(tester.getSize(find.byType(GlitchField)).height, 32);
+    });
+  });
+
+  group('a read-only field', () {
+    testWidgets('shows the value dimmed and follows it when it changes', (
+      tester,
+    ) async {
+      Future<void> pumpText(String text) => pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: GlitchReadOnlyField(text: text),
+        ),
+        settle: false,
+      );
+
+      await pumpText('first');
+      expect(find.text('first'), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+
+      await pumpText('second');
+      expect(find.text('second'), findsOneWidget);
+    });
+  });
+
   group('disabled', () {
+    testWidgets('keeps its ring under the pointer', (tester) async {
+      await pump(tester, enabled: false);
+      final calm = ring(tester);
+
+      await hoverOver(tester, find.byType(TextField));
+      expect(ring(tester), calm);
+      expect(calm, colors.strongMuted);
+    });
+
     testWidgets('takes no input and dims to 0.4', (tester) async {
       await pump(tester, enabled: false);
       expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);

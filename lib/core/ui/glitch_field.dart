@@ -127,18 +127,14 @@ class _GlitchFieldState extends State<GlitchField> {
   bool _hovered = false;
   bool _focused = false;
 
-  /// A one-line config at rest is drawn as text, which can end in an ellipsis,
-  /// where a [TextField] can only scroll. It becomes the editor on focus.
-  bool _editing = false;
-
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
-  bool get _searchLike => widget.type == GlitchFieldType.search;
+  bool get _isSearch => widget.type == GlitchFieldType.search;
   bool get _codeStyle =>
       widget.type == GlitchFieldType.code ||
       widget.type == GlitchFieldType.config;
   bool get _validates => _codeStyle;
-  bool get _hasMessageLine => widget.messageLine && !_searchLike;
+  bool get _hasMessageLine => widget.messageLine && !_isSearch;
 
   @override
   void initState() {
@@ -170,23 +166,13 @@ class _GlitchFieldState extends State<GlitchField> {
   }
 
   void _onFocusChange() {
-    setState(() {
-      _focused = _focus.hasFocus;
-      if (!_focused) _editing = false;
-    });
+    setState(() => _focused = _focus.hasFocus);
   }
 
-  /// The search's clear appears with the first character.
+  /// The search's clear appears with the first character, and a one-line
+  /// config at rest draws its text itself.
   void _onTextChange() {
-    if (_searchLike) setState(() {});
-  }
-
-  void _beginEditing() {
-    if (!widget.enabled || _editing) return;
-    widget.controller.selection = TextSelection.collapsed(
-      offset: widget.controller.text.length,
-    );
-    setState(() => _editing = true);
+    if (_isSearch || widget.singleLine) setState(() {});
   }
 
   void _clear() {
@@ -198,12 +184,12 @@ class _GlitchFieldState extends State<GlitchField> {
   /// focus over hover.
   Color _ringColor(GlitchTokens tokens) {
     final colors = tokens.colors;
-    final interactive = switch ((_focused, _hovered)) {
+    final interactive = switch ((_focused, _hovered && widget.enabled)) {
       (true, _) => colors.accentBlue,
-      (_, true) => _searchLike ? colors.mutedFg : colors.fg,
-      _ => _searchLike ? colors.border : colors.strongMuted,
+      (_, true) => _isSearch ? colors.mutedFg : colors.fg,
+      _ => _isSearch ? colors.border : colors.strongMuted,
     };
-    if (_searchLike) return interactive;
+    if (_isSearch) return interactive;
     return switch (widget.tone) {
       GlitchFieldTone.error => colors.danger,
       GlitchFieldTone.warning => colors.accentYellow,
@@ -234,16 +220,16 @@ class _GlitchFieldState extends State<GlitchField> {
             : tokens.typography.body)
         .copyWith(color: colors.fg);
     final radius = BorderRadius.circular(
-      _searchLike ? metrics.roundCard : metrics.roundControl,
+      _isSearch ? metrics.roundCard : metrics.roundControl,
     );
     final height =
-        _searchLike && !widget.compact
+        _isSearch && !widget.compact
             ? GlitchField.searchHeight
             : GlitchField.regularHeight;
     final multiline =
         widget.type == GlitchFieldType.config && !widget.singleLine;
     final clearVisible =
-        _searchLike && (_focused || widget.controller.text.isNotEmpty);
+        _isSearch && (_focused || widget.controller.text.isNotEmpty);
 
     final padding = switch (widget.type) {
       GlitchFieldType.search => EdgeInsets.only(
@@ -265,9 +251,7 @@ class _GlitchFieldState extends State<GlitchField> {
       focusNode: _focus,
       style: textStyle,
       multiline: multiline,
-      resting: widget.singleLine && !_editing,
-      autofocus: widget.autofocus || _editing,
-      onBeginEditing: _beginEditing,
+      resting: widget.singleLine && !_focused,
     );
     if (widget.type == GlitchFieldType.rename && widget.onCancelled != null) {
       editor = Shortcuts(
@@ -311,6 +295,7 @@ class _GlitchFieldState extends State<GlitchField> {
       GlitchFieldType.rename => Row(
         children: [
           Expanded(child: editor),
+          SizedBox(width: metrics.spacingXs),
           _FieldAction(
             icon: tokens.icons.close,
             color: colors.mutedFg,
@@ -370,7 +355,7 @@ class _GlitchFieldState extends State<GlitchField> {
                 duration: GlitchSurface.stateDuration,
                 curve: Curves.easeOut,
                 decoration: BoxDecoration(
-                  color: _searchLike ? colors.surface2 : colors.bg,
+                  color: _isSearch ? colors.surface2 : colors.bg,
                   borderRadius: radius,
                 ),
                 foregroundDecoration: BoxDecoration(
@@ -437,8 +422,55 @@ class _GlitchFieldState extends State<GlitchField> {
   }
 }
 
-/// The text inside the box. A one-line config at rest is drawn as text, which
-/// can end in an ellipsis, where a [TextField] can only scroll.
+/// A `config` field holding a value the user cannot change — a provider's
+/// address or rules — which F2 draws as its disabled state.
+class GlitchReadOnlyField extends StatefulWidget {
+  const GlitchReadOnlyField({
+    required this.text,
+    this.singleLine = false,
+    super.key,
+  });
+
+  final String text;
+  final bool singleLine;
+
+  @override
+  State<GlitchReadOnlyField> createState() => _GlitchReadOnlyFieldState();
+}
+
+class _GlitchReadOnlyFieldState extends State<GlitchReadOnlyField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.text,
+  );
+
+  @override
+  void didUpdateWidget(GlitchReadOnlyField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) _controller.text = widget.text;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GlitchField(
+      type: GlitchFieldType.config,
+      controller: _controller,
+      enabled: false,
+      singleLine: widget.singleLine,
+      messageLine: false,
+    );
+  }
+}
+
+/// The text inside the box. A one-line config at rest is the editor with its
+/// text hidden and the text drawn over it, which can end in an ellipsis where a
+/// [TextField] can only scroll. The editor stays in the tree, so the focus
+/// node, Tab and a tap reach it as they reach any field.
 class _Editor extends StatelessWidget {
   const _Editor({
     required this.field,
@@ -446,8 +478,6 @@ class _Editor extends StatelessWidget {
     required this.style,
     required this.multiline,
     required this.resting,
-    required this.autofocus,
-    required this.onBeginEditing,
   });
 
   final GlitchField field;
@@ -455,8 +485,6 @@ class _Editor extends StatelessWidget {
   final TextStyle style;
   final bool multiline;
   final bool resting;
-  final bool autofocus;
-  final VoidCallback onBeginEditing;
 
   @override
   Widget build(BuildContext context) {
@@ -466,37 +494,18 @@ class _Editor extends StatelessWidget {
       color: colors.mutedFg,
       overflow: multiline ? null : TextOverflow.ellipsis,
     );
-
-    if (resting) {
-      final empty = field.controller.text.isEmpty;
-      return Focus(
-        canRequestFocus: field.enabled,
-        onFocusChange: (focused) {
-          if (focused) onBeginEditing();
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onBeginEditing,
-          child: Text(
-            empty ? (field.placeholder ?? '') : field.controller.text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: empty ? hintStyle : style,
-          ),
-        ),
-      );
-    }
+    final drawsText = resting && field.controller.text.isNotEmpty;
 
     final sensitive =
         field.type != GlitchFieldType.search &&
         field.type != GlitchFieldType.rename;
 
-    return TextField(
+    final editor = TextField(
       controller: field.controller,
       focusNode: focusNode,
       enabled: field.enabled,
-      autofocus: autofocus,
-      style: style,
+      autofocus: field.autofocus,
+      style: drawsText ? style.copyWith(color: Colors.transparent) : style,
       cursorColor: colors.accentBlue,
       cursorWidth: tokens.metrics.scale,
       cursorHeight: GlitchField.caretHeight * tokens.metrics.scale,
@@ -514,11 +523,37 @@ class _Editor extends StatelessWidget {
       onChanged: field.onChanged,
       onSubmitted: field.onSubmitted,
       onTapOutside: (_) => focusNode.unfocus(),
-      decoration: InputDecoration.collapsed(
+      // Dense as well as collapsed: the decorator's intrinsic height floors
+      // at 48 otherwise, which stretches a field in an `IntrinsicHeight` row.
+      decoration: InputDecoration(
+        isDense: true,
+        isCollapsed: true,
+        border: InputBorder.none,
+        contentPadding: EdgeInsets.zero,
         hintText: field.placeholder,
         hintStyle: hintStyle,
         hintMaxLines: multiline ? null : 1,
       ),
+    );
+    if (!drawsText) return editor;
+
+    return Stack(
+      children: [
+        editor,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                field.controller.text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
