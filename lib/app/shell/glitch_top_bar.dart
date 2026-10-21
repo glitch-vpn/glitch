@@ -26,7 +26,9 @@ class GlitchTopBar extends StatelessWidget {
     super.key,
   });
 
-  static const mobileHeight = 76.0;
+  /// K1's phone header below the status bar: 32 icon buttons with 4 above and
+  /// below.
+  static const mobileHeight = 56.0;
 
   /// K1's header, which its window controls fill as squares.
   static const desktopHeight = 48.0;
