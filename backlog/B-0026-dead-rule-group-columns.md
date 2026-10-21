@@ -1,10 +1,10 @@
-# B-0026: Two rule-group columns nobody writes, and one the contract needs
+# B-0026: A provider's group is labelled with its profile's `name`
 
 Domain: data
 Kind: decision
 Weight: cosmetic
 Found: 2026-08-17, backlog "dead columns"
-Related: B-0003, B-0025
+Related: B-0003, B-0025, B-0199
 Milestone: B-0067 (M1)
 Size: M
 
@@ -16,11 +16,12 @@ name the user sees (B-0025, 38g).
 
 ## What should happen
 
-Drop `dnsHosts` with a migration and its test, as v10 or later: B-0003's bump to v9 landed without
-it. Decide 38g first for `name`: dropping it commits to the opposite of the contract.
+Answered by the person on 2026-10-21. `RuleGroups.dnsHosts` stays as it is, with no writer and no
+reader; no migration drops it. A subscription carries one profile: its `name` is the label the user
+sees on the provider's group, and any profile the subscription delivers later replaces it whatever its
+name. `glitch-vpn/docs` drops `name` as the replacement key (B-0199).
 
-## Scope, 2026-10-20
+## Scope, 2026-10-21
 
-With B-0025's 38g this is one card of B-0067. The v10 migration that drops `RuleGroups.dnsHosts` also
-drops the subscription's `fallback-url` column (B-0025, 38l), so the schema moves once. `name` is read,
-shown and is the key a later profile replaces by, once the person confirms the page wins.
+With B-0025's 38g this is one card of B-0067: `name` is read and shown on the provider's group. No
+schema change; the v10 of B-0025's 38l is its own.

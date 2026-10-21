@@ -34,6 +34,6 @@ to a test or a fix.
 
 ## Scope, 2026-10-20
 
-Each line is fixed with its test inside B-0067: 38g with B-0026 and its v10 migration; 38h after 38g;
-38l in the same v10; 38k names every refused entry on a status line; 38j checks a geo tag when the
+Each line is fixed with its test inside B-0067: 38g with B-0026, where the page is corrected (B-0199)
+and `name` is shown; 38h after 38g; 38l in a v10 of its own; 38k names every refused entry on a status line; 38j checks a geo tag when the
 profile arrives. The audit of every claim is B-0080, B-0081, B-0082 and B-0083.

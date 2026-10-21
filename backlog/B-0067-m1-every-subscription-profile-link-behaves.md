@@ -24,10 +24,11 @@ for B-0104.
 
 ## Cards
 
-- B-0026 Two rule-group columns nobody writes, and one the contract needs
+- B-0026 A provider's group is labelled with its profile's `name`
 - B-0025 Where the app still diverges from the published contract
 - B-0023 A provider's `new-url` and `new-domain` are read and acted on by nothing
 - B-0022 A link opened from outside the app imports nothing
+- B-0199 The published pages say a routing link merges into the user's rules, and `name` only labels
 - B-0028 Deliberately nested YAML parses superlinearly
 - B-0029 A withdrawal published at an autorouting address does nothing
 - B-0079 The live server is named by the core's pool index, not its endpoint

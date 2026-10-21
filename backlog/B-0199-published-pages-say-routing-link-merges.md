@@ -1,0 +1,23 @@
+# B-0199: The published pages say a routing link merges into the user's rules, and `name` only labels
+
+Domain: data
+Kind: debt
+Weight: blocks a release
+Found: 2026-10-21, the person's answers on B-0022 and B-0026
+Related: B-0022, B-0025, B-0026
+Milestone: B-0067 (M1)
+Depends on: nothing
+Size: S
+Lands in: glitch-vpn/docs
+
+## What happens
+
+`deep-links.md` says `glitchvpn://routing/add/<base64>` attaches a routing profile, and `routing.md`
+makes a profile's `name` the key by which a later profile replaces it (its lines 19 and 75).
+
+## What should happen
+
+`deep-links.md`: a `routing/add` link offers its rules and geo addresses to the user's own rules, and
+the user chooses, row by row, where they conflict; it never attaches to a subscription. `routing.md`: a
+subscription carries one profile, `name` is the label of the provider's group, and any profile the
+subscription delivers later replaces the one it carries. Contract changes the person decided.
