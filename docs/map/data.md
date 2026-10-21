@@ -123,6 +123,40 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   `#DIRECT` leaves the tunnel); the user's own resolvers keep theirs. `hosts` is the user's alone, fake-ip is
   the user's global setting, and a provider's routing rules apply either way.
 
+### A routing link
+
+`glitchvpn://routing/add/<base64>` is untrusted input from outside the app, and its profile passes every
+check a provider's does, from the same code. `readImportedLink` peels it with routing delivery's own
+peeler (`routing/add/` and `routing/onadd/`, whitespace and percent-encoding tolerated) into
+`ImportedRoutingProfile`; `planRoutingMerge` lays the parsed profile against the user's own routing, on a
+worker under the 8 MB cap (`planRoutingMergeOnWorker`); and `RuleRepository.applyRoutingMerge` writes the
+rows the user kept. Nothing about it reaches a subscription.
+
+- The user's side is read from where it lives: rules and geo addresses on the user's rule group, resolvers
+  and the domain strategy in the settings row (`AppSettings`), which is where `RoutingRulesService.assemble`
+  reads them from. A group's own DNS columns count only for a provider's.
+- One row per rule, geo address, resolver list and domain strategy: `added` where the user has nothing
+  there, `same` where they already hold it, `conflict` where they hold something else. A rule is the same
+  matcher by `matcherKey`, which folds what the routing page publishes (`domain:.ru` is `domain:ru`, a
+  trailing dot, `1.1.1.1` is `1.1.1.1/32`, an IPv6 address written out in full) and leaves a process name
+  and a regular expression as written; a conflict is the other outcome. A geo address is the same when it
+  differs only by the case of its host. The user's group seeds a geo address, so a link's is usually a
+  conflict. A matcher the profile repeats keeps its first, the one the parser's reject, direct, proxy order
+  lets win. The row carries the link's side and, beside it, the user's as the plan read it.
+- The link has no subscription to vouch for it, so each address is held to the strictest case of a
+  provider's: a geo address is `https` and off the user's network, a resolver is known to be public, and
+  none of it is judged against an origin. A rule the core refuses (`ruleFault`, shared with the repository),
+  a geo address that fails, or a profile that is not one or sets no rule refuses the whole profile, named by
+  the rule or by which geo address, never by the address. A resolver loses its `#…` fragment and a local or
+  unreadable one is dropped; a domain strategy the engine does not list is dropped. Each is named on the
+  plan with the list it came from. `GlobalProxy`, `dns.hosts` and a profile's name are ignored, as for a
+  provider.
+- The apply step runs in one transaction. It judges every row again, since the rows wait in a drawer, and
+  compares each row's user side with the store: a row whose user side has moved refuses the whole write as
+  `RoutingMergeStale`, and a write the store refuses halfway rolls the rest back. A rule row sets the
+  outcome of the user's matching rules or appends one, a `same` row writes nothing, and a provider's group
+  is never touched.
+
 ### The HWID
 
 A random identifier made per install — nothing hardware-derived — sent as `x-hwid`, on by default.
@@ -255,7 +289,7 @@ Areas: `docs/map/areas/data.yaml`.
   which sends a pasted blob to the Clash or the link reader), `subscription_body.dart`
   (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`),
   `subscription_metadata.dart`, `wireguard_config.dart`,
-  `routing_profile.dart`, `routing_delivery.dart`, `rule_values.dart`, `rule_text.dart`,
+  `routing_profile.dart`, `routing_delivery.dart`, `routing_merge_plan.dart`, `rule_values.dart`, `rule_text.dart`,
   `import_link.dart` (`readImportedLink`), `payload_limit.dart`, `deep_link_schemes.dart`,
   `flexible_base64.dart`,
   `parse_failure.dart`.
