@@ -18,3 +18,7 @@ pinned plugin splits a single tier on commas.
 
 The app pins the plugin tag from B-0104, drops `,` from the refusal, and a test shows a `{2,5}`
 quantifier blocks what it names.
+
+## Evidence
+
+2026-10-21, plugin lane P1 (branch `p1/contract`), what the app follows on the bump: `connect()` throws a `PlatformException` with a code (`BUSY`, `ENGINE_NOT_IN_BUILD`, `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`, `PROXY_NOT_SUPPORTED`, `ELEVATION_REQUIRED`, plus the existing prepare and start codes); `measurePings` throws `PING_FAILED` when the core refuses a run, uncaught today at `home_notifier.dart:449` → `home_screen.dart:494`; `CoreVersions` fields are nullable and carry `mihomo`, `getCoreVersions()` never throws; `VpnLog` carries `at`, `level` (`VpnLogLevel`) and `component`, `emit` takes a `VpnLog`, the channel's value is nullable, and lines are no longer deduplicated; `VpnConnEvent.at` is the core's time; a single routing tier goes out as `routingTiers`, so the app's `regexp` comma refusal can go; the app's `NEEDS_PERMISSION` mapping is dead.
