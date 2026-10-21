@@ -14,6 +14,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
 
@@ -57,7 +58,10 @@ void main() {
   Future<int> create([String url = _url]) async =>
       valueOf(await subscriptions.createSubscription(url)).providerId;
 
-  SubscriptionRefresher refresherOver(FakeSubscriptionTransport over) {
+  SubscriptionRefresher refresherOver(
+    FakeSubscriptionTransport over, {
+    RuleRepository? ruleRepository,
+  }) {
     transport = over;
     return SubscriptionRefresher(
       transport: transport,
@@ -65,7 +69,7 @@ void main() {
       configs: configs,
       settings: settings,
       active: active,
-      rules: rules,
+      rules: ruleRepository ?? rules,
       nowUtc: () => now,
     );
   }
@@ -625,6 +629,39 @@ void main() {
       expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
     });
 
+    test('a store that cannot say reads as switched off', () async {
+      final id = await create();
+
+      final result = await refresherOver(
+        FakeSubscriptionTransport([
+          fetchResponse(200, body: oneServerLink, headers: autorouting),
+          fetchResponse(200, body: nativeRoutingBase64),
+        ]),
+        ruleRepository: _UnreadableRules(db),
+      ).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect(transport.calls.map((c) => c.url.toString()), [_url]);
+      expect(await groupOf(id), isNull);
+    });
+
+    test('routing-enable zero still empties it', () async {
+      final id = await subscriptionWithGroupSwitchedOff();
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing-enable': '0'},
+        ),
+      ]).refresh(id);
+
+      final group = (await groupOf(id))!;
+      expect(group.enabled, isFalse);
+      expect(group.name, isNull);
+      expect(await rulesOf(id), isEmpty);
+    });
+
     test('fetches nothing from its autorouting address', () async {
       final id = await subscriptionWithGroupSwitchedOff();
 
@@ -1132,4 +1169,12 @@ class _InterceptingTransport extends FakeSubscriptionTransport {
     if (url.host == host) await onRequest();
     return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
   }
+}
+
+class _UnreadableRules extends RuleRepository {
+  _UnreadableRules(super.db);
+
+  @override
+  Future<bool> providerGroupSwitchedOff(int providerId) async =>
+      throw const StoreUnreadable();
 }
