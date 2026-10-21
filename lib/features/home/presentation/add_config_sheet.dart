@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_modal.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../i18n/translations.g.dart';
@@ -210,32 +211,12 @@ class _Editor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-
-    return Container(
-      padding: EdgeInsets.all(tokens.metrics.spacingXs),
-      decoration: BoxDecoration(
-        color: colors.surface2,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-        border: Border.all(color: colors.border, width: tokens.metrics.scale),
-      ),
-      child: TextField(
-        controller: controller,
-        // What is typed here is a vless UUID or a WireGuard private key, which
-        // the defaults hand to the platform keyboard's personalised dictionary.
-        enableIMEPersonalizedLearning: false,
-        autocorrect: false,
-        enableSuggestions: false,
-        maxLines: null,
-        expands: true,
-        textAlignVertical: TextAlignVertical.top,
-        style: tokens.typography.code.copyWith(color: colors.fg),
-        decoration: InputDecoration.collapsed(
-          hintText: context.t.addConfig.placeholder,
-          hintStyle: tokens.typography.code.copyWith(color: colors.mutedFg),
-        ),
-      ),
+    return GlitchField(
+      type: GlitchFieldType.config,
+      controller: controller,
+      expands: true,
+      messageLine: false,
+      placeholder: context.t.addConfig.placeholder,
     );
   }
 }
