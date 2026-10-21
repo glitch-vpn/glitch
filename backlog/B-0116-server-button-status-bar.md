@@ -21,3 +21,5 @@ and K4 forms.
 ## Evidence
 
 2026-10-21, the golden pass after B-0018/B-0019: the status bar's chevron points left; the pages say no chevron points left.
+
+2026-10-21, the review of B-0105: `connect_action_button.dart` draws its own button, not F1.

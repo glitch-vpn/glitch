@@ -17,3 +17,7 @@ Home lists every provider's card with its servers inline (`_Groups`).
 
 K10 in a drawer or sheet: a search across servers, Auto, providers by last use (B-0004), each with the
 one fact K10 picks (B-0007) (SS3, SM3).
+
+## Evidence
+
+2026-10-21, the review of B-0105: `provider_card.dart:396` `_Actions` and `:526` `_LayoutToggle` still draw their own buttons, not F1.
