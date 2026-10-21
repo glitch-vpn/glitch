@@ -25,8 +25,8 @@ A provider is a source of servers, and every server came from one:
 A provider may ship its own routing rules and its own `geoip.dat` / `geosite.dat` addresses with the
 subscription: one profile per subscription, which any later one replaces, labelled with its `name`.
 They appear under «Providers rules» as a read-only group the user can switch off, apart from the
-user's own rules. A `glitchvpn://routing/add/` link belongs to no subscription: its rules and geo
-addresses merge into the user's own group through a drawer, where every conflict starts as the link's
+user's own rules. A `glitchvpn://routing/add/` link belongs to no subscription: its rules, geo
+addresses, resolvers and domain strategy merge into the user's own group through a drawer, where every conflict starts as the link's
 and the user picks per row, because a link bound to a subscription could pass any page's rules off as
 the provider's. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the

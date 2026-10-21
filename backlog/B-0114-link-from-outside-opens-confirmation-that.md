@@ -17,5 +17,5 @@ Nothing shows a link that arrives from outside the app.
 
 A sheet stores nothing until the user accepts and shows the decoded target (the host, the profile),
 never the raw link; then the stepper. A `routing/add` link opens a drawer instead: a table of the
-profile's rules and geo addresses against the user's own group, each conflict set to the link's side,
+profile's rules, geo addresses, resolvers and domain strategy against the user's own group, each conflict set to the link's side,
 with a choice per row (B-0022). The pages do not draw either yet (B-0198).

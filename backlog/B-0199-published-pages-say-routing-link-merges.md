@@ -17,7 +17,8 @@ makes a profile's `name` the key by which a later profile replaces it (its lines
 
 ## What should happen
 
-`deep-links.md`: a `routing/add` link offers its rules and geo addresses to the user's own rules, and
+`deep-links.md`: a `routing/add` link offers its rules, geo addresses, resolvers and
+domain strategy to the user's own rules, and
 the user chooses, row by row, where they conflict; it never attaches to a subscription. `routing.md`: a
 subscription carries one profile, `name` is the label of the provider's group, and any profile the
 subscription delivers later replaces the one it carries. Contract changes the person decided.

@@ -15,7 +15,7 @@ No frame shows what a `glitchvpn://routing/add/` link adds before it is stored.
 
 ## What should happen
 
-The pages draw a drawer in each shell, and its sheet on the phone, holding a table of the link's rules
-and geo addresses against the user's own group: a new row, a row already there, and a conflict whose
+The pages draw a drawer in each shell, and its sheet on the phone, holding a table of the link's rules,
+geo addresses, resolvers and domain strategy against the user's own group: a new row, a row already there, and a conflict whose
 choice starts on the link's side and can be switched to the user's, row by row; then accept and cancel.
 It goes to the design through the coordinator (`docs/map/design.md`).

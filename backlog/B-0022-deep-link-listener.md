@@ -29,15 +29,13 @@ because a base64 payload is unreadable to whoever approves it. Percent-decoding,
 
 ## Notes
 
-Answered by the person on 2026-10-21: a `routing/add` link attaches to no subscription. Its rules and
-geo addresses merge into the user's own group, through a drawer that lists them as a table (B-0114).
-A row the user's group already has with another outcome, or a geo address that differs, is a
-conflict, and every conflict starts as the link's; the user picks per row which to keep. Happ and INCY
+Answered by the person on 2026-10-21: a `routing/add` link attaches to no subscription. Its rules, geo
+addresses, resolvers and domain strategy merge into the user's own group, through a drawer that lists them as a table (B-0114).
+A row the user's group already has with another outcome, or a geo address, a resolver list or a
+domain strategy that differs from the user's, is a conflict, and every conflict starts as the link's; the user picks per row which to keep. Happ and INCY
 document no binding for a profile that arrives by link, and attaching one to a subscription would let
 any page pass its rules off as the provider's. A walk on both platforms, cold and warm, is part of
 done.
-
-Open: whether the profile's resolvers and domain strategy join the table or are left out.
 
 ## Scope, 2026-10-20
 
