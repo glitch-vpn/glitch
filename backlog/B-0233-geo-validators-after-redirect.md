@@ -16,3 +16,7 @@ redirect is downloaded in full each time; geo.md says the redirect plus GitHub's
 ## What should happen
 
 The validators are sent on the redirected request, so an unchanged file costs no download.
+
+## Done
+
+d055d5b: the stored ETag and Last-Modified go on every hop, so an unchanged file behind a redirect costs no download.
