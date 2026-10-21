@@ -52,12 +52,16 @@ void main() {
       find.text(placeholder),
     );
 
-    // Six above and below the lines, then F2's reserved message line: gap 4
-    // and one 16 line.
+    // F2's padding above and below the lines, then its reserved message line:
+    // gap 4 and one line.
+    const lineHeight = 20.0;
     expect(
       tester.getSize(find.byType(GlitchField)).height,
-      12 + lines * 20 + 4 + 16,
+      2 * GlitchField.textVerticalPadding +
+          lines * lineHeight +
+          4 +
+          GlitchField.messageHeight,
     );
-    expect(paragraph.size.height, lines * 20);
+    expect(paragraph.size.height, lines * lineHeight);
   });
 }

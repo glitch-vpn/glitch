@@ -39,6 +39,7 @@ void main() {
         ),
       ),
     ),
+    // The panel's reveal is an animation the open and choose tests wait on.
     tickersEnabled: true,
   );
 

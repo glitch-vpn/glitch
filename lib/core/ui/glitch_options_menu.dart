@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -47,8 +49,8 @@ class GlitchMenuPanel extends StatefulWidget {
 
   final List<Widget> children;
 
-  /// A panel that takes the width of the control it hangs from, in logical
-  /// pixels, instead of hugging its items.
+  /// The width of the control the panel hangs from, taken instead of hugging
+  /// its items, and never under [minWidth].
   final double? width;
 
   @override
@@ -83,7 +85,12 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
                     minWidth: GlitchMenuPanel.minWidth * scale,
                     maxWidth: GlitchMenuPanel.maxWidth * scale,
                   )
-                  : BoxConstraints.tightFor(width: widget.width),
+                  : BoxConstraints.tightFor(
+                    width: math.max(
+                      widget.width!,
+                      GlitchMenuPanel.minWidth * scale,
+                    ),
+                  ),
           child: IntrinsicWidth(
             child: _FocusedRow(
               link: _focusedRow,
@@ -325,8 +332,7 @@ class GlitchOptionsMenu extends StatelessWidget {
   }
 }
 
-/// What an anchored panel is built with: where its trigger is, how it was
-/// opened and the one way to choose.
+/// What an anchored panel is built with.
 class GlitchMenuHandle {
   const GlitchMenuHandle({
     required this.anchor,

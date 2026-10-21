@@ -9,3 +9,15 @@ import 'glitch_surface.dart';
 
 Color surfaceStroke(GlitchColors colors, GlitchSurfaceState state) =>
     state == GlitchSurfaceState.pressed ? colors.mutedFg : colors.border;
+
+/// The ring of a tappable control drawn in F2's field box: `strong-muted` at
+/// rest, `fg` under the pointer, `accent-blue` while its panel is [open].
+Color fieldStroke(
+  GlitchColors colors,
+  GlitchSurfaceState state, {
+  bool open = false,
+}) => switch ((open, state)) {
+  (true, _) => colors.accentBlue,
+  (_, GlitchSurfaceState.calm) => colors.strongMuted,
+  _ => colors.fg,
+};

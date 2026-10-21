@@ -307,4 +307,4 @@ Areas: `docs/map/areas/app-ui.yaml`.
   file.
 - `test/golden/` — the golden suites, images in `test/golden/goldens/`; a failed run writes
   `test/golden/failures/`, gitignored.
-- `test/support/pump_screen.dart` (`pumpScreen`, the golden matrix), `home_harness.dart`, `console.dart`.
+- `test/support/pump_screen.dart` (`pumpScreen`, the golden matrix), `panel_host.dart` (a shell to open a sheet or drawer over, for a panel golden), `home_harness.dart`, `console.dart`.

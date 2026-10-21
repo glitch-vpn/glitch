@@ -2,21 +2,21 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_field.dart';
 import 'glitch_options_menu.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
+import 'surface_stroke.dart';
 
 /// K14's dropdown: the F2 field's box with the chosen value in `body` and a
 /// chevron, over an F18 panel that hangs 4 under it at its width. The trigger
-/// fills the width it is given; it is 40 high in a setting row and 32 when
-/// [compact], in a row whose controls share that height.
+/// fills the width it is given; [compact] is for a row whose controls share
+/// F2's single-line height.
 ///
 /// A null [onChanged] is a value the user cannot change, drawn as F2's
 /// disabled state.
@@ -30,7 +30,7 @@ class GlitchSelect<T> extends StatelessWidget {
   });
 
   static const regularHeight = 40.0;
-  static const compactHeight = 32.0;
+  static const compactHeight = GlitchField.regularHeight;
   static const chevronSize = 12.0;
 
   final T value;
@@ -51,10 +51,7 @@ class GlitchSelect<T> extends StatelessWidget {
     return GlitchMenuAnchor(
       panelBuilder:
           (context, handle) => GlitchMenuPanel(
-            width: math.max(
-              handle.anchor.width,
-              GlitchMenuPanel.minWidth * scale,
-            ),
+            width: handle.anchor.width,
             children: [
               for (final option in options)
                 GlitchMenuRow(
@@ -123,11 +120,7 @@ class _Trigger extends StatelessWidget {
                         color: fill,
                         borderRadius: radius,
                         border: Border.all(
-                          color: switch ((open, state)) {
-                            (true, _) => colors.accentBlue,
-                            (_, GlitchSurfaceState.calm) => colors.strongMuted,
-                            _ => colors.fg,
-                          },
+                          color: fieldStroke(colors, state, open: open),
                           width: scale,
                         ),
                       ),

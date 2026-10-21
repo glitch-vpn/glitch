@@ -47,14 +47,10 @@ Future<void> pumpPanelHost(
 Future<void> showPanelOverHost(
   WidgetTester tester, {
   required GlitchPanelBuilder builder,
-  ShellMode mode = ShellMode.mobile,
 }) async {
+  final host = tester.element(find.byKey(_hostBodyKey));
   unawaited(
-    showGlitchPanel<void>(
-      tester.element(find.byKey(_hostBodyKey)),
-      mode: mode,
-      builder: builder,
-    ),
+    showGlitchPanel<void>(host, mode: host.shellMode, builder: builder),
   );
   await tester.pumpAndSettle();
 }

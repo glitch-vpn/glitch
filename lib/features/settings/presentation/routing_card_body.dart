@@ -37,10 +37,6 @@ import 'app_picker_panel.dart';
 import 'geo_settings_section.dart';
 import 'settings_group.dart';
 
-/// The rule-type select's width in an edit row: its widest label, `ip/cidr`,
-/// with the field's padding and the chevron. Fitted, not measured.
-const _kindSelectWidth = 112.0;
-
 /// The design labels the address matcher `ip/cidr` and shows every kind and
 /// outcome as words, so the enum name never reaches the screen directly.
 String _kindLabel(Translations t, RuleKind kind) {
@@ -1106,6 +1102,10 @@ class _AddRuleRow extends StatelessWidget {
 class _RuleEditRow extends ConsumerWidget {
   const _RuleEditRow({required this.draft, required this.groupId});
 
+  /// The rule-type select's width: its widest label, `ip/cidr`, with the
+  /// field's padding and the chevron. Fitted, not measured.
+  static const _kindSelectWidth = 112.0;
+
   final RuleDraft draft;
   final int groupId;
 
@@ -1329,10 +1329,7 @@ class _RuleEntitySeam extends ConsumerWidget {
               color: fill,
               borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
               border: Border.all(
-                color:
-                    state == GlitchSurfaceState.calm
-                        ? colors.strongMuted
-                        : colors.fg,
+                color: fieldStroke(colors, state),
                 width: scale,
               ),
             ),

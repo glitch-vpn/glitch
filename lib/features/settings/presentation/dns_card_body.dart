@@ -44,22 +44,26 @@ _DomainStrategy _domainStrategyOf(String? stored) => switch (stored) {
 
 /// The setting's select; [onChanged] null draws a provider's value, which the
 /// user cannot change.
-Widget _domainStrategySelect(
-  BuildContext context, {
-  required String? stored,
-  required ValueChanged<_DomainStrategy>? onChanged,
-}) {
-  final labels = context.t.settings.dns.domainStrategy;
+class _DomainStrategySelect extends StatelessWidget {
+  const _DomainStrategySelect({required this.stored, required this.onChanged});
 
-  return GlitchSelect<_DomainStrategy>(
-    value: _domainStrategyOf(stored),
-    options: [
-      (value: _DomainStrategy.asIs, label: labels.asis),
-      (value: _DomainStrategy.ipIfNonMatch, label: labels.ifNonMatch),
-      (value: _DomainStrategy.ipOnDemand, label: labels.onDemand),
-    ],
-    onChanged: onChanged,
-  );
+  final String? stored;
+  final ValueChanged<_DomainStrategy>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = context.t.settings.dns.domainStrategy;
+
+    return GlitchSelect<_DomainStrategy>(
+      value: _domainStrategyOf(stored),
+      options: [
+        (value: _DomainStrategy.asIs, label: labels.asis),
+        (value: _DomainStrategy.ipIfNonMatch, label: labels.ifNonMatch),
+        (value: _DomainStrategy.ipOnDemand, label: labels.onDemand),
+      ],
+      onChanged: onChanged,
+    );
+  }
 }
 
 /// A delivered group belongs in the DNS card only when it actually carries a DNS
@@ -576,8 +580,7 @@ class _DomainStrategySetting extends ConsumerWidget {
           style: tokens.typography.label.copyWith(color: colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        _domainStrategySelect(
-          context,
+        _DomainStrategySelect(
           stored: value,
           onChanged: (strategy) async {
             final report = repositoryFailureReporter(context);
@@ -772,7 +775,7 @@ class _ProviderDomainStrategy extends StatelessWidget {
           style: tokens.typography.label.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        _domainStrategySelect(context, stored: value, onChanged: null),
+        _DomainStrategySelect(stored: value, onChanged: null),
         SizedBox(height: tokens.metrics.spacing2xs),
         Text(
           labels.warning,
