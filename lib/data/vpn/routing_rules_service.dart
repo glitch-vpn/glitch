@@ -406,7 +406,8 @@ class RoutingRulesService {
   /// the user's `normal` choice, and even the default fake-ip is stated so the
   /// core is never left to assume. Every column is JSON as stored; one that is
   /// absent or does not parse leaves its part empty rather than raising.
-  /// Resolvers pass through as written, whatever their scheme — mihomo honours
+  /// A provider's resolvers lose any `#…` fragment ([_withoutFragment]); the
+  /// user's pass through as written, whatever their scheme — mihomo honours
   /// `plain`/`tls://`/`https://`/`quic://`/`tcp://` and xray/awg ignore what
   /// they cannot dial — so the app never downgrades an encrypted resolver to
   /// plaintext by dropping it.
@@ -422,10 +423,21 @@ class RoutingRulesService {
 
   List<String> _resolvers(String? providerJson, String? userJson) {
     if (providerJson != null) {
-      final provider = _stringList(providerJson);
+      final provider = [
+        for (final entry in _stringList(providerJson)) _withoutFragment(entry),
+      ];
       if (provider.isNotEmpty) return provider;
     }
     return _stringList(userJson);
+  }
+
+  /// mihomo reads a nameserver's `#…` as the interface or proxy to dial it
+  /// through, `#DIRECT` among them. A provider cannot know the user's interfaces
+  /// and must not move its resolver off the tunnel, so its entries lose the
+  /// fragment; the user's own keep it.
+  String _withoutFragment(String resolver) {
+    final at = resolver.indexOf('#');
+    return at < 0 ? resolver : resolver.substring(0, at).trimRight();
   }
 
   /// name → addresses, tolerant of a single-string value; a name or an address

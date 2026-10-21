@@ -118,7 +118,9 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   profile's `dns.hosts` is dropped at parse. It may deliver `servers` and `directServers`.
 - Provider DNS applies as a whole — `servers`, `directServers` and `domainStrategy` — only behind the
   user's «Allow providers use their own settings», off by default. Off, the user's DNS applies; on,
-  the provider's applies and the user's fields fill its gaps. `hosts` is the user's alone, fake-ip is
+  the provider's applies and the user's fields fill its gaps. A provider's resolver loses any `#…`
+  fragment when the rules are assembled (mihomo reads it as the interface or proxy to dial through, and
+  `#DIRECT` leaves the tunnel); the user's own resolvers keep theirs. `hosts` is the user's alone, fake-ip is
   the user's global setting, and a provider's routing rules apply either way.
 
 ### The HWID

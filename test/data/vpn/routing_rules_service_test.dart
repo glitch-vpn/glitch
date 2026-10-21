@@ -596,6 +596,27 @@ void main() {
       expect(dns.directServers, ['8.8.8.8']);
     });
 
+    test('a provider resolver loses its fragment, the user\'s keeps it', () {
+      final provider = dnsFrom(
+        engine: VpnEngine.xray,
+        providerRules: ruleGroupWithRules(
+          provider: true,
+          dnsServers: '["1.1.1.1#DIRECT","tls://9.9.9.9#eth0"]',
+          dnsDirectServers: '["8.8.8.8#DIRECT"]',
+        ),
+        preferences: preferences(allowProviderDnsSettings: true),
+      );
+      final user = dnsFrom(
+        engine: VpnEngine.xray,
+        providerRules: null,
+        preferences: preferences(dnsServers: '["1.1.1.1#DIRECT"]'),
+      );
+
+      expect(provider.servers, ['1.1.1.1', 'tls://9.9.9.9']);
+      expect(provider.directServers, ['8.8.8.8']);
+      expect(user.servers, ['1.1.1.1#DIRECT']);
+    });
+
     test('the toggle on falls back to the user per empty provider field', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,

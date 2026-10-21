@@ -115,6 +115,8 @@ more than one geo pair per connection; a live update of routing (a change applie
   static pins, mainly to bootstrap a DoH resolver by name. `tls://` (DoT) is mihomo's alone; xray
   drops it. Never drop DoT on the app's side: the plugin takes `plain`, `tls`, `https`, `quic` and
   `tcp`, and dropping one silently downgrades DNS to plaintext.
+  A provider's entries are the one edit: the assembler strips their `#…` fragment, which mihomo reads
+  as the interface or proxy to dial through (`#DIRECT` bypasses the tunnel); the user's keep theirs.
 - **awg's ladder.** awg reads the first plain `servers` entry, then the WireGuard config's `DNS=`,
   then the scalar `dnsAddress`, 1.1.1.1.
 - **`domainStrategy` is the user's**, default AsIs, xray's alone. Under fake-ip, `ipifnonmatch` and
