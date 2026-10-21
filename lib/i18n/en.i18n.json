@@ -298,7 +298,7 @@
       "domainStrategy": "Domain Strategy refused",
       "profile": "Profile refused"
     },
-    "stale": "Your rules changed — review the link again"
+    "stale": "Your rules changed. Review the link again"
   },
   "accessibility": {
     "add": "Add configuration",

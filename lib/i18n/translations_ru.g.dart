@@ -314,7 +314,7 @@ class _Translations$routingLink$ru extends Translations$routingLink$en {
 
 	// Translations
 	@override late final _Translations$routingLink$refused$ru refused = _Translations$routingLink$refused$ru._(_root);
-	@override String get stale => 'Ваши правила изменились — проверьте ссылку ещё раз';
+	@override String get stale => 'Ваши правила изменились. Проверьте ссылку ещё раз';
 }
 
 // Path: accessibility
@@ -968,7 +968,7 @@ extension on TranslationsRu {
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
 			'routingLink.refused.profile' => 'Профиль отклонён',
-			'routingLink.stale' => 'Ваши правила изменились — проверьте ссылку ещё раз',
+			'routingLink.stale' => 'Ваши правила изменились. Проверьте ссылку ещё раз',
 			'accessibility.add' => 'Добавить конфигурацию',
 			'accessibility.scanQr' => 'Сканировать QR-код',
 			'accessibility.notifications' => 'Уведомления',

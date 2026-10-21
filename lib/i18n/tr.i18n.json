@@ -297,7 +297,7 @@
       "domainStrategy": "Alan Adı Stratejisi reddedildi",
       "profile": "Profil reddedildi"
     },
-    "stale": "Kurallarınız değişti — bağlantıyı yeniden inceleyin"
+    "stale": "Kurallarınız değişti. Bağlantıyı yeniden inceleyin"
   },
   "accessibility": {
     "add": "Yapılandırma ekle",

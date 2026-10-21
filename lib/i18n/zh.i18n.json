@@ -297,7 +297,7 @@
       "domainStrategy": "域名策略被拒绝",
       "profile": "配置文件被拒绝"
     },
-    "stale": "你的规则已更改——请重新查看链接"
+    "stale": "你的规则已更改，请重新查看链接"
   },
   "accessibility": {
     "add": "添加配置",
