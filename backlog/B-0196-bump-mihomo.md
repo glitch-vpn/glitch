@@ -25,3 +25,7 @@ dependency bot in M10 keeps it there.
 ## Evidence
 
 2026-10-21: v1.19.32's `DefaultRawConfig` sets TUN `ProcessorsPerChannel: 1`, which may lower throughput on multi-core phones; not measured.
+
+## Done
+
+core main a601712: mihomo v1.19.32, wireguard pinned to the gVisor stack, TUN processors as before, easytier and zerotier left out of release builds; CI vets the release tags (fd051be). The app follows with the pin (B-0087, B-0220).

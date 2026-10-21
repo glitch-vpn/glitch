@@ -44,7 +44,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0193](backlog/B-0193-app-reads-anytls-links.md) `data` The app reads `anytls://` links
   - [B-0194](backlog/B-0194-subscription-md-lists-anytls.md) `data` `subscription.md` lists AnyTLS
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
-  - [B-0088](backlog/B-0088-core-drops-legacy-rule-keys-comma.md) `vpn` The core drops its legacy rule keys, and a comma cannot break a mihomo rule line
   - [B-0092](backlog/B-0092-every-engines-log-line-arrives-real.md) `vpn` Every engine's log line arrives with its real level
   - [B-0093](backlog/B-0093-no-secret-leaves-core-log-line.md) `vpn` No secret leaves the core in a log line
   - [B-0094](backlog/B-0094-xrays-access-log-runs-only-for.md) `vpn` xray's access log runs only for the inspector, and every detour form is read
@@ -63,7 +62,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - [B-0174](backlog/B-0174-core-connects-tuic-links.md) `vpn` The core connects TUIC links
   - [B-0175](backlog/B-0175-core-connects-anytls-links.md) `vpn` The core connects AnyTLS links
-  - [B-0196](backlog/B-0196-bump-mihomo.md) `vpn` The core's mihomo is five releases behind
   - [B-0211](backlog/B-0211-raw-wireguard-config-in-a-balancer.md) `vpn` A raw WireGuard config in a balanced group makes the whole pool one link to the core
   - B-0215 private
   - B-0221 private
@@ -71,6 +69,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
   - [B-0218](backlog/B-0218-core-drops-or-misreads-matchers.md) `vpn` The core drops an invalid geo code and misreads a keyword that looks like another matcher
   - [B-0219](backlog/B-0219-mihomo-fake-ip-filter-wildcards.md) `vpn` `data` A fake-ip filter entry with a partial wildcard fails the whole start on mihomo
+  - [B-0222](backlog/B-0222-local-socks-port-reservation-flakes.md) `vpn` The core sometimes cannot reserve a local SOCKS port and refuses the start
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger
@@ -205,6 +204,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0196](backlog/B-0196-bump-mihomo.md) `vpn` The core's mihomo is five releases behind — core a601712
+- [B-0088](backlog/B-0088-core-drops-legacy-rule-keys-comma.md) `vpn` The core drops its legacy rule keys, and a comma cannot break a mihomo rule line — core e05f76e
 - [B-0209](backlog/B-0209-connect-pool-kept-by-server-ids.md) `data` `vpn` The live server is looked up in a pool rebuilt from today's rows, not the one the connect passed — 02d5428 to 871199a
 - [B-0208](backlog/B-0208-autorouting-not-fetched-on-304.md) `data` A subscription that answers 304 leaves its autorouting address unread — 02d5428 to 871199a
 - [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint — 02d5428 to 871199a
