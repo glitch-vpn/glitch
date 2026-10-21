@@ -25,7 +25,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0044 private
   - B-0045 private
   - B-0046 private
-  - [B-0053](backlog/B-0053-geo-file-precedence-providers-first.md) `vpn` `data` Which geo file wins when the user puts the provider's rules first — waiting on the person's choice
+  - [B-0053](backlog/B-0053-geo-file-precedence-providers-first.md) `vpn` `data` The geo files of both rule sets are merged into one per half
   - [B-0084](backlog/B-0084-docs-landing-page-names-every-address.md) `data` The docs' landing page names every address the app dials
   - [B-0085](backlog/B-0085-providers-announce-read-kept-for-notification.md) `data` A provider's `announce` is read and kept for the notification centre
   - [B-0086](backlog/B-0086-published-pages-say-app-shows-providers.md) `data` The published pages say the app shows a provider's announcement
@@ -121,7 +121,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0129](backlog/B-0129-advanced-dns.md) `app-ui` Advanced DNS
   - [B-0058](backlog/B-0058-about-page-core-versions.md) `app-ui` `vpn` The About page shows no versions of the core and its engines
   - [B-0130](backlog/B-0130-phones-routing-dns-screens-both-depths.md) `app-ui` The phone's Routing and DNS screens, in both depths
-  - [B-0131](backlog/B-0131-providers-group-shows-which-geo-file.md) `app-ui` The provider's group shows which geo file wins
   - [B-0132](backlog/B-0132-pages-draw-tls-fingerprint-select-advanced.md) `design` The pages draw a TLS fingerprint select in Advanced › Connection
   - [B-0133](backlog/B-0133-user-chooses-tls-fingerprint.md) `app-ui` `vpn` `data` A user chooses the TLS fingerprint
   - [B-0134](backlog/B-0134-notification-centre-shows-providers-announcement-switch.md) `app-ui` `copy` The notification centre shows a provider's announcement, with a switch per provider
@@ -199,6 +198,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0131](backlog/B-0131-providers-group-shows-which-geo-file.md) `app-ui` The provider's group shows which geo file wins — withdrawn by B-0053's answer
 - [B-0040](backlog/B-0040-connection-info-design.md) `design` `app-ui` Connection info has no frames on the pages yet — flow I on the pages
 - [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave — 001f838
 - [B-0012](backlog/B-0012-old-figma-ui-as-reference.md) `app-ui` `design` Keep the UI built against the old Figma file as a reference, out of the tree — `wip/old-figma-ui`

@@ -39,7 +39,6 @@ B-0069; B-0089 for About; the answers of B-0041, B-0032 and B-0027.
 - B-0129 Advanced DNS
 - B-0058 The About page shows no versions of the core and its engines
 - B-0130 The phone's Routing and DNS screens, in both depths
-- B-0131 The provider's group shows which geo file wins
 - B-0132 The pages draw a TLS fingerprint select in Advanced › Connection
 - B-0133 A user chooses the TLS fingerprint
 - B-0134 The notification centre shows a provider's announcement, with a switch per provider

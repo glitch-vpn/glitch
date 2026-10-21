@@ -40,7 +40,7 @@ for B-0104.
 - B-0044 (private)
 - B-0045 (private)
 - B-0046 (private)
-- B-0053 Which geo file wins when the user puts the provider's rules first
+- B-0053 The geo files of both rule sets are merged into one per half
 - B-0084 The docs' landing page names every address the app dials
 - B-0085 A provider's `announce` is read and kept for the notification centre
 - B-0086 The published pages say the app shows a provider's announcement

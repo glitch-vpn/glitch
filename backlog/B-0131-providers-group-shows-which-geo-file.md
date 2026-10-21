@@ -16,3 +16,8 @@ Nothing on the provider's group says whose geo file a session loads.
 ## What should happen
 
 B-0053's answer, drawn on the provider's group.
+
+## Done
+
+Withdrawn on 2026-10-21: B-0053 was answered with a merge whose fallback is silent, so the provider's
+group has nothing to show.

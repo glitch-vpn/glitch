@@ -18,8 +18,10 @@ loads.
 
 ## What should happen
 
-Waiting on the person's choice: with «Provider's» chosen, does the provider's file win that half, does
-the user's still win, or are the two merged into one file per half?
+Answered by the person on 2026-10-21: the two files of a half are merged into one, so every tag of
+both sets reaches the engine. Where they cannot be merged — the same tag in both with different
+content — the provider's wins when «Provider's» is chosen. Nothing in the interface says which file
+won.
 
 ## Notes
 
@@ -28,5 +30,6 @@ the tags a session references, so a merge is a step in that build, not a change 
 
 ## Scope, 2026-10-20
 
-This card is the answer, and the merge step in the geo build if merging wins. Drawing the answer on the
-provider's group is B-0131.
+This card is the merge step in the geo build, and the rule it settles written into
+`docs/map/vpn.md`, *Both rule sets always reach the engine*, in the same commit. B-0131, which would
+have drawn the answer on the provider's group, is withdrawn: the answer is silent.
