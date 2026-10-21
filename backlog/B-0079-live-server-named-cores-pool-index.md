@@ -34,3 +34,15 @@ Done when: a test with two stored links on one endpoint names the one the core r
 reattach with the pool order rebuilt from storage names the same row; `flutter test test/data` green;
 `flutter analyze` clean.
 Base: oss at the commit that added this section.
+
+## Done
+
+bbadb7f, dc5ee4c, 5ce8e8e. The live server is the row at the core's index in `connectPoolFor`, the one
+list the connect hands the core; a link whose host has capitals now matches its own row. The pool is
+rebuilt from the stored order rather than recorded at connect, so a reorder under a live tunnel can
+still misname one of two links on an endpoint: B-0209, with B-0210 and B-0211 found beside it.
+
+## Cost
+
+fullstack (Opus, medium): 170k tokens, 98 tool calls, 18 min over two rounds. domain-reviewer (Opus,
+xhigh): 194k tokens, 74 calls, 14 min, no blocking finding, one that became B-0209.

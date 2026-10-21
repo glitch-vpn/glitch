@@ -8,7 +8,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0018](backlog/B-0018-first-token-sync-from-pages.md) `app-ui` The theme still carries Figma's light overlay, its container shadows and the yellow selection
 - [B-0019](backlog/B-0019-type-role-scale.md) `app-ui` The app's type is the old header ramp, where the pages have one role scale
-- [B-0079](backlog/B-0079-live-server-named-cores-pool-index.md) `vpn` `data` The live server is named by the core's pool index, not its endpoint
 
 ## Next
 
@@ -209,6 +208,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0079](backlog/B-0079-live-server-named-cores-pool-index.md) `vpn` `data` The live server is named by the core's pool index, not its endpoint — bbadb7f to 5ce8e8e
 - [B-0080](backlog/B-0080-every-claim-subscription-md-has-conformance.md) `data` Every claim on `subscription.md` has a conformance test — a6f95fd, 2af3cd6
 - [B-0044](backlog/B-0044-autorouting-with-group-off.md) `data` The autorouting address is dialled even after the user switched the provider's group off — edf0d4e to c14cc5d
 - [B-0028](backlog/B-0028-nested-yaml.md) `data` Deliberately nested YAML parses superlinearly — 9ef43fb
