@@ -4,6 +4,7 @@
 
 import 'package:flutter/widgets.dart';
 
+import '../../core/layout/shell_mode.dart';
 import '../../core/ui/app_icons.dart';
 import '../../i18n/translations.g.dart';
 
@@ -11,6 +12,13 @@ enum ShellDestination {
   home,
   info,
   settings;
+
+  /// The simple desktop has no Info of its own: its connection details are
+  /// the status bar's and support is Settings › About › Support.
+  static List<ShellDestination> of(ShellMode mode) => switch (mode) {
+    ShellMode.desktopSimple => const [home, settings],
+    ShellMode.mobile || ShellMode.desktopAdvanced => values,
+  };
 
   IconData icon(AppIcons icons) => switch (this) {
     ShellDestination.home => icons.home,

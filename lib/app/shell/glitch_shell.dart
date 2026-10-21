@@ -18,8 +18,6 @@ class GlitchShell extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     required this.body,
-    required this.railExpanded,
-    required this.onToggleRail,
     required this.onToggleTheme,
     this.connectAction,
     this.onConnectPressed,
@@ -34,8 +32,6 @@ class GlitchShell extends StatelessWidget {
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
   final Widget body;
-  final bool railExpanded;
-  final VoidCallback onToggleRail;
   final VoidCallback onToggleTheme;
   final ConnectAction? connectAction;
   final VoidCallback? onConnectPressed;
@@ -55,11 +51,8 @@ class GlitchShell extends StatelessWidget {
     final topInset =
         MediaQuery.paddingOf(context).top +
         GlitchTopBar.heightFor(mode) * scale;
-    final railEdge =
-        (railExpanded
-            ? GlitchSideRail.expandedWidth
-            : GlitchSideRail.collapsedWidth) *
-        scale;
+    final railEdge = GlitchSideRail.width * scale;
+    final destinations = ShellDestination.of(mode);
 
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,
@@ -83,8 +76,8 @@ class GlitchShell extends StatelessWidget {
             child:
                 desktop
                     // A dialog dims everything under the top bar; a drawer only
-                    // what is right of the rail's drawn edge, the chevron over
-                    // that edge included, so the rail stays live beside it.
+                    // what is right of the rail's drawn edge, so the rail stays
+                    // live beside it.
                     ? ContainerRegionInset(
                       region: ContainerRegion.dialog,
                       insets: EdgeInsets.only(top: topInset),
@@ -94,11 +87,9 @@ class GlitchShell extends StatelessWidget {
                         child: Row(
                           children: [
                             GlitchSideRail(
-                              destinations: ShellDestination.values,
+                              destinations: destinations,
                               selected: selected,
                               onSelected: onSelected,
-                              expanded: railExpanded,
-                              onToggleExpanded: onToggleRail,
                               onToggleTheme: onToggleTheme,
                             ),
                             Expanded(child: SafeArea(top: false, child: body)),

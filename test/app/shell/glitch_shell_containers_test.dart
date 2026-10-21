@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/app/shell/side_rail.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
@@ -19,15 +20,9 @@ import '../../support/pump_screen.dart';
 
 const _bodyKey = Key('shell-body');
 
-Widget _shell({
-  required List<String> log,
-  bool railExpanded = false,
-  VoidCallback? onAdd,
-}) => GlitchShell(
+Widget _shell({required List<String> log, VoidCallback? onAdd}) => GlitchShell(
   selected: ShellDestination.home,
   onSelected: (destination) => log.add('select ${destination.name}'),
-  railExpanded: railExpanded,
-  onToggleRail: () {},
   onToggleTheme: () {},
   onAdd: onAdd ?? () => log.add('add'),
   onMinimize: () => log.add('minimize'),
@@ -141,28 +136,22 @@ void main() {
         expect(find.byType(GlitchDrawer), findsNothing);
       });
 
-      testWidgets('follows the rail when it opens', (tester) async {
-        final expanded = ValueNotifier(false);
-        await pumpScreen(
-          tester,
-          ValueListenableBuilder<bool>(
-            valueListenable: expanded,
-            builder: (context, open, _) => _shell(log: [], railExpanded: open),
-          ),
-          mode: mode,
-        );
+      testWidgets('dims from the rail edge, with no strip beside it', (
+        tester,
+      ) async {
+        await pumpScreen(tester, _shell(log: []), mode: mode);
         unawaited(
           showGlitchDrawer<void>(_bodyContext(tester), builder: _content),
         );
         await tester.pumpAndSettle();
 
-        // 100 is scrim while the rail is closed and rail once it is open.
-        expanded.value = true;
+        await tester.tapAt(const Offset(GlitchSideRail.width - 4, 600));
         await tester.pumpAndSettle();
-        await tester.tapAt(const Offset(100, 600));
-        await tester.pumpAndSettle();
-
         expect(find.byType(GlitchDrawer), findsOneWidget);
+
+        await tester.tapAt(const Offset(GlitchSideRail.width + 4, 600));
+        await tester.pumpAndSettle();
+        expect(find.byType(GlitchDrawer), findsNothing);
       });
     });
   }

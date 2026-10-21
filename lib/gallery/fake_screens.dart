@@ -99,8 +99,6 @@ class _FakeScreenBody extends StatelessWidget {
     final shell = GlitchShell(
       selected: ShellDestination.home,
       onSelected: (_) {},
-      railExpanded: false,
-      onToggleRail: () {},
       onToggleTheme: () {},
       onAdd: () {},
       onScanQr: () {},
@@ -130,7 +128,7 @@ class _FakeScreenBody extends StatelessWidget {
         Positioned.fill(child: shell),
         if (desktop)
           Positioned(
-            left: GlitchSideRail.collapsedWidth * scale,
+            left: GlitchSideRail.width * scale,
             top: GlitchTopBar.desktopHeight * scale,
             right: 0,
             bottom: 0,

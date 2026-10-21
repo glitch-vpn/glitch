@@ -29,8 +29,6 @@ Widget _shell({
         child: GlitchShell(
           selected: ShellDestination.home,
           onSelected: (_) {},
-          railExpanded: false,
-          onToggleRail: () {},
           onToggleTheme: () {},
           onAdd: () {},
           onDragWindow: onDragWindow,

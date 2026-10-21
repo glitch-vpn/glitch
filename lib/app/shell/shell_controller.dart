@@ -13,19 +13,9 @@ import 'shell_destination.dart';
 part 'shell_controller.g.dart';
 
 class ShellState {
-  const ShellState({
-    this.destination = ShellDestination.home,
-    this.railExpanded = false,
-  });
+  const ShellState({this.destination = ShellDestination.home});
 
   final ShellDestination destination;
-  final bool railExpanded;
-
-  ShellState copyWith({ShellDestination? destination, bool? railExpanded}) =>
-      ShellState(
-        destination: destination ?? this.destination,
-        railExpanded: railExpanded ?? this.railExpanded,
-      );
 }
 
 @riverpod
@@ -34,10 +24,7 @@ class ShellController extends _$ShellController {
   ShellState build() => const ShellState();
 
   void select(ShellDestination destination) =>
-      state = state.copyWith(destination: destination);
-
-  void toggleRail() =>
-      state = state.copyWith(railExpanded: !state.railExpanded);
+      state = ShellState(destination: destination);
 
   /// The sidebar toggle flips between dark and whichever light palette the user
   /// picked in settings, rather than cycling all four.

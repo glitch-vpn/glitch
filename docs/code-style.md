@@ -220,7 +220,7 @@ gap before minimize and close; `test/app/shell/glitch_shell_test.dart` holds whe
 ### 1.5 Two durations, one curve, both named
 
 - **140 ms, `Curves.easeOut`** — a state change: fill, shadow, overlay opacity.
-- **180 ms, `Curves.easeOut`** — a layout change: a rail widening, a chevron rotating.
+- **180 ms, `Curves.easeOut`** — a layout change: a card opening, a chevron rotating.
 
 Anything that paints state fills animates them; a fill that snaps between rungs reads as a
 flicker next to one that does not. The state duration is `GlitchSurface.stateDuration`; a
@@ -242,8 +242,8 @@ AnimatedContainer(
 
 Where it lives: `glitch_surface.dart` declares the 140 ms and runs the
 `AnimatedContainer` under every control on it; `connect_button.dart` reads
-`GlitchSurface.stateDuration`. `side_rail.dart` owns the 180 ms as `expandDuration` for the
-rail width. F1's buttons run 200 ms ease, `GlitchMotion` in `lib/core/theme/`. `Curves.easeOut`
+`GlitchSurface.stateDuration`. `glitch_expandable_card.dart` owns the 180 ms as
+`expandDuration`. F1's buttons run 200 ms ease, `GlitchMotion` in `lib/core/theme/`. `Curves.easeOut`
 is the only other curve used for a state or layout transition and stays that way; an
 animation that is neither —
 `glitch_loader.dart` easing a bar's rise — picks the curve its motion needs.
@@ -570,8 +570,8 @@ SizedBox(
 ```
 
 Where it lives: `glitch_top_bar.dart` (`_WindowControl`),
-`side_rail.dart` (`_CollapseHandle`), `provider_card.dart` (`_Actions`, `_LayoutToggle`),
-`glitch_options_menu.dart` — fifteen controls in this shape.
+`provider_card.dart` (`_Actions`, `_LayoutToggle`),
+`glitch_options_menu.dart`.
 
 `docs/map/app-ui.md`, *Widgets*, already requires every `core/ui` widget to supply its own
 `Material`; this rule says which widget that `Material` should be under.

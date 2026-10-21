@@ -60,11 +60,14 @@ class HomeShell extends ConsumerWidget {
         home.selection == null ? null : ConnectAction.connect,
     };
 
+    final destination =
+        ShellDestination.of(context.shellMode).contains(shell.destination)
+            ? shell.destination
+            : ShellDestination.home;
+
     return GlitchShell(
-      selected: shell.destination,
+      selected: destination,
       onSelected: controller.select,
-      railExpanded: shell.railExpanded,
-      onToggleRail: controller.toggleRail,
       onToggleTheme: () async {
         final report = repositoryFailureReporter(context);
         report(await controller.toggleTheme());
@@ -87,12 +90,10 @@ class HomeShell extends ConsumerWidget {
       onDragWindow: desktop ? startWindowDrag : null,
       onMinimize: desktop ? minimizeWindow : null,
       onClose: desktop ? closeWindow : null,
-      body: switch (shell.destination) {
+      body: switch (destination) {
         ShellDestination.home => const HomeScreen(),
         ShellDestination.settings => const SettingsScreen(),
-        ShellDestination.info => _DestinationBody(
-          destination: shell.destination,
-        ),
+        ShellDestination.info => _DestinationBody(destination: destination),
       },
     );
   }

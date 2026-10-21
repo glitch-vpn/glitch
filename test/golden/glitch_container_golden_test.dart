@@ -79,8 +79,6 @@ Future<void> _pumpShell(
   GlitchShell(
     selected: ShellDestination.home,
     onSelected: (_) {},
-    railExpanded: false,
-    onToggleRail: () {},
     onToggleTheme: () {},
     onMinimize: mode.isDesktop ? () {} : null,
     onClose: mode.isDesktop ? () {} : null,
