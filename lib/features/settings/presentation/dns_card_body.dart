@@ -10,6 +10,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
+import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -369,7 +370,6 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
   String get _seed => dnsResolvers(widget.stored).join(', ');
 
   void _onFocusChange() {
-    setState(() {});
     if (!_focus.hasFocus) _commit();
   }
 
@@ -410,17 +410,12 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
           style: tokens.typography.label.copyWith(color: colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        _DnsInputBox(
+        GlitchField(
+          type: GlitchFieldType.config,
           controller: _controller,
           focusNode: _focus,
-          focused: _focus.hasFocus,
-          invalid: false,
-          textStyle: tokens.typography.code.copyWith(color: colors.fg),
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.metrics.spacingSm,
-            vertical: tokens.metrics.spacingXs,
-          ),
-          hint: labels.serverPlaceholder,
+          messageLine: false,
+          placeholder: labels.serverPlaceholder,
         ),
         SizedBox(height: tokens.metrics.spacingXs),
         Text(
@@ -465,7 +460,6 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
   String get _seed => widget.stored ?? '';
 
   void _onFocusChange() {
-    setState(() {});
     if (!_focus.hasFocus) _commit();
   }
 
@@ -510,87 +504,15 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
           style: tokens.typography.label.copyWith(color: colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        _DnsInputBox(
+        GlitchField(
+          type: GlitchFieldType.config,
           controller: _controller,
           focusNode: _focus,
-          focused: _focus.hasFocus,
-          invalid: _invalid,
-          textStyle: tokens.typography.code.copyWith(color: colors.fg),
-          padding: EdgeInsets.all(tokens.metrics.spacingSm),
-          hint: _DnsHostsField.placeholder,
+          tone: _invalid ? GlitchFieldTone.error : GlitchFieldTone.none,
+          message: _invalid ? labels.hosts.invalid : null,
+          placeholder: _DnsHostsField.placeholder,
         ),
-        if (_invalid) ...[
-          SizedBox(height: tokens.metrics.spacingXs),
-          Text(
-            labels.hosts.invalid,
-            style: tokens.typography.bodyS.copyWith(color: colors.danger),
-          ),
-        ],
       ],
-    );
-  }
-}
-
-/// F2's `config` field, which the DNS editors share: a `bg`-filled, rounded
-/// field that grows a line at a time rather than clipping its value, whose
-/// border reads its state — danger when invalid, accent-blue when focused,
-/// `strong-muted` at rest — drawn on the box itself so it wraps a multi-line
-/// [TextField] cleanly.
-class _DnsInputBox extends StatelessWidget {
-  const _DnsInputBox({
-    required this.controller,
-    required this.focusNode,
-    required this.focused,
-    required this.invalid,
-    required this.textStyle,
-    required this.padding,
-    this.hint = '',
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final bool focused;
-  final bool invalid;
-  final TextStyle textStyle;
-  final EdgeInsets padding;
-
-  /// Shown, in [textStyle] muted, while the field is empty — the design's
-  /// example value inside an unfilled input.
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final border =
-        invalid
-            ? colors.danger
-            : focused
-            ? colors.accentBlue
-            : colors.strongMuted;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-        border: Border.all(color: border, width: tokens.metrics.scale),
-      ),
-      child: Padding(
-        padding: padding,
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          style: textStyle,
-          cursorColor: colors.accentBlue,
-          minLines: 1,
-          maxLines: null,
-          onTapOutside: (_) => focusNode.unfocus(),
-          decoration: InputDecoration.collapsed(
-            hintText: hint,
-            hintStyle: textStyle.copyWith(color: colors.mutedFg),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -846,29 +768,36 @@ class _ProviderDomainStrategy extends StatelessWidget {
           style: tokens.typography.label.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        _ReadOnlyField(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.metrics.spacingSm,
-            vertical: tokens.metrics.spacingSm,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.border,
+            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+            border: Border.all(
+              color: colors.border,
+              width: tokens.metrics.scale,
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _domainStrategyLabel(translations, value),
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.label.copyWith(
-                    color: colors.mutedFg,
+          child: Padding(
+            padding: EdgeInsets.all(tokens.metrics.spacingSm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _domainStrategyLabel(translations, value),
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.label.copyWith(
+                      color: colors.mutedFg,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(width: tokens.metrics.spacingSm),
-              GlyphSlot(
-                icon: tokens.icons.chevronDown,
-                size: chevronSize,
-                color: colors.mutedFg,
-              ),
-            ],
+                SizedBox(width: tokens.metrics.spacingSm),
+                GlyphSlot(
+                  icon: tokens.icons.chevronDown,
+                  size: chevronSize,
+                  color: colors.mutedFg,
+                ),
+              ],
+            ),
           ),
         ),
         SizedBox(height: tokens.metrics.spacing2xs),
@@ -906,42 +835,10 @@ class _ProviderResolverField extends StatelessWidget {
           style: tokens.typography.label.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        _ReadOnlyField(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.metrics.spacingSm,
-            vertical: tokens.metrics.spacingXs,
-          ),
-          child: Text(
-            resolvers.isEmpty ? labels.notSet : resolvers.join(', '),
-            style: tokens.typography.code.copyWith(color: colors.mutedFg),
-          ),
+        GlitchReadOnlyField(
+          text: resolvers.isEmpty ? labels.notSet : resolvers.join(', '),
         ),
       ],
-    );
-  }
-}
-
-/// The disabled input the read-only DNS values share: a `border`-filled, rounded
-/// box — the design's muted app-input — that paints itself and never answers a
-/// tap.
-class _ReadOnlyField extends StatelessWidget {
-  const _ReadOnlyField({required this.child, required this.padding});
-
-  final Widget child;
-  final EdgeInsets padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.border,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-        border: Border.all(color: colors.border, width: tokens.metrics.scale),
-      ),
-      child: Padding(padding: padding, child: child),
     );
   }
 }
