@@ -76,7 +76,8 @@
     "rejected": "$count no se pudieron leer",
     "unstored": "$count no se pudieron guardar",
     "cryptUnsupported": "Los enlaces crypt no son compatibles",
-    "linkUnreadable": "No se pudo leer este enlace"
+    "linkUnreadable": "No se pudo leer este enlace",
+    "rejectedEntry": "$entry: $reason"
   },
   "configImport": {
     "unsupportedScheme": "Esquema \"$scheme\" no admitido",
@@ -101,7 +102,8 @@
     "serverConnected": "Estás conectado a través de «$name»: desconéctate para eliminarlo",
     "groupConnected": "Estás conectado a través de un servidor de «$name»: desconéctate para eliminar el grupo",
     "serverGroupMissing": "«$name» no se puede recuperar: su grupo ya no existe",
-    "serverAlreadyInGroup": "«$name» no se puede recuperar: el mismo enlace está de nuevo en el grupo"
+    "serverAlreadyInGroup": "«$name» no se puede recuperar: el mismo enlace está de nuevo en el grupo",
+    "nameManaged": "El proveedor define este nombre"
   },
   "subscription": {
     "urlInvalid": "Esta no es una dirección de suscripción",
@@ -194,7 +196,10 @@
       "addRule": "Añadir regla",
       "invalid": {
         "geosite": "Categoría no encontrada en el archivo geosite",
-        "geoip": "País no encontrado en el archivo geoip"
+        "geoip": "País no encontrado en el archivo geoip",
+        "comma": "El valor no puede contener comas",
+        "regexpSpace": "No se permite un espacio junto a una coma",
+        "other": "Esta regla no se puede aplicar"
       },
       "ruleKind": {
         "domain": "domain",
@@ -235,6 +240,10 @@
         "updated": "actualizado $date",
         "never": "aún no descargado",
         "downloading": "descargando…"
+      },
+      "viewMode": {
+        "table": "Tabla",
+        "text": "Texto"
       }
     },
     "dns": {
@@ -281,5 +290,32 @@
       "warning": "Provocará problemas con QUIC, DoH y WebRTC"
     },
     "comingSoon": "Aún no disponible"
+  },
+  "routingLink": {
+    "refused": {
+      "geoAddress": "Dirección del archivo geo rechazada",
+      "resolvers": "Lista de servidores DNS rechazada",
+      "domainStrategy": "Estrategia de dominio rechazada",
+      "profile": "Perfil rechazado"
+    },
+    "stale": "Tus reglas cambiaron — revisa el enlace de nuevo"
+  },
+  "accessibility": {
+    "add": "Añadir configuración",
+    "scanQr": "Escanear código QR",
+    "notifications": "Notificaciones",
+    "back": "Atrás",
+    "close": "Cerrar",
+    "paste": "Pegar",
+    "clear": "Borrar",
+    "update": "Actualizar"
+  },
+  "notification": {
+    "title": "Glitch VPN",
+    "channel": "Estado de la VPN",
+    "connecting": "Conectando…",
+    "connected": "Conectado",
+    "disconnecting": "Desconectando…",
+    "disconnectAction": "Desconectar"
   }
 }

@@ -76,7 +76,8 @@
     "rejected": "$count could not be read",
     "unstored": "$count could not be saved",
     "cryptUnsupported": "crypt links are not supported",
-    "linkUnreadable": "This link could not be read"
+    "linkUnreadable": "This link could not be read",
+    "rejectedEntry": "$entry: $reason"
   },
   "configImport": {
     "unsupportedScheme": "Unsupported scheme \"$scheme\"",
@@ -101,7 +102,8 @@
     "serverConnected": "You're connected through \"$name\" — disconnect to delete it",
     "groupConnected": "You're connected through a server in \"$name\" — disconnect to delete the group",
     "serverGroupMissing": "\"$name\" cannot be brought back — its group is gone",
-    "serverAlreadyInGroup": "\"$name\" cannot be brought back — the same link is in the group again"
+    "serverAlreadyInGroup": "\"$name\" cannot be brought back — the same link is in the group again",
+    "nameManaged": "The provider sets this name"
   },
   "subscription": {
     "urlInvalid": "This is not a subscription address",
@@ -194,7 +196,10 @@
       "addRule": "Add rule",
       "invalid": {
         "geosite": "Category not found in the geosite file",
-        "geoip": "Country not found in the geoip file"
+        "geoip": "Country not found in the geoip file",
+        "comma": "A value can't contain a comma",
+        "regexpSpace": "No space allowed next to a comma",
+        "other": "This rule can't be applied"
       },
       "ruleKind": {
         "domain": "domain",
@@ -235,6 +240,10 @@
         "updated": "updated $date",
         "never": "not downloaded yet",
         "downloading": "downloading…"
+      },
+      "viewMode": {
+        "table": "Table",
+        "text": "Text"
       }
     },
     "dns": {
@@ -281,5 +290,32 @@
       "warning": "Will lead to trouble with QUIC, DoH and WebRTC"
     },
     "comingSoon": "Not available yet"
+  },
+  "routingLink": {
+    "refused": {
+      "geoAddress": "Geo file address refused",
+      "resolvers": "DNS server list refused",
+      "domainStrategy": "Domain Strategy refused",
+      "profile": "Profile refused"
+    },
+    "stale": "Your rules changed — review the link again"
+  },
+  "accessibility": {
+    "add": "Add configuration",
+    "scanQr": "Scan QR code",
+    "notifications": "Notifications",
+    "back": "Back",
+    "close": "Close",
+    "paste": "Paste",
+    "clear": "Clear",
+    "update": "Update"
+  },
+  "notification": {
+    "title": "Glitch VPN",
+    "channel": "VPN status",
+    "connecting": "Connecting…",
+    "connected": "Connected",
+    "disconnecting": "Disconnecting…",
+    "disconnectAction": "Disconnect"
   }
 }

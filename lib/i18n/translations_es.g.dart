@@ -54,6 +54,9 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$es routingRules = _Translations$routingRules$es._(_root);
 	@override late final _Translations$balancer$es balancer = _Translations$balancer$es._(_root);
 	@override late final _Translations$settings$es settings = _Translations$settings$es._(_root);
+	@override late final _Translations$routingLink$es routingLink = _Translations$routingLink$es._(_root);
+	@override late final _Translations$accessibility$es accessibility = _Translations$accessibility$es._(_root);
+	@override late final _Translations$notification$es notification = _Translations$notification$es._(_root);
 }
 
 // Path: navigation
@@ -155,6 +158,7 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override String unstored({required Object count}) => '${count} no se pudieron guardar';
 	@override String get cryptUnsupported => 'Los enlaces crypt no son compatibles';
 	@override String get linkUnreadable => 'No se pudo leer este enlace';
+	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 }
 
 // Path: configImport
@@ -201,6 +205,7 @@ class _Translations$providerGroup$es extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Estás conectado a través de un servidor de «${name}»: desconéctate para eliminar el grupo';
 	@override String serverGroupMissing({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe';
 	@override String serverAlreadyInGroup({required Object name}) => '«${name}» no se puede recuperar: el mismo enlace está de nuevo en el grupo';
+	@override String get nameManaged => 'El proveedor define este nombre';
 }
 
 // Path: subscription
@@ -299,6 +304,49 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$es disableIpv6 = _Translations$settings$disableIpv6$es._(_root);
 	@override late final _Translations$settings$disableUdp$es disableUdp = _Translations$settings$disableUdp$es._(_root);
 	@override String get comingSoon => 'Aún no disponible';
+}
+
+// Path: routingLink
+class _Translations$routingLink$es extends Translations$routingLink$en {
+	_Translations$routingLink$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$routingLink$refused$es refused = _Translations$routingLink$refused$es._(_root);
+	@override String get stale => 'Tus reglas cambiaron — revisa el enlace de nuevo';
+}
+
+// Path: accessibility
+class _Translations$accessibility$es extends Translations$accessibility$en {
+	_Translations$accessibility$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get add => 'Añadir configuración';
+	@override String get scanQr => 'Escanear código QR';
+	@override String get notifications => 'Notificaciones';
+	@override String get back => 'Atrás';
+	@override String get close => 'Cerrar';
+	@override String get paste => 'Pegar';
+	@override String get clear => 'Borrar';
+	@override String get update => 'Actualizar';
+}
+
+// Path: notification
+class _Translations$notification$es extends Translations$notification$en {
+	_Translations$notification$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Glitch VPN';
+	@override String get channel => 'Estado de la VPN';
+	@override String get connecting => 'Conectando…';
+	@override String get connected => 'Conectado';
+	@override String get disconnecting => 'Desconectando…';
+	@override String get disconnectAction => 'Desconectar';
 }
 
 // Path: connectionInfo.address
@@ -442,6 +490,7 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 	@override String get applyOnConnect => 'Los cambios de enrutamiento se aplican en la próxima conexión.';
 	@override late final _Translations$settings$routing$textView$es textView = _Translations$settings$routing$textView$es._(_root);
 	@override late final _Translations$settings$routing$geo$es geo = _Translations$settings$routing$geo$es._(_root);
+	@override late final _Translations$settings$routing$viewMode$es viewMode = _Translations$settings$routing$viewMode$es._(_root);
 }
 
 // Path: settings.dns
@@ -488,6 +537,19 @@ class _Translations$settings$disableUdp$es extends Translations$settings$disable
 	@override String get warning => 'Provocará problemas con QUIC, DoH y WebRTC';
 }
 
+// Path: routingLink.refused
+class _Translations$routingLink$refused$es extends Translations$routingLink$refused$en {
+	_Translations$routingLink$refused$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoAddress => 'Dirección del archivo geo rechazada';
+	@override String get resolvers => 'Lista de servidores DNS rechazada';
+	@override String get domainStrategy => 'Estrategia de dominio rechazada';
+	@override String get profile => 'Perfil rechazado';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$es extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -520,6 +582,9 @@ class _Translations$settings$routing$invalid$es extends Translations$settings$ro
 	// Translations
 	@override String get geosite => 'Categoría no encontrada en el archivo geosite';
 	@override String get geoip => 'País no encontrado en el archivo geoip';
+	@override String get comma => 'El valor no puede contener comas';
+	@override String get regexpSpace => 'No se permite un espacio junto a una coma';
+	@override String get other => 'Esta regla no se puede aplicar';
 }
 
 // Path: settings.routing.ruleKind
@@ -590,6 +655,17 @@ class _Translations$settings$routing$geo$es extends Translations$settings$routin
 	@override String updated({required Object date}) => 'actualizado ${date}';
 	@override String get never => 'aún no descargado';
 	@override String get downloading => 'descargando…';
+}
+
+// Path: settings.routing.viewMode
+class _Translations$settings$routing$viewMode$es extends Translations$settings$routing$viewMode$en {
+	_Translations$settings$routing$viewMode$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get table => 'Tabla';
+	@override String get text => 'Texto';
 }
 
 // Path: settings.dns.allowProviders
@@ -724,6 +800,7 @@ extension on TranslationsEs {
 			'addConfig.unstored' => ({required Object count}) => '${count} no se pudieron guardar',
 			'addConfig.cryptUnsupported' => 'Los enlaces crypt no son compatibles',
 			'addConfig.linkUnreadable' => 'No se pudo leer este enlace',
+			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema "${scheme}" no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',
 			'configImport.malformedLink' => 'No se pudo leer el enlace',
@@ -743,6 +820,7 @@ extension on TranslationsEs {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Estás conectado a través de un servidor de «${name}»: desconéctate para eliminar el grupo',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» no se puede recuperar: el mismo enlace está de nuevo en el grupo',
+			'providerGroup.nameManaged' => 'El proveedor define este nombre',
 			'subscription.urlInvalid' => 'Esta no es una dirección de suscripción',
 			'subscription.limit' => ({required Object value}) => 'Límite: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Límite (alcanzado): ${value}',
@@ -808,6 +886,9 @@ extension on TranslationsEs {
 			'settings.routing.addRule' => 'Añadir regla',
 			'settings.routing.invalid.geosite' => 'Categoría no encontrada en el archivo geosite',
 			'settings.routing.invalid.geoip' => 'País no encontrado en el archivo geoip',
+			'settings.routing.invalid.comma' => 'El valor no puede contener comas',
+			'settings.routing.invalid.regexpSpace' => 'No se permite un espacio junto a una coma',
+			'settings.routing.invalid.other' => 'Esta regla no se puede aplicar',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -838,6 +919,8 @@ extension on TranslationsEs {
 			'settings.routing.geo.updated' => ({required Object date}) => 'actualizado ${date}',
 			'settings.routing.geo.never' => 'aún no descargado',
 			'settings.routing.geo.downloading' => 'descargando…',
+			'settings.routing.viewMode.table' => 'Tabla',
+			'settings.routing.viewMode.text' => 'Texto',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Permitir que los proveedores usen su propia configuración',
 			'settings.dns.allowProviders.description' => 'Asegúrate de que el proveedor haya configurado bien sus reglas. Una configuración incorrecta puede provocar fugas de DNS.',
@@ -864,6 +947,25 @@ extension on TranslationsEs {
 			'settings.disableUdp.title' => 'Desactivar UDP',
 			'settings.disableUdp.warning' => 'Provocará problemas con QUIC, DoH y WebRTC',
 			'settings.comingSoon' => 'Aún no disponible',
+			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
+			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
+			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
+			'routingLink.refused.profile' => 'Perfil rechazado',
+			'routingLink.stale' => 'Tus reglas cambiaron — revisa el enlace de nuevo',
+			'accessibility.add' => 'Añadir configuración',
+			'accessibility.scanQr' => 'Escanear código QR',
+			'accessibility.notifications' => 'Notificaciones',
+			'accessibility.back' => 'Atrás',
+			'accessibility.close' => 'Cerrar',
+			'accessibility.paste' => 'Pegar',
+			'accessibility.clear' => 'Borrar',
+			'accessibility.update' => 'Actualizar',
+			'notification.title' => 'Glitch VPN',
+			'notification.channel' => 'Estado de la VPN',
+			'notification.connecting' => 'Conectando…',
+			'notification.connected' => 'Conectado',
+			'notification.disconnecting' => 'Desconectando…',
+			'notification.disconnectAction' => 'Desconectar',
 			_ => null,
 		};
 	}

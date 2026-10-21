@@ -55,6 +55,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$routingRules$en routingRules = Translations$routingRules$en.internal(_root);
 	late final Translations$balancer$en balancer = Translations$balancer$en.internal(_root);
 	late final Translations$settings$en settings = Translations$settings$en.internal(_root);
+	late final Translations$routingLink$en routingLink = Translations$routingLink$en.internal(_root);
+	late final Translations$accessibility$en accessibility = Translations$accessibility$en.internal(_root);
+	late final Translations$notification$en notification = Translations$notification$en.internal(_root);
 }
 
 // Path: navigation
@@ -245,6 +248,9 @@ class Translations$addConfig$en {
 
 	/// en: 'This link could not be read'
 	String get linkUnreadable => 'This link could not be read';
+
+	/// en: '$entry: $reason'
+	String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 }
 
 // Path: configImport
@@ -329,6 +335,9 @@ class Translations$providerGroup$en {
 
 	/// en: '"$name" cannot be brought back — the same link is in the group again'
 	String serverAlreadyInGroup({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again';
+
+	/// en: 'The provider sets this name'
+	String get nameManaged => 'The provider sets this name';
 }
 
 // Path: subscription
@@ -499,6 +508,79 @@ class Translations$settings$en {
 
 	/// en: 'Not available yet'
 	String get comingSoon => 'Not available yet';
+}
+
+// Path: routingLink
+class Translations$routingLink$en {
+	Translations$routingLink$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$routingLink$refused$en refused = Translations$routingLink$refused$en.internal(_root);
+
+	/// en: 'Your rules changed — review the link again'
+	String get stale => 'Your rules changed — review the link again';
+}
+
+// Path: accessibility
+class Translations$accessibility$en {
+	Translations$accessibility$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add configuration'
+	String get add => 'Add configuration';
+
+	/// en: 'Scan QR code'
+	String get scanQr => 'Scan QR code';
+
+	/// en: 'Notifications'
+	String get notifications => 'Notifications';
+
+	/// en: 'Back'
+	String get back => 'Back';
+
+	/// en: 'Close'
+	String get close => 'Close';
+
+	/// en: 'Paste'
+	String get paste => 'Paste';
+
+	/// en: 'Clear'
+	String get clear => 'Clear';
+
+	/// en: 'Update'
+	String get update => 'Update';
+}
+
+// Path: notification
+class Translations$notification$en {
+	Translations$notification$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Glitch VPN'
+	String get title => 'Glitch VPN';
+
+	/// en: 'VPN status'
+	String get channel => 'VPN status';
+
+	/// en: 'Connecting…'
+	String get connecting => 'Connecting…';
+
+	/// en: 'Connected'
+	String get connected => 'Connected';
+
+	/// en: 'Disconnecting…'
+	String get disconnecting => 'Disconnecting…';
+
+	/// en: 'Disconnect'
+	String get disconnectAction => 'Disconnect';
 }
 
 // Path: connectionInfo.address
@@ -730,6 +812,7 @@ class Translations$settings$routing$en {
 
 	late final Translations$settings$routing$textView$en textView = Translations$settings$routing$textView$en.internal(_root);
 	late final Translations$settings$routing$geo$en geo = Translations$settings$routing$geo$en.internal(_root);
+	late final Translations$settings$routing$viewMode$en viewMode = Translations$settings$routing$viewMode$en.internal(_root);
 }
 
 // Path: settings.dns
@@ -800,6 +883,27 @@ class Translations$settings$disableUdp$en {
 	String get warning => 'Will lead to trouble with QUIC, DoH and WebRTC';
 }
 
+// Path: routingLink.refused
+class Translations$routingLink$refused$en {
+	Translations$routingLink$refused$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Geo file address refused'
+	String get geoAddress => 'Geo file address refused';
+
+	/// en: 'DNS server list refused'
+	String get resolvers => 'DNS server list refused';
+
+	/// en: 'Domain Strategy refused'
+	String get domainStrategy => 'Domain Strategy refused';
+
+	/// en: 'Profile refused'
+	String get profile => 'Profile refused';
+}
+
 // Path: settings.routing.catchAll
 class Translations$settings$routing$catchAll$en {
 	Translations$settings$routing$catchAll$en.internal(this._root);
@@ -846,6 +950,15 @@ class Translations$settings$routing$invalid$en {
 
 	/// en: 'Country not found in the geoip file'
 	String get geoip => 'Country not found in the geoip file';
+
+	/// en: 'A value can't contain a comma'
+	String get comma => 'A value can\'t contain a comma';
+
+	/// en: 'No space allowed next to a comma'
+	String get regexpSpace => 'No space allowed next to a comma';
+
+	/// en: 'This rule can't be applied'
+	String get other => 'This rule can\'t be applied';
 }
 
 // Path: settings.routing.ruleKind
@@ -966,6 +1079,21 @@ class Translations$settings$routing$geo$en {
 
 	/// en: 'downloading…'
 	String get downloading => 'downloading…';
+}
+
+// Path: settings.routing.viewMode
+class Translations$settings$routing$viewMode$en {
+	Translations$settings$routing$viewMode$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Table'
+	String get table => 'Table';
+
+	/// en: 'Text'
+	String get text => 'Text';
 }
 
 // Path: settings.dns.allowProviders
@@ -1128,6 +1256,7 @@ extension on Translations {
 			'addConfig.unstored' => ({required Object count}) => '${count} could not be saved',
 			'addConfig.cryptUnsupported' => 'crypt links are not supported',
 			'addConfig.linkUnreadable' => 'This link could not be read',
+			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',
@@ -1147,6 +1276,7 @@ extension on Translations {
 			'providerGroup.groupConnected' => ({required Object name}) => 'You\'re connected through a server in "${name}" — disconnect to delete the group',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back — its group is gone',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again',
+			'providerGroup.nameManaged' => 'The provider sets this name',
 			'subscription.urlInvalid' => 'This is not a subscription address',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (reached): ${value}',
@@ -1212,6 +1342,9 @@ extension on Translations {
 			'settings.routing.addRule' => 'Add rule',
 			'settings.routing.invalid.geosite' => 'Category not found in the geosite file',
 			'settings.routing.invalid.geoip' => 'Country not found in the geoip file',
+			'settings.routing.invalid.comma' => 'A value can\'t contain a comma',
+			'settings.routing.invalid.regexpSpace' => 'No space allowed next to a comma',
+			'settings.routing.invalid.other' => 'This rule can\'t be applied',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -1242,6 +1375,8 @@ extension on Translations {
 			'settings.routing.geo.updated' => ({required Object date}) => 'updated ${date}',
 			'settings.routing.geo.never' => 'not downloaded yet',
 			'settings.routing.geo.downloading' => 'downloading…',
+			'settings.routing.viewMode.table' => 'Table',
+			'settings.routing.viewMode.text' => 'Text',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Allow providers use their own settings',
 			'settings.dns.allowProviders.description' => 'Make sure provider has setup it\'s rules properly. Wrong settings can lead to DNS leaks.',
@@ -1268,6 +1403,25 @@ extension on Translations {
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Will lead to trouble with QUIC, DoH and WebRTC',
 			'settings.comingSoon' => 'Not available yet',
+			'routingLink.refused.geoAddress' => 'Geo file address refused',
+			'routingLink.refused.resolvers' => 'DNS server list refused',
+			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
+			'routingLink.refused.profile' => 'Profile refused',
+			'routingLink.stale' => 'Your rules changed — review the link again',
+			'accessibility.add' => 'Add configuration',
+			'accessibility.scanQr' => 'Scan QR code',
+			'accessibility.notifications' => 'Notifications',
+			'accessibility.back' => 'Back',
+			'accessibility.close' => 'Close',
+			'accessibility.paste' => 'Paste',
+			'accessibility.clear' => 'Clear',
+			'accessibility.update' => 'Update',
+			'notification.title' => 'Glitch VPN',
+			'notification.channel' => 'VPN status',
+			'notification.connecting' => 'Connecting…',
+			'notification.connected' => 'Connected',
+			'notification.disconnecting' => 'Disconnecting…',
+			'notification.disconnectAction' => 'Disconnect',
 			_ => null,
 		};
 	}

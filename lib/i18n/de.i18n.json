@@ -76,7 +76,8 @@
     "rejected": "$count konnten nicht gelesen werden",
     "unstored": "$count konnten nicht gespeichert werden",
     "cryptUnsupported": "crypt-Links werden nicht unterstützt",
-    "linkUnreadable": "Dieser Link konnte nicht gelesen werden"
+    "linkUnreadable": "Dieser Link konnte nicht gelesen werden",
+    "rejectedEntry": "$entry: $reason"
   },
   "configImport": {
     "unsupportedScheme": "Schema \"$scheme\" wird nicht unterstützt",
@@ -101,7 +102,8 @@
     "serverConnected": "Sie sind über „$name“ verbunden — trennen Sie die Verbindung, um ihn zu löschen",
     "groupConnected": "Sie sind über einen Server in „$name“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen",
     "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr",
-    "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe"
+    "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe",
+    "nameManaged": "Der Anbieter legt diesen Namen fest"
   },
   "subscription": {
     "urlInvalid": "Das ist keine Abo-Adresse",
@@ -194,7 +196,10 @@
       "addRule": "Regel hinzufügen",
       "invalid": {
         "geosite": "Kategorie nicht in der geosite-Datei gefunden",
-        "geoip": "Land nicht in der geoip-Datei gefunden"
+        "geoip": "Land nicht in der geoip-Datei gefunden",
+        "comma": "Der Wert darf kein Komma enthalten",
+        "regexpSpace": "Neben einem Komma ist kein Leerzeichen erlaubt",
+        "other": "Diese Regel kann nicht angewendet werden"
       },
       "ruleKind": {
         "domain": "domain",
@@ -235,6 +240,10 @@
         "updated": "aktualisiert $date",
         "never": "noch nicht heruntergeladen",
         "downloading": "wird heruntergeladen…"
+      },
+      "viewMode": {
+        "table": "Tabelle",
+        "text": "Text"
       }
     },
     "dns": {
@@ -281,5 +290,32 @@
       "warning": "Führt zu Problemen mit QUIC, DoH und WebRTC"
     },
     "comingSoon": "Noch nicht verfügbar"
+  },
+  "routingLink": {
+    "refused": {
+      "geoAddress": "Adresse der Geo-Datei abgelehnt",
+      "resolvers": "DNS-Serverliste abgelehnt",
+      "domainStrategy": "Domain-Strategie abgelehnt",
+      "profile": "Profil abgelehnt"
+    },
+    "stale": "Deine Regeln haben sich geändert — prüfe den Link erneut"
+  },
+  "accessibility": {
+    "add": "Konfiguration hinzufügen",
+    "scanQr": "QR-Code scannen",
+    "notifications": "Benachrichtigungen",
+    "back": "Zurück",
+    "close": "Schließen",
+    "paste": "Einfügen",
+    "clear": "Leeren",
+    "update": "Aktualisieren"
+  },
+  "notification": {
+    "title": "Glitch VPN",
+    "channel": "VPN-Status",
+    "connecting": "Verbindung wird hergestellt…",
+    "connected": "Verbunden",
+    "disconnecting": "Verbindung wird getrennt…",
+    "disconnectAction": "Trennen"
   }
 }

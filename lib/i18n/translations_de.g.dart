@@ -54,6 +54,9 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$de routingRules = _Translations$routingRules$de._(_root);
 	@override late final _Translations$balancer$de balancer = _Translations$balancer$de._(_root);
 	@override late final _Translations$settings$de settings = _Translations$settings$de._(_root);
+	@override late final _Translations$routingLink$de routingLink = _Translations$routingLink$de._(_root);
+	@override late final _Translations$accessibility$de accessibility = _Translations$accessibility$de._(_root);
+	@override late final _Translations$notification$de notification = _Translations$notification$de._(_root);
 }
 
 // Path: navigation
@@ -155,6 +158,7 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String unstored({required Object count}) => '${count} konnten nicht gespeichert werden';
 	@override String get cryptUnsupported => 'crypt-Links werden nicht unterstützt';
 	@override String get linkUnreadable => 'Dieser Link konnte nicht gelesen werden';
+	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 }
 
 // Path: configImport
@@ -201,6 +205,7 @@ class _Translations$providerGroup$de extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen';
 	@override String serverGroupMissing({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr';
 	@override String serverAlreadyInGroup({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe';
+	@override String get nameManaged => 'Der Anbieter legt diesen Namen fest';
 }
 
 // Path: subscription
@@ -299,6 +304,49 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$de disableIpv6 = _Translations$settings$disableIpv6$de._(_root);
 	@override late final _Translations$settings$disableUdp$de disableUdp = _Translations$settings$disableUdp$de._(_root);
 	@override String get comingSoon => 'Noch nicht verfügbar';
+}
+
+// Path: routingLink
+class _Translations$routingLink$de extends Translations$routingLink$en {
+	_Translations$routingLink$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$routingLink$refused$de refused = _Translations$routingLink$refused$de._(_root);
+	@override String get stale => 'Deine Regeln haben sich geändert — prüfe den Link erneut';
+}
+
+// Path: accessibility
+class _Translations$accessibility$de extends Translations$accessibility$en {
+	_Translations$accessibility$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get add => 'Konfiguration hinzufügen';
+	@override String get scanQr => 'QR-Code scannen';
+	@override String get notifications => 'Benachrichtigungen';
+	@override String get back => 'Zurück';
+	@override String get close => 'Schließen';
+	@override String get paste => 'Einfügen';
+	@override String get clear => 'Leeren';
+	@override String get update => 'Aktualisieren';
+}
+
+// Path: notification
+class _Translations$notification$de extends Translations$notification$en {
+	_Translations$notification$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Glitch VPN';
+	@override String get channel => 'VPN-Status';
+	@override String get connecting => 'Verbindung wird hergestellt…';
+	@override String get connected => 'Verbunden';
+	@override String get disconnecting => 'Verbindung wird getrennt…';
+	@override String get disconnectAction => 'Trennen';
 }
 
 // Path: connectionInfo.address
@@ -442,6 +490,7 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override String get applyOnConnect => 'Routing-Änderungen gelten ab der nächsten Verbindung.';
 	@override late final _Translations$settings$routing$textView$de textView = _Translations$settings$routing$textView$de._(_root);
 	@override late final _Translations$settings$routing$geo$de geo = _Translations$settings$routing$geo$de._(_root);
+	@override late final _Translations$settings$routing$viewMode$de viewMode = _Translations$settings$routing$viewMode$de._(_root);
 }
 
 // Path: settings.dns
@@ -488,6 +537,19 @@ class _Translations$settings$disableUdp$de extends Translations$settings$disable
 	@override String get warning => 'Führt zu Problemen mit QUIC, DoH und WebRTC';
 }
 
+// Path: routingLink.refused
+class _Translations$routingLink$refused$de extends Translations$routingLink$refused$en {
+	_Translations$routingLink$refused$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoAddress => 'Adresse der Geo-Datei abgelehnt';
+	@override String get resolvers => 'DNS-Serverliste abgelehnt';
+	@override String get domainStrategy => 'Domain-Strategie abgelehnt';
+	@override String get profile => 'Profil abgelehnt';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$de extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -520,6 +582,9 @@ class _Translations$settings$routing$invalid$de extends Translations$settings$ro
 	// Translations
 	@override String get geosite => 'Kategorie nicht in der geosite-Datei gefunden';
 	@override String get geoip => 'Land nicht in der geoip-Datei gefunden';
+	@override String get comma => 'Der Wert darf kein Komma enthalten';
+	@override String get regexpSpace => 'Neben einem Komma ist kein Leerzeichen erlaubt';
+	@override String get other => 'Diese Regel kann nicht angewendet werden';
 }
 
 // Path: settings.routing.ruleKind
@@ -590,6 +655,17 @@ class _Translations$settings$routing$geo$de extends Translations$settings$routin
 	@override String updated({required Object date}) => 'aktualisiert ${date}';
 	@override String get never => 'noch nicht heruntergeladen';
 	@override String get downloading => 'wird heruntergeladen…';
+}
+
+// Path: settings.routing.viewMode
+class _Translations$settings$routing$viewMode$de extends Translations$settings$routing$viewMode$en {
+	_Translations$settings$routing$viewMode$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get table => 'Tabelle';
+	@override String get text => 'Text';
 }
 
 // Path: settings.dns.allowProviders
@@ -724,6 +800,7 @@ extension on TranslationsDe {
 			'addConfig.unstored' => ({required Object count}) => '${count} konnten nicht gespeichert werden',
 			'addConfig.cryptUnsupported' => 'crypt-Links werden nicht unterstützt',
 			'addConfig.linkUnreadable' => 'Dieser Link konnte nicht gelesen werden',
+			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
 			'configImport.malformedLink' => 'Der Link konnte nicht gelesen werden',
@@ -743,6 +820,7 @@ extension on TranslationsDe {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe',
+			'providerGroup.nameManaged' => 'Der Anbieter legt diesen Namen fest',
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (erreicht): ${value}',
@@ -808,6 +886,9 @@ extension on TranslationsDe {
 			'settings.routing.addRule' => 'Regel hinzufügen',
 			'settings.routing.invalid.geosite' => 'Kategorie nicht in der geosite-Datei gefunden',
 			'settings.routing.invalid.geoip' => 'Land nicht in der geoip-Datei gefunden',
+			'settings.routing.invalid.comma' => 'Der Wert darf kein Komma enthalten',
+			'settings.routing.invalid.regexpSpace' => 'Neben einem Komma ist kein Leerzeichen erlaubt',
+			'settings.routing.invalid.other' => 'Diese Regel kann nicht angewendet werden',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -838,6 +919,8 @@ extension on TranslationsDe {
 			'settings.routing.geo.updated' => ({required Object date}) => 'aktualisiert ${date}',
 			'settings.routing.geo.never' => 'noch nicht heruntergeladen',
 			'settings.routing.geo.downloading' => 'wird heruntergeladen…',
+			'settings.routing.viewMode.table' => 'Tabelle',
+			'settings.routing.viewMode.text' => 'Text',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Anbietern erlauben, eigene Einstellungen zu verwenden',
 			'settings.dns.allowProviders.description' => 'Stelle sicher, dass der Anbieter seine Regeln richtig eingerichtet hat. Falsche Einstellungen können zu DNS-Lecks führen.',
@@ -864,6 +947,25 @@ extension on TranslationsDe {
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'Führt zu Problemen mit QUIC, DoH und WebRTC',
 			'settings.comingSoon' => 'Noch nicht verfügbar',
+			'routingLink.refused.geoAddress' => 'Adresse der Geo-Datei abgelehnt',
+			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
+			'routingLink.refused.domainStrategy' => 'Domain-Strategie abgelehnt',
+			'routingLink.refused.profile' => 'Profil abgelehnt',
+			'routingLink.stale' => 'Deine Regeln haben sich geändert — prüfe den Link erneut',
+			'accessibility.add' => 'Konfiguration hinzufügen',
+			'accessibility.scanQr' => 'QR-Code scannen',
+			'accessibility.notifications' => 'Benachrichtigungen',
+			'accessibility.back' => 'Zurück',
+			'accessibility.close' => 'Schließen',
+			'accessibility.paste' => 'Einfügen',
+			'accessibility.clear' => 'Leeren',
+			'accessibility.update' => 'Aktualisieren',
+			'notification.title' => 'Glitch VPN',
+			'notification.channel' => 'VPN-Status',
+			'notification.connecting' => 'Verbindung wird hergestellt…',
+			'notification.connected' => 'Verbunden',
+			'notification.disconnecting' => 'Verbindung wird getrennt…',
+			'notification.disconnectAction' => 'Trennen',
 			_ => null,
 		};
 	}

@@ -75,7 +75,8 @@
     "rejected": "$count 个无法解析",
     "unstored": "$count 个无法保存",
     "cryptUnsupported": "不支持 crypt 链接",
-    "linkUnreadable": "无法读取该链接"
+    "linkUnreadable": "无法读取该链接",
+    "rejectedEntry": "$entry：$reason"
   },
   "configImport": {
     "unsupportedScheme": "不支持的协议 \"$scheme\"",
@@ -100,7 +101,8 @@
     "serverConnected": "当前正通过「$name」连接，断开连接后即可删除",
     "groupConnected": "当前正通过「$name」中的服务器连接，断开连接后即可删除该分组",
     "serverGroupMissing": "「$name」无法恢复，它所属的分组已不存在",
-    "serverAlreadyInGroup": "「$name」无法恢复，相同的链接已再次存在于该分组中"
+    "serverAlreadyInGroup": "「$name」无法恢复，相同的链接已再次存在于该分组中",
+    "nameManaged": "名称由提供商设置"
   },
   "subscription": {
     "urlInvalid": "这不是订阅地址",
@@ -193,7 +195,10 @@
       "addRule": "添加规则",
       "invalid": {
         "geosite": "在 geosite 文件中未找到该类别",
-        "geoip": "在 geoip 文件中未找到该国家/地区"
+        "geoip": "在 geoip 文件中未找到该国家/地区",
+        "comma": "值不能包含逗号",
+        "regexpSpace": "逗号旁不能有空格",
+        "other": "无法应用此规则"
       },
       "ruleKind": {
         "domain": "domain",
@@ -234,6 +239,10 @@
         "updated": "更新于 $date",
         "never": "尚未下载",
         "downloading": "下载中…"
+      },
+      "viewMode": {
+        "table": "表格",
+        "text": "文本"
       }
     },
     "dns": {
@@ -280,5 +289,32 @@
       "warning": "会导致 QUIC、DoH 和 WebRTC 出现问题"
     },
     "comingSoon": "尚不可用"
+  },
+  "routingLink": {
+    "refused": {
+      "geoAddress": "Geo 文件地址被拒绝",
+      "resolvers": "DNS 服务器列表被拒绝",
+      "domainStrategy": "域名策略被拒绝",
+      "profile": "配置文件被拒绝"
+    },
+    "stale": "你的规则已更改——请重新查看链接"
+  },
+  "accessibility": {
+    "add": "添加配置",
+    "scanQr": "扫描二维码",
+    "notifications": "通知",
+    "back": "返回",
+    "close": "关闭",
+    "paste": "粘贴",
+    "clear": "清除",
+    "update": "更新"
+  },
+  "notification": {
+    "title": "Glitch VPN",
+    "channel": "VPN 状态",
+    "connecting": "正在连接…",
+    "connected": "已连接",
+    "disconnecting": "正在断开…",
+    "disconnectAction": "断开"
   }
 }

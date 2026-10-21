@@ -54,6 +54,9 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$zh routingRules = _Translations$routingRules$zh._(_root);
 	@override late final _Translations$balancer$zh balancer = _Translations$balancer$zh._(_root);
 	@override late final _Translations$settings$zh settings = _Translations$settings$zh._(_root);
+	@override late final _Translations$routingLink$zh routingLink = _Translations$routingLink$zh._(_root);
+	@override late final _Translations$accessibility$zh accessibility = _Translations$accessibility$zh._(_root);
+	@override late final _Translations$notification$zh notification = _Translations$notification$zh._(_root);
 }
 
 // Path: navigation
@@ -155,6 +158,7 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String unstored({required Object count}) => '${count} 个无法保存';
 	@override String get cryptUnsupported => '不支持 crypt 链接';
 	@override String get linkUnreadable => '无法读取该链接';
+	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}：${reason}';
 }
 
 // Path: configImport
@@ -201,6 +205,7 @@ class _Translations$providerGroup$zh extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组';
 	@override String serverGroupMissing({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在';
 	@override String serverAlreadyInGroup({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中';
+	@override String get nameManaged => '名称由提供商设置';
 }
 
 // Path: subscription
@@ -299,6 +304,49 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$zh disableIpv6 = _Translations$settings$disableIpv6$zh._(_root);
 	@override late final _Translations$settings$disableUdp$zh disableUdp = _Translations$settings$disableUdp$zh._(_root);
 	@override String get comingSoon => '尚不可用';
+}
+
+// Path: routingLink
+class _Translations$routingLink$zh extends Translations$routingLink$en {
+	_Translations$routingLink$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$routingLink$refused$zh refused = _Translations$routingLink$refused$zh._(_root);
+	@override String get stale => '你的规则已更改——请重新查看链接';
+}
+
+// Path: accessibility
+class _Translations$accessibility$zh extends Translations$accessibility$en {
+	_Translations$accessibility$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get add => '添加配置';
+	@override String get scanQr => '扫描二维码';
+	@override String get notifications => '通知';
+	@override String get back => '返回';
+	@override String get close => '关闭';
+	@override String get paste => '粘贴';
+	@override String get clear => '清除';
+	@override String get update => '更新';
+}
+
+// Path: notification
+class _Translations$notification$zh extends Translations$notification$en {
+	_Translations$notification$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Glitch VPN';
+	@override String get channel => 'VPN 状态';
+	@override String get connecting => '正在连接…';
+	@override String get connected => '已连接';
+	@override String get disconnecting => '正在断开…';
+	@override String get disconnectAction => '断开';
 }
 
 // Path: connectionInfo.address
@@ -441,6 +489,7 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String get applyOnConnect => '路由更改将在下次连接时生效。';
 	@override late final _Translations$settings$routing$textView$zh textView = _Translations$settings$routing$textView$zh._(_root);
 	@override late final _Translations$settings$routing$geo$zh geo = _Translations$settings$routing$geo$zh._(_root);
+	@override late final _Translations$settings$routing$viewMode$zh viewMode = _Translations$settings$routing$viewMode$zh._(_root);
 }
 
 // Path: settings.dns
@@ -487,6 +536,19 @@ class _Translations$settings$disableUdp$zh extends Translations$settings$disable
 	@override String get warning => '会导致 QUIC、DoH 和 WebRTC 出现问题';
 }
 
+// Path: routingLink.refused
+class _Translations$routingLink$refused$zh extends Translations$routingLink$refused$en {
+	_Translations$routingLink$refused$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoAddress => 'Geo 文件地址被拒绝';
+	@override String get resolvers => 'DNS 服务器列表被拒绝';
+	@override String get domainStrategy => '域名策略被拒绝';
+	@override String get profile => '配置文件被拒绝';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$zh extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -519,6 +581,9 @@ class _Translations$settings$routing$invalid$zh extends Translations$settings$ro
 	// Translations
 	@override String get geosite => '在 geosite 文件中未找到该类别';
 	@override String get geoip => '在 geoip 文件中未找到该国家/地区';
+	@override String get comma => '值不能包含逗号';
+	@override String get regexpSpace => '逗号旁不能有空格';
+	@override String get other => '无法应用此规则';
 }
 
 // Path: settings.routing.ruleKind
@@ -589,6 +654,17 @@ class _Translations$settings$routing$geo$zh extends Translations$settings$routin
 	@override String updated({required Object date}) => '更新于 ${date}';
 	@override String get never => '尚未下载';
 	@override String get downloading => '下载中…';
+}
+
+// Path: settings.routing.viewMode
+class _Translations$settings$routing$viewMode$zh extends Translations$settings$routing$viewMode$en {
+	_Translations$settings$routing$viewMode$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get table => '表格';
+	@override String get text => '文本';
 }
 
 // Path: settings.dns.allowProviders
@@ -723,6 +799,7 @@ extension on TranslationsZh {
 			'addConfig.unstored' => ({required Object count}) => '${count} 个无法保存',
 			'addConfig.cryptUnsupported' => '不支持 crypt 链接',
 			'addConfig.linkUnreadable' => '无法读取该链接',
+			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}：${reason}',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',
@@ -742,6 +819,7 @@ extension on TranslationsZh {
 			'providerGroup.groupConnected' => ({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中',
+			'providerGroup.nameManaged' => '名称由提供商设置',
 			'subscription.urlInvalid' => '这不是订阅地址',
 			'subscription.limit' => ({required Object value}) => '限额：${value}',
 			'subscription.limitReached' => ({required Object value}) => '限额（已用尽）：${value}',
@@ -807,6 +885,9 @@ extension on TranslationsZh {
 			'settings.routing.addRule' => '添加规则',
 			'settings.routing.invalid.geosite' => '在 geosite 文件中未找到该类别',
 			'settings.routing.invalid.geoip' => '在 geoip 文件中未找到该国家/地区',
+			'settings.routing.invalid.comma' => '值不能包含逗号',
+			'settings.routing.invalid.regexpSpace' => '逗号旁不能有空格',
+			'settings.routing.invalid.other' => '无法应用此规则',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -837,6 +918,8 @@ extension on TranslationsZh {
 			'settings.routing.geo.updated' => ({required Object date}) => '更新于 ${date}',
 			'settings.routing.geo.never' => '尚未下载',
 			'settings.routing.geo.downloading' => '下载中…',
+			'settings.routing.viewMode.table' => '表格',
+			'settings.routing.viewMode.text' => '文本',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => '允许提供商使用自己的设置',
 			'settings.dns.allowProviders.description' => '请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。',
@@ -863,6 +946,25 @@ extension on TranslationsZh {
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 出现问题',
 			'settings.comingSoon' => '尚不可用',
+			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
+			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
+			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
+			'routingLink.refused.profile' => '配置文件被拒绝',
+			'routingLink.stale' => '你的规则已更改——请重新查看链接',
+			'accessibility.add' => '添加配置',
+			'accessibility.scanQr' => '扫描二维码',
+			'accessibility.notifications' => '通知',
+			'accessibility.back' => '返回',
+			'accessibility.close' => '关闭',
+			'accessibility.paste' => '粘贴',
+			'accessibility.clear' => '清除',
+			'accessibility.update' => '更新',
+			'notification.title' => 'Glitch VPN',
+			'notification.channel' => 'VPN 状态',
+			'notification.connecting' => '正在连接…',
+			'notification.connected' => '已连接',
+			'notification.disconnecting' => '正在断开…',
+			'notification.disconnectAction' => '断开',
 			_ => null,
 		};
 	}

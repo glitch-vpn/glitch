@@ -54,6 +54,9 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$ru routingRules = _Translations$routingRules$ru._(_root);
 	@override late final _Translations$balancer$ru balancer = _Translations$balancer$ru._(_root);
 	@override late final _Translations$settings$ru settings = _Translations$settings$ru._(_root);
+	@override late final _Translations$routingLink$ru routingLink = _Translations$routingLink$ru._(_root);
+	@override late final _Translations$accessibility$ru accessibility = _Translations$accessibility$ru._(_root);
+	@override late final _Translations$notification$ru notification = _Translations$notification$ru._(_root);
 }
 
 // Path: navigation
@@ -155,6 +158,7 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String unstored({required Object count}) => 'Не удалось сохранить: ${count}';
 	@override String get cryptUnsupported => 'crypt-ссылки не поддерживаются';
 	@override String get linkUnreadable => 'Не удалось прочитать ссылку';
+	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 }
 
 // Path: configImport
@@ -201,6 +205,7 @@ class _Translations$providerGroup$ru extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу';
 	@override String serverGroupMissing({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет';
 	@override String serverAlreadyInGroup({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе';
+	@override String get nameManaged => 'Название задаёт провайдер';
 }
 
 // Path: subscription
@@ -299,6 +304,49 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$ru disableIpv6 = _Translations$settings$disableIpv6$ru._(_root);
 	@override late final _Translations$settings$disableUdp$ru disableUdp = _Translations$settings$disableUdp$ru._(_root);
 	@override String get comingSoon => 'Пока недоступно';
+}
+
+// Path: routingLink
+class _Translations$routingLink$ru extends Translations$routingLink$en {
+	_Translations$routingLink$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$routingLink$refused$ru refused = _Translations$routingLink$refused$ru._(_root);
+	@override String get stale => 'Ваши правила изменились — проверьте ссылку ещё раз';
+}
+
+// Path: accessibility
+class _Translations$accessibility$ru extends Translations$accessibility$en {
+	_Translations$accessibility$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get add => 'Добавить конфигурацию';
+	@override String get scanQr => 'Сканировать QR-код';
+	@override String get notifications => 'Уведомления';
+	@override String get back => 'Назад';
+	@override String get close => 'Закрыть';
+	@override String get paste => 'Вставить';
+	@override String get clear => 'Очистить';
+	@override String get update => 'Обновить';
+}
+
+// Path: notification
+class _Translations$notification$ru extends Translations$notification$en {
+	_Translations$notification$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Glitch VPN';
+	@override String get channel => 'Статус VPN';
+	@override String get connecting => 'Подключение…';
+	@override String get connected => 'Подключено';
+	@override String get disconnecting => 'Отключение…';
+	@override String get disconnectAction => 'Отключить';
 }
 
 // Path: connectionInfo.address
@@ -444,6 +492,7 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override String get applyOnConnect => 'Изменения маршрутизации применятся при следующем подключении.';
 	@override late final _Translations$settings$routing$textView$ru textView = _Translations$settings$routing$textView$ru._(_root);
 	@override late final _Translations$settings$routing$geo$ru geo = _Translations$settings$routing$geo$ru._(_root);
+	@override late final _Translations$settings$routing$viewMode$ru viewMode = _Translations$settings$routing$viewMode$ru._(_root);
 }
 
 // Path: settings.dns
@@ -490,6 +539,19 @@ class _Translations$settings$disableUdp$ru extends Translations$settings$disable
 	@override String get warning => 'Приведёт к проблемам с QUIC, DoH и WebRTC';
 }
 
+// Path: routingLink.refused
+class _Translations$routingLink$refused$ru extends Translations$routingLink$refused$en {
+	_Translations$routingLink$refused$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoAddress => 'Адрес geo-файла отклонён';
+	@override String get resolvers => 'Список DNS-серверов отклонён';
+	@override String get domainStrategy => 'Стратегия доменов отклонена';
+	@override String get profile => 'Профиль отклонён';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$ru extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -522,6 +584,9 @@ class _Translations$settings$routing$invalid$ru extends Translations$settings$ro
 	// Translations
 	@override String get geosite => 'Категория не найдена в файле geosite';
 	@override String get geoip => 'Страна не найдена в файле geoip';
+	@override String get comma => 'Значение не может содержать запятую';
+	@override String get regexpSpace => 'Рядом с запятой не может быть пробела';
+	@override String get other => 'Это правило нельзя применить';
 }
 
 // Path: settings.routing.ruleKind
@@ -592,6 +657,17 @@ class _Translations$settings$routing$geo$ru extends Translations$settings$routin
 	@override String updated({required Object date}) => 'обновлено ${date}';
 	@override String get never => 'ещё не загружено';
 	@override String get downloading => 'загрузка…';
+}
+
+// Path: settings.routing.viewMode
+class _Translations$settings$routing$viewMode$ru extends Translations$settings$routing$viewMode$en {
+	_Translations$settings$routing$viewMode$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get table => 'Таблица';
+	@override String get text => 'Текст';
 }
 
 // Path: settings.dns.allowProviders
@@ -726,6 +802,7 @@ extension on TranslationsRu {
 			'addConfig.unstored' => ({required Object count}) => 'Не удалось сохранить: ${count}',
 			'addConfig.cryptUnsupported' => 'crypt-ссылки не поддерживаются',
 			'addConfig.linkUnreadable' => 'Не удалось прочитать ссылку',
+			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',
@@ -745,6 +822,7 @@ extension on TranslationsRu {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе',
+			'providerGroup.nameManaged' => 'Название задаёт провайдер',
 			'subscription.urlInvalid' => 'Это не адрес подписки',
 			'subscription.limit' => ({required Object value}) => 'Лимит: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Лимит (исчерпан): ${value}',
@@ -810,6 +888,9 @@ extension on TranslationsRu {
 			'settings.routing.addRule' => 'Добавить правило',
 			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
 			'settings.routing.invalid.geoip' => 'Страна не найдена в файле geoip',
+			'settings.routing.invalid.comma' => 'Значение не может содержать запятую',
+			'settings.routing.invalid.regexpSpace' => 'Рядом с запятой не может быть пробела',
+			'settings.routing.invalid.other' => 'Это правило нельзя применить',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -840,6 +921,8 @@ extension on TranslationsRu {
 			'settings.routing.geo.updated' => ({required Object date}) => 'обновлено ${date}',
 			'settings.routing.geo.never' => 'ещё не загружено',
 			'settings.routing.geo.downloading' => 'загрузка…',
+			'settings.routing.viewMode.table' => 'Таблица',
+			'settings.routing.viewMode.text' => 'Текст',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Разрешить провайдерам использовать свои настройки',
 			'settings.dns.allowProviders.description' => 'Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS.',
@@ -866,6 +949,25 @@ extension on TranslationsRu {
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Приведёт к проблемам с QUIC, DoH и WebRTC',
 			'settings.comingSoon' => 'Пока недоступно',
+			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
+			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
+			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
+			'routingLink.refused.profile' => 'Профиль отклонён',
+			'routingLink.stale' => 'Ваши правила изменились — проверьте ссылку ещё раз',
+			'accessibility.add' => 'Добавить конфигурацию',
+			'accessibility.scanQr' => 'Сканировать QR-код',
+			'accessibility.notifications' => 'Уведомления',
+			'accessibility.back' => 'Назад',
+			'accessibility.close' => 'Закрыть',
+			'accessibility.paste' => 'Вставить',
+			'accessibility.clear' => 'Очистить',
+			'accessibility.update' => 'Обновить',
+			'notification.title' => 'Glitch VPN',
+			'notification.channel' => 'Статус VPN',
+			'notification.connecting' => 'Подключение…',
+			'notification.connected' => 'Подключено',
+			'notification.disconnecting' => 'Отключение…',
+			'notification.disconnectAction' => 'Отключить',
 			_ => null,
 		};
 	}

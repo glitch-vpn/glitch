@@ -75,7 +75,8 @@
     "rejected": "$count okunamadı",
     "unstored": "$count kaydedilemedi",
     "cryptUnsupported": "crypt bağlantıları desteklenmiyor",
-    "linkUnreadable": "Bu bağlantı okunamadı"
+    "linkUnreadable": "Bu bağlantı okunamadı",
+    "rejectedEntry": "$entry: $reason"
   },
   "configImport": {
     "unsupportedScheme": "\"$scheme\" şeması desteklenmiyor",
@@ -100,7 +101,8 @@
     "serverConnected": "Şu anda \"$name\" üzerinden bağlısınız — silmek için bağlantıyı kesin",
     "groupConnected": "Şu anda \"$name\" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin",
     "serverGroupMissing": "\"$name\" geri getirilemiyor — ait olduğu grup artık yok",
-    "serverAlreadyInGroup": "\"$name\" geri getirilemiyor — aynı bağlantı grupta yeniden var"
+    "serverAlreadyInGroup": "\"$name\" geri getirilemiyor — aynı bağlantı grupta yeniden var",
+    "nameManaged": "Bu adı sağlayıcı belirler"
   },
   "subscription": {
     "urlInvalid": "Bu bir abonelik adresi değil",
@@ -193,7 +195,10 @@
       "addRule": "Kural ekle",
       "invalid": {
         "geosite": "Kategori geosite dosyasında bulunamadı",
-        "geoip": "Ülke geoip dosyasında bulunamadı"
+        "geoip": "Ülke geoip dosyasında bulunamadı",
+        "comma": "Değer virgül içeremez",
+        "regexpSpace": "Virgülün yanında boşluk olamaz",
+        "other": "Bu kural uygulanamaz"
       },
       "ruleKind": {
         "domain": "domain",
@@ -234,6 +239,10 @@
         "updated": "güncellendi $date",
         "never": "henüz indirilmedi",
         "downloading": "indiriliyor…"
+      },
+      "viewMode": {
+        "table": "Tablo",
+        "text": "Metin"
       }
     },
     "dns": {
@@ -280,5 +289,32 @@
       "warning": "QUIC, DoH ve WebRTC ile sorunlara yol açar"
     },
     "comingSoon": "Henüz kullanılamıyor"
+  },
+  "routingLink": {
+    "refused": {
+      "geoAddress": "Geo dosyası adresi reddedildi",
+      "resolvers": "DNS sunucu listesi reddedildi",
+      "domainStrategy": "Alan Adı Stratejisi reddedildi",
+      "profile": "Profil reddedildi"
+    },
+    "stale": "Kurallarınız değişti — bağlantıyı yeniden inceleyin"
+  },
+  "accessibility": {
+    "add": "Yapılandırma ekle",
+    "scanQr": "QR kodunu tara",
+    "notifications": "Bildirimler",
+    "back": "Geri",
+    "close": "Kapat",
+    "paste": "Yapıştır",
+    "clear": "Temizle",
+    "update": "Güncelle"
+  },
+  "notification": {
+    "title": "Glitch VPN",
+    "channel": "VPN durumu",
+    "connecting": "Bağlanıyor…",
+    "connected": "Bağlandı",
+    "disconnecting": "Bağlantı kesiliyor…",
+    "disconnectAction": "Bağlantıyı kes"
   }
 }

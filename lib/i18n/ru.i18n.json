@@ -78,7 +78,8 @@
     "rejected": "Не удалось разобрать: $count",
     "unstored": "Не удалось сохранить: $count",
     "cryptUnsupported": "crypt-ссылки не поддерживаются",
-    "linkUnreadable": "Не удалось прочитать ссылку"
+    "linkUnreadable": "Не удалось прочитать ссылку",
+    "rejectedEntry": "$entry: $reason"
   },
   "configImport": {
     "unsupportedScheme": "Схема \"$scheme\" не поддерживается",
@@ -103,7 +104,8 @@
     "serverConnected": "Вы подключены через «$name» — отключитесь, чтобы удалить сервер",
     "groupConnected": "Вы подключены через сервер из «$name» — отключитесь, чтобы удалить группу",
     "serverGroupMissing": "«$name» нельзя вернуть — его группы больше нет",
-    "serverAlreadyInGroup": "«$name» нельзя вернуть — эта ссылка снова есть в группе"
+    "serverAlreadyInGroup": "«$name» нельзя вернуть — эта ссылка снова есть в группе",
+    "nameManaged": "Название задаёт провайдер"
   },
   "subscription": {
     "urlInvalid": "Это не адрес подписки",
@@ -196,7 +198,10 @@
       "addRule": "Добавить правило",
       "invalid": {
         "geosite": "Категория не найдена в файле geosite",
-        "geoip": "Страна не найдена в файле geoip"
+        "geoip": "Страна не найдена в файле geoip",
+        "comma": "Значение не может содержать запятую",
+        "regexpSpace": "Рядом с запятой не может быть пробела",
+        "other": "Это правило нельзя применить"
       },
       "ruleKind": {
         "domain": "domain",
@@ -237,6 +242,10 @@
         "updated": "обновлено $date",
         "never": "ещё не загружено",
         "downloading": "загрузка…"
+      },
+      "viewMode": {
+        "table": "Таблица",
+        "text": "Текст"
       }
     },
     "dns": {
@@ -283,5 +292,32 @@
       "warning": "Приведёт к проблемам с QUIC, DoH и WebRTC"
     },
     "comingSoon": "Пока недоступно"
+  },
+  "routingLink": {
+    "refused": {
+      "geoAddress": "Адрес geo-файла отклонён",
+      "resolvers": "Список DNS-серверов отклонён",
+      "domainStrategy": "Стратегия доменов отклонена",
+      "profile": "Профиль отклонён"
+    },
+    "stale": "Ваши правила изменились — проверьте ссылку ещё раз"
+  },
+  "accessibility": {
+    "add": "Добавить конфигурацию",
+    "scanQr": "Сканировать QR-код",
+    "notifications": "Уведомления",
+    "back": "Назад",
+    "close": "Закрыть",
+    "paste": "Вставить",
+    "clear": "Очистить",
+    "update": "Обновить"
+  },
+  "notification": {
+    "title": "Glitch VPN",
+    "channel": "Статус VPN",
+    "connecting": "Подключение…",
+    "connected": "Подключено",
+    "disconnecting": "Отключение…",
+    "disconnectAction": "Отключить"
   }
 }

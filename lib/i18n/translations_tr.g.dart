@@ -54,6 +54,9 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$tr routingRules = _Translations$routingRules$tr._(_root);
 	@override late final _Translations$balancer$tr balancer = _Translations$balancer$tr._(_root);
 	@override late final _Translations$settings$tr settings = _Translations$settings$tr._(_root);
+	@override late final _Translations$routingLink$tr routingLink = _Translations$routingLink$tr._(_root);
+	@override late final _Translations$accessibility$tr accessibility = _Translations$accessibility$tr._(_root);
+	@override late final _Translations$notification$tr notification = _Translations$notification$tr._(_root);
 }
 
 // Path: navigation
@@ -155,6 +158,7 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String unstored({required Object count}) => '${count} kaydedilemedi';
 	@override String get cryptUnsupported => 'crypt bağlantıları desteklenmiyor';
 	@override String get linkUnreadable => 'Bu bağlantı okunamadı';
+	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 }
 
 // Path: configImport
@@ -201,6 +205,7 @@ class _Translations$providerGroup$tr extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin';
 	@override String serverGroupMissing({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok';
 	@override String serverAlreadyInGroup({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var';
+	@override String get nameManaged => 'Bu adı sağlayıcı belirler';
 }
 
 // Path: subscription
@@ -299,6 +304,49 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$tr disableIpv6 = _Translations$settings$disableIpv6$tr._(_root);
 	@override late final _Translations$settings$disableUdp$tr disableUdp = _Translations$settings$disableUdp$tr._(_root);
 	@override String get comingSoon => 'Henüz kullanılamıyor';
+}
+
+// Path: routingLink
+class _Translations$routingLink$tr extends Translations$routingLink$en {
+	_Translations$routingLink$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$routingLink$refused$tr refused = _Translations$routingLink$refused$tr._(_root);
+	@override String get stale => 'Kurallarınız değişti — bağlantıyı yeniden inceleyin';
+}
+
+// Path: accessibility
+class _Translations$accessibility$tr extends Translations$accessibility$en {
+	_Translations$accessibility$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get add => 'Yapılandırma ekle';
+	@override String get scanQr => 'QR kodunu tara';
+	@override String get notifications => 'Bildirimler';
+	@override String get back => 'Geri';
+	@override String get close => 'Kapat';
+	@override String get paste => 'Yapıştır';
+	@override String get clear => 'Temizle';
+	@override String get update => 'Güncelle';
+}
+
+// Path: notification
+class _Translations$notification$tr extends Translations$notification$en {
+	_Translations$notification$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Glitch VPN';
+	@override String get channel => 'VPN durumu';
+	@override String get connecting => 'Bağlanıyor…';
+	@override String get connected => 'Bağlandı';
+	@override String get disconnecting => 'Bağlantı kesiliyor…';
+	@override String get disconnectAction => 'Bağlantıyı kes';
 }
 
 // Path: connectionInfo.address
@@ -441,6 +489,7 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override String get applyOnConnect => 'Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.';
 	@override late final _Translations$settings$routing$textView$tr textView = _Translations$settings$routing$textView$tr._(_root);
 	@override late final _Translations$settings$routing$geo$tr geo = _Translations$settings$routing$geo$tr._(_root);
+	@override late final _Translations$settings$routing$viewMode$tr viewMode = _Translations$settings$routing$viewMode$tr._(_root);
 }
 
 // Path: settings.dns
@@ -487,6 +536,19 @@ class _Translations$settings$disableUdp$tr extends Translations$settings$disable
 	@override String get warning => 'QUIC, DoH ve WebRTC ile sorunlara yol açar';
 }
 
+// Path: routingLink.refused
+class _Translations$routingLink$refused$tr extends Translations$routingLink$refused$en {
+	_Translations$routingLink$refused$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get geoAddress => 'Geo dosyası adresi reddedildi';
+	@override String get resolvers => 'DNS sunucu listesi reddedildi';
+	@override String get domainStrategy => 'Alan Adı Stratejisi reddedildi';
+	@override String get profile => 'Profil reddedildi';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$tr extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -519,6 +581,9 @@ class _Translations$settings$routing$invalid$tr extends Translations$settings$ro
 	// Translations
 	@override String get geosite => 'Kategori geosite dosyasında bulunamadı';
 	@override String get geoip => 'Ülke geoip dosyasında bulunamadı';
+	@override String get comma => 'Değer virgül içeremez';
+	@override String get regexpSpace => 'Virgülün yanında boşluk olamaz';
+	@override String get other => 'Bu kural uygulanamaz';
 }
 
 // Path: settings.routing.ruleKind
@@ -589,6 +654,17 @@ class _Translations$settings$routing$geo$tr extends Translations$settings$routin
 	@override String updated({required Object date}) => 'güncellendi ${date}';
 	@override String get never => 'henüz indirilmedi';
 	@override String get downloading => 'indiriliyor…';
+}
+
+// Path: settings.routing.viewMode
+class _Translations$settings$routing$viewMode$tr extends Translations$settings$routing$viewMode$en {
+	_Translations$settings$routing$viewMode$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get table => 'Tablo';
+	@override String get text => 'Metin';
 }
 
 // Path: settings.dns.allowProviders
@@ -723,6 +799,7 @@ extension on TranslationsTr {
 			'addConfig.unstored' => ({required Object count}) => '${count} kaydedilemedi',
 			'addConfig.cryptUnsupported' => 'crypt bağlantıları desteklenmiyor',
 			'addConfig.linkUnreadable' => 'Bu bağlantı okunamadı',
+			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',
@@ -742,6 +819,7 @@ extension on TranslationsTr {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var',
+			'providerGroup.nameManaged' => 'Bu adı sağlayıcı belirler',
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
 			'subscription.limit' => ({required Object value}) => 'Sınır: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Sınır (doldu): ${value}',
@@ -807,6 +885,9 @@ extension on TranslationsTr {
 			'settings.routing.addRule' => 'Kural ekle',
 			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
 			'settings.routing.invalid.geoip' => 'Ülke geoip dosyasında bulunamadı',
+			'settings.routing.invalid.comma' => 'Değer virgül içeremez',
+			'settings.routing.invalid.regexpSpace' => 'Virgülün yanında boşluk olamaz',
+			'settings.routing.invalid.other' => 'Bu kural uygulanamaz',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -837,6 +918,8 @@ extension on TranslationsTr {
 			'settings.routing.geo.updated' => ({required Object date}) => 'güncellendi ${date}',
 			'settings.routing.geo.never' => 'henüz indirilmedi',
 			'settings.routing.geo.downloading' => 'indiriliyor…',
+			'settings.routing.viewMode.table' => 'Tablo',
+			'settings.routing.viewMode.text' => 'Metin',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Sağlayıcıların kendi ayarlarını kullanmasına izin ver',
 			'settings.dns.allowProviders.description' => 'Sağlayıcının kurallarını doğru yapılandırdığından emin olun. Yanlış ayarlar DNS sızıntılarına yol açabilir.',
@@ -863,6 +946,25 @@ extension on TranslationsTr {
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC ile sorunlara yol açar',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
+			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
+			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
+			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
+			'routingLink.refused.profile' => 'Profil reddedildi',
+			'routingLink.stale' => 'Kurallarınız değişti — bağlantıyı yeniden inceleyin',
+			'accessibility.add' => 'Yapılandırma ekle',
+			'accessibility.scanQr' => 'QR kodunu tara',
+			'accessibility.notifications' => 'Bildirimler',
+			'accessibility.back' => 'Geri',
+			'accessibility.close' => 'Kapat',
+			'accessibility.paste' => 'Yapıştır',
+			'accessibility.clear' => 'Temizle',
+			'accessibility.update' => 'Güncelle',
+			'notification.title' => 'Glitch VPN',
+			'notification.channel' => 'VPN durumu',
+			'notification.connecting' => 'Bağlanıyor…',
+			'notification.connected' => 'Bağlandı',
+			'notification.disconnecting' => 'Bağlantı kesiliyor…',
+			'notification.disconnectAction' => 'Bağlantıyı kes',
 			_ => null,
 		};
 	}
