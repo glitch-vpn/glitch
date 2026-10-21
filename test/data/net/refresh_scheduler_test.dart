@@ -29,6 +29,7 @@ Subscription _row({
   url: 'https://panel.example.com/sub',
   state: state,
   hideTraffic: false,
+  announceEnabled: true,
   lastFetchAt: lastFetchAt,
   updateIntervalHours: updateIntervalHours,
   rejectedSince: rejectedSince,

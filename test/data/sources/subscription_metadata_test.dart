@@ -244,6 +244,40 @@ void main() {
     });
   });
 
+  group('the announcement', () {
+    String? announce(String value) =>
+        parseMetadataHeaders({'announce': value}).announce;
+
+    test('reads plain text', () {
+      expect(announce('Maintenance at 02:00'), 'Maintenance at 02:00');
+    });
+
+    test('decodes a base64 value the way a title is', () {
+      expect(announce('base64:SGVsbG8gdGhlcmU='), 'Hello there');
+    });
+
+    test('is one line, with no control characters', () {
+      expect(announce('one\ntwo\u0007 three'), 'one two three');
+    });
+
+    test('is cut to 200 characters', () {
+      expect(announce('a' * 500)!.length, 200);
+    });
+
+    test('is absent when empty or not sent', () {
+      expect(announce('   '), isNull);
+      expect(parseMetadataHeaders(const {}).announce, isNull);
+    });
+
+    test('comes from a body line when the header is silent', () {
+      final merged = mergeMetadata(
+        parseMetadataHeaders(const {}),
+        parseMetadataLines(['#announce: From the body']),
+      );
+      expect(merged.announce, 'From the body');
+    });
+  });
+
   group('the refill date', () {
     final reset = DateTime.fromMillisecondsSinceEpoch(
       1790951622000,

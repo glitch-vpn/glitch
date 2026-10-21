@@ -21,6 +21,10 @@ class SubscriptionWithProvider {
     required this.state,
     required this.hideTraffic,
     required this.insecure,
+    required this.subscriptionScheme,
+    required this.subscriptionHost,
+    required this.announceEnabled,
+    this.announce,
     this.lastSuccessAt,
     this.rejectedSince,
     this.updateIntervalHours,
@@ -41,6 +45,15 @@ class SubscriptionWithProvider {
   /// True when the subscription is fetched over plain `http`. The URL itself is
   /// a credential and stays out of the projection; only this fact leaves it.
   final bool insecure;
+
+  /// The scheme and host of the subscription address, which name no token; they
+  /// are what a link in [announce] is judged against.
+  final String subscriptionScheme;
+  final String subscriptionHost;
+
+  /// The provider's announcement as the last response carried it, plain text.
+  final String? announce;
+  final bool announceEnabled;
   final DateTime? lastSuccessAt;
   final DateTime? rejectedSince;
   final int? updateIntervalHours;
@@ -51,6 +64,15 @@ class SubscriptionWithProvider {
   final int? trafficTotal;
   final DateTime? expiresAt;
   final DateTime? refillAt;
+
+  /// Whether a link inside [announce] is opened rather than shown as text.
+  bool announceLinkOpens(String link) => announceLinkIsLive(
+    link,
+    subscriptionScheme: subscriptionScheme,
+    subscriptionHost: subscriptionHost,
+    supportUrl: supportUrl,
+    webPageUrl: webPageUrl,
+  );
 }
 
 class SubscriptionRepository {
@@ -129,6 +151,7 @@ class SubscriptionRepository {
     DateTime? expiresAt,
     DateTime? refillAt,
     bool hideTraffic = false,
+    String? announce,
     bool paymentRequired = false,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
@@ -171,6 +194,7 @@ class SubscriptionRepository {
           expiresAt: Value(expiresAt),
           refillAt: Value(refillAt),
           hideTraffic: Value(hideTraffic),
+          announce: Value(announce),
         ),
       );
 
@@ -244,6 +268,21 @@ class SubscriptionRepository {
     }),
   );
 
+  Future<Result<void, RepositoryFailure>> setAnnounceEnabled(
+    int providerId, {
+    required bool enabled,
+  }) => guardedWrite(() async {
+    if (await _find(providerId) == null) {
+      return Err(ProviderMissing(providerId));
+    }
+
+    await _update(
+      providerId,
+      SubscriptionsCompanion(announceEnabled: Value(enabled)),
+    );
+    return const Ok(null);
+  });
+
   JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
       _db.select(_db.subscriptions).join([
         innerJoin(
@@ -268,6 +307,10 @@ class SubscriptionRepository {
       state: row.state,
       hideTraffic: row.hideTraffic,
       insecure: Uri.tryParse(row.url)?.scheme == 'http',
+      subscriptionScheme: Uri.tryParse(row.url)?.scheme ?? '',
+      subscriptionHost: Uri.tryParse(row.url)?.host ?? '',
+      announce: row.announce,
+      announceEnabled: row.announceEnabled,
       lastSuccessAt: row.lastSuccessAt,
       rejectedSince: row.rejectedSince,
       updateIntervalHours: row.updateIntervalHours,

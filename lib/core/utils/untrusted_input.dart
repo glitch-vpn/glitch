@@ -316,3 +316,47 @@ bool _isBidiOverride(int unit) =>
 bool _isHighSurrogate(int unit) => unit >= 0xd800 && unit <= 0xdbff;
 
 final _whitespaceRun = RegExp(r'\s+');
+
+/// Whether a link inside a provider's announcement may be opened: it has to be
+/// an `http` or `https` address on the subscription's own host, or the very
+/// address the provider gave as its support or web page. A link on the own host
+/// does not leave TLS when the subscription is `https`. A link carrying
+/// credentials is never live, and any other link is shown as text.
+bool announceLinkIsLive(
+  String link, {
+  required String subscriptionScheme,
+  required String subscriptionHost,
+  String? supportUrl,
+  String? webPageUrl,
+}) {
+  final target = Uri.tryParse(link.trim());
+  if (target == null || !_isWebAddress(target) || target.userInfo.isNotEmpty) {
+    return false;
+  }
+
+  final host = subscriptionHost.toLowerCase();
+  final leavesTls = subscriptionScheme == 'https' && target.scheme == 'http';
+  if (host.isNotEmpty && target.host.toLowerCase() == host && !leavesTls) {
+    return true;
+  }
+
+  return [supportUrl, webPageUrl].any(
+    (named) =>
+        named != null && _sameAddress(target, Uri.tryParse(named.trim())),
+  );
+}
+
+bool _isWebAddress(Uri uri) =>
+    (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty;
+
+bool _sameAddress(Uri a, Uri? b) =>
+    b != null &&
+    _isWebAddress(b) &&
+    a.scheme == b.scheme &&
+    a.host.toLowerCase() == b.host.toLowerCase() &&
+    a.port == b.port &&
+    _withoutTrailingSlash(a.path) == _withoutTrailingSlash(b.path) &&
+    a.query == b.query;
+
+String _withoutTrailingSlash(String path) =>
+    path.endsWith('/') ? path.substring(0, path.length - 1) : path;

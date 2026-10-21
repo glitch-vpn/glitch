@@ -103,7 +103,10 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   (F8's inbox) as plain text, marked as the provider's, at most 200 characters. Any link in it opens
   only when it points at the subscription's own host or at the provider's `support-url` or
   `profile-web-page-url`; other links show as text. The user can turn a provider's notices off in
-  Settings. Third-party text in the client is a channel for advertising and for "your subscription
+  Settings. The data layer keeps the text on the subscription row (`announce`, one plain line cut to
+  200 characters, replaced by every response and kept through a `304`) beside the user's switch
+  (`announceEnabled`, on by default, written by no response), and answers whether a link opens
+  (`SubscriptionWithProvider.announceLinkOpens`). Third-party text in the client is a channel for advertising and for "your subscription
   expired, pay here", which these limits keep narrow. INCY's banner and push surface (`banner-*`,
   `sub-info-*`, `sub-expire*`, `premium-url`, `announce-url`) stays ignored.
 - The routing mode's catch-all, `disableIPv6` and `disableUDP` are the user's settings. A profile's

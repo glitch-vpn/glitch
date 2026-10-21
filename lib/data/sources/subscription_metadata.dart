@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../../core/utils/untrusted_input.dart';
+import '../db/tables.dart';
 import 'flexible_base64.dart';
 
 /// What `subscription-userinfo` carried.
@@ -72,6 +74,7 @@ class SubscriptionMetadata {
     this.fallbackUrl,
     this.userinfo,
     this.refillAt,
+    this.announce,
   });
 
   static const empty = SubscriptionMetadata();
@@ -99,6 +102,10 @@ class SubscriptionMetadata {
   /// `subscription-userinfo` field.
   final DateTime? refillAt;
 
+  /// The provider's `announce`, as plain text clamped to
+  /// [Subscriptions.announceLimit].
+  final String? announce;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -113,7 +120,8 @@ class SubscriptionMetadata {
           other.newDomain == newDomain &&
           other.fallbackUrl == fallbackUrl &&
           other.userinfo == userinfo &&
-          other.refillAt == refillAt;
+          other.refillAt == refillAt &&
+          other.announce == announce;
 
   @override
   int get hashCode => Object.hash(
@@ -128,6 +136,7 @@ class SubscriptionMetadata {
     fallbackUrl,
     userinfo,
     refillAt,
+    announce,
   );
 }
 
@@ -176,6 +185,7 @@ SubscriptionMetadata mergeMetadata(
   fallbackUrl: header.fallbackUrl ?? body.fallbackUrl,
   userinfo: header.userinfo ?? body.userinfo,
   refillAt: header.refillAt ?? body.refillAt,
+  announce: header.announce ?? body.announce,
 );
 
 SubscriptionMetadata _read(Map<String, String> fields) {
@@ -193,7 +203,19 @@ SubscriptionMetadata _read(Map<String, String> fields) {
     fallbackUrl: value('fallback-url'),
     userinfo: _userinfo(value('subscription-userinfo')),
     refillAt: _epochDate(value('subscription-refill-date')),
+    announce: _announce(value('announce')),
   );
+}
+
+/// Text the provider wrote, reduced to one plain line. A `base64:` value is
+/// decoded the way a title is.
+String? _announce(String? value) {
+  if (value == null) return null;
+  final text = clampedForDisplay(
+    _decoded(value),
+    maximum: Subscriptions.announceLimit,
+  );
+  return text.isEmpty ? null : text;
 }
 
 String? _title(Map<String, String> fields) {

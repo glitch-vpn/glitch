@@ -22,6 +22,7 @@ import 'schema/schema_v5.dart';
 import 'schema/schema_v6.dart';
 import 'schema/schema_v7.dart';
 import 'schema/schema_v8.dart';
+import 'schema/schema_v10.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -595,6 +596,56 @@ void main() {
         expect(await alreadyThere.stored(db), alreadyThere.expected);
       });
     }
+  });
+
+  group('v11', () {
+    test(
+      'adds the announcement, on for every provider already there',
+      () async {
+        final schema = await verifier.schemaAt(10);
+        final old = DatabaseAtV10(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO providers (id, name, kind) VALUES (1, ?, ?)',
+          ['Remote', ProviderKind.subscription.name],
+        );
+        await old.customStatement(
+          'INSERT INTO subscriptions (provider_id, url) '
+          "VALUES (1, 'https://panel.example.com/sub')",
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+
+        final row = await db.select(db.subscriptions).getSingle();
+        expect(row.announce, isNull);
+        expect(row.announceEnabled, isTrue);
+      },
+    );
+
+    test('opens with the announcement already added', () async {
+      final schema = await verifier.schemaAt(10);
+      final old = DatabaseAtV10(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO providers (id, name, kind) VALUES (1, ?, ?)',
+        ['Remote', ProviderKind.subscription.name],
+      );
+      await old.customStatement(
+        'ALTER TABLE subscriptions ADD COLUMN announce TEXT NULL',
+      );
+      await old.customStatement(
+        'INSERT INTO subscriptions (provider_id, url, announce) '
+        "VALUES (1, 'https://panel.example.com/sub', 'Maintenance at 02:00')",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final row = await db.select(db.subscriptions).getSingle();
+      expect(row.announce, 'Maintenance at 02:00');
+      expect(row.announceEnabled, isTrue);
+    });
   });
 
   test('a step that sqlite refuses reports which step it was', () async {

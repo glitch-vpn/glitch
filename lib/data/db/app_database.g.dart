@@ -293,8 +293,9 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
   /// Null until the user first picks from this group.
   final DateTime? lastUsedAt;
 
-  /// A uTLS fingerprint the engine accepts, applied to this provider's servers.
-  /// Null means the one in Settings.
+  /// A uTLS fingerprint passed to the engine for this provider's servers. Null
+  /// passes none, so the link's own stands. It is stored as given: the engine
+  /// that carries the group decides at connect whether it lists the name.
   final String? fingerprint;
   const ConfigProvider({
     required this.id,
@@ -3075,6 +3076,32 @@ class $SubscriptionsTable extends Subscriptions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _announceMeta = const VerificationMeta(
+    'announce',
+  );
+  @override
+  late final GeneratedColumn<String> announce = GeneratedColumn<String>(
+    'announce',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _announceEnabledMeta = const VerificationMeta(
+    'announceEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> announceEnabled = GeneratedColumn<bool>(
+    'announce_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("announce_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     providerId,
@@ -3096,6 +3123,8 @@ class $SubscriptionsTable extends Subscriptions
     expiresAt,
     refillAt,
     hideTraffic,
+    announce,
+    announceEnabled,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3252,6 +3281,21 @@ class $SubscriptionsTable extends Subscriptions
         ),
       );
     }
+    if (data.containsKey('announce')) {
+      context.handle(
+        _announceMeta,
+        announce.isAcceptableOrUnknown(data['announce']!, _announceMeta),
+      );
+    }
+    if (data.containsKey('announce_enabled')) {
+      context.handle(
+        _announceEnabledMeta,
+        announceEnabled.isAcceptableOrUnknown(
+          data['announce_enabled']!,
+          _announceEnabledMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3342,6 +3386,15 @@ class $SubscriptionsTable extends Subscriptions
             DriftSqlType.bool,
             data['${effectivePrefix}hide_traffic'],
           )!,
+      announce: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}announce'],
+      ),
+      announceEnabled:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}announce_enabled'],
+          )!,
     );
   }
 
@@ -3382,6 +3435,15 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   final DateTime? expiresAt;
   final DateTime? refillAt;
   final bool hideTraffic;
+
+  /// The provider's `announce` of the last response, already reduced to plain
+  /// text of at most [announceLimit] characters. Null once a response carries
+  /// none.
+  final String? announce;
+
+  /// The user's switch for this provider's announcement. It is theirs, so no
+  /// response writes it.
+  final bool announceEnabled;
   const Subscription({
     required this.providerId,
     required this.url,
@@ -3402,6 +3464,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     this.expiresAt,
     this.refillAt,
     required this.hideTraffic,
+    this.announce,
+    required this.announceEnabled,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3459,6 +3523,10 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       map['refill_at'] = Variable<DateTime>(refillAt);
     }
     map['hide_traffic'] = Variable<bool>(hideTraffic);
+    if (!nullToAbsent || announce != null) {
+      map['announce'] = Variable<String>(announce);
+    }
+    map['announce_enabled'] = Variable<bool>(announceEnabled);
     return map;
   }
 
@@ -3525,6 +3593,11 @@ class Subscription extends DataClass implements Insertable<Subscription> {
               ? const Value.absent()
               : Value(refillAt),
       hideTraffic: Value(hideTraffic),
+      announce:
+          announce == null && nullToAbsent
+              ? const Value.absent()
+              : Value(announce),
+      announceEnabled: Value(announceEnabled),
     );
   }
 
@@ -3557,6 +3630,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
       refillAt: serializer.fromJson<DateTime?>(json['refillAt']),
       hideTraffic: serializer.fromJson<bool>(json['hideTraffic']),
+      announce: serializer.fromJson<String?>(json['announce']),
+      announceEnabled: serializer.fromJson<bool>(json['announceEnabled']),
     );
   }
   @override
@@ -3584,6 +3659,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       'expiresAt': serializer.toJson<DateTime?>(expiresAt),
       'refillAt': serializer.toJson<DateTime?>(refillAt),
       'hideTraffic': serializer.toJson<bool>(hideTraffic),
+      'announce': serializer.toJson<String?>(announce),
+      'announceEnabled': serializer.toJson<bool>(announceEnabled),
     };
   }
 
@@ -3607,6 +3684,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     Value<DateTime?> expiresAt = const Value.absent(),
     Value<DateTime?> refillAt = const Value.absent(),
     bool? hideTraffic,
+    Value<String?> announce = const Value.absent(),
+    bool? announceEnabled,
   }) => Subscription(
     providerId: providerId ?? this.providerId,
     url: url ?? this.url,
@@ -3633,6 +3712,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
     refillAt: refillAt.present ? refillAt.value : this.refillAt,
     hideTraffic: hideTraffic ?? this.hideTraffic,
+    announce: announce.present ? announce.value : this.announce,
+    announceEnabled: announceEnabled ?? this.announceEnabled,
   );
   Subscription copyWithCompanion(SubscriptionsCompanion data) {
     return Subscription(
@@ -3680,6 +3761,11 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       refillAt: data.refillAt.present ? data.refillAt.value : this.refillAt,
       hideTraffic:
           data.hideTraffic.present ? data.hideTraffic.value : this.hideTraffic,
+      announce: data.announce.present ? data.announce.value : this.announce,
+      announceEnabled:
+          data.announceEnabled.present
+              ? data.announceEnabled.value
+              : this.announceEnabled,
     );
   }
 
@@ -3704,13 +3790,15 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           ..write('trafficTotal: $trafficTotal, ')
           ..write('expiresAt: $expiresAt, ')
           ..write('refillAt: $refillAt, ')
-          ..write('hideTraffic: $hideTraffic')
+          ..write('hideTraffic: $hideTraffic, ')
+          ..write('announce: $announce, ')
+          ..write('announceEnabled: $announceEnabled')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     providerId,
     url,
     fallbackUrl,
@@ -3730,7 +3818,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     expiresAt,
     refillAt,
     hideTraffic,
-  );
+    announce,
+    announceEnabled,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3753,7 +3843,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           other.trafficTotal == this.trafficTotal &&
           other.expiresAt == this.expiresAt &&
           other.refillAt == this.refillAt &&
-          other.hideTraffic == this.hideTraffic);
+          other.hideTraffic == this.hideTraffic &&
+          other.announce == this.announce &&
+          other.announceEnabled == this.announceEnabled);
 }
 
 class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
@@ -3776,6 +3868,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<DateTime?> expiresAt;
   final Value<DateTime?> refillAt;
   final Value<bool> hideTraffic;
+  final Value<String?> announce;
+  final Value<bool> announceEnabled;
   const SubscriptionsCompanion({
     this.providerId = const Value.absent(),
     this.url = const Value.absent(),
@@ -3796,6 +3890,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.expiresAt = const Value.absent(),
     this.refillAt = const Value.absent(),
     this.hideTraffic = const Value.absent(),
+    this.announce = const Value.absent(),
+    this.announceEnabled = const Value.absent(),
   });
   SubscriptionsCompanion.insert({
     this.providerId = const Value.absent(),
@@ -3817,6 +3913,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.expiresAt = const Value.absent(),
     this.refillAt = const Value.absent(),
     this.hideTraffic = const Value.absent(),
+    this.announce = const Value.absent(),
+    this.announceEnabled = const Value.absent(),
   }) : url = Value(url);
   static Insertable<Subscription> custom({
     Expression<int>? providerId,
@@ -3838,6 +3936,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Expression<DateTime>? expiresAt,
     Expression<DateTime>? refillAt,
     Expression<bool>? hideTraffic,
+    Expression<String>? announce,
+    Expression<bool>? announceEnabled,
   }) {
     return RawValuesInsertable({
       if (providerId != null) 'provider_id': providerId,
@@ -3860,6 +3960,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       if (expiresAt != null) 'expires_at': expiresAt,
       if (refillAt != null) 'refill_at': refillAt,
       if (hideTraffic != null) 'hide_traffic': hideTraffic,
+      if (announce != null) 'announce': announce,
+      if (announceEnabled != null) 'announce_enabled': announceEnabled,
     });
   }
 
@@ -3883,6 +3985,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<DateTime?>? expiresAt,
     Value<DateTime?>? refillAt,
     Value<bool>? hideTraffic,
+    Value<String?>? announce,
+    Value<bool>? announceEnabled,
   }) {
     return SubscriptionsCompanion(
       providerId: providerId ?? this.providerId,
@@ -3904,6 +4008,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       expiresAt: expiresAt ?? this.expiresAt,
       refillAt: refillAt ?? this.refillAt,
       hideTraffic: hideTraffic ?? this.hideTraffic,
+      announce: announce ?? this.announce,
+      announceEnabled: announceEnabled ?? this.announceEnabled,
     );
   }
 
@@ -3969,6 +4075,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     if (hideTraffic.present) {
       map['hide_traffic'] = Variable<bool>(hideTraffic.value);
     }
+    if (announce.present) {
+      map['announce'] = Variable<String>(announce.value);
+    }
+    if (announceEnabled.present) {
+      map['announce_enabled'] = Variable<bool>(announceEnabled.value);
+    }
     return map;
   }
 
@@ -3993,7 +4105,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
           ..write('trafficTotal: $trafficTotal, ')
           ..write('expiresAt: $expiresAt, ')
           ..write('refillAt: $refillAt, ')
-          ..write('hideTraffic: $hideTraffic')
+          ..write('hideTraffic: $hideTraffic, ')
+          ..write('announce: $announce, ')
+          ..write('announceEnabled: $announceEnabled')
           ..write(')'))
         .toString();
   }
@@ -8144,6 +8258,8 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<DateTime?> expiresAt,
       Value<DateTime?> refillAt,
       Value<bool> hideTraffic,
+      Value<String?> announce,
+      Value<bool> announceEnabled,
     });
 typedef $$SubscriptionsTableUpdateCompanionBuilder =
     SubscriptionsCompanion Function({
@@ -8166,6 +8282,8 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<DateTime?> expiresAt,
       Value<DateTime?> refillAt,
       Value<bool> hideTraffic,
+      Value<String?> announce,
+      Value<bool> announceEnabled,
     });
 
 final class $$SubscriptionsTableReferences
@@ -8294,6 +8412,16 @@ class $$SubscriptionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get announce => $composableBuilder(
+    column: $table.announce,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get announceEnabled => $composableBuilder(
+    column: $table.announceEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ProvidersTableFilterComposer get providerId {
     final $$ProvidersTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -8417,6 +8545,16 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get announce => $composableBuilder(
+    column: $table.announce,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get announceEnabled => $composableBuilder(
+    column: $table.announceEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProvidersTableOrderingComposer get providerId {
     final $$ProvidersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8528,6 +8666,14 @@ class $$SubscriptionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get announce =>
+      $composableBuilder(column: $table.announce, builder: (column) => column);
+
+  GeneratedColumn<bool> get announceEnabled => $composableBuilder(
+    column: $table.announceEnabled,
+    builder: (column) => column,
+  );
+
   $$ProvidersTableAnnotationComposer get providerId {
     final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -8603,6 +8749,8 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> expiresAt = const Value.absent(),
                 Value<DateTime?> refillAt = const Value.absent(),
                 Value<bool> hideTraffic = const Value.absent(),
+                Value<String?> announce = const Value.absent(),
+                Value<bool> announceEnabled = const Value.absent(),
               }) => SubscriptionsCompanion(
                 providerId: providerId,
                 url: url,
@@ -8623,6 +8771,8 @@ class $$SubscriptionsTableTableManager
                 expiresAt: expiresAt,
                 refillAt: refillAt,
                 hideTraffic: hideTraffic,
+                announce: announce,
+                announceEnabled: announceEnabled,
               ),
           createCompanionCallback:
               ({
@@ -8645,6 +8795,8 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> expiresAt = const Value.absent(),
                 Value<DateTime?> refillAt = const Value.absent(),
                 Value<bool> hideTraffic = const Value.absent(),
+                Value<String?> announce = const Value.absent(),
+                Value<bool> announceEnabled = const Value.absent(),
               }) => SubscriptionsCompanion.insert(
                 providerId: providerId,
                 url: url,
@@ -8665,6 +8817,8 @@ class $$SubscriptionsTableTableManager
                 expiresAt: expiresAt,
                 refillAt: refillAt,
                 hideTraffic: hideTraffic,
+                announce: announce,
+                announceEnabled: announceEnabled,
               ),
           withReferenceMapper:
               (p0) =>

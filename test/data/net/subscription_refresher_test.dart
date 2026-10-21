@@ -282,6 +282,26 @@ void main() {
     });
   });
 
+  group('the announcement', () {
+    test('is kept from the response and replaced by the next', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'announce': 'Maintenance tonight'},
+        ),
+      ]).refresh(id);
+      expect((await subscriptions.read(id))!.announce, 'Maintenance tonight');
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink),
+      ]).refresh(id);
+      expect((await subscriptions.read(id))!.announce, isNull);
+    });
+  });
+
   group('the refused entries', () {
     test(
       'names each entry that did not parse beside the ones that did',

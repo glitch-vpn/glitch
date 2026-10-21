@@ -179,6 +179,18 @@ class Subscriptions extends Table {
   DateTimeColumn get refillAt => dateTime().nullable()();
   BoolColumn get hideTraffic => boolean().withDefault(const Constant(false))();
 
+  /// The provider's `announce` of the last response, already reduced to plain
+  /// text of at most [announceLimit] characters. Null once a response carries
+  /// none.
+  TextColumn get announce => text().nullable()();
+
+  /// The user's switch for this provider's announcement. It is theirs, so no
+  /// response writes it.
+  BoolColumn get announceEnabled =>
+      boolean().withDefault(const Constant(true))();
+
+  static const announceLimit = 200;
+
   @override
   Set<Column<Object>> get primaryKey => {providerId};
 }

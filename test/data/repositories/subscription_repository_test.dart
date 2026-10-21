@@ -200,6 +200,65 @@ void main() {
       expect(row.hideTraffic, isFalse);
     });
 
+    test('replaces the announcement with the next one', () async {
+      final providerId = await create();
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        announce: 'First',
+      );
+      expect((await repository.read(providerId))!.announce, 'First');
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 6),
+        announce: 'Second',
+      );
+      expect((await repository.read(providerId))!.announce, 'Second');
+
+      await repository.applySuccess(providerId, at: DateTime(2026, 8, 7));
+      expect((await repository.read(providerId))!.announce, isNull);
+    });
+
+    test('keeps the announcement through a 304', () async {
+      final providerId = await create();
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        announce: 'First',
+      );
+
+      await repository.touchFetched(providerId, DateTime(2026, 8, 6));
+
+      expect((await repository.read(providerId))!.announce, 'First');
+    });
+
+    test('the announcement is on by default and its switch is the '
+        "user's alone", () async {
+      final providerId = await create();
+      expect(
+        (await repository.watchAll().first).single.announceEnabled,
+        isTrue,
+      );
+
+      await repository.setAnnounceEnabled(providerId, enabled: false);
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        announce: 'Hello',
+      );
+
+      final row = (await repository.watchAll().first).single;
+      expect(row.announceEnabled, isFalse);
+      expect(row.announce, 'Hello');
+    });
+
+    test('the switch names a provider that is not there', () async {
+      final result = await repository.setAnnounceEnabled(99, enabled: false);
+
+      expect(failureOf(result), isA<ProviderMissing>());
+    });
+
     test('carries the refill date to the row the watcher hands out', () async {
       final providerId = await create();
 

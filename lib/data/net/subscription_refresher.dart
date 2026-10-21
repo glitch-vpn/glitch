@@ -256,6 +256,7 @@ class SubscriptionRefresher {
       // not one of the traffic figures the response asked to withhold.
       refillAt: metadata.refillAt,
       hideTraffic: hidden,
+      announce: metadata.announce,
       paymentRequired: paymentRequired,
     );
   }
