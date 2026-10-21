@@ -17,3 +17,7 @@ home falls back to `os.TempDir()`, `/data/local/tmp` (`internal/core/engine_miho
 ## What should happen
 
 The home is the app's own files directory, passed by the plugin, never the system temp.
+
+## Evidence
+
+2026-10-21, core lane E: the core now refuses a mihomo start with no home directory («no home dir: pass geoAssetsDir, an existing directory the app can write»). The plugin must give mihomo an existing, writable, absolute directory on every Android start: at `initialize()` call `setEnvVar('xray.location.asset', <Context.filesDir>)` once, or always send `opts['geoAssetsDir']` when the caller passes none (the app passes '' with no geo rules, `home_notifier.dart:588`, and the plugin drops it, `glitch_vpn_core.dart:1030,1263`). mihomo writes `cache.db` there. Linux has no default either.
