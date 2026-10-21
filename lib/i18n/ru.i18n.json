@@ -157,8 +157,8 @@
   },
   "settings": {
     "title": "Настройки",
-    "interfaceSection": "Настройки интерфейса",
-    "connectionSection": "Настройки соединения",
+    "interfaceSection": "НАСТРОЙКИ ИНТЕРФЕЙСА",
+    "connectionSection": "НАСТРОЙКИ СОЕДИНЕНИЯ",
     "language": {
       "title": "Язык",
       "en": "English",

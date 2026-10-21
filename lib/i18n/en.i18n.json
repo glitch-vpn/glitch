@@ -155,8 +155,8 @@
   },
   "settings": {
     "title": "Settings",
-    "interfaceSection": "Interface Settings",
-    "connectionSection": "Connection Settings",
+    "interfaceSection": "INTERFACE SETTINGS",
+    "connectionSection": "CONNECTION SETTINGS",
     "language": {
       "title": "Language",
       "en": "English",

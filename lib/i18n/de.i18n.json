@@ -155,8 +155,8 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "interfaceSection": "Oberflächeneinstellungen",
-    "connectionSection": "Verbindungseinstellungen",
+    "interfaceSection": "OBERFLÄCHENEINSTELLUNGEN",
+    "connectionSection": "VERBINDUNGSEINSTELLUNGEN",
     "language": {
       "title": "Sprache",
       "en": "English",

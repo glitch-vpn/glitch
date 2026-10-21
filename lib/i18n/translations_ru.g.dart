@@ -288,8 +288,8 @@ class _Translations$settings$ru extends Translations$settings$en {
 
 	// Translations
 	@override String get title => 'Настройки';
-	@override String get interfaceSection => 'Настройки интерфейса';
-	@override String get connectionSection => 'Настройки соединения';
+	@override String get interfaceSection => 'НАСТРОЙКИ ИНТЕРФЕЙСА';
+	@override String get connectionSection => 'НАСТРОЙКИ СОЕДИНЕНИЯ';
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
 	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
@@ -784,8 +784,8 @@ extension on TranslationsRu {
 			'balancer.loadBalance' => 'Балансировка',
 			'balancer.loadBalanceHash' => 'Балансировка (хеш)',
 			'settings.title' => 'Настройки',
-			'settings.interfaceSection' => 'Настройки интерфейса',
-			'settings.connectionSection' => 'Настройки соединения',
+			'settings.interfaceSection' => 'НАСТРОЙКИ ИНТЕРФЕЙСА',
+			'settings.connectionSection' => 'НАСТРОЙКИ СОЕДИНЕНИЯ',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

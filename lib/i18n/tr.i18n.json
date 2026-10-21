@@ -154,8 +154,8 @@
   },
   "settings": {
     "title": "Ayarlar",
-    "interfaceSection": "Arayüz Ayarları",
-    "connectionSection": "Bağlantı Ayarları",
+    "interfaceSection": "ARAYÜZ AYARLARI",
+    "connectionSection": "BAĞLANTI AYARLARI",
     "language": {
       "title": "Dil",
       "en": "English",

@@ -482,11 +482,11 @@ class Translations$settings$en {
 	/// en: 'Settings'
 	String get title => 'Settings';
 
-	/// en: 'Interface Settings'
-	String get interfaceSection => 'Interface Settings';
+	/// en: 'INTERFACE SETTINGS'
+	String get interfaceSection => 'INTERFACE SETTINGS';
 
-	/// en: 'Connection Settings'
-	String get connectionSection => 'Connection Settings';
+	/// en: 'CONNECTION SETTINGS'
+	String get connectionSection => 'CONNECTION SETTINGS';
 
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
@@ -1186,8 +1186,8 @@ extension on Translations {
 			'balancer.loadBalance' => 'Load balance',
 			'balancer.loadBalanceHash' => 'Load balance (hash)',
 			'settings.title' => 'Settings',
-			'settings.interfaceSection' => 'Interface Settings',
-			'settings.connectionSection' => 'Connection Settings',
+			'settings.interfaceSection' => 'INTERFACE SETTINGS',
+			'settings.connectionSection' => 'CONNECTION SETTINGS',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

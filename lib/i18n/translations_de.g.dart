@@ -288,8 +288,8 @@ class _Translations$settings$de extends Translations$settings$en {
 
 	// Translations
 	@override String get title => 'Einstellungen';
-	@override String get interfaceSection => 'Oberflächeneinstellungen';
-	@override String get connectionSection => 'Verbindungseinstellungen';
+	@override String get interfaceSection => 'OBERFLÄCHENEINSTELLUNGEN';
+	@override String get connectionSection => 'VERBINDUNGSEINSTELLUNGEN';
 	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
 	@override late final _Translations$settings$theme$de theme = _Translations$settings$theme$de._(_root);
 	@override late final _Translations$settings$scale$de scale = _Translations$settings$scale$de._(_root);
@@ -782,8 +782,8 @@ extension on TranslationsDe {
 			'balancer.loadBalance' => 'Lastverteilung',
 			'balancer.loadBalanceHash' => 'Lastverteilung (Hash)',
 			'settings.title' => 'Einstellungen',
-			'settings.interfaceSection' => 'Oberflächeneinstellungen',
-			'settings.connectionSection' => 'Verbindungseinstellungen',
+			'settings.interfaceSection' => 'OBERFLÄCHENEINSTELLUNGEN',
+			'settings.connectionSection' => 'VERBINDUNGSEINSTELLUNGEN',
 			'settings.language.title' => 'Sprache',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

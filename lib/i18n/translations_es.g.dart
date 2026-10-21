@@ -288,8 +288,8 @@ class _Translations$settings$es extends Translations$settings$en {
 
 	// Translations
 	@override String get title => 'Ajustes';
-	@override String get interfaceSection => 'Ajustes de interfaz';
-	@override String get connectionSection => 'Ajustes de conexión';
+	@override String get interfaceSection => 'AJUSTES DE INTERFAZ';
+	@override String get connectionSection => 'AJUSTES DE CONEXIÓN';
 	@override late final _Translations$settings$language$es language = _Translations$settings$language$es._(_root);
 	@override late final _Translations$settings$theme$es theme = _Translations$settings$theme$es._(_root);
 	@override late final _Translations$settings$scale$es scale = _Translations$settings$scale$es._(_root);
@@ -782,8 +782,8 @@ extension on TranslationsEs {
 			'balancer.loadBalance' => 'Balanceo de carga',
 			'balancer.loadBalanceHash' => 'Balanceo de carga (hash)',
 			'settings.title' => 'Ajustes',
-			'settings.interfaceSection' => 'Ajustes de interfaz',
-			'settings.connectionSection' => 'Ajustes de conexión',
+			'settings.interfaceSection' => 'AJUSTES DE INTERFAZ',
+			'settings.connectionSection' => 'AJUSTES DE CONEXIÓN',
 			'settings.language.title' => 'Idioma',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

@@ -155,8 +155,8 @@
   },
   "settings": {
     "title": "Ajustes",
-    "interfaceSection": "Ajustes de interfaz",
-    "connectionSection": "Ajustes de conexión",
+    "interfaceSection": "AJUSTES DE INTERFAZ",
+    "connectionSection": "AJUSTES DE CONEXIÓN",
     "language": {
       "title": "Idioma",
       "en": "English",

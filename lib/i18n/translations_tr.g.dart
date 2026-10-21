@@ -288,8 +288,8 @@ class _Translations$settings$tr extends Translations$settings$en {
 
 	// Translations
 	@override String get title => 'Ayarlar';
-	@override String get interfaceSection => 'Arayüz Ayarları';
-	@override String get connectionSection => 'Bağlantı Ayarları';
+	@override String get interfaceSection => 'ARAYÜZ AYARLARI';
+	@override String get connectionSection => 'BAĞLANTI AYARLARI';
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
 	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
@@ -781,8 +781,8 @@ extension on TranslationsTr {
 			'balancer.loadBalance' => 'Yük dengeleme',
 			'balancer.loadBalanceHash' => 'Yük dengeleme (hash)',
 			'settings.title' => 'Ayarlar',
-			'settings.interfaceSection' => 'Arayüz Ayarları',
-			'settings.connectionSection' => 'Bağlantı Ayarları',
+			'settings.interfaceSection' => 'ARAYÜZ AYARLARI',
+			'settings.connectionSection' => 'BAĞLANTI AYARLARI',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
