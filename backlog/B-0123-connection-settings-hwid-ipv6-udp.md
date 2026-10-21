@@ -20,3 +20,5 @@ K15 on the advanced desktop and the phone (NP2, NM2).
 ## Evidence
 
 2026-10-21, the golden pass after B-0018/B-0019: the HWID toggle is the old sheared-stripes knob, where F3 is a 48×24 striped track.
+
+2026-10-21, the review of B-0108: the `GlitchToggle` on-state draws a striped blob over a grey track (`glitch_settings_group_*`, `settings_advanced_dark.png`), not F3's track.
