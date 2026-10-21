@@ -3,9 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_sheet.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -18,8 +21,8 @@ Future<void> _pumpSheet(WidgetTester tester) => pumpScreen(
   ),
 );
 
-/// A golden shows the row's heights only as pixels nobody reads back: these
-/// hold that every control of the paste row is one height.
+/// A golden shows these only as pixels nobody reads back: the paste row's
+/// controls share one height, and the config field shows its whole placeholder.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -36,5 +39,25 @@ void main() {
     };
 
     expect(heights, {40.0});
+  });
+
+  testWidgets('the config field holds every line of its placeholder', (
+    tester,
+  ) async {
+    await _pumpSheet(tester);
+
+    final placeholder = AppLocale.en.translations.addConfig.placeholder;
+    final lines = placeholder.split('\n').length;
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.text(placeholder),
+    );
+
+    // Six above and below the lines, then F2's reserved message line: gap 4
+    // and one 16 line.
+    expect(
+      tester.getSize(find.byType(GlitchField)).height,
+      12 + lines * 20 + 4 + 16,
+    );
+    expect(paragraph.size.height, lines * 20);
   });
 }

@@ -39,7 +39,7 @@ class GlitchField extends StatefulWidget {
     this.enabled = true,
     this.compact = false,
     this.singleLine = false,
-    this.expands = false,
+    this.minLines,
     this.autofocus = false,
     this.keyboardType,
     this.textInputAction,
@@ -60,8 +60,8 @@ class GlitchField extends StatefulWidget {
          'a search has no warning and no error',
        ),
        assert(
-         !expands || (type == GlitchFieldType.config && !singleLine),
-         'only a multi-line config fills its parent',
+         minLines == null || (type == GlitchFieldType.config && !singleLine),
+         'only a multi-line config has a minimum of lines',
        );
 
   static const regularHeight = 32.0;
@@ -102,9 +102,9 @@ class GlitchField extends StatefulWidget {
   /// ellipsis, for a field in a row of one height.
   final bool singleLine;
 
-  /// A multi-line config that takes its parent's height instead of growing a
-  /// line at a time.
-  final bool expands;
+  /// The lines a multi-line config holds when empty, so a placeholder of that
+  /// many lines shows whole. The field still grows a line at a time past it.
+  final int? minLines;
   final bool autofocus;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -314,9 +314,7 @@ class _GlitchFieldState extends State<GlitchField> {
     };
 
     final box = ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: widget.expands ? 0 : height * scale,
-      ),
+      constraints: BoxConstraints(minHeight: height * scale),
       child: Padding(
         padding: padding,
         child:
@@ -495,10 +493,8 @@ class _Editor extends StatelessWidget {
       cursorColor: colors.accentBlue,
       cursorWidth: tokens.metrics.scale,
       cursorHeight: GlitchField.caretHeight * tokens.metrics.scale,
-      minLines: multiline && !field.expands ? 1 : null,
+      minLines: multiline ? field.minLines ?? 1 : null,
       maxLines: multiline ? null : 1,
-      expands: field.expands,
-      textAlignVertical: field.expands ? TextAlignVertical.top : null,
       keyboardType: field.keyboardType,
       textInputAction: field.textInputAction,
       // What is typed into a paste field is a UUID or a private key, which the

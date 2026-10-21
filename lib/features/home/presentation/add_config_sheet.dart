@@ -15,9 +15,6 @@ import '../../../i18n/translations.g.dart';
 class AddConfigSheet extends StatefulWidget {
   const AddConfigSheet({required this.onSubmit, this.onScanQr, super.key});
 
-  /// The sheet's body scrolls, so the editor needs a height of its own.
-  /// Fitted, not measured: room for a subscription link and a few config lines.
-  static const editorHeight = 160.0;
   static const docsUrl = 'https://glitch-vpn.github.io/docs';
 
   final Future<void> Function(String blob) onSubmit;
@@ -96,10 +93,7 @@ class _AddConfigSheetState extends State<AddConfigSheet> {
           ],
         ),
         SizedBox(height: tokens.metrics.spacingMd),
-        SizedBox(
-          height: AddConfigSheet.editorHeight * tokens.metrics.scale,
-          child: _Editor(controller: _controller),
-        ),
+        _Editor(controller: _controller),
         SizedBox(height: tokens.metrics.spacingSm),
         GlitchButton.secondary(
           label: context.t.addConfig.submit,
@@ -162,12 +156,13 @@ class _Editor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = context.t.addConfig.placeholder;
+
     return GlitchField(
       type: GlitchFieldType.config,
       controller: controller,
-      expands: true,
-      messageLine: false,
-      placeholder: context.t.addConfig.placeholder,
+      minLines: placeholder.split('\n').length,
+      placeholder: placeholder,
     );
   }
 }
