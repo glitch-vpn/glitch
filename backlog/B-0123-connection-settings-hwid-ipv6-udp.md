@@ -16,3 +16,7 @@ The three rows sit in the old list.
 ## What should happen
 
 K15 on the advanced desktop and the phone (NP2, NM2).
+
+## Evidence
+
+2026-10-21, the golden pass after B-0018/B-0019: the HWID toggle is the old sheared-stripes knob, where F3 is a 48×24 striped track.

@@ -37,6 +37,8 @@ Known so far, frame text first:
   `settings.routing.overrideGroup.description` and `.exception`, `settings.routing.textView.*`.
 - DNS: the Standard mode's Automatic / Provider / Custom choice and its presets (K19).
 
+2026-10-21, the golden pass after B-0018/B-0019: `subscription_card_payment_*.png` reads «Payment required — contact the provider»; the pages ban a separator glyph.
+
 ## Notes
 
 The list is what the copy rounds touched, not a full comparison. The task starts with the copywriter

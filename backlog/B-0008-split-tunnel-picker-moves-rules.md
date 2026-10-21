@@ -43,3 +43,7 @@ The exe browse is not on the pages; it waits for the person's word.
 | Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
 |---|---|---|---|---|---|---|
 | fullstack | opus | medium | 109k | 33 | 6.4 | 0 |
+
+## Evidence
+
+2026-10-21, the golden pass after B-0018/B-0019: `app_picker_few_mobile_dark.png`, `app_picker_rows_mobile_*.png`: a stray 1px vertical line runs down the left edge below the last row, and each row's bottom border curls up at its right end. K18 draws a 56 row with a 32 disc, a `code-s` subtitle and a checkbox; the app's row has a 24 icon, a `bodyS` subtitle and no checkbox.

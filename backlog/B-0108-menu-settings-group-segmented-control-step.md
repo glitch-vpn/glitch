@@ -17,3 +17,7 @@ None of them exists as the pages draw it.
 
 F18 menu, F19 settings group, K14's segmented control and the Add rule wizard's step bars in
 `lib/core/ui/`, with goldens.
+
+## Evidence
+
+2026-10-21, the golden pass after B-0018/B-0019: `provider_card_menu_open.png`, `balancer_menu_open.png`: the menu's ring is blue-tinted rather than `border`, items are divided, and the chosen item in the balancer menu is a green fill with no trailing check (F18).

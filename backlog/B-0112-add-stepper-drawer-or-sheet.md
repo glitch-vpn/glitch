@@ -18,3 +18,7 @@ Size: L
 K7's steps 1-4 in an F12 drawer on the desktop and an F6 sheet on the phone: empty, config,
 subscription, the http warning, fetching, «Subscription Added» and its grid; K6's formats (AS1-AS6,
 AP1-AP6, AM1-AM6). The dialog goes.
+
+## Evidence
+
+2026-10-21, the golden pass after B-0018/B-0019: `screen_*-add-config_*.png`: the scrim blurs what is behind it, where the pages allow no blur; the desktop close × sits in a 48 tab hanging outside the panel's top-right corner.

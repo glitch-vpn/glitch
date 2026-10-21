@@ -17,3 +17,7 @@ The app's fields predate F2.
 
 F2 in `lib/core/ui/`: five types, seven states, the compact search, and a config shown on one line (the
 paste field's flags), with goldens.
+
+## Evidence
+
+2026-10-21, the golden pass after B-0018/B-0019: `provider_card_renaming.png`: the rename field is a plain box with no `strong-muted` ring and no × and ✓ (F2 rename).

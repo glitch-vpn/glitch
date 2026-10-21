@@ -17,3 +17,7 @@ Settings is one scrolling list: Interface, then Connection.
 
 K13's tabs General, Connection, Routing, DNS and About, with the page columns of each shell; F19 blocks
 on the phone's settings home (NS1, NP1, NM1, NM2).
+
+## Evidence
+
+2026-10-21, the golden pass after B-0018/B-0019: the Routing and DNS rows' chevrons point left; the pages say no chevron points left.

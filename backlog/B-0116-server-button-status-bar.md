@@ -17,3 +17,7 @@ Home has no F5 server button and no K4 status bar.
 
 F5's select-server button, and K4's status bar on the simple shell and the phone, drawing B-0007's K5
 and K4 forms.
+
+## Evidence
+
+2026-10-21, the golden pass after B-0018/B-0019: the status bar's chevron points left; the pages say no chevron points left.

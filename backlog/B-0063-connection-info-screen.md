@@ -33,3 +33,7 @@ The uncommitted Figma-era `ConnectionInfoScreen` is on `wip/old-figma-ui` for re
 This card is now the destination and K22 only. The rest of flow I is its own cards under B-0073: the
 copy B-0135, the logs B-0136, the Routing Inspector B-0137, the record details B-0138, the phone's
 Info screen B-0139, and the redaction of Share and Copy JSON B-0140.
+
+## Evidence
+
+2026-10-21, the golden pass after B-0018/B-0019: `screen_mobile-connected_*.png`: the connection table has zebra rows, «IPv4:» alone carries a colon, and «Connected» is in `fg` where the pages draw `accent-green`.
