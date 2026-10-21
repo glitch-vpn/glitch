@@ -492,6 +492,7 @@ void main() {
       tester,
       const HomeScreen(),
       overrides: [
+        appDatabaseProvider.overrideWithValue(inMemoryStore()),
         vpnServiceProvider.overrideWithValue(FakeVpnService()),
         configGroupsProvider.overrideWith(
           (ref) => Stream.error(const StoreKeyUnavailable()),

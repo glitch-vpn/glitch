@@ -25,6 +25,8 @@ AppDatabase inMemoryStore() {
 }
 
 /// What the home destination reads, with the group list handed over as a value.
+/// Without a [db] the test gets a store of its own, in memory, so the app's
+/// encrypted database is never opened.
 ///
 /// [groups] stays a plain stream even where [db] is a real store the test
 /// writes through: drift's own query streams outlive the widget tree and trip
@@ -36,8 +38,7 @@ List<Override> homeOverrides({
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   ActiveConnection? active,
 }) => [
-  if (db case final AppDatabase store)
-    appDatabaseProvider.overrideWithValue(store),
+  appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
   vpnServiceProvider.overrideWithValue(vpn),
   if (active case final ActiveConnection connection)
     activeConnectionProvider.overrideWithValue(connection),
