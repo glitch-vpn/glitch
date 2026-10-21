@@ -40,3 +40,7 @@ CLAUDE.md's order; a migration test from v9; tests for each of B-0202, B-0208 an
 reviewer's three reorder paths from B-0209 each name the right row); `flutter analyze` clean; `flutter
 test test/data test/conformance test/features/home` green.
 Base: oss at the commit that added this section.
+
+## Done
+
+Schema v10 (02d5428): the subscription keeps the last autorouting address, a provider its own fingerprint, and the settings the ids a connect handed the core; the connect passes the provider's fingerprint where the engine lists it (871199a). Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.

@@ -38,3 +38,7 @@ The record keeps the third path's row from deletion, and the connect's ids put e
 right. It does not name that row: the endpoint check still reads the core's spelling against the saved
 host, so a host the core spells differently shows under the core's own name until B-0210 reads hosts as
 the core spells them. `active_connection_test.dart` holds the path to that behaviour.
+
+## Done
+
+1e1dc8d: the live server resolves the core's index to a recorded id; a record with no tunnel behind it after the replay is dropped. A host the core spells differently still shows under the core's name until B-0210. Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.

@@ -26,3 +26,7 @@ row, which is what a 304 refresh would read it from; the page's «Nothing stored
 
 A subscription with `ETag` and a `routing: glitchvpn://autorouting/add/<url>` header; change the JSON at
 `<url>` only; refresh: the subscription answers 304 and the address is not requested.
+
+## Done
+
+ca2f92d: a 304 refresh reads the kept autorouting address, within the switched-off and validator rules. Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.

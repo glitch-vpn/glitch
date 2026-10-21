@@ -10,9 +10,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0106](backlog/B-0106-fields-five-types-seven-states-compact.md) `app-ui` Fields in five types and seven states, with a compact search
 - [B-0107](backlog/B-0107-sheet-drawer-dialog-their-motion.md) `app-ui` The sheet, the drawer and the dialog, with their motion
 - [B-0108](backlog/B-0108-menu-settings-group-segmented-control-step.md) `app-ui` The menu, the settings group, the segmented control and the step indicator
-- [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint
-- [B-0209](backlog/B-0209-connect-pool-kept-by-server-ids.md) `data` `vpn` The live server is looked up in a pool rebuilt from today's rows, not the one the connect passed
-- [B-0208](backlog/B-0208-autorouting-not-fetched-on-304.md) `data` A subscription that answers 304 leaves its autorouting address unread
 
 ## Next
 
@@ -208,6 +205,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0209](backlog/B-0209-connect-pool-kept-by-server-ids.md) `data` `vpn` The live server is looked up in a pool rebuilt from today's rows, not the one the connect passed — 02d5428 to 871199a
+- [B-0208](backlog/B-0208-autorouting-not-fetched-on-304.md) `data` A subscription that answers 304 leaves its autorouting address unread — 02d5428 to 871199a
+- [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint — 02d5428 to 871199a
 - [B-0097](backlog/B-0097-exit-address-echo-bypasses-routing-rules.md) `vpn` The exit-address echo bypasses the routing rules — core 8cf2e97
 - [B-0013](backlog/B-0013-plugin-single-tier-comma-join.md) `vpn` The plugin comma-joins a single routing tier, so a regexp may not hold a comma — plugin 7310b8f
 - [B-0089](backlog/B-0089-cores-versions-never-throw-include-mihomos.md) `vpn` The core's versions never throw, and include mihomo's — plugin 7310b8f
