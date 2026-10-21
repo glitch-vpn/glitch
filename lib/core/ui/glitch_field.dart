@@ -5,9 +5,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
+import 'keyboard_focus.dart';
 
 /// F2's five field types. `appInput`, `search` and `rename` are set in body;
 /// `code` and `config` in code, placeholder included.
@@ -69,15 +71,11 @@ class GlitchField extends StatefulWidget {
   static const actionZone = 24.0;
   static const actionIconSize = 12.0;
   static const caretHeight = 16.0;
-  static const disabledOpacity = 0.4;
 
   /// A config, app-input and code field are 32 with one 20 line in them, which
   /// leaves 6 above and below: between `spacing-2xs` and `spacing-xs`, with no
   /// token of its own.
   static const textVerticalPadding = 6.0;
-
-  static const focusRingOffset = 2.0;
-  static const focusRingWidth = 2.0;
 
   final GlitchFieldType type;
   final TextEditingController controller;
@@ -333,8 +331,7 @@ class _GlitchFieldState extends State<GlitchField> {
       ),
     );
 
-    final ringReach =
-        (GlitchField.focusRingOffset + GlitchField.focusRingWidth) * scale;
+    final ringReach = GlitchFocusRing.reach(scale);
 
     // Hover is read off a MouseRegion rather than an InkWell: the field has
     // no tap target of its own, the TextField owns the pointer, and hover moves
@@ -346,7 +343,7 @@ class _GlitchFieldState extends State<GlitchField> {
         cursor:
             widget.enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
         child: Opacity(
-          opacity: widget.enabled ? 1 : GlitchField.disabledOpacity,
+          opacity: widget.enabled ? 1 : GlitchMetrics.disabledOpacity,
           child: Stack(
             fit: StackFit.passthrough,
             clipBehavior: Clip.none,
@@ -374,17 +371,7 @@ class _GlitchFieldState extends State<GlitchField> {
                     duration: GlitchSurface.stateDuration,
                     curve: Curves.easeOut,
                     opacity: _focused && widget.enabled ? 1 : 0,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(
-                          radius.topLeft.x + ringReach,
-                        ),
-                        border: Border.all(
-                          color: colors.accentBlue,
-                          width: GlitchField.focusRingWidth * scale,
-                        ),
-                      ),
-                    ),
+                    child: GlitchFocusRing(radius: radius.topLeft.x),
                   ),
                 ),
               ),

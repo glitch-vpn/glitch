@@ -166,7 +166,6 @@ void main() {
                 GlitchMenuItem(
                   label: 'Delete',
                   danger: true,
-                  dividerAbove: true,
                   onSelected: () {},
                 ),
               ],
@@ -203,7 +202,6 @@ void main() {
               icon: const AppIcons().delete,
               label: 'Delete',
               danger: true,
-              dividerAbove: true,
               onSelected: () {},
             ),
           ],
@@ -240,7 +238,7 @@ void main() {
     );
   });
 
-  testWidgets('balancer strategy menu marks its choice with a fill', (
+  testWidgets('balancer strategy menu marks its choice with a check', (
     tester,
   ) async {
     await pumpScreen(
@@ -254,7 +252,7 @@ void main() {
               GlitchMenuItem(label: 'Default', onSelected: () {}),
               GlitchMenuItem(
                 label: 'Leastping',
-                selected: true,
+                checked: true,
                 onSelected: () {},
               ),
               GlitchMenuItem(label: 'Random', onSelected: () {}),

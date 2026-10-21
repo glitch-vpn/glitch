@@ -7,11 +7,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_motion.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button_loader.dart';
 import 'glitch_button_look.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
+import 'keyboard_focus.dart';
 
 export 'glitch_button_look.dart'
     show GlitchButtonSize, GlitchButtonState, GlitchButtonType;
@@ -164,10 +166,6 @@ class GlitchButton extends StatefulWidget {
   static const externalIconSize = 12.0;
 
   static const ringWidth = 1.0;
-  static const focusRingWidth = 2.0;
-  static const focusRingOffset = 2.0;
-
-  static const disabledOpacity = 0.4;
 
   static const copiedDuration = Duration(seconds: 1);
 
@@ -197,33 +195,14 @@ class GlitchButton extends StatefulWidget {
 class _GlitchButtonState extends State<GlitchButton> {
   bool _hovered = false;
   bool _pressed = false;
-  bool _focused = false;
   bool _copied = false;
   Timer? _copiedTimer;
 
   @override
-  void initState() {
-    super.initState();
-    FocusManager.instance.addHighlightModeListener(_onHighlightMode);
-  }
-
-  @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_onHighlightMode);
     _copiedTimer?.cancel();
     super.dispose();
   }
-
-  void _onHighlightMode(FocusHighlightMode _) => setState(() {});
-
-  bool get _focusVisible =>
-      _focused &&
-      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-
-  bool get _showsFocusRing =>
-      widget.forcedState == null
-          ? _focusVisible
-          : widget.forcedState == GlitchButtonState.focus;
 
   bool get _blocked => widget.onPressed == null || widget.loading;
 
@@ -259,8 +238,6 @@ class _GlitchButtonState extends State<GlitchButton> {
     final state = _state;
     final isLink = widget.type == GlitchButtonType.link;
     final radius = isLink ? 0.0 : tokens.metrics.roundControl;
-    final reach =
-        (GlitchButton.focusRingOffset + GlitchButton.focusRingWidth) * scale;
 
     final target = Material(
       type: MaterialType.transparency,
@@ -280,7 +257,6 @@ class _GlitchButtonState extends State<GlitchButton> {
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         onHighlightChanged: (value) => setState(() => _pressed = value),
         onHover: (value) => setState(() => _hovered = value),
-        onFocusChange: (value) => setState(() => _focused = value),
         child:
             isLink
                 ? _LinkBody(
@@ -300,31 +276,17 @@ class _GlitchButtonState extends State<GlitchButton> {
       ),
     );
 
-    final ringed = Stack(
-      clipBehavior: Clip.none,
-      children: [
-        target,
-        if (_showsFocusRing)
-          Positioned(
-            left: -reach,
-            top: -reach,
-            right: -reach,
-            bottom: -reach,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(
-                    radius == 0 ? 0 : radius + reach,
-                  ),
-                  border: Border.all(
-                    color: tokens.colors.accentBlue,
-                    width: GlitchButton.focusRingWidth * scale,
-                  ),
-                ),
-              ),
-            ),
+    final ringed = GlitchKeyboardFocus(
+      builder:
+          (context, focused) => GlitchFocusRing.around(
+            child: target,
+            visible:
+                widget.forcedState == null
+                    ? focused
+                    : widget.forcedState == GlitchButtonState.focus,
+            radius: radius,
+            scale: scale,
           ),
-      ],
     );
 
     return Semantics(
@@ -332,7 +294,7 @@ class _GlitchButtonState extends State<GlitchButton> {
       enabled: widget.onPressed != null,
       child:
           state == GlitchButtonState.disabled
-              ? Opacity(opacity: GlitchButton.disabledOpacity, child: ringed)
+              ? Opacity(opacity: GlitchMetrics.disabledOpacity, child: ringed)
               : ringed,
     );
   }

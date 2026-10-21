@@ -12,6 +12,9 @@ class GlitchMetrics {
 
   final double scale;
 
+  /// How far a disabled control drops, where it is dimmed as a whole.
+  static const disabledOpacity = 0.4;
+
   double get spacing2xs => 4 * scale;
   double get spacingXs => 8 * scale;
   double get spacingSm => 12 * scale;

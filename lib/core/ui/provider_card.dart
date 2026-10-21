@@ -83,7 +83,6 @@ class ProviderCard extends StatelessWidget {
   static const togglerIconSize = 16.0;
   static const providerIconBox = 26.0;
   static const providerIconSize = 18.0;
-  static const optionsBox = 32.0;
   static const actionButtonSize = 40.0;
   static const actionIconSize = 18.0;
   static const listHeaderHeight = 24.0;
@@ -330,7 +329,7 @@ class _Header extends StatelessWidget {
             ? null
             : GlitchOptionsMenu(
               items: menuItems,
-              size: ProviderCard.optionsBox,
+              size: GlitchOptionsMenu.triggerSize,
             );
 
     // A pointer reaches every ink target on its way down, so a menu inside the

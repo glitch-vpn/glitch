@@ -3,34 +3,255 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/glitch_tokens.dart';
+import 'glitch_surface.dart';
 import 'glyph_slot.dart';
+import 'keyboard_focus.dart';
 
+/// One entry of an F18 menu.
 class GlitchMenuItem {
   const GlitchMenuItem({
     required this.label,
     required this.onSelected,
     this.icon,
     this.danger = false,
-    this.dividerAbove = false,
-    this.selected = false,
+    this.checked = false,
   });
 
   final String label;
   final VoidCallback onSelected;
   final IconData? icon;
 
-  /// Destructive entries carry `danger` on both the icon and the label, and the
-  /// design separates them with a rule rather than grouping them.
+  /// A destructive entry is always the last one, and it opens a dialog rather
+  /// than acting.
   final bool danger;
-  final bool dividerAbove;
-  final bool selected;
+
+  /// The current choice of a menu that picks one of several: a trailing check.
+  final bool checked;
 }
 
-/// The `more_vert` trigger and its popover, shared by the server row, the
-/// balancer row and the group header — the design draws one menu at three
-/// trigger sizes, not three menus.
+/// F18's panel on its own, hugging its items between [minWidth] and
+/// [maxWidth]. The ⋮ menu places it under its anchor; a field's suggestions and
+/// a chip's menu place it under themselves.
+///
+/// The panel draws its rows' keyboard ring itself: a row's neighbours paint
+/// after it, so a ring drawn by the row would lose the edge they cover.
+class GlitchMenuPanel extends StatefulWidget {
+  const GlitchMenuPanel({required this.children, super.key});
+
+  static const minWidth = 160.0;
+  static const maxWidth = 280.0;
+
+  final List<Widget> children;
+
+  @override
+  State<GlitchMenuPanel> createState() => _GlitchMenuPanelState();
+}
+
+class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
+  final _focusedRow = LayerLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final scale = tokens.metrics.scale;
+    final radius = BorderRadius.circular(tokens.metrics.roundCard);
+    final padding = tokens.metrics.spacing2xs;
+    final reach = GlitchFocusRing.reach(scale);
+
+    return Material(
+      color: colors.surface2,
+      borderRadius: radius,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(color: colors.border, width: scale),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: GlitchMenuPanel.minWidth * scale,
+            maxWidth: GlitchMenuPanel.maxWidth * scale,
+          ),
+          child: IntrinsicWidth(
+            child: _FocusedRow(
+              link: _focusedRow,
+              child: Stack(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(padding),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: widget.children,
+                      ),
+                    ),
+                  ),
+                  // Outside the scroll view's clip, over every row.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final ringWidth =
+                              constraints.maxWidth - 2 * padding + 2 * reach;
+                          final ringHeight =
+                              GlitchMenuRow.height * scale + 2 * reach;
+                          return CompositedTransformFollower(
+                            link: _focusedRow,
+                            showWhenUnlinked: false,
+                            offset: Offset(-reach, -reach),
+                            child: OverflowBox(
+                              alignment: Alignment.topLeft,
+                              minWidth: ringWidth,
+                              maxWidth: ringWidth,
+                              minHeight: ringHeight,
+                              maxHeight: ringHeight,
+                              child: GlitchFocusRing(
+                                radius: tokens.metrics.roundControl,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Hands the panel's ring layer to the row that holds the keyboard's focus.
+class _FocusedRow extends InheritedWidget {
+  const _FocusedRow({required this.link, required super.child});
+
+  final LayerLink link;
+
+  @override
+  bool updateShouldNotify(_FocusedRow oldWidget) => link != oldWidget.link;
+}
+
+/// F18's item: an icon, the label and, for the current choice, a trailing
+/// check.
+class GlitchMenuRow extends StatefulWidget {
+  const GlitchMenuRow({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.reserveIconSlot = false,
+    this.danger = false,
+    this.checked = false,
+    this.autofocus = false,
+    super.key,
+  });
+
+  static const height = 48.0;
+  static const iconSize = 16.0;
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+
+  /// Held by the menu for every row when any of them carries a glyph, so the
+  /// labels line up.
+  final bool reserveIconSlot;
+  final bool danger;
+  final bool checked;
+  final bool autofocus;
+
+  @override
+  State<GlitchMenuRow> createState() => _GlitchMenuRowState();
+}
+
+class _GlitchMenuRowState extends State<GlitchMenuRow> {
+  /// Where the row's ring target stands while it holds no focus; the panel's
+  /// link has room for one target at a time.
+  final _idleLink = LayerLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final scale = tokens.metrics.scale;
+    final tone = widget.danger ? colors.danger : colors.fg;
+    final glyph = widget.icon;
+    final gap = tokens.metrics.spacingSm;
+    final panelLink =
+        context.dependOnInheritedWidgetOfExactType<_FocusedRow>()?.link;
+    assert(panelLink != null, 'a menu row belongs in a GlitchMenuPanel');
+
+    return GlitchKeyboardFocus(
+      builder:
+          (context, focused) => CompositedTransformTarget(
+            link: focused ? panelLink! : _idleLink,
+            child: GlitchSurface(
+              calm: colors.surface2,
+              onTap: widget.onTap,
+              autofocus: widget.autofocus,
+              decoration:
+                  (fill, _) => BoxDecoration(
+                    color: fill,
+                    borderRadius: BorderRadius.circular(
+                      tokens.metrics.roundControl,
+                    ),
+                  ),
+              child: SizedBox(
+                height: GlitchMenuRow.height * scale,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: gap),
+                  child: Row(
+                    children: [
+                      if (glyph != null || widget.reserveIconSlot) ...[
+                        if (glyph != null)
+                          GlyphSlot(
+                            icon: glyph,
+                            size: GlitchMenuRow.iconSize,
+                            color: tone,
+                          )
+                        else
+                          SizedBox.square(
+                            dimension: GlitchMenuRow.iconSize * scale,
+                          ),
+                        SizedBox(width: gap),
+                      ],
+                      Expanded(
+                        child: Text(
+                          widget.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: tokens.typography.label.copyWith(color: tone),
+                        ),
+                      ),
+                      if (widget.checked) ...[
+                        SizedBox(width: gap),
+                        GlyphSlot(
+                          icon: tokens.icons.check,
+                          size: GlitchMenuRow.iconSize,
+                          color: colors.accentGreen,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+  }
+}
+
+/// F18, the ⋮ menu: the `more_vert` anchor and its panel, shared by the server
+/// row, the balancer row and the group header.
 class GlitchOptionsMenu extends StatefulWidget {
   const GlitchOptionsMenu({
     required this.items,
@@ -39,15 +260,14 @@ class GlitchOptionsMenu extends StatefulWidget {
     super.key,
   });
 
-  static const triggerSize = 40.0;
-  static const triggerIconSize = 18.0;
-  static const menuWidth = 106.0;
-  static const itemHeight = 34.0;
-  static const itemIconSize = 14.0;
-  static const itemGap = 12.0;
-  static const itemHorizontalPadding = 16.0;
-  static const itemVerticalPadding = 8.0;
+  static const triggerSize = 32.0;
+  static const triggerIconSize = 16.0;
   static const screenMargin = 8.0;
+  static const appearDuration = Duration(milliseconds: 150);
+  static const hideDuration = Duration(milliseconds: 100);
+
+  /// The panel opens at this fraction of its size and grows to full.
+  static const appearScale = 0.96;
 
   final List<GlitchMenuItem> items;
   final double size;
@@ -57,13 +277,67 @@ class GlitchOptionsMenu extends StatefulWidget {
   State<GlitchOptionsMenu> createState() => _GlitchOptionsMenuState();
 }
 
-class _GlitchOptionsMenuState extends State<GlitchOptionsMenu> {
-  final _controller = OverlayPortalController();
-  Rect _anchor = Rect.zero;
+class _GlitchOptionsMenuState extends State<GlitchOptionsMenu>
+    with SingleTickerProviderStateMixin {
+  final _portal = OverlayPortalController();
+  late final AnimationController _controller;
+  late final CurvedAnimation _reveal;
 
-  void _close() {
-    _controller.hide();
+  /// A mouse click leaves the focus highlight in keyboard mode on a desktop, so
+  /// the way the anchor was activated is read from the keys held when it was.
+  static final _activationKeys = <LogicalKeyboardKey>[
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+  ];
+
+  Rect _anchor = Rect.zero;
+  bool _opensByKeyboard = false;
+  bool _closing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: GlitchOptionsMenu.appearDuration,
+      reverseDuration: GlitchOptionsMenu.hideDuration,
+    );
+    _reveal = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOut,
+      reverseCurve: Curves.easeIn,
+    );
+  }
+
+  @override
+  void dispose() {
+    _reveal.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _close() async {
+    if (!_portal.isShowing || _closing) return;
+    _closing = true;
+    // A muted ticker never advances, so there is nothing to wait for.
+    if (TickerMode.valuesOf(context).enabled) {
+      await _controller.reverse();
+    } else {
+      _controller.value = 0;
+    }
+    _closing = false;
+    if (!mounted) return;
+    _portal.hide();
     setState(() {});
+  }
+
+  /// A chosen item runs once: the hide takes 100 ms, in which a second tap
+  /// would reach the same item again.
+  void _choose(GlitchMenuItem item) {
+    if (_closing || !_portal.isShowing) return;
+    _close();
+    item.onSelected();
   }
 
   void _open() {
@@ -74,7 +348,15 @@ class _GlitchOptionsMenuState extends State<GlitchOptionsMenu> {
 
     _anchor =
         trigger.localToGlobal(Offset.zero, ancestor: overlay) & trigger.size;
-    _controller.show();
+    _opensByKeyboard = _activationKeys.any(
+      HardwareKeyboard.instance.isLogicalKeyPressed,
+    );
+    _portal.show();
+    if (TickerMode.valuesOf(context).enabled) {
+      _controller.forward(from: 0);
+    } else {
+      _controller.value = 1;
+    }
     setState(() {});
   }
 
@@ -82,63 +364,100 @@ class _GlitchOptionsMenuState extends State<GlitchOptionsMenu> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final open = _controller.isShowing;
+    final open = _portal.isShowing;
 
     return OverlayPortal(
-      controller: _controller,
+      controller: _portal,
       overlayChildBuilder:
-          (overlayContext) => Stack(
-            children: [
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _close,
-                ),
+          (overlayContext) => CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): _close,
+            },
+            child: FocusScope(
+              autofocus: true,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _close,
+                    ),
+                  ),
+                  CustomSingleChildLayout(
+                    delegate: _MenuLayout(
+                      anchor: _anchor,
+                      margin: GlitchOptionsMenu.screenMargin * scale,
+                      gap: tokens.metrics.spacing2xs,
+                    ),
+                    child: _Reveal(
+                      animation: _reveal,
+                      anchor: _anchor,
+                      child: _Menu(
+                        items: widget.items,
+                        onChosen: _choose,
+                        focusFirst: _opensByKeyboard,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              CustomSingleChildLayout(
-                delegate: _MenuLayout(
-                  anchor: _anchor,
-                  margin: GlitchOptionsMenu.screenMargin * scale,
-                ),
-                child: _Menu(items: widget.items, onSelected: _close),
-              ),
-            ],
-          ),
-      child: SizedBox(
-        width: widget.size * scale,
-        height: widget.size * scale,
-        child: Material(
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: open ? _close : _open,
-            child: Icon(
-              tokens.icons.more,
-              size: tokens.metrics.icon(widget.iconSize),
-              color: open ? tokens.colors.border : tokens.colors.fg,
             ),
           ),
-        ),
+      child: GlitchKeyboardFocus(
+        builder:
+            (context, focused) => GlitchFocusRing.around(
+              visible: focused,
+              radius: widget.size * scale / 2,
+              scale: scale,
+              child: SizedBox(
+                width: widget.size * scale,
+                height: widget.size * scale,
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: open ? _close : _open,
+                    // The ring is the focus feedback, not Material's overlay.
+                    overlayColor: const WidgetStatePropertyAll(
+                      Colors.transparent,
+                    ),
+                    splashFactory: NoSplash.splashFactory,
+                    child: Center(
+                      child: GlyphSlot(
+                        icon: tokens.icons.more,
+                        size: widget.iconSize,
+                        color: open ? tokens.colors.mutedFg : tokens.colors.fg,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
       ),
     );
   }
 }
 
-/// The design hangs the menu below the trigger with their right edges flush.
-/// Both axes flip to the opposite edge when that side has no room, and clamping
-/// into the window is only the fallback for a menu larger than the space left on
-/// either side.
+/// The panel opens 4 under its anchor with their left edges flush. With no room
+/// below it opens upward, 4 above; where it would cross the container's right
+/// edge, its right edge lands on the anchor's. Clamping into the window is the
+/// fallback for a panel larger than the space on either side.
 class _MenuLayout extends SingleChildLayoutDelegate {
-  const _MenuLayout({required this.anchor, required this.margin});
+  const _MenuLayout({
+    required this.anchor,
+    required this.margin,
+    required this.gap,
+  });
 
   final Rect anchor;
   final double margin;
+  final double gap;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final below = constraints.maxHeight - anchor.bottom - margin;
-    final above = anchor.top - margin;
+    final below = constraints.maxHeight - anchor.bottom - gap - margin;
+    final above = anchor.top - gap - margin;
 
     return BoxConstraints.loose(
       Size(constraints.maxWidth - margin * 2, below < above ? above : below),
@@ -150,20 +469,19 @@ class _MenuLayout extends SingleChildLayoutDelegate {
       Offset(_left(size, childSize), _top(size, childSize));
 
   double _top(Size size, Size childSize) {
-    if (anchor.bottom + childSize.height <= size.height - margin) {
-      return anchor.bottom;
-    }
-    final flipped = anchor.top - childSize.height;
-    if (flipped >= margin) return flipped;
-    return _clamp(flipped, size.height, childSize.height);
+    final below = anchor.bottom + gap;
+    if (below + childSize.height <= size.height - margin) return below;
+    final above = anchor.top - gap - childSize.height;
+    if (above >= margin) return above;
+    return _clamp(above, size.height, childSize.height);
   }
 
   double _left(Size size, Size childSize) {
-    final alignedRight = anchor.right - childSize.width;
-    if (alignedRight >= margin) return alignedRight;
     if (anchor.left + childSize.width <= size.width - margin) {
       return anchor.left;
     }
+    final alignedRight = anchor.right - childSize.width;
+    if (alignedRight >= margin) return alignedRight;
     return _clamp(alignedRight, size.width, childSize.width);
   }
 
@@ -175,115 +493,146 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_MenuLayout oldDelegate) =>
-      oldDelegate.anchor != anchor || oldDelegate.margin != margin;
+      oldDelegate.anchor != anchor ||
+      oldDelegate.margin != margin ||
+      oldDelegate.gap != gap;
 }
 
 class _Menu extends StatelessWidget {
-  const _Menu({required this.items, required this.onSelected});
+  const _Menu({
+    required this.items,
+    required this.onChosen,
+    required this.focusFirst,
+  });
 
   final List<GlitchMenuItem> items;
-  final VoidCallback onSelected;
+  final ValueChanged<GlitchMenuItem> onChosen;
+
+  /// A menu opened from the keyboard starts on its first item; one opened with
+  /// a pointer shows no ring until an arrow key asks for one.
+  final bool focusFirst;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
+    final reserveIconSlot = items.any((item) => item.icon != null);
 
-    return Material(
-      color: colors.surface2,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-        side: BorderSide(color: colors.accentBlue.withAlpha(100), width: scale),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: GlitchOptionsMenu.menuWidth * scale,
-        ),
-        child: IntrinsicWidth(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final item in items) ...[
-                  if (item.dividerAbove && item != items.first)
-                    Container(height: scale, color: colors.divider),
-                  _Item(
-                    item: item,
-                    onSelected: onSelected,
-                    showIconSlot: items.any((entry) => entry.icon != null),
-                  ),
-                ],
-              ],
-            ),
+    return GlitchMenuPanel(
+      children: [
+        for (final (index, item) in items.indexed)
+          GlitchMenuRow(
+            label: item.label,
+            icon: item.icon,
+            reserveIconSlot: reserveIconSlot,
+            danger: item.danger,
+            checked: item.checked,
+            autofocus: focusFirst && index == 0,
+            onTap: () => onChosen(item),
           ),
-        ),
-      ),
+      ],
     );
   }
 }
 
-class _Item extends StatelessWidget {
-  const _Item({
-    required this.item,
-    required this.onSelected,
-    required this.showIconSlot,
+/// Plays the panel's appear and hide: opacity throughout, and on the way in a
+/// scale from [GlitchOptionsMenu.appearScale] about the corner nearest the
+/// anchor. Where that corner is follows from where layout put the panel, which
+/// only paint knows.
+class _Reveal extends SingleChildRenderObjectWidget {
+  const _Reveal({
+    required this.animation,
+    required this.anchor,
+    required super.child,
   });
 
-  final GlitchMenuItem item;
-  final VoidCallback onSelected;
-
-  /// Reserved for the whole menu at once, so labels line up in a menu where
-  /// only some entries carry a glyph. The balancer's menu has none at all and
-  /// marks its choice with a fill instead.
-  final bool showIconSlot;
+  final Animation<double> animation;
+  final Rect anchor;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-    final color = item.danger ? colors.danger : colors.fg;
-    final slot = GlitchOptionsMenu.itemIconSize * scale;
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderReveal(animation: animation, anchor: anchor);
 
-    return Material(
-      color: item.selected ? colors.accentBgGreen : colors.surface2,
-      child: InkWell(
-        onTap: () {
-          onSelected();
-          item.onSelected();
-        },
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: GlitchOptionsMenu.itemHorizontalPadding * scale,
-            vertical: GlitchOptionsMenu.itemVerticalPadding * scale,
-          ),
-          child: SizedBox(
-            height: GlitchOptionsMenu.itemHeight * scale,
-            child: Row(
-              children: [
-                if (showIconSlot) ...[
-                  if (item.icon case final icon?)
-                    GlyphSlot(
-                      icon: icon,
-                      size: GlitchOptionsMenu.itemIconSize,
-                      color: color,
-                    )
-                  else
-                    SizedBox(width: slot, height: slot),
-                  SizedBox(width: GlitchOptionsMenu.itemGap * scale),
-                ],
-                Text(
-                  item.label,
-                  style: tokens.typography.label.copyWith(color: color),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  @override
+  void updateRenderObject(BuildContext context, _RenderReveal renderObject) {
+    renderObject
+      ..animation = animation
+      ..anchor = anchor;
+  }
+}
+
+class _RenderReveal extends RenderProxyBox {
+  _RenderReveal({required Animation<double> animation, required Rect anchor})
+    : _animation = animation,
+      _anchor = anchor;
+
+  Animation<double> _animation;
+  Rect _anchor;
+
+  set animation(Animation<double> value) {
+    if (value == _animation) return;
+    if (attached) _animation.removeListener(markNeedsPaint);
+    _animation = value;
+    if (attached) _animation.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
+  set anchor(Rect value) {
+    if (value == _anchor) return;
+    _anchor = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _animation.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _animation.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _animation.value < 1;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    final progress = _animation.value;
+    if (progress >= 1) {
+      layer = null;
+      context.paintChild(child, offset);
+      return;
+    }
+
+    final appearing = _animation.status != AnimationStatus.reverse;
+    final scale =
+        appearing
+            ? GlitchOptionsMenu.appearScale +
+                (1 - GlitchOptionsMenu.appearScale) * progress
+            : 1.0;
+    final placed = (parentData! as BoxParentData).offset;
+    final below = placed.dy >= _anchor.bottom - 0.5;
+    final flushLeft = (placed.dx - _anchor.left).abs() < 0.5;
+    final pivot = Offset(flushLeft ? 0 : size.width, below ? 0 : size.height);
+    final transform =
+        Matrix4.identity()
+          ..translateByDouble(pivot.dx, pivot.dy, 0, 1)
+          ..scaleByDouble(scale, scale, 1, 1)
+          ..translateByDouble(-pivot.dx, -pivot.dy, 0, 1);
+
+    layer = context.pushOpacity(offset, (255 * progress).round(), (
+      opacityContext,
+      opacityOffset,
+    ) {
+      opacityContext.pushTransform(
+        needsCompositing,
+        opacityOffset,
+        transform,
+        super.paint,
+      );
+    }, oldLayer: layer as OpacityLayer?);
   }
 }

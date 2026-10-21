@@ -7,11 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_effects.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_button_loader.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -224,7 +226,7 @@ void main() {
           matching: find.byType(Opacity),
         ),
       );
-      expect(opacity.opacity, GlitchButton.disabledOpacity);
+      expect(opacity.opacity, GlitchMetrics.disabledOpacity);
       expect(
         tester.widget<Text>(find.text(_label)).style!.color,
         colors.mutedFg,
@@ -415,7 +417,7 @@ void main() {
             widget is DecoratedBox &&
             widget.decoration is BoxDecoration &&
             (widget.decoration as BoxDecoration).border?.top.width ==
-                GlitchButton.focusRingWidth,
+                GlitchFocusRing.width,
       ),
     );
 

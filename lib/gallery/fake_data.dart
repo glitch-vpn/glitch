@@ -63,7 +63,6 @@ List<GlitchMenuItem> galleryServerMenu(BuildContext context) => [
     icon: context.tokens.icons.delete,
     label: context.t.home.delete,
     danger: true,
-    dividerAbove: true,
     onSelected: () {},
   ),
 ];
@@ -75,7 +74,7 @@ List<GlitchMenuItem> galleryBalancerMenu(BuildContext context) => [
   for (final strategy in <String?>[null, 'leastping', 'random', 'roundrobin'])
     GlitchMenuItem(
       label: balancerStrategyText(strategy, context.t),
-      selected: strategy == null,
+      checked: strategy == null,
       onSelected: () {},
     ),
 ];

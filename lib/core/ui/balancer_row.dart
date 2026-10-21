@@ -25,7 +25,6 @@ class BalancerRow extends StatelessWidget {
 
   static const height = 48.0;
   static const iconSize = 18.0;
-  static const menuSize = 32.0;
 
   final String label;
   final bool selected;
@@ -72,7 +71,10 @@ class BalancerRow extends StatelessWidget {
                 ),
               ),
               if (menuItems.isNotEmpty)
-                GlitchOptionsMenu(items: menuItems, size: BalancerRow.menuSize),
+                GlitchOptionsMenu(
+                  items: menuItems,
+                  size: GlitchOptionsMenu.triggerSize,
+                ),
             ],
           ),
         ),

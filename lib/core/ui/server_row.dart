@@ -53,7 +53,6 @@ class ServerRow extends StatelessWidget {
   static const renameHeight =
       nameRowHeightWithMenu + badgeRowGap + ProtocolBadge.height;
   static const menuSize = 24.0;
-  static const menuIconSize = 14.0;
 
   /// The design leaves 10 between the flag and the name, which falls between
   /// `spacing-xs` and `spacing-sm` and has no token of its own.
@@ -160,7 +159,6 @@ class ServerRow extends StatelessWidget {
                     GlitchOptionsMenu(
                       items: menuItems,
                       size: ServerRow.menuSize,
-                      iconSize: ServerRow.menuIconSize,
                     ),
                 ],
               ),

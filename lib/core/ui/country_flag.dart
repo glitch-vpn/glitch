@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 
 /// User-pasted configs usually carry no country, so the placeholder is a normal
@@ -18,7 +19,6 @@ class CountryFlag extends StatelessWidget {
   static const height = 14.0;
   static const aspectRatio = 21 / height;
   static const assetDirectory = 'assets/images/sq-flags';
-  static const dimmedOpacity = 0.4;
 
   final String? countryCode;
   final bool dimmed;
@@ -34,7 +34,7 @@ class CountryFlag extends StatelessWidget {
     final placeholder = ColoredBox(color: tokens.colors.surface3);
 
     return Opacity(
-      opacity: dimmed ? dimmedOpacity : 1,
+      opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
       child: SizedBox(
         height: box,
         width: box * aspectRatio,

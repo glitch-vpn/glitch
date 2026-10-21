@@ -26,6 +26,7 @@ class GlitchSurface extends StatefulWidget {
     required this.child,
     this.onTap,
     this.enabled = true,
+    this.autofocus = false,
     this.hovered,
     this.pressed,
     super.key,
@@ -47,6 +48,8 @@ class GlitchSurface extends StatefulWidget {
 
   /// A disabled control holds [calm]: it still draws, it just stops answering.
   final bool enabled;
+
+  final bool autofocus;
 
   /// Both are required where the design names the rungs, and where [calm] sits
   /// off the ladder — a selected row's accent, the bottom bar's accent blue —
@@ -176,6 +179,7 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                 clipBehavior: Clip.none,
                 child: InkWell(
                   onTap: widget.enabled ? widget.onTap : null,
+                  autofocus: widget.autofocus,
                   // The fills are the whole of the feedback, so Material's
                   // translucent overlay would only wash them out.
                   overlayColor: const WidgetStatePropertyAll(

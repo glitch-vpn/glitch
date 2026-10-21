@@ -153,9 +153,9 @@ Material(
 ```
 
 Where it lives: painted — `glitch_surface.dart` suppresses the overlay once, for every
-control on it; `glitch_button.dart` and `connect_button.dart` suppress their own. Rippled —
-the trigger in `glitch_options_menu.dart`, the round action buttons in `provider_card.dart`
-and the window controls of `glitch_top_bar.dart`.
+control on it; `glitch_button.dart`, `connect_button.dart` and the ⋮ anchor in
+`glitch_options_menu.dart` suppress their own. Rippled — the round action buttons in
+`provider_card.dart` and the window controls of `glitch_top_bar.dart`.
 
 ### 1.4 Hover and press come off `InkWell`, not off a `MouseRegion`/`GestureDetector` pair
 
@@ -486,19 +486,22 @@ class _LayoutToggle {
   static const radius = 4.0;
 }
 
-// Good — the menu owns every number its items are drawn from, and `_Item` reads
-// them from there.
-class GlitchOptionsMenu {
-  static const menuWidth = 106.0;
-  static const itemHeight = 34.0;
-  static const itemIconSize = 14.0;
+// Good — the panel owns the width its rows are drawn between, and the row owns its own
+// height and glyph size; the menu that opens them reads both from there.
+class GlitchMenuPanel {
+  static const minWidth = 160.0;
+  static const maxWidth = 280.0;
+}
+class GlitchMenuRow {
+  static const height = 48.0;
+  static const iconSize = 16.0;
 }
 ```
 
-Where it lives: `glitch_options_menu.dart` (`_Menu`, `_Item`, `_MenuLayout` all read from
-`GlitchOptionsMenu`), `connection_info_panel.dart` (`_Header`, `_Body`, `_Row` all read
-from `ConnectionInfoPanel`), `glitch_toast.dart` (`_Dismiss`, `_Action` read from
-`GlitchToast`).
+Where it lives: `glitch_options_menu.dart` (`GlitchMenuPanel` and `GlitchMenuRow` own their
+numbers, and `_MenuLayout` and the ring layer read them), `connection_info_panel.dart`
+(`_Header`, `_Body`, `_Row` all read from `ConnectionInfoPanel`), `glitch_toast.dart`
+(`_Dismiss`, `_Action` read from `GlitchToast`).
 
 ### 2.6 A design number no widget owns goes on the domain value it describes
 

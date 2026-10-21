@@ -91,6 +91,26 @@ Future<TestGesture> hoverOver(WidgetTester tester, Finder finder) async {
   return gesture;
 }
 
+/// Makes every focused control draw its keyboard ring, which a test pointer
+/// would otherwise suppress.
+void showKeyboardFocus() {
+  FocusManager.instance.highlightStrategy =
+      FocusHighlightStrategy.alwaysTraditional;
+  addTearDown(
+    () =>
+        FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+  );
+}
+
+/// The fill of the nearest painted surface around [finder], as a surface
+/// control drew it in the state it is in.
+Color? surfaceFillAround(WidgetTester tester, Finder finder) =>
+    _decorationAt(
+      tester,
+      find.ancestor(of: finder, matching: find.byType(AnimatedContainer)),
+    ).color;
+
 /// Advances a screen pumped with live tickers. Riverpod schedules a widget's
 /// rebuild on a ticker, so an async provider needs frames rather than a
 /// `pumpAndSettle` the mascot and the sheet would never let finish.

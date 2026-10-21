@@ -603,7 +603,6 @@ List<GlitchMenuItem> _serverMenu(
       icon: tokens.icons.delete,
       label: translations.home.delete,
       danger: true,
-      dividerAbove: true,
       onSelected: () => _deleteServer(context, ref, serverId),
     ),
   ];
@@ -678,7 +677,6 @@ List<GlitchMenuItem> _groupMenu(
         icon: tokens.icons.delete,
         label: translations.home.delete,
         danger: true,
-        dividerAbove: true,
         onSelected: () async {
           final report = repositoryFailureReporter(context);
           report(
@@ -715,7 +713,7 @@ List<GlitchMenuItem> _balancerMenu(
     for (final strategy in strategies)
       GlitchMenuItem(
         label: balancerStrategyText(strategy, translations),
-        selected: provider.balancerStrategy == strategy,
+        checked: provider.balancerStrategy == strategy,
         onSelected: () async {
           final report = repositoryFailureReporter(context);
           report(

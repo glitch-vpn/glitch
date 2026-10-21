@@ -2,9 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 
 import '../../support/pump_screen.dart';
@@ -12,86 +16,112 @@ import '../../support/pump_screen.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  final items = [
-    GlitchMenuItem(label: 'Rename', onSelected: () {}),
-    GlitchMenuItem(label: 'Delete', onSelected: () {}),
+  final colors = GlitchColors.of(ThemeVariant.dark);
+
+  // The `spacing-2xs` step, which pads the panel and spaces it from its anchor.
+  const panelPadding = 4.0;
+  const anchorGap = 4.0;
+  var chosen = '';
+
+  var calls = 0;
+
+  List<GlitchMenuItem> items() => [
+    GlitchMenuItem(
+      label: 'Rename',
+      onSelected: () {
+        chosen = 'Rename';
+        calls++;
+      },
+    ),
+    GlitchMenuItem(label: 'Delete', danger: true, onSelected: () {}),
   ];
 
   Widget at(Alignment alignment) =>
-      Align(alignment: alignment, child: GlitchOptionsMenu(items: items));
+      Align(alignment: alignment, child: GlitchOptionsMenu(items: items()));
 
-  Rect menuRect(WidgetTester tester) => tester.getRect(
-    find
-        .descendant(
-          of: find.byType(CustomSingleChildLayout),
-          matching: find.byType(Material),
-        )
-        .first,
+  Rect panelRect(WidgetTester tester) => tester.getRect(
+    find.ancestor(
+      of: find.text('Rename'),
+      matching: find.byType(GlitchMenuPanel),
+    ),
   );
 
-  Future<Rect> openAndMeasure(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, Alignment alignment) async {
+    // The tap starts a ripple and the panel an animation, which muted tickers
+    // would freeze half way.
+    await pumpScreen(tester, at(alignment), tickersEnabled: true);
     await tester.tap(find.byType(GlitchOptionsMenu));
     await tester.pumpAndSettle();
-    return tester.getRect(find.text('Rename').hitTestable());
   }
 
-  testWidgets('an item is the design box plus its padding', (tester) async {
-    await pumpScreen(tester, at(Alignment.topRight));
-    await tester.tap(find.byType(GlitchOptionsMenu));
-    await tester.pumpAndSettle();
+  setUp(() {
+    chosen = '';
+    calls = 0;
+  });
 
-    final scale =
-        tester.element(find.byType(GlitchOptionsMenu)).tokens.metrics.scale;
+  testWidgets('an item is 48 tall inside a panel padded 4', (tester) async {
+    await open(tester, Alignment.topRight);
 
-    expect(
-      tester
-          .getSize(
-            find
-                .ancestor(
-                  of: find.text('Rename'),
-                  matching: find.byType(InkWell),
-                )
-                .first,
-          )
-          .height,
-      (GlitchOptionsMenu.itemHeight +
-              GlitchOptionsMenu.itemVerticalPadding * 2) *
-          scale,
+    final row = find.ancestor(
+      of: find.text('Rename'),
+      matching: find.byType(GlitchMenuRow),
     );
+    final panel = panelRect(tester);
+
+    expect(tester.getSize(row).height, GlitchMenuRow.height);
+    expect(panel.height, 2 * GlitchMenuRow.height + 2 * panelPadding);
   });
 
-  testWidgets('opens below a trigger that has room under it', (tester) async {
-    await pumpScreen(tester, at(Alignment.topRight));
-
-    final trigger = tester.getRect(find.byType(GlitchOptionsMenu));
-    final menu = await openAndMeasure(tester);
-
-    expect(menu.top, greaterThanOrEqualTo(trigger.bottom));
-  });
-
-  testWidgets('flips above a trigger at the bottom of the window', (
+  testWidgets('an item climbs the surface ladder on hover and press', (
     tester,
   ) async {
-    await pumpScreen(tester, at(Alignment.bottomRight));
+    await open(tester, Alignment.topLeft);
+    final label = find.text('Rename');
 
-    final trigger = tester.getRect(find.byType(GlitchOptionsMenu));
-    final menu = await openAndMeasure(tester);
+    expect(surfaceFillAround(tester, label), colors.surface2);
 
-    expect(menu.bottom, lessThanOrEqualTo(trigger.top));
-  });
+    final mouse = await hoverOver(tester, label);
+    expect(surfaceFillAround(tester, label), colors.surface3);
+    await mouse.moveTo(const Offset(300, 600));
 
-  testWidgets('flips to the right of a trigger at the left edge', (
-    tester,
-  ) async {
-    await pumpScreen(tester, at(const Alignment(-0.9, -1)));
-
-    final trigger = tester.getRect(find.byType(GlitchOptionsMenu));
-    expect(trigger.left, greaterThan(0));
-
-    await tester.tap(find.byType(GlitchOptionsMenu));
+    final finger = await tester.startGesture(tester.getCenter(label));
     await tester.pumpAndSettle();
+    expect(surfaceFillAround(tester, label), colors.border);
+    await finger.cancel();
+  });
 
-    expect(menuRect(tester).left, trigger.left);
+  testWidgets('the panel is at least 160 wide', (tester) async {
+    await open(tester, Alignment.topRight);
+
+    expect(panelRect(tester).width, GlitchMenuPanel.minWidth);
+  });
+
+  testWidgets('opens 4 below the anchor, left edges flush', (tester) async {
+    await open(tester, Alignment.topLeft);
+
+    final trigger = tester.getRect(find.byType(GlitchOptionsMenu));
+    final panel = panelRect(tester);
+
+    expect(panel.top, trigger.bottom + anchorGap);
+    expect(panel.left, trigger.left);
+  });
+
+  testWidgets('opens upward, 4 above, with no room below', (tester) async {
+    await open(tester, Alignment.bottomLeft);
+
+    final trigger = tester.getRect(find.byType(GlitchOptionsMenu));
+
+    expect(panelRect(tester).bottom, trigger.top - anchorGap);
+  });
+
+  testWidgets('puts its right edge on the anchor at the right edge', (
+    tester,
+  ) async {
+    await open(tester, Alignment.topRight);
+
+    final trigger = tester.getRect(find.byType(GlitchOptionsMenu));
+
+    expect(panelRect(tester).right, trigger.right);
   });
 
   for (final corner
@@ -104,17 +134,201 @@ void main() {
     testWidgets('stays inside the window from the ${corner.key}', (
       tester,
     ) async {
-      await pumpScreen(tester, at(corner.value));
-      await tester.tap(find.byType(GlitchOptionsMenu));
-      await tester.pumpAndSettle();
+      await open(tester, corner.value);
 
       final window = tester.view.physicalSize / tester.view.devicePixelRatio;
-      final menu = menuRect(tester);
+      final panel = panelRect(tester);
 
-      expect(menu.left, greaterThanOrEqualTo(0));
-      expect(menu.right, lessThanOrEqualTo(window.width));
-      expect(menu.top, greaterThanOrEqualTo(0));
-      expect(menu.bottom, lessThanOrEqualTo(window.height));
+      expect(panel.left, greaterThanOrEqualTo(0));
+      expect(panel.right, lessThanOrEqualTo(window.width));
+      expect(panel.top, greaterThanOrEqualTo(0));
+      expect(panel.bottom, lessThanOrEqualTo(window.height));
     });
   }
+
+  testWidgets('the anchor is muted while the menu is open', (tester) async {
+    await pumpScreen(tester, at(Alignment.topLeft), tickersEnabled: true);
+    Color anchorColor() =>
+        tester
+            .widget<Icon>(
+              find
+                  .descendant(
+                    of: find.byType(InkWell).first,
+                    matching: find.byType(Icon),
+                  )
+                  .first,
+            )
+            .color!;
+
+    expect(anchorColor(), colors.fg);
+
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await tester.pumpAndSettle();
+
+    expect(anchorColor(), colors.mutedFg);
+  });
+
+  testWidgets('choosing an item runs it and closes the menu', (tester) async {
+    await open(tester, Alignment.topLeft);
+
+    await tester.tap(find.text('Rename'));
+    await tester.pumpAndSettle();
+
+    expect(chosen, 'Rename');
+    expect(find.byType(GlitchMenuPanel), findsNothing);
+  });
+
+  testWidgets('a click outside closes it', (tester) async {
+    await open(tester, Alignment.topLeft);
+
+    await tester.tapAt(const Offset(300, 600));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GlitchMenuPanel), findsNothing);
+  });
+
+  testWidgets('Escape closes it', (tester) async {
+    await open(tester, Alignment.topLeft);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GlitchMenuPanel), findsNothing);
+  });
+
+  testWidgets('arrows walk down and up across the items and Enter chooses', (
+    tester,
+  ) async {
+    final picked = <String>[];
+    await pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: GlitchOptionsMenu(
+          items: [
+            for (final label in const ['One', 'Two', 'Three'])
+              GlitchMenuItem(label: label, onSelected: () => picked.add(label)),
+          ],
+        ),
+      ),
+      tickersEnabled: true,
+    );
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await tester.pumpAndSettle();
+
+    String? focusedLabel() =>
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<GlitchMenuRow>()
+            ?.label;
+
+    final visited = <String?>[];
+    for (final key in [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowUp,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+      visited.add(focusedLabel());
+    }
+
+    expect(visited, ['One', 'Two', 'Three', 'Two']);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(picked, ['Two']);
+  });
+
+  group('the keyboard ring', () {
+    /// The rows the panel's ring layer is currently attached to.
+    Finder ringedRows(WidgetTester tester) {
+      final ring = tester.widget<CompositedTransformFollower>(
+        find.byType(CompositedTransformFollower),
+      );
+      return find.byWidgetPredicate(
+        (widget) =>
+            widget is CompositedTransformTarget && widget.link == ring.link,
+      );
+    }
+
+    testWidgets('is not drawn on a menu a mouse click opened on Windows', (
+      tester,
+    ) async {
+      // A click leaves a desktop's focus highlight in keyboard mode, so the
+      // ring has to follow how the anchor was activated, not the mode.
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      try {
+        await pumpScreen(tester, at(Alignment.topLeft), tickersEnabled: true);
+
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        addTearDown(mouse.removePointer);
+        final anchor = tester.getCenter(find.byType(GlitchOptionsMenu));
+        await mouse.addPointer(location: anchor);
+        await mouse.down(anchor);
+        await mouse.up();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(GlitchMenuPanel), findsOneWidget);
+        expect(ringedRows(tester), findsNothing);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('is drawn on the first item of a menu opened with Enter', (
+      tester,
+    ) async {
+      showKeyboardFocus();
+      await pumpScreen(tester, at(Alignment.topLeft), tickersEnabled: true);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(ringedRows(tester), findsOneWidget);
+    });
+  });
+
+  testWidgets('an item tapped twice during the hide runs once', (tester) async {
+    await open(tester, Alignment.topLeft);
+    final item = tester.getCenter(find.text('Rename'));
+
+    await tester.tapAt(item);
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.tapAt(item);
+    await tester.pumpAndSettle();
+
+    expect(calls, 1);
+  });
+
+  testWidgets('only the current choice carries a check', (tester) async {
+    await pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: GlitchOptionsMenu(
+          items: [
+            GlitchMenuItem(label: 'Default', onSelected: () {}),
+            GlitchMenuItem(label: 'Random', checked: true, onSelected: () {}),
+          ],
+        ),
+      ),
+      tickersEnabled: true,
+    );
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await tester.pumpAndSettle();
+
+    Finder checkIn(String label) => find.descendant(
+      of: find.ancestor(
+        of: find.text(label),
+        matching: find.byType(GlitchMenuRow),
+      ),
+      matching: find.byType(Icon),
+    );
+
+    expect(checkIn('Default'), findsNothing);
+    expect(tester.widget<Icon>(checkIn('Random')).color, colors.accentGreen);
+  });
 }
