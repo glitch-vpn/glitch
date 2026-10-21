@@ -24,6 +24,8 @@ The page says what the app does: with awg pinned, the profile's routing rules an
 no effect; its Android app rules still apply, and awg takes one plain resolver. Then a conformance test
 holds the corrected claim.
 
+The person confirmed on 2026-10-21 that the page is corrected, not the app.
+
 ## How to see it
 
 `test/data/vpn/routing_rules_service_test.dart`, «awg pin routing and domainStrategy fall away but the
