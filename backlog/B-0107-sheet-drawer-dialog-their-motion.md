@@ -16,3 +16,18 @@ Screens open in `showDialog` and the platform's own sheets.
 ## What should happen
 
 F6 sheet, F12 drawer, F13 dialog and F14's motion in `lib/core/ui/`, with goldens.
+
+## Card
+Goal: F6 sheet, F12 drawer and F13 dialog in `lib/core/ui/`, with F14's motion; `glitch_modal.dart` and
+every `showDialog` or platform sheet move to them.
+Out of scope: What any sheet or drawer holds (M4-M6).
+Domains: app-ui (`lib/core/ui/`, `glitch_modal.dart` and its callers).
+Contract: none.
+Design: UI-kit F6, F12, F13, F14 and their replicas in `system.jsx`; the container per shell is in
+`docs/map/app-ui.md`. The pages win.
+Copy: none.
+Flows: UC-02.
+Done when: goldens of each container in each shell it lives in; a widget test of each close gesture
+(×, Esc, scrim, swipe, Back); `flutter analyze` clean; `flutter test test/core test/app test/features`
+green; screen goldens run and listed, not redrawn.
+Base: oss at the commit that added this section.

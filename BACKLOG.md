@@ -6,6 +6,14 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0105](backlog/B-0105-buttons-six-types-six-states-compact.md) `app-ui` Buttons in six types and six states, compact, and «copied»
+- [B-0106](backlog/B-0106-fields-five-types-seven-states-compact.md) `app-ui` Fields in five types and seven states, with a compact search
+- [B-0107](backlog/B-0107-sheet-drawer-dialog-their-motion.md) `app-ui` The sheet, the drawer and the dialog, with their motion
+- [B-0108](backlog/B-0108-menu-settings-group-segmented-control-step.md) `app-ui` The menu, the settings group, the segmented control and the step indicator
+- [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint
+- [B-0209](backlog/B-0209-connect-pool-kept-by-server-ids.md) `data` `vpn` The live server is looked up in a pool rebuilt from today's rows, not the one the connect passed
+- [B-0208](backlog/B-0208-autorouting-not-fetched-on-304.md) `data` A subscription that answers 304 leaves its autorouting address unread
+
 ## Next
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
@@ -17,10 +25,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0204](backlog/B-0204-subscription-can-be-renamed.md) `data` `app-ui` A subscription can be renamed, where the page says its name is the provider's
   - [B-0206](backlog/B-0206-pasted-text-parsed-on-calling-isolate.md) `data` Pasted text and a link from outside are parsed where they are handed in, with no size limit
   - [B-0207](backlog/B-0207-subscription-md-awg-pin-overclaims.md) `data` `vpn` `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
-  - [B-0208](backlog/B-0208-autorouting-not-fetched-on-304.md) `data` A subscription that answers 304 leaves its autorouting address unread
-  - [B-0209](backlog/B-0209-connect-pool-kept-by-server-ids.md) `data` `vpn` The live server is looked up in a pool rebuilt from today's rows, not the one the connect passed
   - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports
-  - [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
   - [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test
   - [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test
@@ -74,10 +79,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger
   - [B-0060](backlog/B-0060-rail-expands-with-labels.md) `app-ui` The rail still expands to 140 with labels, where the design's rail is 76 icons with tooltips
-  - [B-0105](backlog/B-0105-buttons-six-types-six-states-compact.md) `app-ui` Buttons in six types and six states, compact, and «copied»
-  - [B-0106](backlog/B-0106-fields-five-types-seven-states-compact.md) `app-ui` Fields in five types and seven states, with a compact search
-  - [B-0107](backlog/B-0107-sheet-drawer-dialog-their-motion.md) `app-ui` The sheet, the drawer and the dialog, with their motion
-  - [B-0108](backlog/B-0108-menu-settings-group-segmented-control-step.md) `app-ui` The menu, the settings group, the segmented control and the step indicator
   - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
   - [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule
   - [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once

@@ -22,4 +22,5 @@ domain strategy to the user's own rules, and
 the user chooses, row by row, where they conflict; it never attaches to a subscription. `routing.md`: a
 subscription carries one profile, `name` is the label of the provider's group, and any profile the
 subscription delivers later replaces the one it carries, and an `autorouting` address is kept to be
-shown to the user, never fetched from (B-0202). Contract changes the person decided.
+shown to the user, never fetched from (B-0202). `subscription.md`'s `fallback-url` row says the address
+is kept to try on a failure and never replaces the subscription's own (B-0025, 38l). Contract changes the person decided.

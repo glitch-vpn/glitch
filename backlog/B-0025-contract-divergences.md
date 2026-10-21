@@ -35,7 +35,7 @@ to a test or a fix.
 ## Scope, 2026-10-20
 
 Each line is fixed with its test inside B-0067: 38g with B-0026, where the page is corrected (B-0199)
-and `name` is shown; 38h after 38g; 38l in a v10 of its own; 38k names every refused entry on a status line; 38j checks a geo tag when the
+and `name` is shown; 38h after 38g; 38l is the page's to correct, not the app's (below); 38k names every refused entry on a status line; 38j checks a geo tag when the
 profile arrives. The audit of every claim is B-0080, B-0081, B-0082 and B-0083.
 
 ## Evidence
@@ -43,3 +43,10 @@ profile arrives. The audit of every claim is B-0080, B-0081, B-0082 and B-0083.
 2026-10-21, B-0080, for 38k: the refresher hands on only a count (`RefreshOutcome.skipped`), passed on at `home_notifier.dart:393`; each entry's reason exists in `parseSubscriptionBody(...).failures` and never reaches the user. `subscription.md` does not say what range `profile-update-interval` has: the app takes any positive whole number.
 
 2026-10-21, B-0080: a skipped test in `test/conformance/subscription_page_conformance_test.dart` holds this card's claim and reaches the missing API through `as dynamic` (a guessed name); the card that fixes it replaces that call with the real one and removes the skip.
+
+## 38l, 2026-10-21
+
+`responses.md` says the fallback is tried on every failed fetch, refused connections and timeouts
+included, which needs the address from an earlier response: the app is right to keep it.
+`subscription.md`'s «Not stored» is reworded with B-0199 as «never replaces the subscription's
+address», and the conformance test skipped under this card is rewritten to that.

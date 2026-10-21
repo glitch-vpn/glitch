@@ -23,3 +23,17 @@ paste field's flags), with goldens.
 2026-10-21, the golden pass after B-0018/B-0019: `provider_card_renaming.png`: the rename field is a plain box with no `strong-muted` ring and no × and ✓ (F2 rename).
 
 2026-10-21, after B-0018: the app has no shared F2 field. DNS, geo, routing, the app picker and add-config each build their own, at their own heights (`GlitchSelect.fieldHeight` 42, geo 32); an editable single-line field scrolls rather than ellipsising, which a `TextField` cannot do.
+
+## Card
+Goal: F2 in `lib/core/ui/`: five types, seven states, the compact search and a config on one line; one
+shared field replaces the hand-built ones in DNS, geo, routing, the app picker, rename and add-config.
+Out of scope: Screens' structure; the add stepper (B-0112).
+Domains: app-ui (`lib/core/ui/`, `inline_name_field.dart`, the settings and picker fields).
+Contract: none.
+Design: UI-kit F2 and its replica in `system.jsx`; F15 is not this card. The pages win.
+Copy: none.
+Flows: UC-01, UC-02.
+Done when: component goldens of every type × state, the compact search and a one-line config; `flutter
+analyze` clean; `flutter test test/core test/app test/features` green; screen goldens run and listed,
+not redrawn.
+Base: oss at the commit that added this section.
