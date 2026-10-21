@@ -51,3 +51,9 @@ names its repository; a change comes back here as a new ref.
 - B-0196 The core's mihomo is five releases behind
 - B-0211 A raw WireGuard config in a balanced group makes the whole pool one link to the core
 - B-0104 Release core v0.2.0 and a tagged plugin
+
+## Notes
+
+The person, 2026-10-21: the coordinator pushes the core's and the plugin's commits and tags itself
+(their releases run in CI), reviews every change to them closely because both are public, and bumps
+the app's pin.
