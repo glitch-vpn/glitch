@@ -32,3 +32,16 @@ Done when: a test feeds a document nested past the limit and gets the refusal in
 real-shaped large document still parses; `flutter test test/data/sources` green; `flutter analyze`
 clean.
 Base: oss at the commit that added this section.
+
+## Done
+
+9ef43fb. The defect the card measured was the smaller one: past about 5000 levels `loadYaml` overflowed
+the stack, and `StackOverflowError` escaped the parser's `on YamlException`. The overflow is caught and
+refused as a malformed document; below it reading costs tens of milliseconds on the worker. A 129-line
+shape scanner was built first and replaced, because any place it read YAML differently would have
+refused a real subscription.
+
+## Cost
+
+fullstack (Opus, medium): 144k tokens, 85 tool calls, 17 min over two rounds. No review: four lines of
+code, read by the coordinator.

@@ -10,7 +10,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0019](backlog/B-0019-type-role-scale.md) `app-ui` The app's type is the old header ramp, where the pages have one role scale
 - [B-0080](backlog/B-0080-every-claim-subscription-md-has-conformance.md) `data` Every claim on `subscription.md` has a conformance test
 - [B-0079](backlog/B-0079-live-server-named-cores-pool-index.md) `vpn` `data` The live server is named by the core's pool index, not its endpoint
-- [B-0028](backlog/B-0028-nested-yaml.md) `data` Deliberately nested YAML parses superlinearly
 - B-0044 private
 
 ## Next
@@ -22,6 +21,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0022](backlog/B-0022-deep-link-listener.md) `data` `platform` `app-ui` A link opened from outside the app imports nothing
   - [B-0203](backlog/B-0203-amneziawg-i1-i5-read-as-wireguard.md) `data` A .conf carrying only AmneziaWG's I1-I5 is read as WireGuard
   - [B-0204](backlog/B-0204-subscription-can-be-renamed.md) `data` `app-ui` A subscription can be renamed, where the page says its name is the provider's
+  - [B-0206](backlog/B-0206-pasted-text-parsed-on-calling-isolate.md) `data` Pasted text and a link from outside are parsed where they are handed in, with no size limit
   - [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
   - [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test
@@ -206,6 +206,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0028](backlog/B-0028-nested-yaml.md) `data` Deliberately nested YAML parses superlinearly — 9ef43fb
 - [B-0029](backlog/B-0029-autorouting-withdrawal.md) `data` A withdrawal published at an autorouting address does nothing — closed against the page, no code
 - [B-0131](backlog/B-0131-providers-group-shows-which-geo-file.md) `app-ui` The provider's group shows which geo file wins — withdrawn by B-0053's answer
 - [B-0040](backlog/B-0040-connection-info-design.md) `design` `app-ui` Connection info has no frames on the pages yet — flow I on the pages
