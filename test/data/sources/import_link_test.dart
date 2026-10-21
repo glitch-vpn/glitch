@@ -6,10 +6,27 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
+import 'package:glitch_vpn/data/sources/payload_limit.dart';
 
 String _base64(String value) => base64.encode(utf8.encode(value));
 
 void main() {
+  group('readImportedLink', () {
+    test('reads a config link as configs', () async {
+      expect(
+        await readImportedLink('vless://uuid@a.example.com:443#A'),
+        isA<ImportedConfigs>(),
+      );
+    });
+
+    test('calls a payload over the limit unreadable', () async {
+      final huge =
+          'vless://uuid@a.example.com:443#A\n${' ' * maximumPayloadBytes}';
+
+      expect(await readImportedLink(huge), isA<ImportedUnreadable>());
+    });
+  });
+
   group('importedLinkFrom', () {
     const url = 'https://panel.example.com/sub/tok';
     const config = 'vless://uuid@a.example.com:443#A';

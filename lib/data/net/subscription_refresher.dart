@@ -17,6 +17,7 @@ import '../repositories/settings_repository.dart';
 import '../repositories/store_failure.dart';
 import '../repositories/subscription_repository.dart';
 import '../sources/parse_failure.dart';
+import '../sources/payload_limit.dart';
 import '../sources/routing_delivery.dart';
 import '../sources/routing_profile.dart';
 import '../sources/rule_content.dart';
@@ -451,10 +452,8 @@ class SubscriptionRefresher {
     final status = response.status;
     if (status is StatusCode && (status.value == 200 || status.value == 402)) {
       final text = response.text;
-      final SubscriptionBody parsed;
-      try {
-        parsed = await Isolate.run(() => parseSubscriptionBody(text));
-      } on Object {
+      final parsed = await parseOnWorker(text, parseSubscriptionBody);
+      if (parsed == null) {
         // Whatever the worker could not finish — a body the parsers choke on, an
         // isolate that would not spawn — reads as a response that did not
         // arrive. Letting it throw would leave this refresh's only handler, for

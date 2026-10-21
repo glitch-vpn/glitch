@@ -88,6 +88,18 @@ _liveStore() {
   return (db: db, active: active, repository: ConfigRepository(db, active));
 }
 
+/// The repository reads a payload on a worker isolate, which the test clock
+/// never completes, so the call runs in real time.
+Future<AddConfigsResult> _addConfigs(
+  WidgetTester tester,
+  ConfigRepository repository,
+  String blob, {
+  int? providerId,
+}) async =>
+    (await tester.runAsync(
+      () => repository.addConfigs(blob, providerId: providerId),
+    ))!;
+
 Future<void> _pumpLiveHome(
   WidgetTester tester, {
   required AppDatabase db,
@@ -252,7 +264,9 @@ void main() {
   ) async {
     final store = _liveStore();
     final server =
-        (await store.repository.addConfigs(
+        (await _addConfigs(
+          tester,
+          store.repository,
           'vless://uuid@a.example.com:443#A',
         )).added.single;
     await store.active.started([server.id]);
@@ -293,7 +307,9 @@ void main() {
           ),
         );
     final server =
-        (await store.repository.addConfigs(
+        (await _addConfigs(
+          tester,
+          store.repository,
           'vless://uuid@a.example.com:443#A',
           providerId: group.id,
         )).added.single;
@@ -368,7 +384,9 @@ void main() {
     ) async {
       final store = _liveStore();
       final server =
-          (await store.repository.addConfigs(
+          (await _addConfigs(
+            tester,
+            store.repository,
             'vless://uuid@a.example.com:443#A',
           )).added.single;
 
@@ -438,7 +456,9 @@ void main() {
   testWidgets('a declined VPN permission reaches the user', (tester) async {
     final store = _liveStore();
     final server =
-        (await store.repository.addConfigs(
+        (await _addConfigs(
+          tester,
+          store.repository,
           'vless://uuid@a.example.com:443#A',
         )).added.single;
 
@@ -491,7 +511,9 @@ void main() {
   testWidgets('an undo that cannot put the row back says so', (tester) async {
     final store = _liveStore();
     final server =
-        (await store.repository.addConfigs(
+        (await _addConfigs(
+          tester,
+          store.repository,
           'vless://uuid@a.example.com:443#A',
         )).added.single;
 
@@ -599,7 +621,9 @@ void main() {
       final store = _liveStore();
       final vpn = FakeVpnService();
       servers =
-          (await store.repository.addConfigs(
+          (await _addConfigs(
+            tester,
+            store.repository,
             'vless://uuid@A.example.com:443#A\n'
             'vless://uuid@B.example.com:443#B',
           )).added;

@@ -174,8 +174,11 @@ break device counting when a provider moves domains.
 Parsers are pure functions over strings, live in `lib/data/sources/`, and are tested with real
 payloads, redacted of live keys. A parse failure becomes a readable error on that entry and never
 drops a subscription silently. A Clash or mihomo document is read whole before a blob is split into
-lines; a blob that merely contains `proxies:` falls back to the line reader. A subscription body is
-parsed on a worker isolate, the boundary that keeps a hostile body off the UI.
+lines; a blob that merely contains `proxies:` falls back to the line reader. A subscription body, a
+paste and a deep link's payload are each parsed on a worker isolate (`parseOnWorker`,
+`lib/data/sources/payload_limit.dart`) under the same 8 MB cap, the boundary that keeps a hostile
+input off the UI; one over the cap reads as unreadable, and a test that calls `addConfigs` inside
+`testWidgets` runs it in `tester.runAsync`, since the test clock never completes a worker.
 `loadYaml` recurses once per level, so a document nested thousands of levels deep overflows the stack
 inside it; that overflow is refused as a malformed document is.
 
@@ -246,7 +249,8 @@ Areas: `docs/map/areas/data.yaml`.
   (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`),
   `subscription_metadata.dart`, `wireguard_config.dart`,
   `routing_profile.dart`, `routing_delivery.dart`, `rule_values.dart`, `rule_text.dart`,
-  `import_link.dart` (`importedLinkFrom`), `deep_link_schemes.dart`, `flexible_base64.dart`,
+  `import_link.dart` (`readImportedLink`), `payload_limit.dart`, `deep_link_schemes.dart`,
+  `flexible_base64.dart`,
   `parse_failure.dart`.
 - `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
   (`redirectTarget`, the local-address rule), `subscription_refresher.dart`, `refresh_scheduler.dart`.

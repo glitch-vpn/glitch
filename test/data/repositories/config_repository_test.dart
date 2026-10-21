@@ -17,6 +17,7 @@ import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/payload_limit.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
@@ -57,6 +58,16 @@ void main() {
       valueOf(await repository.deleteServer(serverId));
 
   group('addConfigs', () {
+    test('refuses a payload over the limit and stores nothing', () async {
+      final result = await repository.addConfigs(
+        '$_vless\n${' ' * maximumPayloadBytes}',
+      );
+
+      expect(result.added, isEmpty);
+      expect(result.rejected, hasLength(1));
+      expect(await db.select(db.servers).get(), isEmpty);
+    });
+
     test('stores parsed servers in the manual group by default', () async {
       final result = await repository.addConfigs('$_vless\n$_trojan');
 

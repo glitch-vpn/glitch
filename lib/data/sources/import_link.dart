@@ -6,6 +6,7 @@ import '../../core/utils/untrusted_input.dart';
 import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
+import 'payload_limit.dart';
 
 /// What a pasted blob or a handed-over deep link turns out to be.
 sealed class ImportedLink {
@@ -50,6 +51,12 @@ final class ImportedUnreadable extends ImportedLink {
 /// `<scheme>://import|add/<payload>`, the scheme drawn from the set routing
 /// delivery already accepts, and its payload — plain or base64 — is a
 /// subscription address when it reads as one and configs when it parses as one.
+///
+/// Read on a worker and capped as a subscription body is; a payload over the
+/// cap, or one the worker could not finish, is [ImportedUnreadable].
+Future<ImportedLink> readImportedLink(String input) async =>
+    await parseOnWorker(input, importedLinkFrom) ?? const ImportedUnreadable();
+
 ImportedLink importedLinkFrom(String input) {
   final deepLink = _fromDeepLink(input.trim());
   if (deepLink != null) return deepLink;

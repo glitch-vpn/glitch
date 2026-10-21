@@ -115,7 +115,7 @@ Future<void> showAddConfig(BuildContext context, WidgetRef ref) async {
 
               final controller = ref.read(homeControllerProvider.notifier);
 
-              switch (importedLinkFrom(blob)) {
+              switch (await readImportedLink(blob)) {
                 case ImportedEncrypted():
                   close();
                   toasts?.show(

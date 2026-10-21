@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../sources/payload_limit.dart';
 import 'address_policy.dart';
 import 'response_policy.dart';
 
@@ -63,7 +64,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? platform,
     Duration stallTimeout = const Duration(seconds: 10),
     Duration totalTimeout = const Duration(minutes: 5),
-    int maximumBodyBytes = _defaultMaximumBodyBytes,
+    int maximumBodyBytes = maximumPayloadBytes,
   }) : _stallTimeout = stallTimeout,
        _totalTimeout = totalTimeout,
        _maximumBodyBytes = maximumBodyBytes,
@@ -74,10 +75,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
                  'GlitchVPN/$version (${platform ?? Platform.operatingSystem})';
 
   static const maximumRedirects = 5;
-
-  /// A subscription body is a list of links — hundreds of KB at most; this
-  /// ceiling is a guard against a hostile host streaming without end.
-  static const _defaultMaximumBodyBytes = 8 * 1024 * 1024;
 
   final HttpClient _client;
 
