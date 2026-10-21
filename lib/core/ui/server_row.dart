@@ -48,6 +48,10 @@ class ServerRow extends StatelessWidget {
   static const nameRowHeightWithMenu = 24.0;
   static const badgeRowGap = 8.0;
   static const verticalPadding = 8.0;
+
+  /// F2's rename stands where the name and the badges were.
+  static const renameHeight =
+      nameRowHeightWithMenu + badgeRowGap + ProtocolBadge.height;
   static const menuSize = 24.0;
   static const menuIconSize = 14.0;
 
@@ -120,16 +124,16 @@ class ServerRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              // F2's rename takes the place of the name and the badges, so the
-              // row keeps its height.
+              // F2's rename takes the place of the name and the protocol, as
+              // K11's rename does: the ping and the menu stay beside it, and
+              // the row keeps its height.
               height:
-                  editing
-                      ? ServerRow.heightFor(withMenu: true) -
-                          ServerRow.verticalPadding * 2
-                      : (menuItems.isEmpty
-                              ? ServerRow.nameRowHeight
-                              : ServerRow.nameRowHeightWithMenu) *
-                          scale,
+                  (editing
+                      ? ServerRow.renameHeight
+                      : menuItems.isEmpty
+                      ? ServerRow.nameRowHeight
+                      : ServerRow.nameRowHeightWithMenu) *
+                  scale,
               child: Row(
                 children: [
                   CountryFlag(countryCode: data.countryCode, dimmed: !enabled),
@@ -148,7 +152,11 @@ class ServerRow extends StatelessWidget {
                               style: nameStyle,
                             ),
                   ),
-                  if (menuItems.isNotEmpty && !editing)
+                  if (editing) ...[
+                    SizedBox(width: tokens.metrics.spacingXs),
+                    PingBadge(milliseconds: enabled ? data.pingMs : null),
+                  ],
+                  if (menuItems.isNotEmpty)
                     GlitchOptionsMenu(
                       items: menuItems,
                       size: ServerRow.menuSize,

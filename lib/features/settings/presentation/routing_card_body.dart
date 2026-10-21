@@ -812,7 +812,7 @@ class _RuleTextSectionState extends State<_RuleTextSection> {
                                   outcome: widget.outcome,
                                   seed: widget.seed,
                                 )
-                                : _RuleTextDisplay(text: widget.seed),
+                                : GlitchReadOnlyField(text: widget.seed),
                       )
                       : const SizedBox(width: double.infinity),
             ),
@@ -927,16 +927,6 @@ class _RuleTextFieldState extends ConsumerState<_RuleTextField> {
       messageLine: false,
     );
   }
-}
-
-/// A delivered group's outcome text: the same field, read-only.
-class _RuleTextDisplay extends StatelessWidget {
-  const _RuleTextDisplay({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => GlitchReadOnlyField(text: text);
 }
 
 /// A rule in its calm (or geo-invalid) form. In the user's group the content is
@@ -1370,8 +1360,6 @@ class _RuleEntityFieldState extends State<_RuleEntityField> {
 
   @override
   Widget build(BuildContext context) {
-    // Under the edit row's `IntrinsicHeight` + stretch the field receives a
-    // tight height and fills it, so it stands as tall as the type dropdown.
     return GlitchField(
       type: GlitchFieldType.config,
       controller: _controller,

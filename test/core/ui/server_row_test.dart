@@ -101,10 +101,11 @@ void main() {
           child: ServerRow(data: _row, editing: true),
         ),
         size: const Size(393, 200),
+        // The autofocused rename's caret blinks for ever.
         settle: false,
       );
       expect(find.byType(GlitchField), findsOneWidget);
-      expect(find.byType(PingBadge), findsNothing);
+      expect(find.byType(PingBadge), findsOneWidget);
       expect(tester.getSize(find.byType(ServerRow)).height, resting);
     });
   });

@@ -480,7 +480,6 @@ void main() {
             ),
           ),
         ),
-        settle: false,
       );
       expect(tester.getSize(find.byType(GlitchField)).height, 32);
     });
@@ -496,7 +495,6 @@ void main() {
           alignment: Alignment.topCenter,
           child: GlitchReadOnlyField(text: text),
         ),
-        settle: false,
       );
 
       await pumpText('first');

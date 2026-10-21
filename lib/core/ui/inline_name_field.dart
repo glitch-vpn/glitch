@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'glitch_field.dart';
 
 /// Renaming happens where the name already is, so the field takes the place of
-/// the label and is F2's rename: the check saves, the cross and Esc cancel.
+/// the label and is F2's rename.
 ///
 /// Losing focus commits rather than discards: the field is opened deliberately
 /// from a menu, and a tap elsewhere reads as "done", not "undo".
