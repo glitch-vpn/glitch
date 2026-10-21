@@ -16,3 +16,7 @@ transitions 200 ms.
 ## What should happen
 
 The one state duration is the pages' (F1, F14); the constant and §1.5 follow, and every surface with it.
+
+## Done
+
+7657dc5: One state duration, 200 ms ease, in `GlitchMotion`, read by every interactive surface. Read by the coordinator against the card and its tests (no separate review: no high-risk area).

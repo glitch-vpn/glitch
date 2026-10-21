@@ -67,14 +67,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0222](backlog/B-0222-local-socks-port-reservation-flakes.md) `vpn` The core sometimes cannot reserve a local SOCKS port and refuses the start
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
-  - [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger
   - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
   - [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule
   - [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
-  - [B-0205](backlog/B-0205-selected-row-hover-pressed-check.md) `app-ui` A selected row's hover and pressed do not follow PICKED, and it has no check
-  - [B-0212](backlog/B-0212-state-transition-duration.md) `app-ui` Interactive states change in 140 ms, where F1 gives 200
-  - [B-0213](backlog/B-0213-mobile-top-bar-height.md) `app-ui` The phone's top bar is 76 high, where K1 draws 56
   - [B-0214](backlog/B-0214-icon-buttons-accessible-names.md) `app-ui` `copy` An icon-only button has no accessible name
   - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
   - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
@@ -198,6 +194,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0213](backlog/B-0213-mobile-top-bar-height.md) `app-ui` The phone's top bar is 76 high, where K1 draws 56 — c3453b2
+- [B-0212](backlog/B-0212-state-transition-duration.md) `app-ui` Interactive states change in 140 ms, where F1 gives 200 — 7657dc5
+- [B-0205](backlog/B-0205-selected-row-hover-pressed-check.md) `app-ui` A selected row's hover and pressed do not follow PICKED, and it has no check — 846e855
+- [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger — 97b7b6a
 - [B-0108](backlog/B-0108-menu-settings-group-segmented-control-step.md) `app-ui` The menu, the settings group, the segmented control and the step indicator — 5543aa1 to 9841208
 - [B-0107](backlog/B-0107-sheet-drawer-dialog-their-motion.md) `app-ui` The sheet, the drawer and the dialog, with their motion — 4c30903, 1b554e6
 - [B-0106](backlog/B-0106-fields-five-types-seven-states-compact.md) `app-ui` Fields in five types and seven states, with a compact search — 9f5f5fd to c5d66fc

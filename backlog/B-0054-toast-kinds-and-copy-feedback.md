@@ -35,3 +35,7 @@ the key. The toast and icon-button goldens move.
 ## Evidence
 
 2026-10-21, B-0107: the toast messenger inserts one entry into the root overlay; a sheet or drawer pushed later stacks above it, where F9 puts toasts above containers.
+
+## Done
+
+97b7b6a: Toasts are success, warning or error (F8), with a compact secondary action, and sit above every container through a layer under the Navigator. The copy toasts and the `copied` key were already gone. Read by the coordinator against the card and its tests (no separate review: no high-risk area).

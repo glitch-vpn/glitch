@@ -15,3 +15,7 @@ Size: S
 ## What should happen
 
 The phone's top bar is K1's.
+
+## Done
+
+c3453b2: The phone's top bar is 56 (K1). Read by the coordinator against the card and its tests (no separate review: no high-risk area).

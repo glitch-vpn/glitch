@@ -17,3 +17,7 @@ tint into the green on hover and rings it in `strong-muted` when pressed. The tr
 ## What should happen
 
 The selected row's states are PICKED's, and the selected server row carries its check.
+
+## Done
+
+846e855: A chosen row's hover and pressed mix the pointer's tint into the green, ringed in accent-green as rowLook draws; a chosen server row ends in a check (F5). Read by the coordinator against the card and its tests (no separate review: no high-risk area).
