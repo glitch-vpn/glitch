@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_surface.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -63,18 +65,43 @@ void main() {
       expect(_border(tester), colors.accentGreen);
 
       await hoverOver(tester, find.byType(ServerRow));
-      expect(_fill(tester), colors.border);
+      expect(
+        _fill(tester),
+        Color.lerp(
+          colors.accentBgGreen,
+          colors.surface3,
+          GlitchSurface.pickedTintMix,
+        ),
+      );
       expect(_border(tester), colors.accentGreen);
 
       final press = await tester.startGesture(
         tester.getCenter(find.byType(ServerRow)),
       );
       await tester.pumpAndSettle();
-      expect(_fill(tester), colors.border);
+      expect(
+        _fill(tester),
+        Color.lerp(
+          colors.accentBgGreen,
+          colors.border,
+          GlitchSurface.pickedTintMix,
+        ),
+      );
       expect(_border(tester), colors.accentGreen);
 
       await press.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('ends a selected row in a check in accent-green', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.byIcon(const AppIcons().check), findsNothing);
+
+      await pump(tester, selected: true);
+      final check = tester.widget<Icon>(find.byIcon(const AppIcons().check));
+      expect(check.color, colors.accentGreen);
     });
   });
 

@@ -21,6 +21,7 @@ void main() {
     Color? calm,
     Color? hovered,
     Color? pressed,
+    bool picked = false,
   }) => pumpScreen(
     tester,
     Center(
@@ -29,6 +30,7 @@ void main() {
         onTap: onTap,
         hovered: hovered,
         pressed: pressed,
+        picked: picked,
         decoration: (fill, state) => BoxDecoration(color: fill),
         child: const SizedBox(width: 120, height: 60, child: Text('label')),
       ),
@@ -77,6 +79,40 @@ void main() {
     await press.up();
     await tester.pumpAndSettle();
   });
+
+  testWidgets(
+    'a picked surface mixes the rung it would step to into its green',
+    (tester) async {
+      await pump(tester, onTap: () {}, picked: true);
+      expect(fillOf(tester), colors.accentBgGreen);
+
+      await hoverOver(tester, find.byType(GlitchSurface));
+      expect(
+        fillOf(tester),
+        Color.lerp(
+          colors.accentBgGreen,
+          colors.surface3,
+          GlitchSurface.pickedTintMix,
+        ),
+      );
+
+      final press = await tester.startGesture(
+        tester.getCenter(find.byType(GlitchSurface)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        fillOf(tester),
+        Color.lerp(
+          colors.accentBgGreen,
+          colors.border,
+          GlitchSurface.pickedTintMix,
+        ),
+      );
+
+      await press.up();
+      await tester.pumpAndSettle();
+    },
+  );
 
   /// `accent-bg-yellow` is a selected row's calm and sits on no rung, so the
   /// ladder has nothing to count from. Without the rungs the surface would paint

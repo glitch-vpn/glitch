@@ -29,10 +29,14 @@ class GlitchSurface extends StatefulWidget {
     this.autofocus = false,
     this.hovered,
     this.pressed,
+    this.picked = false,
     super.key,
   });
 
   static const stateDuration = Duration(milliseconds: 140);
+
+  /// How much of the pointer's tint a picked row takes, over its green.
+  static const pickedTintMix = 0.5;
 
   /// Where this control sits when nothing is happening to it. The other two
   /// rungs are derived from it unless [hovered] and [pressed] say otherwise.
@@ -52,10 +56,16 @@ class GlitchSurface extends StatefulWidget {
   final bool autofocus;
 
   /// Both are required where the design names the rungs, and where [calm] sits
-  /// off the ladder — a selected row's accent, the bottom bar's accent blue —
-  /// because there is then nothing to count from.
+  /// off the ladder — the bottom bar's accent blue — because there is then
+  /// nothing to count from.
   final Color? hovered;
   final Color? pressed;
+
+  /// The row is the chosen one (PICKED, K10–K12): it rests on `accent-bg-green`
+  /// and the pointer's tint — the rung [calm] would step to — mixes into the
+  /// green by half, so it stays green under the pointer. The caller draws the
+  /// `accent-green` ring in every state.
+  final bool picked;
 
   @override
   State<GlitchSurface> createState() => _GlitchSurfaceState();
@@ -129,14 +139,21 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
       'given — otherwise the control paints one colour in every state',
     );
 
+    final calm = widget.picked ? colors.accentBgGreen : widget.calm;
+    final hovered = widget.hovered ?? _step(ladder, rung, 1) ?? widget.calm;
+    final pressed = widget.pressed ?? _step(ladder, rung, 2) ?? widget.calm;
+
     return switch (_state) {
-      GlitchSurfaceState.calm => widget.calm,
+      GlitchSurfaceState.calm => calm,
       GlitchSurfaceState.hovered =>
-        widget.hovered ?? _step(ladder, rung, 1) ?? widget.calm,
+        widget.picked ? _mixed(calm, hovered) : hovered,
       GlitchSurfaceState.pressed =>
-        widget.pressed ?? _step(ladder, rung, 2) ?? widget.calm,
+        widget.picked ? _mixed(calm, pressed) : pressed,
     };
   }
+
+  static Color _mixed(Color picked, Color tint) =>
+      Color.lerp(picked, tint, GlitchSurface.pickedTintMix)!;
 
   static Color? _step(List<Color> ladder, int rung, int by) =>
       rung < 0 || rung + by >= ladder.length ? null : ladder[rung + by];

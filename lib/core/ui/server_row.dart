@@ -9,6 +9,7 @@ import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
 import 'glitch_options_menu.dart';
 import 'glitch_surface.dart';
+import 'glyph_slot.dart';
 import 'inline_name_field.dart';
 import 'badges/protocol_badge.dart';
 import 'country_flag.dart';
@@ -53,6 +54,7 @@ class ServerRow extends StatelessWidget {
   static const renameHeight =
       nameRowHeightWithMenu + badgeRowGap + ProtocolBadge.height;
   static const menuSize = 24.0;
+  static const checkSize = 16.0;
 
   /// The design leaves 10 between the flag and the name, which falls between
   /// `spacing-xs` and `spacing-sm` and has no token of its own.
@@ -96,9 +98,8 @@ class ServerRow extends StatelessWidget {
     );
 
     final row = GlitchSurface(
-      calm: selected ? colors.accentBgGreen : colors.surface2,
-      hovered: selected ? colors.border : null,
-      pressed: selected ? colors.border : null,
+      calm: colors.surface2,
+      picked: selected,
       enabled: enabled && !editing,
       onTap: onTap,
       decoration:
@@ -160,6 +161,14 @@ class ServerRow extends StatelessWidget {
                       items: menuItems,
                       size: ServerRow.menuSize,
                     ),
+                  if (selected) ...[
+                    SizedBox(width: tokens.metrics.spacingXs),
+                    GlyphSlot(
+                      icon: tokens.icons.check,
+                      size: ServerRow.checkSize,
+                      color: colors.accentGreen,
+                    ),
+                  ],
                 ],
               ),
             ),

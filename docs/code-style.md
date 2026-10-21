@@ -273,7 +273,9 @@ GlitchSurface(
 
 Hover and pressed are derived from `calm` by walking the ladder. Pass `hovered:` and
 `pressed:` explicitly only where the design says otherwise, or where the calm is off the
-ladder entirely — a selected row's `accent-bg-green`, the bottom bar's `accent-blue`.
+ladder entirely — the bottom bar's `accent-blue`. A chosen row passes `picked:` instead and
+keeps its unselected `calm`: it rests on `accent-bg-green` and mixes the tint of the rung it
+would step to into the green, with its `accent-green` ring drawn in every state.
 
 `GlitchSurfaceTarget` hands the gesture to a descendant while the fill stays on the surface
 above: a card whose header is the tap target but whose whole body lightens.

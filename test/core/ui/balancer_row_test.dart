@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/balancer_row.dart';
 
@@ -53,27 +54,42 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a selected row keeps its accent border in every state', (
-    tester,
-  ) async {
-    await pump(tester, selected: true);
-    expect(_fill(tester), colors.accentBgGreen);
-    expect(_border(tester), colors.accentGreen);
+  testWidgets(
+    'a selected row takes the pointer as a mix into its green and keeps its accent border',
+    (tester) async {
+      await pump(tester, selected: true);
+      expect(_fill(tester), colors.accentBgGreen);
+      expect(_border(tester), colors.accentGreen);
 
-    await hoverOver(tester, find.byType(BalancerRow));
-    expect(_fill(tester), colors.border);
-    expect(_border(tester), colors.accentGreen);
+      await hoverOver(tester, find.byType(BalancerRow));
+      expect(
+        _fill(tester),
+        Color.lerp(
+          colors.accentBgGreen,
+          colors.surface3,
+          GlitchSurface.pickedTintMix,
+        ),
+      );
+      expect(_border(tester), colors.accentGreen);
 
-    final press = await tester.startGesture(
-      tester.getCenter(find.byType(BalancerRow)),
-    );
-    await tester.pumpAndSettle();
-    expect(_fill(tester), colors.border);
-    expect(_border(tester), colors.accentGreen);
+      final press = await tester.startGesture(
+        tester.getCenter(find.byType(BalancerRow)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _fill(tester),
+        Color.lerp(
+          colors.accentBgGreen,
+          colors.border,
+          GlitchSurface.pickedTintMix,
+        ),
+      );
+      expect(_border(tester), colors.accentGreen);
 
-    await press.up();
-    await tester.pumpAndSettle();
-  });
+      await press.up();
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('the icon takes its design box and overflows the glyph', (
     tester,
