@@ -108,9 +108,12 @@ class ServerRow extends StatelessWidget {
             ),
           ),
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.metrics.spacingSm,
-          vertical: ServerRow.verticalPadding * scale,
+        // F5's card padding, 8 4 8 12.
+        padding: EdgeInsets.fromLTRB(
+          tokens.metrics.spacingSm,
+          ServerRow.verticalPadding * scale,
+          tokens.metrics.spacing2xs,
+          ServerRow.verticalPadding * scale,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -154,14 +157,17 @@ class ServerRow extends StatelessWidget {
             SizedBox(
               height: ProtocolBadge.height * scale,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   PingBadge(milliseconds: enabled ? data.pingMs : null),
-                  Flexible(
-                    child: ProtocolBadge(
-                      protocol: data.protocol,
-                      transport: data.transport,
-                      dimmed: !enabled,
+                  SizedBox(width: tokens.metrics.spacing2xs),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: ProtocolBadge(
+                        protocol: data.protocol,
+                        transport: data.transport,
+                        dimmed: !enabled,
+                      ),
                     ),
                   ),
                 ],
