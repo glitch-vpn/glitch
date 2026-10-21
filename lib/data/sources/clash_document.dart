@@ -41,6 +41,10 @@ List<Object?>? _clashProxies(String body) {
     document = loadYaml(body);
   } on YamlException {
     return null;
+  } on StackOverflowError {
+    // `loadYaml` recurses once per level, so a document nested thousands of
+    // levels deep overflows the stack rather than failing to parse.
+    return null;
   }
 
   if (document is! YamlMap || !document.containsKey('proxies')) return null;

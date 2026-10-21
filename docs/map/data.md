@@ -162,8 +162,9 @@ Parsers are pure functions over strings, live in `lib/data/sources/`, and are te
 payloads, redacted of live keys. A parse failure becomes a readable error on that entry and never
 drops a subscription silently. A Clash or mihomo document is read whole before a blob is split into
 lines; a blob that merely contains `proxies:` falls back to the line reader. A subscription body is
-parsed on a worker isolate; deeply nested YAML parses superlinearly, so the worker is the boundary
-that keeps a hostile body off the UI.
+parsed on a worker isolate, the boundary that keeps a hostile body off the UI.
+`loadYaml` recurses once per level, so a document nested thousands of levels deep overflows the stack
+inside it; that overflow is refused as a malformed document is.
 
 `ActiveConnection` matches the core's reported pool to stored rows on host, port and protocol,
 folding `wireguard` into `awg`: the core names the engine carrying a link, not the scheme it was
