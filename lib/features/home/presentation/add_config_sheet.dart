@@ -89,7 +89,7 @@ class _AddConfigSheetState extends State<AddConfigSheet> {
               ),
             ],
             const Spacer(),
-            GlitchButton.icon(
+            GlitchButton.secondaryIcon(
               icon: tokens.icons.close,
               onPressed: hasText ? _controller.clear : null,
             ),
