@@ -44,6 +44,7 @@ class FakeVpnService extends VpnService {
 
   List<ParsedServer>? connected;
   String? strategy;
+  String? fingerprint;
   AppPreferences? preferences;
   RuleGroupWithRules? userRules;
   RuleGroupWithRules? providerRules;
@@ -84,6 +85,7 @@ class FakeVpnService extends VpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,
+    String? fingerprint,
     RuleGroupWithRules? userRules,
     RuleGroupWithRules? providerRules,
     AppPreferences? preferences,
@@ -91,6 +93,7 @@ class FakeVpnService extends VpnService {
   }) async {
     connected = servers;
     strategy = balancerStrategy;
+    this.fingerprint = fingerprint;
     this.userRules = userRules;
     this.providerRules = providerRules;
     this.preferences = preferences;

@@ -48,6 +48,23 @@ void main() {
         engine: any(named: 'engine'),
         config: any(named: 'config'),
         balancerStrategy: any(named: 'balancerStrategy'),
+        fingerprint: any(named: 'fingerprint'),
+      ),
+    ).thenAnswer((_) async {
+      if (error != null) throw error;
+    });
+    when(
+      () => core.connect(
+        engine: any(named: 'engine'),
+        config: any(named: 'config'),
+        balancerStrategy: any(named: 'balancerStrategy'),
+        fingerprint: any(named: 'fingerprint'),
+        routing: any(named: 'routing'),
+        dns: any(named: 'dns'),
+        domainStrategy: any(named: 'domainStrategy'),
+        splitTunnelingType: any(named: 'splitTunnelingType'),
+        splitTunnelingApps: any(named: 'splitTunnelingApps'),
+        geoAssetsDir: any(named: 'geoAssetsDir'),
       ),
     ).thenAnswer((_) async {
       if (error != null) throw error;
@@ -225,6 +242,77 @@ void main() {
       );
       expect(await failureFor('TUN_ERROR'), isA<TunnelSetupFailed>());
     });
+  });
+
+  group('a provider’s TLS fingerprint', () {
+    Future<String?> reachedCore(
+      Set<VpnEngine> build, {
+      String? fingerprint,
+      bool routed = false,
+    }) async {
+      final result = await _Build(build, core: core).connect(
+        servers: [_server(ServerProtocol.vless)],
+        fingerprint: fingerprint,
+        preferences: routed ? preferences() : null,
+      );
+
+      expect(result, isA<Ok<void, ConnectFailure>>());
+      final captured =
+          routed
+              ? verify(
+                () => core.connect(
+                  engine: any(named: 'engine'),
+                  config: any(named: 'config'),
+                  balancerStrategy: any(named: 'balancerStrategy'),
+                  fingerprint: captureAny(named: 'fingerprint'),
+                  routing: any(named: 'routing'),
+                  dns: any(named: 'dns'),
+                  domainStrategy: any(named: 'domainStrategy'),
+                  splitTunnelingType: any(named: 'splitTunnelingType'),
+                  splitTunnelingApps: any(named: 'splitTunnelingApps'),
+                  geoAssetsDir: any(named: 'geoAssetsDir'),
+                ),
+              ).captured
+              : verify(
+                () => core.connect(
+                  engine: any(named: 'engine'),
+                  config: any(named: 'config'),
+                  balancerStrategy: any(named: 'balancerStrategy'),
+                  fingerprint: captureAny(named: 'fingerprint'),
+                ),
+              ).captured;
+      return captured.single as String?;
+    }
+
+    for (final routed in [false, true]) {
+      final path = routed ? 'with preferences' : 'without preferences';
+
+      test('reaches the core $path when the engine lists it', () async {
+        expect(
+          await reachedCore(
+            const {VpnEngine.mihomo},
+            fingerprint: 'chrome120',
+            routed: routed,
+          ),
+          'chrome120',
+        );
+      });
+
+      test('is left out $path when the engine does not list it', () async {
+        expect(
+          await reachedCore(
+            const {VpnEngine.xray},
+            fingerprint: 'chrome120',
+            routed: routed,
+          ),
+          '',
+        );
+      });
+
+      test('is left out $path when the provider has none', () async {
+        expect(await reachedCore(const {VpnEngine.xray}, routed: routed), '');
+      });
+    }
   });
 
   test('preferences route the assembled config into the core', () async {

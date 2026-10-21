@@ -165,6 +165,27 @@ void main() {
         isA<ProviderNameEmpty>(),
       );
     });
+
+    test('keeps a fingerprint of its own and gives it back', () async {
+      final manualId = await repository.manualProviderId();
+      Future<String?> stored() async =>
+          (await (db.select(db.providers)
+                ..where((p) => p.id.equals(manualId))).getSingle())
+              .fingerprint;
+
+      await repository.setFingerprint(manualId, 'chrome');
+      expect(await stored(), 'chrome');
+
+      await repository.setFingerprint(manualId, null);
+      expect(await stored(), isNull);
+    });
+
+    test('reports a missing group when setting its fingerprint', () async {
+      expect(
+        failureOf(await repository.setFingerprint(4242, 'chrome')),
+        isA<ProviderMissing>(),
+      );
+    });
   });
 
   group('deleting servers', () {

@@ -39,6 +39,7 @@ class _DropsWhileConnecting extends FakeVpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,
+    String? fingerprint,
     RuleGroupWithRules? userRules,
     RuleGroupWithRules? providerRules,
     AppPreferences? preferences,
@@ -49,6 +50,7 @@ class _DropsWhileConnecting extends FakeVpnService {
     return super.connect(
       servers: servers,
       balancerStrategy: balancerStrategy,
+      fingerprint: fingerprint,
       userRules: userRules,
       providerRules: providerRules,
       preferences: preferences,
@@ -98,6 +100,7 @@ class _HoldsTheMove extends FakeVpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,
+    String? fingerprint,
     RuleGroupWithRules? userRules,
     RuleGroupWithRules? providerRules,
     AppPreferences? preferences,
@@ -107,6 +110,7 @@ class _HoldsTheMove extends FakeVpnService {
     return super.connect(
       servers: servers,
       balancerStrategy: balancerStrategy,
+      fingerprint: fingerprint,
       userRules: userRules,
       providerRules: providerRules,
       preferences: preferences,
@@ -412,6 +416,32 @@ void main() {
     expect(await settings().readConnectedServerIds(), [
       for (final server in servers) server.id,
     ]);
+  });
+
+  test(
+    'a provider’s own fingerprint reaches the core with its servers',
+    () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+      await container
+          .read(configRepositoryProvider)
+          .setFingerprint(server.providerId, 'chrome');
+
+      await controller().selectServer(server.id);
+      await controller().connect();
+
+      expect(vpn.fingerprint, 'chrome');
+    },
+  );
+
+  test('a provider with no fingerprint of its own passes none', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+
+    await controller().selectServer(server.id);
+    await controller().connect();
+
+    expect(vpn.fingerprint, isNull);
   });
 
   test('a failed connect leaves no record of servers handed over', () async {

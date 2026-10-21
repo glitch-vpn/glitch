@@ -557,6 +557,7 @@ class HomeController extends _$HomeController {
         .connect(
           servers: [for (final pooled in pool.servers) pooled.parsed],
           balancerStrategy: pool.balancerStrategy,
+          fingerprint: pool.provider.fingerprint,
           userRules: userRules,
           providerRules: providerRules,
           preferences: preferences,

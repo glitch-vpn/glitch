@@ -385,6 +385,22 @@ class ConfigRepository {
     return const Ok(null);
   });
 
+  /// Stores [fingerprint] as given, with no check of the name: which engine
+  /// carries the group is not known until the connect, which checks it against
+  /// that engine's list.
+  Future<Result<void, RepositoryFailure>> setFingerprint(
+    int providerId,
+    String? fingerprint,
+  ) => guardedWrite(() async {
+    final provider = await _findProvider(providerId);
+    if (provider == null) return Err(ProviderMissing(providerId));
+
+    await (_db.update(_db.providers)..where(
+      (p) => p.id.equals(providerId),
+    )).write(ProvidersCompanion(fingerprint: Value(fingerprint)));
+    return const Ok(null);
+  });
+
   Future<Result<void, RepositoryFailure>> savePings(
     Iterable<ServerPing> pings,
   ) => guardedWrite(() async {

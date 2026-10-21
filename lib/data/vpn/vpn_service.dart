@@ -232,6 +232,10 @@ class VpnService {
   /// is handed a name the engine does not know, so one it does not accept falls
   /// back to that engine's default rather than reaching it.
   ///
+  /// [fingerprint] is the provider's own uTLS fingerprint. The core answers
+  /// `VpnStatus.error` instead of connecting when the engine does not list the
+  /// name, so one it does not list is left out and the link's own stands.
+  ///
   /// [preferences] switches the routing path on: without it the engine is
   /// picked automatically and nothing but the config and balancer reaches the
   /// core. With it the pinned engine mode applies and the rule groups are
@@ -239,6 +243,7 @@ class VpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     String? balancerStrategy,
+    String? fingerprint,
     RuleGroupWithRules? userRules,
     RuleGroupWithRules? providerRules,
     AppPreferences? preferences,
@@ -266,6 +271,11 @@ class VpnService {
             ? balancerStrategy
             : balancerStrategyFor(engine);
 
+    final acceptedFingerprint =
+        fingerprint != null && fingerprintsFor(engine).contains(fingerprint)
+            ? fingerprint
+            : '';
+
     final config = servers.map((s) => s.rawLink).join('\n');
     final effectiveStrategy = servers.length > 1 ? strategy : '';
 
@@ -275,6 +285,7 @@ class VpnService {
           engine: engine,
           config: config,
           balancerStrategy: effectiveStrategy,
+          fingerprint: acceptedFingerprint,
         );
       } else {
         final assembled = const RoutingRulesService().assemble(
@@ -288,6 +299,7 @@ class VpnService {
           engine: engine,
           config: config,
           balancerStrategy: effectiveStrategy,
+          fingerprint: acceptedFingerprint,
           routing: assembled.routing,
           dns: assembled.dns,
           domainStrategy: assembled.domainStrategy,

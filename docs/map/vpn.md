@@ -41,6 +41,11 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   refresh at relaunch — moves nothing in it. The row it names stands only while its host, port and
   protocol are the ones the core names; the report is shown under the core's own name when that
   check fails, or when there is no record.
+- A provider's own TLS fingerprint (`providers.fingerprint`) is passed as `connect(fingerprint:)` for
+  the group the connect hands over. Null passes none, and the link's own stands. The repository
+  stores the name as given; the connect validates it against `fingerprintsFor(engine)` of the engine
+  that carries the group, and a name that engine does not list is not passed, since the core would
+  answer `VpnStatus.error` instead of connecting.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
 - The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default) and
   `ipv4EchoUrl` / `ipv6EchoUrl` (`api.ipify.org` / `api6.ipify.org` by default), and the answer
