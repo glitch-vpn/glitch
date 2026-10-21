@@ -226,6 +226,13 @@ class Rules extends Table {
   TextColumn get value => text()();
   TextColumn get outcome => textEnum<RuleOutcome>()();
   IntColumn get sortIndex => integer().withDefault(const Constant(0))();
+
+  /// What the check of a `geoip:` or `geosite:` tag against its group's geo file
+  /// found: true when the file carries the tag, false when it does not, null
+  /// while the file's inventory is unknown and for every other kind of rule. It
+  /// is written when a rule or its group's addresses arrive or change, and when
+  /// a file's inventory is recorded — never worked out on the way to the screen.
+  BoolColumn get geoTagPresent => boolean().nullable()();
 }
 
 @DataClassName('GeoSource')

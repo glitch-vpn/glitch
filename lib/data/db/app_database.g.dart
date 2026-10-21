@@ -4822,6 +4822,20 @@ class $RulesTable extends Rules with TableInfo<$RulesTable, RoutingRule> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _geoTagPresentMeta = const VerificationMeta(
+    'geoTagPresent',
+  );
+  @override
+  late final GeneratedColumn<bool> geoTagPresent = GeneratedColumn<bool>(
+    'geo_tag_present',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("geo_tag_present" IN (0, 1))',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4830,6 +4844,7 @@ class $RulesTable extends Rules with TableInfo<$RulesTable, RoutingRule> {
     value,
     outcome,
     sortIndex,
+    geoTagPresent,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4866,6 +4881,15 @@ class $RulesTable extends Rules with TableInfo<$RulesTable, RoutingRule> {
       context.handle(
         _sortIndexMeta,
         sortIndex.isAcceptableOrUnknown(data['sort_index']!, _sortIndexMeta),
+      );
+    }
+    if (data.containsKey('geo_tag_present')) {
+      context.handle(
+        _geoTagPresentMeta,
+        geoTagPresent.isAcceptableOrUnknown(
+          data['geo_tag_present']!,
+          _geoTagPresentMeta,
+        ),
       );
     }
     return context;
@@ -4909,6 +4933,10 @@ class $RulesTable extends Rules with TableInfo<$RulesTable, RoutingRule> {
             DriftSqlType.int,
             data['${effectivePrefix}sort_index'],
           )!,
+      geoTagPresent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}geo_tag_present'],
+      ),
     );
   }
 
@@ -4930,6 +4958,13 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
   final String value;
   final RuleOutcome outcome;
   final int sortIndex;
+
+  /// What the check of a `geoip:` or `geosite:` tag against its group's geo file
+  /// found: true when the file carries the tag, false when it does not, null
+  /// while the file's inventory is unknown and for every other kind of rule. It
+  /// is written when a rule or its group's addresses arrive or change, and when
+  /// a file's inventory is recorded — never worked out on the way to the screen.
+  final bool? geoTagPresent;
   const RoutingRule({
     required this.id,
     required this.groupId,
@@ -4937,6 +4972,7 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
     required this.value,
     required this.outcome,
     required this.sortIndex,
+    this.geoTagPresent,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4953,6 +4989,9 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
       );
     }
     map['sort_index'] = Variable<int>(sortIndex);
+    if (!nullToAbsent || geoTagPresent != null) {
+      map['geo_tag_present'] = Variable<bool>(geoTagPresent);
+    }
     return map;
   }
 
@@ -4964,6 +5003,10 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
       value: Value(value),
       outcome: Value(outcome),
       sortIndex: Value(sortIndex),
+      geoTagPresent:
+          geoTagPresent == null && nullToAbsent
+              ? const Value.absent()
+              : Value(geoTagPresent),
     );
   }
 
@@ -4983,6 +5026,7 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
         serializer.fromJson<String>(json['outcome']),
       ),
       sortIndex: serializer.fromJson<int>(json['sortIndex']),
+      geoTagPresent: serializer.fromJson<bool?>(json['geoTagPresent']),
     );
   }
   @override
@@ -4999,6 +5043,7 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
         $RulesTable.$converteroutcome.toJson(outcome),
       ),
       'sortIndex': serializer.toJson<int>(sortIndex),
+      'geoTagPresent': serializer.toJson<bool?>(geoTagPresent),
     };
   }
 
@@ -5009,6 +5054,7 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
     String? value,
     RuleOutcome? outcome,
     int? sortIndex,
+    Value<bool?> geoTagPresent = const Value.absent(),
   }) => RoutingRule(
     id: id ?? this.id,
     groupId: groupId ?? this.groupId,
@@ -5016,6 +5062,8 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
     value: value ?? this.value,
     outcome: outcome ?? this.outcome,
     sortIndex: sortIndex ?? this.sortIndex,
+    geoTagPresent:
+        geoTagPresent.present ? geoTagPresent.value : this.geoTagPresent,
   );
   RoutingRule copyWithCompanion(RulesCompanion data) {
     return RoutingRule(
@@ -5025,6 +5073,10 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
       value: data.value.present ? data.value.value : this.value,
       outcome: data.outcome.present ? data.outcome.value : this.outcome,
       sortIndex: data.sortIndex.present ? data.sortIndex.value : this.sortIndex,
+      geoTagPresent:
+          data.geoTagPresent.present
+              ? data.geoTagPresent.value
+              : this.geoTagPresent,
     );
   }
 
@@ -5036,13 +5088,15 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
           ..write('kind: $kind, ')
           ..write('value: $value, ')
           ..write('outcome: $outcome, ')
-          ..write('sortIndex: $sortIndex')
+          ..write('sortIndex: $sortIndex, ')
+          ..write('geoTagPresent: $geoTagPresent')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, groupId, kind, value, outcome, sortIndex);
+  int get hashCode =>
+      Object.hash(id, groupId, kind, value, outcome, sortIndex, geoTagPresent);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5052,7 +5106,8 @@ class RoutingRule extends DataClass implements Insertable<RoutingRule> {
           other.kind == this.kind &&
           other.value == this.value &&
           other.outcome == this.outcome &&
-          other.sortIndex == this.sortIndex);
+          other.sortIndex == this.sortIndex &&
+          other.geoTagPresent == this.geoTagPresent);
 }
 
 class RulesCompanion extends UpdateCompanion<RoutingRule> {
@@ -5062,6 +5117,7 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
   final Value<String> value;
   final Value<RuleOutcome> outcome;
   final Value<int> sortIndex;
+  final Value<bool?> geoTagPresent;
   const RulesCompanion({
     this.id = const Value.absent(),
     this.groupId = const Value.absent(),
@@ -5069,6 +5125,7 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
     this.value = const Value.absent(),
     this.outcome = const Value.absent(),
     this.sortIndex = const Value.absent(),
+    this.geoTagPresent = const Value.absent(),
   });
   RulesCompanion.insert({
     this.id = const Value.absent(),
@@ -5077,6 +5134,7 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
     required String value,
     required RuleOutcome outcome,
     this.sortIndex = const Value.absent(),
+    this.geoTagPresent = const Value.absent(),
   }) : groupId = Value(groupId),
        kind = Value(kind),
        value = Value(value),
@@ -5088,6 +5146,7 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
     Expression<String>? value,
     Expression<String>? outcome,
     Expression<int>? sortIndex,
+    Expression<bool>? geoTagPresent,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5096,6 +5155,7 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
       if (value != null) 'value': value,
       if (outcome != null) 'outcome': outcome,
       if (sortIndex != null) 'sort_index': sortIndex,
+      if (geoTagPresent != null) 'geo_tag_present': geoTagPresent,
     });
   }
 
@@ -5106,6 +5166,7 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
     Value<String>? value,
     Value<RuleOutcome>? outcome,
     Value<int>? sortIndex,
+    Value<bool?>? geoTagPresent,
   }) {
     return RulesCompanion(
       id: id ?? this.id,
@@ -5114,6 +5175,7 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
       value: value ?? this.value,
       outcome: outcome ?? this.outcome,
       sortIndex: sortIndex ?? this.sortIndex,
+      geoTagPresent: geoTagPresent ?? this.geoTagPresent,
     );
   }
 
@@ -5142,6 +5204,9 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
     if (sortIndex.present) {
       map['sort_index'] = Variable<int>(sortIndex.value);
     }
+    if (geoTagPresent.present) {
+      map['geo_tag_present'] = Variable<bool>(geoTagPresent.value);
+    }
     return map;
   }
 
@@ -5153,7 +5218,8 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
           ..write('kind: $kind, ')
           ..write('value: $value, ')
           ..write('outcome: $outcome, ')
-          ..write('sortIndex: $sortIndex')
+          ..write('sortIndex: $sortIndex, ')
+          ..write('geoTagPresent: $geoTagPresent')
           ..write(')'))
         .toString();
   }
@@ -9405,6 +9471,7 @@ typedef $$RulesTableCreateCompanionBuilder =
       required String value,
       required RuleOutcome outcome,
       Value<int> sortIndex,
+      Value<bool?> geoTagPresent,
     });
 typedef $$RulesTableUpdateCompanionBuilder =
     RulesCompanion Function({
@@ -9414,6 +9481,7 @@ typedef $$RulesTableUpdateCompanionBuilder =
       Value<String> value,
       Value<RuleOutcome> outcome,
       Value<int> sortIndex,
+      Value<bool?> geoTagPresent,
     });
 
 final class $$RulesTableReferences
@@ -9470,6 +9538,11 @@ class $$RulesTableFilterComposer extends Composer<_$AppDatabase, $RulesTable> {
 
   ColumnFilters<int> get sortIndex => $composableBuilder(
     column: $table.sortIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get geoTagPresent => $composableBuilder(
+    column: $table.geoTagPresent,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9531,6 +9604,11 @@ class $$RulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get geoTagPresent => $composableBuilder(
+    column: $table.geoTagPresent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RuleGroupsTableOrderingComposer get groupId {
     final $$RuleGroupsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9578,6 +9656,11 @@ class $$RulesTableAnnotationComposer
 
   GeneratedColumn<int> get sortIndex =>
       $composableBuilder(column: $table.sortIndex, builder: (column) => column);
+
+  GeneratedColumn<bool> get geoTagPresent => $composableBuilder(
+    column: $table.geoTagPresent,
+    builder: (column) => column,
+  );
 
   $$RuleGroupsTableAnnotationComposer get groupId {
     final $$RuleGroupsTableAnnotationComposer composer = $composerBuilder(
@@ -9637,6 +9720,7 @@ class $$RulesTableTableManager
                 Value<String> value = const Value.absent(),
                 Value<RuleOutcome> outcome = const Value.absent(),
                 Value<int> sortIndex = const Value.absent(),
+                Value<bool?> geoTagPresent = const Value.absent(),
               }) => RulesCompanion(
                 id: id,
                 groupId: groupId,
@@ -9644,6 +9728,7 @@ class $$RulesTableTableManager
                 value: value,
                 outcome: outcome,
                 sortIndex: sortIndex,
+                geoTagPresent: geoTagPresent,
               ),
           createCompanionCallback:
               ({
@@ -9653,6 +9738,7 @@ class $$RulesTableTableManager
                 required String value,
                 required RuleOutcome outcome,
                 Value<int> sortIndex = const Value.absent(),
+                Value<bool?> geoTagPresent = const Value.absent(),
               }) => RulesCompanion.insert(
                 id: id,
                 groupId: groupId,
@@ -9660,6 +9746,7 @@ class $$RulesTableTableManager
                 value: value,
                 outcome: outcome,
                 sortIndex: sortIndex,
+                geoTagPresent: geoTagPresent,
               ),
           withReferenceMapper:
               (p0) =>

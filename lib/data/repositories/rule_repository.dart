@@ -9,6 +9,7 @@ import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
+import '../geo/geo_rule_validation.dart';
 import '../sources/rule_content.dart';
 import '../sources/rule_values.dart';
 import 'repository_failure.dart';
@@ -75,6 +76,7 @@ class RuleRepository {
               sortIndex: Value(await _nextIndex(groupId)),
             ),
           );
+      await recordGeoTagChecks(_db, groupId: groupId);
       return const Ok(null);
     }),
   );
@@ -106,6 +108,7 @@ class RuleRepository {
           outcome: Value.absentIfNull(outcome),
         ),
       );
+      await recordGeoTagChecks(_db, groupId: rule.groupId);
       return const Ok(null);
     }),
   );
@@ -150,14 +153,17 @@ class RuleRepository {
       return const Err(UrlSchemeUnsupported());
     }
 
-    await (_db.update(_db.ruleGroups)
-      ..where((g) => g.providerId.isNull())).write(
-      RuleGroupsCompanion(
-        geoipUrl: Value(geoipUrl),
-        geositeUrl: Value(geositeUrl),
-      ),
-    );
-    return const Ok(null);
+    return _db.transaction<Result<void, RepositoryFailure>>(() async {
+      await (_db.update(_db.ruleGroups)
+        ..where((g) => g.providerId.isNull())).write(
+        RuleGroupsCompanion(
+          geoipUrl: Value(geoipUrl),
+          geositeUrl: Value(geositeUrl),
+        ),
+      );
+      await recordGeoTagChecks(_db, groupId: await userGroupId());
+      return const Ok(null);
+    });
   });
 
   /// Replaces the user group's rules of one [outcome] with the given ones, in
@@ -203,6 +209,7 @@ class RuleRepository {
             ),
         ]);
       });
+      await recordGeoTagChecks(_db, groupId: group.id);
 
       return const Ok(null);
     }),
@@ -276,6 +283,7 @@ class RuleRepository {
             ),
         ]);
       });
+      await recordGeoTagChecks(_db, groupId: groupId);
 
       return const Ok(ProviderGroupReplacement.replaced);
     }),

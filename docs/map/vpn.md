@@ -235,8 +235,10 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   one popular `geoip.dat` has no `RU` tag and calls the same 25,166 CIDRs `WHITELIST`; `category-tr`
   exists in neither v2fly's `dlc.dat` nor Loyalsoldier's `geosite.dat`; `ru` is no geosite tag
   anywhere, where `category-ru` is. So a provider's tags are resolved against the source that provider
-  named, never a global file. A tag the file lacks is the provider's mistake: the app validates a rule
-  against that source's tag inventory, draws the rule invalid, and the engine ignores the tag.
+  named, never a global file. A tag the file lacks is the provider's mistake: the app checks a rule
+  against that source's tag inventory when the rule arrives and again whenever the inventory is
+  recorded, keeps the verdict on the rule (`Rules.geoTagPresent`, null while the file is unfetched,
+  which reads as unverified), draws a missing tag invalid, and the engine ignores the tag.
 - **Tags are never expanded into explicit rules app-side.** The plugin passes each list as one
   comma-joined option string, and expanded, the whole v2fly geoip is 22.39 MB on every connect, with
   the engine's own matcher thrown away.

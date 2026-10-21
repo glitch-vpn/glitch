@@ -154,7 +154,7 @@ class GeoPipeline {
       specs = await Isolate.run(() => geoInventory(bytes, kind));
     } on Object {
       // The recorded digest now addresses bytes that will not parse. Clearing
-      // the inventory stops validateGeoRules from showing the previous tags
+      // the inventory stops the rules showing the previous tags
       // green against a file it can no longer read.
       await _repository.replaceTags(fetched.sourceId, const []);
       return Err(GeoDatUnparseable(fetched.sourceId));

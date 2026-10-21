@@ -85,33 +85,22 @@ class RoutingState {
 class RoutingController extends _$RoutingController {
   @override
   Stream<RoutingState> build() {
-    final rules = ref.watch(ruleRepositoryProvider);
-    final readInventory = storedGeoInventory(ref.watch(geoRepositoryProvider));
-    return rules.watchGroups().asyncMap(
-      (groups) => _resolve(groups, readInventory),
-    );
+    return ref.watch(ruleRepositoryProvider).watchGroups().map(_resolve);
   }
 
-  Future<RoutingState> _resolve(
-    List<RuleGroupWithRules> groups,
-    GeoInventoryReader readInventory,
-  ) async {
-    final views = <RoutingGroupView>[];
-    for (final group in groups) {
-      final status = await validateGroupGeoRules(group, readInventory);
-      views.add(
+  RoutingState _resolve(List<RuleGroupWithRules> groups) => RoutingState(
+    groups: [
+      for (final group in groups)
         RoutingGroupView(
           group: group.group,
           label: group.label,
           rules: [
             for (final rule in group.rules)
-              RoutingRuleView(rule: rule, geoStatus: status[rule.id]),
+              RoutingRuleView(rule: rule, geoStatus: recordedGeoStatus(rule)),
           ],
         ),
-      );
-    }
-    return RoutingState(groups: views);
-  }
+    ],
+  );
 
   /// The stream re-emits from the write, so nothing here touches [state].
   Future<Result<void, RepositoryFailure>> deleteRule(int ruleId) =>

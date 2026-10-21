@@ -23,6 +23,7 @@ import 'schema/schema_v6.dart';
 import 'schema/schema_v7.dart';
 import 'schema/schema_v8.dart';
 import 'schema/schema_v10.dart';
+import 'schema/schema_v11.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -645,6 +646,71 @@ void main() {
       final row = await db.select(db.subscriptions).getSingle();
       expect(row.announce, 'Maintenance at 02:00');
       expect(row.announceEnabled, isTrue);
+    });
+  });
+
+  group('v12', () {
+    test('records the verdict of every stored geo rule', () async {
+      final schema = await verifier.schemaAt(11);
+      final old = DatabaseAtV11(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO rule_groups (id, geoip_url, geosite_url) '
+        "VALUES (1, 'https://a.test/ip.dat', 'https://a.test/site.dat')",
+      );
+      await old.customStatement(
+        "INSERT INTO geo_sources (id, url) VALUES (1, 'https://a.test/ip.dat')",
+      );
+      await old.customStatement(
+        'INSERT INTO geo_tags (source_id, kind, tag, entries, bytes) '
+        "VALUES (1, 'ip', 'RU', 1, 6)",
+      );
+      for (final (kind, value) in [
+        ('geoip', 'ru'),
+        ('geoip', 'jp'),
+        ('geosite', 'category-ru'),
+        ('domain', 'example.com'),
+      ]) {
+        await old.customStatement(
+          'INSERT INTO "rules" (group_id, kind, value, outcome) '
+          "VALUES (1, '$kind', '$value', 'direct')",
+        );
+      }
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final verdicts = {
+        for (final rule in await db.select(db.rules).get())
+          rule.value: rule.geoTagPresent,
+      };
+      expect(verdicts, {
+        'ru': true,
+        'jp': false,
+        'category-ru': null,
+        'example.com': null,
+      });
+    });
+
+    test('opens with the column already added and re-checks its marks', () async {
+      final schema = await verifier.schemaAt(11);
+      final old = DatabaseAtV11(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO rule_groups (id, geoip_url) VALUES (1, 'https://a.test/ip.dat')",
+      );
+      await old.customStatement(
+        'ALTER TABLE "rules" ADD COLUMN geo_tag_present INTEGER NULL',
+      );
+      await old.customStatement(
+        'INSERT INTO "rules" (group_id, kind, value, outcome, geo_tag_present) '
+        "VALUES (1, 'geoip', 'ru', 'direct', 0)",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      expect((await db.select(db.rules).getSingle()).geoTagPresent, isNull);
     });
   });
 

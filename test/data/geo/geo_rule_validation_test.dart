@@ -8,6 +8,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_rule_validation.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/sources/rule_content.dart';
 
 import '../../support/results.dart';
 
@@ -24,9 +25,6 @@ RoutingRule _rule(
   outcome: outcome,
   sortIndex: 0,
 );
-
-RuleGroup _group({String? geoipUrl, String? geositeUrl}) =>
-    RuleGroup(id: 1, enabled: true, geoipUrl: geoipUrl, geositeUrl: geositeUrl);
 
 void main() {
   group('validateGeoRules (pure)', () {
@@ -168,133 +166,193 @@ void main() {
     });
   });
 
-  group('validateGroupGeoRules (adapter)', () {
-    test('a group with no geo URL reads its geo rules as unknown', () async {
-      final result = await validateGroupGeoRules(
-        RuleGroupWithRules(
-          group: _group(),
-          rules: [_rule(1, RuleKind.geoip, 'ru')],
-        ),
-        (kind, url) async => {'ru'},
-      );
+  group('the recorded check (in-memory database)', () {
+    const url = 'https://example.test/geoip.dat';
 
-      expect(result[1], GeoRuleStatus.unknownNoInventory);
-    });
-
-    test('each kind reads the inventory of its own URL', () async {
-      final result = await validateGroupGeoRules(
-        RuleGroupWithRules(
-          group: _group(geoipUrl: 'ip.dat', geositeUrl: 'site.dat'),
-          rules: [
-            _rule(1, RuleKind.geoip, 'ru'),
-            _rule(2, RuleKind.geosite, 'cn'),
-          ],
-        ),
-        (kind, url) async => switch (kind) {
-          GeoTagKind.ip => {'ru'},
-          GeoTagKind.site => {'jp'},
-        },
-      );
-
-      expect(result, {1: GeoRuleStatus.ok, 2: GeoRuleStatus.tagMissing});
-    });
-  });
-
-  group('storedGeoInventory (in-memory database)', () {
     late AppDatabase db;
     late GeoRepository geo;
+    late RuleRepository rules;
 
     setUp(() {
       db = AppDatabase.inMemory();
       geo = GeoRepository(db);
+      rules = RuleRepository(db);
     });
 
     tearDown(() => db.close());
 
-    Future<int> sourceFor(String url) async =>
-        valueOf(await geo.ensureSource(url)).id;
+    Future<int> sourceFor(String address) async =>
+        valueOf(await geo.ensureSource(address)).id;
 
-    test('a source that was never fetched reads as unknown', () async {
-      final result = await validateGroupGeoRules(
-        RuleGroupWithRules(
-          group: _group(geoipUrl: 'https://example.test/geoip.dat'),
-          rules: [_rule(1, RuleKind.geoip, 'ru')],
-        ),
-        storedGeoInventory(geo),
-      );
-
-      expect(result[1], GeoRuleStatus.unknownNoInventory);
-    });
-
-    test('a source with no tag rows yet reads as unknown', () async {
-      const url = 'https://example.test/geoip.dat';
-      await sourceFor(url);
-
-      final result = await validateGroupGeoRules(
-        RuleGroupWithRules(
-          group: _group(geoipUrl: url),
-          rules: [_rule(1, RuleKind.geoip, 'ru')],
-        ),
-        storedGeoInventory(geo),
-      );
-
-      expect(result[1], GeoRuleStatus.unknownNoInventory);
-    });
-
-    test('a fetched source resolves present and absent tags', () async {
-      const url = 'https://example.test/geoip.dat';
-      final id = await sourceFor(url);
-      await geo.replaceTags(id, const [
-        GeoTagSpec(kind: GeoTagKind.ip, tag: 'RU', entries: 3, bytes: 10),
-        GeoTagSpec(kind: GeoTagKind.ip, tag: 'US', entries: 5, bytes: 20),
+    Future<void> record(String address, List<String> tags) async {
+      final id = await sourceFor(address);
+      await geo.replaceTags(id, [
+        for (final tag in tags)
+          GeoTagSpec(kind: GeoTagKind.ip, tag: tag, entries: 1, bytes: 6),
       ]);
+    }
 
-      final result = await validateGroupGeoRules(
-        RuleGroupWithRules(
-          group: _group(geoipUrl: url),
-          rules: [
-            _rule(1, RuleKind.geoip, 'ru'),
-            _rule(2, RuleKind.geoip, 'jp'),
-          ],
+    Future<void> deliver(List<String> tags, {String? geoipUrl = url}) async {
+      final providerId = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      valueOf(
+        await rules.replaceProviderGroup(
+          providerId,
+          RuleGroupContent(
+            geoipUrl: geoipUrl,
+            rules: [
+              for (final tag in tags)
+                RuleSpec(
+                  kind: RuleKind.geoip,
+                  value: tag,
+                  outcome: RuleOutcome.direct,
+                ),
+              const RuleSpec(
+                kind: RuleKind.domain,
+                value: 'example.com',
+                outcome: RuleOutcome.proxy,
+              ),
+            ],
+          ),
         ),
-        storedGeoInventory(geo),
       );
+    }
 
-      expect(result, {1: GeoRuleStatus.ok, 2: GeoRuleStatus.tagMissing});
+    Future<Map<String, GeoRuleStatus?>> statuses() async => {
+      for (final rule in await db.select(db.rules).get())
+        if (rule.kind != RuleKind.domain) rule.value: recordedGeoStatus(rule),
+    };
+
+    test('a profile that arrives after its file is known is checked on '
+        'arrival', () async {
+      await record(url, ['ru']);
+
+      await deliver(['ru', 'jp']);
+
+      expect(await statuses(), {
+        'ru': GeoRuleStatus.ok,
+        'jp': GeoRuleStatus.tagMissing,
+      });
     });
 
     test(
-      'a geoip URL does not resolve geosite tags stored elsewhere',
+      'a profile whose file was never fetched reads as unverified',
       () async {
-        const geoipUrl = 'https://example.test/geoip.dat';
-        const geositeUrl = 'https://example.test/geosite.dat';
-        final geoipId = await sourceFor(geoipUrl);
-        final geositeId = await sourceFor(geositeUrl);
-        await geo.replaceTags(geoipId, const [
-          GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 1, bytes: 6),
-        ]);
-        await geo.replaceTags(geositeId, const [
-          GeoTagSpec(kind: GeoTagKind.site, tag: 'cn', entries: 1, bytes: 6),
-        ]);
+        await deliver(['ru']);
 
-        final result = await validateGroupGeoRules(
-          RuleGroupWithRules(
-            group: _group(geoipUrl: geoipUrl, geositeUrl: geositeUrl),
-            rules: [
-              _rule(1, RuleKind.geoip, 'ru'),
-              _rule(2, RuleKind.geoip, 'cn'),
-              _rule(3, RuleKind.geosite, 'cn'),
-            ],
-          ),
-          storedGeoInventory(geo),
-        );
+        expect(await statuses(), {'ru': GeoRuleStatus.unknownNoInventory});
+      },
+    );
 
-        expect(result, {
-          1: GeoRuleStatus.ok,
-          2: GeoRuleStatus.tagMissing,
-          3: GeoRuleStatus.ok,
+    test('a source with no tag rows yet reads as unverified', () async {
+      await sourceFor(url);
+
+      await deliver(['ru']);
+
+      expect(await statuses(), {'ru': GeoRuleStatus.unknownNoInventory});
+    });
+
+    test(
+      'recording the file afterwards settles the rules that waited',
+      () async {
+        await deliver(['ru', 'jp']);
+
+        await record(url, ['ru']);
+
+        expect(await statuses(), {
+          'ru': GeoRuleStatus.ok,
+          'jp': GeoRuleStatus.tagMissing,
         });
       },
     );
+
+    test('a file that can no longer be read returns its rules to '
+        'unverified', () async {
+      await record(url, ['ru']);
+      await deliver(['ru']);
+
+      await geo.replaceTags(await sourceFor(url), const []);
+
+      expect(await statuses(), {'ru': GeoRuleStatus.unknownNoInventory});
+    });
+
+    test(
+      'a file recorded for another address leaves the rules alone',
+      () async {
+        await deliver(['ru']);
+
+        await record('https://other.test/geoip.dat', ['jp']);
+
+        expect(await statuses(), {'ru': GeoRuleStatus.unknownNoInventory});
+      },
+    );
+
+    test(
+      'the rule kinds the check does not concern carry no verdict',
+      () async {
+        await record(url, ['ru']);
+        await deliver(['ru']);
+
+        final domain = (await db.select(db.rules).get()).singleWhere(
+          (rule) => rule.kind == RuleKind.domain,
+        );
+        expect(recordedGeoStatus(domain), isNull);
+      },
+    );
+
+    test('a rule the user adds or changes is checked at once', () async {
+      await record(url, ['ru']);
+      valueOf(await rules.setUserGeoUrls(geoipUrl: url, geositeUrl: null));
+      final groupId = await rules.userGroupId();
+
+      valueOf(
+        await rules.addRule(
+          groupId: groupId,
+          kind: RuleKind.geoip,
+          value: 'jp',
+          outcome: RuleOutcome.direct,
+        ),
+      );
+      final added = (await db.select(db.rules).get()).single;
+      expect(recordedGeoStatus(added), GeoRuleStatus.tagMissing);
+
+      valueOf(await rules.updateRule(added.id, value: 'ru'));
+      final changed = (await db.select(db.rules).get()).single;
+      expect(recordedGeoStatus(changed), GeoRuleStatus.ok);
+
+      valueOf(await rules.updateRule(added.id, kind: RuleKind.domain));
+      final retyped = (await db.select(db.rules).get()).single;
+      expect(recordedGeoStatus(retyped), isNull);
+    });
+
+    test('changing the group\'s geo address checks its rules again', () async {
+      await record(url, ['ru']);
+      final groupId = await rules.userGroupId();
+      valueOf(
+        await rules.addRule(
+          groupId: groupId,
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.direct,
+        ),
+      );
+      expect(
+        recordedGeoStatus((await db.select(db.rules).get()).single),
+        GeoRuleStatus.unknownNoInventory,
+      );
+
+      valueOf(await rules.setUserGeoUrls(geoipUrl: url, geositeUrl: null));
+
+      expect(
+        recordedGeoStatus((await db.select(db.rules).get()).single),
+        GeoRuleStatus.ok,
+      );
+    });
   });
 }

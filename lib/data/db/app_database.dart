@@ -13,6 +13,7 @@ import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
 import '../../core/theme/theme_variant.dart';
 import '../geo/geo_defaults.dart';
+import '../geo/geo_rule_validation.dart';
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
@@ -41,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 11;
+  static const latestSchemaVersion = 12;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -167,6 +168,14 @@ class AppDatabase extends _$AppDatabase {
         await _step('upgrade-to-11', () async {
           await _addColumnOnce(m, subscriptions, subscriptions.announce);
           await _addColumnOnce(m, subscriptions, subscriptions.announceEnabled);
+        });
+      }
+      if (from < 12) {
+        await _step('upgrade-to-12', () async {
+          await _addColumnOnce(m, rules, rules.geoTagPresent);
+          // The marks a v11 database showed were worked out on every draw, so
+          // they are recorded now rather than left to the next edit.
+          await recordGeoTagChecks(this);
         });
       }
     },

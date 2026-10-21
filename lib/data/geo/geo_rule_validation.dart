@@ -2,10 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart';
+
 import '../db/app_database.dart';
 import '../db/tables.dart';
-import '../repositories/geo_repository.dart';
-import '../repositories/rule_repository.dart';
 
 /// Whether a `geoip:`/`geosite:` rule names a tag its group's geo file carries.
 ///
@@ -53,46 +53,96 @@ Map<int, GeoRuleStatus> validateGeoRules(
   return result;
 }
 
-/// Resolves a geo source URL to the tags present for [kind], or null when that
-/// source has not been fetched — no row, or a row without tags yet. Null is what
-/// keeps [validateGeoRules] on its calm path; see [GeoRuleStatus].
-typedef GeoInventoryReader =
-    Future<Set<String>?> Function(GeoTagKind kind, String url);
+/// Checks the `geoip:`/`geosite:` rules of the group [groupId] names, of every
+/// group that names [sourceUrl], or of every group when neither is given,
+/// against the stored inventory of its sources, and records
+/// each verdict on the rule (`Rules.geoTagPresent`). The writes that change a
+/// rule, a group's geo addresses or a source's inventory call this, so the
+/// screen reads a verdict rather than working one out.
+///
+/// A source with no tag rows is not fetched yet, and its rules are recorded as
+/// unknown rather than missing.
+Future<void> recordGeoTagChecks(
+  AppDatabase db, {
+  int? groupId,
+  String? sourceUrl,
+}) async {
+  final groups =
+      await (db.select(db.ruleGroups)..where((g) {
+        if (groupId != null) return g.id.equals(groupId);
+        if (sourceUrl != null) {
+          return g.geoipUrl.equals(sourceUrl) | g.geositeUrl.equals(sourceUrl);
+        }
+        return const Constant(true);
+      })).get();
 
-/// Reads the inventories of a group's two geo sources and runs [validateGeoRules]
-/// over its rules. The settings UI calls this; the pure function above stays
-/// testable without a database. A group with no URL for a kind passes a null
-/// inventory, so its rules of that kind read as unknown rather than missing.
-Future<Map<int, GeoRuleStatus>> validateGroupGeoRules(
-  RuleGroupWithRules group,
-  GeoInventoryReader readInventory,
-) async {
-  final geoipUrl = group.group.geoipUrl;
-  final geositeUrl = group.group.geositeUrl;
-  return validateGeoRules(
-    group.rules,
-    geoipTags:
-        geoipUrl == null ? null : await readInventory(GeoTagKind.ip, geoipUrl),
-    geositeTags:
-        geositeUrl == null
-            ? null
-            : await readInventory(GeoTagKind.site, geositeUrl),
-  );
+  for (final group in groups) {
+    final rules =
+        await (db.select(db.rules)
+          ..where((r) => r.groupId.equals(group.id))).get();
+
+    final verdicts = validateGeoRules(
+      rules,
+      geoipTags: await _storedInventory(db, GeoTagKind.ip, group.geoipUrl),
+      geositeTags: await _storedInventory(
+        db,
+        GeoTagKind.site,
+        group.geositeUrl,
+      ),
+    );
+
+    for (final rule in rules) {
+      final recorded = switch (verdicts[rule.id]) {
+        GeoRuleStatus.ok => true,
+        GeoRuleStatus.tagMissing => false,
+        GeoRuleStatus.unknownNoInventory || null => null,
+      };
+      if (recorded == rule.geoTagPresent) continue;
+
+      await (db.update(db.rules)..where(
+        (r) => r.id.equals(rule.id),
+      )).write(RulesCompanion(geoTagPresent: Value(recorded)));
+    }
+  }
 }
 
-/// A [GeoInventoryReader] over the stored inventory: the source row is found by
-/// URL and its tags of the requested kind returned, or null when the row is
-/// absent or carries no tags yet — the distinction the calm state depends on.
-GeoInventoryReader storedGeoInventory(GeoRepository geo) => (kind, url) async {
-  final source = await geo.sourceByUrl(url);
-  if (source == null) return null;
-  final tags = await geo.tags(source.id);
-  final present = {
-    for (final tag in tags)
-      if (tag.kind == kind) tag.tag,
-  };
-  return present.isEmpty ? null : present;
+/// The verdict recorded on a rule, or null for a rule the check does not
+/// concern.
+GeoRuleStatus? recordedGeoStatus(RoutingRule rule) => switch (rule.kind) {
+  RuleKind.geoip || RuleKind.geosite => switch (rule.geoTagPresent) {
+    true => GeoRuleStatus.ok,
+    false => GeoRuleStatus.tagMissing,
+    null => GeoRuleStatus.unknownNoInventory,
+  },
+  RuleKind.domain ||
+  RuleKind.full ||
+  RuleKind.keyword ||
+  RuleKind.regexp ||
+  RuleKind.app ||
+  RuleKind.process ||
+  RuleKind.ip => null,
 };
+
+/// The tags of [kind] stored for the source at [url], or null when the source
+/// has no row or no tags yet — the distinction the unknown state depends on.
+Future<Set<String>?> _storedInventory(
+  AppDatabase db,
+  GeoTagKind kind,
+  String? url,
+) async {
+  if (url == null) return null;
+
+  final source =
+      await (db.select(db.geoSources)
+        ..where((s) => s.url.equals(url))).getSingleOrNull();
+  if (source == null) return null;
+
+  final tags =
+      await (db.select(db.geoTags)..where(
+        (t) => t.sourceId.equals(source.id) & t.kind.equalsValue(kind),
+      )).get();
+  return tags.isEmpty ? null : {for (final tag in tags) tag.tag};
+}
 
 GeoRuleStatus _status(Set<String>? inventory, String tag) {
   if (inventory == null) return GeoRuleStatus.unknownNoInventory;

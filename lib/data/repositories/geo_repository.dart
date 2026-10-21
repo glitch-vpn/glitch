@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../geo/geo_rule_validation.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
 
@@ -112,6 +113,10 @@ class GeoRepository {
         ]);
       });
 
+      final source = await _findSource(sourceId);
+      if (source != null) {
+        await recordGeoTagChecks(_db, sourceUrl: source.url);
+      }
       return const Ok(null);
     }),
   );
