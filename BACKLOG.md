@@ -20,6 +20,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing
   - [B-0022](backlog/B-0022-deep-link-listener.md) `data` `platform` `app-ui` A link opened from outside the app imports nothing
+  - [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
   - [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test
   - [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test
@@ -89,6 +90,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0113](backlog/B-0113-closing-checked-subscription-asks-first.md) `app-ui` Closing a checked subscription asks first
   - [B-0049](backlog/B-0049-failed-first-fetch.md) `app-ui` `design` A subscription whose first fetch fails is still shown as added — waiting on the person's choice
   - [B-0024](backlog/B-0024-qr-scanner.md) `app-ui` `platform` There is no QR scanner, and `mobile_scanner` is a dependency nothing uses
+  - [B-0200](backlog/B-0200-pages-draw-subscription-details.md) `design` The pages draw a subscription's details, when it is added and from the provider's menu
+  - [B-0201](backlog/B-0201-subscription-details.md) `app-ui` `data` `copy` A subscription's details, when it is added and from the provider's menu
   - [B-0198](backlog/B-0198-pages-draw-routing-link-merge-drawer.md) `design` The pages draw the drawer that merges a routing link into the user's rules
   - [B-0114](backlog/B-0114-link-from-outside-opens-confirmation-that.md) `app-ui` `data` `copy` A link from outside opens a confirmation that shows what it adds
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it

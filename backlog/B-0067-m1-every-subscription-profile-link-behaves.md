@@ -28,6 +28,7 @@ for B-0104.
 - B-0025 Where the app still diverges from the published contract
 - B-0023 A provider's `new-url` and `new-domain` are read and acted on by nothing
 - B-0022 A link opened from outside the app imports nothing
+- B-0202 A subscription keeps the routing address it named last, and its own fingerprint
 - B-0199 The published pages say a routing link merges into the user's rules, and `name` only labels
 - B-0028 Deliberately nested YAML parses superlinearly
 - B-0029 A withdrawal published at an autorouting address does nothing

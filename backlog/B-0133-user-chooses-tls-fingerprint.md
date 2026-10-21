@@ -16,7 +16,8 @@ The plugin's `connect(fingerprint:)` and the core's `ApplyFingerprint` exist; th
 ## What should happen
 
 The select B-0132 draws, stored: «From the server» passes nothing, any other choice is validated against
-`fingerprintsFor(engine)` at connect.
+`fingerprintsFor(engine)` at connect. A provider's own choice in its details (B-0201, B-0202) overrides
+it for that provider's servers.
 
 ## Notes
 

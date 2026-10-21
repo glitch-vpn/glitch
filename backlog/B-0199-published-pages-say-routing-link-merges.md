@@ -4,7 +4,7 @@ Domain: data
 Kind: debt
 Weight: blocks a release
 Found: 2026-10-21, the person's answers on B-0022 and B-0026
-Related: B-0022, B-0025, B-0026
+Related: B-0022, B-0025, B-0026, B-0202
 Milestone: B-0067 (M1)
 Depends on: nothing
 Size: S
@@ -21,4 +21,5 @@ makes a profile's `name` the key by which a later profile replaces it (its lines
 domain strategy to the user's own rules, and
 the user chooses, row by row, where they conflict; it never attaches to a subscription. `routing.md`: a
 subscription carries one profile, `name` is the label of the provider's group, and any profile the
-subscription delivers later replaces the one it carries. Contract changes the person decided.
+subscription delivers later replaces the one it carries, and an `autorouting` address is kept to be
+shown to the user, never fetched from (B-0202). Contract changes the person decided.

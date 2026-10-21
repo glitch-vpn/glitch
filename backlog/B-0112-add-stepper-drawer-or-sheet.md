@@ -4,7 +4,7 @@ Domain: app-ui, data
 Kind: debt
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
-Related: none
+Related: B-0201
 Milestone: B-0070 (M4)
 Depends on: B-0106, B-0107, B-0110
 Size: L
