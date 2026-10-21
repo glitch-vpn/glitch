@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_colors.dart';
+import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 
 enum GlitchSurfaceState { calm, hovered, pressed }
@@ -16,7 +17,7 @@ typedef GlitchSurfaceDecoration =
 /// Material's ink overlay express them.
 ///
 /// Every such control is the same four lines of state, one switch, a suppressed
-/// overlay and a 140 ms fade. Owning that here is what makes the rules in
+/// overlay and the state transition. Owning that here is what makes the rules in
 /// `docs/code-style.md` §1 unrepresentable to break rather than merely
 /// discouraged.
 class GlitchSurface extends StatefulWidget {
@@ -32,8 +33,6 @@ class GlitchSurface extends StatefulWidget {
     this.picked = false,
     super.key,
   });
-
-  static const stateDuration = Duration(milliseconds: 140);
 
   /// How much of the pointer's tint a picked row takes, over its green.
   static const pickedTintMix = 0.5;
@@ -165,8 +164,8 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
     final decoration = widget.decoration(_fill(tokens.colors), state);
 
     final painted = AnimatedContainer(
-      duration: GlitchSurface.stateDuration,
-      curve: Curves.easeOut,
+      duration: GlitchMotion.stateDuration,
+      curve: GlitchMotion.stateCurve,
       decoration: decoration,
       child: _SurfaceScope(
         onHover: _setHovered,

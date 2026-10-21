@@ -8,12 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/glitch_colors.dart';
+import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'country_flag.dart';
 import 'glitch/glitch_animator.dart';
 import 'glitch/glitch_effect_state.dart';
 import 'glitch_loader.dart';
-import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 
 enum ConnectionPhase {
@@ -290,8 +290,8 @@ class _Headset extends StatelessWidget {
           colorFilter: ColorFilter.mode(palette.lens, BlendMode.srcIn),
         ),
         AnimatedOpacity(
-          duration: GlitchSurface.stateDuration,
-          curve: Curves.easeOut,
+          duration: GlitchMotion.stateDuration,
+          curve: GlitchMotion.stateCurve,
           opacity: overlay,
           child: SvgPicture.asset(
             ConnectButton.headsetCoverAsset,

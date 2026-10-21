@@ -4,8 +4,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
-import 'glitch_surface.dart';
 
 /// The settings toggle. A thin pill track with a rounded-square handle that is
 /// taller and wider than the track, so it overhangs above and below. Off is a
@@ -61,8 +61,8 @@ class GlitchToggle extends StatelessWidget {
               ),
             ),
             AnimatedAlign(
-              duration: GlitchSurface.stateDuration,
-              curve: Curves.easeOut,
+              duration: GlitchMotion.stateDuration,
+              curve: GlitchMotion.stateCurve,
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               child: _Knob(on: value),
             ),

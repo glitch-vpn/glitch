@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/glitch_metrics.dart';
+import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
-import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
 
@@ -346,8 +346,8 @@ class _GlitchFieldState extends State<GlitchField> {
             clipBehavior: Clip.none,
             children: [
               AnimatedContainer(
-                duration: GlitchSurface.stateDuration,
-                curve: Curves.easeOut,
+                duration: GlitchMotion.stateDuration,
+                curve: GlitchMotion.stateCurve,
                 decoration: BoxDecoration(
                   color: _isSearch ? colors.surface2 : colors.bg,
                   borderRadius: radius,
@@ -365,8 +365,8 @@ class _GlitchFieldState extends State<GlitchField> {
                 bottom: -ringReach,
                 child: IgnorePointer(
                   child: AnimatedOpacity(
-                    duration: GlitchSurface.stateDuration,
-                    curve: Curves.easeOut,
+                    duration: GlitchMotion.stateDuration,
+                    curve: GlitchMotion.stateCurve,
                     opacity: _focused && widget.enabled ? 1 : 0,
                     child: GlitchFocusRing(radius: radius.topLeft.x),
                   ),

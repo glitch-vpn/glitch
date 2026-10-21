@@ -41,7 +41,7 @@ class GlitchExpandableCard extends StatefulWidget {
 
   /// The reveal and the chevron are layout changes, so they run on the 180 ms
   /// `docs/code-style.md` §1.5 names for a rail widening or a chevron rotating,
-  /// not the 140 ms a fill fades over.
+  /// not `GlitchMotion.stateDuration`, which a fill fades over.
   static const expandDuration = Duration(milliseconds: 180);
 
   final IconData icon;

@@ -217,16 +217,16 @@ Row(children: [
 Where it lives: `_DragArea` in `glitch_top_bar.dart`, around the wordmark's stretch and the
 gap before minimize and close; `test/app/shell/glitch_shell_test.dart` holds where it lies.
 
-### 1.5 Two durations, one curve, both named
+### 1.5 Two durations, and the curve of a state, all named
 
-- **140 ms, `Curves.easeOut`** — a state change: fill, shadow, overlay opacity.
+- **200 ms, `Curves.ease`** — a state change: fill, shadow, ring, overlay opacity (F1, F3's hover).
+  `GlitchMotion.stateDuration` and `GlitchMotion.stateCurve` in `lib/core/theme/glitch_motion.dart`.
 - **180 ms, `Curves.easeOut`** — a layout change: a card opening, a chevron rotating.
 
 Anything that paints state fills animates them; a fill that snaps between rungs reads as a
-flicker next to one that does not. The state duration is `GlitchSurface.stateDuration`; a
-control outside the surface reads it from there rather than declaring a second one. A
-layout duration is a `static const` on the widget whose layout moves. Neither is a literal
-at the use site.
+flicker next to one that does not. A control reads the state duration and curve from
+`GlitchMotion` rather than declaring a second one. A layout duration is a `static const` on
+the widget whose layout moves. Neither is a literal at the use site.
 
 ```dart
 // Bad
@@ -234,24 +234,24 @@ duration: const Duration(milliseconds: 180),
 
 // Good
 AnimatedContainer(
-  duration: GlitchSurface.stateDuration,
-  curve: Curves.easeOut,
+  duration: GlitchMotion.stateDuration,
+  curve: GlitchMotion.stateCurve,
   decoration: BoxDecoration(color: fill, ...),
 )
 ```
 
-Where it lives: `glitch_surface.dart` declares the 140 ms and runs the
-`AnimatedContainer` under every control on it; `connect_button.dart` reads
-`GlitchSurface.stateDuration`. `glitch_expandable_card.dart` owns the 180 ms as
-`expandDuration`. F1's buttons run 200 ms ease, `GlitchMotion` in `lib/core/theme/`. `Curves.easeOut`
-is the only other curve used for a state or layout transition and stays that way; an
-animation that is neither —
-`glitch_loader.dart` easing a bar's rise — picks the curve its motion needs.
+Where it lives: `glitch_motion.dart` declares the 200 ms; `glitch_surface.dart` runs the
+`AnimatedContainer` under every control on it, and `glitch_button.dart`, `glitch_field.dart`,
+`glitch_toggle.dart` and `connect_button.dart` read `GlitchMotion.stateDuration` and
+`stateCurve`.
+`glitch_expandable_card.dart` owns the 180 ms as `expandDuration`. An animation that is
+neither a state nor a layout change — `glitch_loader.dart` easing a bar's rise — picks the
+curve its motion needs.
 
 ### 1.6 `GlitchSurface` owns §1.1–§1.5 — use it, do not retype it
 
 `lib/core/ui/glitch_surface.dart` holds the two state flags, the `InkWell`, the suppressed
-overlay and the 140 ms `Curves.easeOut` transition. A control says where it sits and how to
+overlay and the state transition. A control says where it sits and how to
 build its box; it cannot skip a rung, collapse hover onto pressed or forget to animate,
 because there is nowhere left to do so.
 

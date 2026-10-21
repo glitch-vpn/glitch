@@ -4,8 +4,9 @@
 
 import 'package:flutter/animation.dart';
 
-/// F1's state transition: 200ms ease, for a button's fill, shadow and label.
+/// A control's state transition (F1, F3's hover): a fill, a shadow, a ring and
+/// a label.
 abstract final class GlitchMotion {
-  static const buttonStateDuration = Duration(milliseconds: 200);
-  static const buttonStateCurve = Curves.ease;
+  static const stateDuration = Duration(milliseconds: 200);
+  static const stateCurve = Curves.ease;
 }

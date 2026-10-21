@@ -331,8 +331,8 @@ class _ContentColor extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<Color?>(
     tween: ColorTween(end: color),
-    duration: GlitchMotion.buttonStateDuration,
-    curve: GlitchMotion.buttonStateCurve,
+    duration: GlitchMotion.stateDuration,
+    curve: GlitchMotion.stateCurve,
     builder: (context, animated, _) => builder(animated ?? color),
   );
 }
@@ -399,8 +399,8 @@ class _ButtonBody extends StatelessWidget {
               : null,
       height: _height * scale,
       child: AnimatedContainer(
-        duration: GlitchMotion.buttonStateDuration,
-        curve: GlitchMotion.buttonStateCurve,
+        duration: GlitchMotion.stateDuration,
+        curve: GlitchMotion.stateCurve,
         padding: EdgeInsets.symmetric(
           horizontal: _square ? 0 : padding - (_drawsRing ? ringWidth : 0),
         ),

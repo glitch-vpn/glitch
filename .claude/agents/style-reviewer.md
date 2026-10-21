@@ -61,9 +61,10 @@ The densest source of drift in this codebase, and the one a reader notices.
 - Does hover/press come off `InkWell`'s `onHover`/`onHighlightChanged` rather than a
   `MouseRegion` + `GestureDetector` pair? `GestureDetector` is fine for gestures Material
   has no opinion about — swipes, barriers, tap-outside.
-- 140 ms `Curves.easeOut` for a state change, 180 ms for a layout change, both from a named
-  constant. A state fill that does not animate at all is a finding; so is a duration
-  literal at the use site, and so is any curve that is not `easeOut`.
+- `GlitchMotion.stateDuration` and `stateCurve` for a state change, a named 180 ms
+  `Curves.easeOut` for a layout change. A state fill that does not animate at all is a
+  finding; so is a duration literal at the use site, and so is a state transition that
+  declares its own duration or curve.
 
 ### Sizes and design numbers (§2)
 
