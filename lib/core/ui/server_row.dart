@@ -96,7 +96,7 @@ class ServerRow extends StatelessWidget {
     );
 
     final row = GlitchSurface(
-      calm: selected ? colors.accentBgYellow : colors.surface2,
+      calm: selected ? colors.accentBgGreen : colors.surface2,
       hovered: selected ? colors.border : null,
       pressed: selected ? colors.border : null,
       enabled: enabled && !editing,
@@ -106,7 +106,7 @@ class ServerRow extends StatelessWidget {
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(
-              color: selected ? colors.accentYellow : colors.border,
+              color: selected ? colors.accentGreen : colors.border,
               width: scale,
             ),
           ),

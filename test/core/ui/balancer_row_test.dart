@@ -57,19 +57,19 @@ void main() {
     tester,
   ) async {
     await pump(tester, selected: true);
-    expect(_fill(tester), colors.accentBgYellow);
-    expect(_border(tester), colors.accentYellow);
+    expect(_fill(tester), colors.accentBgGreen);
+    expect(_border(tester), colors.accentGreen);
 
     await hoverOver(tester, find.byType(BalancerRow));
     expect(_fill(tester), colors.border);
-    expect(_border(tester), colors.accentYellow);
+    expect(_border(tester), colors.accentGreen);
 
     final press = await tester.startGesture(
       tester.getCenter(find.byType(BalancerRow)),
     );
     await tester.pumpAndSettle();
     expect(_fill(tester), colors.border);
-    expect(_border(tester), colors.accentYellow);
+    expect(_border(tester), colors.accentGreen);
 
     await press.up();
     await tester.pumpAndSettle();

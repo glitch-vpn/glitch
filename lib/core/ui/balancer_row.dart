@@ -41,7 +41,7 @@ class BalancerRow extends StatelessWidget {
     return SizedBox(
       height: BalancerRow.height * scale,
       child: GlitchSurface(
-        calm: selected ? colors.accentBgYellow : colors.surface2,
+        calm: selected ? colors.accentBgGreen : colors.surface2,
         hovered: selected ? colors.border : null,
         pressed: selected ? colors.border : null,
         onTap: onTap,
@@ -50,7 +50,7 @@ class BalancerRow extends StatelessWidget {
               color: fill,
               borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
               border: Border.all(
-                color: selected ? colors.accentYellow : colors.border,
+                color: selected ? colors.accentGreen : colors.border,
                 width: scale,
               ),
             ),
