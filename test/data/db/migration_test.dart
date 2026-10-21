@@ -22,6 +22,7 @@ import 'schema/schema_v5.dart';
 import 'schema/schema_v6.dart';
 import 'schema/schema_v7.dart';
 import 'schema/schema_v8.dart';
+import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
 const _otherLink = 'vless://uuid@b.example.com:443#Two';
@@ -431,6 +432,57 @@ void main() {
     });
   });
 
+  group(
+    'v9 rows survive the schema that adds the fingerprint, the autorouting address and the connected servers',
+    () {
+      late AppDatabase db;
+
+      setUp(() async {
+        final schema = await verifier.schemaAt(9);
+        final old = DatabaseAtV9(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO providers (id, name, kind, balancer_strategy) '
+          "VALUES (4, 'Kept', 'subscription', 'least-ping')",
+        );
+        await old.customStatement(
+          'INSERT INTO subscriptions (provider_id, url, fallback_url, etag) '
+          "VALUES (4, 'https://panel.example.com/sub', "
+          "'https://backup.example.com/sub', 'W/\"abc\"')",
+        );
+        await old.customStatement(
+          'INSERT INTO app_settings (id, selected_balancer_provider_id) '
+          'VALUES (0, 4)',
+        );
+        await old.close();
+
+        db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+      });
+
+      test('kept columns keep their values', () async {
+        final provider = await db.select(db.providers).getSingle();
+        final subscription = await db.select(db.subscriptions).getSingle();
+        final settings = await db.select(db.appSettings).getSingle();
+
+        expect(provider.balancerStrategy, 'least-ping');
+        expect(subscription.url, 'https://panel.example.com/sub');
+        expect(subscription.fallbackUrl, 'https://backup.example.com/sub');
+        expect(subscription.etag, 'W/"abc"');
+        expect(settings.selectedBalancerProviderId, 4);
+      });
+
+      test('the new columns arrive empty', () async {
+        final provider = await db.select(db.providers).getSingle();
+        final subscription = await db.select(db.subscriptions).getSingle();
+        final settings = await db.select(db.appSettings).getSingle();
+
+        expect(provider.fingerprint, isNull);
+        expect(subscription.autoroutingUrl, isNull);
+        expect(settings.connectedServerIds, isNull);
+      });
+    },
+  );
+
   group('an upgrade half-applied by a killed run still opens', () {
     test('to 8', () async {
       final schema = await verifier.schemaAt(7);
@@ -478,6 +530,71 @@ void main() {
       expect(providers.single.name, 'Remote');
       expect(providers.single.lastUsedAt?.toUtc(), lastUsed);
     });
+
+    /// Each of the three columns v10 adds is already there in turn, so a step
+    /// that adds any of them without looking fails to open.
+    final alreadyAdded = <
+      String,
+      ({
+        String addColumn,
+        String seed,
+        Future<Object?> Function(AppDatabase db) stored,
+        Object? expected,
+      })
+    >{
+      'the fingerprint': (
+        addColumn: 'ALTER TABLE providers ADD COLUMN fingerprint TEXT NULL',
+        seed: "UPDATE providers SET fingerprint = 'chrome' WHERE id = 1",
+        stored:
+            (db) async =>
+                (await db.select(db.providers).getSingle()).fingerprint,
+        expected: 'chrome',
+      ),
+      'the autorouting address': (
+        addColumn:
+            'ALTER TABLE subscriptions ADD COLUMN autorouting_url TEXT NULL',
+        seed:
+            'INSERT INTO subscriptions (provider_id, url, autorouting_url) '
+            "VALUES (1, 'https://panel.example.com/sub', "
+            "'https://rules.example.com/r')",
+        stored:
+            (db) async =>
+                (await db.select(db.subscriptions).getSingle()).autoroutingUrl,
+        expected: 'https://rules.example.com/r',
+      ),
+      'the connected servers': (
+        addColumn:
+            'ALTER TABLE app_settings ADD COLUMN connected_server_ids TEXT NULL',
+        seed:
+            'INSERT INTO app_settings (id, connected_server_ids) '
+            "VALUES (0, '[1, 2]')",
+        stored:
+            (db) async =>
+                (await db.select(db.appSettings).getSingle())
+                    .connectedServerIds,
+        expected: '[1, 2]',
+      ),
+    };
+
+    for (final MapEntry(key: name, value: alreadyThere)
+        in alreadyAdded.entries) {
+      test('to 10 with $name already added', () async {
+        final schema = await verifier.schemaAt(9);
+        final old = DatabaseAtV9(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO providers (id, name, kind) VALUES (1, ?, ?)',
+          ['Remote', ProviderKind.subscription.name],
+        );
+        await old.customStatement(alreadyThere.addColumn);
+        await old.customStatement(alreadyThere.seed);
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+
+        expect(await alreadyThere.stored(db), alreadyThere.expected);
+      });
+    }
   });
 
   test('a step that sqlite refuses reports which step it was', () async {

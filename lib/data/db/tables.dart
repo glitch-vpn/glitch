@@ -45,6 +45,11 @@ class Providers extends Table {
 
   /// Null until the user first picks from this group.
   DateTimeColumn get lastUsedAt => dateTime().nullable()();
+
+  /// A uTLS fingerprint passed to the engine for this provider's servers. Null
+  /// passes none, so the link's own stands. It is stored as given: the engine
+  /// that carries the group decides at connect whether it lists the name.
+  TextColumn get fingerprint => text().nullable()();
 }
 
 @DataClassName('SavedServer')
@@ -121,6 +126,11 @@ class AppSettings extends Table {
   BoolColumn get allowProviderDnsSettings =>
       boolean().withDefault(const Constant(false))();
 
+  /// A JSON list of the server ids the connect handed the core, in the order it
+  /// handed them: the core names its pick by position in that list. Null when no
+  /// tunnel was started.
+  TextColumn get connectedServerIds => text().nullable()();
+
   /// Mobile ignores it: the platform decides there.
   BoolColumn get desktopAdvanced =>
       boolean().withDefault(const Constant(false))();
@@ -143,6 +153,11 @@ class Subscriptions extends Table {
       integer().references(Providers, #id, onDelete: KeyAction.cascade)();
   TextColumn get url => text()();
   TextColumn get fallbackUrl => text().nullable()();
+
+  /// The `autorouting` address the last response named, kept to be shown and to
+  /// be read again when the subscription answers `304`. Null once a response
+  /// names none.
+  TextColumn get autoroutingUrl => text().nullable()();
 
   /// Both validators are stored exactly as the server sent them — an ETag keeps
   /// its quotes and any weak prefix — because they go back on the wire

@@ -114,6 +114,17 @@ class $ProvidersTable extends Providers
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  @override
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+    'fingerprint',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -125,6 +136,7 @@ class $ProvidersTable extends Providers
     deletable,
     balancerStrategy,
     lastUsedAt,
+    fingerprint,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -191,6 +203,15 @@ class $ProvidersTable extends Providers
         ),
       );
     }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -243,6 +264,10 @@ class $ProvidersTable extends Providers
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_used_at'],
       ),
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      ),
     );
   }
 
@@ -267,6 +292,10 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
 
   /// Null until the user first picks from this group.
   final DateTime? lastUsedAt;
+
+  /// A uTLS fingerprint the engine accepts, applied to this provider's servers.
+  /// Null means the one in Settings.
+  final String? fingerprint;
   const ConfigProvider({
     required this.id,
     required this.name,
@@ -277,6 +306,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     required this.deletable,
     this.balancerStrategy,
     this.lastUsedAt,
+    this.fingerprint,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -299,6 +329,9 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     }
     if (!nullToAbsent || lastUsedAt != null) {
       map['last_used_at'] = Variable<DateTime>(lastUsedAt);
+    }
+    if (!nullToAbsent || fingerprint != null) {
+      map['fingerprint'] = Variable<String>(fingerprint);
     }
     return map;
   }
@@ -323,6 +356,10 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           lastUsedAt == null && nullToAbsent
               ? const Value.absent()
               : Value(lastUsedAt),
+      fingerprint:
+          fingerprint == null && nullToAbsent
+              ? const Value.absent()
+              : Value(fingerprint),
     );
   }
 
@@ -343,6 +380,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       deletable: serializer.fromJson<bool>(json['deletable']),
       balancerStrategy: serializer.fromJson<String?>(json['balancerStrategy']),
       lastUsedAt: serializer.fromJson<DateTime?>(json['lastUsedAt']),
+      fingerprint: serializer.fromJson<String?>(json['fingerprint']),
     );
   }
   @override
@@ -360,6 +398,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       'deletable': serializer.toJson<bool>(deletable),
       'balancerStrategy': serializer.toJson<String?>(balancerStrategy),
       'lastUsedAt': serializer.toJson<DateTime?>(lastUsedAt),
+      'fingerprint': serializer.toJson<String?>(fingerprint),
     };
   }
 
@@ -373,6 +412,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     bool? deletable,
     Value<String?> balancerStrategy = const Value.absent(),
     Value<DateTime?> lastUsedAt = const Value.absent(),
+    Value<String?> fingerprint = const Value.absent(),
   }) => ConfigProvider(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -386,6 +426,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
             ? balancerStrategy.value
             : this.balancerStrategy,
     lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
+    fingerprint: fingerprint.present ? fingerprint.value : this.fingerprint,
   );
   ConfigProvider copyWithCompanion(ProvidersCompanion data) {
     return ConfigProvider(
@@ -402,6 +443,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
               : this.balancerStrategy,
       lastUsedAt:
           data.lastUsedAt.present ? data.lastUsedAt.value : this.lastUsedAt,
+      fingerprint:
+          data.fingerprint.present ? data.fingerprint.value : this.fingerprint,
     );
   }
 
@@ -416,7 +459,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletable: $deletable, ')
           ..write('balancerStrategy: $balancerStrategy, ')
-          ..write('lastUsedAt: $lastUsedAt')
+          ..write('lastUsedAt: $lastUsedAt, ')
+          ..write('fingerprint: $fingerprint')
           ..write(')'))
         .toString();
   }
@@ -432,6 +476,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     deletable,
     balancerStrategy,
     lastUsedAt,
+    fingerprint,
   );
   @override
   bool operator ==(Object other) =>
@@ -445,7 +490,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           other.updatedAt == this.updatedAt &&
           other.deletable == this.deletable &&
           other.balancerStrategy == this.balancerStrategy &&
-          other.lastUsedAt == this.lastUsedAt);
+          other.lastUsedAt == this.lastUsedAt &&
+          other.fingerprint == this.fingerprint);
 }
 
 class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
@@ -458,6 +504,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
   final Value<bool> deletable;
   final Value<String?> balancerStrategy;
   final Value<DateTime?> lastUsedAt;
+  final Value<String?> fingerprint;
   const ProvidersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -468,6 +515,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.deletable = const Value.absent(),
     this.balancerStrategy = const Value.absent(),
     this.lastUsedAt = const Value.absent(),
+    this.fingerprint = const Value.absent(),
   });
   ProvidersCompanion.insert({
     this.id = const Value.absent(),
@@ -479,6 +527,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.deletable = const Value.absent(),
     this.balancerStrategy = const Value.absent(),
     this.lastUsedAt = const Value.absent(),
+    this.fingerprint = const Value.absent(),
   }) : name = Value(name),
        kind = Value(kind);
   static Insertable<ConfigProvider> custom({
@@ -491,6 +540,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Expression<bool>? deletable,
     Expression<String>? balancerStrategy,
     Expression<DateTime>? lastUsedAt,
+    Expression<String>? fingerprint,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -502,6 +552,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       if (deletable != null) 'deletable': deletable,
       if (balancerStrategy != null) 'balancer_strategy': balancerStrategy,
       if (lastUsedAt != null) 'last_used_at': lastUsedAt,
+      if (fingerprint != null) 'fingerprint': fingerprint,
     });
   }
 
@@ -515,6 +566,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Value<bool>? deletable,
     Value<String?>? balancerStrategy,
     Value<DateTime?>? lastUsedAt,
+    Value<String?>? fingerprint,
   }) {
     return ProvidersCompanion(
       id: id ?? this.id,
@@ -526,6 +578,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       deletable: deletable ?? this.deletable,
       balancerStrategy: balancerStrategy ?? this.balancerStrategy,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
+      fingerprint: fingerprint ?? this.fingerprint,
     );
   }
 
@@ -561,6 +614,9 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     if (lastUsedAt.present) {
       map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
     }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
     return map;
   }
 
@@ -575,7 +631,8 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletable: $deletable, ')
           ..write('balancerStrategy: $balancerStrategy, ')
-          ..write('lastUsedAt: $lastUsedAt')
+          ..write('lastUsedAt: $lastUsedAt, ')
+          ..write('fingerprint: $fingerprint')
           ..write(')'))
         .toString();
   }
@@ -1707,6 +1764,17 @@ class $AppSettingsTable extends AppSettings
         ),
         defaultValue: const Constant(false),
       );
+  static const VerificationMeta _connectedServerIdsMeta =
+      const VerificationMeta('connectedServerIds');
+  @override
+  late final GeneratedColumn<String> connectedServerIds =
+      GeneratedColumn<String>(
+        'connected_server_ids',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _desktopAdvancedMeta = const VerificationMeta(
     'desktopAdvanced',
   );
@@ -1744,6 +1812,7 @@ class $AppSettingsTable extends AppSettings
     fakeIp,
     domainStrategy,
     allowProviderDnsSettings,
+    connectedServerIds,
     desktopAdvanced,
   ];
   @override
@@ -1875,6 +1944,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('connected_server_ids')) {
+      context.handle(
+        _connectedServerIdsMeta,
+        connectedServerIds.isAcceptableOrUnknown(
+          data['connected_server_ids']!,
+          _connectedServerIdsMeta,
+        ),
+      );
+    }
     if (data.containsKey('desktop_advanced')) {
       context.handle(
         _desktopAdvancedMeta,
@@ -1989,6 +2067,10 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}allow_provider_dns_settings'],
           )!,
+      connectedServerIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}connected_server_ids'],
+      ),
       desktopAdvanced:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -2041,6 +2123,11 @@ class Settings extends DataClass implements Insertable<Settings> {
   final String? domainStrategy;
   final bool allowProviderDnsSettings;
 
+  /// A JSON list of the server ids the connect handed the core, in the order it
+  /// handed them: the core names its pick by position in that list. Null when no
+  /// tunnel was started.
+  final String? connectedServerIds;
+
   /// Mobile ignores it: the platform decides there.
   final bool desktopAdvanced;
   const Settings({
@@ -2064,6 +2151,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.fakeIp,
     this.domainStrategy,
     required this.allowProviderDnsSettings,
+    this.connectedServerIds,
     required this.desktopAdvanced,
   });
   @override
@@ -2125,6 +2213,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     map['allow_provider_dns_settings'] = Variable<bool>(
       allowProviderDnsSettings,
     );
+    if (!nullToAbsent || connectedServerIds != null) {
+      map['connected_server_ids'] = Variable<String>(connectedServerIds);
+    }
     map['desktop_advanced'] = Variable<bool>(desktopAdvanced);
     return map;
   }
@@ -2172,6 +2263,10 @@ class Settings extends DataClass implements Insertable<Settings> {
               ? const Value.absent()
               : Value(domainStrategy),
       allowProviderDnsSettings: Value(allowProviderDnsSettings),
+      connectedServerIds:
+          connectedServerIds == null && nullToAbsent
+              ? const Value.absent()
+              : Value(connectedServerIds),
       desktopAdvanced: Value(desktopAdvanced),
     );
   }
@@ -2216,6 +2311,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       allowProviderDnsSettings: serializer.fromJson<bool>(
         json['allowProviderDnsSettings'],
       ),
+      connectedServerIds: serializer.fromJson<String?>(
+        json['connectedServerIds'],
+      ),
       desktopAdvanced: serializer.fromJson<bool>(json['desktopAdvanced']),
     );
   }
@@ -2255,6 +2353,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       'allowProviderDnsSettings': serializer.toJson<bool>(
         allowProviderDnsSettings,
       ),
+      'connectedServerIds': serializer.toJson<String?>(connectedServerIds),
       'desktopAdvanced': serializer.toJson<bool>(desktopAdvanced),
     };
   }
@@ -2280,6 +2379,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? fakeIp,
     Value<String?> domainStrategy = const Value.absent(),
     bool? allowProviderDnsSettings,
+    Value<String?> connectedServerIds = const Value.absent(),
     bool? desktopAdvanced,
   }) => Settings(
     id: id ?? this.id,
@@ -2313,6 +2413,10 @@ class Settings extends DataClass implements Insertable<Settings> {
         domainStrategy.present ? domainStrategy.value : this.domainStrategy,
     allowProviderDnsSettings:
         allowProviderDnsSettings ?? this.allowProviderDnsSettings,
+    connectedServerIds:
+        connectedServerIds.present
+            ? connectedServerIds.value
+            : this.connectedServerIds,
     desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
@@ -2366,6 +2470,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.allowProviderDnsSettings.present
               ? data.allowProviderDnsSettings.value
               : this.allowProviderDnsSettings,
+      connectedServerIds:
+          data.connectedServerIds.present
+              ? data.connectedServerIds.value
+              : this.connectedServerIds,
       desktopAdvanced:
           data.desktopAdvanced.present
               ? data.desktopAdvanced.value
@@ -2396,6 +2504,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('fakeIp: $fakeIp, ')
           ..write('domainStrategy: $domainStrategy, ')
           ..write('allowProviderDnsSettings: $allowProviderDnsSettings, ')
+          ..write('connectedServerIds: $connectedServerIds, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
         .toString();
@@ -2423,6 +2532,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     fakeIp,
     domainStrategy,
     allowProviderDnsSettings,
+    connectedServerIds,
     desktopAdvanced,
   ]);
   @override
@@ -2449,6 +2559,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.fakeIp == this.fakeIp &&
           other.domainStrategy == this.domainStrategy &&
           other.allowProviderDnsSettings == this.allowProviderDnsSettings &&
+          other.connectedServerIds == this.connectedServerIds &&
           other.desktopAdvanced == this.desktopAdvanced);
 }
 
@@ -2473,6 +2584,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> fakeIp;
   final Value<String?> domainStrategy;
   final Value<bool> allowProviderDnsSettings;
+  final Value<String?> connectedServerIds;
   final Value<bool> desktopAdvanced;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
@@ -2495,6 +2607,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.fakeIp = const Value.absent(),
     this.domainStrategy = const Value.absent(),
     this.allowProviderDnsSettings = const Value.absent(),
+    this.connectedServerIds = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
   AppSettingsCompanion.insert({
@@ -2518,6 +2631,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.fakeIp = const Value.absent(),
     this.domainStrategy = const Value.absent(),
     this.allowProviderDnsSettings = const Value.absent(),
+    this.connectedServerIds = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
   static Insertable<Settings> custom({
@@ -2541,6 +2655,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? fakeIp,
     Expression<String>? domainStrategy,
     Expression<bool>? allowProviderDnsSettings,
+    Expression<String>? connectedServerIds,
     Expression<bool>? desktopAdvanced,
   }) {
     return RawValuesInsertable({
@@ -2567,6 +2682,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (domainStrategy != null) 'domain_strategy': domainStrategy,
       if (allowProviderDnsSettings != null)
         'allow_provider_dns_settings': allowProviderDnsSettings,
+      if (connectedServerIds != null)
+        'connected_server_ids': connectedServerIds,
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
     });
   }
@@ -2592,6 +2709,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? fakeIp,
     Value<String?>? domainStrategy,
     Value<bool>? allowProviderDnsSettings,
+    Value<String?>? connectedServerIds,
     Value<bool>? desktopAdvanced,
   }) {
     return AppSettingsCompanion(
@@ -2618,6 +2736,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       domainStrategy: domainStrategy ?? this.domainStrategy,
       allowProviderDnsSettings:
           allowProviderDnsSettings ?? this.allowProviderDnsSettings,
+      connectedServerIds: connectedServerIds ?? this.connectedServerIds,
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
     );
   }
@@ -2699,6 +2818,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         allowProviderDnsSettings.value,
       );
     }
+    if (connectedServerIds.present) {
+      map['connected_server_ids'] = Variable<String>(connectedServerIds.value);
+    }
     if (desktopAdvanced.present) {
       map['desktop_advanced'] = Variable<bool>(desktopAdvanced.value);
     }
@@ -2728,6 +2850,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('fakeIp: $fakeIp, ')
           ..write('domainStrategy: $domainStrategy, ')
           ..write('allowProviderDnsSettings: $allowProviderDnsSettings, ')
+          ..write('connectedServerIds: $connectedServerIds, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
         .toString();
@@ -2769,6 +2892,17 @@ class $SubscriptionsTable extends Subscriptions
   @override
   late final GeneratedColumn<String> fallbackUrl = GeneratedColumn<String>(
     'fallback_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _autoroutingUrlMeta = const VerificationMeta(
+    'autoroutingUrl',
+  );
+  @override
+  late final GeneratedColumn<String> autoroutingUrl = GeneratedColumn<String>(
+    'autorouting_url',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -2946,6 +3080,7 @@ class $SubscriptionsTable extends Subscriptions
     providerId,
     url,
     fallbackUrl,
+    autoroutingUrl,
     etag,
     lastModified,
     updateIntervalHours,
@@ -2994,6 +3129,15 @@ class $SubscriptionsTable extends Subscriptions
         fallbackUrl.isAcceptableOrUnknown(
           data['fallback_url']!,
           _fallbackUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('autorouting_url')) {
+      context.handle(
+        _autoroutingUrlMeta,
+        autoroutingUrl.isAcceptableOrUnknown(
+          data['autorouting_url']!,
+          _autoroutingUrlMeta,
         ),
       );
     }
@@ -3131,6 +3275,10 @@ class $SubscriptionsTable extends Subscriptions
         DriftSqlType.string,
         data['${effectivePrefix}fallback_url'],
       ),
+      autoroutingUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}autorouting_url'],
+      ),
       etag: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}etag'],
@@ -3211,6 +3359,11 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   final String url;
   final String? fallbackUrl;
 
+  /// The `autorouting` address the last response named, kept to be shown and to
+  /// be read again when the subscription answers `304`. Null once a response
+  /// names none.
+  final String? autoroutingUrl;
+
   /// Both validators are stored exactly as the server sent them — an ETag keeps
   /// its quotes and any weak prefix — because they go back on the wire
   /// unchanged and any normalisation makes the conditional request miss.
@@ -3233,6 +3386,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     required this.providerId,
     required this.url,
     this.fallbackUrl,
+    this.autoroutingUrl,
     this.etag,
     this.lastModified,
     this.updateIntervalHours,
@@ -3256,6 +3410,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     map['url'] = Variable<String>(url);
     if (!nullToAbsent || fallbackUrl != null) {
       map['fallback_url'] = Variable<String>(fallbackUrl);
+    }
+    if (!nullToAbsent || autoroutingUrl != null) {
+      map['autorouting_url'] = Variable<String>(autoroutingUrl);
     }
     if (!nullToAbsent || etag != null) {
       map['etag'] = Variable<String>(etag);
@@ -3313,6 +3470,10 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           fallbackUrl == null && nullToAbsent
               ? const Value.absent()
               : Value(fallbackUrl),
+      autoroutingUrl:
+          autoroutingUrl == null && nullToAbsent
+              ? const Value.absent()
+              : Value(autoroutingUrl),
       etag: etag == null && nullToAbsent ? const Value.absent() : Value(etag),
       lastModified:
           lastModified == null && nullToAbsent
@@ -3376,6 +3537,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       providerId: serializer.fromJson<int>(json['providerId']),
       url: serializer.fromJson<String>(json['url']),
       fallbackUrl: serializer.fromJson<String?>(json['fallbackUrl']),
+      autoroutingUrl: serializer.fromJson<String?>(json['autoroutingUrl']),
       etag: serializer.fromJson<String?>(json['etag']),
       lastModified: serializer.fromJson<String?>(json['lastModified']),
       updateIntervalHours: serializer.fromJson<int?>(
@@ -3404,6 +3566,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       'providerId': serializer.toJson<int>(providerId),
       'url': serializer.toJson<String>(url),
       'fallbackUrl': serializer.toJson<String?>(fallbackUrl),
+      'autoroutingUrl': serializer.toJson<String?>(autoroutingUrl),
       'etag': serializer.toJson<String?>(etag),
       'lastModified': serializer.toJson<String?>(lastModified),
       'updateIntervalHours': serializer.toJson<int?>(updateIntervalHours),
@@ -3428,6 +3591,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     int? providerId,
     String? url,
     Value<String?> fallbackUrl = const Value.absent(),
+    Value<String?> autoroutingUrl = const Value.absent(),
     Value<String?> etag = const Value.absent(),
     Value<String?> lastModified = const Value.absent(),
     Value<int?> updateIntervalHours = const Value.absent(),
@@ -3447,6 +3611,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     providerId: providerId ?? this.providerId,
     url: url ?? this.url,
     fallbackUrl: fallbackUrl.present ? fallbackUrl.value : this.fallbackUrl,
+    autoroutingUrl:
+        autoroutingUrl.present ? autoroutingUrl.value : this.autoroutingUrl,
     etag: etag.present ? etag.value : this.etag,
     lastModified: lastModified.present ? lastModified.value : this.lastModified,
     updateIntervalHours:
@@ -3475,6 +3641,10 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       url: data.url.present ? data.url.value : this.url,
       fallbackUrl:
           data.fallbackUrl.present ? data.fallbackUrl.value : this.fallbackUrl,
+      autoroutingUrl:
+          data.autoroutingUrl.present
+              ? data.autoroutingUrl.value
+              : this.autoroutingUrl,
       etag: data.etag.present ? data.etag.value : this.etag,
       lastModified:
           data.lastModified.present
@@ -3519,6 +3689,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           ..write('providerId: $providerId, ')
           ..write('url: $url, ')
           ..write('fallbackUrl: $fallbackUrl, ')
+          ..write('autoroutingUrl: $autoroutingUrl, ')
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
           ..write('updateIntervalHours: $updateIntervalHours, ')
@@ -3543,6 +3714,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     providerId,
     url,
     fallbackUrl,
+    autoroutingUrl,
     etag,
     lastModified,
     updateIntervalHours,
@@ -3566,6 +3738,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           other.providerId == this.providerId &&
           other.url == this.url &&
           other.fallbackUrl == this.fallbackUrl &&
+          other.autoroutingUrl == this.autoroutingUrl &&
           other.etag == this.etag &&
           other.lastModified == this.lastModified &&
           other.updateIntervalHours == this.updateIntervalHours &&
@@ -3587,6 +3760,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<int> providerId;
   final Value<String> url;
   final Value<String?> fallbackUrl;
+  final Value<String?> autoroutingUrl;
   final Value<String?> etag;
   final Value<String?> lastModified;
   final Value<int?> updateIntervalHours;
@@ -3606,6 +3780,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.providerId = const Value.absent(),
     this.url = const Value.absent(),
     this.fallbackUrl = const Value.absent(),
+    this.autoroutingUrl = const Value.absent(),
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
     this.updateIntervalHours = const Value.absent(),
@@ -3626,6 +3801,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.providerId = const Value.absent(),
     required String url,
     this.fallbackUrl = const Value.absent(),
+    this.autoroutingUrl = const Value.absent(),
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
     this.updateIntervalHours = const Value.absent(),
@@ -3646,6 +3822,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Expression<int>? providerId,
     Expression<String>? url,
     Expression<String>? fallbackUrl,
+    Expression<String>? autoroutingUrl,
     Expression<String>? etag,
     Expression<String>? lastModified,
     Expression<int>? updateIntervalHours,
@@ -3666,6 +3843,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       if (providerId != null) 'provider_id': providerId,
       if (url != null) 'url': url,
       if (fallbackUrl != null) 'fallback_url': fallbackUrl,
+      if (autoroutingUrl != null) 'autorouting_url': autoroutingUrl,
       if (etag != null) 'etag': etag,
       if (lastModified != null) 'last_modified': lastModified,
       if (updateIntervalHours != null)
@@ -3689,6 +3867,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<int>? providerId,
     Value<String>? url,
     Value<String?>? fallbackUrl,
+    Value<String?>? autoroutingUrl,
     Value<String?>? etag,
     Value<String?>? lastModified,
     Value<int?>? updateIntervalHours,
@@ -3709,6 +3888,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       providerId: providerId ?? this.providerId,
       url: url ?? this.url,
       fallbackUrl: fallbackUrl ?? this.fallbackUrl,
+      autoroutingUrl: autoroutingUrl ?? this.autoroutingUrl,
       etag: etag ?? this.etag,
       lastModified: lastModified ?? this.lastModified,
       updateIntervalHours: updateIntervalHours ?? this.updateIntervalHours,
@@ -3738,6 +3918,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     }
     if (fallbackUrl.present) {
       map['fallback_url'] = Variable<String>(fallbackUrl.value);
+    }
+    if (autoroutingUrl.present) {
+      map['autorouting_url'] = Variable<String>(autoroutingUrl.value);
     }
     if (etag.present) {
       map['etag'] = Variable<String>(etag.value);
@@ -3795,6 +3978,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
           ..write('providerId: $providerId, ')
           ..write('url: $url, ')
           ..write('fallbackUrl: $fallbackUrl, ')
+          ..write('autoroutingUrl: $autoroutingUrl, ')
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
           ..write('updateIntervalHours: $updateIntervalHours, ')
@@ -5880,6 +6064,7 @@ typedef $$ProvidersTableCreateCompanionBuilder =
       Value<bool> deletable,
       Value<String?> balancerStrategy,
       Value<DateTime?> lastUsedAt,
+      Value<String?> fingerprint,
     });
 typedef $$ProvidersTableUpdateCompanionBuilder =
     ProvidersCompanion Function({
@@ -5892,6 +6077,7 @@ typedef $$ProvidersTableUpdateCompanionBuilder =
       Value<bool> deletable,
       Value<String?> balancerStrategy,
       Value<DateTime?> lastUsedAt,
+      Value<String?> fingerprint,
     });
 
 final class $$ProvidersTableReferences
@@ -6026,6 +6212,11 @@ class $$ProvidersTableFilterComposer
 
   ColumnFilters<DateTime> get lastUsedAt => $composableBuilder(
     column: $table.lastUsedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6183,6 +6374,11 @@ class $$ProvidersTableOrderingComposer
     column: $table.lastUsedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProvidersTableAnnotationComposer
@@ -6222,6 +6418,11 @@ class $$ProvidersTableAnnotationComposer
 
   GeneratedColumn<DateTime> get lastUsedAt => $composableBuilder(
     column: $table.lastUsedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
     builder: (column) => column,
   );
 
@@ -6368,6 +6569,7 @@ class $$ProvidersTableTableManager
                 Value<bool> deletable = const Value.absent(),
                 Value<String?> balancerStrategy = const Value.absent(),
                 Value<DateTime?> lastUsedAt = const Value.absent(),
+                Value<String?> fingerprint = const Value.absent(),
               }) => ProvidersCompanion(
                 id: id,
                 name: name,
@@ -6378,6 +6580,7 @@ class $$ProvidersTableTableManager
                 deletable: deletable,
                 balancerStrategy: balancerStrategy,
                 lastUsedAt: lastUsedAt,
+                fingerprint: fingerprint,
               ),
           createCompanionCallback:
               ({
@@ -6390,6 +6593,7 @@ class $$ProvidersTableTableManager
                 Value<bool> deletable = const Value.absent(),
                 Value<String?> balancerStrategy = const Value.absent(),
                 Value<DateTime?> lastUsedAt = const Value.absent(),
+                Value<String?> fingerprint = const Value.absent(),
               }) => ProvidersCompanion.insert(
                 id: id,
                 name: name,
@@ -6400,6 +6604,7 @@ class $$ProvidersTableTableManager
                 deletable: deletable,
                 balancerStrategy: balancerStrategy,
                 lastUsedAt: lastUsedAt,
+                fingerprint: fingerprint,
               ),
           withReferenceMapper:
               (p0) =>
@@ -7171,6 +7376,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> fakeIp,
       Value<String?> domainStrategy,
       Value<bool> allowProviderDnsSettings,
+      Value<String?> connectedServerIds,
       Value<bool> desktopAdvanced,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
@@ -7195,6 +7401,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> fakeIp,
       Value<String?> domainStrategy,
       Value<bool> allowProviderDnsSettings,
+      Value<String?> connectedServerIds,
       Value<bool> desktopAdvanced,
     });
 
@@ -7341,6 +7548,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get allowProviderDnsSettings => $composableBuilder(
     column: $table.allowProviderDnsSettings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get connectedServerIds => $composableBuilder(
+    column: $table.connectedServerIds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7495,6 +7707,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get connectedServerIds => $composableBuilder(
+    column: $table.connectedServerIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get desktopAdvanced => $composableBuilder(
     column: $table.desktopAdvanced,
     builder: (column) => ColumnOrderings(column),
@@ -7634,6 +7851,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get connectedServerIds => $composableBuilder(
+    column: $table.connectedServerIds,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get desktopAdvanced => $composableBuilder(
     column: $table.desktopAdvanced,
     builder: (column) => column,
@@ -7738,6 +7960,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> fakeIp = const Value.absent(),
                 Value<String?> domainStrategy = const Value.absent(),
                 Value<bool> allowProviderDnsSettings = const Value.absent(),
+                Value<String?> connectedServerIds = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
@@ -7760,6 +7983,7 @@ class $$AppSettingsTableTableManager
                 fakeIp: fakeIp,
                 domainStrategy: domainStrategy,
                 allowProviderDnsSettings: allowProviderDnsSettings,
+                connectedServerIds: connectedServerIds,
                 desktopAdvanced: desktopAdvanced,
               ),
           createCompanionCallback:
@@ -7784,6 +8008,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> fakeIp = const Value.absent(),
                 Value<String?> domainStrategy = const Value.absent(),
                 Value<bool> allowProviderDnsSettings = const Value.absent(),
+                Value<String?> connectedServerIds = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
@@ -7806,6 +8031,7 @@ class $$AppSettingsTableTableManager
                 fakeIp: fakeIp,
                 domainStrategy: domainStrategy,
                 allowProviderDnsSettings: allowProviderDnsSettings,
+                connectedServerIds: connectedServerIds,
                 desktopAdvanced: desktopAdvanced,
               ),
           withReferenceMapper:
@@ -7902,6 +8128,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<int> providerId,
       required String url,
       Value<String?> fallbackUrl,
+      Value<String?> autoroutingUrl,
       Value<String?> etag,
       Value<String?> lastModified,
       Value<int?> updateIntervalHours,
@@ -7923,6 +8150,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<int> providerId,
       Value<String> url,
       Value<String?> fallbackUrl,
+      Value<String?> autoroutingUrl,
       Value<String?> etag,
       Value<String?> lastModified,
       Value<int?> updateIntervalHours,
@@ -7982,6 +8210,11 @@ class $$SubscriptionsTableFilterComposer
 
   ColumnFilters<String> get fallbackUrl => $composableBuilder(
     column: $table.fallbackUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autoroutingUrl => $composableBuilder(
+    column: $table.autoroutingUrl,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8104,6 +8337,11 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get autoroutingUrl => $composableBuilder(
+    column: $table.autoroutingUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get etag => $composableBuilder(
     column: $table.etag,
     builder: (column) => ColumnOrderings(column),
@@ -8217,6 +8455,11 @@ class $$SubscriptionsTableAnnotationComposer
 
   GeneratedColumn<String> get fallbackUrl => $composableBuilder(
     column: $table.fallbackUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get autoroutingUrl => $composableBuilder(
+    column: $table.autoroutingUrl,
     builder: (column) => column,
   );
 
@@ -8344,6 +8587,7 @@ class $$SubscriptionsTableTableManager
                 Value<int> providerId = const Value.absent(),
                 Value<String> url = const Value.absent(),
                 Value<String?> fallbackUrl = const Value.absent(),
+                Value<String?> autoroutingUrl = const Value.absent(),
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
                 Value<int?> updateIntervalHours = const Value.absent(),
@@ -8363,6 +8607,7 @@ class $$SubscriptionsTableTableManager
                 providerId: providerId,
                 url: url,
                 fallbackUrl: fallbackUrl,
+                autoroutingUrl: autoroutingUrl,
                 etag: etag,
                 lastModified: lastModified,
                 updateIntervalHours: updateIntervalHours,
@@ -8384,6 +8629,7 @@ class $$SubscriptionsTableTableManager
                 Value<int> providerId = const Value.absent(),
                 required String url,
                 Value<String?> fallbackUrl = const Value.absent(),
+                Value<String?> autoroutingUrl = const Value.absent(),
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
                 Value<int?> updateIntervalHours = const Value.absent(),
@@ -8403,6 +8649,7 @@ class $$SubscriptionsTableTableManager
                 providerId: providerId,
                 url: url,
                 fallbackUrl: fallbackUrl,
+                autoroutingUrl: autoroutingUrl,
                 etag: etag,
                 lastModified: lastModified,
                 updateIntervalHours: updateIntervalHours,
