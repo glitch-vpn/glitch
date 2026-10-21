@@ -21,3 +21,5 @@ row and its keys, the error filter. The Routing card's logic is reused.
 ## Evidence
 
 2026-10-21, B-0106: `GlitchSelect.fieldHeight` is 42 and the routing edit row is sized by it, where controls in a row are 32 or 40.
+
+2026-10-21, B-0108: K16 draws the rules' view switch as a segmented «Table | Text»; the app has an icon button. It needs `settings.routing.viewMode.table` and `.text` in six locales, then `GlitchSegmented<RuleViewMode>` replaces `_ViewModeToggle` and the `rulesAsText` / `rulesAsList` icon roles go.
