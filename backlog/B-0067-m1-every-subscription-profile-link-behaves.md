@@ -33,6 +33,8 @@ for B-0104.
 - B-0206 Pasted text and a link from outside are parsed where they are handed in, with no size limit
 - B-0207 `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
 - B-0208 A subscription that answers 304 leaves its autorouting address unread
+- B-0209 The live server is looked up in a pool rebuilt from today's rows, not the one the connect passed
+- B-0210 A non-ASCII host or an ss link over IPv6 never matches the host the core reports
 - B-0202 A subscription keeps the routing address it named last, and its own fingerprint
 - B-0199 The published pages say a routing link merges into the user's rules, and `name` only labels
 - B-0028 Deliberately nested YAML parses superlinearly

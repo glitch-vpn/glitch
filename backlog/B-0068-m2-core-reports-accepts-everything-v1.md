@@ -49,4 +49,5 @@ names its repository; a change comes back here as a new ref.
 - B-0174 The core connects TUIC links
 - B-0175 The core connects AnyTLS links
 - B-0196 The core's mihomo is five releases behind
+- B-0211 A raw WireGuard config in a balanced group makes the whole pool one link to the core
 - B-0104 Release core v0.2.0 and a tagged plugin
