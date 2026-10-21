@@ -36,14 +36,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0065 private
   - B-0066 private
 - B-0197 private
-  - [B-0100](backlog/B-0100-amneziawg-refuses-proxy-mode-core.md) `vpn` AmneziaWG refuses proxy mode in the core
   - [B-0101](backlog/B-0101-ipv6-travels-through-android-tunnel.md) `vpn` `platform` IPv6 travels through the Android tunnel
   - [B-0102](backlog/B-0102-system-start-or-always-never-leaves.md) `vpn` `platform` A system start or always-on never leaves a tunnel with no engine
   - [B-0103](backlog/B-0103-notifications-words-come-from-app.md) `vpn` `platform` The notification's words come from the app
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
-  - [B-0176](backlog/B-0176-amneziawg-3-x-configs-connect.md) `vpn` `data` AmneziaWG 3.x configs connect
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
-  - [B-0211](backlog/B-0211-raw-wireguard-config-in-a-balancer.md) `vpn` A raw WireGuard config in a balanced group makes the whole pool one link to the core
   - B-0215 private
   - B-0221 private
   - [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
@@ -184,6 +181,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0176](backlog/B-0176-amneziawg-3-x-configs-connect.md) `vpn` `data` AmneziaWG 3.x configs connect — core 97a2a2a
+- [B-0211](backlog/B-0211-raw-wireguard-config-in-a-balancer.md) `vpn` A raw WireGuard config in a balanced group makes the whole pool one link to the core — core 9653181
+- [B-0100](backlog/B-0100-amneziawg-refuses-proxy-mode-core.md) `vpn` AmneziaWG refuses proxy mode in the core — core c6fcdf8
 - [B-0046](backlog/B-0046-resolver-direct-fragment.md) `data` `vpn` A provider's resolver can ask to be dialled outside the tunnel — 5885fba, 26da2dc
 - [B-0085](backlog/B-0085-providers-announce-read-kept-for-notification.md) `data` A provider's `announce` is read and kept for the notification centre — schema v11
 - [B-0096](backlog/B-0096-downloaded-uploaded-mean-same-every-engine.md) `vpn` Downloaded and uploaded mean the same on every engine — core a7cd6bf

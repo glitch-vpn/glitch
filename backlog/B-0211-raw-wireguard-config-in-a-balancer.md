@@ -23,3 +23,7 @@ only alone. Decide in the core repository; confirm by running it, since this was
 ## Evidence
 
 2026-10-21, core lane D: the core now refuses a pool mixing a raw `[Interface]` config with links. The app never pools a raw config with anything: it encodes each as `awg://` plus the base64url of the INI with an optional `#name` (the core's `awgconfig.EncodeLink` format). A raw config alone still connects.
+
+## Done
+
+core main 9653181: The core refuses a pool mixing a raw `[Interface]` config with links or a second config (headers read as the INI parsers read them); a raw config alone still connects. The app pools `awg://` links (Evidence). Reviewed (style and core safety in one pass), findings fixed before the push.
