@@ -31,3 +31,7 @@ Copy a value on the About page or in the advanced servers table, and compare wit
 
 `copied` in the six locales is left with nothing to show once the icon carries the feedback: delete
 the key. The toast and icon-button goldens move.
+
+## Evidence
+
+2026-10-21, B-0107: the toast messenger inserts one entry into the root overlay; a sheet or drawer pushed later stacks above it, where F9 puts toasts above containers.

@@ -23,3 +23,5 @@ The simple shell's rail has two items: it has no Info destination.
 ## Evidence
 
 2026-10-21, B-0018: the rail's item is 66 high with an 18 icon, where the page draws 56 and 24.
+
+2026-10-21, B-0107: the rail lays out at width plus half its chevron, 88.5 at scale 1, so a drawer's scrim starts at 88.5 and leaves a 12 px undimmed strip beside the rail (`container_drawer_simple_light.png`).
