@@ -965,7 +965,6 @@ void main() {
           'Example.exe': false,
         });
       },
-      skip: 'B-0231: mihomo is held to support process: on Android',
     );
 
     test('domain:.ru and domain:ru are one rule, and keyword: keeps its '

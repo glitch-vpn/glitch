@@ -385,9 +385,7 @@ class RoutingRulesService {
         RuleKind.process => switch (engine) {
           VpnEngine.awg => false,
           VpnEngine.xray => platform == RoutingPlatform.desktop,
-          VpnEngine.mihomo =>
-            platform == RoutingPlatform.desktop ||
-                platform == RoutingPlatform.android,
+          VpnEngine.mihomo => platform == RoutingPlatform.desktop,
         },
         RuleKind.geoip ||
         RuleKind.geosite ||

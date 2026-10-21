@@ -402,10 +402,10 @@ void main() {
         s.ruleId: s.supported,
     };
 
-    test('android with mihomo: app and process and geo all supported', () {
+    test('android with mihomo: process has no equivalent', () {
       expect(support(VpnEngine.mihomo, RoutingPlatform.android), {
         1: true,
-        2: true,
+        2: false,
         3: true,
       });
     });
