@@ -122,7 +122,7 @@ class _BottomBarItem extends StatelessWidget {
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSheet),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
           ),
       child: SizedBox(
         height: GlitchBottomBar.itemHeight * scale,

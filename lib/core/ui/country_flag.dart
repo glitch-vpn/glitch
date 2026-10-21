@@ -20,9 +20,6 @@ class CountryFlag extends StatelessWidget {
   static const assetDirectory = 'assets/images/sq-flags';
   static const dimmedOpacity = 0.4;
 
-  // The design rounds the flag by 2, a quarter of `round-xs`.
-  static const radius = 2.0;
-
   final String? countryCode;
   final bool dimmed;
 
@@ -31,7 +28,7 @@ class CountryFlag extends StatelessWidget {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
     final box = height * scale;
-    final corner = BorderRadius.circular(radius * scale);
+    final corner = BorderRadius.circular(tokens.metrics.roundXs);
 
     final code = countryCode?.toLowerCase();
     final placeholder = ColoredBox(color: tokens.colors.surface3);

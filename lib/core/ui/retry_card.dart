@@ -36,7 +36,7 @@ class RetryCard extends StatelessWidget {
         constraints: BoxConstraints(minHeight: NoServersCard.height * scale),
         decoration: BoxDecoration(
           color: tokens.colors.surface,
-          borderRadius: BorderRadius.circular(tokens.metrics.roundDialog),
+          borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           border: Border.all(color: tokens.colors.border, width: scale),
         ),
         padding: EdgeInsets.symmetric(

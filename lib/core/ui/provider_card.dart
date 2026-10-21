@@ -181,7 +181,7 @@ class ProviderCard extends StatelessWidget {
       type: MaterialType.transparency,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(tokens.metrics.roundDialog),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
         side: BorderSide(color: tokens.colors.border, width: scale),
       ),
       child: GlitchSurface(

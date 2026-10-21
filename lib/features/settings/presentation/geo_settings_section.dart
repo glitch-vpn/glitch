@@ -328,7 +328,7 @@ class _UrlDisplay extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
         border: Border.all(color: colors.border, width: scale),
       ),
       child: ConstrainedBox(
@@ -393,7 +393,7 @@ class _UrlFieldState extends State<_UrlField> {
     final scale = tokens.metrics.scale;
 
     OutlineInputBorder side(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
+      borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
       borderSide: BorderSide(color: color, width: scale),
     );
 

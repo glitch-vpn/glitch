@@ -539,7 +539,7 @@ class _CountBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: colors.surface3,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
       ),
       child: Text(
         '$count',
@@ -1129,7 +1129,7 @@ class _RuleOutBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
       ),
       child: Text(
         _outcomeLabel(context.t, outcome),
@@ -1176,7 +1176,7 @@ class _CircleAction extends StatelessWidget {
       decoration:
           (resolved, surfaceState) => BoxDecoration(
             color: resolved,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundDialog),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
             border: Border.all(
               color: surfaceStroke(colors, surfaceState),
               width: tokens.metrics.scale,

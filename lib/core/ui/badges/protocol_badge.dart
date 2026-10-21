@@ -17,11 +17,6 @@ class ProtocolBadge extends StatelessWidget {
 
   static const height = 16.0;
 
-  // The design insets the label by 4 and rounds the box by 4, both below the
-  // smallest spacing and round tokens there are.
-  static const inset = 4.0;
-  static const radius = 4.0;
-
   final ServerProtocol protocol;
   final String? transport;
   final bool dimmed;
@@ -50,10 +45,10 @@ class ProtocolBadge extends StatelessWidget {
 
     return Container(
       height: height * scale,
-      padding: EdgeInsets.symmetric(horizontal: inset * scale),
+      padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacing2xs),
       decoration: BoxDecoration(
         color: dimmed ? colors.surface3 : background,
-        borderRadius: BorderRadius.circular(radius * scale),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
       ),
       // `Center` sizes to the text rather than to the slot the parent offers,
       // which is what keeps the badge hugging its label inside a flexible row.

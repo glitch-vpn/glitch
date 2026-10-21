@@ -600,7 +600,7 @@ class _ScaleSlider extends ConsumerWidget {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(
-                                    tokens.metrics.roundDialog,
+                                    tokens.metrics.roundPill,
                                   ),
                                   gradient: LinearGradient(
                                     colors: dotColors,
