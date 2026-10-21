@@ -617,6 +617,19 @@ void main() {
       expect(user.servers, ['1.1.1.1#DIRECT']);
     });
 
+    test('a provider resolver that is only a fragment is dropped', () {
+      final dns = dnsFrom(
+        engine: VpnEngine.xray,
+        providerRules: ruleGroupWithRules(
+          provider: true,
+          dnsServers: '["#DIRECT","9.9.9.9"]',
+        ),
+        preferences: preferences(allowProviderDnsSettings: true),
+      );
+
+      expect(dns.servers, ['9.9.9.9']);
+    });
+
     test('the toggle on falls back to the user per empty provider field', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,

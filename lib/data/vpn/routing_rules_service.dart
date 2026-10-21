@@ -424,7 +424,10 @@ class RoutingRulesService {
   List<String> _resolvers(String? providerJson, String? userJson) {
     if (providerJson != null) {
       final provider = [
-        for (final entry in _stringList(providerJson)) _withoutFragment(entry),
+        for (final entry in _stringList(providerJson))
+          if (_withoutFragment(entry) case final resolver
+              when resolver.isNotEmpty)
+            resolver,
       ];
       if (provider.isNotEmpty) return provider;
     }
