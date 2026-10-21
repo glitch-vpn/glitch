@@ -409,6 +409,11 @@ Three tiers, in order:
 3. There is no third tier. A bare number multiplied by `scale` inside `build` is a review
    failure.
 
+A radius token is named for an element class after the pages' `--round-*` variable
+(`roundControl`, `roundCard`, `roundDialog`, `roundSheet`, `roundPill`, `roundXs`), and a widget
+takes the class its frame gives it, not the pixels it drew before. Where a frame draws an element
+off its class, the frame wins and a comment at the widget names that frame.
+
 ```dart
 // Bad — a gap that is exactly spacing-md, and a height with no name.
 SizedBox(width: 16 * scale),
