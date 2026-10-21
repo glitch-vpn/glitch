@@ -555,6 +555,10 @@ class _ViewModeToggle extends ConsumerWidget {
 
     return GlitchButton.secondaryIcon(
       icon: mode == RuleViewMode.list ? icons.rulesAsText : icons.rulesAsList,
+      semanticLabel:
+          mode == RuleViewMode.list
+              ? context.t.settings.routing.viewMode.text
+              : context.t.settings.routing.viewMode.table,
       onPressed:
           () =>
               ref

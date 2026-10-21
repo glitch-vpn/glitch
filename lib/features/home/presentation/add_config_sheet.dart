@@ -76,18 +76,21 @@ class _AddConfigSheetState extends State<AddConfigSheet> {
           children: [
             GlitchButton.secondaryIcon(
               icon: tokens.icons.paste,
+              semanticLabel: context.t.accessibility.paste,
               onPressed: _paste,
             ),
             if (widget.onScanQr != null) ...[
               SizedBox(width: tokens.metrics.spacingSm),
               GlitchButton.secondaryIcon(
                 icon: tokens.icons.scanQr,
+                semanticLabel: context.t.accessibility.scanQr,
                 onPressed: widget.onScanQr,
               ),
             ],
             const Spacer(),
             GlitchButton.secondaryIcon(
               icon: tokens.icons.close,
+              semanticLabel: context.t.accessibility.clear,
               onPressed: hasText ? _controller.clear : null,
             ),
           ],

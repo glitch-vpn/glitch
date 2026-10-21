@@ -59,6 +59,7 @@ final _rows = <_Row>[
     'secondary-icon',
     (context, state) => GlitchButton.secondaryIcon(
       icon: context.tokens.icons.copy,
+      semanticLabel: 'Copy',
       onPressed: () {},
       forcedState: state,
     ),
@@ -76,6 +77,7 @@ final _rows = <_Row>[
     'icon-btn',
     (context, state) => GlitchButton.icon(
       icon: context.tokens.icons.copy,
+      semanticLabel: 'Copy',
       onPressed: () {},
       forcedState: state,
     ),

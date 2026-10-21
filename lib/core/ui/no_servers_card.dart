@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 
@@ -68,16 +69,19 @@ class NoServersCard extends StatelessWidget {
               children: [
                 GlitchButton.secondaryIcon(
                   icon: tokens.icons.add,
+                  semanticLabel: context.t.accessibility.add,
                   onPressed: onAdd,
                 ),
                 SizedBox(width: tokens.metrics.spacingSm),
                 GlitchButton.secondaryIcon(
                   icon: tokens.icons.scanQr,
+                  semanticLabel: context.t.accessibility.scanQr,
                   onPressed: onScanQr,
                 ),
                 SizedBox(width: tokens.metrics.spacingSm),
                 GlitchButton.secondaryIcon(
                   icon: tokens.icons.paste,
+                  semanticLabel: context.t.accessibility.paste,
                   onPressed: onPaste,
                 ),
               ],

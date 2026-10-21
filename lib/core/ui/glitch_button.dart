@@ -27,6 +27,7 @@ class GlitchButton extends StatefulWidget {
     required this.onPressed,
     this.label,
     this.icon,
+    this.semanticLabel,
     this.size = GlitchButtonSize.regular,
     this.block = false,
     this.loading = false,
@@ -84,6 +85,7 @@ class GlitchButton extends StatefulWidget {
 
   const GlitchButton.secondaryIcon({
     required IconData icon,
+    required String semanticLabel,
     required VoidCallback? onPressed,
     bool loading = false,
     bool confirmsCopy = false,
@@ -92,6 +94,7 @@ class GlitchButton extends StatefulWidget {
   }) : this._(
          type: GlitchButtonType.secondaryIcon,
          icon: icon,
+         semanticLabel: semanticLabel,
          onPressed: onPressed,
          loading: loading,
          confirmsCopy: confirmsCopy,
@@ -122,6 +125,7 @@ class GlitchButton extends StatefulWidget {
 
   const GlitchButton.icon({
     required IconData icon,
+    required String semanticLabel,
     required VoidCallback? onPressed,
     bool loading = false,
     bool confirmsCopy = false,
@@ -130,6 +134,7 @@ class GlitchButton extends StatefulWidget {
   }) : this._(
          type: GlitchButtonType.iconButton,
          icon: icon,
+         semanticLabel: semanticLabel,
          onPressed: onPressed,
          loading: loading,
          confirmsCopy: confirmsCopy,
@@ -175,6 +180,9 @@ class GlitchButton extends StatefulWidget {
   final GlitchButtonType type;
   final String? label;
   final IconData? icon;
+
+  /// What a screen reader says for an icon-only button, which has no label.
+  final String? semanticLabel;
   final VoidCallback? onPressed;
   final GlitchButtonSize size;
 
@@ -291,6 +299,7 @@ class _GlitchButtonState extends State<GlitchButton> {
 
     return Semantics(
       button: true,
+      label: widget.semanticLabel,
       enabled: widget.onPressed != null,
       child:
           state == GlitchButtonState.disabled

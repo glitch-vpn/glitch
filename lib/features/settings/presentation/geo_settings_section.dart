@@ -233,6 +233,7 @@ class _Header extends StatelessWidget {
         SizedBox(width: tokens.metrics.spacingXs),
         GlitchButton.secondaryIcon(
           icon: tokens.icons.refresh,
+          semanticLabel: context.t.accessibility.update,
           loading: downloading,
           onPressed: onRefresh,
         ),

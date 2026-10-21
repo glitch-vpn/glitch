@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
@@ -58,7 +59,11 @@ class GlitchContainerHeader extends StatelessWidget {
         child: Row(
           children: [
             if (onBack != null) ...[
-              GlitchButton.icon(icon: tokens.icons.back, onPressed: onBack),
+              GlitchButton.icon(
+                icon: tokens.icons.back,
+                semanticLabel: context.t.accessibility.back,
+                onPressed: onBack,
+              ),
               SizedBox(width: tokens.metrics.spacingXs),
             ] else if (icon != null) ...[
               GlyphSlot(
@@ -81,6 +86,7 @@ class GlitchContainerHeader extends StatelessWidget {
               SizedBox(width: tokens.metrics.spacingXs),
               GlitchButton.icon(
                 icon: tokens.icons.close,
+                semanticLabel: context.t.accessibility.close,
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
             ],

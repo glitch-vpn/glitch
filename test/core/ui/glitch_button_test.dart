@@ -159,7 +159,11 @@ void main() {
     ) async {
       await pump(
         tester,
-        GlitchButton.icon(icon: icons.refresh, onPressed: () {}),
+        GlitchButton.icon(
+          icon: icons.refresh,
+          semanticLabel: 'Update',
+          onPressed: () {},
+        ),
       );
       expect(_decoration(tester).color, colors.surface2);
       expect(_decoration(tester).border!.top.color, colors.border);
@@ -281,7 +285,12 @@ void main() {
     ) async {
       await pump(
         tester,
-        GlitchButton.icon(icon: icons.refresh, loading: true, onPressed: () {}),
+        GlitchButton.icon(
+          icon: icons.refresh,
+          semanticLabel: 'Update',
+          loading: true,
+          onPressed: () {},
+        ),
       );
       expect(
         tester.widget<GlitchButtonLoader>(find.byType(GlitchButtonLoader)).bars,
@@ -330,11 +339,13 @@ void main() {
               GlitchButton.secondaryIcon(
                 key: const Key('secondary-icon'),
                 icon: icons.scanQr,
+                semanticLabel: 'Scan',
                 onPressed: () {},
               ),
               GlitchButton.icon(
                 key: const Key('icon-btn'),
                 icon: icons.close,
+                semanticLabel: 'Close',
                 onPressed: () {},
               ),
               GlitchButton.link(

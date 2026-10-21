@@ -360,10 +360,12 @@ class _Components extends StatelessWidget {
                   children: [
                     GlitchButton.secondaryIcon(
                       icon: tokens.icons.paste,
+                      semanticLabel: context.t.accessibility.paste,
                       onPressed: () {},
                     ),
                     GlitchButton.icon(
                       icon: tokens.icons.copy,
+                      semanticLabel: context.t.accessibility.paste,
                       confirmsCopy: true,
                       onPressed: () {},
                     ),

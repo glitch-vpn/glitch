@@ -148,6 +148,8 @@ components and the containers, and this file does not repeat them.
   its artwork (the `icons-sync` skill).
 - A widget never names a glyph. `AppIcons` (`lib/core/ui/app_icons.dart`) maps a role to a glyph and
   is read as `context.tokens.icons.*`. A new meaning gets a new role, never a lookalike glyph.
+- An icon-only `GlitchButton` (`.icon`, `.secondaryIcon`) takes a required `semanticLabel`, a string from
+  `accessibility.*`; `test/core/ui/icon_button_semantics_test.dart` holds the screens that carry them.
 - Every icon size goes through `tokens.metrics.icon(design)`: the design's number is the artwork, and
   the font is sized by its em box. The ratio is `GlitchMetrics.iconEmScale`, measured, and
   `test/core/ui/icon_ink_test.dart` rasterises every glyph and fails when one stops agreeing.

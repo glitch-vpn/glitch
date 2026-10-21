@@ -10,6 +10,7 @@ import '../../core/ui/glitch/glitch_animator.dart';
 import '../../core/ui/glitch/glitch_effect_state.dart';
 import '../../core/ui/glitch_button.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../i18n/translations.g.dart';
 
 /// On the desktop shells this is the window's header (K1, win-header): the
 /// window has no system frame, so the bar carries the window's own controls and
@@ -60,12 +61,21 @@ class GlitchTopBar extends StatelessWidget {
     final desktop = mode.isDesktop;
 
     final actions = [
-      GlitchButton.icon(icon: tokens.icons.add, onPressed: onAdd),
+      GlitchButton.icon(
+        icon: tokens.icons.add,
+        semanticLabel: context.t.accessibility.add,
+        onPressed: onAdd,
+      ),
       // The scanner exists on the phone alone.
       if (!desktop)
-        GlitchButton.icon(icon: tokens.icons.scanQr, onPressed: onScanQr),
+        GlitchButton.icon(
+          icon: tokens.icons.scanQr,
+          semanticLabel: context.t.accessibility.scanQr,
+          onPressed: onScanQr,
+        ),
       GlitchButton.icon(
         icon: tokens.icons.notifications,
+        semanticLabel: context.t.accessibility.notifications,
         onPressed: onNotifications,
       ),
     ];
