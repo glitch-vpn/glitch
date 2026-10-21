@@ -345,21 +345,14 @@ rules:
       'I1', 'I2', 'I3', 'I4', 'I5',
     ];
     for (final key in obfuscationKeys) {
-      test(
-        'a raw .conf is recognised as AmneziaWG by $key',
-        () async {
-          final id = await harness.create();
-          await serve(id, _wireguardConf(obfuscation: '$key = 1'));
+      test('a raw .conf is recognised as AmneziaWG by $key', () async {
+        final id = await harness.create();
+        await serve(id, _wireguardConf(obfuscation: '$key = 1'));
 
-          expect(await protocolsOf(id), {
-            'wg.example.com': ServerProtocol.amneziaWg,
-          });
-        },
-        skip:
-            key.startsWith('I')
-                ? 'B-0203: I1-I5 alone do not mark a .conf as AmneziaWG'
-                : null,
-      );
+        expect(await protocolsOf(id), {
+          'wg.example.com': ServerProtocol.amneziaWg,
+        });
+      });
     }
 
     test(

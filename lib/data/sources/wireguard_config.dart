@@ -27,6 +27,11 @@ const _amneziaOnlyKeys = {
   'h2',
   'h3',
   'h4',
+  'i1',
+  'i2',
+  'i3',
+  'i4',
+  'i5',
   'itime',
 };
 
