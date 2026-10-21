@@ -69,6 +69,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0175](backlog/B-0175-core-connects-anytls-links.md) `vpn` The core connects AnyTLS links
   - [B-0196](backlog/B-0196-bump-mihomo.md) `vpn` The core's mihomo is five releases behind
   - [B-0211](backlog/B-0211-raw-wireguard-config-in-a-balancer.md) `vpn` A raw WireGuard config in a balanced group makes the whole pool one link to the core
+  - B-0215 private
+  - [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
+  - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger
