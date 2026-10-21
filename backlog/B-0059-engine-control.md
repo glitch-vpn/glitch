@@ -34,3 +34,7 @@ Walk AF-01/connect and AF-02/connect with each engine the binary links.
 
 The second trap closes on the code `connect()` throws (B-0090): the app reads `ENGINE_NOT_IN_BUILD`
 rather than a status after `Ok`.
+
+## Evidence
+
+2026-10-21, B-0080: a skipped test in `test/conformance/subscription_page_conformance_test.dart` holds this card's claim and reaches the missing API through `as dynamic` (a guessed name); the card that fixes it replaces that call with the real one and removes the skip.

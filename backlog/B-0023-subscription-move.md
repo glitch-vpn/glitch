@@ -29,3 +29,5 @@ is built.
 ## Evidence
 
 2026-10-21, B-0080: nothing reads `PendingMove` from `SubscriptionRefresher.refresh` (no caller reads `.move`), so a `new-url` or `new-domain` is never offered; the stored URL does stay unchanged, which the conformance suite holds.
+
+2026-10-21, B-0080: a skipped test in `test/conformance/subscription_page_conformance_test.dart` holds this card's claim and reaches the missing API through `as dynamic` (a guessed name); the card that fixes it replaces that call with the real one and removes the skip.
