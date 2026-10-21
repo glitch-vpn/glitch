@@ -397,6 +397,16 @@ List<Override> _openDropdownOverrides(ThemeVariant variant) => [
   ]),
 ];
 
+/// Scrolls the phone's card so the rules caption sits near the top of the
+/// frame, where the subject of each rules golden has the room it needs.
+Future<void> _scrollToRules(WidgetTester tester) async {
+  await Scrollable.ensureVisible(
+    tester.element(find.text('rules').first),
+    alignment: 0.1,
+  );
+  await pumpFrames(tester);
+}
+
 // Both golden loops run their tickers live and pump a fixed number of frames
 // rather than settling (`settle: false`, `tickersEnabled: true`): the card
 // reads two async providers Riverpod reschedules on a ticker, and the loaded
@@ -441,6 +451,7 @@ void main() {
         tickersEnabled: true,
       );
       await pumpFrames(tester);
+      await _scrollToRules(tester);
 
       await expectLater(
         find.byKey(frameKey),
@@ -462,6 +473,7 @@ void main() {
         tickersEnabled: true,
       );
       await pumpFrames(tester);
+      await _scrollToRules(tester);
 
       await expectLater(
         find.byKey(frameKey),
@@ -485,6 +497,7 @@ void main() {
         tickersEnabled: true,
       );
       await pumpFrames(tester);
+      await _scrollToRules(tester);
 
       await expectLater(
         find.byKey(frameKey),
@@ -512,6 +525,7 @@ void main() {
         tickersEnabled: true,
       );
       await pumpFrames(tester);
+      await _scrollToRules(tester);
 
       await tester.tap(find.text('full'));
       await pumpFrames(tester);

@@ -25,6 +25,10 @@ import '../support/routing_fixtures.dart';
 /// when the frame is given room for the whole scrolled card.
 final _providerSize = Size(ShellMode.mobile.frame.width, 1700);
 
+/// The expanded user group, from the card's title to the custom records box,
+/// with its fields wrapped as F2's `config` does.
+final _expandedSize = Size(ShellMode.mobile.frame.width, 1000);
+
 /// A delivered group carrying a full DNS block — a domain strategy and both
 /// resolver lists — so the golden captures the read-only provider group. Its
 /// rules are irrelevant to the DNS card, which reads only the DNS columns.
@@ -110,6 +114,7 @@ void main() {
       await pumpScreen(
         tester,
         framed(_dnsCard()),
+        size: _expandedSize,
         variant: variant.value,
         overrides: _overrides(variant.value),
         settle: false,
