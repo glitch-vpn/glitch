@@ -26,6 +26,10 @@ class RuleGroupWithRules {
   final String? providerName;
 }
 
+/// A group the user switched off takes no delivery: refusing it is not a
+/// failure the user is told about.
+enum ProviderGroupReplacement { replaced, refusedSwitchedOff }
+
 class RuleRepository {
   RuleRepository(this._db);
 
@@ -203,14 +207,22 @@ class RuleRepository {
 
   /// The rules and the metadata around them are replaced together, and the
   /// enabled switch is left alone because it is the user's rather than the
-  /// provider's.
-  Future<Result<void, RepositoryFailure>> replaceProviderGroup(
+  /// provider's. The switch is read in the same transaction as the write, so a
+  /// group switched off while its profile was being fetched still refuses it.
+  Future<Result<ProviderGroupReplacement, RepositoryFailure>>
+  replaceProviderGroup(
     int providerId,
     RuleGroupContent content,
   ) => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+    () => _db.transaction<
+      Result<ProviderGroupReplacement, RepositoryFailure>
+    >(() async {
       if (await _findProvider(providerId) == null) {
         return Err(ProviderMissing(providerId));
+      }
+      final existing = await _findProviderGroup(providerId);
+      if (existing?.enabled == false) {
+        return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
       }
 
       // A delivered group is taken or refused whole. A refused rule is reported
@@ -238,7 +250,6 @@ class RuleRepository {
         dnsDirectServers: Value(content.dnsDirectServers),
       );
 
-      final existing = await _findProviderGroup(providerId);
       final int groupId;
       if (existing == null) {
         groupId = (await _db.into(_db.ruleGroups).insertReturning(values)).id;
@@ -263,7 +274,7 @@ class RuleRepository {
         ]);
       });
 
-      return const Ok(null);
+      return const Ok(ProviderGroupReplacement.replaced);
     }),
   );
 

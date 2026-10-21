@@ -680,23 +680,46 @@ void main() {
       expect(await db.select(db.ruleGroups).get(), hasLength(2));
     });
 
-    test('keeps the switch the user set on it', () async {
+    test('lands replaced when the user has not switched it off', () async {
+      final providerId = await insertProvider();
+
+      expect(
+        valueOf(
+          await repository.replaceProviderGroup(
+            providerId,
+            const RuleGroupContent(rules: [], name: 'Remote rules'),
+          ),
+        ),
+        ProviderGroupReplacement.replaced,
+      );
+    });
+
+    test('is refused while the user has it switched off', () async {
       final providerId = await insertProvider();
       final managed = await provisionGroup(providerId, const []);
       await repository.setGroupEnabled(managed, false);
 
-      await provisionGroup(providerId, const [
-        RuleSpec(
-          kind: RuleKind.domain,
-          value: 'example.com',
-          outcome: RuleOutcome.proxy,
+      final result = await repository.replaceProviderGroup(
+        providerId,
+        const RuleGroupContent(
+          name: 'Later rules',
+          rules: [
+            RuleSpec(
+              kind: RuleKind.domain,
+              value: 'example.com',
+              outcome: RuleOutcome.proxy,
+            ),
+          ],
         ),
-      ]);
+      );
 
+      expect(valueOf(result), ProviderGroupReplacement.refusedSwitchedOff);
       final group =
           await (db.select(db.ruleGroups)
             ..where((g) => g.id.equals(managed))).getSingle();
       expect(group.enabled, isFalse);
+      expect(group.name, 'Remote rules');
+      expect(await db.select(db.rules).get(), isEmpty);
     });
 
     test(

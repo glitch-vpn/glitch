@@ -57,8 +57,8 @@ void main() {
   Future<int> create([String url = _url]) async =>
       valueOf(await subscriptions.createSubscription(url)).providerId;
 
-  SubscriptionRefresher refresherWith(List<FetchResponse> responses) {
-    transport = FakeSubscriptionTransport(responses);
+  SubscriptionRefresher refresherOver(FakeSubscriptionTransport over) {
+    transport = over;
     return SubscriptionRefresher(
       transport: transport,
       subscriptions: subscriptions,
@@ -69,6 +69,9 @@ void main() {
       nowUtc: () => now,
     );
   }
+
+  SubscriptionRefresher refresherWith(List<FetchResponse> responses) =>
+      refresherOver(FakeSubscriptionTransport(responses));
 
   Future<List<SavedServer>> serversOf(int providerId) =>
       (db.select(db.servers)
@@ -554,16 +557,44 @@ void main() {
   });
 
   group('a provider group the user switched off', () {
-    Future<int> switchedOff() async {
+    Future<void> switchGroup(int providerId, {required bool on}) async =>
+        valueOf(
+          await rules.setGroupEnabled((await groupOf(providerId))!.id, on),
+        );
+
+    Future<int> subscriptionWithGroupSwitchedOff() async {
       final id = await create();
       await seed(id);
-      final groupId = (await groupOf(id))!.id;
-      valueOf(await rules.setGroupEnabled(groupId, false));
+      await switchGroup(id, on: false);
       return id;
     }
 
+    const autorouting = {
+      'routing': 'incy://autorouting/add/https://p.example/r',
+    };
+
+    test('writes nothing when switched off during the profile fetch', () async {
+      final id = await create();
+      await seed(id);
+
+      await refresherOver(
+        _InterceptingTransport(
+          [
+            fetchResponse(200, body: oneServerLink, headers: autorouting),
+            fetchResponse(200, body: nativeRoutingBase64),
+          ],
+          host: 'p.example',
+          onRequest: () => switchGroup(id, on: false),
+        ),
+      ).refresh(id);
+
+      expect(transport.calls, hasLength(2));
+      expect((await groupOf(id))!.name, 'seeded');
+      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+    });
+
     test('fetches nothing from its autorouting address', () async {
-      final id = await switchedOff();
+      final id = await subscriptionWithGroupSwitchedOff();
 
       await refresherWith([
         fetchResponse(
@@ -579,7 +610,7 @@ void main() {
     });
 
     test('writes no rules for an inline profile', () async {
-      final id = await switchedOff();
+      final id = await subscriptionWithGroupSwitchedOff();
 
       await refresherWith([
         fetchResponse(
@@ -594,7 +625,7 @@ void main() {
     });
 
     test('fetches on the next refresh once switched back on', () async {
-      final id = await switchedOff();
+      final id = await subscriptionWithGroupSwitchedOff();
       final carrier = fetchResponse(
         200,
         body: oneServerLink,
@@ -602,7 +633,7 @@ void main() {
       );
       await refresherWith([carrier]).refresh(id);
 
-      valueOf(await rules.setGroupEnabled((await groupOf(id))!.id, true));
+      await switchGroup(id, on: true);
       await refresherWith([
         carrier,
         fetchResponse(200, body: nativeRoutingBase64),
@@ -1045,4 +1076,28 @@ void main() {
       );
     });
   });
+}
+
+/// Runs [onRequest] as a request to [host] arrives, so a test can change the
+/// store while a fetch is in flight.
+class _InterceptingTransport extends FakeSubscriptionTransport {
+  _InterceptingTransport(
+    super.responses, {
+    required this.host,
+    required this.onRequest,
+  });
+
+  final String host;
+  final Future<void> Function() onRequest;
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) async {
+    if (url.host == host) await onRequest();
+    return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
+  }
 }
