@@ -18,3 +18,7 @@ wildcard (`a*b`, `*foo.com`) fails the whole start instead of being taken litera
 
 Measure it; the core refuses such an entry with a clear error at validation, or translates it, and the
 app's DNS editor never sends one.
+
+## Evidence
+
+2026-10-21, the review of the mihomo bump: v1.19.32 validates fake-ip-filter, hosts and nameserver-policy domains with `trie.ValidAndSplitDomain`; a partial wildcard (`*a.x`, `a*b`) or a misplaced `+` fails a mihomo start for fake-ip-filter (a warning for hosts). The core's `dnsconfig.NormalizedFilter` (`internal/dnsconfig/dnsconfig.go:57`) passes entries through unchecked; the plugin exposes `fakeIpFilter`, which the app does not send today.
