@@ -43,7 +43,7 @@ final _routingState = RoutingState(
         dnsServers: '["8.8.8.8", "https://provider.example/dns-query"]',
         dnsDirectServers: '["223.5.5.5"]',
       ),
-      providerName: 'glitch-vpn-rules',
+      label: 'glitch-vpn-rules',
       rules: const [],
     ),
   ],

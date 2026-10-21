@@ -694,6 +694,32 @@ void main() {
       );
     });
 
+    test(
+      'is labelled with its profile name, whatever a later one is called',
+      () async {
+        final providerId = await insertProvider('Provider');
+        Future<String?> labelOf() async =>
+            (await repository.watchGroups().first)
+                .singleWhere((g) => g.group.providerId == providerId)
+                .label;
+
+        await provisionGroup(providerId, const []);
+        expect(await labelOf(), 'Remote rules');
+
+        await repository.replaceProviderGroup(
+          providerId,
+          const RuleGroupContent(rules: [], name: 'Other name'),
+        );
+        expect(await labelOf(), 'Other name');
+
+        await repository.replaceProviderGroup(
+          providerId,
+          const RuleGroupContent(rules: []),
+        );
+        expect(await labelOf(), 'Provider');
+      },
+    );
+
     test('is refused while the user has it switched off', () async {
       final providerId = await insertProvider();
       final managed = await provisionGroup(providerId, const []);

@@ -675,7 +675,7 @@ class _ProviderRulesGroupState extends State<_ProviderRulesGroup> {
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final group = widget.group;
-    final title = group.providerName ?? context.t.settings.dns.providerRule;
+    final title = group.label ?? context.t.settings.dns.providerRule;
 
     return GlitchSurface(
       calm: colors.bg,

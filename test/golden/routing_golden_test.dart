@@ -157,11 +157,11 @@ RoutingGroupView _group({
   required int id,
   required List<RoutingRuleView> rules,
   int? providerId,
-  String? providerName,
+  String? label,
   bool enabled = true,
 }) => RoutingGroupView(
   group: RuleGroup(id: id, providerId: providerId, enabled: enabled),
-  providerName: providerName,
+  label: label,
   rules: rules,
 );
 
@@ -194,7 +194,7 @@ final _state = RoutingState(
     _group(
       id: 2,
       providerId: 42,
-      providerName: 'glitch-vpn-rules',
+      label: 'glitch-vpn-rules',
       rules: [
         _rule(5, RuleKind.domain, 'example.com', RuleOutcome.proxy, groupId: 2),
         _rule(

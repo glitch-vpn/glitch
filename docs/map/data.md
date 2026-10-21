@@ -23,7 +23,8 @@ A provider is a source of servers, and every server came from one:
    register, plus imports of `happ://` and `incy://`.
 
 A provider may ship its own routing rules and its own `geoip.dat` / `geosite.dat` addresses with the
-subscription: one profile per subscription, which any later one replaces, labelled with its `name`.
+subscription: one profile per subscription, which any later one replaces whatever its `name`, labelled with that
+`name` (the provider's own name when the profile has none).
 They appear under «Providers rules» as a read-only group the user can switch off, apart from the
 user's own rules. A `glitchvpn://routing/add/` link belongs to no subscription: its rules, geo
 addresses, resolvers and domain strategy merge into the user's own group through a drawer, where every conflict starts as the link's

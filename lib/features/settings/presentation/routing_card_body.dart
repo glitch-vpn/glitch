@@ -145,7 +145,7 @@ class _Body extends StatelessWidget {
         for (final group in providerGroups)
           _GroupCard(
             group: group,
-            title: group.providerName ?? labels.userRules,
+            title: group.label ?? labels.userRules,
             editable: false,
           ),
       ],

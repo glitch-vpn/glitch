@@ -24,6 +24,9 @@ class RuleGroupWithRules {
   final RuleGroup group;
   final List<RoutingRule> rules;
   final String? providerName;
+
+  /// Null for the user's own group.
+  String? get label => group.name ?? providerName;
 }
 
 /// A group the user switched off takes no delivery: refusing it is not a

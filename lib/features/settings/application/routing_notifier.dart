@@ -36,18 +36,18 @@ class RoutingRuleView {
 }
 
 /// A group and its rules already joined to the geo verdict. The user's own group
-/// carries a null [providerName]; a delivered one names its provider and is
+/// carries a null [label]; a delivered one is labelled by its profile or provider and is
 /// read-only.
 class RoutingGroupView {
   const RoutingGroupView({
     required this.group,
     required this.rules,
-    this.providerName,
+    this.label,
   });
 
   final RuleGroup group;
   final List<RoutingRuleView> rules;
-  final String? providerName;
+  final String? label;
 
   int get id => group.id;
   bool get enabled => group.enabled;
@@ -102,7 +102,7 @@ class RoutingController extends _$RoutingController {
       views.add(
         RoutingGroupView(
           group: group.group,
-          providerName: group.providerName,
+          label: group.label,
           rules: [
             for (final rule in group.rules)
               RoutingRuleView(rule: rule, geoStatus: status[rule.id]),
