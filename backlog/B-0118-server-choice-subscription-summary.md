@@ -23,3 +23,5 @@ K11: the usage bar, limit, expiry and refill (B-0007's K11 forms), Account, Supp
 2026-10-21, B-0106: `server_row.dart` is the old layout (a name row of 20 or 24 over a badge row), not K11's two lines.
 
 2026-10-21, the review of B-0108: `home_screen.dart` `_serverMenu` and `_groupMenu` delete straight from the menu; F18 says a danger item opens an F13 dialog and nothing is deleted from the menu itself.
+
+2026-10-21, the golden pass after the shared components: `subscription_card_ok`: the action row mixes 40 round buttons (refresh, ping) with 32 ones (account, support).

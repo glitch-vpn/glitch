@@ -20,3 +20,5 @@ K3: the dimmed mascot and one way to add, with no status bar (AS0, AP0, AM0).
 ## Evidence
 
 2026-10-21, the review of B-0105: K3's EmptyState draws one primary «Add Subscription»; `no_servers_card.dart:66-84` draws three secondary-icon buttons.
+
+2026-10-21, the golden pass after the shared components: `screen_mobile-empty_*`: the floating navigation pill covers the lower half of the empty state's three buttons.
