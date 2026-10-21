@@ -53,6 +53,16 @@ void main() {
       expect(live, isA<LiveSavedServer>().having((l) => l.server.id, 'row', 3));
     });
 
+    /// The parser lowercases a host; the core reports it as the link wrote it.
+    test('reads a host the link wrote in capitals as the saved row', () {
+      final live = resolveLiveConnection(
+        reportedPool(servers: [liveServer('A', host: 'A.Example.COM')]),
+        _groups([savedServer(1, 'a')]),
+      );
+
+      expect(live, isA<LiveSavedServer>().having((l) => l.server.id, 'row', 1));
+    });
+
     test('carries the core’s own name when no row matches it', () {
       final live = resolveLiveConnection(
         reportedPool(

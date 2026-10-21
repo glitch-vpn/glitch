@@ -87,8 +87,10 @@ LiveConnection _identify(VpnServerInfo live, List<ProviderWithServers> groups) {
   );
 }
 
+/// A saved host is lowercased by `Uri.parse`, while the core reports it as the
+/// link spelled it.
 bool _matches(VpnServerInfo live, SavedServer server) =>
-    live.host == server.host &&
+    live.host.toLowerCase() == server.host.toLowerCase() &&
     live.port == server.port &&
     live.protocol == _reportedLabelOf(server.protocol);
 
