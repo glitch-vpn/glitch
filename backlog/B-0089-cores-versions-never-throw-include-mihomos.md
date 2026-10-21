@@ -23,3 +23,7 @@ in the build, rather than the string `unknown`.
 ## Notes
 
 NS7 and NP7 draw Mihomo with no version, so those frames change: a design note through the coordinator.
+
+## Done
+
+In `glitch_vpn_core_plugin` main, 2026-10-21 (d438d5a to 7310b8f, lane P1); the app follows when it pins the plugin (B-0087).

@@ -17,3 +17,7 @@ Lands in: glitch_vpn_core_plugin, then a new ref here
 ## What should happen
 
 It throws with the core's error.
+
+## Done
+
+In `glitch_vpn_core_plugin` main, 2026-10-21 (d438d5a to 7310b8f, lane P1); the app follows when it pins the plugin (B-0087).

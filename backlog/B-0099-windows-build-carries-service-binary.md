@@ -20,3 +20,7 @@ reaches the runner's folder or the installer.
 ## What should happen
 
 `glitch_vpn_core_service.exe` is added to `glitch_vpn_core_bundled_libraries`.
+
+## Done
+
+In `glitch_vpn_core_plugin` main, 2026-10-21 (d438d5a to 7310b8f, lane P1); the app follows when it pins the plugin (B-0087).

@@ -31,3 +31,7 @@ The plugin's `lib/` source in the pub cache, `VpnRouting.toOpts()`, at the pinne
 
 This card is the plugin's half. The core drops its CSV keys in B-0088; the app pins the new ref and
 drops its comma refusal in B-0087.
+
+## Done
+
+In `glitch_vpn_core_plugin` main, 2026-10-21 (d438d5a to 7310b8f, lane P1); the app follows when it pins the plugin (B-0087).

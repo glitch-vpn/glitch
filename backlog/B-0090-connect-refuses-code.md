@@ -21,3 +21,7 @@ event and returns normally; a call while connecting or connected returns silentl
 It throws a `PlatformException` with a code, beside the status it already emits: `BUSY`,
 `ENGINE_NOT_IN_BUILD`, `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
 `PROXY_NOT_SUPPORTED`. B-0059's second trap and diagnostics' per-server outcome (B-0064) read it.
+
+## Done
+
+In `glitch_vpn_core_plugin` main, 2026-10-21 (d438d5a to 7310b8f, lane P1); the app follows when it pins the plugin (B-0087).

@@ -47,19 +47,13 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0193](backlog/B-0193-app-reads-anytls-links.md) `data` The app reads `anytls://` links
   - [B-0194](backlog/B-0194-subscription-md-lists-anytls.md) `data` `subscription.md` lists AnyTLS
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
-  - [B-0013](backlog/B-0013-plugin-single-tier-comma-join.md) `vpn` The plugin comma-joins a single routing tier, so a regexp may not hold a comma
   - [B-0088](backlog/B-0088-core-drops-legacy-rule-keys-comma.md) `vpn` The core drops its legacy rule keys, and a comma cannot break a mihomo rule line
-  - [B-0089](backlog/B-0089-cores-versions-never-throw-include-mihomos.md) `vpn` The core's versions never throw, and include mihomo's
-  - [B-0090](backlog/B-0090-connect-refuses-code.md) `vpn` `connect()` refuses with a code
-  - [B-0091](backlog/B-0091-log-lines-connection-events-carry-cores.md) `vpn` Log lines and connection events carry the core's time, level and component
   - [B-0092](backlog/B-0092-every-engines-log-line-arrives-real.md) `vpn` Every engine's log line arrives with its real level
   - [B-0093](backlog/B-0093-no-secret-leaves-core-log-line.md) `vpn` No secret leaves the core in a log line
   - [B-0094](backlog/B-0094-xrays-access-log-runs-only-for.md) `vpn` xray's access log runs only for the inspector, and every detour form is read
   - [B-0095](backlog/B-0095-mihomos-inspector-reports-inbound-rejected-connections.md) `vpn` mihomo's inspector reports the inbound and rejected connections
   - [B-0096](backlog/B-0096-downloaded-uploaded-mean-same-every-engine.md) `vpn` Downloaded and uploaded mean the same on every engine
   - [B-0097](backlog/B-0097-exit-address-echo-bypasses-routing-rules.md) `vpn` The exit-address echo bypasses the routing rules
-  - [B-0098](backlog/B-0098-failed-ping-run-says-why.md) `vpn` A failed ping run says why
-  - [B-0099](backlog/B-0099-windows-build-carries-service-binary.md) `vpn` `platform` The Windows build carries the service binary
   - B-0065 private
   - B-0066 private
 - B-0197 private
@@ -209,6 +203,12 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0013](backlog/B-0013-plugin-single-tier-comma-join.md) `vpn` The plugin comma-joins a single routing tier, so a regexp may not hold a comma — plugin 7310b8f
+- [B-0089](backlog/B-0089-cores-versions-never-throw-include-mihomos.md) `vpn` The core's versions never throw, and include mihomo's — plugin 7310b8f
+- [B-0090](backlog/B-0090-connect-refuses-code.md) `vpn` `connect()` refuses with a code — plugin 7310b8f
+- [B-0098](backlog/B-0098-failed-ping-run-says-why.md) `vpn` A failed ping run says why — plugin 7310b8f
+- [B-0091](backlog/B-0091-log-lines-connection-events-carry-cores.md) `vpn` Log lines and connection events carry the core's time, level and component — plugin 7310b8f
+- [B-0099](backlog/B-0099-windows-build-carries-service-binary.md) `vpn` `platform` The Windows build carries the service binary — plugin 7310b8f
 - [B-0018](backlog/B-0018-first-token-sync-from-pages.md) `app-ui` The theme still carries Figma's light overlay, its container shadows and the yellow selection — c9c0d56 to cd4694b, goldens f570354
 - [B-0019](backlog/B-0019-type-role-scale.md) `app-ui` The app's type is the old header ramp, where the pages have one role scale — 181d934, 893bf3d
 - [B-0079](backlog/B-0079-live-server-named-cores-pool-index.md) `vpn` `data` The live server is named by the core's pool index, not its endpoint — bbadb7f to 5ce8e8e
