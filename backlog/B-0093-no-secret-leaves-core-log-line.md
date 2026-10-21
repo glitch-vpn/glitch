@@ -23,3 +23,7 @@ against recorded real lines, redacted before they are committed.
 ## Evidence
 
 2026-10-21, core lane A2: `outboundFromLink` (`internal/xrayconfig/xrayconfig.go:180`, `parse link: %w`) and the url.Parse errors returned as-is in `mihomoconfig.go` (around :560 and :651) carry the whole link, credentials included, into the error event.
+
+## Done
+
+core main 5da4c46: `logfmt.Scrub` runs on every line and error text before it leaves; url.Parse errors drop the link at the source; tested on recorded real lines and a smoke check that found 10 leaks before. Reviewed per commit by the core's own safety and style reviewers.

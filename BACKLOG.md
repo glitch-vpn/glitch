@@ -35,11 +35,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0193](backlog/B-0193-app-reads-anytls-links.md) `data` The app reads `anytls://` links
   - [B-0194](backlog/B-0194-subscription-md-lists-anytls.md) `data` `subscription.md` lists AnyTLS
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
-  - [B-0092](backlog/B-0092-every-engines-log-line-arrives-real.md) `vpn` Every engine's log line arrives with its real level
-  - [B-0093](backlog/B-0093-no-secret-leaves-core-log-line.md) `vpn` No secret leaves the core in a log line
-  - [B-0094](backlog/B-0094-xrays-access-log-runs-only-for.md) `vpn` xray's access log runs only for the inspector, and every detour form is read
-  - [B-0095](backlog/B-0095-mihomos-inspector-reports-inbound-rejected-connections.md) `vpn` mihomo's inspector reports the inbound and rejected connections
-  - [B-0096](backlog/B-0096-downloaded-uploaded-mean-same-every-engine.md) `vpn` Downloaded and uploaded mean the same on every engine
   - B-0065 private
   - B-0066 private
 - B-0197 private
@@ -61,6 +56,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0223](backlog/B-0223-xray-allow-insecure-cutoff.md) `vpn` A VLESS or Trojan link with allowInsecure fails to start on xray
   - [B-0224](backlog/B-0224-xray-unknown-transport-as-tcp.md) `vpn` A VLESS or Trojan link with kcp, h2 or quic connects as plain TCP on xray
   - [B-0225](backlog/B-0225-pinger-engine-by-scheme.md) `vpn` The pinger picks the engine by scheme alone
+  - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
@@ -190,6 +186,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0096](backlog/B-0096-downloaded-uploaded-mean-same-every-engine.md) `vpn` Downloaded and uploaded mean the same on every engine — core a7cd6bf
+- [B-0095](backlog/B-0095-mihomos-inspector-reports-inbound-rejected-connections.md) `vpn` mihomo's inspector reports the inbound and rejected connections — core b1cc774
+- [B-0094](backlog/B-0094-xrays-access-log-runs-only-for.md) `vpn` xray's access log runs only for the inspector, and every detour form is read — core f3c68dc
+- [B-0093](backlog/B-0093-no-secret-leaves-core-log-line.md) `vpn` No secret leaves the core in a log line — core 5da4c46
+- [B-0092](backlog/B-0092-every-engines-log-line-arrives-real.md) `vpn` Every engine's log line arrives with its real level — core 7a7ff3c
 - [B-0173](backlog/B-0173-core-connects-vmess-links.md) `vpn` The core connects VMess links — core 24aa62e
 - [B-0175](backlog/B-0175-core-connects-anytls-links.md) `vpn` The core connects AnyTLS links — core 5b169a4
 - [B-0174](backlog/B-0174-core-connects-tuic-links.md) `vpn` The core connects TUIC links — core 4a9f2cc

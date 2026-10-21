@@ -60,6 +60,7 @@ names its repository; a change comes back here as a new ref.
 - B-0223 A VLESS or Trojan link with allowInsecure fails to start on xray
 - B-0224 A link with kcp, h2 or quic connects as plain TCP on xray
 - B-0225 The pinger picks the engine by scheme alone
+- B-0226 The core's log pipeline has a few edges left after its rework
 - B-0104 Release core v0.2.0 and a tagged plugin
 
 ## Notes

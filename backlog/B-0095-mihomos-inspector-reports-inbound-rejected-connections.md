@@ -18,3 +18,7 @@ mihomo's inspector rows have an empty inbound, and a rejected connection is neve
 
 `inbound` comes from the tracker's metadata; a REJECT match is reported as `status: rejected` with its
 rule.
+
+## Done
+
+core main b1cc774: mihomo's inspector rows carry the inbound, and rejected connections arrive as `rejected` with the rule. Reviewed per commit by the core's own safety and style reviewers.
