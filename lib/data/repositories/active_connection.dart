@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../db/app_database.dart';
 import '../sources/link_parser.dart';
@@ -10,6 +13,8 @@ import '../sources/parsed_server.dart';
 import '../vpn/vpn_service.dart';
 import 'config_repository.dart';
 import 'server_selection.dart';
+import 'settings_repository.dart';
+import 'store_failure.dart';
 
 /// Which exit node the tunnel is carrying traffic through, as the core reports
 /// it. A balancer's pick moves during a session and a reconnect lands before
@@ -61,9 +66,8 @@ final class PooledServer {
 
 /// The links a selection hands the core, in the order it hands them. The core
 /// names its pick by position in this list and carries no database id, so the
-/// order is built from stored rows alone: a process that died under a live
-/// tunnel rebuilds the same list from the stored selection and reads the
-/// replayed position against it.
+/// connect records the ids of [servers] in this order, and the position the core
+/// reports is read against that record.
 final class ConnectPool {
   const ConnectPool({
     required this.provider,
@@ -76,6 +80,8 @@ final class ConnectPool {
 
   /// The group's own strategy under a balancer, null for one pinned server.
   final String? balancerStrategy;
+
+  List<int> get serverIds => [for (final pooled in servers) pooled.saved.id];
 }
 
 /// Null when [selection] names nothing stored or no link of it parses. A link
@@ -116,33 +122,39 @@ ConnectPool? connectPoolFor(
   );
 }
 
-/// [selection] is the stored one, which a live tunnel runs on because a pick
-/// moves the tunnel, and which survives the process where the record in
-/// [ActiveConnection] does not. The row at the core's position stands only
-/// while its endpoint and protocol are the ones the core names: rows that moved
-/// under a live tunnel leave another link there.
+/// [handedOver] is the connect's record of the ids it handed the core, in the
+/// order it handed them: the core's position is an index into it. The row it
+/// names stands only while its endpoint and protocol are the ones the core
+/// names, which catches a record that belongs to another session.
 LiveConnection resolveLiveConnection(
   VpnServerSelection? reported,
-  ServerSelection? selection,
+  List<int>? handedOver,
   List<ProviderWithServers> groups,
 ) {
   if (reported == null) return const LiveUnreported();
 
-  final pool = selection == null ? null : connectPoolFor(selection, groups);
   final current = reported.selected;
-  if (current != null) return _identify(current, pool);
+  if (current != null) return _identify(current, handedOver, groups);
 
   return switch (reported.servers) {
     [] => const LiveUnreported(),
-    [final only] => _identify(only, pool),
+    [final only] => _identify(only, handedOver, groups),
     final servers => LiveBalancedPool(servers.length),
   };
 }
 
-LiveConnection _identify(VpnServerInfo live, ConnectPool? pool) {
-  final pooled = pool?.servers.elementAtOrNull(live.index);
-  if (pool != null && pooled != null && _matches(live, pooled.saved)) {
-    return LiveSavedServer(provider: pool.provider, server: pooled.saved);
+LiveConnection _identify(
+  VpnServerInfo live,
+  List<int>? handedOver,
+  List<ProviderWithServers> groups,
+) {
+  final serverId = handedOver?.elementAtOrNull(live.index);
+  for (final group in groups) {
+    for (final server in group.servers) {
+      if (server.id == serverId && _matches(live, server)) {
+        return LiveSavedServer(provider: group.provider, server: server);
+      }
+    }
   }
 
   return LiveUnsavedServer(
@@ -172,36 +184,109 @@ String _reportedLabelOf(ServerProtocol protocol) =>
 
 /// Which saved servers the tunnel is carrying, which is what a delete has to be
 /// refused against. The answer is the union of two sources because neither
-/// covers the whole session: the app's own record is lost with the process, and
-/// the core's report only stands once the session's first push lands.
+/// covers the whole session: the connect's record of the ids it handed the core,
+/// which a relaunch reads back from the store, and the core's report, which only
+/// stands once the session's first push lands and names servers by endpoint.
 ///
 /// Over-claiming only refuses a delete; under-claiming deletes a server the
 /// tunnel is carrying, so every case here errs toward the first.
 class ActiveConnection {
-  ActiveConnection(this._service);
+  /// [replayed] completes once the core has replayed a live session onto the
+  /// service, which is what says whether a record read back still has a tunnel
+  /// behind it.
+  ActiveConnection(this._service, this._settings, {Future<void>? replayed}) {
+    restored = _restore(replayed ?? Future.value());
+  }
 
   final VpnService _service;
-  ServerSelection? _carrying;
+  final SettingsRepository _settings;
+  final _changes = StreamController<List<int>?>.broadcast(sync: true);
+  List<int>? _handedOver;
   bool _starting = false;
+  bool _recordedThisProcess = false;
+  Future<void> _pending = Future.value();
 
-  ServerSelection? get carrying => _carrying;
+  /// Completes once a record left by an earlier process is read back, or dropped
+  /// because no tunnel is behind it. A refresh or a delete waits for it: asked
+  /// before, they would find no tunnel.
+  late final Future<void> restored;
+
+  List<int>? get handedOver => _handedOver;
+
+  Stream<List<int>?> get changes => _changes.stream;
+
+  void _record(List<int>? serverIds) {
+    _handedOver = serverIds;
+    _changes.add(serverIds);
+  }
+
+  /// A record outlives the process that wrote it only while its tunnel does, so
+  /// it is kept when the core reports a session after the replay and cleared
+  /// when it does not: the core says nothing at launch when it has no tunnel.
+  ///
+  /// A store that cannot answer leaves no record, which a tunnel left running
+  /// by an earlier process then answers for through the core's own report.
+  Future<void> _restore(Future<void> replayed) async {
+    try {
+      final stored = await _settings.readConnectedServerIds();
+      await replayed;
+      if (_recordedThisProcess) return;
+
+      if (_tunnelIsUp) {
+        _record(stored);
+      } else if (stored != null) {
+        await _store(null);
+      }
+    } on StoreFailure {
+      return;
+    }
+  }
+
+  bool get _tunnelIsUp =>
+      switch (_service.status.status) {
+        VpnStatus.connected || VpnStatus.connecting => true,
+        VpnStatus.disconnecting ||
+        VpnStatus.disconnected ||
+        VpnStatus.error => false,
+      } ||
+      _service.serverSelection != null;
 
   /// Held from here until [settled] or [ended], because the core tears a
   /// previous tunnel down from inside its own `connect()`: that teardown's
   /// `disconnected` arrives with the new session already recorded, and reading
   /// it as the new session dropping is what leaves a live server deletable.
-  void started(ServerSelection selection) {
-    _carrying = selection;
+  ///
+  /// The record is stored before the core is asked, so a process that dies under
+  /// the tunnel finds it.
+  Future<void> started(List<int> serverIds) {
+    _recordedThisProcess = true;
+    _record(serverIds);
     _starting = true;
+    return _store(serverIds);
   }
 
-  /// The handshake is over and stood, so a reported drop is this session's own
-  /// from here.
-  void settled() => _starting = false;
+  /// The connect returned, so a reported drop is this session's own from here.
+  /// A handshake that failed returns normally and says so only through the
+  /// `error` status, which [dropped] ignored while [started] still held: no
+  /// tunnel stands behind the record then.
+  void settled() {
+    _starting = false;
+    switch (_service.status.status) {
+      case VpnStatus.error:
+        ended();
+      case VpnStatus.connecting ||
+          VpnStatus.connected ||
+          VpnStatus.disconnecting ||
+          VpnStatus.disconnected:
+        break;
+    }
+  }
 
   void ended() {
-    _carrying = null;
+    _recordedThisProcess = true;
+    _record(null);
     _starting = false;
+    unawaited(_store(null));
   }
 
   void dropped() {
@@ -209,15 +294,15 @@ class ActiveConnection {
     ended();
   }
 
-  bool carries(SavedServer server) => _recorded(server) || _reported(server);
+  /// Writes follow one another, so a clear never lands ahead of the record it
+  /// meant to clear. A refused write loses only what a relaunch would read.
+  Future<void> _store(List<int>? serverIds) =>
+      _pending = _pending.then((_) async {
+        await _settings.setConnectedServerIds(serverIds);
+      });
 
-  /// A balancer hands the whole group to the engine, so every server in it is
-  /// live, not just the one currently carrying traffic.
-  bool _recorded(SavedServer server) => switch (_carrying) {
-    SelectedServer(:final serverId) => serverId == server.id,
-    SelectedBalancer(:final providerId) => providerId == server.providerId,
-    null => false,
-  };
+  bool carries(SavedServer server) =>
+      (_handedOver?.contains(server.id) ?? false) || _reported(server);
 
   bool _reported(SavedServer server) {
     final pool = _service.serverSelection?.servers;

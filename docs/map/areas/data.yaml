@@ -136,6 +136,7 @@ areas:
       - test/data/repositories/geo_repository_test.dart
       - test/data/repositories/settings_repository_test.dart
       - test/data/repositories/active_connection_test.dart
+      - test/support/gated_settings.dart
     tests:
       - flutter test test/data/repositories
     checks: []

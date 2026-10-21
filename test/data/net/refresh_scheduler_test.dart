@@ -157,9 +157,12 @@ void main() {
         refresher: SubscriptionRefresher(
           transport: transport,
           subscriptions: subscriptions,
-          configs: ConfigRepository(db, ActiveConnection(FakeVpnService())),
+          configs: ConfigRepository(
+            db,
+            ActiveConnection(FakeVpnService(), SettingsRepository(db)),
+          ),
           settings: SettingsRepository(db),
-          active: ActiveConnection(FakeVpnService()),
+          active: ActiveConnection(FakeVpnService(), SettingsRepository(db)),
           rules: RuleRepository(db),
           nowUtc: () => clock,
         ),

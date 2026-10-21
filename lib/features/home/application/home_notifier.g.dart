@@ -203,7 +203,73 @@ final class LiveConnectionProvider
   }
 }
 
-String _$liveConnectionHash() => r'966bd6f2c5fe081837655e2c56b87ec9dfc25251';
+String _$liveConnectionHash() => r'3b5a904c84b6b78f0b8ef76e9ce1882375e6adb3';
+
+/// The ids the connect handed the core, which the core's own position is read
+/// against. They survive the process, so a relaunch over a live tunnel has them
+/// once the store answers.
+
+@ProviderFor(HandedOverServers)
+final handedOverServersProvider = HandedOverServersProvider._();
+
+/// The ids the connect handed the core, which the core's own position is read
+/// against. They survive the process, so a relaunch over a live tunnel has them
+/// once the store answers.
+final class HandedOverServersProvider
+    extends $NotifierProvider<HandedOverServers, List<int>?> {
+  /// The ids the connect handed the core, which the core's own position is read
+  /// against. They survive the process, so a relaunch over a live tunnel has them
+  /// once the store answers.
+  HandedOverServersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'handedOverServersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$handedOverServersHash();
+
+  @$internal
+  @override
+  HandedOverServers create() => HandedOverServers();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<int>? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<int>?>(value),
+    );
+  }
+}
+
+String _$handedOverServersHash() => r'1bd2541d3c0295e8fda578e705bb7e5b05451235';
+
+/// The ids the connect handed the core, which the core's own position is read
+/// against. They survive the process, so a relaunch over a live tunnel has them
+/// once the store answers.
+
+abstract class _$HandedOverServers extends $Notifier<List<int>?> {
+  List<int>? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<List<int>?, List<int>?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<int>?, List<int>?>,
+              List<int>?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// The core reports the exit addresses only while a session is up and goes
 /// silent when one ends, so the status stream is what clears the last report.
@@ -496,7 +562,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'67addcc116042d30ae7c2ddf5f0bace478f25688';
+String _$homeControllerHash() => r'cce1b45633f4817f9f2ec4b1ad4599763a7eae88';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

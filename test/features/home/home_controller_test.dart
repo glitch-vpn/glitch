@@ -194,6 +194,8 @@ void main() {
   HomeController controller() =>
       container.read(homeControllerProvider.notifier);
 
+  SettingsRepository settings() => container.read(settingsRepositoryProvider);
+
   ProviderContainer overTransport(FakeSubscriptionTransport transport) =>
       makeContainer(
         db,
@@ -304,6 +306,7 @@ void main() {
 
     expect(vpn.connected, hasLength(1));
     expect(vpn.connected!.single.rawLink, servers.first.rawLink);
+    expect(await settings().readConnectedServerIds(), [servers.first.id]);
   });
 
   test('a connect carries the settings and the user group', () async {
@@ -406,6 +409,38 @@ void main() {
       servers.map((server) => server.rawLink),
     );
     expect(vpn.strategy, 'leastping');
+    expect(await settings().readConnectedServerIds(), [
+      for (final server in servers) server.id,
+    ]);
+  });
+
+  test('a failed connect leaves no record of servers handed over', () async {
+    final failing = FakeVpnService(failure: const VpnPermissionDenied());
+    final other = makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(failing)],
+    );
+    final notifier = other.read(homeControllerProvider.notifier);
+    await notifier.addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await notifier.selectServer(server.id);
+
+    await notifier.connect();
+    await pumpEventQueue();
+
+    expect(await settings().readConnectedServerIds(), isNull);
+  });
+
+  test('a disconnect clears the record of servers handed over', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await controller().selectServer(server.id);
+    await controller().connect();
+
+    await controller().disconnect();
+    await pumpEventQueue();
+
+    expect(await settings().readConnectedServerIds(), isNull);
   });
 
   test('a balancer whose group is gone reports nothing selected', () async {

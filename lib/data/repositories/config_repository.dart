@@ -292,6 +292,7 @@ class ConfigRepository {
       guardedWrite(() async {
         final server = await _findServer(serverId);
         if (server == null) return Err(ServerMissing(serverId));
+        await _active.restored;
         if (_active.carries(server)) return Err(ServerIsConnected(server.name));
 
         await (_db.delete(_db.servers)
@@ -421,6 +422,7 @@ class ConfigRepository {
       null;
 
   Future<bool> _carriesConnection(int providerId) async {
+    await _active.restored;
     final servers =
         await (_db.select(_db.servers)
           ..where((s) => s.providerId.equals(providerId))).get();

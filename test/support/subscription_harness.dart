@@ -46,7 +46,7 @@ class SubscriptionHarness {
   Future<void> _open() async {
     db = AppDatabase.inMemory();
     subscriptions = SubscriptionRepository(db);
-    active = ActiveConnection(FakeVpnService());
+    active = ActiveConnection(FakeVpnService(), SettingsRepository(db));
     configs = ConfigRepository(db, active);
     settings = SettingsRepository(db);
     rules = RuleRepository(db);

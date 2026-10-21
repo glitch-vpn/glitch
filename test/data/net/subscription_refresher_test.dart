@@ -21,6 +21,7 @@ import 'package:glitch_vpn/data/sources/rule_content.dart';
 import '../../support/console.dart';
 import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/gated_settings.dart';
 import '../../support/fixtures.dart';
 import '../../support/results.dart';
 import '../../support/routing_fixtures.dart';
@@ -49,7 +50,7 @@ void main() {
   setUp(() {
     db = AppDatabase.inMemory();
     subscriptions = SubscriptionRepository(db);
-    active = ActiveConnection(FakeVpnService());
+    active = ActiveConnection(FakeVpnService(), SettingsRepository(db));
     configs = ConfigRepository(db, active);
     settings = SettingsRepository(db);
     rules = RuleRepository(db);
@@ -119,6 +120,26 @@ void main() {
       valueOf(await rules.setGroupEnabled((await groupOf(providerId))!.id, on));
 
   List<String> dialed() => [for (final c in transport.calls) '${c.url}'];
+
+  group('a refresh at relaunch', () {
+    test('waits for the connect’s record before it drops a row', () async {
+      final gated = GatedSettings(db);
+      active = ActiveConnection(FakeVpnService(), gated);
+      final id = await create();
+      final refresher = refresherWith([
+        fetchResponse(200, body: oneServerLink),
+      ]);
+
+      final refreshed = refresher.refresh(id);
+
+      expect(await answeredByNow(refreshed), isFalse);
+      expect(transport.calls, isEmpty);
+
+      gated.open();
+      await refreshed;
+      expect(transport.calls, hasLength(1));
+    });
+  });
 
   group('the body-bearing outcomes', () {
     test('a 200 replaces the servers and names the subscription', () async {

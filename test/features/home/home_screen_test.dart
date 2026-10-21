@@ -19,7 +19,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
@@ -84,7 +84,7 @@ Future<void> _pumpFailure(
 ({AppDatabase db, ActiveConnection active, ConfigRepository repository})
 _liveStore() {
   final db = inMemoryStore();
-  final active = ActiveConnection(FakeVpnService());
+  final active = ActiveConnection(FakeVpnService(), SettingsRepository(db));
   return (db: db, active: active, repository: ConfigRepository(db, active));
 }
 
@@ -255,7 +255,7 @@ void main() {
         (await store.repository.addConfigs(
           'vless://uuid@a.example.com:443#A',
         )).added.single;
-    store.active.started(SelectedServer(server.id));
+    await store.active.started([server.id]);
 
     await _pumpLiveHome(
       tester,
@@ -297,7 +297,7 @@ void main() {
           'vless://uuid@a.example.com:443#A',
           providerId: group.id,
         )).added.single;
-    store.active.started(SelectedServer(server.id));
+    await store.active.started([server.id]);
 
     await _pumpLiveHome(
       tester,

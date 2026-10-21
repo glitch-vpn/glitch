@@ -235,7 +235,7 @@ final class ActiveConnectionProvider
   }
 }
 
-String _$activeConnectionHash() => r'e5b3835b0c61361c51e18c6058c70d38ebc4c228';
+String _$activeConnectionHash() => r'a1b1b82e938b5b09e4806f7763596a39bc6b9ed4';
 
 @ProviderFor(configRepository)
 final configRepositoryProvider = ConfigRepositoryProvider._();

@@ -11,6 +11,8 @@ import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
+import '../../support/fixtures.dart';
+
 const _uuid = '00000000-0000-4000-8000-000000000000';
 
 const _clashDocument = '''
@@ -37,12 +39,6 @@ const _vlessReality =
 const _vlessXhttp =
     'vless://$_uuid@mirror-xhttp.example.com:443'
     '?type=xhttp&security=reality&encryption=none&fp=chrome#Amsterdam 1';
-
-ParsedServer _parse(String link) {
-  final result = parseLink(link);
-  expect(result, isA<LinkParsed>(), reason: 'expected $link to parse');
-  return (result as LinkParsed).server;
-}
 
 ParseFailure _failure(String link) {
   final result = parseLink(link);
@@ -105,7 +101,7 @@ void main() {
 
   group('vless', () {
     test('reads endpoint, transport and flag country', () {
-      final server = _parse(_vlessReality);
+      final server = parsedServer(_vlessReality);
 
       expect(server.protocol, ServerProtocol.vless);
       expect(server.host, 'mirror-static.example.com');
@@ -118,17 +114,20 @@ void main() {
     });
 
     test('carries the transport into the badge', () {
-      expect(_parse(_vlessXhttp).badgeLabel, 'vless • xhttp');
+      expect(parsedServer(_vlessXhttp).badgeLabel, 'vless • xhttp');
     });
 
     test('defaults to tcp when the link omits type', () {
-      final server = _parse('vless://uuid@example.com:443#Node');
+      final server = parsedServer('vless://uuid@example.com:443#Node');
       expect(server.transport, 'tcp');
       expect(server.countryCode, isNull);
     });
 
     test('falls back to host:port when there is no fragment', () {
-      expect(_parse('vless://uuid@example.com:443').name, 'example.com:443');
+      expect(
+        parsedServer('vless://uuid@example.com:443').name,
+        'example.com:443',
+      );
     });
 
     test('fails without a port', () {
@@ -138,7 +137,7 @@ void main() {
 
   group('shadowsocks', () {
     test('parses base64 userinfo form', () {
-      final server = _parse(
+      final server = parsedServer(
         'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@ss.example.com:8388#Tokyo',
       );
       expect(server.protocol, ServerProtocol.shadowsocks);
@@ -149,7 +148,7 @@ void main() {
     });
 
     test('parses the fully base64-wrapped form', () {
-      final server = _parse(
+      final server = parsedServer(
         'ss://YWVzLTI1Ni1nY206aHVudGVyMkBzcy5leGFtcGxlLmNvbTo4Mzg4#Tokyo',
       );
       expect(server.host, 'ss.example.com');
@@ -157,7 +156,9 @@ void main() {
     });
 
     test('parses the plain form', () {
-      final server = _parse('ss://aes-256-gcm:hunter2@ss.example.com:8388');
+      final server = parsedServer(
+        'ss://aes-256-gcm:hunter2@ss.example.com:8388',
+      );
       expect(server.host, 'ss.example.com');
       expect(server.port, 8388);
     });
@@ -169,13 +170,13 @@ void main() {
 
   group('trojan and hysteria2', () {
     test('trojan shows no transport', () {
-      final server = _parse('trojan://pass@t.example.com:443#T');
+      final server = parsedServer('trojan://pass@t.example.com:443#T');
       expect(server.protocol, ServerProtocol.trojan);
       expect(server.badgeLabel, 'trojan');
     });
 
     test('hysteria2 parses', () {
-      final server = _parse('hysteria2://pass@h.example.com:443#H');
+      final server = parsedServer('hysteria2://pass@h.example.com:443#H');
       expect(server.protocol, ServerProtocol.hysteria2);
       expect(server.badgeLabel, 'hysteria2');
       expect(server.port, 443);
@@ -183,7 +184,7 @@ void main() {
 
     test('hy2 is an alias for hysteria2', () {
       expect(
-        _parse('hy2://pass@h.example.com:443').protocol,
+        parsedServer('hy2://pass@h.example.com:443').protocol,
         ServerProtocol.hysteria2,
       );
     });
@@ -192,7 +193,7 @@ void main() {
   group('wireguard', () {
     test('raw AmneziaWG INI gets the awg badge', () {
       final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
-      final server = _parse(ini);
+      final server = parsedServer(ini);
 
       expect(server.protocol, ServerProtocol.amneziaWg);
       expect(server.badgeLabel, 'awg');
@@ -203,7 +204,7 @@ void main() {
 
     test('plain WireGuard INI gets the wg badge and reads IPv6 endpoints', () {
       final ini = File('test/fixtures/wireguard.conf').readAsStringSync();
-      final server = _parse(ini);
+      final server = parsedServer(ini);
 
       expect(server.protocol, ServerProtocol.wireguard);
       expect(server.badgeLabel, 'wg');
@@ -216,7 +217,7 @@ void main() {
       final payload = base64Url.encode(utf8.encode(ini)).replaceAll('=', '');
       final link = 'awg://$payload#%F0%9F%87%B3%F0%9F%87%B1%20Amsterdam';
 
-      final server = _parse(link);
+      final server = parsedServer(link);
       expect(server.protocol, ServerProtocol.amneziaWg);
       expect(server.host, 'awg.example.com');
       expect(server.port, 51820);
@@ -237,7 +238,7 @@ void main() {
 
   group('fragment names', () {
     test('reads a form-encoded name', () {
-      final server = _parse(
+      final server = parsedServer(
         'vless://$_uuid@pl.example.com:443'
         '#%F0%9F%87%B5%F0%9F%87%B1+%7C+%D0%9F%D0%BE%D0%BB%D1%8C%D1%88%D0%B0'
         '+%7C+gobzugog',
@@ -248,19 +249,24 @@ void main() {
     });
 
     test('keeps a plus the producer escaped', () {
-      expect(_parse('vless://uuid@example.com:443#Node%2B1').name, 'Node+1');
+      expect(
+        parsedServer('vless://uuid@example.com:443#Node%2B1').name,
+        'Node+1',
+      );
     });
 
     test('keeps a bare plus when the fragment spells its spaces out', () {
       expect(
-        _parse('vless://uuid@example.com:443#Fast+%20node').name,
+        parsedServer('vless://uuid@example.com:443#Fast+%20node').name,
         'Fast+ node',
       );
     });
 
     test('reaches the shadowsocks fragment', () {
       expect(
-        _parse('ss://aes-256-gcm:hunter2@ss.example.com:8388#Tokyo+2').name,
+        parsedServer(
+          'ss://aes-256-gcm:hunter2@ss.example.com:8388#Tokyo+2',
+        ).name,
         'Tokyo 2',
       );
     });
@@ -269,44 +275,48 @@ void main() {
       final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
       final payload = base64Url.encode(utf8.encode(ini)).replaceAll('=', '');
 
-      expect(_parse('awg://$payload#Frankfurt+1').name, 'Frankfurt 1');
+      expect(parsedServer('awg://$payload#Frankfurt+1').name, 'Frankfurt 1');
     });
   });
 
   group('country flags', () {
     test('closes the gap the flag leaves mid-name', () {
-      final server = _parse('vless://uuid@example.com:443#US 🇺🇸 Node');
+      final server = parsedServer('vless://uuid@example.com:443#US 🇺🇸 Node');
 
       expect(server.name, 'US Node');
       expect(server.countryCode, 'us');
     });
 
     test('falls back to host:port when the name was only a flag', () {
-      final server = _parse('vless://uuid@example.com:443#🇳🇱');
+      final server = parsedServer('vless://uuid@example.com:443#🇳🇱');
 
       expect(server.name, 'example.com:443');
       expect(server.countryCode, 'nl');
     });
 
     test('keeps a second flag as text', () {
-      final server = _parse('vless://uuid@example.com:443#🇳🇱 Mirror 🇩🇪');
+      final server = parsedServer(
+        'vless://uuid@example.com:443#🇳🇱 Mirror 🇩🇪',
+      );
 
       expect(server.name, 'Mirror 🇩🇪');
       expect(server.countryCode, 'nl');
     });
 
     test('leaves a name without a flag alone', () {
-      final server = _parse('vless://uuid@example.com:443#RUSSIA  node');
+      final server = parsedServer('vless://uuid@example.com:443#RUSSIA  node');
 
       expect(server.name, 'RUSSIA  node');
       expect(server.countryCode, isNull);
     });
 
     test('reads a percent-encoded flag exactly like a literal one', () {
-      final encoded = _parse(
+      final encoded = parsedServer(
         'vless://uuid@example.com:443#%F0%9F%87%B3%F0%9F%87%B1%20Amsterdam',
       );
-      final literal = _parse('vless://uuid@example.com:443#🇳🇱 Amsterdam');
+      final literal = parsedServer(
+        'vless://uuid@example.com:443#🇳🇱 Amsterdam',
+      );
 
       expect(encoded.name, 'Amsterdam');
       expect(encoded.countryCode, 'nl');
@@ -315,7 +325,7 @@ void main() {
     });
 
     test('strips the flag from a shadowsocks name', () {
-      final server = _parse(
+      final server = parsedServer(
         'ss://aes-256-gcm:hunter2@ss.example.com:8388#🇯🇵 Tokyo',
       );
 
@@ -327,7 +337,7 @@ void main() {
       final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
       final payload = base64Url.encode(utf8.encode(ini)).replaceAll('=', '');
 
-      final server = _parse('awg://$payload#🇩🇪');
+      final server = parsedServer('awg://$payload#🇩🇪');
 
       expect(server.name, 'awg.example.com:51820');
       expect(server.countryCode, 'de');

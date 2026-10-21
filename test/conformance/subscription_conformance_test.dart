@@ -26,7 +26,6 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/refresh_scheduler.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
 
 import '../support/console.dart';
 import '../support/scripted_server.dart';
@@ -460,7 +459,7 @@ void main() {
       final one = (await harness.serversOf(id)).single;
 
       // The tunnel is carrying that exact harness.server.
-      harness.active.started(SelectedServer(one.id));
+      await harness.active.started([one.id]);
 
       // The next refresh no longer lists it.
       harness.server.script(ScriptedResponse.text(200, _two));

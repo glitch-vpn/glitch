@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -11,7 +13,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
@@ -20,6 +22,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../support/console.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/gated_settings.dart';
 import '../../support/results.dart';
 
 const _vless = 'vless://uuid@one.example.com:443?type=xhttp#One';
@@ -35,7 +38,7 @@ void main() {
   setUp(() {
     db = AppDatabase.inMemory();
     vpn = FakeVpnService();
-    active = ActiveConnection(vpn);
+    active = ActiveConnection(vpn, SettingsRepository(db));
     repository = ConfigRepository(db, active);
   });
 
@@ -206,7 +209,7 @@ void main() {
           at: DateTime.utc(2026),
         );
 
-        expect(active.carrying, isNull);
+        expect(active.handedOver, isNull);
         expect(
           failureOf(await repository.deleteServer(added.id)),
           isA<ServerIsConnected>(),
@@ -322,10 +325,46 @@ void main() {
     });
   });
 
+  /// A relaunch over a live tunnel has no answer about its servers until the
+  /// store has been read, and a delete asked in that window finds none.
+  group('before a relaunch has read the connect’s record', () {
+    late GatedSettings gated;
+    late ConfigRepository relaunched;
+
+    setUp(() {
+      gated = GatedSettings(db);
+      relaunched = ConfigRepository(
+        db,
+        ActiveConnection(FakeVpnService(), gated),
+      );
+    });
+
+    test('a delete of a server waits', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      final asked = relaunched.deleteServer(added.id);
+
+      expect(await answeredByNow(asked), isFalse);
+
+      gated.open();
+      expect(await asked, isA<Ok<SavedServer, RepositoryFailure>>());
+    });
+
+    test('a delete of a group waits', () async {
+      final providerId = await insertSubscriptionProvider();
+      await repository.addConfigs(_vless, providerId: providerId);
+      final asked = relaunched.deleteProvider(providerId);
+
+      expect(await answeredByNow(asked), isFalse);
+
+      gated.open();
+      expect(await asked, isA<Ok<void, RepositoryFailure>>());
+    });
+  });
+
   group('deleting while connected', () {
     test('refuses the server the tunnel runs through', () async {
       final added = (await repository.addConfigs('$_vless\n$_trojan')).added;
-      active.started(SelectedServer(added.first.id));
+      await active.started([added.first.id]);
 
       final failure = failureOf(await repository.deleteServer(added.first.id));
 
@@ -336,7 +375,7 @@ void main() {
 
     test('leaves the other servers in the group deletable', () async {
       final added = (await repository.addConfigs('$_vless\n$_trojan')).added;
-      active.started(SelectedServer(added.first.id));
+      await active.started([added.first.id]);
 
       expect(
         await repository.deleteServer(added.last.id),
@@ -348,7 +387,7 @@ void main() {
     /// idle while the tunnel is up.
     test('refuses every server of a connected balancer', () async {
       final added = (await repository.addConfigs('$_vless\n$_trojan')).added;
-      active.started(SelectedBalancer(added.first.providerId));
+      await active.started([for (final server in added) server.id]);
 
       for (final server in added) {
         expect(
@@ -363,7 +402,7 @@ void main() {
       final providerId = await insertSubscriptionProvider();
       final added =
           (await repository.addConfigs(_vless, providerId: providerId)).added;
-      active.started(SelectedServer(added.single.id));
+      await active.started([added.single.id]);
 
       final failure = failureOf(await repository.deleteProvider(providerId));
 
@@ -375,8 +414,9 @@ void main() {
 
     test('refuses the group a connected balancer runs over', () async {
       final providerId = await insertSubscriptionProvider();
-      await repository.addConfigs(_vless, providerId: providerId);
-      active.started(SelectedBalancer(providerId));
+      final added =
+          (await repository.addConfigs(_vless, providerId: providerId)).added;
+      await active.started([for (final server in added) server.id]);
 
       expect(
         failureOf(await repository.deleteProvider(providerId)),
@@ -388,7 +428,7 @@ void main() {
       final providerId = await insertSubscriptionProvider();
       await repository.addConfigs(_vless, providerId: providerId);
       final elsewhere = (await repository.addConfigs(_trojan)).added.single;
-      active.started(SelectedServer(elsewhere.id));
+      await active.started([elsewhere.id]);
 
       expect(
         await repository.deleteProvider(providerId),
@@ -403,7 +443,7 @@ void main() {
             '$_vless\n$_trojan',
             providerId: providerId,
           )).added;
-      active.started(SelectedBalancer(providerId));
+      await active.started([for (final server in added) server.id]);
 
       active.ended();
 

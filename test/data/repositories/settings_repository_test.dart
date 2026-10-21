@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -157,6 +158,43 @@ void main() {
 
       expect(await repository.readSelection(), isNull);
     });
+  });
+
+  group('the servers the connect handed over', () {
+    test('start with no record', () async {
+      expect(await repository.readConnectedServerIds(), isNull);
+    });
+
+    test('keep their order', () async {
+      await repository.setConnectedServerIds([7, 3, 9]);
+
+      expect(await repository.readConnectedServerIds(), [7, 3, 9]);
+    });
+
+    test('clear to no record', () async {
+      await repository.setConnectedServerIds([7]);
+
+      await repository.setConnectedServerIds(null);
+
+      expect(await repository.readConnectedServerIds(), isNull);
+    });
+
+    test(
+      'read as no record when what is stored is not a list of ids',
+      () async {
+        for (final stored in ['not json', '{"a": 1}', '[1, "2"]']) {
+          await db
+              .update(db.appSettings)
+              .write(AppSettingsCompanion(connectedServerIds: Value(stored)));
+
+          expect(
+            await repository.readConnectedServerIds(),
+            isNull,
+            reason: stored,
+          );
+        }
+      },
+    );
   });
 
   group('routing preferences', () {

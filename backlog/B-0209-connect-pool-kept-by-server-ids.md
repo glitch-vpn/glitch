@@ -31,3 +31,10 @@ The reviewer's probe reproduced three paths, each failing on B-0079's tip:
   dropped it; the core is on X, the app names B.
 - A refresh after the replay where the core spells a host differently (B-0210): that row is not
   protected, and its deletion shifts every later position.
+
+## Notes
+
+The record keeps the third path's row from deletion, and the connect's ids put every later position
+right. It does not name that row: the endpoint check still reads the core's spelling against the saved
+host, so a host the core spells differently shows under the core's own name until B-0210 reads hosts as
+the core spells them. `active_connection_test.dart` holds the path to that behaviour.

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
@@ -79,6 +80,20 @@ class SettingsRepository {
 
   Future<ServerSelection?> readSelection() =>
       guardedRead(() async => _selection(await _row().getSingle()));
+
+  Future<List<int>?> readConnectedServerIds() => guardedRead(
+    () async => _serverIds((await _row().getSingle()).connectedServerIds),
+  );
+
+  Future<Result<void, RepositoryFailure>> setConnectedServerIds(
+    List<int>? serverIds,
+  ) => _write(
+    AppSettingsCompanion(
+      connectedServerIds: Value(
+        serverIds == null ? null : jsonEncode(serverIds),
+      ),
+    ),
+  );
 
   Future<Result<void, RepositoryFailure>> setSelection(
     ServerSelection? selection,
@@ -210,6 +225,22 @@ class SettingsRepository {
     dnsHosts: row.dnsHosts,
     domainStrategy: row.domainStrategy,
   );
+
+  /// A value that is not a list of integers reads as no record: it names no
+  /// row, and the next connect writes a fresh one.
+  List<int>? _serverIds(String? stored) {
+    if (stored == null) return null;
+
+    try {
+      final decoded = jsonDecode(stored);
+      if (decoded is List && decoded.every((id) => id is int)) {
+        return decoded.cast<int>();
+      }
+    } on FormatException {
+      return null;
+    }
+    return null;
+  }
 
   ServerSelection? _selection(Settings row) => switch (row) {
     Settings(selectedServerId: final id?) => SelectedServer(id),

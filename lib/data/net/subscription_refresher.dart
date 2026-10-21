@@ -95,6 +95,7 @@ class SubscriptionRefresher {
 
       final url = await _subscriptions.subscriptionUrl(providerId);
       final hwid = await _hwid();
+      await _active.restored;
 
       var origin = Uri.parse(url);
       var response = await _transport.get(

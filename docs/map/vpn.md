@@ -31,13 +31,16 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   `initialize()` registers it.
 - The server selection names its pick by `index`, the position in the link list `connect()` was
   passed, and carries no database id. Two links on one host, port and protocol differ only there, so
-  the live server is the row at that position in `connectPoolFor` (`active_connection.dart`), the
-  one list the connect hands over. A reattach after process death rebuilds it from the stored
-  selection and the stored rows in their stored order. A change of that order under a live tunnel —
-  a delete undone, a refresh at relaunch before the replay — moves positions, and the check that the
-  row there has the endpoint the core names catches that only where the endpoints differ: between two
-  links on one endpoint it can still name the wrong one. The report is shown under the core's own
-  name when the check fails.
+  the connect records the ids of the rows it handed over, in that order (`connectPoolFor`,
+  `ConnectPool.serverIds`, stored in `app_settings.connected_server_ids` beside the selection), and
+  the live server is the row whose id sits at the core's index. The record survives the process only
+  while its tunnel does: a relaunch keeps it when the core, once `initialize()` has replayed, reports
+  a session (`connected`, `connecting` or a server selection) and clears it otherwise, since the core
+  says nothing at launch when it has no tunnel. A connect whose handshake fails leaves none, and the
+  end of a session clears it. A stored row moving under a live tunnel — a delete undone, a
+  refresh at relaunch — moves nothing in it. The row it names stands only while its host, port and
+  protocol are the ones the core names; the report is shown under the core's own name when that
+  check fails, or when there is no record.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
 - The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default) and
   `ipv4EchoUrl` / `ipv6EchoUrl` (`api.ipify.org` / `api6.ipify.org` by default), and the answer

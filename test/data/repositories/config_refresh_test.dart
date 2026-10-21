@@ -7,6 +7,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -37,7 +38,10 @@ void main() {
 
   setUp(() async {
     db = AppDatabase.inMemory();
-    repository = ConfigRepository(db, ActiveConnection(FakeVpnService()));
+    repository = ConfigRepository(
+      db,
+      ActiveConnection(FakeVpnService(), SettingsRepository(db)),
+    );
     providerId = await repository.manualProviderId();
   });
 

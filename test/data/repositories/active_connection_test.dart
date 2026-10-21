@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
@@ -10,9 +12,12 @@ import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/gated_settings.dart';
+import '../../support/results.dart';
 
 List<ProviderWithServers> _groups(List<SavedServer> servers) => [
   ProviderWithServers(provider: manualProvider, servers: servers),
@@ -41,9 +46,17 @@ VpnServerSelection _reportOf(ConnectPool pool, {required int picked}) {
   return reportedPool(servers: servers, selected: servers[picked]);
 }
 
-void main() {
-  final balancer = SelectedBalancer(manualProvider.id);
+/// A process over the same store, with the core's replay as [vpn] holds it.
+Future<ActiveConnection> relaunch(
+  SettingsRepository settings,
+  FakeVpnService vpn,
+) async {
+  final active = ActiveConnection(vpn, settings);
+  await active.restored;
+  return active;
+}
 
+void main() {
   group('which node the tunnel is on', () {
     test('is the saved row at the position the core names', () {
       final servers = [
@@ -56,7 +69,7 @@ void main() {
           servers: [liveServer('A'), liveServer('B', index: 1)],
           selected: liveServer('B', index: 1),
         ),
-        balancer,
+        [1, 2],
         _groups(servers),
       );
 
@@ -79,7 +92,7 @@ void main() {
           servers: [liveServer('A', host: 'shared.example.com'), second],
           selected: second,
         ),
-        balancer,
+        [1, 2],
         _groups(servers),
       );
 
@@ -93,7 +106,7 @@ void main() {
 
       final live = resolveLiveConnection(
         reportedPool(servers: [picked], selected: picked),
-        const SelectedServer(1),
+        [1],
         _groups([savedServer(1, 'a')]),
       );
 
@@ -101,39 +114,59 @@ void main() {
     });
 
     /// The connect leaves out a link that does not parse, so the core counts
-    /// positions without it.
+    /// positions without it, and the record does too.
     test('counts positions without a link the connect left out', () {
       final servers = [
         savedServer(1, 'X').copyWith(rawLink: 'vmess://unsupported'),
         savedServer(2, 'A'),
         savedServer(3, 'B'),
       ];
+      final pool =
+          connectPoolFor(SelectedBalancer(manualProvider.id), [
+            ProviderWithServers(provider: manualProvider, servers: servers),
+          ])!;
 
       final live = resolveLiveConnection(
         reportedPool(
           servers: [liveServer('A'), liveServer('B', index: 1)],
           selected: liveServer('B', index: 1),
         ),
-        balancer,
+        pool.serverIds,
         _groups(servers),
       );
 
+      expect(pool.serverIds, [2, 3]);
       expect(live, isA<LiveSavedServer>().having((l) => l.server.id, 'row', 3));
     });
 
-    /// Rows that moved under a live tunnel leave another link at the position
-    /// the core counted from, and naming that row would name the wrong node.
-    test('carries the core’s own name when the row at its position moved', () {
+    /// The record is the order the connect handed over, whatever order the rows
+    /// have since been stored in.
+    test('follows the order the connect handed over, not the stored one', () {
       final live = resolveLiveConnection(
         reportedPool(
           servers: [liveServer('B'), liveServer('A', index: 1)],
           selected: liveServer('A', index: 1),
         ),
-        balancer,
+        [2, 1],
         _groups([savedServer(1, 'A'), savedServer(2, 'B')]),
       );
 
-      expect(live, isA<LiveUnsavedServer>().having((l) => l.name, 'name', 'A'));
+      expect(live, isA<LiveSavedServer>().having((l) => l.server.id, 'row', 1));
+    });
+
+    /// A record that belongs to another session names a row whose endpoint is
+    /// not the core's, and naming it would name the wrong node.
+    test('carries the core’s own name when the recorded row is elsewhere', () {
+      final live = resolveLiveConnection(
+        reportedPool(
+          servers: [liveServer('A'), liveServer('C', index: 1)],
+          selected: liveServer('C', index: 1),
+        ),
+        [1, 2],
+        _groups([savedServer(1, 'A'), savedServer(2, 'B')]),
+      );
+
+      expect(live, isA<LiveUnsavedServer>().having((l) => l.name, 'name', 'C'));
     });
 
     /// The core names the engine carrying the link, so a WireGuard paste is
@@ -151,7 +184,7 @@ void main() {
 
       final live = resolveLiveConnection(
         reportedPool(servers: [liveServer('W', protocol: 'awg')]),
-        const SelectedServer(3),
+        [3],
         _groups([row]),
       );
 
@@ -165,7 +198,7 @@ void main() {
             liveServer('DE-02', host: 'gone.example.com', protocol: 'ss'),
           ],
         ),
-        const SelectedServer(1),
+        [1],
         _groups([savedServer(1, 'A')]),
       );
 
@@ -177,7 +210,17 @@ void main() {
       );
     });
 
-    test('carries the core’s own name before the selection is known', () {
+    test('carries the core’s own name when the recorded row is gone', () {
+      final live = resolveLiveConnection(
+        reportedPool(servers: [liveServer('A')]),
+        [9],
+        _groups([savedServer(1, 'A')]),
+      );
+
+      expect(live, isA<LiveUnsavedServer>().having((l) => l.name, 'name', 'A'));
+    });
+
+    test('carries the core’s own name with no record of the connect', () {
       final live = resolveLiveConnection(
         reportedPool(servers: [liveServer('A')]),
         null,
@@ -190,7 +233,7 @@ void main() {
     test('is the single entry of a pool of one, picked or not', () {
       final live = resolveLiveConnection(
         reportedPool(servers: [liveServer('A')]),
-        const SelectedServer(1),
+        [1],
         _groups([savedServer(1, 'A')]),
       );
 
@@ -202,7 +245,7 @@ void main() {
     test('is the whole pool when the strategy names no pick', () {
       final live = resolveLiveConnection(
         reportedPool(servers: [liveServer('A'), liveServer('B', index: 1)]),
-        balancer,
+        [1, 2],
         _groups([savedServer(1, 'A'), savedServer(2, 'B')]),
       );
 
@@ -211,31 +254,28 @@ void main() {
 
     test('is unreported before the session’s first report lands', () {
       expect(
-        resolveLiveConnection(
-          null,
-          const SelectedServer(1),
-          _groups([savedServer(1, 'A')]),
-        ),
+        resolveLiveConnection(null, [1], _groups([savedServer(1, 'A')])),
         isA<LiveUnreported>(),
       );
       expect(
-        resolveLiveConnection(
-          reportedPool(servers: []),
-          const SelectedServer(1),
-          _groups([savedServer(1, 'A')]),
-        ),
+        resolveLiveConnection(reportedPool(servers: []), [
+          1,
+        ], _groups([savedServer(1, 'A')])),
         isA<LiveUnreported>(),
       );
     });
   });
 
   /// A process that dies under a live tunnel keeps nothing in memory; the core
-  /// replays its report and the pool has to be rebuilt from what is stored.
+  /// replays its report and the record the connect stored is what it is read
+  /// against.
   group('a reattach after the process died', () {
     test('names the row the connect handed over at that position', () async {
       final db = AppDatabase.inMemory();
       addTearDown(db.close);
-      final configs = ConfigRepository(db, ActiveConnection(FakeVpnService()));
+      final settings = SettingsRepository(db);
+      final connecting = ActiveConnection(FakeVpnService(), settings);
+      final configs = ConfigRepository(db, connecting);
       await configs.addConfigs(
         [
           _sharedLink('First'),
@@ -244,19 +284,18 @@ void main() {
         ].join('\n'),
       );
       final selection = SelectedBalancer(await configs.manualProviderId());
-      await SettingsRepository(db).setSelection(selection);
-
       final connected =
           connectPoolFor(selection, await configs.loadProviders())!;
+      await connecting.started(connected.serverIds);
       final report = _reportOf(connected, picked: 1);
 
       final restarted = ConfigRepository(
         db,
-        ActiveConnection(FakeVpnService()),
+        ActiveConnection(FakeVpnService(), settings),
       );
       final live = resolveLiveConnection(
         report,
-        await SettingsRepository(db).readSelection(),
+        await settings.readConnectedServerIds(),
         await restarted.loadProviders(),
       );
 
@@ -269,60 +308,329 @@ void main() {
     });
   });
 
+  /// Several links on one endpoint, so the endpoint check cannot tell them
+  /// apart and only the record the connect stored can.
+  group('a pool whose rows moved under the live tunnel', () {
+    late AppDatabase db;
+    late SettingsRepository settings;
+    late ActiveConnection connecting;
+    late ConfigRepository configs;
+    late int providerId;
+    late ConnectPool connected;
+
+    setUp(() async {
+      db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      settings = SettingsRepository(db);
+      connecting = ActiveConnection(FakeVpnService(), settings);
+      configs = ConfigRepository(db, connecting);
+      await configs.addConfigs(
+        [_sharedLink('X'), _sharedLink('A'), _sharedLink('B')].join('\n'),
+      );
+      providerId = await configs.manualProviderId();
+      connected =
+          connectPoolFor(
+            SelectedBalancer(providerId),
+            await configs.loadProviders(),
+          )!;
+    });
+
+    Future<SavedServer> rowNamed(String name) async =>
+        (await configs.loadProviders()).single.servers.firstWhere(
+          (server) => server.name == name,
+        );
+
+    ParsedServer parsed(String name) => parsedServer(_sharedLink(name));
+
+    /// A relaunch over a tunnel the core has replayed, with [report] as the
+    /// pool it pushed or not yet.
+    Future<(ActiveConnection, ConfigRepository)> relaunchOverTunnel({
+      VpnServerSelection? report,
+    }) async {
+      final active = await relaunch(
+        settings,
+        FakeVpnService()
+          ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connected)
+          ..reportedSelection = report,
+      );
+      return (active, ConfigRepository(db, active));
+    }
+
+    test('a restored row does not move the core’s pick', () async {
+      final removed = valueOf(
+        await configs.deleteServer((await rowNamed('X')).id),
+      );
+      final withoutX =
+          connectPoolFor(
+            SelectedBalancer(providerId),
+            await configs.loadProviders(),
+          )!;
+      await connecting.started(withoutX.serverIds);
+      await configs.restoreServer(removed);
+
+      final live = resolveLiveConnection(
+        _reportOf(withoutX, picked: 1),
+        connecting.handedOver,
+        await configs.loadProviders(),
+      );
+
+      expect(
+        live,
+        isA<LiveSavedServer>().having((l) => l.server.name, 'name', 'B'),
+      );
+    });
+
+    test(
+      'a refresh before the core replays keeps the live rows and names the pick',
+      () async {
+        await connecting.started(connected.serverIds);
+        final (relaunched, relaunchedConfigs) = await relaunchOverTunnel();
+
+        await relaunchedConfigs.refreshServers(providerId, [
+          parsed('X'),
+        ], isConnected: relaunched.carries);
+
+        final groups = await configs.loadProviders();
+        final rows = groups.single.servers;
+        expect(rows.map((row) => row.name), containsAll(['X', 'A', 'B']));
+        expect(rows.where((row) => row.pendingRemoval), hasLength(2));
+        expect(
+          resolveLiveConnection(
+            _reportOf(connected, picked: 2),
+            relaunched.handedOver,
+            groups,
+          ),
+          isA<LiveSavedServer>().having((l) => l.server.name, 'name', 'B'),
+        );
+      },
+    );
+
+    /// The core spells the host with a trailing dot, which the endpoint check
+    /// does not read as the saved host, so the pick is shown under the core's own
+    /// name.
+    test('a refresh after the replay keeps a row the core spells otherwise, '
+        'without naming it', () async {
+      await connecting.started(connected.serverIds);
+      final spelledOtherwise = reportedPool(
+        servers: [
+          liveServer('X', host: 'shared.example.com.'),
+          liveServer('A', host: 'shared.example.com.', index: 1),
+          liveServer('B', host: 'shared.example.com.', index: 2),
+        ],
+        selected: liveServer('B', host: 'shared.example.com.', index: 2),
+      );
+      final (relaunched, relaunchedConfigs) = await relaunchOverTunnel(
+        report: spelledOtherwise,
+      );
+
+      await relaunchedConfigs.refreshServers(providerId, [
+        parsed('X'),
+        parsed('A'),
+      ], isConnected: relaunched.carries);
+
+      final groups = await configs.loadProviders();
+      expect(groups.single.servers.map((row) => row.name), contains('B'));
+      expect(
+        resolveLiveConnection(spelledOtherwise, relaunched.handedOver, groups),
+        isA<LiveUnsavedServer>().having((l) => l.name, 'name', 'B'),
+      );
+    });
+  });
+
+  group('the record of the servers the connect handed over', () {
+    late AppDatabase db;
+    late SettingsRepository settings;
+    late ActiveConnection connecting;
+    late int providerId;
+    late ConfigRepository configs;
+    late ConnectPool connected;
+
+    setUp(() async {
+      db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      settings = SettingsRepository(db);
+      connecting = ActiveConnection(FakeVpnService(), settings);
+      configs = ConfigRepository(db, connecting);
+      await configs.addConfigs([_sharedLink('A'), _sharedLink('B')].join('\n'));
+      providerId = await configs.manualProviderId();
+      connected =
+          connectPoolFor(
+            SelectedBalancer(providerId),
+            await configs.loadProviders(),
+          )!;
+      await connecting.started(connected.serverIds);
+    });
+
+    test('is read back while the core reports a session', () async {
+      final relaunched = await relaunch(
+        settings,
+        FakeVpnService()
+          ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connected),
+      );
+
+      expect(relaunched.handedOver, connected.serverIds);
+    });
+
+    test('is read back while the core is still connecting', () async {
+      final relaunched = await relaunch(
+        settings,
+        FakeVpnService()
+          ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connecting),
+      );
+
+      expect(relaunched.handedOver, connected.serverIds);
+    });
+
+    test('is read back when the core reports only a pool', () async {
+      final relaunched = await relaunch(
+        settings,
+        FakeVpnService()
+          ..reportedSelection = reportedPool(servers: [liveServer('A')]),
+      );
+
+      expect(relaunched.handedOver, connected.serverIds);
+    });
+
+    /// The core says nothing at launch when it has no tunnel, so a record whose
+    /// tunnel died with the process would otherwise refuse every delete.
+    test(
+      'is dropped, and cleared from the store, when no tunnel is up',
+      () async {
+        final relaunched = await relaunch(settings, FakeVpnService());
+
+        expect(relaunched.handedOver, isNull);
+        expect(await settings.readConnectedServerIds(), isNull);
+        expect(
+          relaunched.carries(connected.servers.first.saved),
+          isFalse,
+          reason: 'so a delete of it is not refused',
+        );
+      },
+    );
+
+    test('is dropped when the core reports a session that has ended', () async {
+      for (final status in [VpnStatus.disconnected, VpnStatus.error]) {
+        final relaunched = await relaunch(
+          settings,
+          FakeVpnService()..reportedStatus = VpnStatusUpdate.now(status),
+        );
+
+        expect(relaunched.handedOver, isNull, reason: '$status');
+      }
+    });
+
+    test('waits for the core to replay before it decides', () async {
+      final replay = Completer<void>();
+      final vpn = FakeVpnService();
+      final relaunched = ActiveConnection(
+        vpn,
+        settings,
+        replayed: replay.future,
+      );
+
+      expect(await answeredByNow(relaunched.restored), isFalse);
+
+      vpn.reportedStatus = VpnStatusUpdate.now(VpnStatus.connected);
+      replay.complete();
+      await relaunched.restored;
+      expect(relaunched.handedOver, connected.serverIds);
+    });
+
+    test('that ended is not read back', () async {
+      connecting
+        ..settled()
+        ..dropped();
+      await pumpEventQueue();
+
+      final relaunched = await relaunch(
+        settings,
+        FakeVpnService()
+          ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connected),
+      );
+
+      expect(relaunched.handedOver, isNull);
+      expect(await settings.readConnectedServerIds(), isNull);
+    });
+
+    /// The core answers a failed handshake through the status stream, and that
+    /// can land while `connect()` is still awaited, where it is ignored.
+    test('does not outlive a handshake that failed', () async {
+      final vpn = FakeVpnService();
+      final failing = ActiveConnection(vpn, settings);
+      await failing.restored;
+      await failing.started(connected.serverIds);
+      vpn.reportedStatus = VpnStatusUpdate.now(VpnStatus.error);
+      failing.dropped();
+      expect(failing.handedOver, connected.serverIds);
+
+      failing.settled();
+      await pumpEventQueue();
+
+      expect(failing.handedOver, isNull);
+      expect(await settings.readConnectedServerIds(), isNull);
+    });
+  });
+
   group('the guard over a server the tunnel carries', () {
     late FakeVpnService vpn;
     late ActiveConnection active;
 
     setUp(() {
       vpn = FakeVpnService();
-      active = ActiveConnection(vpn);
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      active = ActiveConnection(vpn, SettingsRepository(db));
     });
 
     /// The core tears the previous tunnel down from inside its own `connect()`,
     /// so that teardown's `disconnected` lands with the new session already
     /// recorded. Reading it as the new session dropping is what leaves a live
     /// server deletable.
-    test('holds through the handshake against a drop it did not cause', () {
-      active.started(const SelectedServer(2));
+    test(
+      'holds through the handshake against a drop it did not cause',
+      () async {
+        await active.started([2]);
 
-      active.dropped();
+        active.dropped();
 
-      expect(active.carries(savedServer(2, 'B')), isTrue);
-    });
+        expect(active.carries(savedServer(2, 'B')), isTrue);
+      },
+    );
 
-    test('lifts once the settled session drops', () {
+    test('lifts once the settled session drops', () async {
+      await active.started([2]);
       active
-        ..started(const SelectedServer(2))
         ..settled()
         ..dropped();
 
       expect(active.carries(savedServer(2, 'B')), isFalse);
     });
 
-    test('lifts when the handshake never stood', () {
-      active
-        ..started(const SelectedServer(2))
-        ..ended();
+    test('lifts when the handshake never stood', () async {
+      await active.started([2]);
+      active.ended();
 
       expect(active.carries(savedServer(2, 'B')), isFalse);
       active.dropped();
       expect(active.carries(savedServer(2, 'B')), isFalse);
     });
 
-    /// A balancer hands the whole group over, so the record names the group.
-    test('covers every row under a balancer', () {
-      active.started(SelectedBalancer(manualProvider.id));
+    /// A balancer hands the whole group over, so the record names every row of
+    /// it, and only those: a row a refresh added since is not in the tunnel.
+    test('covers the rows handed over and no others', () async {
+      await active.started([1, 2]);
 
       expect(active.carries(savedServer(1, 'A')), isTrue);
       expect(active.carries(savedServer(2, 'B')), isTrue);
+      expect(active.carries(savedServer(3, 'C')), isFalse);
     });
 
-    /// The app's own record is lost with the process; the core's replayed pool
-    /// is what answers for a tunnel this process did not start.
+    /// With no record stored, the core's replayed pool is what answers for a
+    /// tunnel this process did not start.
     test('follows the core’s pool with no record of its own', () {
       vpn.reportedSelection = reportedPool(servers: [liveServer('A')]);
 
-      expect(active.carrying, isNull);
+      expect(active.handedOver, isNull);
       expect(active.carries(savedServer(1, 'A')), isTrue);
       expect(active.carries(savedServer(2, 'B')), isFalse);
     });

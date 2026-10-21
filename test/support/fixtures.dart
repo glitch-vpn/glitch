@@ -2,12 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
@@ -20,6 +22,13 @@ final manualProvider = ConfigProvider(
   sortIndex: 0,
   deletable: false,
 );
+
+/// The server [link] parses to, failing the test when it does not parse.
+ParsedServer parsedServer(String link) {
+  final result = parseLink(link);
+  expect(result, isA<LinkParsed>(), reason: 'expected $link to parse');
+  return (result as LinkParsed).server;
+}
 
 /// A link that parses, for a subscription body that needs one good entry.
 const oneServerLink = 'vless://uuid@one.example.com:443#One';

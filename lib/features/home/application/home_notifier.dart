@@ -4,8 +4,6 @@
 
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show ProviderListenableSelect;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -71,9 +69,25 @@ LiveConnection? liveConnection(Ref ref) {
 
   return resolveLiveConnection(
     ref.watch(reportedSelectionControllerProvider),
-    ref.watch(homeControllerProvider.select((home) => home.selection)),
+    ref.watch(handedOverServersProvider),
     ref.watch(configGroupsProvider).value ?? const [],
   );
+}
+
+/// The ids the connect handed the core, which the core's own position is read
+/// against. They survive the process, so a relaunch over a live tunnel has them
+/// once the store answers.
+@Riverpod(keepAlive: true)
+class HandedOverServers extends _$HandedOverServers {
+  @override
+  List<int>? build() {
+    final active = ref.watch(activeConnectionProvider);
+
+    final changes = active.changes.listen((ids) => state = ids);
+    ref.onDispose(changes.cancel);
+
+    return active.handedOver;
+  }
 }
 
 /// The core reports the exit addresses only while a session is up and goes
@@ -479,11 +493,11 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _startTunnel(
     ServerSelection selection,
   ) async {
-    final active = ref.read(activeConnectionProvider)..started(selection);
+    final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
     // coming to clear it, and every later delete of that server is refused.
     try {
-      final result = await _connect(selection);
+      final result = await _connect(selection, active);
       switch (result) {
         case Err():
           active.ended();
@@ -499,6 +513,7 @@ class HomeController extends _$HomeController {
 
   Future<Result<void, ConnectFailure>> _connect(
     ServerSelection selection,
+    ActiveConnection active,
   ) async {
     final List<ProviderWithServers> groups;
     try {
@@ -510,6 +525,7 @@ class HomeController extends _$HomeController {
     final pool = connectPoolFor(selection, groups);
     if (pool == null) return const Err(NothingSelected());
     final connectingProviderId = pool.provider.id;
+    await active.started(pool.serverIds);
 
     // Routing, DNS and geo are in the same encrypted store the configs came
     // from, so a read that fails here is the same unavailability, not a

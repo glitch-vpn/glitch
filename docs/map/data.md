@@ -177,11 +177,15 @@ parsed on a worker isolate, the boundary that keeps a hostile body off the UI.
 `loadYaml` recurses once per level, so a document nested thousands of levels deep overflows the stack
 inside it; that overflow is refused as a malformed document is.
 
-The live server is named by its position in the pool the connect passed (`docs/map/vpn.md`,
-*Reattach, and what the core owns*). The delete guard in `ActiveConnection` matches the core's
-reported pool to stored rows on host (without regard to case), port and protocol, folding
-`wireguard` into `awg`: the core names the engine carrying a link, not the scheme it was written
-with.
+The live server is named by its position in the pool the connect passed, read against the ids the
+connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds
+that record and reads it back from the store at launch, once the core has replayed, and only if a
+tunnel is up; a refresh or a delete waits for that (`restored`), since asked earlier it would find
+no tunnel and drop the live row. The delete guard
+carries a row if its id is in the record or the core's reported pool names its host (without regard
+to case), port and protocol, folding `wireguard` into `awg`: the core names the engine carrying a
+link, not the scheme it was written with. The record names the rows handed over only, so a row a
+refresh added afterwards is not in the tunnel.
 
 ### The encrypted database
 

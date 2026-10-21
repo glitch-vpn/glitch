@@ -50,8 +50,13 @@ Future<Result<void, ConnectFailure>> vpnInitialization(Ref ref) =>
     ref.watch(vpnServiceProvider).initialize();
 
 @Riverpod(keepAlive: true)
-ActiveConnection activeConnection(Ref ref) =>
-    ActiveConnection(ref.watch(vpnServiceProvider));
+ActiveConnection activeConnection(Ref ref) => ActiveConnection(
+  ref.watch(vpnServiceProvider),
+  ref.watch(settingsRepositoryProvider),
+  replayed: ref
+      .watch(vpnInitializationProvider.future)
+      .then((_) {}, onError: (Object _) {}),
+);
 
 @Riverpod(keepAlive: true)
 ConfigRepository configRepository(Ref ref) => ConfigRepository(
