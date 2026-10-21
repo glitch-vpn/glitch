@@ -36,6 +36,13 @@ empties it. The response whose profile it set aside leaves the stored `ETag` and
 they were, so the first refresh after the user switches it back on reads the carrier in full rather
 than taking a `304`.
 
+The subscription's row keeps the `autorouting` address the last response named, to show it and to
+read it again: a refresh dials it whether the subscription answered `200` or `304`, since a
+provider changes its rules at that address without touching the subscription. A response that names
+none, or withdraws its rules, clears it. An address is kept only if the app may dial it, and is
+judged against the origin that answered each time it is dialled, so a stored address widens
+nothing. A failed fetch of it is tried again on the next refresh.
+
 No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji
 in a server name but takes them literally in a subscription header: read both. A flag emoji in a
 server's name becomes its country and is stripped from the name, or it draws twice.

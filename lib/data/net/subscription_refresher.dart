@@ -187,6 +187,12 @@ class SubscriptionRefresher {
         );
 
       case NotModified():
+        // The subscription is unchanged, but the rules at the address it named
+        // are the provider's to change on their own: a `304` reads no headers,
+        // so the address comes from the row.
+        final kept = row.autoroutingUrl;
+        if (kept != null) await _applyProfileAt(providerId, kept, origin);
+
         return _then(
           await _subscriptions.touchFetched(providerId, now),
           const RefreshOutcome(),
@@ -227,8 +233,8 @@ class SubscriptionRefresher {
     Uri origin, {
     required bool paymentRequired,
   }) async {
-    final carrier = await _applyRoutingCarrier(providerId, metadata, origin);
-    final setAside = carrier == _Carrier.setAside;
+    final applied = await _applyRoutingCarrier(providerId, metadata, origin);
+    final setAside = applied.carrier == _Carrier.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
 
@@ -241,6 +247,7 @@ class SubscriptionRefresher {
       supportUrl: metadata.supportUrl,
       webPageUrl: metadata.webPageUrl,
       fallbackUrl: _allowedFallback(metadata.fallbackUrl, origin),
+      autoroutingUrl: applied.autoroutingUrl,
       updateIntervalHours: metadata.updateIntervalHours,
       trafficUp: hidden ? null : traffic?.up,
       trafficDown: hidden ? null : traffic?.down,
@@ -267,35 +274,53 @@ class SubscriptionRefresher {
   /// withdraws rather than attaches.
   ///
   /// A group the user switched off still takes a withdrawal, and nothing else.
-  Future<_Carrier> _applyRoutingCarrier(
+  ///
+  /// The `autorouting` address a response names comes back with the outcome, so
+  /// the row keeps what the last response said: no address when it named none or
+  /// withdrew its rules.
+  Future<_AppliedCarrier> _applyRoutingCarrier(
     int providerId,
     SubscriptionMetadata metadata,
     Uri origin,
   ) async {
     if (metadata.routingEnabled == false) {
       await _rules.clearProviderGroup(providerId);
-      return _Carrier.read;
+      return const _AppliedCarrier(_Carrier.read);
     }
 
     final carrier = metadata.routing;
-    if (carrier == null) return _Carrier.read;
+    if (carrier == null) return const _AppliedCarrier(_Carrier.read);
 
     final delivery = routingDeliveryFrom(carrier);
-    if (delivery == null) return _Carrier.read;
+    if (delivery == null) return const _AppliedCarrier(_Carrier.read);
 
     switch (delivery) {
       case RoutingWithdrawn():
         await _rules.clearProviderGroup(providerId);
-        return _Carrier.read;
+        return const _AppliedCarrier(_Carrier.read);
       case RoutingProfileDelivered(:final json):
-        if (await _switchedOff(providerId)) return _Carrier.setAside;
-        return _attachProfile(providerId, json, origin);
+        if (await _switchedOff(providerId)) {
+          return const _AppliedCarrier(_Carrier.setAside);
+        }
+        return _AppliedCarrier(await _attachProfile(providerId, json, origin));
       case RoutingProfileAt(:final url):
-        if (await _switchedOff(providerId)) return _Carrier.setAside;
-        final json = await _profileAt(url, origin);
-        if (json == null) return _Carrier.read;
-        return _attachProfile(providerId, json, origin);
+        return _AppliedCarrier(
+          await _applyProfileAt(providerId, url, origin),
+          autoroutingUrl: _urlAllowed(url, origin) ? url : null,
+        );
     }
+  }
+
+  /// A group switched off is not dialled.
+  Future<_Carrier> _applyProfileAt(
+    int providerId,
+    String url,
+    Uri origin,
+  ) async {
+    if (await _switchedOff(providerId)) return _Carrier.setAside;
+    final json = await _profileAt(url, origin);
+    if (json == null) return _Carrier.read;
+    return _attachProfile(providerId, json, origin);
   }
 
   /// A store that cannot say reads as off: the carrier is best-effort, and
@@ -389,10 +414,6 @@ class SubscriptionRefresher {
   /// live rather than a stranger choosing what this app dials — but it is held
   /// to the same bar as every other address a response names, and a body that
   /// names another address is not followed: one hop, or nothing.
-  ///
-  /// Nothing about the binding is kept. The address is read again on the next
-  /// refresh, which is what the published contract promises instead of a
-  /// schedule of its own.
   Future<String?> _profileAt(String url, Uri origin) async {
     if (!isFetchableUrl(url) || !_urlAllowed(url, origin)) return null;
 
@@ -505,3 +526,12 @@ typedef _Read =
 /// out of the store: once the group is back on, a `304` to them would answer for
 /// a carrier this refresh never applied.
 enum _Carrier { read, setAside }
+
+class _AppliedCarrier {
+  const _AppliedCarrier(this.carrier, {this.autoroutingUrl});
+
+  final _Carrier carrier;
+
+  /// The address the response named and the app may dial, as it was written.
+  final String? autoroutingUrl;
+}

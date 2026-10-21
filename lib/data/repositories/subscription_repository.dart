@@ -121,6 +121,7 @@ class SubscriptionRepository {
     String? supportUrl,
     String? webPageUrl,
     String? fallbackUrl,
+    String? autoroutingUrl,
     int? updateIntervalHours,
     int? trafficUp,
     int? trafficDown,
@@ -157,6 +158,11 @@ class SubscriptionRepository {
           fallbackUrl: Value(
             fallbackUrl != null && isFetchableUrl(fallbackUrl)
                 ? fallbackUrl.trim()
+                : null,
+          ),
+          autoroutingUrl: Value(
+            autoroutingUrl != null && isFetchableUrl(autoroutingUrl)
+                ? autoroutingUrl.trim()
                 : null,
           ),
           trafficUp: Value(trafficUp),

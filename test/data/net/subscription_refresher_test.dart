@@ -27,6 +27,8 @@ import '../../support/routing_fixtures.dart';
 
 const _url = 'https://panel.example.com/sub';
 
+const _autorouting = {'routing': 'incy://autorouting/add/https://p.example/r'};
+
 /// A profile for the body carrier, named apart from the header fixture so a test
 /// reading the stored group can tell which of the two won.
 final _bodyRoutingBase64 = routingProfile(
@@ -112,6 +114,11 @@ void main() {
       ],
     ),
   );
+
+  Future<void> switchGroup(int providerId, {required bool on}) async =>
+      valueOf(await rules.setGroupEnabled((await groupOf(providerId))!.id, on));
+
+  List<String> dialed() => [for (final c in transport.calls) '${c.url}'];
 
   group('the body-bearing outcomes', () {
     test('a 200 replaces the servers and names the subscription', () async {
@@ -537,45 +544,43 @@ void main() {
     test('autorouting is fetched from the address it names', () async {
       final id = await create();
       final refresher = refresherWith([
-        fetchResponse(
-          200,
-          body: oneServerLink,
-          headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
-        ),
+        fetchResponse(200, body: oneServerLink, headers: _autorouting),
         fetchResponse(200, body: nativeRoutingBase64),
       ]);
 
       await refresher.refresh(id);
 
       expect((await groupOf(id))!.name, 'example-rules');
-      expect(transport.calls.map((c) => c.url.toString()), [
-        _url,
-        'https://p.example/r',
-      ]);
+      expect(dialed(), [_url, 'https://p.example/r']);
       expect(
         transport.calls.last.hwid,
         isNull,
         reason: 'the profile fetch identifies nothing',
       );
     });
+
+    test('a 200 keeps the autorouting address it named', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: _autorouting),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]).refresh(id);
+
+      expect(
+        (await subscriptions.read(id))!.autoroutingUrl,
+        'https://p.example/r',
+      );
+    });
   });
 
   group('a provider group the user switched off', () {
-    Future<void> switchGroup(int providerId, {required bool on}) async =>
-        valueOf(
-          await rules.setGroupEnabled((await groupOf(providerId))!.id, on),
-        );
-
     Future<int> subscriptionWithGroupSwitchedOff() async {
       final id = await create();
       await seed(id);
       await switchGroup(id, on: false);
       return id;
     }
-
-    const autorouting = {
-      'routing': 'incy://autorouting/add/https://p.example/r',
-    };
 
     test(
       'keeps no validators from a response whose rules it skipped',
@@ -616,7 +621,7 @@ void main() {
       await refresherOver(
         InterceptingSubscriptionTransport(
           [
-            fetchResponse(200, body: oneServerLink, headers: autorouting),
+            fetchResponse(200, body: oneServerLink, headers: _autorouting),
             fetchResponse(200, body: nativeRoutingBase64),
           ],
           host: 'p.example',
@@ -634,14 +639,14 @@ void main() {
 
       final result = await refresherOver(
         FakeSubscriptionTransport([
-          fetchResponse(200, body: oneServerLink, headers: autorouting),
+          fetchResponse(200, body: oneServerLink, headers: _autorouting),
           fetchResponse(200, body: nativeRoutingBase64),
         ]),
         fakeRules: _UnreadableRules(db),
       ).refresh(id);
 
       expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
-      expect(transport.calls.map((c) => c.url.toString()), [_url]);
+      expect(dialed(), [_url]);
       expect(await groupOf(id), isNull);
     });
 
@@ -666,15 +671,11 @@ void main() {
       final id = await subscriptionWithGroupSwitchedOff();
 
       await refresherWith([
-        fetchResponse(
-          200,
-          body: oneServerLink,
-          headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
-        ),
+        fetchResponse(200, body: oneServerLink, headers: _autorouting),
         fetchResponse(200, body: nativeRoutingBase64),
       ]).refresh(id);
 
-      expect(transport.calls.map((c) => c.url.toString()), [_url]);
+      expect(dialed(), [_url]);
       expect((await groupOf(id))!.name, 'seeded');
     });
 
@@ -698,7 +699,7 @@ void main() {
       final carrier = fetchResponse(
         200,
         body: oneServerLink,
-        headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
+        headers: _autorouting,
       );
       await refresherWith([carrier]).refresh(id);
 
@@ -708,11 +709,169 @@ void main() {
         fetchResponse(200, body: nativeRoutingBase64),
       ]).refresh(id);
 
-      expect(transport.calls.map((c) => c.url.toString()), [
-        _url,
-        'https://p.example/r',
-      ]);
+      expect(dialed(), [_url, 'https://p.example/r']);
       expect((await groupOf(id))!.name, 'example-rules');
+    });
+  });
+
+  group('a subscription that answers 304 Not Modified', () {
+    final changedProfile = routingProfile(
+      '{"name": "changed-rules", "proxy": ["changed.example.com"]}',
+    );
+
+    /// A subscription whose last 200 carried a validator and named an address.
+    Future<int> subscriptionNamingAnAddress() async {
+      final id = await create();
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          etag: '"v1"',
+          headers: _autorouting,
+        ),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]).refresh(id);
+      return id;
+    }
+
+    test('reads the autorouting address the last response named', () async {
+      final id = await subscriptionNamingAnAddress();
+
+      await refresherWith([
+        fetchResponse(304),
+        fetchResponse(200, body: changedProfile),
+      ]).refresh(id);
+
+      expect(dialed(), [_url, 'https://p.example/r']);
+      expect(transport.calls.first.etag, '"v1"');
+      expect((await groupOf(id))!.name, 'changed-rules');
+      expect((await rulesOf(id)).map((r) => r.value), ['changed.example.com']);
+    });
+
+    test('keeps the servers when the address cannot be read', () async {
+      final id = await subscriptionNamingAnAddress();
+
+      final result = await refresherWith([
+        fetchResponse(304),
+        fetchResponse(500),
+      ]).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect(await serversOf(id), hasLength(1));
+      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+      expect((await groupOf(id))!.name, 'example-rules');
+    });
+
+    test('tries a failed fetch of the address again', () async {
+      final id = await create();
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          etag: '"v1"',
+          headers: _autorouting,
+        ),
+        fetchResponse(500),
+      ]).refresh(id);
+      expect(await groupOf(id), isNull);
+
+      await refresherWith([
+        fetchResponse(304),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'example-rules');
+    });
+
+    test('dials nothing once a response named no address', () async {
+      final id = await subscriptionNamingAnAddress();
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, etag: '"v2"'),
+      ]).refresh(id);
+
+      await refresherWith([fetchResponse(304)]).refresh(id);
+
+      expect(dialed(), [_url]);
+      expect((await subscriptions.read(id))!.autoroutingUrl, isNull);
+    });
+
+    test('dials nothing once the provider took its rules back', () async {
+      final id = await subscriptionNamingAnAddress();
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          etag: '"v2"',
+          headers: {'routing': 'off'},
+        ),
+      ]).refresh(id);
+
+      await refresherWith([fetchResponse(304)]).refresh(id);
+
+      expect(dialed(), [_url]);
+      expect(await rulesOf(id), isEmpty);
+    });
+
+    test('dials nothing while the group is switched off', () async {
+      final id = await subscriptionNamingAnAddress();
+      await switchGroup(id, on: false);
+
+      await refresherWith([
+        fetchResponse(304),
+        fetchResponse(200, body: changedProfile),
+      ]).refresh(id);
+
+      expect(dialed(), [_url]);
+      expect((await groupOf(id))!.name, 'example-rules');
+    });
+
+    test(
+      'reads the address again once the group is switched back on',
+      () async {
+        final id = await subscriptionNamingAnAddress();
+        await switchGroup(id, on: false);
+        await refresherWith([fetchResponse(304)]).refresh(id);
+        await switchGroup(id, on: true);
+
+        await refresherWith([
+          fetchResponse(304),
+          fetchResponse(200, body: changedProfile),
+        ]).refresh(id);
+
+        expect(dialed(), [_url, 'https://p.example/r']);
+        expect((await groupOf(id))!.name, 'changed-rules');
+      },
+    );
+
+    test('does not keep an address a subscription may not name', () async {
+      final id = await create();
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          etag: '"v1"',
+          headers: {'routing': 'incy://autorouting/add/http://192.168.1.10/r'},
+        ),
+      ]).refresh(id);
+
+      await refresherWith([fetchResponse(304)]).refresh(id);
+
+      expect(dialed(), [_url]);
+      expect((await subscriptions.read(id))!.autoroutingUrl, isNull);
+    });
+
+    test('refuses a kept address that is local to a remote origin', () async {
+      final id = await subscriptionNamingAnAddress();
+      await (db.update(db.subscriptions)
+        ..where((s) => s.providerId.equals(id))).write(
+        const SubscriptionsCompanion(
+          autoroutingUrl: Value('http://192.168.1.10/r'),
+        ),
+      );
+
+      await refresherWith([fetchResponse(304)]).refresh(id);
+
+      expect(dialed(), [_url]);
     });
   });
 
@@ -949,11 +1108,7 @@ void main() {
       () async {
         final id = await create();
         final result = await refresherWith([
-          fetchResponse(
-            200,
-            body: oneServerLink,
-            headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
-          ),
+          fetchResponse(200, body: oneServerLink, headers: _autorouting),
           fetchResponse(500),
         ]).refresh(id);
 
@@ -968,11 +1123,7 @@ void main() {
       () async {
         final id = await create();
         final refresher = refresherWith([
-          fetchResponse(
-            200,
-            body: oneServerLink,
-            headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
-          ),
+          fetchResponse(200, body: oneServerLink, headers: _autorouting),
           fetchResponse(
             200,
             body: 'incy://autorouting/add/https://p.example/r2',
