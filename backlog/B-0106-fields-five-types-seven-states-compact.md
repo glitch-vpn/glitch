@@ -21,3 +21,5 @@ paste field's flags), with goldens.
 ## Evidence
 
 2026-10-21, the golden pass after B-0018/B-0019: `provider_card_renaming.png`: the rename field is a plain box with no `strong-muted` ring and no × and ✓ (F2 rename).
+
+2026-10-21, after B-0018: the app has no shared F2 field. DNS, geo, routing, the app picker and add-config each build their own, at their own heights (`GlitchSelect.fieldHeight` 42, geo 32); an editable single-line field scrolls rather than ellipsising, which a `TextField` cannot do.

@@ -39,6 +39,8 @@ Known so far, frame text first:
 
 2026-10-21, the golden pass after B-0018/B-0019: `subscription_card_payment_*.png` reads «Payment required — contact the provider»; the pages ban a separator glyph.
 
+2026-10-21, after B-0019: at `bodyS` (12) the routing row descriptions «Where traffic goes when no rule matches it», «Both sets of rules…» and «Exception…» wrap to two lines on the phone; they fitted only at the old 10. A description is one short line.
+
 ## Notes
 
 The list is what the copy rounds touched, not a full comparison. The task starts with the copywriter

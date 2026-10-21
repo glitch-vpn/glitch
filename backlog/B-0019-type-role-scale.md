@@ -40,3 +40,9 @@ Done when: no `header1`..`header6`, `plain-*`, `code-*` or `link-*` style is nam
 `flutter analyze` clean; `flutter test test/core/theme` green, `tokens_test.dart` holding the role
 scale; `flutter test test/golden` run and its failures listed, not redrawn.
 Base: the B-0018 branch, on the same worktree after it.
+
+## Done
+
+181d934, 893bf3d, with B-0018's commits. `glitch_typography.dart` holds the pages' twelve roles and the
+mascot's face; every caller names a role, checked against its frame; `tokens_test.dart` is a table of
+each role at two scales. Cost is B-0018's.
