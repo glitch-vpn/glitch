@@ -1,0 +1,199 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
+
+import '../../support/pump_screen.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  final colors = GlitchColors.of(ThemeVariant.dark);
+
+  Color labelColor(WidgetTester tester, String label) =>
+      tester.widget<Text>(find.text(label)).style!.color!;
+
+  group('GlitchSegmented', () {
+    Future<List<String>> pumpRow(
+      WidgetTester tester, {
+      bool fill = false,
+      bool enabled = true,
+    }) async {
+      final taps = <String>[];
+      await pumpScreen(
+        tester,
+        // The fill transitions of the pointer states need live tickers.
+        tickersEnabled: true,
+        Align(
+          alignment: Alignment.topLeft,
+          child: GlitchSegmented<String>(
+            fill: fill,
+            enabled: enabled,
+            selected: 'auto',
+            onSelected: taps.add,
+            options: const [
+              GlitchSegment(value: 'auto', label: 'AUTO'),
+              GlitchSegment(value: 'xray', label: 'XRAY-CORE'),
+              GlitchSegment(value: 'mihomo', label: 'MIHOMO', disabled: true),
+            ],
+          ),
+        ),
+      );
+      return taps;
+    }
+
+    testWidgets('the selected segment is the picked green', (tester) async {
+      await pumpRow(tester);
+
+      expect(labelColor(tester, 'AUTO'), colors.accentGreen);
+      expect(labelColor(tester, 'XRAY-CORE'), colors.strongMuted);
+    });
+
+    testWidgets('an unselected segment is surface2 under the pointer and '
+        'surface3 pressed, and the selected one holds its green', (
+      tester,
+    ) async {
+      await pumpRow(tester);
+      Color? fillOf(String label) =>
+          surfaceFillAround(tester, find.text(label));
+
+      expect(fillOf('XRAY-CORE'), colors.surface2.withAlpha(0));
+
+      final mouse = await hoverOver(tester, find.text('XRAY-CORE'));
+      expect(fillOf('XRAY-CORE'), colors.surface2);
+      await mouse.moveTo(tester.getCenter(find.text('AUTO')));
+      await tester.pumpAndSettle();
+      expect(fillOf('AUTO'), colors.accentBgGreen);
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('XRAY-CORE')),
+      );
+      await tester.pumpAndSettle();
+      expect(fillOf('XRAY-CORE'), colors.surface3);
+      await finger.up();
+    });
+
+    testWidgets('a segment the keyboard reached wears the ring inside it', (
+      tester,
+    ) async {
+      showKeyboardFocus();
+      await pumpRow(tester);
+      Finder ring() => find.descendant(
+        of: find.byType(GlitchSegmented<String>),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).border?.top.color ==
+                  colors.accentBlue,
+        ),
+      );
+
+      expect(ring(), findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+
+      expect(ring(), findsOneWidget);
+    });
+
+    testWidgets('a tap chooses the segment', (tester) async {
+      final taps = await pumpRow(tester);
+
+      await tester.tap(find.text('XRAY-CORE'));
+
+      expect(taps, ['xray']);
+    });
+
+    testWidgets('a segment the build cannot offer is inert', (tester) async {
+      final taps = await pumpRow(tester);
+
+      await tester.tap(find.text('MIHOMO'));
+
+      expect(taps, isEmpty);
+    });
+
+    testWidgets('a disabled row answers nothing', (tester) async {
+      final taps = await pumpRow(tester, enabled: false);
+
+      await tester.tap(find.text('XRAY-CORE'));
+
+      expect(taps, isEmpty);
+    });
+
+    testWidgets('a segment is 32 tall and at least 88 wide', (tester) async {
+      await pumpRow(tester);
+
+      final size = tester.getSize(
+        find.ancestor(of: find.text('AUTO'), matching: find.byType(InkWell)),
+      );
+
+      expect(size.height, GlitchSegmented.compactHeight);
+      expect(size.width, GlitchSegmented.defaultItemWidth);
+    });
+
+    testWidgets('a filled row shares its width equally', (tester) async {
+      await pumpRow(tester, fill: true);
+
+      Size segment(String label) => tester.getSize(
+        find.ancestor(of: find.text(label), matching: find.byType(InkWell)),
+      );
+
+      expect(segment('AUTO').width, segment('XRAY-CORE').width);
+    });
+  });
+
+  group('GlitchOutboundSegmented', () {
+    testWidgets('the selected segment is its accent with bg text', (
+      tester,
+    ) async {
+      final taps = <String>[];
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: GlitchOutboundSegmented<String>(
+            selected: 'proxy',
+            onSelected: taps.add,
+            options: const [
+              GlitchOutboundOption(
+                value: 'reject',
+                label: 'reject',
+                tone: GlitchOutboundTone.reject,
+              ),
+              GlitchOutboundOption(
+                value: 'proxy',
+                label: 'proxy',
+                tone: GlitchOutboundTone.proxy,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(labelColor(tester, 'proxy'), colors.bg);
+      expect(labelColor(tester, 'reject'), colors.fg);
+
+      await tester.tap(find.text('reject'));
+      expect(taps, ['reject']);
+
+      expect(
+        tester
+            .getSize(
+              find.ancestor(
+                of: find.text('proxy'),
+                matching: find.byType(InkWell),
+              ),
+            )
+            .height,
+        GlitchOutboundSegmented.defaultHeight,
+      );
+    });
+  });
+}

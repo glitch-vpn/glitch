@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_loader.dart';
+import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
@@ -53,6 +54,12 @@ String _kindLabel(Translations t, RuleKind kind) {
   };
 }
 
+GlitchOutboundTone _outboundTone(RuleOutcome outcome) => switch (outcome) {
+  RuleOutcome.proxy => GlitchOutboundTone.proxy,
+  RuleOutcome.direct => GlitchOutboundTone.direct,
+  RuleOutcome.reject => GlitchOutboundTone.reject,
+};
+
 String _outcomeLabel(Translations t, RuleOutcome outcome) {
   final labels = t.settings.routing.ruleOutcome;
   return switch (outcome) {
@@ -87,9 +94,6 @@ String _entityDisplay(RoutingRule rule, Map<String, String> appLabels) =>
 /// paints the surface — so this is a plain column, not another bordered panel.
 class RoutingCardBody extends ConsumerWidget {
   const RoutingCardBody({super.key});
-
-  /// K16's outbound segment and chip.
-  static const outcomeHeight = 24.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -209,91 +213,23 @@ class _CatchAllSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
     final labels = context.t.settings.routing.ruleOutcome;
-    final round = Radius.circular(tokens.metrics.roundControl);
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _Segment(
+    return GlitchOutboundSegmented<CatchAll>(
+      selected: catchAll,
+      onSelected: onSelect,
+      options: [
+        GlitchOutboundOption(
+          value: CatchAll.directAll,
           label: labels.direct,
-          selected: catchAll == CatchAll.directAll,
-          selectedFill: colors.accentBlue,
-          calmFill: colors.accentBgBlue,
-          radius: BorderRadius.horizontal(left: round),
-          onTap: () => onSelect(CatchAll.directAll),
+          tone: GlitchOutboundTone.direct,
         ),
-        _Segment(
+        GlitchOutboundOption(
+          value: CatchAll.proxyAll,
           label: labels.proxy,
-          selected: catchAll == CatchAll.proxyAll,
-          selectedFill: colors.accentGreen,
-          calmFill: colors.accentBgGreen,
-          radius: BorderRadius.horizontal(right: round),
-          onTap: () => onSelect(CatchAll.proxyAll),
+          tone: GlitchOutboundTone.proxy,
         ),
       ],
-    );
-  }
-}
-
-/// One end of a segmented selector. Its fill sits off the surface ladder — a
-/// solid accent when chosen, its tint otherwise — so it names all three rungs
-/// itself and holds them, the mark being the fill rather than a hover step.
-class _Segment extends StatelessWidget {
-  const _Segment({
-    required this.label,
-    required this.selected,
-    required this.selectedFill,
-    required this.calmFill,
-    required this.radius,
-    required this.onTap,
-    this.enabled = true,
-  });
-
-  final String label;
-  final bool selected;
-  final Color selectedFill;
-  final Color calmFill;
-  final BorderRadius radius;
-  final VoidCallback onTap;
-
-  /// A segment the current kind forbids — `reject` under an `app` rule — holds
-  /// its calm tint but stops answering and drops its label to muted.
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final fill = selected ? selectedFill : calmFill;
-    final textColor =
-        !enabled
-            ? colors.mutedFg
-            : selected
-            ? colors.surface
-            : colors.fg;
-
-    return GlitchSurface(
-      calm: fill,
-      hovered: fill,
-      pressed: fill,
-      enabled: enabled,
-      onTap: onTap,
-      decoration:
-          (resolved, _) => BoxDecoration(color: resolved, borderRadius: radius),
-      child: Container(
-        height: RoutingCardBody.outcomeHeight * tokens.metrics.scale,
-        padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
-        child: Center(
-          widthFactor: 1,
-          child: Text(
-            label,
-            style: tokens.typography.label.copyWith(color: textColor),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1051,33 +987,10 @@ class _RuleOutBadge extends StatelessWidget {
   final RuleOutcome outcome;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-
-    final fill = switch (outcome) {
-      RuleOutcome.proxy => colors.accentBgGreen,
-      RuleOutcome.direct => colors.accentBgBlue,
-      RuleOutcome.reject => colors.accentBgPink,
-    };
-
-    return Container(
-      height: RoutingCardBody.outcomeHeight * tokens.metrics.scale,
-      padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
-      decoration: BoxDecoration(
-        color: fill,
-        // K16's OutboundChip is rounded like a segment, not like a badge.
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-      ),
-      child: Center(
-        widthFactor: 1,
-        child: Text(
-          _outcomeLabel(context.t, outcome),
-          style: tokens.typography.label.copyWith(color: colors.fg),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GlitchOutboundChip(
+    tone: _outboundTone(outcome),
+    label: _outcomeLabel(context.t, outcome),
+  );
 }
 
 /// The rounded action square the design gives a rule's delete: an accent-tinted
@@ -1442,8 +1355,8 @@ class _RuleEntitySeam extends ConsumerWidget {
   }
 }
 
-/// The three-outcome `rule-out-selector`. `reject` carries the pink accent and
-/// is withheld under an `app` rule, which VpnService cannot express.
+/// The three-outcome `rule-out-selector`. `reject` is left out under an `app`
+/// rule, which VpnService cannot express.
 class _RuleOutSelector extends StatelessWidget {
   const _RuleOutSelector({
     required this.value,
@@ -1457,39 +1370,20 @@ class _RuleOutSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final labels = context.t.settings.routing.ruleOutcome;
-    final round = Radius.circular(tokens.metrics.roundControl);
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _Segment(
-          label: labels.reject,
-          selected: value == RuleOutcome.reject,
-          selectedFill: colors.accentPink,
-          calmFill: colors.accentBgPink,
-          radius: BorderRadius.horizontal(left: round),
-          onTap: () => onSelect(RuleOutcome.reject),
-          enabled: allowReject,
-        ),
-        _Segment(
-          label: labels.direct,
-          selected: value == RuleOutcome.direct,
-          selectedFill: colors.accentBlue,
-          calmFill: colors.accentBgBlue,
-          radius: BorderRadius.zero,
-          onTap: () => onSelect(RuleOutcome.direct),
-        ),
-        _Segment(
-          label: labels.proxy,
-          selected: value == RuleOutcome.proxy,
-          selectedFill: colors.accentGreen,
-          calmFill: colors.accentBgGreen,
-          radius: BorderRadius.horizontal(right: round),
-          onTap: () => onSelect(RuleOutcome.proxy),
-        ),
+    return GlitchOutboundSegmented<RuleOutcome>(
+      selected: value,
+      onSelected: onSelect,
+      options: [
+        for (final outcome in [
+          if (allowReject) RuleOutcome.reject,
+          RuleOutcome.direct,
+          RuleOutcome.proxy,
+        ])
+          GlitchOutboundOption(
+            value: outcome,
+            label: _outcomeLabel(context.t, outcome),
+            tone: _outboundTone(outcome),
+          ),
       ],
     );
   }
