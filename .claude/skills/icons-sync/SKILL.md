@@ -51,9 +51,8 @@ stand in a lookalike from the font.
 4. **Map the role.** Add the glyph's `AppIcons` entry in `lib/core/ui/app_icons.dart`; how roles and
    glyphs relate: `docs/map/app-ui.md`, *Icons*.
 5. **Verify.** `flutter analyze`; `flutter test test/core/ui/icon_ink_test.dart test/core/ui/app_icons_test.dart`
-   — the ink test rasterises every glyph an `AppIcons` role names and fails when one stops filling the
-   em box by the same fraction (B-0055: a glyph no role names yet escapes it — measure it with a
-   throwaway copy of the test that lists it, deleted in the same step); then the goldens.
+   — the ink test rasterises every glyph in the font and fails when one stops filling the
+   em box by the same fraction; then the goldens.
 
 ## Rules
 
