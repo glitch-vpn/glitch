@@ -29,6 +29,12 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   relaunch over a live tunnel, the Windows service — the core replays `connected`, the server
   selection (302), the external IP (303) and the stats once the status port is registered, and
   `initialize()` registers it.
+- The server selection names its pick by `index`, the position in the link list `connect()` was
+  passed, and carries no database id. Two links on one host, port and protocol differ only there, so
+  the live server is the row at that position in `connectPoolFor` (`active_connection.dart`), the
+  one list the connect hands over. It is built from the stored selection and stored rows alone, in
+  their stored order, so a reattach after process death rebuilds the same list; a row there whose
+  endpoint is not the one the core names has moved, and the report is shown under the core's name.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
 - The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default) and
   `ipv4EchoUrl` / `ipv6EchoUrl` (`api.ipify.org` / `api6.ipify.org` by default), and the answer

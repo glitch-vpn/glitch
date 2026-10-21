@@ -203,7 +203,7 @@ final class LiveConnectionProvider
   }
 }
 
-String _$liveConnectionHash() => r'4016dbd879d42baf77d46a216f4ded1f467132f1';
+String _$liveConnectionHash() => r'966bd6f2c5fe081837655e2c56b87ec9dfc25251';
 
 /// The core reports the exit addresses only while a session is up and goes
 /// silent when one ends, so the status stream is what clears the last report.
@@ -496,7 +496,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'ee5ffbd7c60ac16cdaa775b8139e942898497dae';
+String _$homeControllerHash() => r'67addcc116042d30ae7c2ddf5f0bace478f25688';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

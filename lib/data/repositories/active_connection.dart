@@ -5,6 +5,7 @@
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 
 import '../db/app_database.dart';
+import '../sources/link_parser.dart';
 import '../sources/parsed_server.dart';
 import '../vpn/vpn_service.dart';
 import 'config_repository.dart';
@@ -25,8 +26,9 @@ final class LiveSavedServer extends LiveConnection {
   final SavedServer server;
 }
 
-/// The core names a node no saved row matches — a subscription that refreshed
-/// under a live tunnel leaves the link it started on with no row behind it.
+/// The core names a node no saved row stands for at its position — a
+/// subscription that refreshed under a live tunnel leaves the link it started
+/// on with no row behind it.
 final class LiveUnsavedServer extends LiveConnection {
   const LiveUnsavedServer({required this.name, required this.protocol});
 
@@ -50,32 +52,97 @@ final class LiveUnreported extends LiveConnection {
   const LiveUnreported();
 }
 
-/// [reported] is the core's own account of the pool and [groups] is what the
-/// app has saved. Joining them on the endpoint and the protocol is the only
-/// option: the core carries no database id.
+final class PooledServer {
+  const PooledServer({required this.saved, required this.parsed});
+
+  final SavedServer saved;
+  final ParsedServer parsed;
+}
+
+/// The links a selection hands the core, in the order it hands them. The core
+/// names its pick by position in this list and carries no database id, so the
+/// order is built from stored rows alone: a process that died under a live
+/// tunnel rebuilds the same list from the stored selection and reads the
+/// replayed position against it.
+final class ConnectPool {
+  const ConnectPool({
+    required this.provider,
+    required this.servers,
+    required this.balancerStrategy,
+  });
+
+  final ConfigProvider provider;
+  final List<PooledServer> servers;
+
+  /// The group's own strategy under a balancer, null for one pinned server.
+  final String? balancerStrategy;
+}
+
+/// Null when [selection] names nothing stored or no link of it parses. A link
+/// that does not parse is left out, so it takes no position.
+ConnectPool? connectPoolFor(
+  ServerSelection selection,
+  List<ProviderWithServers> groups,
+) {
+  final ProviderWithServers? group;
+  final Iterable<SavedServer> rows;
+  final String? balancerStrategy;
+  switch (selection) {
+    case SelectedServer(:final serverId):
+      group =
+          groups
+              .where((g) => g.servers.any((s) => s.id == serverId))
+              .firstOrNull;
+      rows = group?.servers.where((s) => s.id == serverId) ?? const [];
+      balancerStrategy = null;
+    case SelectedBalancer(:final providerId):
+      group = groups.where((g) => g.provider.id == providerId).firstOrNull;
+      rows = group?.servers ?? const [];
+      balancerStrategy = group?.provider.balancerStrategy;
+  }
+  if (group == null) return null;
+
+  final servers = [
+    for (final saved in rows)
+      if (parseLink(saved.rawLink) case LinkParsed(:final server))
+        PooledServer(saved: saved, parsed: server),
+  ];
+  if (servers.isEmpty) return null;
+
+  return ConnectPool(
+    provider: group.provider,
+    servers: servers,
+    balancerStrategy: balancerStrategy,
+  );
+}
+
+/// [selection] is the stored one, which a live tunnel runs on because a pick
+/// moves the tunnel, and which survives the process where the record in
+/// [ActiveConnection] does not. The row at the core's position stands only
+/// while its endpoint and protocol are the ones the core names: rows that moved
+/// under a live tunnel leave another link there.
 LiveConnection resolveLiveConnection(
   VpnServerSelection? reported,
+  ServerSelection? selection,
   List<ProviderWithServers> groups,
 ) {
   if (reported == null) return const LiveUnreported();
 
+  final pool = selection == null ? null : connectPoolFor(selection, groups);
   final current = reported.selected;
-  if (current != null) return _identify(current, groups);
+  if (current != null) return _identify(current, pool);
 
   return switch (reported.servers) {
     [] => const LiveUnreported(),
-    [final only] => _identify(only, groups),
-    final pool => LiveBalancedPool(pool.length),
+    [final only] => _identify(only, pool),
+    final servers => LiveBalancedPool(servers.length),
   };
 }
 
-LiveConnection _identify(VpnServerInfo live, List<ProviderWithServers> groups) {
-  for (final group in groups) {
-    for (final server in group.servers) {
-      if (_matches(live, server)) {
-        return LiveSavedServer(provider: group.provider, server: server);
-      }
-    }
+LiveConnection _identify(VpnServerInfo live, ConnectPool? pool) {
+  final pooled = pool?.servers.elementAtOrNull(live.index);
+  if (pool != null && pooled != null && _matches(live, pooled.saved)) {
+    return LiveSavedServer(provider: pool.provider, server: pooled.saved);
   }
 
   return LiveUnsavedServer(

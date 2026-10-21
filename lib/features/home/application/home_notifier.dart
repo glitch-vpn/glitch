@@ -4,6 +4,8 @@
 
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderListenableSelect;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -22,9 +24,7 @@ import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
-import '../../../data/sources/link_parser.dart';
 import '../../../data/sources/parse_failure.dart';
-import '../../../data/sources/parsed_server.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/vpn_service.dart';
 
@@ -71,6 +71,7 @@ LiveConnection? liveConnection(Ref ref) {
 
   return resolveLiveConnection(
     ref.watch(reportedSelectionControllerProvider),
+    ref.watch(homeControllerProvider.select((home) => home.selection)),
     ref.watch(configGroupsProvider).value ?? const [],
   );
 }
@@ -506,46 +507,9 @@ class HomeController extends _$HomeController {
       return const Err(ConfigsUnreadable());
     }
 
-    final List<ParsedServer> servers;
-    final String? balancerStrategy;
-    final int connectingProviderId;
-    switch (selection) {
-      case SelectedServer(:final serverId):
-        final saved =
-            groups
-                .expand((g) => g.servers)
-                .where((s) => s.id == serverId)
-                .firstOrNull;
-        if (saved == null) return const Err(NothingSelected());
-
-        switch (parseLink(saved.rawLink)) {
-          case LinkParsed(:final server):
-            servers = [server];
-          case LinkFailed():
-            return const Err(NothingSelected());
-        }
-        balancerStrategy = null;
-        connectingProviderId = saved.providerId;
-
-      case SelectedBalancer(:final providerId):
-        final group =
-            groups.where((g) => g.provider.id == providerId).firstOrNull;
-        if (group == null) return const Err(NothingSelected());
-
-        final parsed = <ParsedServer>[];
-        for (final saved in group.servers) {
-          switch (parseLink(saved.rawLink)) {
-            case LinkParsed(:final server):
-              parsed.add(server);
-            case LinkFailed():
-              break;
-          }
-        }
-        if (parsed.isEmpty) return const Err(NothingSelected());
-        servers = parsed;
-        balancerStrategy = group.provider.balancerStrategy;
-        connectingProviderId = providerId;
-    }
+    final pool = connectPoolFor(selection, groups);
+    if (pool == null) return const Err(NothingSelected());
+    final connectingProviderId = pool.provider.id;
 
     // Routing, DNS and geo are in the same encrypted store the configs came
     // from, so a read that fails here is the same unavailability, not a
@@ -575,8 +539,8 @@ class HomeController extends _$HomeController {
     return ref
         .read(vpnServiceProvider)
         .connect(
-          servers: servers,
-          balancerStrategy: balancerStrategy,
+          servers: [for (final pooled in pool.servers) pooled.parsed],
+          balancerStrategy: pool.balancerStrategy,
           userRules: userRules,
           providerRules: providerRules,
           preferences: preferences,

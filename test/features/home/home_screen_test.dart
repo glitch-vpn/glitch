@@ -560,12 +560,16 @@ void main() {
     /// name an exit node the tunnel has already left.
     testWidgets('follows the pick the core moves to', (tester) async {
       final vpn = await connectedThroughA(tester);
+      await tester.tap(find.byType(BalancerRow));
+      await pumpFrames(tester);
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
 
+      // The core's remark differs from the row's name, so only the saved row
+      // reads as 'B'; the host is spelled as the link wrote it.
+      final picked = liveServer('core-B', host: 'B.example.com', index: 1);
       vpn.emitSelection(
-        reportedPool(
-          servers: [liveServer('A'), liveServer('B')],
-          selected: liveServer('B'),
-        ),
+        reportedPool(servers: [liveServer('A'), picked], selected: picked),
       );
       await pumpFrames(tester);
 
