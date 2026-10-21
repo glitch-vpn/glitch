@@ -59,17 +59,17 @@ void main() {
       valueOf(await subscriptions.createSubscription(url)).providerId;
 
   SubscriptionRefresher refresherOver(
-    FakeSubscriptionTransport over, {
-    RuleRepository? ruleRepository,
+    FakeSubscriptionTransport fakeTransport, {
+    RuleRepository? fakeRules,
   }) {
-    transport = over;
+    transport = fakeTransport;
     return SubscriptionRefresher(
       transport: transport,
       subscriptions: subscriptions,
       configs: configs,
       settings: settings,
       active: active,
-      rules: ruleRepository ?? rules,
+      rules: fakeRules ?? rules,
       nowUtc: () => now,
     );
   }
@@ -614,7 +614,7 @@ void main() {
       await seed(id);
 
       await refresherOver(
-        _InterceptingTransport(
+        InterceptingSubscriptionTransport(
           [
             fetchResponse(200, body: oneServerLink, headers: autorouting),
             fetchResponse(200, body: nativeRoutingBase64),
@@ -637,7 +637,7 @@ void main() {
           fetchResponse(200, body: oneServerLink, headers: autorouting),
           fetchResponse(200, body: nativeRoutingBase64),
         ]),
-        ruleRepository: _UnreadableRules(db),
+        fakeRules: _UnreadableRules(db),
       ).refresh(id);
 
       expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
@@ -1145,30 +1145,6 @@ void main() {
       );
     });
   });
-}
-
-/// Runs [onRequest] as a request to [host] arrives, so a test can change the
-/// store while a fetch is in flight.
-class _InterceptingTransport extends FakeSubscriptionTransport {
-  _InterceptingTransport(
-    super.responses, {
-    required this.host,
-    required this.onRequest,
-  });
-
-  final String host;
-  final Future<void> Function() onRequest;
-
-  @override
-  Future<FetchResponse> get(
-    Uri url, {
-    String? etag,
-    String? lastModified,
-    String? hwid,
-  }) async {
-    if (url.host == host) await onRequest();
-    return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
-  }
 }
 
 class _UnreadableRules extends RuleRepository {

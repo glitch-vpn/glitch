@@ -95,3 +95,27 @@ FetchResponse fetchResponse(
   headers: headers,
   body: Uint8List.fromList(utf8.encode(body)),
 );
+
+/// Runs [onRequest] as a request to [host] arrives, so a test can change the
+/// store while a fetch is in flight.
+class InterceptingSubscriptionTransport extends FakeSubscriptionTransport {
+  InterceptingSubscriptionTransport(
+    super.responses, {
+    required this.host,
+    required this.onRequest,
+  });
+
+  final String host;
+  final Future<void> Function() onRequest;
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) async {
+    if (url.host == host) await onRequest();
+    return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
+  }
+}
