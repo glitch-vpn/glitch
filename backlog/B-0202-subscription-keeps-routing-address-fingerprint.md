@@ -4,7 +4,7 @@ Domain: data, vpn
 Kind: idea
 Weight: blocks a release
 Found: 2026-10-21, the person, on what a user sees of the addresses a provider names
-Related: B-0201, B-0133, B-0025, B-0199
+Related: B-0201, B-0133, B-0025, B-0199, B-0208
 Milestone: B-0067 (M1)
 Depends on: nothing
 Size: S

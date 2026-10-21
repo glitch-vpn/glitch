@@ -23,6 +23,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0204](backlog/B-0204-subscription-can-be-renamed.md) `data` `app-ui` A subscription can be renamed, where the page says its name is the provider's
   - [B-0206](backlog/B-0206-pasted-text-parsed-on-calling-isolate.md) `data` Pasted text and a link from outside are parsed where they are handed in, with no size limit
   - [B-0207](backlog/B-0207-subscription-md-awg-pin-overclaims.md) `data` `vpn` `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
+  - [B-0208](backlog/B-0208-autorouting-not-fetched-on-304.md) `data` A subscription that answers 304 leaves its autorouting address unread
   - [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
   - [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test

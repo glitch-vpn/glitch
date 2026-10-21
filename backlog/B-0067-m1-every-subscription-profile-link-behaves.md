@@ -32,6 +32,7 @@ for B-0104.
 - B-0204 A subscription can be renamed, where the page says its name is the provider's
 - B-0206 Pasted text and a link from outside are parsed where they are handed in, with no size limit
 - B-0207 `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
+- B-0208 A subscription that answers 304 leaves its autorouting address unread
 - B-0202 A subscription keeps the routing address it named last, and its own fingerprint
 - B-0199 The published pages say a routing link merges into the user's rules, and `name` only labels
 - B-0028 Deliberately nested YAML parses superlinearly
