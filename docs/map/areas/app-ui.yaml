@@ -225,9 +225,10 @@ areas:
       - lib/core/theme/glitch_icons.g.dart
       - lib/core/ui/app_icons.dart
       - test/core/ui/icon_ink_test.dart
+      - test/core/ui/icon_button_semantics_test.dart
       - test/core/ui/app_icons_test.dart
     tests:
-      - flutter test test/core/ui/icon_ink_test.dart test/core/ui/app_icons_test.dart
+      - flutter test test/core/ui/icon_ink_test.dart test/core/ui/icon_button_semantics_test.dart test/core/ui/app_icons_test.dart
     checks: []
     checklists: []
 
