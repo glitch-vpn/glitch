@@ -44,7 +44,7 @@ for B-0104.
 - B-0083 Every claim on `deep-links.md` and `devices.md` has a conformance test
 - B-0001 (private)
 - B-0043 (private)
-- B-0044 (private)
+- B-0044 The autorouting address is dialled even after the user switched the provider's group off
 - B-0045 (private)
 - B-0046 (private)
 - B-0053 The geo files of both rule sets are merged into one per half
