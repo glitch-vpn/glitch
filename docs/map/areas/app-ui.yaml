@@ -112,8 +112,9 @@ areas:
       - lib/features/settings/application/geo_settings_controller*
       - lib/features/settings/presentation/geo_settings_section.dart
       - test/features/settings/geo_settings_controller_test.dart
+      - test/features/settings/geo_url_field_test.dart
     tests:
-      - flutter test test/features/settings/geo_settings_controller_test.dart
+      - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart
     checks: [AF-03]
     checklists: []
 

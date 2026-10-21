@@ -348,7 +348,9 @@ class _UrlFieldState extends State<_UrlField> {
       singleLine: true,
       messageLine: false,
       keyboardType: TextInputType.url,
-      onSubmitted: (_) => _commit(),
+      // Enter leaves the field, and leaving commits: committing here as well
+      // would write the address twice.
+      onSubmitted: (_) => _focus.unfocus(),
     );
   }
 }
