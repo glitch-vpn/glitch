@@ -22,3 +22,5 @@ AP1-AP6, AM1-AM6). The dialog goes.
 ## Evidence
 
 2026-10-21, the golden pass after B-0018/B-0019: `screen_*-add-config_*.png`: the scrim blurs what is behind it, where the pages allow no blur; the desktop close × sits in a 48 tab hanging outside the panel's top-right corner.
+
+2026-10-21, B-0105: the pages draw a labelled Paste beside QR at one height; the sheet's paste and scan are icon-only for want of a key, and its submit is a block primary where the design's sheets use a full-width secondary.

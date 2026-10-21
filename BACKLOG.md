@@ -84,6 +84,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
   - [B-0205](backlog/B-0205-selected-row-hover-pressed-check.md) `app-ui` A selected row's hover and pressed do not follow PICKED, and it has no check
+  - [B-0212](backlog/B-0212-state-transition-duration.md) `app-ui` Interactive states change in 140 ms, where F1 gives 200
+  - [B-0213](backlog/B-0213-mobile-top-bar-height.md) `app-ui` The phone's top bar is 76 high, where K1 draws 56
+  - [B-0214](backlog/B-0214-icon-buttons-accessible-names.md) `app-ui` `copy` An icon-only button has no accessible name
   - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
   - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it

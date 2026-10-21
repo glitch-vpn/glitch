@@ -17,3 +17,7 @@ Routing is an advanced-only editor; there is no Standard depth.
 
 K16 Standard (NS2): the toolbar, Routing mode, the Bypass and Block lists, presets, provider groups,
 Priority, and «N more rules in Advanced mode». Standard never rewrites what it cannot show.
+
+## Evidence
+
+2026-10-21, B-0105: K17 turns the geo refresh into the F1 loader while it downloads; the screen still spins a `GradientRing` around a 40 secondary-icon and never sets `loading`.
