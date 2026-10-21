@@ -48,11 +48,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0102](backlog/B-0102-system-start-or-always-never-leaves.md) `vpn` `platform` A system start or always-on never leaves a tunnel with no engine
   - [B-0103](backlog/B-0103-notifications-words-come-from-app.md) `vpn` `platform` The notification's words come from the app
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
-  - [B-0173](backlog/B-0173-core-connects-vmess-links.md) `vpn` The core connects VMess links
   - [B-0176](backlog/B-0176-amneziawg-3-x-configs-connect.md) `vpn` `data` AmneziaWG 3.x configs connect
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
-  - [B-0174](backlog/B-0174-core-connects-tuic-links.md) `vpn` The core connects TUIC links
-  - [B-0175](backlog/B-0175-core-connects-anytls-links.md) `vpn` The core connects AnyTLS links
   - [B-0211](backlog/B-0211-raw-wireguard-config-in-a-balancer.md) `vpn` A raw WireGuard config in a balanced group makes the whole pool one link to the core
   - B-0215 private
   - B-0221 private
@@ -193,6 +190,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0173](backlog/B-0173-core-connects-vmess-links.md) `vpn` The core connects VMess links — core 24aa62e
+- [B-0175](backlog/B-0175-core-connects-anytls-links.md) `vpn` The core connects AnyTLS links — core 5b169a4
+- [B-0174](backlog/B-0174-core-connects-tuic-links.md) `vpn` The core connects TUIC links — core 4a9f2cc
 - [B-0026](backlog/B-0026-dead-rule-group-columns.md) `data` A provider's group is labelled with its profile's `name` — ced8119
 - [B-0206](backlog/B-0206-pasted-text-parsed-on-calling-isolate.md) `data` Pasted text and a link from outside are parsed where they are handed in, with no size limit — ae269d4
 - [B-0204](backlog/B-0204-subscription-can-be-renamed.md) `data` `app-ui` A subscription can be renamed, where the page says its name is the provider's — 7328140

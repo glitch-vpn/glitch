@@ -23,3 +23,7 @@ mihomo.
 ## Notes
 
 Decided by the person on 2026-10-20: AnyTLS is in v1.
+
+## Done
+
+core main 5b169a4: AnyTLS on mihomo; smoke-tested on mihomo's own loopback server. A malformed link errors as «<protocol>: malformed link» (`internal/sharelink`). The app reads the links with B-0184/B-0191/B-0193 after the pin.

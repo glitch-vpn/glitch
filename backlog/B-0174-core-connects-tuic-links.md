@@ -22,3 +22,7 @@ A TUIC case in `mihomoconfig`, a pinger path, and engine selection that sends a 
 ## Notes
 
 Decided by the person on 2026-10-20: TUIC is in v1.
+
+## Done
+
+core main 4a9f2cc: TUIC (v5 and v4 forms) on mihomo, with pins, ECH and the controllers; smoke-tested on mihomo's own loopback server. A malformed link errors as «<protocol>: malformed link» (`internal/sharelink`). The app reads the links with B-0184/B-0191/B-0193 after the pin.
