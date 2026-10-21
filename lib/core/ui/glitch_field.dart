@@ -226,8 +226,7 @@ class _GlitchFieldState extends State<GlitchField> {
             : GlitchField.regularHeight;
     final multiline =
         widget.type == GlitchFieldType.config && !widget.singleLine;
-    final clearVisible =
-        _isSearch && (_focused || widget.controller.text.isNotEmpty);
+    final clearVisible = _isSearch && widget.controller.text.isNotEmpty;
 
     final padding = switch (widget.type) {
       GlitchFieldType.search => EdgeInsets.only(

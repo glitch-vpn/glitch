@@ -217,6 +217,10 @@ void main() {
       );
       expect(find.byIcon(icons.close), findsNothing);
 
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(find.byIcon(icons.close), findsNothing);
+
       await tester.enterText(find.byType(TextField), 'Amst');
       await tester.pump();
       expect(find.byIcon(icons.close), findsOneWidget);
