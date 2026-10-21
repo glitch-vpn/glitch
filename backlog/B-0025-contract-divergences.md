@@ -61,3 +61,5 @@ $reason»), in the next copy batch. A provider's profile that is refused is drop
 `RoutingRuleUnclassified`, `RoutingProfileEmpty`), `RuleEntryInvalid` / `UrlSchemeUnsupported` from
 `replaceProviderGroup`, and a geo address refused in `_dialableContent`; they reach the user with the same
 status line.
+
+38h (an empty profile refused) and 38j (a geo tag checked on arrival, stored on the rule, schema v12, back-filled on upgrade) are done on oss, 2026-10-21.
