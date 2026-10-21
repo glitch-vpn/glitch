@@ -46,10 +46,9 @@ void main() {
 
     test('peels a happ routing/onadd link', () {
       final json = _json('happ://routing/onadd/$_happBase64');
-      final content = valueOf(parseRoutingProfile(json!));
-      expect(content.name, 'test');
-      expect(content.domainStrategy, 'asis');
-      expect(content.rules, isEmpty);
+      expect((jsonDecode(json!) as Map<String, Object?>)['Name'], 'test');
+      // The documented example sets no rule, so it is not a profile to apply.
+      expect(failureOf(parseRoutingProfile(json)), isA<RoutingProfileEmpty>());
     });
 
     test('peels an incy routing/add link', () {

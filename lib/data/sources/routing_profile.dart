@@ -21,6 +21,16 @@ final class RoutingProfileMalformed extends RoutingProfileFailure {
   String toString() => 'RoutingProfileMalformed()';
 }
 
+/// Every rule list is empty. A profile that sets no rule has nothing to apply,
+/// and taking a group's rules back is a withdrawal (`off`, `routing-enable: 0`),
+/// not an empty profile.
+final class RoutingProfileEmpty extends RoutingProfileFailure {
+  const RoutingProfileEmpty();
+
+  @override
+  String toString() => 'RoutingProfileEmpty()';
+}
+
 /// A rule entry the parser cannot type: an unknown prefix, or a known prefix
 /// with nothing after it. Clamped on the way in because it arrives over the
 /// wire and lands in a toast.
@@ -57,7 +67,12 @@ Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
   if (decoded is! Map<String, Object?>) {
     return const Err(RoutingProfileMalformed());
   }
-  return _isLegacy(decoded) ? _parseLegacy(decoded) : _parseNative(decoded);
+  final parsed =
+      _isLegacy(decoded) ? _parseLegacy(decoded) : _parseNative(decoded);
+  if (parsed case Ok(:final value) when value.rules.isEmpty) {
+    return const Err(RoutingProfileEmpty());
+  }
+  return parsed;
 }
 
 bool _isLegacy(Map<String, Object?> map) => _legacyKeys.any(map.containsKey);

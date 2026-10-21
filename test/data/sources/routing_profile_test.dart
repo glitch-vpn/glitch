@@ -234,6 +234,20 @@ void main() {
       expect((failure as RoutingRuleUnclassified).entry, 'geosite:');
     });
 
+    test('a profile whose every rule list is empty is refused', () {
+      for (final json in [
+        '{"name": "x"}',
+        '{"name": "x", "reject": [], "direct": [], "proxy": []}',
+        '{"name": "x", "geoip": "https://example.com/geoip.dat"}',
+        '{"Name": "x", "ProxySites": [], "DirectIp": []}',
+      ]) {
+        expect(
+          failureOf(parseRoutingProfile(json)),
+          isA<RoutingProfileEmpty>(),
+        );
+      }
+    });
+
     test('a rule list that is not a list is malformed', () {
       expect(
         failureOf(parseRoutingProfile('{"name": "x", "proxy": "example.com"}')),

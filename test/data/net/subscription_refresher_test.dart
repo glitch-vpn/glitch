@@ -520,6 +520,23 @@ void main() {
       expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
     });
 
+    test('a profile with no rules is refused and the group stands', () async {
+      final id = await create();
+      await seed(id);
+
+      final result = await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': '{"name": "empty"}'},
+        ),
+      ]).refresh(id);
+
+      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect((await groupOf(id))!.name, 'seeded');
+      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+    });
+
     test('a response without the header leaves the group untouched', () async {
       final id = await create();
       await seed(id);

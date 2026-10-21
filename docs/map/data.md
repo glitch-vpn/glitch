@@ -29,7 +29,8 @@ They appear under «Providers rules» as a read-only group the user can switch o
 user's own rules. A `glitchvpn://routing/add/` link belongs to no subscription: its rules, geo
 addresses, resolvers and domain strategy merge into the user's own group through a drawer, where every conflict starts as the link's
 and the user picks per row, because a link bound to a subscription could pass any page's rules off as
-the provider's. A group delivered on a `routing` header lands
+the provider's. A profile whose every rule list is empty is refused and the group stands: a provider takes its group
+back by withdrawing (`off`, `routing-enable: 0`), never by an empty profile. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the
 precedence setting and switching the group off by hand. A group switched off dials nothing at its
 `autorouting` address and takes no profile, one switched off mid-fetch included; a withdrawal still
