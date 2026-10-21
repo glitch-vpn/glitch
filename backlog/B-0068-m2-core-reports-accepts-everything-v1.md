@@ -57,3 +57,35 @@ names its repository; a change comes back here as a new ref.
 The person, 2026-10-21: the coordinator pushes the core's and the plugin's commits and tags itself
 (their releases run in CI), reviews every change to them closely because both are public, and bumps
 the app's pin.
+
+## Plan, 2026-10-21
+
+Read against core `f72ffc6` and plugin `5db996b`. Lanes run in git worktrees of each repository
+(`<repo>-wt/<lane>`), one branch per lane; the coordinator reviews, merges to `main` and pushes.
+
+- Core lanes. A: B-0088 (core half) → B-0196 → B-0174 → B-0175 → B-0173. B: B-0092 → B-0093 → B-0094 →
+  B-0095 → B-0096. C: B-0065 → B-0097, then B-0066. D: B-0100 → B-0211 → B-0176 (after B-0196). E: B-0179.
+  F: B-0177, after B-0181's page lands.
+- Plugin lanes. P1 (Dart): B-0013 → B-0089 → B-0090 → B-0098 → B-0091 → B-0099. P2 (Android, on the
+  phone): B-0103 → B-0101 → B-0102. P3: the contract caught up in one pass (B-0088's `bypassCountries`
+  removed, the example app's plumbing for the core's new reports, `CoreVersions.mihomo`).
+- Shared files that serialise: `go.mod` (B-0196 → B-0176); `logging.go` (lane B); `engine_mihomo.go`,
+  `xray.go`, `mihomoconfig.go`'s `proxyFromLink`; `service_windows.go` (B-0066 first); the plugin's
+  `lib/glitch_vpn_core.dart` and `example/lib/main.dart` (two plugin lanes, serial inside).
+- Corrections to the cards: B-0088 also removes the plugin's `bypassCountries` (breaking) and refuses a
+  start that carries legacy keys rather than ignoring them; B-0089's mihomo version is already reported,
+  the plugin maps "unknown" to null; B-0093's recorded-line test belongs in the core; B-0096 and B-0097
+  are M; B-0100's refusal goes in `HandleAwgStart`; B-0102 is L and needs a headless entry in the
+  plugin and the app; B-0103 also covers the English default notification texts; B-0173 includes
+  `serverinfo.FromLink` (base64 JSON); B-0176 checks upstream's module path first, and mihomo's
+  AmneziaWG options take the 3.x keys too; B-0179 needs persistent filters and a disarm command;
+  B-0211 may be solved in the app by encoding a raw config as `awg://` before pooling.
+- Build and test: core `CGO_ENABLED=0 go test -tags=with_gvisor ./internal/...` (plus the tag matrix,
+  smoke and the service job as `ci.yml` has them), `GOTOOLCHAIN=auto`; natives only from `make build`
+  in Docker, one at a time. Plugin `flutter analyze && flutter test`, the example app with
+  `LIBGLITCHCORE_LOCAL=<core worktree>/build_output/ffi`. A test that touches engines calls
+  `SetServiceIPC(false)`: the installed service runs here. The core's `.gitignore` has `*build*`.
+- Release: a core `v*` tag runs `release.yml` (test, `make build`, GitHub Release); `main` must be green
+  first. The plugin has no release workflow and no tags; its CI's bindings check reads the released
+  core header named in `pubspec.yaml`, so the core release exists before the plugin's pin bump is pushed.
+- What only the person can do: B-0179 and B-0066 are tested elevated.
