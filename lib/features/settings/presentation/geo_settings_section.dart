@@ -9,8 +9,7 @@ import '../../../core/format/units.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
-import '../../../core/ui/glitch/gradient_ring.dart';
-import '../../../core/ui/glitch_icon_button.dart';
+import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_progress_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/db/tables.dart' show GeoTagKind;
@@ -138,8 +137,6 @@ class _GeoSourceCard extends StatelessWidget {
 
   /// F2's single-line `config` field.
   static const inputMinHeight = 32.0;
-  static const refreshBox = 32.0;
-  static const refreshGlyph = 16.0;
 
   final String title;
   final GeoSourceView view;
@@ -217,16 +214,14 @@ class _Header extends StatelessWidget {
   final String title;
   final VoidCallback onRefresh;
 
-  /// Drives the spinning brand ring around the refresh — like the main screen's
-  /// ping button while it measures. The refresh stays reachable; a second tap
-  /// mid-download is dropped by the controller, not disabled here.
+  /// Turns the refresh into its loader until the file lands; a tap meanwhile
+  /// does nothing.
   final bool downloading;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
 
     return Row(
       children: [
@@ -238,15 +233,10 @@ class _Header extends StatelessWidget {
           ),
         ),
         SizedBox(width: tokens.metrics.spacingXs),
-        GradientRing(
-          active: downloading,
-          strokeWidth: GradientRing.designStroke * scale,
-          child: GlitchIconButton(
-            icon: tokens.icons.refresh,
-            size: _GeoSourceCard.refreshBox,
-            iconSize: _GeoSourceCard.refreshGlyph,
-            onPressed: onRefresh,
-          ),
+        GlitchButton.secondaryIcon(
+          icon: tokens.icons.refresh,
+          loading: downloading,
+          onPressed: onRefresh,
         ),
       ],
     );

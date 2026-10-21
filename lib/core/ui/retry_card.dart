@@ -60,7 +60,7 @@ class RetryCard extends StatelessWidget {
               style: tokens.typography.body.copyWith(color: tokens.colors.fg),
             ),
             SizedBox(height: tokens.metrics.spacingLg),
-            GlitchButton(
+            GlitchButton.primary(
               label: actionLabel,
               icon: tokens.icons.refresh,
               onPressed: onRetry,

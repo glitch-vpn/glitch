@@ -1,0 +1,196 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/painting.dart';
+
+import '../theme/glitch_colors.dart';
+import '../theme/glitch_effects.dart';
+
+enum GlitchButtonType {
+  primary,
+  secondary,
+  secondaryIcon,
+  danger,
+  iconButton,
+  link,
+}
+
+enum GlitchButtonSize { regular, compact }
+
+/// The columns of the F1 card. A button works out its own from the pointer, the
+/// keyboard and its arguments; the card and the goldens draw one by naming it.
+enum GlitchButtonState {
+  calm,
+  hover,
+  pressed,
+  focus,
+  loading,
+  disabled,
+  copied,
+}
+
+/// What a state paints on one type: the fill, the shadows, the ring inside the
+/// box, and the colour of the label and glyph.
+class GlitchButtonLook {
+  const GlitchButtonLook({
+    required this.fill,
+    required this.content,
+    this.shadows = const [],
+    this.ring,
+  });
+
+  final Color fill;
+  final Color content;
+
+  /// Zero-blur shadows outside the box: the primary's aberration, the
+  /// secondary's hover outline, the danger button's outer ring.
+  final List<BoxShadow> shadows;
+
+  /// A 1px ring inside the box. Null where the type draws none.
+  final Color? ring;
+
+  /// The state's look for [type], read off the F1 card. The link has no box, so
+  /// it only answers for its text colour through [linkContent].
+  static GlitchButtonLook of(
+    GlitchButtonType type,
+    GlitchButtonState state, {
+    required GlitchColors colors,
+    required GlitchEffects effects,
+  }) => switch (type) {
+    GlitchButtonType.primary => _primary(state, colors, effects),
+    GlitchButtonType.secondary ||
+    GlitchButtonType.secondaryIcon => _secondary(state, colors, effects),
+    GlitchButtonType.danger => _danger(state, colors, effects),
+    GlitchButtonType.iconButton => _iconButton(state, colors),
+    GlitchButtonType.link =>
+      throw ArgumentError.value(type, 'type', 'a link has no box to paint'),
+  };
+
+  static Color linkContent(GlitchButtonState state, GlitchColors colors) =>
+      switch (state) {
+        GlitchButtonState.hover => colors.fg,
+        GlitchButtonState.pressed => colors.mutedFg,
+        _ => colors.accentBlue,
+      };
+
+  static GlitchButtonLook _primary(
+    GlitchButtonState state,
+    GlitchColors colors,
+    GlitchEffects effects,
+  ) {
+    final contentColor =
+        state == GlitchButtonState.disabled ? colors.mutedFg : colors.fg;
+
+    return switch (state) {
+      GlitchButtonState.hover => GlitchButtonLook(
+        fill: colors.surface2,
+        shadows: effects.buttonPrimaryHovered,
+        content: contentColor,
+      ),
+      GlitchButtonState.pressed ||
+      GlitchButtonState.loading ||
+      GlitchButtonState.disabled => GlitchButtonLook(
+        fill: colors.bg,
+        shadows: effects.buttonPrimaryPressed,
+        content: contentColor,
+      ),
+      GlitchButtonState.calm ||
+      GlitchButtonState.focus ||
+      GlitchButtonState.copied => GlitchButtonLook(
+        fill: colors.bg,
+        shadows: effects.buttonPrimary,
+        content: contentColor,
+      ),
+    };
+  }
+
+  static GlitchButtonLook _secondary(
+    GlitchButtonState state,
+    GlitchColors colors,
+    GlitchEffects effects,
+  ) => switch (state) {
+    GlitchButtonState.hover => GlitchButtonLook(
+      fill: colors.surface,
+      shadows: effects.buttonSecondaryHovered,
+      content: colors.fg,
+    ),
+    GlitchButtonState.pressed => GlitchButtonLook(
+      fill: colors.surface2,
+      ring: colors.border,
+      content: colors.mutedFg,
+    ),
+    GlitchButtonState.disabled => GlitchButtonLook(
+      fill: colors.bg.withAlpha(0),
+      ring: colors.border,
+      content: colors.mutedFg,
+    ),
+    GlitchButtonState.calm ||
+    GlitchButtonState.focus ||
+    GlitchButtonState.loading ||
+    GlitchButtonState.copied => GlitchButtonLook(
+      fill: colors.bg.withAlpha(0),
+      ring: colors.border,
+      content: colors.fg,
+    ),
+  };
+
+  static GlitchButtonLook _danger(
+    GlitchButtonState state,
+    GlitchColors colors,
+    GlitchEffects effects,
+  ) {
+    BoxShadow outerRing(Color color) =>
+        BoxShadow(color: color, spreadRadius: effects.scale);
+
+    return switch (state) {
+      GlitchButtonState.hover => GlitchButtonLook(
+        fill: colors.danger,
+        shadows: [outerRing(colors.danger)],
+        content: colors.fg,
+      ),
+      GlitchButtonState.pressed => GlitchButtonLook(
+        fill: colors.danger,
+        content: colors.strongMuted,
+      ),
+      GlitchButtonState.disabled => GlitchButtonLook(
+        fill: colors.surface,
+        shadows: [outerRing(colors.accentPink)],
+        content: colors.mutedFg,
+      ),
+      GlitchButtonState.calm ||
+      GlitchButtonState.focus ||
+      GlitchButtonState.loading ||
+      GlitchButtonState.copied => GlitchButtonLook(
+        fill: colors.surface,
+        shadows: [outerRing(colors.accentPink)],
+        content: colors.accentPink,
+      ),
+    };
+  }
+
+  static GlitchButtonLook _iconButton(
+    GlitchButtonState state,
+    GlitchColors colors,
+  ) => switch (state) {
+    GlitchButtonState.hover => GlitchButtonLook(
+      fill: colors.surface3,
+      ring: colors.border,
+      content: colors.fg,
+    ),
+    GlitchButtonState.pressed => GlitchButtonLook(
+      fill: colors.border,
+      ring: colors.mutedFg,
+      content: colors.fg,
+    ),
+    GlitchButtonState.calm ||
+    GlitchButtonState.focus ||
+    GlitchButtonState.loading ||
+    GlitchButtonState.disabled ||
+    GlitchButtonState.copied => GlitchButtonLook(
+      fill: colors.surface2,
+      ring: colors.border,
+      content: colors.fg,
+    ),
+  };
+}

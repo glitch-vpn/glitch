@@ -8,8 +8,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/glitch_colors.dart';
 import '../../core/theme/glitch_tokens.dart';
-import '../../core/ui/glitch_icon_button.dart';
+import '../../core/ui/glitch_surface.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/surface_stroke.dart';
 import '../../i18n/translations.g.dart';
 import 'shell_destination.dart';
 
@@ -29,6 +30,7 @@ class GlitchSideRail extends StatelessWidget {
   static const itemHeight = 66.0;
   static const chevronSize = 25.0;
   static const themeToggleSize = 40.0;
+  static const themeToggleGlyph = 24.0;
   static const iconSize = 18.0;
   static const expandDuration = Duration(milliseconds: 180);
 
@@ -256,18 +258,39 @@ class _ThemeToggle extends StatelessWidget {
     final tokens = context.tokens;
     final toLight = tokens.variant.isDark;
 
-    return GlitchIconButton(
-      icon: toLight ? tokens.icons.themeLight : tokens.icons.themeDark,
-      fill:
-          toLight
-              ? GlitchColors.themeSwatchDark
-              : GlitchColors.themeSwatchLight,
-      color:
-          toLight
-              ? GlitchColors.themeSwatchLight
-              : GlitchColors.themeSwatchDark,
-      size: GlitchSideRail.themeToggleSize,
-      onPressed: onToggle,
+    final fill =
+        toLight ? GlitchColors.themeSwatchDark : GlitchColors.themeSwatchLight;
+    final glyphColor =
+        toLight ? GlitchColors.themeSwatchLight : GlitchColors.themeSwatchDark;
+    final side = GlitchSideRail.themeToggleSize * tokens.metrics.scale;
+
+    // A swatch shows a colour the surface ladder does not hold, so it keeps its
+    // fill in every state and the stroke carries the press.
+    return SizedBox(
+      width: side,
+      height: side,
+      child: GlitchSurface(
+        calm: fill,
+        hovered: fill,
+        pressed: fill,
+        onTap: onToggle,
+        decoration:
+            (fillColor, state) => BoxDecoration(
+              color: fillColor,
+              borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+              border: Border.all(
+                color: surfaceStroke(tokens.colors, state),
+                width: tokens.metrics.scale,
+              ),
+            ),
+        child: Center(
+          child: GlyphSlot(
+            icon: toLight ? tokens.icons.themeLight : tokens.icons.themeDark,
+            size: GlitchSideRail.themeToggleGlyph,
+            color: glyphColor,
+          ),
+        ),
+      ),
     );
   }
 }

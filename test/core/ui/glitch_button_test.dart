@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_effects.dart';
@@ -10,6 +11,7 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_button_loader.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -21,60 +23,503 @@ BoxDecoration _decoration(WidgetTester tester) =>
 GlitchEffects _effects(WidgetTester tester) =>
     tester.element(find.byType(GlitchButton)).tokens.effects;
 
+bool _buttonHasFocus(WidgetTester tester) {
+  final focused = FocusManager.instance.primaryFocus?.context;
+
+  return focused != null &&
+      find
+          .descendant(
+            of: find.byType(GlitchButton),
+            matching: find.byElementPredicate((element) => element == focused),
+          )
+          .evaluate()
+          .isNotEmpty;
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
   const icons = AppIcons();
   final colors = GlitchColors.of(ThemeVariant.dark);
 
-  Future<void> pump(WidgetTester tester, {bool enabled = true}) => pumpScreen(
+  /// [animated] runs the tickers, which the label's colour change needs to land;
+  /// the fills a test reads are laid out whether or not they run.
+  Future<void> pump(
+    WidgetTester tester,
+    GlitchButton button, {
+    bool animated = false,
+  }) => pumpScreen(
     tester,
-    Center(
-      child: GlitchButton(label: _label, enabled: enabled, onPressed: () {}),
-    ),
+    Center(child: button),
     size: const Size(393, 200),
+    tickersEnabled: animated,
   );
 
-  group('the surface ladder', () {
-    testWidgets('moves one rung on hover and two on press, widening the '
-        'aberration with each', (tester) async {
-      await pump(tester);
+  Future<TestGesture> press(WidgetTester tester) async {
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(GlitchButton)),
+    );
+    await tester.pumpAndSettle();
+    return gesture;
+  }
+
+  group('the primary button', () {
+    testWidgets('widens its aberration on hover and narrows it on press', (
+      tester,
+    ) async {
+      await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
       expect(_decoration(tester).color, colors.bg);
       expect(_decoration(tester).boxShadow, _effects(tester).buttonPrimary);
 
       await hoverOver(tester, find.byType(GlitchButton));
-      expect(_decoration(tester).color, colors.surface);
+      expect(_decoration(tester).color, colors.surface2);
       expect(
         _decoration(tester).boxShadow,
         _effects(tester).buttonPrimaryHovered,
       );
 
-      final press = await tester.startGesture(
-        tester.getCenter(find.byType(GlitchButton)),
-      );
-      await tester.pumpAndSettle();
-      expect(_decoration(tester).color, colors.surface2);
+      final gesture = await press(tester);
+      expect(_decoration(tester).color, colors.bg);
       expect(
         _decoration(tester).boxShadow,
         _effects(tester).buttonPrimaryPressed,
       );
 
-      await press.up();
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('the secondary button', () {
+    testWidgets('outlines hover in four accents and dims its label on press', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.secondary(label: _label, onPressed: () {}),
+        animated: true,
+      );
+      expect(_decoration(tester).border!.top.color, colors.border);
+
+      await hoverOver(tester, find.byType(GlitchButton));
+      expect(_decoration(tester).color, colors.surface);
+      expect(
+        _decoration(tester).boxShadow,
+        _effects(tester).buttonSecondaryHovered,
+      );
+
+      final gesture = await press(tester);
+      expect(_decoration(tester).color, colors.surface2);
+      expect(
+        tester.widget<Text>(find.text(_label)).style!.color,
+        colors.mutedFg,
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('the danger button', () {
+    testWidgets('fills with the danger colour on hover and press', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.danger(label: _label, onPressed: () {}),
+        animated: true,
+      );
+      expect(_decoration(tester).color, colors.surface);
+      expect(
+        tester.widget<Text>(find.text(_label)).style!.color,
+        colors.accentPink,
+      );
+
+      await hoverOver(tester, find.byType(GlitchButton));
+      expect(_decoration(tester).color, colors.danger);
+      expect(tester.widget<Text>(find.text(_label)).style!.color, colors.fg);
+
+      final gesture = await press(tester);
+      expect(_decoration(tester).color, colors.danger);
+      expect(
+        tester.widget<Text>(find.text(_label)).style!.color,
+        colors.strongMuted,
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('the icon button', () {
+    testWidgets('climbs the surface ladder and rings the press', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.icon(icon: icons.refresh, onPressed: () {}),
+      );
+      expect(_decoration(tester).color, colors.surface2);
+      expect(_decoration(tester).border!.top.color, colors.border);
+
+      await hoverOver(tester, find.byType(GlitchButton));
+      expect(_decoration(tester).color, colors.surface3);
+
+      final gesture = await press(tester);
+      expect(_decoration(tester).color, colors.border);
+      expect(_decoration(tester).border!.top.color, colors.mutedFg);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('the link', () {
+    testWidgets('turns from accent to foreground on hover, muted on press', (
+      tester,
+    ) async {
+      Color? textColor() => tester.widget<Text>(find.text(_label)).style!.color;
+
+      await pump(
+        tester,
+        GlitchButton.link(label: _label, onPressed: () {}),
+        animated: true,
+      );
+      expect(textColor(), colors.accentBlue);
+
+      await hoverOver(tester, find.byType(GlitchButton));
+      expect(textColor(), colors.fg);
+
+      final gesture = await press(tester);
+      expect(textColor(), colors.mutedFg);
+
+      await gesture.up();
       await tester.pumpAndSettle();
     });
 
-    testWidgets('holds a disabled button on its calm rung', (tester) async {
-      await pump(tester, enabled: false);
-      expect(_decoration(tester).color, colors.bg);
+    testWidgets('ends an external one in the arrow and an internal one in '
+        'none', (tester) async {
+      await pump(
+        tester,
+        GlitchButton.link(label: _label, external: true, onPressed: () {}),
+      );
+      expect(find.byIcon(icons.externalLink), findsOneWidget);
 
+      await pump(tester, GlitchButton.link(label: _label, onPressed: () {}));
+      expect(find.byIcon(icons.externalLink), findsNothing);
+    });
+  });
+
+  group('a disabled button', () {
+    testWidgets('holds its calm look, dims, and ignores a tap', (tester) async {
+      await pump(tester, GlitchButton.primary(label: _label, onPressed: null));
+
+      expect(_decoration(tester).color, colors.bg);
       await hoverOver(tester, find.byType(GlitchButton));
       expect(_decoration(tester).color, colors.bg);
-      expect(_decoration(tester).boxShadow, _effects(tester).buttonPrimary);
+
+      final opacity = tester.widget<Opacity>(
+        find.descendant(
+          of: find.byType(GlitchButton),
+          matching: find.byType(Opacity),
+        ),
+      );
+      expect(opacity.opacity, GlitchButton.disabledOpacity);
+      expect(
+        tester.widget<Text>(find.text(_label)).style!.color,
+        colors.mutedFg,
+      );
+    });
+  });
+
+  group('a loading button', () {
+    testWidgets('keeps its width, shows the loader and stops answering', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
+      final calmWidth = tester.getSize(find.byType(GlitchButton)).width;
+
+      await pump(
+        tester,
+        GlitchButton.primary(
+          label: _label,
+          loading: true,
+          onPressed: () => taps++,
+        ),
+      );
+
+      expect(find.byType(GlitchButtonLoader), findsOneWidget);
+      expect(tester.getSize(find.byType(GlitchButton)).width, calmWidth);
+
+      await tester.tap(find.byType(GlitchButton));
+      await tester.pump();
+      expect(taps, 0);
+    });
+
+    testWidgets('a loading link keeps its underline on the mark', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.link(label: _label, loading: true, onPressed: () {}),
+      );
+
+      expect(
+        tester
+            .widget<Text>(find.text(GlitchButton.loadingLinkMark))
+            .style!
+            .decoration,
+        TextDecoration.underline,
+      );
+    });
+
+    testWidgets('draws three bars in a square button and four in the rest', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.icon(icon: icons.refresh, loading: true, onPressed: () {}),
+      );
+      expect(
+        tester.widget<GlitchButtonLoader>(find.byType(GlitchButtonLoader)).bars,
+        GlitchButtonLoader.squareBarCount,
+      );
+
+      await pump(
+        tester,
+        GlitchButton.secondary(label: _label, loading: true, onPressed: () {}),
+      );
+      expect(
+        tester.widget<GlitchButtonLoader>(find.byType(GlitchButtonLoader)).bars,
+        GlitchButtonLoader.fullBarCount,
+      );
+    });
+  });
+
+  group('the sizes', () {
+    testWidgets('are the design heights', (tester) async {
+      final keys = <Key, double>{
+        const Key('primary'): GlitchButton.regularHeight,
+        const Key('compact'): GlitchButton.compactHeight,
+        const Key('secondary-icon'): GlitchButton.regularHeight,
+        const Key('icon-btn'): GlitchButton.iconButtonSize,
+        const Key('link'): GlitchButton.linkHeight,
+      };
+
+      await pumpScreen(
+        tester,
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GlitchButton.primary(
+                key: const Key('primary'),
+                label: _label,
+                icon: icons.add,
+                onPressed: () {},
+              ),
+              GlitchButton.secondary(
+                key: const Key('compact'),
+                label: _label,
+                size: GlitchButtonSize.compact,
+                onPressed: () {},
+              ),
+              GlitchButton.secondaryIcon(
+                key: const Key('secondary-icon'),
+                icon: icons.scanQr,
+                onPressed: () {},
+              ),
+              GlitchButton.icon(
+                key: const Key('icon-btn'),
+                icon: icons.close,
+                onPressed: () {},
+              ),
+              GlitchButton.link(
+                key: const Key('link'),
+                label: _label,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+        size: const Size(393, 400),
+      );
+
+      for (final MapEntry(:key, :value) in keys.entries) {
+        expect(tester.getSize(find.byKey(key)).height, value, reason: '$key');
+      }
+      expect(
+        tester.getSize(find.byKey(const Key('secondary-icon'))).width,
+        GlitchButton.regularHeight,
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('icon-btn'))).width,
+        GlitchButton.iconButtonSize,
+      );
+    });
+
+    testWidgets('a block button takes the width it is given', (tester) async {
+      await pumpScreen(
+        tester,
+        Center(
+          child: GlitchButton.secondary(
+            label: _label,
+            block: true,
+            onPressed: () {},
+          ),
+        ),
+        size: const Size(393, 200),
+      );
+
+      expect(tester.getSize(find.byType(GlitchButton)).width, 393);
+    });
+  });
+
+  group('the copy confirmation', () {
+    testWidgets('swaps the icon for a green check for a second and keeps the '
+        'label', (tester) async {
+      var copies = 0;
+      await pump(
+        tester,
+        GlitchButton.secondary(
+          label: _label,
+          icon: icons.copy,
+          confirmsCopy: true,
+          onPressed: () => copies++,
+        ),
+      );
+      expect(find.byIcon(icons.copy), findsOneWidget);
+
+      await tester.tap(find.byType(GlitchButton));
+      await tester.pump();
+
+      expect(copies, 1);
+      expect(find.byIcon(icons.copy), findsNothing);
+      final check = tester.widget<Icon>(find.byIcon(icons.check));
+      expect(check.color, colors.accentGreen);
+      expect(find.text(_label), findsOneWidget);
+
+      await tester.pump(GlitchButton.copiedDuration);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(icons.copy), findsOneWidget);
+      expect(find.byIcon(icons.check), findsNothing);
+    });
+  });
+
+  group('focus', () {
+    Finder ring() => find.descendant(
+      of: find.byType(GlitchButton),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is DecoratedBox &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).border?.top.width ==
+                GlitchButton.focusRingWidth,
+      ),
+    );
+
+    testWidgets('rings a button the keyboard reached', (tester) async {
+      await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
+      expect(ring(), findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+
+      expect(ring(), findsOneWidget);
+      expect(
+        (tester.widget<DecoratedBox>(ring()).decoration as BoxDecoration)
+            .border!
+            .top
+            .color,
+        colors.accentBlue,
+      );
+    });
+
+    Future<void> reachWithKeyboard(
+      WidgetTester tester,
+      FocusHighlightStrategy strategy,
+    ) async {
+      FocusManager.instance.highlightStrategy = strategy;
+      addTearDown(
+        () =>
+            FocusManager.instance.highlightStrategy =
+                FocusHighlightStrategy.automatic,
+      );
+      await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('rings a focused button while the interaction is the '
+        'keyboard\'s', (tester) async {
+      await reachWithKeyboard(tester, FocusHighlightStrategy.alwaysTraditional);
+
+      expect(_buttonHasFocus(tester), isTrue);
+      expect(ring(), findsOneWidget);
+    });
+
+    testWidgets('leaves a focused button unringed while the interaction is '
+        'touch or the mouse', (tester) async {
+      await reachWithKeyboard(tester, FocusHighlightStrategy.alwaysTouch);
+
+      expect(_buttonHasFocus(tester), isTrue);
+      expect(ring(), findsNothing);
+    });
+
+    testWidgets('leaves a clicked button unringed', (tester) async {
+      await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
+
+      await tester.tap(find.byType(GlitchButton));
+      await tester.pumpAndSettle();
+
+      expect(ring(), findsNothing);
+    });
+
+    testWidgets('a loading button keeps the focus it had', (tester) async {
+      final loading = ValueNotifier(false);
+      addTearDown(loading.dispose);
+
+      await pumpScreen(
+        tester,
+        Center(
+          child: ValueListenableBuilder(
+            valueListenable: loading,
+            builder:
+                (context, value, _) => GlitchButton.primary(
+                  label: _label,
+                  loading: value,
+                  onPressed: () {},
+                ),
+          ),
+        ),
+        size: const Size(393, 200),
+      );
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () =>
+            FocusManager.instance.highlightStrategy =
+                FocusHighlightStrategy.automatic,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(_buttonHasFocus(tester), isTrue);
+
+      loading.value = true;
+      await tester.pumpAndSettle();
+      expect(_buttonHasFocus(tester), isTrue);
+      expect(ring(), findsOneWidget);
+
+      loading.value = false;
+      await tester.pumpAndSettle();
+      expect(_buttonHasFocus(tester), isTrue);
     });
   });
 
   testWidgets('the fills are the whole of the feedback', (tester) async {
-    await pump(tester);
+    await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
 
     final ink = tester.widget<InkWell>(
       find.descendant(
@@ -90,47 +535,5 @@ void main() {
       ink.overlayColor?.resolve(const {WidgetState.pressed}),
       Colors.transparent,
     );
-  });
-
-  testWidgets('the icon slot keeps the design height', (tester) async {
-    const variants = [Key('icon'), Key('disabled'), Key('busy')];
-
-    await pumpScreen(
-      tester,
-      Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GlitchButton(
-              key: variants[0],
-              label: _label,
-              icon: icons.add,
-              onPressed: () {},
-            ),
-            GlitchButton(
-              key: variants[1],
-              label: _label,
-              icon: icons.add,
-              enabled: false,
-              onPressed: () {},
-            ),
-            GlitchButton(
-              key: variants[2],
-              label: _label,
-              busy: true,
-              onPressed: () {},
-            ),
-          ],
-        ),
-      ),
-      size: const Size(393, 300),
-      // The busy button holds an indefinite `GlitchLoader`, which
-      // `pumpAndSettle` would wait on forever.
-      settle: false,
-    );
-
-    for (final key in variants) {
-      expect(tester.getSize(find.byKey(key)).height, GlitchButton.height);
-    }
   });
 }

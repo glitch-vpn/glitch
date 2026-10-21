@@ -9,7 +9,7 @@ import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/glitch_icon_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -125,7 +125,7 @@ void main() {
       final areas = await dragAreas(tester);
       final bar = tester.getRect(find.byType(GlitchTopBar));
       final firstControl = tester.getRect(
-        _inTopBar(find.byType(GlitchIconButton)).first,
+        _inTopBar(find.byType(GlitchButton)).first,
       );
 
       expect(
@@ -171,7 +171,7 @@ void main() {
 
       final bar = tester.getRect(find.byType(GlitchTopBar));
       final firstControl = tester.getRect(
-        _inTopBar(find.byType(GlitchIconButton)).first,
+        _inTopBar(find.byType(GlitchButton)).first,
       );
       await tester.dragFrom(
         Offset(firstControl.left - 40, bar.center.dy),

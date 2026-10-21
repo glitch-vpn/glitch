@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
-import 'glitch_icon_button.dart';
+import 'glitch_button.dart';
 
 /// Shown instead of a provider card when nothing is stored yet — the design has
 /// no "empty group" state, so an empty group must never be rendered as one.
@@ -66,14 +66,20 @@ class NoServersCard extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GlitchIconButton(icon: tokens.icons.add, onPressed: onAdd),
+                GlitchButton.secondaryIcon(
+                  icon: tokens.icons.add,
+                  onPressed: onAdd,
+                ),
                 SizedBox(width: tokens.metrics.spacingSm),
-                GlitchIconButton(
+                GlitchButton.secondaryIcon(
                   icon: tokens.icons.scanQr,
                   onPressed: onScanQr,
                 ),
                 SizedBox(width: tokens.metrics.spacingSm),
-                GlitchIconButton(icon: tokens.icons.paste, onPressed: onPaste),
+                GlitchButton.secondaryIcon(
+                  icon: tokens.icons.paste,
+                  onPressed: onPaste,
+                ),
               ],
             ),
           ],

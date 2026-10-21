@@ -10,7 +10,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_icon_button.dart';
 import '../../../core/ui/glitch_modal.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../i18n/translations.g.dart';
@@ -26,7 +25,6 @@ class AddConfigSheet extends StatefulWidget {
   static const cardWidth = 361.0;
   static const wideCardWidth = 552.0;
   static const cardHeight = 600.0;
-  static const actionIconSize = 18.0;
   static const headerIconSize = 24.0;
   static const docsUrl = 'https://docs.glitch.zone';
 
@@ -100,24 +98,20 @@ class _AddConfigSheetState extends State<AddConfigSheet> {
             SizedBox(height: tokens.metrics.spacingMd),
             Row(
               children: [
-                GlitchIconButton(
+                GlitchButton.secondaryIcon(
                   icon: tokens.icons.paste,
-                  iconSize: AddConfigSheet.actionIconSize,
                   onPressed: _paste,
                 ),
                 if (widget.onScanQr != null) ...[
                   SizedBox(width: tokens.metrics.spacingSm),
-                  GlitchIconButton(
+                  GlitchButton.secondaryIcon(
                     icon: tokens.icons.scanQr,
-                    iconSize: AddConfigSheet.actionIconSize,
                     onPressed: widget.onScanQr,
                   ),
                 ],
                 const Spacer(),
-                GlitchIconButton(
+                GlitchButton.icon(
                   icon: tokens.icons.close,
-                  iconSize: AddConfigSheet.actionIconSize,
-                  color: colors.accentPink,
                   onPressed: hasText ? _controller.clear : null,
                 ),
               ],
@@ -125,11 +119,12 @@ class _AddConfigSheetState extends State<AddConfigSheet> {
             SizedBox(height: tokens.metrics.spacingMd),
             Flexible(child: _Editor(controller: _controller)),
             SizedBox(height: tokens.metrics.spacingSm),
-            GlitchButton(
+            GlitchButton.secondary(
               label: context.t.addConfig.submit,
-              enabled: hasText && !_submitting,
-              busy: _submitting,
-              onPressed: _submit,
+              icon: tokens.icons.add,
+              block: true,
+              loading: _submitting,
+              onPressed: hasText ? _submit : null,
             ),
           ],
         ),

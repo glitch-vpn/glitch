@@ -34,7 +34,9 @@ bg → surface → surface2 → surface3 → border
 
 A control's calm fill is whatever surface it sits on top of. Hover moves one rung up the
 ladder, pressed moves two. That is the whole rule: no control invents a step, and no
-control skips one.
+control skips one. F1's primary, secondary and danger buttons are drawn off the ladder by the
+design — each type's states are in `glitch_button_look.dart` — and a button's `forcedState`
+draws one state regardless of the pointer, for the gallery and the goldens only.
 
 ```dart
 // Bad — hover and pressed land on the same fill, so pressing a hovered control
@@ -67,11 +69,11 @@ final fill = switch ((_pressed, _hovered)) {
 };
 ```
 
-Where it lives: `lib/core/ui/glitch_icon_button.dart` (`surface2 → surface3 → border`),
-`lib/core/ui/balancer_row.dart` and `lib/core/ui/server_row.dart` (the same, with the
-selected variant), `lib/core/ui/connection_info_panel.dart` (`surface → surface2 →
-surface3`), `lib/core/ui/glitch_button.dart` and `lib/app/shell/connect_action_button.dart`
-(`bg → surface → surface2`). It is asserted, not just drawn:
+Where it lives: `lib/core/ui/glitch_button.dart` (the icon-btn, `surface2 → surface3 →
+border`; every type's look is `glitch_button_look.dart`), `lib/core/ui/balancer_row.dart`
+and `lib/core/ui/server_row.dart` (the same, with the selected variant),
+`lib/core/ui/connection_info_panel.dart` (`surface → surface2 → surface3`) and
+`lib/app/shell/connect_action_button.dart` (`bg → surface → surface2`). It is asserted, not just drawn:
 `test/core/ui/balancer_row_test.dart` and `test/core/ui/connection_info_panel_test.dart`
 name the token expected at each rung.
 
@@ -96,7 +98,8 @@ final fill = switch ((_pressed, _hovered)) {
 
 Where it lives: `glitch_surface.dart` holds the switch every painted control reads its
 state from. The two controls outside it keep one of their own — `glitch_button.dart` over
-`(_pressed, _hovered)`, `connect_button.dart` over the same pair handed to its headset.
+hover, pressed and its copy flash (keyboard focus is a ring drawn beside the state, not a state of its
+own), `connect_button.dart` over the same pair handed to its headset.
 The stroke a pressed box moves to is `surface_stroke.dart`, resolved from the state the
 surface hands out, so the fill and the border cannot disagree.
 
@@ -152,7 +155,7 @@ Material(
 Where it lives: painted — `glitch_surface.dart` suppresses the overlay once, for every
 control on it; `glitch_button.dart` and `connect_button.dart` suppress their own. Rippled —
 the trigger in `glitch_options_menu.dart`, the round action buttons in `provider_card.dart`
-and the unbordered `GlitchIconButton`.
+and the window controls of `glitch_top_bar.dart`.
 
 ### 1.4 Hover and press come off `InkWell`, not off a `MouseRegion`/`GestureDetector` pair
 
@@ -234,10 +237,11 @@ AnimatedContainer(
 ```
 
 Where it lives: `glitch_surface.dart` declares the 140 ms and runs the
-`AnimatedContainer` under every control on it; `glitch_button.dart` and
-`connect_button.dart` read `GlitchSurface.stateDuration`. `side_rail.dart` owns the 180 ms
-as `expandDuration` for the rail width. `Curves.easeOut` is the only curve used for a state
-or layout transition and stays that way; an animation that is neither —
+`AnimatedContainer` under every control on it; `connect_button.dart` reads
+`GlitchSurface.stateDuration`. `side_rail.dart` owns the 180 ms as `expandDuration` for the
+rail width. F1's buttons run 200 ms ease, `GlitchMotion` in `lib/core/theme/`. `Curves.easeOut`
+is the only other curve used for a state or layout transition and stays that way; an
+animation that is neither —
 `glitch_loader.dart` easing a bar's rise — picks the curve its motion needs.
 
 ### 1.6 `GlitchSurface` owns §1.1–§1.5 — use it, do not retype it
@@ -285,10 +289,10 @@ corners it does not cover. `GlitchSurface` clips for hit-testing with `Clip.none
 leaves painting — and the chromatic aberration outside the box — untouched.
 
 Two controls are deliberately outside it, and neither is a debt: `glitch_button.dart`, whose
-chromatic aberration is zero-blur shadows drawn outside the box that a clipping wrapper
-destroys, and `connect_button.dart`, whose feedback is `AnimatedOpacity` over stacked
-artwork rather than a box fill. A control that paints no fill at all — the unbordered
-`GlitchIconButton` — keeps Material's ripple and stays outside too.
+label and glyph change colour with the state, which `GlitchSurface` hands to the box and
+not to its child, and `connect_button.dart`, whose feedback is `AnimatedOpacity` over stacked
+artwork rather than a box fill. A control that paints no fill at all — the window controls
+of `glitch_top_bar.dart` — keeps Material's ripple and stays outside too.
 
 **A control painted on a fixed swatch keeps its fill in every state.** A theme swatch shows a
 colour the ladder does not hold, and a hover that lightened it would show a colour that is
@@ -308,8 +312,7 @@ GlitchSurface(
 )
 ```
 
-Where it lives: `GlitchIconButton.fill`, which the rail's `_ThemeToggle` (`side_rail.dart`)
-sets; both it and `_ThemeSwatch` in `settings_screen.dart` read the stroke from
+Where it lives: the rail's `_ThemeToggle` (`side_rail.dart`); both it and `_ThemeSwatch` in `settings_screen.dart` read the stroke from
 `surface_stroke.dart`. A swatch also rings green when selected and `fg` on hover (K14).
 
 ---
@@ -366,8 +369,7 @@ reason is legible; it is not an invitation to write a seventh copy.
 
 Where it lives: every icon in a flow goes through `GlyphSlot` — `connection_info_panel.dart`,
 `balancer_row.dart`, `side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`,
-`connect_button.dart` and `add_config_sheet.dart`. `glitch_icon_button.dart`,
-`connect_action_button.dart` and `provider_card.dart`'s round buttons are the fixed-size
+`connect_button.dart` and `add_config_sheet.dart`. `connect_action_button.dart` and `provider_card.dart`'s round buttons are the fixed-size
 case and need none of it.
 
 ### 2.2 The em correction applies to glyphs and to nothing else
@@ -393,7 +395,7 @@ SizedBox(
 )
 ```
 
-Where it lives: `glitch_button.dart` sizes its busy spinner from the design slot;
+Where it lives: `glitch_button_loader.dart` sizes its bars as drawn;
 `country_flag.dart` sizes the flag from its own drawn height and aspect ratio, with no
 correction anywhere near it.
 
@@ -560,7 +562,7 @@ SizedBox(
 )
 ```
 
-Where it lives: `glitch_icon_button.dart`, `glitch_modal.dart` (`_ModalClose`),
+Where it lives: `glitch_top_bar.dart` (`_WindowControl`), `glitch_modal.dart` (`_ModalClose`),
 `side_rail.dart` (`_CollapseHandle`), `provider_card.dart` (`_Actions`, `_LayoutToggle`),
 `glitch_options_menu.dart` — fifteen controls in this shape.
 
@@ -694,7 +696,7 @@ callbacks only say what they do.
 
 ```dart
 // Bad — the bar reaches for the window itself.
-GlitchIconButton(onPressed: windowManager.minimize, ...)
+GlitchButton.icon(onPressed: windowManager.minimize, ...)
 
 // Good — the shell is handed the actions, or nothing.
 GlitchShell(

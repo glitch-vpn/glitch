@@ -9,9 +9,9 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
-import '../../../core/ui/glitch_icon_button.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -609,9 +609,6 @@ class _GroupBody extends ConsumerWidget {
 class _ViewModeToggle extends ConsumerWidget {
   const _ViewModeToggle({required this.mode, required this.groupId});
 
-  static const box = 40.0;
-  static const glyphSize = 16.0;
-
   final RuleViewMode mode;
   final int groupId;
 
@@ -619,10 +616,8 @@ class _ViewModeToggle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final icons = context.tokens.icons;
 
-    return GlitchIconButton(
+    return GlitchButton.secondaryIcon(
       icon: mode == RuleViewMode.list ? icons.rulesAsText : icons.rulesAsList,
-      size: box,
-      iconSize: glyphSize,
       onPressed:
           () =>
               ref

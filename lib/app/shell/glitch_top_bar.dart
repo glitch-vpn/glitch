@@ -8,7 +8,8 @@ import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch/glitch_animator.dart';
 import '../../core/ui/glitch/glitch_effect_state.dart';
-import '../../core/ui/glitch_icon_button.dart';
+import '../../core/ui/glitch_button.dart';
+import '../../core/ui/glyph_slot.dart';
 
 /// On the desktop shells this is the window's header (K1, win-header): the
 /// window has no system frame, so the bar carries the window's own controls and
@@ -57,21 +58,12 @@ class GlitchTopBar extends StatelessWidget {
     final desktop = mode.isDesktop;
 
     final actions = [
-      GlitchIconButton(
-        icon: tokens.icons.add,
-        bordered: false,
-        onPressed: onAdd,
-      ),
+      GlitchButton.icon(icon: tokens.icons.add, onPressed: onAdd),
       // The scanner exists on the phone alone.
       if (!desktop)
-        GlitchIconButton(
-          icon: tokens.icons.scanQr,
-          bordered: false,
-          onPressed: onScanQr,
-        ),
-      GlitchIconButton(
+        GlitchButton.icon(icon: tokens.icons.scanQr, onPressed: onScanQr),
+      GlitchButton.icon(
         icon: tokens.icons.notifications,
-        bordered: false,
         onPressed: onNotifications,
       ),
     ];
@@ -128,13 +120,7 @@ class GlitchTopBar extends StatelessWidget {
                 (tokens.icons.minimize, onMinimize),
                 (tokens.icons.close, onClose),
               ])
-                GlitchIconButton(
-                  icon: icon,
-                  bordered: false,
-                  size: desktopHeight,
-                  iconSize: windowButtonGlyph,
-                  onPressed: onPressed,
-                ),
+                _WindowControl(icon: icon, onPressed: onPressed),
             ] else
               SizedBox(width: metrics.spacingMd),
           ],
@@ -161,4 +147,37 @@ class _DragArea extends StatelessWidget {
       child: SizedBox(height: double.infinity, child: child),
     ),
   };
+}
+
+/// One of the window's own controls (K1): a bare 48 square that is not an F1
+/// button, so it has no fill and answers with a ripple.
+class _WindowControl extends StatelessWidget {
+  const _WindowControl({required this.icon, required this.onPressed});
+
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final side = GlitchTopBar.desktopHeight * tokens.metrics.scale;
+
+    return SizedBox(
+      width: side,
+      height: side,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onPressed,
+          child: Center(
+            child: GlyphSlot(
+              icon: icon,
+              size: GlitchTopBar.windowButtonGlyph,
+              color: tokens.colors.fg,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

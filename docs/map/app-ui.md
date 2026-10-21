@@ -131,6 +131,16 @@ components and the containers, and this file does not repeat them.
   `Scaffold` draws its text with a yellow debug underline the moment it sits in a golden, a sheet or a
   stack. An ink ripple lands on the nearest `Material`'s ink layer: a control on an opaque bar gives
   itself one, or its ripple draws under the bar.
+- **A button is `GlitchButton`, F1** (`glitch_button.dart`): primary, secondary, secondary-icon, danger,
+  icon and link are its named constructors. Each type's fills and shadows are in
+  `glitch_button_look.dart`, the loader is `glitch_button_loader.dart`, and the 200 ms ease is
+  `GlitchMotion`. A loading button stays focusable and drops the tap, so pass `loading`, never a null
+  `onPressed`, while work runs. `forcedState` draws one state regardless of the pointer, for the gallery
+  and the goldens; `confirmsCopy` owns the one-second «copied» flash. A widget that draws its own button
+  instead is a review failure. The known exceptions, each to be replaced: the window controls and the
+  rail's theme toggle, which are not F1 types and stay private to their bars; `_ModalClose` in
+  `glitch_modal.dart` (B-0107); `_Actions` and `_LayoutToggle` in `provider_card.dart` and
+  `connect_action_button.dart` (M5's cards).
 - `GlitchSurface` owns hover and press for any control that paints its own fills, and `GlyphSlot`
   places any icon in a flow (`docs/code-style.md` §1.6, §2.1). Writing either by hand is a review
   failure: every hand-rolled copy drifted from the others.

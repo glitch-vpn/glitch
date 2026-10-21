@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_icon_button.dart';
+import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_modal.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -81,8 +81,6 @@ class AppPickerSheet extends ConsumerWidget {
   static const headerIconSize = 24.0;
   static const searchIconSize = 18.0;
   static const searchMinHeight = 44.0;
-  static const closeBox = 32.0;
-  static const closeGlyph = 16.0;
 
   /// The design sets 10 between a row's icon and its text, and the same inside
   /// the search field — between `spacing-xs` and `spacing-sm`, with no token.
@@ -133,11 +131,8 @@ class AppPickerSheet extends ConsumerWidget {
                     if (showClose) ...[
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: GlitchIconButton(
+                        child: GlitchButton.icon(
                           icon: tokens.icons.close,
-                          bordered: false,
-                          size: closeBox,
-                          iconSize: closeGlyph,
                           onPressed: onDismiss,
                         ),
                       ),

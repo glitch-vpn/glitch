@@ -323,31 +323,48 @@ class _Components extends StatelessWidget {
             ),
           ),
           _Case(
-            label: 'primary button',
+            label: 'buttons',
             width: 340,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: tokens.metrics.spacingMd,
               children: [
-                GlitchButton(
+                GlitchButton.primary(
                   label: context.t.addConfig.submit,
                   onPressed: () {},
                 ),
-                SizedBox(height: tokens.metrics.spacingSm),
-                GlitchButton(
+                GlitchButton.primary(
                   label: context.t.addConfig.submit,
                   icon: tokens.icons.add,
                   onPressed: () {},
                 ),
-                SizedBox(height: tokens.metrics.spacingSm),
-                GlitchButton(
+                GlitchButton.primary(
                   label: context.t.addConfig.submit,
-                  enabled: false,
+                  onPressed: null,
+                ),
+                GlitchButton.primary(
+                  label: context.t.addConfig.submit,
+                  loading: true,
                   onPressed: () {},
                 ),
-                SizedBox(height: tokens.metrics.spacingSm),
-                GlitchButton(
+                GlitchButton.secondary(
                   label: context.t.addConfig.submit,
-                  busy: true,
+                  size: GlitchButtonSize.compact,
                   onPressed: () {},
+                ),
+                Row(
+                  spacing: tokens.metrics.spacingSm,
+                  children: [
+                    GlitchButton.secondaryIcon(
+                      icon: tokens.icons.paste,
+                      onPressed: () {},
+                    ),
+                    GlitchButton.icon(
+                      icon: tokens.icons.copy,
+                      confirmsCopy: true,
+                      onPressed: () {},
+                    ),
+                  ],
                 ),
               ],
             ),
