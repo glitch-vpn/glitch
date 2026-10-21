@@ -309,8 +309,8 @@ GlitchSurface(
 ```
 
 Where it lives: `GlitchIconButton.fill`, which the rail's `_ThemeToggle` (`side_rail.dart`)
-sets, and `_ThemeSwatch` in `settings_screen.dart`; both read the stroke from
-`surface_stroke.dart`.
+sets; both it and `_ThemeSwatch` in `settings_screen.dart` read the stroke from
+`surface_stroke.dart`. A swatch also rings green when selected and `fg` on hover (K14).
 
 ---
 

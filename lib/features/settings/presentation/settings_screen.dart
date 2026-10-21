@@ -467,7 +467,6 @@ class _ThemeSwatch extends StatelessWidget {
 
   static const size = 48.0;
   static const glyphSize = 24.0;
-  static const selectedStroke = 2.0;
 
   final Color fill;
   final IconData glyph;
@@ -483,7 +482,8 @@ class _ThemeSwatch extends StatelessWidget {
 
     return GlitchSurface(
       // A swatch samples a fixed palette, so its fill never climbs the ladder;
-      // the border carries the press and the selection instead.
+      // the border carries hover, press and selection instead: K14 rings the
+      // selected swatch green and the hovered one fg.
       calm: fill,
       hovered: fill,
       pressed: fill,
@@ -494,8 +494,12 @@ class _ThemeSwatch extends StatelessWidget {
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
             border: Border.all(
               color:
-                  selected ? colors.strongMuted : surfaceStroke(colors, state),
-              width: (selected ? selectedStroke : 1) * scale,
+                  selected
+                      ? colors.accentGreen
+                      : state == GlitchSurfaceState.hovered
+                      ? colors.fg
+                      : surfaceStroke(colors, state),
+              width: scale,
             ),
           ),
       child: SizedBox(

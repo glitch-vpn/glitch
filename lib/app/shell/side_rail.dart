@@ -28,6 +28,7 @@ class GlitchSideRail extends StatelessWidget {
   static const expandedWidth = 140.0;
   static const itemHeight = 66.0;
   static const chevronSize = 25.0;
+  static const themeToggleSize = 40.0;
   static const iconSize = 18.0;
   static const expandDuration = Duration(milliseconds: 180);
 
@@ -77,7 +78,7 @@ class GlitchSideRail extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.all(tokens.metrics.spacingMd),
                   child: Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: Alignment.center,
                     child: _ThemeToggle(onToggle: onToggleTheme),
                   ),
                 ),
@@ -265,6 +266,7 @@ class _ThemeToggle extends StatelessWidget {
           toLight
               ? GlitchColors.themeSwatchLight
               : GlitchColors.themeSwatchDark,
+      size: GlitchSideRail.themeToggleSize,
       onPressed: onToggle,
     );
   }
