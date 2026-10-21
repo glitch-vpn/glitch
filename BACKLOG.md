@@ -13,6 +13,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing
   - [B-0022](backlog/B-0022-deep-link-listener.md) `data` `platform` `app-ui` A link opened from outside the app imports nothing
   - [B-0207](backlog/B-0207-subscription-md-awg-pin-overclaims.md) `data` `vpn` `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
+  - [B-0232](backlog/B-0232-geo-files-fetched-only-from-settings.md) `data` A delivered profile's geo files are fetched only when the user refreshes them in Settings — waiting on the person's choice
+  - [B-0230](backlog/B-0230-https-subscription-http-resolver.md) `data` An https subscription can name an http resolver
+  - [B-0231](backlog/B-0231-process-rule-android-mihomo.md) `data` `vpn` A process rule reads as supported on mihomo on Android
   - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
   - B-0001 private
@@ -176,6 +179,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0233](backlog/B-0233-geo-validators-after-redirect.md) `data` A geo file behind a redirect is downloaded whole on every check — d055d5b
 - [B-0083](backlog/B-0083-every-claim-deep-links-md-devices.md) `data` Every claim on `deep-links.md` and `devices.md` has a conformance test — f2c83e4, ab7c371
 - [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test — 6ef3872
 - [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test — dc87e53
