@@ -185,6 +185,10 @@ InkWell(
 )
 ```
 
+A text field is an exception: it has no tap target of its own, the `TextField` owns the
+pointer, and its hover moves the ring rather than a fill, so `GlitchField` reads hover off a
+`MouseRegion`. An `InkWell` there would be a second tap target over the editor.
+
 `GestureDetector` stays for gestures Material has no opinion about — the toast's horizontal
 swipe (`glitch_toast.dart`), the modal's tap-outside-to-dismiss (`glitch_modal.dart`), the
 menu's barrier (`glitch_options_menu.dart`), and the top bar's window drag.

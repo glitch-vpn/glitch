@@ -144,6 +144,8 @@ areas:
       - test/core/ui/glitch_*_test.dart
       - test/golden/glitch_button_golden_test.dart
       - test/golden/goldens/glitch_button_*
+      - test/golden/glitch_field_golden_test.dart
+      - test/golden/goldens/glitch_field_*
       - test/golden/goldens/toast_*
     tests:
       - flutter test test/core/ui

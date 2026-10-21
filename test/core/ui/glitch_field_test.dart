@@ -1,0 +1,368 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
+
+import '../../support/pump_screen.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  const icons = AppIcons();
+  final colors = GlitchColors.of(ThemeVariant.dark);
+
+  /// The ring a field draws: the one border painted over its box. Read off
+  /// the animated box's target, so it does not wait on the transition.
+  Color ring(WidgetTester tester) {
+    final box = tester.widget<AnimatedContainer>(
+      find.descendant(
+        of: find.byType(GlitchField),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    final decoration = box.foregroundDecoration! as BoxDecoration;
+    return (decoration.border! as Border).top.color;
+  }
+
+  Size fieldSize(WidgetTester tester) => tester.getSize(
+    find
+        .descendant(
+          of: find.byType(GlitchField),
+          matching: find.byType(ConstrainedBox),
+        )
+        .first,
+  );
+
+  Future<TextEditingController> pump(
+    WidgetTester tester, {
+    GlitchFieldType type = GlitchFieldType.appInput,
+    String text = '',
+    GlitchFieldTone tone = GlitchFieldTone.none,
+    String? message,
+    bool enabled = true,
+    bool compact = false,
+    bool singleLine = false,
+    bool messageLine = true,
+    FocusNode? focusNode,
+    ValueChanged<String>? onChanged,
+    ValueChanged<String>? onSubmitted,
+    VoidCallback? onCancelled,
+    double width = 300,
+  }) async {
+    final controller = TextEditingController(text: text);
+    addTearDown(controller.dispose);
+    await pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: width,
+          child: GlitchField(
+            type: type,
+            controller: controller,
+            focusNode: focusNode,
+            placeholder: 'Placeholder',
+            tone: tone,
+            message: message,
+            enabled: enabled,
+            compact: compact,
+            singleLine: singleLine,
+            messageLine: messageLine,
+            onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            onCancelled: onCancelled,
+          ),
+        ),
+      ),
+      // The focused field's caret blinks for ever.
+      settle: false,
+    );
+    return controller;
+  }
+
+  group('the ring', () {
+    testWidgets('is strong-muted at rest, fg on hover and accent-blue on '
+        'focus', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await pump(tester, focusNode: focus);
+      expect(ring(tester), colors.strongMuted);
+
+      await hoverOver(tester, find.byType(TextField));
+      expect(ring(tester), colors.fg);
+
+      focus.requestFocus();
+      await tester.pump();
+      await tester.pump();
+      expect(ring(tester), colors.accentBlue);
+    });
+
+    testWidgets('carries the warning and the error', (tester) async {
+      for (final (tone, expected) in [
+        (GlitchFieldTone.warning, colors.accentYellow),
+        (GlitchFieldTone.error, colors.danger),
+      ]) {
+        await pump(tester, tone: tone);
+        expect(ring(tester), expected);
+      }
+    });
+
+    testWidgets('turns green for a valid config and code, and stays calm for '
+        'the types that do not validate', (tester) async {
+      await pump(
+        tester,
+        type: GlitchFieldType.config,
+        tone: GlitchFieldTone.valid,
+      );
+      expect(ring(tester), colors.accentGreen);
+
+      await pump(
+        tester,
+        type: GlitchFieldType.code,
+        tone: GlitchFieldTone.valid,
+      );
+      expect(ring(tester), colors.accentGreen);
+
+      await pump(
+        tester,
+        type: GlitchFieldType.rename,
+        tone: GlitchFieldTone.valid,
+      );
+      expect(ring(tester), colors.strongMuted);
+
+      await pump(
+        tester,
+        type: GlitchFieldType.appInput,
+        tone: GlitchFieldTone.valid,
+      );
+      expect(ring(tester), colors.strongMuted);
+    });
+
+    testWidgets('is border on a search, muted-fg on hover', (tester) async {
+      await pump(tester, type: GlitchFieldType.search);
+      expect(ring(tester), colors.border);
+
+      await hoverOver(tester, find.byType(TextField));
+      expect(ring(tester), colors.mutedFg);
+    });
+  });
+
+  group('the box', () {
+    testWidgets('is 32 high, 40 for a search and 32 for a compact one', (
+      tester,
+    ) async {
+      await pump(tester, messageLine: false);
+      expect(fieldSize(tester).height, 32);
+
+      await pump(tester, type: GlitchFieldType.search);
+      expect(fieldSize(tester).height, 40);
+
+      await pump(tester, type: GlitchFieldType.search, compact: true);
+      expect(fieldSize(tester).height, 32);
+    });
+
+    testWidgets('holds a config at 32 for a line and grows 20 a line', (
+      tester,
+    ) async {
+      await pump(tester, type: GlitchFieldType.config, messageLine: false);
+      expect(fieldSize(tester).height, 32);
+
+      await pump(
+        tester,
+        type: GlitchFieldType.config,
+        messageLine: false,
+        text: 'one\ntwo\nthree',
+      );
+      expect(fieldSize(tester).height, 72);
+    });
+
+    testWidgets('keeps the message line, so a message moves nothing', (
+      tester,
+    ) async {
+      await pump(tester);
+      final without = tester.getSize(find.byType(GlitchField)).height;
+      expect(without, 32 + 4 + 16);
+
+      await pump(
+        tester,
+        tone: GlitchFieldTone.error,
+        message: 'Enter a valid domain',
+      );
+      expect(tester.getSize(find.byType(GlitchField)).height, without);
+      expect(find.text('Enter a valid domain'), findsOneWidget);
+    });
+
+    testWidgets('has no message line on a search', (tester) async {
+      await pump(tester, type: GlitchFieldType.search);
+      expect(tester.getSize(find.byType(GlitchField)).height, 40);
+    });
+  });
+
+  group('search', () {
+    testWidgets('offers clear once there is text, and clears it', (
+      tester,
+    ) async {
+      String? changed;
+      final controller = await pump(
+        tester,
+        type: GlitchFieldType.search,
+        onChanged: (value) => changed = value,
+      );
+      expect(find.byIcon(icons.close), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'Amst');
+      await tester.pump();
+      expect(find.byIcon(icons.close), findsOneWidget);
+
+      await tester.tap(find.byIcon(icons.close));
+      await tester.pump();
+      expect(controller.text, isEmpty);
+      expect(changed, isEmpty);
+    });
+  });
+
+  group('rename', () {
+    testWidgets('saves with the check and cancels with the cross', (
+      tester,
+    ) async {
+      String? saved;
+      var cancelled = false;
+      await pump(
+        tester,
+        type: GlitchFieldType.rename,
+        text: 'Pixel 8',
+        onSubmitted: (value) => saved = value,
+        onCancelled: () => cancelled = true,
+      );
+
+      await tester.tap(find.byIcon(icons.check));
+      expect(saved, 'Pixel 8');
+
+      await tester.tap(find.byIcon(icons.close));
+      expect(cancelled, isTrue);
+    });
+
+    testWidgets('cancels on Escape', (tester) async {
+      var cancelled = false;
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await pump(
+        tester,
+        type: GlitchFieldType.rename,
+        text: 'Pixel 8',
+        focusNode: focus,
+        onCancelled: () => cancelled = true,
+      );
+      focus.requestFocus();
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(cancelled, isTrue);
+    });
+
+    testWidgets('keeps focus while its own buttons are pressed, so a rename '
+        'that commits on blur is not committed by its cross', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await pump(
+        tester,
+        type: GlitchFieldType.rename,
+        text: 'Pixel 8',
+        focusNode: focus,
+        onCancelled: () {},
+      );
+      focus.requestFocus();
+      await tester.pump();
+      expect(focus.hasFocus, isTrue);
+
+      await tester.tap(find.byIcon(icons.close));
+      await tester.pump();
+      expect(focus.hasFocus, isTrue);
+    });
+  });
+
+  group('config on one line', () {
+    const url = 'https://cdn.example.com/geodata/releases/latest/geoip.dat';
+
+    testWidgets('is drawn as text with an ellipsis at rest, which a TextField '
+        'cannot do', (tester) async {
+      await pump(
+        tester,
+        type: GlitchFieldType.config,
+        singleLine: true,
+        messageLine: false,
+        text: url,
+      );
+      expect(find.byType(TextField), findsNothing);
+      final text = tester.widget<Text>(find.text(url));
+      expect(text.overflow, TextOverflow.ellipsis);
+      expect(text.maxLines, 1);
+    });
+
+    testWidgets('swaps to the editor, focused, on a tap', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await pump(
+        tester,
+        type: GlitchFieldType.config,
+        singleLine: true,
+        messageLine: false,
+        text: url,
+        focusNode: focus,
+      );
+
+      await tester.tap(find.text(url));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(focus.hasFocus, isTrue);
+      expect(ring(tester), colors.accentBlue);
+    });
+
+    testWidgets('shows the placeholder at rest when empty', (tester) async {
+      await pump(
+        tester,
+        type: GlitchFieldType.config,
+        singleLine: true,
+        messageLine: false,
+      );
+      expect(find.text('Placeholder'), findsOneWidget);
+    });
+
+    testWidgets('stays 32 high however long the value', (tester) async {
+      await pump(
+        tester,
+        type: GlitchFieldType.config,
+        singleLine: true,
+        messageLine: false,
+        text: url * 3,
+      );
+      expect(fieldSize(tester).height, 32);
+    });
+  });
+
+  group('disabled', () {
+    testWidgets('takes no input and dims to 0.4', (tester) async {
+      await pump(tester, enabled: false);
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.4);
+    });
+  });
+
+  group('a paste field', () {
+    testWidgets('asks the keyboard to learn nothing from it', (tester) async {
+      await pump(tester, type: GlitchFieldType.config);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.enableIMEPersonalizedLearning, isFalse);
+      expect(field.autocorrect, isFalse);
+      expect(field.enableSuggestions, isFalse);
+    });
+  });
+}
