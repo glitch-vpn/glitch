@@ -140,12 +140,12 @@ class GeoTransport {
         request
           ..followRedirects = false
           ..headers.set(HttpHeaders.acceptHeader, '*/*');
-        // Validators belong to the first address only: a redirect points at a
-        // different resource, and a 304 to headers it never set reads as an answer.
-        if (hop == 0 && etag != null) {
+        // The stored validators go to every hop: a file behind a redirect (GitHub's
+        // `/latest/`) is validated by the final host's ETag.
+        if (etag != null) {
           request.headers.set(HttpHeaders.ifNoneMatchHeader, etag);
         }
-        if (hop == 0 && lastModified != null) {
+        if (lastModified != null) {
           request.headers.set(HttpHeaders.ifModifiedSinceHeader, lastModified);
         }
 

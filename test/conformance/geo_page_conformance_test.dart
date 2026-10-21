@@ -620,31 +620,25 @@ void main() {
       },
     );
 
-    test(
-      'GitHub releases need nothing added: the /latest/ redirect and '
-      'GitHub\'s ETag are enough',
-      () async {
-        final latest = await harness.extraServer();
-        final asset = await harness.extraServer();
-        final entry = latest.url('/latest/download/geoip.dat');
-        final target = asset.url('/asset/geoip.dat');
+    test('GitHub releases need nothing added: the /latest/ redirect and '
+        'GitHub\'s ETag are enough', () async {
+      final latest = await harness.extraServer();
+      final asset = await harness.extraServer();
+      final entry = latest.url('/latest/download/geoip.dat');
+      final target = asset.url('/asset/geoip.dat');
 
-        latest.script(ScriptedResponse.redirect(302, target.toString()));
-        asset.script(file(_v2flyGeoip, headers: {'etag': '"asset-1"'}));
-        expect(await fetchOf(entry, GeoTagKind.ip), isA<GeoFetched>());
+      latest.script(ScriptedResponse.redirect(302, target.toString()));
+      asset.script(file(_v2flyGeoip, headers: {'etag': '"asset-1"'}));
+      expect(await fetchOf(entry, GeoTagKind.ip), isA<GeoFetched>());
 
-        latest.script(ScriptedResponse.empty(404));
-        latest.script(ScriptedResponse.redirect(302, target.toString()));
-        asset.script(ScriptedResponse.empty(304));
-        final second = await fetchOf(entry, GeoTagKind.ip);
+      latest.script(ScriptedResponse.empty(404));
+      latest.script(ScriptedResponse.redirect(302, target.toString()));
+      asset.script(ScriptedResponse.empty(304));
+      final second = await fetchOf(entry, GeoTagKind.ip);
 
-        expect(second, isA<GeoNotModified>());
-        expect(asset.requests.last.header('if-none-match'), '"asset-1"');
-      },
-      skip:
-          'B-0233: a stored validator goes to the first address only, so '
-          'a file behind a redirect is downloaded again on every check',
-    );
+      expect(second, isA<GeoNotModified>());
+      expect(asset.requests.last.header('if-none-match'), '"asset-1"');
+    });
 
     test(
       'clients re-check on their own interval',
