@@ -287,6 +287,12 @@ class RuleRepository {
     };
   });
 
+  /// A provider that never delivered has no group yet, and a first delivery
+  /// lands enabled.
+  Future<bool> providerGroupSwitchedOff(int providerId) => guardedRead(
+    () async => (await _findProviderGroup(providerId))?.enabled == false,
+  );
+
   /// Takes back everything a provider delivered — its rules and the geo, DNS and
   /// strategy that rode with them — and keeps the row.
   ///

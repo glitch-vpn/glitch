@@ -411,6 +411,17 @@ void main() {
         isA<RuleGroupMissing>(),
       );
     });
+
+    test("reads a provider's group as switched off only when it is", () async {
+      final providerId = await insertProvider();
+      expect(await repository.providerGroupSwitchedOff(providerId), isFalse);
+
+      final managed = await provisionGroup(providerId, const []);
+      expect(await repository.providerGroupSwitchedOff(providerId), isFalse);
+
+      await repository.setGroupEnabled(managed, false);
+      expect(await repository.providerGroupSwitchedOff(providerId), isTrue);
+    });
   });
 
   group('the geo urls of the user group', () {

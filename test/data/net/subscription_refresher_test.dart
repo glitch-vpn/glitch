@@ -553,6 +553,69 @@ void main() {
     });
   });
 
+  group('a provider group the user switched off', () {
+    Future<int> switchedOff() async {
+      final id = await create();
+      await seed(id);
+      final groupId = (await groupOf(id))!.id;
+      valueOf(await rules.setGroupEnabled(groupId, false));
+      return id;
+    }
+
+    test('fetches nothing from its autorouting address', () async {
+      final id = await switchedOff();
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
+        ),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]).refresh(id);
+
+      expect(transport.calls.map((c) => c.url.toString()), [_url]);
+      expect((await groupOf(id))!.name, 'seeded');
+    });
+
+    test('writes no rules for an inline profile', () async {
+      final id = await switchedOff();
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': nativeRoutingBase64},
+        ),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.name, 'seeded');
+      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+    });
+
+    test('fetches on the next refresh once switched back on', () async {
+      final id = await switchedOff();
+      final carrier = fetchResponse(
+        200,
+        body: oneServerLink,
+        headers: {'routing': 'incy://autorouting/add/https://p.example/r'},
+      );
+      await refresherWith([carrier]).refresh(id);
+
+      valueOf(await rules.setGroupEnabled((await groupOf(id))!.id, true));
+      await refresherWith([
+        carrier,
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]).refresh(id);
+
+      expect(transport.calls.map((c) => c.url.toString()), [
+        _url,
+        'https://p.example/r',
+      ]);
+      expect((await groupOf(id))!.name, 'example-rules');
+    });
+  });
+
   group('what a delivered profile may name', () {
     test(
       'refuses a local address to a subscription that is not local',
@@ -927,8 +990,8 @@ void main() {
       // The provider re-delivering must not launder the refusal back to on.
       await refresher.refresh(id);
       final back = (await groupOf(id))!;
-      expect(back.name, 'example-rules');
       expect(back.enabled, isFalse);
+      expect(await rulesOf(id), isEmpty);
     });
 
     test('a body line lands as the provider group', () async {

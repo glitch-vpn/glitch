@@ -30,7 +30,9 @@ addresses, resolvers and domain strategy merge into the user's own group through
 and the user picks per row, because a link bound to a subscription could pass any page's rules off as
 the provider's. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the
-precedence setting and switching the group off by hand.
+precedence setting and switching the group off by hand. A group switched off dials nothing at its
+`autorouting` address and takes no profile until it is switched back on, when the next refresh reads
+the carrier again; a withdrawal still empties it.
 
 No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji
 in a server name but takes them literally in a subscription header: read both. A flag emoji in a

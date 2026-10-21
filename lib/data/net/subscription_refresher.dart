@@ -262,6 +262,8 @@ class SubscriptionRefresher {
   /// all of them. The row itself stays, because it holds the switch the user set
   /// on it. `routing-enable` is read first, so a response spelling it both ways
   /// withdraws rather than attaches.
+  ///
+  /// A group the user switched off still takes a withdrawal, and nothing else.
   Future<void> _applyRoutingCarrier(
     int providerId,
     SubscriptionMetadata metadata,
@@ -282,10 +284,22 @@ class SubscriptionRefresher {
       case RoutingWithdrawn():
         await _rules.clearProviderGroup(providerId);
       case RoutingProfileDelivered(:final json):
+        if (await _switchedOff(providerId)) return;
         await _attachProfile(providerId, json, origin);
       case RoutingProfileAt(:final url):
+        if (await _switchedOff(providerId)) return;
         final json = await _profileAt(url, origin);
         if (json != null) await _attachProfile(providerId, json, origin);
+    }
+  }
+
+  /// A store that cannot say reads as off: the carrier is best-effort, and
+  /// dialling an address the user may have refused is the worse failure.
+  Future<bool> _switchedOff(int providerId) async {
+    try {
+      return await _rules.providerGroupSwitchedOff(providerId);
+    } on StoreFailure {
+      return true;
     }
   }
 
