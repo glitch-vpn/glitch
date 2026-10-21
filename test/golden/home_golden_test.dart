@@ -231,7 +231,7 @@ void main() {
           )
           .first,
     );
-    expect(trigger.color, GlitchColors.of(ThemeVariant.dark).border);
+    expect(trigger.color, GlitchColors.of(ThemeVariant.dark).mutedFg);
 
     // The popover lives in the app's overlay, above the framed subtree the
     // other goldens capture.
@@ -272,7 +272,8 @@ void main() {
     await tester.tap(find.byType(GlitchOptionsMenu));
     await tester.pumpAndSettle();
 
-    expect(find.byType(Icon), findsOneWidget);
+    // The trigger's glyph and the current choice's check.
+    expect(find.byType(Icon), findsNWidgets(2));
 
     await expectLater(
       find.byType(MaterialApp),
