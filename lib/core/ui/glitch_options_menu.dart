@@ -40,12 +40,16 @@ class GlitchMenuItem {
 /// The panel draws its rows' keyboard ring itself: a row's neighbours paint
 /// after it, so a ring drawn by the row would lose the edge they cover.
 class GlitchMenuPanel extends StatefulWidget {
-  const GlitchMenuPanel({required this.children, super.key});
+  const GlitchMenuPanel({required this.children, this.width, super.key});
 
   static const minWidth = 160.0;
   static const maxWidth = 280.0;
 
   final List<Widget> children;
+
+  /// A panel that takes the width of the control it hangs from, in logical
+  /// pixels, instead of hugging its items.
+  final double? width;
 
   @override
   State<GlitchMenuPanel> createState() => _GlitchMenuPanelState();
@@ -73,10 +77,13 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
           border: Border.all(color: colors.border, width: scale),
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: GlitchMenuPanel.minWidth * scale,
-            maxWidth: GlitchMenuPanel.maxWidth * scale,
-          ),
+          constraints:
+              widget.width == null
+                  ? BoxConstraints(
+                    minWidth: GlitchMenuPanel.minWidth * scale,
+                    maxWidth: GlitchMenuPanel.maxWidth * scale,
+                  )
+                  : BoxConstraints.tightFor(width: widget.width),
           child: IntrinsicWidth(
             child: _FocusedRow(
               link: _focusedRow,
@@ -252,7 +259,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
 
 /// F18, the ⋮ menu: the `more_vert` anchor and its panel, shared by the server
 /// row, the balancer row and the group header.
-class GlitchOptionsMenu extends StatefulWidget {
+class GlitchOptionsMenu extends StatelessWidget {
   const GlitchOptionsMenu({
     required this.items,
     this.size = triggerSize,
@@ -262,6 +269,91 @@ class GlitchOptionsMenu extends StatefulWidget {
 
   static const triggerSize = 32.0;
   static const triggerIconSize = 16.0;
+
+  final List<GlitchMenuItem> items;
+  final double size;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+
+    return GlitchMenuAnchor(
+      panelBuilder:
+          (context, handle) => _Menu(
+            items: items,
+            onChosen: (item) => handle.choose(item.onSelected),
+            focusFirst: handle.opensByKeyboard,
+          ),
+      triggerBuilder:
+          (context, open, toggle) => GlitchKeyboardFocus(
+            builder:
+                (context, focused) => GlitchFocusRing.around(
+                  visible: focused,
+                  radius: size * scale / 2,
+                  scale: scale,
+                  child: SizedBox(
+                    width: size * scale,
+                    height: size * scale,
+                    child: Material(
+                      color: Colors.transparent,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: toggle,
+                        // The ring is the focus feedback, not Material's
+                        // overlay.
+                        overlayColor: const WidgetStatePropertyAll(
+                          Colors.transparent,
+                        ),
+                        splashFactory: NoSplash.splashFactory,
+                        child: Center(
+                          child: GlyphSlot(
+                            icon: tokens.icons.more,
+                            size: iconSize,
+                            color:
+                                open ? tokens.colors.mutedFg : tokens.colors.fg,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+          ),
+    );
+  }
+}
+
+/// What an anchored panel is built with: where its trigger is, how it was
+/// opened and the one way to choose.
+class GlitchMenuHandle {
+  const GlitchMenuHandle({
+    required this.anchor,
+    required this.opensByKeyboard,
+    required this.choose,
+  });
+
+  /// The trigger's box in the overlay's coordinates.
+  final Rect anchor;
+  final bool opensByKeyboard;
+
+  /// Closes the panel and runs [action] once: the hide takes 100 ms, in which
+  /// a second tap would reach the same item again.
+  final void Function(VoidCallback action) choose;
+}
+
+/// A trigger and the F18 panel it opens: placed 4 under the trigger, or above
+/// it when there is no room below, revealed from the trigger's corner and
+/// closed by a choice, a tap outside or Esc. The ⋮ menu and the select are
+/// both this.
+class GlitchMenuAnchor extends StatefulWidget {
+  const GlitchMenuAnchor({
+    required this.triggerBuilder,
+    required this.panelBuilder,
+    super.key,
+  });
+
   static const screenMargin = 8.0;
   static const appearDuration = Duration(milliseconds: 150);
   static const hideDuration = Duration(milliseconds: 100);
@@ -269,15 +361,17 @@ class GlitchOptionsMenu extends StatefulWidget {
   /// The panel opens at this fraction of its size and grows to full.
   static const appearScale = 0.96;
 
-  final List<GlitchMenuItem> items;
-  final double size;
-  final double iconSize;
+  /// [toggle] opens the panel, or closes it while it is open.
+  final Widget Function(BuildContext context, bool open, VoidCallback toggle)
+  triggerBuilder;
+  final Widget Function(BuildContext context, GlitchMenuHandle handle)
+  panelBuilder;
 
   @override
-  State<GlitchOptionsMenu> createState() => _GlitchOptionsMenuState();
+  State<GlitchMenuAnchor> createState() => _GlitchMenuAnchorState();
 }
 
-class _GlitchOptionsMenuState extends State<GlitchOptionsMenu>
+class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     with SingleTickerProviderStateMixin {
   final _portal = OverlayPortalController();
   late final AnimationController _controller;
@@ -300,8 +394,8 @@ class _GlitchOptionsMenuState extends State<GlitchOptionsMenu>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: GlitchOptionsMenu.appearDuration,
-      reverseDuration: GlitchOptionsMenu.hideDuration,
+      duration: GlitchMenuAnchor.appearDuration,
+      reverseDuration: GlitchMenuAnchor.hideDuration,
     );
     _reveal = CurvedAnimation(
       parent: _controller,
@@ -332,12 +426,10 @@ class _GlitchOptionsMenuState extends State<GlitchOptionsMenu>
     setState(() {});
   }
 
-  /// A chosen item runs once: the hide takes 100 ms, in which a second tap
-  /// would reach the same item again.
-  void _choose(GlitchMenuItem item) {
+  void _choose(VoidCallback action) {
     if (_closing || !_portal.isShowing) return;
     _close();
-    item.onSelected();
+    action();
   }
 
   void _open() {
@@ -386,16 +478,19 @@ class _GlitchOptionsMenuState extends State<GlitchOptionsMenu>
                   CustomSingleChildLayout(
                     delegate: _MenuLayout(
                       anchor: _anchor,
-                      margin: GlitchOptionsMenu.screenMargin * scale,
+                      margin: GlitchMenuAnchor.screenMargin * scale,
                       gap: tokens.metrics.spacing2xs,
                     ),
                     child: _Reveal(
                       animation: _reveal,
                       anchor: _anchor,
-                      child: _Menu(
-                        items: widget.items,
-                        onChosen: _choose,
-                        focusFirst: _opensByKeyboard,
+                      child: widget.panelBuilder(
+                        overlayContext,
+                        GlitchMenuHandle(
+                          anchor: _anchor,
+                          opensByKeyboard: _opensByKeyboard,
+                          choose: _choose,
+                        ),
                       ),
                     ),
                   ),
@@ -403,38 +498,7 @@ class _GlitchOptionsMenuState extends State<GlitchOptionsMenu>
               ),
             ),
           ),
-      child: GlitchKeyboardFocus(
-        builder:
-            (context, focused) => GlitchFocusRing.around(
-              visible: focused,
-              radius: widget.size * scale / 2,
-              scale: scale,
-              child: SizedBox(
-                width: widget.size * scale,
-                height: widget.size * scale,
-                child: Material(
-                  color: Colors.transparent,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: open ? _close : _open,
-                    // The ring is the focus feedback, not Material's overlay.
-                    overlayColor: const WidgetStatePropertyAll(
-                      Colors.transparent,
-                    ),
-                    splashFactory: NoSplash.splashFactory,
-                    child: Center(
-                      child: GlyphSlot(
-                        icon: tokens.icons.more,
-                        size: widget.iconSize,
-                        color: open ? tokens.colors.mutedFg : tokens.colors.fg,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-      ),
+      child: widget.triggerBuilder(context, open, open ? _close : _open),
     );
   }
 }
@@ -534,7 +598,7 @@ class _Menu extends StatelessWidget {
 }
 
 /// Plays the panel's appear and hide: opacity throughout, and on the way in a
-/// scale from [GlitchOptionsMenu.appearScale] about the corner nearest the
+/// scale from [GlitchMenuAnchor.appearScale] about the corner nearest the
 /// anchor. Where that corner is follows from where layout put the panel, which
 /// only paint knows.
 class _Reveal extends SingleChildRenderObjectWidget {
@@ -610,8 +674,8 @@ class _RenderReveal extends RenderProxyBox {
     final appearing = _animation.status != AnimationStatus.reverse;
     final scale =
         appearing
-            ? GlitchOptionsMenu.appearScale +
-                (1 - GlitchOptionsMenu.appearScale) * progress
+            ? GlitchMenuAnchor.appearScale +
+                (1 - GlitchMenuAnchor.appearScale) * progress
             : 1.0;
     final placed = (parentData! as BoxParentData).offset;
     final below = placed.dy >= _anchor.bottom - 0.5;

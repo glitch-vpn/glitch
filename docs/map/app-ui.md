@@ -279,7 +279,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `application/home_notifier.dart` holds the connect wiring.
 - `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls.
 - `lib/core/ui/` — the kit: `glitch_surface`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
-  `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18), `glitch_settings_group` (F19),
+  `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares), `glitch_settings_group` (F19),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
   `glitch_dialog`, `glitch_container_route`), `connect_button`,

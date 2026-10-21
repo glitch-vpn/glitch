@@ -42,13 +42,24 @@ _DomainStrategy _domainStrategyOf(String? stored) => switch (stored) {
   _ => _DomainStrategy.asIs,
 };
 
-String _domainStrategyLabel(Translations translations, String? stored) {
-  final labels = translations.settings.dns.domainStrategy;
-  return switch (_domainStrategyOf(stored)) {
-    _DomainStrategy.asIs => labels.asis,
-    _DomainStrategy.ipIfNonMatch => labels.ifNonMatch,
-    _DomainStrategy.ipOnDemand => labels.onDemand,
-  };
+/// The setting's select; [onChanged] null draws a provider's value, which the
+/// user cannot change.
+Widget _domainStrategySelect(
+  BuildContext context, {
+  required String? stored,
+  required ValueChanged<_DomainStrategy>? onChanged,
+}) {
+  final labels = context.t.settings.dns.domainStrategy;
+
+  return GlitchSelect<_DomainStrategy>(
+    value: _domainStrategyOf(stored),
+    options: [
+      (value: _DomainStrategy.asIs, label: labels.asis),
+      (value: _DomainStrategy.ipIfNonMatch, label: labels.ifNonMatch),
+      (value: _DomainStrategy.ipOnDemand, label: labels.onDemand),
+    ],
+    onChanged: onChanged,
+  );
 }
 
 /// A delivered group belongs in the DNS card only when it actually carries a DNS
@@ -565,13 +576,9 @@ class _DomainStrategySetting extends ConsumerWidget {
           style: tokens.typography.label.copyWith(color: colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        GlitchSelect<_DomainStrategy>(
-          value: _domainStrategyOf(value),
-          options: [
-            (value: _DomainStrategy.asIs, label: labels.asis),
-            (value: _DomainStrategy.ipIfNonMatch, label: labels.ifNonMatch),
-            (value: _DomainStrategy.ipOnDemand, label: labels.onDemand),
-          ],
+        _domainStrategySelect(
+          context,
+          stored: value,
           onChanged: (strategy) async {
             final report = repositoryFailureReporter(context);
             report(
@@ -743,16 +750,13 @@ class _ProviderGroupBody extends StatelessWidget {
 class _ProviderDomainStrategy extends StatelessWidget {
   const _ProviderDomainStrategy({required this.value});
 
-  static const chevronSize = 8.0;
-
   final String? value;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final translations = context.t;
-    final labels = translations.settings.dns.domainStrategy;
+    final labels = context.t.settings.dns.domainStrategy;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -768,38 +772,7 @@ class _ProviderDomainStrategy extends StatelessWidget {
           style: tokens.typography.label.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.border,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-            border: Border.all(
-              color: colors.border,
-              width: tokens.metrics.scale,
-            ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(tokens.metrics.spacingSm),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _domainStrategyLabel(translations, value),
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.label.copyWith(
-                      color: colors.mutedFg,
-                    ),
-                  ),
-                ),
-                SizedBox(width: tokens.metrics.spacingSm),
-                GlyphSlot(
-                  icon: tokens.icons.chevronDown,
-                  size: chevronSize,
-                  color: colors.mutedFg,
-                ),
-              ],
-            ),
-          ),
-        ),
+        _domainStrategySelect(context, stored: value, onChanged: null),
         SizedBox(height: tokens.metrics.spacing2xs),
         Text(
           labels.warning,

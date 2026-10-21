@@ -37,6 +37,10 @@ import 'app_picker_panel.dart';
 import 'geo_settings_section.dart';
 import 'settings_group.dart';
 
+/// The rule-type select's width in an edit row: its widest label, `ip/cidr`,
+/// with the field's padding and the chevron. Fitted, not measured.
+const _kindSelectWidth = 112.0;
+
 /// The design labels the address matcher `ip/cidr` and shows every kind and
 /// outcome as words, so the enum name never reaches the screen directly.
 String _kindLabel(Translations t, RuleKind kind) {
@@ -1158,24 +1162,23 @@ class _RuleEditRow extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // The dropdown sets the row's height; stretched under an
-            // IntrinsicHeight, the entity field and the app/process seam fill it
-            // so the two controls read as one row rather than the field sitting
-            // short at its own minimum.
+            // The select, the field and the app/process seam share one height,
+            // held by the IntrinsicHeight so none sits short at its own minimum.
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  GlitchSelect<RuleKind>(
-                    value: draft.kind,
-                    options: [
-                      for (final kind in offerable)
-                        (value: kind, label: _kindLabel(context.t, kind)),
-                    ],
-                    onChanged: draftController.setKind,
-                    triggerMinWidth: 107,
-                    triggerHorizontalPadding: tokens.metrics.spacingXs,
-                    itemHoveredFill: colors.accentBgBlue,
+                  SizedBox(
+                    width: _kindSelectWidth * scale,
+                    child: GlitchSelect<RuleKind>(
+                      compact: true,
+                      value: draft.kind,
+                      options: [
+                        for (final kind in offerable)
+                          (value: kind, label: _kindLabel(context.t, kind)),
+                      ],
+                      onChanged: draftController.setKind,
+                    ),
                   ),
                   SizedBox(width: tokens.metrics.spacingXs),
                   Expanded(
@@ -1232,11 +1235,6 @@ class _RuleEditRow extends ConsumerWidget {
     );
   }
 }
-
-/// The `rule-type-dropdown`: a labelled trigger whose list of kinds hangs below
-/// it as a [MenuAnchor] menu — Material's standard anchored popover. The
-/// framework owns the anchoring, the tap-out barrier and the scroll, so the
-/// menu fits itself to the screen instead of running off its bottom edge.
 
 /// The `rule-entity-input` for the typed kinds: a validated field whose border
 /// turns danger the moment a non-empty value the core would refuse is entered.
@@ -1310,35 +1308,36 @@ class _RuleEntitySeam extends ConsumerWidget {
     final empty = value.trim().isEmpty;
     final display = kind == RuleKind.app ? (appLabels[value] ?? value) : value;
 
-    return GlitchSurface(
-      calm: colors.bg,
-      onTap:
-          () => showAppPickerBody(
-            context,
-            kind: kind,
-            onSelected:
-                (app) => ref
-                    .read(ruleDraftControllerProvider.notifier)
-                    .setValue(app.value),
-          ),
-      decoration:
-          (fill, state) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-            border: Border.all(
-              color: surfaceStroke(colors, state),
-              width: scale,
+    // The height is the box's outer edge, which a bordered child would grow.
+    return SizedBox(
+      height: GlitchSelect.compactHeight * scale,
+      child: GlitchSurface(
+        calm: colors.bg,
+        hovered: colors.bg,
+        pressed: colors.bg,
+        onTap:
+            () => showAppPickerBody(
+              context,
+              kind: kind,
+              onSelected:
+                  (app) => ref
+                      .read(ruleDraftControllerProvider.notifier)
+                      .setValue(app.value),
             ),
-          ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: GlitchSelect.fieldHeight * scale,
-        ),
+        decoration:
+            (fill, state) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+              border: Border.all(
+                color:
+                    state == GlitchSurfaceState.calm
+                        ? colors.strongMuted
+                        : colors.fg,
+                width: scale,
+              ),
+            ),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.metrics.spacingXs,
-            vertical: tokens.metrics.spacingSm,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingSm),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
