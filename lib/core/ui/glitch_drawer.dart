@@ -1,0 +1,128 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+
+import '../theme/glitch_tokens.dart';
+import 'glitch_container_header.dart';
+
+/// F12, the panel of a drawer: a header, a body that fills the rest and scrolls
+/// inside, and a footer for actions other than closing. The scrim, the width
+/// and the motion belong to the route that shows it (`showGlitchDrawer`).
+class GlitchDrawer extends StatefulWidget {
+  const GlitchDrawer({
+    required this.title,
+    required this.body,
+    this.onBack,
+    this.footer,
+    super.key,
+  });
+
+  /// The panel is fixed and never grows with the window.
+  static const width = 536.0;
+  static const headerHeight = 48.0;
+  static const scrollbarThickness = 4.0;
+
+  final String title;
+  final Widget body;
+
+  /// Content that replaced the first puts a back arrow before the title; the
+  /// drawer has no Cancel button.
+  final VoidCallback? onBack;
+
+  /// Actions other than closing. A stepper keeps its action at the bottom of
+  /// its body instead.
+  final Widget? footer;
+
+  @override
+  State<GlitchDrawer> createState() => _GlitchDrawerState();
+}
+
+class _GlitchDrawerState extends State<GlitchDrawer> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+
+    return Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: widget.title,
+      child: Material(
+        color: colors.surface,
+        // The left edge is a ring painted over the panel, not a border that
+        // would take 1 off the 536.
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(color: colors.border, width: metrics.scale),
+            ),
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: metrics.spacingMd,
+              vertical: metrics.spacingSm,
+            ),
+            child: FocusTraversalGroup(
+              policy: OrderedTraversalPolicy(),
+              child: GlitchInitialFocus(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GlitchContainerHeader(
+                      title: widget.title,
+                      minHeight: GlitchDrawer.headerHeight,
+                      showClose: true,
+                      onBack: widget.onBack,
+                    ),
+                    Expanded(
+                      child: FocusTraversalOrder(
+                        order: GlitchContainerFocusOrder.body,
+                        child: ScrollbarTheme(
+                          data: ScrollbarThemeData(
+                            thickness: WidgetStatePropertyAll(
+                              GlitchDrawer.scrollbarThickness * metrics.scale,
+                            ),
+                            thumbColor: WidgetStatePropertyAll(colors.surface3),
+                            radius: Radius.circular(metrics.roundPill),
+                          ),
+                          child: Scrollbar(
+                            controller: _scroll,
+                            child: SingleChildScrollView(
+                              controller: _scroll,
+                              child: widget.body,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (widget.footer != null)
+                      FocusTraversalOrder(
+                        order: GlitchContainerFocusOrder.footer,
+                        child: Padding(
+                          padding: EdgeInsets.only(top: metrics.spacingSm),
+                          child: widget.footer,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

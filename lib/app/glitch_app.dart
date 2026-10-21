@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/layout/container_regions.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_theme.dart';
 import '../data/data_providers.dart';
@@ -60,16 +61,18 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     // Navigator's overlay, which does not inherit from the home widget.
     return ShellModeScope(
       mode: ref.watch(shellModeProvider),
-      child: MaterialApp(
-        title: 'Glitch',
-        theme: glitchTheme(
-          ref.watch(themeVariantProvider),
-          scale: ref.watch(interfaceScaleProvider),
+      child: ContainerRegions(
+        child: MaterialApp(
+          title: 'Glitch',
+          theme: glitchTheme(
+            ref.watch(themeVariantProvider),
+            scale: ref.watch(interfaceScaleProvider),
+          ),
+          locale: TranslationProvider.of(context).flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const HomeShell(),
         ),
-        locale: TranslationProvider.of(context).flutterLocale,
-        supportedLocales: AppLocaleUtils.supportedLocales,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const HomeShell(),
       ),
     );
   }

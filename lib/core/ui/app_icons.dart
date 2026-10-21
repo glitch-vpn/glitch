@@ -30,6 +30,7 @@ class AppIcons {
 
   IconData get expand => GlitchIcons.arrowForwardIos;
   IconData get collapse => GlitchIcons.arrowBackIos;
+  IconData get back => GlitchIcons.arrowBack;
   IconData get chevronUp => GlitchIcons.keyboardArrowUp;
   IconData get chevronDown => GlitchIcons.keyboardArrowDown;
 
@@ -84,6 +85,7 @@ class AppIcons {
     themeDark,
     expand,
     collapse,
+    back,
     chevronUp,
     chevronDown,
     rename,

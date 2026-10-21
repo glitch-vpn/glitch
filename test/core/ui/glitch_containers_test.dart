@@ -1,0 +1,820 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
+import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
+import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
+import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
+
+import '../../support/pump_screen.dart';
+
+const _title = 'Container title';
+const _bodyText = 'Container body';
+
+GlitchPanelContent _content(BuildContext context) =>
+    const GlitchPanelContent(title: _title, body: Text(_bodyText));
+
+Future<void> _pumpHome(
+  WidgetTester tester, {
+  ShellMode mode = ShellMode.mobile,
+}) => pumpScreen(
+  tester,
+  const Scaffold(body: Center(child: Text('home'))),
+  mode: mode,
+);
+
+BuildContext _homeContext(WidgetTester tester) =>
+    tester.element(find.text('home'));
+
+/// Opens a container and lets its entrance finish. The future is the route's
+/// result, which no test of an entrance waits on.
+Future<void> _open(WidgetTester tester, Future<Object?> Function() show) async {
+  unawaited(show());
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openSheet(
+  WidgetTester tester, {
+  bool showClose = false,
+  GlitchPanelBuilder builder = _content,
+}) => _open(
+  tester,
+  () => showGlitchSheet<void>(
+    _homeContext(tester),
+    builder: builder,
+    showClose: showClose,
+  ),
+);
+
+Future<void> _openDrawer(
+  WidgetTester tester, {
+  GlitchPanelBuilder builder = _content,
+}) => _open(
+  tester,
+  () => showGlitchDrawer<void>(_homeContext(tester), builder: builder),
+);
+
+Future<bool?> _openDialog(
+  WidgetTester tester, {
+  ShellMode mode = ShellMode.mobile,
+}) {
+  final result = Completer<bool?>();
+  unawaited(
+    showGlitchDialog(
+      _homeContext(tester),
+      title: 'Remove device?',
+      cancel: 'Cancel',
+      verb: 'Remove',
+      mode: mode,
+      icon: Icons.delete,
+      body: 'It signs out and is removed from the list.',
+    ).then(result.complete),
+  );
+  return result.future;
+}
+
+/// A body taller than any sheet can be, to push the panel to its limit.
+Widget _tall(BuildContext context) =>
+    const SizedBox(height: 2000, child: Text(_bodyText));
+
+GlitchPanelContent _tallContent(BuildContext context) =>
+    GlitchPanelContent(title: _title, body: _tall(context));
+
+/// Asks the route to close the way a hold on unfinished work would refuse.
+GlitchPanelContent _guardedContent(BuildContext context) =>
+    const GlitchPanelContent(
+      title: _title,
+      body: PopScope(canPop: false, child: Text(_bodyText)),
+    );
+
+/// The goldens see a container at rest. These pin what a picture cannot: each
+/// way of closing it, what a held close does to a swipe, its entrance and exit
+/// timing and the order Tab walks.
+void main() {
+  setUpAll(loadAppFonts);
+
+  group('sheet', () {
+    testWidgets('closes on the close button', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester, showClose: true);
+      expect(find.byType(GlitchSheet), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GlitchSheet),
+          matching: find.byIcon(
+            tester.element(find.byType(GlitchSheet)).tokens.icons.close,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('has no close button on a phone', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(GlitchSheet),
+          matching: find.byIcon(
+            tester.element(find.byType(GlitchSheet)).tokens.icons.close,
+          ),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('closes on Esc even when nothing in it takes focus', (
+      tester,
+    ) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('closes on a tap on the scrim', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+
+      await tester.tapAt(const Offset(195, 40));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('stays on a tap inside the panel', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+
+      await tester.tap(find.text(_bodyText));
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(GlitchSheet)) + const Offset(8, 80),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsOneWidget);
+    });
+
+    testWidgets('closes on the system back', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('closes on a swipe down past 30 % of its height', (
+      tester,
+    ) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+      final height = tester.getSize(find.byType(GlitchSheet)).height;
+
+      await tester.drag(find.text(_title), Offset(0, height));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('closes on a fast flick shorter than 30 %', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester, builder: _tallContent);
+
+      await tester.fling(find.text(_title), const Offset(0, 60), 2000);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('springs back from a short slow swipe', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+      final rest = tester.getTopLeft(find.byType(GlitchSheet)).dy;
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text(_title)),
+      );
+      await gesture.moveBy(const Offset(0, 20));
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump();
+      expect(tester.getTopLeft(find.byType(GlitchSheet)).dy, greaterThan(rest));
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsOneWidget);
+      expect(tester.getTopLeft(find.byType(GlitchSheet)).dy, rest);
+    });
+
+    testWidgets('springs back when the close is held', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester, builder: _guardedContent);
+      final rest = tester.getTopLeft(find.byType(GlitchSheet)).dy;
+
+      await tester.fling(find.text(_title), const Offset(0, 300), 2000);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsOneWidget);
+      expect(tester.getTopLeft(find.byType(GlitchSheet)).dy, rest);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(GlitchSheet), findsOneWidget);
+    });
+
+    testWidgets('is at most 80 % of the screen and 500 wide', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(900, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpScreen(
+        tester,
+        const Scaffold(body: Center(child: Text('home'))),
+        size: const Size(900, 844),
+      );
+      await _openSheet(tester, builder: _tallContent);
+
+      final size = tester.getSize(find.byType(GlitchSheet));
+      expect(size.height, closeTo(844 * 0.8, 0.01));
+      expect(size.width, 500);
+    });
+
+    testWidgets('fades a body that scrolls under it', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester, builder: _tallContent);
+
+      expect(
+        find.descendant(
+          of: find.byType(GlitchSheet),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is DecoratedBox &&
+                widget.decoration is BoxDecoration &&
+                (widget.decoration as BoxDecoration).gradient != null,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('has no fade when the body fits', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(GlitchSheet),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is DecoratedBox &&
+                widget.decoration is BoxDecoration &&
+                (widget.decoration as BoxDecoration).gradient != null,
+          ),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a second sheet replaces the first', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+      await _openSheet(
+        tester,
+        builder:
+            (_) => const GlitchPanelContent(
+              title: 'Second',
+              body: Text(_bodyText),
+            ),
+      );
+
+      expect(find.byType(GlitchSheet), findsOneWidget);
+      expect(find.text('Second'), findsOneWidget);
+      expect(find.text(_title), findsNothing);
+    });
+
+    testWidgets('slides up over 300 ms and down over 200 ms', (tester) async {
+      await _pumpHome(tester);
+      unawaited(showGlitchSheet<void>(_homeContext(tester), builder: _content));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      final midway = tester.getTopLeft(find.byType(GlitchSheet)).dy;
+      await tester.pump(const Duration(milliseconds: 160));
+      final landed = tester.getTopLeft(find.byType(GlitchSheet)).dy;
+      await tester.pumpAndSettle();
+
+      expect(midway, greaterThan(landed));
+      expect(landed, tester.getTopLeft(find.byType(GlitchSheet)).dy);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(GlitchSheet), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump();
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('reduced motion fades in 150 ms without moving', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pumpHome(tester);
+      unawaited(showGlitchSheet<void>(_homeContext(tester), builder: _content));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 75));
+      final midway = tester.getTopLeft(find.byType(GlitchSheet)).dy;
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.pump();
+
+      expect(tester.getTopLeft(find.byType(GlitchSheet)).dy, midway);
+    });
+
+    testWidgets('focuses the first field of the body, not the close button', (
+      tester,
+    ) async {
+      await _pumpHome(tester);
+      await _openSheet(
+        tester,
+        showClose: true,
+        builder:
+            (_) => const GlitchPanelContent(
+              title: _title,
+              body: TextField(key: Key('field')),
+            ),
+      );
+
+      final field = tester.state<EditableTextState>(find.byType(EditableText));
+      expect(field.widget.focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('keeps the focus content asked for itself', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(
+        tester,
+        builder:
+            (_) => const GlitchPanelContent(
+              title: _title,
+              body: Column(
+                children: [
+                  TextField(key: Key('first')),
+                  TextField(key: Key('second'), autofocus: true),
+                ],
+              ),
+            ),
+      );
+
+      final fields = tester.stateList<EditableTextState>(
+        find.byType(EditableText),
+      );
+      expect(fields.map((field) => field.widget.focusNode.hasFocus), [
+        false,
+        true,
+      ]);
+    });
+
+    testWidgets('keeps the close button last, after the footer', (
+      tester,
+    ) async {
+      await _pumpHome(tester);
+      await _openSheet(
+        tester,
+        showClose: true,
+        builder:
+            (_) => const GlitchPanelContent(
+              title: _title,
+              body: Text(_bodyText),
+              footer: TextField(key: Key('footer')),
+            ),
+      );
+
+      final footer = tester.state<EditableTextState>(find.byType(EditableText));
+      expect(footer.widget.focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('reduced motion fades a step in 150 ms and does not ease the '
+        'height', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final step = ValueNotifier('one');
+      await _pumpHome(tester);
+      await _openSheet(
+        tester,
+        builder:
+            (_) => GlitchPanelContent(
+              title: _title,
+              bodyKey: 'one',
+              body: ValueListenableBuilder<String>(
+                valueListenable: step,
+                builder:
+                    (context, value, _) =>
+                        SizedBox(height: value == 'one' ? 100 : 300),
+              ),
+            ),
+      );
+      final before = tester.getSize(find.byType(GlitchSheet)).height;
+
+      step.value = 'two';
+      await tester.pump();
+
+      expect(
+        tester.getSize(find.byType(GlitchSheet)).height,
+        greaterThan(before),
+        reason: 'the panel is its new size at once',
+      );
+    });
+
+    testWidgets(
+      'stays put when a second panel is asked for over a held close',
+      (tester) async {
+        await _pumpHome(tester);
+        await _openSheet(tester, builder: _guardedContent);
+
+        unawaited(
+          showGlitchPanel<void>(
+            _homeContext(tester),
+            mode: ShellMode.mobile,
+            builder:
+                (_) => const GlitchPanelContent(
+                  title: 'Second',
+                  body: Text(_bodyText),
+                ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(_title), findsOneWidget);
+        expect(find.text('Second'), findsNothing);
+      },
+    );
+
+    testWidgets('closing a panel that is already leaving leaves the screen '
+        'under it alone', (tester) async {
+      late BuildContext panelContext;
+      await _pumpHome(tester);
+      await _openSheet(
+        tester,
+        builder: (context) {
+          panelContext = context;
+          return _content(context);
+        },
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(panelContext.mounted, isTrue);
+      closeGlitchPanel(panelContext);
+      await tester.pumpAndSettle();
+
+      expect(find.text('home'), findsOneWidget);
+    });
+  });
+
+  group('drawer', () {
+    testWidgets('is 536 wide, 8 clear of the top and the bottom', (
+      tester,
+    ) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(tester);
+
+      final rect = tester.getRect(find.byType(GlitchDrawer));
+      expect(rect.width, GlitchDrawer.width);
+      expect(rect.right, 900);
+      expect(rect.top, 8);
+      expect(rect.bottom, 730 - 8);
+    });
+
+    testWidgets('focuses the first field of the body, not the close button', (
+      tester,
+    ) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(
+        tester,
+        builder:
+            (_) => const GlitchPanelContent(
+              title: _title,
+              body: TextField(key: Key('field')),
+            ),
+      );
+
+      final field = tester.state<EditableTextState>(find.byType(EditableText));
+      expect(field.widget.focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('closes on the close button', (tester) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GlitchDrawer),
+          matching: find.byIcon(
+            tester.element(find.byType(GlitchDrawer)).tokens.icons.close,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchDrawer), findsNothing);
+    });
+
+    testWidgets('closes on Esc', (tester) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchDrawer), findsNothing);
+    });
+
+    testWidgets('closes on a click on the scrim', (tester) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(tester);
+
+      await tester.tapAt(const Offset(100, 300));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchDrawer), findsNothing);
+    });
+
+    testWidgets('closes on the system back', (tester) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchDrawer), findsNothing);
+    });
+
+    testWidgets('puts the back arrow before the title in replaced content', (
+      tester,
+    ) async {
+      var backed = false;
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(
+        tester,
+        builder:
+            (_) => GlitchPanelContent(
+              title: _title,
+              body: const Text(_bodyText),
+              onBack: () => backed = true,
+            ),
+      );
+
+      final tokens = tester.element(find.byType(GlitchDrawer)).tokens;
+      final back = find.byIcon(tokens.icons.back);
+      expect(back, findsOneWidget);
+      expect(
+        tester.getTopLeft(back).dx,
+        lessThan(tester.getTopLeft(find.text(_title)).dx),
+      );
+
+      await tester.tap(back);
+      expect(backed, isTrue);
+    });
+
+    testWidgets('slides in from the right over 200 ms', (tester) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      unawaited(
+        showGlitchDrawer<void>(_homeContext(tester), builder: _content),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final midway = tester.getRect(find.byType(GlitchDrawer)).left;
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump();
+
+      expect(
+        midway,
+        greaterThan(tester.getRect(find.byType(GlitchDrawer)).left),
+      );
+    });
+
+    testWidgets('never opens another drawer: the new one replaces it', (
+      tester,
+    ) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(tester);
+      await _openDrawer(
+        tester,
+        builder:
+            (_) => const GlitchPanelContent(
+              title: 'Second',
+              body: Text(_bodyText),
+            ),
+      );
+
+      expect(find.byType(GlitchDrawer), findsOneWidget);
+      expect(find.text('Second'), findsOneWidget);
+    });
+
+    testWidgets('is the drawer on the desktop when opened as a panel', (
+      tester,
+    ) async {
+      await _pumpHome(tester, mode: ShellMode.desktopAdvanced);
+      await _open(
+        tester,
+        () => showGlitchPanel<void>(
+          _homeContext(tester),
+          mode: ShellMode.desktopAdvanced,
+          builder: _content,
+        ),
+      );
+
+      expect(find.byType(GlitchDrawer), findsOneWidget);
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('is the sheet on the phone when opened as a panel', (
+      tester,
+    ) async {
+      await _pumpHome(tester);
+      await _open(
+        tester,
+        () => showGlitchPanel<void>(
+          _homeContext(tester),
+          mode: ShellMode.mobile,
+          builder: _content,
+        ),
+      );
+
+      expect(find.byType(GlitchSheet), findsOneWidget);
+      expect(find.byType(GlitchDrawer), findsNothing);
+    });
+  });
+
+  group('dialog', () {
+    testWidgets('Cancel resolves false', (tester) async {
+      await _pumpHome(tester);
+      final result = _openDialog(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(await result, isFalse);
+      expect(find.byType(GlitchDialog), findsNothing);
+    });
+
+    testWidgets('the verb resolves true', (tester) async {
+      await _pumpHome(tester);
+      final result = _openDialog(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+
+      expect(await result, isTrue);
+      expect(find.byType(GlitchDialog), findsNothing);
+    });
+
+    testWidgets('Esc resolves false', (tester) async {
+      await _pumpHome(tester);
+      final result = _openDialog(tester);
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(await result, isFalse);
+      expect(find.byType(GlitchDialog), findsNothing);
+    });
+
+    testWidgets('the system back resolves false', (tester) async {
+      await _pumpHome(tester);
+      final result = _openDialog(tester);
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(await result, isFalse);
+      expect(find.byType(GlitchDialog), findsNothing);
+    });
+
+    testWidgets('Enter presses Cancel, which holds focus', (tester) async {
+      // Enter activates a focused control on the desktop platforms only.
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      await _pumpHome(tester);
+      final result = _openDialog(tester);
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      debugDefaultTargetPlatformOverride = null;
+
+      expect(await result, isFalse);
+      expect(find.byType(GlitchDialog), findsNothing);
+    });
+
+    testWidgets('a tap on the scrim does nothing', (tester) async {
+      await _pumpHome(tester);
+      unawaited(_openDialog(tester));
+      await tester.pumpAndSettle();
+
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchDialog), findsOneWidget);
+    });
+
+    testWidgets('is the column minus 16 a side on a phone', (tester) async {
+      await _pumpHome(tester);
+      unawaited(_openDialog(tester));
+      await tester.pumpAndSettle();
+
+      final rect = tester.getRect(find.byType(GlitchDialog));
+      expect(rect.width, 358);
+      expect(rect.center.dx, 195);
+    });
+
+    testWidgets('is 400 wide on the desktop at any window width', (
+      tester,
+    ) async {
+      await _pumpHome(tester, mode: ShellMode.desktopAdvanced);
+      unawaited(_openDialog(tester, mode: ShellMode.desktopAdvanced));
+      await tester.pumpAndSettle();
+
+      final rect = tester.getRect(find.byType(GlitchDialog));
+      expect(rect.width, GlitchDialog.desktopWidth);
+      expect(rect.center.dx, 590);
+    });
+
+    testWidgets('fades out in 150 ms', (tester) async {
+      await _pumpHome(tester);
+      unawaited(_openDialog(tester));
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(find.byType(GlitchDialog), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.pump();
+      expect(find.byType(GlitchDialog), findsNothing);
+    });
+
+    testWidgets('shows the scope the verb acts on', (tester) async {
+      await _pumpHome(tester);
+      unawaited(
+        showGlitchDialog(
+          _homeContext(tester),
+          title: 'Remove device?',
+          cancel: 'Cancel',
+          verb: 'Remove',
+          mode: ShellMode.mobile,
+          scope: const GlitchDialogScope(
+            name: 'Pixel 8',
+            detail: 'Google Pixel 8, Android',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pixel 8'), findsOneWidget);
+      expect(find.text('Google Pixel 8, Android'), findsOneWidget);
+    });
+
+    testWidgets('opens over a sheet and leaves it standing', (tester) async {
+      await _pumpHome(tester);
+      await _openSheet(tester);
+      final result = _openDialog(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsOneWidget);
+      expect(find.byType(GlitchDialog), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(await result, isFalse);
+      expect(find.byType(GlitchSheet), findsOneWidget);
+    });
+  });
+}

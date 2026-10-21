@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../core/layout/container_regions.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import 'bottom_bar.dart';
@@ -49,6 +50,17 @@ class GlitchShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mode = context.shellMode;
+    final desktop = mode.isDesktop;
+    final scale = context.tokens.metrics.scale;
+    final topInset =
+        MediaQuery.paddingOf(context).top +
+        GlitchTopBar.heightFor(mode) * scale;
+    final railEdge =
+        (railExpanded
+            ? GlitchSideRail.expandedWidth
+            : GlitchSideRail.collapsedWidth) *
+        scale;
+
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,
       body: Column(
@@ -58,7 +70,7 @@ class GlitchShell extends StatelessWidget {
           // time unless it is told the bar already paid it.
           SafeArea(
             bottom: false,
-            child: GlitchTopBar(
+            child: _TopBar(
               mode: mode,
               onAdd: onAdd,
               onScanQr: onScanQr,
@@ -69,19 +81,30 @@ class GlitchShell extends StatelessWidget {
           ),
           Expanded(
             child:
-                mode.isDesktop
-                    ? Row(
-                      children: [
-                        GlitchSideRail(
-                          destinations: ShellDestination.values,
-                          selected: selected,
-                          onSelected: onSelected,
-                          expanded: railExpanded,
-                          onToggleExpanded: onToggleRail,
-                          onToggleTheme: onToggleTheme,
+                desktop
+                    // A dialog dims everything under the top bar; a drawer only
+                    // what is right of the rail's drawn edge, the chevron over
+                    // that edge included, so the rail stays live beside it.
+                    ? ContainerRegionInset(
+                      region: ContainerRegion.dialog,
+                      insets: EdgeInsets.only(top: topInset),
+                      child: ContainerRegionInset(
+                        region: ContainerRegion.drawer,
+                        insets: EdgeInsets.only(top: topInset, left: railEdge),
+                        child: Row(
+                          children: [
+                            GlitchSideRail(
+                              destinations: ShellDestination.values,
+                              selected: selected,
+                              onSelected: onSelected,
+                              expanded: railExpanded,
+                              onToggleExpanded: onToggleRail,
+                              onToggleTheme: onToggleTheme,
+                            ),
+                            Expanded(child: SafeArea(top: false, child: body)),
+                          ],
                         ),
-                        Expanded(child: SafeArea(top: false, child: body)),
-                      ],
+                      ),
                     )
                     : Stack(
                       children: [
@@ -108,5 +131,46 @@ class GlitchShell extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The top bar, which a desktop dialog leaves outside its scrim: its actions
+/// are held while the dialog is open and the window's own controls stay live.
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.mode,
+    required this.onAdd,
+    required this.onScanQr,
+    required this.onDragWindow,
+    required this.onMinimize,
+    required this.onClose,
+  });
+
+  final ShellMode mode;
+  final VoidCallback? onAdd;
+  final VoidCallback? onScanQr;
+  final VoidCallback? onDragWindow;
+  final VoidCallback? onMinimize;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final dialogOpen = ContainerRegions.maybeOf(context)?.dialogOpen;
+
+    Widget bar(bool held) => GlitchTopBar(
+      mode: mode,
+      onAdd: held ? null : onAdd,
+      onScanQr: held ? null : onScanQr,
+      onDragWindow: onDragWindow,
+      onMinimize: onMinimize,
+      onClose: onClose,
+    );
+
+    return dialogOpen == null
+        ? bar(false)
+        : ValueListenableBuilder<bool>(
+          valueListenable: dialogOpen,
+          builder: (context, held, _) => bar(held),
+        );
   }
 }

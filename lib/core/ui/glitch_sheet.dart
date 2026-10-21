@@ -1,0 +1,295 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+
+import '../theme/glitch_tokens.dart';
+import 'glitch_container_header.dart';
+import 'glitch_container_motion.dart';
+
+/// The route's end of a swipe on the sheet's handle. The sheet reports the
+/// finger; the route owns the panel's offset and decides whether it leaves.
+class GlitchSheetDrag {
+  const GlitchSheetDrag({
+    required this.onStart,
+    required this.onUpdate,
+    required this.onEnd,
+  });
+
+  final GestureDragStartCallback onStart;
+  final GestureDragUpdateCallback onUpdate;
+  final GestureDragEndCallback onEnd;
+}
+
+class GlitchSheetDragScope extends InheritedWidget {
+  const GlitchSheetDragScope({
+    required this.drag,
+    required super.child,
+    super.key,
+  });
+
+  final GlitchSheetDrag drag;
+
+  static GlitchSheetDrag? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlitchSheetDragScope>()?.drag;
+
+  @override
+  bool updateShouldNotify(GlitchSheetDragScope oldWidget) =>
+      drag != oldWidget.drag;
+}
+
+/// F6, the panel of a sheet: a handle, a header, a body that scrolls under a
+/// fade once it outgrows the sheet, and a footer pinned below it. The scrim, the
+/// size limits and the motion belong to the route that shows it
+/// (`showGlitchSheet`).
+class GlitchSheet extends StatelessWidget {
+  const GlitchSheet({
+    required this.title,
+    required this.body,
+    this.icon,
+    this.iconColor,
+    this.onBack,
+    this.footer,
+    this.showClose = false,
+    this.bodyKey,
+    super.key,
+  });
+
+  static const handleWidth = 48.0;
+  static const handleHeight = 4.0;
+  static const handleOpacity = 0.8;
+  static const headerHeight = 32.0;
+  static const fadeHeight = 36.0;
+
+  final String title;
+  final Widget body;
+  final IconData? icon;
+  final Color? iconColor;
+
+  /// Content that replaced the first, such as a provider's servers, puts a back
+  /// arrow in the icon's place.
+  final VoidCallback? onBack;
+
+  /// Actions pinned under a scrolling body; a stepper keeps its own in [body].
+  final Widget? footer;
+
+  /// A phone has no ×: it closes by swipe, back or the scrim. A browser, a
+  /// desktop and a phone UI running on a desktop always have one.
+  final bool showClose;
+
+  /// Changes when the content is another step: the old body fades out, the new
+  /// fades in and the height eases between them.
+  final Object? bodyKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final media = MediaQuery.of(context);
+    final drag = GlitchSheetDragScope.maybeOf(context);
+
+    final grabZone = Padding(
+      padding: EdgeInsets.fromLTRB(
+        metrics.spacingMd,
+        metrics.spacingXs,
+        metrics.spacingMd,
+        0,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: handleWidth * metrics.scale,
+              height: handleHeight * metrics.scale,
+              decoration: BoxDecoration(
+                color: colors.divider.withValues(alpha: handleOpacity),
+                borderRadius: BorderRadius.circular(metrics.roundPill),
+              ),
+            ),
+          ),
+          SizedBox(height: metrics.spacingSm),
+          GlitchContainerHeader(
+            title: title,
+            minHeight: headerHeight,
+            showClose: showClose,
+            icon: icon,
+            iconColor: iconColor,
+            onBack: onBack,
+          ),
+        ],
+      ),
+    );
+
+    return Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: title,
+      child: Material(
+        color: colors.surface,
+        clipBehavior: Clip.antiAlias,
+        // The page's second ring layer, an inset `divider` line on the top
+        // edge, sits under the `border` ring in the same place and so never
+        // shows; only the ring is drawn.
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(metrics.roundSheet),
+          ),
+          side: BorderSide(color: colors.border, width: metrics.scale),
+        ),
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: GlitchInitialFocus(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                drag == null
+                    ? grabZone
+                    : GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onVerticalDragStart: drag.onStart,
+                      onVerticalDragUpdate: drag.onUpdate,
+                      onVerticalDragEnd: drag.onEnd,
+                      child: grabZone,
+                    ),
+                SizedBox(height: metrics.spacingSm),
+                Flexible(
+                  child: FocusTraversalOrder(
+                    order: GlitchContainerFocusOrder.body,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: metrics.spacingMd,
+                      ),
+                      child: _FadingBody(bodyKey: bodyKey, child: body),
+                    ),
+                  ),
+                ),
+                if (footer != null)
+                  FocusTraversalOrder(
+                    order: GlitchContainerFocusOrder.footer,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        metrics.spacingMd,
+                        metrics.spacingSm,
+                        metrics.spacingMd,
+                        0,
+                      ),
+                      child: footer,
+                    ),
+                  ),
+                // The design's 16 below the content, and the system's own inset
+                // under that: the panel runs to the screen's edge.
+                SizedBox(height: metrics.spacingMd + media.padding.bottom),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The body, scrolling inside the panel, with a fade into `surface` over its
+/// bottom edge while more content lies below.
+class _FadingBody extends StatefulWidget {
+  const _FadingBody({required this.child, required this.bodyKey});
+
+  final Widget child;
+  final Object? bodyKey;
+
+  @override
+  State<_FadingBody> createState() => _FadingBodyState();
+}
+
+class _FadingBodyState extends State<_FadingBody> {
+  bool _moreBelow = false;
+
+  bool _track(ScrollMetrics metrics) {
+    final moreBelow = metrics.extentAfter > 1;
+    if (moreBelow != _moreBelow) {
+      // A metrics notification arrives during layout, where a rebuild is not
+      // allowed.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _moreBelow = moreBelow);
+      });
+    }
+    return false;
+  }
+
+  static Widget _eased({required bool reduced, required Widget child}) =>
+      reduced
+          ? child
+          : AnimatedSize(
+            duration: GlitchContainerMotion.step,
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: child,
+          );
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+
+    // Under reduced motion the height does not ease: the content fades and the
+    // panel is its new size.
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final fadeDuration =
+        reduced ? GlitchContainerMotion.reduced : GlitchContainerMotion.step;
+
+    return Stack(
+      children: [
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (notification) => _track(notification.metrics),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) => _track(notification.metrics),
+            child: _eased(
+              reduced: reduced,
+              child: SingleChildScrollView(
+                child: AnimatedSwitcher(
+                  duration: fadeDuration,
+                  switchInCurve: Curves.easeOut,
+                  layoutBuilder:
+                      (current, previous) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [...previous, if (current != null) current],
+                      ),
+                  child: KeyedSubtree(
+                    key: ValueKey(widget.bodyKey),
+                    child: widget.child,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (_moreBelow)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: GlitchSheet.fadeHeight * tokens.metrics.scale,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      colors.surface,
+                      colors.surface.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

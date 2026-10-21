@@ -1,0 +1,616 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../layout/container_regions.dart';
+import '../layout/shell_mode.dart';
+import '../theme/glitch_tokens.dart';
+import 'glitch_container_motion.dart';
+import 'glitch_dialog.dart';
+import 'glitch_drawer.dart';
+import 'glitch_sheet.dart';
+
+/// What a sheet and a drawer both hold, so a caller describes its content once
+/// and the shell decides the container.
+class GlitchPanelContent {
+  const GlitchPanelContent({
+    required this.title,
+    required this.body,
+    this.icon,
+    this.iconColor,
+    this.onBack,
+    this.footer,
+    this.bodyKey,
+  });
+
+  final String title;
+  final Widget body;
+
+  /// A sheet's own glyph; a drawer has none.
+  final IconData? icon;
+  final Color? iconColor;
+  final VoidCallback? onBack;
+  final Widget? footer;
+
+  /// A sheet crossfades when this changes; a drawer swaps at once.
+  final Object? bodyKey;
+}
+
+typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
+
+/// Shows a sheet on the phone and a drawer on the desktop, the container the
+/// shell draws for reading, a form, a choice and steps. [mode] is the shell's:
+/// `core/ui` never reads it.
+Future<T?> showGlitchPanel<T>(
+  BuildContext context, {
+  required ShellMode mode,
+  required GlitchPanelBuilder builder,
+}) =>
+    mode.isDesktop
+        ? showGlitchDrawer<T>(context, builder: builder)
+        : showGlitchSheet<T>(context, builder: builder);
+
+/// F6. A phone's sheet has no ×: it closes by swipe, back or the scrim.
+Future<T?> showGlitchSheet<T>(
+  BuildContext context, {
+  required GlitchPanelBuilder builder,
+  bool showClose = false,
+}) => _pushPanel(
+  context,
+  _SheetRoute<T>(
+    builder: builder,
+    showClose: showClose,
+    reducedMotion: MediaQuery.disableAnimationsOf(context),
+  ),
+);
+
+/// F12.
+Future<T?> showGlitchDrawer<T>(
+  BuildContext context, {
+  required GlitchPanelBuilder builder,
+}) => _pushPanel(
+  context,
+  _DrawerRoute<T>(
+    builder: builder,
+    reducedMotion: MediaQuery.disableAnimationsOf(context),
+  ),
+);
+
+/// F13: resolves true when the verb was chosen, false for Cancel, Esc and back.
+/// A tap on the scrim does nothing.
+Future<bool> showGlitchDialog(
+  BuildContext context, {
+  required String title,
+  required String cancel,
+  required String verb,
+  required ShellMode mode,
+  IconData? icon,
+  String? body,
+  GlitchDialogScope? scope,
+}) async {
+  final confirmed = await Navigator.of(context).push<bool>(
+    _DialogRoute(
+      card: GlitchDialog(
+        title: title,
+        cancel: cancel,
+        verb: verb,
+        icon: icon,
+        body: body,
+        scope: scope,
+        desktop: mode.isDesktop,
+      ),
+      desktop: mode.isDesktop,
+      regions: ContainerRegions.maybeOf(context),
+      reducedMotion: MediaQuery.disableAnimationsOf(context),
+    ),
+  );
+  return confirmed ?? false;
+}
+
+/// One sheet or drawer at a time: opening one while another is up asks the
+/// first to close, through its own guard, and goes ahead only when it does.
+/// Resolves null when the first one stays.
+Future<T?> _pushPanel<T>(BuildContext context, _PanelRoute<T> route) async {
+  final navigator = Navigator.of(context);
+  Route<dynamic>? top;
+  navigator.popUntil((candidate) {
+    top = candidate;
+    return true;
+  });
+
+  if (top case final _PanelRoute<dynamic> open) {
+    // `maybePop` answers true for a close a `PopScope` took over, so the route
+    // having left is what says whether it went.
+    await navigator.maybePop();
+    if (open.isActive) return null;
+  }
+  return navigator.push<T>(route);
+}
+
+/// Closes the panel [panelContext] belongs to, unless it is already on its way
+/// out. A panel's own work, such as a fetch, can outlast a swipe or a tap on the
+/// scrim, and a pop sent then would take the screen under it.
+void closeGlitchPanel(BuildContext panelContext) {
+  if (!panelContext.mounted) return;
+  if (ModalRoute.of(panelContext)?.isCurrent ?? false) {
+    Navigator.of(panelContext).pop();
+  }
+}
+
+abstract class _ContainerRoute<T> extends PopupRoute<T> {
+  _ContainerRoute({required this.reducedMotion});
+
+  final bool reducedMotion;
+
+  // The scrim is the container's own, drawn inside the page so that it can stop
+  // short of the window's chrome and follow the container's motion.
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => false;
+
+  @override
+  String? get barrierLabel => null;
+
+  // The default barrier takes every pointer in the window, which would shut
+  // the chrome a drawer and a dialog leave live.
+  @override
+  Widget buildModalBarrier() => const SizedBox.shrink();
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
+}
+
+abstract class _PanelRoute<T> extends _ContainerRoute<T> {
+  _PanelRoute({required this.builder, required super.reducedMotion});
+
+  final GlitchPanelBuilder builder;
+}
+
+/// Closes the container on Esc. The key reaches it from wherever focus is
+/// inside the panel, which `GlitchInitialFocus` makes certain of.
+class _CloseOnEscape extends StatelessWidget {
+  const _CloseOnEscape({required this.onEscape, required this.child});
+
+  final VoidCallback onEscape;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: {const SingleActivator(LogicalKeyboardKey.escape): onEscape},
+    child: child,
+  );
+}
+
+class _Scrim extends StatelessWidget {
+  const _Scrim({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: ColoredBox(
+      color: context.tokens.colors.overlay,
+      child: const SizedBox.expand(),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------- sheet
+
+class _SheetRoute<T> extends _PanelRoute<T> {
+  _SheetRoute({
+    required super.builder,
+    required super.reducedMotion,
+    required this.showClose,
+  });
+
+  final bool showClose;
+
+  @override
+  Duration get transitionDuration =>
+      reducedMotion
+          ? GlitchContainerMotion.reduced
+          : GlitchContainerMotion.sheetIn;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      reducedMotion
+          ? GlitchContainerMotion.reduced
+          : GlitchContainerMotion.sheetOut;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => _SheetPage(
+    animation: animation,
+    reducedMotion: reducedMotion,
+    builder: builder,
+    showClose: showClose,
+  );
+}
+
+class _SheetPage extends StatefulWidget {
+  const _SheetPage({
+    required this.animation,
+    required this.reducedMotion,
+    required this.builder,
+    required this.showClose,
+  });
+
+  static const maxHeightShare = 0.8;
+  static const maxWidth = 500.0;
+
+  final Animation<double> animation;
+  final bool reducedMotion;
+  final GlitchPanelBuilder builder;
+  final bool showClose;
+
+  @override
+  State<_SheetPage> createState() => _SheetPageState();
+}
+
+class _SheetPageState extends State<_SheetPage>
+    with SingleTickerProviderStateMixin {
+  final _panelKey = GlobalKey();
+
+  /// How far a swipe has pulled the panel down, in logical pixels.
+  final _pulled = ValueNotifier<double>(0);
+  late final AnimationController _settle;
+  late final CurvedAnimation _curved;
+  late final GlitchSheetDrag _drag = GlitchSheetDrag(
+    onStart: _dragStart,
+    onUpdate: _dragUpdate,
+    onEnd: _dragEnd,
+  );
+
+  double _panelHeight = 1;
+  double _settleFrom = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _settle = AnimationController(
+      vsync: this,
+      duration: GlitchContainerMotion.sheetSettle,
+    )..addListener(_settleStep);
+    _curved = CurvedAnimation(
+      parent: widget.animation,
+      curve: Curves.easeOut,
+      reverseCurve: Curves.easeIn,
+    );
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _settle.dispose();
+    _pulled.dispose();
+    super.dispose();
+  }
+
+  void _dragStart(DragStartDetails details) {
+    _settle.stop();
+    _panelHeight = _panelKey.currentContext?.size?.height ?? 1;
+  }
+
+  void _dragUpdate(DragUpdateDetails details) {
+    _pulled.value = (_pulled.value + (details.primaryDelta ?? 0)).clamp(
+      0,
+      _panelHeight,
+    );
+  }
+
+  Future<void> _dragEnd(DragEndDetails details) async {
+    final leaves =
+        _pulled.value >
+            _panelHeight * GlitchContainerMotion.swipeDismissShare ||
+        (details.primaryVelocity ?? 0) >
+            GlitchContainerMotion.swipeDismissVelocity;
+
+    // The route's own exit carries on from where the finger left the panel, so
+    // there is nothing to animate here when it leaves. `maybePop` answers true
+    // for a close that a `PopScope` took over as well, so the exit having begun
+    // is what says whether the route went.
+    if (leaves) await Navigator.of(context).maybePop();
+    if (!mounted || !widget.animation.status.isForwardOrCompleted) return;
+
+    // Back to rest: a release short of the threshold, or a close that something
+    // held, such as a question about unfinished work.
+    _settleFrom = _pulled.value;
+    _settle
+      ..reset()
+      ..forward();
+  }
+
+  void _settleStep() {
+    _pulled.value = _settleFrom * (1 - Curves.easeOut.transform(_settle.value));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+    final media = MediaQuery.of(context);
+
+    return _CloseOnEscape(
+      onEscape: () => Navigator.of(context).maybePop(),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxHeight = math.min(
+            constraints.maxHeight * _SheetPage.maxHeightShare,
+            constraints.maxHeight - media.viewInsets.bottom - media.padding.top,
+          );
+
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_curved, _pulled]),
+                  builder:
+                      (context, child) => Opacity(
+                        opacity:
+                            _curved.value *
+                            (1 - _pulled.value / _panelHeight).clamp(0, 1),
+                        child: child,
+                      ),
+                  child: _Scrim(onTap: () => Navigator.of(context).maybePop()),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: _SheetPage.maxWidth * scale,
+                      maxHeight: maxHeight,
+                    ),
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([_curved, _pulled]),
+                      builder:
+                          (context, child) =>
+                              widget.reducedMotion
+                                  ? Opacity(
+                                    opacity: _curved.value,
+                                    child: child,
+                                  )
+                                  : FractionalTranslation(
+                                    translation: Offset(0, 1 - _curved.value),
+                                    child: Transform.translate(
+                                      offset: Offset(0, _pulled.value),
+                                      child: child,
+                                    ),
+                                  ),
+                      // A tap on the panel's empty parts is the panel's, not
+                      // the scrim's.
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {},
+                        child: GlitchSheetDragScope(
+                          drag: _drag,
+                          child: KeyedSubtree(
+                            key: _panelKey,
+                            child: Builder(
+                              builder: (context) {
+                                final content = widget.builder(context);
+                                return GlitchSheet(
+                                  title: content.title,
+                                  body: content.body,
+                                  icon: content.icon,
+                                  iconColor: content.iconColor,
+                                  onBack: content.onBack,
+                                  footer: content.footer,
+                                  showClose: widget.showClose,
+                                  bodyKey: content.bodyKey,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+// --------------------------------------------------------------- drawer
+
+class _DrawerRoute<T> extends _PanelRoute<T> {
+  _DrawerRoute({required super.builder, required super.reducedMotion});
+
+  @override
+  Duration get transitionDuration =>
+      reducedMotion
+          ? GlitchContainerMotion.reduced
+          : GlitchContainerMotion.drawer;
+
+  @override
+  Duration get reverseTransitionDuration => transitionDuration;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: GlitchContainerMotion.drawerCurve,
+      reverseCurve: GlitchContainerMotion.drawerCurve,
+    );
+    final metrics = context.tokens.metrics;
+
+    return ContainerRegionFrame(
+      region: ContainerRegion.drawer,
+      child: _CloseOnEscape(
+        onEscape: () => Navigator.of(context).maybePop(),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: FadeTransition(
+                opacity: curved,
+                child: _Scrim(onTap: () => Navigator.of(context).maybePop()),
+              ),
+            ),
+            // The scrim shows in the strips above and below the panel.
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: GlitchDrawer.width * metrics.scale,
+                  ),
+                  child: _slide(
+                    curved,
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {},
+                      child: Builder(
+                        builder: (context) {
+                          final content = builder(context);
+                          return GlitchDrawer(
+                            title: content.title,
+                            body: content.body,
+                            onBack: content.onBack,
+                            footer: content.footer,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _slide(Animation<double> curved, Widget child) =>
+      reducedMotion
+          ? FadeTransition(opacity: curved, child: child)
+          : SlideTransition(
+            position: Tween(
+              begin: const Offset(1, 0),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          );
+}
+
+// --------------------------------------------------------------- dialog
+
+class _DialogRoute extends _ContainerRoute<bool> {
+  _DialogRoute({
+    required this.card,
+    required this.desktop,
+    required this.regions,
+    required super.reducedMotion,
+  });
+
+  final Widget card;
+  final bool desktop;
+  final ContainerRegionsState? regions;
+
+  @override
+  Duration get transitionDuration =>
+      reducedMotion
+          ? GlitchContainerMotion.reduced
+          : GlitchContainerMotion.dialogIn;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      reducedMotion
+          ? GlitchContainerMotion.reduced
+          : GlitchContainerMotion.dialogOut;
+
+  @override
+  void install() {
+    super.install();
+    regions?.dialogOpened();
+  }
+
+  @override
+  void dispose() {
+    regions?.dialogClosed();
+    super.dispose();
+  }
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOut,
+      reverseCurve: Curves.easeIn,
+    );
+    final margin = desktop ? 0.0 : context.tokens.metrics.spacingMd;
+
+    return ContainerRegionFrame(
+      region: ContainerRegion.dialog,
+      child: _CloseOnEscape(
+        onEscape: () => Navigator.of(context).pop(false),
+        child: Stack(
+          children: [
+            // A tap on the scrim does nothing: a dialog is answered, not
+            // dismissed by a stray touch.
+            Positioned.fill(
+              child: FadeTransition(opacity: curved, child: const _Scrim()),
+            ),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: margin),
+                child: AnimatedBuilder(
+                  animation: curved,
+                  builder: (context, child) {
+                    // The card grows in and only fades out.
+                    final leaving = animation.status == AnimationStatus.reverse;
+                    final scale =
+                        reducedMotion || leaving
+                            ? 1.0
+                            : GlitchContainerMotion.dialogScaleFrom +
+                                (1 - GlitchContainerMotion.dialogScaleFrom) *
+                                    curved.value;
+                    return Opacity(
+                      opacity: curved.value,
+                      child: Transform.scale(scale: scale, child: child),
+                    );
+                  },
+                  child: card,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
