@@ -5,15 +5,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
 import 'package:glitch_vpn/core/ui/provider_card.dart';
 import 'package:glitch_vpn/core/ui/server_row.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_sheet.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/pump_screen.dart';
 
@@ -365,7 +368,17 @@ void main() {
     await pumpScreen(
       tester,
       framed(
-        AddConfigSheet(onSubmit: (_) async {}, onScanQr: () {}, onClose: () {}),
+        Builder(
+          builder:
+              (context) => Align(
+                alignment: Alignment.bottomCenter,
+                child: GlitchSheet(
+                  title: context.t.addConfig.title,
+                  icon: context.tokens.icons.vpnLock,
+                  body: AddConfigSheet(onSubmit: (_) async {}, onScanQr: () {}),
+                ),
+              ),
+        ),
       ),
       size: const Size(393, 700),
     );

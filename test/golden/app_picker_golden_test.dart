@@ -4,11 +4,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
 import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
 import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
-import 'package:glitch_vpn/features/settings/presentation/app_picker_sheet.dart';
+import 'package:glitch_vpn/features/settings/presentation/app_picker_panel.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/pump_screen.dart';
 
@@ -45,8 +47,17 @@ const _apps = [
   ),
 ];
 
-Widget _sheet() =>
-    AppPickerSheet(kind: RuleKind.app, onSelected: (_) {}, onDismiss: () {});
+Widget _sheet() => Builder(
+  builder:
+      (context) => Align(
+        alignment: Alignment.bottomCenter,
+        child: GlitchSheet(
+          title: context.t.settings.routing.selectApp,
+          icon: context.tokens.icons.selectApp,
+          body: AppPickerBody(onSelected: (_) {}),
+        ),
+      ),
+);
 
 Future<void> _pump(
   WidgetTester tester, {

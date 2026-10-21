@@ -7,11 +7,15 @@ import 'package:flutter/material.dart';
 import '../app/shell/bottom_bar.dart';
 import '../app/shell/connect_action_button.dart';
 import '../app/shell/glitch_shell.dart';
+import '../app/shell/glitch_top_bar.dart';
 import '../app/shell/shell_destination.dart';
+import '../app/shell/side_rail.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
 import '../core/ui/connection_info_panel.dart';
+import '../core/ui/glitch_drawer.dart';
+import '../core/ui/glitch_sheet.dart';
 import '../core/ui/no_servers_card.dart';
 import '../core/ui/provider_card.dart';
 import '../data/sources/parsed_server.dart';
@@ -115,16 +119,54 @@ class _FakeScreenBody extends StatelessWidget {
 
     if (!overlay) return shell;
 
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+    final content = AddConfigSheet(onSubmit: (_) async {}, onScanQr: () {});
+
+    // The static frame stands in for the container's route: a drawer keeps the
+    // window's top bar and rail outside its scrim, a sheet covers the screen.
     return Stack(
       children: [
         Positioned.fill(child: shell),
-        Positioned.fill(
-          child: AddConfigSheet(
-            onSubmit: (_) async {},
-            onScanQr: () {},
-            onClose: () {},
+        if (desktop)
+          Positioned(
+            left: GlitchSideRail.collapsedWidth * scale,
+            top: GlitchTopBar.desktopHeight * scale,
+            right: 0,
+            bottom: 0,
+            child: ColoredBox(
+              color: tokens.colors.overlay,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: tokens.metrics.spacingXs,
+                  ),
+                  child: SizedBox(
+                    width: GlitchDrawer.width * scale,
+                    child: GlitchDrawer(
+                      title: context.t.addConfig.title,
+                      body: content,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          )
+        else
+          Positioned.fill(
+            child: ColoredBox(
+              color: tokens.colors.overlay,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: GlitchSheet(
+                  title: context.t.addConfig.title,
+                  icon: tokens.icons.vpnLock,
+                  body: content,
+                ),
+              ),
+            ),
           ),
-        ),
       ],
     );
   }

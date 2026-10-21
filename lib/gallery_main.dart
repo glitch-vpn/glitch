@@ -12,6 +12,7 @@ import 'core/theme/theme_variant.dart';
 import 'core/ui/connect_button.dart';
 import 'core/ui/connection_info_panel.dart';
 import 'core/ui/glitch_button.dart';
+import 'core/ui/glitch_sheet.dart';
 import 'core/ui/no_servers_card.dart';
 import 'core/ui/provider_card.dart';
 import 'data/sources/parsed_server.dart';
@@ -373,10 +374,10 @@ class _Components extends StatelessWidget {
             label: 'add configuration',
             width: 440,
             height: 700,
-            child: AddConfigSheet(
-              onSubmit: (_) async {},
-              onScanQr: () {},
-              onClose: () {},
+            child: GlitchSheet(
+              title: context.t.addConfig.title,
+              icon: context.tokens.icons.vpnLock,
+              body: AddConfigSheet(onSubmit: (_) async {}, onScanQr: () {}),
             ),
           ),
         ],

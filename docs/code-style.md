@@ -190,7 +190,7 @@ pointer, and its hover moves the ring rather than a fill, so `GlitchField` reads
 `MouseRegion`. An `InkWell` there would be a second tap target over the editor.
 
 `GestureDetector` stays for gestures Material has no opinion about — the toast's horizontal
-swipe (`glitch_toast.dart`), the modal's tap-outside-to-dismiss (`glitch_modal.dart`), the
+swipe (`glitch_toast.dart`), the containers' scrim tap and the sheet's swipe (`glitch_container_route.dart`), the
 menu's barrier (`glitch_options_menu.dart`), and the top bar's window drag.
 
 Where it lives: `glitch_surface.dart` — its `InkWell` reports both for every control on it,
@@ -441,7 +441,7 @@ static const bodyGap = 10.0;
 
 Where it lives: `connection_info_panel.dart` (`headerHeight`, `chevronBox`, `iconSize`,
 `rowHeight`, `rowGap`, `bodyGap`), `glitch_toast.dart` (twelve of them),
-`bottom_bar.dart`, `side_rail.dart`, `connect_button.dart`, `glitch_modal.dart` — the
+`bottom_bar.dart`, `side_rail.dart`, `connect_button.dart`, `glitch_sheet.dart` — the
 named form is the majority in the tree by a wide margin.
 
 ### 2.4 A design number that turns up in a second widget stops being a widget constant
@@ -569,7 +569,7 @@ SizedBox(
 )
 ```
 
-Where it lives: `glitch_top_bar.dart` (`_WindowControl`), `glitch_modal.dart` (`_ModalClose`),
+Where it lives: `glitch_top_bar.dart` (`_WindowControl`),
 `side_rail.dart` (`_CollapseHandle`), `provider_card.dart` (`_Actions`, `_LayoutToggle`),
 `glitch_options_menu.dart` — fifteen controls in this shape.
 
@@ -667,8 +667,7 @@ layers read it is `docs/map/app-ui.md`, *The shells*: a screen or a feature read
 
 ```dart
 // features/ — the shell is a fact, read off the scope
-final desktop = context.shellMode.isDesktop;
-return GlitchModal(notched: desktop, ...);
+return showGlitchPanel(context, mode: context.shellMode, ...);
 ```
 
 A read asserts and then bangs. It does not fall back:
@@ -685,8 +684,8 @@ return scope!.mode;
 
 Where it lives: `ShellModeScope` and `context.shellMode` in `core/layout/shell_mode.dart`,
 mounted in `glitch_app.dart`, `test/support/pump_screen.dart`, `gallery_main.dart` and
-`gallery/fake_screens.dart`; `add_config_sheet.dart` reads it and passes `GlitchModal` its
-`notched:`. A private scope with no extension asserts and bangs the same way:
+`gallery/fake_screens.dart`; `showAddConfig` in `home_screen.dart` reads it and passes `showGlitchPanel` its
+`mode:`. A private scope with no extension asserts and bangs the same way:
 `GlitchSurfaceTarget` reading `_SurfaceScope` in `glitch_surface.dart`.
 
 ### 3.6 A widget takes a platform action as a callback; it does not import a plugin

@@ -63,6 +63,34 @@ components and the containers, and this file does not repeat them.
   features read the scope; a `core/ui` widget never does, and takes the variant it draws as a
   parameter.
 
+### Sheets, drawers and dialogs
+
+- A screen opens a container through `lib/core/ui/glitch_container_route.dart`, never `showDialog`,
+  `showModalBottomSheet` or its own scrim. `showGlitchPanel(context, mode: context.shellMode, builder:)`
+  takes one `GlitchPanelContent` and shows it as the phone's F6 sheet or the desktop's F12 drawer, so a
+  caller never branches on the shell; `showGlitchDialog` is F13, for the destructive alone, and resolves
+  true only when the verb was chosen. The panel widgets (`GlitchSheet`, `GlitchDrawer`, `GlitchDialog`)
+  hold the anatomy; the route holds the scrim, the size limits and F14's motion.
+- Every close gesture — ×, Esc, a tap on the scrim, the swipe, the system back — goes through
+  `Navigator.maybePop`, so a caller that must ask first (unfinished work, the exit dialog) wraps its
+  content in a `PopScope`; a swipe the guard refused springs back. A dialog is answered, not dismissed:
+  its scrim ignores a tap.
+- A drawer and a dialog leave the desktop window's chrome outside their scrim. The shell says how far
+  each region sits inside the window with `ContainerRegionInset` (the top bar's height and the rail's
+  drawn edge, its own numbers rather than measured boxes), and a container lays itself out in what is
+  left with `ContainerRegionFrame`, so a resized window and the container change in one frame. The host
+  is `ContainerRegions`, above `MaterialApp`; without it (the phone, a test with no shell) a container
+  covers the whole window. A bar the shell adds later, such as the bottom status bar, goes into its
+  region's insets. While a dialog is open the top bar holds its actions, because it stays live under
+  the scrim.
+- One sheet or drawer at a time: opening one while another is up asks the first to close through its own
+  guard and goes ahead only when it does. A dialog opens over either. A panel's own work, such as a
+  fetch, can outlast a close, so it closes itself with `closeGlitchPanel`, which leaves a panel that is
+  already leaving alone.
+- Focus starts on the first field of the body, else its first button, then the footer, and the header's
+  buttons last (`GlitchInitialFocus`); a dialog starts on Cancel. Content that asks for focus keeps it.
+- `disableAnimations` turns every shift and scale into a 150 ms fade.
+
 ### Settings in two depths
 
 - One data model under both depths: ordered rule groups and a catch-all. Standard is a projection of
@@ -138,8 +166,8 @@ components and the containers, and this file does not repeat them.
   `onPressed`, while work runs. `forcedState` draws one state regardless of the pointer, for the gallery
   and the goldens; `confirmsCopy` owns the one-second «copied» flash. A widget that draws its own button
   instead is a review failure. The known exceptions, each to be replaced: the window controls and the
-  rail's theme toggle, which are not F1 types and stay private to their bars; `_ModalClose` in
-  `glitch_modal.dart` (B-0107); `_Actions` and `_LayoutToggle` in `provider_card.dart` and
+  rail's theme toggle, which are not F1 types and stay private to their bars; `_Actions` and
+  `_LayoutToggle` in `provider_card.dart` and
   `connect_action_button.dart` (M5's cards).
 - `GlitchSurface` owns hover and press for any control that paints its own fills, and `GlyphSlot`
   places any icon in a flow (`docs/code-style.md` §1.6, §2.1). Writing either by hand is a review
@@ -253,12 +281,13 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/core/ui/` — the kit: `glitch_surface`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18), `glitch_settings_group` (F19),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
-  `glitch_expandable_card`, `glitch_toast`, `connect_button`,
+  `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
+  `glitch_dialog`, `glitch_container_route`), `connect_button`,
   `connection_info_panel`, the badges, the glitch animator (`glitch/`), `app_icons.dart`.
 - `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,
   `glitch_metrics.dart`, `glitch_tokens.dart`, `glitch_theme.dart` (`context.tokens`),
   `theme_variant.dart`, `glitch_icons.g.dart` (generated).
-- `lib/core/layout/`, `lib/core/format/`, `lib/core/utils/{open_url,timestamp_format}.dart`,
+- `lib/core/layout/` (the shell mode and `container_regions.dart`), `lib/core/format/`, `lib/core/utils/{open_url,timestamp_format}.dart`,
   `lib/core/result.dart`.
 - `lib/gallery_main.dart`, `lib/gallery/` — the component gallery, a second entry point.
 - `assets/icons_src/` (the icon vectors), `assets/fonts/`, `assets/images/`.

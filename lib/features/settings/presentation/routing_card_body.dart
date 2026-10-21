@@ -33,7 +33,7 @@ import '../application/app_picker_controller.dart';
 import '../application/routing_notifier.dart';
 import '../application/rule_draft_controller.dart';
 import '../application/rule_view_mode_controller.dart';
-import 'app_picker_sheet.dart';
+import 'app_picker_panel.dart';
 import 'geo_settings_section.dart';
 import 'settings_group.dart';
 
@@ -1313,7 +1313,7 @@ class _RuleEntitySeam extends ConsumerWidget {
     return GlitchSurface(
       calm: colors.bg,
       onTap:
-          () => showAppPickerSheet(
+          () => showAppPickerBody(
             context,
             kind: kind,
             onSelected:

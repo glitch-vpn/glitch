@@ -212,6 +212,41 @@ void main() {
     expect(find.byType(GlitchToast), findsNothing);
   });
 
+  testWidgets(
+    'a panel closed while its add is running leaves the home screen',
+    (tester) async {
+      final store = _liveStore();
+      await _pumpLiveHome(
+        tester,
+        db: store.db,
+        active: store.active,
+        provider: manualProvider,
+        servers: [],
+      );
+      await tester.tap(find.byType(ConnectButton));
+      await pumpFrames(tester);
+
+      await tester.enterText(
+        find.byType(TextField),
+        'vless://uuid@a.example.com:443#A',
+      );
+      await tester.pump();
+      await tester.tap(find.text(_labels.addConfig.submit));
+      await tester.binding.handlePopRoute();
+      // The add finishes in real time, somewhere in the panel's exit.
+      for (var frame = 0; frame < 10; frame++) {
+        await tester.pump(const Duration(milliseconds: 25));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+      }
+      await pumpFrames(tester);
+
+      expect(find.byType(AddConfigSheet), findsNothing);
+      expect(find.byType(ConnectButton), findsOneWidget);
+    },
+  );
+
   testWidgets('deleting the connected server is refused and the row stays', (
     tester,
   ) async {

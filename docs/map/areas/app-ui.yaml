@@ -78,7 +78,7 @@ areas:
       - lib/features/settings/application/rule_*
       - lib/features/settings/application/app_picker_controller*
       - lib/features/settings/presentation/routing_*
-      - lib/features/settings/presentation/app_picker_sheet.dart
+      - lib/features/settings/presentation/app_picker_panel.dart
       - test/features/settings/rule_draft_controller_test.dart
       - test/features/settings/application/app_picker_controller_test.dart
       - test/golden/routing_golden_test.dart

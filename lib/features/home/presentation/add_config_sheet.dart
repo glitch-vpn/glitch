@@ -7,30 +7,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_field.dart';
-import '../../../core/ui/glitch_modal.dart';
-import '../../../core/ui/glyph_slot.dart';
 import '../../../i18n/translations.g.dart';
 
 class AddConfigSheet extends StatefulWidget {
-  const AddConfigSheet({
-    required this.onSubmit,
-    required this.onClose,
-    this.onScanQr,
-    super.key,
-  });
+  const AddConfigSheet({required this.onSubmit, this.onScanQr, super.key});
 
-  static const cardWidth = 361.0;
-  static const wideCardWidth = 552.0;
-  static const cardHeight = 600.0;
-  static const headerIconSize = 24.0;
+  /// The sheet's body scrolls, so the editor needs a height of its own.
+  /// Fitted, not measured: room for a subscription link and a few config lines.
+  static const editorHeight = 160.0;
   static const docsUrl = 'https://glitch-vpn.github.io/docs';
 
   final Future<void> Function(String blob) onSubmit;
-  final VoidCallback onClose;
   final VoidCallback? onScanQr;
 
   @override
@@ -74,88 +64,49 @@ class _AddConfigSheetState extends State<AddConfigSheet> {
     final colors = tokens.colors;
     final hasText = _controller.text.trim().isNotEmpty;
 
-    final desktop = context.shellMode.isDesktop;
-
-    return GlitchModal(
-      onDismiss: widget.onClose,
-      notched: desktop,
-      maxWidth:
-          desktop ? AddConfigSheet.wideCardWidth : AddConfigSheet.cardWidth,
-      maxHeight: AddConfigSheet.cardHeight,
-      child: Padding(
-        padding: EdgeInsets.all(tokens.metrics.spacingMd),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          context.t.addConfig.subtitle,
+          style: tokens.typography.title.copyWith(color: colors.fg),
+        ),
+        SizedBox(height: tokens.metrics.spacingSm),
+        const _DocsHint(),
+        SizedBox(height: tokens.metrics.spacingMd),
+        Row(
           children: [
-            const _Header(),
-            SizedBox(height: tokens.metrics.spacingLg),
-            Text(
-              context.t.addConfig.subtitle,
-              style: tokens.typography.title.copyWith(color: colors.fg),
+            GlitchButton.secondaryIcon(
+              icon: tokens.icons.paste,
+              onPressed: _paste,
             ),
-            SizedBox(height: tokens.metrics.spacingSm),
-            const _DocsHint(),
-            SizedBox(height: tokens.metrics.spacingMd),
-            Row(
-              children: [
-                GlitchButton.secondaryIcon(
-                  icon: tokens.icons.paste,
-                  onPressed: _paste,
-                ),
-                if (widget.onScanQr != null) ...[
-                  SizedBox(width: tokens.metrics.spacingSm),
-                  GlitchButton.secondaryIcon(
-                    icon: tokens.icons.scanQr,
-                    onPressed: widget.onScanQr,
-                  ),
-                ],
-                const Spacer(),
-                GlitchButton.icon(
-                  icon: tokens.icons.close,
-                  onPressed: hasText ? _controller.clear : null,
-                ),
-              ],
-            ),
-            SizedBox(height: tokens.metrics.spacingMd),
-            Flexible(child: _Editor(controller: _controller)),
-            SizedBox(height: tokens.metrics.spacingSm),
-            GlitchButton.secondary(
-              label: context.t.addConfig.submit,
-              icon: tokens.icons.add,
-              block: true,
-              loading: _submitting,
-              onPressed: hasText ? _submit : null,
+            if (widget.onScanQr != null) ...[
+              SizedBox(width: tokens.metrics.spacingSm),
+              GlitchButton.secondaryIcon(
+                icon: tokens.icons.scanQr,
+                onPressed: widget.onScanQr,
+              ),
+            ],
+            const Spacer(),
+            GlitchButton.icon(
+              icon: tokens.icons.close,
+              onPressed: hasText ? _controller.clear : null,
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GlyphSlot(
-          icon: tokens.icons.vpnLock,
-          size: AddConfigSheet.headerIconSize,
-          color: tokens.colors.fg,
+        SizedBox(height: tokens.metrics.spacingMd),
+        SizedBox(
+          height: AddConfigSheet.editorHeight * tokens.metrics.scale,
+          child: _Editor(controller: _controller),
         ),
-        SizedBox(width: tokens.metrics.spacingSm),
-        Flexible(
-          child: Text(
-            context.t.addConfig.title,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.title.copyWith(color: tokens.colors.fg),
-          ),
+        SizedBox(height: tokens.metrics.spacingSm),
+        GlitchButton.secondary(
+          label: context.t.addConfig.submit,
+          icon: tokens.icons.add,
+          block: true,
+          loading: _submitting,
+          onPressed: hasText ? _submit : null,
         ),
       ],
     );
