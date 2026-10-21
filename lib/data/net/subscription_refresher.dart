@@ -387,7 +387,10 @@ class SubscriptionRefresher {
 
     final kept = [
       for (final entry in decoded)
-        if (entry is! String || localResolverAllowed(origin, entry)) entry,
+        if (entry is! String ||
+            (localResolverAllowed(origin, entry) &&
+                resolverTransportAllowed(origin, entry)))
+          entry,
     ];
     if (kept.length == decoded.length) return encoded;
     return kept.isEmpty ? null : jsonEncode(kept);

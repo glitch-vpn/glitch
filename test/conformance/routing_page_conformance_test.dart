@@ -1148,25 +1148,19 @@ void main() {
       },
     );
 
-    test(
-      'an https subscription naming an http resolver has that entry '
-      'dropped and the rest of the list applies',
-      () async {
-        final (id, _) = await deliverPublic(
-          _profile(
-            servers: ['https://1.1.1.1/dns-query', 'http://dns.example.com/q'],
-            directServers: ['77.88.8.8', 'http://dns.example.com/q'],
-          ),
-        );
+    test('an https subscription naming an http resolver has that entry '
+        'dropped and the rest of the list applies', () async {
+      final (id, _) = await deliverPublic(
+        _profile(
+          servers: ['https://1.1.1.1/dns-query', 'http://dns.example.com/q'],
+          directServers: ['77.88.8.8', 'http://dns.example.com/q'],
+        ),
+      );
 
-        final group = (await groupOf(id))!.group;
-        expect(_decoded(group.dnsServers), ['https://1.1.1.1/dns-query']);
-        expect(_decoded(group.dnsDirectServers), ['77.88.8.8']);
-      },
-      skip:
-          'B-0230: only a local resolver is dropped; the transport rule is '
-          'not applied to resolvers',
-    );
+      final group = (await groupOf(id))!.group;
+      expect(_decoded(group.dnsServers), ['https://1.1.1.1/dns-query']);
+      expect(_decoded(group.dnsDirectServers), ['77.88.8.8']);
+    });
 
     test('a resolver on the user\'s network is dropped, whatever its '
         'spelling, and the rest of the list applies', () async {

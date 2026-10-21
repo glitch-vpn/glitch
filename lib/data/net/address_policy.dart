@@ -28,6 +28,13 @@ bool localTargetAllowed(Uri origin, Uri to) =>
 bool localResolverAllowed(Uri origin, String entry) =>
     isLocalHost(origin.host) || resolverIsLocal(entry) == false;
 
+/// A resolver is held to the subscription's transport as its other addresses
+/// are: an `http` resolver named by an `https` subscription lowers the
+/// security the user chose, so it is refused.
+bool resolverTransportAllowed(Uri origin, String entry) =>
+    origin.scheme != 'https' ||
+    !entry.trimLeft().toLowerCase().startsWith('http://');
+
 /// The address a redirect points at, or null when it must not be followed:
 /// there is no `Location`, or one of the two policies refused it.
 ///
