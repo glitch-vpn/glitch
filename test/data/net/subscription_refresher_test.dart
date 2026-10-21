@@ -573,6 +573,38 @@ void main() {
       'routing': 'incy://autorouting/add/https://p.example/r',
     };
 
+    test(
+      'keeps no validators from a response whose rules it skipped',
+      () async {
+        final id = await subscriptionWithGroupSwitchedOff();
+        final refresher = refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            etag: '"v2"',
+            headers: {'routing': nativeRoutingBase64},
+          ),
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            etag: '"v2"',
+            headers: {'routing': nativeRoutingBase64},
+          ),
+        ]);
+
+        await refresher.refresh(id);
+        await switchGroup(id, on: true);
+        await refresher.refresh(id);
+
+        expect(
+          transport.calls[1].etag,
+          isNull,
+          reason: 'a 304 to it would hide the rules the user switched back on',
+        );
+        expect((await groupOf(id))!.name, 'example-rules');
+      },
+    );
+
     test('writes nothing when switched off during the profile fetch', () async {
       final id = await create();
       await seed(id);

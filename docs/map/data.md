@@ -31,8 +31,10 @@ and the user picks per row, because a link bound to a subscription could pass an
 the provider's. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the
 precedence setting and switching the group off by hand. A group switched off dials nothing at its
-`autorouting` address and takes no profile until it is switched back on, when the next refresh reads
-the carrier again; a withdrawal still empties it.
+`autorouting` address and takes no profile, one switched off mid-fetch included; a withdrawal still
+empties it. The response whose profile it set aside leaves the stored `ETag` and `Last-Modified` as
+they were, so the first refresh after the user switches it back on reads the carrier in full rather
+than taking a `304`.
 
 No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji
 in a server name but takes them literally in a subscription header: read both. A flag emoji in a

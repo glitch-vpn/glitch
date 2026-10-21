@@ -147,11 +147,11 @@ class SubscriptionRefresher {
           );
           if (written case Err(:final failure)) return Err(failure);
         }
-        await _applyRoutingCarrier(providerId, metadata, origin);
         return _then(
           await _applySuccess(
             providerId,
             now,
+            row,
             response,
             metadata,
             origin,
@@ -170,11 +170,11 @@ class SubscriptionRefresher {
         );
         if (cleared case Err(:final failure)) return Err(failure);
 
-        await _applyRoutingCarrier(providerId, metadata, origin);
         return _then(
           await _applySuccess(
             providerId,
             now,
+            row,
             response,
             metadata,
             origin,
@@ -221,19 +221,22 @@ class SubscriptionRefresher {
   Future<Result<void, RepositoryFailure>> _applySuccess(
     int providerId,
     DateTime now,
+    Subscription row,
     FetchResponse response,
     SubscriptionMetadata metadata,
     Uri origin, {
     required bool paymentRequired,
-  }) {
+  }) async {
+    final carrier = await _applyRoutingCarrier(providerId, metadata, origin);
+    final setAside = carrier == _Carrier.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
 
     return _subscriptions.applySuccess(
       providerId,
       at: now,
-      etag: response.etag,
-      lastModified: response.lastModified,
+      etag: setAside ? row.etag : response.etag,
+      lastModified: setAside ? row.lastModified : response.lastModified,
       title: metadata.title,
       supportUrl: metadata.supportUrl,
       webPageUrl: metadata.webPageUrl,
@@ -264,32 +267,34 @@ class SubscriptionRefresher {
   /// withdraws rather than attaches.
   ///
   /// A group the user switched off still takes a withdrawal, and nothing else.
-  Future<void> _applyRoutingCarrier(
+  Future<_Carrier> _applyRoutingCarrier(
     int providerId,
     SubscriptionMetadata metadata,
     Uri origin,
   ) async {
     if (metadata.routingEnabled == false) {
       await _rules.clearProviderGroup(providerId);
-      return;
+      return _Carrier.read;
     }
 
     final carrier = metadata.routing;
-    if (carrier == null) return;
+    if (carrier == null) return _Carrier.read;
 
     final delivery = routingDeliveryFrom(carrier);
-    if (delivery == null) return;
+    if (delivery == null) return _Carrier.read;
 
     switch (delivery) {
       case RoutingWithdrawn():
         await _rules.clearProviderGroup(providerId);
+        return _Carrier.read;
       case RoutingProfileDelivered(:final json):
-        if (await _switchedOff(providerId)) return;
-        await _attachProfile(providerId, json, origin);
+        if (await _switchedOff(providerId)) return _Carrier.setAside;
+        return _attachProfile(providerId, json, origin);
       case RoutingProfileAt(:final url):
-        if (await _switchedOff(providerId)) return;
+        if (await _switchedOff(providerId)) return _Carrier.setAside;
         final json = await _profileAt(url, origin);
-        if (json != null) await _attachProfile(providerId, json, origin);
+        if (json == null) return _Carrier.read;
+        return _attachProfile(providerId, json, origin);
     }
   }
 
@@ -303,13 +308,23 @@ class SubscriptionRefresher {
     }
   }
 
-  Future<void> _attachProfile(int providerId, String json, Uri origin) async {
+  Future<_Carrier> _attachProfile(
+    int providerId,
+    String json,
+    Uri origin,
+  ) async {
     if (parseRoutingProfile(json) case Ok(:final value)) {
       final content = _dialableContent(value, origin);
       if (content != null) {
-        await _rules.replaceProviderGroup(providerId, content);
+        final replaced = await _rules.replaceProviderGroup(providerId, content);
+        if (replaced case Ok(
+          value: ProviderGroupReplacement.refusedSwitchedOff,
+        )) {
+          return _Carrier.setAside;
+        }
       }
     }
+    return _Carrier.read;
   }
 
   /// The profile with the resolvers it may not name removed, or null when it
@@ -485,3 +500,8 @@ typedef _Read =
       SubscriptionBody? parsed,
       SubscriptionMetadata metadata,
     });
+
+/// A carrier set aside for the user's switch keeps the response's validators
+/// out of the store: once the group is back on, a `304` to them would answer for
+/// a carrier this refresh never applied.
+enum _Carrier { read, setAside }
