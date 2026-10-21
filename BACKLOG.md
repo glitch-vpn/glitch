@@ -36,9 +36,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0065 private
   - B-0066 private
 - B-0197 private
-  - [B-0101](backlog/B-0101-ipv6-travels-through-android-tunnel.md) `vpn` `platform` IPv6 travels through the Android tunnel
-  - [B-0102](backlog/B-0102-system-start-or-always-never-leaves.md) `vpn` `platform` A system start or always-on never leaves a tunnel with no engine
-  - [B-0103](backlog/B-0103-notifications-words-come-from-app.md) `vpn` `platform` The notification's words come from the app
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0215 private
@@ -52,6 +49,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0224](backlog/B-0224-xray-unknown-transport-as-tcp.md) `vpn` A VLESS or Trojan link with kcp, h2 or quic connects as plain TCP on xray
   - [B-0225](backlog/B-0225-pinger-engine-by-scheme.md) `vpn` The pinger picks the engine by scheme alone
   - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
+  - [B-0227](backlog/B-0227-mihomo-android-temp-home.md) `vpn` mihomo on Android fails to start without a geo assets directory
+  - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
+  - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
@@ -181,6 +181,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0102](backlog/B-0102-system-start-or-always-never-leaves.md) `vpn` `platform` A system start or always-on never leaves a tunnel with no engine — plugin 1c6f2d4
+- [B-0101](backlog/B-0101-ipv6-travels-through-android-tunnel.md) `vpn` `platform` IPv6 travels through the Android tunnel — plugin e77b6fb
+- [B-0103](backlog/B-0103-notifications-words-come-from-app.md) `vpn` `platform` The notification's words come from the app — plugin b4c2155
 - [B-0176](backlog/B-0176-amneziawg-3-x-configs-connect.md) `vpn` `data` AmneziaWG 3.x configs connect — core 97a2a2a
 - [B-0211](backlog/B-0211-raw-wireguard-config-in-a-balancer.md) `vpn` A raw WireGuard config in a balanced group makes the whole pool one link to the core — core 9653181
 - [B-0100](backlog/B-0100-amneziawg-refuses-proxy-mode-core.md) `vpn` AmneziaWG refuses proxy mode in the core — core c6fcdf8

@@ -18,3 +18,7 @@ rule.
 ## What should happen
 
 The title and texts arrive from the app on `connect()` and `updateNotification()`.
+
+## Done
+
+plugin main b4c2155: The notification's title, texts, action, channel and VPN session name come from the app. Reviewed per commit with the plugin's own style and contract reviewers. The app follows on the pin (B-0087).

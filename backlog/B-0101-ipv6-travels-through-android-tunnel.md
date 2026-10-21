@@ -22,3 +22,7 @@ A v6 address and `::/0` when the engine has one and `disableIPv6` is off.
 ## Notes
 
 Walk it on the phone before building.
+
+## Done
+
+plugin main e77b6fb: IPv6 travels through the Android tunnel on xray, mihomo and awg unless disabled; measured `curl -6` 204 on the phone. Reviewed per commit with the plugin's own style and contract reviewers. The app follows on the pin (B-0087).

@@ -61,6 +61,9 @@ names its repository; a change comes back here as a new ref.
 - B-0224 A link with kcp, h2 or quic connects as plain TCP on xray
 - B-0225 The pinger picks the engine by scheme alone
 - B-0226 The core's log pipeline has a few edges left after its rework
+- B-0227 mihomo on Android fails to start without a geo assets directory
+- B-0228 mihomo's TUN never answers AAAA
+- B-0229 The plugin's Android service has small edges
 - B-0104 Release core v0.2.0 and a tagged plugin
 
 ## Notes

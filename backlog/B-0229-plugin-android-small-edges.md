@@ -1,0 +1,27 @@
+# B-0229: The plugin's Android service has small edges after the tunnel work
+
+Domain: vpn, platform
+Kind: defect
+Weight: cosmetic
+Found: 2026-10-21, plugin lane P2 on the phone
+Related: B-0101, B-0102, B-0103
+Milestone: B-0068 (M2)
+Size: S
+Lands in: glitch_vpn_core_plugin
+
+## What happens
+
+- A pool of several `awg://` links gets 10.0.0.2/32 on the TUN: the core picks the link after the TUN
+  exists (`lib/glitch_vpn_core.dart` `debugWgInterface` ~:786); needs the core to report the chosen
+  link's addresses first, or to pick first.
+- The notification's traffic reads ↓0 ↑0 under direct-all (`GlitchVpnService.kt` `refreshNativeStats`
+  ~:313); byte units are fixed English (`humanBytes`).
+- `_runSystemStart` has no unit test (`lib/glitch_vpn_core.dart` ~:580).
+- `stopTunnel` has no live-tunnel guard and can start the service only to finalise it.
+- The example's engine row overflows by 16 px on the phone.
+- Not walked: IPv6 through a server with no IPv6 egress under normal DNS; the sticky-restart path (MIUI
+  never restarted the service).
+
+## What should happen
+
+Each fixed or written down, as small changes.
