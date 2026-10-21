@@ -132,10 +132,11 @@ areas:
     checklists: [UC-01, UC-02]
 
   - id: app-ui/kit
-    what: The shared kit — surface, glyph slot, buttons, toggles, selects, cards, toasts, badges — shared ground
+    what: The shared kit — surface, glyph slot, buttons, toggles, selects, menus, settings groups, segmented controls, cards, toasts, badges — shared ground
     paths:
       - lib/core/ui/glitch_*.dart
       - lib/core/ui/glyph_slot.dart
+      - lib/core/ui/keyboard_focus.dart
       - lib/core/ui/surface_stroke.dart
       - lib/core/ui/inline_name_field.dart
       - lib/core/ui/retry_card.dart
@@ -144,9 +145,18 @@ areas:
       - lib/core/ui/badges/**
       - test/core/ui/glitch_*_test.dart
       - test/golden/glitch_button_golden_test.dart
+      - test/golden/glitch_menu_golden_test.dart
+      - test/golden/glitch_segmented_golden_test.dart
+      - test/golden/glitch_settings_group_golden_test.dart
+      - test/golden/glitch_step_bars_golden_test.dart
       - test/golden/goldens/glitch_button_*
       - test/golden/glitch_field_golden_test.dart
       - test/golden/goldens/glitch_field_*
+      - test/golden/goldens/glitch_menu_*
+      - test/golden/goldens/glitch_outbound_segmented_*
+      - test/golden/goldens/glitch_segmented_*
+      - test/golden/goldens/glitch_settings_group_*
+      - test/golden/goldens/glitch_step_bars_*
       - test/golden/goldens/toast_*
     tests:
       - flutter test test/core/ui
