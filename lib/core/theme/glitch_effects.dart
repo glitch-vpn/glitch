@@ -36,6 +36,14 @@ class GlitchEffects {
     green: const Offset(1, 1),
   );
 
+  /// Drawn instead of the secondary button's ring.
+  List<BoxShadow> get buttonSecondaryHovered => [
+    BoxShadow(color: colors.accentYellow, offset: Offset(0, -scale)),
+    BoxShadow(color: colors.accentBlue, offset: Offset(0, scale)),
+    BoxShadow(color: colors.accentGreen, offset: Offset(-scale, 0)),
+    BoxShadow(color: colors.accentPink, offset: Offset(scale, 0)),
+  ];
+
   List<BoxShadow> get thin => _brandAberration(
     pink: const Offset(-1, 0),
     blue: const Offset(0, -1),

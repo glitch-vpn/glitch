@@ -42,6 +42,9 @@ class AppIcons {
   IconData get more => GlitchIcons.moreVert;
   IconData get refresh => GlitchIcons.reset;
   IconData get paste => GlitchIcons.contentPaste;
+  IconData get copy => GlitchIcons.copy;
+
+  IconData get externalLink => GlitchIcons.arrowOutward;
   IconData get search => GlitchIcons.search;
 
   IconData get scanQr => GlitchIcons.qrScan;
@@ -92,6 +95,8 @@ class AppIcons {
     more,
     refresh,
     paste,
+    copy,
+    externalLink,
     search,
     scanQr,
     notifications,
