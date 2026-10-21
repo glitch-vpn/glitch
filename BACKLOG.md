@@ -6,6 +6,13 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0018](backlog/B-0018-first-token-sync-from-pages.md) `app-ui` The theme still carries Figma's light overlay, its container shadows and the yellow selection
+- [B-0019](backlog/B-0019-type-role-scale.md) `app-ui` The app's type is the old header ramp, where the pages have one role scale
+- [B-0080](backlog/B-0080-every-claim-subscription-md-has-conformance.md) `data` Every claim on `subscription.md` has a conformance test
+- [B-0079](backlog/B-0079-live-server-named-cores-pool-index.md) `vpn` `data` The live server is named by the core's pool index, not its endpoint
+- [B-0028](backlog/B-0028-nested-yaml.md) `data` Deliberately nested YAML parses superlinearly
+- B-0044 private
+
 ## Next
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
@@ -14,16 +21,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing
   - [B-0022](backlog/B-0022-deep-link-listener.md) `data` `platform` `app-ui` A link opened from outside the app imports nothing
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
-  - [B-0028](backlog/B-0028-nested-yaml.md) `data` Deliberately nested YAML parses superlinearly
-  - [B-0029](backlog/B-0029-autorouting-withdrawal.md) `data` A withdrawal published at an autorouting address does nothing
-  - [B-0079](backlog/B-0079-live-server-named-cores-pool-index.md) `vpn` `data` The live server is named by the core's pool index, not its endpoint
-  - [B-0080](backlog/B-0080-every-claim-subscription-md-has-conformance.md) `data` Every claim on `subscription.md` has a conformance test
   - [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test
   - [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test
   - [B-0083](backlog/B-0083-every-claim-deep-links-md-devices.md) `data` Every claim on `deep-links.md` and `devices.md` has a conformance test
   - B-0001 private
   - B-0043 private
-  - B-0044 private
   - B-0045 private
   - B-0046 private
   - [B-0053](backlog/B-0053-geo-file-precedence-providers-first.md) `vpn` `data` The geo files of both rule sets are merged into one per half
@@ -68,8 +70,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0196](backlog/B-0196-bump-mihomo.md) `vpn` The core's mihomo is five releases behind
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
-  - [B-0018](backlog/B-0018-first-token-sync-from-pages.md) `app-ui` The theme still carries Figma's light overlay, its container shadows and the yellow selection
-  - [B-0019](backlog/B-0019-type-role-scale.md) `app-ui` The app's type is the old header ramp, where the pages have one role scale
   - [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger
   - [B-0060](backlog/B-0060-rail-expands-with-labels.md) `app-ui` The rail still expands to 140 with labels, where the design's rail is 76 icons with tooltips
   - [B-0105](backlog/B-0105-buttons-six-types-six-states-compact.md) `app-ui` Buttons in six types and six states, compact, and «copied»
@@ -200,6 +200,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0029](backlog/B-0029-autorouting-withdrawal.md) `data` A withdrawal published at an autorouting address does nothing — closed against the page, no code
 - [B-0131](backlog/B-0131-providers-group-shows-which-geo-file.md) `app-ui` The provider's group shows which geo file wins — withdrawn by B-0053's answer
 - [B-0040](backlog/B-0040-connection-info-design.md) `design` `app-ui` Connection info has no frames on the pages yet — flow I on the pages
 - [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave — 001f838

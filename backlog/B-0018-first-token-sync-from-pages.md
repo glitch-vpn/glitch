@@ -39,3 +39,20 @@ The first `tokens-sync` from the pages carries the overlay and the effects; the 
 the widgets that draw one. Goldens move in all three; look at each in a light theme.
 
 The four theme swatches landed with B-0010 (B-0047).
+
+## Card
+Goal: The theme carries the pages' overlay, effects, selection colour and geometry scale, taken by the
+first `tokens-sync` from the pages.
+Out of scope: The type scale (B-0019, next on the same branch). New components (B-0105 to B-0108). The
+four unread button effects are deleted, not redefined: F1 defines them when a button draws one.
+Domains: app-ui (`lib/core/theme/`, `server_row.dart` for the selection, the theme controls and the
+rail's toggle in `side_rail.dart`).
+Contract: none.
+Design: the token block of the pages in `design/`, read by `tokens-sync`; F1 rings inset
+(`design/cross-platform/system.jsx:5`); K14 swatches (`kit-settings.jsx:456, :474`) and the quick
+toggler (`kit-shell.jsx:764, :771`); UI-kit S2 geometry. The pages win where this card disagrees.
+Copy: none.
+Flows: UC-01, UC-02.
+Done when: `flutter analyze` clean; `flutter test test/core/theme` green; `flutter test test/golden`
+run and its failures listed by file, not redrawn (the coordinator redraws once after the merge).
+Base: oss at the commit that added this section.

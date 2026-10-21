@@ -18,3 +18,17 @@ isolate per provider already contain it.
 ## What should happen
 
 A shape guard before `loadYaml` refuses a document nested past what any real subscription holds.
+
+## Card
+Goal: A YAML document nested past what any real subscription holds is refused before `loadYaml`, with
+the same failure a malformed document gets.
+Out of scope: The worker isolate and its boundary, which already contain it.
+Domains: data (`lib/data/sources/clash_document.dart`).
+Contract: none.
+Design: none.
+Copy: none.
+Flows: UC-06.
+Done when: a test feeds a document nested past the limit and gets the refusal in bounded time; a
+real-shaped large document still parses; `flutter test test/data/sources` green; `flutter analyze`
+clean.
+Base: oss at the commit that added this section.

@@ -26,3 +26,17 @@ role's mapping from the old styles is in the `glitch-design-system` skill, *Typo
 ## Notes
 
 `test/core/theme/tokens_test.dart` holds the ramp; it changes with the scale.
+
+## Card
+Goal: `glitch_typography.dart` holds the pages' role scale and every caller names a role.
+Out of scope: Any change of colour or geometry (B-0018). New components.
+Domains: app-ui (`lib/core/theme/glitch_typography.dart` and every widget that names an old style).
+Contract: none.
+Design: the role scale on this card; each old style's role in the `glitch-design-system` skill,
+*Typography*. The pages win.
+Copy: none.
+Flows: UC-01, UC-02.
+Done when: no `header1`..`header6`, `plain-*`, `code-*` or `link-*` style is named in `lib/`;
+`flutter analyze` clean; `flutter test test/core/theme` green, `tokens_test.dart` holding the role
+scale; `flutter test test/golden` run and its failures listed, not redrawn.
+Base: the B-0018 branch, on the same worktree after it.

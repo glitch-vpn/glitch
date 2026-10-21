@@ -23,3 +23,8 @@ the address cannot withdraw. Read the pages first.
 
 It closes against the page with no code: `routing.md` says «`off` served at an `autorouting` address
 leaves the delivered group standing», which is what the app does.
+
+## Done
+
+Closed on 2026-10-21 with no code: `routing.md` in `glitch-vpn/docs` says «`off` served at an
+`autorouting` address leaves the delivered group standing», which is what the app does.
