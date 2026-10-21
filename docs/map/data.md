@@ -57,7 +57,7 @@ yet. Where the code and a page disagree, the page is right by default and the di
 work: raise it, file it, and leave the page alone. Rewriting a page to match the code destroys the
 only record of what was decided, and no test can catch it. Several fixtures quote those pages by
 path and two claim to be verbatim; `test/conformance/` was written line by line against
-`responses.md`.
+`responses.md` and `subscription.md`.
 
 Three edits to a page are legitimate, and no others: the page is stale against a decision settled
 later (find the decision first — "why is this ignored?" is usually "it is scheduled"); a parameter or
@@ -207,7 +207,9 @@ written with.
 New logic here ships with tests: link and subscription parsers, the transport and its address rule,
 and every migration, with `migrateAndValidate` over each version to the latest.
 `test/conformance/subscription_conformance_test.dart` drives the real transport against a scripted
-loopback server, one test per row of `responses.md`.
+loopback server, one test per row of `responses.md`;
+`test/conformance/subscription_page_conformance_test.dart` does the same for each claim of
+`subscription.md`. A claim the app does not meet keeps its test, skipped with the card that tracks it.
 
 ```sh
 flutter test test/data/sources
