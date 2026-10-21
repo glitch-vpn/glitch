@@ -19,3 +19,7 @@ The rail is 76 wide, icons only, with a tooltip on each (`docs/map/app-ui.md`, *
 ## Scope, 2026-10-20
 
 The simple shell's rail has two items: it has no Info destination.
+
+## Evidence
+
+2026-10-21, B-0018: the rail's item is 66 high with an 18 icon, where the page draws 56 and 24.

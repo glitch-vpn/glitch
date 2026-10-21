@@ -33,5 +33,6 @@ Nothing; `tokens-sync` and `icons-sync` run first.
 - B-0056 Some icon vectors fill by the even-odd rule
 - B-0061 Home screen tests build the database class more than once
 - B-0051 The app's strings say what the pages said before their copy rounds
+- B-0205 A selected row's hover and pressed do not follow PICKED, and it has no check
 - B-0109 The pages draw a provider's announcement in the app's inbox, and its switch in Settings
 - B-0195 Protocols are told apart without a colour each

@@ -37,3 +37,7 @@ to a test or a fix.
 Each line is fixed with its test inside B-0067: 38g with B-0026, where the page is corrected (B-0199)
 and `name` is shown; 38h after 38g; 38l in a v10 of its own; 38k names every refused entry on a status line; 38j checks a geo tag when the
 profile arrives. The audit of every claim is B-0080, B-0081, B-0082 and B-0083.
+
+## Evidence
+
+2026-10-21, B-0080, for 38k: the refresher hands on only a count (`RefreshOutcome.skipped`), passed on at `home_notifier.dart:393`; each entry's reason exists in `parseSubscriptionBody(...).failures` and never reaches the user. `subscription.md` does not say what range `profile-update-interval` has: the app takes any positive whole number.

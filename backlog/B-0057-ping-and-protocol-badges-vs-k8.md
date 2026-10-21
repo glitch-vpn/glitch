@@ -28,3 +28,7 @@ The widgets draw from those, and the copy each widget keeps today goes.
 ## Notes
 
 The ping and server-row goldens move. Look at each in a light theme.
+
+## Evidence
+
+2026-10-21, B-0018: `ProtocolBadge` still separates with «•», which the pages ban, and fills a chip where K8 draws plain `code-s`.

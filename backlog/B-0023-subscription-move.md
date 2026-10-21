@@ -25,3 +25,7 @@ address, so a move to a local address would permanently unlock local `autoroutin
 
 The confirmation is not drawn on the pages yet: it goes to the design through the coordinator before it
 is built.
+
+## Evidence
+
+2026-10-21, B-0080: nothing reads `PendingMove` from `SubscriptionRefresher.refresh` (no caller reads `.move`), so a `new-url` or `new-domain` is never offered; the stored URL does stay unchanged, which the conformance suite holds.
