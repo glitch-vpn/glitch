@@ -37,3 +37,7 @@ Done when: component goldens of every type × state, the compact search and a on
 analyze` clean; `flutter test test/core test/app test/features` green; screen goldens run and listed,
 not redrawn.
 Base: oss at the commit that added this section.
+
+## Done
+
+9f5f5fd to c5d66fc, integrated with B-0060 (eb6c6f8 to b932f9f), goldens f570354's successor. Reviewed by a domain reviewer each, findings fixed before the merge; the goldens of every screen they moved were read before commit.

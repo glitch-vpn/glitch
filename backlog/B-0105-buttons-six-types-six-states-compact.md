@@ -32,3 +32,7 @@ Done when: a component golden of every type × state × size in four themes' two
 `flutter analyze` clean; `flutter test test/core test/app test/features` green; screen goldens run and
 their failures listed, not redrawn.
 Base: oss at the commit that added this section.
+
+## Done
+
+ffa913c to 51cbc2b, integrated with B-0060 (eb6c6f8 to b932f9f), goldens f570354's successor. Reviewed by a domain reviewer each, findings fixed before the merge; the goldens of every screen they moved were read before commit.

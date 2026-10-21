@@ -6,10 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0105](backlog/B-0105-buttons-six-types-six-states-compact.md) `app-ui` Buttons in six types and six states, compact, and «copied»
-- [B-0106](backlog/B-0106-fields-five-types-seven-states-compact.md) `app-ui` Fields in five types and seven states, with a compact search
-- [B-0107](backlog/B-0107-sheet-drawer-dialog-their-motion.md) `app-ui` The sheet, the drawer and the dialog, with their motion
-- [B-0108](backlog/B-0108-menu-settings-group-segmented-control-step.md) `app-ui` The menu, the settings group, the segmented control and the step indicator
 
 ## Next
 
@@ -203,6 +199,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0108](backlog/B-0108-menu-settings-group-segmented-control-step.md) `app-ui` The menu, the settings group, the segmented control and the step indicator — 5543aa1 to 9841208
+- [B-0107](backlog/B-0107-sheet-drawer-dialog-their-motion.md) `app-ui` The sheet, the drawer and the dialog, with their motion — 4c30903, 1b554e6
+- [B-0106](backlog/B-0106-fields-five-types-seven-states-compact.md) `app-ui` Fields in five types and seven states, with a compact search — 9f5f5fd to c5d66fc
+- [B-0105](backlog/B-0105-buttons-six-types-six-states-compact.md) `app-ui` Buttons in six types and six states, compact, and «copied» — ffa913c to 51cbc2b
 - [B-0060](backlog/B-0060-rail-expands-with-labels.md) `app-ui` The rail still expands to 140 with labels, where the design's rail is 76 icons with tooltips — eb6c6f8
 - [B-0196](backlog/B-0196-bump-mihomo.md) `vpn` The core's mihomo is five releases behind — core a601712
 - [B-0088](backlog/B-0088-core-drops-legacy-rule-keys-comma.md) `vpn` The core drops its legacy rule keys, and a comma cannot break a mihomo rule line — core e05f76e

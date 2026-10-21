@@ -23,3 +23,5 @@ one fact K10 picks (B-0007) (SS3, SM3).
 2026-10-21, the review of B-0105: `provider_card.dart:396` `_Actions` and `:526` `_LayoutToggle` still draw their own buttons, not F1.
 
 2026-10-21, the review of B-0108: `home_screen.dart` `_serverMenu` and `_groupMenu` delete straight from the menu; F18 says a danger item opens an F13 dialog and nothing is deleted from the menu itself.
+
+2026-10-21: `provider_card_renaming.png` draws the rename field unfocused (strong-muted ring, no caret) where K10/K11 `RowRename` draws it focused and `InlineNameField` asks for autofocus; check live whether the focus lands.
