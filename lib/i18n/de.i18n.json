@@ -316,6 +316,13 @@
     "connecting": "Verbindung wird hergestellt…",
     "connected": "Verbunden",
     "disconnecting": "Verbindung wird getrennt…",
-    "disconnectAction": "Trennen"
+    "disconnectAction": "Trennen",
+    "units": {
+      "bytes": "B",
+      "kilobytes": "KB",
+      "megabytes": "MB",
+      "gigabytes": "GB",
+      "terabytes": "TB"
+    }
   }
 }

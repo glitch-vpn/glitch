@@ -318,6 +318,13 @@
     "connecting": "Подключение…",
     "connected": "Подключено",
     "disconnecting": "Отключение…",
-    "disconnectAction": "Отключить"
+    "disconnectAction": "Отключить",
+    "units": {
+      "bytes": "Б",
+      "kilobytes": "КБ",
+      "megabytes": "МБ",
+      "gigabytes": "ГБ",
+      "terabytes": "ТБ"
+    }
   }
 }

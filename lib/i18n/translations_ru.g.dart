@@ -347,6 +347,7 @@ class _Translations$notification$ru extends Translations$notification$en {
 	@override String get connected => 'Подключено';
 	@override String get disconnecting => 'Отключение…';
 	@override String get disconnectAction => 'Отключить';
+	@override late final _Translations$notification$units$ru units = _Translations$notification$units$ru._(_root);
 }
 
 // Path: connectionInfo.address
@@ -550,6 +551,20 @@ class _Translations$routingLink$refused$ru extends Translations$routingLink$refu
 	@override String get resolvers => 'Список DNS-серверов отклонён';
 	@override String get domainStrategy => 'Стратегия доменов отклонена';
 	@override String get profile => 'Профиль отклонён';
+}
+
+// Path: notification.units
+class _Translations$notification$units$ru extends Translations$notification$units$en {
+	_Translations$notification$units$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get bytes => 'Б';
+	@override String get kilobytes => 'КБ';
+	@override String get megabytes => 'МБ';
+	@override String get gigabytes => 'ГБ';
+	@override String get terabytes => 'ТБ';
 }
 
 // Path: settings.routing.catchAll
@@ -968,6 +983,11 @@ extension on TranslationsRu {
 			'notification.connected' => 'Подключено',
 			'notification.disconnecting' => 'Отключение…',
 			'notification.disconnectAction' => 'Отключить',
+			'notification.units.bytes' => 'Б',
+			'notification.units.kilobytes' => 'КБ',
+			'notification.units.megabytes' => 'МБ',
+			'notification.units.gigabytes' => 'ГБ',
+			'notification.units.terabytes' => 'ТБ',
 			_ => null,
 		};
 	}

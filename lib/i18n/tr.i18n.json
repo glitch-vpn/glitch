@@ -315,6 +315,13 @@
     "connecting": "Bağlanıyor…",
     "connected": "Bağlandı",
     "disconnecting": "Bağlantı kesiliyor…",
-    "disconnectAction": "Bağlantıyı kes"
+    "disconnectAction": "Bağlantıyı kes",
+    "units": {
+      "bytes": "B",
+      "kilobytes": "KB",
+      "megabytes": "MB",
+      "gigabytes": "GB",
+      "terabytes": "TB"
+    }
   }
 }

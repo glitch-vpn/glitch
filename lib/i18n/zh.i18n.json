@@ -315,6 +315,13 @@
     "connecting": "正在连接…",
     "connected": "已连接",
     "disconnecting": "正在断开…",
-    "disconnectAction": "断开"
+    "disconnectAction": "断开",
+    "units": {
+      "bytes": "B",
+      "kilobytes": "KB",
+      "megabytes": "MB",
+      "gigabytes": "GB",
+      "terabytes": "TB"
+    }
   }
 }

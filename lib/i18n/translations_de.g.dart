@@ -347,6 +347,7 @@ class _Translations$notification$de extends Translations$notification$en {
 	@override String get connected => 'Verbunden';
 	@override String get disconnecting => 'Verbindung wird getrennt…';
 	@override String get disconnectAction => 'Trennen';
+	@override late final _Translations$notification$units$de units = _Translations$notification$units$de._(_root);
 }
 
 // Path: connectionInfo.address
@@ -548,6 +549,20 @@ class _Translations$routingLink$refused$de extends Translations$routingLink$refu
 	@override String get resolvers => 'DNS-Serverliste abgelehnt';
 	@override String get domainStrategy => 'Domain-Strategie abgelehnt';
 	@override String get profile => 'Profil abgelehnt';
+}
+
+// Path: notification.units
+class _Translations$notification$units$de extends Translations$notification$units$en {
+	_Translations$notification$units$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get bytes => 'B';
+	@override String get kilobytes => 'KB';
+	@override String get megabytes => 'MB';
+	@override String get gigabytes => 'GB';
+	@override String get terabytes => 'TB';
 }
 
 // Path: settings.routing.catchAll
@@ -966,6 +981,11 @@ extension on TranslationsDe {
 			'notification.connected' => 'Verbunden',
 			'notification.disconnecting' => 'Verbindung wird getrennt…',
 			'notification.disconnectAction' => 'Trennen',
+			'notification.units.bytes' => 'B',
+			'notification.units.kilobytes' => 'KB',
+			'notification.units.megabytes' => 'MB',
+			'notification.units.gigabytes' => 'GB',
+			'notification.units.terabytes' => 'TB',
 			_ => null,
 		};
 	}

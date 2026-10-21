@@ -316,6 +316,13 @@
     "connecting": "Conectando…",
     "connected": "Conectado",
     "disconnecting": "Desconectando…",
-    "disconnectAction": "Desconectar"
+    "disconnectAction": "Desconectar",
+    "units": {
+      "bytes": "B",
+      "kilobytes": "KB",
+      "megabytes": "MB",
+      "gigabytes": "GB",
+      "terabytes": "TB"
+    }
   }
 }

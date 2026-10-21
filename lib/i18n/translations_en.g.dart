@@ -581,6 +581,8 @@ class Translations$notification$en {
 
 	/// en: 'Disconnect'
 	String get disconnectAction => 'Disconnect';
+
+	late final Translations$notification$units$en units = Translations$notification$units$en.internal(_root);
 }
 
 // Path: connectionInfo.address
@@ -902,6 +904,30 @@ class Translations$routingLink$refused$en {
 
 	/// en: 'Profile refused'
 	String get profile => 'Profile refused';
+}
+
+// Path: notification.units
+class Translations$notification$units$en {
+	Translations$notification$units$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'B'
+	String get bytes => 'B';
+
+	/// en: 'KB'
+	String get kilobytes => 'KB';
+
+	/// en: 'MB'
+	String get megabytes => 'MB';
+
+	/// en: 'GB'
+	String get gigabytes => 'GB';
+
+	/// en: 'TB'
+	String get terabytes => 'TB';
 }
 
 // Path: settings.routing.catchAll
@@ -1422,6 +1448,11 @@ extension on Translations {
 			'notification.connected' => 'Connected',
 			'notification.disconnecting' => 'Disconnecting…',
 			'notification.disconnectAction' => 'Disconnect',
+			'notification.units.bytes' => 'B',
+			'notification.units.kilobytes' => 'KB',
+			'notification.units.megabytes' => 'MB',
+			'notification.units.gigabytes' => 'GB',
+			'notification.units.terabytes' => 'TB',
 			_ => null,
 		};
 	}

@@ -347,6 +347,7 @@ class _Translations$notification$tr extends Translations$notification$en {
 	@override String get connected => 'Bağlandı';
 	@override String get disconnecting => 'Bağlantı kesiliyor…';
 	@override String get disconnectAction => 'Bağlantıyı kes';
+	@override late final _Translations$notification$units$tr units = _Translations$notification$units$tr._(_root);
 }
 
 // Path: connectionInfo.address
@@ -547,6 +548,20 @@ class _Translations$routingLink$refused$tr extends Translations$routingLink$refu
 	@override String get resolvers => 'DNS sunucu listesi reddedildi';
 	@override String get domainStrategy => 'Alan Adı Stratejisi reddedildi';
 	@override String get profile => 'Profil reddedildi';
+}
+
+// Path: notification.units
+class _Translations$notification$units$tr extends Translations$notification$units$en {
+	_Translations$notification$units$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get bytes => 'B';
+	@override String get kilobytes => 'KB';
+	@override String get megabytes => 'MB';
+	@override String get gigabytes => 'GB';
+	@override String get terabytes => 'TB';
 }
 
 // Path: settings.routing.catchAll
@@ -965,6 +980,11 @@ extension on TranslationsTr {
 			'notification.connected' => 'Bağlandı',
 			'notification.disconnecting' => 'Bağlantı kesiliyor…',
 			'notification.disconnectAction' => 'Bağlantıyı kes',
+			'notification.units.bytes' => 'B',
+			'notification.units.kilobytes' => 'KB',
+			'notification.units.megabytes' => 'MB',
+			'notification.units.gigabytes' => 'GB',
+			'notification.units.terabytes' => 'TB',
 			_ => null,
 		};
 	}

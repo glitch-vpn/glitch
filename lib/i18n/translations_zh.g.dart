@@ -347,6 +347,7 @@ class _Translations$notification$zh extends Translations$notification$en {
 	@override String get connected => '已连接';
 	@override String get disconnecting => '正在断开…';
 	@override String get disconnectAction => '断开';
+	@override late final _Translations$notification$units$zh units = _Translations$notification$units$zh._(_root);
 }
 
 // Path: connectionInfo.address
@@ -547,6 +548,20 @@ class _Translations$routingLink$refused$zh extends Translations$routingLink$refu
 	@override String get resolvers => 'DNS 服务器列表被拒绝';
 	@override String get domainStrategy => '域名策略被拒绝';
 	@override String get profile => '配置文件被拒绝';
+}
+
+// Path: notification.units
+class _Translations$notification$units$zh extends Translations$notification$units$en {
+	_Translations$notification$units$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get bytes => 'B';
+	@override String get kilobytes => 'KB';
+	@override String get megabytes => 'MB';
+	@override String get gigabytes => 'GB';
+	@override String get terabytes => 'TB';
 }
 
 // Path: settings.routing.catchAll
@@ -965,6 +980,11 @@ extension on TranslationsZh {
 			'notification.connected' => '已连接',
 			'notification.disconnecting' => '正在断开…',
 			'notification.disconnectAction' => '断开',
+			'notification.units.bytes' => 'B',
+			'notification.units.kilobytes' => 'KB',
+			'notification.units.megabytes' => 'MB',
+			'notification.units.gigabytes' => 'GB',
+			'notification.units.terabytes' => 'TB',
 			_ => null,
 		};
 	}
