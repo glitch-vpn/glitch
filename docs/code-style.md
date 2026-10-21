@@ -717,6 +717,10 @@ forces the presentation layer to grow a second reporting helper beside the first
 The failure type belongs *in* the type. Recovering it with a cast at the call site is the
 same untyped hole `docs/map/data.md`, *Failures*, closes on the failure classes themselves.
 
+A write the repository declines on purpose, which the user is never told about, is not a
+failure: it returns `Ok` with an outcome that names the refusal
+(`ProviderGroupReplacement.refusedSwitchedOff`). A failure is what reaches the user.
+
 ```dart
 // Bad — null means success, and the caller needs its own helper for this shape.
 Future<ConnectFailure?> connect({required List<ParsedServer> servers});
