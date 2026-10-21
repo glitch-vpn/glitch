@@ -20,3 +20,7 @@ start hits it, the connect fails for no reason the user can act on.
 
 The port is reserved in a way that cannot run out of attempts (bind port 0 for TCP, then the same port
 for UDP, retrying on the pair's collision only), and the tests no longer flake.
+
+## Evidence
+
+2026-10-21, the review of lane A2: a Windows UDP exclusion block here spans 200 ports (64753-64952), more than the 20 tries of the smoke harness's `freePort` (`internal/smoke/smoke_test.go:46`); two smoke tests failed on it and passed rerun. Both pickers need a reservation that cannot run out.

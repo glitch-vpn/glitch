@@ -19,3 +19,7 @@ start with xray's own error. Confirmed with a temporary test.
 
 Decide: refuse it with a clear message (a pin through `pcs` is the supported way), or hand such links to
 mihomo, which still takes skip-verification. The app's engine choice follows (`engine_support.dart`).
+
+## Evidence
+
+2026-10-21, the review of lane A2: confirmed independently; VLESS and Trojan on xray still pass `allowInsecure`.
