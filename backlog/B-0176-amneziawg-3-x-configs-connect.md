@@ -30,3 +30,5 @@ check upstream before sizing.
 2026-10-20: the core pins `github.com/amnezia-vpn/amneziawg-go v0.2.15`; upstream tags `v3.1.20260828`.
 
 2026-10-21, core lane A: amneziawg-go v0.2.15 puts no S4 header junk on keepalive packets (`device/send.go:603-613`), while its receiver strips S4 from every packet and mihomo's fork pads keepalives; with S4 > 0 the native awg engine's keepalives may be dropped by the peer. Send side checked, the rest inferred.
+
+2026-10-21, core lane D (branch `lane-d/awg`): the app's `.conf` reader accepts the nine 3.x keys (HeaderProtectionKey, ContentPaddingAddition, RekeyAfterTime, RekeyTimeout, RejectAfterTime, KeepaliveTimeout, MaxHandshakeAttempts, RandomTrailers, DisableCookies) and a PersistentKeepalive range; `subscription.md` names them and says RandomTrailers and HeaderProtectionKey must match the server, header protection needs S1-S4 of 12 or more, and J1-J3, Itime and `<c>` are not supported on the awg engine.

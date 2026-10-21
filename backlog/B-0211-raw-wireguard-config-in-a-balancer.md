@@ -19,3 +19,7 @@ one link, and the app's positions no longer line up with the core's.
 
 The core splits a pool that mixes a raw config with links, or the app hands a raw config to the core
 only alone. Decide in the core repository; confirm by running it, since this was read, not run.
+
+## Evidence
+
+2026-10-21, core lane D: the core now refuses a pool mixing a raw `[Interface]` config with links. The app never pools a raw config with anything: it encodes each as `awg://` plus the base64url of the INI with an optional `#name` (the core's `awgconfig.EncodeLink` format). A raw config alone still connects.
