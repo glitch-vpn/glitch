@@ -77,15 +77,18 @@ class SubscriptionHarness {
     return extra;
   }
 
-  SubscriptionRefresher refresher() => SubscriptionRefresher(
-    transport: transport,
-    subscriptions: subscriptions,
-    configs: configs,
-    settings: settings,
-    active: active,
-    rules: rules,
-    nowUtc: () => now,
-  );
+  /// Over [transport] where a test needs an origin the loopback server cannot
+  /// stand in for, such as a public host; the real one otherwise.
+  SubscriptionRefresher refresher({SubscriptionTransport? over}) =>
+      SubscriptionRefresher(
+        transport: over ?? transport,
+        subscriptions: subscriptions,
+        configs: configs,
+        settings: settings,
+        active: active,
+        rules: rules,
+        nowUtc: () => now,
+      );
 
   /// A subscription at [url], or at [server]'s default path.
   Future<int> create([Uri? url]) async =>
