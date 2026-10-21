@@ -17,3 +17,7 @@ Size: M
 
 A test per claim: sharing by URL and by content, the 40 MB refusal, the `.sha256` revalidation, the `cn`
 list.
+
+## Done
+
+6ef3872: every claim of the page has a test in test/conformance/ or a stated reason (UI, the core, advice); divergences are skipped under the card that fixes each (B-0025, B-0199, B-0230 to B-0233). Tests only; merged without a separate review.

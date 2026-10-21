@@ -15,9 +15,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0207](backlog/B-0207-subscription-md-awg-pin-overclaims.md) `data` `vpn` `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
   - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
-  - [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test
-  - [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test
-  - [B-0083](backlog/B-0083-every-claim-deep-links-md-devices.md) `data` Every claim on `deep-links.md` and `devices.md` has a conformance test
   - B-0001 private
   - B-0043 private
   - B-0045 private
@@ -178,6 +175,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0083](backlog/B-0083-every-claim-deep-links-md-devices.md) `data` Every claim on `deep-links.md` and `devices.md` has a conformance test — f2c83e4, ab7c371
+- [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test — 6ef3872
+- [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test — dc87e53
 - [B-0222](backlog/B-0222-local-socks-port-reservation-flakes.md) `vpn` The core sometimes cannot reserve a local SOCKS port and refuses the start — core 74a5b75
 - [B-0224](backlog/B-0224-xray-unknown-transport-as-tcp.md) `vpn` A VLESS or Trojan link with kcp, h2 or quic connects as plain TCP on xray — core 3266233
 - [B-0223](backlog/B-0223-xray-allow-insecure-cutoff.md) `vpn` A VLESS or Trojan link with allowInsecure fails to start on xray — core 0e7afa6
