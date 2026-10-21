@@ -57,6 +57,7 @@ areas:
     what: The main screen, the server picker and the add-config flow in each shell
     paths:
       - lib/features/home/presentation/**
+      - test/features/home/add_config_sheet_test.dart
       - test/features/home/home_screen_test.dart
       - test/golden/home_golden_test.dart
       - test/golden/screens_golden_test.dart
@@ -66,7 +67,7 @@ areas:
       - test/golden/goldens/add_config_sheet.png
       - lib/core/ui/no_servers_card.dart
     tests:
-      - flutter test test/features/home/home_screen_test.dart
+      - flutter test test/features/home
       - flutter test test/golden/home_golden_test.dart test/golden/screens_golden_test.dart test/golden/subscription_card_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02, UC-06]
@@ -147,6 +148,7 @@ areas:
       - test/golden/glitch_button_golden_test.dart
       - test/golden/glitch_menu_golden_test.dart
       - test/golden/glitch_segmented_golden_test.dart
+      - test/golden/glitch_select_golden_test.dart
       - test/golden/glitch_settings_group_golden_test.dart
       - test/golden/glitch_step_bars_golden_test.dart
       - test/golden/goldens/glitch_button_*
@@ -155,6 +157,7 @@ areas:
       - test/golden/goldens/glitch_menu_*
       - test/golden/goldens/glitch_outbound_segmented_*
       - test/golden/goldens/glitch_segmented_*
+      - test/golden/goldens/glitch_select_*
       - test/golden/goldens/glitch_settings_group_*
       - test/golden/goldens/glitch_step_bars_*
       - test/golden/glitch_container_golden_test.dart
