@@ -25,3 +25,7 @@ The simple shell's rail has two items: it has no Info destination.
 2026-10-21, B-0018: the rail's item is 66 high with an 18 icon, where the page draws 56 and 24.
 
 2026-10-21, B-0107: the rail lays out at width plus half its chevron, 88.5 at scale 1, so a drawer's scrim starts at 88.5 and leaves a 12 px undimmed strip beside the rail (`container_drawer_simple_light.png`).
+
+## Done
+
+eb6c6f8 (with the shared components' integration, b932f9f): the rail is 76 of icons with a tooltip beside each, items 56 with a 24 icon and a 1px right edge (K2); the simple shell has home and settings; the open state, its toggle and their goldens are gone. K2 still draws a 140 `sidebar-opened` variant on the pages: the card wins, and the pages go back to the design.

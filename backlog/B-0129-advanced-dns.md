@@ -17,3 +17,7 @@ The DNS card is drawn in the old style.
 
 K19 Advanced (NP6): allow providers, FakeIp, Domain Strategy, the servers and the user's own records.
 The DNS card's logic is reused.
+
+## Evidence
+
+2026-10-21, the integration of the shared components: the pages draw the desktop Domain Strategy as a segmented control (`DomainStrategyCard`); only the phone uses `SettingsSelect`. The code uses the select on every shell.
