@@ -65,6 +65,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0218](backlog/B-0218-core-drops-or-misreads-matchers.md) `vpn` The core drops an invalid geo code and misreads a keyword that looks like another matcher
   - [B-0219](backlog/B-0219-mihomo-fake-ip-filter-wildcards.md) `vpn` `data` A fake-ip filter entry with a partial wildcard fails the whole start on mihomo
   - [B-0222](backlog/B-0222-local-socks-port-reservation-flakes.md) `vpn` The core sometimes cannot reserve a local SOCKS port and refuses the start
+  - [B-0223](backlog/B-0223-xray-allow-insecure-cutoff.md) `vpn` A VLESS or Trojan link with allowInsecure fails to start on xray
+  - [B-0224](backlog/B-0224-xray-unknown-transport-as-tcp.md) `vpn` A VLESS or Trojan link with kcp, h2 or quic connects as plain TCP on xray
+  - [B-0225](backlog/B-0225-pinger-engine-by-scheme.md) `vpn` The pinger picks the engine by scheme alone
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names

@@ -57,6 +57,9 @@ names its repository; a change comes back here as a new ref.
 - B-0218 The core drops an invalid geo code and misreads a keyword
 - B-0219 A fake-ip filter entry with a partial wildcard fails the whole start on mihomo
 - B-0222 The core sometimes cannot reserve a local SOCKS port
+- B-0223 A VLESS or Trojan link with allowInsecure fails to start on xray
+- B-0224 A link with kcp, h2 or quic connects as plain TCP on xray
+- B-0225 The pinger picks the engine by scheme alone
 - B-0104 Release core v0.2.0 and a tagged plugin
 
 ## Notes

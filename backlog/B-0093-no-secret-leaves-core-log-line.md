@@ -19,3 +19,7 @@ Nothing redacts at the source, and xray's `MaskAddress` is never set.
 One scrubber on the core's single sink, before any payload is built, removes UUIDs, WireGuard and
 Reality keys, passwords, URL userinfo and query tokens, and whole share links. The plugin asserts it
 against recorded real lines, redacted before they are committed.
+
+## Evidence
+
+2026-10-21, core lane A2: `outboundFromLink` (`internal/xrayconfig/xrayconfig.go:180`, `parse link: %w`) and the url.Parse errors returned as-is in `mihomoconfig.go` (around :560 and :651) carry the whole link, credentials included, into the error event.
