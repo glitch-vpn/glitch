@@ -12,6 +12,7 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
+import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -919,70 +920,23 @@ class _RuleTextFieldState extends ConsumerState<_RuleTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-
-    OutlineInputBorder side(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-      borderSide: BorderSide(color: color, width: scale),
-    );
-
-    return TextField(
+    return GlitchField(
+      type: GlitchFieldType.config,
       controller: _controller,
       focusNode: _focus,
-      style: tokens.typography.code.copyWith(color: colors.fg),
-      cursorColor: colors.accentBlue,
-      minLines: 1,
-      maxLines: null,
-      onTapOutside: (_) => _focus.unfocus(),
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        fillColor: colors.bg,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: tokens.metrics.spacingSm,
-          vertical: tokens.metrics.spacingXs,
-        ),
-        border: side(colors.strongMuted),
-        enabledBorder: side(colors.strongMuted),
-        focusedBorder: side(colors.accentBlue),
-      ),
+      messageLine: false,
     );
   }
 }
 
-/// A delivered group's outcome text: the same box, read-only, its lines in the
-/// muted tone the read-only geo address uses.
+/// A delivered group's outcome text: the same field, read-only.
 class _RuleTextDisplay extends StatelessWidget {
   const _RuleTextDisplay({required this.text});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-        border: Border.all(color: colors.strongMuted, width: scale),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.metrics.spacingSm,
-          vertical: tokens.metrics.spacingXs,
-        ),
-        child: Text(
-          text,
-          style: tokens.typography.code.copyWith(color: colors.mutedFg),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GlitchReadOnlyField(text: text);
 }
 
 /// A rule in its calm (or geo-invalid) form. In the user's group the content is
@@ -1407,68 +1361,26 @@ class _RuleEntityField extends StatefulWidget {
 
 class _RuleEntityFieldState extends State<_RuleEntityField> {
   late final _controller = TextEditingController(text: widget.initialValue);
-  final _focusNode = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    // The border colour tracks focus, so the box has to repaint on a focus
-    // change now that it draws the border itself rather than leaning on
-    // `InputDecoration`'s automatic focused/enabled swap.
-    _focusNode.addListener(_onFocusChanged);
-  }
-
-  void _onFocusChanged() => setState(() {});
 
   @override
   void dispose() {
-    _focusNode.removeListener(_onFocusChanged);
-    _focusNode.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-    final border =
-        widget.invalid
-            ? colors.danger
-            : _focusNode.hasFocus
-            ? colors.accentBlue
-            : colors.border;
-
-    // The border draws on this box, not on the field's `InputDecoration`, so it
-    // fills the row height the type dropdown sets: under the edit row's
-    // `IntrinsicHeight` + stretch the box receives a tight height, and the
-    // single-line field is centred inside it. An `InputDecoration` border sizes
-    // to the field's own shorter content and sits centred in the taller box,
-    // leaving the input visibly under the dropdown beside it.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-        border: Border.all(color: border, width: scale),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
-        child: Center(
-          child: TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            style: tokens.typography.body.copyWith(color: colors.fg),
-            cursorColor: colors.accentBlue,
-            onChanged: widget.onChanged,
-            onSubmitted: (_) => widget.onSubmitted(),
-            decoration: InputDecoration.collapsed(
-              hintText: widget.hint,
-              hintStyle: tokens.typography.body.copyWith(color: colors.mutedFg),
-            ),
-          ),
-        ),
-      ),
+    // Under the edit row's `IntrinsicHeight` + stretch the field receives a
+    // tight height and fills it, so it stands as tall as the type dropdown.
+    return GlitchField(
+      type: GlitchFieldType.config,
+      controller: _controller,
+      singleLine: true,
+      messageLine: false,
+      placeholder: widget.hint,
+      tone: widget.invalid ? GlitchFieldTone.error : GlitchFieldTone.none,
+      onChanged: widget.onChanged,
+      onSubmitted: (_) => widget.onSubmitted(),
     );
   }
 }
