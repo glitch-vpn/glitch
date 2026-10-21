@@ -89,7 +89,7 @@ class _SettingsList extends StatelessWidget {
       children: [
         Text(
           labels.title,
-          style: tokens.typography.header1.copyWith(color: tokens.colors.fg),
+          style: tokens.typography.display.copyWith(color: tokens.colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingMd),
         _Section(
@@ -188,9 +188,7 @@ class _SectionLabel extends StatelessWidget {
 
     return Text(
       label,
-      style: tokens.typography.plainXs.copyWith(
-        color: tokens.colors.strongMuted,
-      ),
+      style: tokens.typography.bodyS.copyWith(color: tokens.colors.strongMuted),
     );
   }
 }
@@ -253,7 +251,7 @@ class _CardHeader extends StatelessWidget {
           child: Text(
             title,
             overflow: TextOverflow.ellipsis,
-            style: tokens.typography.header5.copyWith(color: tokens.colors.fg),
+            style: tokens.typography.title.copyWith(color: tokens.colors.fg),
           ),
         ),
       ],
@@ -307,15 +305,13 @@ class _SettingRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: tokens.typography.header5.copyWith(
-                        color: colors.fg,
-                      ),
+                      style: tokens.typography.title.copyWith(color: colors.fg),
                     ),
                     if (subtitle case final subtitle?) ...[
                       SizedBox(height: subtitleGap ?? tokens.metrics.spacingXs),
                       Text(
                         subtitle,
-                        style: tokens.typography.plainXxs.copyWith(
+                        style: tokens.typography.bodyS.copyWith(
                           color: subtitleColor ?? colors.mutedFg,
                         ),
                       ),
@@ -648,7 +644,7 @@ class _ScaleSlider extends ConsumerWidget {
                         for (var i = 0; i < _labels.length; i++)
                           Text(
                             _labels[i],
-                            style: tokens.typography.codeSmall.copyWith(
+                            style: tokens.typography.code.copyWith(
                               color:
                                   i == selected
                                       ? colors.accentGreen
@@ -810,14 +806,12 @@ class _LanguageHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: tokens.typography.header5.copyWith(
-                        color: colors.fg,
-                      ),
+                      style: tokens.typography.title.copyWith(color: colors.fg),
                     ),
                     SizedBox(height: tokens.metrics.spacing2xs),
                     Text(
                       endonym,
-                      style: tokens.typography.plainXs.copyWith(
+                      style: tokens.typography.bodyS.copyWith(
                         color: colors.mutedFg,
                       ),
                     ),
@@ -871,7 +865,7 @@ class _LanguageBullet extends StatelessWidget {
         padding: EdgeInsets.all(tokens.metrics.spacingSm),
         child: Text(
           label,
-          style: tokens.typography.labelSm.copyWith(color: colors.fg),
+          style: tokens.typography.label.copyWith(color: colors.fg),
         ),
       ),
     );

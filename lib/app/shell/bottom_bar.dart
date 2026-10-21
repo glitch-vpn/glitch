@@ -142,10 +142,7 @@ class _BottomBarItem extends StatelessWidget {
                 SizedBox(width: GlitchBottomBar.itemIconGap * scale),
                 Text(
                   destination.label(context.t),
-                  style: tokens.typography.plainXs.copyWith(
-                    color: content,
-                    height: 1,
-                  ),
+                  style: tokens.typography.labelS.copyWith(color: content),
                 ),
               ],
             ],

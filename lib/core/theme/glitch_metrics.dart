@@ -6,7 +6,7 @@ import 'dart:ui';
 
 /// Figma values are logical pixels as drawn; [scale] is the user's explicit
 /// interface-scale setting. Nothing here derives from window size: each shell
-/// is drawn at its own frame, and the type ramp never zooms with the window.
+/// is drawn at its own frame, and the type never zooms with the window.
 class GlitchMetrics {
   const GlitchMetrics({this.scale = 1});
 

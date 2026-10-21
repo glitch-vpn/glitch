@@ -108,7 +108,7 @@ components and the containers, and this file does not repeat them.
   equivalent: approximate it with `BackdropFilter` and flag it in review. Scrims never blur.
 - No tracking the design does not give. Tektur sets `letterSpacing: 0` explicitly, because an omitted
   value is not zero: `ThemeData` merges the app's text theme onto Material 3's and `TextStyle.merge`
-  fills every null slot from it. `test/core/theme/tokens_test.dart` holds the type ramp: swapping two
+  fills every null slot from it. `test/core/theme/tokens_test.dart` holds the role scale: swapping two
   weights once moved 22 goldens silently.
 
 ### Icons

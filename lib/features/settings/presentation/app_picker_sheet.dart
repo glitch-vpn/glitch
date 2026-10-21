@@ -243,7 +243,7 @@ class _Header extends StatelessWidget {
             title,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            style: tokens.typography.header4.copyWith(color: colors.fg),
+            style: tokens.typography.title.copyWith(color: colors.fg),
           ),
         ),
       ],
@@ -284,13 +284,13 @@ class _SearchField extends StatelessWidget {
           Expanded(
             child: TextField(
               onChanged: onChanged,
-              style: tokens.typography.headerXs.copyWith(color: colors.fg),
+              style: tokens.typography.body.copyWith(color: colors.fg),
               cursorColor: colors.accentBlue,
               decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
                 hintText: hint,
-                hintStyle: tokens.typography.headerXs.copyWith(
+                hintStyle: tokens.typography.body.copyWith(
                   color: colors.mutedFg,
                 ),
               ),
@@ -362,9 +362,7 @@ class _Note extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: tokens.typography.plainXs.copyWith(
-            color: tokens.colors.mutedFg,
-          ),
+          style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
         ),
       ),
     );
@@ -456,7 +454,7 @@ class _AppRow extends StatelessWidget {
                     app.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.labelSm.copyWith(color: colors.fg),
+                    style: tokens.typography.label.copyWith(color: colors.fg),
                   ),
                   if (app.subtitle case final subtitle?) ...[
                     SizedBox(height: tokens.metrics.spacing2xs),
@@ -464,7 +462,7 @@ class _AppRow extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.plainXxs.copyWith(
+                      style: tokens.typography.bodyS.copyWith(
                         color: colors.mutedFg,
                       ),
                     ),

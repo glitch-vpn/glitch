@@ -4,107 +4,98 @@
 
 import 'package:flutter/painting.dart';
 
-const _tektur = 'Tektur';
-const _firaSans = 'Fira Sans';
-const _jetBrainsMono = 'JetBrains Mono';
+const _tekturFamily = 'Tektur';
+const _firaFamily = 'Fira Sans';
+const _monoFamily = 'JetBrains Mono';
 
-/// Tektur for headers, Fira Sans for prose, JetBrains Mono for anything the
-/// user reads as data — logs, raw configs, addresses.
+/// The design's one role scale. Tektur sets headings and
+/// labels, Fira Sans prose, JetBrains Mono anything the user reads as data —
+/// logs, raw configs, addresses.
 ///
-/// The positive tracking on the `code*` styles is not decoration: it differs
-/// per size in the design and is what makes dense hex and base64 legible.
-/// `codeXs` is the one exception — it tracks at zero, where a paste box packs
-/// as much of a config as it can.
+/// A role is a family, a weight, a size and a line height in pixels, so every
+/// style here carries its line box and centres its glyphs in it, as the pages
+/// do. The only tracking is `code`'s +3 % (what keeps dense hex and base64
+/// legible) and `overline`'s +8 %; the text of an overline is upper-cased by
+/// whoever writes it.
 class GlitchTypography {
   const GlitchTypography({this.scale = 1});
 
   final double scale;
 
-  TextStyle get header1 => _header(24, FontWeight.w600);
-  TextStyle get header2 => _header(22, FontWeight.w400);
-  TextStyle get header3 => _header(20, FontWeight.w400);
-  TextStyle get header4 => _header(18, FontWeight.w400);
-  TextStyle get header5 => _header(16, FontWeight.w400);
-  TextStyle get header6 => _header(14, FontWeight.w600);
-  TextStyle get headerXs => _header(12, FontWeight.w400);
+  /// Screen title.
+  TextStyle get display => _tektur(24, 32, FontWeight.w600);
 
-  TextStyle get plainLarge => _prose(18, height: 1);
-  TextStyle get plain => _prose(16, height: 1.15);
-  TextStyle get plainSmall => _prose(14, height: 1.15, tracking: 0.03);
-  TextStyle get plainXs => _prose(12, height: 1.2, tracking: 0.02);
-  TextStyle get plainXxs => _prose(10);
-  TextStyle get tooltip => _prose(12, height: 1);
-  TextStyle get tooltipXs => _prose(10, height: 1);
+  /// Empty-state title, large section title.
+  TextStyle get headline => _tektur(20, 28, FontWeight.w400);
 
-  TextStyle get codeBig => _mono(20, 1, 0.07);
-  TextStyle get codeMedium => _mono(16, 1, 0.03);
-  TextStyle get codeSmall => _mono(14, 1.4, 0.03);
-  TextStyle get codeXs => _mono(12, 1.2, 0);
+  /// Container title, card and top-bar title.
+  TextStyle get title => _tektur(16, 24, FontWeight.w400);
 
-  /// The design also sets Tektur at 14 without the header weight, which
-  /// `header6` cannot stand in for.
-  TextStyle get labelSm => _tekturStyle(14, FontWeight.w400);
+  /// Buttons, row titles, tabs. `ServerRow.nameRowHeight` is this role's line.
+  TextStyle get label => _tektur(14, 20, FontWeight.w500);
+
+  /// Statuses, small segments, compact chips.
+  TextStyle get labelS => _tektur(12, 16, FontWeight.w500);
+
+  /// Section captions, table headers.
+  TextStyle get overline => _tektur(12, 16, FontWeight.w500, tracking: 0.08);
+
+  /// Default text, text in fields.
+  TextStyle get body => _fira(14, 20, FontWeight.w400);
+
+  /// Captions, meta, hints, the line under a field.
+  TextStyle get bodyS => _fira(12, 16, FontWeight.w400);
+
+  /// Configs, links, codes, code and config fields.
+  TextStyle get code => _mono(14, 20, FontWeight.w400, tracking: 0.03);
+
+  /// Ping, chips, inline values, timers.
+  TextStyle get codeS => _mono(12, 16, FontWeight.w400);
+
+  /// The digits of a one-cell-per-digit code field.
+  TextStyle get codeL => _mono(20, 28, FontWeight.w500);
+
+  /// Badge text.
+  TextStyle get micro => _fira(10, 12, FontWeight.w500);
 
   /// The mascot's own face, outside the scale.
-  TextStyle get connectLabel =>
-      _mono(24, 1, -0.02).copyWith(fontWeight: FontWeight.w500);
+  TextStyle get connectLabel => _mono(24, 24, FontWeight.w500, tracking: -0.02);
 
-  TextStyle get pingValue => headerXs.copyWith(
-    height: 1,
-    leadingDistribution: TextLeadingDistribution.even,
-  );
-  TextStyle get pingUnit => TextStyle(
-    fontFamily: _tektur,
-    fontSize: 8 * scale,
-    fontWeight: FontWeight.w400,
-    height: 1,
-    leadingDistribution: TextLeadingDistribution.even,
-  );
-
-  /// `leadingDistribution` and a line box equal to the font size are what keep
-  /// these inside the 15px badge the design draws; the default box adds a couple
-  /// of pixels of leading that push a grid cell over its height.
-  TextStyle get badgeCode => TextStyle(
-    fontFamily: _jetBrainsMono,
-    fontSize: 10 * scale,
-    fontWeight: FontWeight.w300,
-    height: 1,
-    leadingDistribution: TextLeadingDistribution.even,
-    letterSpacing: 10 * scale * -0.05,
-  );
-
-  TextStyle get linkBig => _mono(20, 1, 0);
-  TextStyle get linkMedium => _mono(16, 1, 0);
-  TextStyle get linkSmall => _mono(14, 1, 0);
-
-  /// The design tracks neither family, but an omitted `letterSpacing` is not
-  /// zero: `ThemeData` merges this text theme onto Material 3's, and
-  /// `TextStyle.merge` fills every null slot from it — 0.25 on `bodyMedium`,
-  /// 0.15 on `titleMedium`, 0.5 on `labelSmall`.
-  TextStyle _tekturStyle(double size, FontWeight weight) => TextStyle(
-    fontFamily: _tektur,
+  /// The design tracks neither Tektur nor Fira Sans, but an omitted
+  /// `letterSpacing` is not zero: `ThemeData` merges this text theme onto
+  /// Material 3's, and `TextStyle.merge` fills every null slot from it — 0.25
+  /// on `bodyMedium`, 0.15 on `titleMedium`, 0.5 on `labelSmall`.
+  TextStyle _style(
+    String family,
+    double size,
+    double line,
+    FontWeight weight,
+    double tracking,
+  ) => TextStyle(
+    fontFamily: family,
     fontSize: size * scale,
     fontWeight: weight,
-    letterSpacing: 0,
-  );
-
-  TextStyle _header(double size, FontWeight weight) =>
-      _tekturStyle(size, weight).copyWith(height: 1.15);
-
-  TextStyle _prose(double size, {double? height, double tracking = 0}) =>
-      TextStyle(
-        fontFamily: _firaSans,
-        fontSize: size * scale,
-        height: height,
-        letterSpacing: size * scale * tracking,
-      );
-
-  TextStyle _mono(double size, double height, double tracking) => TextStyle(
-    fontFamily: _jetBrainsMono,
-    fontSize: size * scale,
-    height: height,
+    height: line / size,
+    leadingDistribution: TextLeadingDistribution.even,
     letterSpacing: size * scale * tracking,
   );
+
+  TextStyle _tektur(
+    double size,
+    double line,
+    FontWeight weight, {
+    double tracking = 0,
+  }) => _style(_tekturFamily, size, line, weight, tracking);
+
+  TextStyle _fira(double size, double line, FontWeight weight) =>
+      _style(_firaFamily, size, line, weight, 0);
+
+  TextStyle _mono(
+    double size,
+    double line,
+    FontWeight weight, {
+    double tracking = 0,
+  }) => _style(_monoFamily, size, line, weight, tracking);
 
   GlitchTypography lerpTo(GlitchTypography other, double t) =>
       GlitchTypography(scale: scale + (other.scale - scale) * t);

@@ -66,7 +66,7 @@ class _GlitchButtonState extends State<GlitchButton> {
     // through it and the box the glyph sits in stays as drawn.
     final slot = GlitchButton.iconSize * scale;
 
-    final labelStyle = tokens.typography.header4;
+    final labelStyle = tokens.typography.label;
 
     final children =
         widget.busy

@@ -93,7 +93,7 @@ class _AddConfigSheetState extends State<AddConfigSheet> {
             SizedBox(height: tokens.metrics.spacingLg),
             Text(
               context.t.addConfig.subtitle,
-              style: tokens.typography.header5.copyWith(color: colors.fg),
+              style: tokens.typography.title.copyWith(color: colors.fg),
             ),
             SizedBox(height: tokens.metrics.spacingSm),
             const _DocsHint(),
@@ -158,7 +158,7 @@ class _Header extends StatelessWidget {
           child: Text(
             context.t.addConfig.title,
             overflow: TextOverflow.ellipsis,
-            style: tokens.typography.header4.copyWith(color: tokens.colors.fg),
+            style: tokens.typography.title.copyWith(color: tokens.colors.fg),
           ),
         ),
       ],
@@ -190,9 +190,7 @@ class _DocsHintState extends State<_DocsHint> {
 
     return Text.rich(
       TextSpan(
-        style: tokens.typography.plainSmall.copyWith(
-          color: tokens.colors.mutedFg,
-        ),
+        style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
         children: [
           TextSpan(text: '${context.t.addConfig.hint}\n'),
           TextSpan(
@@ -237,10 +235,10 @@ class _Editor extends StatelessWidget {
         maxLines: null,
         expands: true,
         textAlignVertical: TextAlignVertical.top,
-        style: tokens.typography.codeXs.copyWith(color: colors.fg),
+        style: tokens.typography.code.copyWith(color: colors.fg),
         decoration: InputDecoration.collapsed(
           hintText: context.t.addConfig.placeholder,
-          hintStyle: tokens.typography.codeXs.copyWith(color: colors.mutedFg),
+          hintStyle: tokens.typography.code.copyWith(color: colors.mutedFg),
         ),
       ),
     );

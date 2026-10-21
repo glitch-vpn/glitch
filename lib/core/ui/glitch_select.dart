@@ -169,9 +169,7 @@ class _GlitchSelectState<T> extends State<GlitchSelect<T>> {
                     child: Text(
                       _labelFor(widget.value),
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.labelSm.copyWith(
-                        color: colors.fg,
-                      ),
+                      style: tokens.typography.label.copyWith(color: colors.fg),
                     ),
                   ),
                   SizedBox(width: tokens.metrics.spacingLg),
@@ -202,10 +200,10 @@ class _GlitchSelectItem extends StatelessWidget {
   static const minHeight = 32.0;
 
   /// The height the item actually lays out to: its `spacing-sm` padding and the
-  /// `labelSm` line box carry it past the [minHeight] floor, and the divider
+  /// `label` line box carry it past the [minHeight] floor, and the divider
   /// adds a pixel. This is what the menu's row cap measures against, so it tracks
   /// the real row rather than the design's minimum.
-  static const rowHeight = 46.0;
+  static const rowHeight = 45.0;
 
   final String label;
   final bool selected;
@@ -250,7 +248,7 @@ class _GlitchSelectItem extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               label,
-              style: tokens.typography.labelSm.copyWith(color: colors.fg),
+              style: tokens.typography.label.copyWith(color: colors.fg),
             ),
           ),
         ),

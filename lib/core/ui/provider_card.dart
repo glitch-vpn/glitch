@@ -324,7 +324,7 @@ class _Header extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final titleStyle = tokens.typography.header5.copyWith(color: colors.fg);
+    final titleStyle = tokens.typography.title.copyWith(color: colors.fg);
     final menu =
         editing
             ? null
@@ -509,7 +509,7 @@ class _ListHeader extends StatelessWidget {
           if (updatedLabel != null)
             Text(
               updatedLabel!,
-              style: tokens.typography.plainXxs.copyWith(
+              style: tokens.typography.bodyS.copyWith(
                 color: tokens.colors.mutedFg,
               ),
             ),
@@ -662,7 +662,7 @@ class _SubscriptionStatus extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.subscription;
-    final style = tokens.typography.plainXxs;
+    final style = tokens.typography.bodyS;
 
     Widget message(String text) =>
         Text(text, style: style.copyWith(color: colors.danger));
@@ -776,7 +776,7 @@ class _LimitLines extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.subscription;
-    final style = tokens.typography.plainXxs;
+    final style = tokens.typography.bodyS;
     final refill = refillAt;
     final allowance = usage;
 
@@ -821,7 +821,7 @@ class _InsecureWarning extends StatelessWidget {
       padding: padding,
       child: Text(
         context.t.subscription.insecure,
-        style: tokens.typography.plainXxs.copyWith(
+        style: tokens.typography.bodyS.copyWith(
           color: tokens.colors.accentYellow,
         ),
       ),

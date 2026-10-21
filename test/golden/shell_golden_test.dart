@@ -19,7 +19,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Center(child: Text('Main frame', style: tokens.typography.header3));
+    return Center(child: Text('Main frame', style: tokens.typography.headline));
   }
 }
 

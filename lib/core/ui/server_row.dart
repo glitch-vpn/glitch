@@ -43,10 +43,10 @@ class ServerRow extends StatelessWidget {
     super.key,
   });
 
-  static const nameRowHeight = 18.0;
+  // The `label` role's line height.
+  static const nameRowHeight = 20.0;
   static const nameRowHeightWithMenu = 24.0;
   static const badgeRowGap = 8.0;
-  static const nameLineHeight = nameRowHeight / 14;
   static const verticalPadding = 8.0;
   static const menuSize = 24.0;
   static const menuIconSize = 14.0;
@@ -88,10 +88,7 @@ class ServerRow extends StatelessWidget {
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
 
-    final nameStyle = tokens.typography.header6.copyWith(
-      fontWeight: FontWeight.w400,
-      height: ServerRow.nameLineHeight,
-      leadingDistribution: TextLeadingDistribution.even,
+    final nameStyle = tokens.typography.label.copyWith(
       color: enabled ? colors.fg : colors.mutedFg,
     );
 

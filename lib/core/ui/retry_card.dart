@@ -49,7 +49,7 @@ class RetryCard extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: tokens.typography.header2.copyWith(
+              style: tokens.typography.headline.copyWith(
                 color: tokens.colors.mutedFg,
               ),
             ),
@@ -57,7 +57,7 @@ class RetryCard extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: tokens.typography.plain.copyWith(color: tokens.colors.fg),
+              style: tokens.typography.body.copyWith(color: tokens.colors.fg),
             ),
             SizedBox(height: tokens.metrics.spacingLg),
             GlitchButton(

@@ -43,23 +43,17 @@ class PingBadge extends StatelessWidget {
     };
 
     if (grade == PingGrade.unknown) {
-      return Text(
-        'n/a',
-        style: tokens.typography.pingValue.copyWith(color: color),
-      );
+      return Text('n/a', style: tokens.typography.codeS.copyWith(color: color));
     }
 
     return Text.rich(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       TextSpan(
-        style: tokens.typography.pingValue.copyWith(color: color),
+        style: tokens.typography.codeS.copyWith(color: color),
         children: [
           TextSpan(text: '$milliseconds'),
-          TextSpan(
-            text: 'ms',
-            style: tokens.typography.pingUnit.copyWith(color: colors.mutedFg),
-          ),
+          TextSpan(text: 'ms', style: TextStyle(color: colors.mutedFg)),
         ],
       ),
     );

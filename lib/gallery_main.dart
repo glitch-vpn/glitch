@@ -155,7 +155,7 @@ class _ScreenStage extends StatelessWidget {
               child: Text(
                 '${screen.slug} · ${screen.mode.frame.width.toInt()}x'
                 '${screen.mode.frame.height.toInt()}',
-                style: tokens.typography.plainXs.copyWith(
+                style: tokens.typography.bodyS.copyWith(
                   color: tokens.colors.mutedFg,
                 ),
               ),
@@ -460,7 +460,7 @@ class _Case extends StatelessWidget {
             padding: EdgeInsets.only(bottom: tokens.metrics.spacingXs),
             child: Text(
               label,
-              style: tokens.typography.plainXs.copyWith(
+              style: tokens.typography.bodyS.copyWith(
                 color: tokens.colors.mutedFg,
               ),
             ),

@@ -277,7 +277,7 @@ class _Item extends StatelessWidget {
                 ],
                 Text(
                   item.label,
-                  style: tokens.typography.labelSm.copyWith(color: color),
+                  style: tokens.typography.label.copyWith(color: color),
                 ),
               ],
             ),

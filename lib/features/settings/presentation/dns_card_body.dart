@@ -268,7 +268,7 @@ class _GroupHeader extends StatelessWidget {
             child: Text(
               title,
               overflow: TextOverflow.ellipsis,
-              style: tokens.typography.header6.copyWith(color: colors.fg),
+              style: tokens.typography.label.copyWith(color: colors.fg),
             ),
           ),
         ],
@@ -407,7 +407,7 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
       children: [
         Text(
           widget.label,
-          style: tokens.typography.header6.copyWith(color: colors.fg),
+          style: tokens.typography.label.copyWith(color: colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
         _DnsInputBox(
@@ -415,7 +415,7 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
           focusNode: _focus,
           focused: _focus.hasFocus,
           invalid: false,
-          textStyle: tokens.typography.plain.copyWith(color: colors.fg),
+          textStyle: tokens.typography.body.copyWith(color: colors.fg),
           padding: EdgeInsets.symmetric(
             horizontal: tokens.metrics.spacingSm,
             vertical: tokens.metrics.spacingXs,
@@ -425,11 +425,11 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
         SizedBox(height: tokens.metrics.spacingXs),
         Text(
           labels.serverFormats,
-          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
+          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
         ),
         Text(
           labels.dotNote,
-          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
+          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
         ),
       ],
     );
@@ -507,7 +507,7 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
       children: [
         Text(
           labels.hosts.label,
-          style: tokens.typography.header6.copyWith(color: colors.fg),
+          style: tokens.typography.label.copyWith(color: colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
         _DnsInputBox(
@@ -515,7 +515,7 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
           focusNode: _focus,
           focused: _focus.hasFocus,
           invalid: _invalid,
-          textStyle: tokens.typography.codeXs.copyWith(color: colors.fg),
+          textStyle: tokens.typography.code.copyWith(color: colors.fg),
           padding: EdgeInsets.all(tokens.metrics.spacingSm),
           hint: _DnsHostsField.placeholder,
           maxLines: null,
@@ -524,7 +524,7 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
           SizedBox(height: tokens.metrics.spacingXs),
           Text(
             labels.hosts.invalid,
-            style: tokens.typography.plainXxs.copyWith(color: colors.danger),
+            style: tokens.typography.bodyS.copyWith(color: colors.danger),
           ),
         ],
       ],
@@ -640,12 +640,12 @@ class _DomainStrategySetting extends ConsumerWidget {
       children: [
         Text(
           labels.engineNote,
-          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
+          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacing2xs),
         Text(
           labels.label,
-          style: tokens.typography.header6.copyWith(color: colors.fg),
+          style: tokens.typography.label.copyWith(color: colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
         GlitchSelect<_DomainStrategy>(
@@ -667,9 +667,7 @@ class _DomainStrategySetting extends ConsumerWidget {
         SizedBox(height: tokens.metrics.spacing2xs),
         Text(
           labels.warning,
-          style: tokens.typography.plainXxs.copyWith(
-            color: colors.accentYellow,
-          ),
+          style: tokens.typography.bodyS.copyWith(color: colors.accentYellow),
         ),
       ],
     );
@@ -708,12 +706,12 @@ class _CheckboxRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: tokens.typography.header6.copyWith(color: colors.fg),
+                  style: tokens.typography.label.copyWith(color: colors.fg),
                 ),
                 SizedBox(height: tokens.metrics.spacingXs),
                 Text(
                   description,
-                  style: tokens.typography.plainXxs.copyWith(
+                  style: tokens.typography.bodyS.copyWith(
                     color: colors.mutedFg,
                   ),
                 ),
@@ -845,12 +843,12 @@ class _ProviderDomainStrategy extends StatelessWidget {
       children: [
         Text(
           labels.engineNote,
-          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
+          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacing2xs),
         Text(
           labels.label,
-          style: tokens.typography.header6.copyWith(color: colors.mutedFg),
+          style: tokens.typography.label.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
         _ReadOnlyField(
@@ -864,7 +862,7 @@ class _ProviderDomainStrategy extends StatelessWidget {
                 child: Text(
                   _domainStrategyLabel(translations, value),
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.labelSm.copyWith(
+                  style: tokens.typography.label.copyWith(
                     color: colors.mutedFg,
                   ),
                 ),
@@ -881,9 +879,7 @@ class _ProviderDomainStrategy extends StatelessWidget {
         SizedBox(height: tokens.metrics.spacing2xs),
         Text(
           labels.warning,
-          style: tokens.typography.plainXxs.copyWith(
-            color: colors.accentYellow,
-          ),
+          style: tokens.typography.bodyS.copyWith(color: colors.accentYellow),
         ),
       ],
     );
@@ -912,7 +908,7 @@ class _ProviderResolverField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: tokens.typography.header6.copyWith(color: colors.mutedFg),
+          style: tokens.typography.label.copyWith(color: colors.mutedFg),
         ),
         SizedBox(height: tokens.metrics.spacingSm),
         _ReadOnlyField(
@@ -922,7 +918,7 @@ class _ProviderResolverField extends StatelessWidget {
           ),
           child: Text(
             resolvers.isEmpty ? labels.notSet : resolvers.join(', '),
-            style: tokens.typography.plain.copyWith(color: colors.mutedFg),
+            style: tokens.typography.body.copyWith(color: colors.mutedFg),
           ),
         ),
       ],

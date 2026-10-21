@@ -360,7 +360,7 @@ class _ServerLabel extends StatelessWidget {
             child: Text(
               selected.name,
               overflow: TextOverflow.ellipsis,
-              style: tokens.typography.header6.copyWith(
+              style: tokens.typography.label.copyWith(
                 color: tokens.colors.mutedFg,
               ),
             ),

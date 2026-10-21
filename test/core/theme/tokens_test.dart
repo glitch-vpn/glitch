@@ -107,8 +107,8 @@ void main() {
     expect(base.metrics.spacingMd, 16);
     expect(base.metrics.spacing2xl, 48);
     expect(scaled.metrics.spacingMd, 24);
-    expect(base.typography.header5.fontSize, 16);
-    expect(scaled.typography.header5.fontSize, 24);
+    expect(base.typography.title.fontSize, 16);
+    expect(scaled.typography.title.fontSize, 24);
   });
 
   test('the connect label is JetBrains Mono 500 at 24, tracked -2 %', () {
@@ -121,26 +121,55 @@ void main() {
     expect(label.letterSpacing, closeTo(48 * -0.02, 1e-9));
   });
 
-  test('code styles keep their per-size tracking', () {
-    final t = GlitchTokens.of(ThemeVariant.dark).typography;
+  group('the role scale', () {
+    const tektur = 'Tektur';
+    const fira = 'Fira Sans';
+    const mono = 'JetBrains Mono';
 
-    expect(t.codeBig.letterSpacing, closeTo(20 * 0.07, 0.001));
-    expect(t.codeMedium.letterSpacing, closeTo(16 * 0.03, 0.001));
-    expect(t.codeSmall.letterSpacing, closeTo(14 * 0.03, 0.001));
-    expect(t.plainSmall.letterSpacing, closeTo(14 * 0.03, 0.001));
-    expect(t.plainXs.letterSpacing, closeTo(12 * 0.02, 0.001));
-    expect(t.linkMedium.letterSpacing, 0);
-  });
+    // role, family, weight, size, line height in px, tracking as a fraction
+    // of the size.
+    final roles = <
+      (
+        String,
+        TextStyle Function(GlitchTypography),
+        String,
+        int,
+        double,
+        double,
+        double,
+      )
+    >[
+      ('display', (t) => t.display, tektur, 600, 24, 32, 0),
+      ('headline', (t) => t.headline, tektur, 400, 20, 28, 0),
+      ('title', (t) => t.title, tektur, 400, 16, 24, 0),
+      ('label', (t) => t.label, tektur, 500, 14, 20, 0),
+      ('labelS', (t) => t.labelS, tektur, 500, 12, 16, 0),
+      ('overline', (t) => t.overline, tektur, 500, 12, 16, 0.08),
+      ('body', (t) => t.body, fira, 400, 14, 20, 0),
+      ('bodyS', (t) => t.bodyS, fira, 400, 12, 16, 0),
+      ('code', (t) => t.code, mono, 400, 14, 20, 0.03),
+      ('codeS', (t) => t.codeS, mono, 400, 12, 16, 0),
+      ('codeL', (t) => t.codeL, mono, 500, 20, 28, 0),
+      ('micro', (t) => t.micro, fira, 500, 10, 12, 0),
+    ];
 
-  test('the small ramp entries resolve in every variant', () {
-    for (final variant in ThemeVariant.values) {
-      final tokens = GlitchTokens.of(variant);
-      final t = tokens.typography;
+    for (final (name, role, family, weight, size, line, tracking) in roles) {
+      test('$name is $family $weight at $size/$line', () {
+        for (final scale in [1.0, 1.5]) {
+          final style = role(GlitchTypography(scale: scale));
 
-      expect(t.headerXs.fontSize, 12, reason: variant.name);
-      expect(t.headerXs.height, closeTo(1.15, 0.001), reason: variant.name);
-      expect(t.tooltipXs.fontSize, 10, reason: variant.name);
-      expect(t.tooltipXs.height, 1, reason: variant.name);
+          expect(style.fontFamily, family);
+          expect(style.fontWeight, FontWeight.values[weight ~/ 100 - 1]);
+          expect(style.fontSize, size * scale);
+          expect(style.height! * style.fontSize!, closeTo(line * scale, 1e-9));
+          expect(style.leadingDistribution, TextLeadingDistribution.even);
+          expect(
+            style.letterSpacing,
+            closeTo(size * scale * tracking, 1e-9),
+            reason: 'an omitted letterSpacing is filled from Material 3',
+          );
+        }
+      });
     }
   });
 

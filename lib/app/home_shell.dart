@@ -110,7 +110,9 @@ class _DestinationBody extends StatelessWidget {
     return Center(
       child: Text(
         destination.label(context.t),
-        style: tokens.typography.header2.copyWith(color: tokens.colors.mutedFg),
+        style: tokens.typography.headline.copyWith(
+          color: tokens.colors.mutedFg,
+        ),
       ),
     );
   }

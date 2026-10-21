@@ -92,11 +92,8 @@ class GlitchToast extends StatelessWidget {
     final lead = title ?? message!;
     final leadStyle =
         title != null
-            ? tokens.typography.header5.copyWith(
-              fontWeight: FontWeight.w400,
-              color: colors.fg,
-            )
-            : tokens.typography.plainSmall.copyWith(color: colors.strongMuted);
+            ? tokens.typography.title.copyWith(color: colors.fg)
+            : tokens.typography.body.copyWith(color: colors.strongMuted);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -148,7 +145,7 @@ class GlitchToast extends StatelessWidget {
                         message!,
                         maxLines: messageLines,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.plainSmall.copyWith(
+                        style: tokens.typography.body.copyWith(
                           color: colors.strongMuted,
                         ),
                       ),
@@ -237,7 +234,7 @@ class _Action extends StatelessWidget {
         child: Text(
           label,
           softWrap: false,
-          style: tokens.typography.plainSmall.copyWith(
+          style: tokens.typography.body.copyWith(
             color: color,
             decoration: TextDecoration.underline,
             decorationColor: color,

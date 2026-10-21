@@ -604,7 +604,7 @@ the top of `build`, destructured further only where it earns it (`colors`, `metr
 
 ```dart
 // Bad
-style: context.tokens.typography.header2.copyWith(
+style: context.tokens.typography.headline.copyWith(
   color: context.tokens.colors.mutedFg,
 ),
 
@@ -613,7 +613,7 @@ final tokens = context.tokens;
 final colors = tokens.colors;
 final scale = tokens.metrics.scale;
 ...
-style: tokens.typography.header2.copyWith(color: colors.mutedFg),
+style: tokens.typography.headline.copyWith(color: colors.mutedFg),
 ```
 
 Where it lives: almost every `build` in `lib/core/ui/` and `lib/app/shell/` opens with

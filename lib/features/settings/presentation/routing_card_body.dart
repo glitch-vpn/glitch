@@ -288,7 +288,7 @@ class _Segment extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: tokens.typography.header6.copyWith(color: textColor),
+          style: tokens.typography.label.copyWith(color: textColor),
         ),
       ),
     );
@@ -327,18 +327,18 @@ class _OverrideRow extends ConsumerWidget {
               children: [
                 Text(
                   labels.title,
-                  style: tokens.typography.header6.copyWith(color: colors.fg),
+                  style: tokens.typography.label.copyWith(color: colors.fg),
                 ),
                 SizedBox(height: tokens.metrics.spacingXs),
                 Text(
                   labels.description,
-                  style: tokens.typography.plainXxs.copyWith(
+                  style: tokens.typography.bodyS.copyWith(
                     color: colors.mutedFg,
                   ),
                 ),
                 Text(
                   labels.exception,
-                  style: tokens.typography.plainXxs.copyWith(
+                  style: tokens.typography.bodyS.copyWith(
                     color: colors.accentYellow,
                   ),
                 ),
@@ -368,14 +368,11 @@ class _TitleBlock extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: tokens.typography.header6.copyWith(color: colors.fg),
-        ),
+        Text(title, style: tokens.typography.label.copyWith(color: colors.fg)),
         SizedBox(height: tokens.metrics.spacingXs),
         Text(
           description,
-          style: tokens.typography.plainXxs.copyWith(color: colors.mutedFg),
+          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
         ),
       ],
     );
@@ -505,7 +502,7 @@ class _GroupHeader extends StatelessWidget {
                   child: Text(
                     title,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.header6.copyWith(color: colors.fg),
+                    style: tokens.typography.label.copyWith(color: colors.fg),
                   ),
                 ),
                 SizedBox(width: tokens.metrics.spacingSm),
@@ -546,7 +543,7 @@ class _CountBadge extends StatelessWidget {
       ),
       child: Text(
         '$count',
-        style: tokens.typography.header6.copyWith(color: colors.fg),
+        style: tokens.typography.label.copyWith(color: colors.fg),
       ),
     );
   }
@@ -669,7 +666,7 @@ class _RuleListView extends ConsumerWidget {
             padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
             child: Text(
               labels.noRules,
-              style: tokens.typography.plainXs.copyWith(
+              style: tokens.typography.bodyS.copyWith(
                 color: tokens.colors.mutedFg,
               ),
             ),
@@ -845,7 +842,7 @@ class _RuleTextHeader extends StatelessWidget {
           child: Text(
             _sectionLabel(context.t, outcome),
             overflow: TextOverflow.ellipsis,
-            style: tokens.typography.header5.copyWith(color: colors.fg),
+            style: tokens.typography.title.copyWith(color: colors.fg),
           ),
         ),
         SizedBox(width: tokens.metrics.spacingSm),
@@ -937,7 +934,7 @@ class _RuleTextFieldState extends ConsumerState<_RuleTextField> {
     return TextField(
       controller: _controller,
       focusNode: _focus,
-      style: tokens.typography.codeMedium.copyWith(color: colors.fg),
+      style: tokens.typography.code.copyWith(color: colors.fg),
       cursorColor: colors.accentBlue,
       minLines: 1,
       maxLines: null,
@@ -984,7 +981,7 @@ class _RuleTextDisplay extends StatelessWidget {
         ),
         child: Text(
           text,
-          style: tokens.typography.codeMedium.copyWith(color: colors.mutedFg),
+          style: tokens.typography.code.copyWith(color: colors.mutedFg),
         ),
       ),
     );
@@ -1061,7 +1058,7 @@ class _RuleRow extends StatelessWidget {
                           width: _typeWidth * tokens.metrics.scale,
                           child: Text(
                             _kindLabel(translations, rule.kind),
-                            style: tokens.typography.labelSm.copyWith(
+                            style: tokens.typography.label.copyWith(
                               color: colors.fg,
                             ),
                           ),
@@ -1071,7 +1068,7 @@ class _RuleRow extends StatelessWidget {
                           child: Text(
                             displayValue,
                             overflow: TextOverflow.ellipsis,
-                            style: tokens.typography.headerXs.copyWith(
+                            style: tokens.typography.labelS.copyWith(
                               color: colors.fg,
                             ),
                           ),
@@ -1097,9 +1094,7 @@ class _RuleRow extends StatelessWidget {
               SizedBox(height: tokens.metrics.spacingXs),
               Text(
                 reason,
-                style: tokens.typography.plainXxs.copyWith(
-                  color: colors.danger,
-                ),
+                style: tokens.typography.bodyS.copyWith(color: colors.danger),
               ),
             ],
           ],
@@ -1138,7 +1133,7 @@ class _RuleOutBadge extends StatelessWidget {
       ),
       child: Text(
         _outcomeLabel(context.t, outcome),
-        style: tokens.typography.header6.copyWith(color: colors.fg),
+        style: tokens.typography.label.copyWith(color: colors.fg),
       ),
     );
   }
@@ -1236,7 +1231,7 @@ class _AddRuleRow extends StatelessWidget {
             SizedBox(width: tokens.metrics.spacingXs),
             Text(
               label,
-              style: tokens.typography.header6.copyWith(color: colors.fg),
+              style: tokens.typography.label.copyWith(color: colors.fg),
             ),
           ],
         ),
@@ -1374,9 +1369,7 @@ class _RuleEditRow extends ConsumerWidget {
               SizedBox(height: tokens.metrics.spacingXs),
               Text(
                 labels.editInvalid,
-                style: tokens.typography.plainXxs.copyWith(
-                  color: colors.danger,
-                ),
+                style: tokens.typography.bodyS.copyWith(color: colors.danger),
               ),
             ],
           ],
@@ -1468,15 +1461,13 @@ class _RuleEntityFieldState extends State<_RuleEntityField> {
           child: TextField(
             controller: _controller,
             focusNode: _focusNode,
-            style: tokens.typography.labelSm.copyWith(color: colors.fg),
+            style: tokens.typography.body.copyWith(color: colors.fg),
             cursorColor: colors.accentBlue,
             onChanged: widget.onChanged,
             onSubmitted: (_) => widget.onSubmitted(),
             decoration: InputDecoration.collapsed(
               hintText: widget.hint,
-              hintStyle: tokens.typography.labelSm.copyWith(
-                color: colors.mutedFg,
-              ),
+              hintStyle: tokens.typography.body.copyWith(color: colors.mutedFg),
             ),
           ),
         ),
@@ -1543,7 +1534,7 @@ class _RuleEntitySeam extends ConsumerWidget {
             child: Text(
               empty ? prompt : display,
               overflow: TextOverflow.ellipsis,
-              style: tokens.typography.labelSm.copyWith(
+              style: tokens.typography.body.copyWith(
                 color: empty ? colors.mutedFg : colors.fg,
               ),
             ),
@@ -1655,9 +1646,7 @@ class _ApplyNote extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
       child: Text(
         note,
-        style: tokens.typography.plainXxs.copyWith(
-          color: tokens.colors.mutedFg,
-        ),
+        style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
       ),
     );
   }

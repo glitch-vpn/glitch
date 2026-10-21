@@ -52,7 +52,7 @@ class NoServersCard extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: tokens.typography.header2.copyWith(
+              style: tokens.typography.headline.copyWith(
                 color: tokens.colors.mutedFg,
               ),
             ),
@@ -60,9 +60,7 @@ class NoServersCard extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: tokens.typography.header4.copyWith(
-                color: tokens.colors.fg,
-              ),
+              style: tokens.typography.title.copyWith(color: tokens.colors.fg),
             ),
             SizedBox(height: tokens.metrics.spacingLg),
             Row(

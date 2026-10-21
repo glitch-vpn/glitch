@@ -152,7 +152,7 @@ class _Header extends StatelessWidget {
               child: Text(
                 status,
                 overflow: TextOverflow.ellipsis,
-                style: tokens.typography.header6.copyWith(color: colors.fg),
+                style: tokens.typography.label.copyWith(color: colors.fg),
               ),
             ),
             GlyphSlot(
@@ -182,7 +182,7 @@ class _Body extends StatelessWidget {
       return Text(
         emptyMessage,
         textAlign: TextAlign.center,
-        style: tokens.typography.labelSm.copyWith(color: tokens.colors.mutedFg),
+        style: tokens.typography.label.copyWith(color: tokens.colors.mutedFg),
       );
     }
 
@@ -214,7 +214,7 @@ class _Row extends StatelessWidget {
 
     final label = Text(
       entry.label,
-      style: tokens.typography.headerXs.copyWith(color: colors.mutedFg),
+      style: tokens.typography.labelS.copyWith(color: colors.mutedFg),
     );
 
     final gap = ConnectionInfoPanel.valueGap * scale;
@@ -225,7 +225,7 @@ class _Row extends StatelessWidget {
         value,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.right,
-        style: tokens.typography.headerXs.copyWith(color: colors.fg),
+        style: tokens.typography.labelS.copyWith(color: colors.fg),
       ),
       ConnectionInfoCountry(:final value, :final countryCode) => Row(
         mainAxisSize: MainAxisSize.min,
@@ -271,7 +271,7 @@ class _MonoValue extends StatelessWidget {
       value,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.right,
-      style: tokens.typography.codeXs.copyWith(color: tokens.colors.fg),
+      style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
     );
   }
 }

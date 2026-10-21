@@ -15,7 +15,7 @@ class ProtocolBadge extends StatelessWidget {
     super.key,
   });
 
-  static const height = 15.0;
+  static const height = 16.0;
 
   // The design insets the label by 4 and rounds the box by 4, both below the
   // smallest spacing and round tokens there are.
@@ -42,7 +42,7 @@ class ProtocolBadge extends StatelessWidget {
       ServerProtocol.trojan => (colors.strongMuted, colors.surface3),
     };
 
-    final style = tokens.typography.badgeCode.copyWith(
+    final style = tokens.typography.codeS.copyWith(
       color: dimmed ? colors.mutedFg : color,
     );
 

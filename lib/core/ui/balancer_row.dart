@@ -68,7 +68,7 @@ class BalancerRow extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.labelSm.copyWith(color: colors.fg),
+                  style: tokens.typography.label.copyWith(color: colors.fg),
                 ),
               ),
               if (menuItems.isNotEmpty)

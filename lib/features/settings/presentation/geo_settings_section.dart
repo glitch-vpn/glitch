@@ -233,7 +233,7 @@ class _Header extends StatelessWidget {
           child: Text(
             title,
             overflow: TextOverflow.ellipsis,
-            style: tokens.typography.header6.copyWith(color: colors.fg),
+            style: tokens.typography.label.copyWith(color: colors.fg),
           ),
         ),
         SizedBox(width: tokens.metrics.spacingXs),
@@ -270,7 +270,7 @@ class _FooterMeta extends StatelessWidget {
     final colors = tokens.colors;
 
     final (leading, trailing) = _lines(context.t);
-    final style = tokens.typography.plainXxs.copyWith(
+    final style = tokens.typography.bodyS.copyWith(
       color: danger ? colors.danger : colors.mutedFg,
     );
 
@@ -341,7 +341,7 @@ class _UrlDisplay extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               url,
-              style: tokens.typography.codeXs.copyWith(color: colors.mutedFg),
+              style: tokens.typography.code.copyWith(color: colors.mutedFg),
             ),
           ),
         ),
@@ -400,7 +400,7 @@ class _UrlFieldState extends State<_UrlField> {
     return TextField(
       controller: _controller,
       focusNode: _focus,
-      style: tokens.typography.codeXs.copyWith(color: colors.mutedFg),
+      style: tokens.typography.code.copyWith(color: colors.mutedFg),
       cursorColor: colors.accentBlue,
       minLines: 1,
       maxLines: null,

@@ -50,7 +50,7 @@ class GlitchSideRail extends StatelessWidget {
     final labelStyle =
         expanded
             ? _labelStyle(context, tokens, width)
-            : tokens.typography.header6;
+            : tokens.typography.label;
 
     return SizedBox(
       width: width + chevron / 2,
@@ -133,7 +133,7 @@ class GlitchSideRail extends StatelessWidget {
       for (final destination in destinations) destination.label(context.t),
     ];
 
-    var style = tokens.typography.header6;
+    var style = tokens.typography.label;
     for (var step = 0; step < _fitSteps; step++) {
       var longest = 0.0;
       for (final label in labels) {
