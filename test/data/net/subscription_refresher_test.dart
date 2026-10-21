@@ -273,7 +273,7 @@ void main() {
         fetchResponse(200, body: links.join(String.fromCharCode(10))),
       ]).refresh(id);
 
-      expect(valueOf(result).skipped, 0);
+      expect(valueOf(result).refused, isEmpty);
       final stored = await serversOf(id);
       expect(stored, hasLength(500));
       final hosts = stored.map((s) => s.host).toSet();
@@ -282,9 +282,9 @@ void main() {
     });
   });
 
-  group('the skipped count', () {
+  group('the refused entries', () {
     test(
-      'reports the entries that did not parse beside the ones that did',
+      'names each entry that did not parse beside the ones that did',
       () async {
         final id = await create();
 
@@ -292,19 +292,19 @@ void main() {
           fetchResponse(200, body: '$oneServerLink\nnonsense-not-a-link'),
         ]).refresh(id);
 
-        expect(valueOf(result).skipped, 1);
+        expect(valueOf(result).refused, hasLength(1));
         expect((await serversOf(id)).map((s) => s.host), ['one.example.com']);
       },
     );
 
-    test('is zero for a body that parsed whole', () async {
+    test('is empty for a body that parsed whole', () async {
       final id = await create();
 
       final result = await refresherWith([
         fetchResponse(200, body: oneServerLink),
       ]).refresh(id);
 
-      expect(valueOf(result).skipped, 0);
+      expect(valueOf(result).refused, isEmpty);
     });
   });
 

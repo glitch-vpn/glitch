@@ -165,7 +165,7 @@ void main() {
       final id = await harness.create();
       final outcome = await serve(id, [...unsupported, _vless].join('\n'));
 
-      expect(outcome.skipped, unsupported.length);
+      expect(outcome.refused, hasLength(unsupported.length));
       expect(await protocolsOf(id), {'one.example.com': ServerProtocol.vless});
       expect(
         parseSubscriptionBody(unsupported.join('\n')).failures,
@@ -303,7 +303,7 @@ void main() {
       final id = await harness.create();
       final outcome = await serve(id, '\n\n$_vless\n\n\n$_trojan\n\n');
 
-      expect(outcome.skipped, 0);
+      expect(outcome.refused, isEmpty);
       expect((await protocolsOf(id)).keys, {
         'one.example.com',
         'trojan.example.com',
@@ -461,7 +461,7 @@ rules:
       final saved = (await harness.serversOf(id)).single;
       expect(saved.host, 'server1.example.com');
       expect(saved.name, 'Germany');
-      expect(outcome.skipped, 0);
+      expect(outcome.refused, isEmpty);
       expect(await harness.nameOf(id), 'My VPN');
       final row = await harness.rowOf(id);
       expect(row.trafficDown, 2153701362);
@@ -984,37 +984,40 @@ rules:
         final id = await harness.create();
         final outcome = await serve(id, body);
 
-        final List<ParseFailure> reported = (outcome as dynamic).failures;
-        expect(reported, [
-          isA<UnsupportedScheme>().having((f) => f.scheme, 'scheme', 'vmess'),
-          isA<MissingEndpoint>(),
-          isA<MalformedLink>(),
-        ]);
-      },
-      skip:
-          'B-0025: a refresh hands on a count of skipped entries, not each '
-          'entry and its reason',
-    );
-
-    test(
-      'one bad entry never discards the batch: every valid server still '
-      'loads, the refresh counts the rest, and the parser names each reason',
-      () async {
-        final id = await harness.create();
-        final outcome = await serve(id, body);
-
-        expect(outcome.skipped, 3);
-        expect((await protocolsOf(id)).keys, {
-          'one.example.com',
-          'trojan.example.com',
-        });
-        expect(parseSubscriptionBody(body).failures, [
-          isA<UnsupportedScheme>().having((f) => f.scheme, 'scheme', 'vmess'),
-          isA<MissingEndpoint>(),
-          isA<MalformedLink>(),
+        expect(outcome.refused, [
+          isA<UnsupportedScheme>()
+              .having((f) => f.scheme, 'scheme', 'vmess')
+              .having((f) => f.entry, 'entry', startsWith('vmess://')),
+          isA<MissingEndpoint>().having(
+            (f) => f.entry,
+            'entry',
+            contains('noport.example.com'),
+          ),
+          isA<MalformedLink>().having(
+            (f) => f.entry,
+            'entry',
+            startsWith('ss://'),
+          ),
         ]);
       },
     );
+
+    test('one bad entry never discards the batch: every valid server still '
+        'loads, and the refresh hands on the rest with each reason', () async {
+      final id = await harness.create();
+      final outcome = await serve(id, body);
+
+      expect(outcome.refused, hasLength(3));
+      expect((await protocolsOf(id)).keys, {
+        'one.example.com',
+        'trojan.example.com',
+      });
+      expect(parseSubscriptionBody(body).failures, [
+        isA<UnsupportedScheme>().having((f) => f.scheme, 'scheme', 'vmess'),
+        isA<MissingEndpoint>(),
+        isA<MalformedLink>(),
+      ]);
+    });
 
     test('a failed fetch keeps the previous server list and the last '
         'successful update', () async {

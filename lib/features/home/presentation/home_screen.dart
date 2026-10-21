@@ -654,10 +654,10 @@ Future<void> _refreshSubscription(
   final result = await controller.refreshSubscription(providerId);
 
   report(result);
-  if (result case Ok(:final value) when value > 0) {
+  if (result case Ok(:final value) when value.isNotEmpty) {
     toasts?.show(
       type: GlitchToastType.warning,
-      message: translations.addConfig.rejected(count: value),
+      message: translations.addConfig.rejected(count: value.length),
     );
   }
 }

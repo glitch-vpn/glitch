@@ -261,7 +261,7 @@ void main() {
         ],
       );
 
-      expect(valueOf(await scheduler.refreshNow(id)).skipped, 1);
+      expect(valueOf(await scheduler.refreshNow(id)).refused, hasLength(1));
     });
 
     test('a second sweep while one is in flight does not fetch again', () async {
@@ -309,7 +309,7 @@ void main() {
       held.release();
       await sweep;
       expect(held.calls, hasLength(1));
-      expect(valueOf(manual).skipped, 0);
+      expect(valueOf(manual).refused, isEmpty);
     });
   });
 }

@@ -1058,8 +1058,8 @@ void main() {
         final second = notifier.refreshSubscription(id);
 
         transport.release();
-        expect(valueOf(await first), 0);
-        expect(valueOf(await second), 0);
+        expect(valueOf(await first), isEmpty);
+        expect(valueOf(await second), isEmpty);
         expect(transport.calls, hasLength(1));
         expect(other.read(homeControllerProvider).refreshing, isEmpty);
 

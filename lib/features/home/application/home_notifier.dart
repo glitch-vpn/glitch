@@ -389,15 +389,15 @@ class HomeController extends _$HomeController {
   }
 
   /// Goes through the scheduler so the response's `Retry-After` is recorded.
-  /// Answers with the number of entries the response dropped: the outcome itself
+  /// Answers with the entries the response refused: the outcome itself
   /// carries the address a relocation would move to, which is key material the
   /// widget layer has no use for.
-  Future<Result<int, RepositoryFailure>> refreshSubscription(
+  Future<Result<List<ParseFailure>, RepositoryFailure>> refreshSubscription(
     int providerId,
   ) async {
     // A second tap while the first fetch is open would dial the provider again
     // and stack a second toast over the first one's.
-    if (state.refreshing.contains(providerId)) return const Ok(0);
+    if (state.refreshing.contains(providerId)) return const Ok([]);
 
     state = state.copyWith(refreshing: {...state.refreshing, providerId});
     try {
@@ -405,7 +405,7 @@ class HomeController extends _$HomeController {
           .read(refreshSchedulerProvider)
           .refreshNow(providerId);
       return switch (refreshed) {
-        Ok(:final value) => Ok(value.skipped),
+        Ok(:final value) => Ok(value.refused),
         Err(:final failure) => Err(failure),
       };
     } finally {
