@@ -17,6 +17,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 const goldenShells = <String, ShellMode>{
@@ -165,6 +166,8 @@ Future<void> pumpScreen(
               debugShowCheckedModeBanner: false,
               theme: glitchTheme(variant, scale: scale),
               locale: locale.flutterLocale,
+              builder:
+                  (context, navigator) => GlitchToastLayer(child: navigator!),
               // Widgets that run a ticker of their own — the glitch animator
               // above all — would leave `pumpAndSettle` waiting forever and would
               // capture a different frame on every run. Muting them is what a

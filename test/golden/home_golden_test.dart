@@ -324,7 +324,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: const [
                 GlitchToast(
-                  type: GlitchToastType.info,
+                  type: GlitchToastType.success,
                   title: 'Configuration added',
                   message: 'Amsterdam 1 added',
                 ),
@@ -336,7 +336,7 @@ void main() {
                 ),
                 SizedBox(height: 16),
                 GlitchToast(
-                  type: GlitchToastType.danger,
+                  type: GlitchToastType.error,
                   message:
                       'Servers in "Glitch VPN" are rewritten on every '
                       'update',

@@ -137,7 +137,7 @@ void main() {
     expect(find.text(_labels.connectFailure.coreUnavailable), findsOneWidget);
     expect(
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.danger,
+      GlitchToastType.error,
     );
   });
 

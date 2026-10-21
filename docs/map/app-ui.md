@@ -207,6 +207,11 @@ components and the containers, and this file does not repeat them.
   them. The top bar paints behind the inset rather than sitting in a `SafeArea`, which would leave the
   Scaffold's ground showing.
 - `OverlayEntry` fights `Dismissible`.
+- **Toasts are one layer above the app's `Navigator`**, not an overlay entry: `GlitchToastLayer` wraps what
+  `MaterialApp.builder` hands over, so a sheet, drawer or dialog pushed after a toast never covers it
+  (F9). A toast is one of three kinds — success, warning, error — and a copy is no toast: the button
+  that copied says so (`confirmsCopy`, F1). `GlitchToastMessenger.maybeOf` is null where a harness
+  builds its own `MaterialApp` without the layer.
 - **Every paste field** sets `enableIMEPersonalizedLearning: false`, `autocorrect: false` and
   `enableSuggestions: false`: it receives UUIDs and WireGuard private keys.
 - A screen handles every state the design draws and every one it implies: empty, loading and

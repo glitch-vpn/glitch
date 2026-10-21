@@ -831,7 +831,7 @@ class _RuleTextFieldState extends ConsumerState<_RuleTextField> {
     final parsed = parseRulesText(text, widget.outcome);
     if (parsed.invalid.isNotEmpty) {
       toasts?.show(
-        type: GlitchToastType.danger,
+        type: GlitchToastType.error,
         message: parsed.invalid.first.localized(translations),
       );
       return;

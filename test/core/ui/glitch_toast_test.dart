@@ -2,20 +2,26 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 
+import '../../support/panel_host.dart' show pumpPanelHost;
 import '../../support/pump_screen.dart';
 
-/// Nothing here sits under a `Scaffold`: the toast reaches the root overlay
-/// rather than a `ScaffoldMessenger`, so the harness deliberately withholds one.
+/// Nothing here sits under a `Scaffold`: the toast reaches its own layer rather
+/// than a `ScaffoldMessenger`, so the harness deliberately withholds one.
 Widget _trigger({
-  GlitchToastType type = GlitchToastType.info,
+  GlitchToastType type = GlitchToastType.success,
   String? title,
   String? message = 'Server not selected',
   GlitchToastCountdown? countdown,
@@ -338,6 +344,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the action is an F1 secondary compact under the text', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      _trigger(title: 'Rule removed', message: null, actionLabel: 'Undo'),
+    );
+    await _tapTrigger(tester);
+
+    final button = tester.widget<GlitchButton>(find.byType(GlitchButton));
+    expect(button.type, GlitchButtonType.secondary);
+    expect(button.size, GlitchButtonSize.compact);
+    expect(
+      tester.getTopLeft(find.byType(GlitchButton)).dy,
+      greaterThan(tester.getBottomLeft(find.text('Rule removed')).dy),
+    );
+  });
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    testWidgets('a toast stays above a container opened after it on '
+        '${mode.name}', (tester) async {
+      var undone = 0;
+      await pumpPanelHost(tester, mode: mode);
+      final host = tester.element(find.byType(GlitchShell).first);
+      GlitchToastMessenger.maybeOf(host)!.show(
+        type: GlitchToastType.warning,
+        title: 'Applies on next connection',
+        actionLabel: 'Reconnect',
+        onAction: () => undone++,
+      );
+      await tester.pump();
+
+      // Pumped by hand: settling would run the toast's own countdown out.
+      unawaited(
+        showGlitchPanel<void>(
+          host,
+          mode: mode,
+          builder:
+              (_) => const GlitchPanelContent(
+                title: 'Panel',
+                body: SizedBox(height: 600),
+              ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Panel'), findsOneWidget);
+
+      await tester.tap(find.text('Reconnect'));
+      await tester.pump();
+
+      expect(undone, 1);
+    });
+  }
+
   testWidgets('a swiped toast leaves its action unrun', (tester) async {
     var undone = 0;
     await pumpScreen(
@@ -451,9 +512,9 @@ void main() {
   for (final variant in goldenVariants.entries) {
     final colors = GlitchColors.of(variant.value);
     final accents = <GlitchToastType, Color>{
-      GlitchToastType.info: colors.accentBlue,
+      GlitchToastType.success: colors.accentGreen,
       GlitchToastType.warning: colors.accentYellow,
-      GlitchToastType.danger: colors.danger,
+      GlitchToastType.error: colors.danger,
     };
 
     for (final entry in accents.entries) {
@@ -467,14 +528,15 @@ void main() {
         );
         await _tapTrigger(tester);
 
-        final stripe = tester.widget<ColoredBox>(
+        expect(
           find.descendant(
             of: find.byType(GlitchToast),
-            matching: find.byType(ColoredBox),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is ColoredBox && widget.color == entry.value,
+            ),
           ),
+          findsOneWidget,
         );
-
-        expect(stripe.color, entry.value);
       });
     }
   }

@@ -183,7 +183,7 @@ void main() {
     );
     expect(
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.danger,
+      GlitchToastType.error,
     );
   });
 
@@ -274,7 +274,7 @@ void main() {
     );
     expect(
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.danger,
+      GlitchToastType.error,
     );
     expect(find.text('A'), findsOneWidget);
     expect(await store.db.select(store.db.servers).get(), hasLength(1));
@@ -315,7 +315,7 @@ void main() {
     );
     expect(
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.danger,
+      GlitchToastType.error,
     );
     expect(find.text('Remote'), findsOneWidget);
     expect(await store.db.select(store.db.providers).get(), hasLength(2));
@@ -352,7 +352,7 @@ void main() {
         expect(await deleted.db.select(deleted.db.servers).get(), isEmpty);
         expect(
           tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-          GlitchToastType.warning,
+          GlitchToastType.success,
         );
         expect(find.text(_labels.home.deleteServer.title), findsOneWidget);
         expect(
@@ -420,7 +420,7 @@ void main() {
     expect(find.text(_labels.connectFailure.permissionDenied), findsOneWidget);
     expect(
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.danger,
+      GlitchToastType.error,
     );
   });
 
@@ -475,7 +475,7 @@ void main() {
     );
     expect(
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.danger,
+      GlitchToastType.error,
     );
   });
 

@@ -51,7 +51,7 @@ FailureReport<F> _reporter<F extends Object>(
         return;
       case Err(:final failure):
         toasts?.show(
-          type: GlitchToastType.danger,
+          type: GlitchToastType.error,
           message: localize(failure, translations),
         );
     }

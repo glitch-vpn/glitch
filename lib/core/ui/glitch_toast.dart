@@ -5,19 +5,23 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
+import 'glitch_button.dart';
+import 'glyph_slot.dart';
 
-/// The design colour-codes a toast by its left edge alone: `info` is drawn in
-/// Figma, the other two follow the semantic accents.
-enum GlitchToastType { info, warning, danger }
+/// F8 colour-codes a toast by its ring and its left edge, in three kinds and no
+/// others: a success is `accent-green`, something that needs attention
+/// `accent-yellow`, an error `danger`. A copy is no kind: the button that
+/// copied says so itself (F1 «copied»).
+enum GlitchToastType { success, warning, error }
 
 /// A message that names how much of the countdown is left, so the words and the
 /// draining bar say the same thing.
 typedef GlitchToastCountdown = String Function(int secondsRemaining);
 
 /// One transient message. The design gives it a title, a message or both, an
-/// accent stripe eight pixels wide down its left edge, a bar that drains as the
-/// toast times out, and — in the `with-action` variant — a single text button
-/// trailing that bar.
+/// accent stripe eight pixels wide down its left edge, a bar along its bottom
+/// that drains as the toast times out, and — in the `with-action` variant — one
+/// F1 secondary compact button under the text.
 class GlitchToast extends StatelessWidget {
   const GlitchToast({
     required this.type,
@@ -39,17 +43,14 @@ class GlitchToast extends StatelessWidget {
 
   static const maxWidth = 380.0;
   static const accentWidth = 8.0;
-  static const titleGap = 10.0;
-  static const dismissBox = 12.0;
-  static const dismissGlyph = 8.0;
+  static const dismissGlyph = 16.0;
   static const progressHeight = 2.0;
-  static const actionPadding = 4.0;
   static const duration = Duration(seconds: 3);
   static const actionDuration = Duration(seconds: 5);
 
   /// Server names reach the toast straight from a subscription and carry no
   /// length limit of their own, so the card is bounded here or it grows over
-  /// the whole window — it is an entry in the root overlay with no bottom.
+  /// the whole window — the layer it sits in has no bottom of its own.
   static const leadLines = 2;
   static const leadLinesAlone = 4;
   static const messageLines = 4;
@@ -85,9 +86,9 @@ class GlitchToast extends StatelessWidget {
     final radius = tokens.metrics.roundControl;
 
     final accent = switch (type) {
-      GlitchToastType.info => colors.accentBlue,
+      GlitchToastType.success => colors.accentGreen,
       GlitchToastType.warning => colors.accentYellow,
-      GlitchToastType.danger => colors.danger,
+      GlitchToastType.error => colors.danger,
     };
 
     final lead = title ?? message!;
@@ -118,65 +119,69 @@ class GlitchToast extends StatelessWidget {
               color: colors.surface,
               borderRadius: BorderRadius.circular(radius - scale),
               clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: EdgeInsets.all(tokens.metrics.spacingMd),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(tokens.metrics.spacingSm),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: Text(
-                            lead,
-                            maxLines:
-                                message == null ? leadLinesAlone : leadLines,
-                            overflow: TextOverflow.ellipsis,
-                            style: leadStyle,
-                          ),
-                        ),
-                        SizedBox(width: titleGap * scale),
-                        _Dismiss(onTap: onDismiss),
-                      ],
-                    ),
-                    if (title != null && message != null) ...[
-                      SizedBox(height: tokens.metrics.spacingSm),
-                      Text(
-                        message!,
-                        maxLines: messageLines,
-                        overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.bodyS.copyWith(
-                          color: colors.strongMuted,
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: tokens.metrics.spacingSm),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: progressHeight * scale,
-                            child: FractionallySizedBox(
-                              alignment: AlignmentDirectional.centerStart,
-                              widthFactor: progress.clamp(0, 1),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: colors.divider,
-                                  borderRadius: BorderRadius.circular(radius),
-                                ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                lead,
+                                maxLines:
+                                    message == null
+                                        ? leadLinesAlone
+                                        : leadLines,
+                                overflow: TextOverflow.ellipsis,
+                                style: leadStyle,
                               ),
                             ),
-                          ),
+                            SizedBox(width: tokens.metrics.spacingSm),
+                            _Dismiss(onTap: onDismiss),
+                          ],
                         ),
+                        if (title != null && message != null) ...[
+                          SizedBox(height: tokens.metrics.spacingXs),
+                          Text(
+                            message!,
+                            maxLines: messageLines,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.bodyS.copyWith(
+                              color: colors.strongMuted,
+                            ),
+                          ),
+                        ],
                         if (actionLabel != null) ...[
-                          SizedBox(width: tokens.metrics.spacingLg),
-                          _Action(label: actionLabel!, onTap: onAction),
+                          SizedBox(height: tokens.metrics.spacingXs),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: GlitchButton.secondary(
+                              label: actionLabel!,
+                              onPressed: onAction,
+                              size: GlitchButtonSize.compact,
+                            ),
+                          ),
                         ],
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  PositionedDirectional(
+                    start: 0,
+                    end: 0,
+                    bottom: 0,
+                    height: progressHeight * scale,
+                    child: FractionallySizedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: progress.clamp(0, 1),
+                      child: ColoredBox(color: colors.divider),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -194,69 +199,31 @@ class _Dismiss extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
 
-    return SizedBox(
-      width: GlitchToast.dismissBox * scale,
-      height: GlitchToast.dismissBox * scale,
-      child: InkResponse(
-        onTap: onTap,
-        radius: GlitchToast.dismissBox * scale,
-        child: Icon(
-          tokens.icons.close,
-          size: tokens.metrics.icon(GlitchToast.dismissGlyph),
-          color: tokens.colors.fg,
-        ),
-      ),
-    );
-  }
-}
-
-/// Figma binds this label to `brand-pink`, which is theme-invariant and turns
-/// unreadable on the three light surfaces; `accent-pink` is the same colour in
-/// dark and the legible one everywhere else.
-class _Action extends StatelessWidget {
-  const _Action({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final color = tokens.colors.accentPink;
-
-    return InkWell(
+    return InkResponse(
       onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: GlitchToast.actionPadding * tokens.metrics.scale,
-        ),
-        child: Text(
-          label,
-          softWrap: false,
-          style: tokens.typography.bodyS.copyWith(
-            color: color,
-            decoration: TextDecoration.underline,
-            decorationColor: color,
-          ),
-        ),
+      radius: GlitchToast.dismissGlyph * tokens.metrics.scale,
+      child: GlyphSlot(
+        icon: tokens.icons.close,
+        size: GlitchToast.dismissGlyph,
+        color: tokens.colors.fg,
       ),
     );
   }
 }
 
-/// Reaches the root overlay rather than the nearest `Scaffold`, so a dialog, a
-/// sheet or a widget with no scaffold above it can all report the same way.
+/// Reaches the toast layer above the app's `Navigator` rather than the nearest
+/// `Scaffold`, so a dialog, a sheet or a widget with no scaffold above it can
+/// all report the same way, and a toast stays above a container pushed after
+/// it.
 class GlitchToastMessenger {
   const GlitchToastMessenger._(this._host);
 
   final _ToastHost _host;
 
   static GlitchToastMessenger? maybeOf(BuildContext context) {
-    final overlay = Overlay.maybeOf(context, rootOverlay: true);
-    if (overlay == null) return null;
-    return GlitchToastMessenger._(_ToastHost.of(overlay));
+    final scope = context.getInheritedWidgetOfExactType<_ToastScope>();
+    return scope == null ? null : GlitchToastMessenger._(scope.host);
   }
 
   /// [onAction] runs only when the user taps [actionLabel]: a toast that timed
@@ -315,50 +282,77 @@ class _ToastMessage {
   final Duration duration;
 }
 
-final _hosts = Expando<_ToastHost>('glitch toasts');
-
 class _ToastHost {
-  _ToastHost._(this._overlay);
-
-  static _ToastHost of(OverlayState overlay) =>
-      _hosts[overlay] ??= _ToastHost._(overlay);
-
-  final OverlayState _overlay;
   final ValueNotifier<List<_ToastMessage>> messages = ValueNotifier(const []);
-  OverlayEntry? _entry;
+  bool _disposed = false;
 
   /// Trimmed here rather than where the layer draws it: a message the layer
   /// never builds has no card, so nothing counts it down and nothing dismisses
   /// it, and it would surface later with a full fresh countdown.
   void add(_ToastMessage message) {
-    if (!_overlay.mounted) return;
+    if (_disposed) return;
     final queued = [...messages.value, message];
     messages.value =
         queued.length > GlitchToast.stackDepth
             ? queued.sublist(queued.length - GlitchToast.stackDepth)
             : queued;
-    if (_entry != null) return;
-
-    final entry = OverlayEntry(builder: (context) => _ToastLayer(host: this));
-    _entry = entry;
-    _overlay.insert(entry);
   }
 
   /// Removal has three sources — the countdown, the close button and a swipe —
-  /// and `OverlayEntry` throws on the second `remove`, so both the message and
-  /// the entry are dropped only while they are still there to drop.
+  /// so a message is dropped only while it is still there to drop.
   void dismiss(_ToastMessage message) {
-    if (!messages.value.contains(message)) return;
+    if (_disposed || !messages.value.contains(message)) return;
     messages.value = [
       for (final entry in messages.value)
         if (entry != message) entry,
     ];
-    if (messages.value.isNotEmpty) return;
+  }
 
-    _entry
-      ?..remove()
-      ..dispose();
-    _entry = null;
+  void dispose() {
+    _disposed = true;
+    messages.dispose();
+  }
+}
+
+class _ToastScope extends InheritedWidget {
+  const _ToastScope({required this.host, required super.child});
+
+  final _ToastHost host;
+
+  @override
+  bool updateShouldNotify(_ToastScope oldWidget) => false;
+}
+
+/// The one place toasts are drawn: above the app's `Navigator`, so no route
+/// pushed later — a sheet, a drawer, a dialog — can cover one (F9). Wrap what
+/// `MaterialApp.builder` hands over in it.
+class GlitchToastLayer extends StatefulWidget {
+  const GlitchToastLayer({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<GlitchToastLayer> createState() => _GlitchToastLayerState();
+}
+
+class _GlitchToastLayerState extends State<GlitchToastLayer> {
+  final _host = _ToastHost();
+
+  @override
+  void dispose() {
+    _host.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _ToastScope(
+      host: _host,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [widget.child, _ToastLayer(host: _host)],
+      ),
+    );
   }
 }
 
@@ -375,12 +369,14 @@ class _ToastLayer extends StatelessWidget {
     return ValueListenableBuilder<List<_ToastMessage>>(
       valueListenable: host.messages,
       builder: (context, visible, _) {
+        if (visible.isEmpty) return const SizedBox.shrink();
+
         return Positioned(
           left: 0,
           right: 0,
-          // The layer is an entry in the root overlay, above every route and
-          // every `SafeArea` in one, so the status bar is only in the window's
-          // own view padding — nothing here has consumed it.
+          // The layer sits above every route and every `SafeArea` in one, so
+          // the status bar is only in the window's own view padding — nothing
+          // here has consumed it.
           top: MediaQuery.viewPaddingOf(context).top + tokens.metrics.spacingMd,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingMd),
@@ -448,8 +444,8 @@ class _ToastLayer extends StatelessWidget {
 /// clocks would eventually disagree about it.
 ///
 /// `Dismissible` would supply the swipe, but it takes its child out of the tree
-/// itself, and here the entry in the overlay owns that lifetime — so the throw
-/// is driven from this state and removal stays with the host, once.
+/// itself, and here the host owns that lifetime — so the throw is driven from
+/// this state and removal stays with the host, once.
 class _ToastCard extends StatefulWidget {
   const _ToastCard({
     required this.message,

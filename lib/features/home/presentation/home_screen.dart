@@ -157,7 +157,10 @@ Future<void> showAddConfig(BuildContext context, WidgetRef ref) async {
                   ];
                   if (parts.isEmpty) return;
                   toasts?.show(
-                    type: GlitchToastType.info,
+                    type:
+                        outcome.added > 0
+                            ? GlitchToastType.success
+                            : GlitchToastType.warning,
                     message: parts.join(' · '),
                   );
               }
@@ -626,7 +629,7 @@ Future<void> _deleteServer(
       report(result);
     case Ok(value: final server):
       toasts?.show(
-        type: GlitchToastType.warning,
+        type: GlitchToastType.success,
         title: translations.home.deleteServer.title,
         countdown:
             (seconds) => translations.home.deleteServer.countdown(
@@ -653,7 +656,7 @@ Future<void> _refreshSubscription(
   report(result);
   if (result case Ok(:final value) when value > 0) {
     toasts?.show(
-      type: GlitchToastType.info,
+      type: GlitchToastType.warning,
       message: translations.addConfig.rejected(count: value),
     );
   }

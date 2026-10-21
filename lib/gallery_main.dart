@@ -13,6 +13,7 @@ import 'core/ui/connect_button.dart';
 import 'core/ui/connection_info_panel.dart';
 import 'core/ui/glitch_button.dart';
 import 'core/ui/glitch_sheet.dart';
+import 'core/ui/glitch_toast.dart';
 import 'core/ui/no_servers_card.dart';
 import 'core/ui/provider_card.dart';
 import 'data/sources/parsed_server.dart';
@@ -72,6 +73,7 @@ class _GalleryAppState extends State<GalleryApp> {
         title: 'Glitch gallery',
         debugShowCheckedModeBanner: false,
         theme: glitchTheme(_variant, scale: _scale),
+        builder: (context, navigator) => GlitchToastLayer(child: navigator!),
         home: _GalleryHome(
           variant: _variant,
           scale: _scale,

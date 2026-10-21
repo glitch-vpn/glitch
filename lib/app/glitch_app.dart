@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/layout/container_regions.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_theme.dart';
+import '../core/ui/glitch_toast.dart';
 import '../data/data_providers.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
@@ -71,6 +72,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
           locale: TranslationProvider.of(context).flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: (context, navigator) => GlitchToastLayer(child: navigator!),
           home: const HomeShell(),
         ),
       ),

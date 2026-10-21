@@ -440,7 +440,7 @@ static const bodyGap = 10.0;
 ```
 
 Where it lives: `connection_info_panel.dart` (`headerHeight`, `chevronBox`, `iconSize`,
-`rowHeight`, `rowGap`, `bodyGap`), `glitch_toast.dart` (twelve of them),
+`rowHeight`, `rowGap`, `bodyGap`), `glitch_toast.dart`,
 `bottom_bar.dart`, `side_rail.dart`, `connect_button.dart`, `glitch_sheet.dart` — the
 named form is the majority in the tree by a wide margin.
 
@@ -501,7 +501,7 @@ class GlitchMenuRow {
 Where it lives: `glitch_options_menu.dart` (`GlitchMenuPanel` and `GlitchMenuRow` own their
 numbers, and `_MenuLayout` and the ring layer read them), `connection_info_panel.dart`
 (`_Header`, `_Body`, `_Row` all read from `ConnectionInfoPanel`), `glitch_toast.dart`
-(`_Dismiss`, `_Action` read from `GlitchToast`).
+(`_Dismiss` reads from `GlitchToast`).
 
 ### 2.6 A design number no widget owns goes on the domain value it describes
 
@@ -608,7 +608,7 @@ class _Header extends StatelessWidget {
 
 Where it lives: `provider_card.dart` (`_Header`, `_Actions`, `_ListHeader`, `_ServerList`),
 `connection_info_panel.dart` (`_Header`, `_Body`, `_Row`, `_MonoValue`),
-`glitch_toast.dart` (`_Dismiss`, `_Action`, `_ToastLayer`, `_ToastCard`).
+`glitch_toast.dart` (`_Dismiss`, `_ToastLayer`, `_ToastCard`).
 
 ### 3.3 Bind `tokens` once at the top of `build`
 
@@ -686,7 +686,9 @@ Where it lives: `ShellModeScope` and `context.shellMode` in `core/layout/shell_m
 mounted in `glitch_app.dart`, `test/support/pump_screen.dart`, `gallery_main.dart` and
 `gallery/fake_screens.dart`; `showAddConfig` in `home_screen.dart` reads it and passes `showGlitchPanel` its
 `mode:`. A private scope with no extension asserts and bangs the same way:
-`GlitchSurfaceTarget` reading `_SurfaceScope` in `glitch_surface.dart`.
+`GlitchSurfaceTarget` reading `_SurfaceScope` in `glitch_surface.dart`. The one scope that
+answers `null` is `GlitchToastMessenger.maybeOf`, over the private scope `GlitchToastLayer` mounts through
+`MaterialApp.builder`: a failure report must never throw on its way to the user, and callers write `toasts?.show`.
 
 ### 3.6 A widget takes a platform action as a callback; it does not import a plugin
 
@@ -748,7 +750,7 @@ switch (result) {
   case Ok():
     return;
   case Err(:final failure):
-    toasts?.show(type: GlitchToastType.danger, message: failure.localized(context.t));
+    toasts?.show(type: GlitchToastType.error, message: failure.localized(context.t));
 }
 ```
 
