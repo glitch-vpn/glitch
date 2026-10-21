@@ -6,12 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
 import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
 import 'package:glitch_vpn/features/settings/presentation/app_picker_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 /// Seeds the picker with a fixed state so the golden never touches the plugin or
@@ -47,32 +48,30 @@ const _apps = [
   ),
 ];
 
-Widget _sheet() => Builder(
-  builder:
-      (context) => Align(
-        alignment: Alignment.bottomCenter,
-        child: GlitchSheet(
-          title: context.t.settings.routing.selectApp,
-          icon: context.tokens.icons.selectApp,
-          body: AppPickerBody(onSelected: (_) {}),
-        ),
-      ),
-);
-
 Future<void> _pump(
   WidgetTester tester, {
   required AppPickerState state,
   required ThemeVariant variant,
-}) => pumpScreen(
-  tester,
-  framed(_sheet()),
-  variant: variant,
-  overrides: [
-    appPickerControllerProvider.overrideWith(
-      () => _StaticAppPickerController(state),
-    ),
-  ],
-);
+}) async {
+  await pumpPanelHost(
+    tester,
+    variant: variant,
+    overrides: [
+      appPickerControllerProvider.overrideWith(
+        () => _StaticAppPickerController(state),
+      ),
+    ],
+  );
+  await showPanelOverHost(
+    tester,
+    builder:
+        (context) => GlitchPanelContent(
+          title: context.t.settings.routing.selectApp,
+          icon: context.tokens.icons.selectApp,
+          body: AppPickerBody(onSelected: (_) {}),
+        ),
+  );
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -86,7 +85,7 @@ void main() {
       );
 
       await expectLater(
-        find.byKey(frameKey),
+        find.byType(MaterialApp),
         matchesGoldenFile('goldens/app_picker_rows_mobile_${variant.key}.png'),
       );
     });
@@ -102,7 +101,7 @@ void main() {
     );
 
     await expectLater(
-      find.byKey(frameKey),
+      find.byType(MaterialApp),
       matchesGoldenFile('goldens/app_picker_few_mobile_dark.png'),
     );
   });
@@ -115,7 +114,7 @@ void main() {
     );
 
     await expectLater(
-      find.byKey(frameKey),
+      find.byType(MaterialApp),
       matchesGoldenFile('goldens/app_picker_unsupported_mobile_dark.png'),
     );
   });
@@ -128,7 +127,7 @@ void main() {
     );
 
     await expectLater(
-      find.byKey(frameKey),
+      find.byType(MaterialApp),
       matchesGoldenFile('goldens/app_picker_empty_mobile_dark.png'),
     );
   });

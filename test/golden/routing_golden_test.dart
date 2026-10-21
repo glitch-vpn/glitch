@@ -407,6 +407,19 @@ Future<void> _scrollToRules(WidgetTester tester) async {
   await pumpFrames(tester);
 }
 
+/// Scrolls the phone's card so the frame starts on the priority row, whose
+/// top is a row boundary: the text editor then sits whole in the frame, and the
+/// frame's top edge cuts between rows rather than through a label.
+Future<void> _scrollToPriorityRow(WidgetTester tester) async {
+  await Scrollable.ensureVisible(
+    tester.element(
+      find.text(AppLocale.en.translations.settings.routing.overrideGroup.title),
+    ),
+    alignment: 0,
+  );
+  await pumpFrames(tester);
+}
+
 // Both golden loops run their tickers live and pump a fixed number of frames
 // rather than settling (`settle: false`, `tickersEnabled: true`): the card
 // reads two async providers Riverpod reschedules on a ticker, and the loaded
@@ -451,7 +464,7 @@ void main() {
         tickersEnabled: true,
       );
       await pumpFrames(tester);
-      await _scrollToRules(tester);
+      await _scrollToPriorityRow(tester);
 
       await expectLater(
         find.byKey(frameKey),
