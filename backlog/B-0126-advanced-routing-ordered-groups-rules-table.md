@@ -17,3 +17,7 @@ The Routing card is a list of groups and rules in the old style.
 
 K16 Advanced (NP3): the groups in drag order, Catch All, the rules table with multi-select, the input
 row and its keys, the error filter. The Routing card's logic is reused.
+
+## Evidence
+
+2026-10-21, B-0106: `GlitchSelect.fieldHeight` is 42 and the routing edit row is sized by it, where controls in a row are 32 or 40.

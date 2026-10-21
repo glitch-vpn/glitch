@@ -17,3 +17,7 @@ Servers are listed under their provider's card on home.
 
 K11: the usage bar, limit, expiry and refill (B-0007's K11 forms), Account, Support, refresh, ping,
 «Updated at», and the payment-required and rejected lines (SS4, SM4).
+
+## Evidence
+
+2026-10-21, B-0106: `server_row.dart` is the old layout (a name row of 20 or 24 over a badge row), not K11's two lines.
