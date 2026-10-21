@@ -321,6 +321,47 @@ void main() {
     expect(await store.db.select(store.db.providers).get(), hasLength(2));
   });
 
+  group('the group menu', () {
+    Future<void> openGroupMenu(
+      WidgetTester tester,
+      ConfigProvider provider,
+    ) async {
+      await pumpHome(
+        tester,
+        root: const HomeScreen(),
+        overrides: homeOverrides(
+          vpn: FakeVpnService(),
+          groups: [
+            ProviderWithServers(
+              provider: provider,
+              servers: [savedServer(1, 'A')],
+            ),
+          ],
+        ),
+        size: _tallMobile,
+      );
+      await tester.tap(find.byType(GlitchOptionsMenu).first);
+      await pumpFrames(tester);
+    }
+
+    testWidgets('offers rename on the group of own configs', (tester) async {
+      await openGroupMenu(tester, manualProvider);
+
+      expect(find.text(_labels.home.rename), findsOneWidget);
+    });
+
+    testWidgets('leaves the name of a subscription to its provider', (
+      tester,
+    ) async {
+      await openGroupMenu(
+        tester,
+        manualProvider.copyWith(kind: ProviderKind.subscription),
+      );
+
+      expect(find.text(_labels.home.rename), findsNothing);
+    });
+  });
+
   group('deleting a disconnected server', () {
     Future<({AppDatabase db, SavedServer server})> deleteTheOnlyServer(
       WidgetTester tester,

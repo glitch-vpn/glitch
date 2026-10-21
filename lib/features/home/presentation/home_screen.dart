@@ -672,11 +672,12 @@ List<GlitchMenuItem> _groupMenu(
   final translations = context.t;
 
   return [
-    GlitchMenuItem(
-      icon: tokens.icons.rename,
-      label: translations.home.rename,
-      onSelected: onRename,
-    ),
+    if (provider.kind == ProviderKind.manual)
+      GlitchMenuItem(
+        icon: tokens.icons.rename,
+        label: translations.home.rename,
+        onSelected: onRename,
+      ),
     if (provider.deletable)
       GlitchMenuItem(
         icon: tokens.icons.delete,

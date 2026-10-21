@@ -52,9 +52,11 @@ expired plan reads «Expired» in `danger`. A provider's site and support links 
 they are valid addresses.
 
 The user's own group is permanent, and its configs are the user's to add, rename and delete. A
-subscription's servers are the provider's: the user cannot rename or delete one. A provider that
-carries the live connection is not deleted. Only the user deletes a subscription; a refresh that drops
-the connected server keeps it until the session ends, and the removal is swept after.
+subscription's servers are the provider's: the user cannot rename or delete one, and a subscription's
+own name is its `profile-title`, so the repository refuses to rename it and the group's menu does not
+offer Rename. A provider that carries the live connection is not deleted. Only the user deletes a
+subscription; a refresh that drops the connected server keeps it until the session ends, and the
+removal is swept after.
 
 ### The published pages are the spec
 

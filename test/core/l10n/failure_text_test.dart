@@ -55,6 +55,7 @@ const _geoRefreshFailures = <GeoRefreshFailure>[
 
 final _repositoryFailures = <RepositoryFailure>[
   const ProviderIsPermanent('Remote'),
+  const ProviderIsManaged('Remote'),
   const ProviderNameEmpty(),
   const ProviderMissing(1),
   const ServerNameEmpty(),

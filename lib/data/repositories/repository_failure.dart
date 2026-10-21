@@ -24,6 +24,14 @@ final class ProviderIsPermanent extends RepositoryFailure {
   final String name;
 }
 
+/// A subscription's name is its `profile-title`, set again by every refresh,
+/// so a name typed over it would silently disappear.
+final class ProviderIsManaged extends RepositoryFailure {
+  const ProviderIsManaged(this.name);
+
+  final String name;
+}
+
 final class ProviderNameEmpty extends RepositoryFailure {
   const ProviderNameEmpty();
 }

@@ -343,6 +343,9 @@ class ConfigRepository {
 
     final provider = await _findProvider(providerId);
     if (provider == null) return Err(ProviderMissing(providerId));
+    if (provider.kind != ProviderKind.manual) {
+      return Err(ProviderIsManaged(provider.name));
+    }
 
     await (_db.update(_db.providers)..where(
       (p) => p.id.equals(providerId),

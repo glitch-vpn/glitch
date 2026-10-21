@@ -468,19 +468,15 @@ rules:
       expect(row.trafficTotal, 0);
     });
 
-    test(
-      'profile-title: subscriptions cannot be renamed',
-      () async {
-        final id = await harness.create();
-        await serve(id, _vless, headers: const {'profile-title': 'Provider'});
+    test('profile-title: subscriptions cannot be renamed', () async {
+      final id = await harness.create();
+      await serve(id, _vless, headers: const {'profile-title': 'Provider'});
 
-        final renamed = await harness.configs.renameProvider(id, 'Mine');
+      final renamed = await harness.configs.renameProvider(id, 'Mine');
 
-        expect(renamed, isA<Err<void, RepositoryFailure>>());
-        expect(await harness.nameOf(id), 'Provider');
-      },
-      skip: 'B-0204: renameProvider renames a subscription',
-    );
+      expect(renamed, isA<Err<void, RepositoryFailure>>());
+      expect(await harness.nameOf(id), 'Provider');
+    });
 
     test('profile-title: base64: values are decoded as UTF-8', () async {
       final id = await harness.create();
