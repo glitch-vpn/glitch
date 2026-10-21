@@ -59,9 +59,9 @@ class GlitchBottomBar extends StatelessWidget {
             padding: EdgeInsets.all(pillPadding * scale),
             decoration: BoxDecoration(
               color: colors.bg,
-              borderRadius: BorderRadius.circular(tokens.metrics.roundXl),
+              borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
               border: Border.all(color: colors.border, width: scale),
-              boxShadow: [tokens.effects.bottomBar],
+              boxShadow: [tokens.effects.navigationPill],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -122,7 +122,7 @@ class _BottomBarItem extends StatelessWidget {
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundLg),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundSheet),
           ),
       child: SizedBox(
         height: GlitchBottomBar.itemHeight * scale,

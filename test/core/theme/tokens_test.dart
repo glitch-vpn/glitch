@@ -105,6 +105,7 @@ void main() {
     final scaled = GlitchTokens.of(ThemeVariant.dark, scale: 1.5);
 
     expect(base.metrics.spacingMd, 16);
+    expect(base.metrics.spacing2xl, 48);
     expect(scaled.metrics.spacingMd, 24);
     expect(base.typography.header5.fontSize, 16);
     expect(scaled.typography.header5.fontSize, 24);
@@ -140,11 +141,6 @@ void main() {
       expect(t.headerXs.height, closeTo(1.15, 0.001), reason: variant.name);
       expect(t.tooltipXs.fontSize, 10, reason: variant.name);
       expect(t.tooltipXs.height, 1, reason: variant.name);
-      expect(
-        tokens.metrics.iconXxs,
-        closeTo(8 * GlitchMetrics.iconEmScale, 0.001),
-        reason: variant.name,
-      );
     }
   });
 
@@ -187,30 +183,45 @@ void main() {
     },
   );
 
-  test('the secondary and danger button ladders resolve in every variant', () {
+  test('a scrim darkens in every variant, as the pages draw it', () {
+    for (final variant in ThemeVariant.values) {
+      final overlay = GlitchColors.of(variant).overlay;
+
+      expect(overlay.r, closeTo(8 / 255, 0.001), reason: variant.name);
+      expect(overlay.g, closeTo(8 / 255, 0.001), reason: variant.name);
+      expect(overlay.b, closeTo(8 / 255, 0.001), reason: variant.name);
+      expect(
+        overlay.a,
+        closeTo(variant.isDark ? 0.5 : 0.35, 0.005),
+        reason: variant.name,
+      );
+    }
+  });
+
+  test('the navigation pill and the toast shadow from the inverse overlay', () {
     for (final variant in ThemeVariant.values) {
       final tokens = GlitchTokens.of(variant);
       final effects = tokens.effects;
 
-      expect(effects.buttonSecondary.color, tokens.colors.border);
-      expect(effects.buttonSecondary.spreadRadius, 1);
-
-      expect(effects.buttonSecondaryHovered, hasLength(4));
-      expect(
-        effects.buttonSecondaryHovered.every((s) => s.blurRadius == 0),
-        isTrue,
-      );
-      expect(effects.buttonSecondaryHovered.map((s) => s.color).toSet(), {
-        GlitchColors.brandGold,
-        GlitchColors.brandBlue,
-        GlitchColors.brandGreen,
-        GlitchColors.brandPink,
-      });
-
-      expect(effects.buttonDanger.color, GlitchColors.brandPink);
-      expect(effects.buttonDangerHovered.color, tokens.colors.danger);
-      expect(effects.buttonDangerPressed, effects.buttonDangerHovered);
+      expect(effects.navigationPill.color, tokens.colors.overlayInverse);
+      expect(effects.navigationPill.offset, const Offset(0, 10));
+      expect(effects.navigationPill.blurRadius, 14);
+      expect(effects.toast.color, tokens.colors.overlayInverse);
+      expect(effects.toast.offset, const Offset(0, 8));
+      expect(effects.toast.blurRadius, 20);
     }
+  });
+
+  test('radius follows the element classes of the design', () {
+    const metrics = GlitchMetrics();
+
+    expect(metrics.roundXs, 4);
+    expect(metrics.roundControl, 8);
+    expect(metrics.roundCard, 12);
+    expect(metrics.roundDialog, 16);
+    expect(metrics.roundSheet, 24);
+    expect(metrics.roundPill, greaterThanOrEqualTo(56));
+    expect(const GlitchMetrics(scale: 2).roundCard, 24);
   });
 
   test('a tooltip hugs its label in every variant', () {

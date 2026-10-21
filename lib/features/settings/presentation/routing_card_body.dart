@@ -208,7 +208,7 @@ class _CatchAllSelector extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing.ruleOutcome;
-    final round = Radius.circular(tokens.metrics.roundXs);
+    final round = Radius.circular(tokens.metrics.roundControl);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -429,7 +429,7 @@ class _GroupCardState extends ConsumerState<_GroupCard> {
       decoration:
           (fill, surfaceState) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(
               color: surfaceStroke(colors, surfaceState),
               width: scale,
@@ -542,7 +542,7 @@ class _CountBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: colors.surface3,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
       ),
       child: Text(
         '$count',
@@ -776,7 +776,7 @@ class _RuleTextSectionState extends State<_RuleTextSection> {
       decoration:
           (fill, state) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(
               color: surfaceStroke(colors, state),
               width: scale,
@@ -930,7 +930,7 @@ class _RuleTextFieldState extends ConsumerState<_RuleTextField> {
     final scale = tokens.metrics.scale;
 
     OutlineInputBorder side(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+      borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
       borderSide: BorderSide(color: color, width: scale),
     );
 
@@ -974,7 +974,7 @@ class _RuleTextDisplay extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
         border: Border.all(color: colors.strongMuted, width: scale),
       ),
       child: Padding(
@@ -1033,7 +1033,7 @@ class _RuleRow extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
         border: Border.all(
           color: view.isInvalid ? colors.danger : colors.border,
           width: tokens.metrics.scale,
@@ -1134,7 +1134,7 @@ class _RuleOutBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
       ),
       child: Text(
         _outcomeLabel(context.t, outcome),
@@ -1181,7 +1181,7 @@ class _CircleAction extends StatelessWidget {
       decoration:
           (resolved, surfaceState) => BoxDecoration(
             color: resolved,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundMd),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundDialog),
             border: Border.all(
               color: surfaceStroke(colors, surfaceState),
               width: tokens.metrics.scale,
@@ -1221,7 +1221,7 @@ class _AddRuleRow extends StatelessWidget {
       decoration:
           (fill, surfaceState) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(
               color: surfaceStroke(colors, surfaceState),
               width: tokens.metrics.scale,
@@ -1294,7 +1294,7 @@ class _RuleEditRow extends ConsumerWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
         border: Border.all(
           color: invalid ? colors.danger : colors.border,
           width: scale,
@@ -1459,7 +1459,7 @@ class _RuleEntityFieldState extends State<_RuleEntityField> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
         border: Border.all(color: border, width: scale),
       ),
       child: Padding(
@@ -1523,7 +1523,7 @@ class _RuleEntitySeam extends ConsumerWidget {
       decoration:
           (fill, state) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
             border: Border.all(
               color: surfaceStroke(colors, state),
               width: scale,
@@ -1572,7 +1572,7 @@ class _RuleOutSelector extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing.ruleOutcome;
-    final round = Radius.circular(tokens.metrics.roundXs);
+    final round = Radius.circular(tokens.metrics.roundControl);
 
     return Row(
       mainAxisSize: MainAxisSize.min,

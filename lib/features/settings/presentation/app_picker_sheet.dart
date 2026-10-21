@@ -110,7 +110,7 @@ class AppPickerSheet extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(tokens.metrics.roundLg),
+            top: Radius.circular(tokens.metrics.roundSheet),
           ),
           side: BorderSide(color: colors.border, width: scale),
         ),
@@ -270,7 +270,7 @@ class _SearchField extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingMd),
       decoration: BoxDecoration(
         color: colors.surface2,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
         border: Border.all(color: colors.border, width: scale),
       ),
       child: Row(
@@ -432,7 +432,7 @@ class _AppRow extends StatelessWidget {
           (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.horizontal(
-              right: Radius.circular(tokens.metrics.roundSm),
+              right: Radius.circular(tokens.metrics.roundCard),
             ),
             border: Border(
               bottom: BorderSide(color: colors.border, width: scale),

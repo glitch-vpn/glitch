@@ -18,12 +18,19 @@ class GlitchMetrics {
   double get spacingMd => 16 * scale;
   double get spacingLg => 24 * scale;
   double get spacingXl => 32 * scale;
+  double get spacing2xl => 48 * scale;
 
-  double get roundXs => 8 * scale;
-  double get roundSm => 12 * scale;
-  double get roundMd => 16 * scale;
-  double get roundLg => 24 * scale;
-  double get roundXl => 32 * scale;
+  /// Radius by element class: badges and chips, buttons and fields, cards and
+  /// rows, the dialog, the sheet's top corners, and the full pill.
+  double get roundXs => 4 * scale;
+  double get roundControl => 8 * scale;
+  double get roundCard => 12 * scale;
+  double get roundDialog => 16 * scale;
+  double get roundSheet => 24 * scale;
+
+  /// Larger than any control's half-height, so a rounded rectangle becomes a
+  /// stadium without the radius depending on the size.
+  double get roundPill => 999 * scale;
 
   /// The icon font normalises every glyph to its longest side, and the
   /// generator fits that side into part of the em box rather than all of it.
@@ -34,7 +41,6 @@ class GlitchMetrics {
   /// icon size goes through here so the two never drift apart.
   double icon(double design) => design * scale * iconEmScale;
 
-  double get iconXxs => icon(8);
   double get iconXs => icon(12);
   double get iconSm => icon(16);
   double get iconMd => icon(24);

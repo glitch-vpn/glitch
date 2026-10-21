@@ -81,7 +81,7 @@ class GlitchToast extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final radius = tokens.metrics.roundXs;
+    final radius = tokens.metrics.roundControl;
 
     final accent = switch (type) {
       GlitchToastType.info => colors.accentBlue,

@@ -224,7 +224,7 @@ class _Editor extends StatelessWidget {
       padding: EdgeInsets.all(tokens.metrics.spacingXs),
       decoration: BoxDecoration(
         color: colors.surface2,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
         border: Border.all(color: colors.border, width: tokens.metrics.scale),
       ),
       child: TextField(

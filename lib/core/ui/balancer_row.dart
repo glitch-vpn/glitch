@@ -48,7 +48,7 @@ class BalancerRow extends StatelessWidget {
         decoration:
             (fill, state) => BoxDecoration(
               color: fill,
-              borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+              borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
               border: Border.all(
                 color: selected ? colors.accentYellow : colors.border,
                 width: scale,

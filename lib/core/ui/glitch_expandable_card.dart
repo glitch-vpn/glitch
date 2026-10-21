@@ -69,7 +69,7 @@ class _GlitchExpandableCardState extends State<GlitchExpandableCard> {
       decoration:
           (fill, state) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(
               color: surfaceStroke(colors, state),
               width: scale,

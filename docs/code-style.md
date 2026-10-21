@@ -254,7 +254,7 @@ GlitchSurface(
   onTap: widget.onTap,
   decoration: (fill, state) => BoxDecoration(
     color: fill,
-    borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+    borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
     border: Border.all(
       color: state == GlitchSurfaceState.pressed ? colors.mutedFg : colors.border,
     ),
@@ -547,7 +547,7 @@ SizedBox(
     color: fill,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+      borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
       side: BorderSide(color: colors.border, width: scale),
     ),
     child: InkWell(onTap: onPressed, child: icon),

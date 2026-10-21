@@ -216,7 +216,7 @@ class _SurfaceCard extends StatelessWidget {
       decoration:
           (fill, state) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(
               color: surfaceStroke(colors, state),
               width: scale,
@@ -491,7 +491,7 @@ class _ThemeSwatch extends StatelessWidget {
       decoration:
           (fillColor, state) => BoxDecoration(
             color: fillColor,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
             border: Border.all(
               color:
                   selected ? colors.strongMuted : surfaceStroke(colors, state),
@@ -600,7 +600,7 @@ class _ScaleSlider extends ConsumerWidget {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(
-                                    tokens.metrics.roundMd,
+                                    tokens.metrics.roundDialog,
                                   ),
                                   gradient: LinearGradient(
                                     colors: dotColors,
@@ -861,7 +861,7 @@ class _LanguageBullet extends StatelessWidget {
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           ),
       child: Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingSm),

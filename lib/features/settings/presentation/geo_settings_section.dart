@@ -159,7 +159,7 @@ class _GeoSourceCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
         border: Border.all(
           color: refused ? colors.danger : colors.border,
           width: scale,
@@ -328,7 +328,7 @@ class _UrlDisplay extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
         border: Border.all(color: colors.border, width: scale),
       ),
       child: ConstrainedBox(
@@ -393,7 +393,7 @@ class _UrlFieldState extends State<_UrlField> {
     final scale = tokens.metrics.scale;
 
     OutlineInputBorder side(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+      borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
       borderSide: BorderSide(color: color, width: scale),
     );
 

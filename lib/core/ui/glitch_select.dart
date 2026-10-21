@@ -86,7 +86,7 @@ class _GlitchSelectState<T> extends State<GlitchSelect<T>> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final radius = Radius.circular(tokens.metrics.roundXs);
+    final radius = Radius.circular(tokens.metrics.roundControl);
     final width = _menuWidth ?? widget.triggerMinWidth * scale;
 
     return MenuAnchor(
@@ -113,7 +113,7 @@ class _GlitchSelectState<T> extends State<GlitchSelect<T>> {
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(tokens.metrics.roundSm),
+              bottom: Radius.circular(tokens.metrics.roundCard),
             ),
             side: BorderSide(color: colors.accentBlue, width: scale),
           ),

@@ -194,35 +194,29 @@ class _Menu extends StatelessWidget {
       color: colors.surface2,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
         side: BorderSide(color: colors.accentBlue.withAlpha(100), width: scale),
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
-          boxShadow: [tokens.effects.floatingOptions],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: GlitchOptionsMenu.menuWidth * scale,
         ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: GlitchOptionsMenu.menuWidth * scale,
-          ),
-          child: IntrinsicWidth(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final item in items) ...[
-                    if (item.dividerAbove && item != items.first)
-                      Container(height: scale, color: colors.divider),
-                    _Item(
-                      item: item,
-                      onSelected: onSelected,
-                      showIconSlot: items.any((entry) => entry.icon != null),
-                    ),
-                  ],
+        child: IntrinsicWidth(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final item in items) ...[
+                  if (item.dividerAbove && item != items.first)
+                    Container(height: scale, color: colors.divider),
+                  _Item(
+                    item: item,
+                    onSelected: onSelected,
+                    showIconSlot: items.any((entry) => entry.icon != null),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),

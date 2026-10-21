@@ -39,7 +39,7 @@ class NoServersCard extends StatelessWidget {
         constraints: BoxConstraints(minHeight: height * scale),
         decoration: BoxDecoration(
           color: tokens.colors.surface,
-          borderRadius: BorderRadius.circular(tokens.metrics.roundMd),
+          borderRadius: BorderRadius.circular(tokens.metrics.roundDialog),
           border: Border.all(color: tokens.colors.border, width: scale),
         ),
         padding: EdgeInsets.symmetric(

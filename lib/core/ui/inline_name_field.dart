@@ -102,15 +102,15 @@ class _InlineNameFieldState extends State<InlineNameField> {
               vertical: InlineNameField.verticalPadding * scale,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+              borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
               borderSide: BorderSide(color: colors.border, width: scale),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+              borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
               borderSide: BorderSide(color: colors.border, width: scale),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+              borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
               borderSide: BorderSide(color: colors.accentBlue, width: scale),
             ),
           ),

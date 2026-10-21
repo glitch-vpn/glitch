@@ -204,7 +204,7 @@ class _UserRulesGroupState extends State<_UserRulesGroup> {
       decoration:
           (fill, surfaceState) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(
               color: surfaceStroke(colors, surfaceState),
               width: scale,
@@ -577,7 +577,7 @@ class _DnsInputBox extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
         border: Border.all(color: border, width: tokens.metrics.scale),
       ),
       child: Padding(
@@ -757,7 +757,7 @@ class _ProviderRulesGroupState extends State<_ProviderRulesGroup> {
       decoration:
           (fill, surfaceState) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(
               color: surfaceStroke(colors, surfaceState),
               width: scale,
@@ -947,7 +947,7 @@ class _ReadOnlyField extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.border,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
         border: Border.all(color: colors.border, width: tokens.metrics.scale),
       ),
       child: Padding(padding: padding, child: child),

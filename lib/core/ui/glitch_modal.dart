@@ -45,7 +45,7 @@ class GlitchModal extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final corner = Radius.circular(tokens.metrics.roundMd);
+    final corner = Radius.circular(tokens.metrics.roundDialog);
     final stroke = BorderSide(color: colors.border, width: scale);
 
     final card = ConstrainedBox(
@@ -118,7 +118,7 @@ class _ModalClose extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final corner = Radius.circular(tokens.metrics.roundSm);
+    final corner = Radius.circular(tokens.metrics.roundCard);
     final size = GlitchModal.closeSize * scale;
 
     return SizedBox(

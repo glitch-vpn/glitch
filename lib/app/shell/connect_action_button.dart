@@ -65,7 +65,6 @@ class ConnectActionButton extends StatelessWidget {
                 color: fill,
                 shape: BoxShape.circle,
                 border: Border.all(color: colors.border, width: scale),
-                boxShadow: [tokens.effects.bottomBar],
               ),
           child: Center(child: _busy ? _loader : _ConnectGlyph(action: action)),
         ),

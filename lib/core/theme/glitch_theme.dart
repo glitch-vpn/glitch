@@ -27,7 +27,7 @@ ThemeData glitchTheme(ThemeVariant variant, {double scale = 1}) {
       decoration: BoxDecoration(
         color: colors.surface2,
         border: Border.all(color: colors.border, width: tokens.metrics.scale),
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
       ),
       textStyle: type.tooltip.copyWith(color: colors.fg),
     ),

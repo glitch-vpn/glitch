@@ -47,7 +47,7 @@ class _GlitchButtonState extends State<GlitchButton> {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final interactive = widget.enabled && !widget.busy;
-    final radius = BorderRadius.circular(metrics.roundMd);
+    final radius = BorderRadius.circular(metrics.roundDialog);
 
     final fill = switch ((_pressed, _hovered)) {
       (true, _) when interactive => colors.surface2,

@@ -48,60 +48,18 @@ class GlitchEffects {
     pink: const Offset(-2, 0),
   );
 
-  BoxShadow get buttonSecondary =>
-      BoxShadow(color: colors.border, spreadRadius: scale);
-
-  List<BoxShadow> get buttonSecondaryHovered => [
-    BoxShadow(
-      color: GlitchColors.brandGold,
-      offset: const Offset(0, -1) * scale,
-    ),
-    BoxShadow(
-      color: GlitchColors.brandBlue,
-      offset: const Offset(0, 1) * scale,
-    ),
-    BoxShadow(
-      color: GlitchColors.brandGreen,
-      offset: const Offset(-1, 0) * scale,
-    ),
-    BoxShadow(
-      color: GlitchColors.brandPink,
-      offset: const Offset(1, 0) * scale,
-    ),
-  ];
-
-  BoxShadow get buttonDanger =>
-      BoxShadow(color: GlitchColors.brandPink, spreadRadius: scale);
-
-  BoxShadow get buttonDangerHovered =>
-      BoxShadow(color: colors.danger, spreadRadius: scale);
-
-  /// The design draws hover and pressed identically for the danger button.
-  BoxShadow get buttonDangerPressed => buttonDangerHovered;
-
-  BoxShadow get card => BoxShadow(
-    color: const Color(0x403C3C3C),
-    offset: Offset(0, 10 * scale),
-    blurRadius: 14 * scale,
-  );
-
-  BoxShadow get bottomBar => BoxShadow(
-    color: const Color(0x403C3C3C),
+  /// The navigation pill's shadow: with the toast's, the only one the design
+  /// draws. Every other container is held by its ring.
+  BoxShadow get navigationPill => BoxShadow(
+    color: colors.overlayInverse,
     offset: Offset(0, 10 * scale),
     blurRadius: 14 * scale,
   );
 
   BoxShadow get toast => BoxShadow(
     color: colors.overlayInverse,
-    offset: Offset(0, 4 * scale),
-    blurRadius: 4 * scale,
-  );
-
-  BoxShadow get floatingOptions => BoxShadow(
-    color: const Color(0x80080808),
-    offset: Offset(5 * scale, 9 * scale),
+    offset: Offset(0, 8 * scale),
     blurRadius: 20 * scale,
-    spreadRadius: 5 * scale,
   );
 
   List<BoxShadow> _brandAberration({

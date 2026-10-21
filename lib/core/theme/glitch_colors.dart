@@ -117,7 +117,7 @@ class GlitchColors {
     danger: Color(0xFFB81E5A),
     mascotActive: Color(0xFFF7F7F7),
     mascotInactive: Color(0xFFCFCFCF),
-    overlay: Color(0x59FFFFFF),
+    overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
   );
 
@@ -142,7 +142,7 @@ class GlitchColors {
     danger: Color(0xFFBD0052),
     mascotActive: Color(0xFFFAF1F1),
     mascotInactive: Color(0xFFD2BFBE),
-    overlay: Color(0x59FFFAFA),
+    overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
   );
 
@@ -167,7 +167,7 @@ class GlitchColors {
     danger: Color(0xFFBD0052),
     mascotActive: Color(0xFFEEF4F6),
     mascotInactive: Color(0xFFB7C7CC),
-    overlay: Color(0x59F9FCFE),
+    overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
   );
 

@@ -76,7 +76,7 @@ class GlitchIconButton extends StatelessWidget {
                     (fillColor, state) => BoxDecoration(
                       color: fillColor,
                       borderRadius: BorderRadius.circular(
-                        tokens.metrics.roundXs,
+                        tokens.metrics.roundControl,
                       ),
                       border: Border.all(
                         color: surfaceStroke(colors, state),

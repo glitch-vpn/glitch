@@ -95,7 +95,7 @@ class ConnectionInfoPanel extends StatelessWidget {
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundSm),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
             border: Border.all(color: colors.border, width: scale),
           ),
       child: Material(
