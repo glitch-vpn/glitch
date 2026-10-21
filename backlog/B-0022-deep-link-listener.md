@@ -42,3 +42,14 @@ done.
 This card is now the data half only: percent-decoding, and for `glitchvpn://routing/add/` the merge
 plan against the user's group — each row new, the same, or a conflict with the link's side chosen —
 and applying the rows the user kept. The OS listener is B-0150, the drawer B-0114.
+
+## Done (data half)
+
+7ecaf04 to 711a1e0: a `glitchvpn://` payload is read as written, percent-decoded, or base64; a
+`routing/add` link reads as `ImportedRoutingProfile` through `routingDeliveryFrom`. `planRoutingMerge`
+(on a worker, under the 8 MB cap) compares the link's rules, geo addresses, resolvers and domain
+strategy with the user's own group and settings, every conflict starting on the link's side;
+`applyRoutingMerge` writes exactly the kept rows in one transaction, refuses a stale plan, and never
+touches a subscription. Matchers compare by the published equivalences. Refusals name the field, never
+the address. Reviewed (one blocking finding, fixed). Still to come: the drawer (B-0114), its strings
+(`routingLink.*`), and the OS listener (B-0150).
