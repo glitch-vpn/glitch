@@ -51,6 +51,7 @@ names its repository; a change comes back here as a new ref.
 - B-0196 The core's mihomo is five releases behind
 - B-0211 A raw WireGuard config in a balanced group makes the whole pool one link to the core
 - B-0215 (private)
+- B-0221 (private)
 - B-0216 A per-app «proxy» rule sits at a different place in the rule order on each engine
 - B-0217 xray's liveness probe follows the routing tiers
 - B-0218 The core drops an invalid geo code and misreads a keyword

@@ -53,7 +53,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0094](backlog/B-0094-xrays-access-log-runs-only-for.md) `vpn` xray's access log runs only for the inspector, and every detour form is read
   - [B-0095](backlog/B-0095-mihomos-inspector-reports-inbound-rejected-connections.md) `vpn` mihomo's inspector reports the inbound and rejected connections
   - [B-0096](backlog/B-0096-downloaded-uploaded-mean-same-every-engine.md) `vpn` Downloaded and uploaded mean the same on every engine
-  - [B-0097](backlog/B-0097-exit-address-echo-bypasses-routing-rules.md) `vpn` The exit-address echo bypasses the routing rules
   - B-0065 private
   - B-0066 private
 - B-0197 private
@@ -70,6 +69,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0196](backlog/B-0196-bump-mihomo.md) `vpn` The core's mihomo is five releases behind
   - [B-0211](backlog/B-0211-raw-wireguard-config-in-a-balancer.md) `vpn` A raw WireGuard config in a balanced group makes the whole pool one link to the core
   - B-0215 private
+  - B-0221 private
   - [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
   - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
   - [B-0218](backlog/B-0218-core-drops-or-misreads-matchers.md) `vpn` The core drops an invalid geo code and misreads a keyword that looks like another matcher
@@ -208,6 +208,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0097](backlog/B-0097-exit-address-echo-bypasses-routing-rules.md) `vpn` The exit-address echo bypasses the routing rules — core 8cf2e97
 - [B-0013](backlog/B-0013-plugin-single-tier-comma-join.md) `vpn` The plugin comma-joins a single routing tier, so a regexp may not hold a comma — plugin 7310b8f
 - [B-0089](backlog/B-0089-cores-versions-never-throw-include-mihomos.md) `vpn` The core's versions never throw, and include mihomo's — plugin 7310b8f
 - [B-0090](backlog/B-0090-connect-refuses-code.md) `vpn` `connect()` refuses with a code — plugin 7310b8f

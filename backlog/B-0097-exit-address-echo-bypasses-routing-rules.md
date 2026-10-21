@@ -22,3 +22,7 @@ The echo dials through an inbound of its own pinned to the proxy outbound, outsi
 ## Notes
 
 Decided by the person on 2026-10-20 (D-6): the echo host stays `api.ipify.org`; this card is the fix.
+
+## Done
+
+libglitchcore main 8cf2e97 (2026-10-21): the echo has its own rule-only xray inbound ahead of the tiers, and mihomo pins it to the proxy or balancer; measured with a tier sending the echo's address direct.
