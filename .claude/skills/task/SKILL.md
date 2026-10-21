@@ -45,20 +45,25 @@ When unsure, split: a fullstack agent that grows carries every domain's context 
 
 ## 2a. Which model, and how hard it thinks
 
-Each agent type names its model and its usual effort in its frontmatter: `domain-dev`, `copywriter`
-and `design-system-sync` run on Sonnet, the rest on Opus. Pass `effort` on a launch where this table
-differs from the type's own:
+Each agent type names its model and its usual effort in its frontmatter: the builders (`domain-dev`,
+`fullstack`), `copywriter` and `design-system-sync` run on Sonnet, the reviewers and `qa` on Opus.
+Pass `effort` on a launch where this table differs from the type's own:
 
 | Role | Ordinary areas | A high-risk area touched |
 |---|---|---|
 | `domain-dev` | the type's own | the type's own |
-| `fullstack` | `effort: "medium"` | `effort: "medium"` |
+| `fullstack` | the type's own | the type's own |
 | `domain-reviewer` | `effort: "high"` | `effort: "xhigh"` |
 | `security-reviewer` | — | the type's own |
 | `copywriter` | `effort: "medium"` | — |
 | `qa` | `effort: "medium"` | `effort: "medium"` |
 | reading and rewriting: a map, an area file, moving text | `effort: "low"` | the same |
 | continuing a branch after a second blocking review | — | `effort: "high"` |
+
+**Spend.** At most three agents run at once. A separate reviewer goes to a branch that touches a
+high-risk area, the core or the plugin (both public), or what leaves outside the tunnel; any other
+branch the coordinator reads whole against its card and runs its tests. The goldens of a milestone
+are read once, by one reader, after its last component or screen merges.
 
 Effort buys reasoning at each step; what an agent reads costs the same whatever it is. So it goes
 where something must be thought through — a review, a change where a mistake is quiet — and not where
