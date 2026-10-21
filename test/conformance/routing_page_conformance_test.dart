@@ -965,7 +965,7 @@ void main() {
           'Example.exe': false,
         });
       },
-      skip: 'B-0081: mihomo is held to support process: on Android',
+      skip: 'B-0231: mihomo is held to support process: on Android',
     );
 
     test('domain:.ru and domain:ru are one rule, and keyword: keeps its '
@@ -1164,7 +1164,7 @@ void main() {
         expect(_decoded(group.dnsDirectServers), ['77.88.8.8']);
       },
       skip:
-          'B-0081: only a local resolver is dropped; the transport rule is '
+          'B-0230: only a local resolver is dropped; the transport rule is '
           'not applied to resolvers',
     );
 

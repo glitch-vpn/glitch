@@ -497,7 +497,7 @@ void main() {
         expect((await groupOf(id))!.rules.single.geoTagPresent, isTrue);
       },
       skip:
-          'B-0082: a delivered profile\'s geo files are fetched only when '
+          'B-0232: a delivered profile\'s geo files are fetched only when '
           'the user refreshes them in settings, so a tag is unchecked until '
           'then',
     );
@@ -642,7 +642,7 @@ void main() {
         expect(asset.requests.last.header('if-none-match'), '"asset-1"');
       },
       skip:
-          'B-0082: a stored validator goes to the first address only, so '
+          'B-0233: a stored validator goes to the first address only, so '
           'a file behind a redirect is downloaded again on every check',
     );
 
@@ -666,7 +666,7 @@ void main() {
         expect(server.requests, hasLength(2));
       },
       skip:
-          'B-0082: nothing re-checks a geo file on its own; only the '
+          'B-0232: nothing re-checks a geo file on its own; only the '
           'settings screen refreshes one',
     );
   });
@@ -780,7 +780,7 @@ void main() {
           expect(kept.every((length) => length < _v2flyGeoip.length), isTrue);
         },
         skip:
-            'B-0082: the whole download is kept in the blob store and sliced '
+            'B-0199: the whole download is kept in the blob store and sliced '
             'again at each connect',
       );
     },
