@@ -64,6 +64,7 @@ names its repository; a change comes back here as a new ref.
 - B-0227 mihomo on Android fails to start without a geo assets directory
 - B-0228 mihomo's TUN never answers AAAA
 - B-0229 The plugin's Android service has small edges
+- B-0234 A failed mihomo start on Android leaves the tunnel up with no engine
 - B-0104 Release core v0.2.0 and a tagged plugin
 
 ## Notes

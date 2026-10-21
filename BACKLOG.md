@@ -46,6 +46,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0227](backlog/B-0227-mihomo-android-temp-home.md) `vpn` mihomo on Android fails to start without a geo assets directory
   - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
   - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
+  - [B-0234](backlog/B-0234-failed-mihomo-start-leaves-tun-up.md) `vpn` A failed mihomo start on Android leaves the tunnel up with no engine
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
