@@ -10,6 +10,7 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_progress_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/db/tables.dart' show GeoTagKind;
@@ -135,9 +136,6 @@ class _GeoSourceCard extends StatelessWidget {
     required this.onCommit,
   });
 
-  /// F2's single-line `config` field.
-  static const inputMinHeight = 32.0;
-
   final String title;
   final GeoSourceView view;
   final VoidCallback onRefresh;
@@ -176,7 +174,7 @@ class _GeoSourceCard extends StatelessWidget {
             ),
             gap,
             onCommit == null
-                ? _UrlDisplay(url: view.url)
+                ? GlitchReadOnlyField(text: view.url, singleLine: true)
                 : _UrlField(
                   key: ValueKey(view.url),
                   url: view.url,
@@ -305,47 +303,6 @@ class _FooterMeta extends StatelessWidget {
   }
 }
 
-class _UrlDisplay extends StatelessWidget {
-  const _UrlDisplay({required this.url});
-
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.bg,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-        border: Border.all(color: colors.border, width: scale),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: _GeoSourceCard.inputMinHeight * scale,
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.metrics.spacingSm,
-            vertical: tokens.metrics.spacing2xs,
-          ),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              url,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.code.copyWith(color: colors.mutedFg),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The user group's editable address. It owns its text and commits on losing
 /// focus — the design gives the box no save control — so a value the core would
 /// refuse comes back as a toast rather than a red field.
@@ -384,39 +341,14 @@ class _UrlFieldState extends State<_UrlField> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-
-    OutlineInputBorder side(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-      borderSide: BorderSide(color: color, width: scale),
-    );
-
-    return TextField(
+    return GlitchField(
+      type: GlitchFieldType.config,
       controller: _controller,
       focusNode: _focus,
-      style: tokens.typography.code.copyWith(color: colors.mutedFg),
-      cursorColor: colors.accentBlue,
-      maxLines: 1,
+      singleLine: true,
+      messageLine: false,
       keyboardType: TextInputType.url,
       onSubmitted: (_) => _commit(),
-      onTapOutside: (_) => _focus.unfocus(),
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        fillColor: colors.bg,
-        constraints: BoxConstraints(
-          minHeight: _GeoSourceCard.inputMinHeight * scale,
-        ),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: tokens.metrics.spacingSm,
-          vertical: tokens.metrics.spacing2xs,
-        ),
-        border: side(colors.border),
-        enabledBorder: side(colors.border),
-        focusedBorder: side(colors.accentBlue),
-      ),
     );
   }
 }
