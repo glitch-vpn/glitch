@@ -49,7 +49,7 @@ for B-0104.
 - B-0043 (private)
 - B-0044 The autorouting address is dialled even after the user switched the provider's group off
 - B-0045 (private)
-- B-0046 (private)
+- B-0046 A provider's resolver can ask to be dialled outside the tunnel
 - B-0053 The geo files of both rule sets are merged into one per half
 - B-0084 The docs' landing page names every address the app dials
 - B-0085 A provider's `announce` is read and kept for the notification centre

@@ -21,7 +21,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0001 private
   - B-0043 private
   - B-0045 private
-  - B-0046 private
   - [B-0053](backlog/B-0053-geo-file-precedence-providers-first.md) `vpn` `data` The geo files of both rule sets are merged into one per half
   - [B-0084](backlog/B-0084-docs-landing-page-names-every-address.md) `data` The docs' landing page names every address the app dials
   - [B-0086](backlog/B-0086-published-pages-say-app-shows-providers.md) `data` The published pages say the app shows a provider's announcement
@@ -185,6 +184,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0046](backlog/B-0046-resolver-direct-fragment.md) `data` `vpn` A provider's resolver can ask to be dialled outside the tunnel — 5885fba, 26da2dc
 - [B-0085](backlog/B-0085-providers-announce-read-kept-for-notification.md) `data` A provider's `announce` is read and kept for the notification centre — schema v11
 - [B-0096](backlog/B-0096-downloaded-uploaded-mean-same-every-engine.md) `vpn` Downloaded and uploaded mean the same on every engine — core a7cd6bf
 - [B-0095](backlog/B-0095-mihomos-inspector-reports-inbound-rejected-connections.md) `vpn` mihomo's inspector reports the inbound and rejected connections — core b1cc774
