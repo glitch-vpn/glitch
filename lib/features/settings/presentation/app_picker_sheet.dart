@@ -13,6 +13,7 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_modal.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -79,11 +80,9 @@ class AppPickerSheet extends ConsumerWidget {
 
   static const rowIconSize = 24.0;
   static const headerIconSize = 24.0;
-  static const searchIconSize = 18.0;
-  static const searchMinHeight = 44.0;
 
-  /// The design sets 10 between a row's icon and its text, and the same inside
-  /// the search field — between `spacing-xs` and `spacing-sm`, with no token.
+  /// The design sets 10 between a row's icon and its text, between `spacing-xs`
+  /// and `spacing-sm`, with no token.
   static const rowGap = 10.0;
 
   final RuleKind kind;
@@ -247,53 +246,32 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _SearchField extends StatelessWidget {
+class _SearchField extends StatefulWidget {
   const _SearchField({required this.hint, required this.onChanged});
 
   final String hint;
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
+  State<_SearchField> createState() => _SearchFieldState();
+}
 
-    return Container(
-      constraints: BoxConstraints(
-        minHeight: AppPickerSheet.searchMinHeight * scale,
-      ),
-      padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingMd),
-      decoration: BoxDecoration(
-        color: colors.surface2,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-        border: Border.all(color: colors.border, width: scale),
-      ),
-      child: Row(
-        children: [
-          GlyphSlot(
-            icon: tokens.icons.search,
-            size: AppPickerSheet.searchIconSize,
-            color: colors.mutedFg,
-          ),
-          SizedBox(width: AppPickerSheet.rowGap * scale),
-          Expanded(
-            child: TextField(
-              onChanged: onChanged,
-              style: tokens.typography.body.copyWith(color: colors.fg),
-              cursorColor: colors.accentBlue,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                hintText: hint,
-                hintStyle: tokens.typography.body.copyWith(
-                  color: colors.mutedFg,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+class _SearchFieldState extends State<_SearchField> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GlitchField(
+      type: GlitchFieldType.search,
+      controller: _controller,
+      placeholder: widget.hint,
+      onChanged: widget.onChanged,
     );
   }
 }
