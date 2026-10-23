@@ -28,3 +28,7 @@ fd), on mihomo, awg and the tun2socks bridge; a test fails each start late and p
 
 The plugin's example app on Android, mihomo engine, an empty geo directory: connect, then `curl` fails
 and `dumpsys connectivity` still shows the VPN network on tun0.
+
+## Done
+
+core 7ae31b8 — `mihomoStart`, `awgPlatformStart` and `startTun2Socks` defer closing their duplicated TUN fd until the engine takes ownership, and `TestMihomoStart_FailedStartClosesTunDup` verifies a failed start closes the duplicate.

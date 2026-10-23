@@ -44,10 +44,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0219](backlog/B-0219-mihomo-fake-ip-filter-wildcards.md) `vpn` `data` A fake-ip filter entry with a partial wildcard fails the whole start on mihomo
   - [B-0225](backlog/B-0225-pinger-engine-by-scheme.md) `vpn` The pinger picks the engine by scheme alone
   - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
-  - [B-0227](backlog/B-0227-mihomo-android-temp-home.md) `vpn` mihomo on Android fails to start without a geo assets directory
   - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
   - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
-  - [B-0234](backlog/B-0234-failed-mihomo-start-leaves-tun-up.md) `vpn` A failed mihomo start on Android leaves the tunnel up with no engine
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
@@ -173,6 +171,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0234](backlog/B-0234-failed-mihomo-start-leaves-tun-up.md) `vpn` A failed mihomo start on Android leaves the tunnel up with no engine — core 7ae31b8
+- [B-0227](backlog/B-0227-mihomo-android-temp-home.md) `vpn` mihomo on Android fails to start without a geo assets directory — core 32d137a, plugin dfe3fb3
 - [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once — c9c564a
 - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names — dabc189
 - [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule — 37bc24e

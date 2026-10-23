@@ -37,10 +37,10 @@ through that server (probably no IPv6 exit, not proven). mihomo failed to start 
 
 ## Order to the tags, 2026-10-21
 
-1. B-0234 (a failed mihomo start leaves the TUN up) merged on core main.
-2. `make build` on that commit; walk TUN on the phone again (xray, mihomo; awg if a server offers it).
+1. B-0234 (a failed mihomo start leaves the TUN up) merged on core main (7ae31b8).
+2. `make build` on 7ae31b8 succeeded (all FFI targets built in `build_output/ffi`); walk TUN on the phone again (xray, mihomo; awg if a server offers it) once the device is connected.
 3. Tag the core `v0.2.0`; let `release.yml` publish `libglitchcore-v0.2.0.zip`.
-4. On the plugin's `p3/catch-up` (dfe3fb3..18262de: mihomo's home on Android, the contract catch-up, the
-   notification counter and units), bump `libglitchcore_version: v0.2.0` with its `libglitchcore_sha256`,
-   then merge and push to plugin main, and tag the plugin.
+4. `p3/catch-up` (dfe3fb3..18262de: mihomo's home on Android, the contract catch-up, the
+   notification counter and units) is merged on plugin main; bump `libglitchcore_version: v0.2.0` with its `libglitchcore_sha256`,
+   push to plugin main, and tag the plugin.
 5. The app pins that tag (B-0087).

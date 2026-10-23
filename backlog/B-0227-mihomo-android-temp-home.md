@@ -25,3 +25,7 @@ The home is the app's own files directory, passed by the plugin, never the syste
 ## Notes
 
 The core half is in (core main 32d137a: a mihomo start with no home directory is refused). The plugin half is open: lane P3 passes the app's files directory on every Android start.
+
+## Done
+
+core 32d137a, plugin dfe3fb3 — the core refuses a mihomo start without `geoAssetsDir`, and the plugin passes the Android app's files directory on every start when `geoAssetsDir` is unset.
