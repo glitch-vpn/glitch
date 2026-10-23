@@ -16,3 +16,7 @@ equivalent.
 ## What should happen
 
 `process:` on Android is marked unsupported on every engine, as the page says.
+
+## Done
+
+8bccdfe: `process:` is supported on desktop only across all engines; the skipped `routing.md` conformance test now runs and passes.

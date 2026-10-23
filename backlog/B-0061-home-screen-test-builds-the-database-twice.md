@@ -17,3 +17,7 @@ multiple times on most of its tests. They pass.
 
 Each test owns one in-memory database, closed in its tear-down, so drift has nothing to warn about.
 Check whether the base before B-0009 already printed it.
+
+## Done
+
+c9c564a: `homeOverrides` always overrides `appDatabaseProvider` with an `inMemoryStore()` closed in `addTearDown`, and the failing-list test in `home_screen_test.dart` does the same.

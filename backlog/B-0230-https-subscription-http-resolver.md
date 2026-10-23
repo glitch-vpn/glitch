@@ -16,3 +16,7 @@ name an http address is not applied to `dns.servers` or `dns.directServers`.
 ## What should happen
 
 A provider's resolver is held to the subscription's transport as its other addresses are.
+
+## Done
+
+0554e4f: `resolverTransportAllowed` refuses an `http://` resolver named by an `https` subscription, and `_allowedResolvers` drops it from `dns.servers` and `dns.directServers`.

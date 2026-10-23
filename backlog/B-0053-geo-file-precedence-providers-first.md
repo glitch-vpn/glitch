@@ -33,3 +33,7 @@ the tags a session references, so a merge is a step in that build, not a change 
 This card is the merge step in the geo build, and the rule it settles written into
 `docs/map/vpn.md`, *Both rule sets always reach the engine*, in the same commit. B-0131, which would
 have drawn the answer on the provider's group, is withdrawn: the answer is silent.
+
+## Done
+
+9c4e4f7: `GeoPipeline.buildAssets` slices each file a session's included groups name to its own tags and `geoMerge` merges the slices of each half in group order into one `geoip.dat` and one `geosite.dat`, with earlier slices winning on a shared tag.

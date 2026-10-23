@@ -14,15 +14,12 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0022](backlog/B-0022-deep-link-listener.md) `data` `platform` `app-ui` A link opened from outside the app imports nothing
   - [B-0207](backlog/B-0207-subscription-md-awg-pin-overclaims.md) `data` `vpn` `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
   - [B-0232](backlog/B-0232-geo-files-fetched-only-from-settings.md) `data` A delivered profile's geo files are fetched only when the user refreshes them in Settings — waiting on the person's choice
-  - [B-0230](backlog/B-0230-https-subscription-http-resolver.md) `data` An https subscription can name an http resolver
-  - [B-0231](backlog/B-0231-process-rule-android-mihomo.md) `data` `vpn` A process rule reads as supported on mihomo on Android
   - [B-0220](backlog/B-0220-app-refuses-matchers-core-refuses.md) `data` `app-ui` The app accepts a rule the core now refuses — the regexp change waits for the pin, the reason for copy
   - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports
   - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
   - B-0001 private
   - B-0043 private
   - B-0045 private
-  - [B-0053](backlog/B-0053-geo-file-precedence-providers-first.md) `vpn` `data` The geo files of both rule sets are merged into one per half
   - [B-0084](backlog/B-0084-docs-landing-page-names-every-address.md) `data` The docs' landing page names every address the app dials
   - [B-0086](backlog/B-0086-published-pages-say-app-shows-providers.md) `data` The published pages say the app shows a provider's announcement
   - [B-0087](backlog/B-0087-app-pins-new-plugin-lets-regexp.md) `vpn` `data` The app pins the new plugin and lets a regexp hold a comma
@@ -53,11 +50,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0234](backlog/B-0234-failed-mihomo-start-leaves-tun-up.md) `vpn` A failed mihomo start on Android leaves the tunnel up with no engine
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
-  - [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names
-  - [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule
-  - [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
-  - [B-0214](backlog/B-0214-icon-buttons-accessible-names.md) `app-ui` `copy` An icon-only button has no accessible name
   - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
   - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
@@ -180,6 +173,13 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once — c9c564a
+- [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names — dabc189
+- [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule — 37bc24e
+- [B-0214](backlog/B-0214-icon-buttons-accessible-names.md) `app-ui` `copy` An icon-only button has no accessible name — 189c253, a334f1d
+- [B-0053](backlog/B-0053-geo-file-precedence-providers-first.md) `vpn` `data` The geo files of both rule sets are merged into one per half — 9c4e4f7
+- [B-0231](backlog/B-0231-process-rule-android-mihomo.md) `data` `vpn` A process rule reads as supported on mihomo on Android — 8bccdfe
+- [B-0230](backlog/B-0230-https-subscription-http-resolver.md) `data` An https subscription can name an http resolver — 0554e4f
 - [B-0233](backlog/B-0233-geo-validators-after-redirect.md) `data` A geo file behind a redirect is downloaded whole on every check — d055d5b
 - [B-0083](backlog/B-0083-every-claim-deep-links-md-devices.md) `data` Every claim on `deep-links.md` and `devices.md` has a conformance test — f2c83e4, ab7c371
 - [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test — 6ef3872

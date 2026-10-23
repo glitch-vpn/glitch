@@ -23,3 +23,7 @@ the commit that adds it.
 
 The generated class has no list of its glyphs. The test can read the names from
 `assets/icons_src/*.svg` and the codepoints from the class, or the generator's output can be parsed.
+
+## Done
+
+dabc189: `icon_ink_test.dart` reads every codepoint from `GlitchIcons`, checks the count against `assets/icons_src/*.svg`, and measures each glyph's em-box fill.

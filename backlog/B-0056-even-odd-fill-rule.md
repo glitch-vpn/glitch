@@ -24,3 +24,7 @@ filled in on a platform that reads the outline differently.
 
 `grep -l -i evenodd assets/icons_src/*.svg`, or run the generator command in the `icons-sync` skill and
 read its output.
+
+## Done
+
+37bc24e: `notifications_unread.svg` and `telegram.svg` fill by the non-zero rule, and the rebuilt `GlitchIcons.otf` builds without warnings.
