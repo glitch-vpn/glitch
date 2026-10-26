@@ -290,6 +290,7 @@
       "providerRules": "Reglas de proveedores",
       "rulesLabel": "reglas",
       "noRules": "Aún no hay reglas",
+      "deleteGroupTitle": "¿Eliminar grupo de reglas?",
       "addRule": "Añadir regla",
       "invalid": {
         "geosite": "Categoría no encontrada en el archivo geosite",

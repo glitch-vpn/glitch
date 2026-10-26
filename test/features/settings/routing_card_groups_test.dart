@@ -191,6 +191,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GlitchDialog), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(GlitchDialog),
+        matching: find.text(translations.settings.routing.deleteGroupTitle),
+      ),
+      findsOneWidget,
+    );
     expect(controller.deleted, isEmpty);
 
     await tester.tap(find.text(translations.common.cancel));

@@ -286,6 +286,7 @@
       "providerRules": "提供者规则",
       "rulesLabel": "规则",
       "noRules": "暂无规则",
+      "deleteGroupTitle": "删除规则组？",
       "addRule": "添加规则",
       "invalid": {
         "geosite": "在 geosite 文件中未找到该类别",

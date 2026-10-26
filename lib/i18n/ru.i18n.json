@@ -298,6 +298,7 @@
       "providerRules": "Правила провайдеров",
       "rulesLabel": "правила",
       "noRules": "Правил пока нет",
+      "deleteGroupTitle": "Удалить группу правил?",
       "addRule": "Добавить правило",
       "invalid": {
         "geosite": "Категория не найдена в файле geosite",

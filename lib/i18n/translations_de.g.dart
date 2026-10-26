@@ -719,6 +719,7 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override String get providerRules => 'Anbieterregeln';
 	@override String get rulesLabel => 'Regeln';
 	@override String get noRules => 'Noch keine Regeln';
+	@override String get deleteGroupTitle => 'Regelgruppe löschen?';
 	@override String get addRule => 'Regel hinzufügen';
 	@override late final _Translations$settings$routing$invalid$de invalid = _Translations$settings$routing$invalid$de._(_root);
 	@override late final _Translations$settings$routing$ruleKind$de ruleKind = _Translations$settings$routing$ruleKind$de._(_root);
@@ -1193,6 +1194,7 @@ extension on TranslationsDe {
 			'settings.routing.providerRules' => 'Anbieterregeln',
 			'settings.routing.rulesLabel' => 'Regeln',
 			'settings.routing.noRules' => 'Noch keine Regeln',
+			'settings.routing.deleteGroupTitle' => 'Regelgruppe löschen?',
 			'settings.routing.addRule' => 'Regel hinzufügen',
 			'settings.routing.invalid.geosite' => 'Kategorie nicht in der geosite-Datei gefunden',
 			'settings.routing.invalid.geoip' => 'Land nicht in der geoip-Datei gefunden',

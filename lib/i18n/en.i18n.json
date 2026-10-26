@@ -290,6 +290,7 @@
       "providerRules": "Providers rules",
       "rulesLabel": "rules",
       "noRules": "No rules yet",
+      "deleteGroupTitle": "Delete rule group?",
       "addRule": "Add rule",
       "invalid": {
         "geosite": "Category not found in the geosite file",

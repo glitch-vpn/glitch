@@ -286,6 +286,7 @@
       "providerRules": "Sağlayıcı kuralları",
       "rulesLabel": "kurallar",
       "noRules": "Henüz kural yok",
+      "deleteGroupTitle": "Kural grubu silinsin mi?",
       "addRule": "Kural ekle",
       "invalid": {
         "geosite": "Kategori geosite dosyasında bulunamadı",

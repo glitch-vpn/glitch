@@ -1156,6 +1156,9 @@ class Translations$settings$routing$en {
 	/// en: 'No rules yet'
 	String get noRules => 'No rules yet';
 
+	/// en: 'Delete rule group?'
+	String get deleteGroupTitle => 'Delete rule group?';
+
 	/// en: 'Add rule'
 	String get addRule => 'Add rule';
 
@@ -1786,6 +1789,7 @@ extension on Translations {
 			'settings.routing.providerRules' => 'Providers rules',
 			'settings.routing.rulesLabel' => 'rules',
 			'settings.routing.noRules' => 'No rules yet',
+			'settings.routing.deleteGroupTitle' => 'Delete rule group?',
 			'settings.routing.addRule' => 'Add rule',
 			'settings.routing.invalid.geosite' => 'Category not found in the geosite file',
 			'settings.routing.invalid.geoip' => 'Country not found in the geoip file',

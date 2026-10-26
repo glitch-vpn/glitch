@@ -727,6 +727,7 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override String get providerRules => 'Правила провайдеров';
 	@override String get rulesLabel => 'правила';
 	@override String get noRules => 'Правил пока нет';
+	@override String get deleteGroupTitle => 'Удалить группу правил?';
 	@override String get addRule => 'Добавить правило';
 	@override late final _Translations$settings$routing$invalid$ru invalid = _Translations$settings$routing$invalid$ru._(_root);
 	@override late final _Translations$settings$routing$ruleKind$ru ruleKind = _Translations$settings$routing$ruleKind$ru._(_root);
@@ -1201,6 +1202,7 @@ extension on TranslationsRu {
 			'settings.routing.providerRules' => 'Правила провайдеров',
 			'settings.routing.rulesLabel' => 'правила',
 			'settings.routing.noRules' => 'Правил пока нет',
+			'settings.routing.deleteGroupTitle' => 'Удалить группу правил?',
 			'settings.routing.addRule' => 'Добавить правило',
 			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
 			'settings.routing.invalid.geoip' => 'Страна не найдена в файле geoip',

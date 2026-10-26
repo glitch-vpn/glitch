@@ -715,6 +715,7 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String get providerRules => '提供者规则';
 	@override String get rulesLabel => '规则';
 	@override String get noRules => '暂无规则';
+	@override String get deleteGroupTitle => '删除规则组？';
 	@override String get addRule => '添加规则';
 	@override late final _Translations$settings$routing$invalid$zh invalid = _Translations$settings$routing$invalid$zh._(_root);
 	@override late final _Translations$settings$routing$ruleKind$zh ruleKind = _Translations$settings$routing$ruleKind$zh._(_root);
@@ -1189,6 +1190,7 @@ extension on TranslationsZh {
 			'settings.routing.providerRules' => '提供者规则',
 			'settings.routing.rulesLabel' => '规则',
 			'settings.routing.noRules' => '暂无规则',
+			'settings.routing.deleteGroupTitle' => '删除规则组？',
 			'settings.routing.addRule' => '添加规则',
 			'settings.routing.invalid.geosite' => '在 geosite 文件中未找到该类别',
 			'settings.routing.invalid.geoip' => '在 geoip 文件中未找到该国家/地区',

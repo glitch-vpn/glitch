@@ -715,6 +715,7 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override String get providerRules => 'Sağlayıcı kuralları';
 	@override String get rulesLabel => 'kurallar';
 	@override String get noRules => 'Henüz kural yok';
+	@override String get deleteGroupTitle => 'Kural grubu silinsin mi?';
 	@override String get addRule => 'Kural ekle';
 	@override late final _Translations$settings$routing$invalid$tr invalid = _Translations$settings$routing$invalid$tr._(_root);
 	@override late final _Translations$settings$routing$ruleKind$tr ruleKind = _Translations$settings$routing$ruleKind$tr._(_root);
@@ -1189,6 +1190,7 @@ extension on TranslationsTr {
 			'settings.routing.providerRules' => 'Sağlayıcı kuralları',
 			'settings.routing.rulesLabel' => 'kurallar',
 			'settings.routing.noRules' => 'Henüz kural yok',
+			'settings.routing.deleteGroupTitle' => 'Kural grubu silinsin mi?',
 			'settings.routing.addRule' => 'Kural ekle',
 			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
 			'settings.routing.invalid.geoip' => 'Ülke geoip dosyasında bulunamadı',

@@ -377,7 +377,7 @@ class _GroupCardState extends ConsumerState<_GroupCard> {
     final controller = ref.read(routingControllerProvider.notifier);
     final confirmed = await showGlitchDialog(
       context,
-      title: translations.home.delete,
+      title: translations.settings.routing.deleteGroupTitle,
       cancel: translations.common.cancel,
       verb: translations.home.delete,
       icon: context.tokens.icons.delete,
