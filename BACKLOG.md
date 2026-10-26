@@ -58,7 +58,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0114](backlog/B-0114-link-from-outside-opens-confirmation-that.md) `app-ui` `data` `copy` A link from outside opens a confirmation that shows what it adds
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
-  - [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet
+  - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
   - [B-0033](backlog/B-0033-free-resize.md) `app-ui` `design` What a free resize of the desktop window does is undecided — waiting on the person's choice
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
@@ -163,6 +163,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet — a182975, fd184cc
 - [B-0253](backlog/B-0253-advanced-footer-and-mascot-size.md) `app-ui` The advanced home lacks its subscriptions footer and draws the mascot at the simple size — da0bea4, ab35d80, a0f74e6
 - [B-0252](backlog/B-0252-home-k9-status-and-old-panel.md) `app-ui` The home lacks K9's status line and still draws the old connection panel — bac0f71, 3679f33
 - [B-0052](backlog/B-0052-connected-mascot-light-themes.md) `app-ui` The connected mascot is drawn in `fg` in the light themes too — 3679f33
