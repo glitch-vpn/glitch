@@ -2,10 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
 import 'package:glitch_vpn/core/ui/traffic_bar.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -15,6 +17,7 @@ import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
@@ -64,12 +67,13 @@ Future<void> _pump(
   WidgetTester tester,
   Map<int, SubscriptionWithProvider> subscriptions, {
   ShellMode mode = ShellMode.mobile,
+  FakeVpnService? vpn,
 }) => pumpHome(
   tester,
   root: mode == ShellMode.mobile ? const HomeScreen() : const HomeShell(),
   overrides: [
     ...homeOverrides(
-      vpn: FakeVpnService(),
+      vpn: vpn ?? FakeVpnService(),
       groups: _groups(),
       subscriptions: subscriptions,
     ),
@@ -207,6 +211,108 @@ void main() {
       await _pump(tester, const {}, mode: ShellMode.desktopSimple);
 
       expect(find.byType(SubscriptionStatusBar), findsNothing);
+    });
+  });
+
+  group('the addresses traffic leaves by', () {
+    Future<FakeVpnService> openDetails(WidgetTester tester) async {
+      final vpn = FakeVpnService();
+      await _pump(
+        tester,
+        {2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb)},
+        mode: ShellMode.desktopSimple,
+        vpn: vpn,
+      );
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.serverSelection.details));
+      await pumpFrames(tester);
+      return vpn;
+    }
+
+    Finder copyControls() => find.descendant(
+      of: find.byType(SubscriptionStatusDetails),
+      matching: find.byType(GlitchButton),
+    );
+
+    testWidgets('read as unknown until the core reports them', (tester) async {
+      await openDetails(tester);
+
+      expect(
+        find.text(_labels.connectionInfo.address.pending),
+        findsNWidgets(2),
+      );
+      for (final button in tester.widgetList<GlitchButton>(copyControls())) {
+        expect(button.onPressed, isNull);
+      }
+    });
+
+    testWidgets('replace the placeholders once they land, and copy', (
+      tester,
+    ) async {
+      final vpn = await openDetails(tester);
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      vpn.emitExternalIp(ipv4: '203.0.113.7', ipv6: '2001:db8::1');
+      await pumpFrames(tester);
+
+      expect(find.text('203.0.113.7'), findsOneWidget);
+      expect(find.text('2001:db8::1'), findsOneWidget);
+      expect(find.text(_labels.connectionInfo.address.pending), findsNothing);
+
+      await tester.tap(copyControls().first);
+      await tester.tap(copyControls().last);
+      await tester.pump();
+
+      expect(copied, ['203.0.113.7', '2001:db8::1']);
+    });
+
+    testWidgets('never borrow the address the client dials in to', (
+      tester,
+    ) async {
+      final vpn = await openDetails(tester);
+
+      vpn.emitExternalIp(ipv4Error: 'unsupported', ipv6Error: 'unsupported');
+      await pumpFrames(tester);
+
+      expect(find.text('A.example.com'), findsNothing);
+      expect(find.text(savedServer(1, 'A').host), findsNothing);
+      expect(
+        find.text(_labels.connectionInfo.address.unsupported),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('say which reason each absent one has', (tester) async {
+      final vpn = await openDetails(tester);
+
+      vpn.emitExternalIp(
+        ipv4Error: 'Get "https://api.ipify.org": dial tcp: no route',
+        ipv6Error: 'disabled',
+      );
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.connectionInfo.address.failed), findsOneWidget);
+      expect(
+        find.text(_labels.connectionInfo.address.disabled),
+        findsOneWidget,
+      );
+      expect(find.textContaining('ipify'), findsNothing);
     });
   });
 }

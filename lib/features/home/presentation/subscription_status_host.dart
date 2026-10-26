@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/deadline.dart';
@@ -14,6 +15,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/subscription_status_bar.dart';
 import '../../../data/repositories/active_connection.dart';
+import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/server_choice.dart';
@@ -35,6 +37,13 @@ class SubscriptionStatusHost extends ConsumerStatefulWidget {
 class _SubscriptionStatusHostState
     extends ConsumerState<SubscriptionStatusHost> {
   bool _detailsOpen = false;
+  final _detailsController = OverlayPortalController();
+  final _barLink = LayerLink();
+
+  void _toggleDetails() {
+    setState(() => _detailsOpen = !_detailsOpen);
+    _detailsOpen ? _detailsController.show() : _detailsController.hide();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,31 +85,43 @@ class _SubscriptionStatusHostState
     final stats = connected ? ref.watch(vpnStatsProvider).value : null;
     final height = SubscriptionStatusBar.height * context.tokens.metrics.scale;
 
-    return SizedBox(
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: SubscriptionStatusBar(
-              mode: widget.mode,
-              status: status,
-              sessionDuration:
-                  stats == null ? null : formatDuration(stats.durationMs),
-              detailsOpen: _detailsOpen,
-              onToggleDetails:
-                  () => setState(() => _detailsOpen = !_detailsOpen),
+    // Details floats above the bar, outside the bar's own box, where a Stack
+    // would not hit-test it: its copy controls live in the overlay, anchored to
+    // the bar.
+    return LayoutBuilder(
+      builder:
+          (context, constraints) => SizedBox(
+            height: height,
+            child: CompositedTransformTarget(
+              link: _barLink,
+              child: OverlayPortal(
+                controller: _detailsController,
+                // The overlay hands its children tight constraints, which Align
+                // loosens so the panel is as tall as its content.
+                overlayChildBuilder:
+                    (_) => Align(
+                      alignment: Alignment.topLeft,
+                      child: CompositedTransformFollower(
+                        link: _barLink,
+                        targetAnchor: Alignment.topLeft,
+                        followerAnchor: Alignment.bottomLeft,
+                        child: SizedBox(
+                          width: constraints.maxWidth,
+                          child: _Details(connected: connected),
+                        ),
+                      ),
+                    ),
+                child: SubscriptionStatusBar(
+                  mode: widget.mode,
+                  status: status,
+                  sessionDuration:
+                      stats == null ? null : formatDuration(stats.durationMs),
+                  detailsOpen: _detailsOpen,
+                  onToggleDetails: _toggleDetails,
+                ),
+              ),
             ),
           ),
-          if (_detailsOpen)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: height,
-              child: _Details(connected: connected),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -129,7 +150,19 @@ class _Details extends ConsumerWidget {
       _ => (null, null),
     };
 
+    VoidCallback? copyOf(ExternalAddress? address) => switch (address) {
+      ExternalAddressReported(:final value) =>
+        () => Clipboard.setData(ClipboardData(text: value)),
+      ExternalAddressPending() ||
+      ExternalAddressUnsupported() ||
+      ExternalAddressDisabled() ||
+      ExternalAddressFailed() ||
+      null => null,
+    };
+
     return SubscriptionStatusDetails(
+      onCopyIpv4: copyOf(addresses?.ipv4),
+      onCopyIpv6: copyOf(addresses?.ipv6),
       ipv4:
           addresses?.ipv4.localized(translations) ??
           SubscriptionStatusDetails.none,

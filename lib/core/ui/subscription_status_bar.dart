@@ -14,6 +14,7 @@ import '../layout/shell_mode.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/protocol_line.dart';
+import 'glitch_button.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'subscription_tones.dart';
@@ -317,6 +318,8 @@ class SubscriptionStatusDetails extends StatelessWidget {
     required this.uploaded,
     this.protocol,
     this.transport,
+    this.onCopyIpv4,
+    this.onCopyIpv6,
     super.key,
   });
 
@@ -331,6 +334,11 @@ class SubscriptionStatusDetails extends StatelessWidget {
   final String uploaded;
   final ServerProtocol? protocol;
   final String? transport;
+
+  /// Each address carries a copy control; one with no address to copy yet has
+  /// no callback, and its control is disabled.
+  final VoidCallback? onCopyIpv4;
+  final VoidCallback? onCopyIpv6;
 
   @override
   Widget build(BuildContext context) {
@@ -358,15 +366,25 @@ class SubscriptionStatusDetails extends StatelessWidget {
             children: [
               _Cells(
                 cells: [
-                  (labels.ipv4, _MonoValue(ipv4)),
-                  (labels.ipv6, _MonoValue(ipv6)),
+                  _Cell(
+                    labels.ipv4,
+                    _MonoValue(ipv4),
+                    copyable: true,
+                    copy: onCopyIpv4,
+                  ),
+                  _Cell(
+                    labels.ipv6,
+                    _MonoValue(ipv6),
+                    copyable: true,
+                    copy: onCopyIpv6,
+                  ),
                 ],
               ),
               SizedBox(
                 width: protocolMinWidth * metrics.scale,
                 child: _Cells(
                   cells: [
-                    (
+                    _Cell(
                       labels.protocol,
                       protocol == null
                           ? _MonoValue(none)
@@ -380,8 +398,8 @@ class SubscriptionStatusDetails extends StatelessWidget {
               ),
               _Cells(
                 cells: [
-                  (labels.downloaded, _MonoValue(downloaded)),
-                  (labels.uploaded, _MonoValue(uploaded)),
+                  _Cell(labels.downloaded, _MonoValue(downloaded)),
+                  _Cell(labels.uploaded, _MonoValue(uploaded)),
                 ],
               ),
             ],
@@ -409,10 +427,21 @@ class _MonoValue extends StatelessWidget {
   }
 }
 
+/// One value of the details grid under its label. A [copyable] cell ends its
+/// label line in the F1 copy control, disabled while [copy] is null.
+class _Cell {
+  const _Cell(this.label, this.value, {this.copyable = false, this.copy});
+
+  final String label;
+  final Widget value;
+  final VoidCallback? copy;
+  final bool copyable;
+}
+
 class _Cells extends StatelessWidget {
   const _Cells({required this.cells});
 
-  final List<(String, Widget)> cells;
+  final List<_Cell> cells;
 
   @override
   Widget build(BuildContext context) {
@@ -420,22 +449,36 @@ class _Cells extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: metrics.spacingMd,
       children: [
-        for (final (label, value) in cells)
+        for (final cell in cells)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: metrics.spacingXs,
             children: [
-              Text(
-                label,
-                maxLines: 1,
-                style: tokens.typography.labelS.copyWith(
-                  color: tokens.colors.mutedFg,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: metrics.spacingXs,
+                children: [
+                  Text(
+                    cell.label,
+                    maxLines: 1,
+                    style: tokens.typography.labelS.copyWith(
+                      color: tokens.colors.mutedFg,
+                    ),
+                  ),
+                  if (cell.copyable)
+                    GlitchButton.icon(
+                      icon: tokens.icons.copy,
+                      semanticLabel: context.t.accessibility.copy,
+                      onPressed: cell.copy,
+                      confirmsCopy: true,
+                    ),
+                ],
               ),
-              value,
+              cell.value,
             ],
           ),
       ],

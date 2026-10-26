@@ -9,6 +9,9 @@ import 'package:glitch_vpn/core/format/subscription_usage.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
 import 'package:glitch_vpn/core/ui/traffic_bar.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -204,6 +207,78 @@ void main() {
 
       expect(find.text(_labels.subscription.paymentRequired), findsOneWidget);
       expect(find.byType(TrafficBar), findsNothing);
+    });
+  });
+
+  group('the Details panel', () {
+    Future<void> pumpDetails(
+      WidgetTester tester, {
+      VoidCallback? onCopyIpv4,
+      VoidCallback? onCopyIpv6,
+    }) => pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: SubscriptionStatusDetails(
+          ipv4: '203.0.113.7',
+          ipv6: '2001:db8::1',
+          downloaded: '4.2 MB',
+          uploaded: '429.1 KB',
+          onCopyIpv4: onCopyIpv4,
+          onCopyIpv6: onCopyIpv6,
+        ),
+      ),
+      mode: ShellMode.desktopSimple,
+    );
+
+    testWidgets('gives each address a copy control', (tester) async {
+      final copied = <String>[];
+      await pumpDetails(
+        tester,
+        onCopyIpv4: () => copied.add('v4'),
+        onCopyIpv6: () => copied.add('v6'),
+      );
+
+      expect(find.byType(GlitchButton), findsNWidgets(2));
+      expect(
+        find.bySemanticsLabel(_labels.accessibility.copy),
+        findsNWidgets(2),
+      );
+
+      await tester.tap(find.byType(GlitchButton).first);
+      await tester.pump();
+      await tester.tap(find.byType(GlitchButton).last);
+      await tester.pump();
+
+      expect(copied, ['v4', 'v6']);
+    });
+
+    testWidgets('confirms a copy on the control itself, with no toast', (
+      tester,
+    ) async {
+      await pumpDetails(tester, onCopyIpv4: () {}, onCopyIpv6: () {});
+      const icons = AppIcons();
+
+      await tester.tap(find.byType(GlitchButton).first);
+      await tester.pump();
+
+      expect(find.byIcon(icons.check), findsOneWidget);
+      expect(find.byType(GlitchToast), findsNothing);
+
+      await tester.pump(GlitchButton.copiedDuration);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(icons.check), findsNothing);
+    });
+
+    testWidgets('disables the control of an address not reported yet', (
+      tester,
+    ) async {
+      await pumpDetails(tester, onCopyIpv4: () {});
+
+      final controls = tester.widgetList<GlitchButton>(
+        find.byType(GlitchButton),
+      );
+      expect(controls.map((button) => button.onPressed != null), [true, false]);
     });
   });
 }
