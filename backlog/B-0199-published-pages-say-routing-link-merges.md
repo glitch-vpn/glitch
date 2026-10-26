@@ -34,3 +34,7 @@ keeps a .dat whole»; the ceiling is 40 MiB. The skipped tests holding these fol
 ## Notes, 2026-10-26
 
 Written in glitch-vpn/docs (local main, d536614 to ea819bb), `mkdocs build --strict` green; not published until the person approves the wording and the push.
+
+## Decision, 2026-10-26
+
+The person pushes glitch-vpn/docs at the very end, before the release; development is not open yet. The page corrections stay local commits until then.
