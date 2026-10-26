@@ -30,9 +30,10 @@ import '../../../i18n/translations.g.dart';
 import 'dns_card_body.dart';
 import 'routing_card_body.dart';
 
-/// The language dropdown draws its chevron a touch larger than the expandable
-/// cards do — 16 rather than [GlitchMetrics.chevronGlyphSize] — inside
-/// the shared [GlitchExpandableCard.trailingBox].
+/// The language row and the phone's strategy row draw their chevron a touch
+/// larger than the expandable cards do — 16 rather than
+/// [GlitchMetrics.chevronGlyphSize] — inside the shared
+/// [GlitchExpandableCard.trailingBox].
 const _chevronSize = 16.0;
 
 class SettingsScreen extends ConsumerWidget {
@@ -368,48 +369,39 @@ class _ToggleCard extends ConsumerWidget {
   }
 }
 
-/// The four theme previews. Each swatch paints the theme it stands for, with its
-/// glyph in the opposite swatch so it reads in every theme.
 /// The one balancer strategy of every Auto, listing what the engine in force
 /// accepts. The phone, which has no engine control, opens the list in place as
 /// the language does; the advanced desktop draws a select in the row.
-class _BalancerStrategy extends ConsumerStatefulWidget {
+class _BalancerStrategy extends ConsumerWidget {
   const _BalancerStrategy({required this.preferences});
 
   final AppPreferences preferences;
 
-  /// The select's column on the desktop, a multiple of 4 that leaves the
-  /// title its room in the settings column.
   static const selectWidth = 240.0;
 
-  @override
-  ConsumerState<_BalancerStrategy> createState() => _BalancerStrategyState();
-}
-
-class _BalancerStrategyState extends ConsumerState<_BalancerStrategy> {
-  bool _expanded = false;
-
-  Future<void> _choose(String? strategy) async {
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    String? strategy,
+  ) async {
     final report = repositoryFailureReporter(context);
     report(
       await ref.read(settingsRepositoryProvider).setBalancerStrategy(strategy),
     );
-    if (mounted) setState(() => _expanded = false);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final translations = context.t;
-    final mode = widget.preferences.engineMode;
-    final choices = balancerStrategyChoices(mode);
-    final current = balancerStrategyInForce(
-      mode,
-      widget.preferences.balancerStrategy,
-    );
+    final mode = preferences.engineMode;
+    final current = balancerStrategyInForce(mode, preferences.balancerStrategy);
     final title = translations.balancer.title;
-    final currentLabel = balancerStrategyText(current, translations);
+    final options = [
+      for (final strategy in balancerStrategyChoices(mode))
+        (value: strategy, label: balancerStrategyText(strategy, translations)),
+    ];
 
     if (context.shellMode != ShellMode.mobile) {
       return _SurfaceCard(
@@ -417,50 +409,86 @@ class _BalancerStrategyState extends ConsumerState<_BalancerStrategy> {
           icon: tokens.icons.vpnLock,
           title: title,
           trailing: SizedBox(
-            width: _BalancerStrategy.selectWidth * tokens.metrics.scale,
+            width: selectWidth * tokens.metrics.scale,
             child: GlitchSelect<String?>(
               value: current,
-              options: [
-                for (final strategy in choices)
-                  (
-                    value: strategy,
-                    label: balancerStrategyText(strategy, translations),
-                  ),
-              ],
-              onChanged: _choose,
+              options: options,
+              onChanged: (strategy) => _choose(context, ref, strategy),
             ),
           ),
         ),
       );
     }
 
-    final header = _SettingRow(
-      icon: tokens.icons.vpnLock,
-      title: title,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            currentLabel,
-            style: tokens.typography.body.copyWith(color: colors.mutedFg),
+    return _InPlaceChoice<String?>(
+      header:
+          (context, expanded) => _SettingRow(
+            icon: tokens.icons.vpnLock,
+            title: title,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  balancerStrategyText(current, translations),
+                  style: tokens.typography.body.copyWith(color: colors.mutedFg),
+                ),
+                GlyphSlot(
+                  icon:
+                      expanded
+                          ? tokens.icons.chevronUp
+                          : tokens.icons.chevronDown,
+                  size: _chevronSize,
+                  box: GlitchExpandableCard.trailingBox,
+                  color: colors.fg,
+                ),
+              ],
+            ),
           ),
-          GlyphSlot(
-            icon: _expanded ? tokens.icons.chevronUp : tokens.icons.chevronDown,
-            size: _chevronSize,
-            box: GlitchExpandableCard.trailingBox,
-            color: colors.fg,
-          ),
-        ],
-      ),
+      options: options,
+      current: current,
+      onChosen: (strategy) => _choose(context, ref, strategy),
     );
+  }
+}
 
+/// A settings card that opens in place into a list of choices, the current one
+/// marked: [header] draws the row, collapsed or expanded, and a choice is
+/// written by [onChosen] before the list closes.
+class _InPlaceChoice<T> extends StatefulWidget {
+  const _InPlaceChoice({
+    required this.header,
+    required this.options,
+    required this.current,
+    required this.onChosen,
+  });
+
+  final Widget Function(BuildContext context, bool expanded) header;
+  final List<({T value, String label})> options;
+  final T current;
+  final Future<void> Function(T value) onChosen;
+
+  @override
+  State<_InPlaceChoice<T>> createState() => _InPlaceChoiceState<T>();
+}
+
+class _InPlaceChoiceState<T> extends State<_InPlaceChoice<T>> {
+  bool _expanded = false;
+
+  Future<void> _choose(T value) async {
+    await widget.onChosen(value);
+    if (mounted) setState(() => _expanded = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (!_expanded) {
       return _SurfaceCard(
         onTap: () => setState(() => _expanded = true),
-        child: header,
+        child: widget.header(context, false),
       );
     }
 
+    final gap = context.tokens.metrics.spacingSm;
     return _SurfaceCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -468,14 +496,14 @@ class _BalancerStrategyState extends ConsumerState<_BalancerStrategy> {
         children: [
           GlitchSurfaceTarget(
             onTap: () => setState(() => _expanded = false),
-            child: header,
+            child: widget.header(context, true),
           ),
-          for (final strategy in choices) ...[
-            SizedBox(height: tokens.metrics.spacingSm),
-            _LanguageBullet(
-              label: balancerStrategyText(strategy, translations),
-              selected: strategy == current,
-              onTap: () => _choose(strategy),
+          for (final option in widget.options) ...[
+            SizedBox(height: gap),
+            _ChoiceBullet(
+              label: option.label,
+              selected: option.value == widget.current,
+              onTap: () => _choose(option.value),
             ),
           ],
         ],
@@ -484,6 +512,8 @@ class _BalancerStrategyState extends ConsumerState<_BalancerStrategy> {
   }
 }
 
+/// The four theme previews. Each swatch paints the theme it stands for, with its
+/// glyph in the opposite swatch so it reads in every theme.
 class _ThemeSelector extends ConsumerWidget {
   const _ThemeSelector({required this.selected});
 
@@ -814,7 +844,7 @@ String _endonym(BuildContext context, AppLocale locale) {
   };
 }
 
-class _LanguageDropdown extends ConsumerStatefulWidget {
+class _LanguageDropdown extends ConsumerWidget {
   const _LanguageDropdown({required this.localeCode});
 
   /// Read to keep the widget rebuilding with the stored preference, though the
@@ -824,63 +854,38 @@ class _LanguageDropdown extends ConsumerStatefulWidget {
 
   static const langIconSize = 18.0;
 
-  @override
-  ConsumerState<_LanguageDropdown> createState() => _LanguageDropdownState();
-}
-
-class _LanguageDropdownState extends ConsumerState<_LanguageDropdown> {
-  bool _expanded = false;
-
-  Future<void> _select(AppLocale locale) async {
+  Future<void> _select(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocale locale,
+  ) async {
     final report = repositoryFailureReporter(context);
     report(
       await ref
           .read(settingsRepositoryProvider)
           .setLocaleCode(locale.languageCode),
     );
-    if (mounted) setState(() => _expanded = false);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final current = TranslationProvider.of(context).locale;
 
-    if (!_expanded) {
-      return _SurfaceCard(
-        onTap: () => setState(() => _expanded = true),
-        child: _LanguageHeader(
-          title: context.t.settings.language.title,
-          endonym: _endonym(context, current),
-          chevron: tokens.icons.chevronDown,
-        ),
-      );
-    }
-
-    final gap = tokens.metrics.spacingSm;
-    return _SurfaceCard(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          GlitchSurfaceTarget(
-            onTap: () => setState(() => _expanded = false),
-            child: _LanguageHeader(
-              title: context.t.settings.language.title,
-              endonym: _endonym(context, current),
-              chevron: tokens.icons.chevronUp,
-            ),
+    return _InPlaceChoice<AppLocale>(
+      header:
+          (context, expanded) => _LanguageHeader(
+            title: context.t.settings.language.title,
+            endonym: _endonym(context, current),
+            chevron:
+                expanded ? tokens.icons.chevronUp : tokens.icons.chevronDown,
           ),
-          for (final locale in _localeOrder) ...[
-            SizedBox(height: gap),
-            _LanguageBullet(
-              label: _endonym(context, locale),
-              selected: locale == current,
-              onTap: () => _select(locale),
-            ),
-          ],
-        ],
-      ),
+      options: [
+        for (final locale in _localeOrder)
+          (value: locale, label: _endonym(context, locale)),
+      ],
+      current: current,
+      onChosen: (locale) => _select(context, ref, locale),
     );
   }
 }
@@ -947,8 +952,8 @@ class _LanguageHeader extends StatelessWidget {
   }
 }
 
-class _LanguageBullet extends StatelessWidget {
-  const _LanguageBullet({
+class _ChoiceBullet extends StatelessWidget {
+  const _ChoiceBullet({
     required this.label,
     required this.selected,
     required this.onTap,
