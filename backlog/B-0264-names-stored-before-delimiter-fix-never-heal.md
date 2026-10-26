@@ -24,3 +24,8 @@ refresh of each fetches the whole body and rewrites the kept rows. A migration t
 
 The phone: a subscription added before 855e085 whose provider sends an `ETag`; refresh in K11; the
 names still start with «| ».
+
+## Done
+
+4b223a2: schema v17 clears every subscription's stored `etag` and `last_modified`, so the next refresh
+of each fetches the body and rewrites the kept rows' names; geo files keep their validators.
