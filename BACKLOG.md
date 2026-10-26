@@ -22,11 +22,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0084](backlog/B-0084-docs-landing-page-names-every-address.md) `data` The docs' landing page names every address the app dials
   - [B-0086](backlog/B-0086-published-pages-say-app-shows-providers.md) `data` The published pages say the app shows a provider's announcement
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
-  - [B-0184](backlog/B-0184-app-reads-vmess-links.md) `data` The app reads `vmess://` links
   - [B-0185](backlog/B-0185-subscription-md-lists-vmess-supported.md) `data` `subscription.md` lists VMess as supported
-  - [B-0191](backlog/B-0191-app-reads-tuic-links.md) `data` The app reads `tuic://` links
   - [B-0192](backlog/B-0192-subscription-md-lists-tuic-supported.md) `data` `subscription.md` lists TUIC as supported
-  - [B-0193](backlog/B-0193-app-reads-anytls-links.md) `data` The app reads `anytls://` links
   - [B-0194](backlog/B-0194-subscription-md-lists-anytls.md) `data` `subscription.md` lists AnyTLS
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
@@ -44,6 +41,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
   - [B-0235](backlog/B-0235-tun2socks-start-failure-kills-the-process.md) `vpn` A tun2socks start that fails, or a stop that races it, kills the whole process
   - [B-0236](backlog/B-0236-provider-resolver-scheme-one-engine-refuses.md) `data` `vpn` A provider's resolver that one engine cannot read fails the whole connect
+  - [B-0243](backlog/B-0243-bump-xray-core-and-mihomo.md) `vpn` The core's xray-core and mihomo are behind their latest releases
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
@@ -170,6 +168,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0193](backlog/B-0193-app-reads-anytls-links.md) `data` The app reads `anytls://` links — cfddf94, cddbb48, 0d3c1a2, 4f803f2
+- [B-0191](backlog/B-0191-app-reads-tuic-links.md) `data` The app reads `tuic://` links — cfddf94, cddbb48, 0d3c1a2, 4f803f2
+- [B-0184](backlog/B-0184-app-reads-vmess-links.md) `data` The app reads `vmess://` links — cfddf94, cddbb48, 0d3c1a2, 4f803f2
 - [B-0087](backlog/B-0087-app-pins-new-plugin-lets-regexp.md) `vpn` `data` The app pins the new plugin and lets a regexp hold a comma — c500809, 3e00212, d194de3, fa4e512
 - [B-0215](backlog/B-0215-udp-and-dns-on-core-listeners.md) `vpn` The core's loopback listeners still relay UDP and answer DNS for anonymous local clients — core v0.2.0
 - [B-0221](backlog/B-0221-reserved-proxy-name-goes-direct.md) `vpn` A server named after one of mihomo's built-in groups sends every connection outside the tunnel — core v0.2.0
