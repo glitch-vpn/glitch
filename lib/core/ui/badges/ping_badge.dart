@@ -29,9 +29,17 @@ enum PingGrade {
 /// K8's ping: the number in its grade's colour and the unit in `muted-fg`, or
 /// `n/a` in `danger` for a server that was not measured.
 class PingBadge extends StatelessWidget {
-  const PingBadge({required this.milliseconds, super.key});
+  const PingBadge({
+    required this.milliseconds,
+    this.showUnit = true,
+    super.key,
+  });
 
   final int? milliseconds;
+
+  /// The servers table heads its column with the unit, so its cells are the
+  /// number alone.
+  final bool showUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +62,11 @@ class PingBadge extends StatelessWidget {
         style: style,
         children: [
           TextSpan(text: '$milliseconds'),
-          TextSpan(text: labels.unit, style: TextStyle(color: colors.mutedFg)),
+          if (showUnit)
+            TextSpan(
+              text: labels.unit,
+              style: TextStyle(color: colors.mutedFg),
+            ),
         ],
       ),
     );

@@ -122,8 +122,8 @@ class _Caption extends StatelessWidget {
 
 /// The ⋮ of a row, or an empty slot where the row has nothing to offer, so the
 /// columns beside it stay where they are.
-class _MenuSlot extends StatelessWidget {
-  const _MenuSlot({required this.items});
+class MenuSlot extends StatelessWidget {
+  const MenuSlot({required this.items, super.key});
 
   final List<GlitchMenuItem> items;
 
@@ -196,7 +196,7 @@ class ProviderChoiceRow extends StatelessWidget {
       selected: selected,
       onTap: renaming ? null : onOpen,
       children: [
-        _MenuSlot(items: menuItems),
+        MenuSlot(items: menuItems),
         if (renaming)
           _Rename(
             name: name,
@@ -259,7 +259,7 @@ class AutoChoiceRow extends StatelessWidget {
         ),
         _TwoLines(title: title, subtitle: _Caption(text: caption)),
         PingBadge(milliseconds: pingMilliseconds),
-        _MenuSlot(items: menuItems),
+        MenuSlot(items: menuItems),
       ],
     );
   }
@@ -314,7 +314,7 @@ class ServerChoiceRow extends StatelessWidget {
             subtitle: ProtocolLine(protocol: protocol, transport: transport),
           ),
         PingBadge(milliseconds: pingMilliseconds),
-        _MenuSlot(items: menuItems),
+        MenuSlot(items: menuItems),
       ],
     );
   }

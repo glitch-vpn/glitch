@@ -122,6 +122,8 @@ class FakeVpnService extends VpnService {
     _selections.add(selection);
   }
 
+  void emitStats(VpnStats stats) => _stats.add(stats);
+
   void emitExternalIp({
     String? ipv4,
     String? ipv6,

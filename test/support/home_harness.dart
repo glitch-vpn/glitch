@@ -11,7 +11,9 @@ import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 
 import 'fake_vpn_service.dart';
 import 'pump_screen.dart';
@@ -65,4 +67,14 @@ Future<void> pumpHome(
     tickersEnabled: true,
   );
   await pumpFrames(tester);
+}
+
+/// A home controller that starts with [selection] already made.
+class SelectedHomeController extends HomeController {
+  SelectedHomeController(this._selection);
+
+  final ServerSelection _selection;
+
+  @override
+  HomeState build() => HomeState(selection: _selection);
 }

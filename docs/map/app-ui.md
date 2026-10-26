@@ -267,6 +267,16 @@ components and the containers, and this file does not repeat them.
   `formatBytesAgainst`. K11's summary draws a plan with no cap (`trafficTotal` null: the refresher stores
   a reported `total=0` as none) with no bar, only its end.
 - The widgets read no clock: the panel takes `now` from the call that opens it.
+- **The advanced home** is `AdvancedHome` (`advanced_home.dart`): the servers table of K5 and K12 on the
+  left (`servers_table.dart`), the mascot and K5's details on the right (`advanced_details.dart`). The
+  table is the picker, so advanced opens none of its own. A group's header folds it, and the fold is
+  `providers.folded`, the user's own state on the group's row, so it outlasts a restart and goes with
+  the group (B-0050). The group the selection sits in is the green in-use panel; «Automatic» is
+  K11's Auto for that one provider and exists only on a group of several servers. K10's cross-provider
+  Auto line is not drawn (B-0250). The menus are the picker's own (`server_actions.dart`), plus
+  `Update` on a subscription. A group of own configs with no servers draws no header. The details read
+  the live node, as the status under the mascot does, and a copy mark is `CopyGlyph`: the glyph itself
+  turns into the check.
 - A failed first fetch of a new subscription lands on the added step, with an empty group and a toast:
   the design draws no error step, and this is a call made where it is silent, waiting on the person
   (B-0049).

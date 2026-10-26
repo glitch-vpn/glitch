@@ -119,15 +119,6 @@ Map<int, SubscriptionWithProvider> _subscriptionsFor({required bool summary}) =>
       ),
     };
 
-class _Selected extends HomeController {
-  _Selected(this._selection);
-
-  final ServerSelection _selection;
-
-  @override
-  HomeState build() => HomeState(selection: _selection);
-}
-
 final _providerGroups = [
   _groups[0],
   ProviderWithServers(
@@ -159,7 +150,7 @@ void main() {
                 subscriptions: _subscriptionsFor(summary: servers),
               ),
               homeControllerProvider.overrideWith(
-                () => _Selected(
+                () => SelectedHomeController(
                   servers
                       ? const SelectedBalancer(2)
                       : SelectedServer(_groups[1].servers.first.id),

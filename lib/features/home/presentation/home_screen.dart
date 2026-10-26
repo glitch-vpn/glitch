@@ -12,9 +12,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_info_panel.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_loader.dart';
-import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/select_server_button.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/store_failure_card.dart';
@@ -27,6 +25,8 @@ import '../application/home_notifier.dart';
 import '../application/server_choice.dart';
 import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
+import 'advanced_home.dart';
+import 'connect_press.dart';
 import 'server_selection_panel.dart';
 import 'subscription_status_host.dart';
 
@@ -35,6 +35,10 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (context.shellMode == ShellMode.desktopAdvanced) {
+      return const AdvancedHome();
+    }
+
     final groups = ref.watch(configGroupsProvider);
     final tokens = context.tokens;
 
@@ -86,7 +90,6 @@ class _ConnectSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(connectionPhaseProvider);
     final home = ref.watch(homeControllerProvider);
-    final controller = ref.read(homeControllerProvider.notifier);
     final translations = context.t;
     final live = ref.watch(liveConnectionProvider);
     final metrics = context.tokens.metrics;
@@ -117,36 +120,14 @@ class _ConnectSection extends ConsumerWidget {
         ConnectButton(
           phase: phase,
           dimmed: !hasServers,
-          label: switch (phase) {
-            ConnectionPhase.connected => translations.connect.disconnect,
-            ConnectionPhase.error => translations.connect.error,
-            _ => translations.connect.connect,
-          },
+          label: visorLabel(translations, phase),
           selectedServer: _connectLabel(
             live: live,
             balancer: balancer,
             selected: selected,
             translations: translations,
           ),
-          onPressed: () async {
-            if (phase == ConnectionPhase.connected) {
-              await controller.disconnect();
-              return;
-            }
-            if (home.selection == null) {
-              if (hasServers) {
-                GlitchToastMessenger.maybeOf(context)?.show(
-                  type: GlitchToastType.warning,
-                  title: translations.connectionInfo.notSelected,
-                );
-              } else {
-                onAddConfig();
-              }
-              return;
-            }
-            final report = connectFailureReporter(context);
-            report(await controller.connect());
-          },
+          onPressed: () => pressConnect(context, ref, onAddConfig: onAddConfig),
         ),
         if (hasServers) ...[
           SizedBox(height: metrics.spacingLg),

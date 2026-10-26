@@ -66,6 +66,9 @@ areas:
       - test/golden/home_golden_test.dart
       - test/golden/screens_golden_test.dart
       - test/features/home/server_selection_panel_test.dart
+      - test/features/home/servers_table_test.dart
+      - test/golden/advanced_home_golden_test.dart
+      - test/golden/goldens/advanced_home_*
       - test/features/home/subscription_summary_test.dart
       - test/features/home/subscription_status_host_test.dart
       - test/golden/server_selection_golden_test.dart
@@ -81,7 +84,7 @@ areas:
       - lib/core/ui/empty_state.dart
     tests:
       - flutter test test/features/home
-      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/select_server_golden_test.dart
+      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02, UC-06]
 
@@ -158,6 +161,7 @@ areas:
       - lib/core/ui/store_failure_card.dart
       - lib/core/ui/failure_reporter.dart
       - lib/core/ui/country_flag.dart
+      - lib/core/ui/copy_glyph.dart
       - lib/core/ui/badges/**
       - lib/core/ui/traffic_bar.dart
       - lib/core/ui/select_server_button.dart
