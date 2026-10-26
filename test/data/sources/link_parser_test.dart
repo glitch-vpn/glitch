@@ -357,14 +357,36 @@ void main() {
   });
 
   group('failure redaction', () {
-    test('never carries credentials or query parameters', () {
+    test('keeps the scheme and nothing after it', () {
       final failure = _failure(
         'vmess://secret-uuid@host.example.com:443?key=leak#Name',
       );
 
-      expect(failure.entry, 'vmess://…@host.example.com:443');
+      expect(failure.entry, 'vmess://…');
       expect(failure.toString(), isNot(contains('secret-uuid')));
+      expect(failure.toString(), isNot(contains('host.example.com')));
+      expect(failure.toString(), isNot(contains('443')));
       expect(failure.toString(), isNot(contains('leak')));
+    });
+
+    test('hides a vmess payload, a bare uuid and a host with a port', () {
+      const uuid = 'b831381d-6324-4d53-ad4f-8cda48b30811';
+      final payload = base64.encode(
+        utf8.encode(jsonEncode({'v': '2', 'ps': 'x', 'id': uuid, 'port': 443})),
+      );
+      for (final (link, scheme) in [
+        ('vmess://$payload', 'vmess'),
+        ('vless://$uuid', 'vless'),
+        ('vless://$uuid@:8443', 'vless'),
+        ('ss://srv.example.com:8443', 'ss'),
+      ]) {
+        final entry = _failure(link).entry;
+
+        expect(entry, '$scheme://…', reason: link);
+        for (final secret in [payload, uuid, 'srv.example.com', '8443']) {
+          expect(entry, isNot(contains(secret)), reason: link);
+        }
+      }
     });
 
     test('collapses an INI to its header', () {

@@ -988,11 +988,7 @@ rules:
           isA<UnsupportedScheme>()
               .having((f) => f.scheme, 'scheme', 'vmess')
               .having((f) => f.entry, 'entry', startsWith('vmess://')),
-          isA<MissingEndpoint>().having(
-            (f) => f.entry,
-            'entry',
-            contains('noport.example.com'),
-          ),
+          isA<MissingEndpoint>().having((f) => f.entry, 'entry', 'vless://…'),
           isA<MalformedLink>().having(
             (f) => f.entry,
             'entry',
