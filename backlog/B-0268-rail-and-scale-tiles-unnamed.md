@@ -17,3 +17,8 @@ nothing, and a QA driver can reach them only by position. The bottom bar was giv
 
 Each rail item is a `Semantics` button with its destination's name and `selected`, as the bottom bar's
 items are; each scale tile is a button named by its value («0.75», «1», «1.25», «1.5») with `selected`.
+
+## Done
+
+The rail's items, the bottom bar's and the scale tiles share `SelectableButtonSemantics`; tests read
+them through `expectSelectableButton`.

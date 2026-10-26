@@ -740,6 +740,14 @@ Where it lives: `providerMenu` in `server_actions.dart`.
 
 ---
 
+### 3.8 A control with no visible name of its own is wrapped in `SelectableButtonSemantics`
+
+An icon-only destination or a bare hit area (the bottom bar's and the side rail's items, the
+interface-scale tiles) is a button with a name and a selected state for a screen reader and for a
+driver. `lib/core/ui/selectable_button_semantics.dart` holds the wrapper; a fourth inline
+`Semantics(button, selected, label, excludeSemantics)` is a second copy of it. Tests read the
+result through `expectSelectableButton` in `test/support/semantics_expectations.dart`.
+
 ## 4. Results, state and policy across layers
 
 ### 4.1 One failure channel out of a repository or service: `Result`

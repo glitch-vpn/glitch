@@ -10,8 +10,10 @@ import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
+import '../../support/semantics_expectations.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -33,6 +35,25 @@ void main() {
 
   Color fillOf(WidgetTester tester, IconData icon) =>
       decorationAroundIcon(tester, icon).color!;
+
+  // The names and the selected state a screen reader gets, which no golden
+  // shows.
+  testWidgets('each destination is a button named by its destination', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+    final labels = AppLocale.en.buildSync();
+
+    for (final destination in ShellDestination.values) {
+      expectSelectableButton(
+        tester,
+        destination.label(labels),
+        selected: destination == ShellDestination.home,
+      );
+    }
+    handle.dispose();
+  });
 
   testWidgets('an unselected destination climbs the surface ladder', (
     tester,

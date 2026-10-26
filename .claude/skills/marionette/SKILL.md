@@ -20,8 +20,9 @@ imports it, and nothing under `lib/` does, so a release build never carries it.
 - Interactive: `GlitchSurface` and `GlitchSurfaceTarget` with a tap, `GlitchButton`, `ConnectButton`,
   `SelectServerButton`, `ChevronTextButton`, `GlitchField`, `GlitchToggle`, `GlitchCheckbox`.
 - Text: a `GlitchField` is its placeholder (the typed value shows on the `TextField` inside it), a
-  button its label or semantic label, a toggle or checkbox `on` or `off`, a `Tooltip` its message (the
-  side rail's icons), a `Semantics` its label (Marionette lists a label but does not match it).
+  button its label or semantic label, a toggle or checkbox `on` or `off`, a `Tooltip` its message, a
+  `Semantics` its label (Marionette lists a label but does not match it), which is how the side rail's and
+  the bottom bar's items are named.
 - `debugPrint` is routed into `get_logs` through a `PrintLogCollector`, and still prints. The app
   uses no `logging` or `logger` package.
 - `shouldStopTraversalAtElement` stays unset.

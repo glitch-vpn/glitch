@@ -8,6 +8,7 @@ import '../../core/theme/glitch_colors.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_surface.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/selectable_button_semantics.dart';
 import '../../core/ui/surface_stroke.dart';
 import '../../i18n/translations.g.dart';
 import 'shell_destination.dart';
@@ -100,11 +101,9 @@ class _RailItem extends StatelessWidget {
     final color = selected ? tokens.colors.accentGreen : tokens.colors.fg;
 
     final label = destination.label(context.t);
-    return Semantics(
-      button: true,
-      selected: selected,
+    return SelectableButtonSemantics(
       label: label,
-      excludeSemantics: true,
+      selected: selected,
       child: Tooltip(
         // Material's tooltip opens above or below its target, which for a rail
         // item lands on the rail or the top bar; the delegate puts it beside.

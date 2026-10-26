@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:ui' show Tristate;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
@@ -13,6 +11,7 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
+import '../../support/semantics_expectations.dart';
 
 Widget _rail(ShellMode mode) => Row(
   children: [
@@ -63,16 +62,10 @@ void main() {
     final labels = AppLocale.en.buildSync();
 
     for (final destination in ShellDestination.values) {
-      final name = destination.label(labels);
-      final data =
-          tester.getSemantics(find.bySemanticsLabel(name)).getSemanticsData();
-      expect(data.flagsCollection.isButton, isTrue, reason: name);
-      expect(
-        data.flagsCollection.isSelected,
-        destination == ShellDestination.home
-            ? Tristate.isTrue
-            : Tristate.isFalse,
-        reason: name,
+      expectSelectableButton(
+        tester,
+        destination.label(labels),
+        selected: destination == ShellDestination.home,
       );
     }
     handle.dispose();

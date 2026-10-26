@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_surface.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/selectable_button_semantics.dart';
 import '../../i18n/translations.g.dart';
 import 'shell_destination.dart';
 
@@ -102,11 +103,9 @@ class _BottomBarItem extends StatelessWidget {
     final calm = selected ? colors.accentBlue : colors.bg;
     final content = selected ? colors.bg : colors.fg;
 
-    return Semantics(
-      button: true,
-      selected: selected,
+    return SelectableButtonSemantics(
       label: destination.label(context.t),
-      excludeSemantics: true,
+      selected: selected,
       child: GlitchSurface(
         calm: calm,
         hovered: selected ? calm : null,
