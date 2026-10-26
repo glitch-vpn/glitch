@@ -1,0 +1,224 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/failure_text.dart';
+import '../../../core/layout/shell_mode.dart';
+import '../../../core/result.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_dialog.dart';
+import '../../../core/ui/glitch_options_menu.dart';
+import '../../../core/ui/glitch_toast.dart';
+import '../../../core/utils/open_url.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/db/tables.dart';
+import '../../../data/repositories/subscription_repository.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/home_notifier.dart';
+
+/// What the menus of a provider and of a server do, shared by the picker's rows
+/// (K10, K11) and the advanced servers table (K12): each reads what it needs
+/// before its first await, so a menu that closes its own row does not leave it
+/// reading a dead context.
+
+/// The F13 dialog that guards a delete: nothing is deleted from a menu itself.
+Future<bool> confirmDelete(
+  BuildContext context,
+  String name, {
+  required bool provider,
+}) {
+  final translations = context.t;
+
+  return showGlitchDialog(
+    context,
+    title:
+        provider
+            ? translations.home.confirmDelete.providerTitle
+            : translations.home.confirmDelete.serverTitle,
+    body: provider ? translations.home.confirmDelete.providerBody : null,
+    cancel: translations.common.cancel,
+    verb: translations.home.delete,
+    icon: context.tokens.icons.delete,
+    scope: GlitchDialogScope(name: name),
+    mode: context.shellMode,
+  );
+}
+
+Future<void> renameProvider(
+  BuildContext context,
+  WidgetRef ref,
+  int providerId,
+  String name,
+) async {
+  final report = repositoryFailureReporter(context);
+  final repository = ref.read(configRepositoryProvider);
+  report(await repository.renameProvider(providerId, name));
+}
+
+Future<void> renameServer(
+  BuildContext context,
+  WidgetRef ref,
+  int serverId,
+  String name,
+) async {
+  final report = repositoryFailureReporter(context);
+  final repository = ref.read(configRepositoryProvider);
+  report(await repository.renameServer(serverId, name));
+}
+
+Future<void> deleteProvider(
+  BuildContext context,
+  WidgetRef ref,
+  ConfigProvider provider,
+  String name,
+) async {
+  final report = repositoryFailureReporter(context);
+  final controller = ref.read(homeControllerProvider.notifier);
+  if (!await confirmDelete(context, name, provider: true)) return;
+  report(await controller.deleteProvider(provider.id));
+}
+
+/// A deleted server can be brought back from the toast for a few seconds.
+Future<void> deleteServer(
+  BuildContext context,
+  WidgetRef ref,
+  SavedServer server,
+) async {
+  final controller = ref.read(homeControllerProvider.notifier);
+  final translations = context.t;
+  final toasts = GlitchToastMessenger.maybeOf(context);
+  final report = repositoryFailureReporter(context);
+  if (!await confirmDelete(context, server.name, provider: false)) return;
+
+  final result = await controller.deleteServer(server.id);
+  switch (result) {
+    case Err():
+      report(result);
+    case Ok(value: final deleted):
+      toasts?.show(
+        type: GlitchToastType.success,
+        title: translations.home.deleteServer.title,
+        countdown:
+            (seconds) => translations.home.deleteServer.countdown(
+              n: seconds,
+              name: deleted.name,
+            ),
+        actionLabel: translations.home.deleteServer.undo,
+        onAction: () async => report(await controller.restoreServer(deleted)),
+      );
+  }
+}
+
+Future<void> refreshProvider(
+  BuildContext context,
+  WidgetRef ref,
+  int providerId,
+) async {
+  final controller = ref.read(homeControllerProvider.notifier);
+  final translations = context.t;
+  final toasts = GlitchToastMessenger.maybeOf(context);
+  final report = repositoryFailureReporter(context);
+  final result = await controller.refreshSubscription(providerId);
+
+  report(result);
+  if (result case Ok(:final value) when value.isNotEmpty) {
+    toasts?.show(
+      type: GlitchToastType.warning,
+      // The toast cuts its tail, so what matters most comes first: how many
+      // entries were refused, then the profile, then as many entries as fit.
+      message: [
+        if (value.refused.isNotEmpty)
+          translations.addConfig.rejected(count: value.refused.length),
+        if (value.profileRefused case final profile?)
+          profile.localized(translations),
+        for (final failure in value.refused)
+          translations.addConfig.rejectedEntry(
+            entry: failure.entry,
+            reason: failure.localized(translations),
+          ),
+      ].join(' · '),
+    );
+  }
+}
+
+/// F18's menu of a provider: Rename for the user's own group, Account and
+/// Support where the subscription gave a link, Update for a subscription, and
+/// Delete, always last.
+List<GlitchMenuItem> providerMenu(
+  BuildContext context, {
+  required ConfigProvider provider,
+  required SubscriptionWithProvider? subscription,
+  required String name,
+  required VoidCallback onRename,
+  required VoidCallback onDelete,
+  VoidCallback? onRefresh,
+}) {
+  final tokens = context.tokens;
+  final translations = context.t;
+  final account = subscription?.webPageUrl;
+  final support = subscription?.supportUrl;
+
+  return [
+    if (provider.kind == ProviderKind.manual)
+      GlitchMenuItem(
+        icon: tokens.icons.rename,
+        label: translations.home.rename,
+        onSelected: onRename,
+      ),
+    if (onRefresh != null && provider.kind == ProviderKind.subscription)
+      GlitchMenuItem(
+        icon: tokens.icons.refresh,
+        label: translations.accessibility.update,
+        onSelected: onRefresh,
+      ),
+    if (account != null)
+      GlitchMenuItem(
+        icon: tokens.icons.account,
+        label: translations.serverSelection.account,
+        onSelected: () => openExternalUrl(account),
+      ),
+    if (support != null)
+      GlitchMenuItem(
+        icon: tokens.icons.support,
+        label: translations.serverSelection.support,
+        onSelected: () => openExternalUrl(support),
+      ),
+    if (provider.deletable)
+      GlitchMenuItem(
+        icon: tokens.icons.delete,
+        label: translations.home.delete,
+        danger: true,
+        onSelected: onDelete,
+      ),
+  ];
+}
+
+/// F18's menu of a server the user pasted.
+List<GlitchMenuItem> ownServerMenu(
+  BuildContext context, {
+  required VoidCallback onRename,
+  required VoidCallback onDelete,
+}) {
+  final tokens = context.tokens;
+  final translations = context.t;
+
+  return [
+    GlitchMenuItem(
+      icon: tokens.icons.rename,
+      label: translations.home.rename,
+      onSelected: onRename,
+    ),
+    GlitchMenuItem(
+      icon: tokens.icons.delete,
+      label: translations.home.delete,
+      danger: true,
+      onSelected: onDelete,
+    ),
+  ];
+}
