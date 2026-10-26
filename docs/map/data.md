@@ -237,6 +237,11 @@ input off the UI; one over the cap reads as unreadable, and a test that calls `a
 `loadYaml` recurses once per level, so a document nested thousands of levels deep overflows the stack
 inside it; that overflow is refused as a malformed document is.
 
+A rule matcher is held to what the core refuses and no more (`isWellFormedMatcher`,
+`lib/data/sources/rule_values.dart`; the list is in `docs/map/vpn.md`, *What the core refuses in a
+matcher*): a user's rule is refused as it is entered and a provider's profile carrying one is refused
+whole, the entry named (`RuleEntryInvalid`), while a `{2,5}` quantifier is taken.
+
 The live server is named by its position in the pool the connect passed, read against the ids the
 connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds
 that record and reads it back from the store at launch, once the core has replayed, and only if a

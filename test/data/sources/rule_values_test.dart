@@ -155,8 +155,18 @@ void main() {
       }
     });
 
-    test('a regexp is held to the separator guard, so a comma is refused', () {
-      expect(isWellFormedMatcher(RuleKind.regexp, r'a{1,2}'), isFalse);
+    test('a regexp may hold a comma, as a {2,5} quantifier', () {
+      expect(
+        isWellFormedMatcher(RuleKind.regexp, r'^ads{2,5}\.example$'),
+        isTrue,
+      );
+      expect(isWellFormedMatcher(RuleKind.regexp, r'a{1,2}'), isTrue);
+    });
+
+    test('a regexp is refused over a space beside a comma or a line break', () {
+      for (final value in const [r'a{1, 2}', r'a{1 ,2}', 'a\nb', 'a\rb']) {
+        expect(isWellFormedMatcher(RuleKind.regexp, value), isFalse);
+      }
     });
   });
 
@@ -168,13 +178,16 @@ void main() {
 
     test('names a comma in a value', () {
       expect(matcherFault(RuleKind.domain, 'a,b'), MatcherFault.comma);
-      expect(matcherFault(RuleKind.regexp, r'a{1,2}'), MatcherFault.comma);
     });
 
-    test('names a comma, not a space, while every regexp comma is refused', () {
-      expect(matcherFault(RuleKind.regexp, r'a{1, 2}'), MatcherFault.comma);
-      expect(matcherFault(RuleKind.regexp, r'a ,b'), MatcherFault.comma);
-    });
+    test(
+      'reads a regexp comma as no comma fault, since a quantifier is one',
+      () {
+        expect(matcherFault(RuleKind.regexp, r'a{1,2}'), isNull);
+        expect(matcherFault(RuleKind.regexp, r'a{1, 2}'), MatcherFault.other);
+        expect(matcherFault(RuleKind.regexp, r'a ,b'), MatcherFault.other);
+      },
+    );
 
     test('reports every other refusal as other', () {
       expect(matcherFault(RuleKind.ip, '10.0.0.0/33'), MatcherFault.other);

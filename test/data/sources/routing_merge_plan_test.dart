@@ -115,11 +115,11 @@ void main() {
 
     test('refuse the profile whole on a matcher the core refuses', () {
       final refusal = _refusal({
-        'proxy': ['ok.example', 'regexp:a,b'],
+        'proxy': ['ok.example', 'regexp:a, b'],
       });
       expect(
         refusal,
-        isA<RoutingLinkRuleRefused>().having((r) => r.entry, 'entry', 'a,b'),
+        isA<RoutingLinkRuleRefused>().having((r) => r.entry, 'entry', 'a, b'),
       );
     });
 

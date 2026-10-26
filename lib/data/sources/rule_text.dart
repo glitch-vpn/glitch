@@ -25,7 +25,7 @@ enum RuleLineFault {
   /// no colon at all.
   unknownKind,
 
-  /// The value the core would refuse — a comma the bucket re-splits on, a tag
+  /// The value the core would refuse — a comma in a domain, a tag
   /// outside the alphabet, a prefix length the family cannot reach.
   malformedValue,
 

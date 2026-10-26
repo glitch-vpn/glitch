@@ -1172,12 +1172,12 @@ void main() {
     test('writes nothing when a row is refused, and names it', () async {
       final result = await repository.applyRoutingMerge([
         ruleRow('fine.example', RuleOutcome.proxy),
-        ruleRow('a,b', RuleOutcome.proxy, kind: RuleKind.regexp),
+        ruleRow('a, b', RuleOutcome.proxy, kind: RuleKind.regexp),
       ]);
 
       expect(
         failureOf(result),
-        isA<RuleEntryInvalid>().having((f) => f.value, 'value', 'a,b'),
+        isA<RuleEntryInvalid>().having((f) => f.value, 'value', 'a, b'),
       );
       expect(await userRules(), isEmpty);
     });

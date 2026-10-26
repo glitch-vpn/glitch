@@ -11,7 +11,9 @@ import '../db/tables.dart';
 /// `geolocation-!cn` does — while a `geoip` tag takes one leading `!` for
 /// negation and nothing else. A matcher the core refuses is not reported as a
 /// failed rule but ignored, so the whole group routes differently than it
-/// reads.
+/// reads. The core also fails a whole start over a comma in a `domain`, `full`
+/// or `keyword` matcher and over a regexp with a space beside a comma, so one
+/// such entry would fail every connect; a `{2,5}` quantifier is taken.
 bool isWellFormedMatcher(RuleKind kind, String value) {
   final matcher = value.trim();
   if (matcher.isEmpty) return false;
@@ -20,11 +22,10 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
     RuleKind.geosite => _isGeositeTag(matcher),
     RuleKind.geoip => _isGeoipTag(matcher),
     RuleKind.ip => _isAddressOrRange(matcher),
-    // A comma re-splits the comma-joined tier the core receives, so a `reject`/
-    // `block` regexp with one silently stops matching and its traffic escapes;
-    // `{m,n}` quantifiers are refused until the plugin serializes a single tier
-    // without commas.
-    RuleKind.regexp => _compiles(matcher) && _isSeparatorFree(matcher),
+    RuleKind.regexp =>
+      _compiles(matcher) &&
+          !_hasLineBreak(matcher) &&
+          !_hasSpaceBesideComma(matcher),
     RuleKind.domain ||
     RuleKind.full ||
     RuleKind.keyword ||
@@ -41,10 +42,9 @@ enum MatcherFault { comma, other }
 MatcherFault? matcherFault(RuleKind kind, String value) {
   final matcher = value.trim();
   if (matcher.isEmpty || isWellFormedMatcher(kind, value)) return null;
-  if (matcher.contains(',') &&
-      !matcher.contains('\n') &&
-      !matcher.contains('\r') &&
-      (kind != RuleKind.regexp || _compiles(matcher))) {
+  if (kind != RuleKind.regexp &&
+      matcher.contains(',') &&
+      !_hasLineBreak(matcher)) {
     return MatcherFault.comma;
   }
   return MatcherFault.other;
@@ -129,11 +129,16 @@ List<int> _ipv6Groups(String address) {
   return [...head, ...List.filled(8 - head.length - tail.length, 0), ...tail];
 }
 
-/// `VpnRouting.toOpts()` comma-joins a bucket and the core re-splits it, so a
-/// comma in a value silently turns one reviewed rule into several, and a newline
-/// breaks its single line.
+/// The core fails a whole start over a comma in these matchers, and a newline
+/// breaks a value's single line.
 bool _isSeparatorFree(String value) =>
-    !value.contains(',') && !value.contains('\n') && !value.contains('\r');
+    !value.contains(',') && !_hasLineBreak(value);
+
+bool _hasLineBreak(String value) =>
+    value.contains('\n') || value.contains('\r');
+
+bool _hasSpaceBesideComma(String value) =>
+    value.contains(' ,') || value.contains(', ');
 
 /// A bare IP or CIDR block, in either family. The prefix length is checked
 /// against the family it was written in: `10.0.0.0/33` addresses nothing, and
