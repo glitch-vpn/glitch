@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:ui' show ImageByteFormat;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +24,7 @@ import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
+import '../../support/captured_pixels.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
@@ -120,25 +119,13 @@ void main() {
               )
               .first;
       final origin = tester.getTopLeft(boundary);
-      final image = await tester.runAsync(
-        () => tester.renderObject<RenderRepaintBoundary>(boundary).toImage(),
+      final pixels = await capturePixels(
+        tester,
+        tester.renderObject<RenderRepaintBoundary>(boundary),
       );
-      final bytes =
-          (await tester.runAsync(
-            () => image!.toByteData(format: ImageByteFormat.rawRgba),
-          ))!;
 
-      Color pixel(double x, double y) {
-        final offset =
-            ((y - origin.dy).floor() * image!.width + (x - origin.dx).floor()) *
-            4;
-        return Color.fromARGB(
-          bytes.getUint8(offset + 3),
-          bytes.getUint8(offset),
-          bytes.getUint8(offset + 1),
-          bytes.getUint8(offset + 2),
-        );
-      }
+      Color pixel(double x, double y) =>
+          pixels.at((x - origin.dx).floor(), (y - origin.dy).floor());
 
       final green =
           tester.element(find.byType(AdvancedHome)).tokens.colors.accentGreen;
@@ -410,6 +397,8 @@ void main() {
       );
     });
 
+    // The goldens are drawn at scale 1 and cannot see the columns outgrow the
+    // table at a larger one.
     for (final scale in [0.75, 1.25, 1.5]) {
       testWidgets('overflows nowhere at interface scale $scale in the frame', (
         tester,

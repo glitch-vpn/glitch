@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -12,6 +11,7 @@ import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 
+import '../../support/captured_pixels.dart';
 import '../../support/pump_screen.dart';
 
 /// Figma sizes an icon by the artwork itself: a vector the design calls 18 tall
@@ -43,25 +43,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final render =
-        tester.renderObject(find.byKey(boundary)) as RenderRepaintBoundary;
-    final image = await tester.runAsync(() => render.toImage());
-    final data = await tester.runAsync(
-      () => image!.toByteData(format: ui.ImageByteFormat.rawRgba),
+    final pixels = await capturePixels(
+      tester,
+      tester.renderObject(find.byKey(boundary)) as RenderRepaintBoundary,
     );
 
-    var minX = image!.width, minY = image.height, maxX = -1, maxY = -1;
-    for (var y = 0; y < image.height; y++) {
-      for (var x = 0; x < image.width; x++) {
-        final alpha = data!.getUint8((y * image.width + x) * 4 + 3);
-        if (alpha < 8) continue;
+    var minX = pixels.width, minY = pixels.height, maxX = -1, maxY = -1;
+    for (var y = 0; y < pixels.height; y++) {
+      for (var x = 0; x < pixels.width; x++) {
+        if ((pixels.at(x, y).a * 255).round() < 8) continue;
         if (x < minX) minX = x;
         if (y < minY) minY = y;
         if (x > maxX) maxX = x;
         if (y > maxY) maxY = y;
       }
     }
-    image.dispose();
 
     return Rect.fromLTRB(minX.toDouble(), minY.toDouble(), maxX + 1, maxY + 1);
   }

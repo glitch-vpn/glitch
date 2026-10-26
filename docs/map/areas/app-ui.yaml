@@ -293,6 +293,7 @@ areas:
     what: The widget and golden harness every screen test pumps through — shared ground
     paths:
       - test/support/pump_screen.dart
+      - test/support/captured_pixels.dart
       - test/support/panel_host.dart
       - test/support/home_harness.dart
       - test/support/advanced_home_harness.dart
