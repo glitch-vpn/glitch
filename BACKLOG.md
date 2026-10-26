@@ -60,8 +60,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
   - [B-0256](backlog/B-0256-picker-small-defects-from-walk.md) `app-ui` Three small defects the phone walk of flow S found in the picker
   - [B-0260](backlog/B-0260-design-answers-batch.md) `design` The pages take the person's answers of 2026-10-26
-  - [B-0259](backlog/B-0259-vanished-server-falls-back-to-provider-auto.md) `data` `app-ui` A selected server that vanishes on a refresh falls back to its provider's Auto
-  - [B-0258](backlog/B-0258-server-name-leading-delimiter.md) `data` A server name keeps the delimiter that followed its flag
   - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
   - [B-0033](backlog/B-0033-free-resize.md) `app-ui` `design` What a free resize of the desktop window does is undecided — waiting on the person's choice
@@ -167,6 +165,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0258](backlog/B-0258-server-name-leading-delimiter.md) `data` A server name keeps the delimiter that followed its flag — 855e085, 575a95d
+- [B-0259](backlog/B-0259-vanished-server-falls-back-to-provider-auto.md) `data` `app-ui` A selected server that vanishes on a refresh falls back to its provider's Auto — a6c97e9, 213e25c
 - [B-0257](backlog/B-0257-one-balancer-strategy-for-all.md) `app-ui` `data` `design` One balancer strategy for the whole app, not a menu on every Auto — 0d4f7f9..a2dbf2e
 - [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet — a182975, fd184cc
 - [B-0253](backlog/B-0253-advanced-footer-and-mascot-size.md) `app-ui` The advanced home lacks its subscriptions footer and draws the mascot at the simple size — da0bea4, ab35d80, a0f74e6
