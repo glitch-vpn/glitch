@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'flexible_base64.dart';
+import 'link_syntax.dart';
 
 /// A `vmess://` link in either form the core reads (`internal/vmesslink`,
 /// v0.2.0): v2rayN's base64 JSON and the URI form `vmess://uuid@host:port?…`.
@@ -24,8 +25,6 @@ class VmessLink {
 
   final String name;
   final String host;
-
-  /// Zero when the link's port is unreadable.
   final int port;
   final String id;
   final int alterId;
@@ -36,9 +35,10 @@ class VmessLink {
 }
 
 /// Null where the core's reader would refuse the link outright: an unreadable
-/// payload, a bad port or an alterId that is not a number.
+/// payload, a bad port, an alterId that is not a number, or a JSON field that
+/// is neither a string nor a number.
 VmessLink? readVmessLink(String link) {
-  final trimmed = link.trim();
+  final trimmed = trimLikeGo(link);
   if (trimmed.length < _scheme.length ||
       trimmed.substring(0, _scheme.length).toLowerCase() != _scheme) {
     return null;
@@ -47,22 +47,24 @@ VmessLink? readVmessLink(String link) {
   final body = trimmed.substring(_scheme.length);
   final hash = body.indexOf('#');
   final payload = hash < 0 ? body : body.substring(0, hash);
-  return payload.contains('@') ? _readUri(trimmed) : _readJson(payload.trim());
+  return payload.contains('@')
+      ? _readUri(trimmed)
+      : _readJson(trimLikeGo(payload));
 }
 
 const _scheme = 'vmess://';
 
-/// The core bounds the payload the same way: a real one is well under 2 KiB.
-const _maxSharedJson = 64 * 1024;
+/// The core's `maxSharedJSON` (`internal/vmesslink/vmesslink.go`) bounds the
+/// base64 payload.
+const _maxPayloadLength = 64 * 1024;
 
 VmessLink? _readUri(String link) {
   final uri = Uri.tryParse(link);
-  if (uri == null || !uri.hasPort || uri.port <= 0 || uri.port > 65535) {
-    return null;
-  }
+  if (uri == null || !hasWellFormedAuthority(link) || !uri.hasPort) return null;
+  if (!isValidPort(uri.port)) return null;
 
-  final params = {...uri.queryParameters};
-  final cipher = params['encryption']?.trim() ?? '';
+  final params = firstQueryValues(uri.query);
+  final cipher = trimLikeGo(params['encryption'] ?? '');
   _normalise(params);
 
   return VmessLink(
@@ -77,7 +79,7 @@ VmessLink? _readUri(String link) {
 }
 
 VmessLink? _readJson(String payload) {
-  if (payload.length > _maxSharedJson) return null;
+  if (payload.length > _maxPayloadLength) return null;
   final decoded = decodeBase64Flexible(payload);
   if (decoded == null) return null;
 
@@ -90,75 +92,88 @@ VmessLink? _readJson(String payload) {
   if (document is! Map<String, Object?>) return null;
   final Map<String, Object?> fields = document;
 
-  // v2rayN writes numbers as strings or as numbers, depending on version.
+  // v2rayN writes numbers as strings or as numbers, depending on version; any
+  // other JSON type in a field the reader takes is an error.
+  var unreadable = false;
   String field(String key) {
     final value = fields[key];
-    return value is String || value is num ? value.toString().trim() : '';
+    if (value == null) return '';
+    if (value is String || value is num) return trimLikeGo(value.toString());
+    unreadable = true;
+    return '';
   }
 
-  final port = int.tryParse(field('port'));
-  if (port == null || port <= 0 || port > 65535) return null;
-
-  final aid = field('aid');
-  final alterId = aid.isEmpty ? 0 : int.tryParse(aid);
-  if (alterId == null || alterId < 0) return null;
-
+  final id = field('id');
+  final host = field('add');
+  final name = field('ps');
+  final cipher = field('scy');
   final network = _canonicalNetwork(field('net'));
+  final portText = field('port');
+  final alterIdText = field('aid');
   final params = <String, String>{};
-  void set(String key, String value) {
+  void putPresent(String key, String value) {
     if (value.isNotEmpty) params[key] = value;
   }
 
   // `type`, `host` and `path` mean different things per network.
   switch (network) {
     case 'grpc':
-      set('serviceName', field('path'));
-      set('authority', field('host'));
-      set('mode', field('type'));
+      putPresent('serviceName', field('path'));
+      putPresent('authority', field('host'));
+      putPresent('mode', field('type'));
     case 'kcp':
-      set('seed', field('path'));
-      set('headerType', field('type'));
+      putPresent('seed', field('path'));
+      putPresent('headerType', field('type'));
     case 'xhttp':
-      set('host', field('host'));
-      set('path', field('path'));
-      set('mode', field('type'));
+      putPresent('host', field('host'));
+      putPresent('path', field('path'));
+      putPresent('mode', field('type'));
     default:
-      set('headerType', field('type'));
-      set('host', field('host'));
-      set('path', field('path'));
+      putPresent('headerType', field('type'));
+      putPresent('host', field('host'));
+      putPresent('path', field('path'));
   }
-  set('security', field('tls'));
-  set('sni', field('sni'));
-  set('alpn', field('alpn'));
-  set('fp', field('fp'));
-  set('allowInsecure', field('insecure'));
-  set('pcs', field('pcs'));
-  set('vcn', field('vcn'));
+  putPresent('security', field('tls'));
+  putPresent('sni', field('sni'));
+  putPresent('alpn', field('alpn'));
+  putPresent('fp', field('fp'));
+  putPresent('allowInsecure', field('insecure'));
+  putPresent('pcs', field('pcs'));
+  putPresent('vcn', field('vcn'));
   params['type'] = network;
   _normalise(params);
 
-  final cipher = field('scy');
+  final port = parseDecimal(portText);
+  final alterId = alterIdText.isEmpty ? 0 : parseDecimal(alterIdText);
+  if (unreadable ||
+      port == null ||
+      !isValidPort(port) ||
+      alterId == null ||
+      alterId < 0) {
+    return null;
+  }
+
   return VmessLink(
-    name: field('ps'),
-    host: field('add'),
+    name: name,
+    host: host,
     port: port,
-    id: field('id'),
+    id: id,
     alterId: alterId,
     cipher: cipher.isEmpty ? 'auto' : cipher,
     params: params,
   );
 }
 
-/// The URI form's remark is form-encoded by some panels, where a `+` is a
-/// space; the JSON form's `ps` is plain text.
+/// The core's `parseURI` (`internal/vmesslink/vmesslink.go`) reads every `+`
+/// of the remark as a space, `%2B` included, unlike a name in the other links
+/// (`_decodeFragment`); the JSON form's `ps` is plain text.
 String _decodeRemark(String fragment) {
-  if (fragment.trim().isEmpty) return '';
   try {
-    return Uri.decodeComponent(fragment.replaceAll('+', ' ')).trim();
+    return trimLikeGo(Uri.decodeComponent(fragment).replaceAll('+', ' '));
   } on ArgumentError {
-    return fragment.trim();
+    return trimLikeGo(fragment.replaceAll('+', ' '));
   } on FormatException {
-    return fragment.trim();
+    return trimLikeGo(fragment.replaceAll('+', ' '));
   }
 }
 
@@ -167,15 +182,15 @@ void _normalise(Map<String, String> params) {
   for (final key in const ['headerType', 'security']) {
     final value = params[key];
     if (value != null && value.isNotEmpty) {
-      params[key] = value.trim().toLowerCase();
+      params[key] = trimLikeGo(value).toLowerCase();
     }
   }
 }
 
 /// Folds the aliases both forms use: raw is tcp, and http means HTTP/2.
-String _canonicalNetwork(String network) => switch (network
-    .trim()
-    .toLowerCase()) {
+String _canonicalNetwork(String network) => switch (trimLikeGo(
+  network,
+).toLowerCase()) {
   '' || 'raw' => 'tcp',
   'http' => 'h2',
   'mkcp' => 'kcp',

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'flexible_base64.dart';
+import 'link_syntax.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
 import 'vmess_link.dart';
@@ -53,8 +54,18 @@ LinkParseResult parseLink(String input) {
     'hysteria2' ||
     'hy2' => _parseAuthorityLink(trimmed, ServerProtocol.hysteria2),
     'vmess' => _parseVmess(trimmed),
-    'tuic' => _parseCredentialLink(trimmed, ServerProtocol.tuic),
-    'anytls' => _parseCredentialLink(trimmed, ServerProtocol.anytls),
+    'tuic' => _parseAuthorityLink(
+      trimmed,
+      ServerProtocol.tuic,
+      defaultPort: 443,
+      requireCredential: true,
+    ),
+    'anytls' => _parseAuthorityLink(
+      trimmed,
+      ServerProtocol.anytls,
+      defaultPort: 443,
+      requireCredential: true,
+    ),
     'ss' => _parseShadowsocks(trimmed),
     'awg' => _parseAwgLink(trimmed),
     _ => LinkFailed(
@@ -63,13 +74,29 @@ LinkParseResult parseLink(String input) {
   };
 }
 
-LinkParseResult _parseAuthorityLink(String link, ServerProtocol protocol) {
+/// [defaultPort] is what a link that names no port means; without one, a link
+/// with no port is refused. [requireCredential] refuses a link with no secret
+/// in its userinfo, as the core does for TUIC and AnyTLS
+/// (`internal/mihomoconfig/linkparams.go`).
+LinkParseResult _parseAuthorityLink(
+  String link,
+  ServerProtocol protocol, {
+  int? defaultPort,
+  bool requireCredential = false,
+}) {
   final uri = Uri.tryParse(link);
-  if (uri == null) {
+  if (uri == null || !hasWellFormedAuthority(link)) {
     return LinkFailed(MalformedLink(redactEntry(link), 'not a valid URI'));
   }
-  if (uri.host.isEmpty || !uri.hasPort) {
+  // `Uri` drops an explicit port 0 as if none was given, which the core
+  // refuses rather than reading as the default.
+  final port =
+      _zeroPort.hasMatch(link) ? 0 : (uri.hasPort ? uri.port : defaultPort);
+  if (uri.host.isEmpty || port == null || !isValidPort(port)) {
     return LinkFailed(MissingEndpoint(redactEntry(link)));
+  }
+  if (requireCredential && _credentialOf(uri, protocol).isEmpty) {
+    return LinkFailed(MalformedLink(redactEntry(link), 'no credential'));
   }
 
   final transport =
@@ -86,49 +113,21 @@ LinkParseResult _parseAuthorityLink(String link, ServerProtocol protocol) {
     ParsedServer(
       rawLink: link,
       protocol: protocol,
-      name: name.nullIfEmpty ?? '${uri.host}:${uri.port}',
+      name: name.nullIfEmpty ?? '${uri.host}:$port',
       host: uri.host,
-      port: uri.port,
+      port: port,
       transport: transport,
       countryCode: countryCode,
     ),
   );
 }
 
-/// TUIC and AnyTLS name the server by `credential@host[:port]`, and a link
-/// without a port means 443, as the core reads them
-/// (`internal/mihomoconfig/linkparams.go`). The credential is a uuid and
-/// password, a v4 token or a password: the core refuses a link without one.
-LinkParseResult _parseCredentialLink(String link, ServerProtocol protocol) {
-  final uri = Uri.tryParse(link);
-  if (uri == null) {
-    return LinkFailed(MalformedLink(redactEntry(link), 'not a valid URI'));
-  }
-  // `Uri` drops an explicit port 0 as if none was given, which the core
-  // refuses rather than reading as 443.
-  final port = _zeroPort.hasMatch(link) ? 0 : (uri.hasPort ? uri.port : 443);
-  if (uri.host.isEmpty || port <= 0 || port > 65535) {
-    return LinkFailed(MissingEndpoint(redactEntry(link)));
-  }
-  if (uri.userInfo.isEmpty) {
-    return LinkFailed(MalformedLink(redactEntry(link), 'no credential'));
-  }
-
-  final (:name, :countryCode) = splitCountryFlag(
-    _decodeFragment(uri.fragment) ?? '',
-  );
-
-  return LinkParsed(
-    ParsedServer(
-      rawLink: link,
-      protocol: protocol,
-      name: name.nullIfEmpty ?? '${uri.host}:$port',
-      host: uri.host,
-      port: port,
-      countryCode: countryCode,
-    ),
-  );
-}
+/// TUIC's uuid or token is the username; AnyTLS takes the whole userinfo as the
+/// password.
+String _credentialOf(Uri uri, ServerProtocol protocol) =>
+    protocol == ServerProtocol.tuic
+        ? uri.userInfo.split(':').first
+        : uri.userInfo;
 
 final _zeroPort = RegExp(r'^[^/?#]*://[^/?#]*:0+(?=[/?#]|$)');
 
@@ -188,7 +187,7 @@ LinkParseResult _parseShadowsocks(String link) {
 
   final host = hostPort.substring(0, colon);
   final port = int.tryParse(hostPort.substring(colon + 1));
-  if (host.isEmpty || port == null || port <= 0 || port > 65535) {
+  if (host.isEmpty || port == null || !isValidPort(port)) {
     return LinkFailed(MissingEndpoint(redactEntry(link)));
   }
 

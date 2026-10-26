@@ -2,14 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/vmess_json_link.dart';
 
 const _all = {VpnEngine.xray, VpnEngine.mihomo, VpnEngine.awg};
 
@@ -275,8 +274,12 @@ void main() {
   });
 
   group('what xray refuses of a vmess link', () {
-    String json(Map<String, Object?> fields) =>
-        'vmess://${base64.encode(utf8.encode(jsonEncode({'add': 'vm.example.com', 'port': '443', 'id': 'u', ...fields})))}';
+    String json(Map<String, Object?> fields) => vmessJsonLink({
+      'add': 'vm.example.com',
+      'port': '443',
+      'id': 'u',
+      ...fields,
+    });
 
     test('takes the ciphers, transports and securities it maps', () {
       for (final raw in [
@@ -304,6 +307,8 @@ void main() {
         'vmess://u@vm.example.com:443?security=tls&allowInsecure=1',
         'vmess://u@vm.example.com:443?encryption=aes-128-cfb',
         'vmess://u@vm.example.com:443?security=reality',
+        'vmess://u@vm.example.com:443?security=tls&ech=1',
+        'vmess://u@vm.example.com:443?security=tls&ech=%20True',
       ]) {
         expect(xrayCarries(parsedServer(raw)), isFalse, reason: raw);
       }
@@ -317,6 +322,46 @@ void main() {
 
       expect(xrayCarriesAll(group.take(1)), isTrue);
       expect(xrayCarriesAll(group), isFalse);
+      expect(
+        selectEngine(
+          protocols: group.map((server) => server.protocol),
+          available: _all.difference({VpnEngine.xray}),
+        ),
+        VpnEngine.mihomo,
+      );
+    });
+
+    test('takes an ech config list, and a switch only without tls', () {
+      for (final raw in const [
+        'vmess://u@vm.example.com:443?security=tls&ech=AEX%2BDQBB',
+        'vmess://u@vm.example.com:443?security=tls&ech=0',
+        'vmess://u@vm.example.com:443?ech=1',
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isTrue, reason: raw);
+      }
+    });
+  });
+
+  group('which value of a repeated key the core reads', () {
+    test('takes the first value of an exact-case key', () {
+      for (final (raw, carried) in const [
+        ('vless://u@h.example.com:443?type=h2&type=tcp', false),
+        ('vless://u@h.example.com:443?type=tcp&type=h2', true),
+        ('vless://u@h.example.com:443?type=h2&TYPE=tcp', false),
+        ('vless://u@h.example.com:443?TYPE=h2&type=tcp', true),
+        (
+          'vless://u@h.example.com:443?security=tls&allowInsecure=1&allowInsecure=0',
+          false,
+        ),
+        (
+          'vless://u@h.example.com:443?security=tls&allowInsecure=0&allowInsecure=1',
+          true,
+        ),
+        ('vmess://u@vm.example.com:443?type=h2&type=tcp', false),
+        ('vmess://u@vm.example.com:443?type=tcp&type=h2', true),
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), carried, reason: raw);
+      }
     });
   });
 

@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+import 'link_syntax.dart';
 
 class WireguardConfig {
   const WireguardConfig({
@@ -97,7 +98,7 @@ WireguardConfig? readWireguardIni(String ini) {
   }
 
   final port = int.tryParse(portPart);
-  if (hostPart.isEmpty || port == null || port <= 0 || port > 65535) {
+  if (hostPart.isEmpty || port == null || !isValidPort(port)) {
     return null;
   }
   return (hostPart, port);

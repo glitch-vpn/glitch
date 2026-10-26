@@ -973,7 +973,7 @@ rules:
   });
 
   group('Failure behaviour', () {
-    const unsupported = 'ssr://eyJhZGQiOiJ2bWVzcy5leGFtcGxlLmNvbSJ9';
+    const unsupported = 'ssr://c3NyLmV4YW1wbGUuY29tOjQ0Mw';
     const noPort =
         'vless://11111111-1111-1111-1111-111111111111@noport.example.com#P';
     const undecodable = 'ss://%%%not-base64%%%#Broken';

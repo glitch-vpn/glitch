@@ -12,6 +12,7 @@ import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/vmess_json_link.dart';
 
 const _uuid = '00000000-0000-4000-8000-000000000000';
 
@@ -379,6 +380,7 @@ void main() {
       expect(_failure('tuic://h.example.com:443'), isA<MalformedLink>());
       expect(_failure('tuic://pw@h.example.com:0'), isA<MissingEndpoint>());
       expect(_failure('tuic://pw@h.example.com:x1'), isA<MalformedLink>());
+      expect(_failure('tuic://:pw@h.example.com:443'), isA<MalformedLink>());
     });
   });
 
@@ -415,12 +417,9 @@ void main() {
   });
 
   group('vmess', () {
-    String json(Map<String, Object?> fields) =>
-        'vmess://${base64.encode(utf8.encode(jsonEncode(fields)))}';
-
     test('reads the v2rayN base64 JSON form', () {
       final server = parsedServer(
-        '${json({'v': '2', 'ps': '🇩🇪 Berlin', 'add': 'vm.example.com', 'port': '8443', 'id': _uuid, 'aid': '0', 'net': 'ws', 'tls': 'tls'})}#ignored',
+        '${vmessJsonLink({'v': '2', 'ps': '🇩🇪 Berlin', 'add': 'vm.example.com', 'port': '8443', 'id': _uuid, 'aid': '0', 'net': 'ws', 'tls': 'tls'})}#ignored',
       );
 
       expect(server.protocol, ServerProtocol.vmess);
@@ -433,7 +432,7 @@ void main() {
 
     test('takes a numeric port and alterId, and tcp for a missing net', () {
       final server = parsedServer(
-        json({
+        vmessJsonLink({
           'ps': 'N',
           'add': 'vm.example.com',
           'port': 443,
@@ -483,14 +482,88 @@ void main() {
       }
     });
 
+    test('refuses a JSON field that is neither a string nor a number', () {
+      for (final field in const <Map<String, Object?>>[
+        {'tls': true},
+        {
+          'aid': [1],
+        },
+        {
+          'net': ['ws'],
+        },
+        {
+          'ps': {'a': 1},
+        },
+      ]) {
+        final link = vmessJsonLink({
+          'add': 'vm.example.com',
+          'port': '443',
+          'id': _uuid,
+          ...field,
+        });
+        expect(_failure(link), isA<MalformedLink>(), reason: '$field');
+      }
+    });
+
+    test('reads integers as plain decimals only', () {
+      for (final (port, aid) in const [('0x1BB', '0'), ('443', '0x1')]) {
+        final link = vmessJsonLink({
+          'add': 'vm.example.com',
+          'port': port,
+          'id': _uuid,
+          'aid': aid,
+        });
+        expect(_failure(link), isA<MalformedLink>(), reason: '$port $aid');
+      }
+    });
+
+    test('trims as Go does, leaving a byte order mark', () {
+      final withBom = vmessJsonLink({
+        'add': '﻿vm.example.com',
+        'port': '443',
+        'id': _uuid,
+      });
+      final spaced = vmessJsonLink({
+        'add': ' vm.example.com ',
+        'port': ' 443 ',
+        'id': _uuid,
+      });
+
+      expect(parsedServer(withBom).host, '﻿vm.example.com');
+      expect(parsedServer(spaced).host, 'vm.example.com');
+    });
+
+    test('reads a plus in a URI remark as a space, even an encoded one', () {
+      expect(
+        parsedServer('vmess://$_uuid@vm.example.com:443#a%2Bb+c').name,
+        'a b c',
+      );
+    });
+
+    test('refuses a space or a bad escape in the authority', () {
+      expect(
+        _failure('vmess://$_uuid@vm.example .com:443'),
+        isA<MalformedLink>(),
+      );
+      expect(
+        _failure('vmess://$_uuid@vm.example.com%zz:443'),
+        isA<MalformedLink>(),
+      );
+      expect(
+        _failure('tuic://$_uuid:p w@h.example.com:443'),
+        isA<MalformedLink>(),
+      );
+      expect(_failure('anytls://p%2@h.example.com:443'), isA<MalformedLink>());
+    });
+
     test('refuses what the core refuses to read', () {
-      final noHost = json({'add': '', 'port': '443', 'id': _uuid});
-      final badPort = json({
+      final noHost = vmessJsonLink({'add': '', 'port': '443', 'id': _uuid});
+      final badPort = vmessJsonLink({
         'add': 'vm.example.com',
         'port': '70000',
         'id': _uuid,
       });
-      final badAlterId = json({
+      final badAlterId = vmessJsonLink({
         'add': 'vm.example.com',
         'port': '1',
         'id': _uuid,

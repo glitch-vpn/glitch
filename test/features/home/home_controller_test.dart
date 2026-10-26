@@ -1152,7 +1152,7 @@ void main() {
         final transport = FakeSubscriptionTransport([
           fetchResponse(
             200,
-            body: 'ssr://eyJhZGQiOiJ2bWVzcy5leGFtcGxlLmNvbSJ9\n$oneServerLink',
+            body: 'ssr://c3NyLmV4YW1wbGUuY29tOjQ0Mw\n$oneServerLink',
             headers: const {'routing': '{"name": "empty"}'},
           ),
         ]);

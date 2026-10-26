@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/flexible_base64.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/vmess_link.dart';
 import 'package:glitch_vpn/data/sources/subscription_body.dart';
+import 'package:glitch_vpn/data/sources/vmess_link.dart';
 
 const _uuid = '00000000-0000-4000-8000-000000000000';
 
@@ -456,6 +456,23 @@ proxies:
     test('reports a proxy without a uuid under its name', () {
       expect(body.failures.single, isA<MalformedLink>());
       expect(body.failures.single.entry, 'NoId');
+    });
+
+    test('refuses a reality proxy, which neither engine runs on vmess', () {
+      final reality = parseSubscriptionBody('''
+proxies:
+  - name: Reality
+    type: vmess
+    server: r.example.com
+    port: 443
+    uuid: $_uuid
+    tls: true
+    reality-opts:
+      public-key: made-up
+''');
+
+      expect(reality.servers, isEmpty);
+      expect(reality.failures.single.entry, 'Reality');
     });
   });
 

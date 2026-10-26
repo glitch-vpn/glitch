@@ -4,6 +4,7 @@
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
+import '../sources/link_syntax.dart';
 import '../sources/parsed_server.dart';
 import '../sources/vmess_link.dart';
 
@@ -75,7 +76,7 @@ VpnEngine? selectEngine({
   return null;
 }
 
-const _skipVerificationKeys = {'allowinsecure', 'allow_insecure', 'insecure'};
+const _skipVerificationKeys = {'allowInsecure', 'allow_insecure', 'insecure'};
 
 const _xrayTransports = {
   '',
@@ -103,11 +104,13 @@ const _xrayVmessCiphers = {
   'zero',
 };
 
-bool _isTruthy(String value) => value == '1' || value.toLowerCase() == 'true';
+bool _isTruthy(String value) {
+  final flag = _normalised(value);
+  return flag == '1' || flag == 'true';
+}
 
-/// A VMess link also names things only mihomo carries: a legacy handshake
-/// (alterId above 0), HTTP/2, the HTTP header on tcp and skipped verification.
-/// xray also has no REALITY for VMess.
+/// A VMess link is also kept off xray by an alterId above 0, a cipher it lacks,
+/// REALITY, and TLS with an `ech` switch where xray wants a config list.
 ///
 /// xray refuses a TLS link that skips certificate verification, a transport it
 /// has no mapping for (mKCP, HTTP/2, QUIC), a TCP header other than none and an
@@ -124,31 +127,38 @@ bool xrayCarries(ParsedServer server) {
 
   // Read off the link itself: `ParsedServer.transport` is a badge label that a
   // trojan link never sets, and the header and security have no field at all.
-  final Map<String, String> rawQuery;
+  // The keys are the core's, exact-case, and the first value of one wins.
+  final Map<String, String> linkParameters;
   if (server.protocol == ServerProtocol.vmess) {
     final vmess = readVmessLink(server.rawLink);
     if (vmess == null || vmess.alterId > 0) return false;
     if (!_xrayVmessCiphers.contains(vmess.cipher.toLowerCase())) return false;
-    rawQuery = vmess.params;
+    linkParameters = vmess.params;
+    final security = _normalised(linkParameters['security']);
+    if (security == 'reality') return false;
+    if (security == 'tls' && _isTruthy(linkParameters['ech'] ?? '')) {
+      return false;
+    }
   } else {
-    rawQuery = Uri.tryParse(server.rawLink)?.queryParameters ?? {};
+    linkParameters = firstQueryValues(
+      Uri.tryParse(server.rawLink)?.query ?? '',
+    );
   }
-  final query = {
-    for (final entry in rawQuery.entries)
-      entry.key.toLowerCase(): entry.value.trim().toLowerCase(),
-  };
-  if (server.protocol == ServerProtocol.vmess &&
-      query['security'] == 'reality') {
+
+  if (!_xrayTransports.contains(_normalised(linkParameters['type']))) {
     return false;
   }
-  if (!_xrayTransports.contains(query['type'] ?? '')) return false;
-  if (!_xrayTcpHeaders.contains(query['headertype'] ?? '')) return false;
-  if (!_xraySecurities.contains(query['security'] ?? '')) return false;
-  return !query.entries.any(
-    (entry) =>
-        _skipVerificationKeys.contains(entry.key) && _isTruthy(entry.value),
+  final header = (linkParameters['headerType'] ?? '').toLowerCase();
+  if (!_xrayTcpHeaders.contains(header)) return false;
+  if (!_xraySecurities.contains(_normalised(linkParameters['security']))) {
+    return false;
+  }
+  return !_skipVerificationKeys.any(
+    (key) => _isTruthy(linkParameters[key] ?? ''),
   );
 }
+
+String _normalised(String? value) => trimLikeGo(value ?? '').toLowerCase();
 
 bool xrayCarriesAll(Iterable<ParsedServer> servers) =>
     servers.every(xrayCarries);

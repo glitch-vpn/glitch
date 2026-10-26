@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:yaml/yaml.dart';
 
 import 'link_parser.dart';
+import 'link_syntax.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
 
@@ -130,6 +131,10 @@ LinkParseResult _vmess(Map<Object?, Object?> proxy, String? name) {
   final uuid = _text(proxy['uuid']);
   if (uuid == null) {
     return LinkFailed(MalformedLink(name ?? _unnamed, 'no uuid'));
+  }
+
+  if (_mapping(proxy['reality-opts']) != null) {
+    return LinkFailed(MalformedLink(name ?? _unnamed, 'reality'));
   }
 
   final network = _text(proxy['network'])?.toLowerCase() ?? 'tcp';
@@ -305,6 +310,8 @@ LinkParseResult _wireguard(Map<Object?, Object?> proxy, String? name) {
   return parseLink('awg://${_base64Url(ini.toString())}${_tag(name)}');
 }
 
+/// The vless and trojan options; `_vmess` keeps its own copy under the JSON
+/// form's keys.
 Map<String, String> _transport(Map<Object?, Object?> proxy) {
   final query = <String, String>{
     'type': _text(proxy['network'])?.toLowerCase() ?? 'tcp',
@@ -369,7 +376,7 @@ String? _text(Object? value) {
 
 int? _port(Object? value) {
   final port = value is int ? value : int.tryParse(_text(value) ?? '');
-  return port != null && port > 0 && port <= 65535 ? port : null;
+  return port != null && isValidPort(port) ? port : null;
 }
 
 bool _flag(Object? value) =>
