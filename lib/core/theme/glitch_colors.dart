@@ -30,6 +30,9 @@ class GlitchColors {
     required this.accentBgPink,
     required this.accentBgYellow,
     required this.danger,
+    required this.onDanger,
+    required this.qrPaper,
+    required this.qrInk,
     required this.mascotActive,
     required this.mascotInactive,
     required this.overlay,
@@ -54,6 +57,9 @@ class GlitchColors {
   final Color accentBgPink;
   final Color accentBgYellow;
   final Color danger;
+  final Color onDanger;
+  final Color qrPaper;
+  final Color qrInk;
   final Color mascotActive;
   final Color mascotInactive;
   final Color overlay;
@@ -90,6 +96,9 @@ class GlitchColors {
     accentBgPink: Color(0xFF352C34),
     accentBgYellow: Color(0xFF32322D),
     danger: Color(0xFFD12E6F),
+    onDanger: Color(0xFFFEFEF1),
+    qrPaper: Color(0xFFFEFEF1),
+    qrInk: Color(0xFF000000),
     mascotActive: Color(0xFFFEFEF1),
     mascotInactive: Color(0xFF2D2D2D),
     overlay: Color(0x80080808),
@@ -115,6 +124,9 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFB81E5A),
+    onDanger: Color(0xFFFFFFFF),
+    qrPaper: Color(0xFFFFFFFF),
+    qrInk: Color(0xFF1C1C1C),
     mascotActive: Color(0xFFF7F7F7),
     mascotInactive: Color(0xFFCFCFCF),
     overlay: Color(0x59080808),
@@ -140,6 +152,9 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFBD0052),
+    onDanger: Color(0xFFFFFAFA),
+    qrPaper: Color(0xFFFFFAFA),
+    qrInk: Color(0xFF1C1212),
     mascotActive: Color(0xFFFAF1F1),
     mascotInactive: Color(0xFFD2BFBE),
     overlay: Color(0x59080808),
@@ -165,6 +180,9 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFBD0052),
+    onDanger: Color(0xFFF9FCFE),
+    qrPaper: Color(0xFFF9FCFE),
+    qrInk: Color(0xFF0B171B),
     mascotActive: Color(0xFFEEF4F6),
     mascotInactive: Color(0xFFB7C7CC),
     overlay: Color(0x59080808),
@@ -197,6 +215,9 @@ class GlitchColors {
     accentBgPink: Color.lerp(accentBgPink, other.accentBgPink, t)!,
     accentBgYellow: Color.lerp(accentBgYellow, other.accentBgYellow, t)!,
     danger: Color.lerp(danger, other.danger, t)!,
+    onDanger: Color.lerp(onDanger, other.onDanger, t)!,
+    qrPaper: Color.lerp(qrPaper, other.qrPaper, t)!,
+    qrInk: Color.lerp(qrInk, other.qrInk, t)!,
     mascotActive: Color.lerp(mascotActive, other.mascotActive, t)!,
     mascotInactive: Color.lerp(mascotInactive, other.mascotInactive, t)!,
     overlay: Color.lerp(overlay, other.overlay, t)!,

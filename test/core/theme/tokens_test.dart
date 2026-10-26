@@ -100,6 +100,21 @@ void main() {
     expect(dark.accentBlue, GlitchColors.brandBlue);
   });
 
+  test('text on danger and the QR sheet derive from fg and bg per theme', () {
+    for (final variant in ThemeVariant.values) {
+      final c = GlitchColors.of(variant);
+      final dark = variant.isDark;
+      expect(c.onDanger, dark ? c.fg : c.bg, reason: variant.name);
+      expect(c.qrPaper, dark ? c.fg : c.bg, reason: variant.name);
+      expect(c.qrInk, dark ? c.bg : c.fg, reason: variant.name);
+      expect(
+        _contrast(c.qrInk, c.qrPaper),
+        greaterThanOrEqualTo(4.5),
+        reason: variant.name,
+      );
+    }
+  });
+
   test('interface scale multiplies metrics and type together', () {
     final base = GlitchTokens.of(ThemeVariant.dark);
     final scaled = GlitchTokens.of(ThemeVariant.dark, scale: 1.5);
