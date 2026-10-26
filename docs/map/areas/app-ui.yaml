@@ -149,6 +149,10 @@ areas:
       - lib/core/ui/failure_reporter.dart
       - lib/core/ui/country_flag.dart
       - lib/core/ui/badges/**
+      - lib/core/ui/traffic_bar.dart
+      - test/core/ui/ping_badge_test.dart
+      - test/core/ui/protocol_line_test.dart
+      - test/core/ui/traffic_bar_test.dart
       - test/core/ui/glitch_*_test.dart
       - test/golden/glitch_button_golden_test.dart
       - test/golden/glitch_menu_golden_test.dart

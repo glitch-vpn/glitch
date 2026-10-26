@@ -10,14 +10,21 @@ import '../theme/glitch_tokens.dart';
 /// User-pasted configs usually carry no country, so the placeholder is a normal
 /// state rather than an error.
 class CountryFlag extends StatelessWidget {
-  const CountryFlag({
+  const CountryFlag({required this.countryCode, this.dimmed = false, super.key})
+    : width = 21,
+      height = 14;
+
+  /// K11's list rows draw the flag 16 by 12, smaller than the connection
+  /// card's.
+  const CountryFlag.row({
     required this.countryCode,
     this.dimmed = false,
     super.key,
-  });
+  }) : width = 16,
+       height = 12;
 
-  static const height = 14.0;
-  static const aspectRatio = 21 / height;
+  final double width;
+  final double height;
   static const assetDirectory = 'assets/images/sq-flags';
 
   final String? countryCode;
@@ -27,7 +34,6 @@ class CountryFlag extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final box = height * scale;
     final corner = BorderRadius.circular(tokens.metrics.roundXs);
 
     final code = countryCode?.toLowerCase();
@@ -36,8 +42,8 @@ class CountryFlag extends StatelessWidget {
     return Opacity(
       opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
       child: SizedBox(
-        height: box,
-        width: box * aspectRatio,
+        height: height * scale,
+        width: width * scale,
         child: ClipRRect(
           borderRadius: corner,
           child:
