@@ -49,6 +49,10 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$storeFailure$ru storeFailure = _Translations$storeFailure$ru._(_root);
 	@override late final _Translations$providerGroup$ru providerGroup = _Translations$providerGroup$ru._(_root);
 	@override late final _Translations$subscription$ru subscription = _Translations$subscription$ru._(_root);
+	@override late final _Translations$serverSelection$ru serverSelection = _Translations$serverSelection$ru._(_root);
+	@override late final _Translations$ping$ru ping = _Translations$ping$ru._(_root);
+	@override late final _Translations$statusBar$ru statusBar = _Translations$statusBar$ru._(_root);
+	@override late final _Translations$duration$ru duration = _Translations$duration$ru._(_root);
 	@override late final _Translations$url$ru url = _Translations$url$ru._(_root);
 	@override late final _Translations$geo$ru geo = _Translations$geo$ru._(_root);
 	@override late final _Translations$routingRules$ru routingRules = _Translations$routingRules$ru._(_root);
@@ -112,8 +116,8 @@ class _Translations$connectionInfo$ru extends Translations$connectionInfo$en {
 	@override String get serverName => 'Имя сервера';
 	@override String get country => 'Страна';
 	@override String get protocol => 'Протокол';
-	@override String get ipv4 => 'IPv4:';
-	@override String get ipv6 => 'IPv6:';
+	@override String get ipv4 => 'IPv4';
+	@override String get ipv6 => 'IPv6';
 	@override late final _Translations$connectionInfo$address$ru address = _Translations$connectionInfo$address$ru._(_root);
 	@override String get downloaded => 'Загружено';
 	@override String get uploaded => 'Отправлено';
@@ -136,6 +140,7 @@ class _Translations$home$ru extends Translations$home$en {
 	@override String get delete => 'Удалить';
 	@override String get rename => 'Переименовать';
 	@override late final _Translations$home$deleteServer$ru deleteServer = _Translations$home$deleteServer$ru._(_root);
+	@override late final _Translations$home$status$ru status = _Translations$home$status$ru._(_root);
 }
 
 // Path: addConfig
@@ -226,12 +231,86 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Истекает: ${date}';
 	@override String get expired => 'Истекла';
-	@override String get insecure => 'Внимание: этот провайдер использует небезопасное соединение (http)';
-	@override String get paymentRequired => 'Требуется оплата — свяжитесь с провайдером';
+	@override String get insecure => 'Провайдер использует небезопасное соединение (http)';
+	@override String get paymentRequired => 'Требуется оплата. Свяжитесь с провайдером';
 	@override String get updateFailed => 'Не удалось обновить — повторим попытку';
 	@override String get updateRejected => 'Провайдер отклонил обновление';
 	@override String get addFetchFailed => 'Не удалось загрузить подписку — обновите вручную';
 	@override String get ended => 'Срок действия подписки истёк';
+	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'остался ${n} день',
+		few: 'осталось ${n} дня',
+		many: 'осталось ${n} дней',
+		other: 'осталось ${n} дня',
+	);
+	@override String expiresOn({required Object date}) => 'истекает ${date}';
+	@override String refill({required Object date}) => 'сброс ${date}';
+	@override String resetsOn({required Object date}) => 'лимит обновится: ${date}';
+	@override String updatedAt({required Object date}) => 'Обновлено ${date}';
+}
+
+// Path: serverSelection
+class _Translations$serverSelection$ru extends Translations$serverSelection$en {
+	_Translations$serverSelection$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get myOwnServers => 'Мои серверы';
+	@override String get chooseProvider => 'Выбор провайдера';
+	@override late final _Translations$serverSelection$search$ru search = _Translations$serverSelection$search$ru._(_root);
+	@override late final _Translations$serverSelection$auto$ru auto = _Translations$serverSelection$auto$ru._(_root);
+	@override late final _Translations$serverSelection$meta$ru meta = _Translations$serverSelection$meta$ru._(_root);
+	@override String serverCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} сервер',
+		few: '${n} сервера',
+		many: '${n} серверов',
+		other: '${n} сервера',
+	);
+	@override late final _Translations$serverSelection$summary$ru summary = _Translations$serverSelection$summary$ru._(_root);
+	@override String get account => 'Аккаунт';
+	@override String get support => 'Поддержка';
+	@override String get details => 'Подробности';
+	@override String get share => 'Поделиться';
+	@override String get change => 'Сменить';
+	@override late final _Translations$serverSelection$table$ru table = _Translations$serverSelection$table$ru._(_root);
+}
+
+// Path: ping
+class _Translations$ping$ru extends Translations$ping$en {
+	_Translations$ping$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get unit => 'мс';
+	@override String get unavailable => 'н/д';
+}
+
+// Path: statusBar
+class _Translations$statusBar$ru extends Translations$statusBar$en {
+	_Translations$statusBar$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get subscriptions => 'Подписки';
+	@override String get none => 'пока нет';
+	@override String get manageAll => 'Все подписки';
+	@override String more({required Object n}) => 'ещё ${n}';
+	@override String get nothingLow => 'ничего не заканчивается';
+}
+
+// Path: duration
+class _Translations$duration$ru extends Translations$duration$en {
+	_Translations$duration$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get hours => 'ч';
+	@override String get minutes => 'мин';
+	@override String get seconds => 'с';
 }
 
 // Path: url
@@ -335,6 +414,7 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get close => 'Закрыть';
 	@override String get paste => 'Вставить';
 	@override String get update => 'Обновить';
+	@override String get copy => 'Копировать';
 }
 
 // Path: notification
@@ -419,6 +499,16 @@ class _Translations$home$deleteServer$ru extends Translations$home$deleteServer$
 	@override String get undo => 'Отмена';
 }
 
+// Path: home.status
+class _Translations$home$status$ru extends Translations$home$status$en {
+	_Translations$home$status$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get notConnected => 'Не подключено';
+}
+
 // Path: addConfig.formats
 class _Translations$addConfig$formats$ru extends Translations$addConfig$formats$en {
 	_Translations$addConfig$formats$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -456,6 +546,70 @@ class _Translations$addConfig$exit$ru extends Translations$addConfig$exit$en {
 	@override String get title => 'Закрыть без добавления?';
 	@override String get body => 'Вставленная ссылка не сохранится.';
 	@override String get cancel => 'Отмена';
+}
+
+// Path: serverSelection.search
+class _Translations$serverSelection$search$ru extends Translations$serverSelection$search$en {
+	_Translations$serverSelection$search$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Поиск по ${n} серверу: имя, протокол, страна',
+		few: 'Поиск по ${n} серверам: имя, протокол, страна',
+		many: 'Поиск по ${n} серверам: имя, протокол, страна',
+		other: 'Поиск по ${n} серверам: имя, протокол, страна',
+	);
+	@override String inProvider({required Object provider}) => 'Поиск в ${provider}';
+}
+
+// Path: serverSelection.auto
+class _Translations$serverSelection$auto$ru extends Translations$serverSelection$auto$en {
+	_Translations$serverSelection$auto$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Авто';
+	@override String get chip => 'Автоматически';
+	@override String get allServers => 'выбирает из всех серверов';
+	@override String inProvider({required Object provider}) => 'самый быстрый у ${provider}';
+	@override String strategyAllProviders({required Object strategy}) => '${strategy} по всем провайдерам';
+}
+
+// Path: serverSelection.meta
+class _Translations$serverSelection$meta$ru extends Translations$serverSelection$meta$en {
+	_Translations$serverSelection$meta$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get trafficEnded => 'трафик исчерпан';
+	@override String traffic({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}';
+}
+
+// Path: serverSelection.summary
+class _Translations$serverSelection$summary$ru extends Translations$serverSelection$summary$en {
+	_Translations$serverSelection$summary$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get limitReached => 'Лимит (исчерпан)';
+	@override String get checkPing => 'Замерить пинг';
+}
+
+// Path: serverSelection.table
+class _Translations$serverSelection$table$ru extends Translations$serverSelection$table$en {
+	_Translations$serverSelection$table$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Сервер';
+	@override String get ping => 'Пинг';
+	@override String get updated => 'Обновлён';
 }
 
 // Path: geo.refresh
@@ -833,8 +987,8 @@ extension on TranslationsRu {
 			'connectionInfo.serverName' => 'Имя сервера',
 			'connectionInfo.country' => 'Страна',
 			'connectionInfo.protocol' => 'Протокол',
-			'connectionInfo.ipv4' => 'IPv4:',
-			'connectionInfo.ipv6' => 'IPv6:',
+			'connectionInfo.ipv4' => 'IPv4',
+			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Ещё не получен',
 			'connectionInfo.address.unsupported' => 'Недоступно на этом движке',
 			'connectionInfo.address.disabled' => 'Отключено для этого сеанса',
@@ -859,6 +1013,7 @@ extension on TranslationsRu {
 			'home.deleteServer.title' => 'Удаление сервера',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Сервер ${name} будет удалён через ${n} секунду', few: 'Сервер ${name} будет удалён через ${n} секунды', many: 'Сервер ${name} будет удалён через ${n} секунд', other: 'Сервер ${name} будет удалён через ${n} секунды', ), 
 			'home.deleteServer.undo' => 'Отмена',
+			'home.status.notConnected' => 'Не подключено',
 			'addConfig.title' => 'Добавление конфигурации',
 			'addConfig.submit' => 'Добавить',
 			'addConfig.added' => ({required Object count}) => 'Добавлено: ${count}',
@@ -913,12 +1068,49 @@ extension on TranslationsRu {
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Истекает: ${date}',
 			'subscription.expired' => 'Истекла',
-			'subscription.insecure' => 'Внимание: этот провайдер использует небезопасное соединение (http)',
-			'subscription.paymentRequired' => 'Требуется оплата — свяжитесь с провайдером',
+			'subscription.insecure' => 'Провайдер использует небезопасное соединение (http)',
+			'subscription.paymentRequired' => 'Требуется оплата. Свяжитесь с провайдером',
 			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',
 			'subscription.addFetchFailed' => 'Не удалось загрузить подписку — обновите вручную',
 			'subscription.ended' => 'Срок действия подписки истёк',
+			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'остался ${n} день', few: 'осталось ${n} дня', many: 'осталось ${n} дней', other: 'осталось ${n} дня', ), 
+			'subscription.expiresOn' => ({required Object date}) => 'истекает ${date}',
+			'subscription.refill' => ({required Object date}) => 'сброс ${date}',
+			'subscription.resetsOn' => ({required Object date}) => 'лимит обновится: ${date}',
+			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
+			'serverSelection.myOwnServers' => 'Мои серверы',
+			'serverSelection.chooseProvider' => 'Выбор провайдера',
+			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Поиск по ${n} серверу: имя, протокол, страна', few: 'Поиск по ${n} серверам: имя, протокол, страна', many: 'Поиск по ${n} серверам: имя, протокол, страна', other: 'Поиск по ${n} серверам: имя, протокол, страна', ), 
+			'serverSelection.search.inProvider' => ({required Object provider}) => 'Поиск в ${provider}',
+			'serverSelection.auto.title' => 'Авто',
+			'serverSelection.auto.chip' => 'Автоматически',
+			'serverSelection.auto.allServers' => 'выбирает из всех серверов',
+			'serverSelection.auto.inProvider' => ({required Object provider}) => 'самый быстрый у ${provider}',
+			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} по всем провайдерам',
+			'serverSelection.meta.trafficEnded' => 'трафик исчерпан',
+			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}',
+			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} сервер', few: '${n} сервера', many: '${n} серверов', other: '${n} сервера', ), 
+			'serverSelection.summary.limitReached' => 'Лимит (исчерпан)',
+			'serverSelection.summary.checkPing' => 'Замерить пинг',
+			'serverSelection.account' => 'Аккаунт',
+			'serverSelection.support' => 'Поддержка',
+			'serverSelection.details' => 'Подробности',
+			'serverSelection.share' => 'Поделиться',
+			'serverSelection.change' => 'Сменить',
+			'serverSelection.table.server' => 'Сервер',
+			'serverSelection.table.ping' => 'Пинг',
+			'serverSelection.table.updated' => 'Обновлён',
+			'ping.unit' => 'мс',
+			'ping.unavailable' => 'н/д',
+			'statusBar.subscriptions' => 'Подписки',
+			'statusBar.none' => 'пока нет',
+			'statusBar.manageAll' => 'Все подписки',
+			'statusBar.more' => ({required Object n}) => 'ещё ${n}',
+			'statusBar.nothingLow' => 'ничего не заканчивается',
+			'duration.hours' => 'ч',
+			'duration.minutes' => 'мин',
+			'duration.seconds' => 'с',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
 			'geo.prepFailed' => 'Не удалось подготовить гео-базы — проверьте настройки',
@@ -1043,6 +1235,7 @@ extension on TranslationsRu {
 			'accessibility.close' => 'Закрыть',
 			'accessibility.paste' => 'Вставить',
 			'accessibility.update' => 'Обновить',
+			'accessibility.copy' => 'Копировать',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',

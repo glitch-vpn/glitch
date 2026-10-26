@@ -25,8 +25,8 @@
     "serverName": "Nombre del servidor",
     "country": "País",
     "protocol": "Protocolo",
-    "ipv4": "IPv4:",
-    "ipv6": "IPv6:",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
     "address": {
       "pending": "Aún sin informar",
       "unsupported": "No disponible en este motor",
@@ -65,6 +65,9 @@
         "other": "El servidor $name se eliminará en $n segundos"
       },
       "undo": "Deshacer"
+    },
+    "status": {
+      "notConnected": "No conectado"
     }
   },
   "addConfig": {
@@ -136,12 +139,76 @@
     "unlimited": "∞",
     "expires": "Vence: $date",
     "expired": "Vencida",
-    "insecure": "Advertencia: este proveedor usa una conexión insegura (http)",
-    "paymentRequired": "Pago requerido — contacta con el proveedor",
+    "insecure": "Aviso: este proveedor usa una conexión insegura (http)",
+    "paymentRequired": "Pago requerido. Contacta con el proveedor",
     "updateFailed": "No se pudo actualizar — se reintentará",
     "updateRejected": "El proveedor rechazó la actualización",
     "addFetchFailed": "No se pudo obtener la suscripción; actualízala para reintentar",
-    "ended": "Esta suscripción ha finalizado"
+    "ended": "Esta suscripción ha finalizado",
+    "expiresIn": {
+      "one": "vence en $n día",
+      "other": "vence en $n días"
+    },
+    "expiresOn": "vence el $date",
+    "refill": "recarga $date",
+    "resetsOn": "se restablece: $date",
+    "updatedAt": "Actualizado el $date"
+  },
+  "serverSelection": {
+    "myOwnServers": "Mis servidores",
+    "chooseProvider": "Elegir proveedor",
+    "search": {
+      "all": {
+        "one": "$n servidor: nombre, protocolo o país",
+        "other": "$n servidores: nombre, protocolo o país"
+      },
+      "inProvider": "Buscar en $provider"
+    },
+    "auto": {
+      "title": "Auto",
+      "chip": "Automático",
+      "allServers": "elige entre todos los servidores",
+      "inProvider": "el más rápido de $provider",
+      "strategyAllProviders": "$strategy, todos los proveedores"
+    },
+    "meta": {
+      "trafficEnded": "tráfico agotado",
+      "traffic": "$used de $limit $unit"
+    },
+    "serverCount": {
+      "one": "$n servidor",
+      "other": "$n servidores"
+    },
+    "summary": {
+      "limitReached": "Límite (alcanzado)",
+      "checkPing": "Medir ping"
+    },
+    "account": "Cuenta",
+    "support": "Soporte",
+    "details": "Detalles",
+    "share": "Compartir",
+    "change": "Cambiar",
+    "table": {
+      "server": "Servidor",
+      "ping": "Ping",
+      "updated": "Fecha"
+    }
+  },
+  "ping": {
+    "unit": "ms",
+    "unavailable": "n/d"
+  },
+  "statusBar": {
+    "subscriptions": "Suscripciones",
+    "none": "ninguna aún",
+    "manageAll": "Gestionar todo",
+    "more": "$n más",
+    "nothingLow": "nada se agota"
+  },
+  "duration": {
+    "hours": "h",
+    "minutes": "min",
+    "seconds": "s"
   },
   "url": {
     "schemeUnsupported": "Solo se admiten direcciones http y https"
@@ -329,7 +396,8 @@
     "back": "Atrás",
     "close": "Cerrar",
     "paste": "Pegar",
-    "update": "Actualizar"
+    "update": "Actualizar",
+    "copy": "Copiar"
   },
   "notification": {
     "title": "Glitch VPN",

@@ -25,8 +25,8 @@
     "serverName": "Sunucu Adı",
     "country": "Ülke",
     "protocol": "Protokol",
-    "ipv4": "IPv4:",
-    "ipv6": "IPv6:",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
     "address": {
       "pending": "Henüz bildirilmedi",
       "unsupported": "Bu motorda kullanılamıyor",
@@ -64,6 +64,9 @@
         "other": "$name sunucusu $n saniye içinde silinecek"
       },
       "undo": "Geri al"
+    },
+    "status": {
+      "notConnected": "Bağlı değil"
     }
   },
   "addConfig": {
@@ -136,11 +139,72 @@
     "expires": "Bitiş: $date",
     "expired": "Süresi doldu",
     "insecure": "Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor",
-    "paymentRequired": "Ödeme gerekli — sağlayıcıyla iletişime geçin",
+    "paymentRequired": "Ödeme gerekli. Sağlayıcıyla iletişime geçin",
     "updateFailed": "Güncellenemedi — yeniden denenecek",
     "updateRejected": "Sağlayıcı güncellemeyi reddetti",
     "addFetchFailed": "Abonelik alınamadı — yeniden denemek için yenileyin",
-    "ended": "Bu abonelik sona erdi"
+    "ended": "Bu abonelik sona erdi",
+    "expiresIn": {
+      "other": "$n gün kaldı"
+    },
+    "expiresOn": "$date tarihinde bitiyor",
+    "refill": "sıfırlanır $date",
+    "resetsOn": "sıfırlanma: $date",
+    "updatedAt": "$date tarihinde güncellendi"
+  },
+  "serverSelection": {
+    "myOwnServers": "Kendi sunucularım",
+    "chooseProvider": "Sağlayıcı seç",
+    "search": {
+      "all": {
+        "other": "$n sunucuda ad, protokol veya ülkeye göre ara"
+      },
+      "inProvider": "$provider içinde ara"
+    },
+    "auto": {
+      "title": "Otomatik",
+      "chip": "Otomatik",
+      "allServers": "tüm sunucular arasından seçer",
+      "inProvider": "$provider içinde en hızlısı",
+      "strategyAllProviders": "$strategy, tüm sağlayıcılarda"
+    },
+    "meta": {
+      "trafficEnded": "trafik bitti",
+      "traffic": "$used / $limit $unit"
+    },
+    "serverCount": {
+      "other": "$n sunucu"
+    },
+    "summary": {
+      "limitReached": "Sınır (doldu)",
+      "checkPing": "Ping'i ölç"
+    },
+    "account": "Hesap",
+    "support": "Destek",
+    "details": "Ayrıntılar",
+    "share": "Paylaş",
+    "change": "Değiştir",
+    "table": {
+      "server": "Sunucu",
+      "ping": "Ping",
+      "updated": "Tarih"
+    }
+  },
+  "ping": {
+    "unit": "ms",
+    "unavailable": "yok"
+  },
+  "statusBar": {
+    "subscriptions": "Abonelikler",
+    "none": "henüz yok",
+    "manageAll": "Tümünü yönet",
+    "more": "$n daha",
+    "nothingLow": "azalan yok"
+  },
+  "duration": {
+    "hours": "sa",
+    "minutes": "dk",
+    "seconds": "sn"
   },
   "url": {
     "schemeUnsupported": "Yalnızca http ve https adresleri desteklenir"
@@ -328,7 +392,8 @@
     "back": "Geri",
     "close": "Kapat",
     "paste": "Yapıştır",
-    "update": "Güncelle"
+    "update": "Güncelle",
+    "copy": "Kopyala"
   },
   "notification": {
     "title": "Glitch VPN",

@@ -50,6 +50,10 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$storeFailure$en storeFailure = Translations$storeFailure$en.internal(_root);
 	late final Translations$providerGroup$en providerGroup = Translations$providerGroup$en.internal(_root);
 	late final Translations$subscription$en subscription = Translations$subscription$en.internal(_root);
+	late final Translations$serverSelection$en serverSelection = Translations$serverSelection$en.internal(_root);
+	late final Translations$ping$en ping = Translations$ping$en.internal(_root);
+	late final Translations$statusBar$en statusBar = Translations$statusBar$en.internal(_root);
+	late final Translations$duration$en duration = Translations$duration$en.internal(_root);
 	late final Translations$url$en url = Translations$url$en.internal(_root);
 	late final Translations$geo$en geo = Translations$geo$en.internal(_root);
 	late final Translations$routingRules$en routingRules = Translations$routingRules$en.internal(_root);
@@ -152,11 +156,11 @@ class Translations$connectionInfo$en {
 	/// en: 'Protocol'
 	String get protocol => 'Protocol';
 
-	/// en: 'IPv4:'
-	String get ipv4 => 'IPv4:';
+	/// en: 'IPv4'
+	String get ipv4 => 'IPv4';
 
-	/// en: 'IPv6:'
-	String get ipv6 => 'IPv6:';
+	/// en: 'IPv6'
+	String get ipv6 => 'IPv6';
 
 	late final Translations$connectionInfo$address$en address = Translations$connectionInfo$address$en.internal(_root);
 
@@ -199,6 +203,7 @@ class Translations$home$en {
 	String get rename => 'Rename';
 
 	late final Translations$home$deleteServer$en deleteServer = Translations$home$deleteServer$en.internal(_root);
+	late final Translations$home$status$en status = Translations$home$status$en.internal(_root);
 }
 
 // Path: addConfig
@@ -378,8 +383,8 @@ class Translations$subscription$en {
 	/// en: 'Warning: this provider uses an insecure (http) connection'
 	String get insecure => 'Warning: this provider uses an insecure (http) connection';
 
-	/// en: 'Payment required — contact the provider'
-	String get paymentRequired => 'Payment required — contact the provider';
+	/// en: 'Payment required. Contact the provider'
+	String get paymentRequired => 'Payment required. Contact the provider';
 
 	/// en: 'Couldn't update — it will retry'
 	String get updateFailed => 'Couldn\'t update — it will retry';
@@ -392,6 +397,125 @@ class Translations$subscription$en {
 
 	/// en: 'This subscription has ended'
 	String get ended => 'This subscription has ended';
+
+	/// en: '(one) {expires in $n day} (other) {expires in $n days}'
+	String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'expires in ${n} day',
+		other: 'expires in ${n} days',
+	);
+
+	/// en: 'expires on $date'
+	String expiresOn({required Object date}) => 'expires on ${date}';
+
+	/// en: 'refill $date'
+	String refill({required Object date}) => 'refill ${date}';
+
+	/// en: 'resets on: $date'
+	String resetsOn({required Object date}) => 'resets on: ${date}';
+
+	/// en: 'Updated at $date'
+	String updatedAt({required Object date}) => 'Updated at ${date}';
+}
+
+// Path: serverSelection
+class Translations$serverSelection$en {
+	Translations$serverSelection$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'My own servers'
+	String get myOwnServers => 'My own servers';
+
+	/// en: 'Choose a provider'
+	String get chooseProvider => 'Choose a provider';
+
+	late final Translations$serverSelection$search$en search = Translations$serverSelection$search$en.internal(_root);
+	late final Translations$serverSelection$auto$en auto = Translations$serverSelection$auto$en.internal(_root);
+	late final Translations$serverSelection$meta$en meta = Translations$serverSelection$meta$en.internal(_root);
+
+	/// en: '(one) {$n server} (other) {$n servers}'
+	String serverCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} server',
+		other: '${n} servers',
+	);
+
+	late final Translations$serverSelection$summary$en summary = Translations$serverSelection$summary$en.internal(_root);
+
+	/// en: 'Account'
+	String get account => 'Account';
+
+	/// en: 'Support'
+	String get support => 'Support';
+
+	/// en: 'Details'
+	String get details => 'Details';
+
+	/// en: 'Share'
+	String get share => 'Share';
+
+	/// en: 'Change'
+	String get change => 'Change';
+
+	late final Translations$serverSelection$table$en table = Translations$serverSelection$table$en.internal(_root);
+}
+
+// Path: ping
+class Translations$ping$en {
+	Translations$ping$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'ms'
+	String get unit => 'ms';
+
+	/// en: 'n/a'
+	String get unavailable => 'n/a';
+}
+
+// Path: statusBar
+class Translations$statusBar$en {
+	Translations$statusBar$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Subscriptions'
+	String get subscriptions => 'Subscriptions';
+
+	/// en: 'none yet'
+	String get none => 'none yet';
+
+	/// en: 'Manage all'
+	String get manageAll => 'Manage all';
+
+	/// en: '$n more'
+	String more({required Object n}) => '${n} more';
+
+	/// en: 'nothing running low'
+	String get nothingLow => 'nothing running low';
+}
+
+// Path: duration
+class Translations$duration$en {
+	Translations$duration$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'h'
+	String get hours => 'h';
+
+	/// en: 'm'
+	String get minutes => 'm';
+
+	/// en: 's'
+	String get seconds => 's';
 }
 
 // Path: url
@@ -557,6 +681,9 @@ class Translations$accessibility$en {
 
 	/// en: 'Update'
 	String get update => 'Update';
+
+	/// en: 'Copy'
+	String get copy => 'Copy';
 }
 
 // Path: notification
@@ -684,6 +811,18 @@ class Translations$home$deleteServer$en {
 	String get undo => 'Undo';
 }
 
+// Path: home.status
+class Translations$home$status$en {
+	Translations$home$status$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Not connected'
+	String get notConnected => 'Not connected';
+}
+
 // Path: addConfig.formats
 class Translations$addConfig$formats$en {
 	Translations$addConfig$formats$en.internal(this._root);
@@ -745,6 +884,96 @@ class Translations$addConfig$exit$en {
 
 	/// en: 'Cancel'
 	String get cancel => 'Cancel';
+}
+
+// Path: serverSelection.search
+class Translations$serverSelection$search$en {
+	Translations$serverSelection$search$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {Search $n server by name, protocol or country} (other) {Search $n servers by name, protocol or country}'
+	String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Search ${n} server by name, protocol or country',
+		other: 'Search ${n} servers by name, protocol or country',
+	);
+
+	/// en: 'Search in $provider'
+	String inProvider({required Object provider}) => 'Search in ${provider}';
+}
+
+// Path: serverSelection.auto
+class Translations$serverSelection$auto$en {
+	Translations$serverSelection$auto$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Auto'
+	String get title => 'Auto';
+
+	/// en: 'Automatic'
+	String get chip => 'Automatic';
+
+	/// en: 'picks across all servers'
+	String get allServers => 'picks across all servers';
+
+	/// en: 'fastest across $provider'
+	String inProvider({required Object provider}) => 'fastest across ${provider}';
+
+	/// en: '$strategy across all providers'
+	String strategyAllProviders({required Object strategy}) => '${strategy} across all providers';
+}
+
+// Path: serverSelection.meta
+class Translations$serverSelection$meta$en {
+	Translations$serverSelection$meta$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'traffic ended'
+	String get trafficEnded => 'traffic ended';
+
+	/// en: '$used of $limit $unit'
+	String traffic({required Object used, required Object limit, required Object unit}) => '${used} of ${limit} ${unit}';
+}
+
+// Path: serverSelection.summary
+class Translations$serverSelection$summary$en {
+	Translations$serverSelection$summary$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Limit (reached)'
+	String get limitReached => 'Limit (reached)';
+
+	/// en: 'Check ping'
+	String get checkPing => 'Check ping';
+}
+
+// Path: serverSelection.table
+class Translations$serverSelection$table$en {
+	Translations$serverSelection$table$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Server'
+	String get server => 'Server';
+
+	/// en: 'Ping'
+	String get ping => 'Ping';
+
+	/// en: 'Updated'
+	String get updated => 'Updated';
 }
 
 // Path: geo.refresh
@@ -1326,8 +1555,8 @@ extension on Translations {
 			'connectionInfo.serverName' => 'Server Name',
 			'connectionInfo.country' => 'Country',
 			'connectionInfo.protocol' => 'Protocol',
-			'connectionInfo.ipv4' => 'IPv4:',
-			'connectionInfo.ipv6' => 'IPv6:',
+			'connectionInfo.ipv4' => 'IPv4',
+			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Not reported yet',
 			'connectionInfo.address.unsupported' => 'Not available on this engine',
 			'connectionInfo.address.disabled' => 'Off for this session',
@@ -1352,6 +1581,7 @@ extension on Translations {
 			'home.deleteServer.title' => 'Deleting server',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Server ${name} will be deleted in ${n} second', other: 'Server ${name} will be deleted in ${n} seconds', ), 
 			'home.deleteServer.undo' => 'Undo',
+			'home.status.notConnected' => 'Not connected',
 			'addConfig.title' => 'Add configuration',
 			'addConfig.submit' => 'Add',
 			'addConfig.added' => ({required Object count}) => '${count} added',
@@ -1407,11 +1637,48 @@ extension on Translations {
 			'subscription.expires' => ({required Object date}) => 'Expires: ${date}',
 			'subscription.expired' => 'Expired',
 			'subscription.insecure' => 'Warning: this provider uses an insecure (http) connection',
-			'subscription.paymentRequired' => 'Payment required — contact the provider',
+			'subscription.paymentRequired' => 'Payment required. Contact the provider',
 			'subscription.updateFailed' => 'Couldn\'t update — it will retry',
 			'subscription.updateRejected' => 'The provider rejected the update',
 			'subscription.addFetchFailed' => 'Couldn\'t fetch the subscription — refresh it to retry',
 			'subscription.ended' => 'This subscription has ended',
+			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'expires in ${n} day', other: 'expires in ${n} days', ), 
+			'subscription.expiresOn' => ({required Object date}) => 'expires on ${date}',
+			'subscription.refill' => ({required Object date}) => 'refill ${date}',
+			'subscription.resetsOn' => ({required Object date}) => 'resets on: ${date}',
+			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
+			'serverSelection.myOwnServers' => 'My own servers',
+			'serverSelection.chooseProvider' => 'Choose a provider',
+			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Search ${n} server by name, protocol or country', other: 'Search ${n} servers by name, protocol or country', ), 
+			'serverSelection.search.inProvider' => ({required Object provider}) => 'Search in ${provider}',
+			'serverSelection.auto.title' => 'Auto',
+			'serverSelection.auto.chip' => 'Automatic',
+			'serverSelection.auto.allServers' => 'picks across all servers',
+			'serverSelection.auto.inProvider' => ({required Object provider}) => 'fastest across ${provider}',
+			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} across all providers',
+			'serverSelection.meta.trafficEnded' => 'traffic ended',
+			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} of ${limit} ${unit}',
+			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server', other: '${n} servers', ), 
+			'serverSelection.summary.limitReached' => 'Limit (reached)',
+			'serverSelection.summary.checkPing' => 'Check ping',
+			'serverSelection.account' => 'Account',
+			'serverSelection.support' => 'Support',
+			'serverSelection.details' => 'Details',
+			'serverSelection.share' => 'Share',
+			'serverSelection.change' => 'Change',
+			'serverSelection.table.server' => 'Server',
+			'serverSelection.table.ping' => 'Ping',
+			'serverSelection.table.updated' => 'Updated',
+			'ping.unit' => 'ms',
+			'ping.unavailable' => 'n/a',
+			'statusBar.subscriptions' => 'Subscriptions',
+			'statusBar.none' => 'none yet',
+			'statusBar.manageAll' => 'Manage all',
+			'statusBar.more' => ({required Object n}) => '${n} more',
+			'statusBar.nothingLow' => 'nothing running low',
+			'duration.hours' => 'h',
+			'duration.minutes' => 'm',
+			'duration.seconds' => 's',
 			'url.schemeUnsupported' => 'Only http and https addresses are supported',
 			'geo.sourceMissing' => 'This geo database is no longer set up',
 			'geo.prepFailed' => 'Couldn\'t prepare the geo databases — check your settings',
@@ -1536,6 +1803,7 @@ extension on Translations {
 			'accessibility.close' => 'Close',
 			'accessibility.paste' => 'Paste',
 			'accessibility.update' => 'Update',
+			'accessibility.copy' => 'Copy',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',

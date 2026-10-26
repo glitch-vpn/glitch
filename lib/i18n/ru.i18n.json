@@ -25,8 +25,8 @@
     "serverName": "Имя сервера",
     "country": "Страна",
     "protocol": "Протокол",
-    "ipv4": "IPv4:",
-    "ipv6": "IPv6:",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
     "address": {
       "pending": "Ещё не получен",
       "unsupported": "Недоступно на этом движке",
@@ -67,6 +67,9 @@
         "other": "Сервер $name будет удалён через $n секунды"
       },
       "undo": "Отмена"
+    },
+    "status": {
+      "notConnected": "Не подключено"
     }
   },
   "addConfig": {
@@ -138,12 +141,82 @@
     "unlimited": "∞",
     "expires": "Истекает: $date",
     "expired": "Истекла",
-    "insecure": "Внимание: этот провайдер использует небезопасное соединение (http)",
-    "paymentRequired": "Требуется оплата — свяжитесь с провайдером",
+    "insecure": "Провайдер использует небезопасное соединение (http)",
+    "paymentRequired": "Требуется оплата. Свяжитесь с провайдером",
     "updateFailed": "Не удалось обновить — повторим попытку",
     "updateRejected": "Провайдер отклонил обновление",
     "addFetchFailed": "Не удалось загрузить подписку — обновите вручную",
-    "ended": "Срок действия подписки истёк"
+    "ended": "Срок действия подписки истёк",
+    "expiresIn": {
+      "one": "остался $n день",
+      "few": "осталось $n дня",
+      "many": "осталось $n дней",
+      "other": "осталось $n дня"
+    },
+    "expiresOn": "истекает $date",
+    "refill": "сброс $date",
+    "resetsOn": "лимит обновится: $date",
+    "updatedAt": "Обновлено $date"
+  },
+  "serverSelection": {
+    "myOwnServers": "Мои серверы",
+    "chooseProvider": "Выбор провайдера",
+    "search": {
+      "all": {
+        "one": "Поиск по $n серверу: имя, протокол, страна",
+        "few": "Поиск по $n серверам: имя, протокол, страна",
+        "many": "Поиск по $n серверам: имя, протокол, страна",
+        "other": "Поиск по $n серверам: имя, протокол, страна"
+      },
+      "inProvider": "Поиск в $provider"
+    },
+    "auto": {
+      "title": "Авто",
+      "chip": "Автоматически",
+      "allServers": "выбирает из всех серверов",
+      "inProvider": "самый быстрый у $provider",
+      "strategyAllProviders": "$strategy по всем провайдерам"
+    },
+    "meta": {
+      "trafficEnded": "трафик исчерпан",
+      "traffic": "$used из $limit $unit"
+    },
+    "serverCount": {
+      "one": "$n сервер",
+      "few": "$n сервера",
+      "many": "$n серверов",
+      "other": "$n сервера"
+    },
+    "summary": {
+      "limitReached": "Лимит (исчерпан)",
+      "checkPing": "Замерить пинг"
+    },
+    "account": "Аккаунт",
+    "support": "Поддержка",
+    "details": "Подробности",
+    "share": "Поделиться",
+    "change": "Сменить",
+    "table": {
+      "server": "Сервер",
+      "ping": "Пинг",
+      "updated": "Обновлён"
+    }
+  },
+  "ping": {
+    "unit": "мс",
+    "unavailable": "н/д"
+  },
+  "statusBar": {
+    "subscriptions": "Подписки",
+    "none": "пока нет",
+    "manageAll": "Все подписки",
+    "more": "ещё $n",
+    "nothingLow": "ничего не заканчивается"
+  },
+  "duration": {
+    "hours": "ч",
+    "minutes": "мин",
+    "seconds": "с"
   },
   "url": {
     "schemeUnsupported": "Поддерживаются только адреса http и https"
@@ -331,7 +404,8 @@
     "back": "Назад",
     "close": "Закрыть",
     "paste": "Вставить",
-    "update": "Обновить"
+    "update": "Обновить",
+    "copy": "Копировать"
   },
   "notification": {
     "title": "Glitch VPN",

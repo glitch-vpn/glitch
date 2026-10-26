@@ -49,6 +49,10 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$storeFailure$zh storeFailure = _Translations$storeFailure$zh._(_root);
 	@override late final _Translations$providerGroup$zh providerGroup = _Translations$providerGroup$zh._(_root);
 	@override late final _Translations$subscription$zh subscription = _Translations$subscription$zh._(_root);
+	@override late final _Translations$serverSelection$zh serverSelection = _Translations$serverSelection$zh._(_root);
+	@override late final _Translations$ping$zh ping = _Translations$ping$zh._(_root);
+	@override late final _Translations$statusBar$zh statusBar = _Translations$statusBar$zh._(_root);
+	@override late final _Translations$duration$zh duration = _Translations$duration$zh._(_root);
 	@override late final _Translations$url$zh url = _Translations$url$zh._(_root);
 	@override late final _Translations$geo$zh geo = _Translations$geo$zh._(_root);
 	@override late final _Translations$routingRules$zh routingRules = _Translations$routingRules$zh._(_root);
@@ -112,8 +116,8 @@ class _Translations$connectionInfo$zh extends Translations$connectionInfo$en {
 	@override String get serverName => '服务器名称';
 	@override String get country => '国家';
 	@override String get protocol => '协议';
-	@override String get ipv4 => 'IPv4:';
-	@override String get ipv6 => 'IPv6:';
+	@override String get ipv4 => 'IPv4';
+	@override String get ipv6 => 'IPv6';
 	@override late final _Translations$connectionInfo$address$zh address = _Translations$connectionInfo$address$zh._(_root);
 	@override String get downloaded => '已下载';
 	@override String get uploaded => '已上传';
@@ -136,6 +140,7 @@ class _Translations$home$zh extends Translations$home$en {
 	@override String get delete => '删除';
 	@override String get rename => '重命名';
 	@override late final _Translations$home$deleteServer$zh deleteServer = _Translations$home$deleteServer$zh._(_root);
+	@override late final _Translations$home$status$zh status = _Translations$home$status$zh._(_root);
 }
 
 // Path: addConfig
@@ -227,11 +232,79 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String expires({required Object date}) => '到期：${date}';
 	@override String get expired => '已到期';
 	@override String get insecure => '警告：此提供商使用不安全的连接 (http)';
-	@override String get paymentRequired => '需要付款 — 请联系提供商';
+	@override String get paymentRequired => '需要付款。请联系提供商';
 	@override String get updateFailed => '更新失败 — 将重试';
 	@override String get updateRejected => '提供商拒绝了此次更新';
 	@override String get addFetchFailed => '无法获取订阅 — 请刷新以重试';
 	@override String get ended => '此订阅已结束';
+	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 天后到期',
+	);
+	@override String expiresOn({required Object date}) => '${date} 到期';
+	@override String refill({required Object date}) => '${date} 重置';
+	@override String resetsOn({required Object date}) => '重置于：${date}';
+	@override String updatedAt({required Object date}) => '更新于 ${date}';
+}
+
+// Path: serverSelection
+class _Translations$serverSelection$zh extends Translations$serverSelection$en {
+	_Translations$serverSelection$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get myOwnServers => '我的服务器';
+	@override String get chooseProvider => '选择提供商';
+	@override late final _Translations$serverSelection$search$zh search = _Translations$serverSelection$search$zh._(_root);
+	@override late final _Translations$serverSelection$auto$zh auto = _Translations$serverSelection$auto$zh._(_root);
+	@override late final _Translations$serverSelection$meta$zh meta = _Translations$serverSelection$meta$zh._(_root);
+	@override String serverCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 个服务器',
+	);
+	@override late final _Translations$serverSelection$summary$zh summary = _Translations$serverSelection$summary$zh._(_root);
+	@override String get account => '账户';
+	@override String get support => '支持';
+	@override String get details => '详情';
+	@override String get share => '分享';
+	@override String get change => '更改';
+	@override late final _Translations$serverSelection$table$zh table = _Translations$serverSelection$table$zh._(_root);
+}
+
+// Path: ping
+class _Translations$ping$zh extends Translations$ping$en {
+	_Translations$ping$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get unit => 'ms';
+	@override String get unavailable => '无';
+}
+
+// Path: statusBar
+class _Translations$statusBar$zh extends Translations$statusBar$en {
+	_Translations$statusBar$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get subscriptions => '订阅';
+	@override String get none => '暂无';
+	@override String get manageAll => '全部管理';
+	@override String more({required Object n}) => '还有 ${n} 个';
+	@override String get nothingLow => '没有即将用尽的';
+}
+
+// Path: duration
+class _Translations$duration$zh extends Translations$duration$en {
+	_Translations$duration$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get hours => '时';
+	@override String get minutes => '分';
+	@override String get seconds => '秒';
 }
 
 // Path: url
@@ -335,6 +408,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get close => '关闭';
 	@override String get paste => '粘贴';
 	@override String get update => '更新';
+	@override String get copy => '复制';
 }
 
 // Path: notification
@@ -416,6 +490,16 @@ class _Translations$home$deleteServer$zh extends Translations$home$deleteServer$
 	@override String get undo => '撤销';
 }
 
+// Path: home.status
+class _Translations$home$status$zh extends Translations$home$status$en {
+	_Translations$home$status$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get notConnected => '未连接';
+}
+
 // Path: addConfig.formats
 class _Translations$addConfig$formats$zh extends Translations$addConfig$formats$en {
 	_Translations$addConfig$formats$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -453,6 +537,67 @@ class _Translations$addConfig$exit$zh extends Translations$addConfig$exit$en {
 	@override String get title => '不添加就关闭？';
 	@override String get body => '粘贴的链接将被丢弃。';
 	@override String get cancel => '取消';
+}
+
+// Path: serverSelection.search
+class _Translations$serverSelection$search$zh extends Translations$serverSelection$search$en {
+	_Translations$serverSelection$search$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '按名称、协议或国家搜索 ${n} 个服务器',
+	);
+	@override String inProvider({required Object provider}) => '在 ${provider} 中搜索';
+}
+
+// Path: serverSelection.auto
+class _Translations$serverSelection$auto$zh extends Translations$serverSelection$auto$en {
+	_Translations$serverSelection$auto$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '自动';
+	@override String get chip => '自动';
+	@override String get allServers => '从所有服务器中选择';
+	@override String inProvider({required Object provider}) => '${provider} 中最快的';
+	@override String strategyAllProviders({required Object strategy}) => '所有提供商：${strategy}';
+}
+
+// Path: serverSelection.meta
+class _Translations$serverSelection$meta$zh extends Translations$serverSelection$meta$en {
+	_Translations$serverSelection$meta$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get trafficEnded => '流量已用尽';
+	@override String traffic({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}';
+}
+
+// Path: serverSelection.summary
+class _Translations$serverSelection$summary$zh extends Translations$serverSelection$summary$en {
+	_Translations$serverSelection$summary$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get limitReached => '限额（已用尽）';
+	@override String get checkPing => '测试延迟';
+}
+
+// Path: serverSelection.table
+class _Translations$serverSelection$table$zh extends Translations$serverSelection$table$en {
+	_Translations$serverSelection$table$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => '服务器';
+	@override String get ping => '延迟';
+	@override String get updated => '更新';
 }
 
 // Path: geo.refresh
@@ -830,8 +975,8 @@ extension on TranslationsZh {
 			'connectionInfo.serverName' => '服务器名称',
 			'connectionInfo.country' => '国家',
 			'connectionInfo.protocol' => '协议',
-			'connectionInfo.ipv4' => 'IPv4:',
-			'connectionInfo.ipv6' => 'IPv6:',
+			'connectionInfo.ipv4' => 'IPv4',
+			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => '尚未获取',
 			'connectionInfo.address.unsupported' => '此内核不支持',
 			'connectionInfo.address.disabled' => '本次会话已关闭',
@@ -856,6 +1001,7 @@ extension on TranslationsZh {
 			'home.deleteServer.title' => '正在删除服务器',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '服务器 ${name} 将在 ${n} 秒后删除', ), 
 			'home.deleteServer.undo' => '撤销',
+			'home.status.notConnected' => '未连接',
 			'addConfig.title' => '添加配置',
 			'addConfig.submit' => '添加',
 			'addConfig.added' => ({required Object count}) => '已添加 ${count} 个',
@@ -911,11 +1057,48 @@ extension on TranslationsZh {
 			'subscription.expires' => ({required Object date}) => '到期：${date}',
 			'subscription.expired' => '已到期',
 			'subscription.insecure' => '警告：此提供商使用不安全的连接 (http)',
-			'subscription.paymentRequired' => '需要付款 — 请联系提供商',
+			'subscription.paymentRequired' => '需要付款。请联系提供商',
 			'subscription.updateFailed' => '更新失败 — 将重试',
 			'subscription.updateRejected' => '提供商拒绝了此次更新',
 			'subscription.addFetchFailed' => '无法获取订阅 — 请刷新以重试',
 			'subscription.ended' => '此订阅已结束',
+			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 天后到期', ), 
+			'subscription.expiresOn' => ({required Object date}) => '${date} 到期',
+			'subscription.refill' => ({required Object date}) => '${date} 重置',
+			'subscription.resetsOn' => ({required Object date}) => '重置于：${date}',
+			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
+			'serverSelection.myOwnServers' => '我的服务器',
+			'serverSelection.chooseProvider' => '选择提供商',
+			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '按名称、协议或国家搜索 ${n} 个服务器', ), 
+			'serverSelection.search.inProvider' => ({required Object provider}) => '在 ${provider} 中搜索',
+			'serverSelection.auto.title' => '自动',
+			'serverSelection.auto.chip' => '自动',
+			'serverSelection.auto.allServers' => '从所有服务器中选择',
+			'serverSelection.auto.inProvider' => ({required Object provider}) => '${provider} 中最快的',
+			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '所有提供商：${strategy}',
+			'serverSelection.meta.trafficEnded' => '流量已用尽',
+			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
+			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个服务器', ), 
+			'serverSelection.summary.limitReached' => '限额（已用尽）',
+			'serverSelection.summary.checkPing' => '测试延迟',
+			'serverSelection.account' => '账户',
+			'serverSelection.support' => '支持',
+			'serverSelection.details' => '详情',
+			'serverSelection.share' => '分享',
+			'serverSelection.change' => '更改',
+			'serverSelection.table.server' => '服务器',
+			'serverSelection.table.ping' => '延迟',
+			'serverSelection.table.updated' => '更新',
+			'ping.unit' => 'ms',
+			'ping.unavailable' => '无',
+			'statusBar.subscriptions' => '订阅',
+			'statusBar.none' => '暂无',
+			'statusBar.manageAll' => '全部管理',
+			'statusBar.more' => ({required Object n}) => '还有 ${n} 个',
+			'statusBar.nothingLow' => '没有即将用尽的',
+			'duration.hours' => '时',
+			'duration.minutes' => '分',
+			'duration.seconds' => '秒',
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',
 			'geo.prepFailed' => '无法准备 geo 数据库 — 请检查设置',
@@ -1040,6 +1223,7 @@ extension on TranslationsZh {
 			'accessibility.close' => '关闭',
 			'accessibility.paste' => '粘贴',
 			'accessibility.update' => '更新',
+			'accessibility.copy' => '复制',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',

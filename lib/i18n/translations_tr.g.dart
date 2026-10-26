@@ -49,6 +49,10 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$storeFailure$tr storeFailure = _Translations$storeFailure$tr._(_root);
 	@override late final _Translations$providerGroup$tr providerGroup = _Translations$providerGroup$tr._(_root);
 	@override late final _Translations$subscription$tr subscription = _Translations$subscription$tr._(_root);
+	@override late final _Translations$serverSelection$tr serverSelection = _Translations$serverSelection$tr._(_root);
+	@override late final _Translations$ping$tr ping = _Translations$ping$tr._(_root);
+	@override late final _Translations$statusBar$tr statusBar = _Translations$statusBar$tr._(_root);
+	@override late final _Translations$duration$tr duration = _Translations$duration$tr._(_root);
 	@override late final _Translations$url$tr url = _Translations$url$tr._(_root);
 	@override late final _Translations$geo$tr geo = _Translations$geo$tr._(_root);
 	@override late final _Translations$routingRules$tr routingRules = _Translations$routingRules$tr._(_root);
@@ -112,8 +116,8 @@ class _Translations$connectionInfo$tr extends Translations$connectionInfo$en {
 	@override String get serverName => 'Sunucu Adı';
 	@override String get country => 'Ülke';
 	@override String get protocol => 'Protokol';
-	@override String get ipv4 => 'IPv4:';
-	@override String get ipv6 => 'IPv6:';
+	@override String get ipv4 => 'IPv4';
+	@override String get ipv6 => 'IPv6';
 	@override late final _Translations$connectionInfo$address$tr address = _Translations$connectionInfo$address$tr._(_root);
 	@override String get downloaded => 'İndirilen';
 	@override String get uploaded => 'Yüklenen';
@@ -136,6 +140,7 @@ class _Translations$home$tr extends Translations$home$en {
 	@override String get delete => 'Sil';
 	@override String get rename => 'Yeniden adlandır';
 	@override late final _Translations$home$deleteServer$tr deleteServer = _Translations$home$deleteServer$tr._(_root);
+	@override late final _Translations$home$status$tr status = _Translations$home$status$tr._(_root);
 }
 
 // Path: addConfig
@@ -227,11 +232,79 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String expires({required Object date}) => 'Bitiş: ${date}';
 	@override String get expired => 'Süresi doldu';
 	@override String get insecure => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor';
-	@override String get paymentRequired => 'Ödeme gerekli — sağlayıcıyla iletişime geçin';
+	@override String get paymentRequired => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin';
 	@override String get updateFailed => 'Güncellenemedi — yeniden denenecek';
 	@override String get updateRejected => 'Sağlayıcı güncellemeyi reddetti';
 	@override String get addFetchFailed => 'Abonelik alınamadı — yeniden denemek için yenileyin';
 	@override String get ended => 'Bu abonelik sona erdi';
+	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} gün kaldı',
+	);
+	@override String expiresOn({required Object date}) => '${date} tarihinde bitiyor';
+	@override String refill({required Object date}) => 'sıfırlanır ${date}';
+	@override String resetsOn({required Object date}) => 'sıfırlanma: ${date}';
+	@override String updatedAt({required Object date}) => '${date} tarihinde güncellendi';
+}
+
+// Path: serverSelection
+class _Translations$serverSelection$tr extends Translations$serverSelection$en {
+	_Translations$serverSelection$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get myOwnServers => 'Kendi sunucularım';
+	@override String get chooseProvider => 'Sağlayıcı seç';
+	@override late final _Translations$serverSelection$search$tr search = _Translations$serverSelection$search$tr._(_root);
+	@override late final _Translations$serverSelection$auto$tr auto = _Translations$serverSelection$auto$tr._(_root);
+	@override late final _Translations$serverSelection$meta$tr meta = _Translations$serverSelection$meta$tr._(_root);
+	@override String serverCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} sunucu',
+	);
+	@override late final _Translations$serverSelection$summary$tr summary = _Translations$serverSelection$summary$tr._(_root);
+	@override String get account => 'Hesap';
+	@override String get support => 'Destek';
+	@override String get details => 'Ayrıntılar';
+	@override String get share => 'Paylaş';
+	@override String get change => 'Değiştir';
+	@override late final _Translations$serverSelection$table$tr table = _Translations$serverSelection$table$tr._(_root);
+}
+
+// Path: ping
+class _Translations$ping$tr extends Translations$ping$en {
+	_Translations$ping$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get unit => 'ms';
+	@override String get unavailable => 'yok';
+}
+
+// Path: statusBar
+class _Translations$statusBar$tr extends Translations$statusBar$en {
+	_Translations$statusBar$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get subscriptions => 'Abonelikler';
+	@override String get none => 'henüz yok';
+	@override String get manageAll => 'Tümünü yönet';
+	@override String more({required Object n}) => '${n} daha';
+	@override String get nothingLow => 'azalan yok';
+}
+
+// Path: duration
+class _Translations$duration$tr extends Translations$duration$en {
+	_Translations$duration$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get hours => 'sa';
+	@override String get minutes => 'dk';
+	@override String get seconds => 'sn';
 }
 
 // Path: url
@@ -335,6 +408,7 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get close => 'Kapat';
 	@override String get paste => 'Yapıştır';
 	@override String get update => 'Güncelle';
+	@override String get copy => 'Kopyala';
 }
 
 // Path: notification
@@ -416,6 +490,16 @@ class _Translations$home$deleteServer$tr extends Translations$home$deleteServer$
 	@override String get undo => 'Geri al';
 }
 
+// Path: home.status
+class _Translations$home$status$tr extends Translations$home$status$en {
+	_Translations$home$status$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get notConnected => 'Bağlı değil';
+}
+
 // Path: addConfig.formats
 class _Translations$addConfig$formats$tr extends Translations$addConfig$formats$en {
 	_Translations$addConfig$formats$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -453,6 +537,67 @@ class _Translations$addConfig$exit$tr extends Translations$addConfig$exit$en {
 	@override String get title => 'Eklemeden kapatılsın mı?';
 	@override String get body => 'Yapıştırılan bağlantı silinir.';
 	@override String get cancel => 'İptal';
+}
+
+// Path: serverSelection.search
+class _Translations$serverSelection$search$tr extends Translations$serverSelection$search$en {
+	_Translations$serverSelection$search$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} sunucuda ad, protokol veya ülkeye göre ara',
+	);
+	@override String inProvider({required Object provider}) => '${provider} içinde ara';
+}
+
+// Path: serverSelection.auto
+class _Translations$serverSelection$auto$tr extends Translations$serverSelection$auto$en {
+	_Translations$serverSelection$auto$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Otomatik';
+	@override String get chip => 'Otomatik';
+	@override String get allServers => 'tüm sunucular arasından seçer';
+	@override String inProvider({required Object provider}) => '${provider} içinde en hızlısı';
+	@override String strategyAllProviders({required Object strategy}) => '${strategy}, tüm sağlayıcılarda';
+}
+
+// Path: serverSelection.meta
+class _Translations$serverSelection$meta$tr extends Translations$serverSelection$meta$en {
+	_Translations$serverSelection$meta$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get trafficEnded => 'trafik bitti';
+	@override String traffic({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}';
+}
+
+// Path: serverSelection.summary
+class _Translations$serverSelection$summary$tr extends Translations$serverSelection$summary$en {
+	_Translations$serverSelection$summary$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get limitReached => 'Sınır (doldu)';
+	@override String get checkPing => 'Ping\'i ölç';
+}
+
+// Path: serverSelection.table
+class _Translations$serverSelection$table$tr extends Translations$serverSelection$table$en {
+	_Translations$serverSelection$table$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Sunucu';
+	@override String get ping => 'Ping';
+	@override String get updated => 'Tarih';
 }
 
 // Path: geo.refresh
@@ -830,8 +975,8 @@ extension on TranslationsTr {
 			'connectionInfo.serverName' => 'Sunucu Adı',
 			'connectionInfo.country' => 'Ülke',
 			'connectionInfo.protocol' => 'Protokol',
-			'connectionInfo.ipv4' => 'IPv4:',
-			'connectionInfo.ipv6' => 'IPv6:',
+			'connectionInfo.ipv4' => 'IPv4',
+			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Henüz bildirilmedi',
 			'connectionInfo.address.unsupported' => 'Bu motorda kullanılamıyor',
 			'connectionInfo.address.disabled' => 'Bu oturum için kapalı',
@@ -856,6 +1001,7 @@ extension on TranslationsTr {
 			'home.deleteServer.title' => 'Sunucu siliniyor',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${name} sunucusu ${n} saniye içinde silinecek', ), 
 			'home.deleteServer.undo' => 'Geri al',
+			'home.status.notConnected' => 'Bağlı değil',
 			'addConfig.title' => 'Yapılandırma ekle',
 			'addConfig.submit' => 'Ekle',
 			'addConfig.added' => ({required Object count}) => '${count} eklendi',
@@ -911,11 +1057,48 @@ extension on TranslationsTr {
 			'subscription.expires' => ({required Object date}) => 'Bitiş: ${date}',
 			'subscription.expired' => 'Süresi doldu',
 			'subscription.insecure' => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor',
-			'subscription.paymentRequired' => 'Ödeme gerekli — sağlayıcıyla iletişime geçin',
+			'subscription.paymentRequired' => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin',
 			'subscription.updateFailed' => 'Güncellenemedi — yeniden denenecek',
 			'subscription.updateRejected' => 'Sağlayıcı güncellemeyi reddetti',
 			'subscription.addFetchFailed' => 'Abonelik alınamadı — yeniden denemek için yenileyin',
 			'subscription.ended' => 'Bu abonelik sona erdi',
+			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün kaldı', ), 
+			'subscription.expiresOn' => ({required Object date}) => '${date} tarihinde bitiyor',
+			'subscription.refill' => ({required Object date}) => 'sıfırlanır ${date}',
+			'subscription.resetsOn' => ({required Object date}) => 'sıfırlanma: ${date}',
+			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
+			'serverSelection.myOwnServers' => 'Kendi sunucularım',
+			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
+			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucuda ad, protokol veya ülkeye göre ara', ), 
+			'serverSelection.search.inProvider' => ({required Object provider}) => '${provider} içinde ara',
+			'serverSelection.auto.title' => 'Otomatik',
+			'serverSelection.auto.chip' => 'Otomatik',
+			'serverSelection.auto.allServers' => 'tüm sunucular arasından seçer',
+			'serverSelection.auto.inProvider' => ({required Object provider}) => '${provider} içinde en hızlısı',
+			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, tüm sağlayıcılarda',
+			'serverSelection.meta.trafficEnded' => 'trafik bitti',
+			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
+			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu', ), 
+			'serverSelection.summary.limitReached' => 'Sınır (doldu)',
+			'serverSelection.summary.checkPing' => 'Ping\'i ölç',
+			'serverSelection.account' => 'Hesap',
+			'serverSelection.support' => 'Destek',
+			'serverSelection.details' => 'Ayrıntılar',
+			'serverSelection.share' => 'Paylaş',
+			'serverSelection.change' => 'Değiştir',
+			'serverSelection.table.server' => 'Sunucu',
+			'serverSelection.table.ping' => 'Ping',
+			'serverSelection.table.updated' => 'Tarih',
+			'ping.unit' => 'ms',
+			'ping.unavailable' => 'yok',
+			'statusBar.subscriptions' => 'Abonelikler',
+			'statusBar.none' => 'henüz yok',
+			'statusBar.manageAll' => 'Tümünü yönet',
+			'statusBar.more' => ({required Object n}) => '${n} daha',
+			'statusBar.nothingLow' => 'azalan yok',
+			'duration.hours' => 'sa',
+			'duration.minutes' => 'dk',
+			'duration.seconds' => 'sn',
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
 			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı — ayarlarınızı kontrol edin',
@@ -1040,6 +1223,7 @@ extension on TranslationsTr {
 			'accessibility.close' => 'Kapat',
 			'accessibility.paste' => 'Yapıştır',
 			'accessibility.update' => 'Güncelle',
+			'accessibility.copy' => 'Kopyala',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',

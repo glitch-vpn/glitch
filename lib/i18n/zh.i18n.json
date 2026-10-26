@@ -25,8 +25,8 @@
     "serverName": "服务器名称",
     "country": "国家",
     "protocol": "协议",
-    "ipv4": "IPv4:",
-    "ipv6": "IPv6:",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
     "address": {
       "pending": "尚未获取",
       "unsupported": "此内核不支持",
@@ -64,6 +64,9 @@
         "other": "服务器 $name 将在 $n 秒后删除"
       },
       "undo": "撤销"
+    },
+    "status": {
+      "notConnected": "未连接"
     }
   },
   "addConfig": {
@@ -136,11 +139,72 @@
     "expires": "到期：$date",
     "expired": "已到期",
     "insecure": "警告：此提供商使用不安全的连接 (http)",
-    "paymentRequired": "需要付款 — 请联系提供商",
+    "paymentRequired": "需要付款。请联系提供商",
     "updateFailed": "更新失败 — 将重试",
     "updateRejected": "提供商拒绝了此次更新",
     "addFetchFailed": "无法获取订阅 — 请刷新以重试",
-    "ended": "此订阅已结束"
+    "ended": "此订阅已结束",
+    "expiresIn": {
+      "other": "$n 天后到期"
+    },
+    "expiresOn": "$date 到期",
+    "refill": "$date 重置",
+    "resetsOn": "重置于：$date",
+    "updatedAt": "更新于 $date"
+  },
+  "serverSelection": {
+    "myOwnServers": "我的服务器",
+    "chooseProvider": "选择提供商",
+    "search": {
+      "all": {
+        "other": "按名称、协议或国家搜索 $n 个服务器"
+      },
+      "inProvider": "在 $provider 中搜索"
+    },
+    "auto": {
+      "title": "自动",
+      "chip": "自动",
+      "allServers": "从所有服务器中选择",
+      "inProvider": "$provider 中最快的",
+      "strategyAllProviders": "所有提供商：$strategy"
+    },
+    "meta": {
+      "trafficEnded": "流量已用尽",
+      "traffic": "$used / $limit $unit"
+    },
+    "serverCount": {
+      "other": "$n 个服务器"
+    },
+    "summary": {
+      "limitReached": "限额（已用尽）",
+      "checkPing": "测试延迟"
+    },
+    "account": "账户",
+    "support": "支持",
+    "details": "详情",
+    "share": "分享",
+    "change": "更改",
+    "table": {
+      "server": "服务器",
+      "ping": "延迟",
+      "updated": "更新"
+    }
+  },
+  "ping": {
+    "unit": "ms",
+    "unavailable": "无"
+  },
+  "statusBar": {
+    "subscriptions": "订阅",
+    "none": "暂无",
+    "manageAll": "全部管理",
+    "more": "还有 $n 个",
+    "nothingLow": "没有即将用尽的"
+  },
+  "duration": {
+    "hours": "时",
+    "minutes": "分",
+    "seconds": "秒"
   },
   "url": {
     "schemeUnsupported": "仅支持 http 和 https 地址"
@@ -328,7 +392,8 @@
     "back": "返回",
     "close": "关闭",
     "paste": "粘贴",
-    "update": "更新"
+    "update": "更新",
+    "copy": "复制"
   },
   "notification": {
     "title": "Glitch VPN",
