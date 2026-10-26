@@ -452,26 +452,28 @@ void main() {
       notification: testNotificationTexts,
       servers: [_server(ServerProtocol.vless)],
       preferences: preferences(engineMode: EngineMode.mihomo),
-      providerRules: ruleGroupWithRules(
-        id: 2,
-        provider: true,
-        rules: [
-          routingRule(
-            1,
-            RuleKind.domain,
-            'example.com',
-            RuleOutcome.proxy,
-            groupId: 2,
-          ),
-          routingRule(
-            2,
-            RuleKind.app,
-            'com.my.bank',
-            RuleOutcome.direct,
-            groupId: 2,
-          ),
-        ],
-      ),
+      providerRules: [
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          rules: [
+            routingRule(
+              1,
+              RuleKind.domain,
+              'example.com',
+              RuleOutcome.proxy,
+              groupId: 2,
+            ),
+            routingRule(
+              2,
+              RuleKind.app,
+              'com.my.bank',
+              RuleOutcome.direct,
+              groupId: 2,
+            ),
+          ],
+        ),
+      ],
       geoAssetsDir: '/geo/assets',
     );
 

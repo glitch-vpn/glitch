@@ -25,7 +25,8 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnNotificationTexts;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show VpnEngine, VpnNotificationTexts;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_transport.dart';
@@ -45,7 +46,8 @@ class _DropsWhileConnecting extends FakeVpnService {
     String? balancerStrategy,
     String? fingerprint,
     RuleGroupWithRules? userRules,
-    RuleGroupWithRules? providerRules,
+    List<RuleGroupWithRules> providerRules = const [],
+    bool spansProviders = false,
     AppPreferences? preferences,
     String geoAssetsDir = '',
   }) async {
@@ -58,6 +60,7 @@ class _DropsWhileConnecting extends FakeVpnService {
       fingerprint: fingerprint,
       userRules: userRules,
       providerRules: providerRules,
+      spansProviders: spansProviders,
       preferences: preferences,
       geoAssetsDir: geoAssetsDir,
     );
@@ -117,7 +120,8 @@ class _HoldsTheMove extends FakeVpnService {
     String? balancerStrategy,
     String? fingerprint,
     RuleGroupWithRules? userRules,
-    RuleGroupWithRules? providerRules,
+    List<RuleGroupWithRules> providerRules = const [],
+    bool spansProviders = false,
     AppPreferences? preferences,
     String geoAssetsDir = '',
   }) async {
@@ -129,6 +133,7 @@ class _HoldsTheMove extends FakeVpnService {
       fingerprint: fingerprint,
       userRules: userRules,
       providerRules: providerRules,
+      spansProviders: spansProviders,
       preferences: preferences,
       geoAssetsDir: geoAssetsDir,
     );
@@ -341,6 +346,118 @@ void main() {
     expect(await settings().readConnectedServerIds(), [servers.first.id]);
   });
 
+  group('auto across all providers', () {
+    Future<void> seed() async {
+      await controller().addConfigs(
+        'vless://uuid@own.example.com:443?security=tls#Own',
+      );
+      final remote = await _insertSubscription(db);
+      for (final (name, link, protocol) in [
+        (
+          'Remote',
+          'vless://uuid@remote.example.com:443?security=tls#Remote',
+          ServerProtocol.vless,
+        ),
+        (
+          'Hy',
+          'hysteria2://pass@hy.example.com:443#Hy',
+          ServerProtocol.hysteria2,
+        ),
+      ]) {
+        await db
+            .into(db.servers)
+            .insert(
+              ServersCompanion.insert(
+                providerId: remote.id,
+                rawLink: link,
+                protocol: protocol,
+                name: name,
+                host: '${name.toLowerCase()}.example.com',
+                port: 443,
+                addedAt: DateTime.utc(2026, 8, 2),
+              ),
+            );
+      }
+    }
+
+    FakeVpnService linking(Set<VpnEngine> engines) {
+      final linked = FakeVpnService(engines: engines);
+      container = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(linked)],
+      );
+      return linked;
+    }
+
+    test('hands the core every provider on one engine and says so', () async {
+      final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
+      await seed();
+      await settings().setAllProvidersBalancerStrategy('random');
+
+      await controller().selectAllProviders();
+      expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+      expect(linked.connected!.map((server) => server.host), [
+        'own.example.com',
+        'remote.example.com',
+        'hy.example.com',
+      ]);
+      expect(linked.strategy, 'random');
+      expect(linked.spansProviders, isTrue);
+      expect(await settings().readConnectedServerIds(), hasLength(3));
+      expect(container.read(homeControllerProvider).leftOut, isEmpty);
+    });
+
+    test('leaves out the links the only linked engine cannot carry', () async {
+      final linked = linking({VpnEngine.xray});
+      await seed();
+
+      await controller().selectAllProviders();
+      expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+      expect(linked.connected!.map((server) => server.host), [
+        'own.example.com',
+        'remote.example.com',
+      ]);
+      expect(await settings().readConnectedServerIds(), hasLength(2));
+      expect(
+        container.read(homeControllerProvider).leftOut.map((s) => s.name),
+        ['Hy'],
+      );
+    });
+
+    test('is stored and comes back after a restart', () async {
+      await seed();
+      await controller().selectAllProviders();
+
+      final restarted = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+      );
+      restarted.listen(
+        homeControllerProvider,
+        (_, _) {},
+        fireImmediately: true,
+      );
+      await pumpEventQueue();
+
+      expect(
+        restarted.read(homeControllerProvider).selection,
+        const SelectedAllProviders(),
+      );
+    });
+
+    test('is dropped once no server is left', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+      await controller().selectAllProviders();
+
+      await controller().deleteServer(server.id);
+
+      expect(container.read(homeControllerProvider).selection, isNull);
+    });
+  });
+
   test('a connect carries the settings and the user group', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final server = (await db.select(db.servers).get()).single;
@@ -351,7 +468,7 @@ void main() {
     expect(vpn.preferences, isNotNull);
     expect(vpn.userRules, isNotNull);
     expect(vpn.userRules!.group.providerId, isNull);
-    expect(vpn.providerRules, isNull);
+    expect(vpn.providerRules, isEmpty);
     expect(vpn.geoAssetsDir, '');
   });
 

@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 13;
+  static const latestSchemaVersion = 14;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -181,6 +181,20 @@ class AppDatabase extends _$AppDatabase {
       if (from < 13) {
         await _step('upgrade-to-13', () async {
           await _addColumnOnce(m, providers, providers.folded);
+        });
+      }
+      if (from < 14) {
+        await _step('upgrade-to-14', () async {
+          await _addColumnOnce(
+            m,
+            appSettings,
+            appSettings.selectedAllProviders,
+          );
+          await _addColumnOnce(
+            m,
+            appSettings,
+            appSettings.allProvidersBalancerStrategy,
+          );
         });
       }
     },

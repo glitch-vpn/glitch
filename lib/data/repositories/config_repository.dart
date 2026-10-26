@@ -305,6 +305,7 @@ class ConfigRepository {
       SelectedBalancer(:final providerId) => providerId,
       SelectedServer(:final serverId) =>
         (await _findServer(serverId))?.providerId,
+      SelectedAllProviders() => null,
     };
     if (providerId == null) return const Ok(null);
 

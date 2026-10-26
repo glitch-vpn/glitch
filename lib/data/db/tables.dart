@@ -109,6 +109,16 @@ class AppSettings extends Table {
         #id,
         onDelete: KeyAction.setNull,
       )();
+
+  /// Auto across every provider is a selection of its own that names no row, so
+  /// it is a flag rather than a value of either column above, both of which are
+  /// foreign keys. At most one of the three selection columns is set.
+  BoolColumn get selectedAllProviders =>
+      boolean().withDefault(const Constant(false))();
+
+  /// The balancer strategy of the all-providers pool; null is the engine's own.
+  TextColumn get allProvidersBalancerStrategy => text().nullable()();
+
   TextColumn get catchAll =>
       textEnum<CatchAll>().withDefault(const Constant('proxyAll'))();
   BoolColumn get overrideProviderRules =>

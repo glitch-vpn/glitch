@@ -34,3 +34,15 @@ final class SelectedBalancer extends ServerSelection {
   @override
   int get hashCode => Object.hash(SelectedBalancer, providerId);
 }
+
+/// One balancer over every provider's servers and the user's own: a selection
+/// that names no row, so it is stored as a flag of its own.
+final class SelectedAllProviders extends ServerSelection {
+  const SelectedAllProviders();
+
+  @override
+  bool operator ==(Object other) => other is SelectedAllProviders;
+
+  @override
+  int get hashCode => (SelectedAllProviders).hashCode;
+}

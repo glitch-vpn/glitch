@@ -270,7 +270,7 @@ void main() {
       final assembled = const RoutingRulesService().assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: await groupOf(second),
+        providerRules: [(await groupOf(second))!],
         preferences: await harness.settings.read(),
       );
       expect(assembled.routing!.tiers.expand((tier) => tier.direct), [
@@ -836,7 +836,7 @@ void main() {
       final assembled = const RoutingRulesService().assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: await groupOf(id),
+        providerRules: [(await groupOf(id))!],
         preferences: (await harness.settings.read()),
       );
       expect(assembled.dns!.hosts, isEmpty);
@@ -898,7 +898,7 @@ void main() {
       final android = const RoutingRulesService().assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.android,
-        providerRules: group,
+        providerRules: [group],
         preferences: preferences,
       );
       expect(android.splitTunnelingApps, ['com.example.app']);
@@ -910,7 +910,7 @@ void main() {
       final desktop = const RoutingRulesService().assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: group,
+        providerRules: [group],
         preferences: preferences,
       );
       expect(desktop.splitTunnelingApps, isEmpty);
@@ -933,7 +933,7 @@ void main() {
       final assembled = const RoutingRulesService().assemble(
         engine: engine,
         platform: platform,
-        providerRules: group,
+        providerRules: [group],
         preferences: await harness.settings.read(),
       );
       return {
@@ -1017,7 +1017,7 @@ void main() {
       final assembled = const RoutingRulesService().assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: await groupOf(id),
+        providerRules: [(await groupOf(id))!],
         preferences: await harness.settings.read(),
       );
 
@@ -1046,7 +1046,7 @@ void main() {
       final assembled = const RoutingRulesService().assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: await groupOf(id),
+        providerRules: [(await groupOf(id))!],
         preferences: await harness.settings.read(),
       );
       expect(assembled.routing!.mode, 'proxy-all');
@@ -1194,7 +1194,7 @@ void main() {
       final assembled = const RoutingRulesService().assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.desktop,
-        providerRules: group,
+        providerRules: [group],
         preferences: await harness.settings.read(),
       );
       expect(assembled.dns!.servers, ['9.9.9.9']);
@@ -1341,7 +1341,7 @@ void main() {
       final assembled = const RoutingRulesService().assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.desktop,
-        providerRules: await groupOf(id),
+        providerRules: [(await groupOf(id))!],
         preferences: await harness.settings.read(),
       );
 
@@ -1370,7 +1370,7 @@ void main() {
       AssembledRouting assemble() => const RoutingRulesService().assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: group,
+        providerRules: [group!],
         preferences: preferences,
       );
 
@@ -1398,7 +1398,7 @@ void main() {
       final assembled = const RoutingRulesService().assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: await groupOf(id),
+        providerRules: [(await groupOf(id))!],
         preferences: await harness.settings.read(),
       );
 
@@ -1422,7 +1422,7 @@ void main() {
               .assemble(
                 engine: engine,
                 platform: RoutingPlatform.desktop,
-                providerRules: group,
+                providerRules: [group!],
                 preferences: preferences,
               )
               .domainStrategy;

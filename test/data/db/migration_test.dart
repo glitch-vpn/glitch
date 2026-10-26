@@ -25,6 +25,7 @@ import 'schema/schema_v8.dart';
 import 'schema/schema_v10.dart';
 import 'schema/schema_v11.dart';
 import 'schema/schema_v12.dart';
+import 'schema/schema_v13.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -731,6 +732,52 @@ void main() {
           await (db.select(db.providers)
             ..where((p) => p.id.equals(7))).map((p) => p.folded).getSingle();
       expect(folded, isFalse);
+    });
+  });
+
+  group('v14', () {
+    test('keeps the selection and starts without an all-providers one', () async {
+      final schema = await verifier.schemaAt(13);
+      final old = DatabaseAtV13(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (7, 'Mug VPN', 'subscription')",
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings (id, selected_balancer_provider_id) '
+        'VALUES (0, 7)',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.selectedBalancerProviderId, 7);
+      expect(settings.selectedAllProviders, isFalse);
+      expect(settings.allProvidersBalancerStrategy, isNull);
+    });
+
+    test('opens a database a killed run left with the columns added', () async {
+      final schema = await verifier.schemaAt(13);
+      final old = DatabaseAtV13(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN selected_all_providers INTEGER '
+        'NOT NULL DEFAULT 0 CHECK (selected_all_providers IN (0, 1))',
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN all_providers_balancer_strategy '
+        'TEXT NULL',
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings (id, selected_all_providers) VALUES (0, 1)',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.selectedAllProviders, isTrue);
     });
   });
 

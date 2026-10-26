@@ -36,6 +36,7 @@ class AppPreferences {
     this.dnsDirectServers,
     this.dnsHosts,
     this.domainStrategy,
+    this.allProvidersBalancerStrategy,
   });
 
   final AppThemeMode themeMode;
@@ -56,6 +57,9 @@ class AppPreferences {
   final String? dnsDirectServers;
   final String? dnsHosts;
   final String? domainStrategy;
+
+  /// The strategy of the all-providers pool; null is the engine's own.
+  final String? allProvidersBalancerStrategy;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -107,7 +111,14 @@ class SettingsRepository {
         SelectedBalancer(:final providerId) => providerId,
         _ => null,
       }),
+      selectedAllProviders: Value(selection is SelectedAllProviders),
     ),
+  );
+
+  Future<Result<void, RepositoryFailure>> setAllProvidersBalancerStrategy(
+    String? strategy,
+  ) => _write(
+    AppSettingsCompanion(allProvidersBalancerStrategy: Value(strategy)),
   );
 
   Future<Result<void, RepositoryFailure>> setThemeMode(AppThemeMode mode) =>
@@ -224,6 +235,7 @@ class SettingsRepository {
     dnsDirectServers: row.dnsDirectServers,
     dnsHosts: row.dnsHosts,
     domainStrategy: row.domainStrategy,
+    allProvidersBalancerStrategy: row.allProvidersBalancerStrategy,
   );
 
   /// A value that is not a list of integers reads as no record: it names no
@@ -245,6 +257,7 @@ class SettingsRepository {
   ServerSelection? _selection(Settings row) => switch (row) {
     Settings(selectedServerId: final id?) => SelectedServer(id),
     Settings(selectedBalancerProviderId: final id?) => SelectedBalancer(id),
+    Settings(selectedAllProviders: true) => const SelectedAllProviders(),
     _ => null,
   };
 

@@ -127,6 +127,15 @@ and an unknown security, and one refused link fails the whole xray pool. `auto` 
 out when any link of the group is one of these (`xrayCarries`, `lib/data/vpn/engine_support.dart`), and
 the group runs on mihomo, which carries them. A pinned xray is left as the user chose it.
 
+Auto across every provider pools links of any protocol, so the group-wide rule above cannot hold:
+`narrowToEngine` (`lib/data/repositories/active_connection.dart`) settles the engine first, as `auto`
+does over the pool's protocols, or the available one carrying the most links when none carries them
+all, and leaves out the links it cannot carry. A pinned engine keeps what it carries, xray's checks
+included. The links left out are not in the connect's record of ids, so they take no position, and
+`HomeState.leftOut` names them. A pool of several providers hands the engine each provider's routing
+tier in turn, passes a fingerprint only when every provider names the same, and keeps the user's DNS
+(`spansProviders`): one provider's resolvers cannot stand for another's servers.
+
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
 

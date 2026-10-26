@@ -243,6 +243,14 @@ A rule matcher is held to what the core refuses and no more (`isWellFormedMatche
 matcher*): a user's rule is refused as it is entered and a provider's profile carrying one is refused
 whole, the entry named (`RuleEntryInvalid`), while a `{2,5}` quantifier is taken.
 
+A selection (`ServerSelection`) is one of three, stored in `app_settings` and never two at once: a
+server (`selected_server_id`), one provider's balancer (`selected_balancer_provider_id`), or Auto across
+every provider (`selected_all_providers`, a flag, since it names no row and both id columns are foreign
+keys). The last pools every group's servers, the user's own included, under the strategy kept in
+`all_providers_balancer_strategy`; a provider's own strategy is on its row, so the pool's has nowhere
+else to live. A selection that points at nothing left is dropped, which for Auto is the last server
+going.
+
 The live server is named by its position in the pool the connect passed, read against the ids the
 connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds
 that record and reads it back from the store at launch, once the core has replayed, and only if a

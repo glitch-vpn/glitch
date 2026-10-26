@@ -104,18 +104,20 @@ class AssembledRouting {
 /// fetched match the tiers assembled.
 List<RuleGroupWithRules> includedRuleGroups({
   RuleGroupWithRules? userRules,
-  RuleGroupWithRules? providerRules,
+  List<RuleGroupWithRules> providerRules = const [],
   required AppPreferences preferences,
 }) {
   final user = _ifEnabled(userRules);
-  final provider = _ifEnabled(providerRules);
+  final providers = [
+    for (final group in providerRules)
+      if (_ifEnabled(group) case final enabled?) enabled,
+  ];
   // Both enabled sets always reach the engine; the toggle only chooses which
   // tier is read first, and the first match across tiers wins.
-  final ordered =
-      preferences.overrideProviderRules ? [user, provider] : [provider, user];
   return [
-    for (final group in ordered)
-      if (group != null) group,
+    if (preferences.overrideProviderRules && user != null) user,
+    ...providers,
+    if (!preferences.overrideProviderRules && user != null) user,
   ];
 }
 
@@ -219,7 +221,8 @@ class RoutingRulesService {
     required VpnEngine engine,
     required RoutingPlatform platform,
     RuleGroupWithRules? userRules,
-    RuleGroupWithRules? providerRules,
+    List<RuleGroupWithRules> providerRules = const [],
+    bool spansProviders = false,
     required AppPreferences preferences,
   }) {
     final isAwg = engine == VpnEngine.awg;
@@ -229,8 +232,14 @@ class RoutingRulesService {
       providerRules: providerRules,
       preferences: preferences,
     );
-    final includeProvider =
-        providerRules != null && included.contains(providerRules);
+    // One provider's DNS can take over as a whole; several providers' cannot be
+    // merged, so a pool [spansProviders] keeps the user's.
+    final soleProvider =
+        !spansProviders &&
+                providerRules.length == 1 &&
+                included.contains(providerRules.single)
+            ? providerRules.single
+            : null;
 
     // DNS is user-owned and global. A single toggle lets an enabled provider's
     // DNS take over — as a whole, field by field, with the user's value as the
@@ -238,9 +247,7 @@ class RoutingRulesService {
     // provider means user-only. This is DNS-scoped: the routing tiers above are
     // governed by `overrideProviderRules`, not by this toggle.
     final providerGroup =
-        preferences.allowProviderDnsSettings && includeProvider
-            ? providerRules
-            : null;
+        preferences.allowProviderDnsSettings ? soleProvider : null;
 
     // Split tunneling is VpnService.Builder, which exists only on Android; on
     // desktop an `app:` intention is a `process:` rule resolved upstream. It is

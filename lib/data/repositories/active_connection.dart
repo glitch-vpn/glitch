@@ -4,12 +4,14 @@
 
 import 'dart:async';
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../db/app_database.dart';
 import '../sources/link_parser.dart';
 import '../sources/parsed_server.dart';
+import '../vpn/engine_support.dart';
 import '../vpn/vpn_service.dart';
 import 'config_repository.dart';
 import 'server_selection.dart';
@@ -70,56 +72,165 @@ final class PooledServer {
 /// reports is read against that record.
 final class ConnectPool {
   const ConnectPool({
-    required this.provider,
+    required this.providers,
     required this.servers,
     required this.balancerStrategy,
+    this.leftOut = const [],
   });
 
-  final ConfigProvider provider;
+  /// The providers [servers] came from, in the order their links sit.
+  final List<ConfigProvider> providers;
   final List<PooledServer> servers;
 
-  /// The group's own strategy under a balancer, null for one pinned server.
+  /// The strategy the user chose for the pool, null for one pinned server or
+  /// for the engine's own.
   final String? balancerStrategy;
 
+  /// Links the pool's engine cannot carry, which the connect does not hand the
+  /// core and so take no position.
+  final List<PooledServer> leftOut;
+
   List<int> get serverIds => [for (final pooled in servers) pooled.saved.id];
+
+  /// A provider's uTLS fingerprint goes to the engine for the whole call, so a
+  /// pool of several providers passes one only when they all name the same.
+  String? get fingerprint {
+    final names = {for (final provider in providers) provider.fingerprint};
+    return names.length == 1 ? names.single : null;
+  }
 }
 
 /// Null when [selection] names nothing stored or no link of it parses. A link
 /// that does not parse is left out, so it takes no position.
+/// [allProvidersStrategy] is the strategy the user chose for
+/// [SelectedAllProviders].
 ConnectPool? connectPoolFor(
   ServerSelection selection,
-  List<ProviderWithServers> groups,
-) {
-  final ProviderWithServers? group;
-  final Iterable<SavedServer> rows;
+  List<ProviderWithServers> groups, {
+  String? allProvidersStrategy,
+}) {
+  final List<ProviderWithServers> chosen;
   final String? balancerStrategy;
   switch (selection) {
     case SelectedServer(:final serverId):
-      group =
+      final group =
           groups
               .where((g) => g.servers.any((s) => s.id == serverId))
               .firstOrNull;
-      rows = group?.servers.where((s) => s.id == serverId) ?? const [];
+      chosen = [
+        if (group != null)
+          ProviderWithServers(
+            provider: group.provider,
+            servers: [
+              for (final saved in group.servers)
+                if (saved.id == serverId) saved,
+            ],
+          ),
+      ];
       balancerStrategy = null;
     case SelectedBalancer(:final providerId):
-      group = groups.where((g) => g.provider.id == providerId).firstOrNull;
-      rows = group?.servers ?? const [];
-      balancerStrategy = group?.provider.balancerStrategy;
+      chosen = groups.where((g) => g.provider.id == providerId).toList();
+      balancerStrategy = chosen.firstOrNull?.provider.balancerStrategy;
+    case SelectedAllProviders():
+      chosen = groups;
+      balancerStrategy = allProvidersStrategy;
   }
-  if (group == null) return null;
 
-  final servers = [
-    for (final saved in rows)
-      if (parseLink(saved.rawLink) case LinkParsed(:final server))
-        PooledServer(saved: saved, parsed: server),
-  ];
+  final providers = <ConfigProvider>[];
+  final servers = <PooledServer>[];
+  for (final group in chosen) {
+    final before = servers.length;
+    for (final saved in group.servers) {
+      if (parseLink(saved.rawLink) case LinkParsed(:final server)) {
+        servers.add(PooledServer(saved: saved, parsed: server));
+      }
+    }
+    if (servers.length > before) providers.add(group.provider);
+  }
   if (servers.isEmpty) return null;
 
   return ConnectPool(
-    provider: group.provider,
+    providers: providers,
     servers: servers,
     balancerStrategy: balancerStrategy,
   );
+}
+
+/// The pool of [SelectedAllProviders] mixes protocols, and a group runs on one
+/// engine, so the engine is settled first and the links it cannot carry are left
+/// out rather than refusing the whole pool.
+///
+/// Under [EngineMode.auto] that is the engine [selectEngine] picks over every
+/// protocol in the pool, xray counted only when it carries every link. When no
+/// engine carries them all, the available one carrying the most links, mihomo
+/// before xray before awg. A pinned engine keeps what it carries; one this
+/// build does not link leaves the pool whole for the connect to refuse.
+///
+/// Null when nothing is left. [available] is empty when the build's engines are
+/// unknown, which means every engine is a candidate.
+ConnectPool? narrowToEngine(
+  ConnectPool pool, {
+  required Set<VpnEngine> available,
+  required EngineMode mode,
+}) {
+  final candidates = available.isEmpty ? VpnEngine.values.toSet() : available;
+  final engine = _poolEngine(pool.servers, candidates, mode);
+  if (engine == null) return pool;
+
+  final kept = <PooledServer>[];
+  final leftOut = <PooledServer>[];
+  for (final pooled in pool.servers) {
+    (_carries(engine, pooled.parsed) ? kept : leftOut).add(pooled);
+  }
+  if (kept.isEmpty) return null;
+  if (leftOut.isEmpty) return pool;
+
+  return ConnectPool(
+    providers: [
+      for (final provider in pool.providers)
+        if (kept.any((pooled) => pooled.saved.providerId == provider.id))
+          provider,
+    ],
+    servers: kept,
+    balancerStrategy: pool.balancerStrategy,
+    leftOut: leftOut,
+  );
+}
+
+bool _carries(VpnEngine engine, ParsedServer server) =>
+    supportsProtocol(engine, server.protocol) &&
+    (engine != VpnEngine.xray || xrayCarries(server));
+
+VpnEngine? _poolEngine(
+  List<PooledServer> servers,
+  Set<VpnEngine> candidates,
+  EngineMode mode,
+) {
+  final parsed = [for (final pooled in servers) pooled.parsed];
+  if (engineFor(mode) case final pinned?) {
+    return candidates.contains(pinned) ? pinned : null;
+  }
+
+  final wholePool = selectEngine(
+    protocols: parsed.map((server) => server.protocol),
+    available:
+        xrayCarriesAll(parsed)
+            ? candidates
+            : candidates.difference({VpnEngine.xray}),
+  );
+  if (wholePool != null) return wholePool;
+
+  VpnEngine? best;
+  var bestCount = 0;
+  for (final engine in [VpnEngine.mihomo, VpnEngine.xray, VpnEngine.awg]) {
+    if (!candidates.contains(engine)) continue;
+    final count = parsed.where((server) => _carries(engine, server)).length;
+    if (count > bestCount) {
+      best = engine;
+      bestCount = count;
+    }
+  }
+  return best;
 }
 
 /// [handedOver] is the connect's record of the ids it handed the core, in the

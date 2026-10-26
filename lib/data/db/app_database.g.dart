@@ -1665,6 +1665,31 @@ class $AppSettingsTable extends AppSettings
           'REFERENCES providers (id) ON DELETE SET NULL',
         ),
       );
+  static const VerificationMeta _selectedAllProvidersMeta =
+      const VerificationMeta('selectedAllProviders');
+  @override
+  late final GeneratedColumn<bool> selectedAllProviders = GeneratedColumn<bool>(
+    'selected_all_providers',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("selected_all_providers" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _allProvidersBalancerStrategyMeta =
+      const VerificationMeta('allProvidersBalancerStrategy');
+  @override
+  late final GeneratedColumn<String> allProvidersBalancerStrategy =
+      GeneratedColumn<String>(
+        'all_providers_balancer_strategy',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   late final GeneratedColumnWithTypeConverter<CatchAll, String> catchAll =
       GeneratedColumn<String>(
@@ -1852,6 +1877,8 @@ class $AppSettingsTable extends AppSettings
     engineMode,
     selectedServerId,
     selectedBalancerProviderId,
+    selectedAllProviders,
+    allProvidersBalancerStrategy,
     catchAll,
     overrideProviderRules,
     shareHwid,
@@ -1912,6 +1939,24 @@ class $AppSettingsTable extends AppSettings
         selectedBalancerProviderId.isAcceptableOrUnknown(
           data['selected_balancer_provider_id']!,
           _selectedBalancerProviderIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('selected_all_providers')) {
+      context.handle(
+        _selectedAllProvidersMeta,
+        selectedAllProviders.isAcceptableOrUnknown(
+          data['selected_all_providers']!,
+          _selectedAllProvidersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('all_providers_balancer_strategy')) {
+      context.handle(
+        _allProvidersBalancerStrategyMeta,
+        allProvidersBalancerStrategy.isAcceptableOrUnknown(
+          data['all_providers_balancer_strategy']!,
+          _allProvidersBalancerStrategyMeta,
         ),
       );
     }
@@ -2063,6 +2108,15 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.int,
         data['${effectivePrefix}selected_balancer_provider_id'],
       ),
+      selectedAllProviders:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}selected_all_providers'],
+          )!,
+      allProvidersBalancerStrategy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}all_providers_balancer_strategy'],
+      ),
       catchAll: $AppSettingsTable.$convertercatchAll.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -2157,6 +2211,14 @@ class Settings extends DataClass implements Insertable<Settings> {
   final EngineMode engineMode;
   final int? selectedServerId;
   final int? selectedBalancerProviderId;
+
+  /// Auto across every provider is a selection of its own that names no row, so
+  /// it is a flag rather than a value of either column above, both of which are
+  /// foreign keys. At most one of the three selection columns is set.
+  final bool selectedAllProviders;
+
+  /// The balancer strategy of the all-providers pool; null is the engine's own.
+  final String? allProvidersBalancerStrategy;
   final CatchAll catchAll;
   final bool overrideProviderRules;
   final bool shareHwid;
@@ -2191,6 +2253,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.engineMode,
     this.selectedServerId,
     this.selectedBalancerProviderId,
+    required this.selectedAllProviders,
+    this.allProvidersBalancerStrategy,
     required this.catchAll,
     required this.overrideProviderRules,
     required this.shareHwid,
@@ -2235,6 +2299,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || selectedBalancerProviderId != null) {
       map['selected_balancer_provider_id'] = Variable<int>(
         selectedBalancerProviderId,
+      );
+    }
+    map['selected_all_providers'] = Variable<bool>(selectedAllProviders);
+    if (!nullToAbsent || allProvidersBalancerStrategy != null) {
+      map['all_providers_balancer_strategy'] = Variable<String>(
+        allProvidersBalancerStrategy,
       );
     }
     {
@@ -2291,6 +2361,11 @@ class Settings extends DataClass implements Insertable<Settings> {
           selectedBalancerProviderId == null && nullToAbsent
               ? const Value.absent()
               : Value(selectedBalancerProviderId),
+      selectedAllProviders: Value(selectedAllProviders),
+      allProvidersBalancerStrategy:
+          allProvidersBalancerStrategy == null && nullToAbsent
+              ? const Value.absent()
+              : Value(allProvidersBalancerStrategy),
       catchAll: Value(catchAll),
       overrideProviderRules: Value(overrideProviderRules),
       shareHwid: Value(shareHwid),
@@ -2345,6 +2420,12 @@ class Settings extends DataClass implements Insertable<Settings> {
       selectedBalancerProviderId: serializer.fromJson<int?>(
         json['selectedBalancerProviderId'],
       ),
+      selectedAllProviders: serializer.fromJson<bool>(
+        json['selectedAllProviders'],
+      ),
+      allProvidersBalancerStrategy: serializer.fromJson<String?>(
+        json['allProvidersBalancerStrategy'],
+      ),
       catchAll: $AppSettingsTable.$convertercatchAll.fromJson(
         serializer.fromJson<String>(json['catchAll']),
       ),
@@ -2389,6 +2470,10 @@ class Settings extends DataClass implements Insertable<Settings> {
       'selectedBalancerProviderId': serializer.toJson<int?>(
         selectedBalancerProviderId,
       ),
+      'selectedAllProviders': serializer.toJson<bool>(selectedAllProviders),
+      'allProvidersBalancerStrategy': serializer.toJson<String?>(
+        allProvidersBalancerStrategy,
+      ),
       'catchAll': serializer.toJson<String>(
         $AppSettingsTable.$convertercatchAll.toJson(catchAll),
       ),
@@ -2419,6 +2504,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     EngineMode? engineMode,
     Value<int?> selectedServerId = const Value.absent(),
     Value<int?> selectedBalancerProviderId = const Value.absent(),
+    bool? selectedAllProviders,
+    Value<String?> allProvidersBalancerStrategy = const Value.absent(),
     CatchAll? catchAll,
     bool? overrideProviderRules,
     bool? shareHwid,
@@ -2448,6 +2535,11 @@ class Settings extends DataClass implements Insertable<Settings> {
         selectedBalancerProviderId.present
             ? selectedBalancerProviderId.value
             : this.selectedBalancerProviderId,
+    selectedAllProviders: selectedAllProviders ?? this.selectedAllProviders,
+    allProvidersBalancerStrategy:
+        allProvidersBalancerStrategy.present
+            ? allProvidersBalancerStrategy.value
+            : this.allProvidersBalancerStrategy,
     catchAll: catchAll ?? this.catchAll,
     overrideProviderRules: overrideProviderRules ?? this.overrideProviderRules,
     shareHwid: shareHwid ?? this.shareHwid,
@@ -2495,6 +2587,14 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.selectedBalancerProviderId.present
               ? data.selectedBalancerProviderId.value
               : this.selectedBalancerProviderId,
+      selectedAllProviders:
+          data.selectedAllProviders.present
+              ? data.selectedAllProviders.value
+              : this.selectedAllProviders,
+      allProvidersBalancerStrategy:
+          data.allProvidersBalancerStrategy.present
+              ? data.allProvidersBalancerStrategy.value
+              : this.allProvidersBalancerStrategy,
       catchAll: data.catchAll.present ? data.catchAll.value : this.catchAll,
       overrideProviderRules:
           data.overrideProviderRules.present
@@ -2544,6 +2644,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('engineMode: $engineMode, ')
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
+          ..write('selectedAllProviders: $selectedAllProviders, ')
+          ..write(
+            'allProvidersBalancerStrategy: $allProvidersBalancerStrategy, ',
+          )
           ..write('catchAll: $catchAll, ')
           ..write('overrideProviderRules: $overrideProviderRules, ')
           ..write('shareHwid: $shareHwid, ')
@@ -2572,6 +2676,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     engineMode,
     selectedServerId,
     selectedBalancerProviderId,
+    selectedAllProviders,
+    allProvidersBalancerStrategy,
     catchAll,
     overrideProviderRules,
     shareHwid,
@@ -2599,6 +2705,9 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.engineMode == this.engineMode &&
           other.selectedServerId == this.selectedServerId &&
           other.selectedBalancerProviderId == this.selectedBalancerProviderId &&
+          other.selectedAllProviders == this.selectedAllProviders &&
+          other.allProvidersBalancerStrategy ==
+              this.allProvidersBalancerStrategy &&
           other.catchAll == this.catchAll &&
           other.overrideProviderRules == this.overrideProviderRules &&
           other.shareHwid == this.shareHwid &&
@@ -2624,6 +2733,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<EngineMode> engineMode;
   final Value<int?> selectedServerId;
   final Value<int?> selectedBalancerProviderId;
+  final Value<bool> selectedAllProviders;
+  final Value<String?> allProvidersBalancerStrategy;
   final Value<CatchAll> catchAll;
   final Value<bool> overrideProviderRules;
   final Value<bool> shareHwid;
@@ -2647,6 +2758,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.engineMode = const Value.absent(),
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
+    this.selectedAllProviders = const Value.absent(),
+    this.allProvidersBalancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
     this.overrideProviderRules = const Value.absent(),
     this.shareHwid = const Value.absent(),
@@ -2671,6 +2784,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.engineMode = const Value.absent(),
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
+    this.selectedAllProviders = const Value.absent(),
+    this.allProvidersBalancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
     this.overrideProviderRules = const Value.absent(),
     this.shareHwid = const Value.absent(),
@@ -2695,6 +2810,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? engineMode,
     Expression<int>? selectedServerId,
     Expression<int>? selectedBalancerProviderId,
+    Expression<bool>? selectedAllProviders,
+    Expression<String>? allProvidersBalancerStrategy,
     Expression<String>? catchAll,
     Expression<bool>? overrideProviderRules,
     Expression<bool>? shareHwid,
@@ -2720,6 +2837,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (selectedServerId != null) 'selected_server_id': selectedServerId,
       if (selectedBalancerProviderId != null)
         'selected_balancer_provider_id': selectedBalancerProviderId,
+      if (selectedAllProviders != null)
+        'selected_all_providers': selectedAllProviders,
+      if (allProvidersBalancerStrategy != null)
+        'all_providers_balancer_strategy': allProvidersBalancerStrategy,
       if (catchAll != null) 'catch_all': catchAll,
       if (overrideProviderRules != null)
         'override_provider_rules': overrideProviderRules,
@@ -2749,6 +2870,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<EngineMode>? engineMode,
     Value<int?>? selectedServerId,
     Value<int?>? selectedBalancerProviderId,
+    Value<bool>? selectedAllProviders,
+    Value<String?>? allProvidersBalancerStrategy,
     Value<CatchAll>? catchAll,
     Value<bool>? overrideProviderRules,
     Value<bool>? shareHwid,
@@ -2774,6 +2897,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       selectedServerId: selectedServerId ?? this.selectedServerId,
       selectedBalancerProviderId:
           selectedBalancerProviderId ?? this.selectedBalancerProviderId,
+      selectedAllProviders: selectedAllProviders ?? this.selectedAllProviders,
+      allProvidersBalancerStrategy:
+          allProvidersBalancerStrategy ?? this.allProvidersBalancerStrategy,
       catchAll: catchAll ?? this.catchAll,
       overrideProviderRules:
           overrideProviderRules ?? this.overrideProviderRules,
@@ -2826,6 +2952,16 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (selectedBalancerProviderId.present) {
       map['selected_balancer_provider_id'] = Variable<int>(
         selectedBalancerProviderId.value,
+      );
+    }
+    if (selectedAllProviders.present) {
+      map['selected_all_providers'] = Variable<bool>(
+        selectedAllProviders.value,
+      );
+    }
+    if (allProvidersBalancerStrategy.present) {
+      map['all_providers_balancer_strategy'] = Variable<String>(
+        allProvidersBalancerStrategy.value,
       );
     }
     if (catchAll.present) {
@@ -2890,6 +3026,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('engineMode: $engineMode, ')
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
+          ..write('selectedAllProviders: $selectedAllProviders, ')
+          ..write(
+            'allProvidersBalancerStrategy: $allProvidersBalancerStrategy, ',
+          )
           ..write('catchAll: $catchAll, ')
           ..write('overrideProviderRules: $overrideProviderRules, ')
           ..write('shareHwid: $shareHwid, ')
@@ -7614,6 +7754,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<EngineMode> engineMode,
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
+      Value<bool> selectedAllProviders,
+      Value<String?> allProvidersBalancerStrategy,
       Value<CatchAll> catchAll,
       Value<bool> overrideProviderRules,
       Value<bool> shareHwid,
@@ -7639,6 +7781,8 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<EngineMode> engineMode,
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
+      Value<bool> selectedAllProviders,
+      Value<String?> allProvidersBalancerStrategy,
       Value<CatchAll> catchAll,
       Value<bool> overrideProviderRules,
       Value<bool> shareHwid,
@@ -7738,6 +7882,16 @@ class $$AppSettingsTableFilterComposer
   get engineMode => $composableBuilder(
     column: $table.engineMode,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get selectedAllProviders => $composableBuilder(
+    column: $table.selectedAllProviders,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get allProvidersBalancerStrategy => $composableBuilder(
+    column: $table.allProvidersBalancerStrategy,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnWithTypeConverterFilters<CatchAll, CatchAll, String> get catchAll =>
@@ -7897,6 +8051,17 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get selectedAllProviders => $composableBuilder(
+    column: $table.selectedAllProviders,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get allProvidersBalancerStrategy =>
+      $composableBuilder(
+        column: $table.allProvidersBalancerStrategy,
+        builder: (column) => ColumnOrderings(column),
+      );
+
   ColumnOrderings<String> get catchAll => $composableBuilder(
     column: $table.catchAll,
     builder: (column) => ColumnOrderings(column),
@@ -8051,6 +8216,17 @@ class $$AppSettingsTableAnnotationComposer
         builder: (column) => column,
       );
 
+  GeneratedColumn<bool> get selectedAllProviders => $composableBuilder(
+    column: $table.selectedAllProviders,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get allProvidersBalancerStrategy =>
+      $composableBuilder(
+        column: $table.allProvidersBalancerStrategy,
+        builder: (column) => column,
+      );
+
   GeneratedColumnWithTypeConverter<CatchAll, String> get catchAll =>
       $composableBuilder(column: $table.catchAll, builder: (column) => column);
 
@@ -8198,6 +8374,9 @@ class $$AppSettingsTableTableManager
                 Value<EngineMode> engineMode = const Value.absent(),
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
+                Value<bool> selectedAllProviders = const Value.absent(),
+                Value<String?> allProvidersBalancerStrategy =
+                    const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
                 Value<bool> overrideProviderRules = const Value.absent(),
                 Value<bool> shareHwid = const Value.absent(),
@@ -8221,6 +8400,8 @@ class $$AppSettingsTableTableManager
                 engineMode: engineMode,
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
+                selectedAllProviders: selectedAllProviders,
+                allProvidersBalancerStrategy: allProvidersBalancerStrategy,
                 catchAll: catchAll,
                 overrideProviderRules: overrideProviderRules,
                 shareHwid: shareHwid,
@@ -8246,6 +8427,9 @@ class $$AppSettingsTableTableManager
                 Value<EngineMode> engineMode = const Value.absent(),
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
+                Value<bool> selectedAllProviders = const Value.absent(),
+                Value<String?> allProvidersBalancerStrategy =
+                    const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
                 Value<bool> overrideProviderRules = const Value.absent(),
                 Value<bool> shareHwid = const Value.absent(),
@@ -8269,6 +8453,8 @@ class $$AppSettingsTableTableManager
                 engineMode: engineMode,
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
+                selectedAllProviders: selectedAllProviders,
+                allProvidersBalancerStrategy: allProvidersBalancerStrategy,
                 catchAll: catchAll,
                 overrideProviderRules: overrideProviderRules,
                 shareHwid: shareHwid,

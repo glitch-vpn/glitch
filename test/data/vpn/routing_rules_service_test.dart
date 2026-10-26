@@ -27,18 +27,20 @@ void main() {
             routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
           ],
         ),
-        providerRules: ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          rules: [
-            routingRule(
-              2,
-              RuleKind.domain,
-              'provider.example',
-              RuleOutcome.proxy,
-            ),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            id: 2,
+            provider: true,
+            rules: [
+              routingRule(
+                2,
+                RuleKind.domain,
+                'provider.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         preferences: preferences(overrideProviderRules: true),
       );
 
@@ -58,18 +60,20 @@ void main() {
             routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
           ],
         ),
-        providerRules: ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          rules: [
-            routingRule(
-              2,
-              RuleKind.domain,
-              'provider.example',
-              RuleOutcome.proxy,
-            ),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            id: 2,
+            provider: true,
+            rules: [
+              routingRule(
+                2,
+                RuleKind.domain,
+                'provider.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         preferences: preferences(),
       );
 
@@ -90,18 +94,20 @@ void main() {
             routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
           ],
         ),
-        providerRules: ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          rules: [
-            routingRule(
-              2,
-              RuleKind.domain,
-              'provider.example',
-              RuleOutcome.proxy,
-            ),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            id: 2,
+            provider: true,
+            rules: [
+              routingRule(
+                2,
+                RuleKind.domain,
+                'provider.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         preferences: preferences(overrideProviderRules: true),
       );
 
@@ -121,19 +127,21 @@ void main() {
             routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
           ],
         ),
-        providerRules: ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          enabled: false,
-          rules: [
-            routingRule(
-              2,
-              RuleKind.domain,
-              'provider.example',
-              RuleOutcome.proxy,
-            ),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            id: 2,
+            provider: true,
+            enabled: false,
+            rules: [
+              routingRule(
+                2,
+                RuleKind.domain,
+                'provider.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         preferences: preferences(overrideProviderRules: true),
       );
 
@@ -171,7 +179,7 @@ void main() {
               ),
             ],
           ),
-          providerRules: null,
+          providerRules: const [],
           preferences: preferences(),
         );
 
@@ -186,24 +194,36 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          rules: [
-            routingRule(1, RuleKind.geosite, 'cn@ads', RuleOutcome.proxy),
-            routingRule(2, RuleKind.geoip, '!ru', RuleOutcome.proxy),
-            routingRule(3, RuleKind.domain, 'example.com', RuleOutcome.proxy),
-            routingRule(
-              4,
-              RuleKind.full,
-              'host.example.com',
-              RuleOutcome.proxy,
-            ),
-            routingRule(5, RuleKind.keyword, 'ads.', RuleOutcome.proxy),
-            routingRule(6, RuleKind.regexp, r'.*\.example', RuleOutcome.proxy),
-            routingRule(7, RuleKind.process, 'Discord.exe', RuleOutcome.proxy),
-            routingRule(8, RuleKind.ip, '10.0.0.0/8', RuleOutcome.proxy),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            rules: [
+              routingRule(1, RuleKind.geosite, 'cn@ads', RuleOutcome.proxy),
+              routingRule(2, RuleKind.geoip, '!ru', RuleOutcome.proxy),
+              routingRule(3, RuleKind.domain, 'example.com', RuleOutcome.proxy),
+              routingRule(
+                4,
+                RuleKind.full,
+                'host.example.com',
+                RuleOutcome.proxy,
+              ),
+              routingRule(5, RuleKind.keyword, 'ads.', RuleOutcome.proxy),
+              routingRule(
+                6,
+                RuleKind.regexp,
+                r'.*\.example',
+                RuleOutcome.proxy,
+              ),
+              routingRule(
+                7,
+                RuleKind.process,
+                'Discord.exe',
+                RuleOutcome.proxy,
+              ),
+              routingRule(8, RuleKind.ip, '10.0.0.0/8', RuleOutcome.proxy),
+            ],
+          ),
+        ],
         preferences: preferences(),
       );
 
@@ -223,14 +243,16 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          rules: [
-            routingRule(1, RuleKind.geosite, 'ads', RuleOutcome.reject),
-            routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct),
-            routingRule(3, RuleKind.domain, 'example.com', RuleOutcome.proxy),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            rules: [
+              routingRule(1, RuleKind.geosite, 'ads', RuleOutcome.reject),
+              routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct),
+              routingRule(3, RuleKind.domain, 'example.com', RuleOutcome.proxy),
+            ],
+          ),
+        ],
         preferences: preferences(),
       );
 
@@ -246,13 +268,15 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.android,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          rules: [
-            routingRule(1, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
-            routingRule(2, RuleKind.app, 'com.skipped', RuleOutcome.proxy),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            rules: [
+              routingRule(1, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
+              routingRule(2, RuleKind.app, 'com.skipped', RuleOutcome.proxy),
+            ],
+          ),
+        ],
         preferences: preferences(catchAll: CatchAll.proxyAll),
       );
 
@@ -264,13 +288,20 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.android,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          rules: [
-            routingRule(1, RuleKind.app, 'com.through.vpn', RuleOutcome.proxy),
-            routingRule(2, RuleKind.app, 'com.skipped', RuleOutcome.direct),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            rules: [
+              routingRule(
+                1,
+                RuleKind.app,
+                'com.through.vpn',
+                RuleOutcome.proxy,
+              ),
+              routingRule(2, RuleKind.app, 'com.skipped', RuleOutcome.direct),
+            ],
+          ),
+        ],
         preferences: preferences(catchAll: CatchAll.directAll),
       );
 
@@ -282,12 +313,14 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.android,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          rules: [
-            routingRule(1, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            rules: [
+              routingRule(1, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
+            ],
+          ),
+        ],
         preferences: preferences(),
       );
 
@@ -299,12 +332,14 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.android,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          rules: [
-            routingRule(1, RuleKind.domain, 'example.com', RuleOutcome.proxy),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            rules: [
+              routingRule(1, RuleKind.domain, 'example.com', RuleOutcome.proxy),
+            ],
+          ),
+        ],
         preferences: preferences(),
       );
 
@@ -316,13 +351,20 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.desktop,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          rules: [
-            routingRule(1, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
-            routingRule(2, RuleKind.app, 'com.through.vpn', RuleOutcome.proxy),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            rules: [
+              routingRule(1, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
+              routingRule(
+                2,
+                RuleKind.app,
+                'com.through.vpn',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         preferences: preferences(catchAll: CatchAll.proxyAll),
       );
 
@@ -340,18 +382,20 @@ void main() {
             routingRule(1, RuleKind.app, 'com.user.app', RuleOutcome.direct),
           ],
         ),
-        providerRules: ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          rules: [
-            routingRule(
-              2,
-              RuleKind.app,
-              'com.provider.app',
-              RuleOutcome.direct,
-            ),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            id: 2,
+            provider: true,
+            rules: [
+              routingRule(
+                2,
+                RuleKind.app,
+                'com.provider.app',
+                RuleOutcome.direct,
+              ),
+            ],
+          ),
+        ],
         preferences: preferences(overrideProviderRules: true),
       );
 
@@ -371,7 +415,7 @@ void main() {
             routingRule(1, RuleKind.app, 'com.user.app', RuleOutcome.direct),
           ],
         ),
-        providerRules: null,
+        providerRules: const [],
         preferences: preferences(),
       );
 
@@ -396,7 +440,7 @@ void main() {
               .assemble(
                 engine: engine,
                 platform: platform,
-                providerRules: mixed(),
+                providerRules: [mixed()],
                 preferences: preferences(),
               )
               .ruleSupport)
@@ -457,12 +501,19 @@ void main() {
                 .assemble(
                   engine: VpnEngine.awg,
                   platform: RoutingPlatform.android,
-                  providerRules: ruleGroupWithRules(
-                    provider: true,
-                    rules: [
-                      routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct),
-                    ],
-                  ),
+                  providerRules: [
+                    ruleGroupWithRules(
+                      provider: true,
+                      rules: [
+                        routingRule(
+                          1,
+                          RuleKind.geoip,
+                          'ru',
+                          RuleOutcome.direct,
+                        ),
+                      ],
+                    ),
+                  ],
                   preferences: preferences(
                     disableIpv6: disabled,
                     disableUdp: true,
@@ -481,14 +532,16 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.awg,
         platform: RoutingPlatform.android,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          domainStrategy: 'ipifnonmatch',
-          rules: [
-            routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct),
-            routingRule(2, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
-          ],
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            domainStrategy: 'ipifnonmatch',
+            rules: [
+              routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct),
+              routingRule(2, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
+            ],
+          ),
+        ],
         preferences: preferences(disableIpv6: true),
       );
 
@@ -548,7 +601,7 @@ void main() {
   group('dns', () {
     VpnDns dnsFrom({
       required VpnEngine engine,
-      RuleGroupWithRules? providerRules,
+      List<RuleGroupWithRules> providerRules = const [],
       required AppPreferences preferences,
     }) =>
         _service
@@ -586,11 +639,13 @@ void main() {
     test('the toggle off takes the user resolvers and keeps DoT', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          dnsServers: '["9.9.9.9"]',
-          dnsDirectServers: '["8.8.8.8"]',
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            dnsServers: '["9.9.9.9"]',
+            dnsDirectServers: '["8.8.8.8"]',
+          ),
+        ],
         preferences: preferences(
           dnsServers:
               '["https://cloudflare-dns.com/dns-query","tls://1.1.1.1"]',
@@ -608,11 +663,13 @@ void main() {
     test('the toggle on takes the provider resolvers, DoT included', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          dnsServers: '["9.9.9.9","tls://1.1.1.1"]',
-          dnsDirectServers: '["8.8.8.8"]',
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            dnsServers: '["9.9.9.9","tls://1.1.1.1"]',
+            dnsDirectServers: '["8.8.8.8"]',
+          ),
+        ],
         preferences: preferences(
           allowProviderDnsSettings: true,
           dnsServers: '["77.88.8.8"]',
@@ -627,16 +684,18 @@ void main() {
     test('a provider resolver loses its fragment, the user\'s keeps it', () {
       final provider = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          dnsServers: '["1.1.1.1#DIRECT","tls://9.9.9.9#eth0"]',
-          dnsDirectServers: '["8.8.8.8#DIRECT"]',
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            dnsServers: '["1.1.1.1#DIRECT","tls://9.9.9.9#eth0"]',
+            dnsDirectServers: '["8.8.8.8#DIRECT"]',
+          ),
+        ],
         preferences: preferences(allowProviderDnsSettings: true),
       );
       final user = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: null,
+        providerRules: const [],
         preferences: preferences(dnsServers: '["1.1.1.1#DIRECT"]'),
       );
 
@@ -648,12 +707,14 @@ void main() {
     test('a stored provider resolver is held to the subscription origin', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          subscriptionOrigin: Uri.parse('https://sub.example/x'),
-          dnsServers: '["http://9.9.9.9/q","tcp+local://8.8.8.8","1.1.1.1"]',
-          dnsDirectServers: '["localhost"]',
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            subscriptionOrigin: Uri.parse('https://sub.example/x'),
+            dnsServers: '["http://9.9.9.9/q","tcp+local://8.8.8.8","1.1.1.1"]',
+            dnsDirectServers: '["localhost"]',
+          ),
+        ],
         preferences: preferences(
           allowProviderDnsSettings: true,
           dnsDirectServers: '["77.88.8.8"]',
@@ -668,10 +729,12 @@ void main() {
         'when no subscription is known', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          dnsServers: '["http://9.9.9.9/q","1.1.1.1"]',
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            dnsServers: '["http://9.9.9.9/q","1.1.1.1"]',
+          ),
+        ],
         preferences: preferences(allowProviderDnsSettings: true),
       );
 
@@ -681,10 +744,12 @@ void main() {
     test('a provider resolver that is only a fragment is dropped', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          dnsServers: '["#DIRECT","9.9.9.9"]',
-        ),
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            dnsServers: '["#DIRECT","9.9.9.9"]',
+          ),
+        ],
         preferences: preferences(allowProviderDnsSettings: true),
       );
 
@@ -694,10 +759,9 @@ void main() {
     test('the toggle on falls back to the user per empty provider field', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: ruleGroupWithRules(
-          provider: true,
-          dnsServers: '["9.9.9.9"]',
-        ),
+        providerRules: [
+          ruleGroupWithRules(provider: true, dnsServers: '["9.9.9.9"]'),
+        ],
         preferences: preferences(
           allowProviderDnsSettings: true,
           dnsServers: '["77.88.8.8"]',
@@ -714,11 +778,13 @@ void main() {
       () {
         final dns = dnsFrom(
           engine: VpnEngine.xray,
-          providerRules: ruleGroupWithRules(
-            provider: true,
-            enabled: false,
-            dnsServers: '["9.9.9.9"]',
-          ),
+          providerRules: [
+            ruleGroupWithRules(
+              provider: true,
+              enabled: false,
+              dnsServers: '["9.9.9.9"]',
+            ),
+          ],
           preferences: preferences(
             allowProviderDnsSettings: true,
             dnsServers: '["77.88.8.8"]',
@@ -732,7 +798,7 @@ void main() {
     test('hosts are always the user\'s and parse name to addresses', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,
-        providerRules: ruleGroupWithRules(provider: true),
+        providerRules: [ruleGroupWithRules(provider: true)],
         preferences: preferences(
           allowProviderDnsSettings: true,
           dnsHosts:
@@ -765,7 +831,7 @@ void main() {
   group('domainStrategy', () {
     String strategyFrom({
       required VpnEngine engine,
-      RuleGroupWithRules? providerRules,
+      List<RuleGroupWithRules> providerRules = const [],
       required AppPreferences preferences,
     }) =>
         _service
@@ -781,10 +847,9 @@ void main() {
       expect(
         strategyFrom(
           engine: VpnEngine.xray,
-          providerRules: ruleGroupWithRules(
-            provider: true,
-            domainStrategy: 'asis',
-          ),
+          providerRules: [
+            ruleGroupWithRules(provider: true, domainStrategy: 'asis'),
+          ],
           preferences: preferences(domainStrategy: 'IPIfNonMatch'),
         ),
         'ipifnonmatch',
@@ -795,10 +860,9 @@ void main() {
       expect(
         strategyFrom(
           engine: VpnEngine.xray,
-          providerRules: ruleGroupWithRules(
-            provider: true,
-            domainStrategy: 'ipondemand',
-          ),
+          providerRules: [
+            ruleGroupWithRules(provider: true, domainStrategy: 'ipondemand'),
+          ],
           preferences: preferences(
             allowProviderDnsSettings: true,
             domainStrategy: 'ipifnonmatch',
@@ -812,7 +876,7 @@ void main() {
       expect(
         strategyFrom(
           engine: VpnEngine.xray,
-          providerRules: ruleGroupWithRules(provider: true),
+          providerRules: [ruleGroupWithRules(provider: true)],
           preferences: preferences(
             allowProviderDnsSettings: true,
             domainStrategy: 'ipifnonmatch',
@@ -894,7 +958,7 @@ void main() {
     test('override off includes both, the provider group first', () {
       final included = includedRuleGroups(
         userRules: user,
-        providerRules: provider,
+        providerRules: [provider],
         preferences: preferences(),
       );
 
@@ -904,21 +968,69 @@ void main() {
     test('override on includes both, the user group first', () {
       final included = includedRuleGroups(
         userRules: user,
-        providerRules: provider,
+        providerRules: [provider],
         preferences: preferences(overrideProviderRules: true),
       );
 
       expect(included, [user, provider]);
     });
 
+    test('several providers keep their order ahead of the user group', () {
+      final second = ruleGroupWithRules(id: 3, provider: true);
+
+      final included = includedRuleGroups(
+        userRules: user,
+        providerRules: [provider, second],
+        preferences: preferences(),
+      );
+
+      expect(included, [provider, second, user]);
+    });
+
+    test('a pool across providers keeps the user DNS', () {
+      final providerDns = ruleGroupWithRules(
+        id: 2,
+        provider: true,
+        dnsServers: '["9.9.9.9"]',
+      );
+      final settings = preferences(
+        allowProviderDnsSettings: true,
+        dnsServers: '["1.1.1.1"]',
+      );
+
+      expect(
+        _service
+            .assemble(
+              engine: VpnEngine.xray,
+              platform: RoutingPlatform.desktop,
+              providerRules: [providerDns],
+              preferences: settings,
+            )
+            .dns!
+            .servers,
+        ['9.9.9.9'],
+      );
+      expect(
+        _service
+            .assemble(
+              engine: VpnEngine.xray,
+              platform: RoutingPlatform.desktop,
+              providerRules: [providerDns],
+              spansProviders: true,
+              preferences: settings,
+            )
+            .dns!
+            .servers,
+        ['1.1.1.1'],
+      );
+    });
+
     test('a disabled provider group is excluded', () {
       final included = includedRuleGroups(
         userRules: user,
-        providerRules: ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          enabled: false,
-        ),
+        providerRules: [
+          ruleGroupWithRules(id: 2, provider: true, enabled: false),
+        ],
         preferences: preferences(overrideProviderRules: true),
       );
 
@@ -937,7 +1049,7 @@ void main() {
     test('override on but the user group disabled excludes the user', () {
       final included = includedRuleGroups(
         userRules: ruleGroupWithRules(id: 1, enabled: false),
-        providerRules: provider,
+        providerRules: [provider],
         preferences: preferences(overrideProviderRules: true),
       );
 
@@ -947,7 +1059,7 @@ void main() {
     test('with no provider group the user applies even with override off', () {
       final included = includedRuleGroups(
         userRules: user,
-        providerRules: null,
+        providerRules: const [],
         preferences: preferences(),
       );
 

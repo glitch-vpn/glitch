@@ -272,7 +272,8 @@ class VpnService {
     String? balancerStrategy,
     String? fingerprint,
     RuleGroupWithRules? userRules,
-    RuleGroupWithRules? providerRules,
+    List<RuleGroupWithRules> providerRules = const [],
+    bool spansProviders = false,
     AppPreferences? preferences,
     String geoAssetsDir = '',
   }) async {
@@ -327,6 +328,7 @@ class VpnService {
           platform: _platform,
           userRules: userRules,
           providerRules: providerRules,
+          spansProviders: spansProviders,
           preferences: preferences,
         );
         await _core.connect(

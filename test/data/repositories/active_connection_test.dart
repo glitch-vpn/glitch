@@ -4,7 +4,10 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -633,6 +636,165 @@ void main() {
       expect(active.handedOver, isNull);
       expect(active.carries(savedServer(1, 'A')), isTrue);
       expect(active.carries(savedServer(2, 'B')), isFalse);
+    });
+  });
+  group('the pool of auto across providers', () {
+    final subscription = subscriptionProvider(2, 'Mug VPN');
+    // xray refuses a VLESS link with no security to a public host.
+    SavedServer tls(int id, String name, int providerId) =>
+        savedServer(id, name, providerId: providerId).copyWith(
+          rawLink: 'vless://uuid@$name.example.com:443?security=tls#$name',
+        );
+    final plain = tls(1, 'own', 1);
+    final vless = tls(2, 'vl', 2);
+    final hysteria = savedServer(
+      3,
+      'hy',
+      protocol: ServerProtocol.hysteria2,
+      providerId: 2,
+    );
+    final groups = [
+      ProviderWithServers(provider: manualProvider, servers: [plain]),
+      ProviderWithServers(provider: subscription, servers: [vless, hysteria]),
+    ];
+
+    ConnectPool poolOf([String? strategy]) =>
+        connectPoolFor(
+          const SelectedAllProviders(),
+          groups,
+          allProvidersStrategy: strategy,
+        )!;
+
+    test('holds every provider servers and the user own ones, in order', () {
+      final pool = poolOf('random');
+
+      expect(pool.serverIds, [1, 2, 3]);
+      expect(pool.providers.map((provider) => provider.id), [1, 2]);
+      expect(pool.balancerStrategy, 'random');
+    });
+
+    test('is nothing when no provider holds a server', () {
+      expect(
+        connectPoolFor(const SelectedAllProviders(), [
+          ProviderWithServers(provider: manualProvider, servers: const []),
+        ]),
+        isNull,
+      );
+    });
+
+    test('passes a fingerprint only when the providers agree', () {
+      expect(poolOf().fingerprint, isNull);
+
+      final agreed = [
+        ProviderWithServers(
+          provider: manualProvider.copyWith(fingerprint: const Value('chrome')),
+          servers: [plain],
+        ),
+        ProviderWithServers(
+          provider: subscription.copyWith(fingerprint: const Value('chrome')),
+          servers: [vless],
+        ),
+      ];
+      expect(
+        connectPoolFor(const SelectedAllProviders(), agreed)!.fingerprint,
+        'chrome',
+      );
+    });
+
+    test('runs a mixed pool on mihomo with nothing left out', () {
+      final pool =
+          narrowToEngine(
+            poolOf(),
+            available: {VpnEngine.xray, VpnEngine.mihomo},
+            mode: EngineMode.auto,
+          )!;
+
+      expect(pool.serverIds, [1, 2, 3]);
+      expect(pool.leftOut, isEmpty);
+    });
+
+    test('leaves out what the only linked engine cannot carry', () {
+      final pool =
+          narrowToEngine(
+            poolOf(),
+            available: {VpnEngine.xray},
+            mode: EngineMode.auto,
+          )!;
+
+      expect(pool.serverIds, [1, 2]);
+      expect(pool.leftOut.map((pooled) => pooled.saved.id), [3]);
+      expect(pool.providers.map((provider) => provider.id), [1, 2]);
+    });
+
+    test('keeps a pinned engine to what it carries', () {
+      final pool =
+          narrowToEngine(
+            poolOf(),
+            available: {VpnEngine.xray, VpnEngine.mihomo},
+            mode: EngineMode.xray,
+          )!;
+
+      expect(pool.serverIds, [1, 2]);
+      expect(pool.leftOut.map((pooled) => pooled.saved.id), [3]);
+    });
+
+    test('drops a provider whose every link is left out', () {
+      final onlyHysteria = [
+        ProviderWithServers(provider: manualProvider, servers: [plain]),
+        ProviderWithServers(provider: subscription, servers: [hysteria]),
+      ];
+      final pool =
+          narrowToEngine(
+            connectPoolFor(const SelectedAllProviders(), onlyHysteria)!,
+            available: {VpnEngine.xray},
+            mode: EngineMode.auto,
+          )!;
+
+      expect(pool.providers.map((provider) => provider.id), [1]);
+    });
+
+    test('is nothing when the pinned engine carries none of it', () {
+      final pool =
+          connectPoolFor(const SelectedAllProviders(), [
+            ProviderWithServers(provider: subscription, servers: [hysteria]),
+          ])!;
+
+      expect(
+        narrowToEngine(
+          pool,
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+          mode: EngineMode.xray,
+        ),
+        isNull,
+      );
+    });
+
+    test('leaves the pool whole for a pinned engine the build lacks', () {
+      final pool =
+          narrowToEngine(
+            poolOf(),
+            available: {VpnEngine.mihomo},
+            mode: EngineMode.xray,
+          )!;
+
+      expect(pool.serverIds, [1, 2, 3]);
+    });
+
+    test('names the live node across providers by the ids handed over', () {
+      final pool = poolOf();
+
+      final live = resolveLiveConnection(
+        _reportOf(pool, picked: 1),
+        pool.serverIds,
+        groups,
+      );
+
+      expect(
+        live,
+        isA<LiveSavedServer>()
+            .having((l) => l.server.id, 'server', 2)
+            .having((l) => l.provider.id, 'provider', 2),
+      );
     });
   });
 }

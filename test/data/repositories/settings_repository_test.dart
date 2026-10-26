@@ -137,6 +137,42 @@ void main() {
       expect(await repository.readSelection(), SelectedBalancer(providerId));
     });
 
+    test('auto across providers round-trips and drops the others', () async {
+      await repository.setSelection(SelectedBalancer(providerId));
+      await repository.setSelection(const SelectedAllProviders());
+
+      expect(await repository.readSelection(), const SelectedAllProviders());
+      final row = await db.select(db.appSettings).getSingle();
+      expect(row.selectedBalancerProviderId, isNull);
+      expect(row.selectedServerId, isNull);
+
+      await repository.setSelection(SelectedServer(serverId));
+
+      expect(await repository.readSelection(), SelectedServer(serverId));
+      expect(
+        (await db.select(db.appSettings).getSingle()).selectedAllProviders,
+        isFalse,
+      );
+    });
+
+    test(
+      'the all-providers strategy is kept apart from the selection',
+      () async {
+        await repository.setAllProvidersBalancerStrategy('random');
+        await repository.setSelection(const SelectedAllProviders());
+        await repository.setSelection(null);
+
+        expect(
+          (await repository.read()).allProvidersBalancerStrategy,
+          'random',
+        );
+
+        await repository.setAllProvidersBalancerStrategy(null);
+
+        expect((await repository.read()).allProvidersBalancerStrategy, isNull);
+      },
+    );
+
     test('choosing one drops the other', () async {
       await repository.setSelection(SelectedServer(serverId));
       await repository.setSelection(SelectedBalancer(providerId));

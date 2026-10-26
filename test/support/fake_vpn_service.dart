@@ -51,7 +51,8 @@ class FakeVpnService extends VpnService {
   String? fingerprint;
   AppPreferences? preferences;
   RuleGroupWithRules? userRules;
-  RuleGroupWithRules? providerRules;
+  List<RuleGroupWithRules> providerRules = const [];
+  bool spansProviders = false;
   String? geoAssetsDir;
   int disconnects = 0;
 
@@ -92,7 +93,8 @@ class FakeVpnService extends VpnService {
     String? balancerStrategy,
     String? fingerprint,
     RuleGroupWithRules? userRules,
-    RuleGroupWithRules? providerRules,
+    List<RuleGroupWithRules> providerRules = const [],
+    bool spansProviders = false,
     AppPreferences? preferences,
     String geoAssetsDir = '',
   }) async {
@@ -101,6 +103,7 @@ class FakeVpnService extends VpnService {
     this.fingerprint = fingerprint;
     this.userRules = userRules;
     this.providerRules = providerRules;
+    this.spansProviders = spansProviders;
     this.preferences = preferences;
     this.geoAssetsDir = geoAssetsDir;
     final refused = failure;

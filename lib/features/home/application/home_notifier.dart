@@ -257,30 +257,46 @@ class HomeState {
     this.selection,
     this.refreshing = const {},
     this.pinging = const {},
+    this.leftOut = const [],
   });
 
   final ServerSelection? selection;
   final Set<int> refreshing;
   final Set<int> pinging;
 
+  /// The links the last connect across providers did not hand the core because
+  /// the pool's engine cannot carry them.
+  final List<SavedServer> leftOut;
+
   int? get selectedServerId => switch (selection) {
     SelectedServer(:final serverId) => serverId,
-    SelectedBalancer() || null => null,
+    SelectedBalancer() || SelectedAllProviders() || null => null,
   };
 
   int? get selectedBalancerProviderId => switch (selection) {
     SelectedBalancer(:final providerId) => providerId,
-    SelectedServer() || null => null,
+    SelectedServer() || SelectedAllProviders() || null => null,
   };
 
-  HomeState copyWith({Set<int>? refreshing, Set<int>? pinging}) => HomeState(
+  bool get selectedAllProviders => selection is SelectedAllProviders;
+
+  HomeState copyWith({
+    Set<int>? refreshing,
+    Set<int>? pinging,
+    List<SavedServer>? leftOut,
+  }) => HomeState(
     selection: selection,
     refreshing: refreshing ?? this.refreshing,
     pinging: pinging ?? this.pinging,
+    leftOut: leftOut ?? this.leftOut,
   );
 
-  HomeState withSelection(ServerSelection? selection) =>
-      HomeState(selection: selection, refreshing: refreshing, pinging: pinging);
+  HomeState withSelection(ServerSelection? selection) => HomeState(
+    selection: selection,
+    refreshing: refreshing,
+    pinging: pinging,
+    leftOut: leftOut,
+  );
 }
 
 /// The connect button lives in the shell, so every destination acts through
@@ -317,6 +333,9 @@ class HomeController extends _$HomeController {
 
   Future<Result<void, ConnectFailure>> selectBalancer(int providerId) =>
       _choose(SelectedBalancer(providerId));
+
+  Future<Result<void, ConnectFailure>> selectAllProviders() =>
+      _choose(const SelectedAllProviders());
 
   /// The selection is what the tunnel runs on, so picking another node while
   /// one is up moves the tunnel onto it. Leaving it to the next connect would
@@ -617,11 +636,6 @@ class HomeController extends _$HomeController {
       return const Err(ConfigsUnreadable());
     }
 
-    final pool = connectPoolFor(selection, groups);
-    if (pool == null) return const Err(NothingSelected());
-    final connectingProviderId = pool.provider.id;
-    await active.started(pool.serverIds);
-
     // Routing, DNS and geo are in the same encrypted store the configs came
     // from, so a read that fails here is the same unavailability, not a
     // settings-specific one.
@@ -634,12 +648,40 @@ class HomeController extends _$HomeController {
       return const Err(ConfigsUnreadable());
     }
 
+    var pool = connectPoolFor(
+      selection,
+      groups,
+      allProvidersStrategy: preferences.allProvidersBalancerStrategy,
+    );
+    if (pool == null) return const Err(NothingSelected());
+    if (selection is SelectedAllProviders) {
+      final available = await ref.read(vpnServiceProvider).availableEngines();
+      final protocols = {
+        for (final pooled in pool.servers) pooled.parsed.protocol,
+      };
+      pool = narrowToEngine(
+        pool,
+        available: available,
+        mode: preferences.engineMode,
+      );
+      if (pool == null) {
+        return Err(
+          NoEngineCarriesGroup(protocols: protocols, available: available),
+        );
+      }
+    }
+    state = state.copyWith(
+      leftOut: [for (final pooled in pool.leftOut) pooled.saved],
+    );
+    await active.started(pool.serverIds);
+
     final userRules =
         ruleGroups.where((g) => g.group.providerId == null).firstOrNull;
-    final providerRules =
-        ruleGroups
-            .where((g) => g.group.providerId == connectingProviderId)
-            .firstOrNull;
+    final providerIds = {for (final provider in pool.providers) provider.id};
+    final providerRules = [
+      for (final group in ruleGroups)
+        if (providerIds.contains(group.group.providerId)) group,
+    ];
 
     final geoAssetsDir = await _prepareGeo(
       userRules: userRules,
@@ -653,9 +695,10 @@ class HomeController extends _$HomeController {
           servers: [for (final pooled in pool.servers) pooled.parsed],
           notification: notificationTexts(t),
           balancerStrategy: pool.balancerStrategy,
-          fingerprint: pool.provider.fingerprint,
+          fingerprint: pool.fingerprint,
           userRules: userRules,
           providerRules: providerRules,
+          spansProviders: pool.providers.length > 1,
           preferences: preferences,
           geoAssetsDir: geoAssetsDir,
         );
@@ -670,7 +713,7 @@ class HomeController extends _$HomeController {
   /// the routing gap it leaves.
   Future<String> _prepareGeo({
     required RuleGroupWithRules? userRules,
-    required RuleGroupWithRules? providerRules,
+    required List<RuleGroupWithRules> providerRules,
     required AppPreferences preferences,
   }) async {
     final included = includedRuleGroups(
@@ -775,5 +818,6 @@ class HomeController extends _$HomeController {
     SelectedBalancer(:final providerId) => groups.any(
       (group) => group.provider.id == providerId && group.servers.isNotEmpty,
     ),
+    SelectedAllProviders() => groups.any((group) => group.servers.isNotEmpty),
   };
 }
