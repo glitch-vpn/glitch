@@ -7,6 +7,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
@@ -53,6 +54,58 @@ void main() {
 
   SavedServer byLink(List<SavedServer> servers, String link) =>
       servers.firstWhere((s) => s.rawLink == link);
+
+  group('a refresh and the selected server', () {
+    late SettingsRepository settings;
+
+    setUp(() => settings = SettingsRepository(db));
+
+    Future<int> idOf(String link) async => byLink(await rows(), link).id;
+
+    test('falls back to the group Auto when the server goes', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await settings.setSelection(SelectedServer(await idOf('vless://b')));
+
+      await repository.refreshServers(providerId, [a], isConnected: _none);
+
+      expect(await settings.readSelection(), SelectedBalancer(providerId));
+    });
+
+    test('keeps the selection while the server stays', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      final selection = SelectedServer(await idOf('vless://a'));
+      await settings.setSelection(selection);
+
+      await repository.refreshServers(providerId, [a, c], isConnected: _none);
+
+      expect(await settings.readSelection(), selection);
+    });
+
+    test('leaves Auto across every provider alone', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await settings.setSelection(const SelectedAllProviders());
+
+      await repository.refreshServers(providerId, [a], isConnected: _none);
+
+      expect(await settings.readSelection(), const SelectedAllProviders());
+    });
+
+    test('falls back once the tunnel lets a carried server go', () async {
+      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await settings.setSelection(SelectedServer(await idOf('vless://b')));
+      await repository.refreshServers(providerId, [
+        a,
+      ], isConnected: (s) => s.rawLink == 'vless://b');
+      expect(
+        await settings.readSelection(),
+        SelectedServer(await idOf('vless://b')),
+      );
+
+      await repository.dropPendingRemovals();
+
+      expect(await settings.readSelection(), SelectedBalancer(providerId));
+    });
+  });
 
   group('refreshServers', () {
     test(

@@ -254,7 +254,9 @@ the app, `app_settings.balancer_strategy` (null is the engine's own): every Auto
 pool's, connects under it, and a pinned server under none. The schema-15 step collapsed the former
 per-provider column and `all_providers_balancer_strategy` into it, taking the all-providers value when
 set, else the one most providers carried, and dropped both. A selection that points at nothing left is dropped, which for Auto is the last server
-going.
+going. A selected server that a refresh removes (`_replaceServers`, and the sweep of a row the tunnel
+carried, `dropPendingRemovals`) becomes its own provider's balancer instead, inside the same
+transaction; a deleted group, and a deleted server, still drop it.
 
 The live server is named by its position in the pool the connect passed, read against the ids the
 connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds

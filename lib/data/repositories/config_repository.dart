@@ -224,6 +224,12 @@ class ConfigRepository {
   /// Called once a session ends, so the carve-out does not outlive its reason.
   Future<Result<void, RepositoryFailure>> dropPendingRemovals() =>
       guardedWrite(() async {
+        final pending =
+            await (_db.select(_db.servers)
+              ..where((s) => s.pendingRemoval.equals(true))).get();
+        for (final row in pending) {
+          await _selectProviderAutoIfSelected(row);
+        }
         await (_db.delete(_db.servers)
           ..where((s) => s.pendingRemoval.equals(true))).go();
         return const Ok(null);
@@ -263,6 +269,7 @@ class ConfigRepository {
           );
         }
       } else {
+        await _selectProviderAutoIfSelected(row);
         await (_db.delete(_db.servers)..where((s) => s.id.equals(row.id))).go();
       }
     }
@@ -292,6 +299,18 @@ class ConfigRepository {
 
     return const Ok(null);
   }
+
+  /// The server the user picked going away from its group leaves the pick on
+  /// that group's Auto, rather than on nothing.
+  Future<void> _selectProviderAutoIfSelected(SavedServer row) =>
+      (_db.update(_db.appSettings)..where(
+        (s) => s.id.equals(settingsRowId) & s.selectedServerId.equals(row.id),
+      )).write(
+        AppSettingsCompanion(
+          selectedServerId: const Value(null),
+          selectedBalancerProviderId: Value(row.providerId),
+        ),
+      );
 
   Future<void> _writeServer(int id, ServersCompanion values) =>
       (_db.update(_db.servers)..where((s) => s.id.equals(id))).write(values);

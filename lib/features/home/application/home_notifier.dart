@@ -505,6 +505,7 @@ class HomeController extends _$HomeController {
       final refreshed = await ref
           .read(refreshSchedulerProvider)
           .refreshNow(providerId);
+      await _followStoredSelection();
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
@@ -775,6 +776,20 @@ class HomeController extends _$HomeController {
     }
     if (!ref.mounted) return;
     if (!_isConnectable(selection, groups)) await _select(null);
+  }
+
+  /// A refresh that removed the selected server moved the stored pick to its
+  /// group's Auto; the state follows what the store holds.
+  Future<void> _followStoredSelection() async {
+    if (state.selection is! SelectedServer) return;
+    try {
+      final stored = await ref.read(settingsRepositoryProvider).readSelection();
+      if (!ref.mounted || stored == state.selection) return;
+      state = state.withSelection(stored);
+      await _dropUnreachableSelection();
+    } on StoreFailure {
+      return;
+    }
   }
 
   Future<Result<void, ConnectFailure>> _select(
