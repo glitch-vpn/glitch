@@ -28,3 +28,32 @@ B-0198's frames are replaced by the naming frames. Advanced routing (B-0126) lis
 What a group's resolvers and domain strategy mean when several groups carry them is the same question
 the providers' groups already answer (the highest included group that sets one wins); the card that
 builds this states it in `docs/map/data.md` and `vpn.md`.
+
+## Card
+Goal: A user keeps any number of rule groups of their own; a routing link opens «Import routing profile»
+asking only for the new group's name and adds the link as that group; the merge plan and its drawer are
+gone.
+Out of scope: advanced routing's ordered groups table (B-0126, M6) beyond what the routing card already
+draws; reordering UI if the routing card has none today (then order is creation order, newest last, and
+B-0126 draws reordering).
+Domains: data — rule groups of the user's own: more than one row with no provider (`rule_groups`), each
+with a name; a group created from a routing link holds the link's rules, geo addresses, resolvers and
+domain strategy, held to the address rules a link is held to today (`linkResolvers`, the geo `https`
+rule, `resolverAllowed(null, …)`); delete `lib/data/sources/routing_merge_plan.dart`, the merge failures
+and everything only the merge used. vpn — `includedRuleGroups`/`RoutingRulesService.assemble` take every
+included group in order; where two groups set resolvers or a domain strategy, the highest included
+group that sets one wins, as for providers' groups. app-ui — the «Import routing profile» drawer/sheet
+(AS9/AP8/AM11: Name field prefilled with the profile's name, a read-only summary — rule count, geo files
+and DNS by host only — and Add; empty name: Add disabled; a name another group has: «A group with this
+name exists» under the field); the routing settings list every own group (rename, delete, include).
+Contract: none beyond today's.
+Design: design/cross-platform/screens-add-config-more.jsx (RoutingImport), kit-settings.jsx routing
+cards; the pages win.
+Copy: new strings for the drawer (Name, the duplicate message) through the copywriter after the person's
+approval; until then stop and report the missing keys.
+Flows: `dart run tool/areas.dart --files <changed files>` names them.
+Done when: schema steps run in order with a migration test (existing single own group kept, named as it
+is today); tests for creating a group from a link, the address rules, the order and the precedence of
+resolvers; widget tests for the drawer's states; `flutter analyze` clean; the whole suite green;
+goldens drawn for AS9/AM11 and read.
+Base: oss tip.
