@@ -127,7 +127,7 @@ void main() {
   });
 
   group('a resolver named by an https subscription', () {
-    test('is refused when its transport is cleartext HTTP', () {
+    test('is refused when it is cleartext and dialled outside the tunnel', () {
       for (final entry in [
         'http://dns.example/q',
         'HTTP://dns.example/q',
@@ -136,6 +136,11 @@ void main() {
         'http+local://dns.example',
         'h2c://dns.example/q',
         'h2c+local://dns.example/q',
+        'tcp+local://1.1.1.1',
+        'udp+local://1.1.1.1',
+        'UDP+local://1.1.1.1',
+        'localhost',
+        ' Localhost ',
       ]) {
         expect(
           resolverTransportAllowed(_https(), entry),

@@ -29,20 +29,26 @@ bool localResolverAllowed(Uri origin, String entry) =>
     isLocalHost(origin.host) || resolverIsLocal(entry) == false;
 
 /// A resolver is held to the subscription's transport as its other addresses
-/// are: a cleartext resolver named by an `https` subscription lowers the
-/// security the user chose, so it is refused. Cleartext is `http` and `h2c`
-/// (HTTP/2 without TLS), each with or without a `+local` suffix; `https`,
-/// `tls`, `quic`, `h3`, `tcp`, `udp` and a plain address are kept.
+/// are: a resolver that is cleartext and dialled from the device itself,
+/// outside the tunnel, lowers the security the user chose, so an `https`
+/// subscription may not name it. That is `http` and `h2c` (HTTP/2 without TLS)
+/// with or without a `+local` suffix, `tcp+local`, `udp+local` and `localhost`.
+/// The encrypted ones (`https`, `tls`, `quic`, `h3`) and the ones that travel
+/// through the tunnel (`tcp`, `udp`, a plain address) are kept.
 bool resolverTransportAllowed(Uri origin, String entry) =>
-    origin.scheme != 'https' || !_isCleartextHttpResolver(entry);
+    origin.scheme != 'https' || !_isCleartextDirectResolver(entry);
 
-bool _isCleartextHttpResolver(String entry) {
+bool _isCleartextDirectResolver(String entry) {
   final trimmed = entry.trim().toLowerCase();
+  if (trimmed == 'localhost') return true;
+
   final colon = trimmed.indexOf(':');
   if (colon <= 0) return false;
 
-  final family = trimmed.substring(0, colon).split('+').first;
-  return family == 'http' || family == 'h2c';
+  final parts = trimmed.substring(0, colon).split('+');
+  final family = parts.first;
+  if (family == 'http' || family == 'h2c' || family == 'localhost') return true;
+  return (family == 'tcp' || family == 'udp') && parts.contains('local');
 }
 
 /// The address a redirect points at, or null when it must not be followed:

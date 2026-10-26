@@ -53,7 +53,9 @@ LinkParseResult parseLink(String input) {
     'hy2' => _parseAuthorityLink(trimmed, ServerProtocol.hysteria2),
     'ss' => _parseShadowsocks(trimmed),
     'awg' => _parseAwgLink(trimmed),
-    _ => LinkFailed(UnsupportedScheme(redactEntry(trimmed), schemeOrEmpty(scheme))),
+    _ => LinkFailed(
+      UnsupportedScheme(redactEntry(trimmed), schemeOrEmpty(scheme)),
+    ),
   };
 }
 
