@@ -4,10 +4,15 @@
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/format/deadline.dart';
+import '../../../core/l10n/subscription_text.dart';
+import '../../../core/ui/subscription_status_bar.dart';
 import '../../../data/data_providers.dart';
+import '../../../i18n/translations.g.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import 'home_notifier.dart';
+import 'server_choice.dart';
 
 part 'subscription_status.g.dart';
 
@@ -25,6 +30,28 @@ SubscriptionWithProvider? pickStatusSubscription({
     if (subscriptions[group.provider.id] case final used?) return used;
   }
   return subscriptions.values.first;
+}
+
+/// What K4 draws of one subscription, its deadline in the form of [slot].
+SubscriptionStatus statusOf(
+  SubscriptionWithProvider subscription,
+  Translations$subscription$en labels,
+  DateTime now,
+  DeadlineSlot slot,
+) {
+  final usage = usageOf(subscription);
+  final resolve = slot == DeadlineSlot.bar ? barDeadline : noteDeadline;
+  return SubscriptionStatus(
+    providerName: subscription.providerName,
+    usage: usage,
+    deadline: resolve(
+      expiresAt: subscription.expiresAt,
+      resetsAt: subscription.refillAt,
+      now: now,
+      usage: usage,
+    ),
+    stateLine: subscription.state.line(labels),
+  );
 }
 
 @riverpod

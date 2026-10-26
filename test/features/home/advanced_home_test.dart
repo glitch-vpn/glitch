@@ -4,7 +4,13 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/format/units.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/subscriptions_footer.dart';
+import 'package:glitch_vpn/core/ui/traffic_bar.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -13,6 +19,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
@@ -123,6 +130,137 @@ void main() {
       await tester.tap(_copyButton.first);
       await pumpFrames(tester);
       expect(clipboard, isNull);
+    });
+  });
+
+  group('the subscriptions footer', () {
+    final moment = DateTime(2026, 8, 1, 12);
+    final statusBar = _labels.statusBar;
+
+    SubscriptionWithProvider subscription(
+      int id,
+      String name, {
+      int usedGigabytes = 5,
+      SubscriptionState state = SubscriptionState.ok,
+    }) => meteredSubscription(
+      id,
+      name,
+      usedGigabytes,
+      state: state,
+      refillAt: DateTime(2026, 8, 12, 12),
+    );
+
+    Future<void> pumpFooter(
+      WidgetTester tester,
+      List<SubscriptionWithProvider> subscriptions,
+    ) async {
+      final store = await storeWithGroups(names: ['Alpha']);
+      await pumpAdvancedHome(
+        tester,
+        db: store.db,
+        groups: store.groups,
+        subscriptions: {for (final sub in subscriptions) sub.providerId: sub},
+        extra: [statusBarMomentProvider.overrideWithValue(moment)],
+      );
+    }
+
+    testWidgets('says none yet and offers no Manage all without one', (
+      tester,
+    ) async {
+      await pumpFooter(tester, const []);
+
+      expect(find.text(statusBar.none), findsOneWidget);
+      expect(find.text(statusBar.manageAll), findsNothing);
+      expect(find.text(statusBar.nothingLow), findsNothing);
+    });
+
+    testWidgets('lists a few subscriptions with their figures and note', (
+      tester,
+    ) async {
+      await pumpFooter(tester, [
+        subscription(2, 'Glitch VPN', usedGigabytes: 16),
+        subscription(3, 'Eazy VPN'),
+      ]);
+
+      final units = _labels.notification.units;
+      expect(find.text(statusBar.subscriptions.toUpperCase()), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('Eazy VPN'), findsOneWidget);
+      expect(
+        find.text(
+          '${formatBytes(16 * gb, units)} / '
+          '${formatBytes(20 * gb, units)}',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(_labels.subscription.refill(date: '12.08')),
+        findsNWidgets(2),
+      );
+      expect(find.textContaining(' more'), findsNothing);
+    });
+
+    testWidgets('counts what does not fit and says nothing runs low', (
+      tester,
+    ) async {
+      await pumpFooter(tester, [
+        for (var id = 2; id < 9; id++) subscription(id, 'Provider $id'),
+      ]);
+
+      expect(find.text('7'), findsOneWidget);
+      expect(
+        find.byType(TrafficBar),
+        findsNWidgets(SubscriptionsFooter.maxRows),
+      );
+      expect(find.text(statusBar.more(n: 4)), findsOneWidget);
+      expect(find.text(statusBar.nothingLow), findsOneWidget);
+    });
+
+    testWidgets('lists a subscription running low first', (tester) async {
+      await pumpFooter(tester, [
+        for (var id = 2; id < 7; id++) subscription(id, 'Provider $id'),
+        subscription(7, 'Spent', usedGigabytes: 20),
+      ]);
+
+      expect(find.text('Spent'), findsOneWidget);
+      expect(find.text(statusBar.more(n: 3)), findsOneWidget);
+      expect(find.text(statusBar.nothingLow), findsOneWidget);
+
+      final names = tester.getTopLeft(find.text('Spent')).dy;
+      expect(names, lessThan(tester.getTopLeft(find.text('Provider 2')).dy));
+    });
+
+    testWidgets('keeps the claim off while a hidden one runs low', (
+      tester,
+    ) async {
+      await pumpFooter(tester, [
+        for (var id = 2; id < 8; id++)
+          subscription(id, 'Spent $id', usedGigabytes: 20),
+      ]);
+
+      expect(find.text(statusBar.more(n: 3)), findsOneWidget);
+      expect(find.text(statusBar.nothingLow), findsNothing);
+    });
+
+    testWidgets('draws the payment line in place of the figures', (
+      tester,
+    ) async {
+      await pumpFooter(tester, [
+        subscription(2, 'Not A VPN', state: SubscriptionState.paymentRequired),
+      ]);
+
+      expect(find.text(_labels.subscription.paymentRequired), findsOneWidget);
+      expect(find.byType(TrafficBar), findsNothing);
+    });
+
+    testWidgets('Manage all opens the provider choice', (tester) async {
+      await pumpFooter(tester, [subscription(2, 'Glitch VPN')]);
+
+      await tester.tap(find.text(statusBar.manageAll));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.serverSelection.chooseProvider), findsOneWidget);
     });
   });
 }

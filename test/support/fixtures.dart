@@ -57,6 +57,26 @@ const gb = 1024 * 1024 * 1024;
 
 /// A local instant, so `toLocal()` is a no-op and the rendered timestamp does
 /// not depend on the machine's zone.
+/// A subscription that has used [usedGigabytes] of a 20 GB allowance.
+SubscriptionWithProvider meteredSubscription(
+  int id,
+  String name,
+  int usedGigabytes, {
+  SubscriptionState state = SubscriptionState.ok,
+  DateTime? expiresAt,
+  DateTime? refillAt,
+  DateTime? lastSuccessAt,
+}) => subscriptionWithProvider(
+  providerId: id,
+  providerName: name,
+  state: state,
+  lastSuccessAt: lastSuccessAt,
+  trafficDown: usedGigabytes * gb,
+  trafficTotal: 20 * gb,
+  expiresAt: expiresAt,
+  refillAt: refillAt,
+);
+
 final refillDate = DateTime(2026, 8, 12, 22, 30);
 
 /// The last fetch's projection for one subscription group, healthy and carrying

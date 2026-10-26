@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/format/deadline.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/l10n/subscription_text.dart';
@@ -18,7 +17,6 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
-import '../application/server_choice.dart';
 import '../application/subscription_status.dart';
 
 /// K4's status of the subscription in use, in the form [mode] draws. Draws
@@ -51,29 +49,12 @@ class _SubscriptionStatusHostState
     if (subscription == null) return const SizedBox.shrink();
 
     final now = ref.watch(statusBarMomentProvider);
-    final usage = usageOf(subscription);
     final desktop = widget.mode.isDesktop;
-
-    final deadline =
-        desktop
-            ? barDeadline(
-              expiresAt: subscription.expiresAt,
-              resetsAt: subscription.refillAt,
-              now: now,
-              usage: usage,
-            )
-            : noteDeadline(
-              expiresAt: subscription.expiresAt,
-              resetsAt: subscription.refillAt,
-              now: now,
-              usage: usage,
-            );
-
-    final status = SubscriptionStatus(
-      providerName: subscription.providerName,
-      usage: usage,
-      deadline: deadline,
-      stateLine: subscription.state.line(context.t.subscription),
+    final status = statusOf(
+      subscription,
+      context.t.subscription,
+      now,
+      desktop ? DeadlineSlot.bar : DeadlineSlot.note,
     );
 
     if (!desktop) {

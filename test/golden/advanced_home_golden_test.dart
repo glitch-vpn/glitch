@@ -13,6 +13,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -142,6 +143,44 @@ List<ProviderWithServers> _groups({required bool streamGuardFirst}) {
   ];
 }
 
+// K4's advanced footer sample: three rows and four more, none of the rest low.
+final _moment = DateTime(2026, 8, 1, 12);
+
+final _subscriptions = {
+  for (final subscription in [
+    meteredSubscription(
+      2,
+      'Glitch VPN',
+      16,
+      refillAt: DateTime(2026, 8, 12, 12),
+      lastSuccessAt: DateTime(2026, 6, 20),
+    ),
+    meteredSubscription(
+      3,
+      'Eazy VPN',
+      5,
+      refillAt: DateTime(2026, 8, 30, 12),
+      lastSuccessAt: DateTime(2026, 11),
+    ),
+    meteredSubscription(
+      4,
+      'Not A VPN',
+      20,
+      expiresAt: DateTime(2026, 8, 4, 12),
+      refillAt: DateTime(2026, 8, 30, 12),
+      lastSuccessAt: DateTime(2026, 4, 22),
+    ),
+    for (final (id, name) in [
+      (5, 'StreamGuard VPN'),
+      (6, 'SecureNet Pro'),
+      (7, 'PrivacyLink'),
+      (8, 'Amsterdam 1'),
+    ])
+      meteredSubscription(id, name, 3, refillAt: DateTime(2026, 8, 30, 12)),
+  ])
+    subscription.providerId: subscription,
+};
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -170,18 +209,9 @@ void main() {
             ...homeOverrides(
               vpn: vpn,
               groups: _groups(streamGuardFirst: connected),
-              subscriptions: {
-                for (final (id, fetched) in [
-                  (2, DateTime(2026, 6, 20)),
-                  (3, DateTime(2026, 11)),
-                  (4, DateTime(2026, 4, 22)),
-                ])
-                  id: subscriptionWithProvider(
-                    providerId: id,
-                    lastSuccessAt: fetched,
-                  ),
-              },
+              subscriptions: _subscriptions,
             ),
+            statusBarMomentProvider.overrideWithValue(_moment),
             if (connected)
               homeControllerProvider.overrideWith(
                 () => SelectedHomeController(

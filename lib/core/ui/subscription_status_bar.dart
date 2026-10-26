@@ -34,6 +34,11 @@ class SubscriptionStatus {
   final SubscriptionUsage usage;
   final SubscriptionDeadline? deadline;
   final String? stateLine;
+
+  bool get runningLow =>
+      stateLine != null ||
+      usageToneOf(usage) != UsageTone.calm ||
+      (deadline?.tone ?? DeadlineTone.calm) != DeadlineTone.calm;
 }
 
 /// K4's subscription status in the one form the shell draws: the desktop's

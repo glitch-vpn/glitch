@@ -6,15 +6,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
+import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
+import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
+import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'advanced_details.dart';
 import 'connect_press.dart';
+import 'server_selection_panel.dart';
 import 'servers_table.dart';
 
 /// SP1 and SP2: the servers table on the left, the mascot and the connection
@@ -29,6 +33,9 @@ class AdvancedHome extends ConsumerWidget {
 
   /// The table's column.
   static const tableWidth = 672.0;
+
+  /// F4's D on this shell.
+  static const mascotWidth = 151.9;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,34 +67,62 @@ class AdvancedHome extends ConsumerWidget {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(metrics.spacingMd),
-              child: Column(
-                spacing: metrics.spacingLg,
-                children: [
-                  ConnectButton(
-                    phase: phase,
-                    dimmed: !hasServers,
-                    animate: animateMascot,
-                    mascotSeed: mascotSeed,
-                    label: visorLabel(context.t, phase),
-                    onPressed:
-                        () => pressConnect(
-                          context,
-                          ref,
-                          onAddConfig: () => showAddConfig(context, ref),
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(metrics.spacingMd),
+                    child: Column(
+                      spacing: metrics.spacingLg,
+                      children: [
+                        ConnectButton(
+                          phase: phase,
+                          dimmed: !hasServers,
+                          animate: animateMascot,
+                          mascotSeed: mascotSeed,
+                          mascotWidth: mascotWidth,
+                          label: visorLabel(context.t, phase),
+                          onPressed:
+                              () => pressConnect(
+                                context,
+                                ref,
+                                onAddConfig: () => showAddConfig(context, ref),
+                              ),
                         ),
+                        const SizedBox(
+                          width: double.infinity,
+                          child: ConnectedDetails(),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(
-                    width: double.infinity,
-                    child: ConnectedDetails(),
-                  ),
-                ],
-              ),
+                ),
+                const _SubscriptionsFooterHost(),
+              ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// K4's advanced footer.
+class _SubscriptionsFooterHost extends ConsumerWidget {
+  const _SubscriptionsFooterHost();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final labels = context.t.subscription;
+    final now = ref.watch(statusBarMomentProvider);
+    final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
+
+    return SubscriptionsFooter(
+      onManageAll: () => showServerSelection(context, now: now),
+      statuses: [
+        for (final subscription in subscriptions.values)
+          statusOf(subscription, labels, now, DeadlineSlot.note),
+      ],
     );
   }
 }

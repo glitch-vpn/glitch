@@ -286,7 +286,14 @@ components and the containers, and this file does not repeat them.
   `Update` on a subscription. A group of own configs with no servers draws no header. The details read
   the live node (`liveNode`, `application/live_node.dart`, the one reader of it for the select-server
   button, the info panel and these details), and an address's copy is an F1 icon button that confirms
-  itself. A subscription's servers are dated by the provider's last successful fetch, the user's own by
+  itself.
+  Under the details column stands K4's subscriptions footer (`core/ui/subscriptions_footer.dart`, fed
+  by `advanced_home.dart`): three rows at most, the ones running low first (`SubscriptionStatus.runningLow`:
+  a state line, a nearly spent or spent allowance, a warning or danger deadline), each in the note's
+  form of the deadline; «$n more» counts the rest, «nothing running low» is said only while none of
+  the rest does, and Manage all opens the provider choice. The mascot is drawn at the design's 151.9
+  (`AdvancedHome.mascotWidth`, F4's D, handed to `ConnectButton.mascotWidth`): the visor, label and
+  padding scale from the width. A subscription's servers are dated by the provider's last successful fetch, the user's own by
   when they were added.
 - A failed first fetch of a new subscription lands on the added step, with an empty group and a toast:
   the design draws no error step, and this is a call made where it is silent, waiting on the person
