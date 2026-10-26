@@ -2,17 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
-import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
 import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
-import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
-import 'package:glitch_vpn/data/geo/geo_transport.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 
 import '../../support/geo_dat_fixtures.dart';
+import '../../support/geo_stack.dart';
 import '../../support/results.dart';
 import '../../support/scripted_server.dart';
 import '../../support/subscription_harness.dart';
@@ -21,42 +16,17 @@ void main() {
   final harness = SubscriptionHarness();
   final geoip = datOf([record('ru', entries: 4)]);
 
-  late Directory cache;
-  late GeoTransport transport;
+  late GeoStack stack;
   late GeoGroupFetcher fetcher;
   late GeoRepository geo;
 
   setUp(() async {
-    cache = await Directory.systemTemp.createTemp('geo-group-fetcher');
-    geo = GeoRepository(harness.db);
-    final blobs = GeoBlobStore(() async => cache);
-    transport = GeoTransport(
-      version: SubscriptionHarness.version,
-      platform: SubscriptionHarness.platform,
-      stallTimeout: const Duration(milliseconds: 750),
-    );
-    fetcher = GeoGroupFetcher(
-      pipeline: GeoPipeline(
-        fetcher: GeoFetcher(
-          transport: transport,
-          blobStore: blobs,
-          repository: geo,
-          now: () => harness.now,
-        ),
-        blobStore: blobs,
-        repository: geo,
-        cacheDirectory: () async => cache,
-      ),
-      rules: harness.rules,
-      geo: geo,
-      nowUtc: () => harness.now,
-    );
+    stack = await GeoStack.open(harness, name: 'geo-group-fetcher');
+    fetcher = stack.groupFetcher;
+    geo = stack.repository;
   });
 
-  tearDown(() async {
-    transport.close();
-    await cache.delete(recursive: true);
-  });
+  tearDown(() => stack.close());
 
   Future<ScriptedServer> userGeoServer() async {
     final server = await harness.extraServer();

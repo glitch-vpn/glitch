@@ -285,6 +285,7 @@ areas:
       - test/support/pump_screen.dart
       - test/support/panel_host.dart
       - test/support/home_harness.dart
+      - test/support/routing_card_host.dart
       - test/support/console.dart
     tests:
       - flutter test test/golden

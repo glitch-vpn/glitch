@@ -296,11 +296,13 @@ void main() {
   });
 
   test('no two routing-merge refusals read the same', () async {
-    const refusals = <RepositoryFailure>[
-      GeoAddressRefused(GeoAddressKind.geoip),
-      ResolverListRefused(ResolverRole.servers),
-      DomainStrategyRefused(),
-      RoutingMergeStale(),
+    final refusals = [
+      for (final failure in _repositoryFailures)
+        if (failure is GeoAddressRefused ||
+            failure is ResolverListRefused ||
+            failure is DomainStrategyRefused ||
+            failure is RoutingMergeStale)
+          failure,
     ];
 
     for (final locale in AppLocale.values) {

@@ -37,13 +37,10 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
 import 'package:glitch_vpn/data/geo/geo_dat.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
-import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
-import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
@@ -52,6 +49,7 @@ import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/fake_transport.dart';
+import '../support/geo_stack.dart';
 import '../support/geo_dat_fixtures.dart';
 import '../support/results.dart';
 import '../support/routing_fixtures.dart';
@@ -99,47 +97,22 @@ String _digestOf(List<int> bytes) => sha256.convert(bytes).toString();
 void main() {
   final harness = SubscriptionHarness();
 
+  late GeoStack stack;
   late Directory cache;
   late GeoRepository geo;
-  late GeoBlobStore blobs;
   late GeoTransport transport;
   late GeoPipeline pipeline;
-  late GeoFetcher fetcher;
 
   setUp(() async {
-    cache = await Directory.systemTemp.createTemp('geo-conformance');
-    geo = GeoRepository(harness.db);
-    blobs = GeoBlobStore(() async => cache);
-    transport = GeoTransport(
-      version: SubscriptionHarness.version,
-      platform: SubscriptionHarness.platform,
-      stallTimeout: const Duration(milliseconds: 750),
-      totalTimeout: const Duration(seconds: 60),
-    );
-    fetcher = GeoFetcher(
-      transport: transport,
-      blobStore: blobs,
-      repository: geo,
-      now: () => harness.now,
-    );
-    pipeline = GeoPipeline(
-      fetcher: fetcher,
-      blobStore: blobs,
-      repository: geo,
-      cacheDirectory: () async => cache,
-    );
-    harness.geoFiles = GeoGroupFetcher(
-      pipeline: pipeline,
-      rules: harness.rules,
-      geo: geo,
-      nowUtc: () => harness.now,
-    );
+    stack = await GeoStack.open(harness, name: 'geo-conformance');
+    cache = stack.cache;
+    geo = stack.repository;
+    transport = stack.transport;
+    pipeline = stack.pipeline;
+    harness.geoFiles = stack.groupFetcher;
   });
 
-  tearDown(() async {
-    transport.close();
-    await cache.delete(recursive: true);
-  });
+  tearDown(() => stack.close());
 
   ScriptedResponse file(List<int> bytes, {Map<String, String>? headers}) =>
       ScriptedResponse(status: 200, body: bytes, headers: headers ?? const {});

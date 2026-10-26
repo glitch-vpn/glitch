@@ -99,6 +99,7 @@ areas:
       - test/support/fake_transport.dart
       - test/support/scripted_server.dart
       - test/support/subscription_harness.dart
+      - test/support/geo_stack.dart
     tests:
       - flutter test test/data/net/subscription_client_test.dart test/data/net/response_policy_test.dart test/data/net/address_policy_test.dart test/core/utils/untrusted_input_test.dart
       - flutter test test/conformance
