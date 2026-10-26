@@ -42,7 +42,7 @@ def home_simple(narrow):
             f'{bar("120px", 10)}{bar("200px", 12)}{bar("152px", 8)}</div>')
 
 
-# A value that reads rings green; the message line under the field is reserved, empty here.
+# A value that reads rings green. The add stepper's field reserves no message line, and this one has no message.
 def config_field(subscription=False):
     if subscription:
         field = (f'<div style="min-height:32px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--accent-green);padding:8px 12px;'
@@ -52,8 +52,7 @@ def config_field(subscription=False):
         lines = ''.join(f'<span>{t}</span>' for t in ('[Interface]', 'PrivateKey = qL9c', 'Address = 10.8.0.2/32', '[Peer]', '...'))
         field = (f'<div style="border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--accent-green);padding:8px 12px;'
                  f'display:flex;flex-direction:column;font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">{lines}</div>')
-    return (f'<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">{field}'
-            f'<span style="height:16px;font:400 12px/16px {FIRA};white-space:nowrap;"></span></div>')
+    return f'<div style="flex-shrink:0;">{field}</div>'
 
 
 def stepper(active=2, total=4):
