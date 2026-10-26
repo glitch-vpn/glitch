@@ -19,3 +19,7 @@ reads as a `domain:` matcher. Read in the code, not tested.
 ## What should happen
 
 `routing.Profile.Validate` refuses both, as it refuses a comma that splits a rule line.
+
+2026-10-26: core d44dbbd (branch, not yet tagged) refuses these at validation; the app refuses a keyword
+that reads as another matcher in `isWellFormedMatcher` and drops a stored one at session assembly
+(644e769), so the tag breaks no connect. Closes with the core tag.
