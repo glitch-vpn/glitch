@@ -32,3 +32,28 @@ On the bump: cherry-pick `hold/b0220-regexp-comma` (B-0220), and correct `docs/m
 2026-10-21, core lane E: on xray a VLESS, Trojan or VMess link with TLS and any skip-verification spelling is refused, as is kcp, h2 (`type=http`), quic, a TCP HTTP header or an unknown security; one refused link fails the whole xray pool. `engine_support.dart` sends skip-verification links to mihomo (which carries them once lane E's mihomo commit lands) and keeps unmapped transports out of xray pools.
 
 2026-10-21, plugin lane P3: `VpnNotificationTexts` gains a required `byteUnits: VpnByteUnits(bytes, kilobytes, megabytes, gigabytes, terabytes)`; `VpnLogLevel` is `{debug, info, warn, error, fatal}` and `fromCore` matches only those names; a connect with no `geoAssetsDir` works for mihomo on Android (the plugin sets the engine's home at `initialize()`), though geo rules still need the directory.
+
+## Card
+Goal: The app runs on plugin v0.2.0 (core v0.2.0) and follows every change of its contract; a regexp
+rule may hold a comma.
+Out of scope: B-0184, B-0191, B-0193 (after this, cards of their own); the connection inspector's new
+fields on screen (B-0063); B-0102's headless-isolate walk beyond what Done when names.
+Domains: vpn — `pubspec.yaml:28-31` pins `ref: v0.2.0`; the adapter follows the Evidence list above
+(connect error codes, `measurePings` throwing `PING_FAILED` caught where `home_notifier.dart` measures,
+nullable `CoreVersions` with `mihomo`, `VpnLog` with `at`/`level`/`component` and no dedup,
+`VpnConnEvent.at`, `routingTiers`, `VpnNotificationTexts` with `byteUnits` from the existing
+`notification.*` and `notification.units.*` keys, `updateNotification`, `NO_TUNNEL_ADDRESS`,
+`VpnRouting(disableIPv6:)` passed for awg too, `registerSystemStartHandler` at startup, the dead
+`NEEDS_PERMISSION` mapping removed, `engine_support.dart` sending skip-verification links to mihomo);
+data — the `regexp` comma refusal goes: `hold/b0220-regexp-comma` (3754653) is the change, but oss has
+since deleted `MatcherFault.regexpSpace` and its string, so apply its intent by hand rather than
+cherry-picking blind; `docs/map/vpn.md` ~line 201 («A single tier is comma-joined») corrected.
+Contract: the plugin's public API at tag v0.2.0 (pub cache `glitch_vpn_core_plugin-<ref>` after
+`flutter pub get`).
+Design: none. Copy: none (the notification strings exist).
+Done when: `flutter pub get` resolves v0.2.0; `flutter analyze` clean; the area tests of every changed
+file green, with a test that a `{2,5}` regexp blocks what it names; `flutter build apk --debug` and
+`flutter build windows --debug` succeed and download the v0.2.0 core; the debug app on the phone
+connects through the live subscription on xray and on mihomo and disconnects cleanly, and the
+notification counts in the locale's units; delete `hold/b0220-regexp-comma` after.
+Base: oss at 39868b0
