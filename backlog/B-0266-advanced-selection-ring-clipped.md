@@ -27,3 +27,11 @@ or room left for it, without moving the columns.
 
 `test/golden/goldens/advanced_home_connected_dark.png`: the selected BrightWave line's ring has no
 bottom side. Live: the advanced shell, select a server, a group's Auto and the Auto line.
+
+## Done
+
+2f2c849..97fb29d: rings are drawn inside the box (`GlitchSurface.ring`, `surfaceRing`) on the table's
+server and Auto lines, the Automatic chip, the in-use group panel and the select-server button, so no
+neighbour or clip cuts them; a pixel test reads all four sides. The table keeps its columns at every
+interface scale: the details column gives way down to the table's minimum (`ServersTable.minimumWidth`,
+an 80 px name floor). The 36–44 px overflow the B-0265 Windows run saw was not reproduced at 1180.
