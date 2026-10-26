@@ -146,6 +146,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0254](backlog/B-0254-home-small-differences-from-pages.md) `app-ui` Three small differences between the home and SS1/SM1
 - [B-0251](backlog/B-0251-share-own-server.md) `app-ui` `design` The pages offer «Share» for a server of the user's own, which nothing implements — waiting on the person's choice
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` xray's own TUN inbound could replace the tun2socks bridge for xray
 - [B-0242](backlog/B-0242-clash-nesting-test-times-out-under-load.md) `data` The deep Clash nesting test fails under load on a wall-clock limit
