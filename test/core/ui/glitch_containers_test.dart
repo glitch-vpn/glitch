@@ -527,7 +527,7 @@ void main() {
   });
 
   group('drawer', () {
-    testWidgets('is 536 wide, 8 clear of the top and the bottom', (
+    testWidgets('is 536 wide and runs the full height of its region', (
       tester,
     ) async {
       await _pumpHome(tester, mode: ShellMode.desktopSimple);
@@ -536,8 +536,8 @@ void main() {
       final rect = tester.getRect(find.byType(GlitchDrawer));
       expect(rect.width, GlitchDrawer.width);
       expect(rect.right, 900);
-      expect(rect.top, 8);
-      expect(rect.bottom, 730 - 8);
+      expect(rect.top, 0);
+      expect(rect.bottom, 730);
     });
 
     testWidgets('focuses the first field of the body, not the close button', (

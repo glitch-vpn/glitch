@@ -53,8 +53,8 @@ void main() {
         final body = tester.getRect(find.byKey(_bodyKey));
         final drawer = tester.getRect(find.byType(GlitchDrawer));
         expect(drawer.right, body.right);
-        expect(drawer.top, body.top + 8);
-        expect(drawer.bottom, body.bottom - 8);
+        expect(drawer.top, body.top);
+        expect(drawer.bottom, body.bottom);
       });
 
       testWidgets('leaves the rail and the window controls live', (
