@@ -42,11 +42,8 @@ import 'package:glitch_vpn/data/geo/geo_dat.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
-// conflict-marker-1
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
-// conflict-marker-2
 import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
-// conflict-marker-3
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';

@@ -431,9 +431,8 @@ class RoutingRulesService {
       );
 
   /// A provider's resolver is read under the policy its subscription's origin
-  /// sets, the same one that held it when it arrived, because a row stored
-  /// before that policy existed is still in the database. A provider with no
-  /// known origin is held to the strictest one, an https address.
+  /// sets, the same one that held it when it arrived. A provider with no known
+  /// origin is held to the strictest one, an https address.
   List<String> _resolvers(
     String? providerJson,
     String? userJson,

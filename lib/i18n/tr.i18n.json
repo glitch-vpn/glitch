@@ -226,7 +226,6 @@
         "geosite": "Kategori geosite dosyasında bulunamadı",
         "geoip": "Ülke geoip dosyasında bulunamadı",
         "comma": "Değer virgül içeremez",
-        "regexpSpace": "Virgülün yanında boşluk olamaz",
         "other": "Bu kural uygulanamaz"
       },
       "ruleKind": {

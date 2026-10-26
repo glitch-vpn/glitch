@@ -1082,9 +1082,6 @@ class Translations$settings$routing$invalid$en {
 	/// en: 'A value can't contain a comma'
 	String get comma => 'A value can\'t contain a comma';
 
-	/// en: 'No space allowed next to a comma'
-	String get regexpSpace => 'No space allowed next to a comma';
-
 	/// en: 'This rule can't be applied'
 	String get other => 'This rule can\'t be applied';
 }
@@ -1492,7 +1489,6 @@ extension on Translations {
 			'settings.routing.invalid.geosite' => 'Category not found in the geosite file',
 			'settings.routing.invalid.geoip' => 'Country not found in the geoip file',
 			'settings.routing.invalid.comma' => 'A value can\'t contain a comma',
-			'settings.routing.invalid.regexpSpace' => 'No space allowed next to a comma',
 			'settings.routing.invalid.other' => 'This rule can\'t be applied',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',

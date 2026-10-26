@@ -226,7 +226,6 @@
         "geosite": "在 geosite 文件中未找到该类别",
         "geoip": "在 geoip 文件中未找到该国家/地区",
         "comma": "值不能包含逗号",
-        "regexpSpace": "逗号旁不能有空格",
         "other": "无法应用此规则"
       },
       "ruleKind": {

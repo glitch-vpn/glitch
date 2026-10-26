@@ -140,7 +140,7 @@ void main() {
       await pumpEditor(tester, draft);
 
       expect(find.text(reason), findsOneWidget);
-      for (final other in [labels.comma, labels.regexpSpace, labels.other]) {
+      for (final other in [labels.comma, labels.other]) {
         if (other != reason) expect(find.text(other), findsNothing);
       }
     });
@@ -159,7 +159,7 @@ void main() {
       ),
     );
 
-    for (final reason in [labels.comma, labels.regexpSpace, labels.other]) {
+    for (final reason in [labels.comma, labels.other]) {
       expect(find.text(reason), findsNothing);
     }
   });

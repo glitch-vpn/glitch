@@ -658,7 +658,6 @@ class _Translations$settings$routing$invalid$de extends Translations$settings$ro
 	@override String get geosite => 'Kategorie nicht in der geosite-Datei gefunden';
 	@override String get geoip => 'Land nicht in der geoip-Datei gefunden';
 	@override String get comma => 'Der Wert darf kein Komma enthalten';
-	@override String get regexpSpace => 'Neben einem Komma ist kein Leerzeichen erlaubt';
 	@override String get other => 'Diese Regel kann nicht angewendet werden';
 }
 
@@ -983,7 +982,6 @@ extension on TranslationsDe {
 			'settings.routing.invalid.geosite' => 'Kategorie nicht in der geosite-Datei gefunden',
 			'settings.routing.invalid.geoip' => 'Land nicht in der geoip-Datei gefunden',
 			'settings.routing.invalid.comma' => 'Der Wert darf kein Komma enthalten',
-			'settings.routing.invalid.regexpSpace' => 'Neben einem Komma ist kein Leerzeichen erlaubt',
 			'settings.routing.invalid.other' => 'Diese Regel kann nicht angewendet werden',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',

@@ -657,7 +657,6 @@ class _Translations$settings$routing$invalid$zh extends Translations$settings$ro
 	@override String get geosite => '在 geosite 文件中未找到该类别';
 	@override String get geoip => '在 geoip 文件中未找到该国家/地区';
 	@override String get comma => '值不能包含逗号';
-	@override String get regexpSpace => '逗号旁不能有空格';
 	@override String get other => '无法应用此规则';
 }
 
@@ -982,7 +981,6 @@ extension on TranslationsZh {
 			'settings.routing.invalid.geosite' => '在 geosite 文件中未找到该类别',
 			'settings.routing.invalid.geoip' => '在 geoip 文件中未找到该国家/地区',
 			'settings.routing.invalid.comma' => '值不能包含逗号',
-			'settings.routing.invalid.regexpSpace' => '逗号旁不能有空格',
 			'settings.routing.invalid.other' => '无法应用此规则',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',

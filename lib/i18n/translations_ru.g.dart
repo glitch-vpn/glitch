@@ -660,7 +660,6 @@ class _Translations$settings$routing$invalid$ru extends Translations$settings$ro
 	@override String get geosite => 'Категория не найдена в файле geosite';
 	@override String get geoip => 'Страна не найдена в файле geoip';
 	@override String get comma => 'Значение не может содержать запятую';
-	@override String get regexpSpace => 'Рядом с запятой не может быть пробела';
 	@override String get other => 'Это правило нельзя применить';
 }
 
@@ -985,7 +984,6 @@ extension on TranslationsRu {
 			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
 			'settings.routing.invalid.geoip' => 'Страна не найдена в файле geoip',
 			'settings.routing.invalid.comma' => 'Значение не может содержать запятую',
-			'settings.routing.invalid.regexpSpace' => 'Рядом с запятой не может быть пробела',
 			'settings.routing.invalid.other' => 'Это правило нельзя применить',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
