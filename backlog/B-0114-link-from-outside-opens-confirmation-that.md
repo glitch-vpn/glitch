@@ -21,3 +21,7 @@ profile's rules, geo addresses, resolvers and domain strategy against the user's
 with a choice per row (B-0022). The pages do not draw either yet (B-0198).
 
 2026-10-26, B-0150: a `glitchvpn://routing/add` link from outside lands in the add stepper and shows its unreadable message, as a paste of it does, until this drawer exists.
+
+## Decisions, 2026-10-26
+
+The person: the confirmation drops «Opened from another app» (it says nothing a user understands); a subscription shows its address masked with the host visible, with show and copy, as the details do; a link with one server shows «Server: name, protocol»; the step that follows (step 3) shows the same masked address, never the raw link. A routing link opens B-0249's naming drawer instead.

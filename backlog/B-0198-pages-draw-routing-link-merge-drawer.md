@@ -19,3 +19,7 @@ The pages draw a drawer in each shell, and its sheet on the phone, holding a tab
 geo addresses, resolvers and domain strategy against the user's own group: a new row, a row already there, and a conflict whose
 choice starts on the link's side and can be switched to the user's, row by row; then accept and cancel.
 It goes to the design through the coordinator (`docs/map/design.md`).
+
+## Withdrawn, 2026-10-26
+
+The person dropped the merge: a routing link adds a group of its own by name (B-0249). The pages draw the naming drawer instead of this one.

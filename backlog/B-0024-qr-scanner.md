@@ -26,3 +26,7 @@ Decided by the person on 2026-10-20 (D-3): a ZXing-based scanner, not `mobile_sc
 Google's ML Kit on Android.
 
 2026-10-26, the build of B-0112: the top bar still draws a scan icon (`lib/app/home_shell.dart` `onScanQr`) that opens the add stepper, while `docs/map/app-ui.md` says the QR control is hidden until a scanner exists.
+
+## Decisions, 2026-10-26
+
+The person: the camera view becomes a UI-kit card; under it «Enter manually» is the primary text button and Paste becomes an icon button beside it; with camera access off the button is «Allow access» (it asks again; only a permanently refused permission sends the user to the system settings).

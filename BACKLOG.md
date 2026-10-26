@@ -53,6 +53,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0024](backlog/B-0024-qr-scanner.md) `app-ui` `platform` There is no QR scanner, and `mobile_scanner` is a dependency nothing uses
   - [B-0200](backlog/B-0200-pages-draw-subscription-details.md) `design` The pages draw a subscription's details, when it is added and from the provider's menu
   - [B-0201](backlog/B-0201-subscription-details.md) `app-ui` `data` `copy` A subscription's details, when it is added and from the provider's menu
+  - [B-0249](backlog/B-0249-own-rule-groups-routing-link-adds-one.md) `data` `vpn` `app-ui` A user keeps any number of rule groups of their own, and a routing link adds one by name
   - [B-0198](backlog/B-0198-pages-draw-routing-link-merge-drawer.md) `design` The pages draw the drawer that merges a routing link into the user's rules
   - [B-0114](backlog/B-0114-link-from-outside-opens-confirmation-that.md) `app-ui` `data` `copy` A link from outside opens a confirmation that shows what it adds
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
