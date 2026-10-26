@@ -1,0 +1,119 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import '../db/app_database.dart';
+import '../db/tables.dart' show GeoTagKind;
+import '../repositories/geo_repository.dart';
+import '../repositories/rule_repository.dart';
+import 'geo_pipeline.dart';
+
+/// How long a fetched file stands before the scheduler's tick revalidates it.
+const geoRecheckInterval = Duration(hours: 12);
+
+/// Fetches, in the background, the geo files a rule group names, so a tag is
+/// checked when its profile arrives and a file is revalidated on the refresh
+/// cadence rather than only when the user taps refresh in Settings.
+///
+/// A switched-off group fetches nothing. Every fetch goes through
+/// [GeoPipeline.refreshSource], so it keeps the 40 MB ceiling and the stored
+/// validators, and a failure leaves the previous file standing. Nothing here
+/// throws or is awaited by the caller: [idle] settles when the fetches started
+/// so far are done.
+class GeoGroupFetcher {
+  GeoGroupFetcher({
+    required GeoPipeline pipeline,
+    required RuleRepository rules,
+    required GeoRepository geo,
+    required DateTime Function() nowUtc,
+  }) : _pipeline = pipeline,
+       _rules = rules,
+       _geo = geo,
+       _nowUtc = nowUtc;
+
+  final GeoPipeline _pipeline;
+  final RuleRepository _rules;
+  final GeoRepository _geo;
+  final DateTime Function() _nowUtc;
+
+  final Set<String> _inFlight = {};
+  final Set<Future<void>> _pending = {};
+
+  /// Settles when every fetch started so far has finished.
+  Future<void> get idle async {
+    while (_pending.isNotEmpty) {
+      await Future.wait(_pending.toList());
+    }
+  }
+
+  /// The files of a provider's group. [allowed] judges each stored address
+  /// against the origin the provider answered from, as when it was delivered.
+  void scheduleProvider(
+    int providerId, {
+    required bool Function(String url) allowed,
+  }) => _start(
+    (group) => group.providerId == providerId,
+    allowed: allowed,
+    onlyDue: false,
+  );
+
+  /// The user's own group: after its addresses change or a routing link merges
+  /// into it, or on the scheduler's tick with [onlyDue], which takes only the
+  /// files not checked within [geoRecheckInterval].
+  void scheduleUserGroup({bool onlyDue = false}) => _start(
+    (group) => group.providerId == null,
+    allowed: (_) => true,
+    onlyDue: onlyDue,
+  );
+
+  void _start(
+    bool Function(RuleGroup group) wanted, {
+    required bool Function(String url) allowed,
+    required bool onlyDue,
+  }) {
+    late final Future<void> run;
+    run = _run(
+      wanted,
+      allowed,
+      onlyDue,
+    ).whenComplete(() => _pending.remove(run));
+    _pending.add(run);
+  }
+
+  Future<void> _run(
+    bool Function(RuleGroup group) wanted,
+    bool Function(String url) allowed,
+    bool onlyDue,
+  ) async {
+    try {
+      for (final entry in await _rules.loadGroups()) {
+        final group = entry.group;
+        if (!wanted(group) || !group.enabled) continue;
+        for (final (url, kind) in [
+          (group.geoipUrl, GeoTagKind.ip),
+          (group.geositeUrl, GeoTagKind.site),
+        ]) {
+          final named = url?.trim();
+          if (named == null || named.isEmpty || !allowed(named)) continue;
+          if (onlyDue && !await _due(named)) continue;
+          if (!_inFlight.add(named)) continue;
+          try {
+            await _pipeline.refreshSource(named, kind);
+          } finally {
+            _inFlight.remove(named);
+          }
+        }
+      }
+    } on Object {
+      // A background fetch reaches no caller; the file stands as it was.
+    }
+  }
+
+  Future<bool> _due(String url) async {
+    final fetchedAt = (await _geo.sourceByUrl(url))?.fetchedAt;
+    return fetchedAt == null ||
+        _nowUtc().difference(fetchedAt) >= geoRecheckInterval;
+  }
+}

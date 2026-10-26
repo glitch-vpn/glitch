@@ -235,7 +235,7 @@ final class ActiveConnectionProvider
   }
 }
 
-String _$activeConnectionHash() => r'a1b1b82e938b5b09e4806f7763596a39bc6b9ed4';
+String _$activeConnectionHash() => r'7a9d517f42b89a18a05496cdc7c70341ffa6ec6e';
 
 @ProviderFor(configRepository)
 final configRepositoryProvider = ConfigRepositoryProvider._();
@@ -514,7 +514,7 @@ final class SubscriptionRefresherProvider
 }
 
 String _$subscriptionRefresherHash() =>
-    r'b75c4c69bffafbbb725da9dd613a623dc81bd7fa';
+    r'ae38a4ca5eb610974ee23e697df38a3ccfd97b17';
 
 /// Provided but not started here: `refreshLifecycle` drives
 /// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
@@ -571,7 +571,7 @@ final class RefreshSchedulerProvider
   }
 }
 
-String _$refreshSchedulerHash() => r'8a56b0ed81e39ef289ad9843622ccdd024cccef6';
+String _$refreshSchedulerHash() => r'0b032029219b4b7a3d9475e76e097fbbd067d55d';
 
 @ProviderFor(ruleRepository)
 final ruleRepositoryProvider = RuleRepositoryProvider._();
@@ -777,6 +777,48 @@ final class GeoPipelineProvider
 }
 
 String _$geoPipelineHash() => r'4e1a5f1689694c9fd1c2e491cf87bd4748601bdc';
+
+@ProviderFor(geoGroupFetcher)
+final geoGroupFetcherProvider = GeoGroupFetcherProvider._();
+
+final class GeoGroupFetcherProvider
+    extends
+        $FunctionalProvider<GeoGroupFetcher, GeoGroupFetcher, GeoGroupFetcher>
+    with $Provider<GeoGroupFetcher> {
+  GeoGroupFetcherProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoGroupFetcherProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoGroupFetcherHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeoGroupFetcher> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GeoGroupFetcher create(Ref ref) {
+    return geoGroupFetcher(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoGroupFetcher value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoGroupFetcher>(value),
+    );
+  }
+}
+
+String _$geoGroupFetcherHash() => r'ab1ad24f8fc8cf7b750c98214f9fb9fb692a053d';
 
 @ProviderFor(configGroups)
 final configGroupsProvider = ConfigGroupsProvider._();

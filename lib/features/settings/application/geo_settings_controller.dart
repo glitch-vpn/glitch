@@ -158,12 +158,21 @@ class GeoSettingsController extends _$GeoSettingsController {
   ) {
     final trimmed = value.trim();
     final next = trimmed.isEmpty ? null : trimmed;
-    return ref
+    return _writeUrls(
+      geoipUrl: kind == GeoTagKind.ip ? next : geoipUrl,
+      geositeUrl: kind == GeoTagKind.site ? next : geositeUrl,
+    );
+  }
+
+  Future<Result<void, RepositoryFailure>> _writeUrls({
+    required String? geoipUrl,
+    required String? geositeUrl,
+  }) async {
+    final written = await ref
         .read(ruleRepositoryProvider)
-        .setUserGeoUrls(
-          geoipUrl: kind == GeoTagKind.ip ? next : geoipUrl,
-          geositeUrl: kind == GeoTagKind.site ? next : geositeUrl,
-        );
+        .setUserGeoUrls(geoipUrl: geoipUrl, geositeUrl: geositeUrl);
+    if (written is Ok) ref.read(geoGroupFetcherProvider).scheduleUserGroup();
+    return written;
   }
 
   GeoSourceView _card(GeoSettingsState state, GeoTagKind kind) =>

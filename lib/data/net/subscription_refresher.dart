@@ -9,6 +9,7 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../geo/geo_group_fetcher.dart';
 import '../repositories/active_connection.dart';
 import '../repositories/config_repository.dart';
 import '../repositories/repository_failure.dart';
@@ -75,7 +76,9 @@ class SubscriptionRefresher {
     required ActiveConnection active,
     required RuleRepository rules,
     required DateTime Function() nowUtc,
-  }) : _transport = transport,
+    GeoGroupFetcher? geoFiles,
+  }) : _geoFiles = geoFiles,
+       _transport = transport,
        _subscriptions = subscriptions,
        _configs = configs,
        _settings = settings,
@@ -90,6 +93,7 @@ class SubscriptionRefresher {
   final ActiveConnection _active;
   final RuleRepository _rules;
   final DateTime Function() _nowUtc;
+  final GeoGroupFetcher? _geoFiles;
 
   /// [Ok] carries a [RefreshOutcome] — a [PendingMove] when the response asked
   /// to relocate, and a `Retry-After` when a transient response named one. A
@@ -127,7 +131,14 @@ class SubscriptionRefresher {
 
       // The host that answered, not the primary: what a response may name is
       // measured against where it came from, and the two differ on a fallback.
-      return await _apply(providerId, row, response, read, origin);
+      final applied = await _apply(providerId, row, response, read, origin);
+      // Whatever the response, the group's files are revalidated on this
+      // refresh's cadence, off the refresh; a group switched off fetches nothing.
+      _geoFiles?.scheduleProvider(
+        providerId,
+        allowed: (url) => _urlAllowed(url, origin),
+      );
+      return applied;
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }

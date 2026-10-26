@@ -42,7 +42,11 @@ import 'package:glitch_vpn/data/geo/geo_dat.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
+// conflict-marker-1
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
+// conflict-marker-2
+import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
+// conflict-marker-3
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
@@ -126,6 +130,12 @@ void main() {
       blobStore: blobs,
       repository: geo,
       cacheDirectory: () async => cache,
+    );
+    harness.geoFiles = GeoGroupFetcher(
+      pipeline: pipeline,
+      rules: harness.rules,
+      geo: geo,
+      nowUtc: () => harness.now,
     );
   });
 
@@ -479,29 +489,22 @@ void main() {
       );
     });
 
-    test(
-      'importing a profile fetches the files it names',
-      () async {
-        final geoipServer = await harness.extraServer();
-        geoipServer.script(file(_v2flyGeoip));
-        final id = await harness.create();
+    test('importing a profile fetches the files it names', () async {
+      final geoipServer = await harness.extraServer();
+      geoipServer.script(file(_v2flyGeoip));
+      final id = await harness.create();
 
-        await deliver(
-          id,
-          _profile(
-            geoip: geoipServer.url('/geoip.dat').toString(),
-            direct: ['geoip:ru'],
-          ),
-        );
+      await deliver(
+        id,
+        _profile(
+          geoip: geoipServer.url('/geoip.dat').toString(),
+          direct: ['geoip:ru'],
+        ),
+      );
 
-        expect(geoipServer.requests, hasLength(1));
-        expect((await groupOf(id))!.rules.single.geoTagPresent, isTrue);
-      },
-      skip:
-          'B-0232: a delivered profile\'s geo files are fetched only when '
-          'the user refreshes them in settings, so a tag is unchecked until '
-          'then',
-    );
+      expect(geoipServer.requests, hasLength(1));
+      expect((await groupOf(id))!.rules.single.geoTagPresent, isTrue);
+    });
 
     test(
       'at connect a tag the file does not contain reaches the engine as '
@@ -644,29 +647,26 @@ void main() {
       expect(asset.requests.last.header('if-none-match'), '"asset-1"');
     });
 
-    test(
-      'clients re-check on their own interval',
-      () async {
-        final server = await harness.extraServer();
-        final url = server.url('/geoip.dat');
-        server.script(file(_v2flyGeoip, headers: {'etag': '"g1"'}));
-        await fetchOf(url, GeoTagKind.ip);
-        final id = await harness.create();
-        await deliver(
-          id,
-          _profile(geoip: url.toString(), direct: ['geoip:ru']),
-        );
+    test('clients re-check on their own interval', () async {
+      final server = await harness.extraServer();
+      final url = server.url('/geoip.dat');
+      server.script(file(_v2flyGeoip, headers: {'etag': '"g1"'}));
+      await fetchOf(url, GeoTagKind.ip);
+      final id = await harness.create();
+      // Each check is the sidecar probe, then the conditional request.
+      server.script(ScriptedResponse.empty(404));
+      server.script(ScriptedResponse.empty(304));
+      await deliver(id, _profile(geoip: url.toString(), direct: ['geoip:ru']));
+      expect(server.requests, hasLength(3));
 
-        server.script(ScriptedResponse.empty(304));
-        harness.server.script(ScriptedResponse.text(200, _vless));
-        valueOf(await harness.refresher().refresh(id));
+      server.script(ScriptedResponse.empty(404));
+      server.script(ScriptedResponse.empty(304));
+      harness.server.script(ScriptedResponse.text(200, _vless));
+      valueOf(await harness.refresher().refresh(id));
 
-        expect(server.requests, hasLength(2));
-      },
-      skip:
-          'B-0232: nothing re-checks a geo file on its own; only the '
-          'settings screen refreshes one',
-    );
+      expect(server.requests, hasLength(5));
+      expect(server.requests.last.header('if-none-match'), '"g1"');
+    });
   });
 
   group(

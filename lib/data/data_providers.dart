@@ -11,6 +11,7 @@ import '../core/theme/theme_variant.dart';
 import 'db/app_database.dart';
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
+import 'geo/geo_group_fetcher.dart';
 import 'geo/geo_pipeline.dart';
 import 'geo/geo_transport.dart';
 import 'net/refresh_scheduler.dart';
@@ -96,6 +97,7 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) => SubscriptionRefresher(
   active: ref.watch(activeConnectionProvider),
   rules: ref.watch(ruleRepositoryProvider),
   nowUtc: () => DateTime.now().toUtc(),
+  geoFiles: ref.watch(geoGroupFetcherProvider),
 );
 
 /// Provided but not started here: `refreshLifecycle` drives
@@ -107,6 +109,7 @@ RefreshScheduler refreshScheduler(Ref ref) {
     subscriptions: ref.watch(subscriptionRepositoryProvider),
     refresher: ref.watch(subscriptionRefresherProvider),
     nowUtc: () => DateTime.now().toUtc(),
+    geoFiles: ref.watch(geoGroupFetcherProvider),
   );
   ref.onDispose(scheduler.stop);
   return scheduler;
@@ -142,6 +145,14 @@ GeoPipeline geoPipeline(Ref ref) => GeoPipeline(
   blobStore: ref.watch(geoBlobStoreProvider),
   repository: ref.watch(geoRepositoryProvider),
   cacheDirectory: getApplicationCacheDirectory,
+);
+
+@Riverpod(keepAlive: true)
+GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
+  pipeline: ref.watch(geoPipelineProvider),
+  rules: ref.watch(ruleRepositoryProvider),
+  geo: ref.watch(geoRepositoryProvider),
+  nowUtc: () => DateTime.now().toUtc(),
 );
 
 @riverpod

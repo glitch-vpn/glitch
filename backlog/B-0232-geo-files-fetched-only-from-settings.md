@@ -28,3 +28,13 @@ change» among the traffic the app starts on its own, and a provider's geo addre
 change. Waiting on the person: allow it and reword the hard rule, or keep provider files on the user's
 tap and correct geo.md. Also: `applyRoutingMerge` has no caller yet; whoever wires it calls
 `scheduleUserGroup()`.
+
+## Closed, 2026-10-23
+
+Decision: allow automatic fetching of an enabled provider's routing profile geo addresses (held to the
+same origin rules as autorouting); `CLAUDE.md` hard rules updated and `hold/b0232-geo-fetch-on-arrival`
+(`9d6109d`) landed on `oss`.
+
+## Done
+
+The person allowed it on 2026-10-26 (CLAUDE.md's hard rule reworded). `GeoGroupFetcher`: a provider's refresh fetches its group's files, the refresh scheduler's tick re-checks the user's group's files older than 12 hours, a geo URL edit fetches at once; a switched-off group fetches nothing; a failure keeps the held file.

@@ -3,11 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
@@ -41,6 +44,11 @@ class SubscriptionHarness {
   /// The clock the refresher reads.
   late DateTime now;
 
+  /// Where a refresh sends the geo files its group names; a suite that holds
+  /// them sets it, and a refresh then settles the background fetches before
+  /// it returns.
+  GeoGroupFetcher? geoFiles;
+
   final _extraServers = <ScriptedServer>[];
 
   Future<void> _open() async {
@@ -57,6 +65,7 @@ class SubscriptionHarness {
       totalTimeout: const Duration(seconds: 5),
     );
     now = DateTime.utc(2026, 8, 8, 12);
+    geoFiles = null;
     server = await ScriptedServer.start();
   }
 
@@ -80,7 +89,8 @@ class SubscriptionHarness {
   /// Over [transport] where a test needs an origin the loopback server cannot
   /// stand in for, such as a public host; the real one otherwise.
   SubscriptionRefresher refresher({SubscriptionTransport? over}) =>
-      SubscriptionRefresher(
+      _SettlingRefresher(
+        geoFiles,
         transport: over ?? transport,
         subscriptions: subscriptions,
         configs: configs,
@@ -114,4 +124,30 @@ class SubscriptionHarness {
       (await (db.select(db.providers)
             ..where((p) => p.id.equals(id))).getSingle())
           .name;
+}
+
+/// A refresher whose call returns after the geo fetches it started, so a test
+/// reads their effect without racing them.
+class _SettlingRefresher extends SubscriptionRefresher {
+  _SettlingRefresher(
+    this._geoFiles, {
+    required super.transport,
+    required super.subscriptions,
+    required super.configs,
+    required super.settings,
+    required super.active,
+    required super.rules,
+    required super.nowUtc,
+  }) : super(geoFiles: _geoFiles);
+
+  final GeoGroupFetcher? _geoFiles;
+
+  @override
+  Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
+    int providerId,
+  ) async {
+    final result = await super.refresh(providerId);
+    await _geoFiles?.idle;
+    return result;
+  }
 }

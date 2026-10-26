@@ -45,6 +45,15 @@ none, or withdraws its rules, clears it. An address is kept only if the app may 
 judged against the origin that answered each time it is dialled, so a stored address widens
 nothing. A failed fetch of it is tried again on the next refresh.
 
+A group's geo files are fetched in the background (`GeoGroupFetcher`, through `refreshSource`, so with the
+40 MB ceiling and the stored validators), never in the way of a refresh or a connect: when a profile
+arrives, on every later refresh of that provider (an unchanged file costs a validator, and one behind a
+redirect too, since the validators go on every hop), when the user's own geo addresses change, and on the
+scheduler's tick for the user's group once a file is older than twelve hours. The tag verdict runs on each
+fetched inventory. Each address is judged again against the origin that answered, as at delivery, a group
+switched off fetches nothing, and a failed fetch keeps the file already held. A caller of
+`applyRoutingMerge` calls `scheduleUserGroup` once the merge is written.
+
 No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji
 in a server name but takes them literally in a subscription header: read both. A flag emoji in a
 server's name becomes its country and is stripped from the name, or it draws twice.
@@ -294,7 +303,8 @@ Areas: `docs/map/areas/data.yaml`.
   `flexible_base64.dart`,
   `parse_failure.dart`.
 - `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
-  (`redirectTarget`, the local-address rule), `subscription_refresher.dart`, `refresh_scheduler.dart`.
+  (`redirectTarget`, the local-address rule), `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
+  geo fetches of a group.
 - `lib/data/repositories/` — `config_repository.dart`, `subscription_repository.dart`,
   `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `active_connection.dart`,
   `server_selection.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),

@@ -7,6 +7,7 @@ import 'dart:async';
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../geo/geo_group_fetcher.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/subscription_repository.dart';
 import 'response_policy.dart';
@@ -53,7 +54,9 @@ class RefreshScheduler {
     required DateTime Function() nowUtc,
     Duration tick = defaultSchedulerTick,
     Duration fallbackInterval = defaultRefreshInterval,
-  }) : _subscriptions = subscriptions,
+    GeoGroupFetcher? geoFiles,
+  }) : _geoFiles = geoFiles,
+       _subscriptions = subscriptions,
        _refresher = refresher,
        _nowUtc = nowUtc,
        _tick = tick,
@@ -64,6 +67,7 @@ class RefreshScheduler {
   final DateTime Function() _nowUtc;
   final Duration _tick;
   final Duration _fallbackInterval;
+  final GeoGroupFetcher? _geoFiles;
 
   Timer? _timer;
 
@@ -99,6 +103,8 @@ class RefreshScheduler {
 
   Future<void> refreshDueNow() async {
     final now = _nowUtc();
+    // A provider's files ride on its own refresh; the user's group has none.
+    _geoFiles?.scheduleUserGroup(onlyDue: true);
     for (final providerId in await _dueProviderIds(now)) {
       if (!_inFlight.add(providerId)) continue;
       try {
