@@ -28,3 +28,9 @@ commit drops the app's own regexp comma refusal, which is safe only once the app
 sends a single tier as `routingTiers`, so it waits on branch `hold/b0220-regexp-comma` (3754653) for
 B-0087. Still open: the editor marks a refused rule but names no reason; the reason needs copy in six
 locales (the next copy batch).
+
+## Notes, 2026-10-23
+
+The inline rule editor (`_RuleEditRow`) now names why a refused matcher cannot be committed
+(`settings.routing.invalid.comma`, `regexpSpace`, `other` via `matcherFault` / `RuleDraft.fault`). Only
+cherry-picking `hold/b0220-regexp-comma` (`3754653`) remains, waiting on B-0087 (`v0.2.0` plugin).

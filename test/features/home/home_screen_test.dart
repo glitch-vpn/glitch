@@ -19,11 +19,15 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
+import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
-
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_sheet.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -737,4 +741,66 @@ void main() {
     expect(label.balancer, isTrue);
     expect(label.name, _labels.home.balancer);
   });
+
+  testWidgets(
+    'refreshing a subscription names each refused entry and a refused profile',
+    (tester) async {
+      final provider = manualProvider.copyWith(
+        id: 2,
+        name: 'Remote',
+        kind: ProviderKind.subscription,
+      );
+      await pumpHome(
+        tester,
+        root: const HomeScreen(),
+        overrides: [
+          ...homeOverrides(
+            vpn: FakeVpnService(),
+            groups: [
+              ProviderWithServers(
+                provider: provider,
+                servers: [savedServer(1, 'A', providerId: 2)],
+              ),
+            ],
+            subscriptions: {
+              2: subscriptionWithProvider(
+                providerId: 2,
+                providerName: 'Remote',
+              ),
+            },
+          ),
+          homeControllerProvider.overrideWith(_RefusingRefreshController.new),
+        ],
+        size: _tallMobile,
+      );
+
+      await _expandCard(tester);
+      final icons = tester.element(find.byType(ProviderCard)).tokens.icons;
+      await tester.tap(find.byIcon(icons.refresh));
+      await pumpFrames(tester);
+
+      final expectedEntry = _labels.addConfig.rejectedEntry(
+        entry: 'vmess://bad',
+        reason: _labels.configImport.unsupportedScheme(scheme: 'vmess'),
+      );
+      final expectedProfile = _labels.routingLink.refused.profile;
+      expect(find.text('$expectedEntry · $expectedProfile'), findsOneWidget);
+      expect(
+        tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+        GlitchToastType.warning,
+      );
+    },
+  );
+}
+
+class _RefusingRefreshController extends HomeController {
+  @override
+  Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
+    int providerId,
+  ) async => const Ok(
+    RefreshRefusals(
+      entries: [UnsupportedScheme('vmess://bad', 'vmess')],
+      profile: RoutingLinkProfileRefused(RoutingProfileEmpty()),
+    ),
+  );
 }

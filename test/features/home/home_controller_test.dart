@@ -21,7 +21,9 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -1057,13 +1059,43 @@ void main() {
         final second = notifier.refreshSubscription(id);
 
         transport.release();
-        expect(valueOf(await first), isEmpty);
-        expect(valueOf(await second), isEmpty);
+        expect(valueOf(await first).isEmpty, isTrue);
+        expect(valueOf(await second).isEmpty, isTrue);
         expect(transport.calls, hasLength(1));
         expect(other.read(homeControllerProvider).refreshing, isEmpty);
 
         await notifier.refreshSubscription(id);
         expect(transport.calls, hasLength(2));
+      },
+    );
+
+    test(
+      'hands on each refused entry and a refused profile without the move',
+      () async {
+        final transport = FakeSubscriptionTransport([
+          fetchResponse(
+            200,
+            body:
+                'vmess://eyJhZGQiOiJ2bWVzcy5leGFtcGxlLmNvbSJ9\n$oneServerLink',
+            headers: const {'routing': '{"name": "empty"}'},
+          ),
+        ]);
+        final other = overTransport(transport);
+        final id =
+            valueOf(
+              await other
+                  .read(subscriptionRepositoryProvider)
+                  .createSubscription('https://panel.example.com/sub'),
+            ).providerId;
+
+        final refusals = valueOf(
+          await other
+              .read(homeControllerProvider.notifier)
+              .refreshSubscription(id),
+        );
+
+        expect(refusals.entries, [isA<UnsupportedScheme>()]);
+        expect(refusals.profile, isA<RoutingLinkProfileRefused>());
       },
     );
   });

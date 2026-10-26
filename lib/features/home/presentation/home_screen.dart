@@ -657,7 +657,14 @@ Future<void> _refreshSubscription(
   if (result case Ok(:final value) when value.isNotEmpty) {
     toasts?.show(
       type: GlitchToastType.warning,
-      message: translations.addConfig.rejected(count: value.length),
+      message: [
+        for (final failure in value.entries)
+          translations.addConfig.rejectedEntry(
+            entry: failure.entry,
+            reason: failure.localized(translations),
+          ),
+        if (value.profile case final profile?) profile.localized(translations),
+      ].join(' · '),
     );
   }
 }

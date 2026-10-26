@@ -51,15 +51,12 @@ included, which needs the address from an earlier response: the app is right to 
 `subscription.md`'s «Not stored» is reworded with B-0199 as «never replaces the subscription's
 address», and the conformance test skipped under this card is rewritten to that.
 
-## 38k, what is left, 2026-10-21
+## 38k, 2026-10-23
 
-The refresh hands on each refused entry with its reason (`RefreshOutcome.refused`), held by the page's
-conformance test. Still open: the status line shows only the count (`home_screen.dart:657-661`); naming
-each entry needs one string with the entry and the reason (`addConfig.rejectedEntry`, «$entry:
-$reason»), in the next copy batch. A provider's profile that is refused is dropped silently in
-`_attachProfile` (`subscription_refresher.dart:337-351`): parse failures (`RoutingProfileMalformed`,
-`RoutingRuleUnclassified`, `RoutingProfileEmpty`), `RuleEntryInvalid` / `UrlSchemeUnsupported` from
-`replaceProviderGroup`, and a geo address refused in `_dialableContent`; they reach the user with the same
-status line.
+Done on oss: `_attachProfile` (`subscription_refresher.dart`) surfaces a refused provider profile on
+`RefreshOutcome.profileRefused` (`RoutingLinkProfileRefused`, `RoutingLinkRuleRefused`,
+`RoutingLinkGeoAddressRefused`), `HomeController.refreshSubscription` hands on `RefreshRefusals`, and
+`_refreshSubscription` (`home_screen.dart`) names each refused server entry with its reason
+(`addConfig.rejectedEntry`) alongside any refused profile on the warning status line.
 
 38h (an empty profile refused) and 38j (a geo tag checked on arrival, stored on the rule, schema v12, back-filled on upgrade) are done on oss, 2026-10-21.

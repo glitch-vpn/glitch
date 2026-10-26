@@ -16,6 +16,8 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
+import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
 
 import '../../support/console.dart';
@@ -1193,6 +1195,90 @@ void main() {
         expect(await groupOf(id), isNull);
         expect(transport.calls, hasLength(2));
       },
+    );
+  });
+
+  test('surfaces why a delivered profile was refused', () async {
+    final id = await create();
+    final empty = await refresherWith([
+      fetchResponse(
+        200,
+        body: oneServerLink,
+        headers: {'routing': '{"name": "empty"}'},
+      ),
+    ]).refresh(id);
+    expect(
+      valueOf(empty).profileRefused,
+      isA<RoutingLinkProfileRefused>().having(
+        (r) => r.failure,
+        'failure',
+        isA<RoutingProfileEmpty>(),
+      ),
+    );
+
+    final unclassified = await refresherWith([
+      fetchResponse(
+        200,
+        body: oneServerLink,
+        headers: {
+          'routing': routingProfile(
+            '{"name": "bad", "proxy": ["nonsense:entry"]}',
+          ),
+        },
+      ),
+    ]).refresh(id);
+    expect(
+      valueOf(unclassified).profileRefused,
+      isA<RoutingLinkProfileRefused>().having(
+        (r) => r.failure,
+        'failure',
+        isA<RoutingRuleUnclassified>().having(
+          (f) => f.entry,
+          'entry',
+          'nonsense:entry',
+        ),
+      ),
+    );
+
+    final invalidRule = await refresherWith([
+      fetchResponse(
+        200,
+        body: oneServerLink,
+        headers: {
+          'routing': routingProfile(
+            '{"name": "bad-rule", "reject": ["app:com.example.app"]}',
+          ),
+        },
+      ),
+    ]).refresh(id);
+    expect(
+      valueOf(invalidRule).profileRefused,
+      isA<RoutingLinkRuleRefused>().having(
+        (r) => r.entry,
+        'entry',
+        'com.example.app',
+      ),
+    );
+
+    final badGeo = await refresherWith([
+      fetchResponse(
+        200,
+        body: oneServerLink,
+        headers: {
+          'routing': routingProfile(
+            '{"name": "bad-geo", "proxy": ["example.com"], '
+            '"geosite": "http://geo.example.com/geosite.dat"}',
+          ),
+        },
+      ),
+    ]).refresh(id);
+    expect(
+      valueOf(badGeo).profileRefused,
+      isA<RoutingLinkGeoAddressRefused>().having(
+        (r) => r.kind,
+        'kind',
+        GeoAddressKind.geosite,
+      ),
     );
   });
 

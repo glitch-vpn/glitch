@@ -23,6 +23,7 @@ import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
+import '../../../data/sources/routing_merge_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/vpn_service.dart';
 
@@ -170,6 +171,22 @@ class AddConfigOutcome {
 
   bool get isEmpty =>
       added == 0 && duplicates == 0 && rejected.isEmpty && unstored.isEmpty;
+}
+
+/// What a manual subscription refresh refused: each server entry that did not
+/// parse, and why the response's routing profile was not applied. Carried
+/// apart from [RefreshOutcome] so the relocation address on the outcome never
+/// crosses into the widget layer.
+class RefreshRefusals {
+  const RefreshRefusals({this.entries = const [], this.profile});
+
+  static const empty = RefreshRefusals();
+
+  final List<ParseFailure> entries;
+  final RoutingLinkRefusal? profile;
+
+  bool get isEmpty => entries.isEmpty && profile == null;
+  bool get isNotEmpty => !isEmpty;
 }
 
 class HomeState {
@@ -389,15 +406,17 @@ class HomeController extends _$HomeController {
   }
 
   /// Goes through the scheduler so the response's `Retry-After` is recorded.
-  /// Answers with the entries the response refused: the outcome itself
-  /// carries the address a relocation would move to, which is key material the
-  /// widget layer has no use for.
-  Future<Result<List<ParseFailure>, RepositoryFailure>> refreshSubscription(
+  /// Answers with what the response refused: the outcome itself carries the
+  /// address a relocation would move to, which is key material the widget
+  /// layer has no use for.
+  Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId,
   ) async {
     // A second tap while the first fetch is open would dial the provider again
     // and stack a second toast over the first one's.
-    if (state.refreshing.contains(providerId)) return const Ok([]);
+    if (state.refreshing.contains(providerId)) {
+      return const Ok(RefreshRefusals.empty);
+    }
 
     state = state.copyWith(refreshing: {...state.refreshing, providerId});
     try {
@@ -405,7 +424,12 @@ class HomeController extends _$HomeController {
           .read(refreshSchedulerProvider)
           .refreshNow(providerId);
       return switch (refreshed) {
-        Ok(:final value) => Ok(value.refused),
+        Ok(:final value) => Ok(
+          RefreshRefusals(
+            entries: value.refused,
+            profile: value.profileRefused,
+          ),
+        ),
         Err(:final failure) => Err(failure),
       };
     } finally {
