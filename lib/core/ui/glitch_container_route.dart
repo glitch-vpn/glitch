@@ -518,31 +518,29 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                 child: _Scrim(onTap: () => Navigator.of(context).maybePop()),
               ),
             ),
-            // The scrim shows in the strips above and below the panel.
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: GlitchDrawer.width * metrics.scale,
-                  ),
-                  child: _slide(
-                    curved,
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {},
-                      child: _PanelContentBuilder(
-                        builder: builder,
-                        rebuildOn: rebuildOn,
-                        panel:
-                            (content) => GlitchDrawer(
-                              title: content.title,
-                              body: content.body,
-                              onBack: content.onBack,
-                              footer: content.footer,
-                            ),
-                      ),
+            // The panel runs the region's full height; the scrim covers the
+            // body beside it.
+            Align(
+              alignment: Alignment.centerRight,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: GlitchDrawer.width * metrics.scale,
+                ),
+                child: _slide(
+                  curved,
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {},
+                    child: _PanelContentBuilder(
+                      builder: builder,
+                      rebuildOn: rebuildOn,
+                      panel:
+                          (content) => GlitchDrawer(
+                            title: content.title,
+                            body: content.body,
+                            onBack: content.onBack,
+                            footer: content.footer,
+                          ),
                     ),
                   ),
                 ),
