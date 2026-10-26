@@ -20,3 +20,9 @@ defects.
 The first frame the advanced home draws is in its frame's width, or the table holds a width below its
 minimum without overflowing (clipped, not painted past); no overflow is reported at startup. Check
 the order of `showDesktopWindow` and the shell's first build at 150 %.
+
+## Done
+
+The cause was not found: the startup run on Windows at 150 % showed no overflow. The servers table is
+now clipped at its edge when its frame is narrower than its columns (`AdvancedHome`), so a narrow
+first layout reports nothing; a widget test holds a 380-wide window.
