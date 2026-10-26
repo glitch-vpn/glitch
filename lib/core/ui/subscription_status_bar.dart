@@ -125,12 +125,21 @@ class SubscriptionStatusBar extends StatelessWidget {
   Widget _phone(BuildContext context) {
     final metrics = context.tokens.metrics;
 
-    return Align(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: phoneWidth * metrics.scale),
-        child: Padding(
-          padding: EdgeInsets.all(metrics.spacingXs),
-          child: _Info(status: status, mode: mode),
+    return Material(
+      type: MaterialType.transparency,
+      child: Align(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: phoneWidth * metrics.scale),
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: EdgeInsets.all(metrics.spacingXs),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _Info(status: status, mode: mode),
+              ),
+            ),
+          ),
         ),
       ),
     );

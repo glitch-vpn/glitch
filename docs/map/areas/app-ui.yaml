@@ -70,6 +70,10 @@ areas:
       - test/features/home/subscription_status_host_test.dart
       - test/golden/server_selection_golden_test.dart
       - test/golden/goldens/server_selection_*
+      - test/golden/select_server_golden_test.dart
+      - test/golden/goldens/home_select_server_*
+      - test/golden/goldens/select_server_button_*
+      - test/golden/goldens/status_bar_*
       - test/golden/goldens/balancer_menu_open.png
       - test/golden/goldens/screen_*
       - test/golden/add_stepper_golden_test.dart
@@ -77,7 +81,7 @@ areas:
       - lib/core/ui/empty_state.dart
     tests:
       - flutter test test/features/home
-      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart
+      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/select_server_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02, UC-06]
 

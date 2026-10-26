@@ -248,6 +248,19 @@ components and the containers, and this file does not repeat them.
   `providersByLastUseProvider` in `home_notifier.dart` holds the order the picker reads; a stamp the store
   refuses is logged by the store-failure path and the pick goes on. The search of K10 runs across every
   provider's servers and shows the matches as K11 rows; K11's runs inside the provider.
+- **The select-server button** (`core/ui/select_server_button.dart`, F5) is the home's way into that
+  panel. On a live balanced tunnel it names the node the core reports, with `vpn_lock` before the
+  provider; before a session a balancer is named «Auto» with its provider's best ping, and no selection
+  says so and draws no ping. The desktop ends in F1 «Change» and the card is still; the phone's whole
+  card is the target and ends in the `expand` chevron.
+- **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, chosen by
+  `pickStatusSubscription`: the selected provider's, else the provider used last that has one. None
+  exists, none is drawn. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
+  which the drawer's bottom inset leaves clear) on home and settings, with the live session first and
+  Details floating above it; the phone draws one line under the button. Both take the deadline in their
+  own slot's form and `state.line` in place of the figures when the subscription did not answer well.
+  `statusBarMomentProvider` is the bar's clock. Details has no copy control yet: the design draws a
+  `copy` glyph per address.
 - A row's Delete opens F13 and deletes nothing itself; a group deleted from K10 or a server from K11 is
   refused while the tunnel is on it, by the repository. K10's provider fact is one of
   `providerFact`'s four (`core/format/deadline.dart`), with the cap's unit chosen by
