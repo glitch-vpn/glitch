@@ -53,7 +53,7 @@ void main() {
         value: r'a{1, 2}',
         outcome: RuleOutcome.proxy,
       );
-      expect(regexpComma.fault, MatcherFault.comma);
+      expect(regexpComma.fault, MatcherFault.regexpSpace);
     });
 
     test('refuses an app rule that rejects', () {

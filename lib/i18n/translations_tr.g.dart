@@ -650,6 +650,7 @@ class _Translations$settings$routing$invalid$tr extends Translations$settings$ro
 	@override String get geosite => 'Kategori geosite dosyasında bulunamadı';
 	@override String get geoip => 'Ülke geoip dosyasında bulunamadı';
 	@override String get comma => 'Değer virgül içeremez';
+	@override String get regexpSpace => 'Virgülün yanında boşluk olamaz';
 	@override String get other => 'Bu kural uygulanamaz';
 }
 
@@ -968,6 +969,7 @@ extension on TranslationsTr {
 			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
 			'settings.routing.invalid.geoip' => 'Ülke geoip dosyasında bulunamadı',
 			'settings.routing.invalid.comma' => 'Değer virgül içeremez',
+			'settings.routing.invalid.regexpSpace' => 'Virgülün yanında boşluk olamaz',
 			'settings.routing.invalid.other' => 'Bu kural uygulanamaz',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',

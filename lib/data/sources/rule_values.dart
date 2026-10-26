@@ -35,13 +35,19 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
 }
 
 /// Why a matcher is malformed.
-enum MatcherFault { comma, other }
+enum MatcherFault { comma, regexpSpace, other }
 
 /// Why [value] is not a matcher the core takes, or null when it is (or is
 /// still blank).
 MatcherFault? matcherFault(RuleKind kind, String value) {
   final matcher = value.trim();
   if (matcher.isEmpty || isWellFormedMatcher(kind, value)) return null;
+  if (kind == RuleKind.regexp &&
+      _compiles(matcher) &&
+      !_hasLineBreak(matcher) &&
+      _hasSpaceBesideComma(matcher)) {
+    return MatcherFault.regexpSpace;
+  }
   if (kind != RuleKind.regexp &&
       matcher.contains(',') &&
       !_hasLineBreak(matcher)) {

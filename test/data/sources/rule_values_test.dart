@@ -181,11 +181,17 @@ void main() {
     });
 
     test(
-      'reads a regexp comma as no comma fault, since a quantifier is one',
+      'names the space beside a regexp comma, since the comma alone is a quantifier',
       () {
         expect(matcherFault(RuleKind.regexp, r'a{1,2}'), isNull);
-        expect(matcherFault(RuleKind.regexp, r'a{1, 2}'), MatcherFault.other);
-        expect(matcherFault(RuleKind.regexp, r'a ,b'), MatcherFault.other);
+        expect(
+          matcherFault(RuleKind.regexp, r'a{1, 2}'),
+          MatcherFault.regexpSpace,
+        );
+        expect(
+          matcherFault(RuleKind.regexp, r'a ,b'),
+          MatcherFault.regexpSpace,
+        );
       },
     );
 

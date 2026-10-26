@@ -221,6 +221,7 @@
         "geosite": "Kategorie nicht in der geosite-Datei gefunden",
         "geoip": "Land nicht in der geoip-Datei gefunden",
         "comma": "Der Wert darf kein Komma enthalten",
+        "regexpSpace": "Neben einem Komma ist kein Leerzeichen erlaubt",
         "other": "Diese Regel kann nicht angewendet werden"
       },
       "ruleKind": {

@@ -221,6 +221,7 @@
         "geosite": "Categoría no encontrada en el archivo geosite",
         "geoip": "País no encontrado en el archivo geoip",
         "comma": "El valor no puede contener comas",
+        "regexpSpace": "No se permite un espacio junto a una coma",
         "other": "Esta regla no se puede aplicar"
       },
       "ruleKind": {

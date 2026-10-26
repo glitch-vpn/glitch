@@ -1145,6 +1145,7 @@ class _RuleEditRow extends ConsumerWidget {
     final labels = context.t.settings.routing.invalid;
     return switch (fault) {
       MatcherFault.comma => labels.comma,
+      MatcherFault.regexpSpace => labels.regexpSpace,
       MatcherFault.other => labels.other,
     };
   }
