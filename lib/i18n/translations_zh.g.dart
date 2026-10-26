@@ -226,7 +226,7 @@ class _Translations$providerGroup$zh extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组';
 	@override String serverGroupMissing({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在';
 	@override String serverAlreadyInGroup({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中';
-	@override String get nameManaged => '名称由提供商设置';
+	@override String get nameManaged => '你无法更改提供商的名称';
 }
 
 // Path: subscription
@@ -243,7 +243,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => '到期：${date}';
 	@override String get expired => '已到期';
-	@override String get insecure => '警告：此提供商使用不安全的连接 (http)';
+	@override String get insecure => '警告：提供商使用不安全的连接 (http)';
 	@override String get paymentRequired => '需要付款。请联系提供商';
 	@override String get updateFailed => '更新失败 — 将重试';
 	@override String get updateRejected => '提供商拒绝了此次更新';
@@ -483,8 +483,8 @@ class _Translations$home$empty$zh extends Translations$home$empty$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '没有可连接的内容';
-	@override String get description => '粘贴订阅链接或你的 VPN 配置。';
+	@override String get title => '没有服务器';
+	@override String get description => '添加你的 VPN 订阅或自己的配置';
 	@override String get action => '添加配置';
 }
 
@@ -532,7 +532,7 @@ class _Translations$addConfig$formats$zh extends Translations$addConfig$formats$
 
 	// Translations
 	@override String get toggle => '支持的格式';
-	@override String get deepLinks => 'Deep link';
+	@override String get deepLinks => 'Deep links';
 	@override String get serverLinks => '服务器链接';
 	@override String get configFiles => '配置文件';
 	@override String docs({required Object host}) => '详见 ${host}';
@@ -558,8 +558,8 @@ class _Translations$addConfig$exit$zh extends Translations$addConfig$exit$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '不添加就关闭？';
-	@override String get body => '粘贴的链接将被丢弃。';
+	@override String get title => '停止添加？';
+	@override String get body => '不会保存任何内容。';
 }
 
 // Path: serverSelection.search
@@ -817,7 +817,7 @@ class _Translations$settings$routing$invalid$zh extends Translations$settings$ro
 	// Translations
 	@override String get geosite => '在 geosite 文件中未找到该类别';
 	@override String get geoip => '在 geoip 文件中未找到该国家/地区';
-	@override String get comma => '值不能包含逗号';
+	@override String get comma => '不能包含以下字符：,';
 	@override String get regexpSpace => '逗号旁不能有空格';
 	@override String get other => '无法应用此规则';
 }
@@ -1017,8 +1017,8 @@ extension on TranslationsZh {
 			'connectionInfo.state.error' => '错误',
 			'home.balancer' => '负载均衡',
 			'home.updated' => ({required Object date}) => '更新于：${date}',
-			'home.empty.title' => '没有可连接的内容',
-			'home.empty.description' => '粘贴订阅链接或你的 VPN 配置。',
+			'home.empty.title' => '没有服务器',
+			'home.empty.description' => '添加你的 VPN 订阅或自己的配置',
 			'home.empty.action' => '添加配置',
 			'home.delete' => '删除',
 			'home.confirmDelete.providerTitle' => '删除提供商？',
@@ -1045,7 +1045,7 @@ extension on TranslationsZh {
 			'addConfig.valid' => '有效',
 			'addConfig.done' => '完成',
 			'addConfig.formats.toggle' => '支持的格式',
-			'addConfig.formats.deepLinks' => 'Deep link',
+			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => '服务器链接',
 			'addConfig.formats.configFiles' => '配置文件',
 			'addConfig.formats.docs' => ({required Object host}) => '详见 ${host}',
@@ -1053,8 +1053,8 @@ extension on TranslationsZh {
 			'addConfig.facts.trafficLimit' => '流量限额',
 			'addConfig.facts.trafficReset' => '限额重置',
 			'addConfig.facts.expires' => '到期',
-			'addConfig.exit.title' => '不添加就关闭？',
-			'addConfig.exit.body' => '粘贴的链接将被丢弃。',
+			'addConfig.exit.title' => '停止添加？',
+			'addConfig.exit.body' => '不会保存任何内容。',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',
@@ -1074,7 +1074,7 @@ extension on TranslationsZh {
 			'providerGroup.groupConnected' => ({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中',
-			'providerGroup.nameManaged' => '名称由提供商设置',
+			'providerGroup.nameManaged' => '你无法更改提供商的名称',
 			'subscription.urlInvalid' => '这不是订阅地址',
 			'subscription.limit' => ({required Object value}) => '限额：${value}',
 			'subscription.limitReached' => ({required Object value}) => '限额（已用尽）：${value}',
@@ -1082,7 +1082,7 @@ extension on TranslationsZh {
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => '到期：${date}',
 			'subscription.expired' => '已到期',
-			'subscription.insecure' => '警告：此提供商使用不安全的连接 (http)',
+			'subscription.insecure' => '警告：提供商使用不安全的连接 (http)',
 			'subscription.paymentRequired' => '需要付款。请联系提供商',
 			'subscription.updateFailed' => '更新失败 — 将重试',
 			'subscription.updateRejected' => '提供商拒绝了此次更新',
@@ -1177,7 +1177,7 @@ extension on TranslationsZh {
 			'settings.routing.addRule' => '添加规则',
 			'settings.routing.invalid.geosite' => '在 geosite 文件中未找到该类别',
 			'settings.routing.invalid.geoip' => '在 geoip 文件中未找到该国家/地区',
-			'settings.routing.invalid.comma' => '值不能包含逗号',
+			'settings.routing.invalid.comma' => '不能包含以下字符：,',
 			'settings.routing.invalid.regexpSpace' => '逗号旁不能有空格',
 			'settings.routing.invalid.other' => '无法应用此规则',
 			'settings.routing.ruleKind.domain' => 'domain',

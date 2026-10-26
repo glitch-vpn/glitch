@@ -55,8 +55,8 @@
     "balancer": "负载均衡",
     "updated": "更新于：$date",
     "empty": {
-      "title": "没有可连接的内容",
-      "description": "粘贴订阅链接或你的 VPN 配置。",
+      "title": "没有服务器",
+      "description": "添加你的 VPN 订阅或自己的配置",
       "action": "添加配置"
     },
     "delete": "删除",
@@ -95,7 +95,7 @@
     "done": "完成",
     "formats": {
       "toggle": "支持的格式",
-      "deepLinks": "Deep link",
+      "deepLinks": "Deep links",
       "serverLinks": "服务器链接",
       "configFiles": "配置文件",
       "docs": "详见 $host"
@@ -107,8 +107,8 @@
       "expires": "到期"
     },
     "exit": {
-      "title": "不添加就关闭？",
-      "body": "粘贴的链接将被丢弃。"
+      "title": "停止添加？",
+      "body": "不会保存任何内容。"
     }
   },
   "configImport": {
@@ -135,7 +135,7 @@
     "groupConnected": "当前正通过「$name」中的服务器连接，断开连接后即可删除该分组",
     "serverGroupMissing": "「$name」无法恢复，它所属的分组已不存在",
     "serverAlreadyInGroup": "「$name」无法恢复，相同的链接已再次存在于该分组中",
-    "nameManaged": "名称由提供商设置"
+    "nameManaged": "你无法更改提供商的名称"
   },
   "subscription": {
     "urlInvalid": "这不是订阅地址",
@@ -145,7 +145,7 @@
     "unlimited": "∞",
     "expires": "到期：$date",
     "expired": "已到期",
-    "insecure": "警告：此提供商使用不安全的连接 (http)",
+    "insecure": "警告：提供商使用不安全的连接 (http)",
     "paymentRequired": "需要付款。请联系提供商",
     "updateFailed": "更新失败 — 将重试",
     "updateRejected": "提供商拒绝了此次更新",
@@ -290,7 +290,7 @@
       "invalid": {
         "geosite": "在 geosite 文件中未找到该类别",
         "geoip": "在 geoip 文件中未找到该国家/地区",
-        "comma": "值不能包含逗号",
+        "comma": "不能包含以下字符：,",
         "regexpSpace": "逗号旁不能有空格",
         "other": "无法应用此规则"
       },

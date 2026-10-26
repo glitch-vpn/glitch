@@ -226,7 +226,7 @@ class _Translations$providerGroup$es extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Estás conectado a través de un servidor de «${name}»: desconéctate para eliminar el grupo';
 	@override String serverGroupMissing({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe';
 	@override String serverAlreadyInGroup({required Object name}) => '«${name}» no se puede recuperar: el mismo enlace está de nuevo en el grupo';
-	@override String get nameManaged => 'El proveedor define este nombre';
+	@override String get nameManaged => 'No puedes cambiar el nombre del proveedor';
 }
 
 // Path: subscription
@@ -243,7 +243,7 @@ class _Translations$subscription$es extends Translations$subscription$en {
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Vence: ${date}';
 	@override String get expired => 'Vencida';
-	@override String get insecure => 'Aviso: este proveedor usa una conexión insegura (http)';
+	@override String get insecure => 'Aviso: el proveedor usa una conexión insegura (http)';
 	@override String get paymentRequired => 'Pago requerido. Contacta con el proveedor';
 	@override String get updateFailed => 'No se pudo actualizar — se reintentará';
 	@override String get updateRejected => 'El proveedor rechazó la actualización';
@@ -485,8 +485,8 @@ class _Translations$home$empty$es extends Translations$home$empty$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Nada a lo que conectarse';
-	@override String get description => 'Pega un enlace de suscripción o una configuración de tu VPN.';
+	@override String get title => 'Sin servidores';
+	@override String get description => 'Añade tu suscripción de VPN o tu propia configuración';
 	@override String get action => 'Añadir configuración';
 }
 
@@ -561,8 +561,8 @@ class _Translations$addConfig$exit$es extends Translations$addConfig$exit$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '¿Cerrar sin añadir?';
-	@override String get body => 'El enlace pegado se descarta.';
+	@override String get title => '¿Dejar de añadir?';
+	@override String get body => 'No se guardará nada.';
 }
 
 // Path: serverSelection.search
@@ -821,7 +821,7 @@ class _Translations$settings$routing$invalid$es extends Translations$settings$ro
 	// Translations
 	@override String get geosite => 'Categoría no encontrada en el archivo geosite';
 	@override String get geoip => 'País no encontrado en el archivo geoip';
-	@override String get comma => 'El valor no puede contener comas';
+	@override String get comma => 'No debe contener los caracteres: ,';
 	@override String get regexpSpace => 'No se permite un espacio junto a una coma';
 	@override String get other => 'Esta regla no se puede aplicar';
 }
@@ -1021,8 +1021,8 @@ extension on TranslationsEs {
 			'connectionInfo.state.error' => 'Error',
 			'home.balancer' => 'Balanceador',
 			'home.updated' => ({required Object date}) => 'Actualizado: ${date}',
-			'home.empty.title' => 'Nada a lo que conectarse',
-			'home.empty.description' => 'Pega un enlace de suscripción o una configuración de tu VPN.',
+			'home.empty.title' => 'Sin servidores',
+			'home.empty.description' => 'Añade tu suscripción de VPN o tu propia configuración',
 			'home.empty.action' => 'Añadir configuración',
 			'home.delete' => 'Eliminar',
 			'home.confirmDelete.providerTitle' => '¿Eliminar proveedor?',
@@ -1057,8 +1057,8 @@ extension on TranslationsEs {
 			'addConfig.facts.trafficLimit' => 'Límite de tráfico',
 			'addConfig.facts.trafficReset' => 'El límite se restablece',
 			'addConfig.facts.expires' => 'Vence',
-			'addConfig.exit.title' => '¿Cerrar sin añadir?',
-			'addConfig.exit.body' => 'El enlace pegado se descarta.',
+			'addConfig.exit.title' => '¿Dejar de añadir?',
+			'addConfig.exit.body' => 'No se guardará nada.',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema "${scheme}" no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',
 			'configImport.malformedLink' => 'No se pudo leer el enlace',
@@ -1078,7 +1078,7 @@ extension on TranslationsEs {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Estás conectado a través de un servidor de «${name}»: desconéctate para eliminar el grupo',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» no se puede recuperar: el mismo enlace está de nuevo en el grupo',
-			'providerGroup.nameManaged' => 'El proveedor define este nombre',
+			'providerGroup.nameManaged' => 'No puedes cambiar el nombre del proveedor',
 			'subscription.urlInvalid' => 'Esta no es una dirección de suscripción',
 			'subscription.limit' => ({required Object value}) => 'Límite: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Límite (alcanzado): ${value}',
@@ -1086,7 +1086,7 @@ extension on TranslationsEs {
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Vence: ${date}',
 			'subscription.expired' => 'Vencida',
-			'subscription.insecure' => 'Aviso: este proveedor usa una conexión insegura (http)',
+			'subscription.insecure' => 'Aviso: el proveedor usa una conexión insegura (http)',
 			'subscription.paymentRequired' => 'Pago requerido. Contacta con el proveedor',
 			'subscription.updateFailed' => 'No se pudo actualizar — se reintentará',
 			'subscription.updateRejected' => 'El proveedor rechazó la actualización',
@@ -1181,7 +1181,7 @@ extension on TranslationsEs {
 			'settings.routing.addRule' => 'Añadir regla',
 			'settings.routing.invalid.geosite' => 'Categoría no encontrada en el archivo geosite',
 			'settings.routing.invalid.geoip' => 'País no encontrado en el archivo geoip',
-			'settings.routing.invalid.comma' => 'El valor no puede contener comas',
+			'settings.routing.invalid.comma' => 'No debe contener los caracteres: ,',
 			'settings.routing.invalid.regexpSpace' => 'No se permite un espacio junto a una coma',
 			'settings.routing.invalid.other' => 'Esta regla no se puede aplicar',
 			'settings.routing.ruleKind.domain' => 'domain',

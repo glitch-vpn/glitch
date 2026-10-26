@@ -55,8 +55,8 @@
     "balancer": "Dengeleyici",
     "updated": "Güncellendi: $date",
     "empty": {
-      "title": "Bağlanacak bir şey yok",
-      "description": "Abonelik bağlantısını veya VPN yapılandırmanızı yapıştırın.",
+      "title": "Sunucu yok",
+      "description": "VPN aboneliğinizi veya kendi yapılandırmanızı ekleyin",
       "action": "Yapılandırma ekle"
     },
     "delete": "Sil",
@@ -95,7 +95,7 @@
     "done": "Bitti",
     "formats": {
       "toggle": "Desteklenen biçimler",
-      "deepLinks": "Deep link'ler",
+      "deepLinks": "Deep links",
       "serverLinks": "Sunucu bağlantıları",
       "configFiles": "Yapılandırma dosyaları",
       "docs": "Daha fazlası: $host"
@@ -107,8 +107,8 @@
       "expires": "Bitiş"
     },
     "exit": {
-      "title": "Eklemeden kapatılsın mı?",
-      "body": "Yapıştırılan bağlantı silinir."
+      "title": "Ekleme durdurulsun mu?",
+      "body": "Hiçbir şey kaydedilmeyecek."
     }
   },
   "configImport": {
@@ -135,7 +135,7 @@
     "groupConnected": "Şu anda \"$name\" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin",
     "serverGroupMissing": "\"$name\" geri getirilemiyor — ait olduğu grup artık yok",
     "serverAlreadyInGroup": "\"$name\" geri getirilemiyor — aynı bağlantı grupta yeniden var",
-    "nameManaged": "Bu adı sağlayıcı belirler"
+    "nameManaged": "Sağlayıcının adını değiştiremezsiniz"
   },
   "subscription": {
     "urlInvalid": "Bu bir abonelik adresi değil",
@@ -145,7 +145,7 @@
     "unlimited": "∞",
     "expires": "Bitiş: $date",
     "expired": "Süresi doldu",
-    "insecure": "Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor",
+    "insecure": "Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor",
     "paymentRequired": "Ödeme gerekli. Sağlayıcıyla iletişime geçin",
     "updateFailed": "Güncellenemedi — yeniden denenecek",
     "updateRejected": "Sağlayıcı güncellemeyi reddetti",
@@ -290,7 +290,7 @@
       "invalid": {
         "geosite": "Kategori geosite dosyasında bulunamadı",
         "geoip": "Ülke geoip dosyasında bulunamadı",
-        "comma": "Değer virgül içeremez",
+        "comma": "Şu karakterleri içermemelidir: ,",
         "regexpSpace": "Virgülün yanında boşluk olamaz",
         "other": "Bu kural uygulanamaz"
       },

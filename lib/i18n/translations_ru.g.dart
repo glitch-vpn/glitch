@@ -226,7 +226,7 @@ class _Translations$providerGroup$ru extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу';
 	@override String serverGroupMissing({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет';
 	@override String serverAlreadyInGroup({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе';
-	@override String get nameManaged => 'Название задаёт провайдер';
+	@override String get nameManaged => 'Вы не можете изменить имя провайдера';
 }
 
 // Path: subscription
@@ -243,7 +243,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Истекает: ${date}';
 	@override String get expired => 'Истекла';
-	@override String get insecure => 'Провайдер использует небезопасное соединение (http)';
+	@override String get insecure => 'Внимание: провайдер использует небезопасное соединение (http)';
 	@override String get paymentRequired => 'Требуется оплата. Свяжитесь с провайдером';
 	@override String get updateFailed => 'Не удалось обновить — повторим попытку';
 	@override String get updateRejected => 'Провайдер отклонил обновление';
@@ -489,8 +489,8 @@ class _Translations$home$empty$ru extends Translations$home$empty$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Нечего подключать';
-	@override String get description => 'Вставьте ссылку подписки или конфиг вашего VPN.';
+	@override String get title => 'Нет серверов';
+	@override String get description => 'Добавьте вашу подписку на VPN или свою конфигурацию';
 	@override String get action => 'Добавить конфигурацию';
 }
 
@@ -541,7 +541,7 @@ class _Translations$addConfig$formats$ru extends Translations$addConfig$formats$
 
 	// Translations
 	@override String get toggle => 'Поддерживаемые форматы';
-	@override String get deepLinks => 'Deep-ссылки';
+	@override String get deepLinks => 'Deep links';
 	@override String get serverLinks => 'Ссылки на серверы';
 	@override String get configFiles => 'Файлы конфигурации';
 	@override String docs({required Object host}) => 'Подробнее на ${host}';
@@ -567,8 +567,8 @@ class _Translations$addConfig$exit$ru extends Translations$addConfig$exit$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Закрыть без добавления?';
-	@override String get body => 'Вставленная ссылка не сохранится.';
+	@override String get title => 'Прервать добавление?';
+	@override String get body => 'Данные не сохранятся.';
 }
 
 // Path: serverSelection.search
@@ -829,7 +829,7 @@ class _Translations$settings$routing$invalid$ru extends Translations$settings$ro
 	// Translations
 	@override String get geosite => 'Категория не найдена в файле geosite';
 	@override String get geoip => 'Страна не найдена в файле geoip';
-	@override String get comma => 'Значение не может содержать запятую';
+	@override String get comma => 'Не должно содержать символы: ,';
 	@override String get regexpSpace => 'Рядом с запятой не может быть пробела';
 	@override String get other => 'Это правило нельзя применить';
 }
@@ -1029,8 +1029,8 @@ extension on TranslationsRu {
 			'connectionInfo.state.error' => 'Ошибка',
 			'home.balancer' => 'Балансер',
 			'home.updated' => ({required Object date}) => 'Обновлено: ${date}',
-			'home.empty.title' => 'Нечего подключать',
-			'home.empty.description' => 'Вставьте ссылку подписки или конфиг вашего VPN.',
+			'home.empty.title' => 'Нет серверов',
+			'home.empty.description' => 'Добавьте вашу подписку на VPN или свою конфигурацию',
 			'home.empty.action' => 'Добавить конфигурацию',
 			'home.delete' => 'Удалить',
 			'home.confirmDelete.providerTitle' => 'Удалить провайдера?',
@@ -1057,7 +1057,7 @@ extension on TranslationsRu {
 			'addConfig.valid' => 'корректна',
 			'addConfig.done' => 'Готово',
 			'addConfig.formats.toggle' => 'Поддерживаемые форматы',
-			'addConfig.formats.deepLinks' => 'Deep-ссылки',
+			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => 'Ссылки на серверы',
 			'addConfig.formats.configFiles' => 'Файлы конфигурации',
 			'addConfig.formats.docs' => ({required Object host}) => 'Подробнее на ${host}',
@@ -1065,8 +1065,8 @@ extension on TranslationsRu {
 			'addConfig.facts.trafficLimit' => 'Лимит трафика',
 			'addConfig.facts.trafficReset' => 'Лимит обновится',
 			'addConfig.facts.expires' => 'Истекает',
-			'addConfig.exit.title' => 'Закрыть без добавления?',
-			'addConfig.exit.body' => 'Вставленная ссылка не сохранится.',
+			'addConfig.exit.title' => 'Прервать добавление?',
+			'addConfig.exit.body' => 'Данные не сохранятся.',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',
@@ -1086,7 +1086,7 @@ extension on TranslationsRu {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе',
-			'providerGroup.nameManaged' => 'Название задаёт провайдер',
+			'providerGroup.nameManaged' => 'Вы не можете изменить имя провайдера',
 			'subscription.urlInvalid' => 'Это не адрес подписки',
 			'subscription.limit' => ({required Object value}) => 'Лимит: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Лимит (исчерпан): ${value}',
@@ -1094,7 +1094,7 @@ extension on TranslationsRu {
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Истекает: ${date}',
 			'subscription.expired' => 'Истекла',
-			'subscription.insecure' => 'Провайдер использует небезопасное соединение (http)',
+			'subscription.insecure' => 'Внимание: провайдер использует небезопасное соединение (http)',
 			'subscription.paymentRequired' => 'Требуется оплата. Свяжитесь с провайдером',
 			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',
@@ -1189,7 +1189,7 @@ extension on TranslationsRu {
 			'settings.routing.addRule' => 'Добавить правило',
 			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
 			'settings.routing.invalid.geoip' => 'Страна не найдена в файле geoip',
-			'settings.routing.invalid.comma' => 'Значение не может содержать запятую',
+			'settings.routing.invalid.comma' => 'Не должно содержать символы: ,',
 			'settings.routing.invalid.regexpSpace' => 'Рядом с запятой не может быть пробела',
 			'settings.routing.invalid.other' => 'Это правило нельзя применить',
 			'settings.routing.ruleKind.domain' => 'domain',

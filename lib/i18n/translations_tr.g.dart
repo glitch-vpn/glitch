@@ -226,7 +226,7 @@ class _Translations$providerGroup$tr extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin';
 	@override String serverGroupMissing({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok';
 	@override String serverAlreadyInGroup({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var';
-	@override String get nameManaged => 'Bu adı sağlayıcı belirler';
+	@override String get nameManaged => 'Sağlayıcının adını değiştiremezsiniz';
 }
 
 // Path: subscription
@@ -243,7 +243,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Bitiş: ${date}';
 	@override String get expired => 'Süresi doldu';
-	@override String get insecure => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor';
+	@override String get insecure => 'Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor';
 	@override String get paymentRequired => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin';
 	@override String get updateFailed => 'Güncellenemedi — yeniden denenecek';
 	@override String get updateRejected => 'Sağlayıcı güncellemeyi reddetti';
@@ -483,8 +483,8 @@ class _Translations$home$empty$tr extends Translations$home$empty$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Bağlanacak bir şey yok';
-	@override String get description => 'Abonelik bağlantısını veya VPN yapılandırmanızı yapıştırın.';
+	@override String get title => 'Sunucu yok';
+	@override String get description => 'VPN aboneliğinizi veya kendi yapılandırmanızı ekleyin';
 	@override String get action => 'Yapılandırma ekle';
 }
 
@@ -532,7 +532,7 @@ class _Translations$addConfig$formats$tr extends Translations$addConfig$formats$
 
 	// Translations
 	@override String get toggle => 'Desteklenen biçimler';
-	@override String get deepLinks => 'Deep link\'ler';
+	@override String get deepLinks => 'Deep links';
 	@override String get serverLinks => 'Sunucu bağlantıları';
 	@override String get configFiles => 'Yapılandırma dosyaları';
 	@override String docs({required Object host}) => 'Daha fazlası: ${host}';
@@ -558,8 +558,8 @@ class _Translations$addConfig$exit$tr extends Translations$addConfig$exit$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Eklemeden kapatılsın mı?';
-	@override String get body => 'Yapıştırılan bağlantı silinir.';
+	@override String get title => 'Ekleme durdurulsun mu?';
+	@override String get body => 'Hiçbir şey kaydedilmeyecek.';
 }
 
 // Path: serverSelection.search
@@ -817,7 +817,7 @@ class _Translations$settings$routing$invalid$tr extends Translations$settings$ro
 	// Translations
 	@override String get geosite => 'Kategori geosite dosyasında bulunamadı';
 	@override String get geoip => 'Ülke geoip dosyasında bulunamadı';
-	@override String get comma => 'Değer virgül içeremez';
+	@override String get comma => 'Şu karakterleri içermemelidir: ,';
 	@override String get regexpSpace => 'Virgülün yanında boşluk olamaz';
 	@override String get other => 'Bu kural uygulanamaz';
 }
@@ -1017,8 +1017,8 @@ extension on TranslationsTr {
 			'connectionInfo.state.error' => 'Hata',
 			'home.balancer' => 'Dengeleyici',
 			'home.updated' => ({required Object date}) => 'Güncellendi: ${date}',
-			'home.empty.title' => 'Bağlanacak bir şey yok',
-			'home.empty.description' => 'Abonelik bağlantısını veya VPN yapılandırmanızı yapıştırın.',
+			'home.empty.title' => 'Sunucu yok',
+			'home.empty.description' => 'VPN aboneliğinizi veya kendi yapılandırmanızı ekleyin',
 			'home.empty.action' => 'Yapılandırma ekle',
 			'home.delete' => 'Sil',
 			'home.confirmDelete.providerTitle' => 'Sağlayıcı silinsin mi?',
@@ -1045,7 +1045,7 @@ extension on TranslationsTr {
 			'addConfig.valid' => 'geçerli',
 			'addConfig.done' => 'Bitti',
 			'addConfig.formats.toggle' => 'Desteklenen biçimler',
-			'addConfig.formats.deepLinks' => 'Deep link\'ler',
+			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => 'Sunucu bağlantıları',
 			'addConfig.formats.configFiles' => 'Yapılandırma dosyaları',
 			'addConfig.formats.docs' => ({required Object host}) => 'Daha fazlası: ${host}',
@@ -1053,8 +1053,8 @@ extension on TranslationsTr {
 			'addConfig.facts.trafficLimit' => 'Trafik sınırı',
 			'addConfig.facts.trafficReset' => 'Sınır sıfırlanır',
 			'addConfig.facts.expires' => 'Bitiş',
-			'addConfig.exit.title' => 'Eklemeden kapatılsın mı?',
-			'addConfig.exit.body' => 'Yapıştırılan bağlantı silinir.',
+			'addConfig.exit.title' => 'Ekleme durdurulsun mu?',
+			'addConfig.exit.body' => 'Hiçbir şey kaydedilmeyecek.',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',
@@ -1074,7 +1074,7 @@ extension on TranslationsTr {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var',
-			'providerGroup.nameManaged' => 'Bu adı sağlayıcı belirler',
+			'providerGroup.nameManaged' => 'Sağlayıcının adını değiştiremezsiniz',
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
 			'subscription.limit' => ({required Object value}) => 'Sınır: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Sınır (doldu): ${value}',
@@ -1082,7 +1082,7 @@ extension on TranslationsTr {
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Bitiş: ${date}',
 			'subscription.expired' => 'Süresi doldu',
-			'subscription.insecure' => 'Uyarı: bu sağlayıcı güvensiz (http) bağlantı kullanıyor',
+			'subscription.insecure' => 'Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor',
 			'subscription.paymentRequired' => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin',
 			'subscription.updateFailed' => 'Güncellenemedi — yeniden denenecek',
 			'subscription.updateRejected' => 'Sağlayıcı güncellemeyi reddetti',
@@ -1177,7 +1177,7 @@ extension on TranslationsTr {
 			'settings.routing.addRule' => 'Kural ekle',
 			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
 			'settings.routing.invalid.geoip' => 'Ülke geoip dosyasında bulunamadı',
-			'settings.routing.invalid.comma' => 'Değer virgül içeremez',
+			'settings.routing.invalid.comma' => 'Şu karakterleri içermemelidir: ,',
 			'settings.routing.invalid.regexpSpace' => 'Virgülün yanında boşluk olamaz',
 			'settings.routing.invalid.other' => 'Bu kural uygulanamaz',
 			'settings.routing.ruleKind.domain' => 'domain',

@@ -55,8 +55,8 @@
     "balancer": "Balanceador",
     "updated": "Actualizado: $date",
     "empty": {
-      "title": "Nada a lo que conectarse",
-      "description": "Pega un enlace de suscripción o una configuración de tu VPN.",
+      "title": "Sin servidores",
+      "description": "Añade tu suscripción de VPN o tu propia configuración",
       "action": "Añadir configuración"
     },
     "delete": "Eliminar",
@@ -108,8 +108,8 @@
       "expires": "Vence"
     },
     "exit": {
-      "title": "¿Cerrar sin añadir?",
-      "body": "El enlace pegado se descarta."
+      "title": "¿Dejar de añadir?",
+      "body": "No se guardará nada."
     }
   },
   "configImport": {
@@ -136,7 +136,7 @@
     "groupConnected": "Estás conectado a través de un servidor de «$name»: desconéctate para eliminar el grupo",
     "serverGroupMissing": "«$name» no se puede recuperar: su grupo ya no existe",
     "serverAlreadyInGroup": "«$name» no se puede recuperar: el mismo enlace está de nuevo en el grupo",
-    "nameManaged": "El proveedor define este nombre"
+    "nameManaged": "No puedes cambiar el nombre del proveedor"
   },
   "subscription": {
     "urlInvalid": "Esta no es una dirección de suscripción",
@@ -146,7 +146,7 @@
     "unlimited": "∞",
     "expires": "Vence: $date",
     "expired": "Vencida",
-    "insecure": "Aviso: este proveedor usa una conexión insegura (http)",
+    "insecure": "Aviso: el proveedor usa una conexión insegura (http)",
     "paymentRequired": "Pago requerido. Contacta con el proveedor",
     "updateFailed": "No se pudo actualizar — se reintentará",
     "updateRejected": "El proveedor rechazó la actualización",
@@ -294,7 +294,7 @@
       "invalid": {
         "geosite": "Categoría no encontrada en el archivo geosite",
         "geoip": "País no encontrado en el archivo geoip",
-        "comma": "El valor no puede contener comas",
+        "comma": "No debe contener los caracteres: ,",
         "regexpSpace": "No se permite un espacio junto a una coma",
         "other": "Esta regla no se puede aplicar"
       },

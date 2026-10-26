@@ -55,8 +55,8 @@
     "balancer": "Balancer",
     "updated": "Aktualisiert: $date",
     "empty": {
-      "title": "Nichts zum Verbinden",
-      "description": "Füge einen Abo-Link oder eine Konfiguration deines VPN ein.",
+      "title": "Keine Server",
+      "description": "Füge dein VPN-Abo oder deine eigene Konfiguration hinzu",
       "action": "Konfiguration hinzufügen"
     },
     "delete": "Löschen",
@@ -96,7 +96,7 @@
     "done": "Fertig",
     "formats": {
       "toggle": "Unterstützte Formate",
-      "deepLinks": "Deep Links",
+      "deepLinks": "Deep links",
       "serverLinks": "Server-Links",
       "configFiles": "Konfigurationsdateien",
       "docs": "Mehr unter $host"
@@ -108,8 +108,8 @@
       "expires": "Läuft ab"
     },
     "exit": {
-      "title": "Schließen ohne Hinzufügen?",
-      "body": "Der eingefügte Link wird verworfen."
+      "title": "Hinzufügen abbrechen?",
+      "body": "Es wird nichts gespeichert."
     }
   },
   "configImport": {
@@ -136,7 +136,7 @@
     "groupConnected": "Sie sind über einen Server in „$name“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen",
     "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr",
     "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe",
-    "nameManaged": "Der Anbieter legt diesen Namen fest"
+    "nameManaged": "Du kannst den Namen des Anbieters nicht ändern"
   },
   "subscription": {
     "urlInvalid": "Das ist keine Abo-Adresse",
@@ -294,7 +294,7 @@
       "invalid": {
         "geosite": "Kategorie nicht in der geosite-Datei gefunden",
         "geoip": "Land nicht in der geoip-Datei gefunden",
-        "comma": "Der Wert darf kein Komma enthalten",
+        "comma": "Darf diese Zeichen nicht enthalten: ,",
         "regexpSpace": "Neben einem Komma ist kein Leerzeichen erlaubt",
         "other": "Diese Regel kann nicht angewendet werden"
       },

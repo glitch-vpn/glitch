@@ -362,8 +362,8 @@ class Translations$providerGroup$en {
 	/// en: '"$name" cannot be brought back — the same link is in the group again'
 	String serverAlreadyInGroup({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again';
 
-	/// en: 'The provider sets this name'
-	String get nameManaged => 'The provider sets this name';
+	/// en: 'You can't change the provider's name'
+	String get nameManaged => 'You can\'t change the provider\'s name';
 }
 
 // Path: subscription
@@ -395,8 +395,8 @@ class Translations$subscription$en {
 	/// en: 'Expired'
 	String get expired => 'Expired';
 
-	/// en: 'Warning: this provider uses an insecure (http) connection'
-	String get insecure => 'Warning: this provider uses an insecure (http) connection';
+	/// en: 'Warning: the provider uses an insecure connection (http)'
+	String get insecure => 'Warning: the provider uses an insecure connection (http)';
 
 	/// en: 'Payment required. Contact the provider'
 	String get paymentRequired => 'Payment required. Contact the provider';
@@ -795,11 +795,11 @@ class Translations$home$empty$en {
 
 	// Translations
 
-	/// en: 'Nothing to connect'
-	String get title => 'Nothing to connect';
+	/// en: 'No servers'
+	String get title => 'No servers';
 
-	/// en: 'Paste a subscription link or a config from your VPN.'
-	String get description => 'Paste a subscription link or a config from your VPN.';
+	/// en: 'Add your VPN subscription or your own config'
+	String get description => 'Add your VPN subscription or your own config';
 
 	/// en: 'Add configuration'
 	String get action => 'Add configuration';
@@ -909,11 +909,11 @@ class Translations$addConfig$exit$en {
 
 	// Translations
 
-	/// en: 'Close without adding?'
-	String get title => 'Close without adding?';
+	/// en: 'Stop adding?'
+	String get title => 'Stop adding?';
 
-	/// en: 'The pasted link is discarded.'
-	String get body => 'The pasted link is discarded.';
+	/// en: 'Nothing will be saved.'
+	String get body => 'Nothing will be saved.';
 }
 
 // Path: serverSelection.search
@@ -1317,8 +1317,8 @@ class Translations$settings$routing$invalid$en {
 	/// en: 'Country not found in the geoip file'
 	String get geoip => 'Country not found in the geoip file';
 
-	/// en: 'A value can't contain a comma'
-	String get comma => 'A value can\'t contain a comma';
+	/// en: 'Must not contain characters: ,'
+	String get comma => 'Must not contain characters: ,';
 
 	/// en: 'No space allowed next to a comma'
 	String get regexpSpace => 'No space allowed next to a comma';
@@ -1604,8 +1604,8 @@ extension on Translations {
 			'connectionInfo.state.error' => 'Error',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Updated: ${date}',
-			'home.empty.title' => 'Nothing to connect',
-			'home.empty.description' => 'Paste a subscription link or a config from your VPN.',
+			'home.empty.title' => 'No servers',
+			'home.empty.description' => 'Add your VPN subscription or your own config',
 			'home.empty.action' => 'Add configuration',
 			'home.delete' => 'Delete',
 			'home.confirmDelete.providerTitle' => 'Delete provider?',
@@ -1640,8 +1640,8 @@ extension on Translations {
 			'addConfig.facts.trafficLimit' => 'Traffic limit',
 			'addConfig.facts.trafficReset' => 'Limit resets',
 			'addConfig.facts.expires' => 'Expires',
-			'addConfig.exit.title' => 'Close without adding?',
-			'addConfig.exit.body' => 'The pasted link is discarded.',
+			'addConfig.exit.title' => 'Stop adding?',
+			'addConfig.exit.body' => 'Nothing will be saved.',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',
@@ -1661,7 +1661,7 @@ extension on Translations {
 			'providerGroup.groupConnected' => ({required Object name}) => 'You\'re connected through a server in "${name}" — disconnect to delete the group',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back — its group is gone',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again',
-			'providerGroup.nameManaged' => 'The provider sets this name',
+			'providerGroup.nameManaged' => 'You can\'t change the provider\'s name',
 			'subscription.urlInvalid' => 'This is not a subscription address',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (reached): ${value}',
@@ -1669,7 +1669,7 @@ extension on Translations {
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Expires: ${date}',
 			'subscription.expired' => 'Expired',
-			'subscription.insecure' => 'Warning: this provider uses an insecure (http) connection',
+			'subscription.insecure' => 'Warning: the provider uses an insecure connection (http)',
 			'subscription.paymentRequired' => 'Payment required. Contact the provider',
 			'subscription.updateFailed' => 'Couldn\'t update — it will retry',
 			'subscription.updateRejected' => 'The provider rejected the update',
@@ -1764,7 +1764,7 @@ extension on Translations {
 			'settings.routing.addRule' => 'Add rule',
 			'settings.routing.invalid.geosite' => 'Category not found in the geosite file',
 			'settings.routing.invalid.geoip' => 'Country not found in the geoip file',
-			'settings.routing.invalid.comma' => 'A value can\'t contain a comma',
+			'settings.routing.invalid.comma' => 'Must not contain characters: ,',
 			'settings.routing.invalid.regexpSpace' => 'No space allowed next to a comma',
 			'settings.routing.invalid.other' => 'This rule can\'t be applied',
 			'settings.routing.ruleKind.domain' => 'domain',

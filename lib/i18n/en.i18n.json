@@ -55,8 +55,8 @@
     "balancer": "Balancer",
     "updated": "Updated: $date",
     "empty": {
-      "title": "Nothing to connect",
-      "description": "Paste a subscription link or a config from your VPN.",
+      "title": "No servers",
+      "description": "Add your VPN subscription or your own config",
       "action": "Add configuration"
     },
     "delete": "Delete",
@@ -108,8 +108,8 @@
       "expires": "Expires"
     },
     "exit": {
-      "title": "Close without adding?",
-      "body": "The pasted link is discarded."
+      "title": "Stop adding?",
+      "body": "Nothing will be saved."
     }
   },
   "configImport": {
@@ -136,7 +136,7 @@
     "groupConnected": "You're connected through a server in \"$name\" — disconnect to delete the group",
     "serverGroupMissing": "\"$name\" cannot be brought back — its group is gone",
     "serverAlreadyInGroup": "\"$name\" cannot be brought back — the same link is in the group again",
-    "nameManaged": "The provider sets this name"
+    "nameManaged": "You can't change the provider's name"
   },
   "subscription": {
     "urlInvalid": "This is not a subscription address",
@@ -146,7 +146,7 @@
     "unlimited": "∞",
     "expires": "Expires: $date",
     "expired": "Expired",
-    "insecure": "Warning: this provider uses an insecure (http) connection",
+    "insecure": "Warning: the provider uses an insecure connection (http)",
     "paymentRequired": "Payment required. Contact the provider",
     "updateFailed": "Couldn't update — it will retry",
     "updateRejected": "The provider rejected the update",
@@ -294,7 +294,7 @@
       "invalid": {
         "geosite": "Category not found in the geosite file",
         "geoip": "Country not found in the geoip file",
-        "comma": "A value can't contain a comma",
+        "comma": "Must not contain characters: ,",
         "regexpSpace": "No space allowed next to a comma",
         "other": "This rule can't be applied"
       },

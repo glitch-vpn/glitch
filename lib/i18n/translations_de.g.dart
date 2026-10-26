@@ -226,7 +226,7 @@ class _Translations$providerGroup$de extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen';
 	@override String serverGroupMissing({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr';
 	@override String serverAlreadyInGroup({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe';
-	@override String get nameManaged => 'Der Anbieter legt diesen Namen fest';
+	@override String get nameManaged => 'Du kannst den Namen des Anbieters nicht ändern';
 }
 
 // Path: subscription
@@ -485,8 +485,8 @@ class _Translations$home$empty$de extends Translations$home$empty$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Nichts zum Verbinden';
-	@override String get description => 'Füge einen Abo-Link oder eine Konfiguration deines VPN ein.';
+	@override String get title => 'Keine Server';
+	@override String get description => 'Füge dein VPN-Abo oder deine eigene Konfiguration hinzu';
 	@override String get action => 'Konfiguration hinzufügen';
 }
 
@@ -535,7 +535,7 @@ class _Translations$addConfig$formats$de extends Translations$addConfig$formats$
 
 	// Translations
 	@override String get toggle => 'Unterstützte Formate';
-	@override String get deepLinks => 'Deep Links';
+	@override String get deepLinks => 'Deep links';
 	@override String get serverLinks => 'Server-Links';
 	@override String get configFiles => 'Konfigurationsdateien';
 	@override String docs({required Object host}) => 'Mehr unter ${host}';
@@ -561,8 +561,8 @@ class _Translations$addConfig$exit$de extends Translations$addConfig$exit$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Schließen ohne Hinzufügen?';
-	@override String get body => 'Der eingefügte Link wird verworfen.';
+	@override String get title => 'Hinzufügen abbrechen?';
+	@override String get body => 'Es wird nichts gespeichert.';
 }
 
 // Path: serverSelection.search
@@ -821,7 +821,7 @@ class _Translations$settings$routing$invalid$de extends Translations$settings$ro
 	// Translations
 	@override String get geosite => 'Kategorie nicht in der geosite-Datei gefunden';
 	@override String get geoip => 'Land nicht in der geoip-Datei gefunden';
-	@override String get comma => 'Der Wert darf kein Komma enthalten';
+	@override String get comma => 'Darf diese Zeichen nicht enthalten: ,';
 	@override String get regexpSpace => 'Neben einem Komma ist kein Leerzeichen erlaubt';
 	@override String get other => 'Diese Regel kann nicht angewendet werden';
 }
@@ -1021,8 +1021,8 @@ extension on TranslationsDe {
 			'connectionInfo.state.error' => 'Fehler',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Aktualisiert: ${date}',
-			'home.empty.title' => 'Nichts zum Verbinden',
-			'home.empty.description' => 'Füge einen Abo-Link oder eine Konfiguration deines VPN ein.',
+			'home.empty.title' => 'Keine Server',
+			'home.empty.description' => 'Füge dein VPN-Abo oder deine eigene Konfiguration hinzu',
 			'home.empty.action' => 'Konfiguration hinzufügen',
 			'home.delete' => 'Löschen',
 			'home.confirmDelete.providerTitle' => 'Anbieter löschen?',
@@ -1049,7 +1049,7 @@ extension on TranslationsDe {
 			'addConfig.valid' => 'gültig',
 			'addConfig.done' => 'Fertig',
 			'addConfig.formats.toggle' => 'Unterstützte Formate',
-			'addConfig.formats.deepLinks' => 'Deep Links',
+			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => 'Server-Links',
 			'addConfig.formats.configFiles' => 'Konfigurationsdateien',
 			'addConfig.formats.docs' => ({required Object host}) => 'Mehr unter ${host}',
@@ -1057,8 +1057,8 @@ extension on TranslationsDe {
 			'addConfig.facts.trafficLimit' => 'Traffic-Limit',
 			'addConfig.facts.trafficReset' => 'Limit wird zurückgesetzt',
 			'addConfig.facts.expires' => 'Läuft ab',
-			'addConfig.exit.title' => 'Schließen ohne Hinzufügen?',
-			'addConfig.exit.body' => 'Der eingefügte Link wird verworfen.',
+			'addConfig.exit.title' => 'Hinzufügen abbrechen?',
+			'addConfig.exit.body' => 'Es wird nichts gespeichert.',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
 			'configImport.malformedLink' => 'Der Link konnte nicht gelesen werden',
@@ -1078,7 +1078,7 @@ extension on TranslationsDe {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe',
-			'providerGroup.nameManaged' => 'Der Anbieter legt diesen Namen fest',
+			'providerGroup.nameManaged' => 'Du kannst den Namen des Anbieters nicht ändern',
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (erreicht): ${value}',
@@ -1181,7 +1181,7 @@ extension on TranslationsDe {
 			'settings.routing.addRule' => 'Regel hinzufügen',
 			'settings.routing.invalid.geosite' => 'Kategorie nicht in der geosite-Datei gefunden',
 			'settings.routing.invalid.geoip' => 'Land nicht in der geoip-Datei gefunden',
-			'settings.routing.invalid.comma' => 'Der Wert darf kein Komma enthalten',
+			'settings.routing.invalid.comma' => 'Darf diese Zeichen nicht enthalten: ,',
 			'settings.routing.invalid.regexpSpace' => 'Neben einem Komma ist kein Leerzeichen erlaubt',
 			'settings.routing.invalid.other' => 'Diese Regel kann nicht angewendet werden',
 			'settings.routing.ruleKind.domain' => 'domain',
