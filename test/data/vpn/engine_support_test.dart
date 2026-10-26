@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
@@ -206,12 +208,12 @@ void main() {
       for (final raw in const [
         'vless://u@h.example.com:443?type=ws&security=tls',
         'vless://u@h.example.com:443?type=grpc&security=reality',
-        'vless://u@h.example.com:443?type=tcp&security=none',
-        'vless://u@h.example.com:443?type=raw&headerType=none',
-        'vless://u@h.example.com:443?type=websocket',
-        'vless://u@h.example.com:443?type=splithttp',
-        'vless://u@h.example.com:443?type=xhttp',
-        'vless://u@h.example.com:443?type=httpupgrade',
+        'vless://u@nas.local:443?type=tcp&security=none',
+        'vless://u@nas.local:443?type=raw&headerType=none',
+        'vless://u@nas.local:443?type=websocket',
+        'vless://u@nas.local:443?type=splithttp',
+        'vless://u@nas.local:443?type=xhttp',
+        'vless://u@nas.local:443?type=httpupgrade',
         'trojan://p@h.example.com:443',
         'vless://u@h.example.com:443?allowInsecure=0&security=tls',
       ]) {
@@ -273,6 +275,99 @@ void main() {
     });
   });
 
+  group('what xray refuses of a vless link without tls', () {
+    test('turns away a public host in the clear', () {
+      for (final raw in const [
+        'vless://u@198.51.101.7:443?type=tcp&security=none',
+        'vless://u@198.51.101.7:443',
+        'vless://u@198.51.101.7:443?security=NONE',
+        'vless://u@vpn.example.org:443?type=ws',
+        'vless://u@[2001:4860::8888]:443',
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isFalse, reason: raw);
+      }
+    });
+
+    test('takes a host xray calls private', () {
+      for (final raw in const [
+        'vless://u@10.0.0.5:443',
+        'vless://u@192.0.2.10:443',
+        'vless://u@172.31.255.1:443',
+        'vless://u@100.64.0.9:443',
+        'vless://u@127.0.0.1:443',
+        'vless://u@[fd00::1]:443',
+        'vless://u@[::1]:443',
+        'vless://u@nas.local:443',
+        'vless://u@host.example.invalid:443',
+        'vless://u@router:443',
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isTrue, reason: raw);
+      }
+    });
+
+    test('keeps the edges of a private range apart from public hosts', () {
+      for (final raw in const [
+        'vless://u@172.32.0.1:443',
+        'vless://u@100.128.0.1:443',
+        'vless://u@11.0.0.1:443',
+        'vless://u@localhost.example.org:443',
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isFalse, reason: raw);
+      }
+    });
+
+    test('takes a public host with tls or reality, and trojan', () {
+      for (final raw in const [
+        'vless://u@198.51.101.7:443?security=tls',
+        'vless://u@vpn.example.org:443?security=reality',
+        'trojan://p@198.51.101.7:443',
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isTrue, reason: raw);
+      }
+    });
+  });
+
+  group('what xray refuses of a shadowsocks link', () {
+    test('takes the AEAD and 2022 methods under any case', () {
+      for (final method in const [
+        'aes-128-gcm',
+        'AES-256-GCM',
+        'chacha20-ietf-poly1305',
+        'xchacha20-poly1305',
+        'AEAD_AES_128_GCM',
+        '2022-blake3-aes-256-gcm',
+      ]) {
+        final encoded = base64.encode(utf8.encode('$method:pw'));
+        for (final raw in [
+          'ss://$method:pw@192.0.2.1:8388',
+          'ss://$encoded@192.0.2.1:8388',
+          'ss://${base64.encode(utf8.encode('$method:pw@192.0.2.1:8388'))}',
+        ]) {
+          expect(xrayCarries(parsedServer(raw)), isTrue, reason: raw);
+        }
+      }
+    });
+
+    test('turns away the methods xray dropped in each link form', () {
+      for (final method in const [
+        'none',
+        'plain',
+        'rc4-md5',
+        'aes-256-cfb',
+        'chacha20',
+      ]) {
+        final encoded = base64.encode(utf8.encode('$method:pw'));
+        for (final raw in [
+          'ss://$method:pw@192.0.2.1:8388',
+          'ss://$encoded@192.0.2.1:8388',
+          'ss://${base64.encode(utf8.encode('$method:pw@192.0.2.1:8388'))}',
+        ]) {
+          expect(xrayCarries(parsedServer(raw)), isFalse, reason: raw);
+        }
+      }
+    });
+  });
+
   group('what xray refuses of a vmess link', () {
     String json(Map<String, Object?> fields) => vmessJsonLink({
       'add': 'vm.example.com',
@@ -285,7 +380,7 @@ void main() {
       for (final raw in [
         'vmess://u@vm.example.com:443?type=ws&security=tls&encryption=auto',
         'vmess://u@vm.example.com:443?type=grpc&encryption=chacha20-poly1305',
-        'vmess://u@vm.example.com:443?type=xhttp&encryption=zero',
+        'vmess://u@vm.example.com:443?type=xhttp&encryption=AES-128-GCM',
         'vmess://u@vm.example.com:443?type=httpupgrade',
         'vmess://u@vm.example.com:443',
         json({'net': 'ws', 'tls': 'tls', 'aid': '0', 'scy': 'aes-128-gcm'}),
@@ -302,6 +397,10 @@ void main() {
         json({'net': 'tcp', 'type': 'http'}),
         json({'tls': 'tls', 'insecure': '1'}),
         json({'scy': 'aes-128-cfb'}),
+        json({'scy': 'none'}),
+        json({'scy': 'zero'}),
+        'vmess://u@vm.example.com:443?encryption=none',
+        'vmess://u@vm.example.com:443?encryption=zero',
         'vmess://u@vm.example.com:443?type=http',
         'vmess://u@vm.example.com:443?type=tcp&headerType=http',
         'vmess://u@vm.example.com:443?security=tls&allowInsecure=1',
@@ -346,9 +445,9 @@ void main() {
     test('takes the first value of an exact-case key', () {
       for (final (raw, carried) in const [
         ('vless://u@h.example.com:443?type=h2&type=tcp', false),
-        ('vless://u@h.example.com:443?type=tcp&type=h2', true),
+        ('vless://u@nas.local:443?type=tcp&type=h2', true),
         ('vless://u@h.example.com:443?type=h2&TYPE=tcp', false),
-        ('vless://u@h.example.com:443?TYPE=h2&type=tcp', true),
+        ('vless://u@nas.local:443?TYPE=h2&type=tcp', true),
         (
           'vless://u@h.example.com:443?security=tls&allowInsecure=1&allowInsecure=0',
           false,

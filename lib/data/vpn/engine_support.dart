@@ -2,8 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:io';
+
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
+import '../sources/flexible_base64.dart';
 import '../sources/link_syntax.dart';
 import '../sources/parsed_server.dart';
 import '../sources/vmess_link.dart';
@@ -96,13 +99,127 @@ const _xraySecurities = {'', 'none', 'tls', 'reality'};
 
 /// xray's VMess account reads any other cipher name as auto, and the core
 /// refuses it instead (`internal/xrayconfig/vmess.go`).
-const _xrayVmessCiphers = {
-  'auto',
+const _xrayVmessCiphers = {'auto', 'aes-128-gcm', 'chacha20-poly1305'};
+
+/// The Shadowsocks methods xray's outbound builds, aliases included
+/// (`ssCiphers`, `internal/xrayconfig/transportsecurity.go`).
+const _xrayShadowsocksMethods = {
   'aes-128-gcm',
+  'aead_aes_128_gcm',
+  'aes-256-gcm',
+  'aead_aes_256_gcm',
   'chacha20-poly1305',
-  'none',
-  'zero',
+  'aead_chacha20_poly1305',
+  'chacha20-ietf-poly1305',
+  'xchacha20-poly1305',
+  'aead_xchacha20_poly1305',
+  'xchacha20-ietf-poly1305',
+  '2022-blake3-aes-128-gcm',
+  '2022-blake3-aes-256-gcm',
+  '2022-blake3-chacha20-poly1305',
 };
+
+/// xray's private IPv4 ranges as (address, prefix length), from its
+/// `GetPrivateIPMatcher` (`common/geodata/consts.go`); the IPv6 ones are in
+/// [_isPrivateIpv6].
+const _privateIpv4Ranges = <(List<int>, int)>[
+  ([0, 0, 0, 0], 8),
+  ([10, 0, 0, 0], 8),
+  ([100, 64, 0, 0], 10),
+  ([127, 0, 0, 0], 8),
+  ([169, 254, 0, 0], 16),
+  ([172, 16, 0, 0], 12),
+  ([192, 0, 0, 0], 24),
+  ([192, 0, 2, 0], 24),
+  ([192, 88, 99, 0], 24),
+  ([192, 168, 0, 0], 16),
+  ([198, 18, 0, 0], 15),
+  ([198, 51, 100, 0], 24),
+  ([203, 0, 113, 0], 24),
+  ([224, 0, 0, 0], 3),
+];
+
+/// xray's `GetPrivateDomainMatcher` suffixes; a dotless name is private too.
+const _privateDomainSuffixes = {
+  'lan',
+  'localdomain',
+  'example',
+  'invalid',
+  'localhost',
+  'test',
+  'local',
+  'home.arpa',
+  'internal',
+};
+
+final _dotlessName = RegExp(r'^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$');
+
+bool _prefixMatches(List<int> bytes, List<int> network, int prefixLength) {
+  for (var bit = 0; bit < prefixLength; bit += 8) {
+    final index = bit ~/ 8;
+    final mask =
+        prefixLength - bit >= 8
+            ? 0xff
+            : (0xff << (8 - (prefixLength - bit))) & 0xff;
+    if ((bytes[index] & mask) != (network[index] & mask)) return false;
+  }
+  return true;
+}
+
+bool _isPrivateIpv6(List<int> bytes) {
+  final unspecifiedOrLoopback =
+      bytes.take(15).every((byte) => byte == 0) && bytes[15] <= 1;
+  return unspecifiedOrLoopback ||
+      (bytes[0] & 0xfe) == 0xfc ||
+      (bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80) ||
+      bytes[0] == 0xff;
+}
+
+/// Whether xray's own matchers call [host] private, so that it may carry a
+/// VLESS link without TLS or REALITY to it. The core judges the host
+/// pre-resolved to IPv4, which the app cannot do: a literal is judged as the
+/// core does, and any name off xray's private domain list counts as public, so
+/// a name resolving to a private address goes to mihomo.
+bool _isPrivateHost(String host) {
+  final unbracketed =
+      host.startsWith('[') && host.endsWith(']')
+          ? host.substring(1, host.length - 1)
+          : host;
+  final address = InternetAddress.tryParse(unbracketed);
+  if (address != null) {
+    final bytes = address.rawAddress;
+    return address.type == InternetAddressType.IPv4
+        ? _privateIpv4Ranges.any(
+          (range) => _prefixMatches(bytes, range.$1, range.$2),
+        )
+        : _isPrivateIpv6(bytes);
+  }
+  final name = host.toLowerCase().replaceFirst(RegExp(r'\.$'), '');
+  return _dotlessName.hasMatch(name) ||
+      _privateDomainSuffixes.any(
+        (suffix) => name == suffix || name.endsWith('.$suffix'),
+      );
+}
+
+/// The method of a `ss://` link in any of its three forms, null when the link
+/// names none.
+String? _shadowsocksMethod(String rawLink) {
+  var body = trimLikeGo(rawLink);
+  if (body.length < 5) return null;
+  body = body.substring(5);
+  final cut = body.indexOf(RegExp('[#?]'));
+  if (cut >= 0) body = body.substring(0, cut);
+  if (!body.contains('@')) body = decodeBase64Flexible(body) ?? '';
+  final at = body.lastIndexOf('@');
+  if (at <= 0) return null;
+  var credentials = body.substring(0, at);
+  if (!credentials.contains(':')) {
+    credentials = decodeBase64Flexible(credentials) ?? '';
+  }
+  final colon = credentials.indexOf(':');
+  if (colon <= 0) return null;
+  return credentials.substring(0, colon);
+}
 
 bool _isTruthy(String value) {
   final flag = _normalised(value);
@@ -110,7 +227,9 @@ bool _isTruthy(String value) {
 }
 
 /// A VMess link is also kept off xray by an alterId above 0, a cipher it lacks,
-/// REALITY, and TLS with an `ech` switch where xray wants a config list.
+/// REALITY, and TLS with an `ech` switch where xray wants a config list; a
+/// Shadowsocks link by a method outside xray's AEAD and 2022 list; a VLESS link
+/// with neither TLS nor REALITY to a host xray does not call private.
 ///
 /// xray refuses a TLS link that skips certificate verification, a transport it
 /// has no mapping for (mKCP, HTTP/2, QUIC), a TCP header other than none and an
@@ -119,11 +238,16 @@ bool _isTruthy(String value) {
 ///
 /// The lists mirror the core's `sharelink.SkipsVerification`
 /// (`internal/sharelink/sharelink.go`) and `buildStreamSettings`
-/// (`internal/xrayconfig/xrayconfig.go`), v0.2.0: a second copy of what the
-/// core decides, to be moved with it.
+/// (`internal/xrayconfig/xrayconfig.go`), and `ssCiphers`, `vmessCiphers` and
+/// `requireTransportSecurity` (`internal/xrayconfig/transportsecurity.go`,
+/// `vmess.go`): a second copy of what the core decides, to be moved with it.
 bool xrayCarries(ParsedServer server) {
   if (!supportsProtocol(VpnEngine.xray, server.protocol)) return false;
-  if (server.protocol == ServerProtocol.shadowsocks) return true;
+  if (server.protocol == ServerProtocol.shadowsocks) {
+    final method = _shadowsocksMethod(server.rawLink);
+    return method != null &&
+        _xrayShadowsocksMethods.contains(method.toLowerCase());
+  }
 
   // Read off the link itself: `ParsedServer.transport` is a badge label that a
   // trojan link never sets, and the header and security have no field at all.
@@ -146,6 +270,11 @@ bool xrayCarries(ParsedServer server) {
   }
 
   if (!_xrayTransports.contains(_normalised(linkParameters['type']))) {
+    return false;
+  }
+  if (server.protocol == ServerProtocol.vless &&
+      const {'', 'none'}.contains(_normalised(linkParameters['security'])) &&
+      !_isPrivateHost(server.host)) {
     return false;
   }
   final header = (linkParameters['headerType'] ?? '').toLowerCase();

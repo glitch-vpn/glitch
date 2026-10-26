@@ -111,10 +111,15 @@ fallback, since a solo build carries nothing else. The balancer hands the whole 
 `connect()`, links newline-separated.
 
 A `vmess://` link also keeps xray out when it names an alterId above 0 (JSON form only), a cipher outside
-auto, aes-128-gcm, chacha20-poly1305, none and zero, security `reality`, or TLS with `ech=1` / `true`. The
+auto, aes-128-gcm and chacha20-poly1305 (none and zero are refused), security `reality`, or TLS with `ech=1` / `true`. The
 checks read a link as the core does: exact-case keys, the first value of a repeated key
 (`firstQueryValues`, `lib/data/sources/link_syntax.dart`), and either vmess form (`readVmessLink`,
 `lib/data/sources/vmess_link.dart`).
+
+An `ss://` link whose method is outside xray's AEAD and 2022-blake3 list (case-insensitive, with its
+aliases) stays off xray too, and so does a VLESS link with security empty or `none` to a host xray does
+not call private: the core judges the host pre-resolved to IPv4, which the app cannot, so a literal is
+judged as the core does and any name off xray's private domain list counts as public.
 
 xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling (`allowInsecure`, `allow_insecure`,
 `insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none
