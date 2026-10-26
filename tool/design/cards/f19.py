@@ -121,7 +121,7 @@ def anatomy():
 
 def constraints():
     return section('Ограничения', ctable([
-        ('when', ['Настройки одной секции — в попапе расширения и на телефоне. Overline секции над блоком, до блока 12; блоки через 24.']),
+        ('when', ['Сведения группируются в секции с заголовком — overline над одним блоком, до блока 12, блоки через 24 — в попапе, на телефоне и на desktop.']),
         ('block', ['surface, кольцо 1px border, радиус 12, без тени. Кольцо лежит поверх строк: строка под курсором его не закрывает.']),
         ('row', ['48, с описанием в одну строку 56; padding 0 12, gap 12. Иконка 16, подпись label 14/20, описание body-s muted-fg под ней, через 4.',
                  'Справа одно из: контрол (тоглер F3, чекбокс, сегменты 32, F1 compact), значение body muted-fg, шеврон 12 muted-fg у правого отступа.']),
@@ -133,10 +133,9 @@ def constraints():
                     'focus — кольцо F1 2px accent-blue внутрь строки (offset −2). disabled — 0.4, без hover.']),
         ('destructive', ['Иконка и подпись danger («Выйти»). Последняя строка блока; открывает диалог F13.']),
         ('card', ['Отдельная карточка — только у вещи со своим содержимым и состоянием, никогда у одной настройки.']),
-        ('desktop', ['На desktop (simple и advanced) настройки — строки без блока в колонке вкладки, как NS и NP.']),
+        ('desktop', ['В дровере desktop — детали подписки, подтверждение ссылки, Share — те же блоки, что на телефоне: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14, AS14, SS5).']),
         ('value', ['Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16;',
-                   'через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку. Действия (icon-btn 32 через 8: показать, копировать) справа, по центру строки.',
-                   'Детали подписки — те же блоки и на телефоне, и в дровере desktop: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14).']),
+                   'через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку. Действия (icon-btn 32 через 8: показать, копировать) справа, по центру строки.']),
     ], key_width=88))
 
 
@@ -193,17 +192,16 @@ def kinds():
                  f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);">Код авторизации</span>{icon_btn("copy")}</div>'
                  f'<span style="font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">**** **** **** ****</span></div>')
     own = thumb(code_card, 328, THUMB_H)
-    desk_rows = ''.join(
-        f'<div style="min-height:48px;display:flex;align-items:center;gap:24px;"><div style="flex:1;display:flex;align-items:center;gap:4px;">'
-        f'<span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;">{glyph(i, 16)}</span>'
-        f'<span style="font:500 14px/20px {TEK};color:var(--fg);">{l}</span></div><div style="width:200px;display:flex;justify-content:flex-start;">{c}</div></div>'
-        for i, l, c in [('tune', 'Mode', segmented(['Standard', 'Advanced'], 'Standard')), ('language', 'Language', '<div style="width:200px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--strong-muted);"></div>')])
-    desk = thumb(f'<div style="display:flex;flex-direction:column;gap:8px;">{desk_rows}</div>', 460, THUMB_H)
+    desk = thumb(overline('Subscription') + '<div style="height:12px;"></div>' + group([
+        value_row('Address', 'https://spellbox.io/********', actions=('visibility_off', 'copy')),
+    ], DRAWER_BODY) + '<div style="height:24px;"></div>' + overline('Updates') + '<div style="height:12px;"></div>' + group([
+        value_row('Refresh', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True)),
+    ], DRAWER_BODY), DRAWER_BODY, THUMB_H)
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
             + kind(phone, 'Настройки телефона · приложение', 'Cross-platform NM1, NM2, экраны Routing и DNS (NM3, NM6–NM8), Info (IM1)', 260)
             + kind(popup, 'Профиль и настройки · расширение', 'Extension New E1, E4, D2, D3, D4', 260)
             + kind(own, 'Не блок · своя карточка', 'код авторизации E1, сводка подписки K11, Geo files K17, группа правил K16, карточка подключения K22', 260)
-            + kind(desk, 'Не блок · desktop', 'Cross-platform NS1–NS7, NP1–NP8: строки без блока в колонке вкладки', 260)
+            + kind(desk, 'Дровер desktop · приложение', 'Cross-platform AS12, AP10 детали подписки, AS14 подтверждение ссылки, SS5 Share', 260)
             + '</div>')
     return section('Виды', grid)
 
@@ -213,7 +211,6 @@ def build():
     rules = notes([
         ('Группа', 'Пункты одной секции делят один блок; overline секции стоит над ним, блоки — через 24. В попапе строки 40, на телефоне 48. Строки внутри разделены линией border от отступа строки, а не промежутком.'),
         ('Своя карточка', 'Отдельная карточка — только для вещи со своим содержимым и состоянием, никогда для одной настройки. Например: код авторизации в E1, сводка подписки, Geo files с загрузкой, группа правил.'),
-        ('Desktop', 'На desktop (simple и advanced) настройки — строки без блока в колонке вкладки, как их рисуют NS и NP. Блок — для попапа и телефона.'),
     ])
     body = (top
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>'

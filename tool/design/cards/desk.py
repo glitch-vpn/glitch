@@ -86,7 +86,7 @@ def add_config_body(scrollbar=True, subscription=False):
 
 def drawer_panel(title, body, back=False):
     lead = icon_btn('arrow_back') if back else ''
-    return (f'<div style="width:536px;flex-shrink:0;height:100%;background:var(--surface);box-shadow:inset 1px 0 0 0 var(--border);padding:12px 16px;display:flex;flex-direction:column;">'
+    return (f'<div style="width:{DRAWER}px;flex-shrink:0;height:100%;background:var(--surface);box-shadow:inset 1px 0 0 0 var(--border);padding:12px 16px;display:flex;flex-direction:column;">'
             f'<div style="min-height:48px;display:flex;align-items:center;gap:8px;flex-shrink:0;">{lead}'
             f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);">{title}</span>{icon_btn()}</div>'
             f'{body}</div>')

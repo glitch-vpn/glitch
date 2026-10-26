@@ -7,6 +7,8 @@ FIRA = "'Fira Sans',sans-serif"
 TEK = "'Tektur',sans-serif"
 
 PHONE = 358  # the phone's column: 390 − 2 × 16
+DRAWER = 536  # the F12 drawer's panel
+DRAWER_BODY = DRAWER - 2 * 16  # the drawer's body inside its 16 padding
 ABERRATION = 3  # the primary button's calm aberration, F1
 
 
