@@ -20,3 +20,7 @@ migration.
 ## Scope, 2026-10-20
 
 The answer decides the advanced servers table, B-0119.
+
+## Decision, 2026-10-26
+
+The person: a folded group stays folded after a restart — a stored preference per group, built with the advanced table (B-0119).
