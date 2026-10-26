@@ -19,3 +19,5 @@ A sheet stores nothing until the user accepts and shows the decoded target (the 
 never the raw link; then the stepper. A `routing/add` link opens a drawer instead: a table of the
 profile's rules, geo addresses, resolvers and domain strategy against the user's own group, each conflict set to the link's side,
 with a choice per row (B-0022). The pages do not draw either yet (B-0198).
+
+2026-10-26, B-0150: a `glitchvpn://routing/add` link from outside lands in the add stepper and shows its unreadable message, as a paste of it does, until this drawer exists.

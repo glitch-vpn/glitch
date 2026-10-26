@@ -48,3 +48,7 @@ stepper; walked on the phone (`adb shell am start -a android.intent.action.VIEW 
 with a made-up link, cold and warm) and on Windows (`start glitchvpn://…` against a debug build with
 the scheme registered for the test, cold and warm); a debug build installs as `app.glitch.vpn.debug`.
 Base: oss at a22c86e
+
+## Done
+
+be3a0b5, 557296b: one channel of our own (`app.glitch.vpn/links`) on Android (`MainActivity`, launch and new intent) and Windows (the first instance reads its argument, a second sends it by WM_COPYDATA, bounded to 64 KiB); `OsLinkListener` keeps `glitchvpn://` only and opens or fills the one add stepper through `showAddConfig`; the installers register the scheme for every user (HKA, HKMU). Walked on the phone cold and warm, and on Windows cold and warm with the stepper open; Windows warm with it closed and an elevated window were not walked.

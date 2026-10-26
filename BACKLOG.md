@@ -118,7 +118,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0042](backlog/B-0042-tray-autostart-update-check.md) `platform` `release` The tray, autostart and the update check are not built
   - [B-0148](backlog/B-0148-app-starts-at-sign.md) `platform` The app starts at sign-in
   - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` About checks for updates on a tap
-  - [B-0150](backlog/B-0150-os-hands-link-running-app.md) `platform` The OS hands a link to the running app
   - [B-0151](backlog/B-0151-androids-permission-consent-battery-paths.md) `platform` `app-ui` `copy` Android's permission, consent and battery paths
   - [B-0152](backlog/B-0152-always-block-connections-without-vpn-work.md) `platform` Always-on and «Block connections without VPN» work on Android
   - [B-0153](backlog/B-0153-notification-speaks-users-language.md) `platform` `copy` The notification speaks the user's language
@@ -170,6 +169,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0150](backlog/B-0150-os-hands-link-running-app.md) `platform` The OS hands a link to the running app — be3a0b5, 557296b
 - [B-0112](backlog/B-0112-add-stepper-drawer-or-sheet.md) `app-ui` `data` The add stepper, in its drawer or sheet — 7d55331..18eaaee
 - [B-0111](backlog/B-0111-empty-home-offers-one-way.md) `app-ui` An empty home offers one way in — 633249b
 - [B-0113](backlog/B-0113-closing-checked-subscription-asks-first.md) `app-ui` Closing a checked subscription asks first — 7414ff5
