@@ -72,9 +72,9 @@ final fill = switch ((_pressed, _hovered)) {
 Where it lives: `lib/core/ui/glitch_button.dart` (the icon-btn, `surface2 → surface3 →
 border`; every type's look is `glitch_button_look.dart`), `lib/features/home/presentation/choice_rows.dart`
 (`surface → surface2 → surface3`, with the picked variant),
-`lib/core/ui/connection_info_panel.dart` (`surface → surface2 → surface3`) and
+`lib/core/ui/subscription_status_bar.dart` (`surface`, the Details toggle) and
 `lib/app/shell/connect_action_button.dart` (`bg → surface → surface2`). It is asserted, not just drawn:
-`test/core/ui/connection_info_panel_test.dart`
+`test/core/ui/glitch_surface_test.dart`
 names the token expected at each rung.
 
 ### 1.2 Read the ladder out of one record switch
@@ -373,9 +373,9 @@ layout box, and the glyph is free to fill it.
 gaps beside it are measured from. The snippet above is what it does, kept here so the
 reason is legible; it is not an invitation to write a seventh copy.
 
-Where it lives: every icon in a flow goes through `GlyphSlot` — `connection_info_panel.dart`,
-`choice_rows.dart`, `side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`,
-`connect_button.dart` and `supported_formats.dart`. `connect_action_button.dart` is the fixed-size
+Where it lives: every icon in a flow goes through `GlyphSlot` — `connection_status.dart`,
+`choice_rows.dart`, `side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`
+and `supported_formats.dart`. `connect_action_button.dart` is the fixed-size
 case and need none of it.
 
 ### 2.2 The em correction applies to glyphs and to nothing else
@@ -429,7 +429,7 @@ SizedBox(height: 40 * scale, child: ...),
 
 // Good
 SizedBox(width: tokens.metrics.spacingMd),
-SizedBox(height: ConnectionInfoPanel.headerHeight * scale, child: ...),
+SizedBox(height: ConnectionStatus.locationHeight * scale, child: ...),
 ```
 
 A constant that looks like it should have been a token carries a one-line reason, which is
@@ -441,8 +441,8 @@ a *why* §6.1 lets a comment carry:
 static const bodyGap = 10.0;
 ```
 
-Where it lives: `connection_info_panel.dart` (`headerHeight`, `chevronBox`, `iconSize`,
-`rowHeight`, `rowGap`, `bodyGap`), `glitch_toast.dart`,
+Where it lives: `connection_status.dart` (`statusHeight`, `locationHeight`, `trafficHeight`,
+`trafficIconSize`), `glitch_toast.dart`,
 `bottom_bar.dart`, `side_rail.dart`, `connect_button.dart`, `glitch_sheet.dart` — the
 named form is the majority in the tree by a wide margin.
 
@@ -500,8 +500,8 @@ class GlitchMenuRow {
 ```
 
 Where it lives: `glitch_options_menu.dart` (`GlitchMenuPanel` and `GlitchMenuRow` own their
-numbers, and `_MenuLayout` and the ring layer read them), `connection_info_panel.dart`
-(`_Header`, `_Body`, `_Row` all read from `ConnectionInfoPanel`), `glitch_toast.dart`
+numbers, and `_MenuLayout` and the ring layer read them), `connection_status.dart`
+(`_Traffic` reads from `ConnectionStatus`), `glitch_toast.dart`
 (`_Dismiss` reads from `GlitchToast`).
 
 ### 2.6 A design number no widget owns goes on the domain value it describes
@@ -550,7 +550,7 @@ is a `Material` for the surface and shape, an `InkWell` for the interaction, and
 // Bad — Material decides the box and the ripple; the design decides neither.
 IconButton(
   onPressed: onToggleExpanded,
-  iconSize: tokens.metrics.icon(ConnectionInfoPanel.iconSize),
+  iconSize: tokens.metrics.icon(ConnectionStatus.trafficIconSize),
   icon: Icon(tokens.icons.expand),
 )
 
@@ -607,7 +607,7 @@ class _Header extends StatelessWidget {
 ```
 
 Where it lives: `choice_rows.dart` (`_TwoLines`, `_Caption`, `_MenuSlot`),
-`connection_info_panel.dart` (`_Header`, `_Body`, `_Row`, `_MonoValue`),
+`connection_status.dart` (`_Traffic`),
 `glitch_toast.dart` (`_Dismiss`, `_ToastLayer`, `_ToastCard`).
 
 ### 3.3 Bind `tokens` once at the top of `build`
@@ -1076,7 +1076,7 @@ expect(cardColor(tester), tokensOf(tester).colors.surface2);
 A widget test belongs in the mirror of its source (`test/core/ui/…`), not in
 `test/golden/`, even when it is testing the same widget a golden covers.
 
-Where it lives: `test/core/ui/connection_info_panel_test.dart`, `test/core/theme/tokens_test.dart`,
+Where it lives: `test/core/ui/connection_status_test.dart`, `test/core/theme/tokens_test.dart`,
 `test/core/ui/icon_ink_test.dart`.
 
 ### 5.4 `settle` and `tickersEnabled` mean specific things

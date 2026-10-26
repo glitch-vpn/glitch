@@ -11,7 +11,9 @@ import 'package:glitch_vpn/core/format/deadline.dart';
 import 'package:glitch_vpn/core/format/subscription_usage.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/connection_status.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
 
 import '../support/pump_screen.dart';
@@ -77,6 +79,10 @@ Widget _home(ShellMode mode) {
                   label: 'CONNECT',
                   mascotSeed: 11,
                   animate: false,
+                ),
+                ConnectionStatus(
+                  mode: mode,
+                  status: context.t.home.status.notConnected,
                 ),
                 Column(
                   spacing: 8,

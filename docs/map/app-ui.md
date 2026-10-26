@@ -239,8 +239,16 @@ components and the containers, and this file does not repeat them.
   engine*). A geo build that fails still connects, with an empty folder, and warns: the warning is a
   structured `GeoPipelineFailure` on a signal of its own that the screen listens to, because
   `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`.
-- The line under the connect button is the live node's name; no location is shown while
-  disconnected, and the line keeps its height.
+- **K9** (`core/ui/connection_status.dart`) is the line under the mascot: the status word
+  (`connectionInfo.state.*`, and `home.status.notConnected` for disconnected; `danger` on an error), and
+  under it the live node's name. The app holds no place text, only a server's name and country code, so the
+  name stands where the design draws the location; nothing is shown while disconnected, and the line keeps
+  its height. The phone adds the session's timer beside the status and the traffic line under the location;
+  the desktop leaves both to the status bar. The home draws no connection-info panel: the simple desktop's
+  Details is the status bar's, and the phone's detail waits for the Info destination.
+- **The connected mascot** is drawn by the theme (F4): the dark theme draws the live glitch layer alone, in
+  `fg`; the three light themes put a dog in `accent-bg-green` with a 1px `accent-green` outline under a live
+  layer of the same fill. The pages derive these from tokens, and the widget does the same.
 - **Choosing a server** is `showServerSelection` (`features/home/presentation/server_selection_panel.dart`):
   K10's provider list, and K11's servers swapped into the same container with ←. The home screen opens it
   and lists nothing itself. Providers are sorted by last use, servers by ping, an unmeasured one last
@@ -259,8 +267,9 @@ components and the containers, and this file does not repeat them.
   which the drawer's bottom inset leaves clear) on home and settings, with the live session first and
   Details floating above it; the phone draws one line under the button. Both take the deadline in their
   own slot's form and `state.line` in place of the figures when the subscription did not answer well.
-  `statusBarMomentProvider` is the bar's clock. Details has no copy control yet: the design draws a
-  `copy` glyph per address.
+  `statusBarMomentProvider` is the bar's clock. Details gives each address an F1 icon button (`copy`,
+  `confirmsCopy`), disabled until the core has reported one; it is an overlay entry anchored above the bar,
+  because a `Stack` does not hit-test a child outside its own box and the controls would be dead.
 - A row's Delete opens F13 and deletes nothing itself; a group deleted from K10 or a server from K11 is
   refused while the tunnel is on it, by the repository. K10's provider fact is one of
   `providerFact`'s four (`core/format/deadline.dart`), with the cap's unit chosen by
@@ -339,7 +348,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
   `glitch_dialog`, `glitch_container_route`), `connect_button`,
-  `connection_info_panel`, the badges, the glitch animator (`glitch/`), `app_icons.dart`.
+  `connection_status` (K9), the badges, the glitch animator (`glitch/`), `app_icons.dart`.
 - `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,
   `glitch_metrics.dart`, `glitch_tokens.dart`, `glitch_theme.dart` (`context.tokens`),
   `theme_variant.dart`, `glitch_icons.g.dart` (generated).

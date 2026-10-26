@@ -5,16 +5,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/glyph_slot.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch/glitch_animator.dart';
 
 import '../../support/pump_screen.dart';
 
 void main() {
   setUpAll(loadAppFonts);
-
-  const icons = AppIcons();
 
   Future<void> pump(
     WidgetTester tester, {
@@ -74,35 +73,69 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  /// No golden renders the balancer variant of the server label, so the globe's
-  /// two boxes are only visible to an assertion.
-  testWidgets('the balancer globe takes its design box, not its em box', (
-    tester,
-  ) async {
-    await pumpScreen(
-      tester,
-      const Center(
-        child: ConnectButton(
-          phase: ConnectionPhase.disconnected,
-          label: 'Connect',
-          animate: false,
-          selectedServer: SelectedServerLabel(name: 'Balancer', balancer: true),
+  group('the connected dog is drawn by the theme (F4)', () {
+    Future<GlitchTokens> pumpConnected(
+      WidgetTester tester,
+      ThemeVariant variant,
+    ) async {
+      await pumpScreen(
+        tester,
+        Center(
+          child: ConnectButton(
+            phase: ConnectionPhase.connected,
+            label: 'Disconnect',
+            animate: false,
+            mascotSeed: 11,
+            onPressed: () {},
+          ),
         ),
-      ),
-    );
-    final metrics = tester.element(find.byType(ConnectButton)).tokens.metrics;
+        variant: variant,
+      );
+      return tester.element(find.byType(ConnectButton)).tokens;
+    }
 
-    expect(
-      tester.getSize(find.byType(GlyphSlot)),
-      const Size(
-        ConnectButton.balancerIconSize,
-        ConnectButton.balancerIconSize,
-      ),
+    Finder ring() => find.descendant(
+      of: find.byKey(const ValueKey('mascot-live')),
+      matching: find.byType(ImageFiltered),
     );
-    expect(
-      tester.getSize(find.byIcon(icons.globe)).width,
-      metrics.icon(ConnectButton.balancerIconSize),
-    );
+
+    GlitchAnimator live(WidgetTester tester) =>
+        tester.widget<GlitchAnimator>(find.byType(GlitchAnimator));
+
+    testWidgets('dark: the live layer alone, in fg', (tester) async {
+      final tokens = await pumpConnected(tester, ThemeVariant.dark);
+
+      expect(live(tester).baseColor, tokens.colors.fg);
+      expect(ring(), findsNothing);
+    });
+
+    for (final variant in [
+      ThemeVariant.lightNeutral,
+      ThemeVariant.lightRose,
+      ThemeVariant.lightCyan,
+    ]) {
+      testWidgets('${variant.name}: a green dog and outline under it', (
+        tester,
+      ) async {
+        final tokens = await pumpConnected(tester, variant);
+
+        expect(live(tester).baseColor, tokens.colors.accentBgGreen);
+        expect(ring(), findsOneWidget);
+        final fills = tester.widgetList<SvgPicture>(
+          find.descendant(
+            of: find.byKey(const ValueKey('mascot-live')),
+            matching: find.byType(SvgPicture),
+          ),
+        );
+        expect(
+          fills.map((picture) => picture.colorFilter),
+          containsAll([
+            ColorFilter.mode(tokens.colors.accentGreen, BlendMode.srcIn),
+            ColorFilter.mode(tokens.colors.accentBgGreen, BlendMode.srcIn),
+          ]),
+        );
+      });
+    }
   });
 
   testWidgets('a busy button takes neither hover nor press', (tester) async {

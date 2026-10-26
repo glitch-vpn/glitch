@@ -8,11 +8,11 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/connection_info_panel.dart';
+import 'package:glitch_vpn/core/ui/connection_status.dart';
+import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/core/ui/failure_reporter.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
@@ -33,6 +33,7 @@ import 'package:glitch_vpn/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -145,23 +146,11 @@ Future<void> _pickServer(WidgetTester tester, String name) async {
   await pumpFrames(tester);
 }
 
-SelectedServerLabel _buttonLabel(WidgetTester tester) =>
-    tester.widget<ConnectButton>(find.byType(ConnectButton)).selectedServer!;
+SelectServerButton _selectButton(WidgetTester tester) =>
+    tester.widget<SelectServerButton>(find.byType(SelectServerButton));
 
-String? _infoValue(WidgetTester tester, String label) =>
-    tester
-        .widget<ConnectionInfoPanel>(find.byType(ConnectionInfoPanel))
-        .entries
-        .where((entry) => entry.label == label)
-        .map(
-          (entry) => switch (entry) {
-            ConnectionInfoValue(:final value) => value,
-            ConnectionInfoName(:final value) => value,
-            ConnectionInfoCountry(:final value) => value,
-            ConnectionInfoProtocol(:final protocol) => protocol.label,
-          },
-        )
-        .firstOrNull;
+ConnectionStatus _status(WidgetTester tester) =>
+    tester.widget<ConnectionStatus>(find.byType(ConnectionStatus));
 
 /// Chooses Delete from a row's menu and the verb of the dialog it opens.
 Future<void> _chooseDelete(WidgetTester tester, Finder menu) async {
@@ -252,12 +241,11 @@ void main() {
     expect(find.byType(GlitchToast), findsNothing);
   });
 
-  testWidgets('an empty home offers one way in and no status', (tester) async {
+  testWidgets('an empty home offers one way in', (tester) async {
     await _pumpHome(tester, servers: []);
 
     expect(find.text(_labels.home.empty.title), findsOneWidget);
     expect(find.text(_labels.home.empty.description), findsOneWidget);
-    expect(find.byType(ConnectionInfoPanel), findsNothing);
     expect(
       tester.widget<ConnectButton>(find.byType(ConnectButton)).dimmed,
       true,
@@ -596,75 +584,62 @@ void main() {
     );
   });
 
-  group('the addresses traffic leaves by', () {
-    Future<FakeVpnService> connectedPanel(WidgetTester tester) async {
+  group('the status under the mascot (K9)', () {
+    testWidgets('says «Not connected» with no location before a session', (
+      tester,
+    ) async {
+      await _pumpHome(tester, servers: [savedServer(1, 'A')]);
+
+      final status = _status(tester);
+      expect(status.status, _labels.home.status.notConnected);
+      expect(status.location, isNull);
+      expect(status.isError, isFalse);
+    });
+
+    testWidgets('names each phase in the connection-info words', (
+      tester,
+    ) async {
       final vpn = FakeVpnService();
-      await _pumpHome(
-        tester,
-        servers: [savedServer(1, 'A')],
-        vpn: vpn,
-        size: _tallMobile,
-      );
+      await _pumpHome(tester, servers: [savedServer(1, 'A')], vpn: vpn);
+      final words = _labels.connectionInfo.state;
+
+      for (final (status, word) in [
+        (VpnStatus.connecting, words.connecting),
+        (VpnStatus.connected, words.connected),
+        (VpnStatus.disconnecting, words.disconnecting),
+        (VpnStatus.error, words.error),
+        (VpnStatus.disconnected, _labels.home.status.notConnected),
+      ]) {
+        vpn.emit(status);
+        await pumpFrames(tester);
+        expect(_status(tester).status, word);
+        expect(_status(tester).isError, status == VpnStatus.error);
+      }
+    });
+
+    testWidgets('adds the session’s timer and traffic on the phone', (
+      tester,
+    ) async {
+      final vpn = FakeVpnService();
+      await _pumpHome(tester, servers: [savedServer(1, 'A')], vpn: vpn);
+      expect(_status(tester).session, isNull);
 
       vpn.emit(VpnStatus.connected);
       await pumpFrames(tester);
-
-      await tester.tap(find.byType(ConnectionInfoPanel));
+      vpn.emitStats(VpnStats.now(4404019, 439398, 23 * 60000 + 58000));
       await pumpFrames(tester);
-      return vpn;
-    }
 
-    testWidgets('read as unknown until the core reports them', (tester) async {
-      await connectedPanel(tester);
-
-      expect(
-        find.text(_labels.connectionInfo.address.pending),
-        findsNWidgets(2),
-      );
+      final session = _status(tester).session!;
+      expect(session.duration, '23m 58s');
+      expect(session.downloaded, '4.2 MB');
+      expect(session.uploaded, '429 KB');
     });
 
-    testWidgets('replace the placeholders once they land', (tester) async {
-      final vpn = await connectedPanel(tester);
+    testWidgets('draws no connection-info rows of its own', (tester) async {
+      await _pumpHome(tester, servers: [savedServer(1, 'A')]);
 
-      vpn.emitExternalIp(ipv4: '203.0.113.7', ipv6: '2001:db8::1');
-      await pumpFrames(tester);
-
-      expect(find.text('203.0.113.7'), findsOneWidget);
-      expect(find.text('2001:db8::1'), findsOneWidget);
-      expect(find.text(_labels.connectionInfo.address.pending), findsNothing);
-    });
-
-    testWidgets('never borrow the address the client dials in to', (
-      tester,
-    ) async {
-      final vpn = await connectedPanel(tester);
-
-      vpn.emitExternalIp(ipv4Error: 'unsupported', ipv6Error: 'unsupported');
-      await pumpFrames(tester);
-
-      expect(find.text('A.example.com'), findsNothing);
-      expect(find.text(savedServer(1, 'A').host), findsNothing);
-      expect(
-        find.text(_labels.connectionInfo.address.unsupported),
-        findsNWidgets(2),
-      );
-    });
-
-    testWidgets('say which reason each absent one has', (tester) async {
-      final vpn = await connectedPanel(tester);
-
-      vpn.emitExternalIp(
-        ipv4Error: 'Get "https://api.ipify.org": dial tcp: no route',
-        ipv6Error: 'disabled',
-      );
-      await pumpFrames(tester);
-
-      expect(find.text(_labels.connectionInfo.address.failed), findsOneWidget);
-      expect(
-        find.text(_labels.connectionInfo.address.disabled),
-        findsOneWidget,
-      );
-      expect(find.textContaining('ipify'), findsNothing);
+      expect(find.text(_labels.connectionInfo.ipv4), findsNothing);
+      expect(find.text(_labels.connectionInfo.provider), findsNothing);
     });
   });
 
@@ -705,8 +680,7 @@ void main() {
     ) async {
       await connectedThroughA(tester);
 
-      expect(_buttonLabel(tester).name, 'A');
-      expect(_infoValue(tester, _labels.connectionInfo.serverName), 'A');
+      expect(_status(tester).location, 'A');
     });
 
     /// A balancer moves its own pick mid-session, so the panel would otherwise
@@ -727,8 +701,7 @@ void main() {
       );
       await pumpFrames(tester);
 
-      expect(_buttonLabel(tester).name, 'B');
-      expect(_infoValue(tester, _labels.connectionInfo.serverName), 'B');
+      expect(_status(tester).location, 'B');
     });
 
     testWidgets('is the pool when the strategy picks per connection', (
@@ -741,11 +714,7 @@ void main() {
       );
       await pumpFrames(tester);
 
-      expect(_buttonLabel(tester).balancer, isTrue);
-      expect(
-        _infoValue(tester, _labels.connectionInfo.serverName),
-        _labels.connectionInfo.live.balancing(count: 2),
-      );
+      expect(_status(tester).location, _labels.home.balancer);
     });
 
     testWidgets('is the node a tap moved the tunnel onto', (tester) async {
@@ -759,36 +728,28 @@ void main() {
     });
   });
 
-  testWidgets('picking the balancer labels the button and drops the server', (
-    tester,
-  ) async {
-    await _pumpHome(
-      tester,
-      servers: [savedServer(1, 'A'), savedServer(2, 'B')],
-      size: _tallMobile,
-    );
+  testWidgets(
+    'picking the balancer names the button after it and drops the server',
+    (tester) async {
+      await _pumpHome(
+        tester,
+        servers: [savedServer(1, 'A'), savedServer(2, 'B')],
+        size: _tallMobile,
+      );
 
-    await _openOwnServers(tester);
-    await _pickServer(tester, 'A');
-    expect(
-      tester
-          .widget<ConnectButton>(find.byType(ConnectButton))
-          .selectedServer!
-          .name,
-      'A',
-    );
+      await _openOwnServers(tester);
+      await _pickServer(tester, 'A');
+      expect(_selectButton(tester).title, 'A');
 
-    await _openOwnServers(tester);
-    await tester.tap(find.text(_labels.serverSelection.auto.title));
-    await pumpFrames(tester);
+      await _openOwnServers(tester);
+      await tester.tap(find.text(_labels.serverSelection.auto.title));
+      await pumpFrames(tester);
 
-    final label =
-        tester
-            .widget<ConnectButton>(find.byType(ConnectButton))
-            .selectedServer!;
-    expect(label.balancer, isTrue);
-    expect(label.name, _labels.home.balancer);
-  });
+      final button = _selectButton(tester);
+      expect(button.autoPicked, isTrue);
+      expect(button.title, _labels.serverSelection.auto.title);
+    },
+  );
 
   testWidgets(
     'refreshing a subscription names each refused entry and a refused profile',

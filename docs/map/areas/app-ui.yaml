@@ -198,11 +198,13 @@ areas:
     checklists: [UC-02]
 
   - id: app-ui/connect-button
-    what: The connect button, the mascot and the glitch animator
+    what: The connect button, the mascot, the status line under it and the glitch animator
     paths:
       - lib/core/ui/connect_button.dart
+      - lib/core/ui/connection_status.dart
       - lib/core/ui/glitch/**
       - test/core/ui/connect_button_test.dart
+      - test/core/ui/connection_status_test.dart
       - test/core/ui/glitch_animator_test.dart
       - test/core/ui/glitch_effect_state_test.dart
       - test/golden/glitch_golden_test.dart
@@ -210,21 +212,10 @@ areas:
       - test/golden/goldens/glitch_logo.png
       - test/golden/goldens/glitch_mascot.png
     tests:
-      - flutter test test/core/ui/connect_button_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
+      - flutter test test/core/ui/connect_button_test.dart test/core/ui/connection_status_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
       - flutter test test/golden/glitch_golden_test.dart test/golden/home_golden_test.dart
     checks: [AF-01/connect, AF-02/connect]
     checklists: []
-
-  - id: app-ui/connection-info
-    what: Connection info, the logs and the Routing Inspector, which send user data off the device
-    paths:
-      - lib/core/ui/connection_info_panel.dart
-      - test/core/ui/connection_info_panel_test.dart
-    tests:
-      - flutter test test/core/ui/connection_info_panel_test.dart
-    checks: [AF-01/inspector]
-    checklists: []
-    risk: high
 
   - id: app-ui/icons
     what: The icon vectors, the GlitchIcons font built from them, and the roles widgets read

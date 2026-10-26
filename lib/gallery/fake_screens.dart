@@ -13,13 +13,12 @@ import '../app/shell/side_rail.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
-import '../core/ui/connection_info_panel.dart';
+import '../core/ui/connection_status.dart';
 import '../core/result.dart';
 import '../core/ui/glitch_drawer.dart';
 import '../core/ui/glitch_sheet.dart';
 import '../core/ui/empty_state.dart';
-import '../core/ui/glitch_button.dart';
-import '../data/sources/parsed_server.dart';
+import '../core/ui/select_server_button.dart';
 import '../features/home/application/add_config_flow.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/add_config_stepper.dart';
@@ -224,106 +223,93 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-
-    final connect = ConnectButton(
-      phase:
-          connected ? ConnectionPhase.connected : ConnectionPhase.disconnected,
-      label:
-          connected ? context.t.connect.disconnect : context.t.connect.connect,
-      mascotSeed: 11,
-      animate: false,
-      dimmed: empty,
-      selectedServer:
-          empty
-              ? null
-              : const SelectedServerLabel(name: 'Amsterdam 1', countryCode: 'nl'),
-      onPressed: () {},
-    );
-
+    final metrics = tokens.metrics;
     final labels = context.t.connectionInfo;
-    final side = Column(
+    final mode = context.shellMode;
+
+    final column = Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        connect,
-        if (!empty) ...[
-          SizedBox(height: tokens.metrics.spacingMd),
-          ConnectionInfoPanel(
-            status:
-                connected ? labels.state.connected : labels.state.disconnected,
-            emptyMessage: labels.notSelected,
-            expanded: connected,
-            onToggle: () {},
-            entries:
-                empty
-                    ? const []
-                    : [
-                      ConnectionInfoValue(labels.provider, 'Glitch VPN'),
-                      ConnectionInfoName(labels.serverName, 'Amsterdam 1'),
-                      ConnectionInfoCountry(
-                        labels.country,
-                        'Netherlands',
-                        'nl',
-                      ),
-                      ConnectionInfoProtocol(
-                        labels.protocol,
-                        ServerProtocol.vless,
-                        'xhttp',
-                      ),
-                      if (connected) ...[
-                        ConnectionInfoValue(labels.ipv4, '194.71.126..255'),
-                        ConnectionInfoValue(labels.downloaded, '4.2 MB'),
-                        ConnectionInfoValue(labels.uploaded, '429.1 KB'),
-                        ConnectionInfoValue(labels.duration, '23m 58s'),
-                      ],
-                    ],
+        ConnectButton(
+          phase:
+              connected
+                  ? ConnectionPhase.connected
+                  : ConnectionPhase.disconnected,
+          label:
+              connected
+                  ? context.t.connect.disconnect
+                  : context.t.connect.connect,
+          mascotSeed: 11,
+          animate: false,
+          dimmed: empty,
+          onPressed: () {},
+        ),
+        SizedBox(height: metrics.spacingLg),
+        ConnectionStatus(
+          mode: mode,
+          status:
+              connected
+                  ? labels.state.connected
+                  : context.t.home.status.notConnected,
+          location: connected ? 'Amsterdam 1' : null,
+          session:
+              connected
+                  ? const SessionFigures(
+                    duration: '23m 58s',
+                    downloaded: '4.2 MB',
+                    uploaded: '429.1 KB',
+                  )
+                  : null,
+        ),
+        if (empty)
+          Padding(
+            padding: EdgeInsets.only(top: metrics.spacingMd),
+            child: EmptyState(
+              title: context.t.home.empty.title,
+              description: context.t.home.empty.description,
+              actionLabel: context.t.home.empty.action,
+              mode: mode,
+              onAction: () {},
+            ),
+          )
+        else ...[
+          SizedBox(height: metrics.spacingLg),
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: SelectServerButton.maxWidth * metrics.scale,
+              ),
+              child: SelectServerButton(
+                mode: mode,
+                title: 'Amsterdam 1',
+                countryCode: 'nl',
+                provider: 'Glitch VPN',
+                autoPicked: true,
+                pingMilliseconds: 87,
+                onPressed: () {},
+              ),
+            ),
           ),
         ],
       ],
     );
 
-    final list =
-        empty
-            ? Center(
-              child: EmptyState(
-                title: context.t.home.empty.title,
-                description: context.t.home.empty.description,
-                actionLabel: context.t.home.empty.action,
-                mode: context.shellMode,
-                onAction: () {},
-              ),
-            )
-            : GlitchButton.secondary(
-              label: context.t.serverSelection.change,
-              block: true,
-              onPressed: () {},
-            );
-
-    if (context.shellMode.isDesktop) {
-      return Padding(
-        padding: EdgeInsets.all(tokens.metrics.spacingMd),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: SingleChildScrollView(child: Center(child: side))),
-            SizedBox(width: tokens.metrics.spacingLg),
-            Expanded(child: SingleChildScrollView(child: list)),
-          ],
-        ),
+    if (mode.isDesktop) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.all(metrics.spacingMd),
+        child: column,
       );
     }
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
-        tokens.metrics.spacingMd,
-        tokens.metrics.spacingMd,
-        tokens.metrics.spacingMd,
-        GlitchBottomBar.clearance * tokens.metrics.scale,
+        metrics.spacingMd,
+        metrics.spacingMd,
+        metrics.spacingMd,
+        GlitchBottomBar.clearance * metrics.scale,
       ),
-      children: [
-        Center(child: side),
-        SizedBox(height: tokens.metrics.spacingMd),
-        list,
-      ],
+      children: [column],
     );
   }
 }

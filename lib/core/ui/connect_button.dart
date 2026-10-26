@@ -10,11 +10,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
-import 'country_flag.dart';
 import 'glitch/glitch_animator.dart';
 import 'glitch/glitch_effect_state.dart';
 import 'glitch_loader.dart';
-import 'glyph_slot.dart';
 
 enum ConnectionPhase {
   disconnected,
@@ -24,20 +22,6 @@ enum ConnectionPhase {
   error,
 }
 
-/// The balancer has no country of its own, so the design swaps the flag for a
-/// globe rather than leaving a hole in the row.
-class SelectedServerLabel {
-  const SelectedServerLabel({
-    required this.name,
-    this.countryCode,
-    this.balancer = false,
-  });
-
-  final String name;
-  final String? countryCode;
-  final bool balancer;
-}
-
 /// The idle mascot is a flat silhouette; the connected one is the glitch
 /// animator over slightly larger artwork, which is why the two states have
 /// different heights in the design.
@@ -45,7 +29,6 @@ class ConnectButton extends StatefulWidget {
   const ConnectButton({
     required this.phase,
     required this.label,
-    this.selectedServer,
     this.onPressed,
     this.mascotSeed,
     this.animate = true,
@@ -70,12 +53,7 @@ class ConnectButton extends StatefulWidget {
   static const headsetLeftRatio = 17 / 217;
   static const headsetTopRatio = 64 / 246;
 
-  static const serverLabelHeight = 35.0;
-
-  static const serverLabelPadding = 16.0;
-  static const contentGap = 10.0;
   static const verticalPadding = 24.0;
-  static const balancerIconSize = 18.0;
 
   static const hoverOverlay = 0.10;
   static const pressedOverlay = 0.18;
@@ -87,7 +65,6 @@ class ConnectButton extends StatefulWidget {
 
   final ConnectionPhase phase;
   final String label;
-  final SelectedServerLabel? selectedServer;
   final VoidCallback? onPressed;
   final int? mascotSeed;
   final bool animate;
@@ -111,7 +88,9 @@ class _ConnectButtonState extends State<ConnectButton> {
     final colors = tokens.colors;
     return switch (widget.phase) {
       ConnectionPhase.connected => _ConnectPalette(
-        mascot: colors.fg,
+        mascot: tokens.variant.isDark ? colors.fg : colors.accentBgGreen,
+        mascotFill: tokens.variant.isDark ? null : colors.accentBgGreen,
+        mascotRing: tokens.variant.isDark ? null : colors.accentGreen,
         lens: colors.accentBgGreen,
         frame: GlitchColors.brandGreen,
         frameStroke: colors.accentGreen,
@@ -149,57 +128,43 @@ class _ConnectButtonState extends State<ConnectButton> {
       opacity: widget.dimmed ? ConnectButton.dimmedOpacity : 1,
       child: Material(
         type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            InkWell(
-              onTap: _busy ? null : widget.onPressed,
-              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              onHighlightChanged: (value) => setState(() => _pressed = value),
-              onHover: (value) => setState(() => _hovered = value),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: ConnectButton.verticalPadding * scale,
-                ),
-                child: SizedBox(
-                  width: mascot.width,
-                  height: mascot.height,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(child: _mascot(tokens, mascot, palette)),
-                      Positioned(
-                        left: mascot.width * ConnectButton.headsetLeftRatio,
-                        top: mascot.height * ConnectButton.headsetTopRatio,
-                        width: mascot.width * ConnectButton.headsetWidthRatio,
-                        height:
-                            mascot.height * ConnectButton.headsetHeightRatio,
-                        child: _Headset(
-                          palette: palette,
-                          label: widget.label,
-                          busy: _busy,
-                          hovered: _hovered,
-                          pressed: _pressed,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: ConnectButton.contentGap * scale),
-            // The label spans the button, not the mascot: the design lets a long
-            // server name run wider than the artwork above it.
-            Padding(
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: InkWell(
+            onTap: _busy ? null : widget.onPressed,
+            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+            onHighlightChanged: (value) => setState(() => _pressed = value),
+            onHover: (value) => setState(() => _hovered = value),
+            child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: ConnectButton.serverLabelPadding * scale,
+                vertical: ConnectButton.verticalPadding * scale,
               ),
               child: SizedBox(
-                width: double.infinity,
-                child: _ServerLabel(server: widget.selectedServer),
+                width: mascot.width,
+                height: mascot.height,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(child: _mascot(tokens, mascot, palette)),
+                    Positioned(
+                      left: mascot.width * ConnectButton.headsetLeftRatio,
+                      top: mascot.height * ConnectButton.headsetTopRatio,
+                      width: mascot.width * ConnectButton.headsetWidthRatio,
+                      height: mascot.height * ConnectButton.headsetHeightRatio,
+                      child: _Headset(
+                        palette: palette,
+                        label: widget.label,
+                        busy: _busy,
+                        hovered: _hovered,
+                        pressed: _pressed,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -212,22 +177,49 @@ class _ConnectButtonState extends State<ConnectButton> {
       switchOutCurve: Curves.easeOut,
       child:
           _live
-              ? GlitchAnimator(
-                key: const ValueKey('mascot-live'),
-                assetPath: ConnectButton.mascotAsset,
-                height: size.height,
-                config: GlitchEffectConfig.mascot,
-                seed: widget.mascotSeed,
-                animate: widget.animate,
-                onDarkSurface: tokens.variant.isDark,
-                baseColor: palette.mascot,
-              )
+              ? _liveMascot(tokens, size, palette)
               : SvgPicture.asset(
                 key: const ValueKey('mascot-idle'),
                 ConnectButton.mascotAsset,
                 height: size.height,
                 colorFilter: ColorFilter.mode(palette.mascot, BlendMode.srcIn),
               ),
+    );
+  }
+
+  Widget _liveMascot(GlitchTokens tokens, Size size, _ConnectPalette palette) {
+    final live = GlitchAnimator(
+      assetPath: ConnectButton.mascotAsset,
+      height: size.height,
+      config: GlitchEffectConfig.mascot,
+      seed: widget.mascotSeed,
+      animate: widget.animate,
+      onDarkSurface: tokens.variant.isDark,
+      baseColor: palette.mascot,
+    );
+    final fill = palette.mascotFill;
+    final ring = palette.mascotRing;
+    return Stack(
+      key: const ValueKey('mascot-live'),
+      alignment: Alignment.center,
+      children: [
+        if (fill != null && ring != null) ...[
+          _dilated(
+            ConnectButton.outlineWidth * tokens.metrics.scale,
+            SvgPicture.asset(
+              ConnectButton.mascotAsset,
+              height: size.height,
+              colorFilter: ColorFilter.mode(ring, BlendMode.srcIn),
+            ),
+          ),
+          SvgPicture.asset(
+            ConnectButton.mascotAsset,
+            height: size.height,
+            colorFilter: ColorFilter.mode(fill, BlendMode.srcIn),
+          ),
+        ],
+        live,
+      ],
     );
   }
 }
@@ -245,9 +237,16 @@ class _ConnectPalette {
     required this.lens,
     required this.frame,
     required this.frameStroke,
+    this.mascotFill,
+    this.mascotRing,
   });
 
   final Color mascot;
+
+  /// The dog under the live layer, and its outline; null where the live layer
+  /// stands alone.
+  final Color? mascotFill;
+  final Color? mascotRing;
   final Color lens;
   final Color frame;
   final Color frameStroke;
@@ -333,49 +332,6 @@ class _Headset extends StatelessWidget {
                   ),
         ),
       ],
-    );
-  }
-}
-
-class _ServerLabel extends StatelessWidget {
-  const _ServerLabel({required this.server});
-
-  final SelectedServerLabel? server;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
-    final height = ConnectButton.serverLabelHeight * scale;
-
-    final selected = server;
-    if (selected == null) return SizedBox(height: height);
-
-    return SizedBox(
-      height: height,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (selected.balancer)
-            GlyphSlot(
-              icon: tokens.icons.globe,
-              size: ConnectButton.balancerIconSize,
-              color: tokens.colors.mutedFg,
-            )
-          else
-            CountryFlag(countryCode: selected.countryCode),
-          SizedBox(width: tokens.metrics.spacingSm),
-          Flexible(
-            child: Text(
-              selected.name,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.headline.copyWith(
-                color: tokens.colors.fg,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

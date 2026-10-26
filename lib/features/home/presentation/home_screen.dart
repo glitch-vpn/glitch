@@ -7,11 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/format/units.dart';
-import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
-import '../../../core/ui/connection_info_panel.dart';
+import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/select_server_button.dart';
 import '../../../core/ui/empty_state.dart';
@@ -112,8 +111,29 @@ class _ConnectSection extends ConsumerWidget {
           phase: phase,
           dimmed: !hasServers,
           label: visorLabel(translations, phase),
-          selectedServer: _selectedServerLabel(node, translations),
           onPressed: () => pressConnect(context, ref, onAddConfig: onAddConfig),
+        ),
+        SizedBox(height: metrics.spacingLg),
+        ConnectionStatus(
+          mode: context.shellMode,
+          status: switch (phase) {
+            ConnectionPhase.connected =>
+              translations.connectionInfo.state.connected,
+            ConnectionPhase.connecting =>
+              translations.connectionInfo.state.connecting,
+            ConnectionPhase.disconnecting =>
+              translations.connectionInfo.state.disconnecting,
+            ConnectionPhase.disconnected =>
+              translations.home.status.notConnected,
+            ConnectionPhase.error => translations.connectionInfo.state.error,
+          },
+          isError: phase == ConnectionPhase.error,
+          location: _location(
+            phase: phase,
+            node: node,
+            translations: translations,
+          ),
+          session: _session(ref, phase, translations),
         ),
         if (hasServers) ...[
           SizedBox(height: metrics.spacingLg),
@@ -129,122 +149,43 @@ class _ConnectSection extends ConsumerWidget {
             SizedBox(height: metrics.spacingXs),
             SubscriptionStatusHost(mode: context.shellMode),
           ],
-          SizedBox(height: metrics.spacingMd),
-          _ConnectionInfo(node: node, phase: phase),
         ],
       ],
     );
   }
 }
 
-SelectedServerLabel? _selectedServerLabel(
-  LiveNode? node,
-  Translations translations,
-) => switch (node) {
-  null => null,
-  LiveNode(balancer: true) => SelectedServerLabel(
-    name: translations.home.balancer,
-    balancer: true,
-  ),
-  LiveNode(:final name?, :final countryCode) => SelectedServerLabel(
-    name: name,
-    countryCode: countryCode,
-  ),
-  _ => null,
-};
-
-List<ConnectionInfoEntry> _identityEntries(
-  LiveNode? node,
+SessionFigures? _session(
+  WidgetRef ref,
+  ConnectionPhase phase,
   Translations translations,
 ) {
-  final labels = translations.connectionInfo;
-  if (node == null) return const [];
+  if (phase != ConnectionPhase.connected) return null;
+  final stats = ref.watch(vpnStatsProvider).value;
+  if (stats == null) return null;
+  final units = translations.notification.units;
 
-  return [
-    if (node.provider case final provider?)
-      ConnectionInfoValue(labels.provider, provider.name),
-    if (node.name case final name?) ConnectionInfoName(labels.serverName, name),
-    if (node.poolSize case final count?)
-      ConnectionInfoName(
-        labels.serverName,
-        labels.live.balancing(count: count),
-      ),
-    if (node.countryCode case final code?)
-      ConnectionInfoCountry(labels.country, code, code),
-    if (node.protocol case final protocol?)
-      ConnectionInfoProtocol(labels.protocol, protocol, node.transport),
-  ];
+  return SessionFigures(
+    duration: formatDuration(stats.durationMs),
+    downloaded: formatBytes(stats.downloadBytes, units),
+    uploaded: formatBytes(stats.uploadBytes, units),
+  );
 }
 
-class _ConnectionInfo extends ConsumerStatefulWidget {
-  const _ConnectionInfo({required this.node, required this.phase});
+/// K9's location line: the node the tunnel is on, or the one selected while
+/// it is coming up.
+String? _location({
+  required ConnectionPhase phase,
+  required LiveNode? node,
+  required Translations translations,
+}) {
+  if (phase == ConnectionPhase.disconnected) return null;
 
-  final LiveNode? node;
-  final ConnectionPhase phase;
-
-  @override
-  ConsumerState<_ConnectionInfo> createState() => _ConnectionInfoState();
-}
-
-class _ConnectionInfoState extends ConsumerState<_ConnectionInfo> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final translations = context.t;
-    final labels = translations.connectionInfo;
-    // The design draws the addresses and the traffic counters only while the
-    // tunnel is up; before that the core has neither to report.
-    final connected = widget.phase == ConnectionPhase.connected;
-    final stats = connected ? ref.watch(vpnStatsProvider).value : null;
-    final addresses =
-        connected ? ref.watch(externalAddressesControllerProvider) : null;
-
-    return ConnectionInfoPanel(
-      status: _status(context),
-      emptyMessage: labels.notSelected,
-      expanded: _expanded,
-      onToggle: () => setState(() => _expanded = !_expanded),
-      entries: [
-        ..._identityEntries(widget.node, translations),
-        if (addresses != null) ...[
-          ConnectionInfoValue(
-            labels.ipv4,
-            addresses.ipv4.localized(translations),
-          ),
-          ConnectionInfoValue(
-            labels.ipv6,
-            addresses.ipv6.localized(translations),
-          ),
-        ],
-        if (stats != null) ...[
-          ConnectionInfoValue(
-            labels.downloaded,
-            formatBytes(stats.downloadBytes, translations.notification.units),
-          ),
-          ConnectionInfoValue(
-            labels.uploaded,
-            formatBytes(stats.uploadBytes, translations.notification.units),
-          ),
-          ConnectionInfoValue(
-            labels.duration,
-            formatDuration(stats.durationMs),
-          ),
-        ],
-      ],
-    );
-  }
-
-  String _status(BuildContext context) {
-    final state = context.t.connectionInfo.state;
-    return switch (widget.phase) {
-      ConnectionPhase.connected => state.connected,
-      ConnectionPhase.connecting => state.connecting,
-      ConnectionPhase.disconnecting => state.disconnecting,
-      ConnectionPhase.disconnected => state.disconnected,
-      ConnectionPhase.error => state.error,
-    };
-  }
+  return switch (node) {
+    null => null,
+    LiveNode(balancer: true) => translations.home.balancer,
+    LiveNode(:final name) => name,
+  };
 }
 
 /// The home's own empty state; the servers are chosen in the container the

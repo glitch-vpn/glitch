@@ -10,7 +10,6 @@ import 'core/theme/glitch_theme.dart';
 import 'core/theme/glitch_tokens.dart';
 import 'core/theme/theme_variant.dart';
 import 'core/ui/connect_button.dart';
-import 'core/ui/connection_info_panel.dart';
 import 'core/ui/glitch_button.dart';
 import 'core/ui/glitch_sheet.dart';
 import 'core/ui/glitch_toast.dart';
@@ -182,7 +181,6 @@ class _Components extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final info = context.t.connectionInfo;
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(tokens.metrics.spacingMd),
@@ -206,10 +204,6 @@ class _Components extends StatelessWidget {
                               : context.t.connect.connect,
                       mascotSeed: 11,
                       animate: phase == ConnectionPhase.connected,
-                      selectedServer: const SelectedServerLabel(
-                        name: 'Amsterdam 1',
-                        countryCode: 'nl',
-                      ),
                       onPressed: () {},
                     ),
                   ),
@@ -291,66 +285,6 @@ class _Components extends StatelessWidget {
               actionLabel: context.t.home.empty.action,
               mode: ShellMode.mobile,
               onAction: () {},
-            ),
-          ),
-          _Case(
-            label: 'connection info',
-            width: 340,
-            child: Column(
-              spacing: tokens.metrics.spacingSm,
-              children: [
-                ConnectionInfoPanel(
-                  status: info.state.connected,
-                  emptyMessage: info.notSelected,
-                  entries: const [],
-                  expanded: false,
-                  onToggle: () {},
-                ),
-                ConnectionInfoPanel(
-                  status: info.state.connected,
-                  emptyMessage: info.notSelected,
-                  expanded: true,
-                  onToggle: () {},
-                  entries: [
-                    ConnectionInfoValue(info.provider, 'Glitch VPN'),
-                    ConnectionInfoName(info.serverName, 'Amsterdam 1'),
-                    ConnectionInfoCountry(info.country, 'Netherlands', 'nl'),
-                    ConnectionInfoProtocol(
-                      info.protocol,
-                      ServerProtocol.vless,
-                      'xhttp',
-                    ),
-                    ConnectionInfoValue(info.ipv4, '194.71.126..255'),
-                    ConnectionInfoValue(info.ipv6, '2001:db8:381:76cb::'),
-                    ConnectionInfoValue(info.downloaded, '4.2 MB'),
-                    ConnectionInfoValue(info.uploaded, '429.1 KB'),
-                    ConnectionInfoValue(info.duration, '23m 58s'),
-                  ],
-                ),
-                ConnectionInfoPanel(
-                  status: info.state.disconnected,
-                  emptyMessage: info.notSelected,
-                  expanded: true,
-                  onToggle: () {},
-                  entries: [
-                    ConnectionInfoValue(info.provider, 'Glitch VPN'),
-                    ConnectionInfoName(info.serverName, 'Amsterdam 1'),
-                    ConnectionInfoCountry(info.country, 'Netherlands', 'nl'),
-                    ConnectionInfoProtocol(
-                      info.protocol,
-                      ServerProtocol.vless,
-                      'xhttp',
-                    ),
-                  ],
-                ),
-                ConnectionInfoPanel(
-                  status: info.state.disconnected,
-                  emptyMessage: info.notSelected,
-                  entries: const [],
-                  expanded: true,
-                  onToggle: () {},
-                ),
-              ],
             ),
           ),
           _Case(
