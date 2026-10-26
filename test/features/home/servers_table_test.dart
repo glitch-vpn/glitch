@@ -409,5 +409,32 @@ void main() {
         updatedEdgeAtFrame + wideAdvancedExtraWidth,
       );
     });
+
+    for (final scale in [0.75, 1.25, 1.5]) {
+      testWidgets('overflows nowhere at interface scale $scale in the frame', (
+        tester,
+      ) async {
+        final store = await storeWithGroups(
+          names: ['A server whose name is far too long to fit its column'],
+          remoteNames: ['Beta', 'Gamma'],
+        );
+        await pumpAdvancedHome(
+          tester,
+          db: store.db,
+          groups: store.groups,
+          scale: scale,
+        );
+
+        expect(tester.takeException(), isNull);
+        final head = _labels.serverSelection.table;
+        expect(
+          tester.getTopRight(find.text(head.updated)).dx,
+          lessThanOrEqualTo(
+            tester.getTopLeft(find.byType(Scrollable).first).dx +
+                tester.getSize(find.byType(Scrollable).first).width,
+          ),
+        );
+      });
+    }
   });
 }

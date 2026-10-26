@@ -42,7 +42,9 @@ components and the containers, and this file does not repeat them.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep
-  the design's widths. The details column has a fixed width, `AdvancedHome.detailsWidth`. The simple
+  the design's widths. The details column is `AdvancedHome.detailsWidth` wide at the frame and never
+  takes the table below `ServersTable.minimumWidth`, so at an interface scale above 1 it gives way and
+  nothing in the head or a line overflows; the server name ellipsises. The simple
   shell stays one centred column.
 - Three destinations — home, info, settings — on the phone and on the advanced desktop. The simple
   desktop has two, home and settings: its connection details are the status bar's Details, and

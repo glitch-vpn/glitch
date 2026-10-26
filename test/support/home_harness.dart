@@ -62,6 +62,7 @@ Future<void> pumpHome(
   Widget root = const HomeShell(),
   ShellMode mode = ShellMode.mobile,
   Size? size,
+  double scale = 1,
 }) async {
   await pumpScreen(
     tester,
@@ -69,6 +70,7 @@ Future<void> pumpHome(
     overrides: overrides,
     mode: mode,
     size: size,
+    scale: scale,
     settle: false,
     tickersEnabled: true,
   );

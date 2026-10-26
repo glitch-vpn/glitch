@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,61 +50,74 @@ class AdvancedHome extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.only(left: metrics.spacingXs),
-      child: Row(
-        children: [
-          Expanded(
-            // The column's right rule is drawn over its edge and takes no
-            // width from the table.
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                border: Border(
-                  right: BorderSide(
-                    color: tokens.colors.border,
-                    width: metrics.scale,
-                  ),
-                ),
-              ),
-              child: const ServersTable(),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final detailsColumnWidth = math.max(
+            0.0,
+            math.min(
+              detailsWidth * metrics.scale,
+              constraints.maxWidth - ServersTable.minimumWidth(metrics),
             ),
-          ),
-          SizedBox(
-            width: detailsWidth * metrics.scale,
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(metrics.spacingMd),
-                    child: Column(
-                      spacing: metrics.spacingLg,
-                      children: [
-                        ConnectButton(
-                          phase: phase,
-                          dimmed: !hasServers,
-                          animate: animateMascot,
-                          mascotSeed: mascotSeed,
-                          mascotWidth: mascotWidth,
-                          label: visorLabel(context.t, phase),
-                          onPressed:
-                              () => pressConnect(
-                                context,
-                                ref,
-                                onAddConfig: () => showAddConfig(context, ref),
-                              ),
-                        ),
-                        const SizedBox(
-                          width: double.infinity,
-                          child: ConnectedDetails(),
-                        ),
-                      ],
+          );
+
+          return Row(
+            children: [
+              Expanded(
+                // The column's right rule is drawn over its edge and takes no
+                // width from the table.
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      right: BorderSide(
+                        color: tokens.colors.border,
+                        width: metrics.scale,
+                      ),
                     ),
                   ),
+                  child: const ServersTable(),
                 ),
-                const _SubscriptionsFooterHost(),
-              ],
-            ),
-          ),
-        ],
+              ),
+              SizedBox(
+                width: detailsColumnWidth,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.all(metrics.spacingMd),
+                        child: Column(
+                          spacing: metrics.spacingLg,
+                          children: [
+                            ConnectButton(
+                              phase: phase,
+                              dimmed: !hasServers,
+                              animate: animateMascot,
+                              mascotSeed: mascotSeed,
+                              mascotWidth: mascotWidth,
+                              label: visorLabel(context.t, phase),
+                              onPressed:
+                                  () => pressConnect(
+                                    context,
+                                    ref,
+                                    onAddConfig:
+                                        () => showAddConfig(context, ref),
+                                  ),
+                            ),
+                            const SizedBox(
+                              width: double.infinity,
+                              child: ConnectedDetails(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const _SubscriptionsFooterHost(),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

@@ -88,6 +88,7 @@ Future<void> pumpAdvancedHome(
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   List<Override> extra = const [],
   Size? size,
+  double scale = 1,
 }) {
   final service = vpn ?? FakeVpnService();
   return pumpHome(
@@ -95,6 +96,7 @@ Future<void> pumpAdvancedHome(
     root: const AdvancedHome(),
     mode: ShellMode.desktopAdvanced,
     size: size,
+    scale: scale,
     overrides: [
       ...homeOverrides(
         vpn: service,

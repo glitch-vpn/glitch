@@ -47,6 +47,9 @@ class _Columns {
   static const ping = 56.0;
   static const protocol = 120.0;
   static const updated = 80.0;
+
+  /// The least the server column keeps before the table gives up its width.
+  static const serverMinimum = 80.0;
 }
 
 /// The advanced home's left column: the search across every server, K5's head
@@ -56,6 +59,25 @@ class ServersTable extends ConsumerStatefulWidget {
 
   /// The in-use panel reaches this far outside the columns.
   static const inUsePanelPadding = 8.0;
+
+  /// The table's width at which its columns still fit; the advanced home hands
+  /// the details column no more than what this leaves.
+  static double minimumWidth(GlitchMetrics metrics) =>
+      2 * metrics.spacingSm +
+      metrics.spacingXs +
+      _headEndPadding(metrics) +
+      3 * metrics.spacingLg +
+      (_Columns.serverMinimum +
+              _Columns.ping +
+              _Columns.protocol +
+              _Columns.updated) *
+          metrics.scale;
+
+  /// The head ends where the ⋮ slot and the line's end padding begin.
+  static double _headEndPadding(GlitchMetrics metrics) =>
+      ChoiceRow.trailingSlot * metrics.scale +
+      metrics.spacingLg +
+      metrics.spacingMd;
 
   @override
   ConsumerState<ServersTable> createState() => _ServersTableState();
@@ -297,13 +319,9 @@ class ServersTableHead extends StatelessWidget {
           ),
         ),
         child: Padding(
-          // The head ends where the ⋮ slot and the line's end padding begin.
           padding: EdgeInsets.only(
             left: metrics.spacingXs,
-            right:
-                ChoiceRow.trailingSlot * scale +
-                metrics.spacingLg +
-                metrics.spacingMd,
+            right: ServersTable._headEndPadding(metrics),
           ),
           child: Row(
             spacing: metrics.spacingLg,
