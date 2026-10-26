@@ -276,6 +276,11 @@ ladder entirely — the bottom bar's `accent-blue`. A chosen row passes `picked:
 keeps its unselected `calm`: it rests on `accent-bg-green` and mixes the tint of the rung it
 would step to into the green, with its `accent-green` ring drawn in every state.
 
+A ring is `ring:` on the surface: a 1 px stroke inside the box, painted over the content, so it
+adds no width and nothing a neighbour or a scroll view paints reaches it. A box that is not a
+`GlitchSurface` draws it as `foregroundDecoration: surfaceRing(color, radius, scale)`. A
+`BoxShadow` spread is for the aberration outside the box, never for a ring.
+
 `GlitchSurfaceTarget` hands the gesture to a descendant while the fill stays on the surface
 above: a card whose header is the tap target but whose whole body lightens.
 

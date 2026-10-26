@@ -70,9 +70,6 @@ class SelectServerButton extends StatelessWidget {
     BoxDecoration decoration(Color fill, GlitchSurfaceState _) => BoxDecoration(
       color: fill,
       borderRadius: BorderRadius.circular(metrics.roundCard),
-      boxShadow: [
-        BoxShadow(color: colors.surface3, spreadRadius: metrics.scale),
-      ],
     );
 
     final content = ConstrainedBox(
@@ -150,8 +147,13 @@ class SelectServerButton extends StatelessWidget {
     if (desktop) {
       return Material(
         type: MaterialType.transparency,
-        child: DecoratedBox(
+        child: Container(
           decoration: decoration(colors.surface, GlitchSurfaceState.calm),
+          foregroundDecoration: surfaceRing(
+            colors.surface3,
+            BorderRadius.circular(metrics.roundCard),
+            metrics.scale,
+          ),
           child: content,
         ),
       );
@@ -161,6 +163,7 @@ class SelectServerButton extends StatelessWidget {
       label: title,
       child: GlitchSurface(
         calm: colors.surface,
+        ring: colors.surface3,
         decoration: decoration,
         onTap: onPressed,
         child: content,
