@@ -69,7 +69,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
   - [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
   - [B-0020](backlog/B-0020-shell-setting-in-settings.md) `app-ui` `copy` The shell's depth is a setting in Settings, «Standard / Advanced»
-  - [B-0257](backlog/B-0257-one-balancer-strategy-for-all.md) `app-ui` `data` `design` One balancer strategy for the whole app, not a menu on every Auto
   - [B-0059](backlog/B-0059-engine-control.md) `app-ui` `vpn` `data` There is no engine control, and pinning one has two traps waiting
   - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
   - [B-0123](backlog/B-0123-connection-settings-hwid-ipv6-udp.md) `app-ui` Connection settings: HWID, IPv6, UDP
@@ -168,6 +167,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0257](backlog/B-0257-one-balancer-strategy-for-all.md) `app-ui` `data` `design` One balancer strategy for the whole app, not a menu on every Auto — 0d4f7f9..a2dbf2e
 - [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet — a182975, fd184cc
 - [B-0253](backlog/B-0253-advanced-footer-and-mascot-size.md) `app-ui` The advanced home lacks its subscriptions footer and draws the mascot at the simple size — da0bea4, ab35d80, a0f74e6
 - [B-0252](backlog/B-0252-home-k9-status-and-old-panel.md) `app-ui` The home lacks K9's status line and still draws the old connection panel — bac0f71, 3679f33
