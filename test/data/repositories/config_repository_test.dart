@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/database_key.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -25,6 +26,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import '../../support/console.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/gated_settings.dart';
+import '../../support/provider_container.dart';
 import '../../support/results.dart';
 
 const _vless = 'vless://uuid@one.example.com:443?type=xhttp#One';
@@ -791,6 +793,60 @@ void main() {
       expect(
         await errorFrom(ConfigRepository(locked, active).watchProviders()),
         isA<StoreKeyUnavailable>(),
+      );
+    });
+  });
+
+  group('a fold in the servers table', () {
+    Future<bool> foldedIn(ConfigRepository store, int providerId) async =>
+        (await store.loadProviders())
+            .singleWhere((group) => group.provider.id == providerId)
+            .provider
+            .folded;
+
+    test('survives a new container on the same database', () async {
+      final providerId = await insertSubscriptionProvider();
+      final first = makeContainer(db);
+      valueOf(
+        await first
+            .read(configRepositoryProvider)
+            .setProviderFolded(providerId, true),
+      );
+      first.dispose();
+
+      final second = makeContainer(db);
+
+      expect(
+        await foldedIn(second.read(configRepositoryProvider), providerId),
+        isTrue,
+      );
+    });
+
+    test('can be undone', () async {
+      final providerId = await insertSubscriptionProvider();
+      valueOf(await repository.setProviderFolded(providerId, true));
+      valueOf(await repository.setProviderFolded(providerId, false));
+
+      expect(await foldedIn(repository, providerId), isFalse);
+    });
+
+    test('goes with the group when it is deleted', () async {
+      final providerId = await insertSubscriptionProvider();
+      valueOf(await repository.setProviderFolded(providerId, true));
+      valueOf(await repository.deleteProvider(providerId));
+
+      expect(
+        (await repository.loadProviders()).where(
+          (group) => group.provider.id == providerId,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('names a group that is not there', () async {
+      expect(
+        await repository.setProviderFolded(99, true),
+        isA<Err<void, RepositoryFailure>>(),
       );
     });
   });

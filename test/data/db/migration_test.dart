@@ -24,6 +24,7 @@ import 'schema/schema_v7.dart';
 import 'schema/schema_v8.dart';
 import 'schema/schema_v10.dart';
 import 'schema/schema_v11.dart';
+import 'schema/schema_v12.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -711,6 +712,25 @@ void main() {
       addTearDown(db.close);
 
       expect((await db.select(db.rules).getSingle()).geoTagPresent, isNull);
+    });
+  });
+
+  group('v13', () {
+    test('keeps every stored group unfolded', () async {
+      final schema = await verifier.schemaAt(12);
+      final old = DatabaseAtV12(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (7, 'Mug VPN', 'subscription')",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final folded =
+          await (db.select(db.providers)
+            ..where((p) => p.id.equals(7))).map((p) => p.folded).getSingle();
+      expect(folded, isFalse);
     });
   });
 

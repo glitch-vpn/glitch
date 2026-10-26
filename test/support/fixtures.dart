@@ -21,6 +21,7 @@ final manualProvider = ConfigProvider(
   pinned: false,
   sortIndex: 0,
   deletable: false,
+  folded: false,
 );
 
 /// A group a subscription fills, the kind the picker shows under its own name.
@@ -29,6 +30,7 @@ ConfigProvider subscriptionProvider(
   String name, {
   DateTime? lastUsedAt,
   bool deletable = true,
+  bool folded = false,
 }) => ConfigProvider(
   id: id,
   name: name,
@@ -37,6 +39,7 @@ ConfigProvider subscriptionProvider(
   sortIndex: id,
   deletable: deletable,
   lastUsedAt: lastUsedAt,
+  folded: folded,
 );
 
 /// The server [link] parses to, failing the test when it does not parse.

@@ -125,6 +125,19 @@ class $ProvidersTable extends Providers
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _foldedMeta = const VerificationMeta('folded');
+  @override
+  late final GeneratedColumn<bool> folded = GeneratedColumn<bool>(
+    'folded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("folded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -137,6 +150,7 @@ class $ProvidersTable extends Providers
     balancerStrategy,
     lastUsedAt,
     fingerprint,
+    folded,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -212,6 +226,12 @@ class $ProvidersTable extends Providers
         ),
       );
     }
+    if (data.containsKey('folded')) {
+      context.handle(
+        _foldedMeta,
+        folded.isAcceptableOrUnknown(data['folded']!, _foldedMeta),
+      );
+    }
     return context;
   }
 
@@ -268,6 +288,11 @@ class $ProvidersTable extends Providers
         DriftSqlType.string,
         data['${effectivePrefix}fingerprint'],
       ),
+      folded:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}folded'],
+          )!,
     );
   }
 
@@ -297,6 +322,10 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
   /// passes none, so the link's own stands. It is stored as given: the engine
   /// that carries the group decides at connect whether it lists the name.
   final String? fingerprint;
+
+  /// The user folded this group in the advanced servers table. It lives on the
+  /// group's row, so deleting the group drops it.
+  final bool folded;
   const ConfigProvider({
     required this.id,
     required this.name,
@@ -308,6 +337,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     this.balancerStrategy,
     this.lastUsedAt,
     this.fingerprint,
+    required this.folded,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -334,6 +364,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     if (!nullToAbsent || fingerprint != null) {
       map['fingerprint'] = Variable<String>(fingerprint);
     }
+    map['folded'] = Variable<bool>(folded);
     return map;
   }
 
@@ -361,6 +392,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           fingerprint == null && nullToAbsent
               ? const Value.absent()
               : Value(fingerprint),
+      folded: Value(folded),
     );
   }
 
@@ -382,6 +414,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       balancerStrategy: serializer.fromJson<String?>(json['balancerStrategy']),
       lastUsedAt: serializer.fromJson<DateTime?>(json['lastUsedAt']),
       fingerprint: serializer.fromJson<String?>(json['fingerprint']),
+      folded: serializer.fromJson<bool>(json['folded']),
     );
   }
   @override
@@ -400,6 +433,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       'balancerStrategy': serializer.toJson<String?>(balancerStrategy),
       'lastUsedAt': serializer.toJson<DateTime?>(lastUsedAt),
       'fingerprint': serializer.toJson<String?>(fingerprint),
+      'folded': serializer.toJson<bool>(folded),
     };
   }
 
@@ -414,6 +448,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     Value<String?> balancerStrategy = const Value.absent(),
     Value<DateTime?> lastUsedAt = const Value.absent(),
     Value<String?> fingerprint = const Value.absent(),
+    bool? folded,
   }) => ConfigProvider(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -428,6 +463,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
             : this.balancerStrategy,
     lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
     fingerprint: fingerprint.present ? fingerprint.value : this.fingerprint,
+    folded: folded ?? this.folded,
   );
   ConfigProvider copyWithCompanion(ProvidersCompanion data) {
     return ConfigProvider(
@@ -446,6 +482,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           data.lastUsedAt.present ? data.lastUsedAt.value : this.lastUsedAt,
       fingerprint:
           data.fingerprint.present ? data.fingerprint.value : this.fingerprint,
+      folded: data.folded.present ? data.folded.value : this.folded,
     );
   }
 
@@ -461,7 +498,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           ..write('deletable: $deletable, ')
           ..write('balancerStrategy: $balancerStrategy, ')
           ..write('lastUsedAt: $lastUsedAt, ')
-          ..write('fingerprint: $fingerprint')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('folded: $folded')
           ..write(')'))
         .toString();
   }
@@ -478,6 +516,7 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     balancerStrategy,
     lastUsedAt,
     fingerprint,
+    folded,
   );
   @override
   bool operator ==(Object other) =>
@@ -492,7 +531,8 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           other.deletable == this.deletable &&
           other.balancerStrategy == this.balancerStrategy &&
           other.lastUsedAt == this.lastUsedAt &&
-          other.fingerprint == this.fingerprint);
+          other.fingerprint == this.fingerprint &&
+          other.folded == this.folded);
 }
 
 class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
@@ -506,6 +546,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
   final Value<String?> balancerStrategy;
   final Value<DateTime?> lastUsedAt;
   final Value<String?> fingerprint;
+  final Value<bool> folded;
   const ProvidersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -517,6 +558,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.balancerStrategy = const Value.absent(),
     this.lastUsedAt = const Value.absent(),
     this.fingerprint = const Value.absent(),
+    this.folded = const Value.absent(),
   });
   ProvidersCompanion.insert({
     this.id = const Value.absent(),
@@ -529,6 +571,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.balancerStrategy = const Value.absent(),
     this.lastUsedAt = const Value.absent(),
     this.fingerprint = const Value.absent(),
+    this.folded = const Value.absent(),
   }) : name = Value(name),
        kind = Value(kind);
   static Insertable<ConfigProvider> custom({
@@ -542,6 +585,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Expression<String>? balancerStrategy,
     Expression<DateTime>? lastUsedAt,
     Expression<String>? fingerprint,
+    Expression<bool>? folded,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -554,6 +598,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       if (balancerStrategy != null) 'balancer_strategy': balancerStrategy,
       if (lastUsedAt != null) 'last_used_at': lastUsedAt,
       if (fingerprint != null) 'fingerprint': fingerprint,
+      if (folded != null) 'folded': folded,
     });
   }
 
@@ -568,6 +613,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Value<String?>? balancerStrategy,
     Value<DateTime?>? lastUsedAt,
     Value<String?>? fingerprint,
+    Value<bool>? folded,
   }) {
     return ProvidersCompanion(
       id: id ?? this.id,
@@ -580,6 +626,7 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       balancerStrategy: balancerStrategy ?? this.balancerStrategy,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       fingerprint: fingerprint ?? this.fingerprint,
+      folded: folded ?? this.folded,
     );
   }
 
@@ -618,6 +665,9 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     if (fingerprint.present) {
       map['fingerprint'] = Variable<String>(fingerprint.value);
     }
+    if (folded.present) {
+      map['folded'] = Variable<bool>(folded.value);
+    }
     return map;
   }
 
@@ -633,7 +683,8 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
           ..write('deletable: $deletable, ')
           ..write('balancerStrategy: $balancerStrategy, ')
           ..write('lastUsedAt: $lastUsedAt, ')
-          ..write('fingerprint: $fingerprint')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('folded: $folded')
           ..write(')'))
         .toString();
   }
@@ -6245,6 +6296,7 @@ typedef $$ProvidersTableCreateCompanionBuilder =
       Value<String?> balancerStrategy,
       Value<DateTime?> lastUsedAt,
       Value<String?> fingerprint,
+      Value<bool> folded,
     });
 typedef $$ProvidersTableUpdateCompanionBuilder =
     ProvidersCompanion Function({
@@ -6258,6 +6310,7 @@ typedef $$ProvidersTableUpdateCompanionBuilder =
       Value<String?> balancerStrategy,
       Value<DateTime?> lastUsedAt,
       Value<String?> fingerprint,
+      Value<bool> folded,
     });
 
 final class $$ProvidersTableReferences
@@ -6397,6 +6450,11 @@ class $$ProvidersTableFilterComposer
 
   ColumnFilters<String> get fingerprint => $composableBuilder(
     column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get folded => $composableBuilder(
+    column: $table.folded,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6559,6 +6617,11 @@ class $$ProvidersTableOrderingComposer
     column: $table.fingerprint,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get folded => $composableBuilder(
+    column: $table.folded,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProvidersTableAnnotationComposer
@@ -6605,6 +6668,9 @@ class $$ProvidersTableAnnotationComposer
     column: $table.fingerprint,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get folded =>
+      $composableBuilder(column: $table.folded, builder: (column) => column);
 
   Expression<T> serversRefs<T extends Object>(
     Expression<T> Function($$ServersTableAnnotationComposer a) f,
@@ -6750,6 +6816,7 @@ class $$ProvidersTableTableManager
                 Value<String?> balancerStrategy = const Value.absent(),
                 Value<DateTime?> lastUsedAt = const Value.absent(),
                 Value<String?> fingerprint = const Value.absent(),
+                Value<bool> folded = const Value.absent(),
               }) => ProvidersCompanion(
                 id: id,
                 name: name,
@@ -6761,6 +6828,7 @@ class $$ProvidersTableTableManager
                 balancerStrategy: balancerStrategy,
                 lastUsedAt: lastUsedAt,
                 fingerprint: fingerprint,
+                folded: folded,
               ),
           createCompanionCallback:
               ({
@@ -6774,6 +6842,7 @@ class $$ProvidersTableTableManager
                 Value<String?> balancerStrategy = const Value.absent(),
                 Value<DateTime?> lastUsedAt = const Value.absent(),
                 Value<String?> fingerprint = const Value.absent(),
+                Value<bool> folded = const Value.absent(),
               }) => ProvidersCompanion.insert(
                 id: id,
                 name: name,
@@ -6785,6 +6854,7 @@ class $$ProvidersTableTableManager
                 balancerStrategy: balancerStrategy,
                 lastUsedAt: lastUsedAt,
                 fingerprint: fingerprint,
+                folded: folded,
               ),
           withReferenceMapper:
               (p0) =>

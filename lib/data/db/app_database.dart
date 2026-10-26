@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 12;
+  static const latestSchemaVersion = 13;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -176,6 +176,11 @@ class AppDatabase extends _$AppDatabase {
           // The marks a v11 database showed were worked out on every draw, so
           // they are recorded now rather than left to the next edit.
           await recordGeoTagChecks(this);
+        });
+      }
+      if (from < 13) {
+        await _step('upgrade-to-13', () async {
+          await _addColumnOnce(m, providers, providers.folded);
         });
       }
     },

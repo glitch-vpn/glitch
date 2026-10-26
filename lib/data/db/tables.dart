@@ -50,6 +50,10 @@ class Providers extends Table {
   /// passes none, so the link's own stands. It is stored as given: the engine
   /// that carries the group decides at connect whether it lists the name.
   TextColumn get fingerprint => text().nullable()();
+
+  /// The user folded this group in the advanced servers table. It lives on the
+  /// group's row, so deleting the group drops it.
+  BoolColumn get folded => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('SavedServer')

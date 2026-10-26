@@ -415,6 +415,20 @@ class ConfigRepository {
     return const Ok(null);
   });
 
+  /// Folds or unfolds a group in the advanced servers table.
+  Future<Result<void, RepositoryFailure>> setProviderFolded(
+    int providerId,
+    bool folded,
+  ) => guardedWrite(() async {
+    final provider = await _findProvider(providerId);
+    if (provider == null) return Err(ProviderMissing(providerId));
+
+    await (_db.update(_db.providers)..where(
+      (p) => p.id.equals(providerId),
+    )).write(ProvidersCompanion(folded: Value(folded)));
+    return const Ok(null);
+  });
+
   /// Stores [fingerprint] as given, with no check of the name: which engine
   /// carries the group is not known until the connect, which checks it against
   /// that engine's list.
