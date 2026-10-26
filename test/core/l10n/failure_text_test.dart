@@ -9,6 +9,8 @@ import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
+import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -74,6 +76,18 @@ final _repositoryFailures = <RepositoryFailure>[
   const RuleValueEmpty(),
   const AppRuleCannotReject(),
   RuleEntryInvalid('org.example.browser'),
+  const GeoAddressRefused(GeoAddressKind.geoip),
+  const ResolverListRefused(ResolverRole.servers),
+  const DomainStrategyRefused(),
+  const RoutingMergeStale(),
+];
+
+final _routingLinkRefusals = <RoutingLinkRefusal>[
+  RoutingLinkRuleRefused('org.example.browser'),
+  RoutingLinkProfileRefused(RoutingRuleUnclassified('bad:entry')),
+  const RoutingLinkProfileRefused(RoutingProfileMalformed()),
+  const RoutingLinkProfileRefused(RoutingProfileEmpty()),
+  const RoutingLinkGeoAddressRefused(GeoAddressKind.geoip),
 ];
 
 void main() {
@@ -277,6 +291,46 @@ void main() {
         messages,
         hasLength(refusals.length),
         reason: '${locale.languageCode} reuses a message across variants',
+      );
+    }
+  });
+
+  test('no two routing-merge refusals read the same', () async {
+    const refusals = <RepositoryFailure>[
+      GeoAddressRefused(GeoAddressKind.geoip),
+      ResolverListRefused(ResolverRole.servers),
+      DomainStrategyRefused(),
+      RoutingMergeStale(),
+    ];
+
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final messages = refusals.map((f) => f.localized(translations)).toSet();
+
+      expect(
+        messages,
+        hasLength(refusals.length),
+        reason: '${locale.languageCode} reuses a message across variants',
+      );
+    }
+  });
+
+  test('every routing-link refusal has a message in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      for (final refusal in _routingLinkRefusals) {
+        expect(
+          refusal.localized(translations).trim(),
+          isNotEmpty,
+          reason:
+              '${refusal.runtimeType} says nothing in ${locale.languageCode}',
+        );
+      }
+      expect(
+        RoutingLinkProfileRefused(
+          RoutingRuleUnclassified('bad:entry'),
+        ).localized(translations),
+        contains('bad:entry'),
       );
     }
   });
