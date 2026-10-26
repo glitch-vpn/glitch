@@ -105,14 +105,16 @@ class _ConnectButtonState extends State<ConnectButton> {
         frameStroke: colors.accentGreen,
       ),
       ConnectionPhase.error => _ConnectPalette(
-        mascot: colors.border,
+        mascot: colors.accentBgPink,
+        mascotRing: colors.border,
         lens: colors.accentBgPink,
         frame: colors.danger,
         frameStroke: colors.accentPink,
       ),
       ConnectionPhase.connecting ||
       ConnectionPhase.disconnecting => _ConnectPalette(
-        mascot: colors.border,
+        mascot: colors.accentBgYellow,
+        mascotRing: colors.border,
         lens: colors.accentBgYellow,
         frame: GlitchColors.brandGold,
         frameStroke: colors.accentYellow,

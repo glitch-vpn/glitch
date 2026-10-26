@@ -258,7 +258,8 @@ components and the containers, and this file does not repeat them.
   its height. The phone adds the session's timer beside the status and the traffic line under the location;
   the desktop leaves both to the status bar. The home draws no connection-info panel: the simple desktop's
   Details is the status bar's, and the phone's detail waits for the Info destination.
-- **The idle mascot** is F4's dog in `accent-bg-blue` with a 1px `border` outline; the phone's navigation pill
+- **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
+  `accent-bg-pink` error) with a 1px `border` outline; the phone's navigation pill
   stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
 - **The connected mascot** is drawn by the theme (F4): the dark theme draws the live glitch layer alone, in
   `fg`; the three light themes put a dog in `accent-bg-green` with a 1px `accent-green` outline under a live
