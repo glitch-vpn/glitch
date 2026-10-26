@@ -27,3 +27,7 @@ failure with two actions, «Keep» and «Delete». A kept subscription is retrie
 interval is the user's per subscription: in the subscription's details, a segmented choice «Auto» (the
 provider's own interval), «1 h», «4 h», «12 h», «24 h». The pages draw the failure step and the
 interval control first.
+
+## Decision, 2026-10-26
+
+The person: q23 dialog on close; q26 hourly retry until the first success, then the chosen interval; q25 Auto without the provider's interval is 12 h.

@@ -25,3 +25,7 @@ stops, until the user disconnects or turns it off.
 
 Decided by the person on 2026-10-20: the kill switch is in v1 on Windows too, and is tested properly
 (B-0188).
+
+## Decision, 2026-10-26
+
+The person: q13 the person clicks UAC when asked.

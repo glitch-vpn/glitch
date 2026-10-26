@@ -59,6 +59,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
   - [B-0256](backlog/B-0256-picker-small-defects-from-walk.md) `app-ui` Three small defects the phone walk of flow S found in the picker
+  - [B-0260](backlog/B-0260-design-answers-batch.md) `design` The pages take the person's answers of 2026-10-26
+  - [B-0259](backlog/B-0259-vanished-server-falls-back-to-provider-auto.md) `data` `app-ui` A selected server that vanishes on a refresh falls back to its provider's Auto
+  - [B-0258](backlog/B-0258-server-name-leading-delimiter.md) `data` A server name keeps the delimiter that followed its flag
   - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
   - [B-0033](backlog/B-0033-free-resize.md) `app-ui` `design` What a free resize of the desktop window does is undecided — waiting on the person's choice
@@ -66,6 +69,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
   - [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
   - [B-0020](backlog/B-0020-shell-setting-in-settings.md) `app-ui` `copy` The shell's depth is a setting in Settings, «Standard / Advanced»
+  - [B-0257](backlog/B-0257-one-balancer-strategy-for-all.md) `app-ui` `data` `design` One balancer strategy for the whole app, not a menu on every Auto
   - [B-0059](backlog/B-0059-engine-control.md) `app-ui` `vpn` `data` There is no engine control, and pinning one has two traps waiting
   - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
   - [B-0123](backlog/B-0123-connection-settings-hwid-ipv6-udp.md) `app-ui` Connection settings: HWID, IPv6, UDP

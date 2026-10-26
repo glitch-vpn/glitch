@@ -15,3 +15,7 @@ out.
 
 The person decides what Share does (the link as text to the system share sheet, a QR code, or nothing)
 before it is drawn and built; until then the item stays out of the app and the pages say so.
+
+## Decision, 2026-10-26
+
+The person: q32 a drawer with the link to copy and its QR, plus a system-share icon button.
