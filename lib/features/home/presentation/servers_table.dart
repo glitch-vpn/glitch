@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
@@ -161,6 +162,37 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                           ServersTable.inUsePanelPadding * metrics.scale,
                     ),
                     children: [
+                      if (!searching && serverCount > 1)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left:
+                                ServersTable.inUsePanelPadding * metrics.scale,
+                            right:
+                                ServersTable.inUsePanelPadding * metrics.scale,
+                            bottom: metrics.spacingMd,
+                          ),
+                          child: _AutoLine(
+                            servers: serversByPing([
+                              for (final group in loaded) ...group.servers,
+                            ]),
+                            strategy:
+                                ref
+                                    .watch(preferencesProvider)
+                                    .value
+                                    ?.allProvidersBalancerStrategy,
+                            selected: home.selectedAllProviders,
+                            menuItems: allProvidersStrategyMenu(
+                              context,
+                              ref,
+                              loaded,
+                            ),
+                            onTap:
+                                () => _pick(
+                                  (controller) =>
+                                      controller.selectAllProviders(),
+                                ),
+                          ),
+                        ),
                       for (final group in loaded)
                         if (searching
                             ? group.servers.any(
@@ -573,6 +605,150 @@ class _AutoChip extends StatelessWidget {
                 color: selected ? colors.accentGreen : colors.strongMuted,
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// K12's Auto line across every provider: «Auto» over the strategy it runs
+/// under, the best ping, the protocol of the server it starts on and the
+/// strategy menu. [servers] is every server, fastest first.
+class _AutoLine extends StatelessWidget {
+  const _AutoLine({
+    required this.servers,
+    required this.strategy,
+    required this.selected,
+    required this.menuItems,
+    required this.onTap,
+  });
+
+  static const height = 56.0;
+
+  final List<SavedServer> servers;
+  final String? strategy;
+  final bool selected;
+  final List<GlitchMenuItem> menuItems;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
+    final translations = context.t;
+    final first = servers.firstOrNull;
+
+    return GlitchSurface(
+      calm: colors.bg,
+      hovered: colors.surface,
+      pressed: colors.surface2,
+      picked: selected,
+      onTap: onTap,
+      decoration:
+          (fill, _) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(metrics.roundCard),
+            boxShadow:
+                selected
+                    ? [
+                      BoxShadow(color: colors.accentGreen, spreadRadius: scale),
+                    ]
+                    : null,
+          ),
+      child: SizedBox(
+        height: height * scale,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: metrics.spacingXs,
+            right: metrics.spacingMd,
+          ),
+          child: Row(
+            spacing: metrics.spacingLg,
+            children: [
+              SizedBox(
+                width: _Columns.server * scale,
+                child: Row(
+                  spacing: metrics.spacingXs,
+                  children: [
+                    GlyphSlot(
+                      icon: tokens.icons.vpnLock,
+                      size: AutoChoiceRow.leadGlyphSize,
+                      box: AutoChoiceRow.flagWidth,
+                      color: colors.fg,
+                    ),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: metrics.spacing2xs,
+                        children: [
+                          Text(
+                            translations.serverSelection.auto.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.label.copyWith(
+                              color: colors.fg,
+                            ),
+                          ),
+                          Text(
+                            translations.serverSelection.auto
+                                .strategyAllProviders(
+                                  strategy: balancerStrategyText(
+                                    strategy,
+                                    translations,
+                                  ),
+                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.bodyS.copyWith(
+                              color: colors.mutedFg,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: _Columns.ping * scale,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: PingBadge(
+                    milliseconds: bestPingOf(servers),
+                    showUnit: false,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: _Columns.protocol * scale,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child:
+                      first == null
+                          ? null
+                          : ProtocolLine(
+                            protocol: first.protocol,
+                            transport: first.transport,
+                          ),
+                ),
+              ),
+              SizedBox(
+                width: _Columns.updated * scale,
+                child: Text(
+                  '-',
+                  maxLines: 1,
+                  textAlign: TextAlign.right,
+                  style: tokens.typography.codeS.copyWith(
+                    color: colors.mutedFg,
+                  ),
+                ),
+              ),
+              MenuSlot(items: menuItems),
+            ],
           ),
         ),
       ),

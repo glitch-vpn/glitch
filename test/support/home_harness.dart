@@ -16,6 +16,7 @@ import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 
 import 'fake_vpn_service.dart';
+import 'fixtures.dart' as fixtures;
 import 'pump_screen.dart';
 
 /// Closed with the test, so no drift query stream outlives the tree it was
@@ -44,6 +45,11 @@ List<Override> homeOverrides({
   vpnServiceProvider.overrideWithValue(vpn),
   if (active case final ActiveConnection connection)
     activeConnectionProvider.overrideWithValue(connection),
+  // Like the groups, a plain stream: the settings row's query stream would
+  // outlive the tree.
+  preferencesProvider.overrideWith(
+    (ref) => Stream.value(fixtures.preferences()),
+  ),
   configGroupsProvider.overrideWith((ref) => Stream.value(groups)),
   subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
 ];

@@ -378,6 +378,87 @@ void main() {
     });
   });
 
+  group('the Auto row across providers', () {
+    // xray refuses a VLESS link with no security to a public host, and the
+    // fake service links xray alone.
+    SavedServer tlsServer(int id, String name, int providerId) =>
+        savedServer(id, name, providerId: providerId).copyWith(
+          rawLink: 'vless://uuid@$name.example.com:443?security=tls#$name',
+        );
+    final groups = [
+      ProviderWithServers(
+        provider: manualProvider,
+        servers: [tlsServer(1, 'A', 1)],
+      ),
+      ProviderWithServers(
+        provider: subscriptionProvider(2, 'Remote'),
+        servers: [tlsServer(2, 'B', 2)],
+      ),
+    ];
+
+    testWidgets('sits above the providers with its caption', (tester) async {
+      await _pumpProviders(tester, groups: groups);
+
+      expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
+      expect(
+        find.text(_labels.serverSelection.auto.allServers),
+        findsOneWidget,
+      );
+      expect(
+        _top(tester, _labels.serverSelection.auto.title),
+        lessThan(_top(tester, 'Remote')),
+      );
+    });
+
+    testWidgets('is left out for a single server and while searching', (
+      tester,
+    ) async {
+      await _pumpProviders(tester, groups: [groups.first]);
+      expect(find.text(_labels.serverSelection.auto.title), findsNothing);
+
+      await _pumpProviders(tester, groups: groups);
+      await tester.enterText(find.byType(TextField), 'a');
+      await pumpFrames(tester);
+      expect(find.text(_labels.serverSelection.auto.title), findsNothing);
+    });
+
+    testWidgets('picks every provider and closes', (tester) async {
+      await _openPickerFromHome(tester, groups: groups);
+
+      await tester.tap(find.text(_labels.serverSelection.auto.title));
+      await pumpFrames(tester);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeScreen)),
+      );
+      expect(
+        container.read(homeControllerProvider).selection,
+        const SelectedAllProviders(),
+      );
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('keeps the strategy the user picks in its menu', (
+      tester,
+    ) async {
+      await _openPickerFromHome(tester, groups: groups);
+
+      await tester.tap(find.byType(GlitchOptionsMenu).first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.balancer.random));
+      await pumpFrames(tester);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeScreen)),
+      );
+      expect(
+        (await container.read(settingsRepositoryProvider).read())
+            .allProvidersBalancerStrategy,
+        'random',
+      );
+    });
+  });
+
   group('the server choice', () {
     Future<void> openRemote(
       WidgetTester tester, {

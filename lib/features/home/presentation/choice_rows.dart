@@ -219,8 +219,9 @@ class ProviderChoiceRow extends StatelessWidget {
   }
 }
 
-/// K11's Auto row: `vpn_lock` centred in the flag's 16 column, «Auto» over its
-/// caption, the best ping and the strategy menu.
+/// K10 and K11's Auto row: `vpn_lock` centred in the list's lead column, which
+/// is the flag's 16 under a provider and the ⋮ slot's 32 over the providers,
+/// «Auto» over its caption, the best ping and the strategy menu.
 class AutoChoiceRow extends StatelessWidget {
   const AutoChoiceRow({
     required this.title,
@@ -229,10 +230,11 @@ class AutoChoiceRow extends StatelessWidget {
     required this.menuItems,
     required this.onTap,
     this.selected = false,
+    this.lead = flagWidth,
     super.key,
   });
 
-  static const leadWidth = 16.0;
+  static const flagWidth = 16.0;
   static const leadGlyphSize = 16.0;
 
   final String title;
@@ -241,6 +243,9 @@ class AutoChoiceRow extends StatelessWidget {
   final List<GlitchMenuItem> menuItems;
   final VoidCallback onTap;
   final bool selected;
+
+  /// The width of the column the glyph is centred in.
+  final double lead;
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +258,7 @@ class AutoChoiceRow extends StatelessWidget {
         GlyphSlot(
           icon: tokens.icons.vpnLock,
           size: leadGlyphSize,
-          box: leadWidth,
+          box: lead,
           color: tokens.colors.fg,
         ),
         _TwoLines(title: title, subtitle: _Caption(text: caption)),

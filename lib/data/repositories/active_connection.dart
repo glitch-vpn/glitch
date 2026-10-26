@@ -174,7 +174,11 @@ ConnectPool? narrowToEngine(
   required EngineMode mode,
 }) {
   final candidates = available.isEmpty ? VpnEngine.values.toSet() : available;
-  final engine = _poolEngine(pool.servers, candidates, mode);
+  final engine = poolEngine(
+    [for (final pooled in pool.servers) pooled.parsed],
+    candidates,
+    mode,
+  );
   if (engine == null) return pool;
 
   final kept = <PooledServer>[];
@@ -201,12 +205,14 @@ bool _carries(VpnEngine engine, ParsedServer server) =>
     supportsProtocol(engine, server.protocol) &&
     (engine != VpnEngine.xray || xrayCarries(server));
 
-VpnEngine? _poolEngine(
-  List<PooledServer> servers,
+/// The engine a pool of [parsed] links runs on, null when [mode] pins one that
+/// [candidates] lack or none carries any link. [narrowToEngine] leaves out what
+/// it cannot carry; the strategy menu asks it which strategies to offer.
+VpnEngine? poolEngine(
+  List<ParsedServer> parsed,
   Set<VpnEngine> candidates,
   EngineMode mode,
 ) {
-  final parsed = [for (final pooled in servers) pooled.parsed];
   if (engineFor(mode) case final pinned?) {
     return candidates.contains(pinned) ? pinned : null;
   }

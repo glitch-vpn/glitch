@@ -24,7 +24,10 @@ import '../../../core/ui/subscription_tones.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_selection.dart';
+import '../../../data/vpn/engine_support.dart';
 import '../../../data/repositories/subscription_repository.dart';
 
 import '../../../data/vpn/vpn_service.dart';
@@ -171,7 +174,25 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
                       (controller) => controller.selectServer(server.id),
                     ),
               )
-        else
+        else ...[
+          if (serverCount > 1)
+            AutoChoiceRow(
+              title: translations.serverSelection.auto.title,
+              caption: translations.serverSelection.auto.allServers,
+              pingMilliseconds: bestPingOf([
+                for (final group in loaded) ...group.servers,
+              ]),
+              lead: ChoiceRow.trailingSlot,
+              menuItems: allProvidersStrategyMenu(context, ref, loaded),
+              selected: home.selectedAllProviders,
+              onTap:
+                  () => _pick(
+                    context,
+                    ref,
+                    widget.onPicked,
+                    (controller) => controller.selectAllProviders(),
+                  ),
+            ),
           for (final group in loaded)
             _ProviderRow(
               group: group,
@@ -190,9 +211,53 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
               onDelete:
                   (name) => deleteProvider(context, ref, group.provider, name),
             ),
+        ],
       ],
     );
   }
+}
+
+/// The strategies of Auto across every provider: what the engine that runs the
+/// whole pool accepts, since the core rejects a name it does not know. The
+/// choice is the settings row's, as a provider's own is on its row.
+List<GlitchMenuItem> allProvidersStrategyMenu(
+  BuildContext context,
+  WidgetRef ref,
+  List<ProviderWithServers> groups,
+) {
+  final translations = context.t;
+  final available = ref.watch(availableEnginesProvider).value ?? const {};
+  final preferences = ref.watch(preferencesProvider).value;
+  final pool = connectPoolFor(const SelectedAllProviders(), groups);
+  final engine =
+      pool == null
+          ? null
+          : poolEngine(
+            [for (final pooled in pool.servers) pooled.parsed],
+            available.isEmpty ? VpnEngine.values.toSet() : available,
+            preferences?.engineMode ?? EngineMode.auto,
+          );
+  final current = preferences?.allProvidersBalancerStrategy;
+  final strategies = <String?>[
+    null,
+    if (engine != null) ...balancerStrategiesFor(engine),
+  ];
+
+  return [
+    for (final strategy in strategies)
+      GlitchMenuItem(
+        label: balancerStrategyText(strategy, translations),
+        checked: current == strategy,
+        onSelected: () async {
+          final report = repositoryFailureReporter(context);
+          report(
+            await ref
+                .read(settingsRepositoryProvider)
+                .setAllProvidersBalancerStrategy(strategy),
+          );
+        },
+      ),
+  ];
 }
 
 /// K10's provider row: its menu, its name over the one fact worth knowing and

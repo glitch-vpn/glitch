@@ -105,6 +105,61 @@ void main() {
       );
     });
 
+    testWidgets('draws the Auto line across providers above the groups', (
+      tester,
+    ) async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta'],
+      );
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
+      expect(
+        find.text(
+          _labels.serverSelection.auto.strategyAllProviders(
+            strategy: _labels.balancer.kDefault,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(find.text(_labels.serverSelection.auto.title)).dy,
+        lessThan(
+          tester.getTopLeft(find.text(_labels.serverSelection.myOwnServers)).dy,
+        ),
+      );
+    });
+
+    testWidgets('picks Auto across providers by its line', (tester) async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta'],
+      );
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      await tester.tap(find.text(_labels.serverSelection.auto.title));
+      await pumpFrames(tester);
+
+      expect(
+        _container(tester).read(homeControllerProvider).selection,
+        const SelectedAllProviders(),
+      );
+    });
+
+    testWidgets('leaves the Auto line out of a search', (tester) async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta'],
+      );
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      await tester.enterText(find.byType(TextField), 'beta');
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.serverSelection.auto.title), findsNothing);
+    });
+
     testWidgets('narrows the groups to what the search found', (tester) async {
       final store = await storeWithGroups(
         names: ['Alpha'],

@@ -95,7 +95,8 @@ class _ConnectSection extends ConsumerWidget {
     final groups = ref.watch(configGroupsProvider).value ?? const [];
     final hasServers = anyServers(groups);
     final (group: selectedGroup, server: selected) = selectionIn(groups, home);
-    final balancer = home.selectedBalancerProviderId != null;
+    final balancer =
+        home.selectedBalancerProviderId != null || home.selectedAllProviders;
     final node = liveNode(
       live: live,
       selectedProvider: selectedGroup?.provider,
@@ -144,6 +145,7 @@ class _ConnectSection extends ConsumerWidget {
             group: selectedGroup,
             server: selected,
             balancer: balancer,
+            pool: [for (final group in groups) ...group.servers],
           ),
           if (!context.shellMode.isDesktop) ...[
             SizedBox(height: metrics.spacingXs),
@@ -216,6 +218,7 @@ class _SelectServer extends StatelessWidget {
     required this.group,
     required this.server,
     required this.balancer,
+    required this.pool,
   });
 
   final DateTime now;
@@ -225,14 +228,20 @@ class _SelectServer extends StatelessWidget {
   final SavedServer? server;
   final bool balancer;
 
+  /// Every server, which Auto across providers picks among.
+  final List<SavedServer> pool;
+
   @override
   Widget build(BuildContext context) {
     final translations = context.t;
     final scale = context.tokens.metrics.scale;
+    // Auto across providers names the provider of the node it is on.
+    final provider = switch (live) {
+      LiveSavedServer(:final provider) when balancer => provider,
+      _ => group?.provider,
+    };
     final providerName =
-        group == null
-            ? null
-            : providerDisplayName(translations, group!.provider);
+        provider == null ? null : providerDisplayName(translations, provider);
 
     // The live node of a balanced session is the one Auto chose.
     final liveNode = switch (live) {
@@ -256,7 +265,7 @@ class _SelectServer extends StatelessWidget {
         title: translations.serverSelection.auto.title,
         provider: providerName,
         autoPicked: true,
-        pingMilliseconds: bestPingOf(group?.servers ?? const []),
+        pingMilliseconds: bestPingOf(group?.servers ?? pool),
         onPressed: () => showServerSelection(context, now: now),
       ),
       _ => SelectServerButton(
