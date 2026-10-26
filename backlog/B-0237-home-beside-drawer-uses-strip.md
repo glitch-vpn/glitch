@@ -21,3 +21,10 @@ the drawer leaves.
 ## How to see it
 
 `flutter test test/golden/add_stepper_golden_test.dart`, the AS frames, beside the page's AS frames.
+
+## Done
+
+e332b02..3451b01: while a drawer is open the simple desktop lays its body out in the strip the drawer
+leaves, and the empty home hides its button there (AS1-AS7). The advanced home stays whole, as AP1
+draws it. Every drawer reports itself through `ContainerRegions`, read by one `ContainerOpenBuilder`.
+Not walked live.
