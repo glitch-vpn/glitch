@@ -42,6 +42,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0236](backlog/B-0236-provider-resolver-scheme-one-engine-refuses.md) `data` `vpn` A provider's resolver that one engine cannot read fails the whole connect
   - [B-0243](backlog/B-0243-bump-xray-core-and-mihomo.md) `vpn` The core's xray-core and mihomo are behind their latest releases
   - [B-0244](backlog/B-0244-plugin-stale-safety-timeout-closes-new-session.md) `vpn` A disconnect's safety timeout closes the next session's tunnel on Android
+  - [B-0245](backlog/B-0245-vless-encryption-link-runs-without-it.md) `vpn` `data` A VLESS link that names its encryption runs without it
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
@@ -150,6 +151,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` xray's own TUN inbound could replace the tun2socks bridge for xray
 - [B-0242](backlog/B-0242-clash-nesting-test-times-out-under-load.md) `data` The deep Clash nesting test fails under load on a wall-clock limit
 - [B-0239](backlog/B-0239-sizes-in-app-latin-units.md) `copy` `app-ui` Sizes in the app are written in Latin units in every language
 - [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
