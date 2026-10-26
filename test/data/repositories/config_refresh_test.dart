@@ -4,6 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
@@ -104,6 +105,49 @@ void main() {
       await repository.dropPendingRemovals();
 
       expect(await settings.readSelection(), SelectedBalancer(providerId));
+    });
+  });
+
+  group('a kept row and the names the provider sets', () {
+    test('takes the fresh name and country on a subscription row', () async {
+      final remote = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      await repository.refreshServers(remote, [
+        _server('vless://a', name: '| Paris'),
+      ], isConnected: _none);
+
+      await repository.refreshServers(remote, [
+        ParsedServer(
+          rawLink: 'vless://a',
+          protocol: ServerProtocol.vless,
+          name: 'Paris',
+          host: 'h.example.com',
+          port: 443,
+          countryCode: 'fr',
+        ),
+      ], isConnected: _none);
+
+      final row = (await db.select(db.servers).get()).single;
+      expect(row.name, 'Paris');
+      expect(row.countryCode, 'fr');
+    });
+
+    test('never touches the name of the own row of the user', () async {
+      await repository.refreshServers(providerId, [
+        _server('vless://a', name: 'Mine'),
+      ], isConnected: _none);
+
+      await repository.refreshServers(providerId, [
+        _server('vless://a', name: 'Other'),
+      ], isConnected: _none);
+
+      expect((await rows()).single.name, 'Mine');
     });
   });
 

@@ -240,27 +240,35 @@ class ConfigRepository {
     List<ParsedServer> servers,
     bool Function(SavedServer) isConnected,
   ) async {
-    if (await _findProvider(providerId) == null) {
-      return Err(ProviderMissing(providerId));
-    }
+    final provider = await _findProvider(providerId);
+    if (provider == null) return Err(ProviderMissing(providerId));
+    final namedByProvider = provider.kind != ProviderKind.manual;
 
     final existing =
         await (_db.select(_db.servers)
           ..where((s) => s.providerId.equals(providerId))).get();
-    final incoming = {for (final server in servers) server.rawLink};
+    final incoming = {for (final server in servers) server.rawLink: server};
     var nextIndex = existing.fold<int>(
       -1,
       (max, s) => s.sortIndex > max ? s.sortIndex : max,
     );
 
     for (final row in existing) {
-      if (incoming.contains(row.rawLink)) {
-        if (row.pendingRemoval) {
-          await _writeServer(
-            row.id,
-            const ServersCompanion(pendingRemoval: Value(false)),
-          );
-        }
+      final fresh = incoming[row.rawLink];
+      if (fresh != null) {
+        // The provider names its servers, and may rename one: the kept row
+        // takes the fresh name and country.
+        await _writeServer(
+          row.id,
+          ServersCompanion(
+            name: namedByProvider ? Value(fresh.name) : const Value.absent(),
+            countryCode:
+                namedByProvider
+                    ? Value(fresh.countryCode)
+                    : const Value.absent(),
+            pendingRemoval: const Value(false),
+          ),
+        );
       } else if (isConnected(row)) {
         if (!row.pendingRemoval) {
           await _writeServer(
