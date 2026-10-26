@@ -33,3 +33,5 @@ B-0069; B-0079; B-0004 and B-0007 come off their branches.
 - B-0050 Whether a folded group in the advanced servers table stays folded after a restart
 - B-0120 The advanced details column
 - B-0033 What a free resize of the desktop window does is undecided
+
+2026-10-26, the phone walk of M5: under a provider's Auto and Auto across all providers, K9 named the first server for about 15 s while traffic left through another (the core named its fallback tag before measuring). Fixed in core 7cbdff3 (the selection names no server until traffic identifies one; the app shows the pool meanwhile); it reaches the app with the next core tag. Reattach (the activity finished, the service alive, reopened) named the same node and the running timer.
