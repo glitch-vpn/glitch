@@ -27,3 +27,7 @@ and K4 forms.
 ## Done
 
 The select-server button (F5) opens the provider and server choice; K4's status bar on the simple desktop and the phone speaks for the subscription in use (several: the selected provider's, else the last used's, else any); wording shared per slot in `lib/core/l10n/subscription_text.dart`. Goldens for SS1/SM1 parts; SS2/SM2 (connected) covered by widget tests. Not walked live. Follow-ups: B-0252.
+
+## Decision, 2026-10-26
+
+The person: the status bar names the subscription of the selection's provider (a server's or a provider's Auto); under Auto across all providers, while connected the provider of the live node, while disconnected none. There is no «last used» fallback and no «any».
