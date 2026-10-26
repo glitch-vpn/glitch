@@ -50,7 +50,7 @@ class FakeVpnService extends VpnService {
   String? strategy;
   String? fingerprint;
   AppPreferences? preferences;
-  RuleGroupWithRules? userRules;
+  List<RuleGroupWithRules> ownRules = const [];
   List<RuleGroupWithRules> providerRules = const [];
   bool spansProviders = false;
   String? geoAssetsDir;
@@ -92,7 +92,7 @@ class FakeVpnService extends VpnService {
     required VpnNotificationTexts notification,
     String? balancerStrategy,
     String? fingerprint,
-    RuleGroupWithRules? userRules,
+    List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
     bool spansProviders = false,
     AppPreferences? preferences,
@@ -101,7 +101,7 @@ class FakeVpnService extends VpnService {
     connected = servers;
     strategy = balancerStrategy;
     this.fingerprint = fingerprint;
-    this.userRules = userRules;
+    this.ownRules = ownRules;
     this.providerRules = providerRules;
     this.spansProviders = spansProviders;
     this.preferences = preferences;

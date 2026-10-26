@@ -687,8 +687,10 @@ class HomeController extends _$HomeController {
     );
     await active.started(pool.serverIds);
 
-    final userRules =
-        ruleGroups.where((g) => g.group.providerId == null).firstOrNull;
+    final ownRules = [
+      for (final group in ruleGroups)
+        if (group.group.providerId == null) group,
+    ];
     final providerIds = {for (final provider in pool.providers) provider.id};
     final providerRules = [
       for (final group in ruleGroups)
@@ -696,7 +698,7 @@ class HomeController extends _$HomeController {
     ];
 
     final geoAssetsDir = await _prepareGeo(
-      userRules: userRules,
+      ownRules: ownRules,
       providerRules: providerRules,
       preferences: preferences,
     );
@@ -708,7 +710,7 @@ class HomeController extends _$HomeController {
           notification: notificationTexts(t),
           balancerStrategy: pool.balancerStrategy,
           fingerprint: pool.fingerprint,
-          userRules: userRules,
+          ownRules: ownRules,
           providerRules: providerRules,
           spansProviders: pool.spansProviders,
           preferences: preferences,
@@ -724,12 +726,12 @@ class HomeController extends _$HomeController {
   /// files still runs, and holding it back on a stale download is worse than
   /// the routing gap it leaves.
   Future<String> _prepareGeo({
-    required RuleGroupWithRules? userRules,
+    required List<RuleGroupWithRules> ownRules,
     required List<RuleGroupWithRules> providerRules,
     required AppPreferences preferences,
   }) async {
     final included = includedRuleGroups(
-      userRules: userRules,
+      ownRules: ownRules,
       providerRules: providerRules,
       preferences: preferences,
     );

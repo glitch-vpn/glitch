@@ -15,6 +15,7 @@ import '../geo/geo_file_tags.dart';
 import '../net/address_policy.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
+import '../sources/routing_link_import.dart';
 
 /// Where the assembled routing will run. A data-layer input rather than a sniff
 /// inside the assembler: platform resolution is isolated to
@@ -102,27 +103,28 @@ class AssembledRouting {
 /// The rule groups that feed a connect, in the order the router reads them. A
 /// caller deriving geo inputs must start from this same set, so the files
 /// fetched match the tiers assembled.
+///
+/// [ownRules] are the user's own groups in the order they hold.
 List<RuleGroupWithRules> includedRuleGroups({
-  RuleGroupWithRules? userRules,
+  List<RuleGroupWithRules> ownRules = const [],
   List<RuleGroupWithRules> providerRules = const [],
   required AppPreferences preferences,
 }) {
-  final user = _ifEnabled(userRules);
-  final providers = [
-    for (final group in providerRules)
-      if (_ifEnabled(group) case final enabled?) enabled,
-  ];
+  final own = _enabled(ownRules);
+  final providers = _enabled(providerRules);
   // Every enabled group reaches the engine; the toggle only chooses whether the
-  // user's is read first, and the first match across tiers wins.
+  // user's are read first, and the first match across tiers wins.
   return [
-    if (preferences.overrideProviderRules && user != null) user,
+    if (preferences.overrideProviderRules) ...own,
     ...providers,
-    if (!preferences.overrideProviderRules && user != null) user,
+    if (!preferences.overrideProviderRules) ...own,
   ];
 }
 
-RuleGroupWithRules? _ifEnabled(RuleGroupWithRules? group) =>
-    group != null && group.group.enabled ? group : null;
+List<RuleGroupWithRules> _enabled(List<RuleGroupWithRules> groups) => [
+  for (final group in groups)
+    if (group.group.enabled) group,
+];
 
 /// The geo files a session reads, one list per half, in the order the router
 /// reads the groups that name them. Engine-agnostic — the caller gates on the
@@ -195,12 +197,14 @@ String _resolveGeoUrl(
   String fallback,
 ) {
   for (final group in included) {
-    if (group.group.providerId == null) {
+    if (group.group.isDefault) {
       final userUrl = url(group.group)?.trim();
       if (userUrl != null && userUrl.isNotEmpty) return userUrl;
     }
   }
+  // A group made from a link names a file for its own rules alone.
   for (final group in included) {
+    if (group.group.providerId == null) continue;
     final groupUrl = url(group.group)?.trim();
     if (groupUrl != null && groupUrl.isNotEmpty) return groupUrl;
   }
@@ -220,7 +224,7 @@ class RoutingRulesService {
   AssembledRouting assemble({
     required VpnEngine engine,
     required RoutingPlatform platform,
-    RuleGroupWithRules? userRules,
+    List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
     bool spansProviders = false,
     required AppPreferences preferences,
@@ -228,7 +232,7 @@ class RoutingRulesService {
     final isAwg = engine == VpnEngine.awg;
 
     final included = includedRuleGroups(
-      userRules: userRules,
+      ownRules: ownRules,
       providerRules: providerRules,
       preferences: preferences,
     );
@@ -242,8 +246,8 @@ class RoutingRulesService {
             : null;
 
     // DNS is user-owned and global. A single toggle lets an enabled provider's
-    // DNS take over — as a whole, field by field, with the user's value as the
-    // fallback wherever the provider left one empty. Off (default) or a disabled
+    // DNS take over — as a whole, field by field, with the value of the user's
+    // groups as the fallback wherever the provider left one empty. Off (default) or a disabled
     // provider means user-only. This is DNS-scoped: the routing tiers above are
     // governed by `overrideProviderRules`, not by this toggle.
     final providerGroup =
@@ -273,18 +277,22 @@ class RoutingRulesService {
               disableUDP: preferences.disableUdp,
             );
 
+    final ownGroups = [
+      for (final group in included)
+        if (group.group.providerId == null) group,
+    ];
     final domainStrategy =
         isAwg
             ? ''
             : _domainStrategy(
               engine,
-              preferences.domainStrategy,
+              _ownDomainStrategy(ownGroups, preferences.domainStrategy),
               providerGroup?.group.domainStrategy,
             );
 
     return AssembledRouting(
       routing: routing,
-      dns: _dns(preferences, providerGroup),
+      dns: _dns(preferences, ownGroups, providerGroup),
       domainStrategy: domainStrategy,
       splitTunnelingType:
           split == null || split.apps.isEmpty ? null : split.type,
@@ -303,6 +311,10 @@ class RoutingRulesService {
   /// `app:` rules drive VpnService.Builder, not a tier. In `proxy-all` the tun
   /// is a blacklist and only `app → direct` carries meaning; `direct-all`
   /// inverts both. The opposite outcome is a no-op, so it is skipped.
+  ///
+  /// An app has one answer: the first rule that names it, in the order the
+  /// groups are read, decides it, so a lower group's rule for an app a higher
+  /// group names never takes it in or out of the tunnel.
   ({SplitTunnelingType type, List<String> apps}) _splitTunnel(
     List<RuleGroupWithRules> groups,
     CatchAll catchAll,
@@ -314,16 +326,21 @@ class RoutingRulesService {
     final meaningful =
         catchAll == CatchAll.proxyAll ? RuleOutcome.direct : RuleOutcome.proxy;
 
-    final apps = <String>{};
+    final decided = <String, RuleOutcome>{};
     for (final group in groups) {
       for (final rule in group.rules) {
-        if (rule.kind == RuleKind.app && rule.outcome == meaningful) {
-          final value = rule.value.trim();
-          if (value.isNotEmpty) apps.add(value);
-        }
+        final value = rule.value.trim();
+        if (rule.kind != RuleKind.app || value.isEmpty) continue;
+        decided.putIfAbsent(value, () => rule.outcome);
       }
     }
-    return (type: type, apps: apps.toList());
+    return (
+      type: type,
+      apps: [
+        for (final MapEntry(:key, :value) in decided.entries)
+          if (value == meaningful) key,
+      ],
+    );
   }
 
   VpnRoutingTier? _bucket(List<RoutingRule> rules) {
@@ -371,6 +388,23 @@ class RoutingRulesService {
     CatchAll.directAll => 'direct-all',
   };
 
+  /// The strategy of the highest of the user's own included groups that sets
+  /// one. The default group, when included, always sets it: its value is the
+  /// setting, where the user types it, and unset there is the user's choice of
+  /// AsIs, so no group below it overrides it. A group made from a link above it
+  /// does; with the default group switched off the setting stands under them.
+  String? _ownDomainStrategy(
+    List<RuleGroupWithRules> ownGroups,
+    String? setting,
+  ) {
+    for (final group in ownGroups) {
+      if (group.group.isDefault) return setting;
+      final strategy = _cleanStrategy(group.group.domainStrategy);
+      if (strategy != null) return strategy;
+    }
+    return setting;
+  }
+
   /// The provider's strategy when the toggle put its group in charge and it set
   /// one, otherwise the user's — the same per-field fallback the resolvers use.
   /// Passed through only when [engine] lists it (xray alone); anything else,
@@ -408,39 +442,74 @@ class RoutingRulesService {
         RuleKind.ip => engine != VpnEngine.awg,
       };
 
-  /// Resolvers and `domainStrategy` fall to the provider only when
-  /// [providerGroup] is non-null (toggle on, group enabled) and it names the
-  /// field; otherwise, and per empty field, the user's stands. `hosts` are
+  /// Resolvers fall to the provider only when [providerGroup] is non-null
+  /// (toggle on, group enabled) and it names the field; otherwise, and per empty
+  /// field, [_ownResolvers] answers. `hosts` are
   /// always the user's — providers cannot pin them. Mode is `preferences.fakeIp`
   /// verbatim, so a `VpnDns` is always emitted: dropping it would silently lose
   /// the user's `normal` choice, and even the default fake-ip is stated so the
   /// core is never left to assume. Every column is JSON as stored; one that is
   /// absent or does not parse leaves its part empty rather than raising.
   /// A provider's resolvers lose any `#…` fragment ([_withoutFragment]); the
-  /// user's pass through as written, whatever their scheme — mihomo honours
+  /// default group's pass through as written, whatever their scheme — mihomo honours
   /// `plain`/`tls://`/`https://`/`quic://`/`tcp://` and xray/awg ignore what
   /// they cannot dial — so the app never downgrades an encrypted resolver to
   /// plaintext by dropping it.
-  VpnDns _dns(AppPreferences preferences, RuleGroupWithRules? providerGroup) =>
-      VpnDns(
-        mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
-        servers: _resolvers(
-          providerGroup?.group.dnsServers,
-          preferences.dnsServers,
-          providerGroup?.subscriptionOrigin,
-        ),
-        directServers: _resolvers(
-          providerGroup?.group.dnsDirectServers,
-          preferences.dnsDirectServers,
-          providerGroup?.subscriptionOrigin,
-        ),
-        hosts: _hosts(preferences.dnsHosts),
-      );
+  VpnDns _dns(
+    AppPreferences preferences,
+    List<RuleGroupWithRules> ownGroups,
+    RuleGroupWithRules? providerGroup,
+  ) => VpnDns(
+    mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
+    servers: _resolvers(
+      providerGroup?.group.dnsServers,
+      _ownResolvers(
+        ownGroups,
+        preferences.dnsServers,
+        (group) => group.dnsServers,
+      ),
+      providerGroup?.subscriptionOrigin,
+    ),
+    directServers: _resolvers(
+      providerGroup?.group.dnsDirectServers,
+      _ownResolvers(
+        ownGroups,
+        preferences.dnsDirectServers,
+        (group) => group.dnsDirectServers,
+      ),
+      providerGroup?.subscriptionOrigin,
+    ),
+    hosts: _hosts(preferences.dnsHosts),
+  );
+
+  /// The resolvers of the highest of the user's own included groups that sets
+  /// any. The default group, when included, always sets them: its are the
+  /// setting, and none there means the app's own, so no group below it
+  /// overrides it. With the default group switched off the setting stands under
+  /// the groups made from links. A group made from a routing link is held
+  /// to the policy its link was held to when it arrived, read again here so a
+  /// row stored earlier does not outlive it.
+  List<String> _ownResolvers(
+    List<RuleGroupWithRules> ownGroups,
+    String? setting,
+    String? Function(RuleGroup group) column,
+  ) {
+    for (final group in ownGroups) {
+      if (group.group.isDefault) return _stringList(setting);
+      final resolvers = linkResolvers(_stringList(column(group.group))).kept;
+      if (resolvers.isNotEmpty) return resolvers;
+    }
+    return _stringList(setting);
+  }
 
   /// A provider's resolver is read under the policy its subscription's origin
   /// sets, the same one that held it when it arrived. A provider with no known
   /// origin is held to the strictest one.
-  List<String> _resolvers(String? providerJson, String? userJson, Uri? origin) {
+  List<String> _resolvers(
+    String? providerJson,
+    List<String> ownResolvers,
+    Uri? origin,
+  ) {
     if (providerJson != null) {
       final provider = [
         for (final entry in _stringList(providerJson))
@@ -450,7 +519,7 @@ class RoutingRulesService {
       ];
       if (provider.isNotEmpty) return provider;
     }
-    return _stringList(userJson);
+    return ownResolvers;
   }
 
   /// mihomo reads a nameserver's `#…` as the interface or proxy to dial it

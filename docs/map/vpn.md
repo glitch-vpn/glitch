@@ -233,11 +233,35 @@ rather than implying it took effect.
 ### Both rule sets always reach the engine
 
 One provider group is in at a time — the group of the provider whose server is connected; provider
-groups never combine with each other. The user's rules and that group are both assembled on every
-connect. The setting the design
+groups never combine with each other. The user's groups — the default one and each made from a
+routing link, newest last — and that group are all assembled on every connect, each included group a
+tier of its own. The setting the design
 calls «When rules disagree: Mine / Provider's» (`overrideProviderRules` in the settings) only chooses
-which tier is read first. A provider group never silences the user's rules: a user's `reject` holds
-under any subscription.
+whether the user's groups, in their order, are read before the provider's or after it. A provider
+group never silences the user's rules: a user's `reject` holds under any subscription.
+
+Where two groups' rules overlap, the group read first wins for these kinds and no others:
+
+- **Tier rules** — `domain:`, `full:`, `keyword:`, `regexp:`, `ip` (bare address or CIDR), `geoip:`
+  and `geosite:` — go in the group's tier, and the first tier that matches decides; within a tier
+  `block` beats `direct` beats `proxy`.
+- **`app:` rules** (Android's split tunnel) are decided per app by the first rule that names it, in
+  the order the groups are read: a lower group's `app → direct` never takes out of the tunnel an app a
+  higher group sends through it. The decision is then kept only if its outcome is the meaningful one
+  for the catch-all.
+- **`process:` rules** do not honour group order. The core's per-process dialer takes one flat map
+  and resolves `block` > `direct` > `proxy` whatever group or tier a rule came from, so a lower
+  group's `process → block` beats a higher group's `process → direct`.
+
+Resolvers and the domain strategy are one answer for the session, and the highest included group that
+sets one wins, list by list: the user's groups in order. The default group, when included, always sets
+both — its value is the setting, and none there is the user's choice of the app's default (AsIs, the
+app's resolvers) — so no group below it overrides it; a group made from a link applies only above the
+default group or while the default group is switched off, the setting standing under it. A provider's takes over ahead of them only as the paragraph on DNS says, behind
+«Allow providers use their own settings» and with one provider in the pool. A linked group's resolvers
+are held to the link's rules again when a session reads them, as a provider's are. A group's geo
+address serves its own rules, and a group naming none reads the default group's file, else a
+provider's, never another linked group's.
 
 Which groups are in is decided once, by `includedRuleGroups`; the assembler and the geo build both
 call it, so routing and geo cannot disagree about a group. Geo addresses belong to each rule group,

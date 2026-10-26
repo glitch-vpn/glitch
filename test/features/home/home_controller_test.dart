@@ -22,7 +22,7 @@ import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
+import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -45,7 +45,7 @@ class _DropsWhileConnecting extends FakeVpnService {
     required VpnNotificationTexts notification,
     String? balancerStrategy,
     String? fingerprint,
-    RuleGroupWithRules? userRules,
+    List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
     bool spansProviders = false,
     AppPreferences? preferences,
@@ -58,7 +58,7 @@ class _DropsWhileConnecting extends FakeVpnService {
       notification: notification,
       balancerStrategy: balancerStrategy,
       fingerprint: fingerprint,
-      userRules: userRules,
+      ownRules: ownRules,
       providerRules: providerRules,
       spansProviders: spansProviders,
       preferences: preferences,
@@ -119,7 +119,7 @@ class _HoldsTheMove extends FakeVpnService {
     required VpnNotificationTexts notification,
     String? balancerStrategy,
     String? fingerprint,
-    RuleGroupWithRules? userRules,
+    List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
     bool spansProviders = false,
     AppPreferences? preferences,
@@ -131,7 +131,7 @@ class _HoldsTheMove extends FakeVpnService {
       notification: notification,
       balancerStrategy: balancerStrategy,
       fingerprint: fingerprint,
-      userRules: userRules,
+      ownRules: ownRules,
       providerRules: providerRules,
       spansProviders: spansProviders,
       preferences: preferences,
@@ -504,8 +504,8 @@ void main() {
     expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
 
     expect(vpn.preferences, isNotNull);
-    expect(vpn.userRules, isNotNull);
-    expect(vpn.userRules!.group.providerId, isNull);
+    expect(vpn.ownRules.single.group.providerId, isNull);
+    expect(vpn.ownRules.single.group.isDefault, isTrue);
     expect(vpn.providerRules, isEmpty);
     expect(vpn.geoAssetsDir, '');
   });

@@ -258,7 +258,7 @@ class VpnService {
     required VpnNotificationTexts notification,
     String? balancerStrategy,
     String? fingerprint,
-    RuleGroupWithRules? userRules,
+    List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
     bool spansProviders = false,
     AppPreferences? preferences,
@@ -306,7 +306,7 @@ class VpnService {
         final assembled = const RoutingRulesService().assemble(
           engine: engine,
           platform: _platform,
-          userRules: userRules,
+          ownRules: ownRules,
           providerRules: providerRules,
           spansProviders: spansProviders,
           preferences: preferences,

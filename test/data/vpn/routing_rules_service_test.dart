@@ -21,12 +21,19 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        userRules: ruleGroupWithRules(
-          id: 1,
-          rules: [
-            routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
-          ],
-        ),
+        ownRules: [
+          ruleGroupWithRules(
+            id: 1,
+            rules: [
+              routingRule(
+                1,
+                RuleKind.domain,
+                'user.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         providerRules: [
           ruleGroupWithRules(
             id: 2,
@@ -54,12 +61,19 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        userRules: ruleGroupWithRules(
-          id: 1,
-          rules: [
-            routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
-          ],
-        ),
+        ownRules: [
+          ruleGroupWithRules(
+            id: 1,
+            rules: [
+              routingRule(
+                1,
+                RuleKind.domain,
+                'user.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         providerRules: [
           ruleGroupWithRules(
             id: 2,
@@ -87,13 +101,20 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        userRules: ruleGroupWithRules(
-          id: 1,
-          enabled: false,
-          rules: [
-            routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
-          ],
-        ),
+        ownRules: [
+          ruleGroupWithRules(
+            id: 1,
+            enabled: false,
+            rules: [
+              routingRule(
+                1,
+                RuleKind.domain,
+                'user.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         providerRules: [
           ruleGroupWithRules(
             id: 2,
@@ -121,12 +142,19 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        userRules: ruleGroupWithRules(
-          id: 1,
-          rules: [
-            routingRule(1, RuleKind.domain, 'user.example', RuleOutcome.proxy),
-          ],
-        ),
+        ownRules: [
+          ruleGroupWithRules(
+            id: 1,
+            rules: [
+              routingRule(
+                1,
+                RuleKind.domain,
+                'user.example',
+                RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ],
         providerRules: [
           ruleGroupWithRules(
             id: 2,
@@ -168,17 +196,19 @@ void main() {
         final assembled = _service.assemble(
           engine: VpnEngine.xray,
           platform: RoutingPlatform.desktop,
-          userRules: ruleGroupWithRules(
-            id: 1,
-            rules: [
-              routingRule(
-                1,
-                RuleKind.domain,
-                'user.example',
-                RuleOutcome.proxy,
-              ),
-            ],
-          ),
+          ownRules: [
+            ruleGroupWithRules(
+              id: 1,
+              rules: [
+                routingRule(
+                  1,
+                  RuleKind.domain,
+                  'user.example',
+                  RuleOutcome.proxy,
+                ),
+              ],
+            ),
+          ],
           providerRules: const [],
           preferences: preferences(),
         );
@@ -309,6 +339,138 @@ void main() {
       expect(assembled.splitTunnelingApps, ['com.through.vpn']);
     });
 
+    group('an app named by several groups', () {
+      List<String> appsOf(
+        CatchAll catchAll, {
+        required List<RuleGroupWithRules> own,
+        List<RuleGroupWithRules> providers = const [],
+        bool overrideProviderRules = false,
+      }) =>
+          _service
+              .assemble(
+                engine: VpnEngine.mihomo,
+                platform: RoutingPlatform.android,
+                ownRules: own,
+                providerRules: providers,
+                preferences: preferences(
+                  catchAll: catchAll,
+                  overrideProviderRules: overrideProviderRules,
+                ),
+              )
+              .splitTunnelingApps;
+
+      RuleGroupWithRules appGroup(
+        int id,
+        RuleOutcome outcome, {
+        bool provider = false,
+      }) => ruleGroupWithRules(
+        id: id,
+        provider: provider,
+        isDefault: !provider && id == 1,
+        rules: [routingRule(id, RuleKind.app, 'com.bank', outcome)],
+      );
+
+      test('is decided by the highest group, in proxy-all', () {
+        // A lower group's app→direct does not take the app out of the tunnel
+        // against a higher group's app→proxy.
+        expect(
+          appsOf(
+            CatchAll.proxyAll,
+            own: [
+              appGroup(1, RuleOutcome.proxy),
+              appGroup(2, RuleOutcome.direct),
+            ],
+          ),
+          isEmpty,
+        );
+        expect(
+          appsOf(
+            CatchAll.proxyAll,
+            own: [
+              appGroup(1, RuleOutcome.direct),
+              appGroup(2, RuleOutcome.proxy),
+            ],
+          ),
+          ['com.bank'],
+        );
+      });
+
+      test('is decided by the highest group, in direct-all', () {
+        expect(
+          appsOf(
+            CatchAll.directAll,
+            own: [
+              appGroup(1, RuleOutcome.direct),
+              appGroup(2, RuleOutcome.proxy),
+            ],
+          ),
+          isEmpty,
+        );
+        expect(
+          appsOf(
+            CatchAll.directAll,
+            own: [
+              appGroup(1, RuleOutcome.proxy),
+              appGroup(2, RuleOutcome.direct),
+            ],
+          ),
+          ['com.bank'],
+        );
+      });
+
+      test('is decided across the user\'s and a provider\'s groups', () {
+        final provider = appGroup(9, RuleOutcome.direct, provider: true);
+
+        expect(
+          appsOf(
+            CatchAll.proxyAll,
+            own: [appGroup(1, RuleOutcome.proxy)],
+            providers: [provider],
+            overrideProviderRules: true,
+          ),
+          isEmpty,
+        );
+        expect(
+          appsOf(
+            CatchAll.proxyAll,
+            own: [appGroup(1, RuleOutcome.proxy)],
+            providers: [provider],
+          ),
+          ['com.bank'],
+        );
+      });
+
+      test('is decided by its first rule within one group', () {
+        final group = ruleGroupWithRules(
+          rules: [
+            routingRule(1, RuleKind.app, 'com.bank', RuleOutcome.proxy),
+            routingRule(2, RuleKind.app, 'com.bank', RuleOutcome.direct),
+          ],
+        );
+
+        expect(appsOf(CatchAll.proxyAll, own: [group]), isEmpty);
+      });
+
+      test('keeps the other apps of a lower group', () {
+        final lower = ruleGroupWithRules(
+          id: 2,
+          isDefault: false,
+          rules: [
+            routingRule(3, RuleKind.app, 'com.bank', RuleOutcome.direct),
+            routingRule(4, RuleKind.app, 'com.other', RuleOutcome.direct),
+          ],
+        );
+
+        expect(
+          appsOf(
+            CatchAll.proxyAll,
+            own: [appGroup(1, RuleOutcome.proxy), lower],
+          ),
+          ['com.other'],
+        );
+      });
+    });
+
     test('app rules never enter a tier', () {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,
@@ -376,12 +538,14 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.android,
-        userRules: ruleGroupWithRules(
-          id: 1,
-          rules: [
-            routingRule(1, RuleKind.app, 'com.user.app', RuleOutcome.direct),
-          ],
-        ),
+        ownRules: [
+          ruleGroupWithRules(
+            id: 1,
+            rules: [
+              routingRule(1, RuleKind.app, 'com.user.app', RuleOutcome.direct),
+            ],
+          ),
+        ],
         providerRules: [
           ruleGroupWithRules(
             id: 2,
@@ -409,12 +573,14 @@ void main() {
       final assembled = _service.assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.android,
-        userRules: ruleGroupWithRules(
-          id: 1,
-          rules: [
-            routingRule(1, RuleKind.app, 'com.user.app', RuleOutcome.direct),
-          ],
-        ),
+        ownRules: [
+          ruleGroupWithRules(
+            id: 1,
+            rules: [
+              routingRule(1, RuleKind.app, 'com.user.app', RuleOutcome.direct),
+            ],
+          ),
+        ],
         providerRules: const [],
         preferences: preferences(),
       );
@@ -957,7 +1123,7 @@ void main() {
 
     test('override off includes both, the provider group first', () {
       final included = includedRuleGroups(
-        userRules: user,
+        ownRules: [user],
         providerRules: [provider],
         preferences: preferences(),
       );
@@ -967,7 +1133,7 @@ void main() {
 
     test('override on includes both, the user group first', () {
       final included = includedRuleGroups(
-        userRules: user,
+        ownRules: [user],
         providerRules: [provider],
         preferences: preferences(overrideProviderRules: true),
       );
@@ -979,7 +1145,7 @@ void main() {
       final second = ruleGroupWithRules(id: 3, provider: true);
 
       final included = includedRuleGroups(
-        userRules: user,
+        ownRules: [user],
         providerRules: [provider, second],
         preferences: preferences(),
       );
@@ -1027,7 +1193,7 @@ void main() {
 
     test('a disabled provider group is excluded', () {
       final included = includedRuleGroups(
-        userRules: user,
+        ownRules: [user],
         providerRules: [
           ruleGroupWithRules(id: 2, provider: true, enabled: false),
         ],
@@ -1048,7 +1214,7 @@ void main() {
 
     test('override on but the user group disabled excludes the user', () {
       final included = includedRuleGroups(
-        userRules: ruleGroupWithRules(id: 1, enabled: false),
+        ownRules: [ruleGroupWithRules(id: 1, enabled: false)],
         providerRules: [provider],
         preferences: preferences(overrideProviderRules: true),
       );
@@ -1058,12 +1224,325 @@ void main() {
 
     test('with no provider group the user applies even with override off', () {
       final included = includedRuleGroups(
-        userRules: user,
+        ownRules: [user],
         providerRules: const [],
         preferences: preferences(),
       );
 
       expect(included, [user]);
+    });
+  });
+
+  group('several groups of the user\'s own', () {
+    RuleGroupWithRules linked(
+      int id, {
+      bool enabled = true,
+      String? domainStrategy,
+      String? dnsServers,
+      String? dnsDirectServers,
+      String? geoipUrl,
+      List<RoutingRule> rules = const [],
+    }) => ruleGroupWithRules(
+      id: id,
+      isDefault: false,
+      name: 'Linked $id',
+      enabled: enabled,
+      domainStrategy: domainStrategy,
+      dnsServers: dnsServers,
+      dnsDirectServers: dnsDirectServers,
+      geoipUrl: geoipUrl,
+      rules: rules,
+    );
+
+    final user = ruleGroupWithRules(id: 1);
+    final provider = ruleGroupWithRules(id: 9, provider: true);
+
+    AssembledRouting assemble(
+      List<RuleGroupWithRules> own, {
+      List<RuleGroupWithRules> providers = const [],
+      AppPreferences? settings,
+      VpnEngine engine = VpnEngine.xray,
+    }) => _service.assemble(
+      engine: engine,
+      platform: RoutingPlatform.desktop,
+      ownRules: own,
+      providerRules: providers,
+      preferences: settings ?? preferences(),
+    );
+
+    test('every included one is read, in order, beside the providers', () {
+      final first = linked(2);
+      final second = linked(3);
+
+      expect(
+        includedRuleGroups(
+          ownRules: [user, first, second],
+          providerRules: [provider],
+          preferences: preferences(overrideProviderRules: true),
+        ),
+        [user, first, second, provider],
+      );
+      expect(
+        includedRuleGroups(
+          ownRules: [user, first, second],
+          providerRules: [provider],
+          preferences: preferences(),
+        ),
+        [provider, user, first, second],
+      );
+    });
+
+    test('a group switched off is left out, the others kept in order', () {
+      final off = linked(2, enabled: false);
+      final on = linked(3);
+
+      expect(
+        includedRuleGroups(
+          ownRules: [user, off, on],
+          preferences: preferences(),
+        ),
+        [user, on],
+      );
+    });
+
+    test('each becomes a tier, in the order they are kept', () {
+      final assembled = assemble([
+        ruleGroupWithRules(
+          id: 1,
+          rules: [
+            routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.proxy),
+          ],
+        ),
+        linked(
+          2,
+          rules: [
+            routingRule(2, RuleKind.domain, 'b.example', RuleOutcome.direct),
+          ],
+        ),
+        linked(
+          3,
+          rules: [
+            routingRule(3, RuleKind.domain, 'c.example', RuleOutcome.reject),
+          ],
+        ),
+      ]);
+
+      final tiers = assembled.routing!.tiers;
+      expect(tiers[0].proxy, ['domain:a.example']);
+      expect(tiers[1].direct, ['domain:b.example']);
+      expect(tiers[2].block, ['domain:c.example']);
+    });
+
+    group('resolvers', () {
+      test('are those of the highest included group that sets any', () {
+        final assembled = assemble([
+          linked(2),
+          linked(3, dnsServers: '["https://one.example/q"]'),
+          linked(4, dnsServers: '["https://two.example/q"]'),
+          user,
+        ]);
+
+        expect(assembled.dns!.servers, ['https://one.example/q']);
+      });
+
+      test('of the default group on top stay its own when empty, whatever a '
+          'linked group below sets', () {
+        final assembled = assemble([
+          user,
+          linked(
+            2,
+            dnsServers: '["https://one.example/q"]',
+            dnsDirectServers: '["77.88.8.8"]',
+          ),
+        ]);
+
+        expect(assembled.dns!.servers, isEmpty);
+        expect(assembled.dns!.directServers, isEmpty);
+      });
+
+      test(
+        'of a linked group apply when the default group is switched off',
+        () {
+          final assembled = assemble([
+            ruleGroupWithRules(id: 1, enabled: false),
+            linked(2, dnsServers: '["https://one.example/q"]'),
+          ]);
+
+          expect(assembled.dns!.servers, ['https://one.example/q']);
+        },
+      );
+
+      test('are the setting at the position of the default group', () {
+        final assembled = assemble([
+          user,
+          linked(2, dnsServers: '["https://one.example/q"]'),
+        ], settings: preferences(dnsServers: '["1.1.1.1"]'));
+
+        expect(assembled.dns!.servers, ['1.1.1.1']);
+      });
+
+      test('are a linked group\'s above the setting when the default group '
+          'comes after it', () {
+        final assembled = assemble([
+          linked(2, dnsServers: '["https://one.example/q"]'),
+          user,
+        ], settings: preferences(dnsServers: '["1.1.1.1"]'));
+
+        expect(assembled.dns!.servers, ['https://one.example/q']);
+      });
+
+      test('fall to the setting when no included group sets any', () {
+        final assembled = assemble([
+          linked(2),
+          linked(3, dnsServers: '["https://off.example/q"]', enabled: false),
+        ], settings: preferences(dnsServers: '["1.1.1.1"]'));
+
+        expect(assembled.dns!.servers, ['1.1.1.1']);
+      });
+
+      test('are taken per list', () {
+        final assembled = assemble([
+          linked(2, dnsServers: '["https://one.example/q"]'),
+          linked(3, dnsDirectServers: '["77.88.8.8"]'),
+          user,
+        ]);
+
+        expect(assembled.dns!.servers, ['https://one.example/q']);
+        expect(assembled.dns!.directServers, ['77.88.8.8']);
+      });
+
+      test('of a linked group are held to the link\'s rules again', () {
+        final assembled = assemble([
+          linked(
+            2,
+            dnsServers:
+                '["192.168.1.1","http://8.8.8.8/q","tcp+local://8.8.4.4",'
+                '"1.1.1.1#DIRECT","9.9.9.9"]',
+          ),
+          user,
+        ]);
+
+        expect(assembled.dns!.servers, ['1.1.1.1', '9.9.9.9']);
+      });
+
+      test('of a linked group that are all refused leave the next in turn', () {
+        final assembled = assemble([
+          user,
+          linked(2, dnsServers: '["192.168.1.1"]'),
+        ], settings: preferences(dnsServers: '["1.1.1.1"]'));
+
+        expect(assembled.dns!.servers, ['1.1.1.1']);
+      });
+
+      test('a provider\'s still win when the user allows them', () {
+        final assembled = assemble(
+          [user, linked(2, dnsServers: '["https://one.example/q"]')],
+          providers: [
+            ruleGroupWithRules(
+              id: 9,
+              provider: true,
+              dnsServers: '["9.9.9.9"]',
+            ),
+          ],
+          settings: preferences(allowProviderDnsSettings: true),
+        );
+
+        expect(assembled.dns!.servers, ['9.9.9.9']);
+      });
+    });
+
+    group('domain strategy', () {
+      test('is that of the highest included group that sets one', () {
+        final assembled = assemble([
+          linked(2),
+          linked(3, domainStrategy: 'ipondemand'),
+          linked(4, domainStrategy: 'ipifnonmatch'),
+          user,
+        ]);
+
+        expect(assembled.domainStrategy, 'ipondemand');
+      });
+
+      test('of the default group on top stays AsIs whatever a linked group '
+          'below sets', () {
+        final assembled = assemble([
+          user,
+          linked(2, domainStrategy: 'ipondemand'),
+        ]);
+
+        expect(assembled.domainStrategy, '');
+      });
+
+      test(
+        'of a linked group applies when the default group is switched off',
+        () {
+          final assembled = assemble([
+            ruleGroupWithRules(id: 1, enabled: false),
+            linked(2, domainStrategy: 'ipondemand'),
+          ]);
+
+          expect(assembled.domainStrategy, 'ipondemand');
+        },
+      );
+
+      test('of a linked group above the default group applies', () {
+        final assembled = assemble([
+          linked(2, domainStrategy: 'ipondemand'),
+          user,
+        ]);
+
+        expect(assembled.domainStrategy, 'ipondemand');
+      });
+
+      test('is the setting at the position of the default group', () {
+        final assembled = assemble([
+          user,
+          linked(2, domainStrategy: 'ipondemand'),
+        ], settings: preferences(domainStrategy: 'ipifnonmatch'));
+
+        expect(assembled.domainStrategy, 'ipifnonmatch');
+      });
+
+      test('falls to the setting when no included group sets one', () {
+        final assembled = assemble([
+          linked(2, domainStrategy: 'ipondemand', enabled: false),
+        ], settings: preferences(domainStrategy: 'ipifnonmatch'));
+
+        expect(assembled.domainStrategy, 'ipifnonmatch');
+      });
+
+      test('is asis on an engine that lists none', () {
+        final assembled = assemble([
+          user,
+          linked(2, domainStrategy: 'ipondemand'),
+        ], engine: VpnEngine.mihomo);
+
+        expect(assembled.domainStrategy, '');
+      });
+    });
+
+    test('a linked group\'s geo address is not the file a group naming none '
+        'reads', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(
+          id: 1,
+          rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct)],
+        ),
+        linked(
+          2,
+          geoipUrl: 'https://linked.example/geoip.dat',
+          rules: [routingRule(2, RuleKind.geoip, 'cn', RuleOutcome.direct)],
+        ),
+      ]);
+
+      expect(
+        {for (final file in geo.geoip) file.url: file.tags},
+        {
+          defaultGeoipUrl: {'ru'},
+          'https://linked.example/geoip.dat': {'cn'},
+        },
+      );
+      expect(geo.geoip.every((file) => file.userTags.isNotEmpty), isTrue);
     });
   });
 
