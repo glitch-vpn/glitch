@@ -57,3 +57,13 @@ is today); tests for creating a group from a link, the address rules, the order 
 resolvers; widget tests for the drawer's states; `flutter analyze` clean; the whole suite green;
 goldens drawn for AS9/AM11 and read.
 Base: oss tip.
+
+## Done
+
+8c23ffc..ddcbef0: own rule groups (schema v16 `rule_groups.is_default`), a routing link becomes a named
+group through «Import routing profile» (AS9/AP8/AM11), the routing card lists every own group with
+Rename, Delete and the switch; the merge plan is gone. The security review's findings are fixed: the
+default group, when included, always sets DNS and the domain strategy (a linked group's apply only above
+it or with it switched off), an `app:` rule is decided by the highest group naming the app, and a link
+cannot take the default group's title. Not reachable from a real link until B-0022; the delete dialog's
+title waits on the person's copy (т34); the Name field keeps its autofocus (F6). Not walked live.
