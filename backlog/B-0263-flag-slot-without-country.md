@@ -23,3 +23,7 @@ and the pages draw it with F5's balancer variant; the code follows.
 
 The person (q42): a server without a country shows the neutral glyph `public` in `muted-fg` in the flag
 slot, in K10, K11, K12 and F5; F5 under a balancer shows `vpn_lock`. The pages draw both, then the code.
+
+Drawn on 2026-10-26: `Flag` in `kit-servers.jsx` holds the slot with `public` (12 in rows, 16 in F5) in
+`muted-fg` when a server has no country, with a «my · no country» specimen on K11's card; F5's
+`SelectServerBtn` takes `balancing` and draws `vpn_lock` 16 in `fg` in the slot.
