@@ -229,7 +229,13 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - **mihomo refuses a file with no `cn` entry**: it validates by loading that list. A slice xray takes
   can fail there. An entry named `cn` with no records is enough (6 bytes); keep the real one when a
   rule references it, and never put an empty `cn` ahead of a real one, since the loader takes the
-  first match.
+  first match. The empty one goes in only when no rule names `cn`; a `cn` that a skipped file was to
+  supply is an error, not a gap to fill.
+- **A skipped geo file is not a silent gap.** A file that is not fetched or whose bytes are gone is
+  skipped, and `buildAssets` fails instead when the user's own rule names a tag from it (a user's rule
+  never resolves against a provider's file) or when no readable file holds a tag it was to supply
+  (`GeoTagUnavailable`, naming the tag and the file). The connect carries on without geo files and the
+  shell is warned.
 - **On Windows the service reads the folder as LocalSystem.** Keep the files under
   `getApplicationCacheDirectory()`, which is LocalAppData and stays on the machine.
   `getApplicationSupportDirectory()` is RoamingAppData and can be redirected to a share the service

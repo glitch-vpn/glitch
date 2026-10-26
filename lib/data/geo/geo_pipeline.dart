@@ -90,6 +90,18 @@ final class GeoSliceUnsound extends GeoPipelineFailure {
   final int sourceId;
 }
 
+/// A tag a session's rules name is held by no file that could be read: the
+/// file that was to supply it, [sourceId], was skipped for [cause]. The engine
+/// would match nothing for the tag, or a rule on it would run on the wrong list,
+/// so the build stops here.
+final class GeoTagUnavailable extends GeoPipelineFailure {
+  const GeoTagUnavailable(this.tag, this.sourceId, this.cause);
+
+  final String tag;
+  final int sourceId;
+  final GeoPipelineFailure cause;
+}
+
 /// The sliced pair could not be written to disk — the staging build or the swap
 /// into place was refused, notably on Windows where the service may hold the
 /// destination. Not tied to one source, and coarse by design: no path, no id and
@@ -177,11 +189,15 @@ class GeoPipeline {
   /// A half is the files listed for it, in the order the router reads them,
   /// merged into one: a tag two files both carry comes from the earlier file.
   /// A file that was never fetched or whose bytes are gone is left out and named
-  /// on [GeoAssets.unreadable], so one provider's missing file never takes the
-  /// user's own geo rules with it; only when no file of either half can be read
-  /// does the build fail, with the first such cause.
+  /// on [GeoAssets.unreadable], so one provider's missing file does not take the
+  /// user's own geo rules with it. It is left out only while nothing depends on
+  /// it: a tag of the user's own rules never resolves against another file, and
+  /// a tag no readable file holds is an error, in both cases naming the skipped
+  /// file; and when no file of either half can be read the build fails with the
+  /// first such cause.
   /// Both halves carry `cn`, real or injected, because mihomo validates a geo
-  /// file by loading that list.
+  /// file by loading that list. The empty one is injected only when no rule
+  /// names `cn`, so a `cn` a skipped file was to supply is never replaced by it.
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
@@ -202,6 +218,10 @@ class GeoPipeline {
     ];
     if (geoipHalf.isEmpty && geositeHalf.isEmpty && unreadable.isNotEmpty) {
       return Err(unreadable.first);
+    }
+    if (geoipResolved.dependency ?? geositeResolved.dependency
+        case final dependency?) {
+      return Err(dependency);
     }
     final hasGeoip = geoipHalf.isNotEmpty;
     final hasGeosite = geositeHalf.isNotEmpty;
@@ -237,7 +257,7 @@ class GeoPipeline {
     try {
       await staging.create(recursive: true);
       if (hasGeoip) {
-        switch (await _sliceHalf(geoipHalf)) {
+        switch (await _sliceHalf(geoipHalf, ensureCn: !_namesCn(geoipFiles))) {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
@@ -247,7 +267,10 @@ class GeoPipeline {
         }
       }
       if (hasGeosite) {
-        switch (await _sliceHalf(geositeHalf)) {
+        switch (await _sliceHalf(
+          geositeHalf,
+          ensureCn: !_namesCn(geositeFiles),
+        )) {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
@@ -329,6 +352,8 @@ class GeoPipeline {
   ) async {
     final resolved = <_ResolvedFile>[];
     final unreadable = <GeoPipelineFailure>[];
+    final skipped =
+        <({GeoFileTags file, GeoPipelineFailure cause, int sourceId})>[];
     for (final file in files) {
       final ensured = await _repository.ensureSource(file.url);
       final GeoSource source;
@@ -341,13 +366,17 @@ class GeoPipeline {
 
       final sha = source.sha256;
       if (sha == null) {
-        unreadable.add(GeoSourceNotFetched(source.id));
+        final cause = GeoSourceNotFetched(source.id);
+        unreadable.add(cause);
+        skipped.add((file: file, cause: cause, sourceId: source.id));
         continue;
       }
 
       final bytes = await _blobs.read(sha);
       if (bytes == null) {
-        unreadable.add(GeoBlobMissing(source.id));
+        final cause = GeoBlobMissing(source.id);
+        unreadable.add(cause);
+        skipped.add((file: file, cause: cause, sourceId: source.id));
         continue;
       }
 
@@ -360,14 +389,38 @@ class GeoPipeline {
         ),
       );
     }
-    return Ok(_ResolvedHalf(files: resolved, unreadable: unreadable));
+
+    final readableTags = {
+      for (final file in resolved)
+        for (final tag in file.tags) tag.toLowerCase(),
+    };
+    GeoPipelineFailure? dependency;
+    for (final (:file, :cause, :sourceId) in skipped) {
+      if (file.userTags.isNotEmpty) {
+        dependency ??= cause;
+        continue;
+      }
+      for (final tag in file.tags) {
+        if (!readableTags.contains(tag.toLowerCase())) {
+          dependency ??= GeoTagUnavailable(tag, sourceId, cause);
+        }
+      }
+    }
+    return Ok(
+      _ResolvedHalf(
+        files: resolved,
+        unreadable: unreadable,
+        dependency: dependency,
+      ),
+    );
   }
 
   /// Each file is sliced to its own tags, so a file that will not parse is
   /// named by its source, then the slices are merged and the result re-read.
   Future<Result<Uint8List, GeoPipelineFailure>> _sliceHalf(
-    List<_ResolvedFile> half,
-  ) async {
+    List<_ResolvedFile> half, {
+    required bool ensureCn,
+  }) async {
     final slices = <Uint8List>[];
     for (final file in half) {
       try {
@@ -383,8 +436,11 @@ class GeoPipeline {
 
     final tags = {for (final file in half) ...file.tags};
     final (:merged, :sound) = await Isolate.run(() {
-      final out = geoMerge(slices, ensureCn: true);
-      return (merged: out, sound: geoSliceIsSound(out, tags, ensureCn: true));
+      final out = geoMerge(slices, ensureCn: ensureCn);
+      return (
+        merged: out,
+        sound: geoSliceIsSound(out, tags, ensureCn: ensureCn),
+      );
     });
     if (sound) return Ok(merged);
 
@@ -395,6 +451,9 @@ class GeoPipeline {
     ];
     return Err(GeoSliceUnsound((lacking.firstOrNull ?? half.first).sourceId));
   }
+
+  bool _namesCn(List<GeoFileTags> files) =>
+      files.any((file) => file.tags.any((tag) => tag.toLowerCase() == 'cn'));
 
   String _version(List<_ResolvedFile> geoip, List<_ResolvedFile> geosite) {
     String half(List<_ResolvedFile> files) => [
@@ -409,10 +468,18 @@ class GeoPipeline {
 }
 
 class _ResolvedHalf {
-  const _ResolvedHalf({required this.files, required this.unreadable});
+  const _ResolvedHalf({
+    required this.files,
+    required this.unreadable,
+    required this.dependency,
+  });
 
   final List<_ResolvedFile> files;
   final List<GeoPipelineFailure> unreadable;
+
+  /// Why the build cannot go on without a skipped file, or null when nothing
+  /// that was read depends on one.
+  final GeoPipelineFailure? dependency;
 }
 
 class _ResolvedFile {

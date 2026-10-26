@@ -322,8 +322,8 @@ void main() {
 
           final result = await pipeline.buildAssets(
             geoipFiles: [
-              GeoFileTags(url: geoipUrl, tags: {'ru'}),
-              GeoFileTags(url: otherGeoipUrl, tags: {'us'}),
+              GeoFileTags(url: geoipUrl, tags: {'ru', 'de'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
               GeoFileTags(url: 'https://example.com/gone.dat', tags: {'de'}),
             ],
           );
@@ -331,7 +331,7 @@ void main() {
           final assets = valueOf(result);
           expect(assets.hasGeoip, isTrue);
           final geoip = File(p.join(assets.directory, 'geoip.dat'));
-          expect(tagsIn(geoip.readAsBytesSync()), {'ru', 'cn'});
+          expect(tagsIn(geoip.readAsBytesSync()), {'ru', 'de', 'cn'});
           expect(assets.unreadable, [
             isA<GeoSourceNotFetched>().having(
               (f) => f.sourceId,
@@ -342,6 +342,61 @@ void main() {
           ]);
         },
       );
+
+      test('fail naming the tag and the file when no readable file holds a '
+          'tag of a skipped one', () async {
+        await fetched(geoipUrl, datOf([record('ru'), record('de')]));
+        final skippedId =
+            valueOf(await repository.ensureSource(otherGeoipUrl)).id;
+
+        final failure = failureOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'us'}),
+            ],
+          ),
+        );
+
+        expect(failure, isA<GeoTagUnavailable>());
+        expect((failure as GeoTagUnavailable).tag, 'us');
+        expect(failure.sourceId, skippedId);
+        expect(versionDirs(), isEmpty);
+      });
+
+      test('fail naming the user\'s file when it is skipped and a rule of '
+          'the user names a tag a provider\'s file holds', () async {
+        await fetched(otherGeoipUrl, datOf([record('ru'), record('de')]));
+        final userFileId = valueOf(await repository.ensureSource(geoipUrl)).id;
+
+        final failure = failureOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'ru'}, userTags: {'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'ru', 'de'}),
+            ],
+          ),
+        );
+
+        expect((failure as GeoSourceNotFetched).sourceId, userFileId);
+      });
+
+      test('let a provider\'s tag resolve against another readable file '
+          'when the provider\'s own is skipped', () async {
+        await fetched(geoipUrl, datOf([record('ru'), record('de')]));
+        valueOf(await repository.ensureSource(otherGeoipUrl));
+
+        final assets = valueOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'ru', 'de'}, userTags: {'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
+            ],
+          ),
+        );
+
+        expect(assets.unreadable, hasLength(1));
+      });
 
       test('fail only when no file of any half can be read', () async {
         final source = valueOf(await repository.ensureSource(otherGeoipUrl));
@@ -356,6 +411,25 @@ void main() {
 
         expect((failure as GeoSourceNotFetched).sourceId, source.id);
       });
+    });
+
+    test('does not inject an empty cn over a cn a skipped file was to '
+        'supply', () async {
+      await fetched(geoipUrl, datOf([record('ru')]));
+      final skippedId =
+          valueOf(await repository.ensureSource(otherGeoipUrl)).id;
+
+      final failure = failureOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+            GeoFileTags(url: otherGeoipUrl, tags: {'cn'}),
+          ],
+        ),
+      );
+
+      expect((failure as GeoTagUnavailable).tag, 'cn');
+      expect(failure.sourceId, skippedId);
     });
 
     test('keeps a real cn instead of injecting the empty one', () async {

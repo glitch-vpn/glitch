@@ -105,6 +105,7 @@ extension GeoPipelineFailureText on GeoPipelineFailure {
     GeoBlobMissing() => t.geo.refresh.blobMissing,
     GeoDatUnparseable() => t.geo.refresh.unparseable,
     GeoSliceUnsound() => t.geo.refresh.sliceUnsound,
+    GeoTagUnavailable(:final cause) => cause.localized(t),
     GeoAssetsUnwritable() => t.geo.refresh.unwritable,
   };
 }

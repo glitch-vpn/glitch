@@ -161,6 +161,7 @@ List<GeoFileTags> _geoFiles(
 ) {
   final shared = _resolveGeoUrl(included, url, fallback);
   final tagsByUrl = <String, Set<String>>{};
+  final userTagsByUrl = <String, Set<String>>{};
   for (final group in included) {
     final tags = {
       for (final rule in group.rules)
@@ -172,10 +173,17 @@ List<GeoFileTags> _geoFiles(
     final own = url(group.group)?.trim();
     final file = own == null || own.isEmpty ? shared : own;
     tagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
+    if (group.group.providerId == null) {
+      userTagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
+    }
   }
   return [
     for (final MapEntry(:key, :value) in tagsByUrl.entries)
-      GeoFileTags(url: key, tags: value),
+      GeoFileTags(
+        url: key,
+        tags: value,
+        userTags: userTagsByUrl[key] ?? const {},
+      ),
   ];
 }
 

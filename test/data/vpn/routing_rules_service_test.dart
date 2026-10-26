@@ -969,6 +969,31 @@ void main() {
       expect(geo.geoip.single.tags, {'ru', 'us'});
     });
 
+    test('the tags of the user\'s own rules are marked on their file', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(
+          id: 1,
+          geoipUrl: 'https://one/geoip.dat',
+          rules: [geoipRule(1, 'ru')],
+        ),
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          geoipUrl: 'https://one/geoip.dat',
+          rules: [geoipRule(2, 'us')],
+        ),
+        ruleGroupWithRules(
+          id: 3,
+          provider: true,
+          geoipUrl: 'https://two/geoip.dat',
+          rules: [geoipRule(3, 'de')],
+        ),
+      ]);
+
+      expect(geo.geoip[0].userTags, {'ru'});
+      expect(geo.geoip[1].userTags, isEmpty);
+    });
+
     test('groups naming different files give one entry each, first read '
         'first', () {
       final user = ruleGroupWithRules(
