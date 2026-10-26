@@ -94,11 +94,20 @@ class HandedOverServers extends _$HandedOverServers {
   }
 }
 
-/// The picker's providers, last used first and never used last; a tie keeps
-/// the store's own order.
+/// Last used first and never used last; a tie keeps the store's own order.
+///
+/// Not `whenData`: a stream that fails before its first value is loading with
+/// the error attached, and `whenData` hands that on as plain loading.
 @riverpod
-AsyncValue<List<ProviderWithServers>> providersByLastUse(Ref ref) =>
-    ref.watch(configGroupsProvider).whenData(_byLastUse);
+AsyncValue<List<ProviderWithServers>> providersByLastUse(Ref ref) => switch (ref
+    .watch(configGroupsProvider)) {
+  AsyncValue(:final error?, :final stackTrace) => AsyncError(
+    error,
+    stackTrace ?? StackTrace.current,
+  ),
+  AsyncValue(:final value?) => AsyncData(_byLastUse(value)),
+  _ => const AsyncLoading(),
+};
 
 List<ProviderWithServers> _byLastUse(List<ProviderWithServers> groups) {
   final ranked =

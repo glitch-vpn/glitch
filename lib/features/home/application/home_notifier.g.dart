@@ -271,14 +271,18 @@ abstract class _$HandedOverServers extends $Notifier<List<int>?> {
   }
 }
 
-/// The picker's providers, last used first and never used last; a tie keeps
-/// the store's own order.
+/// Last used first and never used last; a tie keeps the store's own order.
+///
+/// Not `whenData`: a stream that fails before its first value is loading with
+/// the error attached, and `whenData` hands that on as plain loading.
 
 @ProviderFor(providersByLastUse)
 final providersByLastUseProvider = ProvidersByLastUseProvider._();
 
-/// The picker's providers, last used first and never used last; a tie keeps
-/// the store's own order.
+/// Last used first and never used last; a tie keeps the store's own order.
+///
+/// Not `whenData`: a stream that fails before its first value is loading with
+/// the error attached, and `whenData` hands that on as plain loading.
 
 final class ProvidersByLastUseProvider
     extends
@@ -288,8 +292,10 @@ final class ProvidersByLastUseProvider
           AsyncValue<List<ProviderWithServers>>
         >
     with $Provider<AsyncValue<List<ProviderWithServers>>> {
-  /// The picker's providers, last used first and never used last; a tie keeps
-  /// the store's own order.
+  /// Last used first and never used last; a tie keeps the store's own order.
+  ///
+  /// Not `whenData`: a stream that fails before its first value is loading with
+  /// the error attached, and `whenData` hands that on as plain loading.
   ProvidersByLastUseProvider._()
     : super(
         from: null,
@@ -326,7 +332,7 @@ final class ProvidersByLastUseProvider
 }
 
 String _$providersByLastUseHash() =>
-    r'fae958f5fe42162c6b35937268ed01553d4159a3';
+    r'a2bda9e1239e1a9bae099ef719b163e8d3914cc3';
 
 /// The core reports the exit addresses only while a session is up and goes
 /// silent when one ends, so the status stream is what clears the last report.
