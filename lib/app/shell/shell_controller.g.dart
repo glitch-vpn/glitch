@@ -41,7 +41,7 @@ final class ShellControllerProvider
   }
 }
 
-String _$shellControllerHash() => r'afae313e43c8fe0e292bda969646d68b7506e503';
+String _$shellControllerHash() => r'c9a37ef94f197bfb8c9fc8f5be6e039c18af38cc';
 
 abstract class _$ShellController extends $Notifier<ShellState> {
   ShellState build();
