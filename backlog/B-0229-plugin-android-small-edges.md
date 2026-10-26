@@ -25,3 +25,5 @@ Lands in: glitch_vpn_core_plugin
 ## What should happen
 
 Each fixed or written down, as small changes.
+
+2026-10-26, the build of B-0244: `GlitchVpnCorePluginTest.onMethodCall_getPlatformVersion_returnsExpectedValue` fails in `./gradlew :glitch_vpn_core:testDebugUnitTest` (before that change too; `Build.VERSION.RELEASE` is probably not stubbed in the JVM test). The example app's Logs card row overflows by 78 px on a 1080-wide phone.

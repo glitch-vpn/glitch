@@ -35,3 +35,7 @@ companion-object `finalized` flag. `handleActionFinalize` never clears `disconne
 session's start resets the shared `finalized` to false, so the old instance's callback passes its
 check and closes the new session's fd. A session id captured by the callback, or removing the callback
 on finalize, closes it.
+
+## Done
+
+plugin 0474114: a `SessionGeneration` counter begun by every start and ended by finalize; the disconnect safety timeout and the system-start no-tunnel stop act only for the session that posted them, finalize removes the pending timeout and clears `disconnecting`. Walked on the phone: connect, disconnect, connect within 4 s, no safety timeout in the new session, the second disconnect stops the service and its notification. The app follows with the plugin tag of B-0243.
