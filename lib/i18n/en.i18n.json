@@ -175,7 +175,6 @@
     "auto": {
       "title": "Auto",
       "chip": "Automatic",
-      "allServers": "picks across all servers",
       "inProvider": "fastest across $provider",
       "strategyAllProviders": "$strategy across all providers"
     },

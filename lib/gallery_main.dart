@@ -253,7 +253,6 @@ class _Components extends StatelessWidget {
                     provider: 'Glitch VPN',
                   ),
                   pingMilliseconds: 87,
-                  menuItems: galleryBalancerMenu(context),
                   onTap: () {},
                 ),
                 ServerChoiceRow(

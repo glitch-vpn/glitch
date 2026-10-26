@@ -976,9 +976,6 @@ class Translations$serverSelection$auto$en {
 	/// en: 'Automatic'
 	String get chip => 'Automatic';
 
-	/// en: 'picks across all servers'
-	String get allServers => 'picks across all servers';
-
 	/// en: 'fastest across $provider'
 	String inProvider({required Object provider}) => 'fastest across ${provider}';
 
@@ -1715,7 +1712,6 @@ extension on Translations {
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Search in ${provider}',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatic',
-			'serverSelection.auto.allServers' => 'picks across all servers',
 			'serverSelection.auto.inProvider' => ({required Object provider}) => 'fastest across ${provider}',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} across all providers',
 			'serverSelection.meta.trafficEnded' => 'traffic ended',

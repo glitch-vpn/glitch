@@ -155,23 +155,17 @@ void main() {
       );
     });
 
-    test(
-      'the all-providers strategy is kept apart from the selection',
-      () async {
-        await repository.setAllProvidersBalancerStrategy('random');
-        await repository.setSelection(const SelectedAllProviders());
-        await repository.setSelection(null);
+    test('the balancer strategy is kept apart from the selection', () async {
+      await repository.setBalancerStrategy('random');
+      await repository.setSelection(const SelectedAllProviders());
+      await repository.setSelection(null);
 
-        expect(
-          (await repository.read()).allProvidersBalancerStrategy,
-          'random',
-        );
+      expect((await repository.read()).balancerStrategy, 'random');
 
-        await repository.setAllProvidersBalancerStrategy(null);
+      await repository.setBalancerStrategy(null);
 
-        expect((await repository.read()).allProvidersBalancerStrategy, isNull);
-      },
-    );
+      expect((await repository.read()).balancerStrategy, isNull);
+    });
 
     test('choosing one drops the other', () async {
       await repository.setSelection(SelectedServer(serverId));

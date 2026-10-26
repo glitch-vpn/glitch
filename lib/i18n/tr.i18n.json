@@ -172,7 +172,6 @@
     "auto": {
       "title": "Otomatik",
       "chip": "Otomatik",
-      "allServers": "tüm sunucular arasından seçer",
       "inProvider": "$provider içinde en hızlısı",
       "strategyAllProviders": "$strategy, tüm sağlayıcılarda"
     },

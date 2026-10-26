@@ -323,3 +323,37 @@ String balancerStrategyFor(VpnEngine engine) => switch (engine) {
   VpnEngine.awg => 'leastping',
   VpnEngine.mihomo => 'url-test',
 };
+
+/// The engine whose strategies the setting lists: the pinned one, and xray's
+/// under Auto, whose pools run on xray's list unless they take mihomo's.
+VpnEngine strategyEngineFor(EngineMode mode) => switch (mode) {
+  EngineMode.mihomo => VpnEngine.mihomo,
+  EngineMode.awg => VpnEngine.awg,
+  EngineMode.auto || EngineMode.xray => VpnEngine.xray,
+};
+
+/// What the strategy setting offers under [mode]: null is the engine's own,
+/// offered wherever the engine has a default that is not one of its names.
+List<String?> balancerStrategyChoices(EngineMode mode) {
+  final engine = strategyEngineFor(mode);
+  return [
+    if (engine != VpnEngine.mihomo) null,
+    ...balancerStrategiesFor(engine),
+  ];
+}
+
+/// The choice of [balancerStrategyChoices] that [stored] stands for: a stored
+/// name the engine does not list is replaced by the engine's own at connect, so
+/// the setting shows that instead.
+String? balancerStrategyInForce(EngineMode mode, String? stored) {
+  final choices = balancerStrategyChoices(mode);
+  if (choices.contains(stored)) return stored;
+  return choices.contains(null)
+      ? null
+      : balancerStrategyFor(strategyEngineFor(mode));
+}
+
+/// The strategy a connect under [mode] runs, always a name.
+String balancerStrategyNamed(EngineMode mode, String? stored) =>
+    balancerStrategyInForce(mode, stored) ??
+    balancerStrategyFor(strategyEngineFor(mode));

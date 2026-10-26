@@ -181,7 +181,6 @@
     "auto": {
       "title": "Авто",
       "chip": "Автоматически",
-      "allServers": "выбирает из всех серверов",
       "inProvider": "самый быстрый у $provider",
       "strategyAllProviders": "$strategy по всем провайдерам"
     },

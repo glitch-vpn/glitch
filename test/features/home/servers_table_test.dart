@@ -118,7 +118,7 @@ void main() {
       expect(
         find.text(
           _labels.serverSelection.auto.strategyAllProviders(
-            strategy: _labels.balancer.kDefault,
+            strategy: _labels.balancer.leastping,
           ),
         ),
         findsOneWidget,

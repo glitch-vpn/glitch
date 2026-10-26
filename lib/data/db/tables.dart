@@ -41,7 +41,6 @@ class Providers extends Table {
   IntColumn get sortIndex => integer().withDefault(const Constant(0))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   BoolColumn get deletable => boolean().withDefault(const Constant(true))();
-  TextColumn get balancerStrategy => text().nullable()();
 
   /// Null until the user first picks from this group.
   DateTimeColumn get lastUsedAt => dateTime().nullable()();
@@ -116,8 +115,9 @@ class AppSettings extends Table {
   BoolColumn get selectedAllProviders =>
       boolean().withDefault(const Constant(false))();
 
-  /// The balancer strategy of the all-providers pool; null is the engine's own.
-  TextColumn get allProvidersBalancerStrategy => text().nullable()();
+  /// The balancer strategy of every Auto, across all providers or inside one;
+  /// null is the engine's own.
+  TextColumn get balancerStrategy => text().nullable()();
 
   TextColumn get catchAll =>
       textEnum<CatchAll>().withDefault(const Constant('proxyAll'))();

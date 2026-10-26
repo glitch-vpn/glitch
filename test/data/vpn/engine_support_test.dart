@@ -473,4 +473,35 @@ void main() {
       );
     }
   });
+
+  group('the strategy setting', () {
+    test('lists the strategies of the engine in force, auto taking xray’s', () {
+      expect(balancerStrategyChoices(EngineMode.auto), [
+        null,
+        ...balancerStrategiesFor(VpnEngine.xray),
+      ]);
+      expect(
+        balancerStrategyChoices(EngineMode.mihomo),
+        balancerStrategiesFor(VpnEngine.mihomo),
+      );
+    });
+
+    test('shows the engine’s own for a name its list lacks', () {
+      expect(balancerStrategyInForce(EngineMode.auto, 'random'), 'random');
+      expect(balancerStrategyInForce(EngineMode.auto, 'url-test'), isNull);
+      expect(
+        balancerStrategyInForce(EngineMode.mihomo, 'random'),
+        balancerStrategyFor(VpnEngine.mihomo),
+      );
+    });
+
+    test('names the strategy a connect runs even when none is stored', () {
+      expect(balancerStrategyNamed(EngineMode.auto, null), 'leastping');
+      expect(balancerStrategyNamed(EngineMode.mihomo, null), 'url-test');
+      expect(
+        balancerStrategyNamed(EngineMode.xray, 'roundrobin'),
+        'roundrobin',
+      );
+    });
+  });
 }

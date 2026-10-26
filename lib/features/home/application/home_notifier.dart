@@ -658,7 +658,7 @@ class HomeController extends _$HomeController {
     var pool = connectPoolFor(
       selection,
       groups,
-      allProvidersStrategy: preferences.allProvidersBalancerStrategy,
+      balancerStrategy: preferences.balancerStrategy,
     );
     if (pool == null) return const Err(NothingSelected());
     if (selection.choosesEveryProvider) {

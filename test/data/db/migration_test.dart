@@ -26,6 +26,7 @@ import 'schema/schema_v10.dart';
 import 'schema/schema_v11.dart';
 import 'schema/schema_v12.dart';
 import 'schema/schema_v13.dart';
+import 'schema/schema_v14.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -48,7 +49,7 @@ void main() {
     });
   }
 
-  test('a v1 group keeps its rows and gains no balancer strategy', () async {
+  test('a v1 group keeps its rows', () async {
     final schema = await verifier.schemaAt(1);
     final old = DatabaseAtV1(schema.newConnection());
     await old.customStatement(
@@ -63,7 +64,6 @@ void main() {
     final providers = await db.select(db.providers).get();
     expect(providers, hasLength(1));
     expect(providers.single.name, 'My configs');
-    expect(providers.single.balancerStrategy, isNull);
   });
 
   group('v2 settings survive the rebuild that adds the balancer selection', () {
@@ -424,7 +424,6 @@ void main() {
       expect(row.pinned, isTrue);
       expect(row.sortIndex, 3);
       expect(row.deletable, isFalse);
-      expect(row.balancerStrategy, 'least-ping');
     });
 
     test('the new last-used column arrives empty', () async {
@@ -468,7 +467,7 @@ void main() {
         final subscription = await db.select(db.subscriptions).getSingle();
         final settings = await db.select(db.appSettings).getSingle();
 
-        expect(provider.balancerStrategy, 'least-ping');
+        expect(provider.name, 'Kept');
         expect(subscription.url, 'https://panel.example.com/sub');
         expect(subscription.fallbackUrl, 'https://backup.example.com/sub');
         expect(subscription.etag, 'W/"abc"');
@@ -754,7 +753,7 @@ void main() {
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.selectedBalancerProviderId, 7);
       expect(settings.selectedAllProviders, isFalse);
-      expect(settings.allProvidersBalancerStrategy, isNull);
+      expect(settings.balancerStrategy, isNull);
     });
 
     test('opens a database a killed run left with the columns added', () async {
@@ -778,6 +777,65 @@ void main() {
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.selectedAllProviders, isTrue);
+    });
+  });
+
+  group('v15 collapses the stored balancer strategies into one', () {
+    Future<AppDatabase> openFromV14({
+      String? allProviders,
+      List<String?> providerStrategies = const [],
+    }) async {
+      final schema = await verifier.schemaAt(14);
+      final old = DatabaseAtV14(schema.newConnection());
+      for (final (index, strategy) in providerStrategies.indexed) {
+        await old.customStatement(
+          'INSERT INTO providers (id, name, kind, balancer_strategy) '
+          "VALUES (?, 'P', 'subscription', ?)",
+          [index + 1, strategy],
+        );
+      }
+      await old.customStatement(
+        'INSERT INTO app_settings (id, all_providers_balancer_strategy) '
+        'VALUES (0, ?)',
+        [allProviders],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      return db;
+    }
+
+    test('takes the all-providers strategy when it is set', () async {
+      final db = await openFromV14(
+        allProviders: 'random',
+        providerStrategies: ['leastping', 'leastping'],
+      );
+
+      expect(
+        (await db.select(db.appSettings).getSingle()).balancerStrategy,
+        'random',
+      );
+    });
+
+    test('else takes the strategy most providers carry', () async {
+      final db = await openFromV14(
+        providerStrategies: ['random', null, 'roundrobin', 'roundrobin'],
+      );
+
+      expect(
+        (await db.select(db.appSettings).getSingle()).balancerStrategy,
+        'roundrobin',
+      );
+    });
+
+    test('else keeps the engine default', () async {
+      final db = await openFromV14(providerStrategies: [null]);
+
+      expect(
+        (await db.select(db.appSettings).getSingle()).balancerStrategy,
+        isNull,
+      );
     });
   });
 

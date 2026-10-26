@@ -4,7 +4,6 @@
 
 import 'package:flutter/widgets.dart';
 
-import '../core/l10n/balancer_text.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/glitch_options_menu.dart';
 import '../i18n/translations.g.dart';
@@ -25,12 +24,3 @@ List<GlitchMenuItem> galleryServerMenu(BuildContext context) => [
 
 List<GlitchMenuItem> galleryGroupMenu(BuildContext context) =>
     galleryServerMenu(context);
-
-List<GlitchMenuItem> galleryBalancerMenu(BuildContext context) => [
-  for (final strategy in <String?>[null, 'leastping', 'random', 'roundrobin'])
-    GlitchMenuItem(
-      label: balancerStrategyText(strategy, context.t),
-      checked: strategy == null,
-      onSelected: () {},
-    ),
-];

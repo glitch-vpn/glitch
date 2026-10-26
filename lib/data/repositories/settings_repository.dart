@@ -36,7 +36,7 @@ class AppPreferences {
     this.dnsDirectServers,
     this.dnsHosts,
     this.domainStrategy,
-    this.allProvidersBalancerStrategy,
+    this.balancerStrategy,
   });
 
   final AppThemeMode themeMode;
@@ -58,7 +58,7 @@ class AppPreferences {
   final String? dnsHosts;
   final String? domainStrategy;
 
-  final String? allProvidersBalancerStrategy;
+  final String? balancerStrategy;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -114,11 +114,9 @@ class SettingsRepository {
     ),
   );
 
-  Future<Result<void, RepositoryFailure>> setAllProvidersBalancerStrategy(
+  Future<Result<void, RepositoryFailure>> setBalancerStrategy(
     String? strategy,
-  ) => _write(
-    AppSettingsCompanion(allProvidersBalancerStrategy: Value(strategy)),
-  );
+  ) => _write(AppSettingsCompanion(balancerStrategy: Value(strategy)));
 
   Future<Result<void, RepositoryFailure>> setThemeMode(AppThemeMode mode) =>
       _write(AppSettingsCompanion(themeMode: Value(mode)));
@@ -234,7 +232,7 @@ class SettingsRepository {
     dnsDirectServers: row.dnsDirectServers,
     dnsHosts: row.dnsHosts,
     domainStrategy: row.domainStrategy,
-    allProvidersBalancerStrategy: row.allProvidersBalancerStrategy,
+    balancerStrategy: row.balancerStrategy,
   );
 
   /// A value that is not a list of integers reads as no record: it names no

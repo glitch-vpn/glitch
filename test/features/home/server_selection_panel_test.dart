@@ -396,7 +396,11 @@ void main() {
 
       expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
       expect(
-        find.text(_labels.serverSelection.auto.allServers),
+        find.text(
+          _labels.serverSelection.auto.strategyAllProviders(
+            strategy: _labels.balancer.leastping,
+          ),
+        ),
         findsOneWidget,
       );
       expect(
@@ -431,26 +435,6 @@ void main() {
         const SelectedAllProviders(),
       );
       expect(find.byType(GlitchSheet), findsNothing);
-    });
-
-    testWidgets('keeps the strategy the user picks in its menu', (
-      tester,
-    ) async {
-      await _openPickerFromHome(tester, groups: groups);
-
-      await tester.tap(find.byType(GlitchOptionsMenu).first);
-      await pumpFrames(tester);
-      await tester.tap(find.text(_labels.balancer.random));
-      await pumpFrames(tester);
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(HomeScreen)),
-      );
-      expect(
-        (await container.read(settingsRepositoryProvider).read())
-            .allProvidersBalancerStrategy,
-        'random',
-      );
     });
   });
 

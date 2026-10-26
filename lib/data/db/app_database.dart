@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 14;
+  static const latestSchemaVersion = 15;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -80,7 +80,11 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await _step('upgrade-to-2', () async {
-          await m.addColumn(providers, providers.balancerStrategy);
+          await _addSqlColumnOnce(
+            'providers',
+            'balancer_strategy',
+            'TEXT NULL',
+          );
         });
       }
       if (from < 3) {
@@ -190,10 +194,35 @@ class AppDatabase extends _$AppDatabase {
             appSettings,
             appSettings.selectedAllProviders,
           );
-          await _addColumnOnce(
-            m,
-            appSettings,
-            appSettings.allProvidersBalancerStrategy,
+          await _addSqlColumnOnce(
+            'app_settings',
+            'all_providers_balancer_strategy',
+            'TEXT NULL',
+          );
+        });
+      }
+      if (from < 15) {
+        await _step('upgrade-to-15', () async {
+          await _addSqlColumnOnce(
+            'app_settings',
+            'balancer_strategy',
+            'TEXT NULL',
+          );
+          // One strategy for the whole app: the all-providers one when set,
+          // else the one most providers carry.
+          await customStatement(
+            'UPDATE app_settings SET balancer_strategy = COALESCE('
+            'all_providers_balancer_strategy, '
+            '(SELECT balancer_strategy FROM providers '
+            'WHERE balancer_strategy IS NOT NULL '
+            'GROUP BY balancer_strategy '
+            'ORDER BY COUNT(*) DESC, balancer_strategy LIMIT 1))',
+          );
+          await customStatement(
+            'ALTER TABLE app_settings DROP COLUMN all_providers_balancer_strategy',
+          );
+          await customStatement(
+            'ALTER TABLE providers DROP COLUMN balancer_strategy',
           );
         });
       }
@@ -222,6 +251,25 @@ class AppDatabase extends _$AppDatabase {
         ).get();
     if (rows.isEmpty) {
       await migrator.addColumn(table, column);
+    }
+  }
+
+  /// [_addColumnOnce] for a column the live schema no longer has, spelled out
+  /// because a table class cannot name it.
+  Future<void> _addSqlColumnOnce(
+    String table,
+    String column,
+    String definition,
+  ) async {
+    final rows =
+        await customSelect(
+          'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+          variables: [Variable<String>(table), Variable<String>(column)],
+        ).get();
+    if (rows.isEmpty) {
+      await customStatement(
+        'ALTER TABLE $table ADD COLUMN $column $definition',
+      );
     }
   }
 

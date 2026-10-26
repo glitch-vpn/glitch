@@ -172,7 +172,6 @@
     "auto": {
       "title": "自动",
       "chip": "自动",
-      "allServers": "从所有服务器中选择",
       "inProvider": "$provider 中最快的",
       "strategyAllProviders": "所有提供商：$strategy"
     },

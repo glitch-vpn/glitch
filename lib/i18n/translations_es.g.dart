@@ -604,7 +604,6 @@ class _Translations$serverSelection$auto$es extends Translations$serverSelection
 	// Translations
 	@override String get title => 'Auto';
 	@override String get chip => 'Automático';
-	@override String get allServers => 'elige entre todos los servidores';
 	@override String inProvider({required Object provider}) => 'el más rápido de ${provider}';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy}, todos los proveedores';
 }
@@ -1120,7 +1119,6 @@ extension on TranslationsEs {
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Buscar en ${provider}',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automático',
-			'serverSelection.auto.allServers' => 'elige entre todos los servidores',
 			'serverSelection.auto.inProvider' => ({required Object provider}) => 'el más rápido de ${provider}',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, todos los proveedores',
 			'serverSelection.meta.trafficEnded' => 'tráfico agotado',

@@ -94,6 +94,10 @@ build ships mihomo alone.
 | uTLS fingerprints | `fingerprintsFor(engine)` | the same | empty |
 | `mux` / `xudp` | yes | no | no |
 
+The app keeps one strategy for every Auto (`app_settings.balancer_strategy`); the setting lists
+`balancerStrategyChoices(engineMode)`: xray's list, with the engine's own first, under Auto, xray and
+awg, and mihomo's under a pinned mihomo.
+
 Validate `balancerStrategy`, `fingerprint` and `domainStrategy` against the engine's list before
 passing them: `connect()` emits `VpnStatus.error` instead of connecting when one does not match.
 `lib/data/vpn/engine_support.dart` holds the per-engine lists the app reads.

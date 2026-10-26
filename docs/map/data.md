@@ -246,9 +246,11 @@ whole, the entry named (`RuleEntryInvalid`), while a `{2,5}` quantifier is taken
 A selection (`ServerSelection`) is one of three, stored in `app_settings` and never two at once: a
 server (`selected_server_id`), one provider's balancer (`selected_balancer_provider_id`), or Auto across
 every provider (`selected_all_providers`, a flag, since it names no row and both id columns are foreign
-keys). The last pools every group's servers, the user's own included, under the strategy kept in
-`all_providers_balancer_strategy`; a provider's own strategy is on its row, so the pool's has nowhere
-else to live. A selection that points at nothing left is dropped, which for Auto is the last server
+keys). The last pools every group's servers, the user's own included. The balancer strategy is one for
+the app, `app_settings.balancer_strategy` (null is the engine's own): every Auto, one provider's or the
+pool's, connects under it, and a pinned server under none. The schema-15 step collapsed the former
+per-provider column and `all_providers_balancer_strategy` into it, taking the all-providers value when
+set, else the one most providers carried, and dropped both. A selection that points at nothing left is dropped, which for Auto is the last server
 going.
 
 The live server is named by its position in the pool the connect passed, read against the ids the

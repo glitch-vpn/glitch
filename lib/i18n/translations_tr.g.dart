@@ -600,7 +600,6 @@ class _Translations$serverSelection$auto$tr extends Translations$serverSelection
 	// Translations
 	@override String get title => 'Otomatik';
 	@override String get chip => 'Otomatik';
-	@override String get allServers => 'tüm sunucular arasından seçer';
 	@override String inProvider({required Object provider}) => '${provider} içinde en hızlısı';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy}, tüm sağlayıcılarda';
 }
@@ -1116,7 +1115,6 @@ extension on TranslationsTr {
 			'serverSelection.search.inProvider' => ({required Object provider}) => '${provider} içinde ara',
 			'serverSelection.auto.title' => 'Otomatik',
 			'serverSelection.auto.chip' => 'Otomatik',
-			'serverSelection.auto.allServers' => 'tüm sunucular arasından seçer',
 			'serverSelection.auto.inProvider' => ({required Object provider}) => '${provider} içinde en hızlısı',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, tüm sağlayıcılarda',
 			'serverSelection.meta.trafficEnded' => 'trafik bitti',

@@ -403,19 +403,6 @@ class ConfigRepository {
     return const Ok(null);
   });
 
-  Future<Result<void, RepositoryFailure>> setBalancerStrategy(
-    int providerId,
-    String? strategy,
-  ) => guardedWrite(() async {
-    final provider = await _findProvider(providerId);
-    if (provider == null) return Err(ProviderMissing(providerId));
-
-    await (_db.update(_db.providers)..where(
-      (p) => p.id.equals(providerId),
-    )).write(ProvidersCompanion(balancerStrategy: Value(strategy)));
-    return const Ok(null);
-  });
-
   /// Folds or unfolds a group in the advanced servers table.
   Future<Result<void, RepositoryFailure>> setProviderFolded(
     int providerId,

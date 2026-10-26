@@ -108,10 +108,10 @@ final class ConnectPool {
 ConnectPool? connectPoolFor(
   ServerSelection selection,
   List<ProviderWithServers> groups, {
-  String? allProvidersStrategy,
+  String? balancerStrategy,
 }) {
   final List<ProviderWithServers> chosen;
-  final String? balancerStrategy;
+  final String? poolStrategy;
   switch (selection) {
     case SelectedServer(:final serverId):
       final group =
@@ -128,13 +128,13 @@ ConnectPool? connectPoolFor(
             ],
           ),
       ];
-      balancerStrategy = null;
+      poolStrategy = null;
     case SelectedBalancer(:final providerId):
       chosen = groups.where((g) => g.provider.id == providerId).toList();
-      balancerStrategy = chosen.firstOrNull?.provider.balancerStrategy;
+      poolStrategy = balancerStrategy;
     case SelectedAllProviders():
       chosen = groups;
-      balancerStrategy = allProvidersStrategy;
+      poolStrategy = balancerStrategy;
   }
 
   final providers = <ConfigProvider>[];
@@ -153,7 +153,7 @@ ConnectPool? connectPoolFor(
   return ConnectPool(
     providers: providers,
     servers: servers,
-    balancerStrategy: balancerStrategy,
+    balancerStrategy: poolStrategy,
   );
 }
 

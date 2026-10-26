@@ -657,7 +657,7 @@ void main() {
         connectPoolFor(
           const SelectedAllProviders(),
           groups,
-          allProvidersStrategy: strategy,
+          balancerStrategy: strategy,
         )!;
 
     test('holds every provider’s servers and the user’s own, in order', () {

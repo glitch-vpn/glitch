@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
@@ -26,10 +25,8 @@ import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/config_repository.dart';
-import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/db/tables.dart';
-import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
@@ -116,7 +113,6 @@ class _ServersTableState extends ConsumerState<ServersTable> {
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final home = ref.watch(homeControllerProvider);
-    final available = ref.watch(availableEnginesProvider).value ?? const {};
     final preferences = ref.watch(preferencesProvider).value;
     final searching = _query.trim().isNotEmpty;
     final serverCount = loaded.fold(
@@ -178,26 +174,11 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                           ),
                           child: _AutoLine(
                             servers: serversByPing(allServers(loaded)),
-                            strategy: preferences?.allProvidersBalancerStrategy,
-                            selected: home.selectedAllProviders,
-                            menuItems: balancerStrategyMenu(
-                              context,
-                              engine: strategyEngine(
-                                const SelectedAllProviders(),
-                                loaded,
-                                available: available,
-                                mode:
-                                    preferences?.engineMode ?? EngineMode.auto,
-                              ),
-                              current:
-                                  preferences?.allProvidersBalancerStrategy,
-                              onChosen:
-                                  (strategy) => ref
-                                      .read(settingsRepositoryProvider)
-                                      .setAllProvidersBalancerStrategy(
-                                        strategy,
-                                      ),
+                            strategy: autoStrategyName(
+                              translations,
+                              preferences,
                             ),
+                            selected: home.selectedAllProviders,
                             onTap:
                                 () => _pick(
                                   (controller) =>
@@ -625,23 +606,21 @@ class _AutoChip extends StatelessWidget {
 }
 
 /// K12's Auto line across every provider: «Auto» over the strategy it runs
-/// under, the best ping, the protocol of the server it starts on and the
-/// strategy menu. [servers] is every server, fastest first.
+/// under, the best ping and the protocol of the server it starts on, with an
+/// empty ⋮ slot. [servers] is every server, fastest first.
 class _AutoLine extends StatelessWidget {
   const _AutoLine({
     required this.servers,
     required this.strategy,
     required this.selected,
-    required this.menuItems,
     required this.onTap,
   });
 
   static const height = 56.0;
 
   final List<SavedServer> servers;
-  final String? strategy;
+  final String strategy;
   final bool selected;
-  final List<GlitchMenuItem> menuItems;
   final VoidCallback onTap;
 
   @override
@@ -667,7 +646,7 @@ class _AutoLine extends StatelessWidget {
             title: translations.serverSelection.auto.title,
             subtitle: ChoiceCaption(
               text: translations.serverSelection.auto.strategyAllProviders(
-                strategy: balancerStrategyText(strategy, translations),
+                strategy: strategy,
               ),
             ),
           ),
@@ -682,7 +661,7 @@ class _AutoLine extends StatelessWidget {
                 transport: first.transport,
               ),
       updated: '-',
-      menuItems: menuItems,
+      menuItems: const [],
       selected: selected,
       onTap: onTap,
     );

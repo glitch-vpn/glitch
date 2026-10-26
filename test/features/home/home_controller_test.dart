@@ -392,7 +392,7 @@ void main() {
     test('hands the core every provider on one engine and says so', () async {
       final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
       await seed();
-      await settings().setAllProvidersBalancerStrategy('random');
+      await settings().setBalancerStrategy('random');
 
       await controller().selectAllProviders();
       expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
@@ -579,9 +579,7 @@ void main() {
     );
     final servers = await db.select(db.servers).get();
     final providerId = servers.first.providerId;
-    await container
-        .read(configRepositoryProvider)
-        .setBalancerStrategy(providerId, 'leastping');
+    await settings().setBalancerStrategy('leastping');
 
     await controller().selectBalancer(providerId);
     expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());

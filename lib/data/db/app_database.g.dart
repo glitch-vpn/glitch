@@ -92,17 +92,6 @@ class $ProvidersTable extends Providers
     ),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _balancerStrategyMeta = const VerificationMeta(
-    'balancerStrategy',
-  );
-  @override
-  late final GeneratedColumn<String> balancerStrategy = GeneratedColumn<String>(
-    'balancer_strategy',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _lastUsedAtMeta = const VerificationMeta(
     'lastUsedAt',
   );
@@ -147,7 +136,6 @@ class $ProvidersTable extends Providers
     sortIndex,
     updatedAt,
     deletable,
-    balancerStrategy,
     lastUsedAt,
     fingerprint,
     folded,
@@ -197,15 +185,6 @@ class $ProvidersTable extends Providers
       context.handle(
         _deletableMeta,
         deletable.isAcceptableOrUnknown(data['deletable']!, _deletableMeta),
-      );
-    }
-    if (data.containsKey('balancer_strategy')) {
-      context.handle(
-        _balancerStrategyMeta,
-        balancerStrategy.isAcceptableOrUnknown(
-          data['balancer_strategy']!,
-          _balancerStrategyMeta,
-        ),
       );
     }
     if (data.containsKey('last_used_at')) {
@@ -276,10 +255,6 @@ class $ProvidersTable extends Providers
             DriftSqlType.bool,
             data['${effectivePrefix}deletable'],
           )!,
-      balancerStrategy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}balancer_strategy'],
-      ),
       lastUsedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_used_at'],
@@ -313,7 +288,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
   final int sortIndex;
   final DateTime? updatedAt;
   final bool deletable;
-  final String? balancerStrategy;
 
   /// Null until the user first picks from this group.
   final DateTime? lastUsedAt;
@@ -334,7 +308,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     required this.sortIndex,
     this.updatedAt,
     required this.deletable,
-    this.balancerStrategy,
     this.lastUsedAt,
     this.fingerprint,
     required this.folded,
@@ -355,9 +328,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
     map['deletable'] = Variable<bool>(deletable);
-    if (!nullToAbsent || balancerStrategy != null) {
-      map['balancer_strategy'] = Variable<String>(balancerStrategy);
-    }
     if (!nullToAbsent || lastUsedAt != null) {
       map['last_used_at'] = Variable<DateTime>(lastUsedAt);
     }
@@ -380,10 +350,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
               ? const Value.absent()
               : Value(updatedAt),
       deletable: Value(deletable),
-      balancerStrategy:
-          balancerStrategy == null && nullToAbsent
-              ? const Value.absent()
-              : Value(balancerStrategy),
       lastUsedAt:
           lastUsedAt == null && nullToAbsent
               ? const Value.absent()
@@ -411,7 +377,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       sortIndex: serializer.fromJson<int>(json['sortIndex']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       deletable: serializer.fromJson<bool>(json['deletable']),
-      balancerStrategy: serializer.fromJson<String?>(json['balancerStrategy']),
       lastUsedAt: serializer.fromJson<DateTime?>(json['lastUsedAt']),
       fingerprint: serializer.fromJson<String?>(json['fingerprint']),
       folded: serializer.fromJson<bool>(json['folded']),
@@ -430,7 +395,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       'sortIndex': serializer.toJson<int>(sortIndex),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'deletable': serializer.toJson<bool>(deletable),
-      'balancerStrategy': serializer.toJson<String?>(balancerStrategy),
       'lastUsedAt': serializer.toJson<DateTime?>(lastUsedAt),
       'fingerprint': serializer.toJson<String?>(fingerprint),
       'folded': serializer.toJson<bool>(folded),
@@ -445,7 +409,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     int? sortIndex,
     Value<DateTime?> updatedAt = const Value.absent(),
     bool? deletable,
-    Value<String?> balancerStrategy = const Value.absent(),
     Value<DateTime?> lastUsedAt = const Value.absent(),
     Value<String?> fingerprint = const Value.absent(),
     bool? folded,
@@ -457,10 +420,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     sortIndex: sortIndex ?? this.sortIndex,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
     deletable: deletable ?? this.deletable,
-    balancerStrategy:
-        balancerStrategy.present
-            ? balancerStrategy.value
-            : this.balancerStrategy,
     lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
     fingerprint: fingerprint.present ? fingerprint.value : this.fingerprint,
     folded: folded ?? this.folded,
@@ -474,10 +433,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
       sortIndex: data.sortIndex.present ? data.sortIndex.value : this.sortIndex,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletable: data.deletable.present ? data.deletable.value : this.deletable,
-      balancerStrategy:
-          data.balancerStrategy.present
-              ? data.balancerStrategy.value
-              : this.balancerStrategy,
       lastUsedAt:
           data.lastUsedAt.present ? data.lastUsedAt.value : this.lastUsedAt,
       fingerprint:
@@ -496,7 +451,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           ..write('sortIndex: $sortIndex, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletable: $deletable, ')
-          ..write('balancerStrategy: $balancerStrategy, ')
           ..write('lastUsedAt: $lastUsedAt, ')
           ..write('fingerprint: $fingerprint, ')
           ..write('folded: $folded')
@@ -513,7 +467,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
     sortIndex,
     updatedAt,
     deletable,
-    balancerStrategy,
     lastUsedAt,
     fingerprint,
     folded,
@@ -529,7 +482,6 @@ class ConfigProvider extends DataClass implements Insertable<ConfigProvider> {
           other.sortIndex == this.sortIndex &&
           other.updatedAt == this.updatedAt &&
           other.deletable == this.deletable &&
-          other.balancerStrategy == this.balancerStrategy &&
           other.lastUsedAt == this.lastUsedAt &&
           other.fingerprint == this.fingerprint &&
           other.folded == this.folded);
@@ -543,7 +495,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
   final Value<int> sortIndex;
   final Value<DateTime?> updatedAt;
   final Value<bool> deletable;
-  final Value<String?> balancerStrategy;
   final Value<DateTime?> lastUsedAt;
   final Value<String?> fingerprint;
   final Value<bool> folded;
@@ -555,7 +506,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.sortIndex = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletable = const Value.absent(),
-    this.balancerStrategy = const Value.absent(),
     this.lastUsedAt = const Value.absent(),
     this.fingerprint = const Value.absent(),
     this.folded = const Value.absent(),
@@ -568,7 +518,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     this.sortIndex = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletable = const Value.absent(),
-    this.balancerStrategy = const Value.absent(),
     this.lastUsedAt = const Value.absent(),
     this.fingerprint = const Value.absent(),
     this.folded = const Value.absent(),
@@ -582,7 +531,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Expression<int>? sortIndex,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deletable,
-    Expression<String>? balancerStrategy,
     Expression<DateTime>? lastUsedAt,
     Expression<String>? fingerprint,
     Expression<bool>? folded,
@@ -595,7 +543,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       if (sortIndex != null) 'sort_index': sortIndex,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletable != null) 'deletable': deletable,
-      if (balancerStrategy != null) 'balancer_strategy': balancerStrategy,
       if (lastUsedAt != null) 'last_used_at': lastUsedAt,
       if (fingerprint != null) 'fingerprint': fingerprint,
       if (folded != null) 'folded': folded,
@@ -610,7 +557,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     Value<int>? sortIndex,
     Value<DateTime?>? updatedAt,
     Value<bool>? deletable,
-    Value<String?>? balancerStrategy,
     Value<DateTime?>? lastUsedAt,
     Value<String?>? fingerprint,
     Value<bool>? folded,
@@ -623,7 +569,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
       sortIndex: sortIndex ?? this.sortIndex,
       updatedAt: updatedAt ?? this.updatedAt,
       deletable: deletable ?? this.deletable,
-      balancerStrategy: balancerStrategy ?? this.balancerStrategy,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       fingerprint: fingerprint ?? this.fingerprint,
       folded: folded ?? this.folded,
@@ -656,9 +601,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
     if (deletable.present) {
       map['deletable'] = Variable<bool>(deletable.value);
     }
-    if (balancerStrategy.present) {
-      map['balancer_strategy'] = Variable<String>(balancerStrategy.value);
-    }
     if (lastUsedAt.present) {
       map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
     }
@@ -681,7 +623,6 @@ class ProvidersCompanion extends UpdateCompanion<ConfigProvider> {
           ..write('sortIndex: $sortIndex, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletable: $deletable, ')
-          ..write('balancerStrategy: $balancerStrategy, ')
           ..write('lastUsedAt: $lastUsedAt, ')
           ..write('fingerprint: $fingerprint, ')
           ..write('folded: $folded')
@@ -1679,17 +1620,17 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _allProvidersBalancerStrategyMeta =
-      const VerificationMeta('allProvidersBalancerStrategy');
+  static const VerificationMeta _balancerStrategyMeta = const VerificationMeta(
+    'balancerStrategy',
+  );
   @override
-  late final GeneratedColumn<String> allProvidersBalancerStrategy =
-      GeneratedColumn<String>(
-        'all_providers_balancer_strategy',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<String> balancerStrategy = GeneratedColumn<String>(
+    'balancer_strategy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<CatchAll, String> catchAll =
       GeneratedColumn<String>(
@@ -1878,7 +1819,7 @@ class $AppSettingsTable extends AppSettings
     selectedServerId,
     selectedBalancerProviderId,
     selectedAllProviders,
-    allProvidersBalancerStrategy,
+    balancerStrategy,
     catchAll,
     overrideProviderRules,
     shareHwid,
@@ -1951,12 +1892,12 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
-    if (data.containsKey('all_providers_balancer_strategy')) {
+    if (data.containsKey('balancer_strategy')) {
       context.handle(
-        _allProvidersBalancerStrategyMeta,
-        allProvidersBalancerStrategy.isAcceptableOrUnknown(
-          data['all_providers_balancer_strategy']!,
-          _allProvidersBalancerStrategyMeta,
+        _balancerStrategyMeta,
+        balancerStrategy.isAcceptableOrUnknown(
+          data['balancer_strategy']!,
+          _balancerStrategyMeta,
         ),
       );
     }
@@ -2113,9 +2054,9 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}selected_all_providers'],
           )!,
-      allProvidersBalancerStrategy: attachedDatabase.typeMapping.read(
+      balancerStrategy: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}all_providers_balancer_strategy'],
+        data['${effectivePrefix}balancer_strategy'],
       ),
       catchAll: $AppSettingsTable.$convertercatchAll.fromSql(
         attachedDatabase.typeMapping.read(
@@ -2217,8 +2158,9 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// foreign keys. At most one of the three selection columns is set.
   final bool selectedAllProviders;
 
-  /// The balancer strategy of the all-providers pool; null is the engine's own.
-  final String? allProvidersBalancerStrategy;
+  /// The balancer strategy of every Auto, across all providers or inside one;
+  /// null is the engine's own.
+  final String? balancerStrategy;
   final CatchAll catchAll;
   final bool overrideProviderRules;
   final bool shareHwid;
@@ -2254,7 +2196,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.selectedServerId,
     this.selectedBalancerProviderId,
     required this.selectedAllProviders,
-    this.allProvidersBalancerStrategy,
+    this.balancerStrategy,
     required this.catchAll,
     required this.overrideProviderRules,
     required this.shareHwid,
@@ -2302,10 +2244,8 @@ class Settings extends DataClass implements Insertable<Settings> {
       );
     }
     map['selected_all_providers'] = Variable<bool>(selectedAllProviders);
-    if (!nullToAbsent || allProvidersBalancerStrategy != null) {
-      map['all_providers_balancer_strategy'] = Variable<String>(
-        allProvidersBalancerStrategy,
-      );
+    if (!nullToAbsent || balancerStrategy != null) {
+      map['balancer_strategy'] = Variable<String>(balancerStrategy);
     }
     {
       map['catch_all'] = Variable<String>(
@@ -2362,10 +2302,10 @@ class Settings extends DataClass implements Insertable<Settings> {
               ? const Value.absent()
               : Value(selectedBalancerProviderId),
       selectedAllProviders: Value(selectedAllProviders),
-      allProvidersBalancerStrategy:
-          allProvidersBalancerStrategy == null && nullToAbsent
+      balancerStrategy:
+          balancerStrategy == null && nullToAbsent
               ? const Value.absent()
-              : Value(allProvidersBalancerStrategy),
+              : Value(balancerStrategy),
       catchAll: Value(catchAll),
       overrideProviderRules: Value(overrideProviderRules),
       shareHwid: Value(shareHwid),
@@ -2423,9 +2363,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       selectedAllProviders: serializer.fromJson<bool>(
         json['selectedAllProviders'],
       ),
-      allProvidersBalancerStrategy: serializer.fromJson<String?>(
-        json['allProvidersBalancerStrategy'],
-      ),
+      balancerStrategy: serializer.fromJson<String?>(json['balancerStrategy']),
       catchAll: $AppSettingsTable.$convertercatchAll.fromJson(
         serializer.fromJson<String>(json['catchAll']),
       ),
@@ -2471,9 +2409,7 @@ class Settings extends DataClass implements Insertable<Settings> {
         selectedBalancerProviderId,
       ),
       'selectedAllProviders': serializer.toJson<bool>(selectedAllProviders),
-      'allProvidersBalancerStrategy': serializer.toJson<String?>(
-        allProvidersBalancerStrategy,
-      ),
+      'balancerStrategy': serializer.toJson<String?>(balancerStrategy),
       'catchAll': serializer.toJson<String>(
         $AppSettingsTable.$convertercatchAll.toJson(catchAll),
       ),
@@ -2505,7 +2441,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<int?> selectedServerId = const Value.absent(),
     Value<int?> selectedBalancerProviderId = const Value.absent(),
     bool? selectedAllProviders,
-    Value<String?> allProvidersBalancerStrategy = const Value.absent(),
+    Value<String?> balancerStrategy = const Value.absent(),
     CatchAll? catchAll,
     bool? overrideProviderRules,
     bool? shareHwid,
@@ -2536,10 +2472,10 @@ class Settings extends DataClass implements Insertable<Settings> {
             ? selectedBalancerProviderId.value
             : this.selectedBalancerProviderId,
     selectedAllProviders: selectedAllProviders ?? this.selectedAllProviders,
-    allProvidersBalancerStrategy:
-        allProvidersBalancerStrategy.present
-            ? allProvidersBalancerStrategy.value
-            : this.allProvidersBalancerStrategy,
+    balancerStrategy:
+        balancerStrategy.present
+            ? balancerStrategy.value
+            : this.balancerStrategy,
     catchAll: catchAll ?? this.catchAll,
     overrideProviderRules: overrideProviderRules ?? this.overrideProviderRules,
     shareHwid: shareHwid ?? this.shareHwid,
@@ -2591,10 +2527,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.selectedAllProviders.present
               ? data.selectedAllProviders.value
               : this.selectedAllProviders,
-      allProvidersBalancerStrategy:
-          data.allProvidersBalancerStrategy.present
-              ? data.allProvidersBalancerStrategy.value
-              : this.allProvidersBalancerStrategy,
+      balancerStrategy:
+          data.balancerStrategy.present
+              ? data.balancerStrategy.value
+              : this.balancerStrategy,
       catchAll: data.catchAll.present ? data.catchAll.value : this.catchAll,
       overrideProviderRules:
           data.overrideProviderRules.present
@@ -2645,9 +2581,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
           ..write('selectedAllProviders: $selectedAllProviders, ')
-          ..write(
-            'allProvidersBalancerStrategy: $allProvidersBalancerStrategy, ',
-          )
+          ..write('balancerStrategy: $balancerStrategy, ')
           ..write('catchAll: $catchAll, ')
           ..write('overrideProviderRules: $overrideProviderRules, ')
           ..write('shareHwid: $shareHwid, ')
@@ -2677,7 +2611,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     selectedServerId,
     selectedBalancerProviderId,
     selectedAllProviders,
-    allProvidersBalancerStrategy,
+    balancerStrategy,
     catchAll,
     overrideProviderRules,
     shareHwid,
@@ -2706,8 +2640,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.selectedServerId == this.selectedServerId &&
           other.selectedBalancerProviderId == this.selectedBalancerProviderId &&
           other.selectedAllProviders == this.selectedAllProviders &&
-          other.allProvidersBalancerStrategy ==
-              this.allProvidersBalancerStrategy &&
+          other.balancerStrategy == this.balancerStrategy &&
           other.catchAll == this.catchAll &&
           other.overrideProviderRules == this.overrideProviderRules &&
           other.shareHwid == this.shareHwid &&
@@ -2734,7 +2667,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<int?> selectedServerId;
   final Value<int?> selectedBalancerProviderId;
   final Value<bool> selectedAllProviders;
-  final Value<String?> allProvidersBalancerStrategy;
+  final Value<String?> balancerStrategy;
   final Value<CatchAll> catchAll;
   final Value<bool> overrideProviderRules;
   final Value<bool> shareHwid;
@@ -2759,7 +2692,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
     this.selectedAllProviders = const Value.absent(),
-    this.allProvidersBalancerStrategy = const Value.absent(),
+    this.balancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
     this.overrideProviderRules = const Value.absent(),
     this.shareHwid = const Value.absent(),
@@ -2785,7 +2718,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
     this.selectedAllProviders = const Value.absent(),
-    this.allProvidersBalancerStrategy = const Value.absent(),
+    this.balancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
     this.overrideProviderRules = const Value.absent(),
     this.shareHwid = const Value.absent(),
@@ -2811,7 +2744,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<int>? selectedServerId,
     Expression<int>? selectedBalancerProviderId,
     Expression<bool>? selectedAllProviders,
-    Expression<String>? allProvidersBalancerStrategy,
+    Expression<String>? balancerStrategy,
     Expression<String>? catchAll,
     Expression<bool>? overrideProviderRules,
     Expression<bool>? shareHwid,
@@ -2839,8 +2772,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         'selected_balancer_provider_id': selectedBalancerProviderId,
       if (selectedAllProviders != null)
         'selected_all_providers': selectedAllProviders,
-      if (allProvidersBalancerStrategy != null)
-        'all_providers_balancer_strategy': allProvidersBalancerStrategy,
+      if (balancerStrategy != null) 'balancer_strategy': balancerStrategy,
       if (catchAll != null) 'catch_all': catchAll,
       if (overrideProviderRules != null)
         'override_provider_rules': overrideProviderRules,
@@ -2871,7 +2803,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<int?>? selectedServerId,
     Value<int?>? selectedBalancerProviderId,
     Value<bool>? selectedAllProviders,
-    Value<String?>? allProvidersBalancerStrategy,
+    Value<String?>? balancerStrategy,
     Value<CatchAll>? catchAll,
     Value<bool>? overrideProviderRules,
     Value<bool>? shareHwid,
@@ -2898,8 +2830,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       selectedBalancerProviderId:
           selectedBalancerProviderId ?? this.selectedBalancerProviderId,
       selectedAllProviders: selectedAllProviders ?? this.selectedAllProviders,
-      allProvidersBalancerStrategy:
-          allProvidersBalancerStrategy ?? this.allProvidersBalancerStrategy,
+      balancerStrategy: balancerStrategy ?? this.balancerStrategy,
       catchAll: catchAll ?? this.catchAll,
       overrideProviderRules:
           overrideProviderRules ?? this.overrideProviderRules,
@@ -2959,10 +2890,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         selectedAllProviders.value,
       );
     }
-    if (allProvidersBalancerStrategy.present) {
-      map['all_providers_balancer_strategy'] = Variable<String>(
-        allProvidersBalancerStrategy.value,
-      );
+    if (balancerStrategy.present) {
+      map['balancer_strategy'] = Variable<String>(balancerStrategy.value);
     }
     if (catchAll.present) {
       map['catch_all'] = Variable<String>(
@@ -3027,9 +2956,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
           ..write('selectedAllProviders: $selectedAllProviders, ')
-          ..write(
-            'allProvidersBalancerStrategy: $allProvidersBalancerStrategy, ',
-          )
+          ..write('balancerStrategy: $balancerStrategy, ')
           ..write('catchAll: $catchAll, ')
           ..write('overrideProviderRules: $overrideProviderRules, ')
           ..write('shareHwid: $shareHwid, ')
@@ -6433,7 +6360,6 @@ typedef $$ProvidersTableCreateCompanionBuilder =
       Value<int> sortIndex,
       Value<DateTime?> updatedAt,
       Value<bool> deletable,
-      Value<String?> balancerStrategy,
       Value<DateTime?> lastUsedAt,
       Value<String?> fingerprint,
       Value<bool> folded,
@@ -6447,7 +6373,6 @@ typedef $$ProvidersTableUpdateCompanionBuilder =
       Value<int> sortIndex,
       Value<DateTime?> updatedAt,
       Value<bool> deletable,
-      Value<String?> balancerStrategy,
       Value<DateTime?> lastUsedAt,
       Value<String?> fingerprint,
       Value<bool> folded,
@@ -6575,11 +6500,6 @@ class $$ProvidersTableFilterComposer
 
   ColumnFilters<bool> get deletable => $composableBuilder(
     column: $table.deletable,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get balancerStrategy => $composableBuilder(
-    column: $table.balancerStrategy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6743,11 +6663,6 @@ class $$ProvidersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get balancerStrategy => $composableBuilder(
-    column: $table.balancerStrategy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get lastUsedAt => $composableBuilder(
     column: $table.lastUsedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6793,11 +6708,6 @@ class $$ProvidersTableAnnotationComposer
 
   GeneratedColumn<bool> get deletable =>
       $composableBuilder(column: $table.deletable, builder: (column) => column);
-
-  GeneratedColumn<String> get balancerStrategy => $composableBuilder(
-    column: $table.balancerStrategy,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<DateTime> get lastUsedAt => $composableBuilder(
     column: $table.lastUsedAt,
@@ -6953,7 +6863,6 @@ class $$ProvidersTableTableManager
                 Value<int> sortIndex = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<bool> deletable = const Value.absent(),
-                Value<String?> balancerStrategy = const Value.absent(),
                 Value<DateTime?> lastUsedAt = const Value.absent(),
                 Value<String?> fingerprint = const Value.absent(),
                 Value<bool> folded = const Value.absent(),
@@ -6965,7 +6874,6 @@ class $$ProvidersTableTableManager
                 sortIndex: sortIndex,
                 updatedAt: updatedAt,
                 deletable: deletable,
-                balancerStrategy: balancerStrategy,
                 lastUsedAt: lastUsedAt,
                 fingerprint: fingerprint,
                 folded: folded,
@@ -6979,7 +6887,6 @@ class $$ProvidersTableTableManager
                 Value<int> sortIndex = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<bool> deletable = const Value.absent(),
-                Value<String?> balancerStrategy = const Value.absent(),
                 Value<DateTime?> lastUsedAt = const Value.absent(),
                 Value<String?> fingerprint = const Value.absent(),
                 Value<bool> folded = const Value.absent(),
@@ -6991,7 +6898,6 @@ class $$ProvidersTableTableManager
                 sortIndex: sortIndex,
                 updatedAt: updatedAt,
                 deletable: deletable,
-                balancerStrategy: balancerStrategy,
                 lastUsedAt: lastUsedAt,
                 fingerprint: fingerprint,
                 folded: folded,
@@ -7755,7 +7661,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
       Value<bool> selectedAllProviders,
-      Value<String?> allProvidersBalancerStrategy,
+      Value<String?> balancerStrategy,
       Value<CatchAll> catchAll,
       Value<bool> overrideProviderRules,
       Value<bool> shareHwid,
@@ -7782,7 +7688,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
       Value<bool> selectedAllProviders,
-      Value<String?> allProvidersBalancerStrategy,
+      Value<String?> balancerStrategy,
       Value<CatchAll> catchAll,
       Value<bool> overrideProviderRules,
       Value<bool> shareHwid,
@@ -7889,8 +7795,8 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get allProvidersBalancerStrategy => $composableBuilder(
-    column: $table.allProvidersBalancerStrategy,
+  ColumnFilters<String> get balancerStrategy => $composableBuilder(
+    column: $table.balancerStrategy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8056,11 +7962,10 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get allProvidersBalancerStrategy =>
-      $composableBuilder(
-        column: $table.allProvidersBalancerStrategy,
-        builder: (column) => ColumnOrderings(column),
-      );
+  ColumnOrderings<String> get balancerStrategy => $composableBuilder(
+    column: $table.balancerStrategy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get catchAll => $composableBuilder(
     column: $table.catchAll,
@@ -8221,11 +8126,10 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get allProvidersBalancerStrategy =>
-      $composableBuilder(
-        column: $table.allProvidersBalancerStrategy,
-        builder: (column) => column,
-      );
+  GeneratedColumn<String> get balancerStrategy => $composableBuilder(
+    column: $table.balancerStrategy,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<CatchAll, String> get catchAll =>
       $composableBuilder(column: $table.catchAll, builder: (column) => column);
@@ -8375,8 +8279,7 @@ class $$AppSettingsTableTableManager
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
                 Value<bool> selectedAllProviders = const Value.absent(),
-                Value<String?> allProvidersBalancerStrategy =
-                    const Value.absent(),
+                Value<String?> balancerStrategy = const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
                 Value<bool> overrideProviderRules = const Value.absent(),
                 Value<bool> shareHwid = const Value.absent(),
@@ -8401,7 +8304,7 @@ class $$AppSettingsTableTableManager
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
                 selectedAllProviders: selectedAllProviders,
-                allProvidersBalancerStrategy: allProvidersBalancerStrategy,
+                balancerStrategy: balancerStrategy,
                 catchAll: catchAll,
                 overrideProviderRules: overrideProviderRules,
                 shareHwid: shareHwid,
@@ -8428,8 +8331,7 @@ class $$AppSettingsTableTableManager
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
                 Value<bool> selectedAllProviders = const Value.absent(),
-                Value<String?> allProvidersBalancerStrategy =
-                    const Value.absent(),
+                Value<String?> balancerStrategy = const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
                 Value<bool> overrideProviderRules = const Value.absent(),
                 Value<bool> shareHwid = const Value.absent(),
@@ -8454,7 +8356,7 @@ class $$AppSettingsTableTableManager
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
                 selectedAllProviders: selectedAllProviders,
-                allProvidersBalancerStrategy: allProvidersBalancerStrategy,
+                balancerStrategy: balancerStrategy,
                 catchAll: catchAll,
                 overrideProviderRules: overrideProviderRules,
                 shareHwid: shareHwid,
