@@ -87,6 +87,7 @@ Future<T?> showGlitchDrawer<T>(
     builder: builder,
     rebuildOn: rebuildOn,
     reducedMotion: MediaQuery.disableAnimationsOf(context),
+    regions: ContainerRegions.maybeOf(context),
   ),
 );
 
@@ -482,7 +483,22 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
     required super.builder,
     required super.rebuildOn,
     required super.reducedMotion,
+    required this.regions,
   });
+
+  final ContainerRegionsState? regions;
+
+  @override
+  void install() {
+    super.install();
+    regions?.opened(ContainerKind.drawer);
+  }
+
+  @override
+  void dispose() {
+    regions?.closed(ContainerKind.drawer);
+    super.dispose();
+  }
 
   @override
   Duration get transitionDuration =>
@@ -593,12 +609,12 @@ class _DialogRoute extends _ContainerRoute<bool> {
   @override
   void install() {
     super.install();
-    regions?.dialogOpened();
+    regions?.opened(ContainerKind.dialog);
   }
 
   @override
   void dispose() {
-    regions?.dialogClosed();
+    regions?.closed(ContainerKind.dialog);
     super.dispose();
   }
 

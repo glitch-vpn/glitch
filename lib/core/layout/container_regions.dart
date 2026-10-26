@@ -17,8 +17,11 @@ enum ContainerRegion {
   dialog,
 }
 
+/// The containers whose being open the window's chrome and body follow.
+enum ContainerKind { dialog, drawer }
+
 /// How far each region of the desktop window sits inside the window, and
-/// whether a dialog is open.
+/// whether a dialog or a drawer is open.
 ///
 /// A container is a route on the root navigator, which is a sibling of the
 /// shell and not a child of it, so the shell cannot hand it a size through the
@@ -45,26 +48,29 @@ class ContainerRegionsState extends State<ContainerRegions> {
     for (final region in ContainerRegion.values)
       region: ValueNotifier<EdgeInsets?>(null),
   };
-  final _dialogOpen = ValueNotifier<bool>(false);
-  int _dialogs = 0;
+  final _open = {
+    for (final kind in ContainerKind.values) kind: ValueNotifier<bool>(false),
+  };
+  final _openCounts = {for (final kind in ContainerKind.values) kind: 0};
   bool _disposed = false;
 
   ValueListenable<EdgeInsets?> insetsOf(ContainerRegion region) =>
       _insets[region]!;
 
-  /// True while a dialog is open, so the top bar, which a dialog leaves
-  /// outside its scrim, can hold its actions.
-  ValueListenable<bool> get dialogOpen => _dialogOpen;
+  /// True while a container of [kind] is open: the top bar, which a dialog
+  /// leaves outside its scrim, holds its actions, and the shell lays the body
+  /// out beside a drawer.
+  ValueListenable<bool> isOpen(ContainerKind kind) => _open[kind]!;
 
-  void dialogOpened() => _setDialogs(1);
+  void opened(ContainerKind kind) => _countOpen(kind, 1);
 
-  void dialogClosed() => _setDialogs(-1);
+  void closed(ContainerKind kind) => _countOpen(kind, -1);
 
   // A route installs and disposes while the tree is building, which a
   // listener's `setState` must not do.
-  void _setDialogs(int by) {
-    _dialogs += by;
-    _afterFrame(() => _dialogOpen.value = _dialogs > 0);
+  void _countOpen(ContainerKind kind, int by) {
+    final count = _openCounts[kind] = _openCounts[kind]! + by;
+    _afterFrame(() => _open[kind]!.value = count > 0);
   }
 
   void _setInsets(ContainerRegion region, EdgeInsets? insets) =>
@@ -84,7 +90,9 @@ class ContainerRegionsState extends State<ContainerRegions> {
     for (final notifier in _insets.values) {
       notifier.dispose();
     }
-    _dialogOpen.dispose();
+    for (final notifier in _open.values) {
+      notifier.dispose();
+    }
     super.dispose();
   }
 
@@ -150,6 +158,30 @@ class _ContainerRegionInsetState extends State<ContainerRegionInset> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Builds from whether a container of [kind] is open, and from false where no
+/// [ContainerRegions] is above.
+class ContainerOpenBuilder extends StatelessWidget {
+  const ContainerOpenBuilder({
+    required this.kind,
+    required this.builder,
+    super.key,
+  });
+
+  final ContainerKind kind;
+  final Widget Function(BuildContext context, bool open) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = ContainerRegions.maybeOf(context)?.isOpen(kind);
+    if (open == null) return builder(context, false);
+
+    return ValueListenableBuilder<bool>(
+      valueListenable: open,
+      builder: (context, value, _) => builder(context, value),
+    );
+  }
 }
 
 /// Lays its child out in a region of the window, or over the whole window

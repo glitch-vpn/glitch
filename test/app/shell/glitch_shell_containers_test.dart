@@ -52,10 +52,37 @@ void main() {
 
         final body = tester.getRect(find.byKey(_bodyKey));
         final drawer = tester.getRect(find.byType(GlitchDrawer));
-        expect(drawer.right, body.right);
+        expect(drawer.right, mode.frame.width);
         expect(drawer.top, body.top);
         expect(drawer.bottom, body.bottom);
       });
+
+      testWidgets(
+        mode == ShellMode.desktopSimple
+            ? 'lays the body out in the strip it leaves'
+            : 'leaves the body whole under the scrim',
+        (tester) async {
+          await pumpScreen(tester, _shell(log: []), mode: mode);
+          final whole = tester.getRect(find.byKey(_bodyKey));
+          unawaited(
+            showGlitchDrawer<void>(_bodyContext(tester), builder: _content),
+          );
+          await tester.pumpAndSettle();
+
+          final body = tester.getRect(find.byKey(_bodyKey));
+          final drawer = tester.getRect(find.byType(GlitchDrawer));
+          if (mode == ShellMode.desktopSimple) {
+            expect(body.left, whole.left);
+            expect(body.right, drawer.left);
+          } else {
+            expect(body, whole);
+          }
+
+          Navigator.of(_bodyContext(tester)).pop();
+          await tester.pumpAndSettle();
+          expect(tester.getRect(find.byKey(_bodyKey)), whole);
+        },
+      );
 
       testWidgets('leaves the rail and the window controls live', (
         tester,
@@ -109,16 +136,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        tester.view.physicalSize = Size(
-          mode.frame.width + 100,
-          mode.frame.height,
-        );
+        final width = mode.frame.width + 100;
+        tester.view.physicalSize = Size(width, mode.frame.height);
         await tester.pump();
 
-        expect(
-          tester.getRect(find.byType(GlitchDrawer)).right,
-          tester.getRect(find.byKey(_bodyKey)).right,
-        );
+        expect(tester.getRect(find.byType(GlitchDrawer)).right, width);
       });
 
       testWidgets('closes on a click on the scrim over the body', (

@@ -110,17 +110,31 @@ void main() {
     final host = _host(tester);
 
     host
-      ..dialogOpened()
-      ..dialogOpened();
+      ..opened(ContainerKind.dialog)
+      ..opened(ContainerKind.dialog);
     await tester.pump();
-    expect(host.dialogOpen.value, isTrue);
+    expect(host.isOpen(ContainerKind.dialog).value, isTrue);
 
-    host.dialogClosed();
+    host.closed(ContainerKind.dialog);
     await tester.pump();
-    expect(host.dialogOpen.value, isTrue);
+    expect(host.isOpen(ContainerKind.dialog).value, isTrue);
 
-    host.dialogClosed();
+    host.closed(ContainerKind.dialog);
     await tester.pump();
-    expect(host.dialogOpen.value, isFalse);
+    expect(host.isOpen(ContainerKind.dialog).value, isFalse);
+  });
+
+  testWidgets('says whether a drawer is open', (tester) async {
+    await tester.pumpWidget(_window());
+    final host = _host(tester);
+
+    host.opened(ContainerKind.drawer);
+    await tester.pump();
+    expect(host.isOpen(ContainerKind.drawer).value, isTrue);
+
+    host.closed(ContainerKind.drawer);
+    await tester.pump();
+    expect(host.isOpen(ContainerKind.drawer).value, isFalse);
+    expect(host.isOpen(ContainerKind.dialog).value, isFalse);
   });
 }

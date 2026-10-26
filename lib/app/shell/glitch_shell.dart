@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/layout/container_regions.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
+import '../../core/ui/glitch_drawer.dart';
 import 'bottom_bar.dart';
 import 'glitch_top_bar.dart';
 import 'connect_action_button.dart';
@@ -111,7 +112,11 @@ class GlitchShell extends StatelessWidget {
                                     onToggleTheme: onToggleTheme,
                                   ),
                                   Expanded(
-                                    child: SafeArea(top: false, child: body),
+                                    child: _DrawerStrip(
+                                      narrowsUnderDrawer:
+                                          mode == ShellMode.desktopSimple,
+                                      child: SafeArea(top: false, child: body),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -149,6 +154,44 @@ class GlitchShell extends StatelessWidget {
   }
 }
 
+/// The page body, which the simple desktop lays out in the strip an open drawer
+/// leaves, as the design draws it; the advanced desktop keeps its tables whole
+/// under the drawer's scrim.
+class _DrawerStrip extends StatelessWidget {
+  const _DrawerStrip({required this.narrowsUnderDrawer, required this.child});
+
+  final bool narrowsUnderDrawer;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!narrowsUnderDrawer) return child;
+
+    final drawerWidth = GlitchDrawer.width * context.tokens.metrics.scale;
+
+    return ContainerOpenBuilder(
+      kind: ContainerKind.drawer,
+      builder:
+          (context, open) =>
+              open
+                  ? LayoutBuilder(
+                    builder:
+                        (context, constraints) => Align(
+                          alignment: Alignment.centerLeft,
+                          child: SizedBox(
+                            width: (constraints.maxWidth - drawerWidth).clamp(
+                              0,
+                              constraints.maxWidth,
+                            ),
+                            child: child,
+                          ),
+                        ),
+                  )
+                  : child,
+    );
+  }
+}
+
 /// The top bar, which a desktop dialog leaves outside its scrim: its actions
 /// are held while the dialog is open and the window's own controls stay live.
 class _TopBar extends StatelessWidget {
@@ -170,22 +213,17 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dialogOpen = ContainerRegions.maybeOf(context)?.dialogOpen;
-
-    Widget bar(bool held) => GlitchTopBar(
-      mode: mode,
-      onAdd: held ? null : onAdd,
-      onScanQr: held ? null : onScanQr,
-      onDragWindow: onDragWindow,
-      onMinimize: onMinimize,
-      onClose: onClose,
+    return ContainerOpenBuilder(
+      kind: ContainerKind.dialog,
+      builder:
+          (context, held) => GlitchTopBar(
+            mode: mode,
+            onAdd: held ? null : onAdd,
+            onScanQr: held ? null : onScanQr,
+            onDragWindow: onDragWindow,
+            onMinimize: onMinimize,
+            onClose: onClose,
+          ),
     );
-
-    return dialogOpen == null
-        ? bar(false)
-        : ValueListenableBuilder<bool>(
-          valueListenable: dialogOpen,
-          builder: (context, held, _) => bar(held),
-        );
   }
 }

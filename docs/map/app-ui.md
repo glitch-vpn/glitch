@@ -86,7 +86,10 @@ components and the containers, and this file does not repeat them.
   is `ContainerRegions`, above `MaterialApp`; without it (the phone, a test with no shell) a container
   covers the whole window. A bar the shell adds later, such as the bottom status bar, goes into its
   region's insets. While a dialog is open the top bar holds its actions, because it stays live under
-  the scrim.
+  the scrim. `ContainerOpenBuilder` says whether a dialog or a drawer is up, for the top bar and the
+  body alike. With a drawer up, the simple desktop's body is laid out in the strip the drawer leaves
+  (the window less the rail and the drawer's 536) and its empty state hides the button, keeping its
+  room; the advanced desktop's tables stay whole under the scrim.
 - A panel whose title, body or footer follow state of the caller's own — a stepper — passes a
   `Listenable` as `rebuildOn`, and its builder runs again on each notification. The add stepper is
   `AddConfigFlow` (`features/home/application/add_config_flow.dart`) shown through `showAddConfigPanel`:
