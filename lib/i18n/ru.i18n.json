@@ -53,6 +53,11 @@
     "updated": "Обновлено: $date",
     "noServers": "Нет сохранённых серверов",
     "addConfiguration": "Добавить конфигурацию",
+    "empty": {
+      "title": "Нечего подключать",
+      "description": "Вставьте ссылку подписки или конфиг вашего VPN.",
+      "action": "Добавить конфигурацию"
+    },
     "delete": "Удалить",
     "rename": "Переименовать",
     "deleteServer": {
@@ -72,14 +77,38 @@
     "hint": "Полный список поддерживаемых протоколов и ссылок, а также их формат см. в документации",
     "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\nили INI-конфиг AmneziaWG\n\n[Interface]\n...",
     "submit": "Добавить",
-    "qrPrompt": "Наведите камеру на QR-код",
     "added": "Добавлено: $count",
     "duplicates": "Уже в группе: $count",
     "rejected": "Не удалось разобрать: $count",
     "unstored": "Не удалось сохранить: $count",
     "cryptUnsupported": "crypt-ссылки не поддерживаются",
     "linkUnreadable": "Не удалось прочитать ссылку",
-    "rejectedEntry": "$entry: $reason"
+    "rejectedEntry": "$entry: $reason",
+    "addedTitle": "Подписка добавлена",
+    "fieldPlaceholder": "Вставьте конфиг или ссылку подписки",
+    "insecureLink": "небезопасная http-ссылка",
+    "fetching": "Загрузка серверов…",
+    "subscriptionKind": "Подписка",
+    "valid": "корректна",
+    "done": "Готово",
+    "formats": {
+      "toggle": "Поддерживаемые форматы",
+      "deepLinks": "Deep-ссылки",
+      "serverLinks": "Ссылки на серверы",
+      "configFiles": "Файлы конфигурации",
+      "docs": "Подробнее на $host"
+    },
+    "facts": {
+      "servers": "Серверы",
+      "trafficLimit": "Лимит трафика",
+      "trafficReset": "Лимит обновится",
+      "expires": "Истекает"
+    },
+    "exit": {
+      "title": "Закрыть без добавления?",
+      "body": "Серверы проверены, но ещё не добавлены.",
+      "cancel": "Отмена"
+    }
   },
   "configImport": {
     "unsupportedScheme": "Схема \"$scheme\" не поддерживается",

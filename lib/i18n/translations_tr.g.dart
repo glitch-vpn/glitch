@@ -134,6 +134,7 @@ class _Translations$home$tr extends Translations$home$en {
 	@override String updated({required Object date}) => 'Güncellendi: ${date}';
 	@override String get noServers => 'Kayıtlı sunucu yok';
 	@override String get addConfiguration => 'Yapılandırma ekle';
+	@override late final _Translations$home$empty$tr empty = _Translations$home$empty$tr._(_root);
 	@override String get delete => 'Sil';
 	@override String get rename => 'Yeniden adlandır';
 	@override late final _Translations$home$deleteServer$tr deleteServer = _Translations$home$deleteServer$tr._(_root);
@@ -151,7 +152,6 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String get hint => 'Desteklenen bağlantılar ve biçimleri belgelerde';
 	@override String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nveya bir AmneziaWG INI\n\n[Interface]\n...';
 	@override String get submit => 'Ekle';
-	@override String get qrPrompt => 'Kamerayı QR koda doğrultun';
 	@override String added({required Object count}) => '${count} eklendi';
 	@override String duplicates({required Object count}) => '${count} zaten grupta';
 	@override String rejected({required Object count}) => '${count} okunamadı';
@@ -159,6 +159,16 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String get cryptUnsupported => 'crypt bağlantıları desteklenmiyor';
 	@override String get linkUnreadable => 'Bu bağlantı okunamadı';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
+	@override String get addedTitle => 'Abonelik eklendi';
+	@override String get fieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı yapıştırın';
+	@override String get insecureLink => 'güvensiz http bağlantısı';
+	@override String get fetching => 'Sunucular getiriliyor…';
+	@override String get subscriptionKind => 'Abonelik';
+	@override String get valid => 'geçerli';
+	@override String get done => 'Bitti';
+	@override late final _Translations$addConfig$formats$tr formats = _Translations$addConfig$formats$tr._(_root);
+	@override late final _Translations$addConfig$facts$tr facts = _Translations$addConfig$facts$tr._(_root);
+	@override late final _Translations$addConfig$exit$tr exit = _Translations$addConfig$exit$tr._(_root);
 }
 
 // Path: configImport
@@ -387,6 +397,18 @@ class _Translations$connectionInfo$state$tr extends Translations$connectionInfo$
 	@override String get error => 'Hata';
 }
 
+// Path: home.empty
+class _Translations$home$empty$tr extends Translations$home$empty$en {
+	_Translations$home$empty$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Bağlanacak bir şey yok';
+	@override String get description => 'Abonelik bağlantısını veya VPN yapılandırmanızı yapıştırın.';
+	@override String get action => 'Yapılandırma ekle';
+}
+
 // Path: home.deleteServer
 class _Translations$home$deleteServer$tr extends Translations$home$deleteServer$en {
 	_Translations$home$deleteServer$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -399,6 +421,45 @@ class _Translations$home$deleteServer$tr extends Translations$home$deleteServer$
 		other: '${name} sunucusu ${n} saniye içinde silinecek',
 	);
 	@override String get undo => 'Geri al';
+}
+
+// Path: addConfig.formats
+class _Translations$addConfig$formats$tr extends Translations$addConfig$formats$en {
+	_Translations$addConfig$formats$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get toggle => 'Desteklenen biçimler';
+	@override String get deepLinks => 'Deep link\'ler';
+	@override String get serverLinks => 'Sunucu bağlantıları';
+	@override String get configFiles => 'Yapılandırma dosyaları';
+	@override String docs({required Object host}) => 'Daha fazlası: ${host}';
+}
+
+// Path: addConfig.facts
+class _Translations$addConfig$facts$tr extends Translations$addConfig$facts$en {
+	_Translations$addConfig$facts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get servers => 'Sunucular';
+	@override String get trafficLimit => 'Trafik sınırı';
+	@override String get trafficReset => 'Sınır sıfırlanır';
+	@override String get expires => 'Bitiş';
+}
+
+// Path: addConfig.exit
+class _Translations$addConfig$exit$tr extends Translations$addConfig$exit$en {
+	_Translations$addConfig$exit$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Eklemeden kapatılsın mı?';
+	@override String get body => 'Sunucuları kontrol edildi ama henüz eklenmedi.';
+	@override String get cancel => 'İptal';
 }
 
 // Path: geo.refresh
@@ -796,6 +857,9 @@ extension on TranslationsTr {
 			'home.updated' => ({required Object date}) => 'Güncellendi: ${date}',
 			'home.noServers' => 'Kayıtlı sunucu yok',
 			'home.addConfiguration' => 'Yapılandırma ekle',
+			'home.empty.title' => 'Bağlanacak bir şey yok',
+			'home.empty.description' => 'Abonelik bağlantısını veya VPN yapılandırmanızı yapıştırın.',
+			'home.empty.action' => 'Yapılandırma ekle',
 			'home.delete' => 'Sil',
 			'home.rename' => 'Yeniden adlandır',
 			'home.deleteServer.title' => 'Sunucu siliniyor',
@@ -806,7 +870,6 @@ extension on TranslationsTr {
 			'addConfig.hint' => 'Desteklenen bağlantılar ve biçimleri belgelerde',
 			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nveya bir AmneziaWG INI\n\n[Interface]\n...',
 			'addConfig.submit' => 'Ekle',
-			'addConfig.qrPrompt' => 'Kamerayı QR koda doğrultun',
 			'addConfig.added' => ({required Object count}) => '${count} eklendi',
 			'addConfig.duplicates' => ({required Object count}) => '${count} zaten grupta',
 			'addConfig.rejected' => ({required Object count}) => '${count} okunamadı',
@@ -814,6 +877,25 @@ extension on TranslationsTr {
 			'addConfig.cryptUnsupported' => 'crypt bağlantıları desteklenmiyor',
 			'addConfig.linkUnreadable' => 'Bu bağlantı okunamadı',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
+			'addConfig.addedTitle' => 'Abonelik eklendi',
+			'addConfig.fieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı yapıştırın',
+			'addConfig.insecureLink' => 'güvensiz http bağlantısı',
+			'addConfig.fetching' => 'Sunucular getiriliyor…',
+			'addConfig.subscriptionKind' => 'Abonelik',
+			'addConfig.valid' => 'geçerli',
+			'addConfig.done' => 'Bitti',
+			'addConfig.formats.toggle' => 'Desteklenen biçimler',
+			'addConfig.formats.deepLinks' => 'Deep link\'ler',
+			'addConfig.formats.serverLinks' => 'Sunucu bağlantıları',
+			'addConfig.formats.configFiles' => 'Yapılandırma dosyaları',
+			'addConfig.formats.docs' => ({required Object host}) => 'Daha fazlası: ${host}',
+			'addConfig.facts.servers' => 'Sunucular',
+			'addConfig.facts.trafficLimit' => 'Trafik sınırı',
+			'addConfig.facts.trafficReset' => 'Sınır sıfırlanır',
+			'addConfig.facts.expires' => 'Bitiş',
+			'addConfig.exit.title' => 'Eklemeden kapatılsın mı?',
+			'addConfig.exit.body' => 'Sunucuları kontrol edildi ama henüz eklenmedi.',
+			'addConfig.exit.cancel' => 'İptal',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',

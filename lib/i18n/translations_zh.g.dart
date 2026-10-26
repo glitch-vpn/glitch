@@ -134,6 +134,7 @@ class _Translations$home$zh extends Translations$home$en {
 	@override String updated({required Object date}) => '更新于：${date}';
 	@override String get noServers => '没有已保存的服务器';
 	@override String get addConfiguration => '添加配置';
+	@override late final _Translations$home$empty$zh empty = _Translations$home$empty$zh._(_root);
 	@override String get delete => '删除';
 	@override String get rename => '重命名';
 	@override late final _Translations$home$deleteServer$zh deleteServer = _Translations$home$deleteServer$zh._(_root);
@@ -151,7 +152,6 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String get hint => '支持的链接及其格式详见文档';
 	@override String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\n或 AmneziaWG INI 配置\n\n[Interface]\n...';
 	@override String get submit => '添加';
-	@override String get qrPrompt => '请将摄像头对准二维码';
 	@override String added({required Object count}) => '已添加 ${count} 个';
 	@override String duplicates({required Object count}) => '已在分组中 ${count} 个';
 	@override String rejected({required Object count}) => '${count} 个无法解析';
@@ -159,6 +159,16 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String get cryptUnsupported => '不支持 crypt 链接';
 	@override String get linkUnreadable => '无法读取该链接';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}：${reason}';
+	@override String get addedTitle => '订阅已添加';
+	@override String get fieldPlaceholder => '粘贴配置或订阅链接';
+	@override String get insecureLink => '不安全的 http 链接';
+	@override String get fetching => '正在获取服务器…';
+	@override String get subscriptionKind => '订阅';
+	@override String get valid => '有效';
+	@override String get done => '完成';
+	@override late final _Translations$addConfig$formats$zh formats = _Translations$addConfig$formats$zh._(_root);
+	@override late final _Translations$addConfig$facts$zh facts = _Translations$addConfig$facts$zh._(_root);
+	@override late final _Translations$addConfig$exit$zh exit = _Translations$addConfig$exit$zh._(_root);
 }
 
 // Path: configImport
@@ -387,6 +397,18 @@ class _Translations$connectionInfo$state$zh extends Translations$connectionInfo$
 	@override String get error => '错误';
 }
 
+// Path: home.empty
+class _Translations$home$empty$zh extends Translations$home$empty$en {
+	_Translations$home$empty$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '没有可连接的内容';
+	@override String get description => '粘贴订阅链接或你的 VPN 配置。';
+	@override String get action => '添加配置';
+}
+
 // Path: home.deleteServer
 class _Translations$home$deleteServer$zh extends Translations$home$deleteServer$en {
 	_Translations$home$deleteServer$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -399,6 +421,45 @@ class _Translations$home$deleteServer$zh extends Translations$home$deleteServer$
 		other: '服务器 ${name} 将在 ${n} 秒后删除',
 	);
 	@override String get undo => '撤销';
+}
+
+// Path: addConfig.formats
+class _Translations$addConfig$formats$zh extends Translations$addConfig$formats$en {
+	_Translations$addConfig$formats$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get toggle => '支持的格式';
+	@override String get deepLinks => 'Deep link';
+	@override String get serverLinks => '服务器链接';
+	@override String get configFiles => '配置文件';
+	@override String docs({required Object host}) => '详见 ${host}';
+}
+
+// Path: addConfig.facts
+class _Translations$addConfig$facts$zh extends Translations$addConfig$facts$en {
+	_Translations$addConfig$facts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get servers => '服务器';
+	@override String get trafficLimit => '流量限额';
+	@override String get trafficReset => '限额重置';
+	@override String get expires => '到期';
+}
+
+// Path: addConfig.exit
+class _Translations$addConfig$exit$zh extends Translations$addConfig$exit$en {
+	_Translations$addConfig$exit$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '不添加就关闭？';
+	@override String get body => '服务器已检查，但尚未添加。';
+	@override String get cancel => '取消';
 }
 
 // Path: geo.refresh
@@ -796,6 +857,9 @@ extension on TranslationsZh {
 			'home.updated' => ({required Object date}) => '更新于：${date}',
 			'home.noServers' => '没有已保存的服务器',
 			'home.addConfiguration' => '添加配置',
+			'home.empty.title' => '没有可连接的内容',
+			'home.empty.description' => '粘贴订阅链接或你的 VPN 配置。',
+			'home.empty.action' => '添加配置',
 			'home.delete' => '删除',
 			'home.rename' => '重命名',
 			'home.deleteServer.title' => '正在删除服务器',
@@ -806,7 +870,6 @@ extension on TranslationsZh {
 			'addConfig.hint' => '支持的链接及其格式详见文档',
 			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\n或 AmneziaWG INI 配置\n\n[Interface]\n...',
 			'addConfig.submit' => '添加',
-			'addConfig.qrPrompt' => '请将摄像头对准二维码',
 			'addConfig.added' => ({required Object count}) => '已添加 ${count} 个',
 			'addConfig.duplicates' => ({required Object count}) => '已在分组中 ${count} 个',
 			'addConfig.rejected' => ({required Object count}) => '${count} 个无法解析',
@@ -814,6 +877,25 @@ extension on TranslationsZh {
 			'addConfig.cryptUnsupported' => '不支持 crypt 链接',
 			'addConfig.linkUnreadable' => '无法读取该链接',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}：${reason}',
+			'addConfig.addedTitle' => '订阅已添加',
+			'addConfig.fieldPlaceholder' => '粘贴配置或订阅链接',
+			'addConfig.insecureLink' => '不安全的 http 链接',
+			'addConfig.fetching' => '正在获取服务器…',
+			'addConfig.subscriptionKind' => '订阅',
+			'addConfig.valid' => '有效',
+			'addConfig.done' => '完成',
+			'addConfig.formats.toggle' => '支持的格式',
+			'addConfig.formats.deepLinks' => 'Deep link',
+			'addConfig.formats.serverLinks' => '服务器链接',
+			'addConfig.formats.configFiles' => '配置文件',
+			'addConfig.formats.docs' => ({required Object host}) => '详见 ${host}',
+			'addConfig.facts.servers' => '服务器',
+			'addConfig.facts.trafficLimit' => '流量限额',
+			'addConfig.facts.trafficReset' => '限额重置',
+			'addConfig.facts.expires' => '到期',
+			'addConfig.exit.title' => '不添加就关闭？',
+			'addConfig.exit.body' => '服务器已检查，但尚未添加。',
+			'addConfig.exit.cancel' => '取消',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',

@@ -134,6 +134,7 @@ class _Translations$home$ru extends Translations$home$en {
 	@override String updated({required Object date}) => 'Обновлено: ${date}';
 	@override String get noServers => 'Нет сохранённых серверов';
 	@override String get addConfiguration => 'Добавить конфигурацию';
+	@override late final _Translations$home$empty$ru empty = _Translations$home$empty$ru._(_root);
 	@override String get delete => 'Удалить';
 	@override String get rename => 'Переименовать';
 	@override late final _Translations$home$deleteServer$ru deleteServer = _Translations$home$deleteServer$ru._(_root);
@@ -151,7 +152,6 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String get hint => 'Полный список поддерживаемых протоколов и ссылок, а также их формат см. в документации';
 	@override String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nили INI-конфиг AmneziaWG\n\n[Interface]\n...';
 	@override String get submit => 'Добавить';
-	@override String get qrPrompt => 'Наведите камеру на QR-код';
 	@override String added({required Object count}) => 'Добавлено: ${count}';
 	@override String duplicates({required Object count}) => 'Уже в группе: ${count}';
 	@override String rejected({required Object count}) => 'Не удалось разобрать: ${count}';
@@ -159,6 +159,16 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String get cryptUnsupported => 'crypt-ссылки не поддерживаются';
 	@override String get linkUnreadable => 'Не удалось прочитать ссылку';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
+	@override String get addedTitle => 'Подписка добавлена';
+	@override String get fieldPlaceholder => 'Вставьте конфиг или ссылку подписки';
+	@override String get insecureLink => 'небезопасная http-ссылка';
+	@override String get fetching => 'Загрузка серверов…';
+	@override String get subscriptionKind => 'Подписка';
+	@override String get valid => 'корректна';
+	@override String get done => 'Готово';
+	@override late final _Translations$addConfig$formats$ru formats = _Translations$addConfig$formats$ru._(_root);
+	@override late final _Translations$addConfig$facts$ru facts = _Translations$addConfig$facts$ru._(_root);
+	@override late final _Translations$addConfig$exit$ru exit = _Translations$addConfig$exit$ru._(_root);
 }
 
 // Path: configImport
@@ -387,6 +397,18 @@ class _Translations$connectionInfo$state$ru extends Translations$connectionInfo$
 	@override String get error => 'Ошибка';
 }
 
+// Path: home.empty
+class _Translations$home$empty$ru extends Translations$home$empty$en {
+	_Translations$home$empty$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Нечего подключать';
+	@override String get description => 'Вставьте ссылку подписки или конфиг вашего VPN.';
+	@override String get action => 'Добавить конфигурацию';
+}
+
 // Path: home.deleteServer
 class _Translations$home$deleteServer$ru extends Translations$home$deleteServer$en {
 	_Translations$home$deleteServer$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -402,6 +424,45 @@ class _Translations$home$deleteServer$ru extends Translations$home$deleteServer$
 		other: 'Сервер ${name} будет удалён через ${n} секунды',
 	);
 	@override String get undo => 'Отмена';
+}
+
+// Path: addConfig.formats
+class _Translations$addConfig$formats$ru extends Translations$addConfig$formats$en {
+	_Translations$addConfig$formats$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get toggle => 'Поддерживаемые форматы';
+	@override String get deepLinks => 'Deep-ссылки';
+	@override String get serverLinks => 'Ссылки на серверы';
+	@override String get configFiles => 'Файлы конфигурации';
+	@override String docs({required Object host}) => 'Подробнее на ${host}';
+}
+
+// Path: addConfig.facts
+class _Translations$addConfig$facts$ru extends Translations$addConfig$facts$en {
+	_Translations$addConfig$facts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get servers => 'Серверы';
+	@override String get trafficLimit => 'Лимит трафика';
+	@override String get trafficReset => 'Лимит обновится';
+	@override String get expires => 'Истекает';
+}
+
+// Path: addConfig.exit
+class _Translations$addConfig$exit$ru extends Translations$addConfig$exit$en {
+	_Translations$addConfig$exit$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Закрыть без добавления?';
+	@override String get body => 'Серверы проверены, но ещё не добавлены.';
+	@override String get cancel => 'Отмена';
 }
 
 // Path: geo.refresh
@@ -799,6 +860,9 @@ extension on TranslationsRu {
 			'home.updated' => ({required Object date}) => 'Обновлено: ${date}',
 			'home.noServers' => 'Нет сохранённых серверов',
 			'home.addConfiguration' => 'Добавить конфигурацию',
+			'home.empty.title' => 'Нечего подключать',
+			'home.empty.description' => 'Вставьте ссылку подписки или конфиг вашего VPN.',
+			'home.empty.action' => 'Добавить конфигурацию',
 			'home.delete' => 'Удалить',
 			'home.rename' => 'Переименовать',
 			'home.deleteServer.title' => 'Удаление сервера',
@@ -809,7 +873,6 @@ extension on TranslationsRu {
 			'addConfig.hint' => 'Полный список поддерживаемых протоколов и ссылок, а также их формат см. в документации',
 			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nили INI-конфиг AmneziaWG\n\n[Interface]\n...',
 			'addConfig.submit' => 'Добавить',
-			'addConfig.qrPrompt' => 'Наведите камеру на QR-код',
 			'addConfig.added' => ({required Object count}) => 'Добавлено: ${count}',
 			'addConfig.duplicates' => ({required Object count}) => 'Уже в группе: ${count}',
 			'addConfig.rejected' => ({required Object count}) => 'Не удалось разобрать: ${count}',
@@ -817,6 +880,25 @@ extension on TranslationsRu {
 			'addConfig.cryptUnsupported' => 'crypt-ссылки не поддерживаются',
 			'addConfig.linkUnreadable' => 'Не удалось прочитать ссылку',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
+			'addConfig.addedTitle' => 'Подписка добавлена',
+			'addConfig.fieldPlaceholder' => 'Вставьте конфиг или ссылку подписки',
+			'addConfig.insecureLink' => 'небезопасная http-ссылка',
+			'addConfig.fetching' => 'Загрузка серверов…',
+			'addConfig.subscriptionKind' => 'Подписка',
+			'addConfig.valid' => 'корректна',
+			'addConfig.done' => 'Готово',
+			'addConfig.formats.toggle' => 'Поддерживаемые форматы',
+			'addConfig.formats.deepLinks' => 'Deep-ссылки',
+			'addConfig.formats.serverLinks' => 'Ссылки на серверы',
+			'addConfig.formats.configFiles' => 'Файлы конфигурации',
+			'addConfig.formats.docs' => ({required Object host}) => 'Подробнее на ${host}',
+			'addConfig.facts.servers' => 'Серверы',
+			'addConfig.facts.trafficLimit' => 'Лимит трафика',
+			'addConfig.facts.trafficReset' => 'Лимит обновится',
+			'addConfig.facts.expires' => 'Истекает',
+			'addConfig.exit.title' => 'Закрыть без добавления?',
+			'addConfig.exit.body' => 'Серверы проверены, но ещё не добавлены.',
+			'addConfig.exit.cancel' => 'Отмена',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',

@@ -196,6 +196,8 @@ class Translations$home$en {
 	/// en: 'Add a configuration'
 	String get addConfiguration => 'Add a configuration';
 
+	late final Translations$home$empty$en empty = Translations$home$empty$en.internal(_root);
+
 	/// en: 'Delete'
 	String get delete => 'Delete';
 
@@ -228,9 +230,6 @@ class Translations$addConfig$en {
 	/// en: 'Add'
 	String get submit => 'Add';
 
-	/// en: 'Point the camera at a QR code'
-	String get qrPrompt => 'Point the camera at a QR code';
-
 	/// en: '$count added'
 	String added({required Object count}) => '${count} added';
 
@@ -251,6 +250,31 @@ class Translations$addConfig$en {
 
 	/// en: '$entry: $reason'
 	String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
+
+	/// en: 'Subscription added'
+	String get addedTitle => 'Subscription added';
+
+	/// en: 'Paste config or subscription link'
+	String get fieldPlaceholder => 'Paste config or subscription link';
+
+	/// en: 'insecure http link'
+	String get insecureLink => 'insecure http link';
+
+	/// en: 'Fetching server configs…'
+	String get fetching => 'Fetching server configs…';
+
+	/// en: 'Config subscription'
+	String get subscriptionKind => 'Config subscription';
+
+	/// en: 'valid'
+	String get valid => 'valid';
+
+	/// en: 'Done'
+	String get done => 'Done';
+
+	late final Translations$addConfig$formats$en formats = Translations$addConfig$formats$en.internal(_root);
+	late final Translations$addConfig$facts$en facts = Translations$addConfig$facts$en.internal(_root);
+	late final Translations$addConfig$exit$en exit = Translations$addConfig$exit$en.internal(_root);
 }
 
 // Path: configImport
@@ -642,6 +666,24 @@ class Translations$connectionInfo$state$en {
 	String get error => 'Error';
 }
 
+// Path: home.empty
+class Translations$home$empty$en {
+	Translations$home$empty$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Nothing to connect'
+	String get title => 'Nothing to connect';
+
+	/// en: 'Paste a subscription link or a config from your VPN.'
+	String get description => 'Paste a subscription link or a config from your VPN.';
+
+	/// en: 'Add configuration'
+	String get action => 'Add configuration';
+}
+
 // Path: home.deleteServer
 class Translations$home$deleteServer$en {
 	Translations$home$deleteServer$en.internal(this._root);
@@ -661,6 +703,69 @@ class Translations$home$deleteServer$en {
 
 	/// en: 'Undo'
 	String get undo => 'Undo';
+}
+
+// Path: addConfig.formats
+class Translations$addConfig$formats$en {
+	Translations$addConfig$formats$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Supported formats'
+	String get toggle => 'Supported formats';
+
+	/// en: 'Deep links'
+	String get deepLinks => 'Deep links';
+
+	/// en: 'Server links'
+	String get serverLinks => 'Server links';
+
+	/// en: 'Config files'
+	String get configFiles => 'Config files';
+
+	/// en: 'Read more on $host'
+	String docs({required Object host}) => 'Read more on ${host}';
+}
+
+// Path: addConfig.facts
+class Translations$addConfig$facts$en {
+	Translations$addConfig$facts$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Servers'
+	String get servers => 'Servers';
+
+	/// en: 'Traffic limit'
+	String get trafficLimit => 'Traffic limit';
+
+	/// en: 'Limit resets'
+	String get trafficReset => 'Limit resets';
+
+	/// en: 'Expires'
+	String get expires => 'Expires';
+}
+
+// Path: addConfig.exit
+class Translations$addConfig$exit$en {
+	Translations$addConfig$exit$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Close without adding?'
+	String get title => 'Close without adding?';
+
+	/// en: 'Its servers are checked but not added yet.'
+	String get body => 'Its servers are checked but not added yet.';
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
 }
 
 // Path: geo.refresh
@@ -1262,6 +1367,9 @@ extension on Translations {
 			'home.updated' => ({required Object date}) => 'Updated: ${date}',
 			'home.noServers' => 'No saved servers',
 			'home.addConfiguration' => 'Add a configuration',
+			'home.empty.title' => 'Nothing to connect',
+			'home.empty.description' => 'Paste a subscription link or a config from your VPN.',
+			'home.empty.action' => 'Add configuration',
 			'home.delete' => 'Delete',
 			'home.rename' => 'Rename',
 			'home.deleteServer.title' => 'Deleting server',
@@ -1272,7 +1380,6 @@ extension on Translations {
 			'addConfig.hint' => 'Supported links and their formats are in the documentation',
 			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nor an AmneziaWG INI\n\n[Interface]\n...',
 			'addConfig.submit' => 'Add',
-			'addConfig.qrPrompt' => 'Point the camera at a QR code',
 			'addConfig.added' => ({required Object count}) => '${count} added',
 			'addConfig.duplicates' => ({required Object count}) => '${count} already in the group',
 			'addConfig.rejected' => ({required Object count}) => '${count} could not be read',
@@ -1280,6 +1387,25 @@ extension on Translations {
 			'addConfig.cryptUnsupported' => 'crypt links are not supported',
 			'addConfig.linkUnreadable' => 'This link could not be read',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
+			'addConfig.addedTitle' => 'Subscription added',
+			'addConfig.fieldPlaceholder' => 'Paste config or subscription link',
+			'addConfig.insecureLink' => 'insecure http link',
+			'addConfig.fetching' => 'Fetching server configs…',
+			'addConfig.subscriptionKind' => 'Config subscription',
+			'addConfig.valid' => 'valid',
+			'addConfig.done' => 'Done',
+			'addConfig.formats.toggle' => 'Supported formats',
+			'addConfig.formats.deepLinks' => 'Deep links',
+			'addConfig.formats.serverLinks' => 'Server links',
+			'addConfig.formats.configFiles' => 'Config files',
+			'addConfig.formats.docs' => ({required Object host}) => 'Read more on ${host}',
+			'addConfig.facts.servers' => 'Servers',
+			'addConfig.facts.trafficLimit' => 'Traffic limit',
+			'addConfig.facts.trafficReset' => 'Limit resets',
+			'addConfig.facts.expires' => 'Expires',
+			'addConfig.exit.title' => 'Close without adding?',
+			'addConfig.exit.body' => 'Its servers are checked but not added yet.',
+			'addConfig.exit.cancel' => 'Cancel',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',

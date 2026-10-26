@@ -53,6 +53,11 @@
     "updated": "Actualizado: $date",
     "noServers": "No hay servidores guardados",
     "addConfiguration": "Añadir configuración",
+    "empty": {
+      "title": "Nada a lo que conectarse",
+      "description": "Pega un enlace de suscripción o una configuración de tu VPN.",
+      "action": "Añadir configuración"
+    },
     "delete": "Eliminar",
     "rename": "Renombrar",
     "deleteServer": {
@@ -70,14 +75,38 @@
     "hint": "Los enlaces admitidos y sus formatos están en la documentación",
     "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\no un INI de AmneziaWG\n\n[Interface]\n...",
     "submit": "Añadir",
-    "qrPrompt": "Apunta la cámara a un código QR",
     "added": "$count añadidos",
     "duplicates": "$count ya en el grupo",
     "rejected": "$count no se pudieron leer",
     "unstored": "$count no se pudieron guardar",
     "cryptUnsupported": "Los enlaces crypt no son compatibles",
     "linkUnreadable": "No se pudo leer este enlace",
-    "rejectedEntry": "$entry: $reason"
+    "rejectedEntry": "$entry: $reason",
+    "addedTitle": "Suscripción añadida",
+    "fieldPlaceholder": "Pega una configuración o un enlace de suscripción",
+    "insecureLink": "enlace http inseguro",
+    "fetching": "Obteniendo servidores…",
+    "subscriptionKind": "Suscripción",
+    "valid": "válida",
+    "done": "Listo",
+    "formats": {
+      "toggle": "Formatos admitidos",
+      "deepLinks": "Deep links",
+      "serverLinks": "Enlaces de servidor",
+      "configFiles": "Archivos de configuración",
+      "docs": "Más información en $host"
+    },
+    "facts": {
+      "servers": "Servidores",
+      "trafficLimit": "Límite de tráfico",
+      "trafficReset": "El límite se restablece",
+      "expires": "Vence"
+    },
+    "exit": {
+      "title": "¿Cerrar sin añadir?",
+      "body": "Sus servidores están comprobados, pero aún no añadidos.",
+      "cancel": "Cancelar"
+    }
   },
   "configImport": {
     "unsupportedScheme": "Esquema \"$scheme\" no admitido",

@@ -134,6 +134,7 @@ class _Translations$home$de extends Translations$home$en {
 	@override String updated({required Object date}) => 'Aktualisiert: ${date}';
 	@override String get noServers => 'Keine gespeicherten Server';
 	@override String get addConfiguration => 'Konfiguration hinzufügen';
+	@override late final _Translations$home$empty$de empty = _Translations$home$empty$de._(_root);
 	@override String get delete => 'Löschen';
 	@override String get rename => 'Umbenennen';
 	@override late final _Translations$home$deleteServer$de deleteServer = _Translations$home$deleteServer$de._(_root);
@@ -151,7 +152,6 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get hint => 'Unterstützte Links und ihre Formate stehen in der Dokumentation';
 	@override String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\noder eine AmneziaWG-INI\n\n[Interface]\n...';
 	@override String get submit => 'Hinzufügen';
-	@override String get qrPrompt => 'Richte die Kamera auf einen QR-Code';
 	@override String added({required Object count}) => '${count} hinzugefügt';
 	@override String duplicates({required Object count}) => '${count} bereits in der Gruppe';
 	@override String rejected({required Object count}) => '${count} konnten nicht gelesen werden';
@@ -159,6 +159,16 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get cryptUnsupported => 'crypt-Links werden nicht unterstützt';
 	@override String get linkUnreadable => 'Dieser Link konnte nicht gelesen werden';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
+	@override String get addedTitle => 'Abo hinzugefügt';
+	@override String get fieldPlaceholder => 'Konfiguration oder Abo-Link einfügen';
+	@override String get insecureLink => 'unsicherer http-Link';
+	@override String get fetching => 'Server werden abgerufen…';
+	@override String get subscriptionKind => 'Abo';
+	@override String get valid => 'gültig';
+	@override String get done => 'Fertig';
+	@override late final _Translations$addConfig$formats$de formats = _Translations$addConfig$formats$de._(_root);
+	@override late final _Translations$addConfig$facts$de facts = _Translations$addConfig$facts$de._(_root);
+	@override late final _Translations$addConfig$exit$de exit = _Translations$addConfig$exit$de._(_root);
 }
 
 // Path: configImport
@@ -387,6 +397,18 @@ class _Translations$connectionInfo$state$de extends Translations$connectionInfo$
 	@override String get error => 'Fehler';
 }
 
+// Path: home.empty
+class _Translations$home$empty$de extends Translations$home$empty$en {
+	_Translations$home$empty$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Nichts zum Verbinden';
+	@override String get description => 'Füge einen Abo-Link oder eine Konfiguration deines VPN ein.';
+	@override String get action => 'Konfiguration hinzufügen';
+}
+
 // Path: home.deleteServer
 class _Translations$home$deleteServer$de extends Translations$home$deleteServer$en {
 	_Translations$home$deleteServer$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -400,6 +422,45 @@ class _Translations$home$deleteServer$de extends Translations$home$deleteServer$
 		other: 'Server ${name} wird in ${n} Sekunden gelöscht',
 	);
 	@override String get undo => 'Rückgängig';
+}
+
+// Path: addConfig.formats
+class _Translations$addConfig$formats$de extends Translations$addConfig$formats$en {
+	_Translations$addConfig$formats$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get toggle => 'Unterstützte Formate';
+	@override String get deepLinks => 'Deep Links';
+	@override String get serverLinks => 'Server-Links';
+	@override String get configFiles => 'Konfigurationsdateien';
+	@override String docs({required Object host}) => 'Mehr unter ${host}';
+}
+
+// Path: addConfig.facts
+class _Translations$addConfig$facts$de extends Translations$addConfig$facts$en {
+	_Translations$addConfig$facts$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get servers => 'Server';
+	@override String get trafficLimit => 'Traffic-Limit';
+	@override String get trafficReset => 'Limit wird zurückgesetzt';
+	@override String get expires => 'Läuft ab';
+}
+
+// Path: addConfig.exit
+class _Translations$addConfig$exit$de extends Translations$addConfig$exit$en {
+	_Translations$addConfig$exit$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Schließen ohne Hinzufügen?';
+	@override String get body => 'Die Server sind geprüft, aber noch nicht hinzugefügt.';
+	@override String get cancel => 'Abbrechen';
 }
 
 // Path: geo.refresh
@@ -797,6 +858,9 @@ extension on TranslationsDe {
 			'home.updated' => ({required Object date}) => 'Aktualisiert: ${date}',
 			'home.noServers' => 'Keine gespeicherten Server',
 			'home.addConfiguration' => 'Konfiguration hinzufügen',
+			'home.empty.title' => 'Nichts zum Verbinden',
+			'home.empty.description' => 'Füge einen Abo-Link oder eine Konfiguration deines VPN ein.',
+			'home.empty.action' => 'Konfiguration hinzufügen',
 			'home.delete' => 'Löschen',
 			'home.rename' => 'Umbenennen',
 			'home.deleteServer.title' => 'Server wird gelöscht',
@@ -807,7 +871,6 @@ extension on TranslationsDe {
 			'addConfig.hint' => 'Unterstützte Links und ihre Formate stehen in der Dokumentation',
 			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\noder eine AmneziaWG-INI\n\n[Interface]\n...',
 			'addConfig.submit' => 'Hinzufügen',
-			'addConfig.qrPrompt' => 'Richte die Kamera auf einen QR-Code',
 			'addConfig.added' => ({required Object count}) => '${count} hinzugefügt',
 			'addConfig.duplicates' => ({required Object count}) => '${count} bereits in der Gruppe',
 			'addConfig.rejected' => ({required Object count}) => '${count} konnten nicht gelesen werden',
@@ -815,6 +878,25 @@ extension on TranslationsDe {
 			'addConfig.cryptUnsupported' => 'crypt-Links werden nicht unterstützt',
 			'addConfig.linkUnreadable' => 'Dieser Link konnte nicht gelesen werden',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
+			'addConfig.addedTitle' => 'Abo hinzugefügt',
+			'addConfig.fieldPlaceholder' => 'Konfiguration oder Abo-Link einfügen',
+			'addConfig.insecureLink' => 'unsicherer http-Link',
+			'addConfig.fetching' => 'Server werden abgerufen…',
+			'addConfig.subscriptionKind' => 'Abo',
+			'addConfig.valid' => 'gültig',
+			'addConfig.done' => 'Fertig',
+			'addConfig.formats.toggle' => 'Unterstützte Formate',
+			'addConfig.formats.deepLinks' => 'Deep Links',
+			'addConfig.formats.serverLinks' => 'Server-Links',
+			'addConfig.formats.configFiles' => 'Konfigurationsdateien',
+			'addConfig.formats.docs' => ({required Object host}) => 'Mehr unter ${host}',
+			'addConfig.facts.servers' => 'Server',
+			'addConfig.facts.trafficLimit' => 'Traffic-Limit',
+			'addConfig.facts.trafficReset' => 'Limit wird zurückgesetzt',
+			'addConfig.facts.expires' => 'Läuft ab',
+			'addConfig.exit.title' => 'Schließen ohne Hinzufügen?',
+			'addConfig.exit.body' => 'Die Server sind geprüft, aber noch nicht hinzugefügt.',
+			'addConfig.exit.cancel' => 'Abbrechen',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
 			'configImport.malformedLink' => 'Der Link konnte nicht gelesen werden',
