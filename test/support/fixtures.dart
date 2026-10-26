@@ -192,6 +192,7 @@ RuleGroupWithRules ruleGroupWithRules({
   String? dnsDirectServers,
   String? geoipUrl,
   String? geositeUrl,
+  Uri? subscriptionOrigin,
   List<RoutingRule> rules = const [],
 }) => RuleGroupWithRules(
   group: RuleGroup(
@@ -206,4 +207,5 @@ RuleGroupWithRules ruleGroupWithRules({
   ),
   rules: rules,
   providerName: provider ? 'ACME' : null,
+  subscriptionOrigin: subscriptionOrigin,
 );

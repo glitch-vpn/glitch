@@ -934,6 +934,25 @@ void main() {
       expect(groups.last.rules.map((r) => r.value), ['category-ads']);
     });
 
+    test('a provider group carries the origin of its subscription', () async {
+      await addRule(value: 'a.example.com');
+      final providerId = await insertProvider('Remote');
+      await db
+          .into(db.subscriptions)
+          .insert(
+            SubscriptionsCompanion.insert(
+              providerId: Value(providerId),
+              url: 'https://sub.example/token',
+            ),
+          );
+      await provisionGroup(providerId, const []);
+
+      final groups = await repository.loadGroups();
+
+      expect(groups.first.subscriptionOrigin, isNull);
+      expect(groups.last.subscriptionOrigin?.host, 'sub.example');
+    });
+
     test('a new rule reaches an open watcher', () async {
       final seen = <int>[];
       final subscription = repository.watchGroups().listen(

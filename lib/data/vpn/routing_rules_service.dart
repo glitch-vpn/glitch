@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart'
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../db/app_database.dart';
+import '../net/address_policy.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_file_tags.dart';
 import '../db/tables.dart';
@@ -230,7 +231,7 @@ class RoutingRulesService {
     // governed by `overrideProviderRules`, not by this toggle.
     final providerDns =
         preferences.allowProviderDnsSettings && includeProvider
-            ? providerRules.group
+            ? providerRules
             : null;
 
     // Split tunneling is VpnService.Builder, which exists only on Android; on
@@ -263,7 +264,7 @@ class RoutingRulesService {
             : _domainStrategy(
               engine,
               preferences.domainStrategy,
-              providerDns?.domainStrategy,
+              providerDns?.group.domainStrategy,
             );
 
     return AssembledRouting(
@@ -405,22 +406,39 @@ class RoutingRulesService {
   /// `plain`/`tls://`/`https://`/`quic://`/`tcp://` and xray/awg ignore what
   /// they cannot dial — so the app never downgrades an encrypted resolver to
   /// plaintext by dropping it.
-  VpnDns _dns(AppPreferences preferences, RuleGroup? providerDns) => VpnDns(
-    mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
-    servers: _resolvers(providerDns?.dnsServers, preferences.dnsServers),
-    directServers: _resolvers(
-      providerDns?.dnsDirectServers,
-      preferences.dnsDirectServers,
-    ),
-    hosts: _hosts(preferences.dnsHosts),
-  );
+  VpnDns _dns(AppPreferences preferences, RuleGroupWithRules? providerDns) =>
+      VpnDns(
+        mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
+        servers: _resolvers(
+          providerDns?.group.dnsServers,
+          preferences.dnsServers,
+          providerDns?.subscriptionOrigin,
+        ),
+        directServers: _resolvers(
+          providerDns?.group.dnsDirectServers,
+          preferences.dnsDirectServers,
+          providerDns?.subscriptionOrigin,
+        ),
+        hosts: _hosts(preferences.dnsHosts),
+      );
 
-  List<String> _resolvers(String? providerJson, String? userJson) {
+  /// A provider's resolver is read under the policy its subscription's origin
+  /// sets, the same one that held it when it arrived, because a row stored
+  /// before that policy existed is still in the database. A provider with no
+  /// known origin is held to the strictest one, an https address.
+  List<String> _resolvers(
+    String? providerJson,
+    String? userJson,
+    Uri? providerOrigin,
+  ) {
     if (providerJson != null) {
+      final origin = providerOrigin ?? strictestOrigin;
       final provider = [
         for (final entry in _stringList(providerJson))
           if (_withoutFragment(entry) case final resolver
-              when resolver.isNotEmpty)
+              when resolver.isNotEmpty &&
+                  localResolverAllowed(origin, resolver) &&
+                  resolverTransportAllowed(origin, resolver))
             resolver,
       ];
       if (provider.isNotEmpty) return provider;

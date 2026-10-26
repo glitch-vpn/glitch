@@ -196,7 +196,9 @@ break device counting when a provider moves domains.
   fetch or a geo download, judged against the origin rather than the previous hop. Each is also held
   to the subscription's own transport (`docs/code-style.md` §4.7); under an `https` subscription a
   resolver that is cleartext and dialled from the device outside the tunnel is refused: `http`, `h2c`,
-  `tcp+local`, `udp+local`, `localhost`. A user-typed geo or DNS address
+  `tcp+local`, `udp+local`, `localhost`. A provider's stored resolvers are held to the same rules again
+  when a session reads them (`RoutingRulesService`), against the subscription's origin, or the strictest
+  one when there is none, so a row stored earlier does not outlive the policy. A user-typed geo or DNS address
   stays unrestricted. A fix that guards an address has the transport that dials it in scope: the hole
   is often one layer down.
 - Anything carrying a scheme is read through `Uri`; only the forms `Uri` cannot take are read by

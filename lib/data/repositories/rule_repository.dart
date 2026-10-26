@@ -24,11 +24,17 @@ class RuleGroupWithRules {
     required this.group,
     required this.rules,
     this.providerName,
+    this.subscriptionOrigin,
   });
 
   final RuleGroup group;
   final List<RoutingRule> rules;
   final String? providerName;
+
+  /// The address the provider's subscription is served from, which a provider's
+  /// stored resolvers are held to when a session reads them. Null for the user's
+  /// own group and for a provider with no subscription.
+  final Uri? subscriptionOrigin;
 
   /// Null for the user's own group.
   String? get label => group.name ?? providerName;
@@ -534,6 +540,10 @@ class RuleRepository {
         _db.providers,
         _db.providers.id.equalsExp(_db.ruleGroups.providerId),
       ),
+      leftOuterJoin(
+        _db.subscriptions,
+        _db.subscriptions.providerId.equalsExp(_db.ruleGroups.providerId),
+      ),
       leftOuterJoin(_db.rules, _db.rules.groupId.equalsExp(_db.ruleGroups.id)),
     ])..orderBy([
     OrderingTerm.asc(_db.ruleGroups.providerId),
@@ -545,6 +555,7 @@ class RuleRepository {
   List<RuleGroupWithRules> _group(List<TypedResult> rows) {
     final order = <int, RuleGroup>{};
     final names = <int, String?>{};
+    final origins = <int, Uri?>{};
     final grouped = <int, List<RoutingRule>>{};
 
     for (final row in rows) {
@@ -554,6 +565,10 @@ class RuleRepository {
         group.id,
         () => row.readTableOrNull(_db.providers)?.name,
       );
+      final subscriptionUrl = row.readTableOrNull(_db.subscriptions)?.url;
+      if (subscriptionUrl != null) {
+        origins.putIfAbsent(group.id, () => Uri.tryParse(subscriptionUrl));
+      }
       final rule = row.readTableOrNull(_db.rules);
       final bucket = grouped.putIfAbsent(group.id, () => []);
       if (rule != null) bucket.add(rule);
@@ -564,6 +579,7 @@ class RuleRepository {
         RuleGroupWithRules(
           group: entry.value,
           providerName: names[entry.key],
+          subscriptionOrigin: origins[entry.key],
           rules: grouped[entry.key] ?? const [],
         ),
     ];

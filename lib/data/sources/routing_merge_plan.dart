@@ -375,10 +375,6 @@ bool sameGeoAddress(String a, String b) {
       : a.trim() == b.trim();
 }
 
-/// A link has no subscription to vouch for it, so its resolvers are held to the
-/// transport of the strictest origin, an https one.
-final _strictestOrigin = Uri.parse('https://link.invalid');
-
 /// A resolver survives only when it is positively known to be public and is
 /// encrypted or travels through the tunnel, and loses its `#…` fragment. [refused] and [altered] hold each entry as written.
 ({List<String> kept, List<String> refused, List<String> altered}) linkResolvers(
@@ -392,7 +388,7 @@ final _strictestOrigin = Uri.parse('https://link.invalid');
     final bare = (at < 0 ? entry : entry.substring(0, at)).trim();
     if (bare.isEmpty ||
         resolverIsLocal(bare) != false ||
-        !resolverTransportAllowed(_strictestOrigin, bare)) {
+        !resolverTransportAllowed(strictestOrigin, bare)) {
       refused.add(entry);
       continue;
     }

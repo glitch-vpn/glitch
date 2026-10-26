@@ -618,6 +618,39 @@ void main() {
       expect(user.servers, ['1.1.1.1#DIRECT']);
     });
 
+    test('a stored provider resolver is held to the subscription origin', () {
+      final dns = dnsFrom(
+        engine: VpnEngine.xray,
+        providerRules: ruleGroupWithRules(
+          provider: true,
+          subscriptionOrigin: Uri.parse('https://sub.example/x'),
+          dnsServers: '["http://9.9.9.9/q","tcp+local://8.8.8.8","1.1.1.1"]',
+          dnsDirectServers: '["localhost"]',
+        ),
+        preferences: preferences(
+          allowProviderDnsSettings: true,
+          dnsDirectServers: '["77.88.8.8"]',
+        ),
+      );
+
+      expect(dns.servers, ['1.1.1.1']);
+      expect(dns.directServers, ['77.88.8.8']);
+    });
+
+    test('a stored provider resolver is held to the strictest origin '
+        'when no subscription is known', () {
+      final dns = dnsFrom(
+        engine: VpnEngine.xray,
+        providerRules: ruleGroupWithRules(
+          provider: true,
+          dnsServers: '["http://9.9.9.9/q","1.1.1.1"]',
+        ),
+        preferences: preferences(allowProviderDnsSettings: true),
+      );
+
+      expect(dns.servers, ['1.1.1.1']);
+    });
+
     test('a provider resolver that is only a fragment is dropped', () {
       final dns = dnsFrom(
         engine: VpnEngine.xray,

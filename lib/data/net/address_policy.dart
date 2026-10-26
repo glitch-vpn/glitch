@@ -28,6 +28,11 @@ bool localTargetAllowed(Uri origin, Uri to) =>
 bool localResolverAllowed(Uri origin, String entry) =>
     isLocalHost(origin.host) || resolverIsLocal(entry) == false;
 
+/// The origin an address is judged against when nothing vouches for it: https,
+/// and not in the user's own network. A pasted routing link and a provider with
+/// no known subscription are held to it.
+final strictestOrigin = Uri.parse('https://origin.invalid');
+
 /// A resolver is held to the subscription's transport as its other addresses
 /// are: a resolver that is cleartext and dialled from the device itself,
 /// outside the tunnel, lowers the security the user chose, so an `https`
