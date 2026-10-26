@@ -58,7 +58,6 @@ class AppPreferences {
   final String? dnsHosts;
   final String? domainStrategy;
 
-  /// The strategy of the all-providers pool; null is the engine's own.
   final String? allProvidersBalancerStrategy;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
@@ -111,7 +110,7 @@ class SettingsRepository {
         SelectedBalancer(:final providerId) => providerId,
         _ => null,
       }),
-      selectedAllProviders: Value(selection is SelectedAllProviders),
+      selectedAllProviders: Value(selection?.choosesEveryProvider ?? false),
     ),
   );
 

@@ -28,6 +28,7 @@ import '../../../data/sources/routing_merge_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
+import 'live_node.dart';
 
 part 'home_notifier.g.dart';
 
@@ -278,7 +279,13 @@ class HomeState {
     SelectedServer() || SelectedAllProviders() || null => null,
   };
 
-  bool get selectedAllProviders => selection is SelectedAllProviders;
+  bool get selectedAllProviders => selection?.choosesEveryProvider ?? false;
+
+  /// Whether the selection is one of the balancers rather than a pinned server.
+  bool get balanced => switch (selection) {
+    SelectedBalancer() || SelectedAllProviders() => true,
+    SelectedServer() || null => false,
+  };
 
   HomeState copyWith({
     Set<int>? refreshing,
@@ -654,7 +661,7 @@ class HomeController extends _$HomeController {
       allProvidersStrategy: preferences.allProvidersBalancerStrategy,
     );
     if (pool == null) return const Err(NothingSelected());
-    if (selection is SelectedAllProviders) {
+    if (selection.choosesEveryProvider) {
       final available = await ref.read(vpnServiceProvider).availableEngines();
       final protocols = {
         for (final pooled in pool.servers) pooled.parsed.protocol,
@@ -698,7 +705,7 @@ class HomeController extends _$HomeController {
           fingerprint: pool.fingerprint,
           userRules: userRules,
           providerRules: providerRules,
-          spansProviders: pool.providers.length > 1,
+          spansProviders: pool.spansProviders,
           preferences: preferences,
           geoAssetsDir: geoAssetsDir,
         );
@@ -818,6 +825,6 @@ class HomeController extends _$HomeController {
     SelectedBalancer(:final providerId) => groups.any(
       (group) => group.provider.id == providerId && group.servers.isNotEmpty,
     ),
-    SelectedAllProviders() => groups.any((group) => group.servers.isNotEmpty),
+    SelectedAllProviders() => anyServers(groups),
   };
 }

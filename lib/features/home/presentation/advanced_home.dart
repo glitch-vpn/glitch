@@ -148,8 +148,7 @@ class ConnectedDetails extends ConsumerWidget {
       live: ref.watch(liveConnectionProvider),
       selectedProvider: selectedGroup?.provider,
       selectedServer: selected,
-      balancerSelected:
-          home.selectedBalancerProviderId != null || home.selectedAllProviders,
+      balancerSelected: home.balanced,
     );
     final place = switch (node) {
       null => null,

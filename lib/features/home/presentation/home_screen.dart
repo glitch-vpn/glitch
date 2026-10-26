@@ -95,13 +95,11 @@ class _ConnectSection extends ConsumerWidget {
     final groups = ref.watch(configGroupsProvider).value ?? const [];
     final hasServers = anyServers(groups);
     final (group: selectedGroup, server: selected) = selectionIn(groups, home);
-    final balancer =
-        home.selectedBalancerProviderId != null || home.selectedAllProviders;
     final node = liveNode(
       live: live,
       selectedProvider: selectedGroup?.provider,
       selectedServer: selected,
-      balancerSelected: balancer,
+      balancerSelected: home.balanced,
     );
 
     return Column(
@@ -144,8 +142,8 @@ class _ConnectSection extends ConsumerWidget {
             live: live,
             group: selectedGroup,
             server: selected,
-            balancer: balancer,
-            pool: [for (final group in groups) ...group.servers],
+            balancer: home.balanced,
+            pool: allServers(groups),
           ),
           if (!context.shellMode.isDesktop) ...[
             SizedBox(height: metrics.spacingXs),
@@ -235,7 +233,7 @@ class _SelectServer extends StatelessWidget {
   Widget build(BuildContext context) {
     final translations = context.t;
     final scale = context.tokens.metrics.scale;
-    // Auto across providers names the provider of the node it is on.
+    // A balanced session names the provider of its live node.
     final provider = switch (live) {
       LiveSavedServer(:final provider) when balancer => provider,
       _ => group?.provider,

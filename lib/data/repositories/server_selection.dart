@@ -7,6 +7,13 @@
 /// than two fields that could disagree.
 sealed class ServerSelection {
   const ServerSelection();
+
+  /// Whether the selection is Auto across every provider rather than one
+  /// server or one provider's group.
+  bool get choosesEveryProvider => switch (this) {
+    SelectedAllProviders() => true,
+    SelectedServer() || SelectedBalancer() => false,
+  };
 }
 
 final class SelectedServer extends ServerSelection {
@@ -36,7 +43,7 @@ final class SelectedBalancer extends ServerSelection {
 }
 
 /// One balancer over every provider's servers and the user's own: a selection
-/// that names no row, so it is stored as a flag of its own.
+/// that names no row.
 final class SelectedAllProviders extends ServerSelection {
   const SelectedAllProviders();
 

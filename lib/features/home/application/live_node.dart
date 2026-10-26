@@ -12,6 +12,11 @@ import 'home_notifier.dart';
 bool anyServers(List<ProviderWithServers> groups) =>
     groups.any((group) => group.servers.isNotEmpty);
 
+/// Every server of every group, in the groups' order.
+List<SavedServer> allServers(List<ProviderWithServers> groups) => [
+  for (final group in groups) ...group.servers,
+];
+
 /// The group and the server the user's selection points at; a balancer
 /// selection names a group and no server.
 ({ProviderWithServers? group, SavedServer? server}) selectionIn(
