@@ -5,6 +5,12 @@ description: Driving the running Glitch VPN app by its widgets instead of screen
 
 # Driving the app through Marionette
 
+Marionette's own skill, `marionette-flutter-drive-app`, is the reference for the package and its CLI;
+this one holds only what is particular to this app and this machine. That skill is installed from the
+package by `dart run skills@ get --agent claude --skill marionette-flutter-drive-app`, recorded in
+`.config/dart_skills/skills_config.json`, and never edited by hand: the same command, after the
+package moves, brings it level.
+
 The app is read as text — its interactive elements, their labels and bounds — and tapped, typed into
 and scrolled by text, key or position, on the phone and on Windows alike. No screenshot is needed to
 find a control, and a floating window of another app does not hide one from it. It runs in a debug

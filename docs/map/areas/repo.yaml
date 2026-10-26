@@ -32,9 +32,10 @@ areas:
     checklists: []
 
   - id: repo/qa-entrypoint
-    what: The debug entrypoint that lets a QA agent drive the app through Marionette
+    what: The debug entrypoint that lets a QA agent drive the app through Marionette, and the record of the package skills installed for it
     paths:
       - tool/qa/**
+      - .config/dart_skills/**
     tests:
       - flutter analyze
     checks: []

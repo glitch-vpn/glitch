@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "installations": {
+    "claude": {
+      "package:marionette_flutter": {
+        "skills": [
+          {
+            "name": "marionette-flutter-drive-app",
+            "installedAt": "2026-10-26T21:10:26.676868Z",
+            "contentHash": "uyOK43+wxgy/lW7Jw2MFkA==",
+            "path": "skills/marionette-flutter-drive-app"
+          }
+        ]
+      }
+    }
+  }
+}
