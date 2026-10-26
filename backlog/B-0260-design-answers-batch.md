@@ -30,5 +30,7 @@ Milestone: B-0070 (M4)
   Cancel · Stop (K7, AS7), and step 3.1's «Delete the subscription?» / «It couldn't be fetched.» /
   Cancel · Delete (AS16, AM18) (q38).
 - The balancer strategy setting draws two selects under engine Auto, one per engine (q39, B-0261).
-- The server count stays in K11's summary (q36); the danger button's pressed ring stays (q40); K9 and
+- The server count shows in K11's summary and in the subscription details, a «Servers» row under
+  SUBSCRIPTION, left out under step 4 whose facts give it (q36, drawn on AS12, AP10, AM14).
+- The danger button's pressed ring stays (q40); K9 and
   the server button both name the server (q41).
