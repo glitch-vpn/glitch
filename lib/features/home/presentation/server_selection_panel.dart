@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/deadline.dart';
 import '../../../core/format/subscription_usage.dart';
 import '../../../core/format/units.dart';
+import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -174,7 +175,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
             AutoChoiceRow(
               title: translations.serverSelection.auto.title,
               caption: translations.serverSelection.auto.strategyAllProviders(
-                strategy: autoStrategyName(translations, preferences),
+                strategy: autoStrategyText(translations, preferences),
               ),
               pingMilliseconds: bestPingOf(allServers(loaded)),
               leadWidth: ChoiceRow.trailingSlot,
@@ -365,6 +366,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
     final tokens = context.tokens;
     final translations = context.t;
     final groups = ref.watch(configGroupsProvider);
+    final preferences = ref.watch(preferencesProvider).value;
 
     if (groups case AsyncValue(:final error?)) {
       return StoreFailureCard(error: error);
@@ -416,10 +418,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
               AutoChoiceRow(
                 title: translations.serverSelection.auto.title,
                 caption: translations.serverSelection.auto.strategyInProvider(
-                  strategy: autoStrategyName(
-                    translations,
-                    ref.watch(preferencesProvider).value,
-                  ),
+                  strategy: autoStrategyText(translations, preferences),
                   provider: name,
                 ),
                 pingMilliseconds: bestPingOf(group.servers),

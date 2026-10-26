@@ -496,10 +496,10 @@ void main() {
     });
 
     test('names the strategy a connect runs even when none is stored', () {
-      expect(balancerStrategyNamed(EngineMode.auto, null), 'leastping');
-      expect(balancerStrategyNamed(EngineMode.mihomo, null), 'url-test');
+      expect(balancerStrategyRunning(EngineMode.auto, null), 'leastping');
+      expect(balancerStrategyRunning(EngineMode.mihomo, null), 'url-test');
       expect(
-        balancerStrategyNamed(EngineMode.xray, 'roundrobin'),
+        balancerStrategyRunning(EngineMode.xray, 'roundrobin'),
         'roundrobin',
       );
     });

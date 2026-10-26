@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
@@ -174,7 +175,7 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                           ),
                           child: _AutoLine(
                             servers: serversByPing(allServers(loaded)),
-                            strategy: autoStrategyName(
+                            strategy: autoStrategyText(
                               translations,
                               preferences,
                             ),

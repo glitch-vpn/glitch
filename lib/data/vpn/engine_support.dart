@@ -326,11 +326,8 @@ String balancerStrategyFor(VpnEngine engine) => switch (engine) {
 
 /// The engine whose strategies the setting lists: the pinned one, and xray's
 /// under Auto, whose pools run on xray's list unless they take mihomo's.
-VpnEngine strategyEngineFor(EngineMode mode) => switch (mode) {
-  EngineMode.mihomo => VpnEngine.mihomo,
-  EngineMode.awg => VpnEngine.awg,
-  EngineMode.auto || EngineMode.xray => VpnEngine.xray,
-};
+VpnEngine strategyEngineFor(EngineMode mode) =>
+    engineFor(mode) ?? VpnEngine.xray;
 
 /// What the strategy setting offers under [mode]: null is the engine's own,
 /// offered wherever the engine has a default that is not one of its names.
@@ -354,6 +351,6 @@ String? balancerStrategyInForce(EngineMode mode, String? stored) {
 }
 
 /// The strategy a connect under [mode] runs, always a name.
-String balancerStrategyNamed(EngineMode mode, String? stored) =>
+String balancerStrategyRunning(EngineMode mode, String? stored) =>
     balancerStrategyInForce(mode, stored) ??
     balancerStrategyFor(strategyEngineFor(mode));

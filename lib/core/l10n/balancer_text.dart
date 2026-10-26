@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../../data/repositories/settings_repository.dart';
+import '../../data/vpn/engine_support.dart';
 import '../../i18n/translations.g.dart';
 
 /// The core names strategies as raw strings and the set differs per engine, so
@@ -18,3 +20,14 @@ String balancerStrategyText(String? strategy, Translations t) =>
       'load-balance-hash' => t.balancer.loadBalanceHash,
       final other => other,
     };
+
+/// The name of the app's one balancer strategy as an Auto row's caption says
+/// it: what a connect runs, the engine's own named when none is chosen.
+String autoStrategyText(Translations t, AppPreferences? preferences) =>
+    balancerStrategyText(
+      balancerStrategyRunning(
+        preferences?.engineMode ?? EngineMode.auto,
+        preferences?.balancerStrategy,
+      ),
+      t,
+    );

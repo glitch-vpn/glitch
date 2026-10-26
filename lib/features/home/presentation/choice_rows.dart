@@ -4,7 +4,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/balancer_text.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/ping_badge.dart';
@@ -14,10 +13,7 @@ import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/inline_name_field.dart';
-import '../../../data/repositories/settings_repository.dart';
 import '../../../data/sources/parsed_server.dart';
-import '../../../data/vpn/engine_support.dart';
-import '../../../i18n/translations.g.dart';
 
 /// The two-line row of K10 and K11. The container it sits in is `surface`, so
 /// the pointer's tint is one rung up; the picked row is green with its
@@ -226,17 +222,6 @@ class ProviderChoiceRow extends StatelessWidget {
     );
   }
 }
-
-/// The name of the app's one balancer strategy as an Auto row's caption says
-/// it: what a connect runs, the engine's own named when none is chosen.
-String autoStrategyName(Translations t, AppPreferences? preferences) =>
-    balancerStrategyText(
-      balancerStrategyNamed(
-        preferences?.engineMode ?? EngineMode.auto,
-        preferences?.balancerStrategy,
-      ),
-      t,
-    );
 
 /// K10 and K11's Auto row: `vpn_lock` centred in the list's lead column, which
 /// is the flag's width under a provider and the ⋮ slot's over the providers,
