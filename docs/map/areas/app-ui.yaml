@@ -81,13 +81,14 @@ areas:
       - lib/features/settings/presentation/routing_*
       - lib/features/settings/presentation/app_picker_panel.dart
       - test/features/settings/rule_draft_controller_test.dart
+      - test/features/settings/rule_editor_reason_test.dart
       - test/features/settings/application/app_picker_controller_test.dart
       - test/golden/routing_golden_test.dart
       - test/golden/app_picker_golden_test.dart
       - test/golden/goldens/settings_routing_*
       - test/golden/goldens/app_picker_*
     tests:
-      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/application/app_picker_controller_test.dart
+      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/rule_editor_reason_test.dart test/features/settings/application/app_picker_controller_test.dart
       - flutter test test/golden/routing_golden_test.dart test/golden/app_picker_golden_test.dart
     checks: [AF-02/split-tunnel]
     checklists: [UC-07]
