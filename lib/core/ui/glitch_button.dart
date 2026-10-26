@@ -171,6 +171,7 @@ class GlitchButton extends StatefulWidget {
   static const externalIconSize = 12.0;
 
   static const ringWidth = 1.0;
+  static const insetRingWidth = 2.0;
 
   static const copiedDuration = Duration(seconds: 1);
 
@@ -413,6 +414,16 @@ class _ButtonBody extends StatelessWidget {
         padding: EdgeInsets.symmetric(
           horizontal: _square ? 0 : padding - (_drawsRing ? ringWidth : 0),
         ),
+        foregroundDecoration:
+            look.insetRing == null
+                ? null
+                : BoxDecoration(
+                  borderRadius: BorderRadius.circular(metrics.roundControl),
+                  border: Border.all(
+                    color: look.insetRing!,
+                    width: GlitchButton.insetRingWidth * scale,
+                  ),
+                ),
         decoration: BoxDecoration(
           color: look.fill,
           borderRadius: BorderRadius.circular(metrics.roundControl),

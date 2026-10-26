@@ -139,13 +139,48 @@ void main() {
 
       await hoverOver(tester, find.byType(GlitchButton));
       expect(_decoration(tester).color, colors.danger);
-      expect(tester.widget<Text>(find.text(_label)).style!.color, colors.fg);
+      expect(
+        tester.widget<Text>(find.text(_label)).style!.color,
+        colors.onDanger,
+      );
 
       final gesture = await press(tester);
       expect(_decoration(tester).color, colors.danger);
       expect(
         tester.widget<Text>(find.text(_label)).style!.color,
-        colors.strongMuted,
+        colors.onDanger,
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('rings the press 2px in bg and keeps its text light on a '
+        'light theme', (tester) async {
+      final light = GlitchColors.of(ThemeVariant.lightNeutral);
+      await pumpScreen(
+        tester,
+        Center(child: GlitchButton.danger(label: _label, onPressed: () {})),
+        size: const Size(393, 200),
+        variant: ThemeVariant.lightNeutral,
+        tickersEnabled: true,
+      );
+      final container = find.descendant(
+        of: find.byType(GlitchButton),
+        matching: find.byType(AnimatedContainer),
+      );
+      BoxDecoration? ring() =>
+          tester.widget<AnimatedContainer>(container.first).foregroundDecoration
+              as BoxDecoration?;
+      expect(ring(), isNull);
+
+      final gesture = await press(tester);
+      final border = ring()!.border!.top;
+      expect(border.color, light.bg);
+      expect(border.width, 2);
+      expect(
+        tester.widget<Text>(find.text(_label)).style!.color,
+        light.onDanger,
       );
 
       await gesture.up();

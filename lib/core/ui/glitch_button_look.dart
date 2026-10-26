@@ -38,6 +38,7 @@ class GlitchButtonLook {
     required this.content,
     this.shadows = const [],
     this.ring,
+    this.insetRing,
   });
 
   final Color fill;
@@ -49,6 +50,10 @@ class GlitchButtonLook {
 
   /// A 1px ring inside the box. Null where the type draws none.
   final Color? ring;
+
+  /// A 2px ring painted over the edge of the box without moving the content:
+  /// the danger button's pressed state.
+  final Color? insetRing;
 
   /// The state's look for [type], read off the F1 card. The link has no box, so
   /// it only answers for its text colour through [linkContent].
@@ -147,11 +152,12 @@ class GlitchButtonLook {
       GlitchButtonState.hover => GlitchButtonLook(
         fill: colors.danger,
         shadows: [outerRing(colors.danger)],
-        content: colors.fg,
+        content: colors.onDanger,
       ),
       GlitchButtonState.pressed => GlitchButtonLook(
         fill: colors.danger,
-        content: colors.strongMuted,
+        insetRing: colors.bg,
+        content: colors.onDanger,
       ),
       GlitchButtonState.disabled => GlitchButtonLook(
         fill: colors.surface,
