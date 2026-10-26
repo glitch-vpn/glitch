@@ -64,6 +64,20 @@ void main() {
       );
     });
 
+    test('refuse the profile whole on a keyword that reads as a matcher', () {
+      final refusal = _refusal({
+        'proxy': ['ok.example', 'keyword:domain:example.com'],
+      });
+      expect(
+        refusal,
+        isA<RoutingLinkRuleRefused>().having(
+          (r) => r.entry,
+          'entry',
+          'domain:example.com',
+        ),
+      );
+    });
+
     test('refuse an app sent to reject', () {
       expect(
         _refusal({

@@ -155,6 +155,32 @@ void main() {
       }
     });
 
+    test(
+      'refuse a keyword that starts like another matcher, and only that',
+      () {
+        for (final prefix in const [
+          'regexp:',
+          'domain:',
+          'full:',
+          'keyword:',
+          'dotless:',
+          'geosite:',
+          'ext:',
+          'ext-domain:',
+          'ext-site:',
+        ]) {
+          expect(
+            isWellFormedMatcher(RuleKind.keyword, '${prefix}x'),
+            isFalse,
+            reason: prefix,
+          );
+          expect(isWellFormedMatcher(RuleKind.domain, '${prefix}x'), isTrue);
+        }
+        expect(isWellFormedMatcher(RuleKind.keyword, 'my-domain:x'), isTrue);
+        expect(isWellFormedMatcher(RuleKind.keyword, 'domain'), isTrue);
+      },
+    );
+
     test('a regexp may hold a comma, as a {2,5} quantifier', () {
       expect(
         isWellFormedMatcher(RuleKind.regexp, r'^ads{2,5}\.example$'),
@@ -198,6 +224,12 @@ void main() {
     test('reports every other refusal as other', () {
       expect(matcherFault(RuleKind.ip, '10.0.0.0/33'), MatcherFault.other);
       expect(matcherFault(RuleKind.geosite, '!cn'), MatcherFault.other);
+      expect(matcherFault(RuleKind.geosite, 'привет'), MatcherFault.other);
+      expect(matcherFault(RuleKind.geoip, 'рф'), MatcherFault.other);
+      expect(
+        matcherFault(RuleKind.keyword, 'domain:example.com'),
+        MatcherFault.other,
+      );
       expect(matcherFault(RuleKind.regexp, r'(unclosed, '), MatcherFault.other);
     });
   });

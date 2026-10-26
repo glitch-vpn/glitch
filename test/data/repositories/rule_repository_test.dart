@@ -190,6 +190,8 @@ void main() {
         (RuleKind.geoip, 'cn@ads'),
         (RuleKind.ip, '10.0.0.0/33'),
         (RuleKind.regexp, r'(unclosed'),
+        (RuleKind.keyword, 'domain:example.com'),
+        (RuleKind.geoip, 'рф'),
       ]) {
         final failure = failureOf(
           await repository.addRule(

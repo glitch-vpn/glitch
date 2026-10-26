@@ -271,6 +271,26 @@ void main() {
       ]);
     });
 
+    test('a stored matcher the core would refuse never reaches a tier', () {
+      final assembled = _service.assemble(
+        engine: VpnEngine.xray,
+        platform: RoutingPlatform.desktop,
+        providerRules: [
+          ruleGroupWithRules(
+            provider: true,
+            rules: [
+              routingRule(1, RuleKind.keyword, 'domain:x', RuleOutcome.proxy),
+              routingRule(2, RuleKind.geoip, 'рф', RuleOutcome.proxy),
+              routingRule(3, RuleKind.domain, 'example.com', RuleOutcome.proxy),
+            ],
+          ),
+        ],
+        preferences: preferences(),
+      );
+
+      expect(assembled.routing!.tiers.single.proxy, ['domain:example.com']);
+    });
+
     test('outcomes bucket into block, direct and proxy', () {
       final assembled = _service.assemble(
         engine: VpnEngine.xray,

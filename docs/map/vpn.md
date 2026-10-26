@@ -161,6 +161,9 @@ more than one geo pair per connection; a live update of routing (a change applie
 
 ### DNS, by engine
 
+- **Fake-ip filter.** The app sends no `fakeIpFilter`. The core refuses a whole start over an entry
+  with a partial wildcard (`a*b`, `*foo.com`), a `+` that is not a leading `+.`, a trailing dot or an
+  empty label, so an editor for it refuses those entries first.
 - **Resolvers.** `servers` resolve proxied names, `directServers` direct-routed names, and `hosts` are
   static pins, mainly to bootstrap a DoH resolver by name. `tls://` (DoT) is mihomo's alone; xray
   drops it. Never drop DoT on the app's side: the plugin takes `plain`, `tls`, `https`, `quic` and
@@ -291,9 +294,12 @@ the other group names, else the built-in.
 `VpnRouting.toOpts()` JSON-encodes every tier (`routingTiers`), so a comma in a value does not split
 it. The core still fails a whole start over a comma in a `domain:`, `full:`,
 `keyword:` or bare domain matcher and over a `regexp:` with a space beside a comma, and a line break
-breaks a value's single line. `isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses
-exactly those, so a user's rule is refused as it is entered and a provider's profile carrying one is
-refused whole; a `{2,5}` quantifier in a regexp is taken.
+breaks a value's single line. It refuses a `geoip:` or `geosite:` code outside ASCII letters, digits,
+`-` and `_`, and a `keyword:` value starting with a prefix xray reads as another matcher (`regexp:`,
+`domain:`, `full:`, `keyword:`, `dotless:`, `geosite:`, `ext:`, `ext-domain:`, `ext-site:`).
+`isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses exactly those, so a user's rule is
+refused as it is entered and a provider's profile carrying one is refused whole; a `{2,5}` quantifier
+in a regexp is taken. Session assembly leaves out a stored rule that fails the same check.
 
 ### awg reads one routing switch
 

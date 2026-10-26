@@ -13,7 +13,9 @@ import '../db/tables.dart';
 /// failed rule but ignored, so the whole group routes differently than it
 /// reads. The core also fails a whole start over a comma in a `domain`, `full`
 /// or `keyword` matcher and over a regexp with a space beside a comma, so one
-/// such entry would fail every connect; a `{2,5}` quantifier is taken.
+/// such entry would fail every connect; a `{2,5}` quantifier is taken. A
+/// `keyword` that starts with a prefix xray reads as a matcher type is refused
+/// too, since the core fails the start over it rather than match a substring.
 bool isWellFormedMatcher(RuleKind kind, String value) {
   final matcher = value.trim();
   if (matcher.isEmpty) return false;
@@ -26,9 +28,10 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
       _compiles(matcher) &&
           !_hasLineBreak(matcher) &&
           !_hasSpaceBesideComma(matcher),
+    RuleKind.keyword =>
+      _isSeparatorFree(matcher) && !_readsAsAnotherMatcher(matcher),
     RuleKind.domain ||
     RuleKind.full ||
-    RuleKind.keyword ||
     RuleKind.app ||
     RuleKind.process => _isSeparatorFree(matcher),
   };
@@ -134,6 +137,22 @@ List<int> _ipv6Groups(String address) {
   final tail = read(sides.last);
   return [...head, ...List.filled(8 - head.length - tail.length, 0), ...tail];
 }
+
+/// The prefixes xray's domain rule parser reads as a matcher type.
+const _xrayMatcherPrefixes = [
+  'regexp:',
+  'domain:',
+  'full:',
+  'keyword:',
+  'dotless:',
+  'geosite:',
+  'ext:',
+  'ext-domain:',
+  'ext-site:',
+];
+
+bool _readsAsAnotherMatcher(String value) =>
+    _xrayMatcherPrefixes.any(value.startsWith);
 
 /// The core fails a whole start over a comma in these matchers, and a newline
 /// breaks a value's single line.

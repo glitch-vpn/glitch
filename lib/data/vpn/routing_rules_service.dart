@@ -16,6 +16,7 @@ import '../net/address_policy.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../sources/routing_link_import.dart';
+import '../sources/rule_values.dart';
 import 'engine_support.dart';
 
 /// Where the assembled routing will run. A data-layer input rather than a sniff
@@ -366,11 +367,12 @@ class RoutingRulesService {
     return VpnRoutingTier(block: block, direct: direct, proxy: proxy);
   }
 
-  /// `app:` returns null — it never reaches a tier. `ip` is emitted bare; every
+  /// `app:` returns null — it never reaches a tier, and neither does a matcher
+  /// the core would refuse the whole start over. `ip` is emitted bare; every
   /// other kind carries its matcher prefix.
   String? _matcher(RuleKind kind, String value) {
     final trimmed = value.trim();
-    if (trimmed.isEmpty) return null;
+    if (!isWellFormedMatcher(kind, trimmed)) return null;
     return switch (kind) {
       RuleKind.geosite => 'geosite:$trimmed',
       RuleKind.geoip => 'geoip:$trimmed',
