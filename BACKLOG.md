@@ -21,7 +21,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0045 private
   - [B-0084](backlog/B-0084-docs-landing-page-names-every-address.md) `data` The docs' landing page names every address the app dials
   - [B-0086](backlog/B-0086-published-pages-say-app-shows-providers.md) `data` The published pages say the app shows a provider's announcement
-  - [B-0087](backlog/B-0087-app-pins-new-plugin-lets-regexp.md) `vpn` `data` The app pins the new plugin and lets a regexp hold a comma
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
   - [B-0184](backlog/B-0184-app-reads-vmess-links.md) `data` The app reads `vmess://` links
   - [B-0185](backlog/B-0185-subscription-md-lists-vmess-supported.md) `data` `subscription.md` lists VMess as supported
@@ -35,8 +34,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - B-0197 private
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
-  - B-0215 private
-  - B-0221 private
   - [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
   - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
   - [B-0218](backlog/B-0218-core-drops-or-misreads-matchers.md) `vpn` The core drops an invalid geo code and misreads a keyword that looks like another matcher
@@ -172,6 +169,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0087](backlog/B-0087-app-pins-new-plugin-lets-regexp.md) `vpn` `data` The app pins the new plugin and lets a regexp hold a comma — c500809, 3e00212, d194de3, fa4e512
+- [B-0215](backlog/B-0215-udp-and-dns-on-core-listeners.md) `vpn` The core's loopback listeners still relay UDP and answer DNS for anonymous local clients — core v0.2.0
+- [B-0221](backlog/B-0221-reserved-proxy-name-goes-direct.md) `vpn` A server named after one of mihomo's built-in groups sends every connection outside the tunnel — core v0.2.0
 - [B-0150](backlog/B-0150-os-hands-link-running-app.md) `platform` The OS hands a link to the running app — be3a0b5, 557296b
 - [B-0112](backlog/B-0112-add-stepper-drawer-or-sheet.md) `app-ui` `data` The add stepper, in its drawer or sheet — 7d55331..18eaaee
 - [B-0111](backlog/B-0111-empty-home-offers-one-way.md) `app-ui` An empty home offers one way in — 633249b
