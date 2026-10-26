@@ -89,6 +89,9 @@ components and the containers, and this file does not repeat them.
   its actions are the container's footer, and the flow lives as long as the footer, because the body
   crossfades between steps and a sheet unmounts the old one. Closing over a recognised subscription link
   goes through `AddConfigExitGuard`'s `PopScope` to the F13 exit dialog.
+- A panel body's `bodyKey` crossfades the whole body to a new one, so it changes only on a step that
+  leaves the body's editor behind: a key that follows what is typed replaces the field under the
+  user's fingers and drops the keyboard. The add stepper keys only its summary step.
 - One sheet or drawer at a time: opening one while another is up asks the first to close through its own
   guard and goes ahead only when it does. A dialog opens over either. A panel's own work, such as a
   fetch, can outlast a close, so it closes itself with `closeGlitchPanel`, which leaves a panel that is
