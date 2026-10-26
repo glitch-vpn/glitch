@@ -1030,44 +1030,64 @@ void main() {
   });
 
   group('adding a subscription URL', () {
-    test('creates the group and fetches it, raising nothing', () async {
-      final other = overTransport(
-        FakeSubscriptionTransport([
-          fetchResponse(200, body: 'vless://uuid@a.example.com:443#A'),
-        ]),
-      );
-      final notifier = other.read(homeControllerProvider.notifier);
+    test(
+      'waits for the first fetch and reads the group off the store',
+      () async {
+        final other = overTransport(
+          FakeSubscriptionTransport([
+            fetchResponse(
+              200,
+              body:
+                  'vless://uuid@a.example.com:443#A\n'
+                  'vless://uuid@b.example.com:443#B',
+              headers: const {
+                'subscription-userinfo':
+                    'upload=0; download=0; total=1073741824',
+                'profile-title': 'Panel',
+              },
+            ),
+          ]),
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
 
-      expect(
-        await notifier.addSubscription('https://panel.example.com/sub'),
-        isA<Ok<void, RepositoryFailure>>(),
-      );
-      await pumpEventQueue();
+        final added = valueOf(
+          await notifier.addSubscription('https://panel.example.com/sub'),
+        );
 
-      final subscriptions =
-          await other.read(subscriptionRepositoryProvider).watchAll().first;
-      expect(subscriptions, hasLength(1));
-      expect(subscriptions.single.state, SubscriptionState.ok);
-      expect(other.read(subscriptionRefreshWarningProvider), 0);
-    });
+        expect(added, isNotNull);
+        expect(added!.name, 'Panel');
+        expect(added.serverCount, 2);
+        expect(added.trafficTotal, 1073741824);
 
-    test('warns and marks the group when the first fetch fails', () async {
-      final other = overTransport(
-        FakeSubscriptionTransport([fetchResponse(500)]),
-      );
-      final notifier = other.read(homeControllerProvider.notifier);
+        final subscriptions =
+            await other.read(subscriptionRepositoryProvider).watchAll().first;
+        expect(subscriptions, hasLength(1));
+        expect(subscriptions.single.state, SubscriptionState.ok);
+        expect(other.read(subscriptionRefreshWarningProvider), 0);
+      },
+    );
 
-      expect(
-        await notifier.addSubscription('https://panel.example.com/sub'),
-        isA<Ok<void, RepositoryFailure>>(),
-      );
-      await pumpEventQueue();
+    test(
+      'warns, marks the group and answers null when the first fetch fails',
+      () async {
+        final other = overTransport(
+          FakeSubscriptionTransport([fetchResponse(500)]),
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
 
-      final subscriptions =
-          await other.read(subscriptionRepositoryProvider).watchAll().first;
-      expect(subscriptions.single.state, SubscriptionState.transient);
-      expect(other.read(subscriptionRefreshWarningProvider), 1);
-    });
+        expect(
+          valueOf(
+            await notifier.addSubscription('https://panel.example.com/sub'),
+          ),
+          isNull,
+        );
+
+        final subscriptions =
+            await other.read(subscriptionRepositoryProvider).watchAll().first;
+        expect(subscriptions.single.state, SubscriptionState.transient);
+        expect(other.read(subscriptionRefreshWarningProvider), 1);
+      },
+    );
   });
 
   group('refreshing a subscription by hand', () {

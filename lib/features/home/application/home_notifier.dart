@@ -173,6 +173,28 @@ class AddConfigOutcome {
       added == 0 && duplicates == 0 && rejected.isEmpty && unstored.isEmpty;
 }
 
+/// What a new subscription holds once its first fetch has landed, read off the
+/// stored row: the group's name, how many servers arrived, and the facts the
+/// provider reported. A fact the provider did not report is null.
+class AddedSubscription {
+  const AddedSubscription({
+    required this.name,
+    required this.serverCount,
+    this.trafficTotal,
+    this.refillAt,
+    this.expiresAt,
+  });
+
+  final String name;
+  final int serverCount;
+
+  /// Null when the provider reported no limit, or asked for its traffic to be
+  /// hidden.
+  final int? trafficTotal;
+  final DateTime? refillAt;
+  final DateTime? expiresAt;
+}
+
 /// What a manual subscription refresh refused: each server entry that did not
 /// parse, and why the response's routing profile was not applied. Carried
 /// apart from [RefreshOutcome] so the relocation address on the outcome never
@@ -354,12 +376,13 @@ class HomeController extends _$HomeController {
     );
   }
 
-  /// Creates the provider group under the address' host and returns before the
-  /// first fetch, so the sheet can close over a group that is already in the
-  /// list. The fetch runs detached; a failure raises
-  /// [subscriptionRefreshWarningProvider] and the group keeps a refresh control
-  /// for the manual retry the user drives.
-  Future<Result<void, RepositoryFailure>> addSubscription(String url) async {
+  /// Creates the provider group under the address' host and waits for its first
+  /// fetch, so the stepper can show the servers that arrived. Answers null when
+  /// the fetch did not land: the group stays, with its refresh control for the
+  /// retry the user drives, and [subscriptionRefreshWarningProvider] is raised.
+  Future<Result<AddedSubscription?, RepositoryFailure>> addSubscription(
+    String url,
+  ) async {
     final created = await ref
         .read(subscriptionRepositoryProvider)
         .createSubscription(url);
@@ -367,18 +390,17 @@ class HomeController extends _$HomeController {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        unawaited(_fetchNewSubscription(value.providerId));
-        return const Ok(null);
+        return Ok(await _fetchNewSubscription(value.providerId));
     }
   }
 
-  Future<void> _fetchNewSubscription(int providerId) async {
+  Future<AddedSubscription?> _fetchNewSubscription(int providerId) async {
     final refreshed = await ref
         .read(subscriptionRefresherProvider)
         .refresh(providerId);
-    // The fetch outlives the sheet that started it, so a gap here can land after
-    // the container went away.
-    if (!ref.mounted) return;
+    // The caller can leave while the fetch is open, so a gap here can land
+    // after the container went away.
+    if (!ref.mounted) return null;
 
     var landed = switch (refreshed) {
       Ok() => true,
@@ -388,7 +410,7 @@ class HomeController extends _$HomeController {
       final row = await ref
           .read(subscriptionRepositoryProvider)
           .read(providerId);
-      if (!ref.mounted) return;
+      if (!ref.mounted) return null;
 
       landed = switch (row?.state) {
         null ||
@@ -402,7 +424,30 @@ class HomeController extends _$HomeController {
 
     if (!landed) {
       ref.read(subscriptionRefreshWarningProvider.notifier).raise();
+      return null;
     }
+    return _addedSubscription(providerId);
+  }
+
+  Future<AddedSubscription?> _addedSubscription(int providerId) async {
+    final subscriptions =
+        await ref.read(subscriptionRepositoryProvider).watchAll().first;
+    final groups = await ref.read(configRepositoryProvider).loadProviders();
+    if (!ref.mounted) return null;
+
+    final subscription =
+        subscriptions.where((row) => row.providerId == providerId).firstOrNull;
+    final group =
+        groups.where((group) => group.provider.id == providerId).firstOrNull;
+    if (subscription == null || group == null) return null;
+
+    return AddedSubscription(
+      name: subscription.providerName,
+      serverCount: group.servers.length,
+      trafficTotal: subscription.hideTraffic ? null : subscription.trafficTotal,
+      refillAt: subscription.refillAt,
+      expiresAt: subscription.expiresAt,
+    );
   }
 
   /// Goes through the scheduler so the response's `Retry-After` is recorded.
