@@ -60,6 +60,11 @@ class AdvancedHome extends ConsumerWidget {
             ),
           );
 
+          final tableWidth = math.max(
+            constraints.maxWidth - detailsColumnWidth,
+            ServersTable.minimumWidth(metrics),
+          );
+
           return Row(
             children: [
               Expanded(
@@ -75,7 +80,16 @@ class AdvancedHome extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  child: const ServersTable(),
+                  // A frame narrower than the columns need clips the table at
+                  // its edge instead of painting past it.
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      minWidth: tableWidth,
+                      maxWidth: tableWidth,
+                      child: const ServersTable(),
+                    ),
+                  ),
                 ),
               ),
               SizedBox(

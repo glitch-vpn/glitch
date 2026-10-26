@@ -246,4 +246,18 @@ void main() {
       expect(find.text(_labels.serverSelection.chooseProvider), findsOneWidget);
     });
   });
+
+  testWidgets('a window far below the frame reports no overflow', (
+    tester,
+  ) async {
+    final store = await storeWithGroups(names: ['Alpha']);
+    await pumpAdvancedHome(
+      tester,
+      db: store.db,
+      groups: store.groups,
+      size: const Size(380, 730),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
 }
