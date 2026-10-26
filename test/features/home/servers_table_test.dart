@@ -6,11 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
+import 'package:glitch_vpn/core/ui/country_flag.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/inline_name_field.dart';
+import 'package:glitch_vpn/core/utils/timestamp_format.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
@@ -312,6 +315,42 @@ void main() {
       await pumpFrames(tester);
 
       expect(_CountingRefresh.refreshed, [store.groups.last.provider.id]);
+    });
+
+    testWidgets('keeps the head and a line on one set of column edges when '
+        'the window is wider than the frame', (tester) async {
+      final head = _labels.serverSelection.table;
+      final framed = await storeWithGroups(names: ['Alpha']);
+      await pumpAdvancedHome(tester, db: framed.db, groups: framed.groups);
+      final updatedEdgeAtFrame = tester.getTopRight(find.text(head.updated)).dx;
+
+      final store = await storeWithGroups(names: ['Alpha']);
+      await pumpAdvancedHome(
+        tester,
+        db: store.db,
+        groups: store.groups,
+        size: wideAdvancedWindow,
+      );
+
+      final updated = formatDate(DateTime.utc(2026).toLocal());
+      for (final (caption, line) in [
+        (head.ping, find.byType(PingBadge).first),
+        (head.updated, find.text(updated).first),
+      ]) {
+        expect(
+          tester.getTopRight(find.text(caption)).dx,
+          tester.getTopRight(line).dx,
+          reason: caption,
+        );
+      }
+      expect(
+        tester.getTopLeft(find.text(head.server)).dx,
+        tester.getTopLeft(find.byType(CountryFlag).first).dx,
+      );
+      expect(
+        tester.getTopRight(find.text(head.updated)).dx,
+        updatedEdgeAtFrame + wideAdvancedExtraWidth,
+      );
     });
   });
 }

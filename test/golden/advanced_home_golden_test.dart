@@ -18,6 +18,7 @@ import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../support/advanced_home_harness.dart' show wideAdvancedWindow;
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
@@ -185,7 +186,11 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final variant in goldenVariants.entries) {
-    for (final (name, connected) in [('idle', false), ('connected', true)]) {
+    for (final (name, connected, size) in [
+      ('idle', false, null),
+      ('connected', true, null),
+      ('connected_wide', true, wideAdvancedWindow),
+    ]) {
       testWidgets('advanced home $name ${variant.key}', (tester) async {
         final vpn = FakeVpnService();
         await pumpScreen(
@@ -200,6 +205,7 @@ void main() {
             body: const AdvancedHome(animateMascot: false, mascotSeed: 11),
           ),
           mode: ShellMode.desktopAdvanced,
+          size: size,
           variant: variant.value,
           // The connect button's loader and the store's streams keep the tree
           // busy, and Riverpod only delivers them on live tickers.

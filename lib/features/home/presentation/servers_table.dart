@@ -38,10 +38,10 @@ import 'choice_rows.dart';
 import 'server_actions.dart';
 import 'server_selection_panel.dart';
 
-/// K12's columns, which the head and every line share. The column's width is
-/// fixed, so a ping stays under «Ping» whatever the name.
+/// K12's columns, which the head and every line share. Ping, protocol and
+/// updated keep a fixed width, so a ping stays under «Ping» whatever the name;
+/// the server column takes what the table's width leaves.
 class _Columns {
-  static const server = 240.0;
   static const ping = 56.0;
   static const protocol = 120.0;
   static const updated = 80.0;
@@ -271,16 +271,16 @@ class ServersTableHead extends StatelessWidget {
       color: tokens.colors.mutedFg,
     );
 
-    Widget caption(String text, double width, {bool right = false}) => SizedBox(
-      width: width * scale,
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: right ? TextAlign.right : TextAlign.left,
-        style: style,
-      ),
+    Text label(String text, {bool right = false}) => Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: right ? TextAlign.right : TextAlign.left,
+      style: style,
     );
+
+    Widget caption(String text, double width, {bool right = false}) =>
+        SizedBox(width: width * scale, child: label(text, right: right));
 
     return SizedBox(
       height: height * scale,
@@ -302,10 +302,7 @@ class ServersTableHead extends StatelessWidget {
           child: Row(
             spacing: metrics.spacingLg,
             children: [
-              caption(
-                translations.serverSelection.table.server,
-                _Columns.server,
-              ),
+              Expanded(child: label(translations.serverSelection.table.server)),
               caption(
                 translations.serverSelection.table.ping,
                 _Columns.ping,
@@ -803,7 +800,7 @@ class _TableLine extends StatelessWidget {
           child: Row(
             spacing: metrics.spacingLg,
             children: [
-              SizedBox(width: _Columns.server * scale, child: leadCell),
+              Expanded(child: leadCell),
               SizedBox(
                 width: _Columns.ping * scale,
                 child: Align(

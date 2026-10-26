@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -17,6 +18,14 @@ import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 
 import 'fake_vpn_service.dart';
 import 'home_harness.dart';
+
+/// The advanced window 300 wider than its frame, where the servers table
+/// stretches.
+final wideAdvancedWindow = Size(
+  ShellMode.desktopAdvanced.frame.width + wideAdvancedExtraWidth,
+  ShellMode.desktopAdvanced.frame.height,
+);
+const wideAdvancedExtraWidth = 300.0;
 
 /// A store of its own with the group of own configs holding [names] and a
 /// subscription group holding [remoteNames], read back as the screen reads
@@ -77,12 +86,14 @@ Future<void> pumpAdvancedHome(
   FakeVpnService? vpn,
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   List<Override> extra = const [],
+  Size? size,
 }) {
   final service = vpn ?? FakeVpnService();
   return pumpHome(
     tester,
     root: const AdvancedHome(),
     mode: ShellMode.desktopAdvanced,
+    size: size,
     overrides: [
       ...homeOverrides(
         vpn: service,

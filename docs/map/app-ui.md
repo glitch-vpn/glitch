@@ -40,6 +40,10 @@ components and the containers, and this file does not repeat them.
 | Desktop, simple | 900×730 | the 76 left rail | a drawer |
 | Desktop, advanced | 1180×730 | the 76 left rail | the same drawer, beside inline tables and detail panels |
 
+- The advanced window never goes below its frame and may go above it: the extra width goes to the
+  advanced home's servers table, whose server column takes it while ping, protocol and updated keep
+  the design's widths. The details column has a fixed width, `AdvancedHome.detailsWidth`. The simple
+  shell stays one centred column.
 - Three destinations — home, info, settings — on the phone and on the advanced desktop. The simple
   desktop has two, home and settings: its connection details are the status bar's Details, and
   support goes through Settings › About › Support (`docs/map/vpn.md`, *Diagnostics for a provider's

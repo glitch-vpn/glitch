@@ -32,3 +32,9 @@ The person: above 1180 the advanced servers table stretches; the window never go
 frame (q33a, q33b). The minimum already holds (`lib/app/desktop_window.dart`). The server column takes
 the extra width — it holds the names the narrow frame truncates — and ping, protocol and updated keep
 the design's widths.
+
+## Done
+
+The advanced home's table is `Expanded` beside a details column of fixed width
+(`AdvancedHome.detailsWidth`); the server column takes the extra width, the others keep theirs. A
+golden at the frame plus 300 and a test that the head and the lines move together. Not walked live.

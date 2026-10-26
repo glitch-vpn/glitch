@@ -31,8 +31,9 @@ class AdvancedHome extends ConsumerWidget {
   final bool animateMascot;
   final int? mascotSeed;
 
-  /// The table's column.
-  static const tableWidth = 672.0;
+  /// The details column: what the 1180 frame leaves beside the 76 rail, the
+  /// 8 left padding and the table's 672. A wider window gives the table the rest.
+  static const detailsWidth = 424.0;
 
   /// F4's D on this shell.
   static const mascotWidth = 151.9;
@@ -49,8 +50,7 @@ class AdvancedHome extends ConsumerWidget {
       padding: EdgeInsets.only(left: metrics.spacingXs),
       child: Row(
         children: [
-          SizedBox(
-            width: tableWidth * metrics.scale,
+          Expanded(
             // The column's right rule is drawn over its edge and takes no
             // width from the table.
             child: DecoratedBox(
@@ -66,7 +66,8 @@ class AdvancedHome extends ConsumerWidget {
               child: const ServersTable(),
             ),
           ),
-          Expanded(
+          SizedBox(
+            width: detailsWidth * metrics.scale,
             child: Column(
               children: [
                 Expanded(
