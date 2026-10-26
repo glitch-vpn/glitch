@@ -163,6 +163,16 @@ more than one geo pair per connection; a live update of routing (a change applie
   `tcp`, and dropping one silently downgrades DNS to plaintext.
   A provider's entries are the one edit: the assembler strips their `#…` fragment, which mihomo reads
   as the interface or proxy to dial through (`#DIRECT` bypasses the tunnel); the user's keep theirs.
+- **A resolver the engine cannot read is left out of that session's DNS.** `supportsResolver`
+  (`engine_support.dart`) lists each engine's schemes: mihomo's are `parseNameServer`'s, so it refuses
+  `h3://`, `https+local://`, `tcp+local://` and `quic+local://` and would fail the whole connect; xray
+  reads plain, `https`, `h2c`, `tcp` and `quic` with their `+local` forms, and `h3://` and `udp://`
+  never resolve there; awg is not filtered. The assembler filters the user's, a linked group's and a
+  provider's lists alike. A provider list left empty by it falls to the user's own, as an empty one
+  does; a list left empty at the end is sent empty, and the engine's default resolver applies (
+  own defaults, xray's system resolver). Nothing leaks either way: the default is the engine's own
+  resolver inside the tunnel's routing, and the app never swaps an encrypted resolver for a plaintext
+  one. The drop is silent: no refused entry is shown.
 - **awg's ladder.** awg reads the first plain `servers` entry, then the WireGuard config's `DNS=`,
   then the scalar `dnsAddress`, 1.1.1.1.
 - **`domainStrategy` is the user's**, default AsIs, xray's alone. Under fake-ip, `ipifnonmatch` and

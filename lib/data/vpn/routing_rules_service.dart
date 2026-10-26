@@ -16,6 +16,7 @@ import '../net/address_policy.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../sources/routing_link_import.dart';
+import 'engine_support.dart';
 
 /// Where the assembled routing will run. A data-layer input rather than a sniff
 /// inside the assembler: platform resolution is isolated to
@@ -292,7 +293,7 @@ class RoutingRulesService {
 
     return AssembledRouting(
       routing: routing,
-      dns: _dns(preferences, ownGroups, providerGroup),
+      dns: _dns(engine, preferences, ownGroups, providerGroup),
       domainStrategy: domainStrategy,
       splitTunnelingType:
           split == null || split.apps.isEmpty ? null : split.type,
@@ -451,17 +452,21 @@ class RoutingRulesService {
   /// core is never left to assume. Every column is JSON as stored; one that is
   /// absent or does not parse leaves its part empty rather than raising.
   /// A provider's resolvers lose any `#…` fragment ([_withoutFragment]); the
-  /// default group's pass through as written, whatever their scheme — mihomo honours
-  /// `plain`/`tls://`/`https://`/`quic://`/`tcp://` and xray/awg ignore what
-  /// they cannot dial — so the app never downgrades an encrypted resolver to
-  /// plaintext by dropping it.
+  /// default group's keep theirs. A resolver whose scheme the session's engine
+  /// cannot read ([supportsResolver]) is left out of either, a provider's, the
+  /// user's and a linked group's alike, since mihomo refuses the whole config
+  /// for it. Dropping never turns an encrypted resolver into a plaintext one:
+  /// the entries that remain are the user's own, and a list left empty is the
+  /// engine's default.
   VpnDns _dns(
+    VpnEngine engine,
     AppPreferences preferences,
     List<RuleGroupWithRules> ownGroups,
     RuleGroupWithRules? providerGroup,
   ) => VpnDns(
     mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
     servers: _resolvers(
+      engine,
       providerGroup?.group.dnsServers,
       _ownResolvers(
         ownGroups,
@@ -471,6 +476,7 @@ class RoutingRulesService {
       providerGroup?.subscriptionOrigin,
     ),
     directServers: _resolvers(
+      engine,
       providerGroup?.group.dnsDirectServers,
       _ownResolvers(
         ownGroups,
@@ -506,6 +512,7 @@ class RoutingRulesService {
   /// sets, the same one that held it when it arrived. A provider with no known
   /// origin is held to the strictest one.
   List<String> _resolvers(
+    VpnEngine engine,
     String? providerJson,
     List<String> ownResolvers,
     Uri? origin,
@@ -514,12 +521,17 @@ class RoutingRulesService {
       final provider = [
         for (final entry in _stringList(providerJson))
           if (_withoutFragment(entry) case final resolver
-              when resolver.isNotEmpty && resolverAllowed(origin, resolver))
+              when resolver.isNotEmpty &&
+                  resolverAllowed(origin, resolver) &&
+                  supportsResolver(engine, resolver))
             resolver,
       ];
       if (provider.isNotEmpty) return provider;
     }
-    return ownResolvers;
+    return [
+      for (final resolver in ownResolvers)
+        if (supportsResolver(engine, resolver)) resolver,
+    ];
   }
 
   /// mihomo reads a nameserver's `#…` as the interface or proxy to dial it

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -992,6 +994,105 @@ void main() {
       expect(dns.directServers, isEmpty);
       expect(dns.hosts, isEmpty);
     });
+
+    group('a resolver the engine cannot read', () {
+      const mihomoRefused = 'https+local://1.1.1.1/dns-query';
+      const bothRefused = 'h3://1.1.1.1/dns-query';
+      final origin = Uri.parse('https://sub.example/x');
+
+      for (final (engine, refused, kept) in [
+        (VpnEngine.mihomo, mihomoRefused, 'tls://9.9.9.9'),
+        (VpnEngine.mihomo, bothRefused, 'tls://9.9.9.9'),
+        (VpnEngine.xray, bothRefused, 'https://9.9.9.9/dns-query'),
+        (VpnEngine.xray, 'udp://9.9.9.9', 'https://9.9.9.9/dns-query'),
+      ]) {
+        test('is left out of the user list on $engine: $refused', () {
+          final dns = dnsFrom(
+            engine: engine,
+            preferences: preferences(
+              dnsServers: jsonEncode([refused, kept]),
+              dnsDirectServers: jsonEncode([kept, refused]),
+            ),
+          );
+
+          expect(dns.servers, [kept]);
+          expect(dns.directServers, [kept]);
+        });
+
+        test('is left out of the provider list on $engine: $refused', () {
+          final dns = dnsFrom(
+            engine: engine,
+            providerRules: [
+              ruleGroupWithRules(
+                provider: true,
+                subscriptionOrigin: origin,
+                dnsServers: jsonEncode([refused, kept]),
+                dnsDirectServers: jsonEncode([refused, kept]),
+              ),
+            ],
+            preferences: preferences(allowProviderDnsSettings: true),
+          );
+
+          expect(dns.servers, [kept]);
+          expect(dns.directServers, [kept]);
+        });
+      }
+
+      test(
+        'leaves a list empty for the engine default when all are refused',
+        () {
+          for (final engine in [VpnEngine.mihomo, VpnEngine.xray]) {
+            final dns = dnsFrom(
+              engine: engine,
+              preferences: preferences(
+                dnsServers: jsonEncode([bothRefused]),
+                dnsDirectServers: jsonEncode([bothRefused]),
+              ),
+            );
+
+            expect(dns.servers, isEmpty, reason: '$engine');
+            expect(dns.directServers, isEmpty, reason: '$engine');
+          }
+        },
+      );
+
+      test('falls from an all-refused provider list to the user list', () {
+        final dns = dnsFrom(
+          engine: VpnEngine.mihomo,
+          providerRules: [
+            ruleGroupWithRules(
+              provider: true,
+              subscriptionOrigin: origin,
+              dnsServers: jsonEncode([mihomoRefused]),
+            ),
+          ],
+          preferences: preferences(
+            allowProviderDnsSettings: true,
+            dnsServers: '["77.88.8.8"]',
+          ),
+        );
+
+        expect(dns.servers, ['77.88.8.8']);
+      });
+
+      test('xray keeps what mihomo refuses, and awg keeps everything', () {
+        final servers = jsonEncode([mihomoRefused, bothRefused]);
+        expect(
+          dnsFrom(
+            engine: VpnEngine.xray,
+            preferences: preferences(dnsServers: servers),
+          ).servers,
+          [mihomoRefused],
+        );
+        expect(
+          dnsFrom(
+            engine: VpnEngine.awg,
+            preferences: preferences(dnsServers: servers),
+          ).servers,
+          [mihomoRefused, bothRefused],
+        );
+      });
+    });
   });
 
   group('domainStrategy', () {
@@ -1334,6 +1435,20 @@ void main() {
     });
 
     group('resolvers', () {
+      test('of a linked group lose the ones the engine cannot read', () {
+        final assembled = assemble([
+          linked(
+            2,
+            dnsServers: '["https+local://one.example/q","tls://9.9.9.9"]',
+            dnsDirectServers: '["h3://one.example/q"]',
+          ),
+          user,
+        ], engine: VpnEngine.mihomo);
+
+        expect(assembled.dns!.servers, ['tls://9.9.9.9']);
+        expect(assembled.dns!.directServers, isEmpty);
+      });
+
       test('are those of the highest included group that sets any', () {
         final assembled = assemble([
           linked(2),

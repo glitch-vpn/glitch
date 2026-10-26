@@ -15,6 +15,51 @@ import '../../support/vmess_json_link.dart';
 const _all = {VpnEngine.xray, VpnEngine.mihomo, VpnEngine.awg};
 
 void main() {
+  group('resolver support', () {
+    test('mihomo reads its schemes and plain addresses, not h3 or +local', () {
+      for (final read in [
+        '1.1.1.1',
+        'udp://1.1.1.1',
+        'TLS://1.1.1.1',
+        'https://1.1.1.1/dns-query',
+        'quic://1.1.1.1',
+        'dhcp://system',
+      ]) {
+        expect(supportsResolver(VpnEngine.mihomo, read), isTrue, reason: read);
+      }
+      for (final refused in [
+        'h3://1.1.1.1/dns-query',
+        'https+local://1.1.1.1/dns-query',
+        'tcp+local://1.1.1.1',
+        'quic+local://1.1.1.1',
+      ]) {
+        expect(
+          supportsResolver(VpnEngine.mihomo, refused),
+          isFalse,
+          reason: refused,
+        );
+      }
+    });
+
+    test('xray reads its schemes, not h3 or udp://', () {
+      for (final read in [
+        '1.1.1.1',
+        'https://1.1.1.1/dns-query',
+        'https+local://1.1.1.1/dns-query',
+        'tcp+local://1.1.1.1',
+        'quic://1.1.1.1',
+      ]) {
+        expect(supportsResolver(VpnEngine.xray, read), isTrue, reason: read);
+      }
+      expect(supportsResolver(VpnEngine.xray, 'h3://1.1.1.1'), isFalse);
+      expect(supportsResolver(VpnEngine.xray, 'udp://1.1.1.1'), isFalse);
+    });
+
+    test('awg is never filtered', () {
+      expect(supportsResolver(VpnEngine.awg, 'h3://1.1.1.1'), isTrue);
+    });
+  });
+
   group('protocol support', () {
     test('xray carries vless, shadowsocks, trojan and vmess only', () {
       expect(supportsProtocol(VpnEngine.xray, ServerProtocol.vless), isTrue);
