@@ -7,8 +7,8 @@ import 'dart:convert';
 import 'flexible_base64.dart';
 import 'link_syntax.dart';
 
-/// A `vmess://` link in either form the core reads (`internal/vmesslink`,
-/// v0.2.0): v2rayN's base64 JSON and the URI form `vmess://uuid@host:port?…`.
+/// A `vmess://` link in either form the core reads (`internal/vmesslink`):
+/// v2rayN's base64 JSON and the URI form `vmess://uuid@host:port?…`.
 /// [params] holds the transport and TLS settings under the URI form's keys
 /// whichever form the link came in, as the core does, so the engine checks read
 /// one shape.
