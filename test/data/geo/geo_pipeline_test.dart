@@ -66,6 +66,7 @@ class _FakeGeoBlobStore implements GeoBlobStore {
 void main() {
   const geoipUrl = 'https://example.com/geoip.dat';
   const geositeUrl = 'https://example.com/geosite.dat';
+  const otherGeoipUrl = 'https://other.example.com/geoip.dat';
   final now = DateTime.utc(2026, 8, 9);
 
   late AppDatabase db;
@@ -230,8 +231,6 @@ void main() {
     });
 
     group('two files of one half', () {
-      const otherGeoipUrl = 'https://other.example.com/geoip.dat';
-
       Future<Uint8List> mergedGeoip(List<GeoFileTags> files) async {
         final assets = valueOf(await pipeline.buildAssets(geoipFiles: files));
         return File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
@@ -303,6 +302,59 @@ void main() {
         );
 
         expect((failure as GeoDatUnparseable).sourceId, badId);
+      });
+
+      test(
+        'build from the files that can be read and name the others',
+        () async {
+          await fetched(geoipUrl, datOf([record('ru'), record('de')]));
+          final unfetchedId =
+              valueOf(await repository.ensureSource(otherGeoipUrl)).id;
+          final goneId = await fetched(
+            'https://example.com/gone.dat',
+            datOf([record('us')]),
+          );
+          blobs.blobs.remove(
+            valueOf(
+              await repository.ensureSource('https://example.com/gone.dat'),
+            ).sha256,
+          );
+
+          final result = await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'us'}),
+              GeoFileTags(url: 'https://example.com/gone.dat', tags: {'de'}),
+            ],
+          );
+
+          final assets = valueOf(result);
+          expect(assets.hasGeoip, isTrue);
+          final geoip = File(p.join(assets.directory, 'geoip.dat'));
+          expect(tagsIn(geoip.readAsBytesSync()), {'ru', 'cn'});
+          expect(assets.unreadable, [
+            isA<GeoSourceNotFetched>().having(
+              (f) => f.sourceId,
+              'sourceId',
+              unfetchedId,
+            ),
+            isA<GeoBlobMissing>().having((f) => f.sourceId, 'sourceId', goneId),
+          ]);
+        },
+      );
+
+      test('fail only when no file of any half can be read', () async {
+        final source = valueOf(await repository.ensureSource(otherGeoipUrl));
+
+        final failure = failureOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
+            ],
+          ),
+        );
+
+        expect((failure as GeoSourceNotFetched).sourceId, source.id);
       });
     });
 
@@ -400,6 +452,22 @@ void main() {
       );
 
       expect(after.directory, isNot(before.directory));
+    });
+
+    test('an unsound slice names the file that lacks the tag', () async {
+      await fetched(geoipUrl, datOf([record('ru')]));
+      final lackingId = await fetched(otherGeoipUrl, datOf([record('us')]));
+
+      final failure = failureOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+            GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
+          ],
+        ),
+      );
+
+      expect((failure as GeoSliceUnsound).sourceId, lackingId);
     });
 
     test(

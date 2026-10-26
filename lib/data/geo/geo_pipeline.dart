@@ -25,17 +25,20 @@ import 'temp_suffix.dart';
 /// The on-disk geoip/geosite pair `connect(geoAssetsDir:)` points at: the
 /// absolute [directory] holding them and which halves it holds. A half is
 /// absent when its URL was not supplied — the directory is still complete for
-/// what the rules reference.
+/// what the rules reference. [unreadable] names each source whose file could
+/// not be read and so contributed nothing: its tags are absent from the pair.
 final class GeoAssets {
   const GeoAssets({
     required this.directory,
     required this.hasGeoip,
     required this.hasGeosite,
+    this.unreadable = const [],
   });
 
   final String directory;
   final bool hasGeoip;
   final bool hasGeosite;
+  final List<GeoPipelineFailure> unreadable;
 }
 
 /// Why a sliced pair could not be produced, one case per real cause. A source is
@@ -173,23 +176,35 @@ class GeoPipeline {
   /// service — which refuses to create a caller-supplied path — finds it there.
   /// A half is the files listed for it, in the order the router reads them,
   /// merged into one: a tag two files both carry comes from the earlier file.
+  /// A file that was never fetched or whose bytes are gone is left out and named
+  /// on [GeoAssets.unreadable], so one provider's missing file never takes the
+  /// user's own geo rules with it; only when no file of either half can be read
+  /// does the build fail, with the first such cause.
   /// Both halves carry `cn`, real or injected, because mihomo validates a geo
   /// file by loading that list.
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
   }) async {
-    final wantGeoip = geoipFiles.isNotEmpty;
-    final wantGeosite = geositeFiles.isNotEmpty;
-
     final geoip = await _resolveHalf(geoipFiles);
     if (geoip case Err(:final failure)) return Err(failure);
     final geosite = await _resolveHalf(geositeFiles);
     if (geosite case Err(:final failure)) return Err(failure);
-    final geoipHalf =
-        (geoip as Ok<List<_ResolvedFile>, GeoPipelineFailure>).value;
-    final geositeHalf =
-        (geosite as Ok<List<_ResolvedFile>, GeoPipelineFailure>).value;
+    final geoipResolved =
+        (geoip as Ok<_ResolvedHalf, GeoPipelineFailure>).value;
+    final geositeResolved =
+        (geosite as Ok<_ResolvedHalf, GeoPipelineFailure>).value;
+    final geoipHalf = geoipResolved.files;
+    final geositeHalf = geositeResolved.files;
+    final unreadable = [
+      ...geoipResolved.unreadable,
+      ...geositeResolved.unreadable,
+    ];
+    if (geoipHalf.isEmpty && geositeHalf.isEmpty && unreadable.isNotEmpty) {
+      return Err(unreadable.first);
+    }
+    final hasGeoip = geoipHalf.isNotEmpty;
+    final hasGeosite = geositeHalf.isNotEmpty;
 
     final version = _version(geoipHalf, geositeHalf);
 
@@ -201,13 +216,14 @@ class GeoPipeline {
     final geositeFile = File(p.join(dir.path, 'geosite.dat'));
 
     if (await dir.exists() &&
-        (!wantGeoip || await geoipFile.exists()) &&
-        (!wantGeosite || await geositeFile.exists())) {
+        (!hasGeoip || await geoipFile.exists()) &&
+        (!hasGeosite || await geositeFile.exists())) {
       return Ok(
         GeoAssets(
           directory: dir.path,
-          hasGeoip: wantGeoip,
-          hasGeosite: wantGeosite,
+          hasGeoip: hasGeoip,
+          hasGeosite: hasGeosite,
+          unreadable: unreadable,
         ),
       );
     }
@@ -220,7 +236,7 @@ class GeoPipeline {
     );
     try {
       await staging.create(recursive: true);
-      if (wantGeoip) {
+      if (hasGeoip) {
         switch (await _sliceHalf(geoipHalf)) {
           case Err(:final failure):
             return Err(failure);
@@ -230,7 +246,7 @@ class GeoPipeline {
             ).writeAsBytes(value, flush: true);
         }
       }
-      if (wantGeosite) {
+      if (hasGeosite) {
         switch (await _sliceHalf(geositeHalf)) {
           case Err(:final failure):
             return Err(failure);
@@ -256,8 +272,9 @@ class GeoPipeline {
     return Ok(
       GeoAssets(
         directory: dir.path,
-        hasGeoip: wantGeoip,
-        hasGeosite: wantGeosite,
+        hasGeoip: hasGeoip,
+        hasGeosite: hasGeosite,
+        unreadable: unreadable,
       ),
     );
   }
@@ -307,10 +324,11 @@ class GeoPipeline {
     }
   }
 
-  Future<Result<List<_ResolvedFile>, GeoPipelineFailure>> _resolveHalf(
+  Future<Result<_ResolvedHalf, GeoPipelineFailure>> _resolveHalf(
     List<GeoFileTags> files,
   ) async {
     final resolved = <_ResolvedFile>[];
+    final unreadable = <GeoPipelineFailure>[];
     for (final file in files) {
       final ensured = await _repository.ensureSource(file.url);
       final GeoSource source;
@@ -322,10 +340,16 @@ class GeoPipeline {
       }
 
       final sha = source.sha256;
-      if (sha == null) return Err(GeoSourceNotFetched(source.id));
+      if (sha == null) {
+        unreadable.add(GeoSourceNotFetched(source.id));
+        continue;
+      }
 
       final bytes = await _blobs.read(sha);
-      if (bytes == null) return Err(GeoBlobMissing(source.id));
+      if (bytes == null) {
+        unreadable.add(GeoBlobMissing(source.id));
+        continue;
+      }
 
       resolved.add(
         _ResolvedFile(
@@ -336,7 +360,7 @@ class GeoPipeline {
         ),
       );
     }
-    return Ok(resolved);
+    return Ok(_ResolvedHalf(files: resolved, unreadable: unreadable));
   }
 
   /// Each file is sliced to its own tags, so a file that will not parse is
@@ -362,7 +386,14 @@ class GeoPipeline {
       final out = geoMerge(slices, ensureCn: true);
       return (merged: out, sound: geoSliceIsSound(out, tags, ensureCn: true));
     });
-    return sound ? Ok(merged) : Err(GeoSliceUnsound(half.first.sourceId));
+    if (sound) return Ok(merged);
+
+    // The file whose slice lacks one of its own tags is the one to name.
+    final lacking = [
+      for (var i = 0; i < half.length; i++)
+        if (!geoSliceIsSound(slices[i], half[i].tags, ensureCn: false)) half[i],
+    ];
+    return Err(GeoSliceUnsound((lacking.firstOrNull ?? half.first).sourceId));
   }
 
   String _version(List<_ResolvedFile> geoip, List<_ResolvedFile> geosite) {
@@ -375,6 +406,13 @@ class GeoPipeline {
 
   String _sortedLower(Set<String> tags) =>
       (tags.map((tag) => tag.toLowerCase()).toSet().toList()..sort()).join(',');
+}
+
+class _ResolvedHalf {
+  const _ResolvedHalf({required this.files, required this.unreadable});
+
+  final List<_ResolvedFile> files;
+  final List<GeoPipelineFailure> unreadable;
 }
 
 class _ResolvedFile {

@@ -383,6 +383,39 @@ void main() {
     expect(geoContainer.read(geoPrepWarningProvider), greaterThan(0));
   });
 
+  test('a geo file left out of the build still connects and warns', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await _seedUserGeoRule(db);
+
+    final geoVpn = FakeVpnService();
+    final geoContainer = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(geoVpn),
+        geoPipelineProvider.overrideWithValue(
+          _FakeGeoPipeline(
+            const Ok(
+              GeoAssets(
+                directory: '/geo/v1',
+                hasGeoip: true,
+                hasGeosite: false,
+                unreadable: [GeoSourceNotFetched(2)],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    final geoController = geoContainer.read(homeControllerProvider.notifier);
+
+    await geoController.selectServer(server.id);
+    expect(await geoController.connect(), isA<Ok<void, ConnectFailure>>());
+
+    expect(geoVpn.geoAssetsDir, '/geo/v1');
+    expect(geoContainer.read(geoPrepWarningProvider), greaterThan(0));
+  });
+
   /// Only the home screen watches the group stream, so an action that reads it
   /// waits on a provider disposed in the same turn from the other two
   /// destinations.

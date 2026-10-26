@@ -616,6 +616,9 @@ class HomeController extends _$HomeController {
     );
     switch (built) {
       case Ok(:final value):
+        if (value.unreadable.isNotEmpty) {
+          ref.read(geoPrepWarningProvider.notifier).raise();
+        }
         unawaited(pipeline.pruneStale(keep: value.directory));
         unawaited(
           ref
