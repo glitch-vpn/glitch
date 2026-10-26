@@ -405,8 +405,8 @@ SizedBox(
 ```
 
 Where it lives: `glitch_button_loader.dart` sizes its bars as drawn;
-`country_flag.dart` sizes the flag from its own drawn height and aspect ratio, with no
-correction anywhere near it.
+`country_flag.dart` sizes the flag image from its own drawn height and aspect ratio, with no
+correction anywhere near it (its glyph for a missing country goes through `metrics.icon`).
 
 ### 2.3 Token first, named constant second, bare literal never
 

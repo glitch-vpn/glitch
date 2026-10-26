@@ -6,13 +6,15 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
+import 'glyph_slot.dart';
 
-/// User-pasted configs usually carry no country, so the placeholder is a normal
-/// state rather than an error.
+/// User-pasted configs usually carry no country, so the slot then holds the
+/// `public` glyph in the flag's width: a normal state rather than an error.
 class CountryFlag extends StatelessWidget {
   const CountryFlag({required this.countryCode, this.dimmed = false, super.key})
     : width = 21,
-      height = 14;
+      height = 14,
+      glyphSize = rowGlyphSize;
 
   /// K11's list rows draw the flag 16 by 12, smaller than the connection
   /// card's.
@@ -21,7 +23,8 @@ class CountryFlag extends StatelessWidget {
     this.dimmed = false,
     super.key,
   }) : width = rowWidth,
-       height = 12;
+       height = 12,
+       glyphSize = rowGlyphSize;
 
   /// F5's select-server button draws it 24 by 16.
   const CountryFlag.card({
@@ -29,15 +32,21 @@ class CountryFlag extends StatelessWidget {
     this.dimmed = false,
     super.key,
   }) : width = cardWidth,
-       height = cardHeight;
+       height = cardHeight,
+       glyphSize = cardGlyphSize;
 
   static const cardWidth = 24.0;
   static const cardHeight = 16.0;
 
   static const rowWidth = 16.0;
 
+  /// The glyph of a server without a country, centred in the flag's slot.
+  static const rowGlyphSize = 12.0;
+  static const cardGlyphSize = 16.0;
+
   final double width;
   final double height;
+  final double glyphSize;
   static const assetDirectory = 'assets/images/sq-flags';
 
   final String? countryCode;
@@ -52,23 +61,30 @@ class CountryFlag extends StatelessWidget {
     final code = countryCode?.toLowerCase();
     final placeholder = ColoredBox(color: tokens.colors.surface3);
 
+    final slotHeight = height * scale;
+    final slotWidth = width * scale;
+
     return Opacity(
       opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
       child: SizedBox(
-        height: height * scale,
-        width: width * scale,
-        child: ClipRRect(
-          borderRadius: corner,
-          child:
-              code == null
-                  ? placeholder
-                  : Image.asset(
+        height: slotHeight,
+        width: slotWidth,
+        child:
+            code == null
+                ? GlyphSlot(
+                  icon: tokens.icons.globe,
+                  size: glyphSize,
+                  color: tokens.colors.mutedFg,
+                )
+                : ClipRRect(
+                  borderRadius: corner,
+                  child: Image.asset(
                     '$assetDirectory/$code.png',
                     fit: BoxFit.cover,
                     filterQuality: FilterQuality.medium,
                     errorBuilder: (context, _, _) => placeholder,
                   ),
-        ),
+                ),
       ),
     );
   }
