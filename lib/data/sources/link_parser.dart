@@ -54,6 +54,7 @@ LinkParseResult parseLink(String input) {
     'hy2' => _parseAuthorityLink(trimmed, ServerProtocol.hysteria2),
     'vmess' => _parseVmess(trimmed),
     'tuic' => _parseCredentialLink(trimmed, ServerProtocol.tuic),
+    'anytls' => _parseCredentialLink(trimmed, ServerProtocol.anytls),
     'ss' => _parseShadowsocks(trimmed),
     'awg' => _parseAwgLink(trimmed),
     _ => LinkFailed(

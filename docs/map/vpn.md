@@ -102,7 +102,7 @@ passing them: `connect()` emits `VpnStatus.error` instead of connecting when one
 
 A group runs on one engine, and `auto` picks the engine that accepts every link in it, so no link is
 ever dropped. xray takes `vless://`, `vmess://`, `ss://` and `trojan://`; awg takes `awg://` and raw
-`[Interface]`; mihomo takes all of them, `hysteria2://` / `hy2://` and `tuic://` included, and runs AmneziaWG through
+`[Interface]`; mihomo takes all of them, `hysteria2://` / `hy2://` and `tuic://` and `anytls://` included, and runs AmneziaWG through
 its WireGuard outbound. A group of vless, vmess, ss and trojan alone runs on xray with `leastping`; any other
 mix runs on mihomo with `url-test`, mihomo's least-ping, since it has no `leastping`. `auto` never
 picks awg: awg ignores routing and DNS, and mihomo carries the same links with both intact. awg runs

@@ -9,6 +9,7 @@ enum ServerProtocol {
   vmess('vmess'),
   hysteria2('hysteria2'),
   tuic('tuic'),
+  anytls('anytls'),
   wireguard('wg'),
   amneziaWg('awg');
 

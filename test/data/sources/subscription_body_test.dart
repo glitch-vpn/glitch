@@ -519,6 +519,53 @@ proxies:
     });
   });
 
+  group('clash anytls', () {
+    const document = '''
+proxies:
+  - name: "🇩🇪 Berlin"
+    type: anytls
+    server: any.example.com
+    port: 8964
+    password: "p@ss:word"
+    sni: sni.example.com
+    client-fingerprint: chrome
+    alpn: [h2, http/1.1]
+    skip-cert-verify: true
+  - name: NoPassword
+    type: anytls
+    server: none.example.com
+    port: 443
+''';
+    final body = parseSubscriptionBody(document);
+
+    test('reads a proxy as an anytls server with its name', () {
+      final server = body.servers.single;
+
+      expect(server.protocol, ServerProtocol.anytls);
+      expect(server.host, 'any.example.com');
+      expect(server.port, 8964);
+      expect(server.name, 'Berlin');
+      expect(server.countryCode, 'de');
+    });
+
+    test('writes the password whole and the options under the core keys', () {
+      final uri = Uri.parse(body.servers.single.rawLink);
+
+      expect(uri.userInfo, 'p%40ss%3Aword');
+      expect(uri.queryParameters, {
+        'sni': 'sni.example.com',
+        'fp': 'chrome',
+        'alpn': 'h2,http/1.1',
+        'insecure': '1',
+      });
+    });
+
+    test('reports a proxy without a password under its name', () {
+      expect(body.failures.single, isA<MalformedLink>());
+      expect(body.failures.single.entry, 'NoPassword');
+    });
+  });
+
   group('clash nesting', () {
     // On the host VM `loadYaml` overflows between about 5000 and 5700 levels,
     // by shape. Indentation grows with every level, so that body grows with

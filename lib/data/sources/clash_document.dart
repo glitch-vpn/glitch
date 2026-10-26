@@ -69,6 +69,7 @@ LinkParseResult _clashProxy(Object? proxy) {
     'trojan' => _trojan(proxy, name),
     'vmess' => _vmess(proxy, name),
     'tuic' => _tuic(proxy, name),
+    'anytls' => _anytls(proxy, name),
     'ss' => _shadowsocks(proxy, name),
     'hysteria2' || 'hy2' => _hysteria2(proxy, name),
     'wireguard' => _wireguard(proxy, name),
@@ -171,6 +172,29 @@ LinkParseResult _vmess(Map<Object?, Object?> proxy, String? name) {
 
   return parseLink(
     'vmess://${base64.encode(utf8.encode(jsonEncode(fields)))}${_tag(name)}',
+  );
+}
+
+LinkParseResult _anytls(Map<Object?, Object?> proxy, String? name) {
+  final endpoint = _endpoint(proxy);
+  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
+
+  final password = _text(proxy['password']);
+  if (password == null) {
+    return LinkFailed(MalformedLink(name ?? _unnamed, 'no password'));
+  }
+
+  final query = <String, String>{};
+  query.addAllPresent({
+    'sni': _text(proxy['sni']),
+    'fp': _text(proxy['client-fingerprint']),
+    'alpn': _joined(proxy['alpn']),
+  });
+  if (_flag(proxy['skip-cert-verify'])) query['insecure'] = '1';
+
+  return parseLink(
+    'anytls://${Uri.encodeComponent(password)}@$endpoint'
+    '${_query(query)}${_tag(name)}',
   );
 }
 

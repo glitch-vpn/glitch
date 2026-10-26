@@ -27,7 +27,7 @@ class ProtocolBadge extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
 
-    // Shadowsocks, Trojan, VMess and TUIC have no colour in the design; a neutral keeps them
+    // Shadowsocks, Trojan, VMess, TUIC and AnyTLS have no colour in the design; a neutral keeps them
     // from borrowing another protocol's meaning.
     final (color, background) = switch (protocol) {
       ServerProtocol.vless => (colors.accentBlue, colors.accentBgBlue),
@@ -37,7 +37,8 @@ class ProtocolBadge extends StatelessWidget {
       ServerProtocol.shadowsocks ||
       ServerProtocol.trojan ||
       ServerProtocol.vmess ||
-      ServerProtocol.tuic => (colors.strongMuted, colors.surface3),
+      ServerProtocol.tuic ||
+      ServerProtocol.anytls => (colors.strongMuted, colors.surface3),
     };
 
     final style = tokens.typography.codeS.copyWith(

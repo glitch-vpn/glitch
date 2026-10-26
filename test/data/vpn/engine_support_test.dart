@@ -56,6 +56,19 @@ void main() {
       );
     });
 
+    test('anytls is carried by mihomo alone', () {
+      expect(supportsProtocol(VpnEngine.mihomo, ServerProtocol.anytls), isTrue);
+      expect(supportsProtocol(VpnEngine.xray, ServerProtocol.anytls), isFalse);
+      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.anytls), isFalse);
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.trojan, ServerProtocol.anytls],
+          available: _all,
+        ),
+        VpnEngine.mihomo,
+      );
+    });
+
     test('mihomo carries everything the app can parse', () {
       for (final protocol in ServerProtocol.values) {
         expect(

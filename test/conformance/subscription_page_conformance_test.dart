@@ -136,6 +136,7 @@ void main() {
         ServerProtocol.shadowsocks: {VpnEngine.xray, VpnEngine.mihomo},
         ServerProtocol.hysteria2: {VpnEngine.mihomo},
         ServerProtocol.tuic: {VpnEngine.mihomo},
+        ServerProtocol.anytls: {VpnEngine.mihomo},
         ServerProtocol.amneziaWg: {VpnEngine.awg, VpnEngine.mihomo},
         ServerProtocol.wireguard: {VpnEngine.awg, VpnEngine.mihomo},
       };

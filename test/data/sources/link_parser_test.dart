@@ -382,6 +382,38 @@ void main() {
     });
   });
 
+  group('anytls', () {
+    test('reads a link with its password, port and name', () {
+      final server = parsedServer(
+        'anytls://p%40ss@203.0.113.9:8964?sni=sni.example.com#%F0%9F%87%A9%F0%9F%87%AA%20Berlin',
+      );
+
+      expect(server.protocol, ServerProtocol.anytls);
+      expect(server.host, '203.0.113.9');
+      expect(server.port, 8964);
+      expect(server.name, 'Berlin');
+      expect(server.countryCode, 'de');
+      expect(server.badgeLabel, 'anytls');
+    });
+
+    test('takes 443 for a missing port and a user:password as the secret', () {
+      final server = parsedServer('anytls://user:pass@h.example.com/?peer=x');
+
+      expect(server.port, 443);
+      expect(server.host, 'h.example.com');
+    });
+
+    test('refuses a link with no password, no host or a bad port', () {
+      expect(_failure('anytls://h.example.com:443'), isA<MalformedLink>());
+      expect(_failure('anytls://pw@:443'), isA<MissingEndpoint>());
+      expect(_failure('anytls://pw@h.example.com:0'), isA<MissingEndpoint>());
+      expect(
+        _failure('anytls://pw@h.example.com:70000'),
+        isA<MissingEndpoint>(),
+      );
+    });
+  });
+
   group('vmess', () {
     String json(Map<String, Object?> fields) =>
         'vmess://${base64.encode(utf8.encode(jsonEncode(fields)))}';
