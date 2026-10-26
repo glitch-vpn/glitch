@@ -87,7 +87,8 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   GPL-incompatible one is refused. The only traffic the app starts on its own: the subscription
   addresses the user gave, the routing profile at an address a subscription named in its own answer
   (`autorouting`, held to that subscription's transport), geo databases from addresses the user can
-  change, and, inside the tunnel while connected, one echo per session naming the exit's IPv4 and IPv6
+  change or an enabled provider's routing profile named (held to the same origin rules as `autorouting`),
+  and, inside the tunnel while connected, one echo per session naming the exit's IPv4 and IPv6
   (`docs/map/vpn.md`, *Reattach, and what the core owns*). A diagnostics run the user starts for a
   provider's support reaches that provider's servers and, through them only, check addresses the user
   can see and change; none of it leaves the device until the user saves or shares the report
