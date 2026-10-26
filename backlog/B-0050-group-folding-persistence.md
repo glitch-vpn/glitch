@@ -24,3 +24,7 @@ The answer decides the advanced servers table, B-0119.
 ## Decision, 2026-10-26
 
 The person: a folded group stays folded after a restart — a stored preference per group, built with the advanced table (B-0119).
+
+## Done
+
+18d6e94-equivalent on oss 3b0684a..c6da8a6: the advanced home draws K12's servers table (groups by last use, servers by ping, the Automatic chip on groups of two or more, F18 menus shared with the picker, Update) and K5's details column (copy through the F1 icon button's copied state); a fold is stored per group (`providers.folded`, schema v13). Goldens advanced_home_{idle,connected}_{dark,light}. Not walked live. Follow-ups: B-0250, B-0253.

@@ -63,9 +63,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0052](backlog/B-0052-connected-mascot-light-themes.md) `app-ui` The connected mascot is drawn in `fg` in the light themes too
   - [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
-  - [B-0119](backlog/B-0119-advanced-servers-table.md) `app-ui` `data` The advanced servers table
-  - [B-0050](backlog/B-0050-group-folding-persistence.md) `app-ui` Whether a folded group in the advanced servers table stays folded after a restart — waiting on the person's choice
-  - [B-0120](backlog/B-0120-advanced-details-column.md) `app-ui` `vpn` The advanced details column
   - [B-0033](backlog/B-0033-free-resize.md) `app-ui` `design` What a free resize of the desktop window does is undecided — waiting on the person's choice
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
   - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
@@ -168,6 +165,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0119](backlog/B-0119-advanced-servers-table.md) `app-ui` `data` The advanced servers table — 3b0684a..c6da8a6
+- [B-0120](backlog/B-0120-advanced-details-column.md) `app-ui` `vpn` The advanced details column — 2db07de, c6da8a6
+- [B-0050](backlog/B-0050-group-folding-persistence.md) `app-ui` Whether a folded group in the advanced servers table stays folded after a restart — waiting on the person's choice — 3b0684a
 - [B-0116](backlog/B-0116-server-button-status-bar.md) `app-ui` The server button and the status bar — 4ba9bac..c90062a
 - [B-0117](backlog/B-0117-provider-choice.md) `app-ui` `data` The provider choice — ac1b09a
 - [B-0118](backlog/B-0118-server-choice-subscription-summary.md) `app-ui` `data` The server choice and its subscription summary — ac1b09a
