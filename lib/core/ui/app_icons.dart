@@ -75,6 +75,9 @@ class AppIcons {
   IconData get disableIpv6 => GlitchIcons.globe2Question;
   IconData get disableUdp => GlitchIcons.phoneCancel;
 
+  /// The exit dialog of an add flow: what was checked and is not added.
+  IconData get discardPending => GlitchIcons.playlistRemove;
+
   List<IconData> get all => [
     home,
     info,
@@ -118,5 +121,6 @@ class AppIcons {
     dns,
     disableIpv6,
     disableUdp,
+    discardPending,
   ];
 }

@@ -83,6 +83,12 @@ components and the containers, and this file does not repeat them.
   covers the whole window. A bar the shell adds later, such as the bottom status bar, goes into its
   region's insets. While a dialog is open the top bar holds its actions, because it stays live under
   the scrim.
+- A panel whose title, body or footer follow state of the caller's own — a stepper — passes a
+  `Listenable` as `rebuildOn`, and its builder runs again on each notification. The add stepper is
+  `AddConfigFlow` (`features/home/application/add_config_flow.dart`) shown through `showAddConfigPanel`:
+  its actions are the container's footer, and the flow lives as long as the footer, because the body
+  crossfades between steps and a sheet unmounts the old one. Closing over a recognised subscription link
+  goes through `AddConfigExitGuard`'s `PopScope` to the F13 exit dialog.
 - One sheet or drawer at a time: opening one while another is up asks the first to close through its own
   guard and goes ahead only when it does. A dialog opens over either. A panel's own work, such as a
   fetch, can outlast a close, so it closes itself with `closeGlitchPanel`, which leaves a panel that is

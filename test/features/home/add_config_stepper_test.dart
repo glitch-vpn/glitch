@@ -1,0 +1,383 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
+import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/sources/import_link.dart';
+import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/panel_host.dart';
+import '../../support/pump_screen.dart';
+
+final _translations = AppLocale.en.translations;
+final _labels = _translations.addConfig;
+
+const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7d';
+const _insecureLink = 'http://spellbox.io/sub/8f3ac91e2b7d';
+const _serverLink = 'vless://uuid@a.example.com:443#A';
+
+final _summary = AddedSubscription(
+  name: 'Spellbox VPN',
+  serverCount: 15,
+  trafficTotal: 100 * 1024 * 1024 * 1024,
+  refillAt: DateTime(2026, 9, 12),
+  expiresAt: DateTime(2026, 9, 28),
+);
+
+/// Reads the text the way the stepper's own reader does for these inputs,
+/// without the worker isolate, which the test clock never completes.
+Future<ImportedLink> _readLink(String text) async {
+  final trimmed = text.trim();
+  if (trimmed.startsWith('crypt')) return const ImportedEncrypted();
+  if (trimmed.startsWith('http')) return ImportedSubscription(trimmed);
+  if (trimmed.startsWith('vless://')) return ImportedConfigs(trimmed);
+  return const ImportedUnreadable();
+}
+
+typedef _Fetched = Result<AddedSubscription?, RepositoryFailure>;
+
+class _Run {
+  _Run({
+    Future<_Fetched> Function(String url)? fetch,
+    this.mode = ShellMode.mobile,
+  }) : fetch = fetch ?? ((url) async => Ok(_summary));
+
+  final Future<_Fetched> Function(String url) fetch;
+  final ShellMode mode;
+  final fetchedUrls = <String>[];
+  final storedBlobs = <String>[];
+  late final AddConfigFlow flow = AddConfigFlow(
+    addSubscription: (url) {
+      fetchedUrls.add(url);
+      return fetch(url);
+    },
+    addConfigs: (blob) async {
+      storedBlobs.add(blob);
+      return const AddConfigOutcome(
+        added: 1,
+        duplicates: 0,
+        rejected: [],
+        unstored: [],
+      );
+    },
+    readLink: _readLink,
+  );
+
+  Future<void> open(WidgetTester tester) async {
+    await pumpPanelHost(tester, mode: mode);
+    final host = tester.element(find.byKey(const Key('panel-host-body')));
+    unawaited(showAddConfigPanel(host, flow: flow));
+    await tester.pumpAndSettle();
+  }
+}
+
+Future<void> _enter(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField), text);
+  await tester.pumpAndSettle();
+}
+
+/// Pumped by hand: the fetching step holds a loader that never settles, and
+/// settling would run a toast's own countdown out.
+Future<void> _tapAdd(WidgetTester tester) async {
+  await tester.tap(find.text(_labels.submit));
+  await _pumpStep(tester);
+}
+
+Future<void> _pumpStep(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+GlitchField _field(WidgetTester tester) =>
+    tester.widget<GlitchField>(find.byType(GlitchField));
+
+bool _addEnabled(WidgetTester tester) =>
+    tester
+        .widget<GlitchButton>(
+          find.ancestor(
+            of: find.text(_labels.submit),
+            matching: find.byType(GlitchButton),
+          ),
+        )
+        .onPressed !=
+    null;
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('a subscription link goes from the field to its summary', (
+    tester,
+  ) async {
+    final fetching = Completer<_Fetched>();
+    final run = _Run(fetch: (_) => fetching.future);
+    await run.open(tester);
+
+    expect(find.text(_labels.title), findsOneWidget);
+    expect(find.text(_labels.fieldPlaceholder), findsOneWidget);
+    expect(_addEnabled(tester), isFalse);
+
+    await _enter(tester, _subscriptionLink);
+    expect(run.flow.step, AddConfigStep.subscription);
+    expect(_field(tester).tone, GlitchFieldTone.valid);
+    expect(_addEnabled(tester), isTrue);
+
+    await _tapAdd(tester);
+    expect(run.fetchedUrls, [_subscriptionLink]);
+    expect(run.flow.step, AddConfigStep.fetching);
+    expect(find.text(_labels.fetching), findsOneWidget);
+    expect(find.text(_labels.subscriptionKind), findsOneWidget);
+    expect(_field(tester).enabled, isFalse);
+
+    fetching.complete(Ok(_summary));
+    await _pumpStep(tester);
+
+    expect(find.text(_labels.addedTitle), findsOneWidget);
+    expect(find.text('Spellbox VPN'), findsOneWidget);
+    expect(find.text(_labels.facts.servers), findsOneWidget);
+    expect(find.text('15'), findsOneWidget);
+    expect(find.text('100 GB'), findsOneWidget);
+    expect(find.text('12.09.2026'), findsOneWidget);
+    expect(find.text('28.09.2026'), findsOneWidget);
+    expect(find.byType(GlitchField), findsNothing);
+
+    await tester.tap(find.text(_labels.done));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlitchSheet), findsNothing);
+  });
+
+  testWidgets('a summary leaves out a fact the provider did not report', (
+    tester,
+  ) async {
+    final run = _Run(
+      fetch:
+          (_) async =>
+              const Ok(AddedSubscription(name: 'Spellbox VPN', serverCount: 3)),
+    );
+    await run.open(tester);
+
+    await _enter(tester, _subscriptionLink);
+    await _tapAdd(tester);
+
+    expect(find.text(_labels.facts.servers), findsOneWidget);
+    expect(find.text(_labels.facts.trafficLimit), findsNothing);
+    expect(find.text(_labels.facts.trafficReset), findsNothing);
+    expect(find.text(_labels.facts.expires), findsNothing);
+  });
+
+  testWidgets('a raw config is stored and closes with its toast', (
+    tester,
+  ) async {
+    final run = _Run();
+    await run.open(tester);
+
+    await _enter(tester, _serverLink);
+    expect(run.flow.step, AddConfigStep.rawConfig);
+    expect(_field(tester).tone, GlitchFieldTone.valid);
+
+    await _tapAdd(tester);
+
+    expect(run.storedBlobs, [_serverLink]);
+    expect(run.fetchedUrls, isEmpty);
+    expect(find.byType(GlitchSheet), findsNothing);
+    expect(find.text(_labels.added(count: 1)), findsOneWidget);
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.success,
+    );
+  });
+
+  testWidgets('an http link warns and still adds', (tester) async {
+    final run = _Run();
+    await run.open(tester);
+
+    await _enter(tester, _insecureLink);
+
+    expect(run.flow.step, AddConfigStep.insecureLink);
+    expect(_field(tester).tone, GlitchFieldTone.warning);
+    expect(find.text(_labels.insecureLink), findsOneWidget);
+    expect(_addEnabled(tester), isTrue);
+
+    await _tapAdd(tester);
+    expect(run.fetchedUrls, [_insecureLink]);
+  });
+
+  testWidgets('text that reads as nothing is an error and cannot be added', (
+    tester,
+  ) async {
+    final run = _Run();
+    await run.open(tester);
+
+    await _enter(tester, 'hello');
+
+    expect(run.flow.step, AddConfigStep.empty);
+    expect(_field(tester).tone, GlitchFieldTone.error);
+    expect(find.text(_translations.configImport.malformedLink), findsOneWidget);
+    expect(_addEnabled(tester), isFalse);
+
+    await _enter(tester, '');
+    expect(_field(tester).tone, GlitchFieldTone.none);
+  });
+
+  testWidgets('a crypt link says it is not supported', (tester) async {
+    final run = _Run();
+    await run.open(tester);
+
+    await _enter(tester, 'crypt2://abc');
+
+    expect(find.text(_labels.cryptUnsupported), findsOneWidget);
+    expect(_addEnabled(tester), isFalse);
+  });
+
+  testWidgets('a first fetch that did not land closes the stepper', (
+    tester,
+  ) async {
+    final run = _Run(fetch: (_) async => const Ok(null));
+    await run.open(tester);
+
+    await _enter(tester, _subscriptionLink);
+    await _tapAdd(tester);
+
+    expect(find.byType(GlitchSheet), findsNothing);
+  });
+
+  testWidgets('a group that could not be created closes with the reason', (
+    tester,
+  ) async {
+    final run = _Run(fetch: (_) async => const Err(SubscriptionUrlInvalid()));
+    await run.open(tester);
+
+    await _enter(tester, _subscriptionLink);
+    await _tapAdd(tester);
+
+    expect(find.byType(GlitchSheet), findsNothing);
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.error,
+    );
+  });
+
+  testWidgets('the formats row opens a card of chips and the docs link', (
+    tester,
+  ) async {
+    final run = _Run();
+    await run.open(tester);
+
+    expect(find.text(_labels.formats.toggle), findsOneWidget);
+    expect(find.text('vless://'), findsNothing);
+
+    await tester.tap(find.text(_labels.formats.toggle));
+    await tester.pumpAndSettle();
+
+    expect(find.text('vless://'), findsOneWidget);
+    expect(find.text('glitchvpn://'), findsOneWidget);
+    expect(
+      find.text(_labels.formats.docs(host: 'glitch-vpn.github.io/docs')),
+      findsOneWidget,
+    );
+  });
+
+  group('closing', () {
+    testWidgets('an empty stepper closes at once', (tester) async {
+      final run = _Run();
+      await run.open(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+      expect(find.text(_labels.exit.title), findsNothing);
+    });
+
+    testWidgets('over a recognised link, Cancel keeps it', (tester) async {
+      final run = _Run();
+      await run.open(tester);
+      await _enter(tester, _subscriptionLink);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_labels.exit.title), findsOneWidget);
+      expect(find.text(_labels.exit.body), findsOneWidget);
+
+      await tester.tap(find.text(_labels.exit.cancel));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_labels.exit.title), findsNothing);
+      expect(find.byType(GlitchSheet), findsOneWidget);
+      expect(find.text(_subscriptionLink), findsOneWidget);
+      expect(run.fetchedUrls, isEmpty);
+    });
+
+    testWidgets('over a recognised link, Close discards it', (tester) async {
+      final run = _Run();
+      await run.open(tester);
+      await _enter(tester, _insecureLink);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GlitchButton),
+          matching: find.text(_translations.accessibility.close),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+      expect(run.fetchedUrls, isEmpty);
+    });
+
+    testWidgets('over a raw config it closes at once', (tester) async {
+      final run = _Run();
+      await run.open(tester);
+      await _enter(tester, _serverLink);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_labels.exit.title), findsNothing);
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('on the summary it closes at once', (tester) async {
+      final run = _Run();
+      await run.open(tester);
+      await _enter(tester, _subscriptionLink);
+      await _tapAdd(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_labels.exit.title), findsNothing);
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
+  });
+
+  testWidgets('the desktop shows the stepper in a drawer', (tester) async {
+    final run = _Run(mode: ShellMode.desktopSimple);
+    await run.open(tester);
+
+    expect(find.byType(GlitchDrawer), findsOneWidget);
+    expect(find.byType(GlitchSheet), findsNothing);
+
+    await _enter(tester, _subscriptionLink);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(_labels.exit.title), findsOneWidget);
+  });
+}

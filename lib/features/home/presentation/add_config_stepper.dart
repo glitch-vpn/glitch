@@ -1,0 +1,365 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+
+import '../../../core/format/units.dart';
+import '../../../core/theme/glitch_metrics.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_field.dart';
+import '../../../core/utils/timestamp_format.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/add_config_flow.dart';
+import '../application/home_notifier.dart';
+import 'supported_formats.dart';
+
+/// K7: the add stepper's content for [flow], as the container holds it. The
+/// actions are the footer, so a drawer pins them to its bottom and a sheet
+/// keeps them under the body.
+///
+/// [fillSheet] holds a phone's sheet at K7's height from one step to the
+/// next; a drawer fills its own height.
+GlitchPanelContent addConfigStepperContent(
+  BuildContext context,
+  AddConfigFlow flow, {
+  required VoidCallback onSubmit,
+  bool fillSheet = false,
+}) {
+  final step = flow.step;
+  final translations = context.t.addConfig;
+
+  return GlitchPanelContent(
+    title:
+        step == AddConfigStep.added
+            ? translations.addedTitle
+            : translations.title,
+    icon: context.tokens.icons.vpnLock,
+    bodyKey: step,
+    body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
+    footer: AddConfigStepperActions(flow: flow, onSubmit: onSubmit),
+  );
+}
+
+class AddConfigStepperBody extends StatelessWidget {
+  const AddConfigStepperBody({
+    required this.flow,
+    this.fillSheet = false,
+    super.key,
+  });
+
+  /// K7's sheet height, from the field to the action.
+  static const sheetHeight = 308.0;
+
+  /// The sheet puts `spacing-sm` between its body and its footer.
+  static const sheetActionsGap = 12.0;
+
+  final AddConfigFlow flow;
+  final bool fillSheet;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final step = flow.step;
+
+    final minHeight =
+        fillSheet
+            ? sheetHeight -
+                sheetActionsGap -
+                AddConfigStepperActions.heightOf(step)
+            : 0.0;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight * metrics.scale),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (step == AddConfigStep.added) ...[
+            _AddressLine(address: flow.subscriptionAddress),
+            SizedBox(height: metrics.spacingMd),
+            _Summary(added: flow.added!),
+          ] else ...[
+            _PasteField(flow: flow),
+            SizedBox(height: metrics.spacingMd),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: GlitchButton.secondary(
+                label: context.t.accessibility.paste,
+                icon: tokens.icons.paste,
+                onPressed: step == AddConfigStep.fetching ? null : flow.paste,
+              ),
+            ),
+            SizedBox(height: metrics.spacingMd),
+            if (step == AddConfigStep.fetching)
+              const _FetchingKind()
+            else
+              SupportedFormats(
+                open: flow.formatsOpen,
+                onToggle: flow.toggleFormats,
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PasteField extends StatelessWidget {
+  const _PasteField({required this.flow});
+
+  final AddConfigFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final translations = context.t.addConfig;
+    final step = flow.step;
+
+    final (tone, message) = switch ((step, flow.fieldError)) {
+      (_, AddConfigFieldError.unreadable) => (
+        GlitchFieldTone.error,
+        context.t.configImport.malformedLink,
+      ),
+      (_, AddConfigFieldError.encrypted) => (
+        GlitchFieldTone.error,
+        translations.cryptUnsupported,
+      ),
+      (AddConfigStep.insecureLink, _) => (
+        GlitchFieldTone.warning,
+        translations.insecureLink,
+      ),
+      (AddConfigStep.rawConfig || AddConfigStep.subscription, _) => (
+        GlitchFieldTone.valid,
+        null,
+      ),
+      _ => (GlitchFieldTone.none, null),
+    };
+
+    return GlitchField(
+      type: GlitchFieldType.config,
+      controller: flow.input,
+      placeholder: translations.fieldPlaceholder,
+      tone: tone,
+      message: message,
+      enabled: step != AddConfigStep.fetching,
+    );
+  }
+}
+
+/// What the link was read as, dimmed while the first fetch runs.
+class _FetchingKind extends StatelessWidget {
+  const _FetchingKind();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final translations = context.t.addConfig;
+
+    return Opacity(
+      opacity: GlitchMetrics.disabledOpacity,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              translations.subscriptionKind,
+              style: tokens.typography.title.copyWith(color: colors.fg),
+            ),
+            Text(
+              translations.valid,
+              style: tokens.typography.title.copyWith(
+                color: colors.accentGreen,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AddressLine extends StatelessWidget {
+  const _AddressLine({required this.address});
+
+  static const height = 24.0;
+
+  final String address;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return Container(
+      height: height * metrics.scale,
+      alignment: Alignment.centerLeft,
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: tokens.colors.border, width: metrics.scale),
+        ),
+      ),
+      child: Text(
+        address,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: tokens.typography.code.copyWith(color: tokens.colors.mutedFg),
+      ),
+    );
+  }
+}
+
+class _Summary extends StatelessWidget {
+  const _Summary({required this.added});
+
+  final AddedSubscription added;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final facts = context.t.addConfig.facts;
+
+    final entries = [
+      (facts.servers, '${added.serverCount}'),
+      if (added.trafficTotal case final total?)
+        (facts.trafficLimit, formatBytes(total)),
+      if (added.refillAt case final refill?)
+        (facts.trafficReset, formatDate(refill)),
+      if (added.expiresAt case final expires?)
+        (facts.expires, formatDate(expires)),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: metrics.spacingMd,
+      children: [
+        Text(
+          added.name,
+          style: tokens.typography.title.copyWith(color: colors.fg),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
+          child: Column(
+            spacing: metrics.spacingSm,
+            children: [
+              for (var row = 0; row < entries.length; row += 2)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: metrics.spacingSm,
+                  children: [
+                    Expanded(child: _Fact(entries[row].$1, entries[row].$2)),
+                    Expanded(
+                      child:
+                          row + 1 < entries.length
+                              ? _Fact(entries[row + 1].$1, entries[row + 1].$2)
+                              : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: tokens.metrics.spacingXs,
+      children: [
+        Text(
+          label,
+          style: tokens.typography.label.copyWith(color: tokens.colors.mutedFg),
+        ),
+        Text(
+          value,
+          style: tokens.typography.title.copyWith(color: tokens.colors.fg),
+        ),
+      ],
+    );
+  }
+}
+
+/// The stepper's one action: Add while the text reads, the fetch's own line and
+/// a loading button while it runs, Done once the summary shows.
+class AddConfigStepperActions extends StatelessWidget {
+  const AddConfigStepperActions({
+    required this.flow,
+    required this.onSubmit,
+    super.key,
+  });
+
+  /// The fetching line is a 24 line with `spacing-xs` above and below, then
+  /// `spacing-xs` to the button.
+  static const fetchingLineHeight = 24.0;
+  static const fetchingSpacing = 8.0;
+
+  /// The height the actions take for [step], in the page's unscaled pixels.
+  static double heightOf(AddConfigStep step) =>
+      step == AddConfigStep.fetching
+          ? fetchingLineHeight +
+              3 * fetchingSpacing +
+              GlitchButton.regularHeight
+          : GlitchButton.regularHeight;
+
+  final AddConfigFlow flow;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final translations = context.t.addConfig;
+    final step = flow.step;
+
+    return switch (step) {
+      AddConfigStep.fetching => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.metrics.spacingXs,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
+            child: Text(
+              translations.fetching,
+              style: tokens.typography.title.copyWith(color: tokens.colors.fg),
+            ),
+          ),
+          GlitchButton.secondary(
+            label: translations.submit,
+            onPressed: null,
+            block: true,
+            loading: true,
+          ),
+        ],
+      ),
+      AddConfigStep.added => GlitchButton.secondary(
+        label: translations.done,
+        icon: tokens.icons.check,
+        block: true,
+        onPressed: () => closeGlitchPanel(context),
+      ),
+      _ => GlitchButton.secondary(
+        label: translations.submit,
+        icon: tokens.icons.add,
+        block: true,
+        loading: flow.storing,
+        onPressed: flow.canSubmit ? onSubmit : null,
+      ),
+    };
+  }
+}
