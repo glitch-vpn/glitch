@@ -9,10 +9,10 @@ import 'package:flutter/foundation.dart'
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../db/app_database.dart';
-import '../net/address_policy.dart';
+import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_file_tags.dart';
-import '../db/tables.dart';
+import '../net/address_policy.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 
@@ -237,7 +237,7 @@ class RoutingRulesService {
     // fallback wherever the provider left one empty. Off (default) or a disabled
     // provider means user-only. This is DNS-scoped: the routing tiers above are
     // governed by `overrideProviderRules`, not by this toggle.
-    final providerDns =
+    final providerGroup =
         preferences.allowProviderDnsSettings && includeProvider
             ? providerRules
             : null;
@@ -272,12 +272,12 @@ class RoutingRulesService {
             : _domainStrategy(
               engine,
               preferences.domainStrategy,
-              providerDns?.group.domainStrategy,
+              providerGroup?.group.domainStrategy,
             );
 
     return AssembledRouting(
       routing: routing,
-      dns: _dns(preferences, providerDns),
+      dns: _dns(preferences, providerGroup),
       domainStrategy: domainStrategy,
       splitTunnelingType:
           split == null || split.apps.isEmpty ? null : split.type,
@@ -402,7 +402,7 @@ class RoutingRulesService {
       };
 
   /// Resolvers and `domainStrategy` fall to the provider only when
-  /// [providerDns] is non-null (toggle on, group enabled) and it names the
+  /// [providerGroup] is non-null (toggle on, group enabled) and it names the
   /// field; otherwise, and per empty field, the user's stands. `hosts` are
   /// always the user's — providers cannot pin them. Mode is `preferences.fakeIp`
   /// verbatim, so a `VpnDns` is always emitted: dropping it would silently lose
@@ -414,38 +414,31 @@ class RoutingRulesService {
   /// `plain`/`tls://`/`https://`/`quic://`/`tcp://` and xray/awg ignore what
   /// they cannot dial — so the app never downgrades an encrypted resolver to
   /// plaintext by dropping it.
-  VpnDns _dns(AppPreferences preferences, RuleGroupWithRules? providerDns) =>
+  VpnDns _dns(AppPreferences preferences, RuleGroupWithRules? providerGroup) =>
       VpnDns(
         mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
         servers: _resolvers(
-          providerDns?.group.dnsServers,
+          providerGroup?.group.dnsServers,
           preferences.dnsServers,
-          providerDns?.subscriptionOrigin,
+          providerGroup?.subscriptionOrigin,
         ),
         directServers: _resolvers(
-          providerDns?.group.dnsDirectServers,
+          providerGroup?.group.dnsDirectServers,
           preferences.dnsDirectServers,
-          providerDns?.subscriptionOrigin,
+          providerGroup?.subscriptionOrigin,
         ),
         hosts: _hosts(preferences.dnsHosts),
       );
 
   /// A provider's resolver is read under the policy its subscription's origin
   /// sets, the same one that held it when it arrived. A provider with no known
-  /// origin is held to the strictest one, an https address.
-  List<String> _resolvers(
-    String? providerJson,
-    String? userJson,
-    Uri? providerOrigin,
-  ) {
+  /// origin is held to the strictest one.
+  List<String> _resolvers(String? providerJson, String? userJson, Uri? origin) {
     if (providerJson != null) {
-      final origin = providerOrigin ?? strictestOrigin;
       final provider = [
         for (final entry in _stringList(providerJson))
           if (_withoutFragment(entry) case final resolver
-              when resolver.isNotEmpty &&
-                  localResolverAllowed(origin, resolver) &&
-                  resolverTransportAllowed(origin, resolver))
+              when resolver.isNotEmpty && resolverAllowed(origin, resolver))
             resolver,
       ];
       if (provider.isNotEmpty) return provider;

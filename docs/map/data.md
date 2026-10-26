@@ -51,8 +51,7 @@ arrives, on every later refresh of that provider (an unchanged file costs a vali
 redirect too, since the validators go on every hop), when the user's own geo addresses change, and on the
 scheduler's tick for the user's group once a file is older than twelve hours. The tag verdict runs on each
 fetched inventory. Each address is judged again against the origin that answered, as at delivery, a group
-switched off fetches nothing, and a failed fetch keeps the file already held. A caller of
-`applyRoutingMerge` calls `scheduleUserGroup` once the merge is written.
+switched off fetches nothing, and a failed fetch keeps the file already held.
 
 No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji
 in a server name but takes them literally in a subscription header: read both. A flag emoji in a
@@ -194,9 +193,10 @@ break device counting when a provider moves domains.
   lives there. That covers every address a response names — the `autorouting` address, a profile's
   geo addresses, `fallback-url`, a profile's resolvers — and every redirect hop of a subscription
   fetch or a geo download, judged against the origin rather than the previous hop. Each is also held
-  to the subscription's own transport (`docs/code-style.md` §4.7); under an `https` subscription a
-  resolver that is cleartext and dialled from the device outside the tunnel is refused: `http`, `h2c`,
-  `tcp+local`, `udp+local`, `localhost`. A provider's stored resolvers are held to the same rules again
+  to the subscription's own transport (`docs/code-style.md` §4.7); a resolver is judged by
+  `resolverAllowed`, and under an `https` subscription, or with no origin, one that is cleartext and
+  dialled from the device outside the tunnel is refused: `http`, `h2c`, `tcp+local`, `udp+local`,
+  `localhost`. A provider's stored resolvers are held to the same rules again
   when a session reads them (`RoutingRulesService`), against the subscription's origin, or the strictest
   one when there is none, so a row stored earlier does not outlive the policy. A user-typed geo or DNS address
   stays unrestricted. A fix that guards an address has the transport that dials it in scope: the hole

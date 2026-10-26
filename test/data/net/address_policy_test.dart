@@ -133,6 +133,8 @@ void main() {
         'HTTP://dns.example/q',
         '  http://dns.example/q',
         'http:/dns.example',
+        'http://[dns.example',
+        'h2c:dns.example',
         'http+local://dns.example',
         'h2c://dns.example/q',
         'h2c+local://dns.example/q',
@@ -175,6 +177,21 @@ void main() {
 
     test('is not held to the transport by an http subscription', () {
       expect(resolverTransportAllowed(_http(), 'http://dns.example/q'), isTrue);
+    });
+  });
+
+  group('a resolver with no known origin', () {
+    test('is judged as the strictest origin', () {
+      expect(resolverAllowed(null, '1.1.1.1'), isTrue);
+      expect(resolverAllowed(null, 'tls://dns.example'), isTrue);
+      expect(resolverAllowed(null, 'http://dns.example/q'), isFalse);
+      expect(resolverAllowed(null, '192.168.1.1'), isFalse);
+      expect(resolverAllowed(null, 'localhost'), isFalse);
+    });
+
+    test('is refused where a local subscription would keep it', () {
+      expect(resolverAllowed(_http('192.168.1.5'), '192.168.1.1'), isTrue);
+      expect(resolverAllowed(null, '192.168.1.1'), isFalse);
     });
   });
 }

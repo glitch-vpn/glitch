@@ -22,35 +22,34 @@ bool redirectAllowed(Uri from, Uri to) => switch (to.scheme) {
 bool localTargetAllowed(Uri origin, Uri to) =>
     !isLocalHost(to.host) || isLocalHost(origin.host);
 
-/// The same rule for a DNS resolver, which is not a URL: a public subscription
-/// keeps only the entries positively known to be public, because one this cannot
-/// read is one the engine would still take verbatim.
-bool localResolverAllowed(Uri origin, String entry) =>
-    isLocalHost(origin.host) || resolverIsLocal(entry) == false;
+/// Whether a DNS resolver, which is not a URL, may be used under [origin], the
+/// subscription that named it. An entry this cannot read is refused, because
+/// the engine would still take it verbatim, and one dialled from the device in
+/// cleartext lowers the security of an `https` origin. A null [origin] is the
+/// strictest case: https, and not on the user's own network.
+bool resolverAllowed(Uri? origin, String entry) {
+  final inUsersNetwork = origin != null && isLocalHost(origin.host);
+  return (inUsersNetwork || resolverIsLocal(entry) == false) &&
+      resolverTransportAllowed(origin, entry);
+}
 
-/// The origin an address is judged against when nothing vouches for it: https,
-/// and not in the user's own network. A pasted routing link and a provider with
-/// no known subscription are held to it.
-final strictestOrigin = Uri.parse('https://origin.invalid');
-
-/// A resolver is held to the subscription's transport as its other addresses
-/// are: a resolver that is cleartext and dialled from the device itself,
-/// outside the tunnel, lowers the security the user chose, so an `https`
-/// subscription may not name it. That is `http` and `h2c` (HTTP/2 without TLS)
-/// with or without a `+local` suffix, `tcp+local`, `udp+local` and `localhost`.
-/// The encrypted ones (`https`, `tls`, `quic`, `h3`) and the ones that travel
-/// through the tunnel (`tcp`, `udp`, a plain address) are kept.
-bool resolverTransportAllowed(Uri origin, String entry) =>
-    origin.scheme != 'https' || !_isCleartextDirectResolver(entry);
+/// Whether [entry] may be used under [origin]'s transport. A null [origin] is
+/// held to https.
+bool resolverTransportAllowed(Uri? origin, String entry) =>
+    (origin != null && origin.scheme != 'https') ||
+    !_isCleartextDirectResolver(entry);
 
 bool _isCleartextDirectResolver(String entry) {
   final trimmed = entry.trim().toLowerCase();
   if (trimmed == 'localhost') return true;
 
+  // An entry Uri cannot read, such as `http://[x`, is judged by what precedes
+  // its first colon, which is what the engines take for its scheme.
   final colon = trimmed.indexOf(':');
-  if (colon <= 0) return false;
-
-  final parts = trimmed.substring(0, colon).split('+');
+  final scheme =
+      Uri.tryParse(trimmed)?.scheme ??
+      (colon > 0 ? trimmed.substring(0, colon) : '');
+  final parts = scheme.split('+');
   final family = parts.first;
   if (family == 'http' || family == 'h2c' || family == 'localhost') return true;
   return (family == 'tcp' || family == 'udp') && parts.contains('local');

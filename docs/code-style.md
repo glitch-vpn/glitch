@@ -955,8 +955,9 @@ response body: `fallback-url`, an `autorouting` address, a profile's geo URLs an
 all measured against the subscription that carried them. What counts as already trusted is per layer,
 not global — a geo download's anchor is the geo URL, and a body fetched from `fallback-url` is
 measured against that address, because that is the host that answered. Transport and address are
-separate questions and both get asked — `redirectAllowed` for the scheme, `localTargetAllowed` and
-`localResolverAllowed` for the host.
+separate questions and both get asked — `redirectAllowed` for the scheme, `localTargetAllowed` for the
+host, and `resolverAllowed` for a resolver, which is not a URL. An address nothing vouches for is judged
+as the strictest origin, passed as a null origin, never a made-up URI.
 
 Where it lives: `address_policy.dart`, called from `subscription_client.dart`, `geo_transport.dart`
 and `subscription_refresher.dart`.
