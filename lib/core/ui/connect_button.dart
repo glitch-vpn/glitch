@@ -119,7 +119,7 @@ class _ConnectButtonState extends State<ConnectButton> {
       ),
       ConnectionPhase.disconnected => _ConnectPalette(
         mascot: colors.accentBgBlue,
-        mascotOutline: colors.border,
+        mascotRing: colors.border,
         lens: colors.accentBgBlue,
         frame: GlitchColors.brandBlue,
         frameStroke: colors.accentBlue,
@@ -199,26 +199,14 @@ class _ConnectButtonState extends State<ConnectButton> {
   }
 
   Widget _idleMascot(GlitchTokens tokens, Size size, _ConnectPalette palette) {
-    final outline = palette.mascotOutline;
-    return Stack(
+    return KeyedSubtree(
       key: const ValueKey('mascot-idle'),
-      alignment: Alignment.center,
-      children: [
-        if (outline != null)
-          _dilated(
-            ConnectButton.outlineWidth * tokens.metrics.scale,
-            SvgPicture.asset(
-              ConnectButton.mascotAsset,
-              height: size.height,
-              colorFilter: ColorFilter.mode(outline, BlendMode.srcIn),
-            ),
-          ),
-        SvgPicture.asset(
-          ConnectButton.mascotAsset,
-          height: size.height,
-          colorFilter: ColorFilter.mode(palette.mascot, BlendMode.srcIn),
-        ),
-      ],
+      child: _OutlinedDog(
+        fill: palette.mascot,
+        ring: palette.mascotRing,
+        height: size.height,
+        ringWidth: ConnectButton.outlineWidth * tokens.metrics.scale,
+      ),
     );
   }
 
@@ -238,22 +226,54 @@ class _ConnectButtonState extends State<ConnectButton> {
       key: const ValueKey('mascot-live'),
       alignment: Alignment.center,
       children: [
-        if (fill != null && ring != null) ...[
+        if (fill != null && ring != null)
+          _OutlinedDog(
+            fill: fill,
+            ring: ring,
+            height: size.height,
+            ringWidth: ConnectButton.outlineWidth * tokens.metrics.scale,
+          ),
+        live,
+      ],
+    );
+  }
+}
+
+/// The dog in [fill] with a ring outside its silhouette; no ring draws it
+/// plain.
+class _OutlinedDog extends StatelessWidget {
+  const _OutlinedDog({
+    required this.fill,
+    required this.ring,
+    required this.height,
+    required this.ringWidth,
+  });
+
+  final Color fill;
+  final Color? ring;
+  final double height;
+  final double ringWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = this.ring;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        if (ring != null)
           _dilated(
-            ConnectButton.outlineWidth * tokens.metrics.scale,
+            ringWidth,
             SvgPicture.asset(
               ConnectButton.mascotAsset,
-              height: size.height,
+              height: height,
               colorFilter: ColorFilter.mode(ring, BlendMode.srcIn),
             ),
           ),
-          SvgPicture.asset(
-            ConnectButton.mascotAsset,
-            height: size.height,
-            colorFilter: ColorFilter.mode(fill, BlendMode.srcIn),
-          ),
-        ],
-        live,
+        SvgPicture.asset(
+          ConnectButton.mascotAsset,
+          height: height,
+          colorFilter: ColorFilter.mode(fill, BlendMode.srcIn),
+        ),
       ],
     );
   }
@@ -274,7 +294,6 @@ class _ConnectPalette {
     required this.frameStroke,
     this.mascotFill,
     this.mascotRing,
-    this.mascotOutline,
   });
 
   final Color mascot;
@@ -283,9 +302,6 @@ class _ConnectPalette {
   /// stands alone.
   final Color? mascotFill;
   final Color? mascotRing;
-
-  /// The outline of a still dog, drawn outside its silhouette.
-  final Color? mascotOutline;
   final Color lens;
   final Color frame;
   final Color frameStroke;
