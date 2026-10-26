@@ -263,6 +263,7 @@ class _SelectServer extends StatelessWidget {
         title: translations.serverSelection.auto.title,
         provider: providerName,
         autoPicked: true,
+        balancing: true,
         pingMilliseconds: bestPingOf(group?.servers ?? pool),
         onPressed: () => showServerSelection(context, now: now),
       ),

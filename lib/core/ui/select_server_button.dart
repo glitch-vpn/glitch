@@ -26,6 +26,7 @@ class SelectServerButton extends StatelessWidget {
     this.countryCode,
     this.provider,
     this.autoPicked = false,
+    this.balancing = false,
     this.pingMilliseconds,
     this.showsPing = true,
     super.key,
@@ -37,6 +38,8 @@ class SelectServerButton extends StatelessWidget {
   static const maxWidth = 361.0;
   static const chevronSlot = 32.0;
   static const autoMarkSize = 12.0;
+  // Also `AutoChoiceRow.leadGlyphSize`: the same glyph in the same slot.
+  static const balancingMarkSize = 16.0;
 
   final ShellMode mode;
   final String title;
@@ -48,6 +51,10 @@ class SelectServerButton extends StatelessWidget {
 
   /// Auto chose the server: `vpn_lock` stands before the provider.
   final bool autoPicked;
+
+  /// The button names a balancer rather than a node: no flag exists for a
+  /// pool, so `vpn_lock` stands in the flag's slot.
+  final bool balancing;
   final int? pingMilliseconds;
 
   /// False while no server is chosen, since there is nothing to measure.
@@ -78,7 +85,15 @@ class SelectServerButton extends StatelessWidget {
         child: Row(
           spacing: metrics.spacingSm,
           children: [
-            CountryFlag.card(countryCode: countryCode),
+            if (balancing)
+              GlyphSlot(
+                icon: tokens.icons.vpnLock,
+                size: balancingMarkSize,
+                box: CountryFlag.cardWidth,
+                color: colors.fg,
+              )
+            else
+              CountryFlag.card(countryCode: countryCode),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

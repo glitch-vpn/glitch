@@ -162,6 +162,7 @@ areas:
       - lib/core/ui/glitch_*.dart
       - lib/core/ui/glyph_slot.dart
       - lib/core/ui/keyboard_focus.dart
+      - lib/core/ui/keyboard_settle_guard.dart
       - lib/core/ui/surface_stroke.dart
       - lib/core/ui/inline_name_field.dart
       - lib/core/ui/retry_card.dart
@@ -179,6 +180,7 @@ areas:
       - test/core/ui/protocol_line_test.dart
       - test/core/ui/traffic_bar_test.dart
       - test/core/ui/select_server_button_test.dart
+      - test/core/ui/keyboard_settle_guard_test.dart
       - test/core/ui/subscription_status_bar_test.dart
       - test/core/ui/glitch_*_test.dart
       - test/golden/glitch_button_golden_test.dart

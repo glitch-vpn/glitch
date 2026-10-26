@@ -53,6 +53,7 @@ class GlitchSheet extends StatelessWidget {
     this.footer,
     this.showClose = false,
     this.bodyKey,
+    this.focusesField = true,
     super.key,
   });
 
@@ -81,6 +82,9 @@ class GlitchSheet extends StatelessWidget {
   /// Changes when the content is another step: the old body fades out, the new
   /// fades in and the height eases between them.
   final Object? bodyKey;
+
+  /// See `GlitchPanelContent.focusesField`.
+  final bool focusesField;
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +148,7 @@ class GlitchSheet extends StatelessWidget {
         child: FocusTraversalGroup(
           policy: OrderedTraversalPolicy(),
           child: GlitchInitialFocus(
+            focusesField: focusesField,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

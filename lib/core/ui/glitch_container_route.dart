@@ -14,6 +14,7 @@ import 'glitch_container_motion.dart';
 import 'glitch_dialog.dart';
 import 'glitch_drawer.dart';
 import 'glitch_sheet.dart';
+import 'keyboard_settle_guard.dart';
 
 /// What a sheet and a drawer both hold, so a caller describes its content once
 /// and the shell decides the container.
@@ -26,6 +27,7 @@ class GlitchPanelContent {
     this.onBack,
     this.footer,
     this.bodyKey,
+    this.focusesField = true,
   });
 
   final String title;
@@ -39,6 +41,10 @@ class GlitchPanelContent {
 
   /// A sheet crossfades when this changes; a drawer swaps at once.
   final Object? bodyKey;
+
+  /// Whether focus starts on the body's first field. False for a panel whose
+  /// frames draw its search at rest, which takes focus only when tapped.
+  final bool focusesField;
 }
 
 typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
@@ -442,24 +448,27 @@ class _SheetPageState extends State<_SheetPage>
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () {},
-                        child: GlitchSheetDragScope(
-                          drag: _drag,
-                          child: KeyedSubtree(
-                            key: _panelKey,
-                            child: _PanelContentBuilder(
-                              builder: widget.builder,
-                              rebuildOn: widget.rebuildOn,
-                              panel:
-                                  (content) => GlitchSheet(
-                                    title: content.title,
-                                    body: content.body,
-                                    icon: content.icon,
-                                    iconColor: content.iconColor,
-                                    onBack: content.onBack,
-                                    footer: content.footer,
-                                    showClose: widget.showClose,
-                                    bodyKey: content.bodyKey,
-                                  ),
+                        child: KeyboardSettleGuard(
+                          child: GlitchSheetDragScope(
+                            drag: _drag,
+                            child: KeyedSubtree(
+                              key: _panelKey,
+                              child: _PanelContentBuilder(
+                                builder: widget.builder,
+                                rebuildOn: widget.rebuildOn,
+                                panel:
+                                    (content) => GlitchSheet(
+                                      title: content.title,
+                                      body: content.body,
+                                      icon: content.icon,
+                                      iconColor: content.iconColor,
+                                      onBack: content.onBack,
+                                      footer: content.footer,
+                                      showClose: widget.showClose,
+                                      bodyKey: content.bodyKey,
+                                      focusesField: content.focusesField,
+                                    ),
+                              ),
                             ),
                           ),
                         ),
@@ -556,6 +565,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                             body: content.body,
                             onBack: content.onBack,
                             footer: content.footer,
+                            focusesField: content.focusesField,
                           ),
                     ),
                   ),

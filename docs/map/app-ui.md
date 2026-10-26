@@ -109,8 +109,8 @@ components and the containers, and this file does not repeat them.
   `GlitchPanelContent.focusesField` false: focus rests on the container's own node and the search takes it
   only when tapped, so the keyboard stays down.
 - A sheet rises and falls with the keyboard, so `KeyboardSettleGuard` absorbs touches on it while the inset
-  moves and for 300 ms after: a tap that hides the keyboard must not land on what the layout carried under
-  the finger (the summary's Support button in K11).
+  moves and for `settleDuration` after: a tap that hides the keyboard must not land on what the layout
+  carried under the finger (the summary's Support button in K11).
 - `disableAnimations` turns every shift and scale into a 150 ms fade.
 
 ### Settings in two depths
@@ -273,7 +273,7 @@ components and the containers, and this file does not repeat them.
 - **The select-server button** (`core/ui/select_server_button.dart`, F5) is the home's way into that
   panel. On a live balanced tunnel it names the node the core reports, with `vpn_lock` before the
   provider; before a session a balancer is named «Auto» with its provider's best ping, and no selection
-  says so and draws no ping. A balancer has no flag: `vpn_lock` 16 stands in the flag's slot. The desktop ends in F1 «Change» and the card is still; the phone's whole
+  says so and draws no ping. A balancer has no flag: `vpn_lock` stands in the flag's slot, sized as K10's Auto row. The desktop ends in F1 «Change» and the card is still; the phone's whole
   card is the target and ends in the `expand` chevron.
 - **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the
   selection's provider (`statusBarSubscription`): a server's, or the provider whose Auto is selected; under

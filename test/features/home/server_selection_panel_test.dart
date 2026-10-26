@@ -251,6 +251,34 @@ void main() {
       expect(opened, (id: 2, name: 'Remote'));
     });
 
+    /// K10 and K11 draw the search at rest; a focused one would raise the
+    /// keyboard over half of the list on the phone.
+    testWidgets('opens with the search unfocused and focuses it on a tap', (
+      tester,
+    ) async {
+      await _openPickerFromHome(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'A')],
+          ),
+        ],
+      );
+
+      final search = find.descendant(
+        of: find.byType(GlitchSheet),
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(search).focusNode.hasFocus, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+
+      await tester.tap(search);
+      await pumpFrames(tester);
+
+      expect(tester.widget<EditableText>(search).focusNode.hasFocus, isTrue);
+    });
+
     testWidgets('searches every provider’s servers at once', (tester) async {
       await _pumpProviders(
         tester,

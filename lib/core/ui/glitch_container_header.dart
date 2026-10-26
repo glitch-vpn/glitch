@@ -102,9 +102,17 @@ class GlitchContainerHeader extends StatelessWidget {
 /// node of its own where there is nothing to focus, so Esc still reaches the
 /// route. Content that asks for focus itself, with `autofocus`, keeps it.
 class GlitchInitialFocus extends StatefulWidget {
-  const GlitchInitialFocus({required this.child, super.key});
+  const GlitchInitialFocus({
+    required this.child,
+    this.focusesField = true,
+    super.key,
+  });
 
   final Widget child;
+
+  /// See `GlitchPanelContent.focusesField`; focus rests on the node of the
+  /// container's own, which keeps Esc reaching the route.
+  final bool focusesField;
 
   @override
   State<GlitchInitialFocus> createState() => _GlitchInitialFocusState();
@@ -129,6 +137,11 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
     if (!mounted) return;
     final scope = FocusScope.of(context);
     if (scope.focusedChild != null) return;
+
+    if (!widget.focusesField) {
+      _fallback.requestFocus();
+      return;
+    }
 
     final first = FocusTraversalGroup.of(context).findFirstFocus(scope);
     (first == null || first == scope ? _fallback : first).requestFocus();

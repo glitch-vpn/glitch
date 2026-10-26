@@ -238,6 +238,7 @@ class AutoChoiceRow extends StatelessWidget {
     super.key,
   });
 
+  // Also `SelectServerButton.balancingMarkSize`.
   static const leadGlyphSize = 16.0;
 
   final String title;

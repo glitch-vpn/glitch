@@ -16,6 +16,7 @@ class GlitchDrawer extends StatefulWidget {
     required this.body,
     this.onBack,
     this.footer,
+    this.focusesField = true,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class GlitchDrawer extends StatefulWidget {
   /// Actions other than closing. A stepper keeps its action at the bottom of
   /// its body instead.
   final Widget? footer;
+
+  /// See `GlitchPanelContent.focusesField`.
+  final bool focusesField;
 
   @override
   State<GlitchDrawer> createState() => _GlitchDrawerState();
@@ -78,6 +82,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
             child: FocusTraversalGroup(
               policy: OrderedTraversalPolicy(),
               child: GlitchInitialFocus(
+                focusesField: widget.focusesField,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

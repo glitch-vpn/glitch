@@ -28,8 +28,11 @@ class CountryFlag extends StatelessWidget {
     required this.countryCode,
     this.dimmed = false,
     super.key,
-  }) : width = 24,
-       height = 16;
+  }) : width = cardWidth,
+       height = cardHeight;
+
+  static const cardWidth = 24.0;
+  static const cardHeight = 16.0;
 
   static const rowWidth = 16.0;
 

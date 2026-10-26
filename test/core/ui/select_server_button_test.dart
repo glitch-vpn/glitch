@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
+import 'package:glitch_vpn/core/ui/country_flag.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -19,6 +20,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required ShellMode mode,
   bool autoPicked = false,
+  bool balancing = false,
   bool showsPing = true,
   int? ping = 87,
 }) async {
@@ -31,6 +33,7 @@ Future<void> _pump(
         provider: 'Mug VPN',
         countryCode: 'nl',
         autoPicked: autoPicked,
+        balancing: balancing,
         showsPing: showsPing,
         pingMilliseconds: ping,
         onPressed: () {},
@@ -115,5 +118,20 @@ void main() {
 
     await _pump(tester, mode: ShellMode.mobile);
     expect(lock, findsNothing);
+  });
+
+  testWidgets('a balancer has no flag and draws the lock in its slot', (
+    tester,
+  ) async {
+    final lock = find.byWidgetPredicate(
+      (widget) => widget is Icon && widget.icon == const AppIcons().vpnLock,
+    );
+
+    await _pump(tester, mode: ShellMode.mobile);
+    expect(find.byType(CountryFlag), findsOneWidget);
+
+    await _pump(tester, mode: ShellMode.mobile, balancing: true);
+    expect(find.byType(CountryFlag), findsNothing);
+    expect(lock, findsOneWidget);
   });
 }

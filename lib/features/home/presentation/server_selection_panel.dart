@@ -54,6 +54,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
       return GlitchPanelContent(
         title: provider?.name ?? title,
         bodyKey: provider?.id,
+        focusesField: false,
         onBack: provider == null ? null : () => chosen.value = null,
         body:
             provider == null
