@@ -663,7 +663,8 @@ class HomeController extends _$HomeController {
     var pool = connectPoolFor(
       selection,
       groups,
-      balancerStrategy: preferences.balancerStrategy,
+      xrayBalancerStrategy: preferences.xrayBalancerStrategy,
+      mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
     );
     if (pool == null) return const Err(NothingSelected());
     if (selection.choosesEveryProvider) {
@@ -708,7 +709,8 @@ class HomeController extends _$HomeController {
         .connect(
           servers: [for (final pooled in pool.servers) pooled.parsed],
           notification: notificationTexts(t),
-          balancerStrategy: pool.balancerStrategy,
+          xrayBalancerStrategy: pool.xrayBalancerStrategy,
+          mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
           fingerprint: pool.fingerprint,
           ownRules: ownRules,
           providerRules: providerRules,

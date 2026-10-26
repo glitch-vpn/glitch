@@ -490,16 +490,8 @@ void main() {
       await openRemote(
         tester,
         servers: [
-          savedServer(
-            1,
-            'Slow',
-            providerId: 2,
-          ).copyWith(lastPingMs: const Value(720)),
-          savedServer(
-            2,
-            'Fast',
-            providerId: 2,
-          ).copyWith(lastPingMs: const Value(87)),
+          tlsServer(1, 'Slow', 2).copyWith(lastPingMs: const Value(720)),
+          tlsServer(2, 'Fast', 2).copyWith(lastPingMs: const Value(87)),
         ],
       );
 

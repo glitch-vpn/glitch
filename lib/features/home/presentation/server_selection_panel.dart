@@ -19,6 +19,8 @@ import '../../../core/utils/open_url.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/subscription_tones.dart';
+import '../../../data/vpn/engine_support.dart';
+import '../../../data/repositories/active_connection.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -176,7 +178,14 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
             AutoChoiceRow(
               title: translations.serverSelection.auto.title,
               caption: translations.serverSelection.auto.strategyAllProviders(
-                strategy: autoStrategyText(translations, preferences),
+                strategy: autoStrategyText(
+                  translations,
+                  preferences,
+                  autoPoolEngine(
+                    allServers(loaded),
+                    preferences?.engineMode ?? EngineMode.auto,
+                  ),
+                ),
               ),
               pingMilliseconds: bestPingOf(allServers(loaded)),
               leadWidth: ChoiceRow.trailingSlot,
@@ -419,7 +428,14 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
               AutoChoiceRow(
                 title: translations.serverSelection.auto.title,
                 caption: translations.serverSelection.auto.strategyInProvider(
-                  strategy: autoStrategyText(translations, preferences),
+                  strategy: autoStrategyText(
+                    translations,
+                    preferences,
+                    autoPoolEngine(
+                      group.servers,
+                      preferences?.engineMode ?? EngineMode.auto,
+                    ),
+                  ),
                   provider: name,
                 ),
                 pingMilliseconds: bestPingOf(group.servers),

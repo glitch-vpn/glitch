@@ -241,7 +241,8 @@
     "entryInvalid": "„$value“ ist keine Regel, die diese App anwenden kann"
   },
   "balancer": {
-    "title": "Balancer-Strategie",
+    "xrayTitle": "Balancer-Strategie für Xray",
+    "mihomoTitle": "Balancer-Strategie für Mihomo",
     "default": "Standard",
     "leastping": "Geringste Latenz",
     "random": "Zufällig",

@@ -17,6 +17,7 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 
 import 'fake_vpn_service.dart';
+import 'fixtures.dart' show xrayCarriedLink;
 import 'home_harness.dart';
 
 /// The advanced window 300 wider than its frame, where the servers table
@@ -55,7 +56,7 @@ Future<({AppDatabase db, List<ProviderWithServers> groups})> storeWithGroups({
               .insertReturning(
                 ServersCompanion.insert(
                   providerId: provider.id,
-                  rawLink: 'vless://uuid@$name.example.com:443#$name',
+                  rawLink: xrayCarriedLink('vless', name),
                   protocol: ServerProtocol.vless,
                   name: name,
                   host: '$name.example.com',

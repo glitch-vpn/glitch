@@ -595,8 +595,11 @@ class Translations$balancer$en {
 
 	// Translations
 
-	/// en: 'Balancer strategy'
-	String get title => 'Balancer strategy';
+	/// en: 'Xray balancer strategy'
+	String get xrayTitle => 'Xray balancer strategy';
+
+	/// en: 'Mihomo balancer strategy'
+	String get mihomoTitle => 'Mihomo balancer strategy';
 
 	/// en: 'Default'
 	String get kDefault => 'Default';
@@ -1749,7 +1752,8 @@ extension on Translations {
 			'routingRules.valueEmpty' => 'Value cannot be empty',
 			'routingRules.appCannotReject' => 'An app rule can route traffic but not block it',
 			'routingRules.entryInvalid' => ({required Object value}) => '"${value}" is not a rule this app can apply',
-			'balancer.title' => 'Balancer strategy',
+			'balancer.xrayTitle' => 'Xray balancer strategy',
+			'balancer.mihomoTitle' => 'Mihomo balancer strategy',
 			'balancer.kDefault' => 'Default',
 			'balancer.leastping' => 'Least ping',
 			'balancer.random' => 'Random',

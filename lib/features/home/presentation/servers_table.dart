@@ -23,6 +23,8 @@ import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/inline_name_field.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
+import '../../../data/vpn/engine_support.dart';
+import '../../../data/repositories/active_connection.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -178,6 +180,10 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                             strategy: autoStrategyText(
                               translations,
                               preferences,
+                              autoPoolEngine(
+                                allServers(loaded),
+                                preferences?.engineMode ?? EngineMode.auto,
+                              ),
                             ),
                             selected: home.selectedAllProviders,
                             onTap:

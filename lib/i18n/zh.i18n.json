@@ -237,7 +237,8 @@
     "entryInvalid": "「$value」不是本应用可以使用的规则"
   },
   "balancer": {
-    "title": "负载策略",
+    "xrayTitle": "Xray 负载策略",
+    "mihomoTitle": "Mihomo 负载策略",
     "default": "默认",
     "leastping": "最低延迟",
     "random": "随机",

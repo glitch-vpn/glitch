@@ -206,6 +206,62 @@ void main() {
     expect(captured[2], 'url-test');
   });
 
+  group('a connect runs the strategy of the engine it starts', () {
+    Future<String?> strategyOn(
+      Set<VpnEngine> linked,
+      List<ParsedServer> servers,
+      EngineMode mode,
+    ) async {
+      final service = _Build(linked, core: core);
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: servers,
+        xrayBalancerStrategy: 'random',
+        mihomoBalancerStrategy: 'fallback',
+        preferences: preferences(engineMode: mode),
+      );
+      return verify(
+            () => core.connect(
+              engine: any(named: 'engine'),
+              config: any(named: 'config'),
+              notification: any(named: 'notification'),
+              balancerStrategy: captureAny(named: 'balancerStrategy'),
+              fingerprint: any(named: 'fingerprint'),
+              routing: any(named: 'routing'),
+              dns: any(named: 'dns'),
+              domainStrategy: any(named: 'domainStrategy'),
+              splitTunnelingType: any(named: 'splitTunnelingType'),
+              splitTunnelingApps: any(named: 'splitTunnelingApps'),
+              geoAssetsDir: any(named: 'geoAssetsDir'),
+            ),
+          ).captured.single
+          as String?;
+    }
+
+    final pair = [_server(ServerProtocol.vless), _server(ServerProtocol.vless)];
+
+    test('xray’s on xray', () async {
+      expect(
+        await strategyOn(const {VpnEngine.xray}, pair, EngineMode.auto),
+        'random',
+      );
+    });
+
+    test('mihomo’s on mihomo', () async {
+      expect(
+        await strategyOn(const {VpnEngine.mihomo}, pair, EngineMode.mihomo),
+        'fallback',
+      );
+    });
+
+    test('xray’s on AmneziaWG', () async {
+      expect(
+        await strategyOn(const {VpnEngine.awg}, pair, EngineMode.awg),
+        'random',
+      );
+    });
+  });
+
   group('a ping run', () {
     tearDown(() => GlitchVpnCore.debugMeasurePingsJsonProvider = null);
 

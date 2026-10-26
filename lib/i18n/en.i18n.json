@@ -241,7 +241,8 @@
     "entryInvalid": "\"$value\" is not a rule this app can apply"
   },
   "balancer": {
-    "title": "Balancer strategy",
+    "xrayTitle": "Xray balancer strategy",
+    "mihomoTitle": "Mihomo balancer strategy",
     "default": "Default",
     "leastping": "Least ping",
     "random": "Random",

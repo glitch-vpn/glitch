@@ -43,7 +43,8 @@ class _DropsWhileConnecting extends FakeVpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
-    String? balancerStrategy,
+    String? xrayBalancerStrategy,
+    String? mihomoBalancerStrategy,
     String? fingerprint,
     List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
@@ -56,7 +57,8 @@ class _DropsWhileConnecting extends FakeVpnService {
     return super.connect(
       servers: servers,
       notification: notification,
-      balancerStrategy: balancerStrategy,
+      xrayBalancerStrategy: xrayBalancerStrategy,
+      mihomoBalancerStrategy: mihomoBalancerStrategy,
       fingerprint: fingerprint,
       ownRules: ownRules,
       providerRules: providerRules,
@@ -117,7 +119,8 @@ class _HoldsTheMove extends FakeVpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
-    String? balancerStrategy,
+    String? xrayBalancerStrategy,
+    String? mihomoBalancerStrategy,
     String? fingerprint,
     List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
@@ -129,7 +132,8 @@ class _HoldsTheMove extends FakeVpnService {
     return super.connect(
       servers: servers,
       notification: notification,
-      balancerStrategy: balancerStrategy,
+      xrayBalancerStrategy: xrayBalancerStrategy,
+      mihomoBalancerStrategy: mihomoBalancerStrategy,
       fingerprint: fingerprint,
       ownRules: ownRules,
       providerRules: providerRules,
@@ -430,7 +434,8 @@ void main() {
     test('hands the core every provider on one engine and says so', () async {
       final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
       await seed();
-      await settings().setBalancerStrategy('random');
+      await settings().setXrayBalancerStrategy('random');
+      await settings().setMihomoBalancerStrategy('fallback');
 
       await controller().selectAllProviders();
       expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
@@ -440,7 +445,8 @@ void main() {
         'remote.example.com',
         'hy.example.com',
       ]);
-      expect(linked.strategy, 'random');
+      expect(linked.xrayStrategy, 'random');
+      expect(linked.mihomoStrategy, 'fallback');
       expect(linked.spansProviders, isTrue);
       expect(await settings().readConnectedServerIds(), hasLength(3));
       expect(container.read(homeControllerProvider).leftOut, isEmpty);
@@ -617,7 +623,7 @@ void main() {
     );
     final servers = await db.select(db.servers).get();
     final providerId = servers.first.providerId;
-    await settings().setBalancerStrategy('leastping');
+    await settings().setXrayBalancerStrategy('leastping');
 
     await controller().selectBalancer(providerId);
     expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
@@ -626,7 +632,8 @@ void main() {
       vpn.connected!.map((server) => server.rawLink),
       servers.map((server) => server.rawLink),
     );
-    expect(vpn.strategy, 'leastping');
+    expect(vpn.xrayStrategy, 'leastping');
+    expect(vpn.mihomoStrategy, isNull);
     expect(await settings().readConnectedServerIds(), [
       for (final server in servers) server.id,
     ]);

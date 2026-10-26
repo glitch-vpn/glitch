@@ -657,7 +657,8 @@ void main() {
         connectPoolFor(
           const SelectedAllProviders(),
           groups,
-          balancerStrategy: strategy,
+          xrayBalancerStrategy: strategy,
+          mihomoBalancerStrategy: 'fallback',
         )!;
 
     test('holds every provider’s servers and the user’s own, in order', () {
@@ -665,7 +666,8 @@ void main() {
 
       expect(pool.serverIds, [1, 2, 3]);
       expect(pool.providers.map((provider) => provider.id), [1, 2]);
-      expect(pool.balancerStrategy, 'random');
+      expect(pool.xrayBalancerStrategy, 'random');
+      expect(pool.mihomoBalancerStrategy, 'fallback');
     });
 
     test('is nothing when no provider holds a server', () {

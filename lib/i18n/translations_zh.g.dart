@@ -363,7 +363,8 @@ class _Translations$balancer$zh extends Translations$balancer$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '负载策略';
+	@override String get xrayTitle => 'Xray 负载策略';
+	@override String get mihomoTitle => 'Mihomo 负载策略';
 	@override String get kDefault => '默认';
 	@override String get leastping => '最低延迟';
 	@override String get random => '随机';
@@ -1154,7 +1155,8 @@ extension on TranslationsZh {
 			'routingRules.valueEmpty' => '值不能为空',
 			'routingRules.appCannotReject' => '应用规则只能分流流量，不能拦截',
 			'routingRules.entryInvalid' => ({required Object value}) => '「${value}」不是本应用可以使用的规则',
-			'balancer.title' => '负载策略',
+			'balancer.xrayTitle' => 'Xray 负载策略',
+			'balancer.mihomoTitle' => 'Mihomo 负载策略',
 			'balancer.kDefault' => '默认',
 			'balancer.leastping' => '最低延迟',
 			'balancer.random' => '随机',

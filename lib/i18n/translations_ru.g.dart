@@ -369,7 +369,8 @@ class _Translations$balancer$ru extends Translations$balancer$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Стратегия балансера';
+	@override String get xrayTitle => 'Стратегия балансировщика Xray';
+	@override String get mihomoTitle => 'Стратегия балансировщика Mihomo';
 	@override String get kDefault => 'По умолчанию';
 	@override String get leastping => 'Мин. задержка';
 	@override String get random => 'Случайно';
@@ -1166,7 +1167,8 @@ extension on TranslationsRu {
 			'routingRules.valueEmpty' => 'Значение не может быть пустым',
 			'routingRules.appCannotReject' => 'Правило для приложения направляет трафик, но не блокирует его',
 			'routingRules.entryInvalid' => ({required Object value}) => '«${value}» — правило, которое приложение не может применить',
-			'balancer.title' => 'Стратегия балансера',
+			'balancer.xrayTitle' => 'Стратегия балансировщика Xray',
+			'balancer.mihomoTitle' => 'Стратегия балансировщика Mihomo',
 			'balancer.kDefault' => 'По умолчанию',
 			'balancer.leastping' => 'Мин. задержка',
 			'balancer.random' => 'Случайно',

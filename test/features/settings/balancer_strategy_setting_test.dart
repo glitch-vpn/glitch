@@ -62,12 +62,16 @@ void main() {
   }
 
   Future<String?> stored() async =>
-      (await db.select(db.appSettings).getSingle()).balancerStrategy;
+      (await db.select(db.appSettings).getSingle()).xrayBalancerStrategy;
+
+  Future<String?> storedMihomo() async =>
+      (await db.select(db.appSettings).getSingle()).mihomoBalancerStrategy;
 
   testWidgets('the simple desktop draws no strategy row', (tester) async {
     await pumpSettings(tester, ShellMode.desktopSimple);
 
-    expect(find.text(_labels.balancer.title), findsNothing);
+    expect(find.text(_labels.balancer.xrayTitle), findsNothing);
+    expect(find.text(_labels.balancer.mihomoTitle), findsNothing);
   });
 
   testWidgets('the advanced desktop stores what its select picks', (
@@ -75,7 +79,8 @@ void main() {
   ) async {
     await pumpSettings(tester, ShellMode.desktopAdvanced);
 
-    await tester.tap(find.byType(GlitchSelect<String?>));
+    expect(find.byType(GlitchSelect<String?>), findsNWidgets(2));
+    await tester.tap(find.byType(GlitchSelect<String?>).first);
     await pumpFrames(tester);
     await tester.tap(find.text(_labels.balancer.random));
     await pumpFrames(tester);
@@ -83,13 +88,28 @@ void main() {
     expect(await stored(), 'random');
   });
 
+  testWidgets('the advanced desktop stores mihomo’s pick apart from xray’s', (
+    tester,
+  ) async {
+    await pumpSettings(tester, ShellMode.desktopAdvanced);
+
+    await tester.tap(find.byType(GlitchSelect<String?>).last);
+    await pumpFrames(tester);
+    await tester.tap(find.text(_labels.balancer.fallback).last);
+    await pumpFrames(tester);
+
+    expect(await storedMihomo(), 'fallback');
+    expect(await stored(), isNull);
+  });
+
   testWidgets('the phone opens the list in place and stores the pick', (
     tester,
   ) async {
     await pumpSettings(tester, ShellMode.mobile);
 
-    await scrollTo(tester, _labels.balancer.title);
-    await tester.tap(find.text(_labels.balancer.title));
+    await scrollTo(tester, _labels.balancer.xrayTitle);
+    expect(find.text(_labels.balancer.mihomoTitle), findsOneWidget);
+    await tester.tap(find.text(_labels.balancer.xrayTitle));
     await pumpFrames(tester);
     await scrollTo(tester, _labels.balancer.roundrobin);
     await tester.tap(find.text(_labels.balancer.roundrobin));
@@ -101,8 +121,9 @@ void main() {
   testWidgets('a pinned mihomo lists mihomo’s strategies only', (tester) async {
     await pumpSettings(tester, ShellMode.mobile, engineMode: EngineMode.mihomo);
 
-    await scrollTo(tester, _labels.balancer.title);
-    await tester.tap(find.text(_labels.balancer.title));
+    await scrollTo(tester, _labels.balancer.mihomoTitle);
+    expect(find.text(_labels.balancer.xrayTitle), findsNothing);
+    await tester.tap(find.text(_labels.balancer.mihomoTitle));
     await pumpFrames(tester);
 
     await scrollTo(tester, _labels.balancer.fallback);

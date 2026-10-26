@@ -94,9 +94,13 @@ build ships mihomo alone.
 | uTLS fingerprints | `fingerprintsFor(engine)` | the same | empty |
 | `mux` / `xudp` | yes | no | no |
 
-The app keeps one strategy for every Auto (`app_settings.balancer_strategy`); the setting lists
-`balancerStrategyChoices(engineMode)`: xray's list, with the engine's own first, under Auto, xray and
-awg, and mihomo's under a pinned mihomo.
+Each engine keeps its own strategy for its Autos: xray's (`app_settings.balancer_strategy`, which
+AmneziaWG balances on too, `strategyEngineOf`) and mihomo's (`mihomo_balancer_strategy`). The settings
+list `balancerStrategyChoices(engine)`, one row per engine in `strategyEnginesShown(engineMode)`: both
+under Auto, the pinned engine's alone. `connect()` takes both and runs the one of the engine it
+starts. An Auto row's caption names the strategy of the engine its pool runs on, as far as it is known
+before the connect (`autoPoolEngine`, with every engine a candidate); the build's own engine set is
+settled at connect.
 
 Validate `balancerStrategy`, `fingerprint` and `domainStrategy` against the engine's list before
 passing them: `connect()` emits `VpnStatus.error` instead of connecting when one does not match.

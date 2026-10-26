@@ -115,9 +115,14 @@ class AppSettings extends Table {
   BoolColumn get selectedAllProviders =>
       boolean().withDefault(const Constant(false))();
 
-  /// The balancer strategy of every Auto, across all providers or inside one;
-  /// null is the engine's own.
-  TextColumn get balancerStrategy => text().nullable()();
+  /// The balancer strategy of every Auto that runs on xray, across all
+  /// providers or inside one; null is the engine's own. Its SQL name is
+  /// `balancer_strategy`, as existing databases hold it.
+  TextColumn get xrayBalancerStrategy =>
+      text().named('balancer_strategy').nullable()();
+
+  /// The same for an Auto that runs on mihomo; null is the engine's own.
+  TextColumn get mihomoBalancerStrategy => text().nullable()();
 
   TextColumn get catchAll =>
       textEnum<CatchAll>().withDefault(const Constant('proxyAll'))();

@@ -363,7 +363,8 @@ class _Translations$balancer$tr extends Translations$balancer$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Dengeleyici stratejisi';
+	@override String get xrayTitle => 'Xray dengeleyici stratejisi';
+	@override String get mihomoTitle => 'Mihomo dengeleyici stratejisi';
 	@override String get kDefault => 'Varsayılan';
 	@override String get leastping => 'En düşük gecikme';
 	@override String get random => 'Rastgele';
@@ -1154,7 +1155,8 @@ extension on TranslationsTr {
 			'routingRules.valueEmpty' => 'Değer boş olamaz',
 			'routingRules.appCannotReject' => 'Uygulama kuralı trafiği yönlendirir, engelleyemez',
 			'routingRules.entryInvalid' => ({required Object value}) => '"${value}" bu uygulamanın uygulayabileceği bir kural değil',
-			'balancer.title' => 'Dengeleyici stratejisi',
+			'balancer.xrayTitle' => 'Xray dengeleyici stratejisi',
+			'balancer.mihomoTitle' => 'Mihomo dengeleyici stratejisi',
 			'balancer.kDefault' => 'Varsayılan',
 			'balancer.leastping' => 'En düşük gecikme',
 			'balancer.random' => 'Rastgele',

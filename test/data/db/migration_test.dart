@@ -29,6 +29,7 @@ import 'schema/schema_v13.dart';
 import 'schema/schema_v14.dart';
 import 'schema/schema_v15.dart';
 import 'schema/schema_v16.dart';
+import 'schema/schema_v17.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -753,7 +754,7 @@ void main() {
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.selectedBalancerProviderId, 7);
       expect(settings.selectedAllProviders, isFalse);
-      expect(settings.balancerStrategy, isNull);
+      expect(settings.xrayBalancerStrategy, isNull);
     });
 
     test('opens a database a killed run left with the columns added', () async {
@@ -813,7 +814,7 @@ void main() {
       );
 
       expect(
-        (await db.select(db.appSettings).getSingle()).balancerStrategy,
+        (await db.select(db.appSettings).getSingle()).xrayBalancerStrategy,
         'random',
       );
     });
@@ -824,7 +825,7 @@ void main() {
       );
 
       expect(
-        (await db.select(db.appSettings).getSingle()).balancerStrategy,
+        (await db.select(db.appSettings).getSingle()).xrayBalancerStrategy,
         'roundrobin',
       );
     });
@@ -833,7 +834,7 @@ void main() {
       final db = await openFromV14(providerStrategies: [null]);
 
       expect(
-        (await db.select(db.appSettings).getSingle()).balancerStrategy,
+        (await db.select(db.appSettings).getSingle()).xrayBalancerStrategy,
         isNull,
       );
     });
@@ -857,7 +858,7 @@ void main() {
       addTearDown(db.close);
 
       expect(
-        (await db.select(db.appSettings).getSingle()).balancerStrategy,
+        (await db.select(db.appSettings).getSingle()).xrayBalancerStrategy,
         'random',
       );
     });
@@ -1000,6 +1001,48 @@ void main() {
       final rows = await db.select(db.subscriptions).get();
       expect(rows, hasLength(2));
       expect(rows.every((row) => row.etag == null), isTrue);
+    });
+  });
+
+  group('v18 gives mihomo a balancer strategy of its own', () {
+    test(
+      'keeps the stored strategy as xray\'s and starts mihomo\'s empty',
+      () async {
+        final schema = await verifier.schemaAt(17);
+        final old = DatabaseAtV17(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO app_settings (id, balancer_strategy) VALUES (0, ?)',
+          ['random'],
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+
+        final settings = await db.select(db.appSettings).getSingle();
+        expect(settings.xrayBalancerStrategy, 'random');
+        expect(settings.mihomoBalancerStrategy, isNull);
+      },
+    );
+
+    test('opens a database a killed run left with the column added', () async {
+      final schema = await verifier.schemaAt(17);
+      final old = DatabaseAtV17(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings (id, balancer_strategy) VALUES (0, ?)',
+        ['roundrobin'],
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN mihomo_balancer_strategy TEXT NULL',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.xrayBalancerStrategy, 'roundrobin');
+      expect(settings.mihomoBalancerStrategy, isNull);
     });
   });
 

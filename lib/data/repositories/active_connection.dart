@@ -74,7 +74,8 @@ final class ConnectPool {
   const ConnectPool({
     required this.providers,
     required this.servers,
-    required this.balancerStrategy,
+    required this.xrayBalancerStrategy,
+    required this.mihomoBalancerStrategy,
     this.leftOut = const [],
   });
 
@@ -82,9 +83,11 @@ final class ConnectPool {
   final List<ConfigProvider> providers;
   final List<PooledServer> servers;
 
-  /// The strategy the user chose for the pool, null for one pinned server or
-  /// for the engine's own.
-  final String? balancerStrategy;
+  /// The strategy the user chose for each engine's pools, null for one pinned
+  /// server or for the engine's own. The engine is settled at connect, and it
+  /// runs the strategy of its own.
+  final String? xrayBalancerStrategy;
+  final String? mihomoBalancerStrategy;
 
   /// Links the pool's engine cannot carry, which the connect does not hand the
   /// core and so take no position.
@@ -108,10 +111,11 @@ final class ConnectPool {
 ConnectPool? connectPoolFor(
   ServerSelection selection,
   List<ProviderWithServers> groups, {
-  String? balancerStrategy,
+  String? xrayBalancerStrategy,
+  String? mihomoBalancerStrategy,
 }) {
   final List<ProviderWithServers> chosen;
-  final String? poolStrategy;
+  final bool balances;
   switch (selection) {
     case SelectedServer(:final serverId):
       final group =
@@ -128,13 +132,13 @@ ConnectPool? connectPoolFor(
             ],
           ),
       ];
-      poolStrategy = null;
+      balances = false;
     case SelectedBalancer(:final providerId):
       chosen = groups.where((g) => g.provider.id == providerId).toList();
-      poolStrategy = balancerStrategy;
+      balances = true;
     case SelectedAllProviders():
       chosen = groups;
-      poolStrategy = balancerStrategy;
+      balances = true;
   }
 
   final providers = <ConfigProvider>[];
@@ -153,7 +157,8 @@ ConnectPool? connectPoolFor(
   return ConnectPool(
     providers: providers,
     servers: servers,
-    balancerStrategy: poolStrategy,
+    xrayBalancerStrategy: balances ? xrayBalancerStrategy : null,
+    mihomoBalancerStrategy: balances ? mihomoBalancerStrategy : null,
   );
 }
 
@@ -196,7 +201,8 @@ ConnectPool? narrowToEngine(
           provider,
     ],
     servers: kept,
-    balancerStrategy: pool.balancerStrategy,
+    xrayBalancerStrategy: pool.xrayBalancerStrategy,
+    mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
     leftOut: leftOut,
   );
 }
@@ -204,6 +210,20 @@ ConnectPool? narrowToEngine(
 bool _carries(VpnEngine engine, ParsedServer server) =>
     supportsProtocol(engine, server.protocol) &&
     (engine != VpnEngine.xray || xrayCarries(server));
+
+/// The engine an Auto row's pool of [servers] runs on, as far as it is known
+/// before the connect: [poolEngine] with every engine a candidate, xray when
+/// none carries a link. The build's own engine set is settled at connect.
+VpnEngine autoPoolEngine(Iterable<SavedServer> servers, EngineMode mode) =>
+    poolEngine(
+      [
+        for (final saved in servers)
+          if (parseLink(saved.rawLink) case LinkParsed(:final server)) server,
+      ],
+      const {},
+      mode,
+    ) ??
+    VpnEngine.xray;
 
 /// The engine a pool of [parsed] links runs on, null when [mode] pins one that
 /// [available] lacks or none carries any link. When no engine carries them all,

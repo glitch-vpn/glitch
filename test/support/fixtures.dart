@@ -140,13 +140,16 @@ SavedServer savedServer(
   pendingRemoval: pendingRemoval,
 );
 
-/// A VLESS server xray carries, which a link with no security to a public host
-/// is not.
+/// A link xray carries, which one with no security to a public host is not.
+String xrayCarriedLink(String scheme, String name) =>
+    '$scheme://uuid@$name.example.com:443?security=tls#$name';
+
+/// A VLESS server xray carries.
 SavedServer tlsServer(int id, String name, int providerId) => savedServer(
   id,
   name,
   providerId: providerId,
-).copyWith(rawLink: 'vless://uuid@$name.example.com:443?security=tls#$name');
+).copyWith(rawLink: xrayCarriedLink('vless', name));
 
 /// One entry of the pool as the core names it. [host] defaults to the one
 /// [savedServer] gives the row of the same name, so the two match.

@@ -365,7 +365,8 @@ class _Translations$balancer$de extends Translations$balancer$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Balancer-Strategie';
+	@override String get xrayTitle => 'Balancer-Strategie für Xray';
+	@override String get mihomoTitle => 'Balancer-Strategie für Mihomo';
 	@override String get kDefault => 'Standard';
 	@override String get leastping => 'Geringste Latenz';
 	@override String get random => 'Zufällig';
@@ -1158,7 +1159,8 @@ extension on TranslationsDe {
 			'routingRules.valueEmpty' => 'Der Wert darf nicht leer sein',
 			'routingRules.appCannotReject' => 'Eine App-Regel kann den Verkehr leiten, aber nicht blockieren',
 			'routingRules.entryInvalid' => ({required Object value}) => '„${value}“ ist keine Regel, die diese App anwenden kann',
-			'balancer.title' => 'Balancer-Strategie',
+			'balancer.xrayTitle' => 'Balancer-Strategie für Xray',
+			'balancer.mihomoTitle' => 'Balancer-Strategie für Mihomo',
 			'balancer.kDefault' => 'Standard',
 			'balancer.leastping' => 'Geringste Latenz',
 			'balancer.random' => 'Zufällig',

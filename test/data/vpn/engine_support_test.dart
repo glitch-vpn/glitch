@@ -520,31 +520,61 @@ void main() {
   });
 
   group('the strategy setting', () {
-    test('lists the strategies of the engine in force, auto taking xray’s', () {
-      expect(balancerStrategyChoices(EngineMode.auto), [
+    test('lists the strategies of each engine, awg taking xray’s', () {
+      expect(balancerStrategyChoices(VpnEngine.xray), [
         null,
         ...balancerStrategiesFor(VpnEngine.xray),
       ]);
       expect(
-        balancerStrategyChoices(EngineMode.mihomo),
+        balancerStrategyChoices(VpnEngine.awg),
+        balancerStrategyChoices(VpnEngine.xray),
+      );
+      expect(
+        balancerStrategyChoices(VpnEngine.mihomo),
         balancerStrategiesFor(VpnEngine.mihomo),
       );
     });
 
-    test('shows the engine’s own for a name its list lacks', () {
-      expect(balancerStrategyInForce(EngineMode.auto, 'random'), 'random');
-      expect(balancerStrategyInForce(EngineMode.auto, 'url-test'), isNull);
+    test('shows both engines under auto and the pinned one otherwise', () {
+      expect(strategyEnginesShown(EngineMode.auto), [
+        VpnEngine.xray,
+        VpnEngine.mihomo,
+      ]);
+      expect(strategyEnginesShown(EngineMode.mihomo), [VpnEngine.mihomo]);
+      expect(strategyEnginesShown(EngineMode.awg), [VpnEngine.xray]);
+    });
+
+    test('reads the stored choice of the engine that balances', () {
+      for (final engine in [VpnEngine.xray, VpnEngine.awg]) {
+        expect(
+          storedBalancerStrategy(engine, xray: 'random', mihomo: 'fallback'),
+          'random',
+        );
+      }
       expect(
-        balancerStrategyInForce(EngineMode.mihomo, 'random'),
+        storedBalancerStrategy(
+          VpnEngine.mihomo,
+          xray: 'random',
+          mihomo: 'fallback',
+        ),
+        'fallback',
+      );
+    });
+
+    test('shows the engine’s own for a name its list lacks', () {
+      expect(balancerStrategyInForce(VpnEngine.xray, 'random'), 'random');
+      expect(balancerStrategyInForce(VpnEngine.xray, 'url-test'), isNull);
+      expect(
+        balancerStrategyInForce(VpnEngine.mihomo, 'random'),
         balancerStrategyFor(VpnEngine.mihomo),
       );
     });
 
     test('names the strategy a connect runs even when none is stored', () {
-      expect(balancerStrategyRunning(EngineMode.auto, null), 'leastping');
-      expect(balancerStrategyRunning(EngineMode.mihomo, null), 'url-test');
+      expect(balancerStrategyRunning(VpnEngine.xray, null), 'leastping');
+      expect(balancerStrategyRunning(VpnEngine.mihomo, null), 'url-test');
       expect(
-        balancerStrategyRunning(EngineMode.xray, 'roundrobin'),
+        balancerStrategyRunning(VpnEngine.xray, 'roundrobin'),
         'roundrobin',
       );
     });

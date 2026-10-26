@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -104,7 +105,8 @@ class _SettingsList extends StatelessWidget {
             // The simple desktop has no engine control, so it draws none: the
             // strategy chosen elsewhere applies.
             if (!mobile && context.shellMode != ShellMode.desktopSimple)
-              _BalancerStrategy(preferences: preferences),
+              for (final engine in strategyEnginesShown(preferences.engineMode))
+                _BalancerStrategy(engine: engine, preferences: preferences),
             _ToggleCard(
               icon: tokens.icons.shareHwid,
               title: labels.hwid.title,
@@ -137,7 +139,9 @@ class _SettingsList extends StatelessWidget {
               value: preferences.disableUdp,
               write: (repo) => repo.setDisableUdp(!preferences.disableUdp),
             ),
-            if (mobile) _BalancerStrategy(preferences: preferences),
+            if (mobile)
+              for (final engine in strategyEnginesShown(preferences.engineMode))
+                _BalancerStrategy(engine: engine, preferences: preferences),
           ],
         ),
       ],
@@ -370,12 +374,13 @@ class _ToggleCard extends ConsumerWidget {
   }
 }
 
-/// The one balancer strategy of every Auto, listing what the engine in force
+/// The balancer strategy of one engine's Autos, listing what that engine
 /// accepts. The phone, which has no engine control, opens the list in place as
 /// the language does; the advanced desktop draws a select in the row.
 class _BalancerStrategy extends ConsumerWidget {
-  const _BalancerStrategy({required this.preferences});
+  const _BalancerStrategy({required this.engine, required this.preferences});
 
+  final VpnEngine engine;
   final AppPreferences preferences;
 
   static const selectWidth = 360.0;
@@ -386,9 +391,12 @@ class _BalancerStrategy extends ConsumerWidget {
     String? strategy,
   ) async {
     final report = repositoryFailureReporter(context);
-    report(
-      await ref.read(settingsRepositoryProvider).setBalancerStrategy(strategy),
-    );
+    final repository = ref.read(settingsRepositoryProvider);
+    report(await switch (engine) {
+      VpnEngine.mihomo => repository.setMihomoBalancerStrategy(strategy),
+      VpnEngine.xray ||
+      VpnEngine.awg => repository.setXrayBalancerStrategy(strategy),
+    });
   }
 
   @override
@@ -396,11 +404,20 @@ class _BalancerStrategy extends ConsumerWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final translations = context.t;
-    final mode = preferences.engineMode;
-    final current = balancerStrategyInForce(mode, preferences.balancerStrategy);
-    final title = translations.balancer.title;
+    final current = balancerStrategyInForce(
+      engine,
+      storedBalancerStrategy(
+        engine,
+        xray: preferences.xrayBalancerStrategy,
+        mihomo: preferences.mihomoBalancerStrategy,
+      ),
+    );
+    final title = switch (engine) {
+      VpnEngine.mihomo => translations.balancer.mihomoTitle,
+      VpnEngine.xray || VpnEngine.awg => translations.balancer.xrayTitle,
+    };
     final options = [
-      for (final strategy in balancerStrategyChoices(mode))
+      for (final strategy in balancerStrategyChoices(engine))
         (value: strategy, label: balancerStrategyText(strategy, translations)),
     ];
 

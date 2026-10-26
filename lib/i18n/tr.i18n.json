@@ -237,7 +237,8 @@
     "entryInvalid": "\"$value\" bu uygulamanın uygulayabileceği bir kural değil"
   },
   "balancer": {
-    "title": "Dengeleyici stratejisi",
+    "xrayTitle": "Xray dengeleyici stratejisi",
+    "mihomoTitle": "Mihomo dengeleyici stratejisi",
     "default": "Varsayılan",
     "leastping": "En düşük gecikme",
     "random": "Rastgele",

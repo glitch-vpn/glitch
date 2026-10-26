@@ -366,7 +366,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
 - `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls and
-  the balancer strategy row (phone and advanced desktop; the simple desktop draws none).
+  the balancer strategy rows, one per engine (phone and advanced desktop; the simple desktop draws none).
 - `lib/core/ui/` — the kit: `glitch_surface`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares), `glitch_settings_group` (F19),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,

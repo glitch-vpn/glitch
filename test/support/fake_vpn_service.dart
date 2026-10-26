@@ -47,7 +47,8 @@ class FakeVpnService extends VpnService {
   final _selections = StreamController<VpnServerSelection>.broadcast();
 
   List<ParsedServer>? connected;
-  String? strategy;
+  String? xrayStrategy;
+  String? mihomoStrategy;
   String? fingerprint;
   AppPreferences? preferences;
   List<RuleGroupWithRules> ownRules = const [];
@@ -90,7 +91,8 @@ class FakeVpnService extends VpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
-    String? balancerStrategy,
+    String? xrayBalancerStrategy,
+    String? mihomoBalancerStrategy,
     String? fingerprint,
     List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
@@ -99,7 +101,8 @@ class FakeVpnService extends VpnService {
     String geoAssetsDir = '',
   }) async {
     connected = servers;
-    strategy = balancerStrategy;
+    xrayStrategy = xrayBalancerStrategy;
+    mihomoStrategy = mihomoBalancerStrategy;
     this.fingerprint = fingerprint;
     this.ownRules = ownRules;
     this.providerRules = providerRules;

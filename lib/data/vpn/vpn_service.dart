@@ -240,10 +240,12 @@ class VpnService {
   /// The whole group goes to the core in one call: it splits links per line and
   /// balances across them, so the engine has to accept every protocol present.
   ///
-  /// [balancerStrategy] is the group's own choice. The core reports a different
-  /// set per engine and answers `VpnStatus.error` instead of connecting when it
-  /// is handed a name the engine does not know, so one it does not accept falls
-  /// back to that engine's default rather than reaching it.
+  /// [xrayBalancerStrategy] and [mihomoBalancerStrategy] are the choice of each
+  /// engine, and the engine the connect starts runs its own (AmneziaWG runs
+  /// xray's). The core reports a different set per engine and answers
+  /// `VpnStatus.error` instead of connecting when it is handed a name the
+  /// engine does not know, so one it does not accept falls back to that
+  /// engine's default rather than reaching it.
   ///
   /// [fingerprint] is the provider's own uTLS fingerprint. The core answers
   /// `VpnStatus.error` instead of connecting when the engine does not list the
@@ -256,7 +258,8 @@ class VpnService {
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
-    String? balancerStrategy,
+    String? xrayBalancerStrategy,
+    String? mihomoBalancerStrategy,
     String? fingerprint,
     List<RuleGroupWithRules> ownRules = const [],
     List<RuleGroupWithRules> providerRules = const [],
@@ -277,11 +280,14 @@ class VpnService {
       );
     }
 
-    final strategy =
-        balancerStrategy != null &&
-                balancerStrategiesFor(engine).contains(balancerStrategy)
-            ? balancerStrategy
-            : balancerStrategyFor(engine);
+    final strategy = balancerStrategyRunning(
+      engine,
+      storedBalancerStrategy(
+        engine,
+        xray: xrayBalancerStrategy,
+        mihomo: mihomoBalancerStrategy,
+      ),
+    );
 
     final acceptedFingerprint =
         fingerprint != null && fingerprintsFor(engine).contains(fingerprint)

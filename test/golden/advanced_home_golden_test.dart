@@ -41,6 +41,8 @@ SavedServer _server(
   countryCode: 'nl',
   providerId: providerId,
 ).copyWith(
+  // A link xray carries, so the Auto line names xray's strategy.
+  rawLink: xrayCarriedLink(protocol.label, name),
   lastPingMs: Value(ping),
   transport: Value(transport),
   addedAt: added,

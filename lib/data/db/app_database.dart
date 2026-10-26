@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 17;
+  static const latestSchemaVersion = 18;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -202,7 +202,11 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 15) {
         await _step('upgrade-to-15', () async {
-          await _addColumnOnce(m, appSettings, appSettings.balancerStrategy);
+          await _addColumnOnce(
+            m,
+            appSettings,
+            appSettings.xrayBalancerStrategy,
+          );
           final settings = Schema14(database: this).appSettings;
           final providersAtV14 = Schema14(database: this).providers;
           // The update reads the column the drop below removes, so a run
@@ -248,6 +252,15 @@ class AppDatabase extends _$AppDatabase {
           // refresh fetches and re-reads the whole body.
           await customStatement(
             'UPDATE subscriptions SET etag = NULL, last_modified = NULL',
+          );
+        });
+      }
+      if (from < 18) {
+        await _step('upgrade-to-18', () async {
+          await _addColumnOnce(
+            m,
+            appSettings,
+            appSettings.mihomoBalancerStrategy,
           );
         });
       }

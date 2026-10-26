@@ -156,15 +156,19 @@ void main() {
     });
 
     test('the balancer strategy is kept apart from the selection', () async {
-      await repository.setBalancerStrategy('random');
+      await repository.setXrayBalancerStrategy('random');
+      await repository.setMihomoBalancerStrategy('fallback');
       await repository.setSelection(const SelectedAllProviders());
       await repository.setSelection(null);
 
-      expect((await repository.read()).balancerStrategy, 'random');
+      expect((await repository.read()).xrayBalancerStrategy, 'random');
+      expect((await repository.read()).mihomoBalancerStrategy, 'fallback');
 
-      await repository.setBalancerStrategy(null);
+      await repository.setXrayBalancerStrategy(null);
+      await repository.setMihomoBalancerStrategy(null);
 
-      expect((await repository.read()).balancerStrategy, isNull);
+      expect((await repository.read()).xrayBalancerStrategy, isNull);
+      expect((await repository.read()).mihomoBalancerStrategy, isNull);
     });
 
     test('choosing one drops the other', () async {

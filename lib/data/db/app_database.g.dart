@@ -1620,17 +1620,28 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _balancerStrategyMeta = const VerificationMeta(
-    'balancerStrategy',
-  );
+  static const VerificationMeta _xrayBalancerStrategyMeta =
+      const VerificationMeta('xrayBalancerStrategy');
   @override
-  late final GeneratedColumn<String> balancerStrategy = GeneratedColumn<String>(
-    'balancer_strategy',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumn<String> xrayBalancerStrategy =
+      GeneratedColumn<String>(
+        'balancer_strategy',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _mihomoBalancerStrategyMeta =
+      const VerificationMeta('mihomoBalancerStrategy');
+  @override
+  late final GeneratedColumn<String> mihomoBalancerStrategy =
+      GeneratedColumn<String>(
+        'mihomo_balancer_strategy',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   late final GeneratedColumnWithTypeConverter<CatchAll, String> catchAll =
       GeneratedColumn<String>(
@@ -1819,7 +1830,8 @@ class $AppSettingsTable extends AppSettings
     selectedServerId,
     selectedBalancerProviderId,
     selectedAllProviders,
-    balancerStrategy,
+    xrayBalancerStrategy,
+    mihomoBalancerStrategy,
     catchAll,
     overrideProviderRules,
     shareHwid,
@@ -1894,10 +1906,19 @@ class $AppSettingsTable extends AppSettings
     }
     if (data.containsKey('balancer_strategy')) {
       context.handle(
-        _balancerStrategyMeta,
-        balancerStrategy.isAcceptableOrUnknown(
+        _xrayBalancerStrategyMeta,
+        xrayBalancerStrategy.isAcceptableOrUnknown(
           data['balancer_strategy']!,
-          _balancerStrategyMeta,
+          _xrayBalancerStrategyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mihomo_balancer_strategy')) {
+      context.handle(
+        _mihomoBalancerStrategyMeta,
+        mihomoBalancerStrategy.isAcceptableOrUnknown(
+          data['mihomo_balancer_strategy']!,
+          _mihomoBalancerStrategyMeta,
         ),
       );
     }
@@ -2054,9 +2075,13 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}selected_all_providers'],
           )!,
-      balancerStrategy: attachedDatabase.typeMapping.read(
+      xrayBalancerStrategy: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}balancer_strategy'],
+      ),
+      mihomoBalancerStrategy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mihomo_balancer_strategy'],
       ),
       catchAll: $AppSettingsTable.$convertercatchAll.fromSql(
         attachedDatabase.typeMapping.read(
@@ -2158,9 +2183,13 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// foreign keys. At most one of the three selection columns is set.
   final bool selectedAllProviders;
 
-  /// The balancer strategy of every Auto, across all providers or inside one;
-  /// null is the engine's own.
-  final String? balancerStrategy;
+  /// The balancer strategy of every Auto that runs on xray, across all
+  /// providers or inside one; null is the engine's own. The column keeps the
+  /// name it was added under, before mihomo had a strategy of its own.
+  final String? xrayBalancerStrategy;
+
+  /// The same for an Auto that runs on mihomo; null is the engine's own.
+  final String? mihomoBalancerStrategy;
   final CatchAll catchAll;
   final bool overrideProviderRules;
   final bool shareHwid;
@@ -2196,7 +2225,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.selectedServerId,
     this.selectedBalancerProviderId,
     required this.selectedAllProviders,
-    this.balancerStrategy,
+    this.xrayBalancerStrategy,
+    this.mihomoBalancerStrategy,
     required this.catchAll,
     required this.overrideProviderRules,
     required this.shareHwid,
@@ -2244,8 +2274,13 @@ class Settings extends DataClass implements Insertable<Settings> {
       );
     }
     map['selected_all_providers'] = Variable<bool>(selectedAllProviders);
-    if (!nullToAbsent || balancerStrategy != null) {
-      map['balancer_strategy'] = Variable<String>(balancerStrategy);
+    if (!nullToAbsent || xrayBalancerStrategy != null) {
+      map['balancer_strategy'] = Variable<String>(xrayBalancerStrategy);
+    }
+    if (!nullToAbsent || mihomoBalancerStrategy != null) {
+      map['mihomo_balancer_strategy'] = Variable<String>(
+        mihomoBalancerStrategy,
+      );
     }
     {
       map['catch_all'] = Variable<String>(
@@ -2302,10 +2337,14 @@ class Settings extends DataClass implements Insertable<Settings> {
               ? const Value.absent()
               : Value(selectedBalancerProviderId),
       selectedAllProviders: Value(selectedAllProviders),
-      balancerStrategy:
-          balancerStrategy == null && nullToAbsent
+      xrayBalancerStrategy:
+          xrayBalancerStrategy == null && nullToAbsent
               ? const Value.absent()
-              : Value(balancerStrategy),
+              : Value(xrayBalancerStrategy),
+      mihomoBalancerStrategy:
+          mihomoBalancerStrategy == null && nullToAbsent
+              ? const Value.absent()
+              : Value(mihomoBalancerStrategy),
       catchAll: Value(catchAll),
       overrideProviderRules: Value(overrideProviderRules),
       shareHwid: Value(shareHwid),
@@ -2363,7 +2402,12 @@ class Settings extends DataClass implements Insertable<Settings> {
       selectedAllProviders: serializer.fromJson<bool>(
         json['selectedAllProviders'],
       ),
-      balancerStrategy: serializer.fromJson<String?>(json['balancerStrategy']),
+      xrayBalancerStrategy: serializer.fromJson<String?>(
+        json['xrayBalancerStrategy'],
+      ),
+      mihomoBalancerStrategy: serializer.fromJson<String?>(
+        json['mihomoBalancerStrategy'],
+      ),
       catchAll: $AppSettingsTable.$convertercatchAll.fromJson(
         serializer.fromJson<String>(json['catchAll']),
       ),
@@ -2409,7 +2453,10 @@ class Settings extends DataClass implements Insertable<Settings> {
         selectedBalancerProviderId,
       ),
       'selectedAllProviders': serializer.toJson<bool>(selectedAllProviders),
-      'balancerStrategy': serializer.toJson<String?>(balancerStrategy),
+      'xrayBalancerStrategy': serializer.toJson<String?>(xrayBalancerStrategy),
+      'mihomoBalancerStrategy': serializer.toJson<String?>(
+        mihomoBalancerStrategy,
+      ),
       'catchAll': serializer.toJson<String>(
         $AppSettingsTable.$convertercatchAll.toJson(catchAll),
       ),
@@ -2441,7 +2488,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<int?> selectedServerId = const Value.absent(),
     Value<int?> selectedBalancerProviderId = const Value.absent(),
     bool? selectedAllProviders,
-    Value<String?> balancerStrategy = const Value.absent(),
+    Value<String?> xrayBalancerStrategy = const Value.absent(),
+    Value<String?> mihomoBalancerStrategy = const Value.absent(),
     CatchAll? catchAll,
     bool? overrideProviderRules,
     bool? shareHwid,
@@ -2472,10 +2520,14 @@ class Settings extends DataClass implements Insertable<Settings> {
             ? selectedBalancerProviderId.value
             : this.selectedBalancerProviderId,
     selectedAllProviders: selectedAllProviders ?? this.selectedAllProviders,
-    balancerStrategy:
-        balancerStrategy.present
-            ? balancerStrategy.value
-            : this.balancerStrategy,
+    xrayBalancerStrategy:
+        xrayBalancerStrategy.present
+            ? xrayBalancerStrategy.value
+            : this.xrayBalancerStrategy,
+    mihomoBalancerStrategy:
+        mihomoBalancerStrategy.present
+            ? mihomoBalancerStrategy.value
+            : this.mihomoBalancerStrategy,
     catchAll: catchAll ?? this.catchAll,
     overrideProviderRules: overrideProviderRules ?? this.overrideProviderRules,
     shareHwid: shareHwid ?? this.shareHwid,
@@ -2527,10 +2579,14 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.selectedAllProviders.present
               ? data.selectedAllProviders.value
               : this.selectedAllProviders,
-      balancerStrategy:
-          data.balancerStrategy.present
-              ? data.balancerStrategy.value
-              : this.balancerStrategy,
+      xrayBalancerStrategy:
+          data.xrayBalancerStrategy.present
+              ? data.xrayBalancerStrategy.value
+              : this.xrayBalancerStrategy,
+      mihomoBalancerStrategy:
+          data.mihomoBalancerStrategy.present
+              ? data.mihomoBalancerStrategy.value
+              : this.mihomoBalancerStrategy,
       catchAll: data.catchAll.present ? data.catchAll.value : this.catchAll,
       overrideProviderRules:
           data.overrideProviderRules.present
@@ -2581,7 +2637,8 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
           ..write('selectedAllProviders: $selectedAllProviders, ')
-          ..write('balancerStrategy: $balancerStrategy, ')
+          ..write('xrayBalancerStrategy: $xrayBalancerStrategy, ')
+          ..write('mihomoBalancerStrategy: $mihomoBalancerStrategy, ')
           ..write('catchAll: $catchAll, ')
           ..write('overrideProviderRules: $overrideProviderRules, ')
           ..write('shareHwid: $shareHwid, ')
@@ -2611,7 +2668,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     selectedServerId,
     selectedBalancerProviderId,
     selectedAllProviders,
-    balancerStrategy,
+    xrayBalancerStrategy,
+    mihomoBalancerStrategy,
     catchAll,
     overrideProviderRules,
     shareHwid,
@@ -2640,7 +2698,8 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.selectedServerId == this.selectedServerId &&
           other.selectedBalancerProviderId == this.selectedBalancerProviderId &&
           other.selectedAllProviders == this.selectedAllProviders &&
-          other.balancerStrategy == this.balancerStrategy &&
+          other.xrayBalancerStrategy == this.xrayBalancerStrategy &&
+          other.mihomoBalancerStrategy == this.mihomoBalancerStrategy &&
           other.catchAll == this.catchAll &&
           other.overrideProviderRules == this.overrideProviderRules &&
           other.shareHwid == this.shareHwid &&
@@ -2667,7 +2726,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<int?> selectedServerId;
   final Value<int?> selectedBalancerProviderId;
   final Value<bool> selectedAllProviders;
-  final Value<String?> balancerStrategy;
+  final Value<String?> xrayBalancerStrategy;
+  final Value<String?> mihomoBalancerStrategy;
   final Value<CatchAll> catchAll;
   final Value<bool> overrideProviderRules;
   final Value<bool> shareHwid;
@@ -2692,7 +2752,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
     this.selectedAllProviders = const Value.absent(),
-    this.balancerStrategy = const Value.absent(),
+    this.xrayBalancerStrategy = const Value.absent(),
+    this.mihomoBalancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
     this.overrideProviderRules = const Value.absent(),
     this.shareHwid = const Value.absent(),
@@ -2718,7 +2779,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
     this.selectedAllProviders = const Value.absent(),
-    this.balancerStrategy = const Value.absent(),
+    this.xrayBalancerStrategy = const Value.absent(),
+    this.mihomoBalancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
     this.overrideProviderRules = const Value.absent(),
     this.shareHwid = const Value.absent(),
@@ -2744,7 +2806,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<int>? selectedServerId,
     Expression<int>? selectedBalancerProviderId,
     Expression<bool>? selectedAllProviders,
-    Expression<String>? balancerStrategy,
+    Expression<String>? xrayBalancerStrategy,
+    Expression<String>? mihomoBalancerStrategy,
     Expression<String>? catchAll,
     Expression<bool>? overrideProviderRules,
     Expression<bool>? shareHwid,
@@ -2772,7 +2835,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         'selected_balancer_provider_id': selectedBalancerProviderId,
       if (selectedAllProviders != null)
         'selected_all_providers': selectedAllProviders,
-      if (balancerStrategy != null) 'balancer_strategy': balancerStrategy,
+      if (xrayBalancerStrategy != null)
+        'balancer_strategy': xrayBalancerStrategy,
+      if (mihomoBalancerStrategy != null)
+        'mihomo_balancer_strategy': mihomoBalancerStrategy,
       if (catchAll != null) 'catch_all': catchAll,
       if (overrideProviderRules != null)
         'override_provider_rules': overrideProviderRules,
@@ -2803,7 +2869,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<int?>? selectedServerId,
     Value<int?>? selectedBalancerProviderId,
     Value<bool>? selectedAllProviders,
-    Value<String?>? balancerStrategy,
+    Value<String?>? xrayBalancerStrategy,
+    Value<String?>? mihomoBalancerStrategy,
     Value<CatchAll>? catchAll,
     Value<bool>? overrideProviderRules,
     Value<bool>? shareHwid,
@@ -2830,7 +2897,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       selectedBalancerProviderId:
           selectedBalancerProviderId ?? this.selectedBalancerProviderId,
       selectedAllProviders: selectedAllProviders ?? this.selectedAllProviders,
-      balancerStrategy: balancerStrategy ?? this.balancerStrategy,
+      xrayBalancerStrategy: xrayBalancerStrategy ?? this.xrayBalancerStrategy,
+      mihomoBalancerStrategy:
+          mihomoBalancerStrategy ?? this.mihomoBalancerStrategy,
       catchAll: catchAll ?? this.catchAll,
       overrideProviderRules:
           overrideProviderRules ?? this.overrideProviderRules,
@@ -2890,8 +2959,13 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         selectedAllProviders.value,
       );
     }
-    if (balancerStrategy.present) {
-      map['balancer_strategy'] = Variable<String>(balancerStrategy.value);
+    if (xrayBalancerStrategy.present) {
+      map['balancer_strategy'] = Variable<String>(xrayBalancerStrategy.value);
+    }
+    if (mihomoBalancerStrategy.present) {
+      map['mihomo_balancer_strategy'] = Variable<String>(
+        mihomoBalancerStrategy.value,
+      );
     }
     if (catchAll.present) {
       map['catch_all'] = Variable<String>(
@@ -2956,7 +3030,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
           ..write('selectedAllProviders: $selectedAllProviders, ')
-          ..write('balancerStrategy: $balancerStrategy, ')
+          ..write('xrayBalancerStrategy: $xrayBalancerStrategy, ')
+          ..write('mihomoBalancerStrategy: $mihomoBalancerStrategy, ')
           ..write('catchAll: $catchAll, ')
           ..write('overrideProviderRules: $overrideProviderRules, ')
           ..write('shareHwid: $shareHwid, ')
@@ -7715,7 +7790,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
       Value<bool> selectedAllProviders,
-      Value<String?> balancerStrategy,
+      Value<String?> xrayBalancerStrategy,
+      Value<String?> mihomoBalancerStrategy,
       Value<CatchAll> catchAll,
       Value<bool> overrideProviderRules,
       Value<bool> shareHwid,
@@ -7742,7 +7818,8 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
       Value<bool> selectedAllProviders,
-      Value<String?> balancerStrategy,
+      Value<String?> xrayBalancerStrategy,
+      Value<String?> mihomoBalancerStrategy,
       Value<CatchAll> catchAll,
       Value<bool> overrideProviderRules,
       Value<bool> shareHwid,
@@ -7849,8 +7926,13 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get balancerStrategy => $composableBuilder(
-    column: $table.balancerStrategy,
+  ColumnFilters<String> get xrayBalancerStrategy => $composableBuilder(
+    column: $table.xrayBalancerStrategy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mihomoBalancerStrategy => $composableBuilder(
+    column: $table.mihomoBalancerStrategy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8016,8 +8098,13 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get balancerStrategy => $composableBuilder(
-    column: $table.balancerStrategy,
+  ColumnOrderings<String> get xrayBalancerStrategy => $composableBuilder(
+    column: $table.xrayBalancerStrategy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mihomoBalancerStrategy => $composableBuilder(
+    column: $table.mihomoBalancerStrategy,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8180,8 +8267,13 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get balancerStrategy => $composableBuilder(
-    column: $table.balancerStrategy,
+  GeneratedColumn<String> get xrayBalancerStrategy => $composableBuilder(
+    column: $table.xrayBalancerStrategy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mihomoBalancerStrategy => $composableBuilder(
+    column: $table.mihomoBalancerStrategy,
     builder: (column) => column,
   );
 
@@ -8333,7 +8425,8 @@ class $$AppSettingsTableTableManager
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
                 Value<bool> selectedAllProviders = const Value.absent(),
-                Value<String?> balancerStrategy = const Value.absent(),
+                Value<String?> xrayBalancerStrategy = const Value.absent(),
+                Value<String?> mihomoBalancerStrategy = const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
                 Value<bool> overrideProviderRules = const Value.absent(),
                 Value<bool> shareHwid = const Value.absent(),
@@ -8358,7 +8451,8 @@ class $$AppSettingsTableTableManager
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
                 selectedAllProviders: selectedAllProviders,
-                balancerStrategy: balancerStrategy,
+                xrayBalancerStrategy: xrayBalancerStrategy,
+                mihomoBalancerStrategy: mihomoBalancerStrategy,
                 catchAll: catchAll,
                 overrideProviderRules: overrideProviderRules,
                 shareHwid: shareHwid,
@@ -8385,7 +8479,8 @@ class $$AppSettingsTableTableManager
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
                 Value<bool> selectedAllProviders = const Value.absent(),
-                Value<String?> balancerStrategy = const Value.absent(),
+                Value<String?> xrayBalancerStrategy = const Value.absent(),
+                Value<String?> mihomoBalancerStrategy = const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
                 Value<bool> overrideProviderRules = const Value.absent(),
                 Value<bool> shareHwid = const Value.absent(),
@@ -8410,7 +8505,8 @@ class $$AppSettingsTableTableManager
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
                 selectedAllProviders: selectedAllProviders,
-                balancerStrategy: balancerStrategy,
+                xrayBalancerStrategy: xrayBalancerStrategy,
+                mihomoBalancerStrategy: mihomoBalancerStrategy,
                 catchAll: catchAll,
                 overrideProviderRules: overrideProviderRules,
                 shareHwid: shareHwid,

@@ -36,7 +36,8 @@ class AppPreferences {
     this.dnsDirectServers,
     this.dnsHosts,
     this.domainStrategy,
-    this.balancerStrategy,
+    this.xrayBalancerStrategy,
+    this.mihomoBalancerStrategy,
   });
 
   final AppThemeMode themeMode;
@@ -58,7 +59,8 @@ class AppPreferences {
   final String? dnsHosts;
   final String? domainStrategy;
 
-  final String? balancerStrategy;
+  final String? xrayBalancerStrategy;
+  final String? mihomoBalancerStrategy;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -114,9 +116,13 @@ class SettingsRepository {
     ),
   );
 
-  Future<Result<void, RepositoryFailure>> setBalancerStrategy(
+  Future<Result<void, RepositoryFailure>> setXrayBalancerStrategy(
     String? strategy,
-  ) => _write(AppSettingsCompanion(balancerStrategy: Value(strategy)));
+  ) => _write(AppSettingsCompanion(xrayBalancerStrategy: Value(strategy)));
+
+  Future<Result<void, RepositoryFailure>> setMihomoBalancerStrategy(
+    String? strategy,
+  ) => _write(AppSettingsCompanion(mihomoBalancerStrategy: Value(strategy)));
 
   Future<Result<void, RepositoryFailure>> setThemeMode(AppThemeMode mode) =>
       _write(AppSettingsCompanion(themeMode: Value(mode)));
@@ -232,7 +238,8 @@ class SettingsRepository {
     dnsDirectServers: row.dnsDirectServers,
     dnsHosts: row.dnsHosts,
     domainStrategy: row.domainStrategy,
-    balancerStrategy: row.balancerStrategy,
+    xrayBalancerStrategy: row.xrayBalancerStrategy,
+    mihomoBalancerStrategy: row.mihomoBalancerStrategy,
   );
 
   /// A value that is not a list of integers reads as no record: it names no
