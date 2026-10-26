@@ -383,7 +383,9 @@ class _BalancerStrategy extends ConsumerWidget {
   final VpnEngine engine;
   final AppPreferences preferences;
 
-  static const selectWidth = 360.0;
+  /// NP1 draws the select 360 wide beside a label on one line; the card is 520
+  /// at most, so the select gives up the width the longest title needs.
+  static const selectWidth = 230.0;
 
   Future<void> _choose(
     BuildContext context,
