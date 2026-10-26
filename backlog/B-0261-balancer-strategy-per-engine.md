@@ -23,3 +23,11 @@ strategy is kept as xray's, mihomo's starts empty (the engine's own), with a sch
 
 The pages draw the two selects first (NP1, NM2, and the desktop's Connection), and the copywriter
 names them; an Auto row's caption names the strategy of the engine its pool runs on.
+
+## Drawn, 2026-10-26
+
+NP1 (General, beside Engine) and NM2 (end of CONNECTION) draw «Xray balancer strategy» and «Mihomo
+balancer strategy» (proposed labels, waiting on the person); K14 draws a pinned mihomo with its row
+only. The phone has no engine control, so it always shows both rows. A pinned AmneziaWG shows xray's
+row: it balances on xray's list (`balancerStrategyFor`). The glitch-design-system skill's K14, K15 and
+F18 bullets still say one strategy; the next design-system sync carries them.
