@@ -24,6 +24,7 @@ const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
     ServerProtocol.shadowsocks,
     ServerProtocol.trojan,
     ServerProtocol.hysteria2,
+    ServerProtocol.tuic,
     ServerProtocol.vmess,
     ServerProtocol.wireguard,
     ServerProtocol.amneziaWg,

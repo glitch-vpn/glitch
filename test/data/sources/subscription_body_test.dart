@@ -459,6 +459,66 @@ proxies:
     });
   });
 
+  group('clash tuic', () {
+    const document = '''
+proxies:
+  - name: "🇯🇵 Tokyo"
+    type: tuic
+    server: tuic.example.com
+    port: 8443
+    uuid: $_uuid
+    password: "p@ss:word"
+    sni: sni.example.com
+    alpn: [h3]
+    congestion-controller: bbr
+    udp-relay-mode: native
+    skip-cert-verify: true
+  - name: V4
+    type: tuic
+    server: v4.example.com
+    port: 443
+    token: tok3n
+  - name: NoCredential
+    type: tuic
+    server: none.example.com
+    port: 443
+    uuid: $_uuid
+''';
+    final body = parseSubscriptionBody(document);
+
+    test('reads a v5 proxy as a tuic server with its name', () {
+      final server = body.servers.first;
+
+      expect(server.protocol, ServerProtocol.tuic);
+      expect(server.host, 'tuic.example.com');
+      expect(server.port, 8443);
+      expect(server.name, 'Tokyo');
+      expect(server.countryCode, 'jp');
+    });
+
+    test('writes the options under the keys the core reads', () {
+      final uri = Uri.parse(body.servers.first.rawLink);
+
+      expect(uri.userInfo, '$_uuid:p%40ss%3Aword');
+      expect(uri.queryParameters, {
+        'sni': 'sni.example.com',
+        'alpn': 'h3',
+        'congestion_control': 'bbr',
+        'udp_relay_mode': 'native',
+        'allow_insecure': '1',
+      });
+    });
+
+    test('reads a v4 proxy by its token', () {
+      expect(Uri.parse(body.servers[1].rawLink).userInfo, 'tok3n');
+    });
+
+    test('reports a proxy with a uuid and no password under its name', () {
+      expect(body.failures.single, isA<MalformedLink>());
+      expect(body.failures.single.entry, 'NoCredential');
+    });
+  });
+
   group('clash nesting', () {
     // On the host VM `loadYaml` overflows between about 5000 and 5700 levels,
     // by shape. Indentation grows with every level, so that body grows with

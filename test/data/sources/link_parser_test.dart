@@ -344,6 +344,44 @@ void main() {
     });
   });
 
+  group('tuic', () {
+    test('reads a v5 link with its uuid, password and name', () {
+      final server = parsedServer(
+        'tuic://$_uuid:s3cret@tuic.example.com:8443'
+        '?sni=sni.example.com&congestion_control=bbr#%F0%9F%87%AF%F0%9F%87%B5%20Tokyo',
+      );
+
+      expect(server.protocol, ServerProtocol.tuic);
+      expect(server.host, 'tuic.example.com');
+      expect(server.port, 8443);
+      expect(server.name, 'Tokyo');
+      expect(server.countryCode, 'jp');
+      expect(server.badgeLabel, 'tuic');
+    });
+
+    test('reads a v4 token link and takes 443 for a missing port', () {
+      final server = parsedServer('tuic://tok3n@203.0.113.7');
+
+      expect(server.host, '203.0.113.7');
+      expect(server.port, 443);
+      expect(server.name, '203.0.113.7:443');
+    });
+
+    test('reads an IPv6 host', () {
+      expect(
+        parsedServer('tuic://$_uuid:pw@[2001:db8::7]:4443').host,
+        '2001:db8::7',
+      );
+    });
+
+    test('refuses a link with no host, no credential or a bad port', () {
+      expect(_failure('tuic://$_uuid:pw@:443'), isA<MissingEndpoint>());
+      expect(_failure('tuic://h.example.com:443'), isA<MalformedLink>());
+      expect(_failure('tuic://pw@h.example.com:0'), isA<MissingEndpoint>());
+      expect(_failure('tuic://pw@h.example.com:x1'), isA<MalformedLink>());
+    });
+  });
+
   group('vmess', () {
     String json(Map<String, Object?> fields) =>
         'vmess://${base64.encode(utf8.encode(jsonEncode(fields)))}';

@@ -43,6 +43,19 @@ void main() {
       expect(supportsProtocol(VpnEngine.awg, ServerProtocol.vless), isFalse);
     });
 
+    test('tuic is carried by mihomo alone', () {
+      expect(supportsProtocol(VpnEngine.mihomo, ServerProtocol.tuic), isTrue);
+      expect(supportsProtocol(VpnEngine.xray, ServerProtocol.tuic), isFalse);
+      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.tuic), isFalse);
+      expect(
+        selectEngine(
+          protocols: const [ServerProtocol.vless, ServerProtocol.tuic],
+          available: _all,
+        ),
+        VpnEngine.mihomo,
+      );
+    });
+
     test('mihomo carries everything the app can parse', () {
       for (final protocol in ServerProtocol.values) {
         expect(

@@ -53,6 +53,7 @@ LinkParseResult parseLink(String input) {
     'hysteria2' ||
     'hy2' => _parseAuthorityLink(trimmed, ServerProtocol.hysteria2),
     'vmess' => _parseVmess(trimmed),
+    'tuic' => _parseCredentialLink(trimmed, ServerProtocol.tuic),
     'ss' => _parseShadowsocks(trimmed),
     'awg' => _parseAwgLink(trimmed),
     _ => LinkFailed(
@@ -92,6 +93,43 @@ LinkParseResult _parseAuthorityLink(String link, ServerProtocol protocol) {
     ),
   );
 }
+
+/// TUIC and AnyTLS name the server by `credential@host[:port]`, and a link
+/// without a port means 443, as the core reads them
+/// (`internal/mihomoconfig/linkparams.go`). The credential is a uuid and
+/// password, a v4 token or a password: the core refuses a link without one.
+LinkParseResult _parseCredentialLink(String link, ServerProtocol protocol) {
+  final uri = Uri.tryParse(link);
+  if (uri == null) {
+    return LinkFailed(MalformedLink(redactEntry(link), 'not a valid URI'));
+  }
+  // `Uri` drops an explicit port 0 as if none was given, which the core
+  // refuses rather than reading as 443.
+  final port = _zeroPort.hasMatch(link) ? 0 : (uri.hasPort ? uri.port : 443);
+  if (uri.host.isEmpty || port <= 0 || port > 65535) {
+    return LinkFailed(MissingEndpoint(redactEntry(link)));
+  }
+  if (uri.userInfo.isEmpty) {
+    return LinkFailed(MalformedLink(redactEntry(link), 'no credential'));
+  }
+
+  final (:name, :countryCode) = splitCountryFlag(
+    _decodeFragment(uri.fragment) ?? '',
+  );
+
+  return LinkParsed(
+    ParsedServer(
+      rawLink: link,
+      protocol: protocol,
+      name: name.nullIfEmpty ?? '${uri.host}:$port',
+      host: uri.host,
+      port: port,
+      countryCode: countryCode,
+    ),
+  );
+}
+
+final _zeroPort = RegExp(r'^[^/?#]*://[^/?#]*:0+(?=[/?#]|$)');
 
 LinkParseResult _parseVmess(String link) {
   final vmess = readVmessLink(link);

@@ -135,6 +135,7 @@ void main() {
         ServerProtocol.vmess: {VpnEngine.xray, VpnEngine.mihomo},
         ServerProtocol.shadowsocks: {VpnEngine.xray, VpnEngine.mihomo},
         ServerProtocol.hysteria2: {VpnEngine.mihomo},
+        ServerProtocol.tuic: {VpnEngine.mihomo},
         ServerProtocol.amneziaWg: {VpnEngine.awg, VpnEngine.mihomo},
         ServerProtocol.wireguard: {VpnEngine.awg, VpnEngine.mihomo},
       };
@@ -158,7 +159,6 @@ void main() {
         'socks5://user:pass@socks5.example.com:1080#Socks5',
         'http://user:pass@proxy.example.com:8080#Http',
         'ssr://c3NyLmV4YW1wbGUuY29tOjQ0Mw',
-        'tuic://made-up@tuic.example.com:443#Tuic',
         'hysteria://hy1.example.com:443?auth=made-up#Hy1',
         'wireguard://made-up@wg-link.example.com:51820#WgLink',
       ];

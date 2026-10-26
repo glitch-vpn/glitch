@@ -68,6 +68,7 @@ LinkParseResult _clashProxy(Object? proxy) {
     'vless' => _vless(proxy, name),
     'trojan' => _trojan(proxy, name),
     'vmess' => _vmess(proxy, name),
+    'tuic' => _tuic(proxy, name),
     'ss' => _shadowsocks(proxy, name),
     'hysteria2' || 'hy2' => _hysteria2(proxy, name),
     'wireguard' => _wireguard(proxy, name),
@@ -171,6 +172,38 @@ LinkParseResult _vmess(Map<Object?, Object?> proxy, String? name) {
   return parseLink(
     'vmess://${base64.encode(utf8.encode(jsonEncode(fields)))}${_tag(name)}',
   );
+}
+
+/// A v5 proxy has a uuid and a password, a v4 one a token.
+LinkParseResult _tuic(Map<Object?, Object?> proxy, String? name) {
+  final endpoint = _endpoint(proxy);
+  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
+
+  final uuid = _text(proxy['uuid']);
+  final password = _text(proxy['password']);
+  final token = _text(proxy['token']);
+  final userInfo =
+      uuid != null && password != null
+          ? '${Uri.encodeComponent(uuid)}:${Uri.encodeComponent(password)}'
+          : token == null
+          ? null
+          : Uri.encodeComponent(token);
+  if (userInfo == null) {
+    return LinkFailed(MalformedLink(name ?? _unnamed, 'no uuid or token'));
+  }
+
+  final query = <String, String>{};
+  query.addAllPresent({
+    'sni': _text(proxy['sni']),
+    'alpn': _joined(proxy['alpn']),
+    'congestion_control': _text(proxy['congestion-controller']),
+    'udp_relay_mode': _text(proxy['udp-relay-mode']),
+    'pcs': _text(proxy['fingerprint']),
+  });
+  if (_flag(proxy['disable-sni'])) query['disable_sni'] = '1';
+  if (_flag(proxy['skip-cert-verify'])) query['allow_insecure'] = '1';
+
+  return parseLink('tuic://$userInfo@$endpoint${_query(query)}${_tag(name)}');
 }
 
 /// The base64 userinfo form rather than the plain one: it is what every panel

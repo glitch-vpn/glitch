@@ -8,6 +8,7 @@ enum ServerProtocol {
   trojan('trojan'),
   vmess('vmess'),
   hysteria2('hysteria2'),
+  tuic('tuic'),
   wireguard('wg'),
   amneziaWg('awg');
 
