@@ -387,6 +387,14 @@
     },
     "comingSoon": "Noch nicht verfügbar"
   },
+  "routingImport": {
+    "title": "Routingprofil importieren",
+    "name": "Name",
+    "rules": "Regeln",
+    "dnsThroughVpn": "DNS über das VPN",
+    "dnsBypassVpn": "DNS am VPN vorbei",
+    "nameTaken": "Eine Gruppe mit diesem Namen existiert bereits"
+  },
   "routingLink": {
     "refused": {
       "geoAddress": "Adresse der Geo-Datei abgelehnt",

@@ -59,6 +59,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$tr routingRules = _Translations$routingRules$tr._(_root);
 	@override late final _Translations$balancer$tr balancer = _Translations$balancer$tr._(_root);
 	@override late final _Translations$settings$tr settings = _Translations$settings$tr._(_root);
+	@override late final _Translations$routingImport$tr routingImport = _Translations$routingImport$tr._(_root);
 	@override late final _Translations$routingLink$tr routingLink = _Translations$routingLink$tr._(_root);
 	@override late final _Translations$accessibility$tr accessibility = _Translations$accessibility$tr._(_root);
 	@override late final _Translations$notification$tr notification = _Translations$notification$tr._(_root);
@@ -392,6 +393,21 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$tr disableIpv6 = _Translations$settings$disableIpv6$tr._(_root);
 	@override late final _Translations$settings$disableUdp$tr disableUdp = _Translations$settings$disableUdp$tr._(_root);
 	@override String get comingSoon => 'Henüz kullanılamıyor';
+}
+
+// Path: routingImport
+class _Translations$routingImport$tr extends Translations$routingImport$en {
+	_Translations$routingImport$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yönlendirme profilini içe aktar';
+	@override String get name => 'Ad';
+	@override String get rules => 'Kurallar';
+	@override String get dnsThroughVpn => 'VPN üzerinden DNS';
+	@override String get dnsBypassVpn => 'VPN\'i atlayan DNS';
+	@override String get nameTaken => 'Bu adda bir grup zaten var';
 }
 
 // Path: routingLink
@@ -1237,6 +1253,12 @@ extension on TranslationsTr {
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC ile sorunlara yol açar',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
+			'routingImport.title' => 'Yönlendirme profilini içe aktar',
+			'routingImport.name' => 'Ad',
+			'routingImport.rules' => 'Kurallar',
+			'routingImport.dnsThroughVpn' => 'VPN üzerinden DNS',
+			'routingImport.dnsBypassVpn' => 'VPN\'i atlayan DNS',
+			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
 			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',

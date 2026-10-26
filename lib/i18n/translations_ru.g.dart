@@ -59,6 +59,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$ru routingRules = _Translations$routingRules$ru._(_root);
 	@override late final _Translations$balancer$ru balancer = _Translations$balancer$ru._(_root);
 	@override late final _Translations$settings$ru settings = _Translations$settings$ru._(_root);
+	@override late final _Translations$routingImport$ru routingImport = _Translations$routingImport$ru._(_root);
 	@override late final _Translations$routingLink$ru routingLink = _Translations$routingLink$ru._(_root);
 	@override late final _Translations$accessibility$ru accessibility = _Translations$accessibility$ru._(_root);
 	@override late final _Translations$notification$ru notification = _Translations$notification$ru._(_root);
@@ -398,6 +399,21 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$ru disableIpv6 = _Translations$settings$disableIpv6$ru._(_root);
 	@override late final _Translations$settings$disableUdp$ru disableUdp = _Translations$settings$disableUdp$ru._(_root);
 	@override String get comingSoon => 'Пока недоступно';
+}
+
+// Path: routingImport
+class _Translations$routingImport$ru extends Translations$routingImport$en {
+	_Translations$routingImport$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Импорт профиля маршрутизации';
+	@override String get name => 'Название';
+	@override String get rules => 'Правила';
+	@override String get dnsThroughVpn => 'DNS через VPN';
+	@override String get dnsBypassVpn => 'DNS в обход VPN';
+	@override String get nameTaken => 'Группа с таким названием уже есть';
 }
 
 // Path: routingLink
@@ -1249,6 +1265,12 @@ extension on TranslationsRu {
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Приведёт к проблемам с QUIC, DoH и WebRTC',
 			'settings.comingSoon' => 'Пока недоступно',
+			'routingImport.title' => 'Импорт профиля маршрутизации',
+			'routingImport.name' => 'Название',
+			'routingImport.rules' => 'Правила',
+			'routingImport.dnsThroughVpn' => 'DNS через VPN',
+			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
+			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',

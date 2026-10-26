@@ -387,6 +387,14 @@
     },
     "comingSoon": "Not available yet"
   },
+  "routingImport": {
+    "title": "Import routing profile",
+    "name": "Name",
+    "rules": "Rules",
+    "dnsThroughVpn": "DNS through VPN",
+    "dnsBypassVpn": "DNS bypassing VPN",
+    "nameTaken": "A group with this name exists"
+  },
   "routingLink": {
     "refused": {
       "geoAddress": "Geo file address refused",

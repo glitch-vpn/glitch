@@ -395,6 +395,14 @@
     },
     "comingSoon": "Пока недоступно"
   },
+  "routingImport": {
+    "title": "Импорт профиля маршрутизации",
+    "name": "Название",
+    "rules": "Правила",
+    "dnsThroughVpn": "DNS через VPN",
+    "dnsBypassVpn": "DNS в обход VPN",
+    "nameTaken": "Группа с таким названием уже есть"
+  },
   "routingLink": {
     "refused": {
       "geoAddress": "Адрес geo-файла отклонён",

@@ -59,6 +59,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$zh routingRules = _Translations$routingRules$zh._(_root);
 	@override late final _Translations$balancer$zh balancer = _Translations$balancer$zh._(_root);
 	@override late final _Translations$settings$zh settings = _Translations$settings$zh._(_root);
+	@override late final _Translations$routingImport$zh routingImport = _Translations$routingImport$zh._(_root);
 	@override late final _Translations$routingLink$zh routingLink = _Translations$routingLink$zh._(_root);
 	@override late final _Translations$accessibility$zh accessibility = _Translations$accessibility$zh._(_root);
 	@override late final _Translations$notification$zh notification = _Translations$notification$zh._(_root);
@@ -392,6 +393,21 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$zh disableIpv6 = _Translations$settings$disableIpv6$zh._(_root);
 	@override late final _Translations$settings$disableUdp$zh disableUdp = _Translations$settings$disableUdp$zh._(_root);
 	@override String get comingSoon => '尚不可用';
+}
+
+// Path: routingImport
+class _Translations$routingImport$zh extends Translations$routingImport$en {
+	_Translations$routingImport$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '导入路由配置';
+	@override String get name => '名称';
+	@override String get rules => '规则';
+	@override String get dnsThroughVpn => '通过 VPN 的 DNS';
+	@override String get dnsBypassVpn => '绕过 VPN 的 DNS';
+	@override String get nameTaken => '已存在同名分组';
 }
 
 // Path: routingLink
@@ -1237,6 +1253,12 @@ extension on TranslationsZh {
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 出现问题',
 			'settings.comingSoon' => '尚不可用',
+			'routingImport.title' => '导入路由配置',
+			'routingImport.name' => '名称',
+			'routingImport.rules' => '规则',
+			'routingImport.dnsThroughVpn' => '通过 VPN 的 DNS',
+			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
+			'routingImport.nameTaken' => '已存在同名分组',
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',

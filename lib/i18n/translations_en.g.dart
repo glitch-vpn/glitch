@@ -60,6 +60,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$routingRules$en routingRules = Translations$routingRules$en.internal(_root);
 	late final Translations$balancer$en balancer = Translations$balancer$en.internal(_root);
 	late final Translations$settings$en settings = Translations$settings$en.internal(_root);
+	late final Translations$routingImport$en routingImport = Translations$routingImport$en.internal(_root);
 	late final Translations$routingLink$en routingLink = Translations$routingLink$en.internal(_root);
 	late final Translations$accessibility$en accessibility = Translations$accessibility$en.internal(_root);
 	late final Translations$notification$en notification = Translations$notification$en.internal(_root);
@@ -650,6 +651,33 @@ class Translations$settings$en {
 
 	/// en: 'Not available yet'
 	String get comingSoon => 'Not available yet';
+}
+
+// Path: routingImport
+class Translations$routingImport$en {
+	Translations$routingImport$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Import routing profile'
+	String get title => 'Import routing profile';
+
+	/// en: 'Name'
+	String get name => 'Name';
+
+	/// en: 'Rules'
+	String get rules => 'Rules';
+
+	/// en: 'DNS through VPN'
+	String get dnsThroughVpn => 'DNS through VPN';
+
+	/// en: 'DNS bypassing VPN'
+	String get dnsBypassVpn => 'DNS bypassing VPN';
+
+	/// en: 'A group with this name exists'
+	String get nameTaken => 'A group with this name exists';
 }
 
 // Path: routingLink
@@ -1824,6 +1852,12 @@ extension on Translations {
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Will lead to trouble with QUIC, DoH and WebRTC',
 			'settings.comingSoon' => 'Not available yet',
+			'routingImport.title' => 'Import routing profile',
+			'routingImport.name' => 'Name',
+			'routingImport.rules' => 'Rules',
+			'routingImport.dnsThroughVpn' => 'DNS through VPN',
+			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
+			'routingImport.nameTaken' => 'A group with this name exists',
 			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',

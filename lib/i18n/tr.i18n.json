@@ -383,6 +383,14 @@
     },
     "comingSoon": "Henüz kullanılamıyor"
   },
+  "routingImport": {
+    "title": "Yönlendirme profilini içe aktar",
+    "name": "Ad",
+    "rules": "Kurallar",
+    "dnsThroughVpn": "VPN üzerinden DNS",
+    "dnsBypassVpn": "VPN'i atlayan DNS",
+    "nameTaken": "Bu adda bir grup zaten var"
+  },
   "routingLink": {
     "refused": {
       "geoAddress": "Geo dosyası adresi reddedildi",

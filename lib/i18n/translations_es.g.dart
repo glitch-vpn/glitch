@@ -59,6 +59,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingRules$es routingRules = _Translations$routingRules$es._(_root);
 	@override late final _Translations$balancer$es balancer = _Translations$balancer$es._(_root);
 	@override late final _Translations$settings$es settings = _Translations$settings$es._(_root);
+	@override late final _Translations$routingImport$es routingImport = _Translations$routingImport$es._(_root);
 	@override late final _Translations$routingLink$es routingLink = _Translations$routingLink$es._(_root);
 	@override late final _Translations$accessibility$es accessibility = _Translations$accessibility$es._(_root);
 	@override late final _Translations$notification$es notification = _Translations$notification$es._(_root);
@@ -394,6 +395,21 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$es disableIpv6 = _Translations$settings$disableIpv6$es._(_root);
 	@override late final _Translations$settings$disableUdp$es disableUdp = _Translations$settings$disableUdp$es._(_root);
 	@override String get comingSoon => 'Aún no disponible';
+}
+
+// Path: routingImport
+class _Translations$routingImport$es extends Translations$routingImport$en {
+	_Translations$routingImport$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Importar perfil de enrutamiento';
+	@override String get name => 'Nombre';
+	@override String get rules => 'Reglas';
+	@override String get dnsThroughVpn => 'DNS a través de la VPN';
+	@override String get dnsBypassVpn => 'DNS que omite la VPN';
+	@override String get nameTaken => 'Ya existe un grupo con este nombre';
 }
 
 // Path: routingLink
@@ -1241,6 +1257,12 @@ extension on TranslationsEs {
 			'settings.disableUdp.title' => 'Desactivar UDP',
 			'settings.disableUdp.warning' => 'Provocará problemas con QUIC, DoH y WebRTC',
 			'settings.comingSoon' => 'Aún no disponible',
+			'routingImport.title' => 'Importar perfil de enrutamiento',
+			'routingImport.name' => 'Nombre',
+			'routingImport.rules' => 'Reglas',
+			'routingImport.dnsThroughVpn' => 'DNS a través de la VPN',
+			'routingImport.dnsBypassVpn' => 'DNS que omite la VPN',
+			'routingImport.nameTaken' => 'Ya existe un grupo con este nombre',
 			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
 			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
