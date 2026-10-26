@@ -5,11 +5,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/app/shell/connect_action_button.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/glitch/gradient_ring.dart';
-import 'package:glitch_vpn/core/ui/glitch_loader.dart';
+import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
@@ -47,29 +45,20 @@ Future<FakeVpnService> _pumpShell(
   return service;
 }
 
-ConnectActionButton _fab(WidgetTester tester) =>
-    tester.widget<ConnectActionButton>(find.byType(ConnectActionButton));
-
-Finder _inFab(Finder matching) =>
-    find.descendant(of: find.byType(ConnectActionButton), matching: matching);
-
 void main() {
   setUpAll(loadAppFonts);
 
-  group('the shell button through a transition', () {
+  group('the mascot through a transition', () {
     /// The core answers `connect()` from `disconnecting` by tearing the tunnel
-    /// down and bringing a new one up, so a tap on the stop glyph that reaches
-    /// `connect()` leaves the user connected after pressing stop.
+    /// down and bringing a new one up, so a tap that reaches `connect()` leaves
+    /// the user connected after pressing stop.
     testWidgets('takes no tap while the tunnel is coming down', (tester) async {
       final vpn = await _pumpShell(tester);
 
       vpn.emit(VpnStatus.disconnecting);
       await pumpFrames(tester);
 
-      expect(_fab(tester).action, ConnectAction.disconnecting);
-      expect(_fab(tester).onPressed, isNull);
-
-      await tester.tap(find.byType(ConnectActionButton));
+      await tester.tap(find.byType(ConnectButton));
       await pumpFrames(tester);
 
       expect(vpn.connected, isNull);
@@ -83,36 +72,11 @@ void main() {
       vpn.emit(VpnStatus.connecting);
       await pumpFrames(tester);
 
-      expect(_fab(tester).action, ConnectAction.connecting);
-      expect(_fab(tester).onPressed, isNull);
-
-      await tester.tap(find.byType(ConnectActionButton));
+      await tester.tap(find.byType(ConnectButton));
       await pumpFrames(tester);
 
       expect(vpn.connected, isNull);
       expect(vpn.disconnects, 0);
-    });
-
-    testWidgets('draws the ring and the loader in place of the glyph', (
-      tester,
-    ) async {
-      final vpn = await _pumpShell(tester);
-      final icons = tester.element(find.byType(HomeShell)).tokens.icons;
-
-      vpn.emit(VpnStatus.connecting);
-      await pumpFrames(tester);
-
-      expect(_inFab(find.byType(GlitchLoader)), findsOneWidget);
-      expect(
-        tester.widget<GlitchLoader>(_inFab(find.byType(GlitchLoader))).bars,
-        ConnectActionButton.loaderBars,
-      );
-      expect(
-        tester.widget<GradientRing>(_inFab(find.byType(GradientRing))).active,
-        isTrue,
-      );
-      expect(_inFab(find.byIcon(icons.connect)), findsNothing);
-      expect(_inFab(find.byIcon(icons.disconnect)), findsNothing);
     });
 
     testWidgets('stops the tunnel it offers to stop', (tester) async {
@@ -121,9 +85,7 @@ void main() {
       vpn.emit(VpnStatus.connected);
       await pumpFrames(tester);
 
-      expect(_fab(tester).action, ConnectAction.disconnect);
-
-      await tester.tap(find.byType(ConnectActionButton));
+      await tester.tap(find.byType(ConnectButton));
       await pumpFrames(tester);
 
       expect(vpn.disconnects, 1);

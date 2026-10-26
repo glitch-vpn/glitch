@@ -4,7 +4,6 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/connect_action_button.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -201,7 +200,6 @@ void main() {
             onToggleTheme: () {},
             onMinimize: () {},
             onClose: () {},
-            connectAction: ConnectAction.connect,
             body: const AdvancedHome(animateMascot: false, mascotSeed: 11),
           ),
           mode: ShellMode.desktopAdvanced,

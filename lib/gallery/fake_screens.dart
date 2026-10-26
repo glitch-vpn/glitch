@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 
 import '../app/shell/bottom_bar.dart';
-import '../app/shell/connect_action_button.dart';
 import '../app/shell/glitch_shell.dart';
 import '../app/shell/glitch_top_bar.dart';
 import '../app/shell/shell_destination.dart';
@@ -106,13 +105,6 @@ class _FakeScreenBody extends StatelessWidget {
       onDragWindow: desktop ? () {} : null,
       onMinimize: desktop ? () {} : null,
       onClose: desktop ? () {} : null,
-      connectAction:
-          empty
-              ? null
-              : connected
-              ? ConnectAction.disconnect
-              : ConnectAction.connect,
-      onConnectPressed: () {},
       body: _Body(connected: connected, empty: empty),
     );
 

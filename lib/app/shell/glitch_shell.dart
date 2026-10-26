@@ -10,7 +10,6 @@ import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_drawer.dart';
 import 'bottom_bar.dart';
 import 'glitch_top_bar.dart';
-import 'connect_action_button.dart';
 import 'shell_destination.dart';
 import 'side_rail.dart';
 
@@ -22,8 +21,6 @@ class GlitchShell extends StatelessWidget {
     required this.onToggleTheme,
     this.statusBar,
     this.statusBarHeight = 0,
-    this.connectAction,
-    this.onConnectPressed,
     this.onAdd,
     this.onScanQr,
     this.onDragWindow,
@@ -45,8 +42,6 @@ class GlitchShell extends StatelessWidget {
   /// What [statusBar] takes of the window's height, already scaled. The shell
   /// does not know what draws the bar, so the caller states the room it takes.
   final double statusBarHeight;
-  final ConnectAction? connectAction;
-  final VoidCallback? onConnectPressed;
   final VoidCallback? onAdd;
   final VoidCallback? onScanQr;
 
@@ -140,8 +135,6 @@ class GlitchShell extends StatelessWidget {
                               destinations: ShellDestination.values,
                               selected: selected,
                               onSelected: onSelected,
-                              connectAction: connectAction,
-                              onConnectPressed: onConnectPressed,
                             ),
                           ),
                         ),

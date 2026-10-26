@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
-import '../core/ui/connect_button.dart';
 import '../core/ui/failure_reporter.dart';
 import '../core/ui/glitch_toast.dart';
 import '../core/ui/subscription_status_bar.dart';
@@ -20,7 +19,6 @@ import '../features/home/presentation/subscription_status_host.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
-import 'shell/connect_action_button.dart';
 import 'shell/glitch_shell.dart';
 import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
@@ -32,8 +30,6 @@ class HomeShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final shell = ref.watch(shellControllerProvider);
     final controller = ref.read(shellControllerProvider.notifier);
-    final home = ref.watch(homeControllerProvider);
-    final phase = ref.watch(connectionPhaseProvider);
     final desktop = context.shellMode.isDesktop;
 
     ref.listen(vpnInitializationProvider, (_, next) {
@@ -41,8 +37,8 @@ class HomeShell extends ConsumerWidget {
       if (result != null) connectFailureReporter(context)(result);
     });
 
-    // The connect button lives here on every destination, so a geo-prep failure
-    // it raises is toasted from the shell rather than the home body.
+    // A geo-prep failure of a connect is toasted from the shell, which outlives
+    // the home body the connect was pressed on.
     ref.listen(geoPrepWarningProvider, (_, _) {
       GlitchToastMessenger.maybeOf(
         context,
@@ -55,14 +51,6 @@ class HomeShell extends ConsumerWidget {
         message: context.t.subscription.addFetchFailed,
       );
     });
-
-    final action = switch (phase) {
-      ConnectionPhase.connected => ConnectAction.disconnect,
-      ConnectionPhase.connecting => ConnectAction.connecting,
-      ConnectionPhase.disconnecting => ConnectAction.disconnecting,
-      ConnectionPhase.disconnected || ConnectionPhase.error =>
-        home.selection == null ? null : ConnectAction.connect,
-    };
 
     final destination =
         ShellDestination.of(context.shellMode).contains(shell.destination)
@@ -86,19 +74,6 @@ class HomeShell extends ConsumerWidget {
       onToggleTheme: () async {
         final report = repositoryFailureReporter(context);
         report(await controller.toggleTheme());
-      },
-      connectAction: action,
-      // Branching on the drawn action rather than on a freshly read phase is
-      // what keeps a tap on the stop glyph from reaching `connect()`, which the
-      // core answers by tearing the tunnel down and bringing a new one up.
-      onConnectPressed: switch (action) {
-        ConnectAction.connect => () async {
-          final report = connectFailureReporter(context);
-          report(await ref.read(homeControllerProvider.notifier).connect());
-        },
-        ConnectAction.disconnect =>
-          () => ref.read(homeControllerProvider.notifier).disconnect(),
-        ConnectAction.connecting || ConnectAction.disconnecting || null => null,
       },
       onAdd: () => showAddConfig(context, ref),
       onScanQr: () => showAddConfig(context, ref),

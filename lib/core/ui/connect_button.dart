@@ -118,7 +118,8 @@ class _ConnectButtonState extends State<ConnectButton> {
         frameStroke: colors.accentYellow,
       ),
       ConnectionPhase.disconnected => _ConnectPalette(
-        mascot: colors.border,
+        mascot: colors.accentBgBlue,
+        mascotOutline: colors.border,
         lens: colors.accentBgBlue,
         frame: GlitchColors.brandBlue,
         frameStroke: colors.accentBlue,
@@ -193,12 +194,31 @@ class _ConnectButtonState extends State<ConnectButton> {
       child:
           _live
               ? _liveMascot(tokens, size, palette)
-              : SvgPicture.asset(
-                key: const ValueKey('mascot-idle'),
-                ConnectButton.mascotAsset,
-                height: size.height,
-                colorFilter: ColorFilter.mode(palette.mascot, BlendMode.srcIn),
-              ),
+              : _idleMascot(tokens, size, palette),
+    );
+  }
+
+  Widget _idleMascot(GlitchTokens tokens, Size size, _ConnectPalette palette) {
+    final outline = palette.mascotOutline;
+    return Stack(
+      key: const ValueKey('mascot-idle'),
+      alignment: Alignment.center,
+      children: [
+        if (outline != null)
+          _dilated(
+            ConnectButton.outlineWidth * tokens.metrics.scale,
+            SvgPicture.asset(
+              ConnectButton.mascotAsset,
+              height: size.height,
+              colorFilter: ColorFilter.mode(outline, BlendMode.srcIn),
+            ),
+          ),
+        SvgPicture.asset(
+          ConnectButton.mascotAsset,
+          height: size.height,
+          colorFilter: ColorFilter.mode(palette.mascot, BlendMode.srcIn),
+        ),
+      ],
     );
   }
 
@@ -254,6 +274,7 @@ class _ConnectPalette {
     required this.frameStroke,
     this.mascotFill,
     this.mascotRing,
+    this.mascotOutline,
   });
 
   final Color mascot;
@@ -262,6 +283,9 @@ class _ConnectPalette {
   /// stands alone.
   final Color? mascotFill;
   final Color? mascotRing;
+
+  /// The outline of a still dog, drawn outside its silhouette.
+  final Color? mascotOutline;
   final Color lens;
   final Color frame;
   final Color frameStroke;

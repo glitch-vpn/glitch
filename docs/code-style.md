@@ -72,8 +72,7 @@ final fill = switch ((_pressed, _hovered)) {
 Where it lives: `lib/core/ui/glitch_button.dart` (the icon-btn, `surface2 → surface3 →
 border`; every type's look is `glitch_button_look.dart`), `lib/features/home/presentation/choice_rows.dart`
 (`surface → surface2 → surface3`, with the picked variant),
-`lib/core/ui/subscription_status_bar.dart` (`surface`, the Details toggle) and
-`lib/app/shell/connect_action_button.dart` (`bg → surface → surface2`). It is asserted, not just drawn:
+`lib/core/ui/subscription_status_bar.dart` (`surface`, the Details toggle). It is asserted, not just drawn:
 `test/core/ui/glitch_surface_test.dart`
 names the token expected at each rung.
 
@@ -375,8 +374,7 @@ reason is legible; it is not an invitation to write a seventh copy.
 
 Where it lives: every icon in a flow goes through `GlyphSlot` — `connection_status.dart`,
 `choice_rows.dart`, `side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`
-and `supported_formats.dart`. `connect_action_button.dart` is the fixed-size
-case and need none of it.
+and `supported_formats.dart`.
 
 ### 2.2 The em correction applies to glyphs and to nothing else
 

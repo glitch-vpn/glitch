@@ -105,6 +105,12 @@ components and the containers, and this file does not repeat them.
   already leaving alone.
 - Focus starts on the first field of the body, else its first button, then the footer, and the header's
   buttons last (`GlitchInitialFocus`); a dialog starts on Cancel. Content that asks for focus keeps it.
+  A panel whose frames draw its search at rest — the server picker, K10 and K11 — sets
+  `GlitchPanelContent.focusesField` false: focus rests on the container's own node and the search takes it
+  only when tapped, so the keyboard stays down.
+- A sheet rises and falls with the keyboard, so `KeyboardSettleGuard` absorbs touches on it while the inset
+  moves and for 300 ms after: a tap that hides the keyboard must not land on what the layout carried under
+  the finger (the summary's Support button in K11).
 - `disableAnimations` turns every shift and scale into a 150 ms fade.
 
 ### Settings in two depths
@@ -184,8 +190,7 @@ components and the containers, and this file does not repeat them.
   `onPressed`, while work runs. `forcedState` draws one state regardless of the pointer, for the gallery
   and the goldens; `confirmsCopy` owns the one-second «copied» flash. A widget that draws its own button
   instead is a review failure. The known exceptions, each to be replaced: the window controls and the
-  rail's theme toggle, which are not F1 types and stay private to their bars; and
-  `connect_action_button.dart` (M5's cards).
+  rail's theme toggle, which are not F1 types and stay private to their bars.
 - `GlitchSurface` owns hover and press for any control that paints its own fills, and `GlyphSlot`
   places any icon in a flow (`docs/code-style.md` §1.6, §2.1). Writing either by hand is a review
   failure: every hand-rolled copy drifted from the others.
@@ -253,6 +258,8 @@ components and the containers, and this file does not repeat them.
   its height. The phone adds the session's timer beside the status and the traffic line under the location;
   the desktop leaves both to the status bar. The home draws no connection-info panel: the simple desktop's
   Details is the status bar's, and the phone's detail waits for the Info destination.
+- **The idle mascot** is F4's dog in `accent-bg-blue` with a 1px `border` outline; the phone's navigation pill
+  stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
 - **The connected mascot** is drawn by the theme (F4): the dark theme draws the live glitch layer alone, in
   `fg`; the three light themes put a dog in `accent-bg-green` with a 1px `accent-green` outline under a live
   layer of the same fill. The pages derive these from tokens, and the widget does the same.
@@ -266,7 +273,7 @@ components and the containers, and this file does not repeat them.
 - **The select-server button** (`core/ui/select_server_button.dart`, F5) is the home's way into that
   panel. On a live balanced tunnel it names the node the core reports, with `vpn_lock` before the
   provider; before a session a balancer is named «Auto» with its provider's best ping, and no selection
-  says so and draws no ping. The desktop ends in F1 «Change» and the card is still; the phone's whole
+  says so and draws no ping. A balancer has no flag: `vpn_lock` 16 stands in the flag's slot. The desktop ends in F1 «Change» and the card is still; the phone's whole
   card is the target and ends in the `expand` chevron.
 - **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the
   selection's provider (`statusBarSubscription`): a server's, or the provider whose Auto is selected; under
@@ -352,7 +359,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/main.dart` — the root: database, overrides, `runApp`. `lib/app/glitch_app.dart` — `MaterialApp`,
   theme and locale.
 - `lib/app/home_shell.dart`, `lib/app/shell/` — the shell: `glitch_shell`, `glitch_top_bar`,
-  `side_rail`, `bottom_bar`, `shell_controller`, `shell_destination`, `connect_action_button`,
+  `side_rail`, `bottom_bar`, `shell_controller`, `shell_destination`,
   `shell_mode_provider`. `lib/app/window_sizer.dart` — holds the window to the shell's frame.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;

@@ -8,7 +8,6 @@ import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_surface.dart';
 import '../../core/ui/glyph_slot.dart';
 import '../../i18n/translations.g.dart';
-import 'connect_action_button.dart';
 import 'shell_destination.dart';
 
 class GlitchBottomBar extends StatelessWidget {
@@ -16,8 +15,6 @@ class GlitchBottomBar extends StatelessWidget {
     required this.destinations,
     required this.selected,
     required this.onSelected,
-    this.connectAction,
-    this.onConnectPressed,
     super.key,
   });
 
@@ -37,8 +34,6 @@ class GlitchBottomBar extends StatelessWidget {
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
-  final ConnectAction? connectAction;
-  final VoidCallback? onConnectPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -78,13 +73,6 @@ class GlitchBottomBar extends StatelessWidget {
               ],
             ),
           ),
-          if (connectAction != null) ...[
-            SizedBox(width: itemGap * scale),
-            ConnectActionButton(
-              action: connectAction!,
-              onPressed: onConnectPressed,
-            ),
-          ],
         ],
       ),
     );

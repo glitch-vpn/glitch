@@ -4,7 +4,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/connect_action_button.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/format/deadline.dart';
@@ -60,7 +59,6 @@ Widget _home(ShellMode mode) {
     onToggleTheme: () {},
     onMinimize: desktop ? () {} : null,
     onClose: desktop ? () {} : null,
-    connectAction: ConnectAction.connect,
     statusBar:
         desktop
             ? SubscriptionStatusBar(mode: mode, status: _refillStatus(mode))
