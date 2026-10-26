@@ -780,11 +780,21 @@ void main() {
       await pumpFrames(tester);
 
       final expectedEntry = _labels.addConfig.rejectedEntry(
-        entry: 'vmess://bad',
+        entry: 'vmess://…',
         reason: _labels.configImport.unsupportedScheme(scheme: 'vmess'),
       );
       final expectedProfile = _labels.routingLink.refused.profile;
-      expect(find.text('$expectedEntry · $expectedProfile'), findsOneWidget);
+      final expectedCount = _labels.addConfig.rejected(count: 2);
+      final secondEntry = _labels.addConfig.rejectedEntry(
+        entry: 'vless://…',
+        reason: _labels.configImport.unsupportedScheme(scheme: 'vless'),
+      );
+      expect(
+        find.text(
+          '$expectedCount · $expectedProfile · $expectedEntry · $secondEntry',
+        ),
+        findsOneWidget,
+      );
       expect(
         tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
         GlitchToastType.warning,
@@ -799,7 +809,10 @@ class _RefusingRefreshController extends HomeController {
     int providerId,
   ) async => const Ok(
     RefreshRefusals(
-      entries: [UnsupportedScheme('vmess://bad', 'vmess')],
+      entries: [
+        UnsupportedScheme('vmess://…', 'vmess'),
+        UnsupportedScheme('vless://…', 'vless'),
+      ],
       profile: RoutingLinkProfileRefused(RoutingProfileEmpty()),
     ),
   );

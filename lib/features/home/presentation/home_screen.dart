@@ -657,13 +657,17 @@ Future<void> _refreshSubscription(
   if (result case Ok(:final value) when value.isNotEmpty) {
     toasts?.show(
       type: GlitchToastType.warning,
+      // The toast cuts its tail, so what matters most comes first: how many
+      // entries were refused, then the profile, then as many entries as fit.
       message: [
+        if (value.entries.isNotEmpty)
+          translations.addConfig.rejected(count: value.entries.length),
+        if (value.profile case final profile?) profile.localized(translations),
         for (final failure in value.entries)
           translations.addConfig.rejectedEntry(
             entry: failure.entry,
             reason: failure.localized(translations),
           ),
-        if (value.profile case final profile?) profile.localized(translations),
       ].join(' · '),
     );
   }
