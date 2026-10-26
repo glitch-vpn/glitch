@@ -36,3 +36,11 @@ F18 bullets still say one strategy; the next design-system sync carries them.
 
 Approved (т33): «Xray balancer strategy» / «Стратегия балансировщика Xray», «Mihomo balancer strategy» /
 «Стратегия балансировщика Mihomo».
+
+## Done
+
+ce1057d..d5e4766: schema v18 keeps mihomo's strategy beside xray's (the stored one); a connect runs the
+strategy of the engine it starts (awg on xray's); Settings shows «Xray balancer strategy» and «Mihomo
+balancer strategy» under engine Auto, only the pinned engine's row otherwise; an Auto caption names the
+strategy of its pool's engine (`autoPoolEngine`). The desktop select is 230 wide, not NP1's 360, while
+the settings card is capped at 520 (B-0122). Not walked live.

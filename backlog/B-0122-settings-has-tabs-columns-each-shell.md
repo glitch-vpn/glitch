@@ -26,3 +26,6 @@ on the phone's settings home (NS1, NP1, NM1, NM2).
 
 2026-10-26, q37: the desktop's settings tabs (NS, NP) are redrawn as F19 titled sections, the rule the
 phone already follows; today the pages draw them as rows without a surface.
+
+2026-10-26, B-0261: the desktop settings card is capped at 520, so the balancer strategy selects are 230
+wide instead of NP1's 360 to keep their titles on one line; the tabs' columns of NP1 give them back.
