@@ -21,3 +21,6 @@ The DNS card's logic is reused.
 ## Evidence
 
 2026-10-21, the integration of the shared components: the pages draw the desktop Domain Strategy as a segmented control (`DomainStrategyCard`); only the phone uses `SettingsSelect`. The code uses the select on every shell.
+
+2026-10-26, B-0236: a resolver the session's engine cannot read is left out of the session; the list
+marks it on its row, the way a rule an engine ignores is marked (B-0021).

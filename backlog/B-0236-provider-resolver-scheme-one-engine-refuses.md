@@ -26,3 +26,11 @@ leaks either way — this is a provider breaking its own users' connects.
 
 A provider profile with `"dns":{"servers":["https+local://1.1.1.1/dns-query"]}`, the provider-settings
 toggle on, a mihomo server: connect fails with the config refused.
+
+## Done
+
+41359c4..e5b2b77: a resolver the session's engine cannot read (`supportsResolver`, per engine, checked
+against mihomo v1.19.33's `parseNameServer` and xray's `NewServer`) is left out of that session's DNS,
+for the provider's list, the user's own and a linked group's; a provider list left empty falls to the
+user's, then to the engine's default. No notice at connect: the connect works, and the DNS screens of M6
+mark a resolver an engine cannot read (B-0128, B-0129). Not connected live with such a profile.
