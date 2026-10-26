@@ -45,3 +45,4 @@ B-0069; B-0089 for About; the answers of B-0041, B-0032 and B-0027.
 - B-0182 The pages draw a named outcome and a chain in advanced routing
 - B-0183 An advanced rule routes to a named server or group, or through a chain
 - B-0261 A balancer strategy per engine, two settings under engine Auto
+- B-0262 The DNS card does not show when a linked group's resolvers or domain strategy are in force
