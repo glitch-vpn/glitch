@@ -23,3 +23,12 @@ Milestone: B-0070 (M4)
   system share (q32).
 - The balancer strategy: one setting for the app (B-0257); the per-row menus go.
 - K9 names the server; under a balancer the pool until a node is known (q35, B-0254).
+
+## The second round, 2026-10-26
+
+- The exit dialogs on the pages read as the app does: «Stop adding?» / «Nothing will be saved.» /
+  Cancel · Stop (K7, AS7), and step 3.1's «Delete the subscription?» / «It couldn't be fetched.» /
+  Cancel · Delete (AS16, AM18) (q38).
+- The balancer strategy setting draws two selects under engine Auto, one per engine (q39, B-0261).
+- The server count stays in K11's summary (q36); the danger button's pressed ring stays (q40); K9 and
+  the server button both name the server (q41).

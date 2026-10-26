@@ -23,3 +23,6 @@ on the phone's settings home (NS1, NP1, NM1, NM2).
 2026-10-21, the golden pass after B-0018/B-0019: the Routing and DNS rows' chevrons point left; the pages say no chevron points left.
 
 2026-10-21, B-0108: K14's engine row of four segments at an 88 minimum does not fit a 358 column on the phone; the segmented control shrinks and ellipsises («AMNEZIA-…»). The settings screen decides between `fill` and a smaller item width.
+
+2026-10-26, q37: the desktop's settings tabs (NS, NP) are redrawn as F19 titled sections, the rule the
+phone already follows; today the pages draw them as rows without a surface.

@@ -30,4 +30,4 @@ interval control first.
 
 ## Decision, 2026-10-26
 
-The person: q23 dialog on close; q26 hourly retry until the first success, then the chosen interval; q25 Auto without the provider's interval is 12 h.
+The person: q23 dialog on close, reading «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (q38, the app's dialog wording); q26 hourly retry until the first success, then the chosen interval; q25 Auto without the provider's interval is 12 h.

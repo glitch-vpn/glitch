@@ -25,3 +25,10 @@ window may go below its frame. Nothing is wired to width until then.
 ## Scope, 2026-10-20
 
 The answer decides the advanced servers table's columns, B-0119.
+
+## Decided, 2026-10-26
+
+The person: above 1180 the advanced servers table stretches; the window never goes below its shell's
+frame (q33a, q33b). The minimum already holds (`lib/app/desktop_window.dart`). The server column takes
+the extra width — it holds the names the narrow frame truncates — and ping, protocol and updated keep
+the design's widths.

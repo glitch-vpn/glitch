@@ -44,3 +44,4 @@ B-0069; B-0089 for About; the answers of B-0041, B-0032 and B-0027.
 - B-0134 The notification centre shows a provider's announcement, with a switch per provider
 - B-0182 The pages draw a named outcome and a chain in advanced routing
 - B-0183 An advanced rule routes to a named server or group, or through a chain
+- B-0261 A balancer strategy per engine, two settings under engine Auto
