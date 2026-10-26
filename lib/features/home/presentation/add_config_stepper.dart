@@ -143,6 +143,7 @@ class _PasteField extends StatelessWidget {
       placeholder: translations.fieldPlaceholder,
       tone: tone,
       message: message,
+      messageLine: message != null,
       enabled: step != AddConfigStep.fetching,
     );
   }
