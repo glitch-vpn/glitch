@@ -132,8 +132,6 @@ class _Translations$home$ru extends Translations$home$en {
 	// Translations
 	@override String get balancer => 'Балансер';
 	@override String updated({required Object date}) => 'Обновлено: ${date}';
-	@override String get noServers => 'Нет сохранённых серверов';
-	@override String get addConfiguration => 'Добавить конфигурацию';
 	@override late final _Translations$home$empty$ru empty = _Translations$home$empty$ru._(_root);
 	@override String get delete => 'Удалить';
 	@override String get rename => 'Переименовать';
@@ -148,16 +146,12 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => 'Добавление конфигурации';
-	@override String get subtitle => 'Конфигурация впн сервера или подписка на сервера:';
-	@override String get hint => 'Полный список поддерживаемых протоколов и ссылок, а также их формат см. в документации';
-	@override String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nили INI-конфиг AmneziaWG\n\n[Interface]\n...';
 	@override String get submit => 'Добавить';
 	@override String added({required Object count}) => 'Добавлено: ${count}';
 	@override String duplicates({required Object count}) => 'Уже в группе: ${count}';
 	@override String rejected({required Object count}) => 'Не удалось разобрать: ${count}';
 	@override String unstored({required Object count}) => 'Не удалось сохранить: ${count}';
 	@override String get cryptUnsupported => 'crypt-ссылки не поддерживаются';
-	@override String get linkUnreadable => 'Не удалось прочитать ссылку';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Подписка добавлена';
 	@override String get fieldPlaceholder => 'Вставьте конфиг или ссылку подписки';
@@ -340,7 +334,6 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get back => 'Назад';
 	@override String get close => 'Закрыть';
 	@override String get paste => 'Вставить';
-	@override String get clear => 'Очистить';
 	@override String get update => 'Обновить';
 }
 
@@ -857,8 +850,6 @@ extension on TranslationsRu {
 			'connectionInfo.state.error' => 'Ошибка',
 			'home.balancer' => 'Балансер',
 			'home.updated' => ({required Object date}) => 'Обновлено: ${date}',
-			'home.noServers' => 'Нет сохранённых серверов',
-			'home.addConfiguration' => 'Добавить конфигурацию',
 			'home.empty.title' => 'Нечего подключать',
 			'home.empty.description' => 'Вставьте ссылку подписки или конфиг вашего VPN.',
 			'home.empty.action' => 'Добавить конфигурацию',
@@ -868,16 +859,12 @@ extension on TranslationsRu {
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Сервер ${name} будет удалён через ${n} секунду', few: 'Сервер ${name} будет удалён через ${n} секунды', many: 'Сервер ${name} будет удалён через ${n} секунд', other: 'Сервер ${name} будет удалён через ${n} секунды', ), 
 			'home.deleteServer.undo' => 'Отмена',
 			'addConfig.title' => 'Добавление конфигурации',
-			'addConfig.subtitle' => 'Конфигурация впн сервера или подписка на сервера:',
-			'addConfig.hint' => 'Полный список поддерживаемых протоколов и ссылок, а также их формат см. в документации',
-			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nили INI-конфиг AmneziaWG\n\n[Interface]\n...',
 			'addConfig.submit' => 'Добавить',
 			'addConfig.added' => ({required Object count}) => 'Добавлено: ${count}',
 			'addConfig.duplicates' => ({required Object count}) => 'Уже в группе: ${count}',
 			'addConfig.rejected' => ({required Object count}) => 'Не удалось разобрать: ${count}',
 			'addConfig.unstored' => ({required Object count}) => 'Не удалось сохранить: ${count}',
 			'addConfig.cryptUnsupported' => 'crypt-ссылки не поддерживаются',
-			'addConfig.linkUnreadable' => 'Не удалось прочитать ссылку',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Подписка добавлена',
 			'addConfig.fieldPlaceholder' => 'Вставьте конфиг или ссылку подписки',
@@ -1053,7 +1040,6 @@ extension on TranslationsRu {
 			'accessibility.back' => 'Назад',
 			'accessibility.close' => 'Закрыть',
 			'accessibility.paste' => 'Вставить',
-			'accessibility.clear' => 'Очистить',
 			'accessibility.update' => 'Обновить',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',

@@ -132,8 +132,6 @@ class _Translations$home$zh extends Translations$home$en {
 	// Translations
 	@override String get balancer => '负载均衡';
 	@override String updated({required Object date}) => '更新于：${date}';
-	@override String get noServers => '没有已保存的服务器';
-	@override String get addConfiguration => '添加配置';
 	@override late final _Translations$home$empty$zh empty = _Translations$home$empty$zh._(_root);
 	@override String get delete => '删除';
 	@override String get rename => '重命名';
@@ -148,16 +146,12 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => '添加配置';
-	@override String get subtitle => 'VPN 服务器配置或订阅：';
-	@override String get hint => '支持的链接及其格式详见文档';
-	@override String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\n或 AmneziaWG INI 配置\n\n[Interface]\n...';
 	@override String get submit => '添加';
 	@override String added({required Object count}) => '已添加 ${count} 个';
 	@override String duplicates({required Object count}) => '已在分组中 ${count} 个';
 	@override String rejected({required Object count}) => '${count} 个无法解析';
 	@override String unstored({required Object count}) => '${count} 个无法保存';
 	@override String get cryptUnsupported => '不支持 crypt 链接';
-	@override String get linkUnreadable => '无法读取该链接';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}：${reason}';
 	@override String get addedTitle => '订阅已添加';
 	@override String get fieldPlaceholder => '粘贴配置或订阅链接';
@@ -340,7 +334,6 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get back => '返回';
 	@override String get close => '关闭';
 	@override String get paste => '粘贴';
-	@override String get clear => '清除';
 	@override String get update => '更新';
 }
 
@@ -854,8 +847,6 @@ extension on TranslationsZh {
 			'connectionInfo.state.error' => '错误',
 			'home.balancer' => '负载均衡',
 			'home.updated' => ({required Object date}) => '更新于：${date}',
-			'home.noServers' => '没有已保存的服务器',
-			'home.addConfiguration' => '添加配置',
 			'home.empty.title' => '没有可连接的内容',
 			'home.empty.description' => '粘贴订阅链接或你的 VPN 配置。',
 			'home.empty.action' => '添加配置',
@@ -865,16 +856,12 @@ extension on TranslationsZh {
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '服务器 ${name} 将在 ${n} 秒后删除', ), 
 			'home.deleteServer.undo' => '撤销',
 			'addConfig.title' => '添加配置',
-			'addConfig.subtitle' => 'VPN 服务器配置或订阅：',
-			'addConfig.hint' => '支持的链接及其格式详见文档',
-			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\n或 AmneziaWG INI 配置\n\n[Interface]\n...',
 			'addConfig.submit' => '添加',
 			'addConfig.added' => ({required Object count}) => '已添加 ${count} 个',
 			'addConfig.duplicates' => ({required Object count}) => '已在分组中 ${count} 个',
 			'addConfig.rejected' => ({required Object count}) => '${count} 个无法解析',
 			'addConfig.unstored' => ({required Object count}) => '${count} 个无法保存',
 			'addConfig.cryptUnsupported' => '不支持 crypt 链接',
-			'addConfig.linkUnreadable' => '无法读取该链接',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}：${reason}',
 			'addConfig.addedTitle' => '订阅已添加',
 			'addConfig.fieldPlaceholder' => '粘贴配置或订阅链接',
@@ -1050,7 +1037,6 @@ extension on TranslationsZh {
 			'accessibility.back' => '返回',
 			'accessibility.close' => '关闭',
 			'accessibility.paste' => '粘贴',
-			'accessibility.clear' => '清除',
 			'accessibility.update' => '更新',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',

@@ -51,8 +51,6 @@
   "home": {
     "balancer": "Balancer",
     "updated": "Aktualisiert: $date",
-    "noServers": "Keine gespeicherten Server",
-    "addConfiguration": "Konfiguration hinzufügen",
     "empty": {
       "title": "Nichts zum Verbinden",
       "description": "Füge einen Abo-Link oder eine Konfiguration deines VPN ein.",
@@ -71,16 +69,12 @@
   },
   "addConfig": {
     "title": "Konfiguration hinzufügen",
-    "subtitle": "Eine VPN-Serverkonfiguration oder ein Abonnement:",
-    "hint": "Unterstützte Links und ihre Formate stehen in der Dokumentation",
-    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\noder eine AmneziaWG-INI\n\n[Interface]\n...",
     "submit": "Hinzufügen",
     "added": "$count hinzugefügt",
     "duplicates": "$count bereits in der Gruppe",
     "rejected": "$count konnten nicht gelesen werden",
     "unstored": "$count konnten nicht gespeichert werden",
     "cryptUnsupported": "crypt-Links werden nicht unterstützt",
-    "linkUnreadable": "Dieser Link konnte nicht gelesen werden",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abo hinzugefügt",
     "fieldPlaceholder": "Konfiguration oder Abo-Link einfügen",
@@ -334,7 +328,6 @@
     "back": "Zurück",
     "close": "Schließen",
     "paste": "Einfügen",
-    "clear": "Leeren",
     "update": "Aktualisieren"
   },
   "notification": {

@@ -51,8 +51,6 @@
   "home": {
     "balancer": "负载均衡",
     "updated": "更新于：$date",
-    "noServers": "没有已保存的服务器",
-    "addConfiguration": "添加配置",
     "empty": {
       "title": "没有可连接的内容",
       "description": "粘贴订阅链接或你的 VPN 配置。",
@@ -70,16 +68,12 @@
   },
   "addConfig": {
     "title": "添加配置",
-    "subtitle": "VPN 服务器配置或订阅：",
-    "hint": "支持的链接及其格式详见文档",
-    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\n或 AmneziaWG INI 配置\n\n[Interface]\n...",
     "submit": "添加",
     "added": "已添加 $count 个",
     "duplicates": "已在分组中 $count 个",
     "rejected": "$count 个无法解析",
     "unstored": "$count 个无法保存",
     "cryptUnsupported": "不支持 crypt 链接",
-    "linkUnreadable": "无法读取该链接",
     "rejectedEntry": "$entry：$reason",
     "addedTitle": "订阅已添加",
     "fieldPlaceholder": "粘贴配置或订阅链接",
@@ -333,7 +327,6 @@
     "back": "返回",
     "close": "关闭",
     "paste": "粘贴",
-    "clear": "清除",
     "update": "更新"
   },
   "notification": {

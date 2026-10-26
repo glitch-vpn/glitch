@@ -51,8 +51,6 @@
   "home": {
     "balancer": "Balancer",
     "updated": "Updated: $date",
-    "noServers": "No saved servers",
-    "addConfiguration": "Add a configuration",
     "empty": {
       "title": "Nothing to connect",
       "description": "Paste a subscription link or a config from your VPN.",
@@ -71,16 +69,12 @@
   },
   "addConfig": {
     "title": "Add configuration",
-    "subtitle": "A VPN server config or a subscription:",
-    "hint": "Supported links and their formats are in the documentation",
-    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\nor an AmneziaWG INI\n\n[Interface]\n...",
     "submit": "Add",
     "added": "$count added",
     "duplicates": "$count already in the group",
     "rejected": "$count could not be read",
     "unstored": "$count could not be saved",
     "cryptUnsupported": "crypt links are not supported",
-    "linkUnreadable": "This link could not be read",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Subscription added",
     "fieldPlaceholder": "Paste config or subscription link",
@@ -334,7 +328,6 @@
     "back": "Back",
     "close": "Close",
     "paste": "Paste",
-    "clear": "Clear",
     "update": "Update"
   },
   "notification": {

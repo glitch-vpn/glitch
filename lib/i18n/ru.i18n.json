@@ -51,8 +51,6 @@
   "home": {
     "balancer": "Балансер",
     "updated": "Обновлено: $date",
-    "noServers": "Нет сохранённых серверов",
-    "addConfiguration": "Добавить конфигурацию",
     "empty": {
       "title": "Нечего подключать",
       "description": "Вставьте ссылку подписки или конфиг вашего VPN.",
@@ -73,16 +71,12 @@
   },
   "addConfig": {
     "title": "Добавление конфигурации",
-    "subtitle": "Конфигурация впн сервера или подписка на сервера:",
-    "hint": "Полный список поддерживаемых протоколов и ссылок, а также их формат см. в документации",
-    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\nили INI-конфиг AmneziaWG\n\n[Interface]\n...",
     "submit": "Добавить",
     "added": "Добавлено: $count",
     "duplicates": "Уже в группе: $count",
     "rejected": "Не удалось разобрать: $count",
     "unstored": "Не удалось сохранить: $count",
     "cryptUnsupported": "crypt-ссылки не поддерживаются",
-    "linkUnreadable": "Не удалось прочитать ссылку",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Подписка добавлена",
     "fieldPlaceholder": "Вставьте конфиг или ссылку подписки",
@@ -336,7 +330,6 @@
     "back": "Назад",
     "close": "Закрыть",
     "paste": "Вставить",
-    "clear": "Очистить",
     "update": "Обновить"
   },
   "notification": {

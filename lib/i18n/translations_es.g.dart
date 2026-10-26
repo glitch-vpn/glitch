@@ -132,8 +132,6 @@ class _Translations$home$es extends Translations$home$en {
 	// Translations
 	@override String get balancer => 'Balanceador';
 	@override String updated({required Object date}) => 'Actualizado: ${date}';
-	@override String get noServers => 'No hay servidores guardados';
-	@override String get addConfiguration => 'Añadir configuración';
 	@override late final _Translations$home$empty$es empty = _Translations$home$empty$es._(_root);
 	@override String get delete => 'Eliminar';
 	@override String get rename => 'Renombrar';
@@ -148,16 +146,12 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => 'Añadir configuración';
-	@override String get subtitle => 'Una configuración de servidor VPN o una suscripción:';
-	@override String get hint => 'Los enlaces admitidos y sus formatos están en la documentación';
-	@override String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\no un INI de AmneziaWG\n\n[Interface]\n...';
 	@override String get submit => 'Añadir';
 	@override String added({required Object count}) => '${count} añadidos';
 	@override String duplicates({required Object count}) => '${count} ya en el grupo';
 	@override String rejected({required Object count}) => '${count} no se pudieron leer';
 	@override String unstored({required Object count}) => '${count} no se pudieron guardar';
 	@override String get cryptUnsupported => 'Los enlaces crypt no son compatibles';
-	@override String get linkUnreadable => 'No se pudo leer este enlace';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Suscripción añadida';
 	@override String get fieldPlaceholder => 'Pega una configuración o un enlace de suscripción';
@@ -340,7 +334,6 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get back => 'Atrás';
 	@override String get close => 'Cerrar';
 	@override String get paste => 'Pegar';
-	@override String get clear => 'Borrar';
 	@override String get update => 'Actualizar';
 }
 
@@ -855,8 +848,6 @@ extension on TranslationsEs {
 			'connectionInfo.state.error' => 'Error',
 			'home.balancer' => 'Balanceador',
 			'home.updated' => ({required Object date}) => 'Actualizado: ${date}',
-			'home.noServers' => 'No hay servidores guardados',
-			'home.addConfiguration' => 'Añadir configuración',
 			'home.empty.title' => 'Nada a lo que conectarse',
 			'home.empty.description' => 'Pega un enlace de suscripción o una configuración de tu VPN.',
 			'home.empty.action' => 'Añadir configuración',
@@ -866,16 +857,12 @@ extension on TranslationsEs {
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'El servidor ${name} se eliminará en ${n} segundo', other: 'El servidor ${name} se eliminará en ${n} segundos', ), 
 			'home.deleteServer.undo' => 'Deshacer',
 			'addConfig.title' => 'Añadir configuración',
-			'addConfig.subtitle' => 'Una configuración de servidor VPN o una suscripción:',
-			'addConfig.hint' => 'Los enlaces admitidos y sus formatos están en la documentación',
-			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\no un INI de AmneziaWG\n\n[Interface]\n...',
 			'addConfig.submit' => 'Añadir',
 			'addConfig.added' => ({required Object count}) => '${count} añadidos',
 			'addConfig.duplicates' => ({required Object count}) => '${count} ya en el grupo',
 			'addConfig.rejected' => ({required Object count}) => '${count} no se pudieron leer',
 			'addConfig.unstored' => ({required Object count}) => '${count} no se pudieron guardar',
 			'addConfig.cryptUnsupported' => 'Los enlaces crypt no son compatibles',
-			'addConfig.linkUnreadable' => 'No se pudo leer este enlace',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Suscripción añadida',
 			'addConfig.fieldPlaceholder' => 'Pega una configuración o un enlace de suscripción',
@@ -1051,7 +1038,6 @@ extension on TranslationsEs {
 			'accessibility.back' => 'Atrás',
 			'accessibility.close' => 'Cerrar',
 			'accessibility.paste' => 'Pegar',
-			'accessibility.clear' => 'Borrar',
 			'accessibility.update' => 'Actualizar',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',

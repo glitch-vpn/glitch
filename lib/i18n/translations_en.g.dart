@@ -190,12 +190,6 @@ class Translations$home$en {
 	/// en: 'Updated: $date'
 	String updated({required Object date}) => 'Updated: ${date}';
 
-	/// en: 'No saved servers'
-	String get noServers => 'No saved servers';
-
-	/// en: 'Add a configuration'
-	String get addConfiguration => 'Add a configuration';
-
 	late final Translations$home$empty$en empty = Translations$home$empty$en.internal(_root);
 
 	/// en: 'Delete'
@@ -218,15 +212,6 @@ class Translations$addConfig$en {
 	/// en: 'Add configuration'
 	String get title => 'Add configuration';
 
-	/// en: 'A VPN server config or a subscription:'
-	String get subtitle => 'A VPN server config or a subscription:';
-
-	/// en: 'Supported links and their formats are in the documentation'
-	String get hint => 'Supported links and their formats are in the documentation';
-
-	/// en: 'vless:// ... hysteria2:// ... awg:// ... or an AmneziaWG INI [Interface] ...'
-	String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nor an AmneziaWG INI\n\n[Interface]\n...';
-
 	/// en: 'Add'
 	String get submit => 'Add';
 
@@ -244,9 +229,6 @@ class Translations$addConfig$en {
 
 	/// en: 'crypt links are not supported'
 	String get cryptUnsupported => 'crypt links are not supported';
-
-	/// en: 'This link could not be read'
-	String get linkUnreadable => 'This link could not be read';
 
 	/// en: '$entry: $reason'
 	String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
@@ -572,9 +554,6 @@ class Translations$accessibility$en {
 
 	/// en: 'Paste'
 	String get paste => 'Paste';
-
-	/// en: 'Clear'
-	String get clear => 'Clear';
 
 	/// en: 'Update'
 	String get update => 'Update';
@@ -1362,8 +1341,6 @@ extension on Translations {
 			'connectionInfo.state.error' => 'Error',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Updated: ${date}',
-			'home.noServers' => 'No saved servers',
-			'home.addConfiguration' => 'Add a configuration',
 			'home.empty.title' => 'Nothing to connect',
 			'home.empty.description' => 'Paste a subscription link or a config from your VPN.',
 			'home.empty.action' => 'Add configuration',
@@ -1373,16 +1350,12 @@ extension on Translations {
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Server ${name} will be deleted in ${n} second', other: 'Server ${name} will be deleted in ${n} seconds', ), 
 			'home.deleteServer.undo' => 'Undo',
 			'addConfig.title' => 'Add configuration',
-			'addConfig.subtitle' => 'A VPN server config or a subscription:',
-			'addConfig.hint' => 'Supported links and their formats are in the documentation',
-			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nor an AmneziaWG INI\n\n[Interface]\n...',
 			'addConfig.submit' => 'Add',
 			'addConfig.added' => ({required Object count}) => '${count} added',
 			'addConfig.duplicates' => ({required Object count}) => '${count} already in the group',
 			'addConfig.rejected' => ({required Object count}) => '${count} could not be read',
 			'addConfig.unstored' => ({required Object count}) => '${count} could not be saved',
 			'addConfig.cryptUnsupported' => 'crypt links are not supported',
-			'addConfig.linkUnreadable' => 'This link could not be read',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Subscription added',
 			'addConfig.fieldPlaceholder' => 'Paste config or subscription link',
@@ -1558,7 +1531,6 @@ extension on Translations {
 			'accessibility.back' => 'Back',
 			'accessibility.close' => 'Close',
 			'accessibility.paste' => 'Paste',
-			'accessibility.clear' => 'Clear',
 			'accessibility.update' => 'Update',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',

@@ -51,8 +51,6 @@
   "home": {
     "balancer": "Dengeleyici",
     "updated": "Güncellendi: $date",
-    "noServers": "Kayıtlı sunucu yok",
-    "addConfiguration": "Yapılandırma ekle",
     "empty": {
       "title": "Bağlanacak bir şey yok",
       "description": "Abonelik bağlantısını veya VPN yapılandırmanızı yapıştırın.",
@@ -70,16 +68,12 @@
   },
   "addConfig": {
     "title": "Yapılandırma ekle",
-    "subtitle": "Bir VPN sunucu yapılandırması veya abonelik:",
-    "hint": "Desteklenen bağlantılar ve biçimleri belgelerde",
-    "placeholder": "vless:// ...\nhysteria2:// ...\nawg:// ...\n\nveya bir AmneziaWG INI\n\n[Interface]\n...",
     "submit": "Ekle",
     "added": "$count eklendi",
     "duplicates": "$count zaten grupta",
     "rejected": "$count okunamadı",
     "unstored": "$count kaydedilemedi",
     "cryptUnsupported": "crypt bağlantıları desteklenmiyor",
-    "linkUnreadable": "Bu bağlantı okunamadı",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abonelik eklendi",
     "fieldPlaceholder": "Yapılandırma veya abonelik bağlantısı yapıştırın",
@@ -333,7 +327,6 @@
     "back": "Geri",
     "close": "Kapat",
     "paste": "Yapıştır",
-    "clear": "Temizle",
     "update": "Güncelle"
   },
   "notification": {

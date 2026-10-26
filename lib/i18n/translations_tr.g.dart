@@ -132,8 +132,6 @@ class _Translations$home$tr extends Translations$home$en {
 	// Translations
 	@override String get balancer => 'Dengeleyici';
 	@override String updated({required Object date}) => 'Güncellendi: ${date}';
-	@override String get noServers => 'Kayıtlı sunucu yok';
-	@override String get addConfiguration => 'Yapılandırma ekle';
 	@override late final _Translations$home$empty$tr empty = _Translations$home$empty$tr._(_root);
 	@override String get delete => 'Sil';
 	@override String get rename => 'Yeniden adlandır';
@@ -148,16 +146,12 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => 'Yapılandırma ekle';
-	@override String get subtitle => 'Bir VPN sunucu yapılandırması veya abonelik:';
-	@override String get hint => 'Desteklenen bağlantılar ve biçimleri belgelerde';
-	@override String get placeholder => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nveya bir AmneziaWG INI\n\n[Interface]\n...';
 	@override String get submit => 'Ekle';
 	@override String added({required Object count}) => '${count} eklendi';
 	@override String duplicates({required Object count}) => '${count} zaten grupta';
 	@override String rejected({required Object count}) => '${count} okunamadı';
 	@override String unstored({required Object count}) => '${count} kaydedilemedi';
 	@override String get cryptUnsupported => 'crypt bağlantıları desteklenmiyor';
-	@override String get linkUnreadable => 'Bu bağlantı okunamadı';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Abonelik eklendi';
 	@override String get fieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı yapıştırın';
@@ -340,7 +334,6 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get back => 'Geri';
 	@override String get close => 'Kapat';
 	@override String get paste => 'Yapıştır';
-	@override String get clear => 'Temizle';
 	@override String get update => 'Güncelle';
 }
 
@@ -854,8 +847,6 @@ extension on TranslationsTr {
 			'connectionInfo.state.error' => 'Hata',
 			'home.balancer' => 'Dengeleyici',
 			'home.updated' => ({required Object date}) => 'Güncellendi: ${date}',
-			'home.noServers' => 'Kayıtlı sunucu yok',
-			'home.addConfiguration' => 'Yapılandırma ekle',
 			'home.empty.title' => 'Bağlanacak bir şey yok',
 			'home.empty.description' => 'Abonelik bağlantısını veya VPN yapılandırmanızı yapıştırın.',
 			'home.empty.action' => 'Yapılandırma ekle',
@@ -865,16 +856,12 @@ extension on TranslationsTr {
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${name} sunucusu ${n} saniye içinde silinecek', ), 
 			'home.deleteServer.undo' => 'Geri al',
 			'addConfig.title' => 'Yapılandırma ekle',
-			'addConfig.subtitle' => 'Bir VPN sunucu yapılandırması veya abonelik:',
-			'addConfig.hint' => 'Desteklenen bağlantılar ve biçimleri belgelerde',
-			'addConfig.placeholder' => 'vless:// ...\nhysteria2:// ...\nawg:// ...\n\nveya bir AmneziaWG INI\n\n[Interface]\n...',
 			'addConfig.submit' => 'Ekle',
 			'addConfig.added' => ({required Object count}) => '${count} eklendi',
 			'addConfig.duplicates' => ({required Object count}) => '${count} zaten grupta',
 			'addConfig.rejected' => ({required Object count}) => '${count} okunamadı',
 			'addConfig.unstored' => ({required Object count}) => '${count} kaydedilemedi',
 			'addConfig.cryptUnsupported' => 'crypt bağlantıları desteklenmiyor',
-			'addConfig.linkUnreadable' => 'Bu bağlantı okunamadı',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Abonelik eklendi',
 			'addConfig.fieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı yapıştırın',
@@ -1050,7 +1037,6 @@ extension on TranslationsTr {
 			'accessibility.back' => 'Geri',
 			'accessibility.close' => 'Kapat',
 			'accessibility.paste' => 'Yapıştır',
-			'accessibility.clear' => 'Temizle',
 			'accessibility.update' => 'Güncelle',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
