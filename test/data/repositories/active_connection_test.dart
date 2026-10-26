@@ -6,14 +6,14 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -640,13 +640,8 @@ void main() {
   });
   group('the pool of auto across providers', () {
     final subscription = subscriptionProvider(2, 'Mug VPN');
-    // xray refuses a VLESS link with no security to a public host.
-    SavedServer tls(int id, String name, int providerId) =>
-        savedServer(id, name, providerId: providerId).copyWith(
-          rawLink: 'vless://uuid@$name.example.com:443?security=tls#$name',
-        );
-    final plain = tls(1, 'own', 1);
-    final vless = tls(2, 'vl', 2);
+    final plain = tlsServer(1, 'own', 1);
+    final vless = tlsServer(2, 'vl', 2);
     final hysteria = savedServer(
       3,
       'hy',
@@ -665,7 +660,7 @@ void main() {
           allProvidersStrategy: strategy,
         )!;
 
-    test('holds every provider servers and the user own ones, in order', () {
+    test('holds every provider’s servers and the user’s own, in order', () {
       final pool = poolOf('random');
 
       expect(pool.serverIds, [1, 2, 3]);

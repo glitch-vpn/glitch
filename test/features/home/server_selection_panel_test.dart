@@ -379,12 +379,7 @@ void main() {
   });
 
   group('the Auto row across providers', () {
-    // xray refuses a VLESS link with no security to a public host, and the
-    // fake service links xray alone.
-    SavedServer tlsServer(int id, String name, int providerId) =>
-        savedServer(id, name, providerId: providerId).copyWith(
-          rawLink: 'vless://uuid@$name.example.com:443?security=tls#$name',
-        );
+    // The fake service links xray alone.
     final groups = [
       ProviderWithServers(
         provider: manualProvider,
