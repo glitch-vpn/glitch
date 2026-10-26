@@ -13,9 +13,9 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_info_panel.dart';
 import '../../../core/ui/failure_reporter.dart';
-import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/ui/select_server_button.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
@@ -24,6 +24,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/server_choice.dart';
 import 'add_config_panel.dart';
 import 'server_selection_panel.dart';
 
@@ -42,22 +43,18 @@ class HomeScreen extends ConsumerWidget {
     // with the error attached, which `when` reads as loading and never draws.
     final list = switch (groups) {
       AsyncValue(:final error?) => StoreFailureCard(error: error),
-      AsyncValue(:final value?) => _Groups(groups: value),
+      AsyncValue(:final value?)
+          when value.every((group) => group.servers.isEmpty) =>
+        const _EmptyHome(),
+      AsyncValue(hasValue: true) => const SizedBox.shrink(),
       _ => const Center(child: GlitchLoader()),
     };
 
     if (context.shellMode.isDesktop) {
-      return Padding(
+      return SingleChildScrollView(
         padding: EdgeInsets.all(tokens.metrics.spacingMd),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Align(alignment: Alignment.topCenter, child: connect),
-            ),
-            SizedBox(width: tokens.metrics.spacingMd),
-            Expanded(child: SingleChildScrollView(child: list)),
-          ],
+        child: Column(
+          children: [connect, SizedBox(height: tokens.metrics.spacingMd), list],
         ),
       );
     }
@@ -149,6 +146,14 @@ class _ConnectSection extends ConsumerWidget {
           },
         ),
         if (hasServers) ...[
+          SizedBox(height: context.tokens.metrics.spacingLg),
+          _SelectServer(
+            mode: context.shellMode,
+            live: live,
+            group: selectedGroup,
+            server: selected,
+            balancer: balancer,
+          ),
           SizedBox(height: context.tokens.metrics.spacingMd),
           _ConnectionInfo(
             live: live,
@@ -333,31 +338,90 @@ class _ConnectionInfoState extends ConsumerState<_ConnectionInfo> {
   }
 }
 
-/// The way into the provider choice. The home screen holds nothing else of the
-/// list: the servers are chosen in the container.
-class _Groups extends ConsumerWidget {
-  const _Groups({required this.groups});
-
-  final List<ProviderWithServers> groups;
+/// The home's own empty state; the servers are chosen in the container the
+/// select-server button opens.
+class _EmptyHome extends ConsumerWidget {
+  const _EmptyHome();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (groups.every((group) => group.servers.isEmpty)) {
-      return Center(
-        child: EmptyState(
-          title: context.t.home.empty.title,
-          description: context.t.home.empty.description,
-          actionLabel: context.t.home.empty.action,
-          mode: context.shellMode,
-          onAction: () => showAddConfig(context, ref),
-        ),
-      );
-    }
+  Widget build(BuildContext context, WidgetRef ref) => Center(
+    child: EmptyState(
+      title: context.t.home.empty.title,
+      description: context.t.home.empty.description,
+      actionLabel: context.t.home.empty.action,
+      mode: context.shellMode,
+      onAction: () => showAddConfig(context, ref),
+    ),
+  );
+}
 
-    return GlitchButton.secondary(
-      label: context.t.serverSelection.change,
-      block: true,
-      onPressed: () => showServerSelection(context),
+/// F5: the server in use and the way to change it. A live tunnel names the node
+/// it is on, which a balancer picks for itself; without a live one the
+/// selection answers, and with none the button says so.
+class _SelectServer extends StatelessWidget {
+  const _SelectServer({
+    required this.mode,
+    required this.live,
+    required this.group,
+    required this.server,
+    required this.balancer,
+  });
+
+  static const width = 361.0;
+
+  final ShellMode mode;
+  final LiveConnection? live;
+  final ProviderWithServers? group;
+  final SavedServer? server;
+  final bool balancer;
+
+  @override
+  Widget build(BuildContext context) {
+    final translations = context.t;
+    final scale = context.tokens.metrics.scale;
+    final providerName =
+        group == null
+            ? null
+            : providerDisplayName(translations, group!.provider);
+
+    // The live node of a balanced session is the one Auto chose.
+    final liveNode = switch (live) {
+      LiveSavedServer(:final server) when balancer => server,
+      _ => null,
+    };
+    final shown = liveNode ?? server;
+
+    final button = switch ((shown, balancer)) {
+      (final SavedServer saved, _) => SelectServerButton(
+        mode: mode,
+        title: saved.name,
+        countryCode: saved.countryCode,
+        provider: providerName,
+        autoPicked: balancer,
+        pingMilliseconds: saved.lastPingMs,
+        onPressed: () => showServerSelection(context),
+      ),
+      (_, true) => SelectServerButton(
+        mode: mode,
+        title: translations.serverSelection.auto.title,
+        provider: providerName,
+        autoPicked: true,
+        pingMilliseconds: bestPingOf(group?.servers ?? const []),
+        onPressed: () => showServerSelection(context),
+      ),
+      _ => SelectServerButton(
+        mode: mode,
+        title: translations.connectionInfo.notSelected,
+        showsPing: false,
+        onPressed: () => showServerSelection(context),
+      ),
+    };
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width * scale),
+        child: button,
+      ),
     );
   }
 }

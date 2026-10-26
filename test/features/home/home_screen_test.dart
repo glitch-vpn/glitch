@@ -12,6 +12,7 @@ import 'package:glitch_vpn/core/ui/connection_info_panel.dart';
 import 'package:glitch_vpn/core/ui/failure_reporter.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
@@ -125,7 +126,7 @@ Future<void> _pumpLiveHome(
 
 /// Opens the provider choice from the home screen.
 Future<void> _openProviders(WidgetTester tester) async {
-  await tester.tap(find.text(_labels.serverSelection.change));
+  await tester.tap(find.byType(SelectServerButton));
   await pumpFrames(tester);
 }
 
@@ -133,7 +134,8 @@ Future<void> _openProviders(WidgetTester tester) async {
 /// provider choice, then its row.
 Future<void> _openOwnServers(WidgetTester tester) async {
   await _openProviders(tester);
-  await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+  // The home's button names the same provider, so the panel's row is the last.
+  await tester.tap(find.text(_labels.serverSelection.myOwnServers).last);
   await pumpFrames(tester);
 }
 
@@ -849,6 +851,65 @@ void main() {
       );
     },
   );
+
+  group('the select-server button', () {
+    testWidgets('says no server is chosen and opens the provider choice', (
+      tester,
+    ) async {
+      await _pumpHome(tester, servers: [savedServer(1, 'A')]);
+
+      expect(find.text(_labels.connectionInfo.notSelected), findsWidgets);
+      expect(find.text(_labels.serverSelection.change), findsNothing);
+
+      await _openProviders(tester);
+      expect(find.text(_labels.serverSelection.chooseProvider), findsOneWidget);
+    });
+
+    testWidgets('names the server picked and its provider', (tester) async {
+      await _pumpHome(
+        tester,
+        servers: [savedServer(1, 'Amsterdam 1', countryCode: 'nl')],
+        size: _tallMobile,
+      );
+
+      await _openOwnServers(tester);
+      await _pickServer(tester, 'Amsterdam 1');
+
+      final button = find.byType(SelectServerButton);
+      expect(
+        find.descendant(of: button, matching: find.text('Amsterdam 1')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: button,
+          matching: find.text(_labels.serverSelection.myOwnServers),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ends in Change on the simple desktop', (tester) async {
+      await pumpHome(
+        tester,
+        root: const HomeScreen(),
+        overrides: homeOverrides(
+          vpn: FakeVpnService(),
+          groups: [
+            ProviderWithServers(
+              provider: manualProvider,
+              servers: [savedServer(1, 'A')],
+            ),
+          ],
+        ),
+        mode: ShellMode.desktopSimple,
+      );
+
+      await tester.tap(find.text(_labels.serverSelection.change));
+      await pumpFrames(tester);
+      expect(find.text(_labels.serverSelection.chooseProvider), findsOneWidget);
+    });
+  });
 }
 
 class _RefusingRefreshController extends HomeController {

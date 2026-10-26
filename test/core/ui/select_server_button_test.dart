@@ -1,0 +1,119 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/select_server_button.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations;
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required ShellMode mode,
+  bool autoPicked = false,
+  bool showsPing = true,
+  int? ping = 87,
+}) async {
+  await pumpScreen(
+    tester,
+    Center(
+      child: SelectServerButton(
+        mode: mode,
+        title: 'Amsterdam 1',
+        provider: 'Mug VPN',
+        countryCode: 'nl',
+        autoPicked: autoPicked,
+        showsPing: showsPing,
+        pingMilliseconds: ping,
+        onPressed: () {},
+      ),
+    ),
+    mode: mode,
+  );
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('the desktop card is still and its Change button opens', (
+    tester,
+  ) async {
+    var taps = 0;
+    await pumpScreen(
+      tester,
+      Center(
+        child: SelectServerButton(
+          mode: ShellMode.desktopSimple,
+          title: 'Amsterdam 1',
+          provider: 'Mug VPN',
+          onPressed: () => taps++,
+        ),
+      ),
+      mode: ShellMode.desktopSimple,
+    );
+
+    await tester.tap(find.text('Amsterdam 1'));
+    expect(taps, 0);
+
+    await tester.tap(find.text(_labels.serverSelection.change));
+    expect(taps, 1);
+    expect(find.byType(GlitchButton), findsOneWidget);
+  });
+
+  testWidgets('the phone card is the target and draws no Change', (
+    tester,
+  ) async {
+    var taps = 0;
+    await pumpScreen(
+      tester,
+      Center(
+        child: SelectServerButton(
+          mode: ShellMode.mobile,
+          title: 'Amsterdam 1',
+          provider: 'Mug VPN',
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+
+    expect(find.text(_labels.serverSelection.change), findsNothing);
+    expect(find.byType(GlitchButton), findsNothing);
+
+    await tester.tap(find.text('Amsterdam 1'));
+    expect(taps, 1);
+  });
+
+  testWidgets('the ping stands in its own slot in its grade colour', (
+    tester,
+  ) async {
+    await _pump(tester, mode: ShellMode.mobile, ping: 87);
+    expect(find.byType(PingBadge), findsOneWidget);
+
+    await _pump(tester, mode: ShellMode.mobile, ping: null);
+    expect(find.text(_labels.ping.unavailable), findsOneWidget);
+
+    await _pump(tester, mode: ShellMode.mobile, showsPing: false);
+    expect(find.byType(PingBadge), findsNothing);
+  });
+
+  testWidgets('a server Auto chose carries the lock before its provider', (
+    tester,
+  ) async {
+    await _pump(tester, mode: ShellMode.mobile, autoPicked: true);
+    final lock = find.byWidgetPredicate(
+      (widget) => widget is Icon && widget.icon == const AppIcons().vpnLock,
+    );
+    expect(lock, findsOneWidget);
+
+    await _pump(tester, mode: ShellMode.mobile);
+    expect(lock, findsNothing);
+  });
+}

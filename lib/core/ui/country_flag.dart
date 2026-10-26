@@ -23,6 +23,14 @@ class CountryFlag extends StatelessWidget {
   }) : width = 16,
        height = 12;
 
+  /// F5's select-server button draws it 24 by 16.
+  const CountryFlag.card({
+    required this.countryCode,
+    this.dimmed = false,
+    super.key,
+  }) : width = 24,
+       height = 16;
+
   final double width;
   final double height;
   static const assetDirectory = 'assets/images/sq-flags';

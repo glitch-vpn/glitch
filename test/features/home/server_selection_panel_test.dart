@@ -10,6 +10,8 @@ import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/inline_name_field.dart';
+import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
+import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -74,7 +76,7 @@ Future<void> _openPickerFromHome(
       subscriptions: subscriptions,
     ),
   );
-  await tester.tap(find.text(_labels.serverSelection.change));
+  await tester.tap(find.byType(SelectServerButton));
   await pumpFrames(tester);
 }
 
@@ -440,7 +442,7 @@ void main() {
         container.read(homeControllerProvider).selection,
         const SelectedBalancer(2),
       );
-      expect(find.text(_labels.serverSelection.auto.title), findsNothing);
+      expect(find.byType(GlitchSheet), findsNothing);
     });
 
     testWidgets('searches inside the provider only', (tester) async {

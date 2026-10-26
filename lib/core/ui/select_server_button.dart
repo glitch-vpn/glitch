@@ -1,0 +1,152 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+
+import '../../i18n/translations.g.dart';
+import '../layout/shell_mode.dart';
+import '../theme/glitch_tokens.dart';
+import 'badges/ping_badge.dart';
+import 'country_flag.dart';
+import 'glitch_button.dart';
+import 'glitch_surface.dart';
+import 'glyph_slot.dart';
+
+/// F5's select-server button: the server in the title role over its provider,
+/// the ping in its own slot, and the way into the choice. On the desktop that
+/// is an F1 secondary «Change» and the card itself is still; on the phone the
+/// whole card is the target and ends in a chevron.
+class SelectServerButton extends StatelessWidget {
+  const SelectServerButton({
+    required this.mode,
+    required this.title,
+    required this.onPressed,
+    this.countryCode,
+    this.provider,
+    this.autoPicked = false,
+    this.pingMilliseconds,
+    this.showsPing = true,
+    super.key,
+  });
+
+  static const height = 56.0;
+  static const chevronSlot = 32.0;
+  static const chevronSize = 12.0;
+  static const autoMarkSize = 12.0;
+
+  final ShellMode mode;
+  final String title;
+  final VoidCallback onPressed;
+  final String? countryCode;
+
+  /// Null while no server is chosen, which leaves the second line out.
+  final String? provider;
+
+  /// Auto chose the server: `vpn_lock` stands before the provider.
+  final bool autoPicked;
+  final int? pingMilliseconds;
+
+  /// False while no server is chosen, since there is nothing to measure.
+  final bool showsPing;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final desktop = mode.isDesktop;
+
+    BoxDecoration decoration(Color fill, GlitchSurfaceState _) => BoxDecoration(
+      color: fill,
+      borderRadius: BorderRadius.circular(metrics.roundCard),
+      boxShadow: [
+        BoxShadow(color: colors.surface3, spreadRadius: metrics.scale),
+      ],
+    );
+
+    final content = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height * metrics.scale),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: metrics.spacingXs,
+          horizontal: metrics.spacingSm,
+        ),
+        child: Row(
+          spacing: metrics.spacingSm,
+          children: [
+            CountryFlag.card(countryCode: countryCode),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.title.copyWith(color: colors.fg),
+                  ),
+                  if (provider case final provider?)
+                    Row(
+                      spacing: metrics.spacing2xs,
+                      children: [
+                        if (autoPicked)
+                          GlyphSlot(
+                            icon: tokens.icons.vpnLock,
+                            size: autoMarkSize,
+                            color: colors.mutedFg,
+                          ),
+                        Expanded(
+                          child: Text(
+                            provider,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.bodyS.copyWith(
+                              color: colors.mutedFg,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            if (showsPing) PingBadge(milliseconds: pingMilliseconds),
+            if (desktop)
+              GlitchButton.secondary(
+                label: context.t.serverSelection.change,
+                onPressed: onPressed,
+              )
+            else
+              GlyphSlot(
+                icon: tokens.icons.expand,
+                size: chevronSize,
+                box: chevronSlot,
+                color: colors.mutedFg,
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (desktop) {
+      return Material(
+        type: MaterialType.transparency,
+        child: DecoratedBox(
+          decoration: decoration(colors.surface, GlitchSurfaceState.calm),
+          child: content,
+        ),
+      );
+    }
+    return Semantics(
+      button: true,
+      label: title,
+      child: GlitchSurface(
+        calm: colors.surface,
+        decoration: decoration,
+        onTap: onPressed,
+        child: content,
+      ),
+    );
+  }
+}
