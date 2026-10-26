@@ -185,6 +185,16 @@ trojan://pass@three.example.com:443#Three
       expect(failure.entry, 'Tokyo');
     });
 
+    test('shows no type that is not shaped like a scheme', () {
+      final odd = parseSubscriptionBody(
+        'proxies:\n'
+        '  - name: Odd\n'
+        '    type: "$_uuid@srv.example.com:443"\n',
+      );
+
+      expect((odd.failures.single as UnsupportedScheme).scheme, '');
+    });
+
     test('ignores proxy-groups and rules', () {
       expect(body.servers, hasLength(1));
       expect(body.failures, hasLength(1));

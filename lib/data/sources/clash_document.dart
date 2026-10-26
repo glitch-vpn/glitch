@@ -70,7 +70,7 @@ LinkParseResult _clashProxy(Object? proxy) {
     'ss' => _shadowsocks(proxy, name),
     'hysteria2' || 'hy2' => _hysteria2(proxy, name),
     'wireguard' => _wireguard(proxy, name),
-    _ => LinkFailed(UnsupportedScheme(name ?? _unnamed, type)),
+    _ => LinkFailed(UnsupportedScheme(name ?? _unnamed, schemeOrEmpty(type))),
   };
 }
 

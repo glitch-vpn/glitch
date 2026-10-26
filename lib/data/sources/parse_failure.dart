@@ -42,4 +42,10 @@ String redactEntry(String input) {
   return '$scheme://…';
 }
 
+/// The text of [candidate] when it has the shape of a URI scheme, otherwise
+/// empty: a scheme is shown to the user, and what is not one is a fragment of
+/// the entry.
+String schemeOrEmpty(String candidate) =>
+    _schemePattern.hasMatch(candidate) ? candidate : '';
+
 final _schemePattern = RegExp(r'^[A-Za-z][A-Za-z0-9+.-]{0,15}$');

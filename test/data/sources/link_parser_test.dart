@@ -351,6 +351,14 @@ void main() {
       expect((failure as UnsupportedScheme).scheme, 'vmess');
     });
 
+    test('shows no scheme when the text before :// is part of the entry', () {
+      final failure = _failure(
+        'b831381d-6324-4d53-ad4f-8cda48b30811@srv.example.com:443'
+        '?type=ws&host=https://cdn.example#x',
+      );
+      expect((failure as UnsupportedScheme).scheme, '');
+    });
+
     test('rejects text that is not a link at all', () {
       expect(_failure('just some words'), isA<UnsupportedScheme>());
     });
