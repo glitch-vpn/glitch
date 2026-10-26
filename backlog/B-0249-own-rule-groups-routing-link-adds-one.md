@@ -67,3 +67,8 @@ default group, when included, always sets DNS and the domain strategy (a linked 
 it or with it switched off), an `app:` rule is decided by the highest group naming the app, and a link
 cannot take the default group's title. Not reachable from a real link until B-0022; the delete dialog's
 title waits on the person's copy (т34); the Name field keeps its autofocus (F6). Not walked live.
+
+## Copy, 2026-10-26
+
+Approved (т34): the delete dialog of a group of the user's own reads «Delete rule group?» / «Удалить
+группу правил?», verb «Delete» / «Удалить», the group's name as its scope, no body.

@@ -18,3 +18,8 @@ variant either; the app draws `vpn_lock` 16 in `fg` there, as K10's and K11's Au
 
 The person decides what the slot shows for a server without a country (nothing, a glyph, or the box),
 and the pages draw it with F5's balancer variant; the code follows.
+
+## Decided, 2026-10-26
+
+The person (q42): a server without a country shows the neutral glyph `public` in `muted-fg` in the flag
+slot, in K10, K11, K12 and F5; F5 under a balancer shows `vpn_lock`. The pages draw both, then the code.

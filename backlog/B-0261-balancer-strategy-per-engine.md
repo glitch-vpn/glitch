@@ -31,3 +31,8 @@ balancer strategy» (proposed labels, waiting on the person); K14 draws a pinned
 only. The phone has no engine control, so it always shows both rows. A pinned AmneziaWG shows xray's
 row: it balances on xray's list (`balancerStrategyFor`). The glitch-design-system skill's K14, K15 and
 F18 bullets still say one strategy; the next design-system sync carries them.
+
+## Copy, 2026-10-26
+
+Approved (т33): «Xray balancer strategy» / «Стратегия балансировщика Xray», «Mihomo balancer strategy» /
+«Стратегия балансировщика Mihomo».
