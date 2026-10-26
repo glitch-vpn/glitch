@@ -262,6 +262,21 @@ void main() {
       expect(row.trafficTotal, isNull);
       expect(row.refillAt!.isAtSameMomentAs(refill), isTrue);
     });
+
+    test('stores a limit of zero as none beside the traffic used', () async {
+      final id = await create();
+
+      await refresherWith([
+        carrying(const {
+          'subscription-userinfo': 'upload=5; download=7; total=0',
+        }),
+      ]).refresh(id);
+
+      final row = (await subscriptions.read(id))!;
+      expect(row.trafficTotal, isNull);
+      expect(row.trafficUp, 5);
+      expect(row.trafficDown, 7);
+    });
   });
 
   group('a body read on a worker', () {

@@ -277,7 +277,9 @@ class SubscriptionRefresher {
       updateIntervalHours: metadata.updateIntervalHours,
       trafficUp: hidden ? null : traffic?.up,
       trafficDown: hidden ? null : traffic?.down,
-      trafficTotal: hidden ? null : traffic?.total,
+      // `total=0` is the provider's word for no limit, which the store keeps as none.
+      trafficTotal:
+          hidden || (traffic?.total ?? 0) <= 0 ? null : traffic?.total,
       expiresAt: hidden ? null : traffic?.expiresAt,
       // Not gated on `hidden`: the date arrives on a header of its own, so it is
       // not one of the traffic figures the response asked to withhold.
