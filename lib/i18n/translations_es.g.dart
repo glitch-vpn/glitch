@@ -487,7 +487,6 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 	@override String get selectProcess => 'Seleccionar proceso';
 	@override late final _Translations$settings$routing$appPicker$es appPicker = _Translations$settings$routing$appPicker$es._(_root);
 	@override String get entityHint => 'valor';
-	@override String get editInvalid => 'No válido para este tipo de regla';
 	@override String get applyOnConnect => 'Los cambios de enrutamiento se aplican en la próxima conexión.';
 	@override late final _Translations$settings$routing$textView$es textView = _Translations$settings$routing$textView$es._(_root);
 	@override late final _Translations$settings$routing$geo$es geo = _Translations$settings$routing$geo$es._(_root);
@@ -923,7 +922,6 @@ extension on TranslationsEs {
 			'settings.routing.appPicker.unsupported' => 'La selección de apps no está disponible en este dispositivo',
 			'settings.routing.appPicker.loadFailed' => 'No se pudieron cargar las apps instaladas',
 			'settings.routing.entityHint' => 'valor',
-			'settings.routing.editInvalid' => 'No válido para este tipo de regla',
 			'settings.routing.applyOnConnect' => 'Los cambios de enrutamiento se aplican en la próxima conexión.',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '«${line}» no es un tipo de regla',

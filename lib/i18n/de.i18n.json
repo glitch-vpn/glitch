@@ -226,7 +226,6 @@
         "loadFailed": "Die installierten Apps konnten nicht geladen werden"
       },
       "entityHint": "Wert",
-      "editInvalid": "Für diesen Regeltyp ungültig",
       "applyOnConnect": "Routing-Änderungen gelten ab der nächsten Verbindung.",
       "textView": {
         "block": "block",

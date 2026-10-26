@@ -225,7 +225,6 @@
         "loadFailed": "无法加载已安装的应用"
       },
       "entityHint": "值",
-      "editInvalid": "对此规则类型无效",
       "applyOnConnect": "路由更改将在下次连接时生效。",
       "textView": {
         "block": "block",

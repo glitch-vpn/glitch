@@ -486,7 +486,6 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override String get selectProcess => 'İşlem seç';
 	@override late final _Translations$settings$routing$appPicker$tr appPicker = _Translations$settings$routing$appPicker$tr._(_root);
 	@override String get entityHint => 'değer';
-	@override String get editInvalid => 'Bu kural türü için geçersiz';
 	@override String get applyOnConnect => 'Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.';
 	@override late final _Translations$settings$routing$textView$tr textView = _Translations$settings$routing$textView$tr._(_root);
 	@override late final _Translations$settings$routing$geo$tr geo = _Translations$settings$routing$geo$tr._(_root);
@@ -922,7 +921,6 @@ extension on TranslationsTr {
 			'settings.routing.appPicker.unsupported' => 'Uygulama seçimi bu cihazda kullanılamıyor',
 			'settings.routing.appPicker.loadFailed' => 'Yüklü uygulamalar yüklenemedi',
 			'settings.routing.entityHint' => 'değer',
-			'settings.routing.editInvalid' => 'Bu kural türü için geçersiz',
 			'settings.routing.applyOnConnect' => 'Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" bir kural türü değil',

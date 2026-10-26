@@ -806,9 +806,6 @@ class Translations$settings$routing$en {
 	/// en: 'value'
 	String get entityHint => 'value';
 
-	/// en: 'Not valid for this rule type'
-	String get editInvalid => 'Not valid for this rule type';
-
 	/// en: 'Routing changes apply on the next connection.'
 	String get applyOnConnect => 'Routing changes apply on the next connection.';
 
@@ -1390,7 +1387,6 @@ extension on Translations {
 			'settings.routing.appPicker.unsupported' => 'Selecting apps isn\'t available on this device',
 			'settings.routing.appPicker.loadFailed' => 'The installed apps couldn\'t be loaded',
 			'settings.routing.entityHint' => 'value',
-			'settings.routing.editInvalid' => 'Not valid for this rule type',
 			'settings.routing.applyOnConnect' => 'Routing changes apply on the next connection.',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" is not a rule type',

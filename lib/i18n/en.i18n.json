@@ -226,7 +226,6 @@
         "loadFailed": "The installed apps couldn't be loaded"
       },
       "entityHint": "value",
-      "editInvalid": "Not valid for this rule type",
       "applyOnConnect": "Routing changes apply on the next connection.",
       "textView": {
         "block": "block",

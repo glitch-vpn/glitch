@@ -225,7 +225,6 @@
         "loadFailed": "Yüklü uygulamalar yüklenemedi"
       },
       "entityHint": "değer",
-      "editInvalid": "Bu kural türü için geçersiz",
       "applyOnConnect": "Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.",
       "textView": {
         "block": "block",

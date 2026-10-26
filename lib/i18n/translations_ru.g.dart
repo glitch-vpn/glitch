@@ -489,7 +489,6 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override String get selectProcess => 'Выбрать процесс';
 	@override late final _Translations$settings$routing$appPicker$ru appPicker = _Translations$settings$routing$appPicker$ru._(_root);
 	@override String get entityHint => 'значение';
-	@override String get editInvalid => 'Недопустимо для этого типа правила';
 	@override String get applyOnConnect => 'Изменения маршрутизации применятся при следующем подключении.';
 	@override late final _Translations$settings$routing$textView$ru textView = _Translations$settings$routing$textView$ru._(_root);
 	@override late final _Translations$settings$routing$geo$ru geo = _Translations$settings$routing$geo$ru._(_root);
@@ -925,7 +924,6 @@ extension on TranslationsRu {
 			'settings.routing.appPicker.unsupported' => 'Выбор приложений недоступен на этом устройстве',
 			'settings.routing.appPicker.loadFailed' => 'Не удалось загрузить установленные приложения',
 			'settings.routing.entityHint' => 'значение',
-			'settings.routing.editInvalid' => 'Недопустимо для этого типа правила',
 			'settings.routing.applyOnConnect' => 'Изменения маршрутизации применятся при следующем подключении.',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '«${line}» — неизвестный тип правила',

@@ -226,7 +226,6 @@
         "loadFailed": "No se pudieron cargar las apps instaladas"
       },
       "entityHint": "valor",
-      "editInvalid": "No válido para este tipo de regla",
       "applyOnConnect": "Los cambios de enrutamiento se aplican en la próxima conexión.",
       "textView": {
         "block": "block",

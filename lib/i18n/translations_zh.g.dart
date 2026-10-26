@@ -486,7 +486,6 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String get selectProcess => '选择进程';
 	@override late final _Translations$settings$routing$appPicker$zh appPicker = _Translations$settings$routing$appPicker$zh._(_root);
 	@override String get entityHint => '值';
-	@override String get editInvalid => '对此规则类型无效';
 	@override String get applyOnConnect => '路由更改将在下次连接时生效。';
 	@override late final _Translations$settings$routing$textView$zh textView = _Translations$settings$routing$textView$zh._(_root);
 	@override late final _Translations$settings$routing$geo$zh geo = _Translations$settings$routing$geo$zh._(_root);
@@ -922,7 +921,6 @@ extension on TranslationsZh {
 			'settings.routing.appPicker.unsupported' => '此设备不支持选择应用',
 			'settings.routing.appPicker.loadFailed' => '无法加载已安装的应用',
 			'settings.routing.entityHint' => '值',
-			'settings.routing.editInvalid' => '对此规则类型无效',
 			'settings.routing.applyOnConnect' => '路由更改将在下次连接时生效。',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}” 不是规则类型',
