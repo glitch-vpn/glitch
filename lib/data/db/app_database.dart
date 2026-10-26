@@ -17,7 +17,7 @@ import '../geo/geo_rule_validation.dart';
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
-import 'schema_versions.dart' show Schema3, Schema5;
+import 'schema_versions.dart' show Schema14, Schema2, Schema3, Schema5;
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -80,10 +80,10 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await _step('upgrade-to-2', () async {
-          await _addSqlColumnOnce(
-            'providers',
-            'balancer_strategy',
-            'TEXT NULL',
+          await _addColumnOnce(
+            m,
+            Schema2(database: this).providers,
+            Schema2(database: this).providers.balancerStrategy,
           );
         });
       }
@@ -194,35 +194,44 @@ class AppDatabase extends _$AppDatabase {
             appSettings,
             appSettings.selectedAllProviders,
           );
-          await _addSqlColumnOnce(
-            'app_settings',
-            'all_providers_balancer_strategy',
-            'TEXT NULL',
+          final settings = Schema14(database: this).appSettings;
+          await _addColumnOnce(
+            m,
+            settings,
+            settings.allProvidersBalancerStrategy,
           );
         });
       }
       if (from < 15) {
         await _step('upgrade-to-15', () async {
-          await _addSqlColumnOnce(
-            'app_settings',
-            'balancer_strategy',
-            'TEXT NULL',
+          await _addColumnOnce(m, appSettings, appSettings.balancerStrategy);
+          final settings = Schema14(database: this).appSettings;
+          final providersAtV14 = Schema14(database: this).providers;
+          // The update reads the column the drop below removes, so a run
+          // killed between the two finds it gone and has nothing left to copy.
+          if (await _hasColumn(
+            settings.actualTableName,
+            settings.allProvidersBalancerStrategy.name,
+          )) {
+            // Providers carrying equally many strategies tie to the lower name.
+            await customStatement(
+              'UPDATE app_settings SET balancer_strategy = COALESCE('
+              'all_providers_balancer_strategy, '
+              '(SELECT balancer_strategy FROM providers '
+              'WHERE balancer_strategy IS NOT NULL '
+              'GROUP BY balancer_strategy '
+              'ORDER BY COUNT(*) DESC, balancer_strategy LIMIT 1))',
+            );
+          }
+          await _dropColumnOnce(
+            m,
+            settings,
+            settings.allProvidersBalancerStrategy,
           );
-          // One strategy for the whole app: the all-providers one when set,
-          // else the one most providers carry.
-          await customStatement(
-            'UPDATE app_settings SET balancer_strategy = COALESCE('
-            'all_providers_balancer_strategy, '
-            '(SELECT balancer_strategy FROM providers '
-            'WHERE balancer_strategy IS NOT NULL '
-            'GROUP BY balancer_strategy '
-            'ORDER BY COUNT(*) DESC, balancer_strategy LIMIT 1))',
-          );
-          await customStatement(
-            'ALTER TABLE app_settings DROP COLUMN all_providers_balancer_strategy',
-          );
-          await customStatement(
-            'ALTER TABLE providers DROP COLUMN balancer_strategy',
+          await _dropColumnOnce(
+            m,
+            providersAtV14,
+            providersAtV14.balancerStrategy,
           );
         });
       }
@@ -231,6 +240,15 @@ class AppDatabase extends _$AppDatabase {
         (details) =>
             _step('open', () => customStatement('PRAGMA foreign_keys = ON')),
   );
+
+  Future<bool> _hasColumn(String table, String column) async {
+    final rows =
+        await customSelect(
+          'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+          variables: [Variable<String>(table), Variable<String>(column)],
+        ).get();
+    return rows.isNotEmpty;
+  }
 
   /// `ALTER TABLE ... ADD COLUMN` and the version bump after it are not one
   /// write on every build, so a run killed between them leaves the column in
@@ -241,35 +259,20 @@ class AppDatabase extends _$AppDatabase {
     TableInfo<Table, Object?> table,
     GeneratedColumn<Object> column,
   ) async {
-    final rows =
-        await customSelect(
-          'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
-          variables: [
-            Variable<String>(table.actualTableName),
-            Variable<String>(column.name),
-          ],
-        ).get();
-    if (rows.isEmpty) {
+    if (!await _hasColumn(table.actualTableName, column.name)) {
       await migrator.addColumn(table, column);
     }
   }
 
-  /// [_addColumnOnce] for a column the live schema no longer has, spelled out
-  /// because a table class cannot name it.
-  Future<void> _addSqlColumnOnce(
-    String table,
-    String column,
-    String definition,
+  /// [_addColumnOnce] for a drop: a run killed after it leaves the column gone
+  /// at the older version, and sqlite refuses to drop it again.
+  Future<void> _dropColumnOnce(
+    Migrator migrator,
+    TableInfo<Table, Object?> table,
+    GeneratedColumn<Object> column,
   ) async {
-    final rows =
-        await customSelect(
-          'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
-          variables: [Variable<String>(table), Variable<String>(column)],
-        ).get();
-    if (rows.isEmpty) {
-      await customStatement(
-        'ALTER TABLE $table ADD COLUMN $column $definition',
-      );
+    if (await _hasColumn(table.actualTableName, column.name)) {
+      await migrator.dropColumn(table, column.name);
     }
   }
 

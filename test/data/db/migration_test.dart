@@ -837,6 +837,30 @@ void main() {
         isNull,
       );
     });
+
+    test('opens a database a killed run left half-migrated', () async {
+      final schema = await verifier.schemaAt(14);
+      final old = DatabaseAtV14(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN balancer_strategy TEXT NULL',
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings (id, balancer_strategy) VALUES (0, ?)',
+        ['random'],
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings DROP COLUMN all_providers_balancer_strategy',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      expect(
+        (await db.select(db.appSettings).getSingle()).balancerStrategy,
+        'random',
+      );
+    });
   });
 
   test('a step that sqlite refuses reports which step it was', () async {

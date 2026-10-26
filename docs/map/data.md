@@ -287,7 +287,9 @@ refresh added afterwards is not in the tunnel.
   them leaves the column in place at the old version, and sqlite then refuses to add it again, which
   stops the app at startup. A step that adds a column checks `pragma_table_info` first: from v8 on,
   every added column goes through `_addColumnOnce`, and its migration test opens a database that
-  already has it. The steps to v7 are left as they shipped.
+  already has it. A drop goes through `_dropColumnOnce` for the same reason. A step that touches a
+  column the live table no longer declares names that version's table
+  (`SchemaN`), never a hand-written `ALTER TABLE`. The steps to v7 are left as they shipped.
 - Android backup is off, because a restored database is one nothing can decrypt: `docs/map/platform.md`,
   *Android*.
 
