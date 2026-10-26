@@ -102,6 +102,39 @@ GlitchPanelContent _guardedContent(BuildContext context) =>
 void main() {
   setUpAll(loadAppFonts);
 
+  group('a panel that follows the state of its caller', () {
+    for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+      testWidgets('is rebuilt when rebuildOn notifies on ${mode.name}', (
+        tester,
+      ) async {
+        final step = ValueNotifier('first');
+        addTearDown(step.dispose);
+        await _pumpHome(tester, mode: mode);
+
+        await _open(
+          tester,
+          () => showGlitchPanel<void>(
+            _homeContext(tester),
+            mode: mode,
+            rebuildOn: step,
+            builder:
+                (_) => GlitchPanelContent(
+                  title: 'Title ${step.value}',
+                  body: const Text(_bodyText),
+                ),
+          ),
+        );
+        expect(find.text('Title first'), findsOneWidget);
+
+        step.value = 'second';
+        await tester.pumpAndSettle();
+
+        expect(find.text('Title second'), findsOneWidget);
+        expect(find.text('Title first'), findsNothing);
+      });
+    }
+  });
+
   group('sheet', () {
     testWidgets('closes on the close button', (tester) async {
       await _pumpHome(tester);

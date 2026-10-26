@@ -46,24 +46,31 @@ typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
 /// Shows a sheet on the phone and a drawer on the desktop, the container the
 /// shell draws for reading, a form, a choice and steps. [mode] is the shell's:
 /// `core/ui` never reads it.
+///
+/// A panel whose title, body or footer follow state of the caller's own, such as
+/// a stepper, passes it as [rebuildOn]: the builder runs again whenever it
+/// notifies.
 Future<T?> showGlitchPanel<T>(
   BuildContext context, {
   required ShellMode mode,
   required GlitchPanelBuilder builder,
+  Listenable? rebuildOn,
 }) =>
     mode.isDesktop
-        ? showGlitchDrawer<T>(context, builder: builder)
-        : showGlitchSheet<T>(context, builder: builder);
+        ? showGlitchDrawer<T>(context, builder: builder, rebuildOn: rebuildOn)
+        : showGlitchSheet<T>(context, builder: builder, rebuildOn: rebuildOn);
 
 /// F6. A phone's sheet has no ×: it closes by swipe, back or the scrim.
 Future<T?> showGlitchSheet<T>(
   BuildContext context, {
   required GlitchPanelBuilder builder,
   bool showClose = false,
+  Listenable? rebuildOn,
 }) => _pushPanel(
   context,
   _SheetRoute<T>(
     builder: builder,
+    rebuildOn: rebuildOn,
     showClose: showClose,
     reducedMotion: MediaQuery.disableAnimationsOf(context),
   ),
@@ -73,10 +80,12 @@ Future<T?> showGlitchSheet<T>(
 Future<T?> showGlitchDrawer<T>(
   BuildContext context, {
   required GlitchPanelBuilder builder,
+  Listenable? rebuildOn,
 }) => _pushPanel(
   context,
   _DrawerRoute<T>(
     builder: builder,
+    rebuildOn: rebuildOn,
     reducedMotion: MediaQuery.disableAnimationsOf(context),
   ),
 );
@@ -173,9 +182,35 @@ abstract class _ContainerRoute<T> extends PopupRoute<T> {
 }
 
 abstract class _PanelRoute<T> extends _ContainerRoute<T> {
-  _PanelRoute({required this.builder, required super.reducedMotion});
+  _PanelRoute({
+    required this.builder,
+    required this.rebuildOn,
+    required super.reducedMotion,
+  });
 
   final GlitchPanelBuilder builder;
+  final Listenable? rebuildOn;
+}
+
+class _PanelContentBuilder extends StatelessWidget {
+  const _PanelContentBuilder({
+    required this.builder,
+    required this.rebuildOn,
+    required this.panel,
+  });
+
+  final GlitchPanelBuilder builder;
+  final Listenable? rebuildOn;
+  final Widget Function(GlitchPanelContent content) panel;
+
+  @override
+  Widget build(BuildContext context) =>
+      rebuildOn == null
+          ? Builder(builder: (context) => panel(builder(context)))
+          : ListenableBuilder(
+            listenable: rebuildOn!,
+            builder: (context, _) => panel(builder(context)),
+          );
 }
 
 /// Closes the container on Esc. The key reaches it from wherever focus is
@@ -214,6 +249,7 @@ class _Scrim extends StatelessWidget {
 class _SheetRoute<T> extends _PanelRoute<T> {
   _SheetRoute({
     required super.builder,
+    required super.rebuildOn,
     required super.reducedMotion,
     required this.showClose,
   });
@@ -241,6 +277,7 @@ class _SheetRoute<T> extends _PanelRoute<T> {
     animation: animation,
     reducedMotion: reducedMotion,
     builder: builder,
+    rebuildOn: rebuildOn,
     showClose: showClose,
   );
 }
@@ -250,6 +287,7 @@ class _SheetPage extends StatefulWidget {
     required this.animation,
     required this.reducedMotion,
     required this.builder,
+    required this.rebuildOn,
     required this.showClose,
   });
 
@@ -259,6 +297,7 @@ class _SheetPage extends StatefulWidget {
   final Animation<double> animation;
   final bool reducedMotion;
   final GlitchPanelBuilder builder;
+  final Listenable? rebuildOn;
   final bool showClose;
 
   @override
@@ -406,20 +445,20 @@ class _SheetPageState extends State<_SheetPage>
                           drag: _drag,
                           child: KeyedSubtree(
                             key: _panelKey,
-                            child: Builder(
-                              builder: (context) {
-                                final content = widget.builder(context);
-                                return GlitchSheet(
-                                  title: content.title,
-                                  body: content.body,
-                                  icon: content.icon,
-                                  iconColor: content.iconColor,
-                                  onBack: content.onBack,
-                                  footer: content.footer,
-                                  showClose: widget.showClose,
-                                  bodyKey: content.bodyKey,
-                                );
-                              },
+                            child: _PanelContentBuilder(
+                              builder: widget.builder,
+                              rebuildOn: widget.rebuildOn,
+                              panel:
+                                  (content) => GlitchSheet(
+                                    title: content.title,
+                                    body: content.body,
+                                    icon: content.icon,
+                                    iconColor: content.iconColor,
+                                    onBack: content.onBack,
+                                    footer: content.footer,
+                                    showClose: widget.showClose,
+                                    bodyKey: content.bodyKey,
+                                  ),
                             ),
                           ),
                         ),
@@ -439,7 +478,11 @@ class _SheetPageState extends State<_SheetPage>
 // --------------------------------------------------------------- drawer
 
 class _DrawerRoute<T> extends _PanelRoute<T> {
-  _DrawerRoute({required super.builder, required super.reducedMotion});
+  _DrawerRoute({
+    required super.builder,
+    required super.rebuildOn,
+    required super.reducedMotion,
+  });
 
   @override
   Duration get transitionDuration =>
@@ -489,16 +532,16 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {},
-                      child: Builder(
-                        builder: (context) {
-                          final content = builder(context);
-                          return GlitchDrawer(
-                            title: content.title,
-                            body: content.body,
-                            onBack: content.onBack,
-                            footer: content.footer,
-                          );
-                        },
+                      child: _PanelContentBuilder(
+                        builder: builder,
+                        rebuildOn: rebuildOn,
+                        panel:
+                            (content) => GlitchDrawer(
+                              title: content.title,
+                              body: content.body,
+                              onBack: content.onBack,
+                              footer: content.footer,
+                            ),
                       ),
                     ),
                   ),
