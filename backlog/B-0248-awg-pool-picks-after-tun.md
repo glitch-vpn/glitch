@@ -24,3 +24,13 @@ The core exposes the pick as a call the plugin makes first: it takes the links a
 peers carry IPv6; the plugin builds the TUN from them and hands the chosen link to `Start`, which then
 does not pick again. A new core entry or opts key, mirrored in the plugin (the core's CLAUDE.md rule on
 exports applies).
+
+## Done
+
+Core v0.2.2 (6ef48fa) exports `AwgPick`: the start request in, `{index, addresses, peersCarryV6}` out
+(the link, with its key, stays in the core); addresses are only those a TUN can carry, and a link left
+with none is refused. Start takes `awgPicked` and does not probe again. Plugin v0.2.2 (2eee4e4) holds a
+TUN with the default addresses while the pick probes, so a reconnect never runs outside the tunnel,
+then re-establishes it with the pick's addresses; a failure at either step tears the tunnel down, on
+the Dart and the Kotlin side. Two security reviews; core smoke suite green. Not connected live with an
+awg pool (no awg pool to hand).
