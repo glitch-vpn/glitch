@@ -37,3 +37,5 @@ Info screen B-0139, and the redaction of Share and Copy JSON B-0140.
 ## Evidence
 
 2026-10-21, the golden pass after B-0018/B-0019: `screen_mobile-connected_*.png`: the connection table has zebra rows, «IPv4:» alone carries a colon, and «Connected» is in `fg` where the pages draw `accent-green`.
+
+2026-10-26, the golden pass after the add flow: `screen_mobile-connected_*` still draws the zebra rows and has no IPv6 row (K22: Provider, Server Name, Country, Protocol, IPv4, IPv6, Downloaded, Uploaded, Duration, rows of 24, no fill).
