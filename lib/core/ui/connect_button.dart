@@ -33,6 +33,7 @@ class ConnectButton extends StatefulWidget {
     this.mascotSeed,
     this.animate = true,
     this.dimmed = false,
+    this.mascotWidth = defaultMascotWidth,
     super.key,
   });
 
@@ -43,17 +44,21 @@ class ConnectButton extends StatefulWidget {
   static const headsetOutlineAsset = 'assets/images/vr_headset_outline.svg';
   static const headsetCoverAsset = 'assets/images/vr_headset_inner.svg';
 
-  /// One size for every phase. The disconnected variant in Figma carries a
-  /// smaller box while holding the same 182x87 headset, which makes it the
-  /// broken one.
-  static const mascotSize = Size(217, 246);
+  /// The dog's width on the simple and mobile shells, and the proportions of
+  /// every size: one box for every phase. The disconnected variant in Figma
+  /// carries a smaller box while holding the same 182x87 headset, which makes
+  /// it the broken one.
+  static const defaultMascotWidth = 217.0;
+  static const mascotAspect = 217 / 246;
 
   static const headsetWidthRatio = 182 / 217;
   static const headsetHeightRatio = 87 / 246;
   static const headsetLeftRatio = 17 / 217;
   static const headsetTopRatio = 64 / 246;
 
+  /// F4's padding: 24 at the default width, 16 below it.
   static const verticalPadding = 24.0;
+  static const compactVerticalPadding = 16.0;
 
   static const hoverOverlay = 0.10;
   static const pressedOverlay = 0.18;
@@ -69,6 +74,10 @@ class ConnectButton extends StatefulWidget {
   final int? mascotSeed;
   final bool animate;
   final bool dimmed;
+
+  /// F4's D, the dog's width in the slot the button stands in; the visor and
+  /// its label scale from it.
+  final double mascotWidth;
 
   @override
   State<ConnectButton> createState() => _ConnectButtonState();
@@ -121,7 +130,12 @@ class _ConnectButtonState extends State<ConnectButton> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final mascot = ConnectButton.mascotSize * scale;
+    final width = widget.mascotWidth * scale;
+    final mascot = Size(width, width / ConnectButton.mascotAspect);
+    final verticalPadding =
+        widget.mascotWidth >= ConnectButton.defaultMascotWidth
+            ? ConnectButton.verticalPadding
+            : ConnectButton.compactVerticalPadding;
     final palette = _palette(tokens);
 
     return Opacity(
@@ -137,9 +151,7 @@ class _ConnectButtonState extends State<ConnectButton> {
             onHighlightChanged: (value) => setState(() => _pressed = value),
             onHover: (value) => setState(() => _hovered = value),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: ConnectButton.verticalPadding * scale,
-              ),
+              padding: EdgeInsets.symmetric(vertical: verticalPadding * scale),
               child: SizedBox(
                 width: mascot.width,
                 height: mascot.height,
@@ -155,6 +167,9 @@ class _ConnectButtonState extends State<ConnectButton> {
                       child: _Headset(
                         palette: palette,
                         label: widget.label,
+                        labelScale:
+                            widget.mascotWidth /
+                            ConnectButton.defaultMascotWidth,
                         busy: _busy,
                         hovered: _hovered,
                         pressed: _pressed,
@@ -256,6 +271,7 @@ class _Headset extends StatelessWidget {
   const _Headset({
     required this.palette,
     required this.label,
+    required this.labelScale,
     required this.busy,
     required this.hovered,
     required this.pressed,
@@ -263,6 +279,9 @@ class _Headset extends StatelessWidget {
 
   final _ConnectPalette palette;
   final String label;
+
+  /// The visor label is F4's 24 at the default width and scales with the dog.
+  final double labelScale;
   final bool busy;
   final bool hovered;
   final bool pressed;
@@ -271,6 +290,7 @@ class _Headset extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final outline = ConnectButton.outlineWidth * tokens.metrics.scale;
+    final labelStyle = tokens.typography.connectLabel;
 
     final overlay = switch ((pressed, hovered)) {
       (true, _) => ConnectButton.pressedOverlay,
@@ -324,7 +344,8 @@ class _Headset extends StatelessWidget {
                       child: Text(
                         label,
                         textAlign: TextAlign.center,
-                        style: tokens.typography.connectLabel.copyWith(
+                        style: labelStyle.copyWith(
+                          fontSize: labelStyle.fontSize! * labelScale,
                           color: tokens.colors.strongMuted,
                         ),
                       ),

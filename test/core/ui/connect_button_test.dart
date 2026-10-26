@@ -73,6 +73,49 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('the dog takes the width of its slot, with F4 padding', (
+    tester,
+  ) async {
+    Future<Size> sizeAt(double? width) async {
+      await pumpScreen(
+        tester,
+        Center(
+          child: ConnectButton(
+            phase: ConnectionPhase.disconnected,
+            label: 'Connect',
+            animate: false,
+            mascotWidth: width ?? ConnectButton.defaultMascotWidth,
+            onPressed: () {},
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(ConnectButton));
+    }
+
+    final regular = await sizeAt(null);
+    expect(regular.width, ConnectButton.defaultMascotWidth);
+    expect(
+      regular.height,
+      closeTo(
+        ConnectButton.defaultMascotWidth / ConnectButton.mascotAspect +
+            2 * ConnectButton.verticalPadding,
+        0.01,
+      ),
+    );
+
+    const compactWidth = 151.9;
+    final compact = await sizeAt(compactWidth);
+    expect(compact.width, compactWidth);
+    expect(
+      compact.height,
+      closeTo(
+        compactWidth / ConnectButton.mascotAspect +
+            2 * ConnectButton.compactVerticalPadding,
+        0.01,
+      ),
+    );
+  });
+
   group('the connected dog is drawn by the theme (F4)', () {
     Future<GlitchTokens> pumpConnected(
       WidgetTester tester,
