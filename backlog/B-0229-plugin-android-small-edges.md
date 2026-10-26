@@ -27,3 +27,5 @@ Lands in: glitch_vpn_core_plugin
 Each fixed or written down, as small changes.
 
 2026-10-26, the build of B-0244: `GlitchVpnCorePluginTest.onMethodCall_getPlatformVersion_returnsExpectedValue` fails in `./gradlew :glitch_vpn_core:testDebugUnitTest` (before that change too; `Build.VERSION.RELEASE` is probably not stubbed in the JVM test). The example app's Logs card row overflows by 78 px on a 1080-wide phone.
+
+2026-10-26, plugin a498c7c, 8315f56, 1f8f2c0: the JVM unit tests construct the plugin (`unitTests.returnDefaultValues`), `_runSystemStart` has five tests through `@visibleForTesting` seams, the example's Logs controls wrap on a phone. Already fixed before: the notification counts direct traffic in the app's units, and `stopTunnel` no longer starts a stopped service. The 16 px engine row did not reproduce at idle. The awg pool address is B-0248. Left: IPv6 through a server with no IPv6 egress, and the sticky-restart path, both not walked.

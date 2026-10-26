@@ -41,6 +41,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
   - [B-0236](backlog/B-0236-provider-resolver-scheme-one-engine-refuses.md) `data` `vpn` A provider's resolver that one engine cannot read fails the whole connect
   - [B-0245](backlog/B-0245-vless-encryption-link-runs-without-it.md) `vpn` `data` A VLESS link that names its encryption runs without it
+  - [B-0248](backlog/B-0248-awg-pool-picks-after-tun.md) `vpn` A pool of several AmneziaWG links gets a made-up tunnel address
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
