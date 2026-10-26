@@ -3,9 +3,11 @@
 domain: vpn
 areas:
   - id: vpn/connection
-    what: VpnService — initialize, connect, disconnect, reattach, available engines, pings and core versions
+    what: VpnService — initialize, connect, disconnect, reattach, available engines, pings and core versions, and the connect Android's system start asks for
     paths:
       - lib/data/vpn/vpn_service.dart
+      - lib/app/system_start.dart
+      - lib/app/app_container.dart
       - test/data/vpn/vpn_service_test.dart
       - test/support/fake_vpn_service.dart
     tests:

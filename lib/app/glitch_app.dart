@@ -2,10 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n/notification_texts.dart';
+import '../core/l10n/stored_locale.dart';
 import '../core/layout/container_regions.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_theme.dart';
@@ -36,11 +40,13 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
   void _applyLocale(String? code) {
     if (!identical(_applied, _nothing) && _applied == code) return;
     _applied = code;
-    if (code == null) {
-      LocaleSettings.useDeviceLocale();
-    } else {
-      LocaleSettings.setLocale(AppLocaleUtils.parse(code));
-    }
+    unawaited(
+      applyStoredLocale(code).then(
+        (_) => ref
+            .read(vpnServiceProvider)
+            .updateNotificationTexts(notificationTexts(t)),
+      ),
+    );
   }
 
   @override

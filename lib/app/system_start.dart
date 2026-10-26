@@ -1,0 +1,29 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+
+import '../core/l10n/stored_locale.dart';
+import '../data/data_providers.dart';
+import '../features/home/application/home_notifier.dart';
+import 'app_container.dart';
+
+/// Android calls this when it starts the tunnel with no app session behind it:
+/// always-on, or a restart after the process died with the tunnel up. It runs
+/// in the UI's isolate when one is up and otherwise in a fresh one that holds
+/// none of the UI's state, so it builds its own container and connects the
+/// last selection. Returning with no engine running declines the start.
+@pragma('vm:entry-point')
+Future<void> onVpnSystemStart(VpnSystemStart start) async {
+  final container = await appContainer();
+  try {
+    final preferences = await container.read(settingsRepositoryProvider).read();
+    await applyStoredLocale(preferences.localeCode);
+    await container
+        .read(homeControllerProvider.notifier)
+        .connectStoredSelection();
+  } finally {
+    container.dispose();
+  }
+}

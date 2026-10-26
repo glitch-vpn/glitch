@@ -9,11 +9,15 @@ import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:glitch_vpn/core/l10n/notification_texts.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+
+final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
 
 /// Stands in for the plugin, which needs a loaded native library the moment it
 /// is asked anything. Records what a connection was asked to carry.
@@ -84,6 +88,7 @@ class FakeVpnService extends VpnService {
   @override
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
+    required VpnNotificationTexts notification,
     String? balancerStrategy,
     String? fingerprint,
     RuleGroupWithRules? userRules,
@@ -135,5 +140,10 @@ class FakeVpnService extends VpnService {
   }
 
   @override
-  Future<List<PingResult>> measurePings(List<String> links) async => const [];
+  Future<Result<List<PingResult>, PingRunFailed>> measurePings(
+    List<String> links,
+  ) async => pingRunFailed ? const Err(PingRunFailed()) : const Ok([]);
+
+  /// The core refusing a whole ping run, as `PING_FAILED`.
+  bool pingRunFailed = false;
 }

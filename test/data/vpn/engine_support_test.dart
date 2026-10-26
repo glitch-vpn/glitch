@@ -7,6 +7,8 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
+import '../../support/fixtures.dart';
+
 const _all = {VpnEngine.xray, VpnEngine.mihomo, VpnEngine.awg};
 
 void main() {
@@ -168,6 +170,78 @@ void main() {
         ),
         isNull,
       );
+    });
+  });
+
+  group('what xray refuses', () {
+    test('takes the transports and securities it maps', () {
+      for (final raw in const [
+        'vless://u@h.example.com:443?type=ws&security=tls',
+        'vless://u@h.example.com:443?type=grpc&security=reality',
+        'vless://u@h.example.com:443?type=tcp&security=none',
+        'vless://u@h.example.com:443?type=raw&headerType=none',
+        'vless://u@h.example.com:443?type=websocket',
+        'vless://u@h.example.com:443?type=splithttp',
+        'vless://u@h.example.com:443?type=xhttp',
+        'vless://u@h.example.com:443?type=httpupgrade',
+        'trojan://p@h.example.com:443',
+        'vless://u@h.example.com:443?allowInsecure=0&security=tls',
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isTrue, reason: raw);
+      }
+    });
+
+    test('turns away skipped verification in any spelling', () {
+      for (final key in const ['allowInsecure', 'allow_insecure', 'insecure']) {
+        expect(
+          xrayCarries(
+            parsedServer('vless://u@h.example.com:443?security=tls&$key=1'),
+          ),
+          isFalse,
+          reason: key,
+        );
+      }
+      expect(
+        xrayCarries(
+          parsedServer('trojan://p@h.example.com:443?allowInsecure=true'),
+        ),
+        isFalse,
+      );
+    });
+
+    test('does not read a spelling the core does not', () {
+      expect(
+        xrayCarries(
+          parsedServer(
+            'vless://u@h.example.com:443?security=tls&skip-cert-verify=1',
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('turns away transports and securities it has no mapping for', () {
+      for (final raw in const [
+        'vless://u@h.example.com:443?type=kcp',
+        'vless://u@h.example.com:443?type=quic',
+        'vless://u@h.example.com:443?type=http',
+        'vless://u@h.example.com:443?type=tcp&headerType=http',
+        'vless://u@h.example.com:443?type=tcp&headerType=srtp',
+        'vless://u@h.example.com:443?security=xtls',
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isFalse, reason: raw);
+      }
+    });
+
+    test('turns away a group holding one link it refuses', () {
+      final group = [
+        parsedServer('vless://u@h.example.com:443?security=tls'),
+        parsedServer(
+          'vless://u@h.example.com:443?security=tls&allowInsecure=1',
+        ),
+      ];
+      expect(xrayCarriesAll(group), isFalse);
+      expect(xrayCarriesAll(group.take(1)), isTrue);
     });
   });
 

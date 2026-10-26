@@ -43,8 +43,8 @@ final class VpnPermissionDenied extends ConnectFailure {
   const VpnPermissionDenied();
 }
 
-/// Android 13+ asks for the notification permission before the tunnel starts,
-/// and refuses the connection when it is declined.
+/// The plugin refuses the connection with `NOTIFICATIONS_DENIED` when Android
+/// declines the notification permission while the tunnel is prepared.
 final class NotificationPermissionDenied extends ConnectFailure {
   const NotificationPermissionDenied();
 }
@@ -160,17 +160,30 @@ typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 Future<Set<VpnEngine>> _linkedEngines() async =>
     (await GlitchVpnCore.availableEngines()).toSet();
 
+typedef NotificationPermissionRequester = Future<void> Function();
+
+/// Android 13+ shows the prompt and answers at once, before the user has
+/// chosen, and the tunnel runs without notifications either way, so the answer
+/// is not read.
+Future<void> _askNotificationPermission() async {
+  await GlitchVpnCore.requestNotificationPermission();
+}
+
 class VpnService {
   VpnService({
     GlitchVpnCore? core,
     LinkedEngineReader? readLinkedEngines,
+    NotificationPermissionRequester? requestNotificationPermission,
     RoutingPlatform? platform,
   }) : _core = core ?? GlitchVpnCore.instance,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
+       _requestNotificationPermission =
+           requestNotificationPermission ?? _askNotificationPermission,
        _platform = platform ?? defaultRoutingPlatform();
 
   final GlitchVpnCore _core;
   final LinkedEngineReader _readLinkedEngines;
+  final NotificationPermissionRequester _requestNotificationPermission;
   final RoutingPlatform _platform;
   Set<VpnEngine>? _available;
   bool _unavailable = false;
@@ -212,6 +225,19 @@ class VpnService {
     }
   }
 
+  /// Android only, and persistent across launches: the plugin runs [handler]
+  /// when the system starts the tunnel with no app session behind it, and with
+  /// none registered such a start stops at once. It runs after [initialize].
+  Future<void> registerSystemStartHandler(
+    Future<void> Function(VpnSystemStart start) handler,
+  ) async {
+    try {
+      await GlitchVpnCore.registerSystemStartHandler(handler);
+    } on MissingPluginException {
+      // A platform without the native side has no system start to register.
+    }
+  }
+
   /// An empty answer is the core's "unknown" — it swallows a failed
   /// capabilities read and reports the same thing — so it is not remembered and
   /// a later call can still learn what this build links.
@@ -242,6 +268,7 @@ class VpnService {
   /// assembled into routing, DNS, split tunneling and the router strategy.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
+    required VpnNotificationTexts notification,
     String? balancerStrategy,
     String? fingerprint,
     RuleGroupWithRules? userRules,
@@ -254,10 +281,14 @@ class VpnService {
 
     final available = await availableEngines();
     final protocols = servers.map((s) => s.protocol).toSet();
+    final mode = preferences?.engineMode ?? EngineMode.auto;
     final engine = engineForGroup(
       protocols: protocols,
-      available: available,
-      mode: preferences?.engineMode ?? EngineMode.auto,
+      available:
+          mode == EngineMode.auto && !xrayCarriesAll(servers)
+              ? available.difference({VpnEngine.xray})
+              : available,
+      mode: mode,
     );
     if (engine == null) {
       return Err(
@@ -276,6 +307,8 @@ class VpnService {
             ? fingerprint
             : '';
 
+    await _requestNotificationPermission();
+
     final config = servers.map((s) => s.rawLink).join('\n');
     final effectiveStrategy = servers.length > 1 ? strategy : '';
 
@@ -284,6 +317,7 @@ class VpnService {
         await _core.connect(
           engine: engine,
           config: config,
+          notification: notification,
           balancerStrategy: effectiveStrategy,
           fingerprint: acceptedFingerprint,
         );
@@ -298,6 +332,7 @@ class VpnService {
         await _core.connect(
           engine: engine,
           config: config,
+          notification: notification,
           balancerStrategy: effectiveStrategy,
           fingerprint: acceptedFingerprint,
           routing: assembled.routing,
@@ -318,17 +353,39 @@ class VpnService {
 
   Future<void> disconnect() => _core.disconnect();
 
-  Future<List<PingResult>> measurePings(List<String> links) =>
-      GlitchVpnCore.measurePings(links);
+  /// The notification follows the session and never decides it, so a refusal
+  /// here (no tunnel up, a platform without the notification) is not an error.
+  Future<void> updateNotificationTexts(VpnNotificationTexts texts) async {
+    try {
+      await _core.updateNotification(texts: texts);
+    } catch (_) {}
+  }
+
+  /// A run the core refuses as a whole is [PingRunFailed]; a single link that
+  /// fails arrives as a result of its own.
+  Future<Result<List<PingResult>, PingRunFailed>> measurePings(
+    List<String> links,
+  ) async {
+    try {
+      return Ok(await GlitchVpnCore.measurePings(links));
+    } on PlatformException catch (error) {
+      if (error.code != 'PING_FAILED') rethrow;
+      return const Err(PingRunFailed());
+    }
+  }
+}
+
+/// The core refused the whole ping run, so no server has a fresh latency.
+final class PingRunFailed {
+  const PingRunFailed();
 }
 
 /// `DENIED` is what the Android side answers when the consent dialog is
-/// declined; `NEEDS_PERMISSION` is the core's own spelling of the same thing on
-/// its awg path. Anything else means the tunnel never came up, which is the
-/// only other thing a throw out of `connect` can mean.
+/// declined. Anything else means the tunnel never came up, which is the only
+/// other thing a throw out of `connect` can mean.
 ConnectFailure _connectFailureOf(String code, VpnEngine engine) =>
     switch (code) {
-      'DENIED' || 'NEEDS_PERMISSION' => const VpnPermissionDenied(),
+      'DENIED' => const VpnPermissionDenied(),
       'NOTIFICATIONS_DENIED' => const NotificationPermissionDenied(),
       'XRAY_START_FAILED' ||
       'MIHOMO_START_FAILED' ||

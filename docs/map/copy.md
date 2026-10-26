@@ -53,6 +53,10 @@ budget.
 The installer's messages (`installer/inno/glitch_vpn.iss`), the store listing (`playstore/`) and
 `ReleaseNotes.md` are written where they live; no check reads them.
 
+The tunnel notification's words are slang keys (`notification.*`), built into the plugin's
+`VpnNotificationTexts` from the global `t` in the home notifier (`notificationTexts`,
+`lib/core/l10n/notification_texts.dart`), since a system start has no widget tree to read them from.
+
 ### Commands
 
 ```sh

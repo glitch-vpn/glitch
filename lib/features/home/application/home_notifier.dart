@@ -4,11 +4,13 @@
 
 import 'dart:async';
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show PingResult;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/l10n/notification_texts.dart';
 import '../../../core/result.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/provider_card.dart';
@@ -26,6 +28,7 @@ import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_merge_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/vpn_service.dart';
+import '../../../i18n/translations.g.dart';
 
 part 'home_notifier.g.dart';
 
@@ -531,9 +534,17 @@ class HomeController extends _$HomeController {
 
     state = state.copyWith(pinging: {...state.pinging, providerId});
     try {
-      final results = await ref
+      final run = await ref
           .read(vpnServiceProvider)
           .measurePings(group.servers.map((s) => s.rawLink).toList());
+      // A refused run measured nothing, so the badges keep what they showed.
+      final List<PingResult> results;
+      switch (run) {
+        case Ok(:final value):
+          results = value;
+        case Err():
+          return const Ok(null);
+      }
 
       return await ref.read(configRepositoryProvider).savePings([
         for (final result in results)
@@ -554,6 +565,13 @@ class HomeController extends _$HomeController {
     if (selection == null) return const Err(NothingSelected());
 
     return _startTunnel(selection);
+  }
+
+  /// For a start the system made with no screen behind it: the selection is
+  /// read from the store here, since nothing has restored it into state yet.
+  Future<Result<void, ConnectFailure>> connectStoredSelection() async {
+    await _restoreSelection();
+    return connect();
   }
 
   /// The tunnel is recorded before the core is asked rather than after: the
@@ -625,6 +643,7 @@ class HomeController extends _$HomeController {
         .read(vpnServiceProvider)
         .connect(
           servers: [for (final pooled in pool.servers) pooled.parsed],
+          notification: notificationTexts(t),
           balancerStrategy: pool.balancerStrategy,
           fingerprint: pool.provider.fingerprint,
           userRules: userRules,

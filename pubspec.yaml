@@ -28,7 +28,7 @@ dependencies:
   glitch_vpn_core:
     git:
       url: https://github.com/glitch-vpn/glitch_vpn_core_plugin.git
-      ref: 5db996b07326947199bae5f3d4a3a8f263bd2391
+      ref: v0.2.0
 
   collection: any
   mobile_scanner: ^7.1.4

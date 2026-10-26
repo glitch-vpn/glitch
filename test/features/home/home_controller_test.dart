@@ -26,6 +26,7 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnNotificationTexts;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_transport.dart';
@@ -41,6 +42,7 @@ class _DropsWhileConnecting extends FakeVpnService {
   @override
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
+    required VpnNotificationTexts notification,
     String? balancerStrategy,
     String? fingerprint,
     RuleGroupWithRules? userRules,
@@ -52,6 +54,7 @@ class _DropsWhileConnecting extends FakeVpnService {
     await pumpEventQueue();
     return super.connect(
       servers: servers,
+      notification: notification,
       balancerStrategy: balancerStrategy,
       fingerprint: fingerprint,
       userRules: userRules,
@@ -102,6 +105,7 @@ class _HoldsTheMove extends FakeVpnService {
   @override
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
+    required VpnNotificationTexts notification,
     String? balancerStrategy,
     String? fingerprint,
     RuleGroupWithRules? userRules,
@@ -112,6 +116,7 @@ class _HoldsTheMove extends FakeVpnService {
     await _released.future;
     return super.connect(
       servers: servers,
+      notification: notification,
       balancerStrategy: balancerStrategy,
       fingerprint: fingerprint,
       userRules: userRules,
@@ -209,6 +214,25 @@ void main() {
           subscriptionTransportProvider.overrideWithValue(transport),
         ],
       );
+
+  test(
+    'a ping run the core refuses ends quietly and keeps the badges',
+    () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final providerId =
+          (await container.read(configRepositoryProvider).loadProviders())
+              .single
+              .provider
+              .id;
+      vpn.pingRunFailed = true;
+
+      expect(
+        await controller().measurePings(providerId),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(container.read(homeControllerProvider).pinging, isEmpty);
+    },
+  );
 
   test('groups start collapsed and in row layout', () {
     final state = container.read(homeControllerProvider);

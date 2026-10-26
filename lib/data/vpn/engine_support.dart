@@ -70,6 +70,58 @@ VpnEngine? selectEngine({
   return null;
 }
 
+const _skipVerificationKeys = {'allowinsecure', 'allow_insecure', 'insecure'};
+
+const _xrayTransports = {
+  '',
+  'tcp',
+  'raw',
+  'ws',
+  'websocket',
+  'grpc',
+  'httpupgrade',
+  'xhttp',
+  'splithttp',
+};
+
+const _xrayTcpHeaders = {'', 'none'};
+
+const _xraySecurities = {'', 'none', 'tls', 'reality'};
+
+bool _isTruthy(String value) => value == '1' || value.toLowerCase() == 'true';
+
+/// xray refuses a TLS link that skips certificate verification, a transport it
+/// has no mapping for (mKCP, HTTP/2, QUIC), a TCP header other than none and an
+/// unknown security, and one refused link fails the whole pool it sits in.
+/// mihomo carries all of them, so a group holding one runs there.
+///
+/// The lists mirror the core's `sharelink.SkipsVerification`
+/// (`internal/sharelink/sharelink.go`) and `buildStreamSettings`
+/// (`internal/xrayconfig/xrayconfig.go`), v0.2.0: a second copy of what the
+/// core decides, to be moved with it.
+bool xrayCarries(ParsedServer server) {
+  if (!supportsProtocol(VpnEngine.xray, server.protocol)) return false;
+  if (server.protocol == ServerProtocol.shadowsocks) return true;
+
+  // Read off the link itself: `ParsedServer.transport` is a badge label that a
+  // trojan link never sets, and the header and security have no field at all.
+  final query = {
+    for (final entry
+        in (Uri.tryParse(server.rawLink)?.queryParameters ?? {}).entries)
+      entry.key.toLowerCase(): entry.value.trim().toLowerCase(),
+  };
+  if (!_xrayTransports.contains(query['type'] ?? '')) return false;
+  if (!_xrayTcpHeaders.contains(query['headertype'] ?? '')) return false;
+  if (!_xraySecurities.contains(query['security'] ?? '')) return false;
+  return !query.entries.any(
+    (entry) =>
+        _skipVerificationKeys.contains(entry.key) && _isTruthy(entry.value),
+  );
+}
+
+bool xrayCarriesAll(Iterable<ParsedServer> servers) =>
+    servers.every(xrayCarries);
+
 /// mihomo has no `leastping`; `url-test` is its least-ping equivalent.
 String balancerStrategyFor(VpnEngine engine) => switch (engine) {
   VpnEngine.xray => 'leastping',

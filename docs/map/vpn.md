@@ -53,13 +53,29 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   node's address and never the user's. It is not a setting; the plugin's defaults stand. On Android
   the whole app package is excluded from the tunnel, so in-app HTTP would not traverse it — which is
   why the lookup lives in the core.
-- `measurePings(links)` needs no connection, no TUN and no administrator; the ping badges use it.
+- `measurePings(links)` needs no connection, no TUN and no administrator; the ping badges use it. A
+  link that fails carries its own error; a run the core refuses as a whole throws `PING_FAILED`, which
+  `VpnService.measurePings` answers as `PingRunFailed`, and the badges then keep what they showed.
+- Every `connect()` takes `notification: VpnNotificationTexts`, built from slang's `notification.*`
+  keys (`notificationTexts`, `lib/core/l10n/notification_texts.dart`) in the language slang holds
+  then; the title is also the session name in Android's VPN settings. A change of language while a
+  tunnel runs goes through `updateNotification(texts:)`.
+- `GlitchVpnCore.registerSystemStartHandler(onVpnSystemStart)` runs at every launch once `initialize()`
+  has answered (`lib/main.dart`). Android calls the handler when it starts the tunnel with no app
+  session — always-on, or a restart after the process died — in a fresh isolate when no UI is up. It
+  reads the stored language and the last selection from the app's own store and connects
+  (`lib/app/system_start.dart`); returning with no engine running declines the start.
+- `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
+  `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`, `PROXY_NOT_SUPPORTED`,
+  `NO_TUNNEL_ADDRESS`, `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
+  `NOTIFICATIONS_DENIED`) and the engine start codes. The service maps `DENIED`, `NOTIFICATIONS_DENIED`
+  and the engine start codes, and the rest read as a tunnel that never came up.
 - `setConnectionInspector(true)` is opt-in, drives the Routing Inspector alone, and is turned off on
   leaving that screen.
 - `setLogsVerbosity(level)`: `-1` off (the default), `0` errors, `1` info and warnings, `2` all — the
   OFF / ERRORS / INFO / DEBUG control.
-- `getCoreVersions()` answers for xray and AmneziaWG. mihomo reports no version, and a failed read
-  comes back as unknown.
+- `getCoreVersions()` never throws: a field of `CoreVersions` (`xrayCore`, `amneziawg`, `mihomo`) is
+  null for an engine not in the build or one with no version stamped, and a failed read is all null.
 
 ### Engines are not interchangeable
 
@@ -93,6 +109,12 @@ picks awg: awg ignores routing and DNS, and mihomo carries the same links with b
 only when the user pins it. The choice is then intersected with `availableEngines()`, and mihomo is the
 fallback, since a solo build carries nothing else. The balancer hands the whole group to one
 `connect()`, links newline-separated.
+
+xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling (`allowInsecure`, `allow_insecure`,
+`insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none
+and an unknown security, and one refused link fails the whole xray pool. `auto` therefore leaves xray
+out when any link of the group is one of these (`xrayCarries`, `lib/data/vpn/engine_support.dart`), and
+the group runs on mihomo, which carries them. A pinned xray is left as the user chose it.
 
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
@@ -202,15 +224,21 @@ different content comes from the file of the group read first — the user's, or
 chosen the provider's. Nothing in the interface says which won. A group naming no file reads the one
 the other group names, else the built-in.
 
-### A single tier is comma-joined
+### What the core refuses in a matcher
 
-The pinned plugin's `VpnRouting.toOpts()` writes a single included tier's lists as
-`bucket.join(',')` and the core splits them on commas, so a matcher holding a comma — a `regexp:` with
-a `{m,n}` quantifier — becomes two broken ones, and a block it carried silently matches nothing. The
-multi-tier path JSON-encodes its lists and is safe; the single tier is the default shape (the
-user's rules alone, or a provider's alone). Until the plugin JSON-encodes that path too,
-`isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses `,`, `\n` and `\r` in a `regexp`,
-which also refuses a legitimate quantifier.
+`VpnRouting.toOpts()` JSON-encodes every tier (`routingTiers`), so a comma in a value does not split
+it. The core still fails a whole start over a comma in a `domain:`, `full:`,
+`keyword:` or bare domain matcher and over a `regexp:` with a space beside a comma, and a line break
+breaks a value's single line. `isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses
+exactly those, so a user's rule is refused as it is entered and a provider's profile carrying one is
+refused whole; a `{2,5}` quantifier in a regexp is taken.
+
+### awg reads one routing switch
+
+awg ignores tiers, mode and DNS hosts, but on Android `VpnRouting.disableIPv6` decides whether IPv6 is
+tunnelled for every engine, and awg reads that switch and nothing else from `routing`. The assembler
+therefore passes `VpnRouting(disableIPv6: …)` for awg too. An awg config with only IPv6 addresses
+and IPv6 off is refused with `NO_TUNNEL_ADDRESS`.
 
 ### The geo databases are ours, not the core's
 
@@ -249,9 +277,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   against that source's tag inventory when the rule arrives and again whenever the inventory is
   recorded, keeps the verdict on the rule (`Rules.geoTagPresent`, null while the file is unfetched,
   which reads as unverified), draws a missing tag invalid, and the engine ignores the tag.
-- **Tags are never expanded into explicit rules app-side.** The plugin passes each list as one
-  comma-joined option string, and expanded, the whole v2fly geoip is 22.39 MB on every connect, with
-  the engine's own matcher thrown away.
+- **Tags are never expanded into explicit rules app-side.** The plugin passes the tiers as one JSON
+  option and the engine's own matcher resolves each tag; expanded, the whole v2fly geoip is 22.39 MB
+  on every connect, with that matcher thrown away.
 - **A download is bounded and revalidated**: 40 MB at most, refused loudly above it; revalidated by
   `.sha256`, then `ETag` or `Last-Modified`; deduplicated by address and content; stored
   content-addressed under the cache folder. Inventory and slicing run in `Isolate.run`. A malformed
@@ -295,7 +323,9 @@ Areas: `docs/map/areas/vpn.yaml`.
 ### Where it is
 
 - `lib/data/vpn/vpn_service.dart` — `VpnService`: `initialize`, `connect`, `disconnect`,
-  `availableEngines`, `measurePings`, `coreVersions`; the one class that holds `GlitchVpnCore`.
+  `availableEngines`, `measurePings`, `updateNotificationTexts`, `registerSystemStartHandler`; the
+  one class that holds `GlitchVpnCore`.
+- `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.
 - `lib/data/vpn/routing_rules_service.dart` — `RoutingRulesService.assemble`, `includedRuleGroups`,
   `ruleSupport`, the offer set per platform (`offerableRuleKinds`).
 - `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.

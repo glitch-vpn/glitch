@@ -13,6 +13,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../support/fake_vpn_service.dart' show testNotificationTexts;
 import '../../support/fixtures.dart';
 import '../../support/results.dart';
 
@@ -38,7 +39,10 @@ ParsedServer _server(ServerProtocol protocol) => ParsedServer(
 );
 
 void main() {
-  setUpAll(() => registerFallbackValue(VpnEngine.mihomo));
+  setUpAll(() {
+    registerFallbackValue(VpnEngine.mihomo);
+    registerFallbackValue(testNotificationTexts);
+  });
 
   late _CoreSpy core;
 
@@ -47,6 +51,7 @@ void main() {
       () => core.connect(
         engine: any(named: 'engine'),
         config: any(named: 'config'),
+        notification: any(named: 'notification'),
         balancerStrategy: any(named: 'balancerStrategy'),
         fingerprint: any(named: 'fingerprint'),
       ),
@@ -57,6 +62,7 @@ void main() {
       () => core.connect(
         engine: any(named: 'engine'),
         config: any(named: 'config'),
+        notification: any(named: 'notification'),
         balancerStrategy: any(named: 'balancerStrategy'),
         fingerprint: any(named: 'fingerprint'),
         routing: any(named: 'routing'),
@@ -76,17 +82,49 @@ void main() {
     answerConnectWith(null);
   });
 
+  test('asks for the notification permission before the core starts', () async {
+    final order = <String>[];
+    when(
+      () => core.connect(
+        engine: any(named: 'engine'),
+        config: any(named: 'config'),
+        notification: any(named: 'notification'),
+        balancerStrategy: any(named: 'balancerStrategy'),
+        fingerprint: any(named: 'fingerprint'),
+      ),
+    ).thenAnswer((_) async => order.add('connect'));
+    final service = VpnService(
+      core: core,
+      readLinkedEngines: () async => const {VpnEngine.xray},
+      requestNotificationPermission: () async => order.add('permission'),
+    );
+
+    final result = await service.connect(
+      notification: testNotificationTexts,
+      servers: [_server(ServerProtocol.vless)],
+    );
+
+    expect(result, isA<Ok<void, ConnectFailure>>());
+    expect(order, ['permission', 'connect']);
+  });
+
   test('an empty group never reaches the core', () async {
     final service = _Build(const {VpnEngine.mihomo}, core: core);
 
     expect(
-      failureOf(await service.connect(servers: const [])),
+      failureOf(
+        await service.connect(
+          notification: testNotificationTexts,
+          servers: const [],
+        ),
+      ),
       isA<NothingSelected>(),
     );
     verifyNever(
       () => core.connect(
         engine: any(named: 'engine'),
         config: any(named: 'config'),
+        notification: any(named: 'notification'),
       ),
     );
   });
@@ -96,6 +134,7 @@ void main() {
 
     final failure = failureOf(
       await service.connect(
+        notification: testNotificationTexts,
         servers: [
           _server(ServerProtocol.vless),
           _server(ServerProtocol.amneziaWg),
@@ -122,7 +161,10 @@ void main() {
 
     expect(
       failureOf(
-        await service.connect(servers: [_server(ServerProtocol.hysteria2)]),
+        await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.hysteria2)],
+        ),
       ),
       isA<NoEngineCarriesGroup>().having((f) => f.protocols, 'protocols', {
         ServerProtocol.hysteria2,
@@ -138,7 +180,10 @@ void main() {
     ];
 
     expect(
-      await service.connect(servers: servers),
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: servers,
+      ),
       isA<Ok<void, ConnectFailure>>(),
     );
 
@@ -147,6 +192,7 @@ void main() {
           () => core.connect(
             engine: captureAny(named: 'engine'),
             config: captureAny(named: 'config'),
+            notification: any(named: 'notification'),
             balancerStrategy: captureAny(named: 'balancerStrategy'),
           ),
         ).captured;
@@ -156,12 +202,42 @@ void main() {
     expect(captured[2], 'url-test');
   });
 
+  group('a ping run', () {
+    tearDown(() => GlitchVpnCore.debugMeasurePingsJsonProvider = null);
+
+    test('the core refuses as a whole is a failure, not a throw', () async {
+      GlitchVpnCore.debugMeasurePingsJsonProvider =
+          (_) async => '{"error":"no engine"}';
+
+      final run = await VpnService(
+        core: core,
+      ).measurePings(['vless://uuid@h.example.com:443']);
+
+      expect(failureOf(run), isA<PingRunFailed>());
+    });
+
+    test('answers a result per link', () async {
+      GlitchVpnCore.debugMeasurePingsJsonProvider =
+          (_) async =>
+              '[{"index":0,"engine":"xray","alive":true,"delayMs":42}]';
+
+      final run = await VpnService(
+        core: core,
+      ).measurePings(['vless://uuid@h.example.com:443']);
+
+      expect(valueOf(run).single.delayMs, 42);
+    });
+  });
+
   group('capabilities the core could not read', () {
     test('still connect, on the engine the group needs', () async {
       final service = _Build(const {}, core: core);
 
       expect(
-        await service.connect(servers: [_server(ServerProtocol.vless)]),
+        await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+        ),
         isA<Ok<void, ConnectFailure>>(),
       );
       expect(
@@ -169,10 +245,44 @@ void main() {
           () => core.connect(
             engine: captureAny(named: 'engine'),
             config: any(named: 'config'),
+            notification: any(named: 'notification'),
             balancerStrategy: any(named: 'balancerStrategy'),
           ),
         ).captured.single,
         VpnEngine.xray,
+      );
+    });
+
+    test('send a link xray refuses to mihomo, though xray is linked', () async {
+      final service = _Build(const {
+        VpnEngine.xray,
+        VpnEngine.mihomo,
+      }, core: core);
+
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: [
+          ParsedServer(
+            rawLink:
+                'vless://uuid@vless.example.com:443?security=tls&allowInsecure=1',
+            protocol: ServerProtocol.vless,
+            name: 'vless',
+            host: 'vless.example.com',
+            port: 443,
+          ),
+        ],
+      );
+
+      expect(
+        verify(
+          () => core.connect(
+            engine: captureAny(named: 'engine'),
+            config: any(named: 'config'),
+            notification: any(named: 'notification'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+          ),
+        ).captured.single,
+        VpnEngine.mihomo,
       );
     });
 
@@ -208,13 +318,15 @@ void main() {
       answerConnectWith(PlatformException(code: code));
       final service = _Build(const {VpnEngine.xray}, core: core);
       return failureOf(
-        await service.connect(servers: [_server(ServerProtocol.vless)]),
+        await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+        ),
       );
     }
 
     test('reports a declined consent dialog as its own failure', () async {
       expect(await failureFor('DENIED'), isA<VpnPermissionDenied>());
-      expect(await failureFor('NEEDS_PERMISSION'), isA<VpnPermissionDenied>());
     });
 
     test('tells declined notifications apart from declined VPN', () async {
@@ -251,6 +363,7 @@ void main() {
       bool routed = false,
     }) async {
       final result = await _Build(build, core: core).connect(
+        notification: testNotificationTexts,
         servers: [_server(ServerProtocol.vless)],
         fingerprint: fingerprint,
         preferences: routed ? preferences() : null,
@@ -263,6 +376,7 @@ void main() {
                 () => core.connect(
                   engine: any(named: 'engine'),
                   config: any(named: 'config'),
+                  notification: any(named: 'notification'),
                   balancerStrategy: any(named: 'balancerStrategy'),
                   fingerprint: captureAny(named: 'fingerprint'),
                   routing: any(named: 'routing'),
@@ -277,6 +391,7 @@ void main() {
                 () => core.connect(
                   engine: any(named: 'engine'),
                   config: any(named: 'config'),
+                  notification: any(named: 'notification'),
                   balancerStrategy: any(named: 'balancerStrategy'),
                   fingerprint: captureAny(named: 'fingerprint'),
                 ),
@@ -320,6 +435,7 @@ void main() {
       () => core.connect(
         engine: any(named: 'engine'),
         config: any(named: 'config'),
+        notification: any(named: 'notification'),
         balancerStrategy: any(named: 'balancerStrategy'),
         routing: any(named: 'routing'),
         dns: any(named: 'dns'),
@@ -333,6 +449,7 @@ void main() {
     final service = _Build(const {VpnEngine.mihomo}, core: core);
 
     final result = await service.connect(
+      notification: testNotificationTexts,
       servers: [_server(ServerProtocol.vless)],
       preferences: preferences(engineMode: EngineMode.mihomo),
       providerRules: ruleGroupWithRules(
@@ -365,6 +482,7 @@ void main() {
           () => core.connect(
             engine: any(named: 'engine'),
             config: any(named: 'config'),
+            notification: any(named: 'notification'),
             balancerStrategy: any(named: 'balancerStrategy'),
             routing: captureAny(named: 'routing'),
             dns: any(named: 'dns'),
