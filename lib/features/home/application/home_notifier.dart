@@ -318,6 +318,11 @@ class HomeController extends _$HomeController {
         .onStatusChanged
         .listen(_releaseOnDrop);
     ref.onDispose(statuses.cancel);
+    final moves = ref
+        .watch(configRepositoryProvider)
+        .selectionMoves
+        .listen((_) => unawaited(_followStoredSelection()));
+    ref.onDispose(moves.cancel);
     unawaited(_restoreSelection());
     return const HomeState();
   }
@@ -505,7 +510,6 @@ class HomeController extends _$HomeController {
       final refreshed = await ref
           .read(refreshSchedulerProvider)
           .refreshNow(providerId);
-      await _followStoredSelection();
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
@@ -778,18 +782,27 @@ class HomeController extends _$HomeController {
     if (!_isConnectable(selection, groups)) await _select(null);
   }
 
-  /// A refresh that removed the selected server moved the stored pick to its
-  /// group's Auto; the state follows what the store holds.
+  /// A refresh, from the screen or the scheduler, that removed the selected
+  /// server moved the stored pick to its group's Auto; the state follows what
+  /// the store holds. A tap sets the state ahead of the store, so a pinned
+  /// server is let go only once no group holds it.
   Future<void> _followStoredSelection() async {
-    if (state.selection is! SelectedServer) return;
+    final pinned = state.selection;
+    if (pinned is! SelectedServer) return;
+
+    final ServerSelection? stored;
+    final List<ProviderWithServers> groups;
     try {
-      final stored = await ref.read(settingsRepositoryProvider).readSelection();
-      if (!ref.mounted || stored == state.selection) return;
-      state = state.withSelection(stored);
-      await _dropUnreachableSelection();
+      stored = await ref.read(settingsRepositoryProvider).readSelection();
+      groups = await ref.read(configRepositoryProvider).loadProviders();
     } on StoreFailure {
       return;
     }
+    if (!ref.mounted || state.selection != pinned) return;
+    if (stored == pinned || _isConnectable(pinned, groups)) return;
+
+    state = state.withSelection(stored);
+    await _dropUnreachableSelection();
   }
 
   Future<Result<void, ConnectFailure>> _select(

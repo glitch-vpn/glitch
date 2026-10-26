@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
@@ -57,6 +59,13 @@ class ConfigRepository {
 
   final AppDatabase _db;
   final ActiveConnection _active;
+
+  final _selectionMoves = StreamController<void>.broadcast();
+  var _selectionMoved = false;
+
+  /// Fires after a write that moved the stored selection on its own, so the
+  /// screen's state can follow the store.
+  Stream<void> get selectionMoves => _selectionMoves.stream;
 
   Stream<List<ProviderWithServers>> watchProviders() =>
       _providersWithServers().watch().map(_group).reportingReadFailures();
@@ -203,7 +212,7 @@ class ConfigRepository {
     int providerId,
     List<ParsedServer> servers, {
     required bool Function(SavedServer) isConnected,
-  }) => guardedWrite(
+  }) => _announcingSelectionMove(
     () => _db.transaction<Result<void, RepositoryFailure>>(
       () => _replaceServers(providerId, servers, isConnected),
     ),
@@ -214,7 +223,7 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> clearServers(
     int providerId, {
     required bool Function(SavedServer) isConnected,
-  }) => guardedWrite(
+  }) => _announcingSelectionMove(
     () => _db.transaction<Result<void, RepositoryFailure>>(
       () => _replaceServers(providerId, const [], isConnected),
     ),
@@ -223,7 +232,7 @@ class ConfigRepository {
   /// Sweeps the rows a refresh could not delete because the tunnel was on them.
   /// Called once a session ends, so the carve-out does not outlive its reason.
   Future<Result<void, RepositoryFailure>> dropPendingRemovals() =>
-      guardedWrite(() async {
+      _announcingSelectionMove(() async {
         final pending =
             await (_db.select(_db.servers)
               ..where((s) => s.pendingRemoval.equals(true))).get();
@@ -308,17 +317,30 @@ class ConfigRepository {
     return const Ok(null);
   }
 
+  Future<Result<void, RepositoryFailure>> _announcingSelectionMove(
+    Future<Result<void, RepositoryFailure>> Function() write,
+  ) async {
+    _selectionMoved = false;
+    final result = await guardedWrite(write);
+    final moved = _selectionMoved;
+    _selectionMoved = false;
+    if (moved && result is Ok) _selectionMoves.add(null);
+    return result;
+  }
+
   /// The server the user picked going away from its group leaves the pick on
   /// that group's Auto, rather than on nothing.
-  Future<void> _selectProviderAutoIfSelected(SavedServer row) =>
-      (_db.update(_db.appSettings)..where(
-        (s) => s.id.equals(settingsRowId) & s.selectedServerId.equals(row.id),
-      )).write(
-        AppSettingsCompanion(
-          selectedServerId: const Value(null),
-          selectedBalancerProviderId: Value(row.providerId),
-        ),
-      );
+  Future<void> _selectProviderAutoIfSelected(SavedServer row) async {
+    final moved = await (_db.update(_db.appSettings)..where(
+      (s) => s.id.equals(settingsRowId) & s.selectedServerId.equals(row.id),
+    )).write(
+      AppSettingsCompanion(
+        selectedServerId: const Value(null),
+        selectedBalancerProviderId: Value(row.providerId),
+      ),
+    );
+    if (moved > 0) _selectionMoved = true;
+  }
 
   Future<void> _writeServer(int id, ServersCompanion values) =>
       (_db.update(_db.servers)..where((s) => s.id.equals(id))).write(values);

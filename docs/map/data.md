@@ -256,7 +256,8 @@ per-provider column and `all_providers_balancer_strategy` into it, taking the al
 set, else the one most providers carried, and dropped both. A selection that points at nothing left is dropped, which for Auto is the last server
 going. A selected server that a refresh removes (`_replaceServers`, and the sweep of a row the tunnel
 carried, `dropPendingRemovals`) becomes its own provider's balancer instead, inside the same
-transaction; a deleted group, and a deleted server, still drop it.
+transaction, and the home state follows (`ConfigRepository.selectionMoves`, a stream the write fires once it commits); a
+deleted group, and a deleted server, still drop it.
 
 The live server is named by its position in the pool the connect passed, read against the ids the
 connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds

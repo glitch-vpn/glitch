@@ -294,6 +294,44 @@ void main() {
     );
   });
 
+  test('a refresh the scheduler ran that removes the selected server moves the '
+      'selection to its provider Auto', () async {
+    ParsedServer server(String name) => ParsedServer(
+      rawLink: 'vless://uuid@$name.example.com:443#$name',
+      protocol: ServerProtocol.vless,
+      name: name,
+      host: '$name.example.com',
+      port: 443,
+    );
+    final configs = container.read(configRepositoryProvider);
+    final providerId = await db
+        .into(db.providers)
+        .insert(
+          ProvidersCompanion.insert(
+            name: 'Remote',
+            kind: ProviderKind.subscription,
+          ),
+        );
+    await configs.refreshServers(providerId, [
+      server('a'),
+      server('b'),
+    ], isConnected: (_) => false);
+    final pinned = (await db.select(db.servers).get()).firstWhere(
+      (row) => row.name == 'b',
+    );
+    await controller().selectServer(pinned.id);
+
+    await configs.refreshServers(providerId, [
+      server('a'),
+    ], isConnected: (_) => false);
+    await pumpEventQueue();
+
+    expect(
+      container.read(homeControllerProvider).selection,
+      SelectedBalancer(providerId),
+    );
+  });
+
   test(
     'connecting without a selection reports it rather than throwing',
     () async {
