@@ -20,7 +20,13 @@ import '../support/pump_screen.dart';
 // SM1), then each alone in the states the bar has. Advanced draws neither: its
 // table is the picker and its footer lists the subscriptions.
 
-const _shells = ['mobile', 'simple'];
+/// Advanced draws neither the button nor the bar.
+final _shells = [
+  for (final shell in goldenShells.entries)
+    if (shell.value != ShellMode.desktopAdvanced) shell.key,
+];
+
+const _buttonFrame = Size(420, 300);
 
 SubscriptionStatus _refillStatus(ShellMode mode) => SubscriptionStatus(
   providerName: 'Glitch VPN',
@@ -75,7 +81,7 @@ Widget _home(ShellMode mode) {
                 Column(
                   spacing: 8,
                   children: [
-                    SizedBox(width: 361, child: button),
+                    SizedBox(width: SelectServerButton.maxWidth, child: button),
                     if (!desktop)
                       SubscriptionStatusBar(
                         mode: mode,
@@ -158,7 +164,7 @@ void main() {
             ),
           ),
           mode: mode,
-          size: const Size(420, 300),
+          size: _buttonFrame,
           variant: variant.value,
         );
         await precacheVisibleImages(tester, settle: true);

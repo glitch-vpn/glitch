@@ -25,6 +25,7 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/server_choice.dart';
+import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'server_selection_panel.dart';
 import 'subscription_status_host.dart';
@@ -88,6 +89,7 @@ class _ConnectSection extends ConsumerWidget {
     final controller = ref.read(homeControllerProvider.notifier);
     final translations = context.t;
     final live = ref.watch(liveConnectionProvider);
+    final metrics = context.tokens.metrics;
 
     final groups = ref.watch(configGroupsProvider).value ?? const [];
     final hasServers = groups.any((group) => group.servers.isNotEmpty);
@@ -147,8 +149,9 @@ class _ConnectSection extends ConsumerWidget {
           },
         ),
         if (hasServers) ...[
-          SizedBox(height: context.tokens.metrics.spacingLg),
+          SizedBox(height: metrics.spacingLg),
           _SelectServer(
+            now: ref.watch(statusBarMomentProvider),
             mode: context.shellMode,
             live: live,
             group: selectedGroup,
@@ -156,10 +159,10 @@ class _ConnectSection extends ConsumerWidget {
             balancer: balancer,
           ),
           if (!context.shellMode.isDesktop) ...[
-            SizedBox(height: context.tokens.metrics.spacingXs),
+            SizedBox(height: metrics.spacingXs),
             SubscriptionStatusHost(mode: context.shellMode),
           ],
-          SizedBox(height: context.tokens.metrics.spacingMd),
+          SizedBox(height: metrics.spacingMd),
           _ConnectionInfo(
             live: live,
             provider: selectedGroup?.provider,
@@ -365,6 +368,7 @@ class _EmptyHome extends ConsumerWidget {
 /// selection answers, and with none the button says so.
 class _SelectServer extends StatelessWidget {
   const _SelectServer({
+    required this.now,
     required this.mode,
     required this.live,
     required this.group,
@@ -372,8 +376,7 @@ class _SelectServer extends StatelessWidget {
     required this.balancer,
   });
 
-  static const width = 361.0;
-
+  final DateTime now;
   final ShellMode mode;
   final LiveConnection? live;
   final ProviderWithServers? group;
@@ -404,7 +407,7 @@ class _SelectServer extends StatelessWidget {
         provider: providerName,
         autoPicked: balancer,
         pingMilliseconds: saved.lastPingMs,
-        onPressed: () => showServerSelection(context),
+        onPressed: () => showServerSelection(context, now: now),
       ),
       (_, true) => SelectServerButton(
         mode: mode,
@@ -412,19 +415,21 @@ class _SelectServer extends StatelessWidget {
         provider: providerName,
         autoPicked: true,
         pingMilliseconds: bestPingOf(group?.servers ?? const []),
-        onPressed: () => showServerSelection(context),
+        onPressed: () => showServerSelection(context, now: now),
       ),
       _ => SelectServerButton(
         mode: mode,
         title: translations.connectionInfo.notSelected,
         showsPing: false,
-        onPressed: () => showServerSelection(context),
+        onPressed: () => showServerSelection(context, now: now),
       ),
     };
 
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: width * scale),
+        constraints: BoxConstraints(
+          maxWidth: SelectServerButton.maxWidth * scale,
+        ),
         child: button,
       ),
     );

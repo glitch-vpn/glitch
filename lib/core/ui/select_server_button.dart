@@ -31,6 +31,9 @@ class SelectServerButton extends StatelessWidget {
   });
 
   static const height = 56.0;
+
+  /// The widest the button is drawn; a wider column leaves it centred.
+  static const maxWidth = 361.0;
   static const chevronSlot = 32.0;
   static const chevronSize = 12.0;
   static const autoMarkSize = 12.0;

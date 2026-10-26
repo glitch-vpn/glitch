@@ -91,7 +91,7 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('the ping stands in its own slot in its grade colour', (
+  testWidgets('the ping stands in its own slot until nothing is chosen', (
     tester,
   ) async {
     await _pump(tester, mode: ShellMode.mobile, ping: 87);

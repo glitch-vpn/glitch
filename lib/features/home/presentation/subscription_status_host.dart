@@ -112,8 +112,6 @@ class _Details extends ConsumerWidget {
 
   final bool connected;
 
-  static const _none = '-';
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final translations = context.t;
@@ -132,13 +130,22 @@ class _Details extends ConsumerWidget {
     };
 
     return SubscriptionStatusDetails(
-      ipv4: addresses?.ipv4.localized(translations) ?? _none,
-      ipv6: addresses?.ipv6.localized(translations) ?? _none,
+      ipv4:
+          addresses?.ipv4.localized(translations) ??
+          SubscriptionStatusDetails.none,
+      ipv6:
+          addresses?.ipv6.localized(translations) ??
+          SubscriptionStatusDetails.none,
       protocol: protocol,
       transport: transport,
       downloaded:
-          stats == null ? _none : formatBytes(stats.downloadBytes, units),
-      uploaded: stats == null ? _none : formatBytes(stats.uploadBytes, units),
+          stats == null
+              ? SubscriptionStatusDetails.none
+              : formatBytes(stats.downloadBytes, units),
+      uploaded:
+          stats == null
+              ? SubscriptionStatusDetails.none
+              : formatBytes(stats.uploadBytes, units),
     );
   }
 }

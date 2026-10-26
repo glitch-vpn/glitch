@@ -10,7 +10,7 @@ import '../../../core/format/units.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/subscription_status_bar.dart';
+import '../../../core/ui/subscription_tones.dart';
 import '../../../core/ui/traffic_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/repositories/subscription_repository.dart';
@@ -163,11 +163,7 @@ class _Figures extends StatelessWidget {
             : null;
     final right = refill ?? expiry;
 
-    final tone = switch (usageToneOf(usage)) {
-      UsageTone.spent => colors.danger,
-      UsageTone.nearlySpent => colors.accentYellow,
-      UsageTone.calm => colors.accentGreen,
-    };
+    final tone = usageToneColor(colors, usageToneOf(usage));
 
     return Column(
       mainAxisSize: MainAxisSize.min,

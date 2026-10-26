@@ -23,7 +23,7 @@ import '../../../core/ui/glitch_toast.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/glitch_search_field.dart';
-import '../../../core/ui/subscription_status_bar.dart';
+import '../../../core/ui/subscription_tones.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';

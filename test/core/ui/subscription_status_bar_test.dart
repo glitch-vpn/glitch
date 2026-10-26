@@ -13,10 +13,10 @@ import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
 import 'package:glitch_vpn/core/ui/traffic_bar.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
-const _gb = 1024 * 1024 * 1024;
 
 Future<void> _pump(
   WidgetTester tester,
@@ -55,7 +55,7 @@ void main() {
         tester,
         const SubscriptionStatus(
           providerName: 'Glitch VPN',
-          usage: SubscriptionUsage(used: 36 * _gb ~/ 5, total: 20 * _gb),
+          usage: SubscriptionUsage(used: 36 * gb ~/ 5, total: 20 * gb),
           deadline: DeadlineOnDate(
             dateLabel: '12.08',
             kind: DeadlineKind.refill,
@@ -78,7 +78,7 @@ void main() {
         tester,
         const SubscriptionStatus(
           providerName: 'Glitch VPN',
-          usage: SubscriptionUsage(used: 16 * _gb, total: 20 * _gb),
+          usage: SubscriptionUsage(used: 16 * gb, total: 20 * gb),
           deadline: DeadlineInDays(days: 5, tone: DeadlineTone.warning),
         ),
       );
@@ -92,7 +92,7 @@ void main() {
         tester,
         const SubscriptionStatus(
           providerName: 'Glitch VPN',
-          usage: SubscriptionUsage(used: 20 * _gb, total: 20 * _gb),
+          usage: SubscriptionUsage(used: 20 * gb, total: 20 * gb),
           deadline: DeadlineInDays(days: 3, tone: DeadlineTone.danger),
         ),
       );
@@ -127,7 +127,7 @@ void main() {
         tester,
         SubscriptionStatus(
           providerName: 'Glitch VPN',
-          usage: const SubscriptionUsage(used: 5 * _gb, total: 20 * _gb),
+          usage: const SubscriptionUsage(used: 5 * gb, total: 20 * gb),
           stateLine: _labels.subscription.paymentRequired,
         ),
       );
@@ -150,7 +150,7 @@ void main() {
         tester,
         SubscriptionStatus(
           providerName: 'Glitch VPN',
-          usage: const SubscriptionUsage(used: 20 * _gb, total: 20 * _gb),
+          usage: const SubscriptionUsage(used: 20 * gb, total: 20 * gb),
           deadline: DeadlineOnDate(
             dateLabel: '12.08.2026 22:30',
             kind: DeadlineKind.refill,

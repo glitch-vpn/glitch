@@ -41,7 +41,8 @@ class GlitchShell extends StatelessWidget {
   /// dialog's scrim covers it.
   final Widget? statusBar;
 
-  /// What [statusBar] takes of the window's height, already scaled.
+  /// What [statusBar] takes of the window's height, already scaled. The shell
+  /// does not know what draws the bar, so the caller states the room it takes.
   final double statusBarHeight;
   final ConnectAction? connectAction;
   final VoidCallback? onConnectPressed;

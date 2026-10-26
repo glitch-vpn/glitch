@@ -162,6 +162,7 @@ areas:
       - lib/core/ui/traffic_bar.dart
       - lib/core/ui/select_server_button.dart
       - lib/core/ui/subscription_status_bar.dart
+      - lib/core/ui/subscription_tones.dart
       - test/core/ui/ping_badge_test.dart
       - test/core/ui/protocol_line_test.dart
       - test/core/ui/traffic_bar_test.dart

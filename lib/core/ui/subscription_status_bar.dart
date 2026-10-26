@@ -11,11 +11,11 @@ import '../format/subscription_usage.dart';
 import '../format/units.dart';
 import '../l10n/subscription_text.dart';
 import '../layout/shell_mode.dart';
-import '../theme/glitch_colors.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/protocol_line.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
+import 'subscription_tones.dart';
 import 'traffic_bar.dart';
 
 /// What K4's bar says about one subscription. [stateLine] is the danger line of
@@ -35,7 +35,7 @@ class SubscriptionStatus {
 }
 
 /// K4's subscription status in the one form the shell draws: the desktop's
-/// 48 bar across the window, or the phone's line under the select-server
+/// bar across the window, or the phone's line under the select-server
 /// button. The desktop leads with the session's duration while one runs and
 /// ends in Details; the phone has the traffic and one dated fact.
 ///
@@ -68,9 +68,31 @@ class SubscriptionStatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      mode.isDesktop ? _desktop(context) : _phone(context);
+      mode.isDesktop
+          ? _DesktopBar(
+            status: status,
+            sessionDuration: sessionDuration,
+            detailsOpen: detailsOpen,
+            onToggleDetails: onToggleDetails,
+          )
+          : _PhoneLine(status: status);
+}
 
-  Widget _desktop(BuildContext context) {
+class _DesktopBar extends StatelessWidget {
+  const _DesktopBar({
+    required this.status,
+    required this.sessionDuration,
+    required this.detailsOpen,
+    required this.onToggleDetails,
+  });
+
+  final SubscriptionStatus status;
+  final String? sessionDuration;
+  final bool detailsOpen;
+  final VoidCallback? onToggleDetails;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
@@ -78,7 +100,7 @@ class SubscriptionStatusBar extends StatelessWidget {
     return Material(
       color: colors.surface,
       child: SizedBox(
-        height: height * metrics.scale,
+        height: SubscriptionStatusBar.height * metrics.scale,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border(
@@ -109,7 +131,7 @@ class SubscriptionStatusBar extends StatelessWidget {
                           color: colors.strongMuted,
                         ),
                       ),
-                      Flexible(child: _Info(status: status, mode: mode)),
+                      Flexible(child: _Info(status: status, desktop: true)),
                     ],
                   ),
                 ),
@@ -121,22 +143,31 @@ class SubscriptionStatusBar extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _phone(BuildContext context) {
+class _PhoneLine extends StatelessWidget {
+  const _PhoneLine({required this.status});
+
+  final SubscriptionStatus status;
+
+  @override
+  Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
 
     return Material(
       type: MaterialType.transparency,
       child: Align(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: phoneWidth * metrics.scale),
+          constraints: BoxConstraints(
+            maxWidth: SubscriptionStatusBar.phoneWidth * metrics.scale,
+          ),
           child: SizedBox(
             width: double.infinity,
             child: Padding(
               padding: EdgeInsets.all(metrics.spacingXs),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: _Info(status: status, mode: mode),
+                child: _Info(status: status, desktop: false),
               ),
             ),
           ),
@@ -149,10 +180,10 @@ class SubscriptionStatusBar extends StatelessWidget {
 /// The subscription's own facts: the traffic bar with its figures and the dated
 /// fact, or the danger line that replaces them.
 class _Info extends StatelessWidget {
-  const _Info({required this.status, required this.mode});
+  const _Info({required this.status, required this.desktop});
 
   final SubscriptionStatus status;
-  final ShellMode mode;
+  final bool desktop;
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +193,6 @@ class _Info extends StatelessWidget {
     final labels = context.t.subscription;
     final bodyS = tokens.typography.bodyS;
     final usage = status.usage;
-    final desktop = mode.isDesktop;
 
     final Widget content;
     if (status.stateLine case final line?) {
@@ -174,23 +204,25 @@ class _Info extends StatelessWidget {
       );
     } else {
       final units = context.t.notification.units;
-      final tone = _usageColors(colors, usageToneOf(usage));
+      final usageTone = usageToneOf(usage);
+      final barColor = usageToneColor(colors, usageTone);
+      final textColor = usageTone == UsageTone.calm ? colors.mutedFg : barColor;
 
       final traffic = [
         if (usage.metered) ...[
           desktop
               ? SizedBox(
                 width: SubscriptionStatusBar.trafficBarWidth * metrics.scale,
-                child: TrafficBar(fraction: usage.fraction, color: tone.bar),
+                child: TrafficBar(fraction: usage.fraction, color: barColor),
               )
               : Expanded(
-                child: TrafficBar(fraction: usage.fraction, color: tone.bar),
+                child: TrafficBar(fraction: usage.fraction, color: barColor),
               ),
           Text(
             '${formatBytes(usage.used, units)} / '
             '${formatBytes(usage.total!, units)}',
             maxLines: 1,
-            style: bodyS.copyWith(color: tone.text),
+            style: bodyS.copyWith(color: textColor),
           ),
         ],
       ];
@@ -228,25 +260,6 @@ class _Info extends StatelessWidget {
     );
   }
 }
-
-({Color bar, Color text}) _usageColors(GlitchColors colors, UsageTone tone) =>
-    switch (tone) {
-      UsageTone.spent => (bar: colors.danger, text: colors.danger),
-      UsageTone.nearlySpent => (
-        bar: colors.accentYellow,
-        text: colors.accentYellow,
-      ),
-      UsageTone.calm => (bar: colors.accentGreen, text: colors.mutedFg),
-    };
-
-/// The colour a deadline's tone is drawn in, on the bar, in the summary and on
-/// K10's provider line.
-Color deadlineToneColor(GlitchColors colors, DeadlineTone tone) =>
-    switch (tone) {
-      DeadlineTone.calm => colors.mutedFg,
-      DeadlineTone.warning => colors.accentYellow,
-      DeadlineTone.danger => colors.danger,
-    };
 
 class _DetailsToggle extends StatelessWidget {
   const _DetailsToggle({required this.open, required this.onTap});
@@ -310,6 +323,9 @@ class SubscriptionStatusDetails extends StatelessWidget {
 
   static const protocolMinWidth = 152.0;
 
+  /// What a value the session has not produced is written as.
+  static const none = '-';
+
   final String ipv4;
   final String ipv6;
   final String downloaded;
@@ -341,49 +357,61 @@ class SubscriptionStatusDetails extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: metrics.spacingMd,
             children: [
-              _Cells([
-                (labels.ipv4, _value(ipv4)),
-                (labels.ipv6, _value(ipv6)),
-              ]),
+              _Cells(
+                cells: [
+                  (labels.ipv4, _MonoValue(ipv4)),
+                  (labels.ipv6, _MonoValue(ipv6)),
+                ],
+              ),
               SizedBox(
                 width: protocolMinWidth * metrics.scale,
-                child: _Cells([
-                  (
-                    labels.protocol,
-                    protocol == null
-                        ? _value('-')
-                        : ProtocolLine(
-                          protocol: protocol!,
-                          transport: transport,
-                        ),
-                  ),
-                ]),
+                child: _Cells(
+                  cells: [
+                    (
+                      labels.protocol,
+                      protocol == null
+                          ? _MonoValue(none)
+                          : ProtocolLine(
+                            protocol: protocol!,
+                            transport: transport,
+                          ),
+                    ),
+                  ],
+                ),
               ),
-              _Cells([
-                (labels.downloaded, _value(downloaded)),
-                (labels.uploaded, _value(uploaded)),
-              ]),
+              _Cells(
+                cells: [
+                  (labels.downloaded, _MonoValue(downloaded)),
+                  (labels.uploaded, _MonoValue(uploaded)),
+                ],
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _value(String text) => Builder(
-    builder:
-        (context) => Text(
-          text,
-          maxLines: 1,
-          style: context.tokens.typography.code.copyWith(
-            color: context.tokens.colors.fg,
-          ),
-        ),
-  );
+/// A value of the details grid, in the code face.
+class _MonoValue extends StatelessWidget {
+  const _MonoValue(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Text(
+      text,
+      maxLines: 1,
+      style: tokens.typography.code.copyWith(color: tokens.colors.fg),
+    );
+  }
 }
 
 class _Cells extends StatelessWidget {
-  const _Cells(this.cells);
+  const _Cells({required this.cells});
 
   final List<(String, Widget)> cells;
 
