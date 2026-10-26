@@ -58,8 +58,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0114](backlog/B-0114-link-from-outside-opens-confirmation-that.md) `app-ui` `data` `copy` A link from outside opens a confirmation that shows what it adds
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
+  - [B-0252](backlog/B-0252-home-k9-status-and-old-panel.md) `app-ui` The home lacks K9's status line and still draws the old connection panel
   - [B-0052](backlog/B-0052-connected-mascot-light-themes.md) `app-ui` The connected mascot is drawn in `fg` in the light themes too
-  - [B-0116](backlog/B-0116-server-button-status-bar.md) `app-ui` The server button and the status bar
   - [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
   - [B-0119](backlog/B-0119-advanced-servers-table.md) `app-ui` `data` The advanced servers table
@@ -167,6 +167,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0116](backlog/B-0116-server-button-status-bar.md) `app-ui` The server button and the status bar — 4ba9bac..c90062a
 - [B-0117](backlog/B-0117-provider-choice.md) `app-ui` `data` The provider choice — ac1b09a
 - [B-0118](backlog/B-0118-server-choice-subscription-summary.md) `app-ui` `data` The server choice and its subscription summary — ac1b09a
 - [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker — 927e25a, 1cdeb98

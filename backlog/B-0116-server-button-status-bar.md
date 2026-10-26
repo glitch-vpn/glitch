@@ -23,3 +23,7 @@ and K4 forms.
 2026-10-21, the golden pass after B-0018/B-0019: the status bar's chevron points left; the pages say no chevron points left.
 
 2026-10-21, the review of B-0105: `connect_action_button.dart` draws its own button, not F1.
+
+## Done
+
+The select-server button (F5) opens the provider and server choice; K4's status bar on the simple desktop and the phone speaks for the subscription in use (several: the selected provider's, else the last used's, else any); wording shared per slot in `lib/core/l10n/subscription_text.dart`. Goldens for SS1/SM1 parts; SS2/SM2 (connected) covered by widget tests. Not walked live. Follow-ups: B-0252.
