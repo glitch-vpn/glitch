@@ -1,0 +1,21 @@
+# B-0269: A ping ignores a pinned engine
+
+Domain: vpn, data
+Kind: defect
+Weight: cosmetic
+Found: 2026-10-26, the security review of the core's B-0225 fix
+Related: B-0225, B-0059
+Milestone: B-0068 (M2)
+Lands in: libglitchcore, then glitch_vpn_core_plugin, then this app
+
+## What happens
+
+`measurePings` takes the links alone (`home_notifier.dart` pings every `rawLink`), and the core's pinger
+picks the engine per link, falling back to mihomo for a link xray cannot carry. With xray pinned, such a
+link pings as alive though a connect on the pinned engine refuses it. Security refusals never fall back
+(fixed on the B-0225 branch), so this is a wrong number, not an exposure.
+
+## What should happen
+
+The ping request carries the pinned engine (a field in its JSON, not a new export), the pinger then
+measures on that engine only, and the app passes it when one is pinned.
