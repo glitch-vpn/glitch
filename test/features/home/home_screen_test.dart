@@ -801,8 +801,8 @@ void main() {
       await pumpFrames(tester);
 
       final expectedEntry = _labels.addConfig.rejectedEntry(
-        entry: 'vmess://…',
-        reason: _labels.configImport.unsupportedScheme(scheme: 'vmess'),
+        entry: 'ssr://…',
+        reason: _labels.configImport.unsupportedScheme(scheme: 'ssr'),
       );
       final expectedProfile = _labels.routingLink.refused.profile;
       final expectedCount = _labels.addConfig.rejected(count: 2);
@@ -831,7 +831,7 @@ class _RefusingRefreshController extends HomeController {
   ) async => const Ok(
     RefreshRefusals(
       refused: [
-        UnsupportedScheme('vmess://…', 'vmess'),
+        UnsupportedScheme('ssr://…', 'ssr'),
         UnsupportedScheme('vless://…', 'vless'),
       ],
       profileRefused: RoutingLinkProfileRefused(RoutingProfileEmpty()),

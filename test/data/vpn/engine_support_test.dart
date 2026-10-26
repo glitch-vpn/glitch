@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
@@ -13,13 +15,14 @@ const _all = {VpnEngine.xray, VpnEngine.mihomo, VpnEngine.awg};
 
 void main() {
   group('protocol support', () {
-    test('xray carries vless, shadowsocks and trojan only', () {
+    test('xray carries vless, shadowsocks, trojan and vmess only', () {
       expect(supportsProtocol(VpnEngine.xray, ServerProtocol.vless), isTrue);
       expect(
         supportsProtocol(VpnEngine.xray, ServerProtocol.shadowsocks),
         isTrue,
       );
       expect(supportsProtocol(VpnEngine.xray, ServerProtocol.trojan), isTrue);
+      expect(supportsProtocol(VpnEngine.xray, ServerProtocol.vmess), isTrue);
       expect(
         supportsProtocol(VpnEngine.xray, ServerProtocol.hysteria2),
         isFalse,
@@ -242,6 +245,52 @@ void main() {
       ];
       expect(xrayCarriesAll(group), isFalse);
       expect(xrayCarriesAll(group.take(1)), isTrue);
+    });
+  });
+
+  group('what xray refuses of a vmess link', () {
+    String json(Map<String, Object?> fields) =>
+        'vmess://${base64.encode(utf8.encode(jsonEncode({'add': 'vm.example.com', 'port': '443', 'id': 'u', ...fields})))}';
+
+    test('takes the ciphers, transports and securities it maps', () {
+      for (final raw in [
+        'vmess://u@vm.example.com:443?type=ws&security=tls&encryption=auto',
+        'vmess://u@vm.example.com:443?type=grpc&encryption=chacha20-poly1305',
+        'vmess://u@vm.example.com:443?type=xhttp&encryption=zero',
+        'vmess://u@vm.example.com:443?type=httpupgrade',
+        'vmess://u@vm.example.com:443',
+        json({'net': 'ws', 'tls': 'tls', 'aid': '0', 'scy': 'aes-128-gcm'}),
+        json({'net': 'tcp', 'type': 'none', 'aid': 0}),
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isTrue, reason: raw);
+      }
+    });
+
+    test('turns away what only mihomo carries', () {
+      for (final raw in [
+        json({'aid': '2'}),
+        json({'net': 'h2'}),
+        json({'net': 'tcp', 'type': 'http'}),
+        json({'tls': 'tls', 'insecure': '1'}),
+        json({'scy': 'aes-128-cfb'}),
+        'vmess://u@vm.example.com:443?type=http',
+        'vmess://u@vm.example.com:443?type=tcp&headerType=http',
+        'vmess://u@vm.example.com:443?security=tls&allowInsecure=1',
+        'vmess://u@vm.example.com:443?encryption=aes-128-cfb',
+        'vmess://u@vm.example.com:443?security=reality',
+      ]) {
+        expect(xrayCarries(parsedServer(raw)), isFalse, reason: raw);
+      }
+    });
+
+    test('sends a group holding such a link to mihomo under auto', () {
+      final group = [
+        parsedServer('vmess://u@vm.example.com:443?type=ws'),
+        parsedServer(json({'aid': '1'})),
+      ];
+
+      expect(xrayCarriesAll(group.take(1)), isTrue);
+      expect(xrayCarriesAll(group), isFalse);
     });
   });
 

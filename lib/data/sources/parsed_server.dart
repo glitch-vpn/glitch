@@ -6,6 +6,7 @@ enum ServerProtocol {
   vless('vless'),
   shadowsocks('ss'),
   trojan('trojan'),
+  vmess('vmess'),
   hysteria2('hysteria2'),
   wireguard('wg'),
   amneziaWg('awg');

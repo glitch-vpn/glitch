@@ -194,7 +194,7 @@ void main() {
       ]).refresh(id);
 
       await refresherWith([
-        fetchResponse(200, body: 'vmess://unsupported'),
+        fetchResponse(200, body: 'ssr://unsupported'),
       ]).refresh(id);
 
       expect(await serversOf(id), hasLength(1));

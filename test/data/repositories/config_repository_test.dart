@@ -83,7 +83,7 @@ void main() {
 
     test('keeps good entries and reports the bad one', () async {
       final result = await repository.addConfigs(
-        '$_vless\nvmess://unsupported\n$_trojan',
+        '$_vless\nssr://unsupported\n$_trojan',
       );
 
       expect(result.added, hasLength(2));
@@ -94,7 +94,7 @@ void main() {
     test(
       'reports failures without storing anything when all entries fail',
       () async {
-        final result = await repository.addConfigs('nonsense\nvmess://x');
+        final result = await repository.addConfigs('nonsense\nssr://x');
 
         expect(result.added, isEmpty);
         expect(result.rejected, hasLength(2));

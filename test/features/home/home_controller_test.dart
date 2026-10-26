@@ -261,7 +261,7 @@ void main() {
     final outcome = await controller().addConfigs(
       'vless://uuid@a.example.com:443#A\n'
       'vless://uuid@a.example.com:443#A\n'
-      'vmess://unsupported',
+      'ssr://unsupported',
     );
 
     expect(outcome.added, 1);
@@ -1152,8 +1152,7 @@ void main() {
         final transport = FakeSubscriptionTransport([
           fetchResponse(
             200,
-            body:
-                'vmess://eyJhZGQiOiJ2bWVzcy5leGFtcGxlLmNvbSJ9\n$oneServerLink',
+            body: 'ssr://eyJhZGQiOiJ2bWVzcy5leGFtcGxlLmNvbSJ9\n$oneServerLink',
             headers: const {'routing': '{"name": "empty"}'},
           ),
         ]);

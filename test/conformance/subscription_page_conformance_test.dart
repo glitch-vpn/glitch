@@ -132,6 +132,7 @@ void main() {
       const carriedBy = {
         ServerProtocol.vless: {VpnEngine.xray, VpnEngine.mihomo},
         ServerProtocol.trojan: {VpnEngine.xray, VpnEngine.mihomo},
+        ServerProtocol.vmess: {VpnEngine.xray, VpnEngine.mihomo},
         ServerProtocol.shadowsocks: {VpnEngine.xray, VpnEngine.mihomo},
         ServerProtocol.hysteria2: {VpnEngine.mihomo},
         ServerProtocol.amneziaWg: {VpnEngine.awg, VpnEngine.mihomo},
@@ -153,7 +154,6 @@ void main() {
     test('every unsupported scheme is a skipped entry and the rest of the '
         'subscription loads normally', () async {
       const unsupported = [
-        'vmess://eyJhZGQiOiJ2bWVzcy5leGFtcGxlLmNvbSJ9',
         'socks://user:pass@socks.example.com:1080#Socks',
         'socks5://user:pass@socks5.example.com:1080#Socks5',
         'http://user:pass@proxy.example.com:8080#Http',
@@ -972,7 +972,7 @@ rules:
   });
 
   group('Failure behaviour', () {
-    const unsupported = 'vmess://eyJhZGQiOiJ2bWVzcy5leGFtcGxlLmNvbSJ9';
+    const unsupported = 'ssr://eyJhZGQiOiJ2bWVzcy5leGFtcGxlLmNvbSJ9';
     const noPort =
         'vless://11111111-1111-1111-1111-111111111111@noport.example.com#P';
     const undecodable = 'ss://%%%not-base64%%%#Broken';
@@ -986,8 +986,8 @@ rules:
 
         expect(outcome.refused, [
           isA<UnsupportedScheme>()
-              .having((f) => f.scheme, 'scheme', 'vmess')
-              .having((f) => f.entry, 'entry', startsWith('vmess://')),
+              .having((f) => f.scheme, 'scheme', 'ssr')
+              .having((f) => f.entry, 'entry', startsWith('ssr://')),
           isA<MissingEndpoint>().having((f) => f.entry, 'entry', 'vless://…'),
           isA<MalformedLink>().having(
             (f) => f.entry,
@@ -1009,7 +1009,7 @@ rules:
         'trojan.example.com',
       });
       expect(parseSubscriptionBody(body).failures, [
-        isA<UnsupportedScheme>().having((f) => f.scheme, 'scheme', 'vmess'),
+        isA<UnsupportedScheme>().having((f) => f.scheme, 'scheme', 'ssr'),
         isA<MissingEndpoint>(),
         isA<MalformedLink>(),
       ]);

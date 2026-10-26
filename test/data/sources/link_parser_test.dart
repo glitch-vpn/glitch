@@ -344,11 +344,105 @@ void main() {
     });
   });
 
+  group('vmess', () {
+    String json(Map<String, Object?> fields) =>
+        'vmess://${base64.encode(utf8.encode(jsonEncode(fields)))}';
+
+    test('reads the v2rayN base64 JSON form', () {
+      final server = parsedServer(
+        '${json({'v': '2', 'ps': '🇩🇪 Berlin', 'add': 'vm.example.com', 'port': '8443', 'id': _uuid, 'aid': '0', 'net': 'ws', 'tls': 'tls'})}#ignored',
+      );
+
+      expect(server.protocol, ServerProtocol.vmess);
+      expect(server.host, 'vm.example.com');
+      expect(server.port, 8443);
+      expect(server.name, 'Berlin');
+      expect(server.countryCode, 'de');
+      expect(server.badgeLabel, 'vmess • ws');
+    });
+
+    test('takes a numeric port and alterId, and tcp for a missing net', () {
+      final server = parsedServer(
+        json({
+          'ps': 'N',
+          'add': 'vm.example.com',
+          'port': 443,
+          'id': _uuid,
+          'aid': 0,
+        }),
+      );
+
+      expect(server.port, 443);
+      expect(server.transport, 'tcp');
+    });
+
+    test('reads the URI form, with its name from the fragment', () {
+      final server = parsedServer(
+        'vmess://$_uuid@vm.example.com:443'
+        '?type=grpc&security=tls&encryption=auto#Grpc+Node',
+      );
+
+      expect(server.protocol, ServerProtocol.vmess);
+      expect(server.host, 'vm.example.com');
+      expect(server.name, 'Grpc Node');
+      expect(server.transport, 'grpc');
+    });
+
+    test('names a server host:port when the link has no name', () {
+      expect(
+        parsedServer('vmess://$_uuid@vm.example.com:443').name,
+        'vm.example.com:443',
+      );
+    });
+
+    test('folds the network aliases', () {
+      for (final (alias, canonical) in const [
+        ('websocket', 'ws'),
+        ('http', 'h2'),
+        ('raw', 'tcp'),
+        ('mkcp', 'kcp'),
+        ('splithttp', 'xhttp'),
+      ]) {
+        expect(
+          parsedServer(
+            'vmess://$_uuid@vm.example.com:443?type=$alias',
+          ).transport,
+          canonical,
+          reason: alias,
+        );
+      }
+    });
+
+    test('refuses what the core refuses to read', () {
+      final noHost = json({'add': '', 'port': '443', 'id': _uuid});
+      final badPort = json({
+        'add': 'vm.example.com',
+        'port': '70000',
+        'id': _uuid,
+      });
+      final badAlterId = json({
+        'add': 'vm.example.com',
+        'port': '1',
+        'id': _uuid,
+        'aid': 'x',
+      });
+      final notJson = 'vmess://${base64.encode(utf8.encode('plain text'))}';
+
+      expect(_failure(noHost), isA<MissingEndpoint>());
+      expect(_failure('vmess://@vm.example.com:443'), isA<MissingEndpoint>());
+      expect(_failure(badPort), isA<MalformedLink>());
+      expect(_failure(badAlterId), isA<MalformedLink>());
+      expect(_failure(notJson), isA<MalformedLink>());
+      expect(_failure('vmess://vm.example.com:443'), isA<MalformedLink>());
+      expect(_failure('vmess://$_uuid@vm.example.com'), isA<MalformedLink>());
+    });
+  });
+
   group('unsupported input', () {
     test('names the scheme it does not know', () {
-      final failure = _failure('vmess://whatever');
+      final failure = _failure('ssr://whatever');
       expect(failure, isA<UnsupportedScheme>());
-      expect((failure as UnsupportedScheme).scheme, 'vmess');
+      expect((failure as UnsupportedScheme).scheme, 'ssr');
     });
 
     test('shows no scheme when the text before :// is part of the entry', () {
@@ -367,10 +461,10 @@ void main() {
   group('failure redaction', () {
     test('keeps the scheme and nothing after it', () {
       final failure = _failure(
-        'vmess://secret-uuid@host.example.com:443?key=leak#Name',
+        'ssr://secret-uuid@host.example.com:443?key=leak#Name',
       );
 
-      expect(failure.entry, 'vmess://…');
+      expect(failure.entry, 'ssr://…');
       expect(failure.toString(), isNot(contains('secret-uuid')));
       expect(failure.toString(), isNot(contains('host.example.com')));
       expect(failure.toString(), isNot(contains('443')));
@@ -408,7 +502,7 @@ void main() {
     test('keeps good entries when one is malformed', () {
       final result = parseConfigBlob('''
 $_vlessXhttp
-vmess://unsupported
+ssr://unsupported
 trojan://pass@t.example.com:443#T
 ''');
 

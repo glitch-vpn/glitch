@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/flexible_base64.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/vmess_link.dart';
 import 'package:glitch_vpn/data/sources/subscription_body.dart';
 
 const _uuid = '00000000-0000-4000-8000-000000000000';
@@ -36,7 +37,7 @@ proxies:
       headers:
         Host: de.example.com
   - name: "Tokyo"
-    type: vmess
+    type: ssr
     server: jp.example.com
     port: 443
     uuid: $_uuid
@@ -74,7 +75,7 @@ void main() {
     test('keeps the good entries when one line is unsupported', () {
       final mixed = parseSubscriptionBody('''
 vless://$_uuid@one.example.com:443#One
-vmess://$_uuid@two.example.com:443#Two
+ssr://$_uuid@two.example.com:443#Two
 trojan://pass@three.example.com:443#Three
 ''');
 
@@ -181,7 +182,7 @@ trojan://pass@three.example.com:443#Three
       final failure = body.failures.single;
 
       expect(failure, isA<UnsupportedScheme>());
-      expect((failure as UnsupportedScheme).scheme, 'vmess');
+      expect((failure as UnsupportedScheme).scheme, 'ssr');
       expect(failure.entry, 'Tokyo');
     });
 
@@ -385,6 +386,76 @@ proxies:
 
       expect(body.servers, isEmpty);
       expect(body.failures, isNotEmpty);
+    });
+  });
+
+  group('clash vmess', () {
+    const document = '''
+proxies:
+  - name: "🇳🇱 Amsterdam"
+    type: vmess
+    server: nl.example.com
+    port: 8443
+    uuid: $_uuid
+    alterId: 4
+    cipher: auto
+    tls: true
+    servername: nl.example.com
+    skip-cert-verify: true
+    network: ws
+    ws-opts:
+      path: /ray
+      headers:
+        Host: cdn.example.com
+  - name: Plain
+    type: vmess
+    server: plain.example.com
+    port: 443
+    uuid: $_uuid
+    network: grpc
+    grpc-opts:
+      grpc-service-name: svc
+  - name: NoId
+    type: vmess
+    server: noid.example.com
+    port: 443
+''';
+    final body = parseSubscriptionBody(document);
+
+    test('reads a proxy as a vmess server with its name and transport', () {
+      final server = body.servers.first;
+
+      expect(server.protocol, ServerProtocol.vmess);
+      expect(server.host, 'nl.example.com');
+      expect(server.port, 8443);
+      expect(server.name, 'Amsterdam');
+      expect(server.countryCode, 'nl');
+      expect(server.transport, 'ws');
+    });
+
+    test('keeps the alterId, the cipher and the transport options', () {
+      final link = readVmessLink(body.servers.first.rawLink)!;
+
+      expect(link.alterId, 4);
+      expect(link.cipher, 'auto');
+      expect(link.params['security'], 'tls');
+      expect(link.params['sni'], 'nl.example.com');
+      expect(link.params['allowInsecure'], '1');
+      expect(link.params['path'], '/ray');
+      expect(link.params['host'], 'cdn.example.com');
+    });
+
+    test('maps gRPC to its service name', () {
+      final link = readVmessLink(body.servers[1].rawLink)!;
+
+      expect(link.params['type'], 'grpc');
+      expect(link.params['serviceName'], 'svc');
+      expect(link.alterId, 0);
+    });
+
+    test('reports a proxy without a uuid under its name', () {
+      expect(body.failures.single, isA<MalformedLink>());
+      expect(body.failures.single.entry, 'NoId');
     });
   });
 

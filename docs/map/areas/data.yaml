@@ -35,6 +35,7 @@ areas:
       - lib/data/sources/clash_document.dart
       - lib/data/sources/subscription_metadata.dart
       - lib/data/sources/wireguard_config.dart
+      - lib/data/sources/vmess_link.dart
       - lib/data/sources/flexible_base64.dart
       - lib/data/sources/parse_failure.dart
       - lib/data/sources/parsed_server.dart

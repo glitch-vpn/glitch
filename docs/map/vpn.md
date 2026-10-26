@@ -101,14 +101,18 @@ passing them: `connect()` emits `VpnStatus.error` instead of connecting when one
 ### Choosing an engine
 
 A group runs on one engine, and `auto` picks the engine that accepts every link in it, so no link is
-ever dropped. xray takes `vless://`, `ss://` and `trojan://`; awg takes `awg://` and raw
+ever dropped. xray takes `vless://`, `vmess://`, `ss://` and `trojan://`; awg takes `awg://` and raw
 `[Interface]`; mihomo takes all of them, `hysteria2://` / `hy2://` included, and runs AmneziaWG through
-its WireGuard outbound. A group of vless, ss and trojan alone runs on xray with `leastping`; any other
+its WireGuard outbound. A group of vless, vmess, ss and trojan alone runs on xray with `leastping`; any other
 mix runs on mihomo with `url-test`, mihomo's least-ping, since it has no `leastping`. `auto` never
 picks awg: awg ignores routing and DNS, and mihomo carries the same links with both intact. awg runs
 only when the user pins it. The choice is then intersected with `availableEngines()`, and mihomo is the
 fallback, since a solo build carries nothing else. The balancer hands the whole group to one
 `connect()`, links newline-separated.
+
+A `vmess://` link also keeps xray out when it names an alterId above 0 (JSON form only), a cipher outside
+auto, aes-128-gcm, chacha20-poly1305, none and zero, or security `reality`; the transport checks below read
+the link in either form (`readVmessLink`, `lib/data/sources/vmess_link.dart`).
 
 xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling (`allowInsecure`, `allow_insecure`,
 `insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none

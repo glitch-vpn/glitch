@@ -67,6 +67,7 @@ LinkParseResult _clashProxy(Object? proxy) {
   return switch (type) {
     'vless' => _vless(proxy, name),
     'trojan' => _trojan(proxy, name),
+    'vmess' => _vmess(proxy, name),
     'ss' => _shadowsocks(proxy, name),
     'hysteria2' || 'hy2' => _hysteria2(proxy, name),
     'wireguard' => _wireguard(proxy, name),
@@ -112,6 +113,63 @@ LinkParseResult _trojan(Map<Object?, Object?> proxy, String? name) {
   return parseLink(
     'trojan://${Uri.encodeComponent(password)}@$endpoint'
     '${_query(_transport(proxy))}${_tag(name)}',
+  );
+}
+
+/// Written as v2rayN's base64 JSON, the one form that carries an alterId, which
+/// only mihomo runs.
+LinkParseResult _vmess(Map<Object?, Object?> proxy, String? name) {
+  final host = _text(proxy['server']);
+  final port = _port(proxy['port']);
+  if (host == null || port == null) {
+    return LinkFailed(MissingEndpoint(name ?? _unnamed));
+  }
+
+  final uuid = _text(proxy['uuid']);
+  if (uuid == null) {
+    return LinkFailed(MalformedLink(name ?? _unnamed, 'no uuid'));
+  }
+
+  final network = _text(proxy['network'])?.toLowerCase() ?? 'tcp';
+  final ws = _mapping(proxy['ws-opts']);
+  final h2 = _mapping(proxy['h2-opts']);
+  final http = _mapping(proxy['http-opts']);
+  final grpc = _mapping(proxy['grpc-opts']);
+
+  final fields = <String, Object?>{
+    'v': '2',
+    'ps': name,
+    'add': host,
+    'port': port,
+    'id': uuid,
+    'aid': _text(proxy['alterId']) ?? '0',
+    'scy': _text(proxy['cipher']) ?? 'auto',
+    'net': network,
+    'tls': _flag(proxy['tls']) ? 'tls' : '',
+    'sni': _text(proxy['servername']) ?? _text(proxy['sni']),
+    'alpn': _joined(proxy['alpn']),
+    'fp': _text(proxy['client-fingerprint']),
+    'insecure': _flag(proxy['skip-cert-verify']) ? '1' : null,
+  };
+  switch (network) {
+    case 'ws':
+      if (_flag(ws?['v2ray-http-upgrade'])) fields['net'] = 'httpupgrade';
+      fields['path'] = _text(ws?['path']);
+      fields['host'] = _text(_mapping(ws?['headers'])?['Host']);
+    case 'h2':
+      fields['path'] = _text(h2?['path']);
+      fields['host'] = _joined(h2?['host']);
+    case 'http':
+      fields['net'] = 'tcp';
+      fields['type'] = 'http';
+      fields['path'] = _joined(http?['path']);
+      fields['host'] = _joined(_mapping(http?['headers'])?['Host']);
+    case 'grpc':
+      fields['path'] = _text(grpc?['grpc-service-name']);
+  }
+
+  return parseLink(
+    'vmess://${base64.encode(utf8.encode(jsonEncode(fields)))}${_tag(name)}',
   );
 }
 

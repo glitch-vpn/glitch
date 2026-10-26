@@ -5,6 +5,7 @@
 import 'flexible_base64.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'vmess_link.dart';
 import 'wireguard_config.dart';
 
 sealed class LinkParseResult {
@@ -51,6 +52,7 @@ LinkParseResult parseLink(String input) {
     'trojan' => _parseAuthorityLink(trimmed, ServerProtocol.trojan),
     'hysteria2' ||
     'hy2' => _parseAuthorityLink(trimmed, ServerProtocol.hysteria2),
+    'vmess' => _parseVmess(trimmed),
     'ss' => _parseShadowsocks(trimmed),
     'awg' => _parseAwgLink(trimmed),
     _ => LinkFailed(
@@ -86,6 +88,30 @@ LinkParseResult _parseAuthorityLink(String link, ServerProtocol protocol) {
       host: uri.host,
       port: uri.port,
       transport: transport,
+      countryCode: countryCode,
+    ),
+  );
+}
+
+LinkParseResult _parseVmess(String link) {
+  final vmess = readVmessLink(link);
+  if (vmess == null) {
+    return LinkFailed(MalformedLink(redactEntry(link), 'unreadable link'));
+  }
+  if (vmess.host.isEmpty || vmess.id.isEmpty) {
+    return LinkFailed(MissingEndpoint(redactEntry(link)));
+  }
+
+  final (:name, :countryCode) = splitCountryFlag(vmess.name);
+
+  return LinkParsed(
+    ParsedServer(
+      rawLink: link,
+      protocol: ServerProtocol.vmess,
+      name: name.nullIfEmpty ?? '${vmess.host}:${vmess.port}',
+      host: vmess.host,
+      port: vmess.port,
+      transport: vmess.params['type'],
       countryCode: countryCode,
     ),
   );

@@ -5,6 +5,7 @@
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../sources/parsed_server.dart';
+import '../sources/vmess_link.dart';
 
 enum EngineMode { auto, xray, mihomo, awg }
 
@@ -15,6 +16,7 @@ const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
     ServerProtocol.vless,
     ServerProtocol.shadowsocks,
     ServerProtocol.trojan,
+    ServerProtocol.vmess,
   },
   VpnEngine.awg: {ServerProtocol.wireguard, ServerProtocol.amneziaWg},
   VpnEngine.mihomo: {
@@ -22,6 +24,7 @@ const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
     ServerProtocol.shadowsocks,
     ServerProtocol.trojan,
     ServerProtocol.hysteria2,
+    ServerProtocol.vmess,
     ServerProtocol.wireguard,
     ServerProtocol.amneziaWg,
   },
@@ -88,8 +91,22 @@ const _xrayTcpHeaders = {'', 'none'};
 
 const _xraySecurities = {'', 'none', 'tls', 'reality'};
 
+/// xray's VMess account reads any other cipher name as auto, and the core
+/// refuses it instead (`internal/xrayconfig/vmess.go`).
+const _xrayVmessCiphers = {
+  'auto',
+  'aes-128-gcm',
+  'chacha20-poly1305',
+  'none',
+  'zero',
+};
+
 bool _isTruthy(String value) => value == '1' || value.toLowerCase() == 'true';
 
+/// A VMess link also names things only mihomo carries: a legacy handshake
+/// (alterId above 0), HTTP/2, the HTTP header on tcp and skipped verification.
+/// xray also has no REALITY for VMess.
+///
 /// xray refuses a TLS link that skips certificate verification, a transport it
 /// has no mapping for (mKCP, HTTP/2, QUIC), a TCP header other than none and an
 /// unknown security, and one refused link fails the whole pool it sits in.
@@ -105,11 +122,23 @@ bool xrayCarries(ParsedServer server) {
 
   // Read off the link itself: `ParsedServer.transport` is a badge label that a
   // trojan link never sets, and the header and security have no field at all.
+  final Map<String, String> rawQuery;
+  if (server.protocol == ServerProtocol.vmess) {
+    final vmess = readVmessLink(server.rawLink);
+    if (vmess == null || vmess.alterId > 0) return false;
+    if (!_xrayVmessCiphers.contains(vmess.cipher.toLowerCase())) return false;
+    rawQuery = vmess.params;
+  } else {
+    rawQuery = Uri.tryParse(server.rawLink)?.queryParameters ?? {};
+  }
   final query = {
-    for (final entry
-        in (Uri.tryParse(server.rawLink)?.queryParameters ?? {}).entries)
+    for (final entry in rawQuery.entries)
       entry.key.toLowerCase(): entry.value.trim().toLowerCase(),
   };
+  if (server.protocol == ServerProtocol.vmess &&
+      query['security'] == 'reality') {
+    return false;
+  }
   if (!_xrayTransports.contains(query['type'] ?? '')) return false;
   if (!_xrayTcpHeaders.contains(query['headertype'] ?? '')) return false;
   if (!_xraySecurities.contains(query['security'] ?? '')) return false;

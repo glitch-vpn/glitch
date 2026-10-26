@@ -117,7 +117,7 @@ void main() {
     /// positions without it, and the record does too.
     test('counts positions without a link the connect left out', () {
       final servers = [
-        savedServer(1, 'X').copyWith(rawLink: 'vmess://unsupported'),
+        savedServer(1, 'X').copyWith(rawLink: 'ssr://unsupported'),
         savedServer(2, 'A'),
         savedServer(3, 'B'),
       ];

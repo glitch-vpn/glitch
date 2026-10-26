@@ -182,7 +182,7 @@ void main() {
         final id = await withOneServer();
 
         harness.server.script(
-          ScriptedResponse.text(200, 'vmess://unsupported.example'),
+          ScriptedResponse.text(200, 'ssr://unsupported.example'),
         );
         await harness.refresher().refresh(id);
 

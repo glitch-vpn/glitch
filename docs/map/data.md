@@ -17,7 +17,8 @@ A provider is a source of servers, and every server came from one:
    header becomes the provider card's limit and expiry — the de-facto standard of Marzban,
    Remnawave, 3x-ui and v2rayNG.
 2. **A Clash or mihomo YAML** subscription.
-3. **Single links** — `vless://`, `ss://`, `hysteria2://`, `awg://` — and raw AmneziaWG INI
+3. **Single links** — `vless://`, `vmess://` (v2rayN's base64 JSON and the URI form), `ss://`,
+   `hysteria2://`, `awg://` — and raw AmneziaWG INI
    (`[Interface]`): the «My own» tab.
 4. **Deep links**: the app's own `glitchvpn://`, which the Android manifest and the Windows installer
    register, plus imports of `happ://` and `incy://`.
