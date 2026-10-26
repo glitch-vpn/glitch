@@ -38,7 +38,7 @@ div{box-sizing:border-box}
     const css = page.match(/<style>([\s\S]*?)<\/style>/)[1];
     document.getElementById('tokens').textContent = css.replace(/html,body\{[^}]*\}/, '');
     root.setAttribute('data-theme', q.get('theme') || 'dark');
-    for (const f of ['base', 'system', 'kit-shell', 'kit-controls', 'kit-servers', 'kit-settings', 'screens-add-config', 'screens-server-selection', 'screens-settings', 'kit-info', 'screens-info', 'kit-support', 'screens-support']) {
+    for (const f of ['base', 'system', 'kit-shell', 'kit-controls', 'kit-servers', 'kit-settings', 'screens-add-config', 'screens-server-selection', 'screens-add-config-more', 'screens-settings', 'kit-info', 'screens-info', 'kit-support', 'screens-support']) {
       const src = await (await fetch('./cross-platform/' + f + '.jsx?' + Date.now())).text();
       const code = Babel.transform(src, { filename: f + '.jsx', presets: ['react', 'typescript'] }).code;
       new Function('React', 'module', 'exports', 'require', code)(React, { exports: {} }, {}, () => ({}));
