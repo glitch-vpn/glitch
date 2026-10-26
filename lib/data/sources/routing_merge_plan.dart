@@ -10,6 +10,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
+import '../net/address_policy.dart';
 import '../db/tables.dart';
 import 'payload_limit.dart';
 import 'routing_profile.dart';
@@ -374,8 +375,12 @@ bool sameGeoAddress(String a, String b) {
       : a.trim() == b.trim();
 }
 
-/// A resolver survives only when it is positively known to be public, and loses
-/// its `#…` fragment. [refused] and [altered] hold each entry as written.
+/// A link has no subscription to vouch for it, so its resolvers are held to the
+/// transport of the strictest origin, an https one.
+final _strictestOrigin = Uri.parse('https://link.invalid');
+
+/// A resolver survives only when it is positively known to be public and is
+/// encrypted or travels through the tunnel, and loses its `#…` fragment. [refused] and [altered] hold each entry as written.
 ({List<String> kept, List<String> refused, List<String> altered}) linkResolvers(
   Iterable<String> entries,
 ) {
@@ -385,7 +390,9 @@ bool sameGeoAddress(String a, String b) {
   for (final entry in entries) {
     final at = entry.indexOf('#');
     final bare = (at < 0 ? entry : entry.substring(0, at)).trim();
-    if (bare.isEmpty || resolverIsLocal(bare) != false) {
+    if (bare.isEmpty ||
+        resolverIsLocal(bare) != false ||
+        !resolverTransportAllowed(_strictestOrigin, bare)) {
       refused.add(entry);
       continue;
     }

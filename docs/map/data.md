@@ -153,8 +153,9 @@ rows the user kept. Nothing about it reaches a subscription.
   conflict. A matcher the profile repeats keeps its first, the one the parser's reject, direct, proxy order
   lets win. The row carries the link's side and, beside it, the user's as the plan read it.
 - The link has no subscription to vouch for it, so each address is held to the strictest case of a
-  provider's: a geo address is `https` and off the user's network, a resolver is known to be public, and
-  none of it is judged against an origin. A rule the core refuses (`ruleFault`, shared with the repository),
+  provider's: a geo address is `https` and off the user's network, a resolver is known to be public
+  and, as under an `https` subscription, is not cleartext dialled outside the tunnel, and none of it
+  is judged against an origin. A rule the core refuses (`ruleFault`, shared with the repository),
   a geo address that fails, or a profile that is not one or sets no rule refuses the whole profile, named by
   the rule or by which geo address, never by the address. A resolver loses its `#…` fragment and a local or
   unreadable one is dropped; a domain strategy the engine does not list is dropped. Each is named on the

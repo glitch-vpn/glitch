@@ -242,6 +242,22 @@ void main() {
       ]);
     });
 
+    test('are dropped when cleartext and dialled outside the tunnel', () {
+      final plan = _plan({
+        'direct': ['a.example'],
+        'dns': {
+          'servers': ['http://8.8.8.8/q', 'tcp+local://8.8.4.4', '1.1.1.1'],
+        },
+      });
+      final row = plan.rows.whereType<ResolversMergeRow>().single;
+
+      expect(row.resolvers, ['1.1.1.1']);
+      expect(plan.resolverAdjustments.map((a) => (a.entry, a.kind)), [
+        ('http://8.8.8.8/q', ResolverAdjustmentKind.dropped),
+        ('tcp+local://8.8.4.4', ResolverAdjustmentKind.dropped),
+      ]);
+    });
+
     test('are the same, or a conflict, against the user list', () {
       final profile = {
         'direct': ['a.example'],
