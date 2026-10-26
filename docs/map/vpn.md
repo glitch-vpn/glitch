@@ -169,10 +169,10 @@ more than one geo pair per connection; a live update of routing (a change applie
   reads plain, `https`, `h2c`, `tcp` and `quic` with their `+local` forms, and `h3://` and `udp://`
   never resolve there; awg is not filtered. The assembler filters the user's, a linked group's and a
   provider's lists alike. A provider list left empty by it falls to the user's own, as an empty one
-  does; a list left empty at the end is sent empty, and the engine's default resolver applies (
-  own defaults, xray's system resolver). Nothing leaks either way: the default is the engine's own
-  resolver inside the tunnel's routing, and the app never swaps an encrypted resolver for a plaintext
-  one. The drop is silent: no refused entry is shown.
+  does; a list left empty at the end is sent empty, and the engine's default resolver applies. Nothing
+  leaks either way: that is the state of a user who set no resolver, and the app never swaps an
+  encrypted resolver for a plaintext one.
+  The drop is silent: no refused entry is shown.
 - **awg's ladder.** awg reads the first plain `servers` entry, then the WireGuard config's `DNS=`,
   then the scalar `dnsAddress`, 1.1.1.1.
 - **`domainStrategy` is the user's**, default AsIs, xray's alone. Under fake-ip, `ipifnonmatch` and
