@@ -102,38 +102,44 @@ class _BottomBarItem extends StatelessWidget {
     final calm = selected ? colors.accentBlue : colors.bg;
     final content = selected ? colors.bg : colors.fg;
 
-    return GlitchSurface(
-      calm: calm,
-      hovered: selected ? calm : null,
-      pressed: selected ? calm : null,
-      onTap: onTap,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
-          ),
-      child: SizedBox(
-        height: GlitchBottomBar.itemHeight * scale,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: GlitchBottomBar.itemHorizontalPadding * scale,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GlyphSlot(
-                icon: destination.icon(tokens.icons),
-                size: GlitchBottomBar.iconSize,
-                color: content,
-              ),
-              if (selected) ...[
-                SizedBox(width: GlitchBottomBar.itemIconGap * scale),
-                Text(
-                  destination.label(context.t),
-                  style: tokens.typography.labelS.copyWith(color: content),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: destination.label(context.t),
+      excludeSemantics: true,
+      child: GlitchSurface(
+        calm: calm,
+        hovered: selected ? calm : null,
+        pressed: selected ? calm : null,
+        onTap: onTap,
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
+            ),
+        child: SizedBox(
+          height: GlitchBottomBar.itemHeight * scale,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: GlitchBottomBar.itemHorizontalPadding * scale,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GlyphSlot(
+                  icon: destination.icon(tokens.icons),
+                  size: GlitchBottomBar.iconSize,
+                  color: content,
                 ),
+                if (selected) ...[
+                  SizedBox(width: GlitchBottomBar.itemIconGap * scale),
+                  Text(
+                    destination.label(context.t),
+                    style: tokens.typography.labelS.copyWith(color: content),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
