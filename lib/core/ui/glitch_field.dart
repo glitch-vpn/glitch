@@ -125,6 +125,10 @@ class _GlitchFieldState extends State<GlitchField> {
   bool _hovered = false;
   bool _focused = false;
 
+  /// Keeps the editor's element alive when the message line wraps or unwraps
+  /// the box: a replaced [TextField] loses its focus and the open keyboard.
+  final _boxKey = GlobalKey();
+
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
   bool get _isSearch => widget.type == GlitchFieldType.search;
@@ -334,6 +338,7 @@ class _GlitchFieldState extends State<GlitchField> {
     // no tap target of its own, the TextField owns the pointer, and hover moves
     // the ring rather than a fill (`docs/code-style.md` §1.4).
     final field = TextFieldTapRegion(
+      key: _boxKey,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),

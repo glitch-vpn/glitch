@@ -536,4 +536,63 @@ void main() {
       expect(field.enableSuggestions, isFalse);
     });
   });
+
+  group('a message appearing', () {
+    testWidgets('keeps the focus and the text typed one character at a time', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      final focus = FocusNode();
+      addTearDown(controller.dispose);
+      addTearDown(focus.dispose);
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 300,
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) {
+                final message =
+                    controller.text.length == 1 ? 'Unreadable' : null;
+                return GlitchField(
+                  type: GlitchFieldType.config,
+                  controller: controller,
+                  focusNode: focus,
+                  tone:
+                      message == null
+                          ? GlitchFieldTone.none
+                          : GlitchFieldTone.error,
+                  message: message,
+                  messageLine: message != null,
+                );
+              },
+            ),
+          ),
+        ),
+        settle: false,
+      );
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      final editable = tester.state(find.byType(EditableText));
+      const typed = 'https://sub.example.invalid/abc';
+      for (var length = 1; length <= typed.length; length++) {
+        await tester.enterText(
+          find.byType(TextField),
+          typed.substring(0, length),
+        );
+        await tester.pump();
+        expect(focus.hasFocus, isTrue, reason: 'after $length characters');
+        expect(
+          tester.state(find.byType(EditableText)),
+          same(editable),
+          reason: 'the editor is kept after $length characters',
+        );
+      }
+      expect(controller.text, typed);
+      expect(find.text('Unreadable'), findsNothing);
+    });
+  });
 }
