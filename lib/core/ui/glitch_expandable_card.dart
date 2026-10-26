@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
@@ -30,9 +31,6 @@ class GlitchExpandableCard extends StatefulWidget {
   static const leadingGlyphSize = 16.0;
   static const leadingBox = 32.0;
 
-  /// The chevron is a 12 glyph centred in the 40 box the design gives the
-  /// trailing control, the same box a toggle occupies.
-  static const chevronGlyphSize = 12.0;
   static const trailingBox = 40.0;
 
   /// Header (40) plus the card's `spacing-sm` padding top and bottom — the ~64
@@ -149,7 +147,7 @@ class _Header extends StatelessWidget {
           curve: Curves.easeOut,
           child: GlyphSlot(
             icon: tokens.icons.chevronDown,
-            size: GlitchExpandableCard.chevronGlyphSize,
+            size: GlitchMetrics.chevronGlyphSize,
             box: GlitchExpandableCard.trailingBox,
             color: colors.fg,
           ),

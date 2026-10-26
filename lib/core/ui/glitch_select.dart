@@ -31,8 +31,6 @@ class GlitchSelect<T> extends StatelessWidget {
 
   static const regularHeight = 40.0;
   static const compactHeight = GlitchField.regularHeight;
-  static const chevronSize = 12.0;
-
   final T value;
   final List<({T value, String label})> options;
   final ValueChanged<T>? onChanged;
@@ -146,7 +144,7 @@ class _Trigger extends StatelessWidget {
                               open
                                   ? tokens.icons.chevronUp
                                   : tokens.icons.chevronDown,
-                          size: GlitchSelect.chevronSize,
+                          size: GlitchMetrics.chevronGlyphSize,
                           color: colors.mutedFg,
                         ),
                       ],

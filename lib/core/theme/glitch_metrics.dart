@@ -15,6 +15,10 @@ class GlitchMetrics {
   /// How far a disabled control drops, where it is dimmed as a whole.
   static const disabledOpacity = 0.4;
 
+  /// The chevron of an expandable row, a select or a pushed list: the design's
+  /// 12 meta glyph.
+  static const chevronGlyphSize = 12.0;
+
   double get spacing2xs => 4 * scale;
   double get spacingXs => 8 * scale;
   double get spacingSm => 12 * scale;

@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/badges/protocol_line.dart';
@@ -31,8 +32,6 @@ class ChoiceRow extends StatelessWidget {
   /// Every row ends in a 32 slot after the ping, so the pings of Auto, the
   /// providers and the servers share one right edge.
   static const trailingSlot = 32.0;
-  static const chevronSize = 12.0;
-
   final List<Widget> children;
   final bool selected;
   final VoidCallback? onTap;
@@ -211,7 +210,7 @@ class ProviderChoiceRow extends StatelessWidget {
         PingBadge(milliseconds: pingMilliseconds),
         GlyphSlot(
           icon: tokens.icons.expand,
-          size: ChoiceRow.chevronSize,
+          size: GlitchMetrics.chevronGlyphSize,
           box: ChoiceRow.trailingSlot,
           color: tokens.colors.fg,
         ),

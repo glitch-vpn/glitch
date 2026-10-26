@@ -67,6 +67,7 @@ areas:
       - test/golden/screens_golden_test.dart
       - test/features/home/server_selection_panel_test.dart
       - test/features/home/servers_table_test.dart
+      - test/features/home/advanced_home_test.dart
       - test/golden/advanced_home_golden_test.dart
       - test/golden/goldens/advanced_home_*
       - test/features/home/subscription_summary_test.dart
@@ -161,7 +162,6 @@ areas:
       - lib/core/ui/store_failure_card.dart
       - lib/core/ui/failure_reporter.dart
       - lib/core/ui/country_flag.dart
-      - lib/core/ui/copy_glyph.dart
       - lib/core/ui/badges/**
       - lib/core/ui/traffic_bar.dart
       - lib/core/ui/select_server_button.dart
@@ -294,6 +294,7 @@ areas:
       - test/support/pump_screen.dart
       - test/support/panel_host.dart
       - test/support/home_harness.dart
+      - test/support/advanced_home_harness.dart
       - test/support/routing_card_host.dart
       - test/support/console.dart
     tests:

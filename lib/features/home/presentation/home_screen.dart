@@ -22,6 +22,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/live_node.dart';
 import '../application/server_choice.dart';
 import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
@@ -49,9 +50,7 @@ class HomeScreen extends ConsumerWidget {
     // with the error attached, which `when` reads as loading and never draws.
     final list = switch (groups) {
       AsyncValue(:final error?) => StoreFailureCard(error: error),
-      AsyncValue(:final value?)
-          when value.every((group) => group.servers.isEmpty) =>
-        const _EmptyHome(),
+      AsyncValue(:final value?) when !anyServers(value) => const _EmptyHome(),
       AsyncValue(hasValue: true) => const SizedBox.shrink(),
       _ => const Center(child: GlitchLoader()),
     };
@@ -95,23 +94,15 @@ class _ConnectSection extends ConsumerWidget {
     final metrics = context.tokens.metrics;
 
     final groups = ref.watch(configGroupsProvider).value ?? const [];
-    final hasServers = groups.any((group) => group.servers.isNotEmpty);
-
-    final selectedGroup =
-        groups
-            .where(
-              (group) =>
-                  group.provider.id == home.selectedBalancerProviderId ||
-                  group.servers.any(
-                    (server) => server.id == home.selectedServerId,
-                  ),
-            )
-            .firstOrNull;
-    final selected =
-        selectedGroup?.servers
-            .where((server) => server.id == home.selectedServerId)
-            .firstOrNull;
+    final hasServers = anyServers(groups);
+    final (group: selectedGroup, server: selected) = selectionIn(groups, home);
     final balancer = home.selectedBalancerProviderId != null;
+    final node = liveNode(
+      live: live,
+      selectedProvider: selectedGroup?.provider,
+      selectedServer: selected,
+      balancerSelected: balancer,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -121,12 +112,7 @@ class _ConnectSection extends ConsumerWidget {
           phase: phase,
           dimmed: !hasServers,
           label: visorLabel(translations, phase),
-          selectedServer: _connectLabel(
-            live: live,
-            balancer: balancer,
-            selected: selected,
-            translations: translations,
-          ),
+          selectedServer: _selectedServerLabel(node, translations),
           onPressed: () => pressConnect(context, ref, onAddConfig: onAddConfig),
         ),
         if (hasServers) ...[
@@ -144,117 +130,56 @@ class _ConnectSection extends ConsumerWidget {
             SubscriptionStatusHost(mode: context.shellMode),
           ],
           SizedBox(height: metrics.spacingMd),
-          _ConnectionInfo(
-            live: live,
-            provider: selectedGroup?.provider,
-            server: selected,
-            phase: phase,
-          ),
+          _ConnectionInfo(node: node, phase: phase),
         ],
       ],
     );
   }
 }
 
-/// A live tunnel names the node it is on rather than the one the button was
-/// pressed over: a balancer moves its own pick, and a reconnect onto a new
-/// selection lands before the app is told. Until the session's first report
-/// arrives the selection is the better answer, being what the core was handed.
-SelectedServerLabel? _connectLabel({
-  required LiveConnection? live,
-  required bool balancer,
-  required SavedServer? selected,
-  required Translations translations,
-}) => switch (live) {
-  LiveSavedServer(:final server) => SelectedServerLabel(
-    name: server.name,
-    countryCode: server.countryCode,
-  ),
-  LiveUnsavedServer(:final name) => SelectedServerLabel(name: name),
-  LiveBalancedPool() => SelectedServerLabel(
+SelectedServerLabel? _selectedServerLabel(
+  LiveNode? node,
+  Translations translations,
+) => switch (node) {
+  null => null,
+  LiveNode(balancer: true) => SelectedServerLabel(
     name: translations.home.balancer,
     balancer: true,
   ),
-  LiveUnreported() || null => switch ((balancer, selected)) {
-    (true, _) => SelectedServerLabel(
-      name: translations.home.balancer,
-      balancer: true,
-    ),
-    (_, final SavedServer server) => SelectedServerLabel(
-      name: server.name,
-      countryCode: server.countryCode,
-    ),
-    _ => null,
-  },
+  LiveNode(:final name?, :final countryCode) => SelectedServerLabel(
+    name: name,
+    countryCode: countryCode,
+  ),
+  _ => null,
 };
 
-List<ConnectionInfoEntry> _identityEntries({
-  required LiveConnection? live,
-  required ConfigProvider? selectedProvider,
-  required SavedServer? selectedServer,
-  required Translations translations,
-}) {
+List<ConnectionInfoEntry> _identityEntries(
+  LiveNode? node,
+  Translations translations,
+) {
   final labels = translations.connectionInfo;
+  if (node == null) return const [];
 
-  return switch (live) {
-    LiveSavedServer(:final provider, :final server) => _savedEntries(
-      translations,
-      provider,
-      server,
-    ),
-    LiveUnsavedServer(:final name, :final protocol) => [
-      ConnectionInfoName(labels.serverName, name),
-      if (protocol != null)
-        ConnectionInfoProtocol(labels.protocol, protocol, null),
-    ],
-    LiveBalancedPool(:final count) => [
+  return [
+    if (node.provider case final provider?)
+      ConnectionInfoValue(labels.provider, provider.name),
+    if (node.name case final name?) ConnectionInfoName(labels.serverName, name),
+    if (node.poolSize case final count?)
       ConnectionInfoName(
         labels.serverName,
         labels.live.balancing(count: count),
       ),
-    ],
-    LiveUnreported() ||
-    null => _savedEntries(translations, selectedProvider, selectedServer),
-  };
-}
-
-List<ConnectionInfoEntry> _savedEntries(
-  Translations translations,
-  ConfigProvider? provider,
-  SavedServer? server,
-) {
-  final labels = translations.connectionInfo;
-
-  return [
-    if (provider != null) ConnectionInfoValue(labels.provider, provider.name),
-    if (server != null) ...[
-      ConnectionInfoName(labels.serverName, server.name),
-      if (server.countryCode != null)
-        ConnectionInfoCountry(
-          labels.country,
-          server.countryCode!,
-          server.countryCode,
-        ),
-      ConnectionInfoProtocol(
-        labels.protocol,
-        server.protocol,
-        server.transport,
-      ),
-    ],
+    if (node.countryCode case final code?)
+      ConnectionInfoCountry(labels.country, code, code),
+    if (node.protocol case final protocol?)
+      ConnectionInfoProtocol(labels.protocol, protocol, node.transport),
   ];
 }
 
 class _ConnectionInfo extends ConsumerStatefulWidget {
-  const _ConnectionInfo({
-    required this.live,
-    required this.provider,
-    required this.server,
-    required this.phase,
-  });
+  const _ConnectionInfo({required this.node, required this.phase});
 
-  final LiveConnection? live;
-  final ConfigProvider? provider;
-  final SavedServer? server;
+  final LiveNode? node;
   final ConnectionPhase phase;
 
   @override
@@ -281,12 +206,7 @@ class _ConnectionInfoState extends ConsumerState<_ConnectionInfo> {
       expanded: _expanded,
       onToggle: () => setState(() => _expanded = !_expanded),
       entries: [
-        ..._identityEntries(
-          live: widget.live,
-          selectedProvider: widget.provider,
-          selectedServer: widget.server,
-          translations: translations,
-        ),
+        ..._identityEntries(widget.node, translations),
         if (addresses != null) ...[
           ConnectionInfoValue(
             labels.ipv4,

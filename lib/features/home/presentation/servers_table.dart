@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/badges/protocol_line.dart';
@@ -380,6 +381,8 @@ class _GroupTable extends ConsumerWidget {
           for (final server in servers)
             _ServerLine(
               server: server,
+              updated:
+                  ownConfigs ? server.addedAt : subscription?.lastSuccessAt,
               ground: inUse ? colors.accentBgGreen : colors.bg,
               selected: selectedServerId == server.id,
               renaming: renamingServerId == server.id,
@@ -438,8 +441,6 @@ class _GroupHeader extends StatelessWidget {
 
   static const height = 48.0;
   static const chevronBox = 32.0;
-  static const chevronSize = 12.0;
-
   final String name;
   final String count;
   final bool folded;
@@ -460,7 +461,7 @@ class _GroupHeader extends StatelessWidget {
 
     final chevron = GlyphSlot(
       icon: folded ? tokens.icons.expand : tokens.icons.chevronDown,
-      size: chevronSize,
+      size: GlitchMetrics.chevronGlyphSize,
       box: chevronBox,
       color: colors.fg,
     );
@@ -585,6 +586,7 @@ class _ServerLine extends StatelessWidget {
   const _ServerLine({
     required this.server,
     required this.ground,
+    required this.updated,
     required this.selected,
     required this.renaming,
     required this.menuItems,
@@ -596,6 +598,9 @@ class _ServerLine extends StatelessWidget {
   static const height = 40.0;
 
   final SavedServer server;
+
+  /// When the server's list was last fetched, or when the user added it.
+  final DateTime? updated;
 
   /// What the line rests on: `bg`, or the green of the in-use panel.
   final Color ground;
@@ -689,7 +694,7 @@ class _ServerLine extends StatelessWidget {
               SizedBox(
                 width: _Columns.updated * scale,
                 child: Text(
-                  formatDate(server.addedAt.toLocal()),
+                  updated == null ? '-' : formatDate(updated!.toLocal()),
                   maxLines: 1,
                   textAlign: TextAlign.right,
                   style: tokens.typography.codeS.copyWith(

@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -28,8 +29,6 @@ class SupportedFormats extends StatelessWidget {
   static const _configFiles = ['[Interface] …', '{ "outbound" }'];
 
   static const toggleHeight = 24.0;
-  static const chevronSize = 12.0;
-
   final bool open;
   final VoidCallback onToggle;
 
@@ -129,7 +128,7 @@ class _Toggle extends StatelessWidget {
               ),
               GlyphSlot(
                 icon: open ? tokens.icons.chevronUp : tokens.icons.chevronDown,
-                size: SupportedFormats.chevronSize,
+                size: GlitchMetrics.chevronGlyphSize,
                 color: tokens.colors.strongMuted,
               ),
             ],

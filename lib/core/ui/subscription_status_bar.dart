@@ -11,6 +11,7 @@ import '../format/subscription_usage.dart';
 import '../format/units.dart';
 import '../l10n/subscription_text.dart';
 import '../layout/shell_mode.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/protocol_line.dart';
 import 'glitch_surface.dart';
@@ -56,8 +57,6 @@ class SubscriptionStatusBar extends StatelessWidget {
   static const phoneWidth = 500.0;
   static const trafficBarWidth = 100.0;
   static const subscriptionInfoOpacity = 0.8;
-  static const chevronSize = 12.0;
-
   final ShellMode mode;
   final SubscriptionStatus status;
 
@@ -297,7 +296,7 @@ class _DetailsToggle extends StatelessWidget {
               ),
               GlyphSlot(
                 icon: open ? tokens.icons.chevronDown : tokens.icons.chevronUp,
-                size: SubscriptionStatusBar.chevronSize,
+                size: GlitchMetrics.chevronGlyphSize,
                 color: colors.strongMuted,
               ),
             ],

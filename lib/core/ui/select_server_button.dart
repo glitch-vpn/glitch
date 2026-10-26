@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../i18n/translations.g.dart';
 import '../layout/shell_mode.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
 import 'country_flag.dart';
@@ -35,7 +36,6 @@ class SelectServerButton extends StatelessWidget {
   /// The widest the button is drawn; a wider column leaves it centred.
   static const maxWidth = 361.0;
   static const chevronSlot = 32.0;
-  static const chevronSize = 12.0;
   static const autoMarkSize = 12.0;
 
   final ShellMode mode;
@@ -123,7 +123,7 @@ class SelectServerButton extends StatelessWidget {
             else
               GlyphSlot(
                 icon: tokens.icons.expand,
-                size: chevronSize,
+                size: GlitchMetrics.chevronGlyphSize,
                 box: chevronSlot,
                 color: colors.mutedFg,
               ),

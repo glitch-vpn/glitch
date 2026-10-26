@@ -170,6 +170,17 @@ void main() {
             ...homeOverrides(
               vpn: vpn,
               groups: _groups(streamGuardFirst: connected),
+              subscriptions: {
+                for (final (id, fetched) in [
+                  (2, DateTime(2026, 6, 20)),
+                  (3, DateTime(2026, 11)),
+                  (4, DateTime(2026, 4, 22)),
+                ])
+                  id: subscriptionWithProvider(
+                    providerId: id,
+                    lastSuccessAt: fetched,
+                  ),
+              },
             ),
             if (connected)
               homeControllerProvider.overrideWith(

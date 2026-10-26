@@ -11,6 +11,7 @@ import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/live_node.dart';
 
 /// The word on the mascot's visor.
 String visorLabel(Translations translations, ConnectionPhase phase) =>
@@ -32,8 +33,8 @@ Future<void> pressConnect(
   final home = ref.read(homeControllerProvider);
   final controller = ref.read(homeControllerProvider.notifier);
   final translations = context.t;
-  final hasServers = (ref.read(configGroupsProvider).value ?? const []).any(
-    (group) => group.servers.isNotEmpty,
+  final hasServers = anyServers(
+    ref.read(configGroupsProvider).value ?? const [],
   );
 
   if (phase == ConnectionPhase.connected) {

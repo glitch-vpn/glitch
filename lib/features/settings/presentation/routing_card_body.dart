@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/result.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -423,7 +424,7 @@ class _GroupHeader extends StatelessWidget {
         children: [
           GlyphSlot(
             icon: expanded ? tokens.icons.chevronDown : tokens.icons.expand,
-            size: GlitchExpandableCard.chevronGlyphSize,
+            size: GlitchMetrics.chevronGlyphSize,
             box: GlitchExpandableCard.trailingBox,
             color: colors.fg,
           ),
@@ -679,7 +680,6 @@ class _RuleTextSection extends StatefulWidget {
     required this.initiallyExpanded,
   });
 
-  static const chevronSize = 12.0;
   static const chevronBox = 24.0;
 
   final RuleOutcome outcome;
@@ -784,7 +784,7 @@ class _RuleTextHeader extends StatelessWidget {
           curve: Curves.easeOut,
           child: GlyphSlot(
             icon: tokens.icons.chevronDown,
-            size: _RuleTextSection.chevronSize,
+            size: GlitchMetrics.chevronGlyphSize,
             box: _RuleTextSection.chevronBox,
             color: colors.fg,
           ),

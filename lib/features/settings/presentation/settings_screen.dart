@@ -9,6 +9,7 @@ import '../../../app/shell/bottom_bar.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_colors.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/theme/theme_variant.dart';
 import '../../../core/ui/failure_reporter.dart';
@@ -27,7 +28,7 @@ import 'dns_card_body.dart';
 import 'routing_card_body.dart';
 
 /// The language dropdown draws its chevron a touch larger than the expandable
-/// cards do — 16 rather than [GlitchExpandableCard.chevronGlyphSize] — inside
+/// cards do — 16 rather than [GlitchMetrics.chevronGlyphSize] — inside
 /// the shared [GlitchExpandableCard.trailingBox].
 const _chevronSize = 16.0;
 

@@ -9,10 +9,9 @@ import '../../../core/format/units.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/repositories/active_connection.dart';
-import '../../../data/sources/parsed_server.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/live_node.dart';
 import 'add_config_panel.dart';
 import 'advanced_details.dart';
 import 'connect_press.dart';
@@ -37,7 +36,7 @@ class AdvancedHome extends ConsumerWidget {
     final metrics = tokens.metrics;
     final phase = ref.watch(connectionPhaseProvider);
     final groups = ref.watch(configGroupsProvider).value ?? const [];
-    final hasServers = groups.any((group) => group.servers.isNotEmpty);
+    final hasServers = anyServers(groups);
 
     return Padding(
       padding: EdgeInsets.only(left: metrics.spacingXs),
@@ -79,7 +78,10 @@ class AdvancedHome extends ConsumerWidget {
                           onAddConfig: () => showAddConfig(context, ref),
                         ),
                   ),
-                  const ConnectedDetails(),
+                  const SizedBox(
+                    width: double.infinity,
+                    child: ConnectedDetails(),
+                  ),
                 ],
               ),
             ),
@@ -103,48 +105,32 @@ class ConnectedDetails extends ConsumerWidget {
 
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(configGroupsProvider).value ?? const [];
-    final selected =
-        groups
-            .expand((group) => group.servers)
-            .where((server) => server.id == home.selectedServerId)
-            .firstOrNull;
+    final (group: selectedGroup, server: selected) = selectionIn(groups, home);
     final stats = ref.watch(vpnStatsProvider).value;
     final addresses = ref.watch(externalAddressesControllerProvider);
     final units = translations.notification.units;
-
-    final (
-      String? place,
-      ServerProtocol? protocol,
-      String? transport,
-    ) = switch (ref.watch(liveConnectionProvider)) {
-      LiveSavedServer(:final server) => (
-        server.name,
-        server.protocol,
-        server.transport,
-      ),
-      LiveUnsavedServer(:final name, :final protocol) => (name, protocol, null),
-      LiveBalancedPool(:final count) => (
-        translations.connectionInfo.live.balancing(count: count),
-        null,
-        null,
-      ),
-      LiveUnreported() || null => switch (selected) {
-        final server? => (server.name, server.protocol, server.transport),
-        null when home.selectedBalancerProviderId != null => (
-          translations.home.balancer,
-          null,
-          null,
-        ),
-        null => (null, null, null),
-      },
+    final node = liveNode(
+      live: ref.watch(liveConnectionProvider),
+      selectedProvider: selectedGroup?.provider,
+      selectedServer: selected,
+      balancerSelected: home.selectedBalancerProviderId != null,
+    );
+    final place = switch (node) {
+      null => null,
+      LiveNode(balancer: true, :final poolSize?) => translations
+          .connectionInfo
+          .live
+          .balancing(count: poolSize),
+      LiveNode(balancer: true) => translations.home.balancer,
+      LiveNode(:final name) => name,
     };
 
     return AdvancedDetails(
       place: place,
       session: SessionDetails(
         duration: stats == null ? null : formatDuration(stats.durationMs),
-        protocol: protocol,
-        transport: transport,
+        protocol: node?.protocol,
+        transport: node?.transport,
         downloaded:
             stats == null ? null : formatBytes(stats.downloadBytes, units),
         uploaded: stats == null ? null : formatBytes(stats.uploadBytes, units),

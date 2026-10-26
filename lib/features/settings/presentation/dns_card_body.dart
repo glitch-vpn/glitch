@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_checkbox.dart';
@@ -267,7 +268,7 @@ class _GroupHeader extends StatelessWidget {
         children: [
           GlyphSlot(
             icon: expanded ? tokens.icons.chevronDown : tokens.icons.expand,
-            size: GlitchExpandableCard.chevronGlyphSize,
+            size: GlitchMetrics.chevronGlyphSize,
             box: GlitchExpandableCard.trailingBox,
             color: colors.fg,
           ),

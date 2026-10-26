@@ -3,11 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_badge.dart';
-import '../../../core/ui/copy_glyph.dart';
+import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../data/sources/parsed_server.dart';
 import '../../../data/vpn/vpn_service.dart';
@@ -41,8 +42,6 @@ class SessionDetails {
 class AdvancedDetails extends StatelessWidget {
   const AdvancedDetails({required this.place, this.session, super.key});
 
-  /// K5's column.
-  static const width = 392.0;
   static const cellMinWidth = 152.0;
   static const dotSize = 8.0;
   static const dotOpacity = 0.8;
@@ -91,64 +90,60 @@ class AdvancedDetails extends StatelessWidget {
       _addressCell(context, labels.ipv6, session?.ipv6),
     ];
 
-    return SizedBox(
-      width: width * metrics.scale,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: metrics.spacingLg,
-        children: [
-          Row(
-            spacing: metrics.spacingXs,
-            children: [
-              Opacity(
-                opacity: dotOpacity,
-                child: Container(
-                  width: dotSize * metrics.scale,
-                  height: dotSize * metrics.scale,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: connected ? colors.accentGreen : colors.divider,
-                  ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: metrics.spacingLg,
+      children: [
+        Row(
+          spacing: metrics.spacingXs,
+          children: [
+            Opacity(
+              opacity: dotOpacity,
+              child: Container(
+                width: dotSize * metrics.scale,
+                height: dotSize * metrics.scale,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: connected ? colors.accentGreen : colors.divider,
                 ),
               ),
-              Flexible(
-                child: Text(
-                  connected
-                      ? (place ?? '-')
-                      : translations.home.status.notConnected,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.title.copyWith(
-                    color: colors.strongMuted,
-                  ),
+            ),
+            Flexible(
+              child: Text(
+                connected
+                    ? (place ?? '-')
+                    : translations.home.status.notConnected,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.typography.title.copyWith(
+                  color: colors.strongMuted,
                 ),
               ),
-            ],
-          ),
-          Table(
-            defaultColumnWidth: const IntrinsicColumnWidth(),
-            defaultVerticalAlignment: TableCellVerticalAlignment.top,
-            children: [
-              for (var row = 0; row < cells.length; row += 2)
-                TableRow(
-                  children: [
-                    for (final (column, cell)
-                        in cells.sublist(row, row + 2).indexed)
-                      Padding(
-                        padding: EdgeInsets.only(
-                          right: column == 0 ? metrics.spacingSm : 0,
-                          bottom:
-                              row + 2 < cells.length ? metrics.spacingSm : 0,
-                        ),
-                        child: cell,
+            ),
+          ],
+        ),
+        Table(
+          defaultColumnWidth: const IntrinsicColumnWidth(),
+          defaultVerticalAlignment: TableCellVerticalAlignment.top,
+          children: [
+            for (var row = 0; row < cells.length; row += 2)
+              TableRow(
+                children: [
+                  for (final (column, cell)
+                      in cells.sublist(row, row + 2).indexed)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        right: column == 0 ? metrics.spacingSm : 0,
+                        bottom: row + 2 < cells.length ? metrics.spacingSm : 0,
                       ),
-                  ],
-                ),
-            ],
-          ),
-        ],
-      ),
+                      child: cell,
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -214,7 +209,16 @@ class _Cell extends StatelessWidget {
                 style: tokens.typography.labelS.copyWith(color: colors.mutedFg),
               ),
               if (copyLabel != null)
-                CopyGlyph(text: copyText, semanticLabel: copyLabel!),
+                GlitchButton.icon(
+                  icon: tokens.icons.copy,
+                  semanticLabel: copyLabel!,
+                  confirmsCopy: true,
+                  onPressed:
+                      copyText == null
+                          ? null
+                          : () =>
+                              Clipboard.setData(ClipboardData(text: copyText!)),
+                ),
             ],
           ),
           value,
