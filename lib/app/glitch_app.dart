@@ -14,6 +14,7 @@ import '../data/data_providers.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
 import 'home_shell.dart';
+import 'os_link_listener.dart';
 import 'refresh_lifecycle.dart';
 import 'shell/shell_mode_provider.dart';
 import 'window_sizer.dart';
@@ -73,7 +74,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, navigator) => GlitchToastLayer(child: navigator!),
-          home: const HomeShell(),
+          home: const OsLinkListener(child: HomeShell()),
         ),
       ),
     );

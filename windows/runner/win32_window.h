@@ -15,6 +15,13 @@ constexpr wchar_t kGlitchWindowTitle[] = L"Glitch";
 // Custom message used to request restoring the app from a hidden tray state.
 constexpr UINT kGlitchVpnRestoreMessage = WM_APP + 0x3F0;
 
+// Tags the WM_COPYDATA a second instance sends: the link it was started with.
+constexpr ULONG_PTR kGlitchVpnLinkCopyData = 0x474C4B;
+
+// The longest link a second instance may hand over; a pasted subscription
+// body is far longer, but a link is one line.
+constexpr DWORD kGlitchVpnLinkMaxBytes = 64 * 1024;
+
 // A class abstraction for a high DPI-aware Win32 Window. Intended to be
 // inherited from by classes that wish to specialize with custom
 // rendering and input handling

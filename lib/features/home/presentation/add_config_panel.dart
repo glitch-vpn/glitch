@@ -16,17 +16,41 @@ import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
 import 'add_config_stepper.dart';
 
-/// Opens the add stepper: a drawer on the desktop, a sheet on the phone.
-Future<void> showAddConfig(BuildContext context, WidgetRef ref) {
-  final controller = ref.read(homeControllerProvider.notifier);
+/// Where the open add stepper's flow is kept, so that every way of opening one
+/// finds the stepper already on screen.
+class OpenAddConfig {
+  AddConfigFlow? flow;
+}
 
-  return showAddConfigPanel(
-    context,
-    flow: AddConfigFlow(
-      addSubscription: controller.addSubscription,
-      addConfigs: controller.addConfigs,
-    ),
+final openAddConfigProvider = Provider<OpenAddConfig>((ref) => OpenAddConfig());
+
+/// Opens the add stepper: a drawer on the desktop, a sheet on the phone. With
+/// [initialText] the field starts filled; when a stepper is already open that
+/// text goes into its field and no second one opens.
+Future<void> showAddConfig(
+  BuildContext context,
+  WidgetRef ref, {
+  String initialText = '',
+}) async {
+  final open = ref.read(openAddConfigProvider);
+  final existing = open.flow;
+  if (existing != null && !existing.isDisposed) {
+    if (initialText.isNotEmpty) existing.input.text = initialText;
+    return;
+  }
+
+  final controller = ref.read(homeControllerProvider.notifier);
+  final flow = AddConfigFlow(
+    addSubscription: controller.addSubscription,
+    addConfigs: controller.addConfigs,
+    initialText: initialText,
   );
+  open.flow = flow;
+  try {
+    await showAddConfigPanel(context, flow: flow);
+  } finally {
+    if (identical(open.flow, flow)) open.flow = null;
+  }
 }
 
 /// Shows [flow] in its container and answers what it adds: a failure or a

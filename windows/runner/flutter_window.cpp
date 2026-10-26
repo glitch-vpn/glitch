@@ -1,5 +1,7 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -25,6 +27,30 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+
+  link_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "app.glitch.vpn/links",
+          &flutter::StandardMethodCodec::GetInstance());
+  link_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        if (call.method_name() != "takeInitialLink") {
+          result->NotImplemented();
+          return;
+        }
+        if (initial_link_.empty()) {
+          result->Success();
+        } else {
+          result->Success(flutter::EncodableValue(initial_link_));
+          initial_link_.clear();
+        }
+      });
+  // A second instance run by an unelevated shell reaches an elevated window
+  // only if the window lets WM_COPYDATA through.
+  ::ChangeWindowMessageFilterEx(GetHandle(), WM_COPYDATA, MSGFLT_ALLOW,
+                                nullptr);
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   // Window visibility is managed by window_manager from Dart
@@ -60,6 +86,20 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case WM_COPYDATA: {
+      const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
+      // Any local process can send this, so the payload is bounded before it
+      // is copied; Dart judges what it says.
+      if (data && data->dwData == kGlitchVpnLinkCopyData && data->lpData &&
+          data->cbData > 0 && data->cbData <= kGlitchVpnLinkMaxBytes &&
+          link_channel_) {
+        link_channel_->InvokeMethod(
+            "link", std::make_unique<flutter::EncodableValue>(std::string(
+                        static_cast<const char*>(data->lpData), data->cbData)));
+        return TRUE;
+      }
+      break;
+    }
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;

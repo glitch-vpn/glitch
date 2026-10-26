@@ -76,10 +76,11 @@ areas:
       - lib/data/sources/deep_link_schemes.dart
       - lib/data/sources/import_link.dart
       - lib/data/sources/payload_limit.dart
+      - test/data/sources/deep_link_schemes_test.dart
       - test/data/sources/import_link_test.dart
       - test/data/sources/payload_limit_test.dart
     tests:
-      - flutter test test/data/sources/import_link_test.dart test/data/sources/payload_limit_test.dart
+      - flutter test test/data/sources/deep_link_schemes_test.dart test/data/sources/import_link_test.dart test/data/sources/payload_limit_test.dart
     checks: []
     checklists: [UC-04]
     risk: high

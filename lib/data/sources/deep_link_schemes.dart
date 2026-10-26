@@ -8,6 +8,18 @@
 /// place rather than in each carrier that forgot it.
 const deepLinkSchemes = {'glitchvpn', 'glitch', 'happ', 'incy'};
 
+/// The app's own scheme, the only one the OS may hand over.
+const ownDeepLinkScheme = 'glitchvpn';
+
+/// [value] trimmed when it is a link in [ownDeepLinkScheme], else null:
+/// `happ://`, `incy://` and a bare `://` stay paste-only, since another app's
+/// link reaching this one is not a paste.
+String? ownSchemeLinkFrom(String? value) {
+  final link = value?.trim();
+  if (link == null) return null;
+  return link.toLowerCase().startsWith('$ownDeepLinkScheme://') ? link : null;
+}
+
 /// What follows `://` when [value] is a deep link this app answers for, or null
 /// when the scheme is not one of [deepLinkSchemes]. A value that opens on `://`
 /// with no scheme at all is taken for every action, INCY being where that form

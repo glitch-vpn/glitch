@@ -87,10 +87,12 @@ class AddConfigFlow extends ChangeNotifier {
     addSubscription,
     required Future<AddConfigOutcome> Function(String blob) addConfigs,
     PastedLinkReader readLink = readPastedLink,
+    String initialText = '',
   }) : _addSubscription = addSubscription,
        _addConfigs = addConfigs,
        _readLink = readLink {
     input.addListener(_onInput);
+    if (initialText.isNotEmpty) input.text = initialText;
   }
 
   final Future<Result<AddedSubscription?, RepositoryFailure>> Function(
@@ -134,6 +136,8 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// The address the first fetch was made for, kept once the field is gone.
   String get subscriptionAddress => _subscriptionAddress;
+
+  bool get isDisposed => _disposed;
 
   bool get storing => _storing;
   bool get formatsOpen => _formatsOpen;

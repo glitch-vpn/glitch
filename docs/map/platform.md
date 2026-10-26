@@ -20,9 +20,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   A review flagged it as a permission Play polices, where the plugin's narrower `<queries>` for
   MAIN/LAUNCHER would do; it stays because the listing already carries it and was accepted with it,
   and the list it reads never leaves the device. Accepted; do not reopen it.
-- The manifest registers `glitchvpn://` as BROWSABLE, so any app can launch the scheme. Nothing in
-  Dart consumes it yet; the listener that does must confirm before acting (`docs/map/data.md`, *Where
-  a server comes from*, and the backlog).
+- The manifest registers `glitchvpn://` as BROWSABLE, so any app can launch the scheme. `MainActivity`
+  hands the launch intent and each new one to Dart over the channel `app.glitch.vpn/links`; the
+  listener (`lib/app/os_link_listener.dart`) keeps `glitchvpn://` only and opens the add stepper with
+  the field filled, which is where the user confirms (`docs/map/data.md`, *Where a server comes
+  from*). It never adds anything by itself.
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
 
@@ -46,6 +48,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   empty part, never over a control. A double click there does nothing, since maximising is a resize
   (B-0033). `test/app/shell/glitch_shell_test.dart` holds where the area lies; that the window moves,
   only a live run shows.
+- A `glitchvpn://` link reaches the app as its first non-switch argument. The first instance answers
+  it to Dart (`takeInitialLink`, same channel as Android); a second instance sends it to the running
+  window as `WM_COPYDATA` before it exits, and the window lets that message through UIPI so an
+  elevated window hears an unelevated shell. The installers register the scheme under `HKA` / `HKMU`
+  because the app installs for everyone.
 - Closing the window quits the app until the tray exists; what it does then is decided with the tray
   (B-0042).
 
