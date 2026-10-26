@@ -20,6 +20,9 @@ tests.
 
 - Load `environment-detect` first. It tells you what this machine can run and which skills to load:
   Windows, the phone, the emulator.
+- Drive the app through Marionette (`marionette` skill) wherever a step taps, types or reads a screen
+  of the app; adb, screenshots and the window tools only for system surfaces and for what a screenshot
+  alone shows.
 - Build what the flows need from the merged commit you were given, and check the build holds it
   (*Before any flow*).
 - The card names sections (`AF-01/connect`) or, rarely, a whole flow (`AF-03`: every section of it).

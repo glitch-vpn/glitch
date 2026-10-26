@@ -74,6 +74,8 @@ failure: run them one after another, or in separate worktrees.
 
 ## Running the app
 
+- The app's own window is driven through Marionette (`marionette`), not by clicks and screenshots; the
+  window tools below are for its frame, the tray, UAC and the installer.
 - `flutter run -d windows` builds and runs the app here; so does `flutter build windows --debug`, whose
   binary is `build\windows\x64\runner\Debug\glitch.exe` (that running it is part of the work:
   CLAUDE.md, *Environment*).

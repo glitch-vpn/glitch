@@ -38,6 +38,10 @@ named ones before walking Setup: one that needs another's work says so.
 
 - Load `environment-detect`, then the skills the flow's **Needs** names. A flow or a section this
   machine cannot run is reported as not run, with what is missing.
+- The app is started from `tool/qa/main_marionette.dart` (`flutter run -t`, or the Android build in the
+  `marionette` skill) and its screens are tapped, typed into and read through the `marionette` CLI;
+  a step names a control by its text. System surfaces (consent, installer, notifications, tray, UAC)
+  stay on adb, screenshots and the window tools.
 - Build from the merged commit, and check the build holds it: the binary's time is later than the
   commit's, and `dart run build_runner build --delete-conflicting-outputs` and `dart run slang` leave
   the tree unchanged.

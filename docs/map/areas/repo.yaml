@@ -31,6 +31,15 @@ areas:
     checks: []
     checklists: []
 
+  - id: repo/qa-entrypoint
+    what: The debug entrypoint that lets a QA agent drive the app through Marionette
+    paths:
+      - tool/qa/**
+    tests:
+      - flutter analyze
+    checks: []
+    checklists: []
+
   - id: repo/plan
     what: The backlog and its cards, and the QA flows and checklists
     paths:
