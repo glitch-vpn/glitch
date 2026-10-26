@@ -625,7 +625,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'9a05925c12497831cd85cfdbe3e3ea6d2075f099';
+String _$homeControllerHash() => r'ba12f1fb325a7b741e6cd9a01b6ac1546be86986';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

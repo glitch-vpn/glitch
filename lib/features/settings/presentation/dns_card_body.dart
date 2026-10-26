@@ -41,6 +41,16 @@ _DomainStrategy _domainStrategyOf(String? stored) => switch (stored) {
   _ => _DomainStrategy.asIs,
 };
 
+/// The words of a stored strategy, in the engine's own spelling.
+String domainStrategyLabel(Translations translations, String? stored) {
+  final labels = translations.settings.dns.domainStrategy;
+  return switch (_domainStrategyOf(stored)) {
+    _DomainStrategy.asIs => labels.asis,
+    _DomainStrategy.ipIfNonMatch => labels.ifNonMatch,
+    _DomainStrategy.ipOnDemand => labels.onDemand,
+  };
+}
+
 /// The setting's select; [onChanged] null draws a provider's value, which the
 /// user cannot change.
 class _DomainStrategySelect extends StatelessWidget {

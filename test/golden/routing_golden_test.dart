@@ -100,11 +100,12 @@ RoutingGroupView _group({
   int? providerId,
   String? label,
   bool enabled = true,
+  bool imported = false,
 }) => RoutingGroupView(
   group: RuleGroup(
     id: id,
     providerId: providerId,
-    isDefault: providerId == null,
+    isDefault: providerId == null && !imported,
     enabled: enabled,
   ),
   label: label,
@@ -138,6 +139,15 @@ final _state = RoutingState(
       ],
     ),
     _group(
+      id: 3,
+      imported: true,
+      label: 'Spellbox routing',
+      rules: [
+        _rule(7, RuleKind.domain, 'spellbox.io', RuleOutcome.proxy, groupId: 3),
+        _rule(8, RuleKind.geoip, 'ru', RuleOutcome.direct, groupId: 3),
+      ],
+    ),
+    _group(
       id: 2,
       providerId: 42,
       label: 'glitch-vpn-rules',
@@ -168,6 +178,11 @@ List<Override> _overrides(ThemeVariant variant) => [
     geoipUrl: null,
     geositeUrl: null,
   ).overrideWith(() => StaticGeoSettingsController(_loadedState)),
+  geoSettingsControllerProvider(
+    groupId: 3,
+    geoipUrl: null,
+    geositeUrl: null,
+  ).overrideWith(() => StaticGeoSettingsController(_loadedState)),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(
@@ -189,6 +204,11 @@ List<Override> _downloadingOverrides(ThemeVariant variant) => [
   ).overrideWith(() => StaticGeoSettingsController(_downloadingState)),
   geoSettingsControllerProvider(
     groupId: 2,
+    geoipUrl: null,
+    geositeUrl: null,
+  ).overrideWith(() => StaticGeoSettingsController(_loadedState)),
+  geoSettingsControllerProvider(
+    groupId: 3,
     geoipUrl: null,
     geositeUrl: null,
   ).overrideWith(() => StaticGeoSettingsController(_loadedState)),

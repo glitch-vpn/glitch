@@ -35,9 +35,10 @@ class RoutingRuleView {
   bool get isInvalid => geoStatus == GeoRuleStatus.tagMissing;
 }
 
-/// A group and its rules already joined to the geo verdict. The user's own group
-/// carries a null [label]; a delivered one is labelled by its profile or provider and is
-/// read-only.
+/// A group and its rules already joined to the geo verdict. The default group of
+/// the user carries a null [label]; one made from a routing link carries the
+/// name the user gave it; a delivered one is labelled by its profile or provider
+/// and is read-only.
 class RoutingGroupView {
   const RoutingGroupView({
     required this.group,
@@ -52,6 +53,9 @@ class RoutingGroupView {
   int get id => group.id;
   bool get enabled => group.enabled;
   bool get isProvider => group.providerId != null;
+  bool get isDefault => group.isDefault;
+
+  bool get isImported => !isProvider && !isDefault;
 }
 
 /// The whole routing rule surface. "Not loaded" is the surrounding
@@ -60,16 +64,22 @@ class RoutingGroupView {
 class RoutingState {
   const RoutingState({required this.groups});
 
-  /// The user's own group first, delivered groups after — the order
+  /// The user's groups first, the default one then each made from a link, in
+  /// the order they were made, delivered groups after — the order
   /// [RuleRepository.watchGroups] already sorts them in.
   final List<RoutingGroupView> groups;
 
-  RoutingGroupView? get userGroup {
+  RoutingGroupView? get defaultGroup {
     for (final group in groups) {
-      if (!group.isProvider) return group;
+      if (group.isDefault) return group;
     }
     return null;
   }
+
+  List<RoutingGroupView> get importedGroups => [
+    for (final group in groups)
+      if (group.isImported) group,
+  ];
 
   List<RoutingGroupView> get providerGroups => [
     for (final group in groups)
@@ -128,6 +138,17 @@ class RoutingController extends _$RoutingController {
     int groupId, {
     required bool enabled,
   }) => ref.read(ruleRepositoryProvider).setGroupEnabled(groupId, enabled);
+
+  Future<Result<void, RepositoryFailure>> renameGroup(
+    int groupId,
+    String name, {
+    required String defaultGroupTitle,
+  }) => ref
+      .read(ruleRepositoryProvider)
+      .renameGroup(groupId, name, defaultGroupTitle: defaultGroupTitle);
+
+  Future<Result<void, RepositoryFailure>> deleteGroup(int groupId) =>
+      ref.read(ruleRepositoryProvider).deleteGroup(groupId);
 
   Future<Result<void, RepositoryFailure>> replaceUserRulesForOutcome(
     RuleOutcome outcome,

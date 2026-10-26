@@ -6,21 +6,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/failure_text.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
+import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_loader.dart';
+import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/inline_name_field.dart';
 import '../../../core/ui/surface_stroke.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
@@ -133,8 +138,18 @@ class _Body extends StatelessWidget {
     final sections = <Widget>[
       _CatchAllRow(catchAll: preferences.catchAll),
       _OverrideRow(value: preferences.overrideProviderRules),
-      if (state.userGroup case final userGroup?)
-        _GroupCard(group: userGroup, title: labels.userRules, editable: true),
+      if (state.defaultGroup case final defaultGroup?)
+        _GroupCard(
+          group: defaultGroup,
+          title: labels.userRules,
+          editable: true,
+        ),
+      for (final group in state.importedGroups)
+        _GroupCard(
+          group: group,
+          title: group.label ?? labels.userRules,
+          editable: false,
+        ),
       if (providerGroups.isNotEmpty) ...[
         MutedLabel(labels.providerRules),
         for (final group in providerGroups)
@@ -326,8 +341,8 @@ class _GroupCard extends ConsumerStatefulWidget {
   final RoutingGroupView group;
   final String title;
 
-  /// The user's own group is editable — a rule can be deleted and one added.
-  /// A delivered group is read-only; only its enable switch answers.
+  /// Whether a rule can be added and deleted. A group made from a link is read
+  /// like a provider's: only its switch and its header's menu answer.
   final bool editable;
 
   static const countBadgeSize = 24.0;
@@ -338,6 +353,40 @@ class _GroupCard extends ConsumerStatefulWidget {
 
 class _GroupCardState extends ConsumerState<_GroupCard> {
   bool _expanded = true;
+  bool _renaming = false;
+
+  Future<void> _rename(String name) async {
+    final report = repositoryFailureReporter(context);
+    final defaultGroupTitle = context.t.settings.routing.userRules;
+    setState(() => _renaming = false);
+    if (name.trim() == widget.title) return;
+    report(
+      await ref
+          .read(routingControllerProvider.notifier)
+          .renameGroup(
+            widget.group.id,
+            name,
+            defaultGroupTitle: defaultGroupTitle,
+          ),
+    );
+  }
+
+  Future<void> _delete() async {
+    final translations = context.t;
+    final report = repositoryFailureReporter(context);
+    final controller = ref.read(routingControllerProvider.notifier);
+    final confirmed = await showGlitchDialog(
+      context,
+      title: translations.home.delete,
+      cancel: translations.common.cancel,
+      verb: translations.home.delete,
+      icon: context.tokens.icons.delete,
+      scope: GlitchDialogScope(name: widget.title),
+      mode: context.shellMode,
+    );
+    if (!confirmed) return;
+    report(await controller.deleteGroup(widget.group.id));
+  }
 
   Future<void> _toggleEnabled() async {
     final report = repositoryFailureReporter(context);
@@ -346,6 +395,24 @@ class _GroupCardState extends ConsumerState<_GroupCard> {
           .read(routingControllerProvider.notifier)
           .setGroupEnabled(widget.group.id, enabled: !widget.group.enabled),
     );
+  }
+
+  List<GlitchMenuItem> _menu() {
+    final tokens = context.tokens;
+    final translations = context.t;
+    return [
+      GlitchMenuItem(
+        icon: tokens.icons.rename,
+        label: translations.home.rename,
+        onSelected: () => setState(() => _renaming = true),
+      ),
+      GlitchMenuItem(
+        icon: tokens.icons.delete,
+        label: translations.home.delete,
+        danger: true,
+        onSelected: _delete,
+      ),
+    ];
   }
 
   @override
@@ -378,6 +445,10 @@ class _GroupCardState extends ConsumerState<_GroupCard> {
               expanded: _expanded,
               enabled: group.enabled,
               onToggleEnabled: _toggleEnabled,
+              menu: group.isImported ? _menu() : null,
+              renaming: _renaming,
+              onRenamed: _rename,
+              onRenameCancelled: () => setState(() => _renaming = false),
             ),
           ),
           if (_expanded) ...[
@@ -400,6 +471,10 @@ class _GroupHeader extends StatelessWidget {
     required this.expanded,
     required this.enabled,
     required this.onToggleEnabled,
+    required this.renaming,
+    required this.onRenamed,
+    required this.onRenameCancelled,
+    this.menu,
   });
 
   final String title;
@@ -407,6 +482,12 @@ class _GroupHeader extends StatelessWidget {
   final bool expanded;
   final bool enabled;
   final VoidCallback onToggleEnabled;
+
+  /// F18's options of a group the user made; null on a group that has none.
+  final List<GlitchMenuItem>? menu;
+  final bool renaming;
+  final ValueChanged<String> onRenamed;
+  final VoidCallback onRenameCancelled;
 
   @override
   Widget build(BuildContext context) {
@@ -430,20 +511,33 @@ class _GroupHeader extends StatelessWidget {
           ),
           SizedBox(width: tokens.metrics.spacingSm),
           Expanded(
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    title,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.label.copyWith(color: colors.fg),
-                  ),
-                ),
-                SizedBox(width: tokens.metrics.spacingSm),
-                _CountBadge(count),
-              ],
-            ),
+            child:
+                renaming
+                    ? InlineNameField(
+                      initialValue: title,
+                      onSubmitted: onRenamed,
+                      onCancelled: onRenameCancelled,
+                    )
+                    : Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.label.copyWith(
+                              color: colors.fg,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: tokens.metrics.spacingSm),
+                        _CountBadge(count),
+                      ],
+                    ),
           ),
+          if (menu case final items?) ...[
+            SizedBox(width: tokens.metrics.spacingXs),
+            GlitchOptionsMenu(items: items),
+          ],
           SizedBox(width: tokens.metrics.spacingSm),
           GestureDetector(
             behavior: HitTestBehavior.opaque,

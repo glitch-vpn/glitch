@@ -93,20 +93,25 @@ areas:
     what: Routing settings — the rule groups and their editor, the text view, the app and process picker
     paths:
       - lib/features/settings/application/routing_notifier*
+      - lib/features/settings/application/routing_import_flow.dart
       - lib/features/settings/application/rule_*
       - lib/features/settings/application/app_picker_controller*
       - lib/features/settings/presentation/routing_*
       - lib/features/settings/presentation/app_picker_panel.dart
       - test/features/settings/rule_draft_controller_test.dart
       - test/features/settings/rule_editor_reason_test.dart
+      - test/features/settings/routing_card_groups_test.dart
+      - test/features/settings/routing_import_panel_test.dart
       - test/features/settings/application/app_picker_controller_test.dart
       - test/golden/routing_golden_test.dart
+      - test/golden/routing_import_golden_test.dart
       - test/golden/app_picker_golden_test.dart
       - test/golden/goldens/settings_routing_*
+      - test/golden/goldens/routing_import_*
       - test/golden/goldens/app_picker_*
     tests:
-      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/rule_editor_reason_test.dart test/features/settings/application/app_picker_controller_test.dart
-      - flutter test test/golden/routing_golden_test.dart test/golden/app_picker_golden_test.dart
+      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/rule_editor_reason_test.dart test/features/settings/routing_card_groups_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart
+      - flutter test test/golden/routing_golden_test.dart test/golden/routing_import_golden_test.dart test/golden/app_picker_golden_test.dart
     checks: [AF-02/split-tunnel]
     checklists: [UC-07]
     risk: high
