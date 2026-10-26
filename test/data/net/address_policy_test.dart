@@ -125,4 +125,51 @@ void main() {
       },
     );
   });
+
+  group('a resolver named by an https subscription', () {
+    test('is refused when its transport is cleartext HTTP', () {
+      for (final entry in [
+        'http://dns.example/q',
+        'HTTP://dns.example/q',
+        '  http://dns.example/q',
+        'http:/dns.example',
+        'http+local://dns.example',
+        'h2c://dns.example/q',
+        'h2c+local://dns.example/q',
+      ]) {
+        expect(
+          resolverTransportAllowed(_https(), entry),
+          isFalse,
+          reason: entry,
+        );
+      }
+    });
+
+    test('is kept when its transport is encrypted or plain DNS', () {
+      for (final entry in [
+        '1.1.1.1',
+        '8.8.8.8:53',
+        '2606:4700:4700::1111',
+        'https://1.1.1.1/dns-query',
+        'https+local://1.1.1.1/dns-query',
+        'tls://1.1.1.1',
+        'quic://dns.adguard.com',
+        'h3://dns.example',
+        'tcp://1.1.1.1',
+        'udp://1.1.1.1',
+        'dns.google',
+        'httpdns.example:53',
+      ]) {
+        expect(
+          resolverTransportAllowed(_https(), entry),
+          isTrue,
+          reason: entry,
+        );
+      }
+    });
+
+    test('is not held to the transport by an http subscription', () {
+      expect(resolverTransportAllowed(_http(), 'http://dns.example/q'), isTrue);
+    });
+  });
 }

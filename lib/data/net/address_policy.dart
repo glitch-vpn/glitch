@@ -29,11 +29,21 @@ bool localResolverAllowed(Uri origin, String entry) =>
     isLocalHost(origin.host) || resolverIsLocal(entry) == false;
 
 /// A resolver is held to the subscription's transport as its other addresses
-/// are: an `http` resolver named by an `https` subscription lowers the
-/// security the user chose, so it is refused.
+/// are: a cleartext resolver named by an `https` subscription lowers the
+/// security the user chose, so it is refused. Cleartext is `http` and `h2c`
+/// (HTTP/2 without TLS), each with or without a `+local` suffix; `https`,
+/// `tls`, `quic`, `h3`, `tcp`, `udp` and a plain address are kept.
 bool resolverTransportAllowed(Uri origin, String entry) =>
-    origin.scheme != 'https' ||
-    !entry.trimLeft().toLowerCase().startsWith('http://');
+    origin.scheme != 'https' || !_isCleartextHttpResolver(entry);
+
+bool _isCleartextHttpResolver(String entry) {
+  final trimmed = entry.trim().toLowerCase();
+  final colon = trimmed.indexOf(':');
+  if (colon <= 0) return false;
+
+  final family = trimmed.substring(0, colon).split('+').first;
+  return family == 'http' || family == 'h2c';
+}
 
 /// The address a redirect points at, or null when it must not be followed:
 /// there is no `Location`, or one of the two policies refused it.
