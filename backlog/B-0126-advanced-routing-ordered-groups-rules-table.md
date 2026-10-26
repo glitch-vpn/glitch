@@ -27,3 +27,5 @@ row and its keys, the error filter. The Routing card's logic is reused.
 2026-10-21, the golden pass after the shared components: `settings_routing_dropdown_open_mobile_*`: the open type menu's last item is cut and a blue bar at its right edge overlaps the «proxy» chip; the rule edit row's controls are 44 tall, off the 32/40 scale.
 
 2026-10-21, the integration of the shared components: K16 has no rule-type dropdown in the edit row: it detects the kind from what is typed and shows a kind chip. The code keeps a select (fitted at 112), so the edit row is the old design.
+
+2026-10-26, B-0249: the user's linked groups (Rename, Delete, the toggle) are drawn in the older routing card layout, not as K16's group rows.

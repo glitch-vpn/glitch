@@ -53,3 +53,5 @@ strategy with the user's own group and settings, every conflict starting on the 
 touches a subscription. Matchers compare by the published equivalences. Refusals name the field, never
 the address. Reviewed (one blocking finding, fixed). Still to come: the drawer (B-0114), its strings
 (`routingLink.*`), and the OS listener (B-0150).
+
+2026-10-26, B-0249: `openRoutingLink` opens the «Import routing profile» drawer, but a routing link pasted into the add stepper still reads as unreadable (`add_config_flow.dart`, `ImportedRoutingProfile` → `AddConfigStep.empty`); the paste goes to the same drawer as the OS link.
