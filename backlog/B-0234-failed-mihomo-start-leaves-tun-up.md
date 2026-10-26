@@ -31,4 +31,13 @@ and `dumpsys connectivity` still shows the VPN network on tun0.
 
 ## Done
 
-core 7ae31b8 — `mihomoStart`, `awgPlatformStart` and `startTun2Socks` defer closing their duplicated TUN fd until the engine takes ownership, and `TestMihomoStart_FailedStartClosesTunDup` verifies a failed start closes the duplicate.
+core 78b3115: `mihomoStart` closes its duplicated TUN fd by a deferred call cleared once `ApplyConfig`
+takes it, and `TestMihomoStart_FailedStartClosesTunDup` fails without the fix and passes with it.
+core 954ae45: `platformAwgStart` has the same shape, the hand-off being the moment
+`CreateUnmonitoredTUNFromFD` wraps the fd in an `os.File`; before it, a close here closed a number the
+file's finalizer closed again. Vetted with the NDK, not run on a device. The tun2socks bridge has no
+synchronous error after its dup on Android; what can fail there is B-0235.
+
+Left as they are: after `CreateUnmonitoredTUNFromFD` fails past its wrap, the fd closes only when the
+`os.File` is finalised; and `sing_tun.New` can fail before it wraps mihomo's fd, after the hand-off.
+Neither is reachable with the configs the app builds.
