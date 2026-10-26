@@ -34,6 +34,28 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
 }
 
 /// Why a rule would not be stored.
+enum MatcherFault { comma, regexpSpace, other }
+
+/// Why [value] is not a matcher the core takes, or null when it is (or is
+/// still blank).
+MatcherFault? matcherFault(RuleKind kind, String value) {
+  final matcher = value.trim();
+  if (matcher.isEmpty || isWellFormedMatcher(kind, value)) return null;
+  if (kind == RuleKind.regexp &&
+      _compiles(matcher) &&
+      (matcher.contains(' ,') || matcher.contains(', '))) {
+    return MatcherFault.regexpSpace;
+  }
+  if (matcher.contains(',') &&
+      !matcher.contains('\n') &&
+      !matcher.contains('\r') &&
+      (kind != RuleKind.regexp || _compiles(matcher))) {
+    return MatcherFault.comma;
+  }
+  return MatcherFault.other;
+}
+
+/// Why a rule would not be stored.
 enum RuleFault { empty, appCannotReject, malformed }
 
 /// What stops a rule being stored, or null when it would be: it names

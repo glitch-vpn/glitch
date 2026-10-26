@@ -159,4 +159,30 @@ void main() {
       expect(isWellFormedMatcher(RuleKind.regexp, r'a{1,2}'), isFalse);
     });
   });
+
+  group('why a matcher is refused', () {
+    test('is null when the value is blank or well-formed', () {
+      expect(matcherFault(RuleKind.domain, '   '), isNull);
+      expect(matcherFault(RuleKind.domain, 'example.com'), isNull);
+    });
+
+    test('names a comma in a value', () {
+      expect(matcherFault(RuleKind.domain, 'a,b'), MatcherFault.comma);
+      expect(matcherFault(RuleKind.regexp, r'a{1,2}'), MatcherFault.comma);
+    });
+
+    test('names a space beside a comma in a regexp', () {
+      expect(
+        matcherFault(RuleKind.regexp, r'a{1, 2}'),
+        MatcherFault.regexpSpace,
+      );
+      expect(matcherFault(RuleKind.regexp, r'a ,b'), MatcherFault.regexpSpace);
+    });
+
+    test('reports every other refusal as other', () {
+      expect(matcherFault(RuleKind.ip, '10.0.0.0/33'), MatcherFault.other);
+      expect(matcherFault(RuleKind.geosite, '!cn'), MatcherFault.other);
+      expect(matcherFault(RuleKind.regexp, r'(unclosed, '), MatcherFault.other);
+    });
+  });
 }

@@ -5,6 +5,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/sources/rule_values.dart';
 import 'package:glitch_vpn/features/settings/application/rule_draft_controller.dart';
 
 import '../../support/fixtures.dart';
@@ -19,6 +20,7 @@ void main() {
       );
       expect(empty.canCommit, isFalse);
       expect(empty.isMalformed, isFalse);
+      expect(empty.fault, isNull);
 
       const good = RuleDraft(
         kind: RuleKind.domain,
@@ -26,16 +28,32 @@ void main() {
         outcome: RuleOutcome.proxy,
       );
       expect(good.canCommit, isTrue);
+      expect(good.fault, isNull);
     });
 
-    test('flags a value the routing core would refuse as malformed', () {
-      const draft = RuleDraft(
+    test('flags a value the routing core would refuse with its reason', () {
+      const prefix = RuleDraft(
         kind: RuleKind.ip,
         value: '10.0.0.0/33',
         outcome: RuleOutcome.direct,
       );
-      expect(draft.isMalformed, isTrue);
-      expect(draft.canCommit, isFalse);
+      expect(prefix.isMalformed, isTrue);
+      expect(prefix.fault, MatcherFault.other);
+      expect(prefix.canCommit, isFalse);
+
+      const comma = RuleDraft(
+        kind: RuleKind.domain,
+        value: 'a.example,b.example',
+        outcome: RuleOutcome.proxy,
+      );
+      expect(comma.fault, MatcherFault.comma);
+
+      const regexpSpace = RuleDraft(
+        kind: RuleKind.regexp,
+        value: r'a{1, 2}',
+        outcome: RuleOutcome.proxy,
+      );
+      expect(regexpSpace.fault, MatcherFault.regexpSpace);
     });
 
     test('refuses an app rule that rejects', () {

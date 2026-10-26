@@ -51,10 +51,11 @@ class RuleDraft {
     return isWellFormedMatcher(kind, value);
   }
 
-  /// The red inline state: a value has been entered but the core would not take
-  /// it. An empty value is not invalid, only incomplete, so it stays calm.
-  bool get isMalformed =>
-      value.trim().isNotEmpty && !isWellFormedMatcher(kind, value);
+  /// The red inline state: why the routing core would refuse the entered
+  /// value, or null when the field is still blank or well-formed.
+  MatcherFault? get fault => matcherFault(kind, value);
+
+  bool get isMalformed => fault != null;
 
   RuleDraft copyWith({RuleKind? kind, String? value, RuleOutcome? outcome}) =>
       RuleDraft(

@@ -28,6 +28,7 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/rule_text.dart';
+import '../../../data/sources/rule_values.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
 import '../application/routing_notifier.dart';
@@ -1138,6 +1139,17 @@ class _RuleEditRow extends ConsumerWidget {
     if (result case Ok()) draftController.cancel();
   }
 
+  String? _reason(BuildContext context) {
+    final fault = draft.fault;
+    if (fault == null) return null;
+    final labels = context.t.settings.routing.invalid;
+    return switch (fault) {
+      MatcherFault.comma => labels.comma,
+      MatcherFault.regexpSpace => labels.regexpSpace,
+      MatcherFault.other => labels.other,
+    };
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
@@ -1146,7 +1158,8 @@ class _RuleEditRow extends ConsumerWidget {
     final labels = context.t.settings.routing;
     final draftController = ref.read(ruleDraftControllerProvider.notifier);
     final offerable = ref.watch(offerableKindsProvider);
-    final invalid = draft.isMalformed;
+    final reason = _reason(context);
+    final invalid = reason != null;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -1229,7 +1242,7 @@ class _RuleEditRow extends ConsumerWidget {
             if (invalid) ...[
               SizedBox(height: tokens.metrics.spacingXs),
               Text(
-                labels.editInvalid,
+                reason,
                 style: tokens.typography.bodyS.copyWith(color: colors.danger),
               ),
             ],
