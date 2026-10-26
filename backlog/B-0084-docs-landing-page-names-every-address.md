@@ -20,3 +20,7 @@ addresses.
 
 The page names each of them. The update check runs only on a tap (B-0149), so it is not traffic the app
 starts on its own. The wording is public, so the person approves it.
+
+## Notes, 2026-10-26
+
+Written in glitch-vpn/docs (local main, d536614 to ea819bb), `mkdocs build --strict` green; not published until the person approves the wording and the push.

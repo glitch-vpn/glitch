@@ -30,3 +30,7 @@ The person confirmed on 2026-10-21 that the page is corrected, not the app.
 
 `test/data/vpn/routing_rules_service_test.dart`, «awg pin routing and domainStrategy fall away but the
 split survives»; `routing_rules_service.dart:275` passes the provider's DNS with no awg gate.
+
+## Notes, 2026-10-26
+
+Written in glitch-vpn/docs (local main, d536614 to ea819bb), `mkdocs build --strict` green; not published until the person approves the wording and the push.

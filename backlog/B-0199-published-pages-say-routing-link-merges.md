@@ -30,3 +30,7 @@ is kept to try on a failure and never replaces the subscription's own (B-0025, 3
 `routing.md`: `name` is optional, and a profile without one is labelled with the provider's name
 (B-0026). `geo.md`: the client keeps the raw file to slice it again at each connect, rather than «never
 keeps a .dat whole»; the ceiling is 40 MiB. The skipped tests holding these follow the corrected text.
+
+## Notes, 2026-10-26
+
+Written in glitch-vpn/docs (local main, d536614 to ea819bb), `mkdocs build --strict` green; not published until the person approves the wording and the push.

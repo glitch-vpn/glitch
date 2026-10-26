@@ -20,3 +20,7 @@ shows no provider text.
 Both say what the app does: `announce` appears in the notification centre as plain text, marked as the
 provider's, at most 200 characters, links live only to the provider's own hosts, and the user can turn a
 provider's notices off. A contract change the person asked for.
+
+## Notes, 2026-10-26
+
+Written in glitch-vpn/docs (local main, d536614 to ea819bb), `mkdocs build --strict` green; not published until the person approves the wording and the push.
