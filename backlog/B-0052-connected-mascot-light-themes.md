@@ -34,3 +34,7 @@ literals*. The connect-button goldens move in the light themes.
 ## Scope, 2026-10-20
 
 It also draws K9, the line under the mascot, in its four states.
+
+## Done
+
+bac0f71, 3679f33: K9 under the mascot (status, the live node by `liveNode()`, the phone's timer and traffic), `_ConnectionInfo` and `ConnectionInfoPanel` deleted, the gallery draws the real select-server button, Details addresses copy through the F1 icon button, the connected mascot in each theme as the pages draw it. Not walked live. Left: B-0254.

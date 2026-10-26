@@ -59,8 +59,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
   - [B-0253](backlog/B-0253-advanced-footer-and-mascot-size.md) `app-ui` The advanced home lacks its subscriptions footer and draws the mascot at the simple size
-  - [B-0252](backlog/B-0252-home-k9-status-and-old-panel.md) `app-ui` The home lacks K9's status line and still draws the old connection panel
-  - [B-0052](backlog/B-0052-connected-mascot-light-themes.md) `app-ui` The connected mascot is drawn in `fg` in the light themes too
   - [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
   - [B-0033](backlog/B-0033-free-resize.md) `app-ui` `design` What a free resize of the desktop window does is undecided — waiting on the person's choice
@@ -166,6 +164,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0252](backlog/B-0252-home-k9-status-and-old-panel.md) `app-ui` The home lacks K9's status line and still draws the old connection panel — bac0f71, 3679f33
+- [B-0052](backlog/B-0052-connected-mascot-light-themes.md) `app-ui` The connected mascot is drawn in `fg` in the light themes too — 3679f33
 - [B-0119](backlog/B-0119-advanced-servers-table.md) `app-ui` `data` The advanced servers table — 3b0684a..c6da8a6
 - [B-0120](backlog/B-0120-advanced-details-column.md) `app-ui` `vpn` The advanced details column — 2db07de, c6da8a6
 - [B-0050](backlog/B-0050-group-folding-persistence.md) `app-ui` Whether a folded group in the advanced servers table stays folded after a restart — waiting on the person's choice — 3b0684a
