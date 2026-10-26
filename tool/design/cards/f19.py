@@ -5,7 +5,6 @@
 from common import *
 
 INSET = 12
-PHONE = 358
 ROW_LOOK = {
     'calm': '',
     'hover': 'background:var(--surface2);',
@@ -25,12 +24,15 @@ def toggle(on=False):
             f'<div style="width:24px;height:24px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--muted-fg);"></div></div>')
 
 
-def segmented(options, selected):
+def segmented(options, selected, fill=False):
+    """fill: the row takes its container's width and shares it equally; otherwise each segment is at least 88."""
+    sizing = 'flex:1 1 0;' if fill else 'min-width:88px;'
     cells = ''.join(
-        f'<div style="height:32px;padding:0 12px;min-width:88px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;'
-        f'background:{"var(--accent-bg-green)" if o == selected else "transparent"};color:{"var(--accent-green)" if o == selected else "var(--strong-muted)"};'
-        f'font:500 12px/16px {TEK};white-space:nowrap;">{o}</div>' for o in options)
-    return f'<div style="display:inline-flex;border-radius:8px;box-shadow:inset 0 0 0 1px var(--surface3);overflow:hidden;flex-shrink:0;">{cells}</div>'
+        f'<div style="{sizing}height:32px;padding:0 12px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;'
+        f'background:{"var(--accent-bg-green)" if option == selected else "transparent"};color:{"var(--accent-green)" if option == selected else "var(--strong-muted)"};'
+        f'font:500 12px/16px {TEK};white-space:nowrap;">{option}</div>' for option in options)
+    display = 'display:flex;' if fill else 'display:inline-flex;flex-shrink:0;'
+    return f'<div style="{display}border-radius:8px;box-shadow:inset 0 0 0 1px var(--surface3);overflow:hidden;">{cells}</div>'
 
 
 def swatches():
@@ -62,6 +64,15 @@ def row(label, icon=None, description=None, tone='var(--muted-fg)', value=None, 
     size = f'padding:{INSET}px;' if body else f'height:{heights[0] if description else heights[1]}px;padding:0 {INSET}px;'
     return (f'<div style="{size}box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;{ROW_LOOK[state]}">'
             f'{line}{body or ""}</div>')
+
+
+def value_row(label, value=None, control=None, actions=()):
+    """A fact under its label, or a control across the row: the subscription details (Cross-platform AS12, AM12)."""
+    lead = (f'<span style="font:500 12px/16px {TEK};color:var(--muted-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{label}</span>')
+    body = control or f'<span style="font:400 12px/16px {MONO};color:var(--fg);overflow-wrap:anywhere;">{value}</span>'
+    tail = f'<div style="display:flex;gap:8px;flex-shrink:0;">{"".join(icon_btn(action) for action in actions)}</div>' if actions else ''
+    return (f'<div style="padding:{INSET}px;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-width:0;">'
+            f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:{8 if control else 4}px;">{lead}{body}</div>{tail}</div>')
 
 
 def group(rows, width=PHONE, extra=''):
@@ -123,6 +134,9 @@ def constraints():
         ('destructive', ['Иконка и подпись danger («Выйти»). Последняя строка блока; открывает диалог F13.']),
         ('card', ['Отдельная карточка — только у вещи со своим содержимым и состоянием, никогда у одной настройки.']),
         ('desktop', ['На desktop (simple и advanced) настройки — строки без блока в колонке вкладки, как NS и NP.']),
+        ('value', ['Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16;',
+                   'через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку. Действия (icon-btn 32 через 8: показать, копировать) справа, по центру строки.',
+                   'Детали подписки — те же блоки и на телефоне, и в дровере desktop: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14).']),
     ], key_width=88))
 
 
@@ -142,6 +156,17 @@ def states():
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
         for name, html in specimens)
     return section('Строка · состояния, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;">{cells}</div>')
+
+
+def values():
+    address = group([value_row('Address', 'https://spellbox.io/********', actions=('visibility_off', 'copy'))])
+    profile = group([value_row('Address', 'https://spellbox.io/routing/default.json'), value_row('Geoip.dat', 'https://cdn.spellbox.io/geo/geoip.dat')])
+    setting = group([value_row('Refresh', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True))])
+    cells = ''.join(
+        f'<div style="display:flex;flex-direction:column;gap:8px;width:{PHONE}px;">{html}'
+        f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
+        for name, html in [('адрес скрыт после хоста · показать, копировать', address), ('факты · значение под подписью', profile), ('контрол во всю строку · через 8', setting)])
+    return section('Строка-значение · детали подписки, Cross-platform AS12, AM12, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">{cells}</div>')
 
 
 def thumb(inner, width=PHONE, height=None):
@@ -192,6 +217,7 @@ def build():
     ])
     body = (top
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>'
+            + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{values()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>'
             + rules)
-    return card('F19', 19, 'Группа настроек — блок секции, строки, высокая строка, состояния', 1240, body)
+    return card('F19', 19, 'Группа настроек — блок секции, строки, высокая строка, строка-значение, состояния', 1240, body)

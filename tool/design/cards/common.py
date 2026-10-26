@@ -6,6 +6,9 @@ MONO = "'JetBrains Mono',monospace"
 FIRA = "'Fira Sans',sans-serif"
 TEK = "'Tektur',sans-serif"
 
+PHONE = 358  # the phone's column: 390 − 2 × 16
+ABERRATION = 3  # the primary button's calm aberration, F1
+
 
 def ab(n, accent=True):
     p = 'accent' if accent else 'brand'
@@ -26,15 +29,16 @@ def icon_btn(name='close', size=32, glyph_size=16, radius=8):
             f'{glyph(name, glyph_size)}</div>')
 
 
-def primary(label, width='100%', height=40, n=3, radius=8):
+def primary(label, width='100%', height=40, n=ABERRATION, radius=8):
     return (f'<div style="height:{height}px;width:{width};border-radius:{radius}px;background:var(--bg);box-shadow:{ab(n)};'
             f'display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--fg);'
             f'font:500 14px/20px {TEK};white-space:nowrap;">{label}</div>')
 
 
-def secondary(label, width='100%', height=40, icon=None, radius=8):
+def secondary(label, width='100%', height=40, icon=None, radius=8, padding=0):
     ic = glyph(icon, 16) if icon else ''
-    return (f'<div style="height:{height}px;width:{width};border-radius:{radius}px;background:transparent;'
+    pad = f'padding:0 {padding}px;' if padding else ''
+    return (f'<div style="height:{height}px;width:{width};{pad}border-radius:{radius}px;background:transparent;'
             f'box-shadow:inset 0 0 0 1px var(--border);display:flex;gap:8px;align-items:center;justify-content:center;'
             f'flex-shrink:0;color:var(--fg);font:500 14px/20px {TEK};white-space:nowrap;">{ic}{label}</div>')
 
