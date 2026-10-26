@@ -243,7 +243,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Истекает: ${date}';
 	@override String get expired => 'Истекла';
-	@override String get insecure => 'Внимание: провайдер использует небезопасное соединение (http)';
+	@override String get insecure => 'Внимание: провайдер использует http-соединение';
 	@override String get paymentRequired => 'Требуется оплата. Свяжитесь с провайдером';
 	@override String get updateFailed => 'Не удалось обновить — повторим попытку';
 	@override String get updateRejected => 'Провайдер отклонил обновление';
@@ -568,6 +568,7 @@ class _Translations$addConfig$exit$ru extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => 'Прервать добавление?';
 	@override String get body => 'Данные не сохранятся.';
+	@override String get verb => 'Прервать';
 }
 
 // Path: serverSelection.search
@@ -1066,6 +1067,7 @@ extension on TranslationsRu {
 			'addConfig.facts.expires' => 'Истекает',
 			'addConfig.exit.title' => 'Прервать добавление?',
 			'addConfig.exit.body' => 'Данные не сохранятся.',
+			'addConfig.exit.verb' => 'Прервать',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',
@@ -1093,7 +1095,7 @@ extension on TranslationsRu {
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Истекает: ${date}',
 			'subscription.expired' => 'Истекла',
-			'subscription.insecure' => 'Внимание: провайдер использует небезопасное соединение (http)',
+			'subscription.insecure' => 'Внимание: провайдер использует http-соединение',
 			'subscription.paymentRequired' => 'Требуется оплата. Свяжитесь с провайдером',
 			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',

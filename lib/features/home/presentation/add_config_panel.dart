@@ -162,7 +162,7 @@ class _AddConfigExitGuardState extends State<AddConfigExitGuard> {
       title: translations.addConfig.exit.title,
       body: translations.addConfig.exit.body,
       cancel: translations.common.cancel,
-      verb: translations.accessibility.close,
+      verb: translations.addConfig.exit.verb,
       icon: context.tokens.icons.discardPending,
       mode: context.shellMode,
     );

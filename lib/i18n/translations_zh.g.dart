@@ -559,6 +559,7 @@ class _Translations$addConfig$exit$zh extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => '停止添加？';
 	@override String get body => '不会保存任何内容。';
+	@override String get verb => '停止';
 }
 
 // Path: serverSelection.search
@@ -1054,6 +1055,7 @@ extension on TranslationsZh {
 			'addConfig.facts.expires' => '到期',
 			'addConfig.exit.title' => '停止添加？',
 			'addConfig.exit.body' => '不会保存任何内容。',
+			'addConfig.exit.verb' => '停止',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',

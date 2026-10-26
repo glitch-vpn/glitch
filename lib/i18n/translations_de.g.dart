@@ -562,6 +562,7 @@ class _Translations$addConfig$exit$de extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => 'Hinzufügen abbrechen?';
 	@override String get body => 'Es wird nichts gespeichert.';
+	@override String get verb => 'Abbrechen';
 }
 
 // Path: serverSelection.search
@@ -1058,6 +1059,7 @@ extension on TranslationsDe {
 			'addConfig.facts.expires' => 'Läuft ab',
 			'addConfig.exit.title' => 'Hinzufügen abbrechen?',
 			'addConfig.exit.body' => 'Es wird nichts gespeichert.',
+			'addConfig.exit.verb' => 'Abbrechen',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
 			'configImport.malformedLink' => 'Der Link konnte nicht gelesen werden',

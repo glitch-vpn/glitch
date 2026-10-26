@@ -911,6 +911,9 @@ class Translations$addConfig$exit$en {
 
 	/// en: 'Nothing will be saved.'
 	String get body => 'Nothing will be saved.';
+
+	/// en: 'Stop'
+	String get verb => 'Stop';
 }
 
 // Path: serverSelection.search
@@ -1639,6 +1642,7 @@ extension on Translations {
 			'addConfig.facts.expires' => 'Expires',
 			'addConfig.exit.title' => 'Stop adding?',
 			'addConfig.exit.body' => 'Nothing will be saved.',
+			'addConfig.exit.verb' => 'Stop',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',

@@ -108,7 +108,8 @@
     },
     "exit": {
       "title": "Ekleme durdurulsun mu?",
-      "body": "Hiçbir şey kaydedilmeyecek."
+      "body": "Hiçbir şey kaydedilmeyecek.",
+      "verb": "Durdur"
     }
   },
   "configImport": {

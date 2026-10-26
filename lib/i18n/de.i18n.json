@@ -109,7 +109,8 @@
     },
     "exit": {
       "title": "Hinzufügen abbrechen?",
-      "body": "Es wird nichts gespeichert."
+      "body": "Es wird nichts gespeichert.",
+      "verb": "Abbrechen"
     }
   },
   "configImport": {

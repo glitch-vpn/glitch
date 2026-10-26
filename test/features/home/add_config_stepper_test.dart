@@ -344,7 +344,7 @@ void main() {
       expect(run.fetchedUrls, isEmpty);
     });
 
-    testWidgets('over a recognised link, Close discards it', (tester) async {
+    testWidgets('over a recognised link, Stop discards it', (tester) async {
       final run = _Run();
       await run.open(tester);
       await _enter(tester, _insecureLink);
@@ -354,7 +354,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(GlitchButton),
-          matching: find.text(_translations.accessibility.close),
+          matching: find.text(_translations.addConfig.exit.verb),
         ),
       );
       await tester.pumpAndSettle();

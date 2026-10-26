@@ -109,7 +109,8 @@
     },
     "exit": {
       "title": "Stop adding?",
-      "body": "Nothing will be saved."
+      "body": "Nothing will be saved.",
+      "verb": "Stop"
     }
   },
   "configImport": {

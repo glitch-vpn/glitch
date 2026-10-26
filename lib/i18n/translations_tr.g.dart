@@ -559,6 +559,7 @@ class _Translations$addConfig$exit$tr extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => 'Ekleme durdurulsun mu?';
 	@override String get body => 'Hiçbir şey kaydedilmeyecek.';
+	@override String get verb => 'Durdur';
 }
 
 // Path: serverSelection.search
@@ -1054,6 +1055,7 @@ extension on TranslationsTr {
 			'addConfig.facts.expires' => 'Bitiş',
 			'addConfig.exit.title' => 'Ekleme durdurulsun mu?',
 			'addConfig.exit.body' => 'Hiçbir şey kaydedilmeyecek.',
+			'addConfig.exit.verb' => 'Durdur',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',

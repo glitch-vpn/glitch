@@ -562,6 +562,7 @@ class _Translations$addConfig$exit$es extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => '¿Dejar de añadir?';
 	@override String get body => 'No se guardará nada.';
+	@override String get verb => 'Detener';
 }
 
 // Path: serverSelection.search
@@ -1058,6 +1059,7 @@ extension on TranslationsEs {
 			'addConfig.facts.expires' => 'Vence',
 			'addConfig.exit.title' => '¿Dejar de añadir?',
 			'addConfig.exit.body' => 'No se guardará nada.',
+			'addConfig.exit.verb' => 'Detener',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema "${scheme}" no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',
 			'configImport.malformedLink' => 'No se pudo leer el enlace',
