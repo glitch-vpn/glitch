@@ -4,6 +4,9 @@
     "info": "Info",
     "settings": "Ajustes"
   },
+  "common": {
+    "cancel": "Cancelar"
+  },
   "connect": {
     "connect": "CONECTAR",
     "disconnect": "DESCONECTAR",
@@ -57,6 +60,11 @@
       "action": "Añadir configuración"
     },
     "delete": "Eliminar",
+    "confirmDelete": {
+      "providerTitle": "¿Eliminar proveedor?",
+      "providerBody": "Sus servidores y su grupo de enrutamiento también se eliminan.",
+      "serverTitle": "¿Eliminar servidor?"
+    },
     "rename": "Renombrar",
     "deleteServer": {
       "title": "Eliminando servidor",
@@ -101,8 +109,7 @@
     },
     "exit": {
       "title": "¿Cerrar sin añadir?",
-      "body": "El enlace pegado se descarta.",
-      "cancel": "Cancelar"
+      "body": "El enlace pegado se descarta."
     }
   },
   "configImport": {

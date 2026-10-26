@@ -335,7 +335,7 @@ void main() {
       expect(find.text(_labels.exit.title), findsOneWidget);
       expect(find.text(_labels.exit.body), findsOneWidget);
 
-      await tester.tap(find.text(_labels.exit.cancel));
+      await tester.tap(find.text(_translations.common.cancel));
       await tester.pumpAndSettle();
 
       expect(find.text(_labels.exit.title), findsNothing);

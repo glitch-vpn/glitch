@@ -40,6 +40,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 
 	// Translations
 	@override late final _Translations$navigation$tr navigation = _Translations$navigation$tr._(_root);
+	@override late final _Translations$common$tr common = _Translations$common$tr._(_root);
 	@override late final _Translations$connect$tr connect = _Translations$connect$tr._(_root);
 	@override late final _Translations$connectFailure$tr connectFailure = _Translations$connectFailure$tr._(_root);
 	@override late final _Translations$connectionInfo$tr connectionInfo = _Translations$connectionInfo$tr._(_root);
@@ -73,6 +74,16 @@ class _Translations$navigation$tr extends Translations$navigation$en {
 	@override String get home => 'Ana sayfa';
 	@override String get info => 'Bilgi';
 	@override String get settings => 'Ayarlar';
+}
+
+// Path: common
+class _Translations$common$tr extends Translations$common$en {
+	_Translations$common$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get cancel => 'İptal';
 }
 
 // Path: connect
@@ -138,6 +149,7 @@ class _Translations$home$tr extends Translations$home$en {
 	@override String updated({required Object date}) => 'Güncellendi: ${date}';
 	@override late final _Translations$home$empty$tr empty = _Translations$home$empty$tr._(_root);
 	@override String get delete => 'Sil';
+	@override late final _Translations$home$confirmDelete$tr confirmDelete = _Translations$home$confirmDelete$tr._(_root);
 	@override String get rename => 'Yeniden adlandır';
 	@override late final _Translations$home$deleteServer$tr deleteServer = _Translations$home$deleteServer$tr._(_root);
 	@override late final _Translations$home$status$tr status = _Translations$home$status$tr._(_root);
@@ -476,6 +488,18 @@ class _Translations$home$empty$tr extends Translations$home$empty$en {
 	@override String get action => 'Yapılandırma ekle';
 }
 
+// Path: home.confirmDelete
+class _Translations$home$confirmDelete$tr extends Translations$home$confirmDelete$en {
+	_Translations$home$confirmDelete$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get providerTitle => 'Sağlayıcı silinsin mi?';
+	@override String get providerBody => 'Sunucuları ve yönlendirme grubu da silinir.';
+	@override String get serverTitle => 'Sunucu silinsin mi?';
+}
+
 // Path: home.deleteServer
 class _Translations$home$deleteServer$tr extends Translations$home$deleteServer$en {
 	_Translations$home$deleteServer$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -536,7 +560,6 @@ class _Translations$addConfig$exit$tr extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => 'Eklemeden kapatılsın mı?';
 	@override String get body => 'Yapıştırılan bağlantı silinir.';
-	@override String get cancel => 'İptal';
 }
 
 // Path: serverSelection.search
@@ -959,6 +982,7 @@ extension on TranslationsTr {
 			'navigation.home' => 'Ana sayfa',
 			'navigation.info' => 'Bilgi',
 			'navigation.settings' => 'Ayarlar',
+			'common.cancel' => 'İptal',
 			'connect.connect' => 'BAĞLAN',
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'HATA',
@@ -997,6 +1021,9 @@ extension on TranslationsTr {
 			'home.empty.description' => 'Abonelik bağlantısını veya VPN yapılandırmanızı yapıştırın.',
 			'home.empty.action' => 'Yapılandırma ekle',
 			'home.delete' => 'Sil',
+			'home.confirmDelete.providerTitle' => 'Sağlayıcı silinsin mi?',
+			'home.confirmDelete.providerBody' => 'Sunucuları ve yönlendirme grubu da silinir.',
+			'home.confirmDelete.serverTitle' => 'Sunucu silinsin mi?',
 			'home.rename' => 'Yeniden adlandır',
 			'home.deleteServer.title' => 'Sunucu siliniyor',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${name} sunucusu ${n} saniye içinde silinecek', ), 
@@ -1028,7 +1055,6 @@ extension on TranslationsTr {
 			'addConfig.facts.expires' => 'Bitiş',
 			'addConfig.exit.title' => 'Eklemeden kapatılsın mı?',
 			'addConfig.exit.body' => 'Yapıştırılan bağlantı silinir.',
-			'addConfig.exit.cancel' => 'İptal',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',

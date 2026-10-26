@@ -4,6 +4,9 @@
     "info": "信息",
     "settings": "设置"
   },
+  "common": {
+    "cancel": "取消"
+  },
   "connect": {
     "connect": "连接",
     "disconnect": "断开",
@@ -57,6 +60,11 @@
       "action": "添加配置"
     },
     "delete": "删除",
+    "confirmDelete": {
+      "providerTitle": "删除提供商？",
+      "providerBody": "其服务器和路由分组也会一并删除。",
+      "serverTitle": "删除服务器？"
+    },
     "rename": "重命名",
     "deleteServer": {
       "title": "正在删除服务器",
@@ -100,8 +108,7 @@
     },
     "exit": {
       "title": "不添加就关闭？",
-      "body": "粘贴的链接将被丢弃。",
-      "cancel": "取消"
+      "body": "粘贴的链接将被丢弃。"
     }
   },
   "configImport": {

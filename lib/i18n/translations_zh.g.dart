@@ -40,6 +40,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 
 	// Translations
 	@override late final _Translations$navigation$zh navigation = _Translations$navigation$zh._(_root);
+	@override late final _Translations$common$zh common = _Translations$common$zh._(_root);
 	@override late final _Translations$connect$zh connect = _Translations$connect$zh._(_root);
 	@override late final _Translations$connectFailure$zh connectFailure = _Translations$connectFailure$zh._(_root);
 	@override late final _Translations$connectionInfo$zh connectionInfo = _Translations$connectionInfo$zh._(_root);
@@ -73,6 +74,16 @@ class _Translations$navigation$zh extends Translations$navigation$en {
 	@override String get home => '主页';
 	@override String get info => '信息';
 	@override String get settings => '设置';
+}
+
+// Path: common
+class _Translations$common$zh extends Translations$common$en {
+	_Translations$common$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get cancel => '取消';
 }
 
 // Path: connect
@@ -138,6 +149,7 @@ class _Translations$home$zh extends Translations$home$en {
 	@override String updated({required Object date}) => '更新于：${date}';
 	@override late final _Translations$home$empty$zh empty = _Translations$home$empty$zh._(_root);
 	@override String get delete => '删除';
+	@override late final _Translations$home$confirmDelete$zh confirmDelete = _Translations$home$confirmDelete$zh._(_root);
 	@override String get rename => '重命名';
 	@override late final _Translations$home$deleteServer$zh deleteServer = _Translations$home$deleteServer$zh._(_root);
 	@override late final _Translations$home$status$zh status = _Translations$home$status$zh._(_root);
@@ -476,6 +488,18 @@ class _Translations$home$empty$zh extends Translations$home$empty$en {
 	@override String get action => '添加配置';
 }
 
+// Path: home.confirmDelete
+class _Translations$home$confirmDelete$zh extends Translations$home$confirmDelete$en {
+	_Translations$home$confirmDelete$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get providerTitle => '删除提供商？';
+	@override String get providerBody => '其服务器和路由分组也会一并删除。';
+	@override String get serverTitle => '删除服务器？';
+}
+
 // Path: home.deleteServer
 class _Translations$home$deleteServer$zh extends Translations$home$deleteServer$en {
 	_Translations$home$deleteServer$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -536,7 +560,6 @@ class _Translations$addConfig$exit$zh extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => '不添加就关闭？';
 	@override String get body => '粘贴的链接将被丢弃。';
-	@override String get cancel => '取消';
 }
 
 // Path: serverSelection.search
@@ -959,6 +982,7 @@ extension on TranslationsZh {
 			'navigation.home' => '主页',
 			'navigation.info' => '信息',
 			'navigation.settings' => '设置',
+			'common.cancel' => '取消',
 			'connect.connect' => '连接',
 			'connect.disconnect' => '断开',
 			'connect.error' => '错误',
@@ -997,6 +1021,9 @@ extension on TranslationsZh {
 			'home.empty.description' => '粘贴订阅链接或你的 VPN 配置。',
 			'home.empty.action' => '添加配置',
 			'home.delete' => '删除',
+			'home.confirmDelete.providerTitle' => '删除提供商？',
+			'home.confirmDelete.providerBody' => '其服务器和路由分组也会一并删除。',
+			'home.confirmDelete.serverTitle' => '删除服务器？',
 			'home.rename' => '重命名',
 			'home.deleteServer.title' => '正在删除服务器',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '服务器 ${name} 将在 ${n} 秒后删除', ), 
@@ -1028,7 +1055,6 @@ extension on TranslationsZh {
 			'addConfig.facts.expires' => '到期',
 			'addConfig.exit.title' => '不添加就关闭？',
 			'addConfig.exit.body' => '粘贴的链接将被丢弃。',
-			'addConfig.exit.cancel' => '取消',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',

@@ -40,6 +40,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 
 	// Translations
 	@override late final _Translations$navigation$ru navigation = _Translations$navigation$ru._(_root);
+	@override late final _Translations$common$ru common = _Translations$common$ru._(_root);
 	@override late final _Translations$connect$ru connect = _Translations$connect$ru._(_root);
 	@override late final _Translations$connectFailure$ru connectFailure = _Translations$connectFailure$ru._(_root);
 	@override late final _Translations$connectionInfo$ru connectionInfo = _Translations$connectionInfo$ru._(_root);
@@ -73,6 +74,16 @@ class _Translations$navigation$ru extends Translations$navigation$en {
 	@override String get home => 'Главная';
 	@override String get info => 'Инфо';
 	@override String get settings => 'Настройки';
+}
+
+// Path: common
+class _Translations$common$ru extends Translations$common$en {
+	_Translations$common$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get cancel => 'Отмена';
 }
 
 // Path: connect
@@ -138,6 +149,7 @@ class _Translations$home$ru extends Translations$home$en {
 	@override String updated({required Object date}) => 'Обновлено: ${date}';
 	@override late final _Translations$home$empty$ru empty = _Translations$home$empty$ru._(_root);
 	@override String get delete => 'Удалить';
+	@override late final _Translations$home$confirmDelete$ru confirmDelete = _Translations$home$confirmDelete$ru._(_root);
 	@override String get rename => 'Переименовать';
 	@override late final _Translations$home$deleteServer$ru deleteServer = _Translations$home$deleteServer$ru._(_root);
 	@override late final _Translations$home$status$ru status = _Translations$home$status$ru._(_root);
@@ -482,6 +494,18 @@ class _Translations$home$empty$ru extends Translations$home$empty$en {
 	@override String get action => 'Добавить конфигурацию';
 }
 
+// Path: home.confirmDelete
+class _Translations$home$confirmDelete$ru extends Translations$home$confirmDelete$en {
+	_Translations$home$confirmDelete$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get providerTitle => 'Удалить провайдера?';
+	@override String get providerBody => 'Его серверы и группа маршрутизации тоже удаляются.';
+	@override String get serverTitle => 'Удалить сервер?';
+}
+
 // Path: home.deleteServer
 class _Translations$home$deleteServer$ru extends Translations$home$deleteServer$en {
 	_Translations$home$deleteServer$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -545,7 +569,6 @@ class _Translations$addConfig$exit$ru extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => 'Закрыть без добавления?';
 	@override String get body => 'Вставленная ссылка не сохранится.';
-	@override String get cancel => 'Отмена';
 }
 
 // Path: serverSelection.search
@@ -971,6 +994,7 @@ extension on TranslationsRu {
 			'navigation.home' => 'Главная',
 			'navigation.info' => 'Инфо',
 			'navigation.settings' => 'Настройки',
+			'common.cancel' => 'Отмена',
 			'connect.connect' => 'ПОДКЛЮЧИТЬ',
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ОШИБКА',
@@ -1009,6 +1033,9 @@ extension on TranslationsRu {
 			'home.empty.description' => 'Вставьте ссылку подписки или конфиг вашего VPN.',
 			'home.empty.action' => 'Добавить конфигурацию',
 			'home.delete' => 'Удалить',
+			'home.confirmDelete.providerTitle' => 'Удалить провайдера?',
+			'home.confirmDelete.providerBody' => 'Его серверы и группа маршрутизации тоже удаляются.',
+			'home.confirmDelete.serverTitle' => 'Удалить сервер?',
 			'home.rename' => 'Переименовать',
 			'home.deleteServer.title' => 'Удаление сервера',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Сервер ${name} будет удалён через ${n} секунду', few: 'Сервер ${name} будет удалён через ${n} секунды', many: 'Сервер ${name} будет удалён через ${n} секунд', other: 'Сервер ${name} будет удалён через ${n} секунды', ), 
@@ -1040,7 +1067,6 @@ extension on TranslationsRu {
 			'addConfig.facts.expires' => 'Истекает',
 			'addConfig.exit.title' => 'Закрыть без добавления?',
 			'addConfig.exit.body' => 'Вставленная ссылка не сохранится.',
-			'addConfig.exit.cancel' => 'Отмена',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',

@@ -41,6 +41,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	// Translations
 	late final Translations$navigation$en navigation = Translations$navigation$en.internal(_root);
+	late final Translations$common$en common = Translations$common$en.internal(_root);
 	late final Translations$connect$en connect = Translations$connect$en.internal(_root);
 	late final Translations$connectFailure$en connectFailure = Translations$connectFailure$en.internal(_root);
 	late final Translations$connectionInfo$en connectionInfo = Translations$connectionInfo$en.internal(_root);
@@ -80,6 +81,18 @@ class Translations$navigation$en {
 
 	/// en: 'Settings'
 	String get settings => 'Settings';
+}
+
+// Path: common
+class Translations$common$en {
+	Translations$common$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
 }
 
 // Path: connect
@@ -198,6 +211,8 @@ class Translations$home$en {
 
 	/// en: 'Delete'
 	String get delete => 'Delete';
+
+	late final Translations$home$confirmDelete$en confirmDelete = Translations$home$confirmDelete$en.internal(_root);
 
 	/// en: 'Rename'
 	String get rename => 'Rename';
@@ -790,6 +805,24 @@ class Translations$home$empty$en {
 	String get action => 'Add configuration';
 }
 
+// Path: home.confirmDelete
+class Translations$home$confirmDelete$en {
+	Translations$home$confirmDelete$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Delete provider?'
+	String get providerTitle => 'Delete provider?';
+
+	/// en: 'Its servers and routing group are deleted too.'
+	String get providerBody => 'Its servers and routing group are deleted too.';
+
+	/// en: 'Delete server?'
+	String get serverTitle => 'Delete server?';
+}
+
 // Path: home.deleteServer
 class Translations$home$deleteServer$en {
 	Translations$home$deleteServer$en.internal(this._root);
@@ -881,9 +914,6 @@ class Translations$addConfig$exit$en {
 
 	/// en: 'The pasted link is discarded.'
 	String get body => 'The pasted link is discarded.';
-
-	/// en: 'Cancel'
-	String get cancel => 'Cancel';
 }
 
 // Path: serverSelection.search
@@ -1539,6 +1569,7 @@ extension on Translations {
 			'navigation.home' => 'Home',
 			'navigation.info' => 'Info',
 			'navigation.settings' => 'Settings',
+			'common.cancel' => 'Cancel',
 			'connect.connect' => 'CONNECT',
 			'connect.disconnect' => 'DISCONNECT',
 			'connect.error' => 'ERROR',
@@ -1577,6 +1608,9 @@ extension on Translations {
 			'home.empty.description' => 'Paste a subscription link or a config from your VPN.',
 			'home.empty.action' => 'Add configuration',
 			'home.delete' => 'Delete',
+			'home.confirmDelete.providerTitle' => 'Delete provider?',
+			'home.confirmDelete.providerBody' => 'Its servers and routing group are deleted too.',
+			'home.confirmDelete.serverTitle' => 'Delete server?',
 			'home.rename' => 'Rename',
 			'home.deleteServer.title' => 'Deleting server',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Server ${name} will be deleted in ${n} second', other: 'Server ${name} will be deleted in ${n} seconds', ), 
@@ -1608,7 +1642,6 @@ extension on Translations {
 			'addConfig.facts.expires' => 'Expires',
 			'addConfig.exit.title' => 'Close without adding?',
 			'addConfig.exit.body' => 'The pasted link is discarded.',
-			'addConfig.exit.cancel' => 'Cancel',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',

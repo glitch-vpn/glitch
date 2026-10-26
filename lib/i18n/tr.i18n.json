@@ -4,6 +4,9 @@
     "info": "Bilgi",
     "settings": "Ayarlar"
   },
+  "common": {
+    "cancel": "İptal"
+  },
   "connect": {
     "connect": "BAĞLAN",
     "disconnect": "KES",
@@ -57,6 +60,11 @@
       "action": "Yapılandırma ekle"
     },
     "delete": "Sil",
+    "confirmDelete": {
+      "providerTitle": "Sağlayıcı silinsin mi?",
+      "providerBody": "Sunucuları ve yönlendirme grubu da silinir.",
+      "serverTitle": "Sunucu silinsin mi?"
+    },
     "rename": "Yeniden adlandır",
     "deleteServer": {
       "title": "Sunucu siliniyor",
@@ -100,8 +108,7 @@
     },
     "exit": {
       "title": "Eklemeden kapatılsın mı?",
-      "body": "Yapıştırılan bağlantı silinir.",
-      "cancel": "İptal"
+      "body": "Yapıştırılan bağlantı silinir."
     }
   },
   "configImport": {

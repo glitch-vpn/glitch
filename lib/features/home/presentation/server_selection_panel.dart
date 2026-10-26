@@ -76,13 +76,21 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
 }
 
 /// The F13 dialog that guards a delete: nothing is deleted from a menu itself.
-Future<bool> _confirmDelete(BuildContext context, String name) {
+Future<bool> _confirmDelete(
+  BuildContext context,
+  String name, {
+  required bool provider,
+}) {
   final translations = context.t;
 
   return showGlitchDialog(
     context,
-    title: translations.home.delete,
-    cancel: translations.addConfig.exit.cancel,
+    title:
+        provider
+            ? translations.home.confirmDelete.providerTitle
+            : translations.home.confirmDelete.serverTitle,
+    body: provider ? translations.home.confirmDelete.providerBody : null,
+    cancel: translations.common.cancel,
     verb: translations.home.delete,
     icon: context.tokens.icons.delete,
     scope: GlitchDialogScope(name: name),
@@ -140,7 +148,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
   Future<void> _delete(ConfigProvider provider, String name) async {
     final report = repositoryFailureReporter(context);
     final controller = ref.read(homeControllerProvider.notifier);
-    if (!await _confirmDelete(context, name)) return;
+    if (!await _confirmDelete(context, name, provider: true)) return;
     report(await controller.deleteProvider(provider.id));
   }
 
@@ -390,7 +398,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
     final translations = context.t;
     final toasts = GlitchToastMessenger.maybeOf(context);
     final report = repositoryFailureReporter(context);
-    if (!await _confirmDelete(context, server.name)) return;
+    if (!await _confirmDelete(context, server.name, provider: false)) return;
 
     final result = await controller.deleteServer(server.id);
     switch (result) {

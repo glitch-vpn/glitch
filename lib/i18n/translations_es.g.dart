@@ -40,6 +40,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 
 	// Translations
 	@override late final _Translations$navigation$es navigation = _Translations$navigation$es._(_root);
+	@override late final _Translations$common$es common = _Translations$common$es._(_root);
 	@override late final _Translations$connect$es connect = _Translations$connect$es._(_root);
 	@override late final _Translations$connectFailure$es connectFailure = _Translations$connectFailure$es._(_root);
 	@override late final _Translations$connectionInfo$es connectionInfo = _Translations$connectionInfo$es._(_root);
@@ -73,6 +74,16 @@ class _Translations$navigation$es extends Translations$navigation$en {
 	@override String get home => 'Inicio';
 	@override String get info => 'Info';
 	@override String get settings => 'Ajustes';
+}
+
+// Path: common
+class _Translations$common$es extends Translations$common$en {
+	_Translations$common$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get cancel => 'Cancelar';
 }
 
 // Path: connect
@@ -138,6 +149,7 @@ class _Translations$home$es extends Translations$home$en {
 	@override String updated({required Object date}) => 'Actualizado: ${date}';
 	@override late final _Translations$home$empty$es empty = _Translations$home$empty$es._(_root);
 	@override String get delete => 'Eliminar';
+	@override late final _Translations$home$confirmDelete$es confirmDelete = _Translations$home$confirmDelete$es._(_root);
 	@override String get rename => 'Renombrar';
 	@override late final _Translations$home$deleteServer$es deleteServer = _Translations$home$deleteServer$es._(_root);
 	@override late final _Translations$home$status$es status = _Translations$home$status$es._(_root);
@@ -478,6 +490,18 @@ class _Translations$home$empty$es extends Translations$home$empty$en {
 	@override String get action => 'Añadir configuración';
 }
 
+// Path: home.confirmDelete
+class _Translations$home$confirmDelete$es extends Translations$home$confirmDelete$en {
+	_Translations$home$confirmDelete$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get providerTitle => '¿Eliminar proveedor?';
+	@override String get providerBody => 'Sus servidores y su grupo de enrutamiento también se eliminan.';
+	@override String get serverTitle => '¿Eliminar servidor?';
+}
+
 // Path: home.deleteServer
 class _Translations$home$deleteServer$es extends Translations$home$deleteServer$en {
 	_Translations$home$deleteServer$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -539,7 +563,6 @@ class _Translations$addConfig$exit$es extends Translations$addConfig$exit$en {
 	// Translations
 	@override String get title => '¿Cerrar sin añadir?';
 	@override String get body => 'El enlace pegado se descarta.';
-	@override String get cancel => 'Cancelar';
 }
 
 // Path: serverSelection.search
@@ -963,6 +986,7 @@ extension on TranslationsEs {
 			'navigation.home' => 'Inicio',
 			'navigation.info' => 'Info',
 			'navigation.settings' => 'Ajustes',
+			'common.cancel' => 'Cancelar',
 			'connect.connect' => 'CONECTAR',
 			'connect.disconnect' => 'DESCONECTAR',
 			'connect.error' => 'ERROR',
@@ -1001,6 +1025,9 @@ extension on TranslationsEs {
 			'home.empty.description' => 'Pega un enlace de suscripción o una configuración de tu VPN.',
 			'home.empty.action' => 'Añadir configuración',
 			'home.delete' => 'Eliminar',
+			'home.confirmDelete.providerTitle' => '¿Eliminar proveedor?',
+			'home.confirmDelete.providerBody' => 'Sus servidores y su grupo de enrutamiento también se eliminan.',
+			'home.confirmDelete.serverTitle' => '¿Eliminar servidor?',
 			'home.rename' => 'Renombrar',
 			'home.deleteServer.title' => 'Eliminando servidor',
 			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'El servidor ${name} se eliminará en ${n} segundo', other: 'El servidor ${name} se eliminará en ${n} segundos', ), 
@@ -1032,7 +1059,6 @@ extension on TranslationsEs {
 			'addConfig.facts.expires' => 'Vence',
 			'addConfig.exit.title' => '¿Cerrar sin añadir?',
 			'addConfig.exit.body' => 'El enlace pegado se descarta.',
-			'addConfig.exit.cancel' => 'Cancelar',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema "${scheme}" no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',
 			'configImport.malformedLink' => 'No se pudo leer el enlace',

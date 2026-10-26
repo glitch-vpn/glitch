@@ -4,6 +4,9 @@
     "info": "Info",
     "settings": "Settings"
   },
+  "common": {
+    "cancel": "Cancel"
+  },
   "connect": {
     "connect": "CONNECT",
     "disconnect": "DISCONNECT",
@@ -57,6 +60,11 @@
       "action": "Add configuration"
     },
     "delete": "Delete",
+    "confirmDelete": {
+      "providerTitle": "Delete provider?",
+      "providerBody": "Its servers and routing group are deleted too.",
+      "serverTitle": "Delete server?"
+    },
     "rename": "Rename",
     "deleteServer": {
       "title": "Deleting server",
@@ -101,8 +109,7 @@
     },
     "exit": {
       "title": "Close without adding?",
-      "body": "The pasted link is discarded.",
-      "cancel": "Cancel"
+      "body": "The pasted link is discarded."
     }
   },
   "configImport": {
