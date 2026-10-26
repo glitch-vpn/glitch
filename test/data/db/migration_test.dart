@@ -28,6 +28,7 @@ import 'schema/schema_v12.dart';
 import 'schema/schema_v13.dart';
 import 'schema/schema_v14.dart';
 import 'schema/schema_v15.dart';
+import 'schema/schema_v16.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -348,7 +349,6 @@ void main() {
 
       expect(row.providerId, 1);
       expect(row.url, 'https://panel.example.com/sub');
-      expect(row.etag, 'W/"abc"');
       expect(row.updateIntervalHours, 12);
       expect(row.state, SubscriptionState.ok);
       expect(row.trafficUp, 10);
@@ -471,7 +471,6 @@ void main() {
         expect(provider.name, 'Kept');
         expect(subscription.url, 'https://panel.example.com/sub');
         expect(subscription.fallbackUrl, 'https://backup.example.com/sub');
-        expect(subscription.etag, 'W/"abc"');
         expect(settings.selectedBalancerProviderId, 4);
       });
 
@@ -927,6 +926,80 @@ void main() {
       addTearDown(db.close);
 
       expect((await db.select(db.ruleGroups).getSingle()).isDefault, isTrue);
+    });
+  });
+
+  group('v17 clears the validators of every subscription', () {
+    Future<void> seed(DatabaseAtV16 old) async {
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+      );
+      await old.customStatement(
+        'INSERT INTO subscriptions '
+        '(provider_id, url, autorouting_url, etag, last_modified) '
+        "VALUES (1, 'https://p.test/sub', 'https://p.test/rules', "
+        "'W/\"abc\"', 'Mon, 26 Oct 2026 10:00:00 GMT')",
+      );
+      await old.customStatement(
+        'INSERT INTO geo_sources (url, etag, last_modified) '
+        "VALUES ('https://p.test/geoip.dat', '\"geo\"', 'Mon')",
+      );
+    }
+
+    test('clears them and keeps the rest of the row', () async {
+      final schema = await verifier.schemaAt(16);
+      final old = DatabaseAtV16(schema.newConnection());
+      await seed(old);
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final subscription = await db.select(db.subscriptions).getSingle();
+      expect(subscription.etag, isNull);
+      expect(subscription.lastModified, isNull);
+      expect(subscription.url, 'https://p.test/sub');
+      expect(subscription.autoroutingUrl, 'https://p.test/rules');
+      expect(await db.select(db.providers).get(), hasLength(1));
+    });
+
+    test('leaves the validators of a geo file alone', () async {
+      final schema = await verifier.schemaAt(16);
+      final old = DatabaseAtV16(schema.newConnection());
+      await seed(old);
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final source = await db.select(db.geoSources).getSingle();
+      expect(source.etag, '"geo"');
+      expect(source.lastModified, 'Mon');
+    });
+
+    test('clears the rest after a run killed part way', () async {
+      final schema = await verifier.schemaAt(16);
+      final old = DatabaseAtV16(schema.newConnection());
+      await seed(old);
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (2, 'Q', 'subscription')",
+      );
+      await old.customStatement(
+        'INSERT INTO subscriptions (provider_id, url, etag) '
+        "VALUES (2, 'https://q.test/sub', 'W/\"def\"')",
+      );
+      await old.customStatement(
+        'UPDATE subscriptions SET etag = NULL, last_modified = NULL '
+        'WHERE provider_id = 1',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final rows = await db.select(db.subscriptions).get();
+      expect(rows, hasLength(2));
+      expect(rows.every((row) => row.etag == null), isTrue);
     });
   });
 

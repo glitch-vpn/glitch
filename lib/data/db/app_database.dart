@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 16;
+  static const latestSchemaVersion = 17;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -239,6 +239,15 @@ class AppDatabase extends _$AppDatabase {
           // A v15 database has one group with no provider: the user's own.
           await customStatement(
             'UPDATE rule_groups SET is_default = 1 WHERE provider_id IS NULL',
+          );
+        });
+      }
+      if (from < 17) {
+        await _step('upgrade-to-17', () async {
+          // A `304` leaves stored rows as they are; with no validators the next
+          // refresh fetches and re-reads the whole body.
+          await customStatement(
+            'UPDATE subscriptions SET etag = NULL, last_modified = NULL',
           );
         });
       }

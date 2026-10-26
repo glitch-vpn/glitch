@@ -59,6 +59,8 @@ server's name becomes its country and is stripped from the name, or it draws twi
 (`|`, `-`, `–`, `—`, `·`, `:`, `/`, with its spaces) that followed a leading flag goes with it. A refresh
 that keeps a subscription's row (same link) rewrites its name and country from the fresh parse, so a
 stored name heals on the next refresh; a row of the user's own is never rewritten.
+A `304` rewrites nothing, so a change in how names are read reaches stored rows only through a
+schema step that clears the stored validators.
 
 The traffic limit and the expiry are shown, never enforced: the app carries traffic past both, and an
 expired plan reads «Expired» in `danger`. A provider's site and support links are shown only when
