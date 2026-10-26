@@ -171,12 +171,9 @@ void main() {
       expect(matcherFault(RuleKind.regexp, r'a{1,2}'), MatcherFault.comma);
     });
 
-    test('names a space beside a comma in a regexp', () {
-      expect(
-        matcherFault(RuleKind.regexp, r'a{1, 2}'),
-        MatcherFault.regexpSpace,
-      );
-      expect(matcherFault(RuleKind.regexp, r'a ,b'), MatcherFault.regexpSpace);
+    test('names a comma, not a space, while every regexp comma is refused', () {
+      expect(matcherFault(RuleKind.regexp, r'a{1, 2}'), MatcherFault.comma);
+      expect(matcherFault(RuleKind.regexp, r'a ,b'), MatcherFault.comma);
     });
 
     test('reports every other refusal as other', () {

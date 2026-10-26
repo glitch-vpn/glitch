@@ -33,6 +33,11 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
   };
 }
 
+/// Every comma in a regexp is refused until branch `hold/b0220-regexp-comma`
+/// lands, so a regexp with one is named by the comma, not by the space beside
+/// it. The branch narrows the refusal to a comma beside a space and clears this.
+const _everyRegexpCommaRefused = true;
+
 /// Why a rule would not be stored.
 enum MatcherFault { comma, regexpSpace, other }
 
@@ -41,7 +46,8 @@ enum MatcherFault { comma, regexpSpace, other }
 MatcherFault? matcherFault(RuleKind kind, String value) {
   final matcher = value.trim();
   if (matcher.isEmpty || isWellFormedMatcher(kind, value)) return null;
-  if (kind == RuleKind.regexp &&
+  if (!_everyRegexpCommaRefused &&
+      kind == RuleKind.regexp &&
       _compiles(matcher) &&
       (matcher.contains(' ,') || matcher.contains(', '))) {
     return MatcherFault.regexpSpace;

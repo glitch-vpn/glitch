@@ -48,12 +48,12 @@ void main() {
       );
       expect(comma.fault, MatcherFault.comma);
 
-      const regexpSpace = RuleDraft(
+      const regexpComma = RuleDraft(
         kind: RuleKind.regexp,
         value: r'a{1, 2}',
         outcome: RuleOutcome.proxy,
       );
-      expect(regexpSpace.fault, MatcherFault.regexpSpace);
+      expect(regexpComma.fault, MatcherFault.comma);
     });
 
     test('refuses an app rule that rejects', () {
