@@ -41,21 +41,21 @@
     </Component>
 
     <Component Id="GlitchVpnProtocolHandler" Guid="*" Directory="INSTALLFOLDER">
-      <RegistryValue Root="HKCU"
+      <RegistryValue Root="HKMU"
                      Key="Software\Classes\glitchvpn"
                      Name="URL Protocol"
                      Type="string"
                      Value=""
                      KeyPath="yes" />
-      <RegistryValue Root="HKCU"
+      <RegistryValue Root="HKMU"
                      Key="Software\Classes\glitchvpn"
                      Type="string"
                      Value="URL:Glitch VPN Protocol" />
-      <RegistryValue Root="HKCU"
+      <RegistryValue Root="HKMU"
                      Key="Software\Classes\glitchvpn\DefaultIcon"
                      Type="string"
                      Value="[INSTALLFOLDER]glitch_vpn.exe,0" />
-      <RegistryValue Root="HKCU"
+      <RegistryValue Root="HKMU"
                      Key="Software\Classes\glitchvpn\shell\open\command"
                      Type="string"
                      Value="&quot;[INSTALLFOLDER]glitch_vpn.exe&quot; &quot;%1&quot;" />
