@@ -171,7 +171,9 @@ class GeoSettingsController extends _$GeoSettingsController {
     final written = await ref
         .read(ruleRepositoryProvider)
         .setUserGeoUrls(geoipUrl: geoipUrl, geositeUrl: geositeUrl);
-    if (written is Ok) ref.read(geoGroupFetcherProvider).scheduleUserGroup();
+    if (written case Ok()) {
+      ref.read(geoGroupFetcherProvider).scheduleUserGroup();
+    }
     return written;
   }
 

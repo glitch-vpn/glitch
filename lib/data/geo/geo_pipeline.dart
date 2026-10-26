@@ -219,9 +219,9 @@ class GeoPipeline {
     if (geoipHalf.isEmpty && geositeHalf.isEmpty && unreadable.isNotEmpty) {
       return Err(unreadable.first);
     }
-    if (geoipResolved.dependency ?? geositeResolved.dependency
-        case final dependency?) {
-      return Err(dependency);
+    if (geoipResolved.blockingFailure ?? geositeResolved.blockingFailure
+        case final blockingFailure?) {
+      return Err(blockingFailure);
     }
     final hasGeoip = geoipHalf.isNotEmpty;
     final hasGeosite = geositeHalf.isNotEmpty;
@@ -394,15 +394,15 @@ class GeoPipeline {
       for (final file in resolved)
         for (final tag in file.tags) tag.toLowerCase(),
     };
-    GeoPipelineFailure? dependency;
+    GeoPipelineFailure? blockingFailure;
     for (final (:file, :cause, :sourceId) in skipped) {
       if (file.userTags.isNotEmpty) {
-        dependency ??= cause;
+        blockingFailure ??= cause;
         continue;
       }
       for (final tag in file.tags) {
         if (!readableTags.contains(tag.toLowerCase())) {
-          dependency ??= GeoTagUnavailable(tag, sourceId, cause);
+          blockingFailure ??= GeoTagUnavailable(tag, sourceId, cause);
         }
       }
     }
@@ -410,7 +410,7 @@ class GeoPipeline {
       _ResolvedHalf(
         files: resolved,
         unreadable: unreadable,
-        dependency: dependency,
+        blockingFailure: blockingFailure,
       ),
     );
   }
@@ -471,7 +471,7 @@ class _ResolvedHalf {
   const _ResolvedHalf({
     required this.files,
     required this.unreadable,
-    required this.dependency,
+    required this.blockingFailure,
   });
 
   final List<_ResolvedFile> files;
@@ -479,7 +479,7 @@ class _ResolvedHalf {
 
   /// Why the build cannot go on without a skipped file, or null when nothing
   /// that was read depends on one.
-  final GeoPipelineFailure? dependency;
+  final GeoPipelineFailure? blockingFailure;
 }
 
 class _ResolvedFile {

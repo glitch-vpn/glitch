@@ -15,11 +15,11 @@ const geoRecheckInterval = Duration(hours: 12);
 
 /// Fetches, in the background, the geo files a rule group names, so a tag is
 /// checked when its profile arrives and a file is revalidated on the refresh
-/// cadence rather than only when the user taps refresh in Settings.
+/// cadence.
 ///
 /// A switched-off group fetches nothing. Every fetch goes through
-/// [GeoPipeline.refreshSource], so it keeps the 40 MB ceiling and the stored
-/// validators, and a failure leaves the previous file standing. Nothing here
+/// [GeoPipeline.refreshSource], so it keeps the stored validators, and a
+/// failure leaves the previous file standing. Nothing here
 /// throws or is awaited by the caller: [idle] settles when the fetches started
 /// so far are done.
 class GeoGroupFetcher {
@@ -59,8 +59,7 @@ class GeoGroupFetcher {
     onlyDue: false,
   );
 
-  /// The user's own group: after its addresses change or a routing link merges
-  /// into it, or on the scheduler's tick with [onlyDue], which takes only the
+  /// The user's own group: after its addresses change, or on the scheduler's tick with [onlyDue], which takes only the
   /// files not checked within [geoRecheckInterval].
   void scheduleUserGroup({bool onlyDue = false}) => _start(
     (group) => group.providerId == null,

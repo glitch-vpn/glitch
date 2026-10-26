@@ -660,10 +660,11 @@ Future<void> _refreshSubscription(
       // The toast cuts its tail, so what matters most comes first: how many
       // entries were refused, then the profile, then as many entries as fit.
       message: [
-        if (value.entries.isNotEmpty)
-          translations.addConfig.rejected(count: value.entries.length),
-        if (value.profile case final profile?) profile.localized(translations),
-        for (final failure in value.entries)
+        if (value.refused.isNotEmpty)
+          translations.addConfig.rejected(count: value.refused.length),
+        if (value.profileRefused case final profile?)
+          profile.localized(translations),
+        for (final failure in value.refused)
           translations.addConfig.rejectedEntry(
             entry: failure.entry,
             reason: failure.localized(translations),

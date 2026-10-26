@@ -809,11 +809,11 @@ class _RefusingRefreshController extends HomeController {
     int providerId,
   ) async => const Ok(
     RefreshRefusals(
-      entries: [
+      refused: [
         UnsupportedScheme('vmess://…', 'vmess'),
         UnsupportedScheme('vless://…', 'vless'),
       ],
-      profile: RoutingLinkProfileRefused(RoutingProfileEmpty()),
+      profileRefused: RoutingLinkProfileRefused(RoutingProfileEmpty()),
     ),
   );
 }

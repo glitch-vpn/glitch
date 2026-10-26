@@ -76,8 +76,8 @@ class SubscriptionRefresher {
     required ActiveConnection active,
     required RuleRepository rules,
     required DateTime Function() nowUtc,
-    GeoGroupFetcher? geoFiles,
-  }) : _geoFiles = geoFiles,
+    GeoGroupFetcher? geoFetcher,
+  }) : _geoFetcher = geoFetcher,
        _transport = transport,
        _subscriptions = subscriptions,
        _configs = configs,
@@ -93,7 +93,7 @@ class SubscriptionRefresher {
   final ActiveConnection _active;
   final RuleRepository _rules;
   final DateTime Function() _nowUtc;
-  final GeoGroupFetcher? _geoFiles;
+  final GeoGroupFetcher? _geoFetcher;
 
   /// [Ok] carries a [RefreshOutcome] — a [PendingMove] when the response asked
   /// to relocate, and a `Retry-After` when a transient response named one. A
@@ -134,7 +134,7 @@ class SubscriptionRefresher {
       final applied = await _apply(providerId, row, response, read, origin);
       // Whatever the response, the group's files are revalidated on this
       // refresh's cadence, off the refresh; a group switched off fetches nothing.
-      _geoFiles?.scheduleProvider(
+      _geoFetcher?.scheduleProvider(
         providerId,
         allowed: (url) => _urlAllowed(url, origin),
       );
@@ -168,7 +168,7 @@ class SubscriptionRefresher {
           );
           if (written case Err(:final failure)) return Err(failure);
         }
-        return _thenOutcome(
+        return _then(
           await _applySuccess(
             providerId,
             now,
@@ -178,8 +178,11 @@ class SubscriptionRefresher {
             origin,
             paymentRequired: paymentRequired,
           ),
-          move: _moveFrom(metadata),
-          refused: parsed.failures,
+          (profileRefused) => RefreshOutcome(
+            move: _moveFrom(metadata),
+            refused: parsed.failures,
+            profileRefused: profileRefused,
+          ),
         );
 
       case ClearServers(:final paymentRequired):
@@ -189,7 +192,7 @@ class SubscriptionRefresher {
         );
         if (cleared case Err(:final failure)) return Err(failure);
 
-        return _thenOutcome(
+        return _then(
           await _applySuccess(
             providerId,
             now,
@@ -199,8 +202,11 @@ class SubscriptionRefresher {
             origin,
             paymentRequired: paymentRequired,
           ),
-          move: _moveFrom(metadata),
-          refused: parsed?.failures ?? const [],
+          (profileRefused) => RefreshOutcome(
+            move: _moveFrom(metadata),
+            refused: parsed?.failures ?? const [],
+            profileRefused: profileRefused,
+          ),
         );
 
       case NotModified():
@@ -215,7 +221,7 @@ class SubscriptionRefresher {
 
         return _then(
           await _subscriptions.touchFetched(providerId, now),
-          RefreshOutcome(profileRefused: attached?.refusal),
+          (_) => RefreshOutcome(profileRefused: attached?.refusal),
         );
 
       case Transient(:final retryAfter):
@@ -225,7 +231,7 @@ class SubscriptionRefresher {
             at: now,
             state: SubscriptionState.transient,
           ),
-          RefreshOutcome(retryAfter: retryAfter),
+          (_) => RefreshOutcome(retryAfter: retryAfter),
         );
 
       case Rejected(:final stopsImmediately):
@@ -239,7 +245,7 @@ class SubscriptionRefresher {
                     : SubscriptionState.rejected,
             rejectedSince: row.rejectedSince ?? now,
           ),
-          const RefreshOutcome(),
+          (_) => const RefreshOutcome(),
         );
     }
   }
@@ -340,16 +346,16 @@ class SubscriptionRefresher {
   }
 
   /// A group switched off is not dialled.
-  Future<({_Carrier carrier, RoutingLinkRefusal? refusal})> _applyProfileAt(
+  Future<_AppliedCarrier> _applyProfileAt(
     int providerId,
     String url,
     Uri origin,
   ) async {
     if (await _switchedOff(providerId)) {
-      return (carrier: _Carrier.setAside, refusal: null);
+      return const _AppliedCarrier(_Carrier.setAside);
     }
     final json = await _profileAt(url, origin);
-    if (json == null) return (carrier: _Carrier.read, refusal: null);
+    if (json == null) return const _AppliedCarrier(_Carrier.read);
     return _attachProfile(providerId, json, origin);
   }
 
@@ -363,40 +369,36 @@ class SubscriptionRefresher {
     }
   }
 
-  Future<({_Carrier carrier, RoutingLinkRefusal? refusal})> _attachProfile(
+  Future<_AppliedCarrier> _attachProfile(
     int providerId,
     String json,
     Uri origin,
   ) async {
     switch (parseRoutingProfile(json)) {
       case Err(:final failure):
-        return (
-          carrier: _Carrier.read,
+        return _AppliedCarrier(
+          _Carrier.read,
           refusal: RoutingLinkProfileRefused(failure),
         );
       case Ok(:final value):
         switch (_dialableContent(value, origin)) {
           case Err(:final failure):
-            return (carrier: _Carrier.read, refusal: failure);
+            return _AppliedCarrier(_Carrier.read, refusal: failure);
           case Ok(value: final content):
             final replaced = await _rules.replaceProviderGroup(
               providerId,
               content,
             );
             return switch (replaced) {
-              Ok(value: ProviderGroupReplacement.refusedSwitchedOff) => (
-                carrier: _Carrier.setAside,
-                refusal: null,
-              ),
-              Ok(value: ProviderGroupReplacement.replaced) => (
-                carrier: _Carrier.read,
-                refusal: null,
-              ),
-              Err(failure: RuleEntryInvalid(:final value)) => (
-                carrier: _Carrier.read,
+              Ok(value: ProviderGroupReplacement.refusedSwitchedOff) =>
+                const _AppliedCarrier(_Carrier.setAside),
+              Ok(value: ProviderGroupReplacement.replaced) =>
+                const _AppliedCarrier(_Carrier.read),
+              Err(failure: RuleEntryInvalid(:final value)) => _AppliedCarrier(
+                _Carrier.read,
                 refusal: RoutingLinkRuleRefused(value),
               ),
-              Err() => (carrier: _Carrier.read, refusal: null),
+              Err() => const _AppliedCarrier(_Carrier.read),
             };
         }
     }
@@ -404,8 +406,7 @@ class SubscriptionRefresher {
 
   /// The profile with the resolvers it may not name removed, or a
   /// [RoutingLinkGeoAddressRefused] when it names a geo address it may not: a
-  /// geo address is refused whole rather than nulled, which is what the store
-  /// already does with one that is not http(s). Why the two differ is
+  /// geo address is refused whole rather than nulled. Why the two differ is
   /// `docs/code-style.md` §4.6.
   Result<RuleGroupContent, RoutingLinkRefusal> _dialableContent(
     RuleGroupContent content,
@@ -564,22 +565,11 @@ PendingMove? _moveFrom(SubscriptionMetadata metadata) =>
         ? null
         : PendingMove(newUrl: metadata.newUrl, newDomain: metadata.newDomain);
 
-Result<RefreshOutcome, RepositoryFailure> _then(
-  Result<void, RepositoryFailure> written,
-  RefreshOutcome outcome,
+Result<RefreshOutcome, RepositoryFailure> _then<T>(
+  Result<T, RepositoryFailure> written,
+  RefreshOutcome Function(T value) outcome,
 ) => switch (written) {
-  Ok() => Ok(outcome),
-  Err(:final failure) => Err(failure),
-};
-
-Result<RefreshOutcome, RepositoryFailure> _thenOutcome(
-  Result<RoutingLinkRefusal?, RepositoryFailure> written, {
-  required PendingMove? move,
-  required List<ParseFailure> refused,
-}) => switch (written) {
-  Ok(:final value) => Ok(
-    RefreshOutcome(move: move, refused: refused, profileRefused: value),
-  ),
+  Ok(:final value) => Ok(outcome(value)),
   Err(:final failure) => Err(failure),
 };
 

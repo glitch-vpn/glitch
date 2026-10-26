@@ -47,7 +47,7 @@ class SubscriptionHarness {
   /// Where a refresh sends the geo files its group names; a suite that holds
   /// them sets it, and a refresh then settles the background fetches before
   /// it returns.
-  GeoGroupFetcher? geoFiles;
+  GeoGroupFetcher? geoFetcher;
 
   final _extraServers = <ScriptedServer>[];
 
@@ -65,7 +65,7 @@ class SubscriptionHarness {
       totalTimeout: const Duration(seconds: 5),
     );
     now = DateTime.utc(2026, 8, 8, 12);
-    geoFiles = null;
+    geoFetcher = null;
     server = await ScriptedServer.start();
   }
 
@@ -90,7 +90,7 @@ class SubscriptionHarness {
   /// stand in for, such as a public host; the real one otherwise.
   SubscriptionRefresher refresher({SubscriptionTransport? over}) =>
       _SettlingRefresher(
-        geoFiles,
+        geoFetcher,
         transport: over ?? transport,
         subscriptions: subscriptions,
         configs: configs,
@@ -130,7 +130,7 @@ class SubscriptionHarness {
 /// reads their effect without racing them.
 class _SettlingRefresher extends SubscriptionRefresher {
   _SettlingRefresher(
-    this._geoFiles, {
+    this._geoFetcher, {
     required super.transport,
     required super.subscriptions,
     required super.configs,
@@ -138,16 +138,16 @@ class _SettlingRefresher extends SubscriptionRefresher {
     required super.active,
     required super.rules,
     required super.nowUtc,
-  }) : super(geoFiles: _geoFiles);
+  }) : super(geoFetcher: _geoFetcher);
 
-  final GeoGroupFetcher? _geoFiles;
+  final GeoGroupFetcher? _geoFetcher;
 
   @override
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
     int providerId,
   ) async {
     final result = await super.refresh(providerId);
-    await _geoFiles?.idle;
+    await _geoFetcher?.idle;
     return result;
   }
 }

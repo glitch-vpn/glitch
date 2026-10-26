@@ -1127,8 +1127,8 @@ void main() {
               .refreshSubscription(id),
         );
 
-        expect(refusals.entries, [isA<UnsupportedScheme>()]);
-        expect(refusals.profile, isA<RoutingLinkProfileRefused>());
+        expect(refusals.refused, [isA<UnsupportedScheme>()]);
+        expect(refusals.profileRefused, isA<RoutingLinkProfileRefused>());
       },
     );
   });

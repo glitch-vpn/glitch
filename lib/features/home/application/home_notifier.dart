@@ -178,14 +178,14 @@ class AddConfigOutcome {
 /// apart from [RefreshOutcome] so the relocation address on the outcome never
 /// crosses into the widget layer.
 class RefreshRefusals {
-  const RefreshRefusals({this.entries = const [], this.profile});
+  const RefreshRefusals({this.refused = const [], this.profileRefused});
 
   static const empty = RefreshRefusals();
 
-  final List<ParseFailure> entries;
-  final RoutingLinkRefusal? profile;
+  final List<ParseFailure> refused;
+  final RoutingLinkRefusal? profileRefused;
 
-  bool get isEmpty => entries.isEmpty && profile == null;
+  bool get isEmpty => refused.isEmpty && profileRefused == null;
   bool get isNotEmpty => !isEmpty;
 }
 
@@ -426,8 +426,8 @@ class HomeController extends _$HomeController {
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
-            entries: value.refused,
-            profile: value.profileRefused,
+            refused: value.refused,
+            profileRefused: value.profileRefused,
           ),
         ),
         Err(:final failure) => Err(failure),

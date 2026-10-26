@@ -109,7 +109,7 @@ void main() {
     geo = stack.repository;
     transport = stack.transport;
     pipeline = stack.pipeline;
-    harness.geoFiles = stack.groupFetcher;
+    harness.geoFetcher = stack.groupFetcher;
   });
 
   tearDown(() => stack.close());

@@ -54,8 +54,8 @@ class RefreshScheduler {
     required DateTime Function() nowUtc,
     Duration tick = defaultSchedulerTick,
     Duration fallbackInterval = defaultRefreshInterval,
-    GeoGroupFetcher? geoFiles,
-  }) : _geoFiles = geoFiles,
+    GeoGroupFetcher? geoFetcher,
+  }) : _geoFetcher = geoFetcher,
        _subscriptions = subscriptions,
        _refresher = refresher,
        _nowUtc = nowUtc,
@@ -67,7 +67,7 @@ class RefreshScheduler {
   final DateTime Function() _nowUtc;
   final Duration _tick;
   final Duration _fallbackInterval;
-  final GeoGroupFetcher? _geoFiles;
+  final GeoGroupFetcher? _geoFetcher;
 
   Timer? _timer;
 
@@ -104,7 +104,7 @@ class RefreshScheduler {
   Future<void> refreshDueNow() async {
     final now = _nowUtc();
     // A provider's files ride on its own refresh; the user's group has none.
-    _geoFiles?.scheduleUserGroup(onlyDue: true);
+    _geoFetcher?.scheduleUserGroup(onlyDue: true);
     for (final providerId in await _dueProviderIds(now)) {
       if (!_inFlight.add(providerId)) continue;
       try {

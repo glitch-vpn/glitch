@@ -97,7 +97,7 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) => SubscriptionRefresher(
   active: ref.watch(activeConnectionProvider),
   rules: ref.watch(ruleRepositoryProvider),
   nowUtc: () => DateTime.now().toUtc(),
-  geoFiles: ref.watch(geoGroupFetcherProvider),
+  geoFetcher: ref.watch(geoGroupFetcherProvider),
 );
 
 /// Provided but not started here: `refreshLifecycle` drives
@@ -109,7 +109,7 @@ RefreshScheduler refreshScheduler(Ref ref) {
     subscriptions: ref.watch(subscriptionRepositoryProvider),
     refresher: ref.watch(subscriptionRefresherProvider),
     nowUtc: () => DateTime.now().toUtc(),
-    geoFiles: ref.watch(geoGroupFetcherProvider),
+    geoFetcher: ref.watch(geoGroupFetcherProvider),
   );
   ref.onDispose(scheduler.stop);
   return scheduler;
