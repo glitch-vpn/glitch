@@ -288,13 +288,17 @@ String? _decodeFragment(String fragment) {
   }
 }
 
+/// Separators a provider puts between a flag and the name, with their spaces.
+final _leadingDelimiters = RegExp(r'^[\s|\-–—·:/]+');
+
 final _standardSpace = RegExp('%20| ');
 
 /// Matches only regional-indicator flags, not country words or two-letter
 /// prefixes, which produce false positives such as "US" inside "RUSSIA".
 ///
-/// The pair is cut out of the name because the country icon already draws it;
-/// a second flag and every other emoji stay as text.
+/// The pair is cut out of the name because the country icon already draws it,
+/// and so is the delimiter that followed a leading flag; a second flag and
+/// every other emoji stay as text.
 ({String name, String? countryCode}) splitCountryFlag(String raw) {
   const firstRegionalIndicator = 0x1F1E6;
   const lastRegionalIndicator = 0x1F1FF;
@@ -313,9 +317,14 @@ final _standardSpace = RegExp('%20| ');
     final head = before.trimRight();
     final tail = after.trimLeft();
     final spaced = head.length < before.length || tail.length < after.length;
+    final joined = (spaced ? '$head $tail' : '$head$tail').trim();
+    // A name that is only a flag keeps the empty result the caller already
+    // handles; a delimiter left alone after the flag goes with it.
+    final name =
+        head.isEmpty ? joined.replaceFirst(_leadingDelimiters, '') : joined;
 
     return (
-      name: (spaced ? '$head $tail' : '$head$tail').trim(),
+      name: name,
       countryCode: String.fromCharCodes([
         runes[i] - firstRegionalIndicator + 0x61,
         runes[i + 1] - firstRegionalIndicator + 0x61,

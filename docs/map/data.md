@@ -56,7 +56,10 @@ switched off fetches nothing, and a failed fetch keeps the file already held.
 
 No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji
 in a server name but takes them literally in a subscription header: read both. A flag emoji in a
-server's name becomes its country and is stripped from the name, or it draws twice.
+server's name becomes its country and is stripped from the name, or it draws twice; a delimiter
+(`|`, `-`, `–`, `—`, `·`, `:`, `/`, with its spaces) that followed a leading flag goes with it. A row
+stored earlier keeps its name until it is re-added, since a refresh keeps a row whose link it still
+lists.
 
 The traffic limit and the expiry are shown, never enforced: the app carries traffic past both, and an
 expired plan reads «Expired» in `danger`. A provider's site and support links are shown only when

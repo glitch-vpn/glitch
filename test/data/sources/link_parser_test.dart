@@ -245,7 +245,7 @@ void main() {
         '+%7C+gobzugog',
       );
 
-      expect(server.name, '| Польша | gobzugog');
+      expect(server.name, 'Польша | gobzugog');
       expect(server.countryCode, 'pl');
     });
 
@@ -286,6 +286,31 @@ void main() {
 
       expect(server.name, 'US Node');
       expect(server.countryCode, 'us');
+    });
+
+    test('takes the delimiter after a leading flag off with it', () {
+      const names = {
+        '🇫🇷 | Paris | Node1': 'Paris | Node1',
+        '🇫🇷|Paris | Node1': 'Paris | Node1',
+        '🇫🇷 - Paris': 'Paris',
+        '🇫🇷 – Paris': 'Paris',
+        '🇫🇷 — Paris': 'Paris',
+        '🇫🇷 · Paris': 'Paris',
+        '🇫🇷: Paris': 'Paris',
+        '🇫🇷 / Paris': 'Paris',
+        '🇫🇷 - | Paris': 'Paris',
+      };
+      for (final MapEntry(key: raw, value: expected) in names.entries) {
+        final split = splitCountryFlag(raw);
+
+        expect(split.name, expected, reason: raw);
+        expect(split.countryCode, 'fr', reason: raw);
+      }
+    });
+
+    test('keeps a delimiter that does not follow a leading flag', () {
+      expect(splitCountryFlag('Paris 🇫🇷 | Node').name, 'Paris | Node');
+      expect(splitCountryFlag('- Paris').name, '- Paris');
     });
 
     test('falls back to host:port when the name was only a flag', () {
