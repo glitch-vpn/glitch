@@ -5,10 +5,14 @@
 import 'package:glitch_vpn/main.dart' as app;
 import 'package:marionette_flutter/marionette_flutter.dart';
 
+import 'marionette_configuration.dart';
+
 /// Marionette's binding is created first, so the app's own
 /// `WidgetsFlutterBinding.ensureInitialized` finds it. Nothing under `lib/`
 /// imports the package, so a release build never carries it.
 Future<void> main() async {
-  MarionetteBinding.ensureInitialized();
+  MarionetteBinding.ensureInitialized(
+    glitchMarionetteConfiguration(collectDebugPrint()),
+  );
   await app.main();
 }

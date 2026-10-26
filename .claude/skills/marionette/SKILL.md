@@ -1,60 +1,70 @@
 ---
 name: marionette
-description: Driving the running Glitch VPN app by its widgets instead of screen coordinates — the Marionette debug entrypoint, the marionette CLI against the VM service, tapping and typing by text, and which surfaces still need adb and screenshots. Load it before walking the app on a phone, an emulator or Windows.
+description: Driving the running Glitch VPN app by its widgets instead of screen coordinates — the Marionette debug entrypoint, its configuration, starting the app on the phone and on Windows, and which surfaces still need adb and screenshots. Load it before walking the app on a phone, an emulator or Windows.
 ---
 
 # Driving the app through Marionette
 
-Marionette's own skill, `marionette-flutter-drive-app`, is the reference for the package and its CLI;
-this one holds only what is particular to this app and this machine. That skill is installed from the
-package by `dart run skills@ get --agent claude --skill marionette-flutter-drive-app`, recorded in
-`.config/dart_skills/skills_config.json`, and never edited by hand: the same command, after the
-package moves, brings it level.
+`marionette-flutter-drive-app` is the reference for the package and its CLI (commands, selectors,
+`help-ai`); it is installed by `dart run skills@ get --agent claude --skill marionette-flutter-drive-app`
+(`.config/dart_skills/skills_config.json`) and never edited by hand. This file holds only what is
+particular to this app and this machine.
 
-The app is read as text — its interactive elements, their labels and bounds — and tapped, typed into
-and scrolled by text, key or position, on the phone and on Windows alike. No screenshot is needed to
-find a control, and a floating window of another app does not hide one from it. It runs in a debug
-build only: `marionette_flutter` is a `dev_dependency`, and `tool/qa/main_marionette.dart` is the one
-file that imports it. Nothing under `lib/` does, so a release build never carries it.
+`marionette_flutter` is a `dev_dependency`. `tool/qa/main_marionette.dart` is the only entrypoint that
+imports it, and nothing under `lib/` does, so a release build never carries it.
+
+## The configuration
+
+`tool/qa/marionette_configuration.dart` teaches Marionette the design system. Text is matched exactly.
+
+- Interactive: `GlitchSurface` and `GlitchSurfaceTarget` with a tap, `GlitchButton`, `ConnectButton`,
+  `SelectServerButton`, `ChevronTextButton`, `GlitchField`, `GlitchToggle`, `GlitchCheckbox`.
+- Text: a `GlitchField` is its placeholder (the typed value shows on the `TextField` inside it), a
+  button its label or semantic label, a toggle or checkbox `on` or `off`, a `Tooltip` its message (the
+  side rail's icons), a `Semantics` its label (Marionette lists a label but does not match it).
+- `debugPrint` is routed into `get_logs` through a `PrintLogCollector`, and still prints. The app
+  uses no `logging` or `logger` package.
+- `shouldStopTraversalAtElement` stays unset.
+
+A new interactive widget in `lib/core/ui/` or `lib/app/shell/` is added to this list in the same change,
+or QA will not find it.
+
+A control no text reaches is a gap in the configuration or a missing `Semantics` label in the app: the
+bottom bar's unselected items had none, and carry one now. Not reachable by text: the interface-scale
+tiles in Settings (unlabelled `GestureDetector`s, tap them by bounds).
 
 ## Starting the app
 
-- Windows: `flutter run -t tool/qa/main_marionette.dart -d windows`, in the background, its output in a
-  file. The line `A Dart VM Service on Windows is available at: http://127.0.0.1:<port>/<token>=/`
-  names the address.
-- Android: `flutter build apk --debug -t tool/qa/main_marionette.dart`, then
-  `adb install -r` and `adb shell am start -n app.glitch.vpn.debug/app.glitch.vpn.MainActivity`
-  (`android-device`, never an uninstall: `flutter run` falls back to one when an install fails).
-  The address is in `adb logcat -d | grep "VM service is listening"`; `adb forward tcp:<port> tcp:<port>`
-  reaches it. A running debug build started from the ordinary entrypoint has no Marionette: start the
-  app again from this one.
-- The agent's side is the `marionette` CLI, `dart pub global activate marionette_cli` once, and needs
-  no restart of the session: every command is `marionette --uri ws://127.0.0.1:<port>/<token>=/ws <command>`.
-  Under Windows PowerShell 5.1 it is `marionette`, not found from Git Bash.
+- Windows: `flutter run -t tool/qa/main_marionette.dart -d windows` from the `F:` checkout, in the
+  background with its output in a file; the line `A Dart VM Service on Windows is available at:
+  http://127.0.0.1:<port>/<token>=/` names the address. The debug process is `glitch.exe`; the
+  installed `glitch_vpn.exe` and its service are not yours to stop. Stop the run by the debug
+  process's id, then `git checkout windows/flutter` (the run rewrites the plugin registrants).
+- Android: `flutter build apk --debug -t tool/qa/main_marionette.dart`, then `adb install -r`, then
+  `adb shell am start -n app.glitch.vpn.debug/app.glitch.vpn.MainActivity` (`android-device`; never an
+  uninstall, `flutter run` falls back to one). The address is in `adb logcat -d | grep "VM service is
+  listening"`, and `adb forward tcp:<port> tcp:<port>` reaches it. A build started from the ordinary
+  entrypoint has no Marionette: start the app again from this one. Stop it with
+  `adb shell am force-stop`, and `adb forward --remove-all`.
+- The CLI is `dart pub global activate marionette_cli`, once; `--uri ws://127.0.0.1:<port>/<token>=/ws`.
 
-## Commands
+## PowerShell 5.1
 
-- `get-interactive-elements` lists what can be tapped: type, text or label, bounds. Read it after
-  every step instead of a screenshot; filter the output (`Where-Object { $_ -match 'Text:' }`) since the
-  full list is long.
-- `tap --text "<label>"`, `--key`, or `--x --y` from the bounds a listing gave. `--text` matches a
-  `Text` or a `Semantics` label, so a row, a tab and an icon button with a tooltip are tapped by name.
-- A text field has no key and its placeholder is not matched by `--text`: tap it by its bounds, then
-  `enter-text --focused --input "<text>"`. Clearing is `--input=` with nothing after the `=`; PowerShell
-  5.1 drops an empty quoted argument.
-- `press-back-button`, `scroll-to`, `swipe`, `press-key`, `take-screenshots`, `get-logs`, `hot-reload`
-  and `marionette help-ai` for the rest.
-- The mascot connect button is an `InkWell` over the text of its label: it is listed and tapped by
-  that text. Connecting is not tried here: the first connect raises the system's consent dialog.
+- `marionette` is found from PowerShell, not from Git Bash.
+- Set `[Console]::OutputEncoding=[Text.Encoding]::UTF8` before a listing or an argument with Cyrillic.
+- An empty quoted argument is dropped: clear a field with `--input=`.
+- `take-screenshots --output` takes a file, not a directory, and the app's DPI scaling hides in
+  `GetClientRect` from an unaware PowerShell: read the window's logical size from the bounds
+  Marionette lists.
+- A listing is long: filter it (`Select-String 'Type: (Text|Glitch)'`), and do not pipe it into
+  `Select-Object -First` unless a non-zero exit code does not matter.
 
 ## What still needs adb and screenshots
 
 Marionette sees the Flutter view only. The VPN consent dialog, the installer's confirmation, the
 notification shade, the status bar, another app, the tray, UAC and the installed service are system
 surfaces: `adb shell input tap` and a screenshot on the phone (`android-device`), the console and the
-window tools on Windows (`windows-host`). A look at what the screen really draws — an overflow stripe,
-a golden's twin — is a screenshot too.
-
-The trial that settled this (B-0265): the same walk of the home screen, the server picker, a provider's
-list, its search and Auto took about eleven calls either way. Through adb it read six screenshots; through
-Marionette none, and the one stumble was finding how to address the search field.
+window tools on Windows (`windows-host`). Connecting is not tried through Marionette: the first
+connect raises the consent dialog. What the screen draws — an overflow stripe, a golden's twin — is a
+screenshot too; an overflow also reaches `get_logs` once Marionette is connected, but a line printed
+before the first connection is only in the `flutter run` output.

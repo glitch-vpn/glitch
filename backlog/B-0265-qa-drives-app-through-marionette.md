@@ -58,3 +58,19 @@ The `marionette` skill carries the how-to; `qa.md`, `agent-flows.md`, `android-d
 - **Not tried:** connecting (the consent dialog is a system surface), the tray, UAC, the installer.
 - **Found:** the advanced shell's servers table head (`servers_table.dart:302`) overflows by 36 to 44 px
   in the window the debug run opened, a defect to file separately.
+- **Second pass, with the design system taught** (`tool/qa/marionette_configuration.dart`): a field is
+  found by its placeholder, a rail item by its tooltip, a bottom-bar item by its `Semantics` label (the
+  unselected ones had no text at all, so `_BottomBarItem` gained one; it is also what a screen reader
+  was missing). Phone walk (home, picker, provider, type, clear, Auto, home): 11 Marionette calls,
+  0 failures, 0 screenshots read, Cyrillic typed without trouble. Against the first pass's 11 calls with
+  4 failures, and 7 once the field was known. Windows walk (advanced shell: search by placeholder, type,
+  clear, Auto row; Settings, a switch toggled and back, its state read as `on`/`off`): 12 calls, 0
+  failures in addressing (two more calls were a mistaken `take-screenshots` without `--output`).
+  Settings has no tabs in the advanced shell; the switch is on the page.
+- **Not reachable by text:** the interface-scale tiles in Settings (unlabelled gesture detectors).
+  `get_logs` was wired but empty: nothing logged during the walk.
+- **Overflow on Windows** (advanced shell): client 1180x730 logical at 150 % display scale (144 dpi),
+  interface scale 100 %. `servers_table.dart:302` logged 14 overflows of 36 to 44 px at startup, from a
+  row laid out 288 px wide, while the table is 648 px wide once settled and its head texts end inside
+  it, so the stripe appears to belong to the window's first narrow layout; not confirmed by a
+  screenshot.
