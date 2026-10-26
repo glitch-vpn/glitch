@@ -72,6 +72,8 @@ names its repository; a change comes back here as a new ref.
 The person, 2026-10-21: the coordinator pushes the core's and the plugin's commits and tags itself
 (their releases run in CI), reviews every change to them closely because both are public, and bumps
 the app's pin.
+The person, 2026-10-26: the same holds for the tun2socks fork (`glitch-vpn/tun2socks`): the
+coordinator changes it, pushes and tags it, and keeps it level with upstream's newest release.
 
 ## Plan, 2026-10-21
 
