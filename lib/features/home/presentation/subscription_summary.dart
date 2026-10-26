@@ -7,12 +7,12 @@ import 'package:flutter/material.dart';
 import '../../../core/format/deadline.dart';
 import '../../../core/format/subscription_usage.dart';
 import '../../../core/format/units.dart';
+import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_colors.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/traffic_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
-import '../../../data/db/tables.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/server_choice.dart';
@@ -56,13 +56,7 @@ class SubscriptionSummary extends StatelessWidget {
     final body = tokens.typography.bodyS;
     final updatedAt = subscription.lastSuccessAt?.toLocal();
 
-    final line = switch (subscription.state) {
-      SubscriptionState.ok => null,
-      SubscriptionState.paymentRequired => labels.paymentRequired,
-      SubscriptionState.transient => labels.updateFailed,
-      SubscriptionState.rejected => labels.updateRejected,
-      SubscriptionState.ended => labels.ended,
-    };
+    final line = subscription.state.line(labels);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -224,31 +218,9 @@ class _DeadlineText extends StatelessWidget {
     final tokens = context.tokens;
     final labels = context.t.subscription;
     final tone = deadlineToneColor(tokens.colors, deadline.tone);
-    final text = switch (deadline) {
-      DeadlineLapsed() => labels.expired,
-      DeadlineOnDate(:final dateLabel, :final kind) => _dated(
-        labels,
-        kind,
-        dateLabel,
-      ),
-      DeadlineAtTime(:final timeLabel, :final kind) => _dated(
-        labels,
-        kind,
-        timeLabel,
-      ),
-      DeadlineInDays(:final days) => labels.expiresIn(n: days),
-    };
+    final text = deadline.localized(labels, DeadlineSlot.summary);
     return Text(text, style: tokens.typography.bodyS.copyWith(color: tone));
   }
-
-  String _dated(
-    Translations$subscription$en labels,
-    DeadlineKind kind,
-    String date,
-  ) => switch (kind) {
-    DeadlineKind.refill => labels.refill(date: date),
-    DeadlineKind.expiry => labels.expires(date: date),
-  };
 }
 
 /// The colour a deadline's tone is drawn in, in the summary and on K10's
