@@ -19,3 +19,9 @@ Related: B-0252, B-0052
 
 The idle dog in its tokens and the extra button removed — each with the goldens it moves. (The country
 names of the first bullet are not wanted: q35.)
+
+## Done
+
+9c21221..a9cd173: the idle, connecting and error dogs drawn in their fills with the `border` outline
+through one widget, as F4 and `CONNECT_LOOK` draw them; the phone's extra connect button is gone. K9
+keeps the server's name (q35). Not walked live.

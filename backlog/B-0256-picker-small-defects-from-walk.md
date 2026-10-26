@@ -18,3 +18,10 @@ Related: B-0117, B-0116
 Check each against K10, K11 and F5: the search takes focus only when tapped (unless the pages say
 otherwise), a tap that hides the keyboard does not reach a control the sheet moved under it, and the
 flag slot under Auto shows what F5 draws for a balancer (the globe-lock glyph or nothing).
+
+## Done
+
+1fcc2f5: K10 and K11 open with the search at rest; a tap on a sheet while the keyboard inset moves (and
+300 ms after) is absorbed (`KeyboardSettleGuard`); under a balancer the select-server button shows
+`vpn_lock` in the flag slot. The tap-through was not reproduced; the phone walk checks it. The slot for
+a server without a country is B-0263.
