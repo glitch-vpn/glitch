@@ -75,7 +75,7 @@ Uint8List geoSlice(
   return out.toBytes();
 }
 
-/// The records of [slices] concatenated in order into one list. A tag a
+/// The records of [slices] concatenated in order into one list. A tag an
 /// earlier slice already carries is dropped from every later one, so where two
 /// slices hold the same tag the first slice's content stands. Matching is
 /// case-insensitive, as in [geoSlice].

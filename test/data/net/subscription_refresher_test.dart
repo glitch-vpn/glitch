@@ -808,6 +808,28 @@ void main() {
       expect((await rulesOf(id)).map((r) => r.value), ['changed.example.com']);
     });
 
+    test('reports a profile the address now serves that is refused', () async {
+      final id = await subscriptionNamingAnAddress();
+
+      final result = await refresherWith([
+        fetchResponse(304),
+        fetchResponse(
+          200,
+          body: routingProfile('{"name": "bad", "proxy": ["nonsense:entry"]}'),
+        ),
+      ]).refresh(id);
+
+      expect(
+        valueOf(result).profileRefused,
+        isA<RoutingLinkProfileRefused>().having(
+          (r) => r.failure,
+          'failure',
+          isA<RoutingRuleUnclassified>(),
+        ),
+      );
+      expect((await groupOf(id))!.name, 'example-rules');
+    });
+
     test('keeps the servers when the address cannot be read', () async {
       final id = await subscriptionNamingAnAddress();
 

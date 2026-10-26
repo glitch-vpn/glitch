@@ -396,12 +396,6 @@ class SubscriptionRefresher {
                 carrier: _Carrier.read,
                 refusal: RoutingLinkRuleRefused(value),
               ),
-              Err(failure: UrlSchemeUnsupported()) => (
-                carrier: _Carrier.read,
-                refusal: const RoutingLinkGeoAddressRefused(
-                  GeoAddressKind.geoip,
-                ),
-              ),
               Err() => (carrier: _Carrier.read, refusal: null),
             };
         }
