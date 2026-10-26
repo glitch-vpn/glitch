@@ -181,8 +181,8 @@
     "auto": {
       "title": "Авто",
       "chip": "Автоматически",
-      "inProvider": "самый быстрый у $provider",
-      "strategyAllProviders": "$strategy по всем провайдерам"
+      "strategyAllProviders": "$strategy по всем провайдерам",
+      "strategyInProvider": "$strategy у $provider"
     },
     "meta": {
       "trafficEnded": "трафик исчерпан",

@@ -415,7 +415,11 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
             if (!searching && group.servers.length > 1)
               AutoChoiceRow(
                 title: translations.serverSelection.auto.title,
-                caption: translations.serverSelection.auto.inProvider(
+                caption: translations.serverSelection.auto.strategyInProvider(
+                  strategy: autoStrategyName(
+                    translations,
+                    ref.watch(preferencesProvider).value,
+                  ),
                   provider: name,
                 ),
                 pingMilliseconds: bestPingOf(group.servers),

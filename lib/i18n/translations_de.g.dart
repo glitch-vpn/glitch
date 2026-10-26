@@ -604,8 +604,8 @@ class _Translations$serverSelection$auto$de extends Translations$serverSelection
 	// Translations
 	@override String get title => 'Auto';
 	@override String get chip => 'Automatisch';
-	@override String inProvider({required Object provider}) => 'schnellster in ${provider}';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy} über alle Anbieter';
+	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy} bei ${provider}';
 }
 
 // Path: serverSelection.meta
@@ -1119,8 +1119,8 @@ extension on TranslationsDe {
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'In ${provider} suchen',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatisch',
-			'serverSelection.auto.inProvider' => ({required Object provider}) => 'schnellster in ${provider}',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} über alle Anbieter',
+			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy} bei ${provider}',
 			'serverSelection.meta.trafficEnded' => 'Traffic aufgebraucht',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} von ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Server', other: '${n} Server', ), 

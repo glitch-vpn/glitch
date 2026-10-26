@@ -477,7 +477,12 @@ void main() {
 
       expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
       expect(
-        find.text(_labels.serverSelection.auto.inProvider(provider: 'Remote')),
+        find.text(
+          _labels.serverSelection.auto.strategyInProvider(
+            strategy: _labels.balancer.leastping,
+            provider: 'Remote',
+          ),
+        ),
         findsOneWidget,
       );
       expect(_top(tester, 'Fast'), lessThan(_top(tester, 'Slow')));

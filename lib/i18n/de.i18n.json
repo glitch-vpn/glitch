@@ -175,8 +175,8 @@
     "auto": {
       "title": "Auto",
       "chip": "Automatisch",
-      "inProvider": "schnellster in $provider",
-      "strategyAllProviders": "$strategy über alle Anbieter"
+      "strategyAllProviders": "$strategy über alle Anbieter",
+      "strategyInProvider": "$strategy bei $provider"
     },
     "meta": {
       "trafficEnded": "Traffic aufgebraucht",

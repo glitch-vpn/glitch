@@ -172,8 +172,8 @@
     "auto": {
       "title": "Otomatik",
       "chip": "Otomatik",
-      "inProvider": "$provider içinde en hızlısı",
-      "strategyAllProviders": "$strategy, tüm sağlayıcılarda"
+      "strategyAllProviders": "$strategy, tüm sağlayıcılarda",
+      "strategyInProvider": "$strategy, $provider içinde"
     },
     "meta": {
       "trafficEnded": "trafik bitti",

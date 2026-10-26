@@ -172,8 +172,8 @@
     "auto": {
       "title": "自动",
       "chip": "自动",
-      "inProvider": "$provider 中最快的",
-      "strategyAllProviders": "所有提供商：$strategy"
+      "strategyAllProviders": "所有提供商：$strategy",
+      "strategyInProvider": "$provider：$strategy"
     },
     "meta": {
       "trafficEnded": "流量已用尽",

@@ -600,8 +600,8 @@ class _Translations$serverSelection$auto$tr extends Translations$serverSelection
 	// Translations
 	@override String get title => 'Otomatik';
 	@override String get chip => 'Otomatik';
-	@override String inProvider({required Object provider}) => '${provider} içinde en hızlısı';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy}, tüm sağlayıcılarda';
+	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde';
 }
 
 // Path: serverSelection.meta
@@ -1115,8 +1115,8 @@ extension on TranslationsTr {
 			'serverSelection.search.inProvider' => ({required Object provider}) => '${provider} içinde ara',
 			'serverSelection.auto.title' => 'Otomatik',
 			'serverSelection.auto.chip' => 'Otomatik',
-			'serverSelection.auto.inProvider' => ({required Object provider}) => '${provider} içinde en hızlısı',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, tüm sağlayıcılarda',
+			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde',
 			'serverSelection.meta.trafficEnded' => 'trafik bitti',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu', ), 

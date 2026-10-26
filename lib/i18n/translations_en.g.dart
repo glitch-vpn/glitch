@@ -976,11 +976,11 @@ class Translations$serverSelection$auto$en {
 	/// en: 'Automatic'
 	String get chip => 'Automatic';
 
-	/// en: 'fastest across $provider'
-	String inProvider({required Object provider}) => 'fastest across ${provider}';
-
 	/// en: '$strategy across all providers'
 	String strategyAllProviders({required Object strategy}) => '${strategy} across all providers';
+
+	/// en: '$strategy across $provider'
+	String strategyInProvider({required Object strategy, required Object provider}) => '${strategy} across ${provider}';
 }
 
 // Path: serverSelection.meta
@@ -1712,8 +1712,8 @@ extension on Translations {
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Search in ${provider}',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatic',
-			'serverSelection.auto.inProvider' => ({required Object provider}) => 'fastest across ${provider}',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} across all providers',
+			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy} across ${provider}',
 			'serverSelection.meta.trafficEnded' => 'traffic ended',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} of ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server', other: '${n} servers', ), 
