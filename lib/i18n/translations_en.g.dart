@@ -510,9 +510,6 @@ class Translations$statusBar$en {
 
 	/// en: '$n more'
 	String more({required Object n}) => '${n} more';
-
-	/// en: 'nothing running low'
-	String get nothingLow => 'nothing running low';
 }
 
 // Path: duration
@@ -1708,7 +1705,6 @@ extension on Translations {
 			'statusBar.none' => 'none yet',
 			'statusBar.manageAll' => 'Manage all',
 			'statusBar.more' => ({required Object n}) => '${n} more',
-			'statusBar.nothingLow' => 'nothing running low',
 			'duration.hours' => 'h',
 			'duration.minutes' => 'm',
 			'duration.seconds' => 's',

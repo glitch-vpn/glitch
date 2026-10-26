@@ -217,8 +217,7 @@
     "subscriptions": "Подписки",
     "none": "пока нет",
     "manageAll": "Все подписки",
-    "more": "ещё $n",
-    "nothingLow": "ничего не заканчивается"
+    "more": "ещё $n"
   },
   "duration": {
     "hours": "ч",

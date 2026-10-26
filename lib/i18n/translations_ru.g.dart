@@ -310,7 +310,6 @@ class _Translations$statusBar$ru extends Translations$statusBar$en {
 	@override String get none => 'пока нет';
 	@override String get manageAll => 'Все подписки';
 	@override String more({required Object n}) => 'ещё ${n}';
-	@override String get nothingLow => 'ничего не заканчивается';
 }
 
 // Path: duration
@@ -1133,7 +1132,6 @@ extension on TranslationsRu {
 			'statusBar.none' => 'пока нет',
 			'statusBar.manageAll' => 'Все подписки',
 			'statusBar.more' => ({required Object n}) => 'ещё ${n}',
-			'statusBar.nothingLow' => 'ничего не заканчивается',
 			'duration.hours' => 'ч',
 			'duration.minutes' => 'мин',
 			'duration.seconds' => 'с',

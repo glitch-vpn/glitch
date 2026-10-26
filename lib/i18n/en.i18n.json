@@ -209,8 +209,7 @@
     "subscriptions": "Subscriptions",
     "none": "none yet",
     "manageAll": "Manage all",
-    "more": "$n more",
-    "nothingLow": "nothing running low"
+    "more": "$n more"
   },
   "duration": {
     "hours": "h",

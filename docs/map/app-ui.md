@@ -291,8 +291,7 @@ components and the containers, and this file does not repeat them.
   Under the details column stands K4's subscriptions footer (`core/ui/subscriptions_footer.dart`, fed
   by `advanced_home.dart`): three rows at most, the ones running low first (`SubscriptionStatus.runningLow`:
   a state line, a nearly spent or spent allowance, a warning or danger deadline), each in the note's
-  form of the deadline; «$n more» counts the rest, «nothing running low» is said only while none of
-  the rest does, and Manage all opens the provider choice. The mascot is drawn at the design's 151.9
+  form of the deadline; «$n more» counts the rest, and Manage all opens the provider choice. The mascot is drawn at the design's 151.9
   (`AdvancedHome.mascotWidth`, F4's D, handed to `ConnectButton.mascotWidth`): the visor, label and
   padding scale from the width. A subscription's servers are dated by the provider's last successful fetch, the user's own by
   when they were added.

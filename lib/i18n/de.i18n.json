@@ -209,8 +209,7 @@
     "subscriptions": "Abonnements",
     "none": "noch keine",
     "manageAll": "Alle verwalten",
-    "more": "$n weitere",
-    "nothingLow": "nichts wird knapp"
+    "more": "$n weitere"
   },
   "duration": {
     "hours": "h",

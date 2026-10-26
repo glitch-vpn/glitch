@@ -78,14 +78,7 @@ class SubscriptionsFooter extends StatelessWidget {
               if (hidden.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
-                  child: Row(
-                    spacing: metrics.spacing2xl,
-                    children: [
-                      _Caption(text: labels.more(n: hidden.length)),
-                      if (!hidden.any((status) => status.runningLow))
-                        Flexible(child: _Caption(text: labels.nothingLow)),
-                    ],
-                  ),
+                  child: _Caption(text: labels.more(n: hidden.length)),
                 ),
             ],
           ),

@@ -205,8 +205,7 @@
     "subscriptions": "Abonelikler",
     "none": "henüz yok",
     "manageAll": "Tümünü yönet",
-    "more": "$n daha",
-    "nothingLow": "azalan yok"
+    "more": "$n daha"
   },
   "duration": {
     "hours": "sa",

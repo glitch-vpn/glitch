@@ -304,7 +304,6 @@ class _Translations$statusBar$tr extends Translations$statusBar$en {
 	@override String get none => 'henüz yok';
 	@override String get manageAll => 'Tümünü yönet';
 	@override String more({required Object n}) => '${n} daha';
-	@override String get nothingLow => 'azalan yok';
 }
 
 // Path: duration
@@ -1121,7 +1120,6 @@ extension on TranslationsTr {
 			'statusBar.none' => 'henüz yok',
 			'statusBar.manageAll' => 'Tümünü yönet',
 			'statusBar.more' => ({required Object n}) => '${n} daha',
-			'statusBar.nothingLow' => 'azalan yok',
 			'duration.hours' => 'sa',
 			'duration.minutes' => 'dk',
 			'duration.seconds' => 'sn',
