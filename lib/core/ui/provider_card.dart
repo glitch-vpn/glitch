@@ -670,13 +670,14 @@ class _SubscriptionStatus extends StatelessWidget {
       SubscriptionState.transient => message(labels.updateFailed),
       SubscriptionState.rejected => message(labels.updateRejected),
       SubscriptionState.ended => message(labels.ended),
-      SubscriptionState.ok => _traffic(tokens, labels, style),
+      SubscriptionState.ok => _traffic(context, tokens, labels, style),
     };
 
     return Padding(padding: padding, child: body);
   }
 
   Widget _traffic(
+    BuildContext context,
     GlitchTokens tokens,
     Translations$subscription$en labels,
     TextStyle style,
@@ -684,6 +685,7 @@ class _SubscriptionStatus extends StatelessWidget {
     final colors = tokens.colors;
     final s = subscription;
     final hasFigures = _hasTraffic(s);
+    final units = context.t.notification.units;
 
     final used = (s.trafficUp ?? 0) + (s.trafficDown ?? 0);
     final total = s.trafficTotal;
@@ -699,8 +701,8 @@ class _SubscriptionStatus extends StatelessWidget {
           child: _LimitLines(
             usage:
                 hasFigures
-                    ? '${formatBytes(used)} / '
-                        '${metered ? formatBytes(total) : labels.unlimited}'
+                    ? '${formatBytes(used, units)} / '
+                        '${metered ? formatBytes(total, units) : labels.unlimited}'
                     : null,
             exhausted: hasFigures && metered && used >= total,
             refillAt: s.refillAt,

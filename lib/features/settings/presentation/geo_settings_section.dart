@@ -280,26 +280,27 @@ class _FooterMeta extends StatelessWidget {
 
   (String, String?) _lines(Translations translations) {
     final labels = translations.settings.routing.geo;
+    final units = translations.notification.units;
     final size = view.bytes;
     if (view.download case final download?) {
       final total = download.total;
       return (
         labels.downloading,
         total == null
-            ? formatBytes(download.received)
-            : '${formatBytes(download.received)} / ${formatBytes(total)}',
+            ? formatBytes(download.received, units)
+            : '${formatBytes(download.received, units)} / ${formatBytes(total, units)}',
       );
     }
     if (danger) {
       return (
         const GeoRefreshTooLarge().localized(translations),
-        size == null ? null : formatBytes(size),
+        size == null ? null : formatBytes(size, units),
       );
     }
     if (view.fetchedAt == null) return (labels.never, null);
     return (
       labels.updated(date: formatTimestamp(view.fetchedAt!.toLocal())),
-      size == null ? null : formatBytes(size),
+      size == null ? null : formatBytes(size, units),
     );
   }
 }

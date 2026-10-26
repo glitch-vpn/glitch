@@ -323,9 +323,12 @@ class _ConnectionInfoState extends ConsumerState<_ConnectionInfo> {
         if (stats != null) ...[
           ConnectionInfoValue(
             labels.downloaded,
-            formatBytes(stats.downloadBytes),
+            formatBytes(stats.downloadBytes, translations.notification.units),
           ),
-          ConnectionInfoValue(labels.uploaded, formatBytes(stats.uploadBytes)),
+          ConnectionInfoValue(
+            labels.uploaded,
+            formatBytes(stats.uploadBytes, translations.notification.units),
+          ),
           ConnectionInfoValue(
             labels.duration,
             formatDuration(stats.durationMs),

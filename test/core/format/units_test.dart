@@ -4,23 +4,33 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/format/units.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+final _en = AppLocale.en.translations.notification.units;
 
 void main() {
   group('formatting a byte count', () {
     test('writes a whole number without its decimal', () {
-      expect(formatBytes(20 * 1024 * 1024 * 1024), '20 GB');
+      expect(formatBytes(20 * 1024 * 1024 * 1024, _en), '20 GB');
     });
 
     test('keeps a tenth that is not a zero', () {
-      expect(formatBytes((7.2 * 1024 * 1024 * 1024).round()), '7.2 GB');
+      expect(formatBytes((7.2 * 1024 * 1024 * 1024).round(), _en), '7.2 GB');
     });
 
     test('drops the tenth at a hundred and above', () {
-      expect(formatBytes(429 * 1024 + 100), '429 KB');
+      expect(formatBytes(429 * 1024 + 100, _en), '429 KB');
     });
 
     test('counts bytes below a kilobyte whole', () {
-      expect(formatBytes(512), '512 B');
+      expect(formatBytes(512, _en), '512 B');
+    });
+
+    test('names the units in the locale in force', () async {
+      final ru = (await AppLocale.ru.build()).notification.units;
+
+      expect(formatBytes(3 * 1024 * 1024, ru), '3 ${ru.megabytes}');
+      expect(ru.megabytes, isNot(_en.megabytes));
     });
   });
 }

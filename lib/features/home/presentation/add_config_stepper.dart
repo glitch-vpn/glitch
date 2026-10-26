@@ -228,7 +228,7 @@ class _Summary extends StatelessWidget {
     final entries = [
       (facts.servers, '${added.serverCount}'),
       if (added.trafficTotal case final total?)
-        (facts.trafficLimit, formatBytes(total)),
+        (facts.trafficLimit, formatBytes(total, context.t.notification.units)),
       if (added.refillAt case final refill?)
         (facts.trafficReset, formatDate(refill)),
       if (added.expiresAt case final expires?)
