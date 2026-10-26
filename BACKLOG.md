@@ -59,12 +59,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
   - [B-0052](backlog/B-0052-connected-mascot-light-themes.md) `app-ui` The connected mascot is drawn in `fg` in the light themes too
-  - [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — the byte figure landed, the rest parked until its screens
   - [B-0116](backlog/B-0116-server-button-status-bar.md) `app-ui` The server button and the status bar
-  - [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker
   - [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet
-  - [B-0117](backlog/B-0117-provider-choice.md) `app-ui` `data` The provider choice
-  - [B-0118](backlog/B-0118-server-choice-subscription-summary.md) `app-ui` `data` The server choice and its subscription summary
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
   - [B-0119](backlog/B-0119-advanced-servers-table.md) `app-ui` `data` The advanced servers table
   - [B-0050](backlog/B-0050-group-folding-persistence.md) `app-ui` Whether a folded group in the advanced servers table stays folded after a restart — waiting on the person's choice
@@ -153,10 +149,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## Later
 
 - [B-0251](backlog/B-0251-share-own-server.md) `app-ui` `design` The pages offer «Share» for a server of the user's own, which nothing implements — waiting on the person's choice
-- [B-0247](backlog/B-0247-unlimited-traffic-shows-zero.md) `app-ui` `data` An unlimited subscription shows its traffic limit as 0 B
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` xray's own TUN inbound could replace the tun2socks bridge for xray
 - [B-0242](backlog/B-0242-clash-nesting-test-times-out-under-load.md) `data` The deep Clash nesting test fails under load on a wall-clock limit
-- [B-0239](backlog/B-0239-sizes-in-app-latin-units.md) `copy` `app-ui` Sizes in the app are written in Latin units in every language
 - [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
 - [B-0241](backlog/B-0241-keyboard-under-floating-bar.md) `app-ui` With the keyboard open, the phone's floating bar covers the rule value field
 - [B-0238](backlog/B-0238-settings-overline-not-capitals.md) `app-ui` Settings section titles are drawn in the overline style without its capitals
@@ -173,6 +167,12 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0117](backlog/B-0117-provider-choice.md) `app-ui` `data` The provider choice — ac1b09a
+- [B-0118](backlog/B-0118-server-choice-subscription-summary.md) `app-ui` `data` The server choice and its subscription summary — ac1b09a
+- [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker — 927e25a, 1cdeb98
+- [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — the byte figure landed, the rest parked until its screens — 5bab06c, db3ead1
+- [B-0239](backlog/B-0239-sizes-in-app-latin-units.md) `copy` `app-ui` Sizes in the app are written in Latin units in every language — 63cc29f
+- [B-0247](backlog/B-0247-unlimited-traffic-shows-zero.md) `app-ui` `data` An unlimited subscription shows its traffic limit as 0 B — 2e4e237, b63c0d5
 - [B-0244](backlog/B-0244-plugin-stale-safety-timeout-closes-new-session.md) `vpn` A disconnect's safety timeout closes the next session's tunnel on Android — plugin 0474114, v0.2.1, 77734b5
 - [B-0243](backlog/B-0243-bump-xray-core-and-mihomo.md) `vpn` The core's xray-core and mihomo are behind their latest releases — core v0.2.1, plugin v0.2.1, bcba640, 77734b5
 - [B-0235](backlog/B-0235-tun2socks-start-failure-kills-the-process.md) `vpn` A tun2socks start that fails, or a stop that races it, kills the whole process — core 6e53a1f, fork v2.7.2

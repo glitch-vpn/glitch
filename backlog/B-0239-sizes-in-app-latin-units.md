@@ -15,3 +15,7 @@ notification already reads them from `notification.units.*` and shows «КБ», 
 ## What should happen
 
 One source of the unit names, the slang keys, for the notification and every size the app draws.
+
+## Done
+
+927e25a..b63c0d5 (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.

@@ -25,3 +25,7 @@ K11: the usage bar, limit, expiry and refill (B-0007's K11 forms), Account, Supp
 2026-10-21, the review of B-0108: `home_screen.dart` `_serverMenu` and `_groupMenu` delete straight from the menu; F18 says a danger item opens an F13 dialog and nothing is deleted from the menu itself.
 
 2026-10-21, the golden pass after the shared components: `subscription_card_ok`: the action row mixes 40 round buttons (refresh, ping) with 32 ones (account, support).
+
+## Done
+
+927e25a..b63c0d5 (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.

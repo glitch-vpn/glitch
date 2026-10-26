@@ -54,3 +54,7 @@ Done when: `flutter analyze` clean; the area tests green; widget tests for picki
 server, search, Auto, the Delete dialog; goldens for SS3, SS4, SM3, SM4 drawn and read against the
 frames in both themes; the parked branches deleted after landing; `dart run tool/areas.dart --check`.
 Base: oss at 7bf1579
+
+## Done
+
+927e25a..b63c0d5 (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.

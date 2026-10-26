@@ -15,3 +15,7 @@ a subscription whose `subscription-userinfo` reports no limit (`total=0`).
 
 A limit of 0 means none: the summary leaves the fact out (as it does for one the provider did not
 report) and the card shows the used traffic without a limit, as the pages draw an unlimited plan.
+
+## Done
+
+927e25a..b63c0d5 (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.
