@@ -8,9 +8,9 @@ import '../../../core/format/deadline.dart';
 import '../../../core/format/subscription_usage.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/subscription_text.dart';
-import '../../../core/theme/glitch_colors.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/subscription_status_bar.dart';
 import '../../../core/ui/traffic_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/repositories/subscription_repository.dart';
@@ -222,12 +222,3 @@ class _DeadlineText extends StatelessWidget {
     return Text(text, style: tokens.typography.bodyS.copyWith(color: tone));
   }
 }
-
-/// The colour a deadline's tone is drawn in, in the summary and on K10's
-/// provider line.
-Color deadlineToneColor(GlitchColors colors, DeadlineTone tone) =>
-    switch (tone) {
-      DeadlineTone.calm => colors.mutedFg,
-      DeadlineTone.warning => colors.accentYellow,
-      DeadlineTone.danger => colors.danger,
-    };

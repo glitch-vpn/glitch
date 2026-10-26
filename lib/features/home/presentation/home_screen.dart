@@ -27,6 +27,7 @@ import '../application/home_notifier.dart';
 import '../application/server_choice.dart';
 import 'add_config_panel.dart';
 import 'server_selection_panel.dart';
+import 'subscription_status_host.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -154,6 +155,10 @@ class _ConnectSection extends ConsumerWidget {
             server: selected,
             balancer: balancer,
           ),
+          if (!context.shellMode.isDesktop) ...[
+            SizedBox(height: context.tokens.metrics.spacingXs),
+            SubscriptionStatusHost(mode: context.shellMode),
+          ],
           SizedBox(height: context.tokens.metrics.spacingMd),
           _ConnectionInfo(
             live: live,

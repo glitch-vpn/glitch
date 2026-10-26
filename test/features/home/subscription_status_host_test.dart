@@ -1,0 +1,212 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/home_shell.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
+import 'package:glitch_vpn/core/ui/traffic_bar.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/subscription_status.dart';
+import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
+import '../../support/home_harness.dart';
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations;
+
+/// A local moment, so the dates do not move with the machine's zone.
+final _now = DateTime(2026, 8, 10, 12);
+
+final _glitch = subscriptionProvider(
+  2,
+  'Glitch VPN',
+  lastUsedAt: DateTime(2026),
+);
+final _eazy = subscriptionProvider(3, 'Eazy VPN');
+
+SubscriptionWithProvider _subscription(
+  int providerId,
+  String name, {
+  SubscriptionState state = SubscriptionState.ok,
+  int used = 0,
+  int? total,
+  DateTime? expiresAt,
+}) => subscriptionWithProvider(
+  providerId: providerId,
+  providerName: name,
+  state: state,
+  trafficDown: used,
+  trafficTotal: total,
+  expiresAt: expiresAt,
+);
+
+List<ProviderWithServers> _groups() => [
+  ProviderWithServers(
+    provider: _glitch,
+    servers: [savedServer(1, 'A', providerId: 2)],
+  ),
+  ProviderWithServers(
+    provider: _eazy,
+    servers: [savedServer(2, 'B', providerId: 3)],
+  ),
+];
+
+Future<void> _pump(
+  WidgetTester tester,
+  Map<int, SubscriptionWithProvider> subscriptions, {
+  ShellMode mode = ShellMode.mobile,
+}) => pumpHome(
+  tester,
+  root: mode == ShellMode.mobile ? const HomeScreen() : const HomeShell(),
+  overrides: [
+    ...homeOverrides(
+      vpn: FakeVpnService(),
+      groups: _groups(),
+      subscriptions: subscriptions,
+    ),
+    statusBarMomentProvider.overrideWithValue(_now),
+  ],
+  mode: mode,
+);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  group('which subscription the bar speaks for', () {
+    final glitch = _subscription(2, 'Glitch VPN');
+    final eazy = _subscription(3, 'Eazy VPN');
+
+    test('is none without a subscription', () {
+      expect(
+        pickStatusSubscription(
+          subscriptions: const {},
+          providersByLastUse: _groups(),
+          selectedProviderId: 2,
+        ),
+        isNull,
+      );
+    });
+
+    test('is the selected provider\'s of several', () {
+      expect(
+        pickStatusSubscription(
+          subscriptions: {2: glitch, 3: eazy},
+          providersByLastUse: _groups(),
+          selectedProviderId: 3,
+        ),
+        eazy,
+      );
+    });
+
+    test('is the provider used last when the selection has none', () {
+      expect(
+        pickStatusSubscription(
+          subscriptions: {2: glitch, 3: eazy},
+          providersByLastUse: _groups().reversed.toList(),
+          selectedProviderId: 1,
+        ),
+        eazy,
+      );
+    });
+  });
+
+  group('on the phone', () {
+    testWidgets('draws no bar without a subscription', (tester) async {
+      await _pump(tester, const {});
+
+      expect(find.byType(SubscriptionStatusBar), findsNothing);
+    });
+
+    testWidgets('draws the one subscription\'s traffic', (tester) async {
+      await _pump(tester, {
+        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+      });
+
+      expect(find.text('3 GB / 20 GB'), findsOneWidget);
+    });
+
+    testWidgets('follows the provider picked among several', (tester) async {
+      await _pump(tester, {
+        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        3: _subscription(3, 'Eazy VPN', used: 5 * gb, total: 30 * gb),
+      });
+      // Nothing picked yet: the provider used last answers.
+      expect(find.text('3 GB / 20 GB'), findsOneWidget);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeScreen)),
+      );
+      await container.read(homeControllerProvider.notifier).selectServer(2);
+      await pumpFrames(tester);
+
+      expect(find.text('5 GB / 30 GB'), findsOneWidget);
+      expect(find.text('3 GB / 20 GB'), findsNothing);
+    });
+
+    testWidgets('counts the days once the plan is running low', (tester) async {
+      await _pump(tester, {
+        2: _subscription(
+          2,
+          'Glitch VPN',
+          used: 16 * gb,
+          total: 20 * gb,
+          expiresAt: DateTime(2026, 8, 13, 12),
+        ),
+      });
+
+      expect(find.text('16 GB / 20 GB'), findsOneWidget);
+      expect(find.text('expires in 3 days'), findsOneWidget);
+    });
+
+    testWidgets('says payment is required instead of the figures', (
+      tester,
+    ) async {
+      await _pump(tester, {
+        2: _subscription(
+          2,
+          'Glitch VPN',
+          state: SubscriptionState.paymentRequired,
+          used: 3 * gb,
+          total: 20 * gb,
+        ),
+      });
+
+      expect(find.text(_labels.subscription.paymentRequired), findsOneWidget);
+      expect(find.byType(TrafficBar), findsNothing);
+    });
+  });
+
+  group('on the simple desktop', () {
+    testWidgets('draws the bar across the window and opens Details', (
+      tester,
+    ) async {
+      await _pump(tester, {
+        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+      }, mode: ShellMode.desktopSimple);
+
+      final bar = find.byType(SubscriptionStatusBar);
+      expect(bar, findsOneWidget);
+      expect(tester.getSize(bar).width, ShellMode.desktopSimple.frame.width);
+      expect(find.byType(SubscriptionStatusDetails), findsNothing);
+
+      await tester.tap(find.text(_labels.serverSelection.details));
+      await pumpFrames(tester);
+      expect(find.byType(SubscriptionStatusDetails), findsOneWidget);
+    });
+
+    testWidgets('draws none without a subscription', (tester) async {
+      await _pump(tester, const {}, mode: ShellMode.desktopSimple);
+
+      expect(find.byType(SubscriptionStatusBar), findsNothing);
+    });
+  });
+}

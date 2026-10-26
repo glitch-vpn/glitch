@@ -10,10 +10,13 @@ import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
 import '../core/ui/failure_reporter.dart';
 import '../core/ui/glitch_toast.dart';
+import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/add_config_panel.dart';
+import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/home/presentation/subscription_status_host.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
@@ -66,8 +69,19 @@ class HomeShell extends ConsumerWidget {
             ? shell.destination
             : ShellDestination.home;
 
+    // Simple draws the bar on its two destinations, once a subscription exists;
+    // advanced replaces it with tables, and the phone puts it under the server.
+    final statusBar =
+        context.shellMode == ShellMode.desktopSimple &&
+                ref.watch(statusBarSubscriptionProvider) != null
+            ? SubscriptionStatusHost(mode: context.shellMode)
+            : null;
+
     return GlitchShell(
       selected: destination,
+      statusBar: statusBar,
+      statusBarHeight:
+          SubscriptionStatusBar.height * context.tokens.metrics.scale,
       onSelected: controller.select,
       onToggleTheme: () async {
         final report = repositoryFailureReporter(context);

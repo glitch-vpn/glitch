@@ -19,6 +19,8 @@ class GlitchShell extends StatelessWidget {
     required this.onSelected,
     required this.body,
     required this.onToggleTheme,
+    this.statusBar,
+    this.statusBarHeight = 0,
     this.connectAction,
     this.onConnectPressed,
     this.onAdd,
@@ -33,6 +35,14 @@ class GlitchShell extends StatelessWidget {
   final ValueChanged<ShellDestination> onSelected;
   final Widget body;
   final VoidCallback onToggleTheme;
+
+  /// The simple desktop's bottom-status-bar, across the window under the rail
+  /// and the body, or null where none is drawn. The drawer ends above it and a
+  /// dialog's scrim covers it.
+  final Widget? statusBar;
+
+  /// What [statusBar] takes of the window's height, already scaled.
+  final double statusBarHeight;
   final ConnectAction? connectAction;
   final VoidCallback? onConnectPressed;
   final VoidCallback? onAdd;
@@ -83,16 +93,29 @@ class GlitchShell extends StatelessWidget {
                       insets: EdgeInsets.only(top: topInset),
                       child: ContainerRegionInset(
                         region: ContainerRegion.drawer,
-                        insets: EdgeInsets.only(top: topInset, left: railEdge),
-                        child: Row(
+                        insets: EdgeInsets.only(
+                          top: topInset,
+                          left: railEdge,
+                          bottom: statusBar == null ? 0 : statusBarHeight,
+                        ),
+                        child: Column(
                           children: [
-                            GlitchSideRail(
-                              destinations: destinations,
-                              selected: selected,
-                              onSelected: onSelected,
-                              onToggleTheme: onToggleTheme,
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  GlitchSideRail(
+                                    destinations: destinations,
+                                    selected: selected,
+                                    onSelected: onSelected,
+                                    onToggleTheme: onToggleTheme,
+                                  ),
+                                  Expanded(
+                                    child: SafeArea(top: false, child: body),
+                                  ),
+                                ],
+                              ),
                             ),
-                            Expanded(child: SafeArea(top: false, child: body)),
+                            if (statusBar case final bar?) bar,
                           ],
                         ),
                       ),
