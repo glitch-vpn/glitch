@@ -450,7 +450,34 @@ void main() {
   });
 
   group('awg pin', () {
-    test('routing and domainStrategy fall away but the split survives', () {
+    test('carries only disableIPv6, which awg reads off the routing', () {
+      for (final disabled in [true, false]) {
+        final routing =
+            _service
+                .assemble(
+                  engine: VpnEngine.awg,
+                  platform: RoutingPlatform.android,
+                  providerRules: ruleGroupWithRules(
+                    provider: true,
+                    rules: [
+                      routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct),
+                    ],
+                  ),
+                  preferences: preferences(
+                    disableIpv6: disabled,
+                    disableUdp: true,
+                  ),
+                )
+                .routing!;
+
+        expect(routing.disableIPv6, disabled);
+        expect(routing.tiers, isEmpty);
+        expect(routing.disableUDP, isFalse);
+        expect(routing.localNetworksDirect, isFalse);
+      }
+    });
+
+    test('tiers and domainStrategy fall away but the split survives', () {
       final assembled = _service.assemble(
         engine: VpnEngine.awg,
         platform: RoutingPlatform.android,
@@ -465,7 +492,7 @@ void main() {
         preferences: preferences(disableIpv6: true),
       );
 
-      expect(assembled.routing, isNull);
+      expect(assembled.routing!.tiers, isEmpty);
       expect(assembled.domainStrategy, '');
       expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
       expect(assembled.splitTunnelingApps, ['com.my.bank']);

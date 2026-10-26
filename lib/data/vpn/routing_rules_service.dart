@@ -250,21 +250,21 @@ class RoutingRulesService {
             ? _splitTunnel(included, preferences.catchAll)
             : null;
 
-    // awg is L3: it ignores tiers, so the kill-switches that ride VpnRouting
-    // are not expressed there either.
-    VpnRouting? routing;
-    if (!isAwg) {
-      routing = VpnRouting(
-        mode: _modeFor(preferences.catchAll),
-        tiers: [
-          for (final group in included)
-            if (_bucket(group.rules) case final tier?) tier,
-        ],
-        localNetworksDirect: true,
-        disableIPv6: preferences.disableIpv6,
-        disableUDP: preferences.disableUdp,
-      );
-    }
+    // awg is L3: it ignores tiers and reads only `disableIPv6` off the routing,
+    // so the other switches that ride VpnRouting are not expressed there.
+    final routing =
+        isAwg
+            ? VpnRouting(disableIPv6: preferences.disableIpv6)
+            : VpnRouting(
+              mode: _modeFor(preferences.catchAll),
+              tiers: [
+                for (final group in included)
+                  if (_bucket(group.rules) case final tier?) tier,
+              ],
+              localNetworksDirect: true,
+              disableIPv6: preferences.disableIpv6,
+              disableUDP: preferences.disableUdp,
+            );
 
     final domainStrategy =
         isAwg
