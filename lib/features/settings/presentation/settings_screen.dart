@@ -103,7 +103,7 @@ class _SettingsList extends StatelessWidget {
           children: [
             // The simple desktop has no engine control, so it draws none: the
             // strategy chosen elsewhere applies.
-            if (context.shellMode != ShellMode.desktopSimple)
+            if (!mobile && context.shellMode != ShellMode.desktopSimple)
               _BalancerStrategy(preferences: preferences),
             _ToggleCard(
               icon: tokens.icons.shareHwid,
@@ -137,6 +137,7 @@ class _SettingsList extends StatelessWidget {
               value: preferences.disableUdp,
               write: (repo) => repo.setDisableUdp(!preferences.disableUdp),
             ),
+            if (mobile) _BalancerStrategy(preferences: preferences),
           ],
         ),
       ],
@@ -377,7 +378,7 @@ class _BalancerStrategy extends ConsumerWidget {
 
   final AppPreferences preferences;
 
-  static const selectWidth = 240.0;
+  static const selectWidth = 360.0;
 
   Future<void> _choose(
     BuildContext context,
