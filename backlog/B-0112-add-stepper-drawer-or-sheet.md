@@ -62,3 +62,11 @@ Done when: `flutter analyze` clean; the area tests green; widget tests drive ste
 and the exit dialog (cancel keeps the link, close discards it); goldens for AS0, AS1, AS3, AS5, AS6,
 AS7, AM0, AM1, AM3, AM6, AM7 drawn and read; `dart run tool/areas.dart --check` passes.
 Base: oss at 16a1531
+
+## Done
+
+7d55331..18eaaee: the stepper in an F12 drawer and an F6 sheet, steps 1 to 4 with the http warning and the summary read off the stored subscription after the first fetch is awaited; the old dialog and its strings are deleted. Not walked live yet; goldens drawn for AS0, AS1, AS3-AS7, AM0-AM7.
+
+## Cost
+
+fullstack, Sonnet, medium: 414k tokens, 191 tool calls, 28 min; no separate review (it ran the style-reviewer itself).

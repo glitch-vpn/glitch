@@ -16,3 +16,7 @@ Nothing asks before a checked subscription is thrown away.
 ## What should happen
 
 F13 «Close without adding?» (AS7, AM7).
+
+## Done
+
+7414ff5: F13 «Close without adding?» over a recognised subscription link (steps 2.2 and 2.3), on the close control and on the system back.

@@ -53,11 +53,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
   - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
-  - [B-0110](backlog/B-0110-copy-for-flow-a.md) `copy` Copy for flow A
-  - [B-0111](backlog/B-0111-empty-home-offers-one-way.md) `app-ui` An empty home offers one way in
-  - [B-0112](backlog/B-0112-add-stepper-drawer-or-sheet.md) `app-ui` `data` The add stepper, in its drawer or sheet
-  - [B-0113](backlog/B-0113-closing-checked-subscription-asks-first.md) `app-ui` Closing a checked subscription asks first
   - [B-0049](backlog/B-0049-failed-first-fetch.md) `app-ui` `design` A subscription whose first fetch fails is still shown as added — waiting on the person's choice
+  - [B-0237](backlog/B-0237-home-beside-drawer-uses-strip.md) `app-ui` The desktop home stays centred under an open drawer instead of moving into the strip beside it
   - [B-0024](backlog/B-0024-qr-scanner.md) `app-ui` `platform` There is no QR scanner, and `mobile_scanner` is a dependency nothing uses
   - [B-0200](backlog/B-0200-pages-draw-subscription-details.md) `design` The pages draw a subscription's details, when it is added and from the provider's menu
   - [B-0201](backlog/B-0201-subscription-details.md) `app-ui` `data` `copy` A subscription's details, when it is added and from the provider's menu
@@ -159,6 +156,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0238](backlog/B-0238-settings-overline-not-capitals.md) `app-ui` Settings section titles are drawn in the overline style without its capitals
 - [B-0171](backlog/B-0171-sign-windows-build-once-there-first.md) `release` Sign the Windows build once there are first customers
 - [B-0078](backlog/B-0078-after-v1-what-waits-until-v1.md) `vpn` `data` `app-ui` `platform` After v1: what waits until v1 ships
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy mode is not a feature — waiting on the person's word
@@ -172,6 +170,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0112](backlog/B-0112-add-stepper-drawer-or-sheet.md) `app-ui` `data` The add stepper, in its drawer or sheet — 7d55331..18eaaee
+- [B-0111](backlog/B-0111-empty-home-offers-one-way.md) `app-ui` An empty home offers one way in — 633249b
+- [B-0113](backlog/B-0113-closing-checked-subscription-asks-first.md) `app-ui` Closing a checked subscription asks first — 7414ff5
+- [B-0110](backlog/B-0110-copy-for-flow-a.md) `copy` Copy for flow A — f752ffa, 16a1531
 - [B-0232](backlog/B-0232-geo-files-fetched-only-from-settings.md) `data` A delivered profile's geo files are fetched when it arrives and re-checked on the refresh cadence
 - [B-0234](backlog/B-0234-failed-mihomo-start-leaves-tun-up.md) `vpn` A failed mihomo start on Android leaves the tunnel up with no engine — core 7ae31b8
 - [B-0227](backlog/B-0227-mihomo-android-temp-home.md) `vpn` mihomo on Android fails to start without a geo assets directory — core 32d137a, plugin dfe3fb3

@@ -24,3 +24,5 @@ ZXing-based, its licence checked first, and this card removes `mobile_scanner` i
 
 Decided by the person on 2026-10-20 (D-3): a ZXing-based scanner, not `mobile_scanner`, which pulls
 Google's ML Kit on Android.
+
+2026-10-26, the build of B-0112: the top bar still draws a scan icon (`lib/app/home_shell.dart` `onScanQr`) that opens the add stepper, while `docs/map/app-ui.md` says the QR control is hidden until a scanner exists.
