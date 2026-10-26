@@ -261,9 +261,10 @@ components and the containers, and this file does not repeat them.
   provider; before a session a balancer is named «Auto» with its provider's best ping, and no selection
   says so and draws no ping. The desktop ends in F1 «Change» and the card is still; the phone's whole
   card is the target and ends in the `expand` chevron.
-- **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, chosen by
-  `pickStatusSubscription`: the selected provider's, else the provider used last that has one. None
-  exists, none is drawn. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
+- **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the
+  selection's provider (`statusBarSubscription`): a server's, or the provider whose Auto is selected; under
+  Auto across every provider, the provider of the live node while a session runs, and none before the core
+  names one. A provider with no subscription, such as the user's own servers, draws no bar. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
   which the drawer's bottom inset leaves clear) on home and settings, with the live session first and
   Details floating above it; the phone draws one line under the button. Both take the deadline in their
   own slot's form and `state.line` in place of the figures when the subscription did not answer well.

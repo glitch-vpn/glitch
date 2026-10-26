@@ -11,6 +11,7 @@ import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
 import 'package:glitch_vpn/core/ui/traffic_bar.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
@@ -68,60 +69,41 @@ Future<void> _pump(
   Map<int, SubscriptionWithProvider> subscriptions, {
   ShellMode mode = ShellMode.mobile,
   FakeVpnService? vpn,
-}) => pumpHome(
-  tester,
-  root: mode == ShellMode.mobile ? const HomeScreen() : const HomeShell(),
-  overrides: [
-    ...homeOverrides(
-      vpn: vpn ?? FakeVpnService(),
-      groups: _groups(),
-      subscriptions: subscriptions,
-    ),
-    statusBarMomentProvider.overrideWithValue(_now),
-  ],
-  mode: mode,
-);
+  LiveConnection? live,
+  bool selectFirstServer = true,
+}) async {
+  await pumpHome(
+    tester,
+    root: mode == ShellMode.mobile ? const HomeScreen() : const HomeShell(),
+    overrides: [
+      ...homeOverrides(
+        vpn: vpn ?? FakeVpnService(),
+        groups: _groups(),
+        subscriptions: subscriptions,
+      ),
+      statusBarMomentProvider.overrideWithValue(_now),
+      if (live != null) liveConnectionProvider.overrideWithValue(live),
+    ],
+    mode: mode,
+  );
+  if (selectFirstServer) {
+    await _select(tester, (controller) => controller.selectServer(1));
+  }
+}
+
+Future<void> _select(
+  WidgetTester tester,
+  Future<Object?> Function(HomeController controller) choose,
+) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(HomeScreen)),
+  );
+  await choose(container.read(homeControllerProvider.notifier));
+  await pumpFrames(tester);
+}
 
 void main() {
   setUpAll(loadAppFonts);
-
-  group('which subscription the bar speaks for', () {
-    final glitch = _subscription(2, 'Glitch VPN');
-    final eazy = _subscription(3, 'Eazy VPN');
-
-    test('is none without a subscription', () {
-      expect(
-        pickStatusSubscription(
-          subscriptions: const {},
-          providersByLastUse: _groups(),
-          selectedProviderId: 2,
-        ),
-        isNull,
-      );
-    });
-
-    test('is the selected provider\'s of several', () {
-      expect(
-        pickStatusSubscription(
-          subscriptions: {2: glitch, 3: eazy},
-          providersByLastUse: _groups(),
-          selectedProviderId: 3,
-        ),
-        eazy,
-      );
-    });
-
-    test('is the provider used last when the selection has none', () {
-      expect(
-        pickStatusSubscription(
-          subscriptions: {2: glitch, 3: eazy},
-          providersByLastUse: _groups().reversed.toList(),
-          selectedProviderId: 1,
-        ),
-        eazy,
-      );
-    });
-  });
 
   group('on the phone', () {
     testWidgets('draws no bar without a subscription', (tester) async {
@@ -130,7 +112,7 @@ void main() {
       expect(find.byType(SubscriptionStatusBar), findsNothing);
     });
 
-    testWidgets('draws the one subscription\'s traffic', (tester) async {
+    testWidgets('draws the selected server\'s subscription', (tester) async {
       await _pump(tester, {
         2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
       });
@@ -138,19 +120,79 @@ void main() {
       expect(find.text('3 GB / 20 GB'), findsOneWidget);
     });
 
+    testWidgets('draws none before anything is selected', (tester) async {
+      await _pump(tester, {
+        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+      }, selectFirstServer: false);
+
+      expect(find.byType(SubscriptionStatusBar), findsNothing);
+    });
+
+    testWidgets('draws none for a provider without a subscription', (
+      tester,
+    ) async {
+      await _pump(tester, {
+        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+      });
+      await _select(tester, (controller) => controller.selectServer(2));
+
+      expect(find.byType(SubscriptionStatusBar), findsNothing);
+    });
+
+    testWidgets('follows a provider\'s Auto', (tester) async {
+      await _pump(tester, {
+        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        3: _subscription(3, 'Eazy VPN', used: 5 * gb, total: 30 * gb),
+      });
+      await _select(tester, (controller) => controller.selectBalancer(3));
+
+      expect(find.text('5 GB / 30 GB'), findsOneWidget);
+    });
+
+    group('under Auto across every provider', () {
+      final subscriptions = {
+        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        3: _subscription(3, 'Eazy VPN', used: 5 * gb, total: 30 * gb),
+      };
+
+      testWidgets('draws none while disconnected', (tester) async {
+        await _pump(tester, subscriptions);
+        await _select(tester, (controller) => controller.selectAllProviders());
+
+        expect(find.byType(SubscriptionStatusBar), findsNothing);
+      });
+
+      testWidgets('draws the live node\'s provider', (tester) async {
+        final groups = _groups();
+        await _pump(
+          tester,
+          subscriptions,
+          live: LiveSavedServer(
+            provider: _eazy,
+            server: groups.last.servers.single,
+          ),
+        );
+        await _select(tester, (controller) => controller.selectAllProviders());
+
+        expect(find.text('5 GB / 30 GB'), findsOneWidget);
+      });
+
+      testWidgets('draws none while the pool is unnamed', (tester) async {
+        await _pump(tester, subscriptions, live: const LiveBalancedPool(2));
+        await _select(tester, (controller) => controller.selectAllProviders());
+
+        expect(find.byType(SubscriptionStatusBar), findsNothing);
+      });
+    });
+
     testWidgets('follows the provider picked among several', (tester) async {
       await _pump(tester, {
         2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
         3: _subscription(3, 'Eazy VPN', used: 5 * gb, total: 30 * gb),
       });
-      // Nothing picked yet: the provider used last answers.
       expect(find.text('3 GB / 20 GB'), findsOneWidget);
 
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(HomeScreen)),
-      );
-      await container.read(homeControllerProvider.notifier).selectServer(2);
-      await pumpFrames(tester);
+      await _select(tester, (controller) => controller.selectServer(2));
 
       expect(find.text('5 GB / 30 GB'), findsOneWidget);
       expect(find.text('3 GB / 20 GB'), findsNothing);

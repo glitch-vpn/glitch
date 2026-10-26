@@ -8,9 +8,18 @@ part of 'subscription_status.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The subscription K4's bar speaks for: the one of the selection's provider,
+/// which under Auto across every provider is the provider of the node a live
+/// session is on. Null draws no bar: no selection, a provider without a
+/// subscription, or the pool before the core names a node.
 
 @ProviderFor(statusBarSubscription)
 final statusBarSubscriptionProvider = StatusBarSubscriptionProvider._();
+
+/// The subscription K4's bar speaks for: the one of the selection's provider,
+/// which under Auto across every provider is the provider of the node a live
+/// session is on. Null draws no bar: no selection, a provider without a
+/// subscription, or the pool before the core names a node.
 
 final class StatusBarSubscriptionProvider
     extends
@@ -20,6 +29,10 @@ final class StatusBarSubscriptionProvider
           SubscriptionWithProvider?
         >
     with $Provider<SubscriptionWithProvider?> {
+  /// The subscription K4's bar speaks for: the one of the selection's provider,
+  /// which under Auto across every provider is the provider of the node a live
+  /// session is on. Null draws no bar: no selection, a provider without a
+  /// subscription, or the pool before the core names a node.
   StatusBarSubscriptionProvider._()
     : super(
         from: null,
@@ -55,7 +68,7 @@ final class StatusBarSubscriptionProvider
 }
 
 String _$statusBarSubscriptionHash() =>
-    r'0dc427ec47506bea18391ce08c1b6da1ba683792';
+    r'0dc9f2b2ac523d7acf60eda070f80a1d0bbd34b6';
 
 /// The moment the bar's dates are counted from. The widgets read no clock, and a
 /// test overrides this one.

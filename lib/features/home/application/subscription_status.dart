@@ -9,28 +9,12 @@ import '../../../core/l10n/subscription_text.dart';
 import '../../../core/ui/subscription_status_bar.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
-import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import 'home_notifier.dart';
+import 'live_node.dart';
 import 'server_choice.dart';
 
 part 'subscription_status.g.dart';
-
-/// The subscription K4's bar speaks for. The bar is one line, so it names one
-/// subscription: the one the selected provider is, else the provider used last
-/// that has one, else any. Null when no subscription exists, which draws no bar.
-SubscriptionWithProvider? pickStatusSubscription({
-  required Map<int, SubscriptionWithProvider> subscriptions,
-  required List<ProviderWithServers> providersByLastUse,
-  required int? selectedProviderId,
-}) {
-  if (subscriptions.isEmpty) return null;
-  if (subscriptions[selectedProviderId] case final selected?) return selected;
-  for (final group in providersByLastUse) {
-    if (subscriptions[group.provider.id] case final used?) return used;
-  }
-  return subscriptions.values.first;
-}
 
 /// What K4 draws of one subscription, its deadline in the form of [slot].
 SubscriptionStatus statusOf(
@@ -54,29 +38,27 @@ SubscriptionStatus statusOf(
   );
 }
 
+/// The subscription K4's bar speaks for: the one of the selection's provider,
+/// which under Auto across every provider is the provider of the node a live
+/// session is on. Null draws no bar: no selection, a provider without a
+/// subscription, or the pool before the core names a node.
 @riverpod
 SubscriptionWithProvider? statusBarSubscription(Ref ref) {
   final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
-  final groups = ref.watch(providersByLastUseProvider).value ?? const [];
-  final selection = ref.watch(homeControllerProvider);
+  final groups = ref.watch(configGroupsProvider).value ?? const [];
+  final home = ref.watch(homeControllerProvider);
 
-  final selectedProviderId =
-      selection.selectedBalancerProviderId ??
-      groups
-          .where(
-            (group) => group.servers.any(
-              (server) => server.id == selection.selectedServerId,
-            ),
-          )
-          .firstOrNull
-          ?.provider
-          .id;
+  final providerId =
+      home.selectedAllProviders
+          ? liveNode(
+            live: ref.watch(liveConnectionProvider),
+            selectedProvider: null,
+            selectedServer: null,
+            balancerSelected: true,
+          )?.provider?.id
+          : selectionIn(groups, home).group?.provider.id;
 
-  return pickStatusSubscription(
-    subscriptions: subscriptions,
-    providersByLastUse: groups,
-    selectedProviderId: selectedProviderId,
-  );
+  return subscriptions[providerId];
 }
 
 /// The moment the bar's dates are counted from. The widgets read no clock, and a
