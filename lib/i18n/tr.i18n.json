@@ -396,8 +396,7 @@
       "resolvers": "DNS sunucu listesi reddedildi",
       "domainStrategy": "Alan Adı Stratejisi reddedildi",
       "profile": "Profil reddedildi"
-    },
-    "stale": "Kurallarınız değişti. Bağlantıyı yeniden inceleyin"
+    }
   },
   "accessibility": {
     "add": "Yapılandırma ekle",

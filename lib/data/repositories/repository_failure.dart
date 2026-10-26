@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/utils/untrusted_input.dart';
-import '../sources/routing_merge_plan.dart';
+import '../sources/routing_link_import.dart';
 import 'store_failure.dart';
 
 sealed class RepositoryFailure {
@@ -162,7 +162,7 @@ final class GeoAddressRefused extends RepositoryFailure {
 }
 
 /// A resolver list a routing link named that holds an entry the app would not
-/// take, or none.
+/// take.
 final class ResolverListRefused extends RepositoryFailure {
   const ResolverListRefused(this.role);
 
@@ -175,8 +175,16 @@ final class DomainStrategyRefused extends RepositoryFailure {
   const DomainStrategyRefused();
 }
 
-/// What the user's routing held when a merge was planned is not what it holds
-/// now, so the rows the user chose between are no longer what they saw.
-final class RoutingMergeStale extends RepositoryFailure {
-  const RoutingMergeStale();
+/// The user's default group is permanent and is not named by them.
+final class RuleGroupIsDefault extends RepositoryFailure {
+  const RuleGroupIsDefault();
+}
+
+final class RuleGroupNameEmpty extends RepositoryFailure {
+  const RuleGroupNameEmpty();
+}
+
+/// Another group, a provider's included, already answers to the name.
+final class RuleGroupNameTaken extends RepositoryFailure {
+  const RuleGroupNameTaken();
 }

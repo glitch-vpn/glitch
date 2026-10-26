@@ -7,7 +7,7 @@ import '../../data/geo/geo_refresh_failure.dart';
 import '../../data/repositories/repository_failure.dart';
 import '../../data/repositories/store_failure.dart';
 import '../../data/sources/parse_failure.dart';
-import '../../data/sources/routing_merge_plan.dart';
+import '../../data/sources/routing_link_import.dart';
 import '../../data/sources/routing_profile.dart';
 import '../../data/sources/rule_text.dart';
 import '../../data/vpn/installed_apps_source.dart';
@@ -59,7 +59,11 @@ extension RepositoryFailureText on RepositoryFailure {
     GeoAddressRefused() => t.routingLink.refused.geoAddress,
     ResolverListRefused() => t.routingLink.refused.resolvers,
     DomainStrategyRefused() => t.routingLink.refused.domainStrategy,
-    RoutingMergeStale() => t.routingLink.stale,
+    RuleGroupIsDefault() => t.providerGroup.permanent(
+      name: t.settings.routing.userRules,
+    ),
+    RuleGroupNameEmpty() => t.providerGroup.nameEmpty,
+    RuleGroupNameTaken() => t.routingImport.nameTaken,
     StoreUnavailable(:final failure) => failure.localized(t),
   };
 }

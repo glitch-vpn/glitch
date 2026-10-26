@@ -309,7 +309,7 @@ void main() {
     test('a rule the user adds or changes is checked at once', () async {
       await record(url, ['ru']);
       valueOf(await rules.setUserGeoUrls(geoipUrl: url, geositeUrl: null));
-      final groupId = await rules.userGroupId();
+      final groupId = await rules.defaultGroupId();
 
       valueOf(
         await rules.addRule(
@@ -333,7 +333,7 @@ void main() {
 
     test('changing the group\'s geo address checks its rules again', () async {
       await record(url, ['ru']);
-      final groupId = await rules.userGroupId();
+      final groupId = await rules.defaultGroupId();
       valueOf(
         await rules.addRule(
           groupId: groupId,

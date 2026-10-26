@@ -213,8 +213,8 @@ class Subscriptions extends Table {
 class RuleGroups extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  /// Null on the user's own group, which is why [name] is nullable too: that
-  /// group is labelled from i18n rather than from data.
+  /// Null on every group of the user's own: the default one and each created
+  /// from a routing link.
   IntColumn get providerId =>
       integer().nullable().references(
         Providers,
@@ -222,6 +222,11 @@ class RuleGroups extends Table {
         onDelete: KeyAction.cascade,
       )();
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+
+  /// The one group the user's rules are typed into. It is permanent, and
+  /// labelled from i18n rather than from data, which is why [name] is nullable:
+  /// a group created from a routing link is named by the user and is not it.
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   TextColumn get name => text().nullable()();
   TextColumn get geoipUrl => text().nullable()();
   TextColumn get geositeUrl => text().nullable()();

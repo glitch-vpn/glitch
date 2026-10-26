@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 15;
+  static const latestSchemaVersion = 16;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -71,6 +71,7 @@ class AppDatabase extends _$AppDatabase {
           appSettings,
         ).insert(const AppSettingsCompanion(id: Value(settingsRowId)));
         await _seedUserRuleGroup();
+        await customStatement('UPDATE rule_groups SET is_default = 1');
       });
     },
     // `alterTable` and `createTable` emit whatever shape they are handed, so a
@@ -177,9 +178,6 @@ class AppDatabase extends _$AppDatabase {
       if (from < 12) {
         await _step('upgrade-to-12', () async {
           await _addColumnOnce(m, rules, rules.geoTagPresent);
-          // The marks a v11 database showed were worked out on every draw, so
-          // they are recorded now rather than left to the next edit.
-          await recordGeoTagChecks(this);
         });
       }
       if (from < 13) {
@@ -234,6 +232,21 @@ class AppDatabase extends _$AppDatabase {
             providersAtV14.balancerStrategy,
           );
         });
+      }
+      if (from < 16) {
+        await _step('upgrade-to-16', () async {
+          await _addColumnOnce(m, ruleGroups, ruleGroups.isDefault);
+          // A v15 database has one group with no provider: the user's own.
+          await customStatement(
+            'UPDATE rule_groups SET is_default = 1 WHERE provider_id IS NULL',
+          );
+        });
+      }
+      if (from < 12) {
+        // The marks a v11 database showed were worked out on every draw, so
+        // they are recorded rather than left to the next edit. This reads the
+        // tables as the latest schema has them, so it runs after the last step.
+        await _step('record-geo-tag-checks', () => recordGeoTagChecks(this));
       }
     },
     beforeOpen:

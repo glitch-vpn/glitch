@@ -688,9 +688,6 @@ class Translations$routingLink$en {
 
 	// Translations
 	late final Translations$routingLink$refused$en refused = Translations$routingLink$refused$en.internal(_root);
-
-	/// en: 'Your rules changed. Review the link again'
-	String get stale => 'Your rules changed. Review the link again';
 }
 
 // Path: accessibility
@@ -1858,7 +1855,6 @@ extension on Translations {
 			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
 			'routingLink.refused.profile' => 'Profile refused',
-			'routingLink.stale' => 'Your rules changed. Review the link again',
 			'accessibility.add' => 'Add configuration',
 			'accessibility.scanQr' => 'Scan QR code',
 			'accessibility.notifications' => 'Notifications',

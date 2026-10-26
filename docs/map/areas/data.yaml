@@ -61,14 +61,14 @@ areas:
       - lib/data/sources/rule_content.dart
       - lib/data/sources/rule_values.dart
       - lib/data/sources/rule_text.dart
-      - lib/data/sources/routing_merge_plan.dart
+      - lib/data/sources/routing_link_import.dart
       - test/data/sources/routing_profile_test.dart
       - test/data/sources/routing_delivery_test.dart
       - test/data/sources/rule_values_test.dart
       - test/data/sources/rule_text_test.dart
-      - test/data/sources/routing_merge_plan_test.dart
+      - test/data/sources/routing_link_import_test.dart
     tests:
-      - flutter test test/data/sources/routing_profile_test.dart test/data/sources/routing_delivery_test.dart test/data/sources/rule_values_test.dart test/data/sources/rule_text_test.dart test/data/sources/routing_merge_plan_test.dart
+      - flutter test test/data/sources/routing_profile_test.dart test/data/sources/routing_delivery_test.dart test/data/sources/rule_values_test.dart test/data/sources/rule_text_test.dart test/data/sources/routing_link_import_test.dart
     checks: []
     checklists: [UC-06, UC-07]
     risk: high

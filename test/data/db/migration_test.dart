@@ -27,6 +27,7 @@ import 'schema/schema_v11.dart';
 import 'schema/schema_v12.dart';
 import 'schema/schema_v13.dart';
 import 'schema/schema_v14.dart';
+import 'schema/schema_v15.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -863,6 +864,72 @@ void main() {
     });
   });
 
+  group('v16 marks the own group of the user as the default one', () {
+    test(
+      'keeps the group, its rules and its addresses, and marks it',
+      () async {
+        final schema = await verifier.schemaAt(15);
+        final old = DatabaseAtV15(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO rule_groups (id, geoip_url) '
+          "VALUES (1, 'https://a.test/ip.dat')",
+        );
+        await old.customStatement(
+          'INSERT INTO rules (group_id, kind, value, outcome) '
+          "VALUES (1, 'domain', 'a.test', 'direct')",
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+
+        final group = await db.select(db.ruleGroups).getSingle();
+        expect(group.id, 1);
+        expect(group.isDefault, isTrue);
+        expect(group.name, isNull);
+        expect(group.geoipUrl, 'https://a.test/ip.dat');
+        expect(await db.select(db.rules).get(), hasLength(1));
+      },
+    );
+
+    test('does not mark the group of a provider', () async {
+      final schema = await verifier.schemaAt(15);
+      final old = DatabaseAtV15(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+      );
+      await old.customStatement('INSERT INTO rule_groups (id) VALUES (1)');
+      await old.customStatement(
+        'INSERT INTO rule_groups (id, provider_id) VALUES (2, 1)',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final defaults =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.isDefault.equals(true))).get();
+      expect([for (final group in defaults) group.id], [1]);
+    });
+
+    test('survives a run killed after the column was added', () async {
+      final schema = await verifier.schemaAt(15);
+      final old = DatabaseAtV15(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE rule_groups ADD COLUMN is_default INTEGER NOT NULL '
+        'DEFAULT 0 CHECK (is_default IN (0, 1))',
+      );
+      await old.customStatement('INSERT INTO rule_groups (id) VALUES (1)');
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      expect((await db.select(db.ruleGroups).getSingle()).isDefault, isTrue);
+    });
+  });
+
   test('a step that sqlite refuses reports which step it was', () async {
     final schema = await verifier.schemaAt(8);
     final old = DatabaseAtV8(schema.newConnection());
@@ -894,6 +961,7 @@ void main() {
 
     expect(groups, hasLength(1));
     expect(groups.single.providerId, isNull);
+    expect(groups.single.isDefault, isTrue);
     expect(groups.single.geoipUrl, defaultGeoipUrl);
     expect(groups.single.geositeUrl, defaultGeositeUrl);
   });

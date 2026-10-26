@@ -4279,6 +4279,21 @@ class $RuleGroupsTable extends RuleGroups
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -4359,6 +4374,7 @@ class $RuleGroupsTable extends RuleGroups
     id,
     providerId,
     enabled,
+    isDefault,
     name,
     geoipUrl,
     geositeUrl,
@@ -4392,6 +4408,12 @@ class $RuleGroupsTable extends RuleGroups
       context.handle(
         _enabledMeta,
         enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
       );
     }
     if (data.containsKey('name')) {
@@ -4465,6 +4487,11 @@ class $RuleGroupsTable extends RuleGroups
             DriftSqlType.bool,
             data['${effectivePrefix}enabled'],
           )!,
+      isDefault:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}is_default'],
+          )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
@@ -4505,10 +4532,15 @@ class $RuleGroupsTable extends RuleGroups
 class RuleGroup extends DataClass implements Insertable<RuleGroup> {
   final int id;
 
-  /// Null on the user's own group, which is why [name] is nullable too: that
-  /// group is labelled from i18n rather than from data.
+  /// Null on every group of the user's own: the default one and each created
+  /// from a routing link.
   final int? providerId;
   final bool enabled;
+
+  /// The one group the user's rules are typed into. It is permanent, and
+  /// labelled from i18n rather than from data, which is why [name] is nullable:
+  /// a group created from a routing link is named by the user and is not it.
+  final bool isDefault;
   final String? name;
   final String? geoipUrl;
   final String? geositeUrl;
@@ -4520,6 +4552,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     required this.id,
     this.providerId,
     required this.enabled,
+    required this.isDefault,
     this.name,
     this.geoipUrl,
     this.geositeUrl,
@@ -4536,6 +4569,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       map['provider_id'] = Variable<int>(providerId);
     }
     map['enabled'] = Variable<bool>(enabled);
+    map['is_default'] = Variable<bool>(isDefault);
     if (!nullToAbsent || name != null) {
       map['name'] = Variable<String>(name);
     }
@@ -4568,6 +4602,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
               ? const Value.absent()
               : Value(providerId),
       enabled: Value(enabled),
+      isDefault: Value(isDefault),
       name: name == null && nullToAbsent ? const Value.absent() : Value(name),
       geoipUrl:
           geoipUrl == null && nullToAbsent
@@ -4605,6 +4640,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       id: serializer.fromJson<int>(json['id']),
       providerId: serializer.fromJson<int?>(json['providerId']),
       enabled: serializer.fromJson<bool>(json['enabled']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
       name: serializer.fromJson<String?>(json['name']),
       geoipUrl: serializer.fromJson<String?>(json['geoipUrl']),
       geositeUrl: serializer.fromJson<String?>(json['geositeUrl']),
@@ -4621,6 +4657,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       'id': serializer.toJson<int>(id),
       'providerId': serializer.toJson<int?>(providerId),
       'enabled': serializer.toJson<bool>(enabled),
+      'isDefault': serializer.toJson<bool>(isDefault),
       'name': serializer.toJson<String?>(name),
       'geoipUrl': serializer.toJson<String?>(geoipUrl),
       'geositeUrl': serializer.toJson<String?>(geositeUrl),
@@ -4635,6 +4672,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     int? id,
     Value<int?> providerId = const Value.absent(),
     bool? enabled,
+    bool? isDefault,
     Value<String?> name = const Value.absent(),
     Value<String?> geoipUrl = const Value.absent(),
     Value<String?> geositeUrl = const Value.absent(),
@@ -4646,6 +4684,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     id: id ?? this.id,
     providerId: providerId.present ? providerId.value : this.providerId,
     enabled: enabled ?? this.enabled,
+    isDefault: isDefault ?? this.isDefault,
     name: name.present ? name.value : this.name,
     geoipUrl: geoipUrl.present ? geoipUrl.value : this.geoipUrl,
     geositeUrl: geositeUrl.present ? geositeUrl.value : this.geositeUrl,
@@ -4664,6 +4703,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       providerId:
           data.providerId.present ? data.providerId.value : this.providerId,
       enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
       name: data.name.present ? data.name.value : this.name,
       geoipUrl: data.geoipUrl.present ? data.geoipUrl.value : this.geoipUrl,
       geositeUrl:
@@ -4688,6 +4728,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           ..write('id: $id, ')
           ..write('providerId: $providerId, ')
           ..write('enabled: $enabled, ')
+          ..write('isDefault: $isDefault, ')
           ..write('name: $name, ')
           ..write('geoipUrl: $geoipUrl, ')
           ..write('geositeUrl: $geositeUrl, ')
@@ -4704,6 +4745,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     id,
     providerId,
     enabled,
+    isDefault,
     name,
     geoipUrl,
     geositeUrl,
@@ -4719,6 +4761,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           other.id == this.id &&
           other.providerId == this.providerId &&
           other.enabled == this.enabled &&
+          other.isDefault == this.isDefault &&
           other.name == this.name &&
           other.geoipUrl == this.geoipUrl &&
           other.geositeUrl == this.geositeUrl &&
@@ -4732,6 +4775,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
   final Value<int> id;
   final Value<int?> providerId;
   final Value<bool> enabled;
+  final Value<bool> isDefault;
   final Value<String?> name;
   final Value<String?> geoipUrl;
   final Value<String?> geositeUrl;
@@ -4743,6 +4787,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.id = const Value.absent(),
     this.providerId = const Value.absent(),
     this.enabled = const Value.absent(),
+    this.isDefault = const Value.absent(),
     this.name = const Value.absent(),
     this.geoipUrl = const Value.absent(),
     this.geositeUrl = const Value.absent(),
@@ -4755,6 +4800,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.id = const Value.absent(),
     this.providerId = const Value.absent(),
     this.enabled = const Value.absent(),
+    this.isDefault = const Value.absent(),
     this.name = const Value.absent(),
     this.geoipUrl = const Value.absent(),
     this.geositeUrl = const Value.absent(),
@@ -4767,6 +4813,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Expression<int>? id,
     Expression<int>? providerId,
     Expression<bool>? enabled,
+    Expression<bool>? isDefault,
     Expression<String>? name,
     Expression<String>? geoipUrl,
     Expression<String>? geositeUrl,
@@ -4779,6 +4826,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       if (id != null) 'id': id,
       if (providerId != null) 'provider_id': providerId,
       if (enabled != null) 'enabled': enabled,
+      if (isDefault != null) 'is_default': isDefault,
       if (name != null) 'name': name,
       if (geoipUrl != null) 'geoip_url': geoipUrl,
       if (geositeUrl != null) 'geosite_url': geositeUrl,
@@ -4793,6 +4841,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Value<int>? id,
     Value<int?>? providerId,
     Value<bool>? enabled,
+    Value<bool>? isDefault,
     Value<String?>? name,
     Value<String?>? geoipUrl,
     Value<String?>? geositeUrl,
@@ -4805,6 +4854,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       id: id ?? this.id,
       providerId: providerId ?? this.providerId,
       enabled: enabled ?? this.enabled,
+      isDefault: isDefault ?? this.isDefault,
       name: name ?? this.name,
       geoipUrl: geoipUrl ?? this.geoipUrl,
       geositeUrl: geositeUrl ?? this.geositeUrl,
@@ -4826,6 +4876,9 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     }
     if (enabled.present) {
       map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -4857,6 +4910,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
           ..write('id: $id, ')
           ..write('providerId: $providerId, ')
           ..write('enabled: $enabled, ')
+          ..write('isDefault: $isDefault, ')
           ..write('name: $name, ')
           ..write('geoipUrl: $geoipUrl, ')
           ..write('geositeUrl: $geositeUrl, ')
@@ -9118,6 +9172,7 @@ typedef $$RuleGroupsTableCreateCompanionBuilder =
       Value<int> id,
       Value<int?> providerId,
       Value<bool> enabled,
+      Value<bool> isDefault,
       Value<String?> name,
       Value<String?> geoipUrl,
       Value<String?> geositeUrl,
@@ -9131,6 +9186,7 @@ typedef $$RuleGroupsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int?> providerId,
       Value<bool> enabled,
+      Value<bool> isDefault,
       Value<String?> name,
       Value<String?> geoipUrl,
       Value<String?> geositeUrl,
@@ -9197,6 +9253,11 @@ class $$RuleGroupsTableFilterComposer
 
   ColumnFilters<bool> get enabled => $composableBuilder(
     column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9303,6 +9364,11 @@ class $$RuleGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
@@ -9376,6 +9442,9 @@ class $$RuleGroupsTableAnnotationComposer
 
   GeneratedColumn<bool> get enabled =>
       $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
@@ -9486,6 +9555,7 @@ class $$RuleGroupsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int?> providerId = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
                 Value<String?> name = const Value.absent(),
                 Value<String?> geoipUrl = const Value.absent(),
                 Value<String?> geositeUrl = const Value.absent(),
@@ -9497,6 +9567,7 @@ class $$RuleGroupsTableTableManager
                 id: id,
                 providerId: providerId,
                 enabled: enabled,
+                isDefault: isDefault,
                 name: name,
                 geoipUrl: geoipUrl,
                 geositeUrl: geositeUrl,
@@ -9510,6 +9581,7 @@ class $$RuleGroupsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int?> providerId = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
                 Value<String?> name = const Value.absent(),
                 Value<String?> geoipUrl = const Value.absent(),
                 Value<String?> geositeUrl = const Value.absent(),
@@ -9521,6 +9593,7 @@ class $$RuleGroupsTableTableManager
                 id: id,
                 providerId: providerId,
                 enabled: enabled,
+                isDefault: isDefault,
                 name: name,
                 geoipUrl: geoipUrl,
                 geositeUrl: geositeUrl,

@@ -10,13 +10,28 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart';
-import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
+import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
 
 import '../../support/results.dart';
+
+const _defaultTitle = 'My rules';
+
+Future<Result<int, RepositoryFailure>> _create(
+  RuleRepository repository,
+  RoutingLinkImport link,
+  String name,
+) => repository.createGroupFromRoutingLink(
+  link,
+  name,
+  defaultGroupTitle: _defaultTitle,
+);
+
+Future<Result<void, RepositoryFailure>> _rename(
+  RuleRepository repository,
+  int groupId,
+  String name,
+) => repository.renameGroup(groupId, name, defaultGroupTitle: _defaultTitle);
 
 void main() {
   late AppDatabase db;
@@ -26,7 +41,7 @@ void main() {
   setUp(() async {
     db = AppDatabase.inMemory();
     repository = RuleRepository(db);
-    userGroup = await repository.userGroupId();
+    userGroup = await repository.defaultGroupId();
   });
 
   tearDown(() => db.close());
@@ -1037,315 +1052,443 @@ void main() {
     });
   });
 
-  group('applyRoutingMerge', () {
-    Future<List<(String, RuleOutcome)>> userRules() async => [
-      for (final r
-          in await (db.select(db.rules)
-                ..where((r) => r.groupId.equals(userGroup))
-                ..orderBy([(r) => OrderingTerm.asc(r.id)]))
-              .get())
-        (r.value, r.outcome),
-    ];
-
-    Future<Settings> settings() => db.select(db.appSettings).getSingle();
-
-    RuleMergeRow ruleRow(
-      String value,
-      RuleOutcome outcome, {
-      MergeStatus status = MergeStatus.added,
-      RuleOutcome? userOutcome,
-      RuleKind kind = RuleKind.domain,
-    }) => RuleMergeRow(
-      status: status,
-      rule: RuleSpec(kind: kind, value: value, outcome: outcome),
-      userOutcome: userOutcome,
+  group('a group created from a routing link', () {
+    RoutingLinkImport link({
+      List<RuleSpec> rules = const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'one.example',
+          outcome: RuleOutcome.proxy,
+        ),
+      ],
+      String? geoipUrl,
+      String? geositeUrl,
+      List<String> dnsServers = const [],
+      List<String> dnsDirectServers = const [],
+      String? domainStrategy,
+    }) => RoutingLinkImport(
+      rules: rules,
+      geoipUrl: geoipUrl,
+      geositeUrl: geositeUrl,
+      dnsServers: dnsServers,
+      dnsDirectServers: dnsDirectServers,
+      domainStrategy: domainStrategy,
     );
 
-    test('writes the kept rows, DNS and strategy into the settings', () async {
-      await addRule(value: 'mine.example', outcome: RuleOutcome.direct);
-      await addRule(value: 'same.example');
+    Future<int> groupCount() async =>
+        (await db.select(db.ruleGroups).get()).length;
 
-      final result = await repository.applyRoutingMerge([
-        ruleRow('new.example', RuleOutcome.proxy),
-        ruleRow(
-          'MINE.example',
-          RuleOutcome.reject,
-          status: MergeStatus.conflict,
-          userOutcome: RuleOutcome.direct,
+    test('holds what the link carries, as a group of its own', () async {
+      final result = await _create(
+        repository,
+        link(
+          rules: const [
+            RuleSpec(
+              kind: RuleKind.domain,
+              value: 'a.example',
+              outcome: RuleOutcome.reject,
+            ),
+            RuleSpec(
+              kind: RuleKind.geoip,
+              value: 'ru',
+              outcome: RuleOutcome.direct,
+            ),
+          ],
+          geoipUrl: 'https://geo.example.com/geoip.dat',
+          geositeUrl: 'https://geo.example.com/geosite.dat',
+          dnsServers: const ['https://dns.example/q', '1.1.1.1'],
+          dnsDirectServers: const ['77.88.8.8'],
+          domainStrategy: 'ipifnonmatch',
         ),
-        const GeoAddressMergeRow(
-          status: MergeStatus.conflict,
-          kind: GeoAddressKind.geoip,
-          url: 'https://geo.example.com/geoip.dat',
-          userUrl: defaultGeoipUrl,
-        ),
-        const ResolversMergeRow(
-          status: MergeStatus.added,
-          role: ResolverRole.directServers,
-          resolvers: ['9.9.9.9'],
-          userResolvers: [],
-        ),
-        const ResolversMergeRow(
-          status: MergeStatus.added,
-          role: ResolverRole.servers,
-          resolvers: ['8.8.8.8', '1.1.1.1'],
-          userResolvers: [],
-        ),
-        const DomainStrategyMergeRow(
-          status: MergeStatus.added,
-          strategy: 'ipifnonmatch',
-          userStrategy: null,
-        ),
-      ]);
+        '  Spellbox routing ',
+      );
 
-      expect(result, isA<Ok<void, RepositoryFailure>>());
-      expect(await userRules(), [
-        ('mine.example', RuleOutcome.reject),
-        ('same.example', RuleOutcome.proxy),
-        ('new.example', RuleOutcome.proxy),
-      ]);
+      final id = valueOf(result);
       final group =
           await (db.select(db.ruleGroups)
-            ..where((g) => g.id.equals(userGroup))).getSingle();
+            ..where((g) => g.id.equals(id))).getSingle();
+      expect(group.providerId, isNull);
+      expect(group.isDefault, isFalse);
+      expect(group.enabled, isTrue);
+      expect(group.name, 'Spellbox routing');
       expect(group.geoipUrl, 'https://geo.example.com/geoip.dat');
-      expect(group.geositeUrl, defaultGeositeUrl);
-      expect(group.dnsServers, isNull);
-      expect(group.domainStrategy, isNull);
-
-      final row = await settings();
-      expect(row.dnsServers, '["8.8.8.8","1.1.1.1"]');
-      expect(row.dnsDirectServers, '["9.9.9.9"]');
-      expect(row.domainStrategy, 'ipifnonmatch');
-    });
-
-    test('is what the engine is handed at the next connect', () async {
-      await repository.applyRoutingMerge([
-        const ResolversMergeRow(
-          status: MergeStatus.added,
-          role: ResolverRole.servers,
-          resolvers: ['8.8.8.8'],
-          userResolvers: [],
-        ),
-        const ResolversMergeRow(
-          status: MergeStatus.added,
-          role: ResolverRole.directServers,
-          resolvers: ['9.9.9.9'],
-          userResolvers: [],
-        ),
-        const DomainStrategyMergeRow(
-          status: MergeStatus.added,
-          strategy: 'ipondemand',
-          userStrategy: null,
-        ),
-        ruleRow('new.example', RuleOutcome.direct),
-      ]);
-
-      final assembled = const RoutingRulesService().assemble(
-        engine: VpnEngine.xray,
-        platform: RoutingPlatform.desktop,
-        userRules: (await repository.loadGroups()).first,
-        preferences: await SettingsRepository(db).read(),
-      );
-
-      expect(assembled.dns!.servers, ['8.8.8.8']);
-      expect(assembled.dns!.directServers, ['9.9.9.9']);
-      expect(assembled.domainStrategy, 'ipondemand');
-      expect(assembled.routing!.tiers.single.direct, ['domain:new.example']);
-    });
-
-    test('writes nothing for a row that is the same', () async {
-      await addRule(value: 'same.example');
-
-      final result = await repository.applyRoutingMerge([
-        ruleRow(
-          'same.example',
-          RuleOutcome.proxy,
-          status: MergeStatus.same,
-          userOutcome: RuleOutcome.proxy,
-        ),
-      ]);
-
-      expect(result, isA<Ok<void, RepositoryFailure>>());
-      expect(await userRules(), [('same.example', RuleOutcome.proxy)]);
-    });
-
-    test('writes nothing when a row is refused, and names it', () async {
-      final result = await repository.applyRoutingMerge([
-        ruleRow('fine.example', RuleOutcome.proxy),
-        ruleRow('a, b', RuleOutcome.proxy, kind: RuleKind.regexp),
-      ]);
-
+      expect(group.geositeUrl, 'https://geo.example.com/geosite.dat');
+      expect(group.dnsServers, '["https://dns.example/q","1.1.1.1"]');
+      expect(group.dnsDirectServers, '["77.88.8.8"]');
+      expect(group.domainStrategy, 'ipifnonmatch');
+      final rules =
+          await (db.select(db.rules)
+                ..where((r) => r.groupId.equals(id))
+                ..orderBy([(r) => OrderingTerm.asc(r.sortIndex)]))
+              .get();
       expect(
-        failureOf(result),
-        isA<RuleEntryInvalid>().having((f) => f.value, 'value', 'a, b'),
-      );
-      expect(await userRules(), isEmpty);
-    });
-
-    test('names which field of a link it refused, never the address', () async {
-      Future<RepositoryFailure> refusal(MergeRow row) async =>
-          failureOf(await repository.applyRoutingMerge([row]));
-
-      expect(
-        await refusal(
-          const GeoAddressMergeRow(
-            status: MergeStatus.added,
-            kind: GeoAddressKind.geosite,
-            url: 'http://geo.example.com/geosite.dat',
-            userUrl: null,
-          ),
-        ),
-        isA<GeoAddressRefused>().having(
-          (f) => f.kind,
-          'kind',
-          GeoAddressKind.geosite,
-        ),
-      );
-      for (final resolvers in const [
-        ['192.168.1.1'],
-        ['8.8.8.8#DIRECT'],
-        <String>[],
-      ]) {
-        expect(
-          await refusal(
-            ResolversMergeRow(
-              status: MergeStatus.added,
-              role: ResolverRole.directServers,
-              resolvers: resolvers,
-              userResolvers: const [],
-            ),
-          ),
-          isA<ResolverListRefused>().having(
-            (f) => f.role,
-            'role',
-            ResolverRole.directServers,
-          ),
-          reason: '$resolvers',
-        );
-      }
-      expect(
-        await refusal(
-          const DomainStrategyMergeRow(
-            status: MergeStatus.added,
-            strategy: 'bogus',
-            userStrategy: null,
-          ),
-        ),
-        isA<DomainStrategyRefused>(),
+        [for (final r in rules) (r.kind, r.value, r.outcome)],
+        [
+          (RuleKind.domain, 'a.example', RuleOutcome.reject),
+          (RuleKind.geoip, 'ru', RuleOutcome.direct),
+        ],
       );
     });
 
-    group('a plan gone stale', () {
-      test('refuses a rule the user added since', () async {
-        await addRule(value: 'a.example', outcome: RuleOutcome.direct);
-
-        final result = await repository.applyRoutingMerge([
-          ruleRow('a.example', RuleOutcome.proxy),
-          ruleRow('other.example', RuleOutcome.proxy),
+    test(
+      'leaves the default group, the settings and a provider alone',
+      () async {
+        await addRule(value: 'mine.example', outcome: RuleOutcome.direct);
+        final providerId = await insertProvider();
+        await provisionGroup(providerId, const [
+          RuleSpec(
+            kind: RuleKind.domain,
+            value: 'theirs.example',
+            outcome: RuleOutcome.proxy,
+          ),
         ]);
+        final before = await db.select(db.ruleGroups).get();
 
-        expect(failureOf(result), isA<RoutingMergeStale>());
-        expect(await userRules(), [('a.example', RuleOutcome.direct)]);
+        valueOf(
+          await _create(
+            repository,
+            link(
+              geoipUrl: 'https://geo.example.com/geoip.dat',
+              dnsServers: const ['1.1.1.1'],
+              domainStrategy: 'asis',
+            ),
+            'Imported',
+          ),
+        );
+
+        final after = await db.select(db.ruleGroups).get();
+        expect(after, hasLength(before.length + 1));
+        for (final group in before) {
+          expect(after, contains(group));
+        }
+        final settings = await db.select(db.appSettings).get();
+        expect(settings.every((s) => s.dnsServers == null), isTrue);
+        expect(settings.every((s) => s.domainStrategy == null), isTrue);
+        expect([
+          for (final r
+              in await (db.select(db.rules)
+                ..where((r) => r.groupId.isIn([userGroup, providerId]))).get())
+            r.value,
+        ], unorderedEquals(['mine.example', 'theirs.example']));
+      },
+    );
+
+    test('comes after the default group and each earlier one', () async {
+      final first = valueOf(await _create(repository, link(), 'First'));
+      final second = valueOf(await _create(repository, link(), 'Second'));
+      await provisionGroup(await insertProvider(), const []);
+
+      final groups = await repository.loadGroups();
+
+      expect(
+        [
+          for (final g in groups.where((g) => g.group.providerId == null))
+            g.group.id,
+        ],
+        [userGroup, first, second],
+      );
+      expect(groups.last.group.providerId, isNotNull);
+    });
+
+    group('refuses it whole, and writes nothing,', () {
+      Future<void> refused(
+        RoutingLinkImport import,
+        Matcher failure, {
+        String reason = '',
+      }) async {
+        final result = await _create(repository, import, 'Imported');
+        expect(failureOf(result), failure, reason: reason);
+        expect(await groupCount(), 1, reason: reason);
+        expect(await db.select(db.rules).get(), isEmpty, reason: reason);
+      }
+
+      test('on a rule the core refuses', () async {
+        await refused(
+          link(
+            rules: const [
+              RuleSpec(
+                kind: RuleKind.domain,
+                value: 'ok.example',
+                outcome: RuleOutcome.proxy,
+              ),
+              RuleSpec(
+                kind: RuleKind.regexp,
+                value: 'a, b',
+                outcome: RuleOutcome.proxy,
+              ),
+            ],
+          ),
+          isA<RuleEntryInvalid>(),
+        );
+        await refused(
+          link(
+            rules: const [
+              RuleSpec(
+                kind: RuleKind.app,
+                value: 'com.example.app',
+                outcome: RuleOutcome.reject,
+              ),
+            ],
+          ),
+          isA<AppRuleCannotReject>(),
+        );
       });
 
-      test('refuses a rule whose outcome the user changed since', () async {
-        await addRule(value: 'a.example', outcome: RuleOutcome.reject);
-
-        final result = await repository.applyRoutingMerge([
-          ruleRow(
-            'a.example',
-            RuleOutcome.proxy,
-            status: MergeStatus.conflict,
-            userOutcome: RuleOutcome.direct,
-          ),
-        ]);
-
-        expect(failureOf(result), isA<RoutingMergeStale>());
-        expect(await userRules(), [('a.example', RuleOutcome.reject)]);
+      test('on a geo address that is cleartext, local or not http', () async {
+        for (final address in const [
+          'http://geo.example.com/geoip.dat',
+          'https://192.168.1.1/geoip.dat',
+          'https://localhost/geoip.dat',
+          'file:///etc/passwd',
+        ]) {
+          await refused(
+            link(geoipUrl: address),
+            isA<GeoAddressRefused>().having(
+              (f) => f.kind,
+              'kind',
+              GeoAddressKind.geoip,
+            ),
+            reason: address,
+          );
+          await refused(
+            link(geositeUrl: address),
+            isA<GeoAddressRefused>().having(
+              (f) => f.kind,
+              'kind',
+              GeoAddressKind.geosite,
+            ),
+            reason: address,
+          );
+        }
       });
 
       test(
-        'refuses a geo address, resolvers and a strategy that moved',
+        'on a resolver that is local, cleartext or has a fragment',
         () async {
-          await repository.setUserGeoUrls(
-            geoipUrl: 'https://mine.example.com/geoip.dat',
-            geositeUrl: null,
-          );
-          await SettingsRepository(db).setDnsServers('["4.4.4.4"]');
-          await SettingsRepository(db).setDomainStrategy('asis');
-
-          for (final row in const <MergeRow>[
-            GeoAddressMergeRow(
-              status: MergeStatus.conflict,
-              kind: GeoAddressKind.geoip,
-              url: 'https://geo.example.com/geoip.dat',
-              userUrl: defaultGeoipUrl,
-            ),
-            ResolversMergeRow(
-              status: MergeStatus.conflict,
-              role: ResolverRole.servers,
-              resolvers: ['8.8.8.8'],
-              userResolvers: ['3.3.3.3'],
-            ),
-            DomainStrategyMergeRow(
-              status: MergeStatus.added,
-              strategy: 'ipondemand',
-              userStrategy: null,
-            ),
+          for (final entry in const [
+            '192.168.1.1',
+            'http://8.8.8.8/q',
+            'tcp+local://8.8.4.4',
+            '8.8.8.8#DIRECT',
+            'localhost',
           ]) {
-            expect(
-              failureOf(await repository.applyRoutingMerge([row])),
-              isA<RoutingMergeStale>(),
-              reason: '$row',
+            await refused(
+              link(dnsServers: ['1.1.1.1', entry]),
+              isA<ResolverListRefused>().having(
+                (f) => f.role,
+                'role',
+                ResolverRole.servers,
+              ),
+              reason: entry,
+            );
+            await refused(
+              link(dnsDirectServers: [entry]),
+              isA<ResolverListRefused>().having(
+                (f) => f.role,
+                'role',
+                ResolverRole.directServers,
+              ),
+              reason: entry,
             );
           }
-          expect((await settings()).dnsServers, '["4.4.4.4"]');
         },
       );
+
+      test('on a resolver list that repeats an entry', () async {
+        await refused(
+          link(dnsServers: const ['1.1.1.1', '1.1.1.1']),
+          isA<ResolverListRefused>(),
+        );
+      });
+
+      test('on a domain strategy the engine does not list', () async {
+        await refused(
+          link(domainStrategy: 'bogus'),
+          isA<DomainStrategyRefused>(),
+        );
+      });
     });
 
-    test('rolls back every earlier write when the store refuses one', () async {
+    group('answers to the name', () {
+      test('refusing an empty one', () async {
+        for (final name in const ['', '   ']) {
+          expect(
+            failureOf(await _create(repository, link(), name)),
+            isA<RuleGroupNameEmpty>(),
+          );
+        }
+        expect(await groupCount(), 1);
+      });
+
+      test('refusing one another group has, without regard to case', () async {
+        valueOf(await _create(repository, link(), 'Work'));
+
+        final result = await _create(repository, link(), ' work ');
+
+        expect(failureOf(result), isA<RuleGroupNameTaken>());
+        expect(await groupCount(), 2);
+      });
+
+      test('refusing the title the default group is drawn under', () async {
+        for (final name in const ['My rules', ' my RULES ']) {
+          expect(
+            failureOf(await _create(repository, link(), name)),
+            isA<RuleGroupNameTaken>(),
+            reason: name,
+          );
+        }
+        expect(await groupCount(), 1);
+      });
+
+      test('refusing the name of a provider\'s group', () async {
+        await provisionGroup(await insertProvider(), const []);
+
+        final result = await _create(repository, link(), 'remote RULES');
+
+        expect(failureOf(result), isA<RuleGroupNameTaken>());
+      });
+    });
+
+    test('rolls back the group when the store refuses a rule', () async {
       await db.customStatement(
         "CREATE TRIGGER refuse_boom BEFORE INSERT ON rules "
         "WHEN NEW.value = 'boom.example' "
         "BEGIN SELECT RAISE(ABORT, 'refused'); END",
       );
-      await addRule(value: 'mine.example', outcome: RuleOutcome.direct);
 
-      final result = await repository.applyRoutingMerge([
-        ruleRow(
-          'mine.example',
-          RuleOutcome.proxy,
-          status: MergeStatus.conflict,
-          userOutcome: RuleOutcome.direct,
+      final result = await _create(
+        repository,
+        link(
+          rules: const [
+            RuleSpec(
+              kind: RuleKind.domain,
+              value: 'boom.example',
+              outcome: RuleOutcome.proxy,
+            ),
+          ],
         ),
-        ruleRow('fine.example', RuleOutcome.proxy),
-        ruleRow('boom.example', RuleOutcome.proxy),
-      ]);
+        'Imported',
+      );
 
       expect(failureOf(result), isA<StoreUnavailable>());
-      expect(await userRules(), [('mine.example', RuleOutcome.direct)]);
+      expect(await groupCount(), 1);
+    });
+  });
+
+  group('renaming and deleting a group of the user\'s own', () {
+    late int imported;
+
+    setUp(() async {
+      imported = valueOf(
+        await _create(
+          repository,
+          const RoutingLinkImport(
+            rules: [
+              RuleSpec(
+                kind: RuleKind.domain,
+                value: 'one.example',
+                outcome: RuleOutcome.proxy,
+              ),
+            ],
+          ),
+          'Imported',
+        ),
+      );
     });
 
-    test('touches no provider group', () async {
-      final providerId = await insertProvider();
-      await provisionGroup(providerId, const [
-        RuleSpec(
-          kind: RuleKind.domain,
-          value: 'theirs.example',
-          outcome: RuleOutcome.proxy,
-        ),
-      ]);
+    Future<String?> nameOf(int id) async =>
+        (await (db.select(db.ruleGroups)
+              ..where((g) => g.id.equals(id))).getSingle())
+            .name;
 
-      await repository.applyRoutingMerge([
-        ruleRow('theirs.example', RuleOutcome.reject),
-      ]);
+    test('renames it, and keeps its own name as free', () async {
+      expect(
+        await _rename(repository, imported, ' Renamed '),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(await nameOf(imported), 'Renamed');
 
-      final theirs =
-          await (db.select(db.rules)
-            ..where((r) => r.groupId.equals(userGroup).not())).get();
-      expect(theirs.single.value, 'theirs.example');
-      expect(theirs.single.outcome, RuleOutcome.proxy);
+      expect(
+        await _rename(repository, imported, 'RENAMED'),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+      expect(await nameOf(imported), 'RENAMED');
+    });
+
+    test('refuses a name another group has, or an empty one', () async {
+      valueOf(
+        await _create(repository, const RoutingLinkImport(rules: []), 'Other'),
+      );
+
+      expect(
+        failureOf(await _rename(repository, imported, 'other')),
+        isA<RuleGroupNameTaken>(),
+      );
+      expect(
+        failureOf(await _rename(repository, imported, ' ')),
+        isA<RuleGroupNameEmpty>(),
+      );
+      expect(await nameOf(imported), 'Imported');
+    });
+
+    test('deletes it with its rules, and no other group', () async {
+      await addRule(value: 'mine.example');
+
+      expect(
+        await repository.deleteGroup(imported),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+
+      expect(await db.select(db.ruleGroups).get(), hasLength(1));
+      expect(
+        [for (final r in await db.select(db.rules).get()) r.value],
+        ['mine.example'],
+      );
+    });
+
+    test('refuses the title the default group is drawn under', () async {
+      expect(
+        failureOf(await _rename(repository, imported, 'My Rules')),
+        isA<RuleGroupNameTaken>(),
+      );
+      expect(await nameOf(imported), 'Imported');
+    });
+
+    test('refuses the default group', () async {
+      expect(
+        failureOf(await _rename(repository, userGroup, 'Mine')),
+        isA<RuleGroupIsDefault>(),
+      );
+      expect(
+        failureOf(await repository.deleteGroup(userGroup)),
+        isA<RuleGroupIsDefault>(),
+      );
+      expect(await nameOf(userGroup), isNull);
+    });
+
+    test('refuses a provider\'s group', () async {
+      final providerId = await insertProvider('Remote');
+      final providerGroup = await provisionGroup(providerId, const []);
+
+      expect(
+        failureOf(await _rename(repository, providerGroup, 'Mine')),
+        isA<RuleGroupIsManaged>(),
+      );
+      expect(
+        failureOf(await repository.deleteGroup(providerGroup)),
+        isA<RuleGroupIsManaged>(),
+      );
+    });
+
+    test('answers a group that is gone', () async {
+      expect(
+        failureOf(await repository.deleteGroup(9999)),
+        isA<RuleGroupMissing>(),
+      );
+      expect(
+        failureOf(await _rename(repository, 9999, 'x')),
+        isA<RuleGroupMissing>(),
+      );
     });
   });
 }

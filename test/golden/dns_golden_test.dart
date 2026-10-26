@@ -38,6 +38,7 @@ final _routingState = RoutingState(
       group: RuleGroup(
         id: 2,
         providerId: 42,
+        isDefault: false,
         enabled: true,
         domainStrategy: 'ipondemand',
         dnsServers: '["8.8.8.8", "https://provider.example/dns-query"]',

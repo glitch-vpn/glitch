@@ -28,9 +28,8 @@ subscription: one profile per subscription, which any later one replaces whateve
 `name` (the provider's own name when the profile has none).
 They appear under «Providers rules» as a read-only group the user can switch off, apart from the
 user's own rules. A `glitchvpn://routing/add/` link belongs to no subscription: its rules, geo
-addresses, resolvers and domain strategy merge into the user's own group through a drawer, where every conflict starts as the link's
-and the user picks per row, because a link bound to a subscription could pass any page's rules off as
-the provider's. A profile whose every rule list is empty is refused and the group stands: a provider takes its group
+addresses, resolvers and domain strategy become a group of the user's own, named by them in a drawer,
+because a link bound to a subscription could pass any page's rules off as the provider's. A profile whose every rule list is empty is refused and the group stands: a provider takes its group
 back by withdrawing (`off`, `routing-enable: 0`), never by an empty profile. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the
 precedence setting and switching the group off by hand. A group switched off dials nothing at its
@@ -65,7 +64,21 @@ The traffic limit and the expiry are shown, never enforced: the app carries traf
 expired plan reads «Expired» in `danger`. A provider's site and support links are shown only when
 they are valid addresses.
 
-The user's own group is permanent, and its configs are the user's to add, rename and delete. A
+The user's default rule group is permanent (`rule_groups.is_default`, seeded at the first launch and
+marked by the schema-16 step on the one group with no provider), labelled from i18n and typed into by
+the user. Beside it the user keeps any number of groups of their own, each made from a routing link,
+named by them, with no provider: they are renamed, deleted and switched on or off, they sit after the
+default group in the order they were made, and a name that another group answers to, a provider's group
+included, is refused without regard to case. A provider's group is never renamed or deleted by the user.
+
+Each group of the user's own may carry resolvers and a domain strategy of its own (a link brings
+them); which group's answer a session uses is the order of the user's groups in
+`docs/map/vpn.md`, *Both rule sets always reach the engine*: the group read first wins, the default
+group, when included, always setting both from the setting. That section also says which kinds of rule
+honour the order of groups and which do not. A name taken includes the default group's own title in
+the language of the interface, which the caller passes, since the group holds no name.
+
+The user's own configs are the user's to add, rename and delete. A
 subscription's servers are the provider's: the user cannot rename or delete one, and a subscription's
 own name is its `profile-title`, so the repository refuses to rename it and the group's menu does not
 offer Rename. A provider that carries the live connection is not deleted. Only the user deletes a
@@ -140,21 +153,16 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 `glitchvpn://routing/add/<base64>` is untrusted input from outside the app, and its profile passes every
 check a provider's does, from the same code. `readImportedLink` peels it with routing delivery's own
 peeler (`routing/add/` and `routing/onadd/`, whitespace and percent-encoding tolerated) into
-`ImportedRoutingProfile`; `planRoutingMerge` lays the parsed profile against the user's own routing, on a
-worker under the 8 MB cap (`planRoutingMergeOnWorker`); and `RuleRepository.applyRoutingMerge` writes the
-rows the user kept. Nothing about it reaches a subscription.
+`ImportedRoutingProfile`; `readRoutingLink` reads the parsed profile into a `RoutingLinkImport` on a
+worker under the 8 MB cap (`readRoutingLinkOnWorker`); and `RuleRepository.createGroupFromRoutingLink`
+writes it as a new group of the user's own under the name the user gave. Nothing about it reaches a
+subscription, the default group or the settings.
 
-- The user's side is read from where it lives: rules and geo addresses on the user's rule group, resolvers
-  and the domain strategy in the settings row (`AppSettings`), which is where `RoutingRulesService.assemble`
-  reads them from. A group's own DNS columns count only for a provider's.
-- One row per rule, geo address, resolver list and domain strategy: `added` where the user has nothing
-  there, `same` where they already hold it, `conflict` where they hold something else. A rule is the same
-  matcher by `matcherKey`, which folds what the routing page publishes (`domain:.ru` is `domain:ru`, a
-  trailing dot, `1.1.1.1` is `1.1.1.1/32`, an IPv6 address written out in full) and leaves a process name
-  and a regular expression as written; a conflict is the other outcome. A geo address is the same when it
-  differs only by the case of its host. The user's group seeds a geo address, so a link's is usually a
-  conflict. A matcher the profile repeats keeps its first, the one the parser's reject, direct, proxy order
-  lets win. The row carries the link's side and, beside it, the user's as the plan read it.
+- The group holds the profile's rules in its order, its geo addresses, its resolver lists and its
+  domain strategy, in the group's own columns. A matcher the profile repeats keeps its first (`matcherKey`
+  folds what the routing page publishes: `domain:.ru` is `domain:ru`, a trailing dot, `1.1.1.1` is
+  `1.1.1.1/32`), the one the parser's reject, direct, proxy order lets win. The suggested name is the
+  profile's own, else the host of its first geo address.
 - The link has no subscription to vouch for it, so each address is held to the strictest case of a
   provider's: a geo address is `https` and off the user's network, a resolver is known to be public
   and, as under an `https` subscription, is not cleartext dialled outside the tunnel, and none of it
@@ -162,13 +170,16 @@ rows the user kept. Nothing about it reaches a subscription.
   a geo address that fails, or a profile that is not one or sets no rule refuses the whole profile, named by
   the rule or by which geo address, never by the address. A resolver loses its `#…` fragment and a local or
   unreadable one is dropped; a domain strategy the engine does not list is dropped. Each is named on the
-  plan with the list it came from. `GlobalProxy`, `dns.hosts` and a profile's name are ignored, as for a
-  provider.
-- The apply step runs in one transaction. It judges every row again, since the rows wait in a drawer, and
-  compares each row's user side with the store: a row whose user side has moved refuses the whole write as
-  `RoutingMergeStale`, and a write the store refuses halfway rolls the rest back. A rule row sets the
-  outcome of the user's matching rules or appends one, a `same` row writes nothing, and a provider's group
-  is never touched.
+  import with the list it came from. `GlobalProxy` and `dns.hosts` are ignored, as for a provider.
+- The write runs in one transaction and judges the import again, since it waits in a drawer: a rule the
+  core refuses, a geo address that is not `https` off the user's network, a resolver list that is not what
+  `linkResolvers` keeps as written and a domain strategy the engine does not list each refuse it whole
+  (`RuleEntryInvalid`, `GeoAddressRefused`, `ResolverListRefused`, `DomainStrategyRefused`), as do an empty
+  name and a taken one (`RuleGroupNameEmpty`, `RuleGroupNameTaken`); a write the store refuses halfway
+  leaves no group.
+- The group's geo addresses are fetched like the user's, but under the link's rule: a stored address
+  that is not `https` off the user's network is not dialled (`GeoGroupFetcher.scheduleImportedGroups`).
+  The default group's addresses, which the user typed, stay unrestricted.
 
 ### The HWID
 
@@ -296,6 +307,9 @@ refresh added afterwards is not in the tunnel.
   already has it. A drop goes through `_dropColumnOnce` for the same reason. A step that touches a
   column the live table no longer declares names that version's table
   (`SchemaN`), never a hand-written `ALTER TABLE`. The steps to v7 are left as they shipped.
+- A step that reads a table through its Dart class reads it as the latest schema has it, columns a
+  later step adds included, and fails on a database that has not got them yet. Such a read runs after
+  the last step (`record-geo-tag-checks`), never inside the step of the version it belongs to.
 - Android backup is off, because a restored database is one nothing can decrypt: `docs/map/platform.md`,
   *Android*.
 
@@ -327,7 +341,7 @@ Areas: `docs/map/areas/data.yaml`.
   which sends a pasted blob to the Clash or the link reader), `subscription_body.dart`
   (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`),
   `subscription_metadata.dart`, `wireguard_config.dart`,
-  `routing_profile.dart`, `routing_delivery.dart`, `routing_merge_plan.dart`, `rule_values.dart`, `rule_text.dart`,
+  `routing_profile.dart`, `routing_delivery.dart`, `routing_link_import.dart`, `rule_values.dart`, `rule_text.dart`,
   `import_link.dart` (`readImportedLink`), `payload_limit.dart`, `deep_link_schemes.dart`,
   `flexible_base64.dart`,
   `parse_failure.dart`.

@@ -31,7 +31,12 @@ GeoSettingsState _emptyState(String? geoipUrl, String? geositeUrl) =>
 final _state = RoutingState(
   groups: [
     RoutingGroupView(
-      group: const RuleGroup(id: 1, providerId: null, enabled: true),
+      group: const RuleGroup(
+        id: 1,
+        providerId: null,
+        isDefault: true,
+        enabled: true,
+      ),
       label: null,
       rules: [
         RoutingRuleView(

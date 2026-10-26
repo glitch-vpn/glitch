@@ -9,7 +9,7 @@ import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
+import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -79,7 +79,9 @@ final _repositoryFailures = <RepositoryFailure>[
   const GeoAddressRefused(GeoAddressKind.geoip),
   const ResolverListRefused(ResolverRole.servers),
   const DomainStrategyRefused(),
-  const RoutingMergeStale(),
+  const RuleGroupIsDefault(),
+  const RuleGroupNameEmpty(),
+  const RuleGroupNameTaken(),
 ];
 
 final _routingLinkRefusals = <RoutingLinkRefusal>[
@@ -295,13 +297,12 @@ void main() {
     }
   });
 
-  test('no two routing-merge refusals read the same', () async {
+  test('no two routing-link refusals read the same', () async {
     final refusals = [
       for (final failure in _repositoryFailures)
         if (failure is GeoAddressRefused ||
             failure is ResolverListRefused ||
-            failure is DomainStrategyRefused ||
-            failure is RoutingMergeStale)
+            failure is DomainStrategyRefused)
           failure,
     ];
 

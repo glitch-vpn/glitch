@@ -20,7 +20,7 @@ import '../repositories/subscription_repository.dart';
 import '../sources/parse_failure.dart';
 import '../sources/payload_limit.dart';
 import '../sources/routing_delivery.dart';
-import '../sources/routing_merge_plan.dart';
+import '../sources/routing_link_import.dart';
 import '../sources/routing_profile.dart';
 import '../sources/rule_content.dart';
 import '../sources/subscription_body.dart';

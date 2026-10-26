@@ -420,7 +420,6 @@ class _Translations$routingLink$de extends Translations$routingLink$en {
 
 	// Translations
 	@override late final _Translations$routingLink$refused$de refused = _Translations$routingLink$refused$de._(_root);
-	@override String get stale => 'Deine Regeln haben sich geändert. Prüfe den Link erneut';
 }
 
 // Path: accessibility
@@ -1265,7 +1264,6 @@ extension on TranslationsDe {
 			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
 			'routingLink.refused.domainStrategy' => 'Domain-Strategie abgelehnt',
 			'routingLink.refused.profile' => 'Profil abgelehnt',
-			'routingLink.stale' => 'Deine Regeln haben sich geändert. Prüfe den Link erneut',
 			'accessibility.add' => 'Konfiguration hinzufügen',
 			'accessibility.scanQr' => 'QR-Code scannen',
 			'accessibility.notifications' => 'Benachrichtigungen',

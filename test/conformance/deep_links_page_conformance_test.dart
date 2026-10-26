@@ -28,7 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/config_blob.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/routing_delivery.dart';
-import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
+import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 
 import '../support/results.dart';
 import '../support/subscription_harness.dart';
@@ -113,34 +113,31 @@ void main() {
       expect(await stored(), before);
     });
 
-    test('a profile from a routing link is laid against the user\'s own rules '
-        'and written only when the rows are applied', () async {
+    test('a profile from a routing link is read without a write, and becomes '
+        'a group of its own only when it is named', () async {
       final read = await readImportedLink(
         'glitchvpn://routing/add/'
         '${_base64('{"name":"n","direct":["a.example"]}')}',
       );
       final json = (read as ImportedRoutingProfile).json;
-      final user = (await harness.rules.loadGroups()).single;
-      final settings = await harness.settings.read();
 
-      final plan = valueOf(
-        (await planRoutingMergeOnWorker(
-          profileJson: json,
-          userGroup: user.group,
-          userRules: user.rules,
-          userDnsServers: settings.dnsServers,
-          userDnsDirectServers: settings.dnsDirectServers,
-          userDomainStrategy: settings.domainStrategy,
-        ))!,
-      );
+      final import = valueOf((await readRoutingLinkOnWorker(json))!);
       expect((await harness.rules.loadGroups()).single.rules, isEmpty);
 
-      valueOf(await harness.rules.applyRoutingMerge(plan.rows));
+      valueOf(
+        await harness.rules.createGroupFromRoutingLink(
+          import,
+          import.suggestedName!,
+          defaultGroupTitle: 'My rules',
+        ),
+      );
 
       final groups = await harness.rules.loadGroups();
-      expect(groups, hasLength(1));
-      expect(groups.single.group.providerId, isNull);
-      expect(groups.single.rules.map((rule) => rule.value), ['a.example']);
+      expect(groups, hasLength(2));
+      expect(groups.first.rules, isEmpty);
+      expect(groups.last.group.providerId, isNull);
+      expect(groups.last.label, 'n');
+      expect(groups.last.rules.map((rule) => rule.value), ['a.example']);
     });
   });
 

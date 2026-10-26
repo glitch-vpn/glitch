@@ -13,7 +13,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
-import '../sources/routing_merge_plan.dart';
+import '../sources/routing_link_import.dart';
 import '../sources/rule_content.dart';
 import '../sources/rule_values.dart';
 import 'repository_failure.dart';
@@ -55,10 +55,10 @@ class RuleRepository {
   Future<List<RuleGroupWithRules>> loadGroups() =>
       guardedRead(() async => _group(await _joined().get()));
 
-  Future<int> userGroupId() => guardedRead(
+  Future<int> defaultGroupId() => guardedRead(
     () async =>
         (await (_db.select(_db.ruleGroups)
-              ..where((g) => g.providerId.isNull())).getSingle())
+              ..where((g) => g.isDefault.equals(true))).getSingle())
             .id,
   );
 
@@ -165,13 +165,13 @@ class RuleRepository {
 
     return _db.transaction<Result<void, RepositoryFailure>>(() async {
       await (_db.update(_db.ruleGroups)
-        ..where((g) => g.providerId.isNull())).write(
+        ..where((g) => g.isDefault.equals(true))).write(
         RuleGroupsCompanion(
           geoipUrl: Value(geoipUrl),
           geositeUrl: Value(geositeUrl),
         ),
       );
-      await recordGeoTagChecks(_db, groupId: await userGroupId());
+      await recordGeoTagChecks(_db, groupId: await defaultGroupId());
       return const Ok(null);
     });
   });
@@ -189,8 +189,8 @@ class RuleRepository {
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       final group =
           await (_db.select(_db.ruleGroups)
-            ..where((g) => g.providerId.isNull())).getSingleOrNull();
-      // The user group is seeded at first launch and never deleted, so this
+            ..where((g) => g.isDefault.equals(true))).getSingleOrNull();
+      // The default group is seeded at first launch and never deleted, so this
       // guard is unreachable and the id 0 never surfaces.
       if (group == null) return const Err(RuleGroupMissing(0));
 
@@ -225,182 +225,188 @@ class RuleRepository {
     }),
   );
 
-  /// Writes the link's side of exactly the [kept] rows, in one transaction: a
-  /// rule is set to the link's outcome where the user's group holds the matcher
-  /// and appended where it does not, a geo address replaces the group's, and a
-  /// resolver list or the domain strategy replaces the user's setting, which is
-  /// where DNS lives. A `same` row writes nothing, and a provider's group is
-  /// never touched.
+  /// Adds a rule group of the user's own holding what a routing link's profile
+  /// carries, named [name]. The link attaches to no subscription and writes
+  /// nothing else: its resolvers and domain strategy ride on the new group.
   ///
-  /// The rows wait in a drawer, so each is judged again here, whatever the plan
-  /// said, and compared with what its plan read of the user's side: a row whose
-  /// user side has moved since refuses the whole write as [RoutingMergeStale].
-  /// Nothing is written when any row fails, including a write the store refuses
-  /// halfway.
-  Future<Result<void, RepositoryFailure>> applyRoutingMerge(
-    List<MergeRow> kept,
-  ) => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final group =
-          await (_db.select(_db.ruleGroups)
-            ..where((g) => g.providerId.isNull())).getSingleOrNull();
-      if (group == null) return const Err(RuleGroupMissing(0));
+  /// The import is judged again here, whatever produced it, since it waits in a
+  /// drawer: a rule the core refuses, a geo address that is not https off the
+  /// user's network, a resolver list that is not what [linkResolvers] keeps as
+  /// written, and a domain strategy the engine does not list each refuse it
+  /// whole. A name another group answers to, or an empty one, refuses it too;
+  /// the default group answers to [defaultGroupTitle], the words it is drawn
+  /// under, since it holds no name of its own.
+  Future<Result<int, RepositoryFailure>> createGroupFromRoutingLink(
+    RoutingLinkImport link,
+    String name, {
+    required String defaultGroupTitle,
+  }) => guardedWrite(() async {
+    if (_refusedImport(link) case final failure?) return Err(failure);
 
-      final rows = [
-        for (final row in kept)
-          if (row.status != MergeStatus.same) row,
-      ];
-      for (final row in rows) {
-        if (_refusedMergeRow(row) case final failure?) return Err(failure);
+    return _db.transaction<Result<int, RepositoryFailure>>(() async {
+      final named = await _freeName(
+        name,
+        exceptGroupId: null,
+        defaultGroupTitle: defaultGroupTitle,
+      );
+      final String label;
+      switch (named) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          label = value;
       }
 
-      final held =
-          await (_db.select(_db.rules)
-                ..where((r) => r.groupId.equals(group.id))
-                ..orderBy([
-                  (r) => OrderingTerm.asc(r.sortIndex),
-                  (r) => OrderingTerm.asc(r.id),
-                ]))
-              .get();
-      final heldByKey = <String, List<RoutingRule>>{};
-      for (final rule in held) {
-        heldByKey
-            .putIfAbsent(matcherKey(rule.kind, rule.value), () => [])
-            .add(rule);
-      }
-      final settings =
-          await (_db.select(_db.appSettings)
-            ..where((s) => s.id.equals(settingsRowId))).getSingle();
-
-      for (final row in rows) {
-        if (_userSideMoved(row, group, settings, heldByKey)) {
-          return const Err(RoutingMergeStale());
-        }
-      }
-
-      var nextIndex = await _nextIndex(group.id);
-      var groupValues = const RuleGroupsCompanion();
-      var settingsValues = const AppSettingsCompanion();
-      var writesGroup = false;
-      var writesSettings = false;
-
-      for (final row in rows) {
-        switch (row) {
-          case RuleMergeRow(:final rule):
-            final existing = heldByKey[matcherKey(rule.kind, rule.value)];
-            if (existing == null) {
-              await _db
-                  .into(_db.rules)
-                  .insert(
-                    RulesCompanion.insert(
-                      groupId: group.id,
-                      kind: rule.kind,
-                      value: rule.value.trim(),
-                      outcome: rule.outcome,
-                      sortIndex: Value(nextIndex++),
-                    ),
-                  );
-            } else {
-              final ids = [for (final r in existing) r.id];
-              await (_db.update(_db.rules)..where(
-                (r) => r.id.isIn(ids),
-              )).write(RulesCompanion(outcome: Value(rule.outcome)));
-            }
-          case GeoAddressMergeRow(:final kind, :final url):
-            writesGroup = true;
-            groupValues = switch (kind) {
-              GeoAddressKind.geoip => groupValues.copyWith(
-                geoipUrl: Value(url.trim()),
+      final strategy = link.domainStrategy?.trim().toLowerCase();
+      final group = await _db
+          .into(_db.ruleGroups)
+          .insertReturning(
+            RuleGroupsCompanion.insert(
+              name: Value(label),
+              geoipUrl: Value(link.geoipUrl),
+              geositeUrl: Value(link.geositeUrl),
+              domainStrategy: Value(strategy),
+              dnsServers: Value(
+                link.dnsServers.isEmpty ? null : jsonEncode(link.dnsServers),
               ),
-              GeoAddressKind.geosite => groupValues.copyWith(
-                geositeUrl: Value(url.trim()),
+              dnsDirectServers: Value(
+                link.dnsDirectServers.isEmpty
+                    ? null
+                    : jsonEncode(link.dnsDirectServers),
               ),
-            };
-          case ResolversMergeRow(:final role, :final resolvers):
-            writesSettings = true;
-            final encoded = Value(jsonEncode(resolvers));
-            settingsValues = switch (role) {
-              ResolverRole.servers => settingsValues.copyWith(
-                dnsServers: encoded,
-              ),
-              ResolverRole.directServers => settingsValues.copyWith(
-                dnsDirectServers: encoded,
-              ),
-            };
-          case DomainStrategyMergeRow(:final strategy):
-            writesSettings = true;
-            settingsValues = settingsValues.copyWith(
-              domainStrategy: Value(strategy.trim().toLowerCase()),
-            );
-        }
-      }
-
-      if (writesGroup) {
-        await (_db.update(_db.ruleGroups)
-          ..where((g) => g.id.equals(group.id))).write(groupValues);
-      }
-      if (writesSettings) {
-        await (_db.update(_db.appSettings)
-          ..where((s) => s.id.equals(settingsRowId))).write(settingsValues);
-      }
+            ),
+          );
+      await _db.batch((batch) {
+        batch.insertAll(_db.rules, [
+          for (final (index, rule) in link.rules.indexed)
+            RulesCompanion.insert(
+              groupId: group.id,
+              kind: rule.kind,
+              value: rule.value.trim(),
+              outcome: rule.outcome,
+              sortIndex: Value(index),
+            ),
+        ]);
+      });
       await recordGeoTagChecks(_db, groupId: group.id);
+      return Ok(group.id);
+    });
+  });
+
+  RepositoryFailure? _refusedImport(RoutingLinkImport link) {
+    for (final rule in link.rules) {
+      final fault = ruleFault(rule.kind, rule.value, rule.outcome);
+      if (_ruleFailure(fault, rule.value) case final failure?) return failure;
+    }
+    for (final (kind, url) in [
+      (GeoAddressKind.geoip, link.geoipUrl),
+      (GeoAddressKind.geosite, link.geositeUrl),
+    ]) {
+      if (url != null && !linkGeoAddressAllowed(url)) {
+        return GeoAddressRefused(kind);
+      }
+    }
+    for (final (role, resolvers) in [
+      (ResolverRole.servers, link.dnsServers),
+      (ResolverRole.directServers, link.dnsDirectServers),
+    ]) {
+      if (!_resolversKeptAsWritten(resolvers)) return ResolverListRefused(role);
+    }
+    final strategy = link.domainStrategy;
+    if (strategy != null && !linkDomainStrategyAllowed(strategy)) {
+      return const DomainStrategyRefused();
+    }
+    return null;
+  }
+
+  /// A list holds only what [linkResolvers] keeps as written: nothing local, no
+  /// fragment, no repeat. An empty list is nothing set, which is allowed.
+  bool _resolversKeptAsWritten(List<String> resolvers) {
+    final (:kept, :refused, :altered) = linkResolvers(resolvers);
+    return refused.isEmpty && altered.isEmpty && listEquals(kept, resolvers);
+  }
+
+  /// Renames a group of the user's own that was made from a link. The default
+  /// group is labelled from i18n and a provider's by its own name, so neither
+  /// takes one.
+  Future<Result<void, RepositoryFailure>> renameGroup(
+    int groupId,
+    String name, {
+    required String defaultGroupTitle,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final owned = await _ownedGroup(groupId);
+      if (owned case Err()) return owned;
+
+      final named = await _freeName(
+        name,
+        exceptGroupId: groupId,
+        defaultGroupTitle: defaultGroupTitle,
+      );
+      final String label;
+      switch (named) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          label = value;
+      }
+
+      await (_db.update(_db.ruleGroups)..where(
+        (g) => g.id.equals(groupId),
+      )).write(RuleGroupsCompanion(name: Value(label)));
       return const Ok(null);
     }),
   );
 
-  /// The checks the plan made, so a row that did not come from a plan, or one
-  /// altered on the way, is refused by what it is rather than stored.
-  RepositoryFailure? _refusedMergeRow(MergeRow row) => switch (row) {
-    RuleMergeRow(:final rule) => _ruleFailure(
-      ruleFault(rule.kind, rule.value, rule.outcome),
-      rule.value,
-    ),
-    GeoAddressMergeRow(:final kind, :final url) =>
-      linkGeoAddressAllowed(url) ? null : GeoAddressRefused(kind),
-    ResolversMergeRow(:final role, :final resolvers) =>
-      _resolversAsPlanned(resolvers) ? null : ResolverListRefused(role),
-    DomainStrategyMergeRow(:final strategy) =>
-      linkDomainStrategyAllowed(strategy)
-          ? null
-          : const DomainStrategyRefused(),
-  };
+  /// Deletes a group of the user's own that was made from a link, its rules with
+  /// it.
+  Future<Result<void, RepositoryFailure>> deleteGroup(int groupId) =>
+      guardedWrite(
+        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+          final owned = await _ownedGroup(groupId);
+          if (owned case Err()) return owned;
 
-  /// A list holds only what [linkResolvers] keeps as written: nothing local, no
-  /// fragment, no repeat, and at least one entry.
-  bool _resolversAsPlanned(List<String> resolvers) {
-    final (:kept, :refused, :altered) = linkResolvers(resolvers);
-    return kept.isNotEmpty &&
-        refused.isEmpty &&
-        altered.isEmpty &&
-        listEquals(kept, resolvers);
+          await (_db.delete(_db.ruleGroups)
+            ..where((g) => g.id.equals(groupId))).go();
+          return const Ok(null);
+        }),
+      );
+
+  /// A group the user may rename and delete: their own, and not the default one.
+  Future<Result<void, RepositoryFailure>> _ownedGroup(int groupId) async {
+    final group = await _findGroup(groupId);
+    if (group == null) return Err(RuleGroupMissing(groupId));
+    if (group.providerId case final providerId?) {
+      return Err(RuleGroupIsManaged(await _providerName(providerId)));
+    }
+    if (group.isDefault) return const Err(RuleGroupIsDefault());
+    return const Ok(null);
   }
 
-  bool _userSideMoved(
-    MergeRow row,
-    RuleGroup group,
-    Settings settings,
-    Map<String, List<RoutingRule>> heldByKey,
-  ) => switch (row) {
-    RuleMergeRow(:final rule, :final userOutcome) =>
-      heldByKey[matcherKey(rule.kind, rule.value)]?.first.outcome !=
-          userOutcome,
-    GeoAddressMergeRow(:final kind, :final userUrl) =>
-      storedGeoAddress(switch (kind) {
-            GeoAddressKind.geoip => group.geoipUrl,
-            GeoAddressKind.geosite => group.geositeUrl,
-          }) !=
-          userUrl,
-    ResolversMergeRow(:final role, :final userResolvers) =>
-      !listEquals(
-        storedResolvers(switch (role) {
-          ResolverRole.servers => settings.dnsServers,
-          ResolverRole.directServers => settings.dnsDirectServers,
-        }),
-        userResolvers,
-      ),
-    DomainStrategyMergeRow(:final userStrategy) =>
-      storedDomainStrategy(settings.domainStrategy) != userStrategy,
-  };
+  /// [name] trimmed and clamped to the room a label has, if no group other than
+  /// [exceptGroupId] answers to it, without regard to case. The default group
+  /// answers to [defaultGroupTitle], so two cards never read the same.
+  Future<Result<String, RepositoryFailure>> _freeName(
+    String name, {
+    required int? exceptGroupId,
+    required String defaultGroupTitle,
+  }) async {
+    final clamped = clampedForDisplay(
+      name.trim(),
+      maximum: Providers.nameLimit,
+    );
+    if (clamped.isEmpty) return const Err(RuleGroupNameEmpty());
+
+    final wanted = clamped.toLowerCase();
+    for (final entry in _group(await _joined().get())) {
+      if (entry.group.id == exceptGroupId) continue;
+      final label = entry.group.isDefault ? defaultGroupTitle : entry.label;
+      if (label?.trim().toLowerCase() == wanted) {
+        return const Err(RuleGroupNameTaken());
+      }
+    }
+    return Ok(clamped);
+  }
 
   /// The rules and the metadata around them are replaced together, and the
   /// enabled switch is left alone because it is the user's rather than the

@@ -418,7 +418,6 @@ class _Translations$routingLink$zh extends Translations$routingLink$en {
 
 	// Translations
 	@override late final _Translations$routingLink$refused$zh refused = _Translations$routingLink$refused$zh._(_root);
-	@override String get stale => '你的规则已更改，请重新查看链接';
 }
 
 // Path: accessibility
@@ -1261,7 +1260,6 @@ extension on TranslationsZh {
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
 			'routingLink.refused.profile' => '配置文件被拒绝',
-			'routingLink.stale' => '你的规则已更改，请重新查看链接',
 			'accessibility.add' => '添加配置',
 			'accessibility.scanQr' => '扫描二维码',
 			'accessibility.notifications' => '通知',

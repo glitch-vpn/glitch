@@ -8,6 +8,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
 import '../repositories/geo_repository.dart';
 import '../repositories/rule_repository.dart';
+import '../sources/routing_link_import.dart' show linkGeoAddressAllowed;
 import 'geo_pipeline.dart';
 
 /// How long a fetched file stands before the scheduler's tick revalidates it.
@@ -59,11 +60,20 @@ class GeoGroupFetcher {
     onlyDue: false,
   );
 
-  /// The user's own group: after its addresses change, or on the scheduler's tick with [onlyDue], which takes only the
+  /// The user's default group, whose addresses the user typed: after they
+  /// change, or on the scheduler's tick with [onlyDue], which takes only the
   /// files not checked within [geoRecheckInterval].
-  void scheduleUserGroup({bool onlyDue = false}) => _start(
-    (group) => group.providerId == null,
+  void scheduleDefaultGroup({bool onlyDue = false}) => _start(
+    (group) => group.isDefault,
     allowed: (_) => true,
+    onlyDue: onlyDue,
+  );
+
+  /// The groups the user made from routing links, whose addresses nothing but
+  /// the link vouched for: each is dialled under the rule the link was held to.
+  void scheduleImportedGroups({bool onlyDue = false}) => _start(
+    (group) => group.providerId == null && !group.isDefault,
+    allowed: linkGeoAddressAllowed,
     onlyDue: onlyDue,
   );
 

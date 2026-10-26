@@ -400,8 +400,7 @@
       "resolvers": "Lista de servidores DNS rechazada",
       "domainStrategy": "Estrategia de dominio rechazada",
       "profile": "Perfil rechazado"
-    },
-    "stale": "Tus reglas cambiaron. Revisa el enlace de nuevo"
+    }
   },
   "accessibility": {
     "add": "Añadir configuración",

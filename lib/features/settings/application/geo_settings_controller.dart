@@ -172,7 +172,7 @@ class GeoSettingsController extends _$GeoSettingsController {
         .read(ruleRepositoryProvider)
         .setUserGeoUrls(geoipUrl: geoipUrl, geositeUrl: geositeUrl);
     if (written case Ok()) {
-      ref.read(geoGroupFetcherProvider).scheduleUserGroup();
+      ref.read(geoGroupFetcherProvider).scheduleDefaultGroup();
     }
     return written;
   }

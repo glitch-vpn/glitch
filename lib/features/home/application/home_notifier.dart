@@ -24,7 +24,7 @@ import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
-import '../../../data/sources/routing_merge_plan.dart';
+import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';

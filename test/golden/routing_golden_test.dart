@@ -101,7 +101,12 @@ RoutingGroupView _group({
   String? label,
   bool enabled = true,
 }) => RoutingGroupView(
-  group: RuleGroup(id: id, providerId: providerId, enabled: enabled),
+  group: RuleGroup(
+    id: id,
+    providerId: providerId,
+    isDefault: providerId == null,
+    enabled: enabled,
+  ),
   label: label,
   rules: rules,
 );

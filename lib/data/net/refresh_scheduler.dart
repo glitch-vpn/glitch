@@ -103,8 +103,10 @@ class RefreshScheduler {
 
   Future<void> refreshDueNow() async {
     final now = _nowUtc();
-    // A provider's files ride on its own refresh; the user's group has none.
-    _geoFetcher?.scheduleUserGroup(onlyDue: true);
+    // A provider's files ride on its own refresh; the user's groups have none.
+    _geoFetcher
+      ?..scheduleDefaultGroup(onlyDue: true)
+      ..scheduleImportedGroups(onlyDue: true);
     for (final providerId in await _dueProviderIds(now)) {
       if (!_inFlight.add(providerId)) continue;
       try {

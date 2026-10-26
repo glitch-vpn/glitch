@@ -418,7 +418,6 @@ class _Translations$routingLink$tr extends Translations$routingLink$en {
 
 	// Translations
 	@override late final _Translations$routingLink$refused$tr refused = _Translations$routingLink$refused$tr._(_root);
-	@override String get stale => 'Kurallarınız değişti. Bağlantıyı yeniden inceleyin';
 }
 
 // Path: accessibility
@@ -1261,7 +1260,6 @@ extension on TranslationsTr {
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
 			'routingLink.refused.profile' => 'Profil reddedildi',
-			'routingLink.stale' => 'Kurallarınız değişti. Bağlantıyı yeniden inceleyin',
 			'accessibility.add' => 'Yapılandırma ekle',
 			'accessibility.scanQr' => 'QR kodunu tara',
 			'accessibility.notifications' => 'Bildirimler',

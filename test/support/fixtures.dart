@@ -233,6 +233,8 @@ RoutingRule routingRule(
 RuleGroupWithRules ruleGroupWithRules({
   int id = 1,
   bool provider = false,
+  bool? isDefault,
+  String? name,
   bool enabled = true,
   String? domainStrategy,
   String? dnsServers,
@@ -245,6 +247,8 @@ RuleGroupWithRules ruleGroupWithRules({
   group: RuleGroup(
     id: id,
     providerId: provider ? 42 : null,
+    isDefault: isDefault ?? !provider,
+    name: name,
     enabled: enabled,
     domainStrategy: domainStrategy,
     dnsServers: dnsServers,

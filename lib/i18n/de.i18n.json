@@ -400,8 +400,7 @@
       "resolvers": "DNS-Serverliste abgelehnt",
       "domainStrategy": "Domain-Strategie abgelehnt",
       "profile": "Profil abgelehnt"
-    },
-    "stale": "Deine Regeln haben sich geändert. Prüfe den Link erneut"
+    }
   },
   "accessibility": {
     "add": "Konfiguration hinzufügen",
