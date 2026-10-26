@@ -730,10 +730,10 @@ its own hides a dependency and cannot be called from a test without a container.
 List<GlitchMenuItem> strategyMenu(BuildContext context, WidgetRef ref, ...)
 
 // Good
-balancerStrategyMenu(context, engine: engine, current: current, onChosen: write)
+providerMenu(context, provider: provider, name: name, onRename: rename, onDelete: delete)
 ```
 
-Where it lives: `balancerStrategyMenu` in `server_selection_panel.dart`.
+Where it lives: `providerMenu` in `server_actions.dart`.
 
 ---
 
