@@ -57,18 +57,19 @@ areas:
     what: The main screen, the server picker and the add-config flow in each shell
     paths:
       - lib/features/home/presentation/**
-      - test/features/home/add_config_sheet_test.dart
+      - test/features/home/add_config_*_test.dart
       - test/features/home/home_screen_test.dart
       - test/golden/home_golden_test.dart
       - test/golden/screens_golden_test.dart
       - test/golden/subscription_card_golden_test.dart
       - test/golden/goldens/screen_*
       - test/golden/goldens/subscription_card_*
-      - test/golden/goldens/add_config_sheet.png
-      - lib/core/ui/no_servers_card.dart
+      - test/golden/add_stepper_golden_test.dart
+      - test/golden/goldens/add_stepper_*
+      - lib/core/ui/empty_state.dart
     tests:
       - flutter test test/features/home
-      - flutter test test/golden/home_golden_test.dart test/golden/screens_golden_test.dart test/golden/subscription_card_golden_test.dart
+      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/subscription_card_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02, UC-06]
 

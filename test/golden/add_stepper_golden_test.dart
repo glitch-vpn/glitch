@@ -1,0 +1,250 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/glitch_shell.dart';
+import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/empty_state.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/sources/import_link.dart';
+import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../support/pump_screen.dart';
+
+const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
+const _httpLink = 'http://spellbox.io/sub/8f3ac91e2b7dasdpja';
+const _config = 'vless://uuid@a.example.com:443#A';
+
+final _summary = AddedSubscription(
+  name: 'Spellbox VPN',
+  serverCount: 15,
+  trafficTotal: 100 * 1024 * 1024 * 1024,
+  refillAt: DateTime(2026, 9, 12),
+  expiresAt: DateTime(2026, 9, 28),
+);
+
+const _hostBodyKey = Key('add-stepper-host-body');
+
+Future<ImportedLink> _readLink(String text) async {
+  final trimmed = text.trim();
+  if (trimmed.startsWith('http')) return ImportedSubscription(trimmed);
+  return ImportedConfigs(trimmed);
+}
+
+/// The empty home the container opens over (AS0, AM0): the dimmed mascot and
+/// the one way to add.
+class _EmptyHome extends StatelessWidget {
+  const _EmptyHome({required this.mode});
+
+  final ShellMode mode;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final labels = context.t;
+
+    return Center(
+      key: _hostBodyKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConnectButton(
+            phase: ConnectionPhase.disconnected,
+            label: labels.connect.connect,
+            mascotSeed: 11,
+            animate: false,
+            dimmed: true,
+          ),
+          SizedBox(height: tokens.metrics.spacingLg),
+          EmptyState(
+            title: labels.home.empty.title,
+            description: labels.home.empty.description,
+            actionLabel: labels.home.empty.action,
+            mode: mode,
+            onAction: () {},
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _pumpEmptyHome(
+  WidgetTester tester, {
+  required ShellMode mode,
+  required ThemeVariant variant,
+}) => pumpScreen(
+  tester,
+  GlitchShell(
+    selected: ShellDestination.home,
+    onSelected: (_) {},
+    onToggleTheme: () {},
+    onDragWindow: mode.isDesktop ? () {} : null,
+    onMinimize: mode.isDesktop ? () {} : null,
+    onClose: mode.isDesktop ? () {} : null,
+    body: _EmptyHome(mode: mode),
+  ),
+  mode: mode,
+  variant: variant,
+  // The loader of the fetching step never settles; a frame is pumped by hand.
+  settle: false,
+);
+
+/// Pumped by hand: the fetching step holds a loader that never settles.
+Future<void> _pumpSteps(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
+Future<void> _expect(WidgetTester tester, String name) async {
+  // A frame is drawn at rest: no field holds the caret or the focus ring. The
+  // container asks for focus a couple of frames after it opens, so it is
+  // taken back only once that has happened.
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.pump(const Duration(milliseconds: 100));
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.pump(const Duration(milliseconds: 400));
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/add_stepper_$name.png'),
+  );
+}
+
+enum _Frame { step1, step22, step3, step4, closing }
+
+/// Opens the stepper over the empty home and drives it to [frame].
+Future<void> _drive(
+  WidgetTester tester,
+  _Frame frame, {
+  bool formatsOpen = false,
+  String link = _subscriptionLink,
+}) async {
+  final fetching = Completer<Result<AddedSubscription?, RepositoryFailure>>();
+  final flow = AddConfigFlow(
+    addSubscription: (_) => fetching.future,
+    addConfigs:
+        (_) async => const AddConfigOutcome(
+          added: 0,
+          duplicates: 0,
+          rejected: [],
+          unstored: [],
+        ),
+    readLink: _readLink,
+  );
+
+  final host = tester.element(find.byKey(_hostBodyKey));
+  unawaited(showAddConfigPanel(host, flow: flow));
+  await _pumpSteps(tester);
+  if (formatsOpen) {
+    flow.toggleFormats();
+    await _pumpSteps(tester);
+  }
+  if (frame == _Frame.step1) return;
+
+  await tester.enterText(find.byType(TextField), link);
+  await _pumpSteps(tester);
+  if (frame == _Frame.step22) return;
+  if (frame == _Frame.closing) {
+    await tester.binding.handlePopRoute();
+    await _pumpSteps(tester);
+    return;
+  }
+
+  await tester.tap(find.text(AppLocale.en.translations.addConfig.submit));
+  await _pumpSteps(tester);
+  if (frame == _Frame.step3) return;
+
+  fetching.complete(Ok(_summary));
+  await _pumpSteps(tester);
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  for (final variant in goldenVariants.entries) {
+    for (final shell
+        in const {
+          'simple': ShellMode.desktopSimple,
+          'mobile': ShellMode.mobile,
+        }.entries) {
+      final prefix = shell.key == 'simple' ? 'as' : 'am';
+
+      group('${shell.key} ${variant.key}', () {
+        Future<void> pump(WidgetTester tester) =>
+            _pumpEmptyHome(tester, mode: shell.value, variant: variant.value);
+
+        testWidgets('${prefix.toUpperCase()}0 the empty home', (tester) async {
+          await pump(tester);
+          await _expect(tester, '${prefix}0_${variant.key}');
+        });
+
+        testWidgets('${prefix.toUpperCase()}1 empty', (tester) async {
+          await pump(tester);
+          await _drive(
+            tester,
+            _Frame.step1,
+            formatsOpen: shell.value.isDesktop,
+          );
+          await _expect(tester, '${prefix}1_${variant.key}');
+        });
+
+        testWidgets('${prefix.toUpperCase()}3 a subscription link', (
+          tester,
+        ) async {
+          await pump(tester);
+          await _drive(tester, _Frame.step22);
+          await _expect(tester, '${prefix}3_${variant.key}');
+        });
+
+        testWidgets('${prefix.toUpperCase()}4 an http link', (tester) async {
+          await pump(tester);
+          await _drive(tester, _Frame.step22, link: _httpLink);
+          await _expect(tester, '${prefix}4_${variant.key}');
+        });
+
+        testWidgets('${prefix.toUpperCase()}5 fetching', (tester) async {
+          await pump(tester);
+          await _drive(tester, _Frame.step3);
+          await _expect(tester, '${prefix}5_${variant.key}');
+        });
+
+        testWidgets('${prefix.toUpperCase()}6 added', (tester) async {
+          await pump(tester);
+          await _drive(tester, _Frame.step4);
+          await _expect(tester, '${prefix}6_${variant.key}');
+        });
+
+        testWidgets('${prefix.toUpperCase()}7 closing over a link', (
+          tester,
+        ) async {
+          await pump(tester);
+          await _drive(tester, _Frame.closing);
+          await _expect(tester, '${prefix}7_${variant.key}');
+        });
+      });
+    }
+  }
+
+  testWidgets('AM2 a raw config', (tester) async {
+    await _pumpEmptyHome(
+      tester,
+      mode: ShellMode.mobile,
+      variant: ThemeVariant.dark,
+    );
+    await _drive(tester, _Frame.step22, link: _config);
+    await _expect(tester, 'am2_dark');
+  });
+}
