@@ -36,12 +36,13 @@ const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
   },
 };
 
-/// The DNS server schemes each engine reads; no entry means a plain address.
+/// The DNS server schemes xray and mihomo read; a resolver with no scheme is a
+/// plain address and always read.
 /// mihomo's are `parseNameServer`'s (v1.19.33). xray's are its `NewServer`'s
 /// together with what the core's `toXrayServer` hands it. `tls` stays in
 /// xray's list though the core drops it: the app never drops DoT itself. A
 /// scheme neither engine reads is taken by xray for a host name that never
-/// resolves. awg ignores resolvers it cannot dial rather than failing.
+/// resolves.
 const _supportedResolverSchemes = <VpnEngine, Set<String>>{
   VpnEngine.xray: {
     'https',
@@ -75,8 +76,9 @@ const _supportedResolverSchemes = <VpnEngine, Set<String>>{
 /// the whole connect on mihomo and never resolves on xray, so the session
 /// leaves it out.
 bool supportsResolver(VpnEngine engine, String resolver) {
-  final schemes = _supportedResolverSchemes[engine];
-  if (schemes == null) return true;
+  // awg ignores a resolver it cannot dial rather than failing.
+  if (engine == VpnEngine.awg) return true;
+  final schemes = _supportedResolverSchemes[engine]!;
   final separator = resolver.indexOf('://');
   if (separator < 0) return true;
   return schemes.contains(resolver.substring(0, separator).toLowerCase());

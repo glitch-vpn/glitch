@@ -453,9 +453,8 @@ class RoutingRulesService {
   /// absent or does not parse leaves its part empty rather than raising.
   /// A provider's resolvers lose any `#…` fragment ([_withoutFragment]); the
   /// default group's keep theirs. A resolver whose scheme the session's engine
-  /// cannot read ([supportsResolver]) is left out of either, a provider's, the
-  /// user's and a linked group's alike, since mihomo refuses the whole config
-  /// for it. Dropping never turns an encrypted resolver into a plaintext one:
+  /// cannot read ([supportsResolver]) is left out of a provider's, the user's
+  /// and a linked group's list alike. Dropping never turns an encrypted resolver into a plaintext one:
   /// the entries that remain are the user's own, and a list left empty is the
   /// engine's default.
   VpnDns _dns(
