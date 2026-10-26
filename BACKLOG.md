@@ -40,8 +40,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
   - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
   - [B-0236](backlog/B-0236-provider-resolver-scheme-one-engine-refuses.md) `data` `vpn` A provider's resolver that one engine cannot read fails the whole connect
-  - [B-0243](backlog/B-0243-bump-xray-core-and-mihomo.md) `vpn` The core's xray-core and mihomo are behind their latest releases
-  - [B-0244](backlog/B-0244-plugin-stale-safety-timeout-closes-new-session.md) `vpn` A disconnect's safety timeout closes the next session's tunnel on Android
   - [B-0245](backlog/B-0245-vless-encryption-link-runs-without-it.md) `vpn` `data` A VLESS link that names its encryption runs without it
   - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
@@ -151,6 +149,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0247](backlog/B-0247-unlimited-traffic-shows-zero.md) `app-ui` `data` An unlimited subscription shows its traffic limit as 0 B
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` xray's own TUN inbound could replace the tun2socks bridge for xray
 - [B-0242](backlog/B-0242-clash-nesting-test-times-out-under-load.md) `data` The deep Clash nesting test fails under load on a wall-clock limit
 - [B-0239](backlog/B-0239-sizes-in-app-latin-units.md) `copy` `app-ui` Sizes in the app are written in Latin units in every language
@@ -170,6 +169,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0244](backlog/B-0244-plugin-stale-safety-timeout-closes-new-session.md) `vpn` A disconnect's safety timeout closes the next session's tunnel on Android — plugin 0474114, v0.2.1, 77734b5
+- [B-0243](backlog/B-0243-bump-xray-core-and-mihomo.md) `vpn` The core's xray-core and mihomo are behind their latest releases — core v0.2.1, plugin v0.2.1, bcba640, 77734b5
 - [B-0235](backlog/B-0235-tun2socks-start-failure-kills-the-process.md) `vpn` A tun2socks start that fails, or a stop that races it, kills the whole process — core 6e53a1f, fork v2.7.2
 - [B-0193](backlog/B-0193-app-reads-anytls-links.md) `data` The app reads `anytls://` links — cfddf94, cddbb48, 0d3c1a2, 4f803f2
 - [B-0191](backlog/B-0191-app-reads-tuic-links.md) `data` The app reads `tuic://` links — cfddf94, cddbb48, 0d3c1a2, 4f803f2

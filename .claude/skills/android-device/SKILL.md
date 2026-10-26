@@ -14,6 +14,10 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   `android/app/build.gradle.kts`), so both can be on one device. Check which one a command reaches
   before concluding anything from `dumpsys`, `pm path` or `am start`.
 - Install with `flutter build apk --debug` and `adb install -r build/app/outputs/flutter-apk/app-debug.apk`.
+- A build can report success with an APK that holds no assets (the build record of another path,
+  `windows-host`, *One path to the checkout*): the app then crashes on a missing shader and draws blank
+  icons. Count them before installing — `unzip -l <apk> | grep -c flutter_assets` is about 280 — and
+  run `flutter clean` and build again when it is a handful.
   `flutter test -d` uninstalls the package first, and so does a failed reinstall: the configs go, and
   with them the database key the AndroidKeyStore held, which nothing restores — backup is off on
   purpose (`docs/map/platform.md`, *Android*). Never `pm clear` a device whose configs matter.
