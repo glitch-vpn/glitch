@@ -142,19 +142,6 @@ ExternalAddress _addressOf(String? value, String? error) => switch ((
   _ => const ExternalAddressPending(),
 };
 
-/// An unknown capability set reaches us as an empty one, so empty means every
-/// engine is still a candidate rather than none. Getting this backwards turns
-/// one failed capabilities read into a permanent refusal to connect.
-VpnEngine? engineForGroup({
-  required Iterable<ServerProtocol> protocols,
-  required Set<VpnEngine> available,
-  EngineMode mode = EngineMode.auto,
-}) => selectEngine(
-  protocols: protocols,
-  available: available.isEmpty ? VpnEngine.values.toSet() : available,
-  mode: mode,
-);
-
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
 Future<Set<VpnEngine>> _linkedEngines() async =>
@@ -283,14 +270,7 @@ class VpnService {
     final available = await availableEngines();
     final protocols = servers.map((s) => s.protocol).toSet();
     final mode = preferences?.engineMode ?? EngineMode.auto;
-    final engine = engineForGroup(
-      protocols: protocols,
-      available:
-          mode == EngineMode.auto && !xrayCarriesAll(servers)
-              ? available.difference({VpnEngine.xray})
-              : available,
-      mode: mode,
-    );
+    final engine = engineForServers(servers, available, mode);
     if (engine == null) {
       return Err(
         NoEngineCarriesGroup(protocols: protocols, available: available),

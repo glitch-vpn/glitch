@@ -79,6 +79,31 @@ VpnEngine? selectEngine({
   return null;
 }
 
+/// An unknown capability set reaches us as an empty one, so empty means every
+/// engine is still a candidate rather than none. Getting this backwards turns
+/// one failed capabilities read into a permanent refusal to connect.
+Set<VpnEngine> candidateEngines(Set<VpnEngine> available) =>
+    available.isEmpty ? VpnEngine.values.toSet() : available;
+
+/// The engine that runs [servers] whole, null when none does. Under
+/// [EngineMode.auto] xray counts only when it carries every link, since it
+/// refuses a link it cannot build rather than skipping it.
+VpnEngine? engineForServers(
+  List<ParsedServer> servers,
+  Set<VpnEngine> available,
+  EngineMode mode,
+) {
+  final candidates = candidateEngines(available);
+  return selectEngine(
+    protocols: servers.map((server) => server.protocol),
+    available:
+        mode == EngineMode.auto && !xrayCarriesAll(servers)
+            ? candidates.difference({VpnEngine.xray})
+            : candidates,
+    mode: mode,
+  );
+}
+
 const _skipVerificationKeys = {'allowInsecure', 'allow_insecure', 'insecure'};
 
 const _xrayTransports = {

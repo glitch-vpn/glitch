@@ -30,8 +30,12 @@ class _Build extends VpnService {
   Future<Set<VpnEngine>> availableEngines() async => engines;
 }
 
+/// A VLESS link carries `security=tls`, since xray refuses one with none to a
+/// public host.
 ParsedServer _server(ServerProtocol protocol) => ParsedServer(
-  rawLink: '${protocol.label}://uuid@${protocol.label}.example.com:443',
+  rawLink:
+      '${protocol.label}://uuid@${protocol.label}.example.com:443'
+      '${protocol == ServerProtocol.vless ? '?security=tls' : ''}',
   protocol: protocol,
   name: protocol.label,
   host: '${protocol.label}.example.com',
@@ -288,9 +292,10 @@ void main() {
 
     test('leave every engine a candidate rather than none', () {
       expect(
-        engineForGroup(
-          protocols: const [ServerProtocol.hysteria2],
-          available: const {},
+        engineForServers(
+          [_server(ServerProtocol.hysteria2)],
+          const {},
+          EngineMode.auto,
         ),
         VpnEngine.mihomo,
       );

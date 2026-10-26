@@ -90,6 +90,9 @@ final class ConnectPool {
   /// core and so take no position.
   final List<PooledServer> leftOut;
 
+  /// Whether the pool's links come from more than one provider.
+  bool get spansProviders => providers.length > 1;
+
   List<int> get serverIds => [for (final pooled in servers) pooled.saved.id];
 
   /// A provider's uTLS fingerprint goes to the engine for the whole call, so a
@@ -102,8 +105,6 @@ final class ConnectPool {
 
 /// Null when [selection] names nothing stored or no link of it parses. A link
 /// that does not parse is left out, so it takes no position.
-/// [allProvidersStrategy] is the strategy the user chose for
-/// [SelectedAllProviders].
 ConnectPool? connectPoolFor(
   ServerSelection selection,
   List<ProviderWithServers> groups, {
@@ -160,7 +161,7 @@ ConnectPool? connectPoolFor(
 /// engine, so the engine is settled first and the links it cannot carry are left
 /// out rather than refusing the whole pool.
 ///
-/// Under [EngineMode.auto] that is the engine [selectEngine] picks over every
+/// Under [EngineMode.auto] that is the engine [engineForServers] picks over every
 /// protocol in the pool, xray counted only when it carries every link. When no
 /// engine carries them all, the available one carrying the most links, mihomo
 /// before xray before awg. A pinned engine keeps what it carries; one this
@@ -173,10 +174,9 @@ ConnectPool? narrowToEngine(
   required Set<VpnEngine> available,
   required EngineMode mode,
 }) {
-  final candidates = available.isEmpty ? VpnEngine.values.toSet() : available;
   final engine = poolEngine(
     [for (final pooled in pool.servers) pooled.parsed],
-    candidates,
+    available,
     mode,
   );
   if (engine == null) return pool;
@@ -206,26 +206,17 @@ bool _carries(VpnEngine engine, ParsedServer server) =>
     (engine != VpnEngine.xray || xrayCarries(server));
 
 /// The engine a pool of [parsed] links runs on, null when [mode] pins one that
-/// [candidates] lack or none carries any link. [narrowToEngine] leaves out what
-/// it cannot carry; the strategy menu asks it which strategies to offer.
+/// [available] lacks or none carries any link. When no engine carries them all,
+/// the one carrying the most.
 VpnEngine? poolEngine(
   List<ParsedServer> parsed,
-  Set<VpnEngine> candidates,
+  Set<VpnEngine> available,
   EngineMode mode,
 ) {
-  if (engineFor(mode) case final pinned?) {
-    return candidates.contains(pinned) ? pinned : null;
-  }
+  final wholePool = engineForServers(parsed, available, mode);
+  if (wholePool != null || mode != EngineMode.auto) return wholePool;
 
-  final wholePool = selectEngine(
-    protocols: parsed.map((server) => server.protocol),
-    available:
-        xrayCarriesAll(parsed)
-            ? candidates
-            : candidates.difference({VpnEngine.xray}),
-  );
-  if (wholePool != null) return wholePool;
-
+  final candidates = candidateEngines(available);
   VpnEngine? best;
   var bestCount = 0;
   for (final engine in [VpnEngine.mihomo, VpnEngine.xray, VpnEngine.awg]) {
