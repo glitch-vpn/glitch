@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
+import '../../../core/l10n/balancer_text.dart';
 import '../../../core/theme/glitch_colors.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -15,6 +16,7 @@ import '../../../core/theme/theme_variant.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
 import '../../../core/ui/glitch_loader.dart';
+import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -23,6 +25,7 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'dns_card_body.dart';
 import 'routing_card_body.dart';
@@ -97,6 +100,10 @@ class _SettingsList extends StatelessWidget {
         _Section(
           label: labels.connectionSection,
           children: [
+            // The simple desktop has no engine control, so it draws none: the
+            // strategy chosen elsewhere applies.
+            if (context.shellMode != ShellMode.desktopSimple)
+              _BalancerStrategy(preferences: preferences),
             _ToggleCard(
               icon: tokens.icons.shareHwid,
               title: labels.hwid.title,
@@ -363,6 +370,120 @@ class _ToggleCard extends ConsumerWidget {
 
 /// The four theme previews. Each swatch paints the theme it stands for, with its
 /// glyph in the opposite swatch so it reads in every theme.
+/// The one balancer strategy of every Auto, listing what the engine in force
+/// accepts. The phone, which has no engine control, opens the list in place as
+/// the language does; the advanced desktop draws a select in the row.
+class _BalancerStrategy extends ConsumerStatefulWidget {
+  const _BalancerStrategy({required this.preferences});
+
+  final AppPreferences preferences;
+
+  /// The select's column on the desktop, a multiple of 4 that leaves the
+  /// title its room in the settings column.
+  static const selectWidth = 240.0;
+
+  @override
+  ConsumerState<_BalancerStrategy> createState() => _BalancerStrategyState();
+}
+
+class _BalancerStrategyState extends ConsumerState<_BalancerStrategy> {
+  bool _expanded = false;
+
+  Future<void> _choose(String? strategy) async {
+    final report = repositoryFailureReporter(context);
+    report(
+      await ref.read(settingsRepositoryProvider).setBalancerStrategy(strategy),
+    );
+    if (mounted) setState(() => _expanded = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final translations = context.t;
+    final mode = widget.preferences.engineMode;
+    final choices = balancerStrategyChoices(mode);
+    final current = balancerStrategyInForce(
+      mode,
+      widget.preferences.balancerStrategy,
+    );
+    final title = translations.balancer.title;
+    final currentLabel = balancerStrategyText(current, translations);
+
+    if (context.shellMode != ShellMode.mobile) {
+      return _SurfaceCard(
+        child: _SettingRow(
+          icon: tokens.icons.vpnLock,
+          title: title,
+          trailing: SizedBox(
+            width: _BalancerStrategy.selectWidth * tokens.metrics.scale,
+            child: GlitchSelect<String?>(
+              value: current,
+              options: [
+                for (final strategy in choices)
+                  (
+                    value: strategy,
+                    label: balancerStrategyText(strategy, translations),
+                  ),
+              ],
+              onChanged: _choose,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final header = _SettingRow(
+      icon: tokens.icons.vpnLock,
+      title: title,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            currentLabel,
+            style: tokens.typography.body.copyWith(color: colors.mutedFg),
+          ),
+          GlyphSlot(
+            icon: _expanded ? tokens.icons.chevronUp : tokens.icons.chevronDown,
+            size: _chevronSize,
+            box: GlitchExpandableCard.trailingBox,
+            color: colors.fg,
+          ),
+        ],
+      ),
+    );
+
+    if (!_expanded) {
+      return _SurfaceCard(
+        onTap: () => setState(() => _expanded = true),
+        child: header,
+      );
+    }
+
+    return _SurfaceCard(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GlitchSurfaceTarget(
+            onTap: () => setState(() => _expanded = false),
+            child: header,
+          ),
+          for (final strategy in choices) ...[
+            SizedBox(height: tokens.metrics.spacingSm),
+            _LanguageBullet(
+              label: balancerStrategyText(strategy, translations),
+              selected: strategy == current,
+              onTap: () => _choose(strategy),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _ThemeSelector extends ConsumerWidget {
   const _ThemeSelector({required this.selected});
 

@@ -284,7 +284,7 @@ components and the containers, and this file does not repeat them.
   the group (B-0050). The group the selection sits in is the green in-use panel; «Automatic» is
   K11's Auto for that one provider and exists only on a group of several servers. K10's Auto row and K12's Auto line pick every
   provider at once (`SelectedAllProviders`) and appear once there are two servers or more, never in a search;
-  their ⋮ is the strategy of that pool (`balancerStrategyMenu`, the same builder as a provider's own Auto). The menus are the picker's own (`server_actions.dart`), plus
+  they and a provider's own Auto have no menu: the strategy is the app's one, set in Settings, and each caption names it (`autoStrategyName`). The menus are the picker's own (`server_actions.dart`), plus
   `Update` on a subscription. A group of own configs with no servers draws no header. The details read
   the live node (`liveNode`, `application/live_node.dart`, the one reader of it for the select-server
   button, the info panel and these details), and an address's copy is an F1 icon button that confirms
@@ -350,7 +350,8 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
-- `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls.
+- `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls and
+  the balancer strategy row (phone and advanced desktop; the simple desktop draws none).
 - `lib/core/ui/` — the kit: `glitch_surface`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares), `glitch_settings_group` (F19),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,

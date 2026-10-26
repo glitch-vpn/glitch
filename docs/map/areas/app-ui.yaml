@@ -141,12 +141,13 @@ areas:
     what: The settings screen around its parts — groups, interface controls, language, theme, scale, the shell setting
     paths:
       - lib/features/settings/presentation/settings_*
+      - test/features/settings/balancer_strategy_setting_test.dart
       - test/golden/settings_golden_test.dart
       - test/golden/goldens/settings_mobile_*
       - test/golden/goldens/settings_simple_*
       - test/golden/goldens/settings_advanced_*
     tests:
-      - flutter test test/golden/settings_golden_test.dart
+      - flutter test test/golden/settings_golden_test.dart test/features/settings/balancer_strategy_setting_test.dart
     checks: [AF-01/shells]
     checklists: [UC-01, UC-02]
 
