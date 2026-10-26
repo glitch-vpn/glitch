@@ -72,3 +72,4 @@ title waits on the person's copy (т34); the Name field keeps its autofocus (F6)
 
 Approved (т34): the delete dialog of a group of the user's own reads «Delete rule group?» / «Удалить
 группу правил?», verb «Delete» / «Удалить», the group's name as its scope, no body.
+Built in aebe1af (`settings.routing.deleteGroupTitle`, six locales).

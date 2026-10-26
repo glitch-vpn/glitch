@@ -27,3 +27,8 @@ slot, in K10, K11, K12 and F5; F5 under a balancer shows `vpn_lock`. The pages d
 Drawn on 2026-10-26: `Flag` in `kit-servers.jsx` holds the slot with `public` (12 in rows, 16 in F5) in
 `muted-fg` when a server has no country, with a «my · no country» specimen on K11's card; F5's
 `SelectServerBtn` takes `balancing` and draws `vpn_lock` 16 in `fg` in the slot.
+
+## Done
+
+6a0b0e4: a server without a country draws `public` in `muted-fg` in its flag slot (12 in rows, 16 in
+F5), the slot keeping its width; F5 with no server draws it too. Not walked live.
