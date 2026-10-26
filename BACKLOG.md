@@ -62,6 +62,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — the byte figure landed, the rest parked until its screens
   - [B-0116](backlog/B-0116-server-button-status-bar.md) `app-ui` The server button and the status bar
   - [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker
+  - [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet
   - [B-0117](backlog/B-0117-provider-choice.md) `app-ui` `data` The provider choice
   - [B-0118](backlog/B-0118-server-choice-subscription-summary.md) `app-ui` `data` The server choice and its subscription summary
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
@@ -151,6 +152,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0251](backlog/B-0251-share-own-server.md) `app-ui` `design` The pages offer «Share» for a server of the user's own, which nothing implements — waiting on the person's choice
 - [B-0247](backlog/B-0247-unlimited-traffic-shows-zero.md) `app-ui` `data` An unlimited subscription shows its traffic limit as 0 B
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` xray's own TUN inbound could replace the tun2socks bridge for xray
 - [B-0242](backlog/B-0242-clash-nesting-test-times-out-under-load.md) `data` The deep Clash nesting test fails under load on a wall-clock limit
