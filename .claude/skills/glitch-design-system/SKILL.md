@@ -331,7 +331,8 @@ The card's rows: app-input, search, search · compact, rename, code, config, con
   list's empty state). code has no warning.
 - **No status inside the field:** no badge, label or status icon. The ring carries the tone, the words
   go on the line under the field.
-- **Message line** — always reserved: gap 4 and one body-s 12/16 line (Fira Sans 400); empty when
+- **Message line** — always reserved (exception: the K7 stepper, where the line appears only with a
+  message and moves Paste down): gap 4 and one body-s 12/16 line (Fira Sans 400); empty when
   there is nothing to say, so a message appearing moves nothing below. For app-input, rename, code,
   config and the F15 code field; search has none. One line, never wraps. Budget by Fira Sans 12 —
   Cyrillic 6.087 px a character (Latin 5.269), down to a multiple of 4: popup sheet (328) — 52
@@ -555,8 +556,8 @@ checked, state })`.
 - **close:** choosing an item, a click outside, Esc. **keys:** arrows move focus, Enter chooses.
 - **motion:** appear — opacity and scale .96 → 1 from the anchor's corner, 150ms ease-out; hide —
   opacity, 100ms ease-in.
-- **Kinds:** provider — Account, Support, Delete (K10, K12; Account and Support only when the
-  subscription gave a link); my own configs — Rename, Share (K10–K12); Auto — Default, Least ping,
+- **Kinds:** provider — Account, Support, Details, Delete (K10, K12; Account and Support only when the
+  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10–K12); Auto — Default, Least ping,
   Random, Round robin (K10, K12); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
   sits under a field (suggestions) or a chip (its menu).
 
@@ -654,7 +655,7 @@ unfinished work — a link pasted and verified, servers fetched, «Add» not pre
 
 - **when:** everything a sheet does on the phone: reading, form, choice, steps. Destructive → dialog.
 - **window chrome** — top-bar 48, rail 76 and the bottom-status-bar stay outside the scrim; the drawer
-  sits 8 from the top-bar and from the status bar.
+  runs from the top-bar's bottom edge to the window's bottom (or the status bar), no 8 gap.
 - **panel** 536, fixed (never grows with the window), `surface`, 1 `border` on the left (an inset
   ring that takes no width), no radius or shadow, padding 12 16 (body 504).
 - **header** from 48: title 16/24 at the left, ≤ 2 lines (two 24 lines); close F1 icon-btn 32 at the
@@ -663,11 +664,10 @@ unfinished work — a link pasted and verified, servers fetched, «Add» not pre
   and while scrolling. **footer** only for actions other than closing; in a stepper — a full-width
   secondary at the body's bottom.
 - **scrim** `overlay`, flat: 288 = 900 − 76 − 536 in the simple window, the home visible under it. It
-  covers the whole body right of the rail: the drawer's own scrim takes the side, and the box's 8
-  borders in `overlay` take the strips above and below the panel (`DRAWER_BOX`: left 76, top 0, right
-  0, bottom 0, border-top and border-bottom 8 `overlay`).
+  covers the whole body right of the rail, the drawer's own scrim taking the side; the box has no
+  overlay borders (`DRAWER_BOX`: left 76, top 0, right 0, bottom 0).
 - **advanced:** the same drawer, no separate kind: it slides over the body right of the rail; box
-  left 76, right 0, top 8, bottom 8 from the body; the scrim lies over the servers table and a click on
+  `DRAWER_BOX`, full height as above; the scrim lies over the servers table and a click on
   it closes. After Done the drawer closes and the advanced home returns.
 - **close:** ×, Esc, scrim click. **back:** in replaced content ← returns to the previous; no «Cancel»
   button.
@@ -813,7 +813,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K4 | bottom-status-bar — subscription status and the advanced footer | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
 | K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `AdvancedDetails`, `TABLE_COLUMNS`, `SERVERS_TABLE`, `TABLE_RULE` |
 | K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats` |
-| K7 | add-config-stepper — the six add steps | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
+| K7 | add-config-stepper — the six add steps; its field has no reserved message line (exception to F2) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
 | K8 | Ping and protocol — ping thresholds, protocol colours | `design/cross-platform/kit-servers.jsx` | `ProtocolLine` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
 | K9 | Status under the mascot — desktop simple and mobile, four states | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus` |
 | K10 | Provider choice — choose-provider: Auto, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `ProviderRow`, `ProviderList`, `PROVIDERS` |
@@ -881,7 +881,7 @@ UI-kit component goes into its card and its replica together.
 
 | prefix | flow | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
-| A | Add Config («Добавление конфига») | AS0–AS7 | AP0–AP3, AP5, AP6 | AM0–AM7 |
+| A | Add Config («Добавление конфига») | AS0–AS12 | AP0–AP3, AP5–AP10 | AM0–AM14 |
 | S | Server selection («Выбор сервера») | SS1–SS4 | SP1–SP2 | SM1–SM4 |
 | N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
