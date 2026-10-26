@@ -37,7 +37,7 @@ GlitchPanelContent addConfigStepperContent(
             ? translations.addedTitle
             : translations.title,
     icon: context.tokens.icons.vpnLock,
-    bodyKey: step,
+    bodyKey: step == AddConfigStep.added,
     body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
     footer: AddConfigStepperActions(flow: flow, onSubmit: onSubmit),
   );

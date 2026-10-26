@@ -119,6 +119,28 @@ bool _addEnabled(WidgetTester tester) =>
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets('typing keeps the field and its focus while the link starts to '
+      'read', (tester) async {
+    final run = _Run();
+    await run.open(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    final editable = tester.state(find.byType(EditableText));
+
+    const typed = 'https://sub.example.invalid/abc';
+    for (var length = 1; length <= typed.length; length++) {
+      await tester.enterText(
+        find.byType(TextField),
+        typed.substring(0, length),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.state(find.byType(EditableText)), same(editable));
+      expect(_field(tester).focusNode?.hasFocus ?? true, isTrue);
+    }
+    expect(run.flow.input.text, typed);
+    expect(run.flow.step, AddConfigStep.subscription);
+  });
+
   testWidgets('a subscription link goes from the field to its summary', (
     tester,
   ) async {
