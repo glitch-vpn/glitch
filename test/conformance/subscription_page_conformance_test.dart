@@ -466,7 +466,7 @@ rules:
       expect(await harness.nameOf(id), 'My VPN');
       final row = await harness.rowOf(id);
       expect(row.trafficDown, 2153701362);
-      expect(row.trafficTotal, 0);
+      expect(row.trafficTotal, isNull);
     });
 
     test('profile-title: subscriptions cannot be renamed', () async {
@@ -828,7 +828,7 @@ rules:
       final row = await harness.rowOf(id);
 
       expect(row.hideTraffic, isFalse);
-      expect(row.trafficTotal, 0);
+      expect(row.trafficTotal, isNull);
       expect(row.trafficUp, 5);
       expect(row.trafficDown, 7);
     });
