@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
@@ -60,6 +62,9 @@ final class ConfigsStored extends AddConfigSubmission {
   final AddConfigOutcome outcome;
 }
 
+/// How long typing must pause before text that does not read is called wrong.
+const unreadableErrorDelay = Duration(milliseconds: 600);
+
 typedef PastedLinkReader = Future<ImportedLink> Function(String text);
 
 /// Reads what was pasted, and counts text that is neither an address nor a
@@ -114,6 +119,7 @@ class AddConfigFlow extends ChangeNotifier {
   bool _disposed = false;
   String _readText = '';
   int _reads = 0;
+  Timer? _errorTimer;
 
   AddConfigStep get step {
     if (_added != null) return AddConfigStep.added;
@@ -168,8 +174,10 @@ class AddConfigFlow extends ChangeNotifier {
   void _onInput() {
     final text = input.text;
     if (text == _readText) return;
+    final typed = (text.length - _readText.length).abs() <= 1;
     _readText = text;
     final read = ++_reads;
+    _errorTimer?.cancel();
 
     if (text.trim().isEmpty) {
       _link = null;
@@ -177,13 +185,31 @@ class AddConfigFlow extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    _recognise(text, read);
+    _recognise(text, read, typed: typed);
   }
 
-  Future<void> _recognise(String text, int read) async {
+  /// Text that arrived in one piece (a paste, a link from the OS) is judged at
+  /// once; a keystroke's error waits for [unreadableErrorDelay] of quiet.
+  Future<void> _recognise(String text, int read, {required bool typed}) async {
     final link = await _readLink(text);
     // A newer edit, or a submit already under way, owns the answer.
     if (_disposed || read != _reads || _fetching || _added != null) return;
+
+    final isError =
+        link is ImportedEncrypted ||
+        link is ImportedUnreadable ||
+        link is ImportedRoutingProfile;
+    if (typed && isError) {
+      _link = null;
+      _fieldError = null;
+      notifyListeners();
+      _errorTimer = Timer(unreadableErrorDelay, () {
+        if (_disposed || read != _reads) return;
+        _apply(link);
+        notifyListeners();
+      });
+      return;
+    }
 
     _apply(link);
     notifyListeners();
@@ -257,6 +283,7 @@ class AddConfigFlow extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _errorTimer?.cancel();
     input
       ..removeListener(_onInput)
       ..dispose();
