@@ -825,10 +825,16 @@ class _ScaleSlider extends ConsumerWidget {
                   children: [
                     for (var i = 0; i < stops.length; i++)
                       Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => _select(context, ref, i),
-                          child: const SizedBox.expand(),
+                        child: Semantics(
+                          button: true,
+                          selected: i == selected,
+                          label: _labels[i],
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _select(context, ref, i),
+                            child: const SizedBox.expand(),
+                          ),
                         ),
                       ),
                   ],

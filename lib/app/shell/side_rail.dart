@@ -99,28 +99,35 @@ class _RailItem extends StatelessWidget {
     final scale = tokens.metrics.scale;
     final color = selected ? tokens.colors.accentGreen : tokens.colors.fg;
 
-    // Material's tooltip opens above or below its target, which for a rail
-    // item lands on the rail or the top bar; the delegate puts it beside.
-    return Tooltip(
-      message: destination.label(context.t),
-      positionDelegate:
-          (position) => Offset(
-            position.target.dx +
-                position.targetSize.width / 2 +
-                tokens.metrics.spacing2xs,
-            position.target.dy - position.tooltipSize.height / 2,
-          ),
-      child: Material(
-        color: selected ? tokens.colors.surface2 : Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            height: GlitchSideRail.itemHeight * scale,
-            child: Center(
-              child: GlyphSlot(
-                icon: destination.icon(tokens.icons),
-                size: GlitchSideRail.iconSize,
-                color: color,
+    final label = destination.label(context.t);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        // Material's tooltip opens above or below its target, which for a rail
+        // item lands on the rail or the top bar; the delegate puts it beside.
+        message: label,
+        positionDelegate:
+            (position) => Offset(
+              position.target.dx +
+                  position.targetSize.width / 2 +
+                  tokens.metrics.spacing2xs,
+              position.target.dy - position.tooltipSize.height / 2,
+            ),
+        child: Material(
+          color: selected ? tokens.colors.surface2 : Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: GlitchSideRail.itemHeight * scale,
+              child: Center(
+                child: GlyphSlot(
+                  icon: destination.icon(tokens.icons),
+                  size: GlitchSideRail.iconSize,
+                  color: color,
+                ),
               ),
             ),
           ),

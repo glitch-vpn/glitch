@@ -29,9 +29,7 @@ imports it, and nothing under `lib/` does, so a release build never carries it.
 A new interactive widget in `lib/core/ui/` or `lib/app/shell/` is added to this list in the same change,
 or QA will not find it.
 
-A control no text reaches is a gap in the configuration or a missing `Semantics` label in the app: the
-bottom bar's unselected items had none, and carry one now. Not reachable by text: the interface-scale
-tiles in Settings (unlabelled `GestureDetector`s, tap them by bounds).
+A control no text reaches is a gap in the configuration or a missing `Semantics` label in the app.
 
 ## Starting the app
 
