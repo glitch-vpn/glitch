@@ -11,12 +11,10 @@ import '../format/subscription_usage.dart';
 import '../format/units.dart';
 import '../l10n/subscription_text.dart';
 import '../layout/shell_mode.dart';
-import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/protocol_line.dart';
+import 'chevron_text_button.dart';
 import 'glitch_button.dart';
-import 'glitch_surface.dart';
-import 'glyph_slot.dart';
 import 'subscription_tones.dart';
 import 'traffic_bar.dart';
 
@@ -136,11 +134,33 @@ class _DesktopBar extends StatelessWidget {
                           color: colors.strongMuted,
                         ),
                       ),
-                      Flexible(child: _Info(status: status, desktop: true)),
+                      Flexible(
+                        child: Opacity(
+                          opacity:
+                              SubscriptionStatusBar.subscriptionInfoOpacity,
+                          child: SubscriptionInfo(
+                            status: status,
+                            form: SubscriptionInfoForm.bar,
+                            calmFiguresColor: colors.mutedFg,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                _DetailsToggle(open: detailsOpen, onTap: onToggleDetails),
+                Builder(
+                  builder:
+                      (context) => ChevronTextButton(
+                        label: context.t.serverSelection.details,
+                        icon:
+                            detailsOpen
+                                ? context.tokens.icons.chevronDown
+                                : context.tokens.icons.chevronUp,
+                        calm: context.tokens.colors.surface,
+                        expanded: detailsOpen,
+                        onTap: onToggleDetails,
+                      ),
+                ),
               ],
             ),
           ),
@@ -172,7 +192,14 @@ class _PhoneLine extends StatelessWidget {
               padding: EdgeInsets.all(metrics.spacingXs),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: _Info(status: status, desktop: false),
+                child: Opacity(
+                  opacity: SubscriptionStatusBar.subscriptionInfoOpacity,
+                  child: SubscriptionInfo(
+                    status: status,
+                    form: SubscriptionInfoForm.line,
+                    calmFiguresColor: context.tokens.colors.mutedFg,
+                  ),
+                ),
               ),
             ),
           ),
@@ -182,134 +209,128 @@ class _PhoneLine extends StatelessWidget {
   }
 }
 
+/// The slot a [SubscriptionInfo] is drawn in.
+enum SubscriptionInfoForm {
+  /// The desktop bar: a 100 wide bar and the deadline, packed to the left.
+  bar,
+
+  /// The phone's line: the bar takes what the deadline leaves.
+  line,
+
+  /// A row of the advanced footer: the bar takes the rest and the deadline
+  /// stands in a fixed column at the right edge.
+  row,
+}
+
 /// The subscription's own facts: the traffic bar with its figures and the dated
-/// fact, or the danger line that replaces them.
-class _Info extends StatelessWidget {
-  const _Info({required this.status, required this.desktop});
+/// fact, or the danger line that replaces them. [calmFiguresColor] is the
+/// figures' colour while the allowance is calm; null paints them in the bar's.
+class SubscriptionInfo extends StatelessWidget {
+  const SubscriptionInfo({
+    required this.status,
+    required this.form,
+    this.calmFiguresColor,
+    super.key,
+  });
+
+  /// The deadline column of [SubscriptionInfoForm.row].
+  static const rowNoteWidth = 96.0;
 
   final SubscriptionStatus status;
-  final bool desktop;
+  final SubscriptionInfoForm form;
+  final Color? calmFiguresColor;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final labels = context.t.subscription;
     final bodyS = tokens.typography.bodyS;
     final usage = status.usage;
 
-    final Widget content;
     if (status.stateLine case final line?) {
-      content = Text(
+      return Text(
         line,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: bodyS.copyWith(color: colors.danger),
       );
-    } else {
-      final units = context.t.notification.units;
-      final usageTone = usageToneOf(usage);
-      final barColor = usageToneColor(colors, usageTone);
-      final textColor = usageTone == UsageTone.calm ? colors.mutedFg : barColor;
-
-      final traffic = [
-        if (usage.metered) ...[
-          desktop
-              ? SizedBox(
-                width: SubscriptionStatusBar.trafficBarWidth * metrics.scale,
-                child: TrafficBar(fraction: usage.fraction, color: barColor),
-              )
-              : Expanded(
-                child: TrafficBar(fraction: usage.fraction, color: barColor),
-              ),
-          Text(
-            '${formatBytes(usage.used, units)} / '
-            '${formatBytes(usage.total!, units)}',
-            maxLines: 1,
-            style: bodyS.copyWith(color: textColor),
-          ),
-        ],
-      ];
-
-      final deadline = status.deadline;
-      content = Row(
-        mainAxisSize: desktop ? MainAxisSize.min : MainAxisSize.max,
-        spacing: desktop ? metrics.spacingXs : metrics.spacingLg,
-        children: [
-          if (desktop)
-            ...traffic
-          else if (traffic.isNotEmpty)
-            Expanded(child: Row(spacing: metrics.spacingXs, children: traffic)),
-          if (deadline != null)
-            Flexible(
-              child: Text(
-                deadline.localized(
-                  labels,
-                  desktop ? DeadlineSlot.bar : DeadlineSlot.note,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: bodyS.copyWith(
-                  color: deadlineToneColor(colors, deadline.tone),
-                ),
-              ),
-            ),
-        ],
-      );
     }
 
-    return Opacity(
-      opacity: SubscriptionStatusBar.subscriptionInfoOpacity,
-      child: content,
-    );
-  }
-}
+    final units = context.t.notification.units;
+    final usageTone = usageToneOf(usage);
+    final barColor = usageToneColor(colors, usageTone);
+    final figuresColor =
+        usageTone == UsageTone.calm ? calmFiguresColor ?? barColor : barColor;
+    final bar = TrafficBar(fraction: usage.fraction, color: barColor);
 
-class _DetailsToggle extends StatelessWidget {
-  const _DetailsToggle({required this.open, required this.onTap});
-
-  final bool open;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final colors = tokens.colors;
-
-    return Semantics(
-      button: true,
-      expanded: open,
-      child: GlitchSurface(
-        calm: colors.surface,
-        onTap: onTap,
-        decoration:
-            (fill, _) => BoxDecoration(
-              color: fill,
-              borderRadius: BorderRadius.circular(metrics.roundControl),
-            ),
-        child: Padding(
-          padding: EdgeInsets.all(metrics.spacingXs),
-          child: Row(
-            spacing: metrics.spacing2xs,
-            children: [
-              Text(
-                context.t.serverSelection.details,
-                style: tokens.typography.bodyS.copyWith(
-                  color: colors.strongMuted,
-                ),
-              ),
-              GlyphSlot(
-                icon: open ? tokens.icons.chevronDown : tokens.icons.chevronUp,
-                size: GlitchMetrics.chevronGlyphSize,
-                color: colors.strongMuted,
-              ),
-            ],
+    final traffic = [
+      if (usage.metered) ...[
+        switch (form) {
+          SubscriptionInfoForm.bar => SizedBox(
+            width: SubscriptionStatusBar.trafficBarWidth * metrics.scale,
+            child: bar,
           ),
+          _ => Expanded(child: bar),
+        },
+        Text(
+          '${formatBytes(usage.used, units)} / '
+          '${formatBytes(usage.total!, units)}',
+          maxLines: 1,
+          style: bodyS.copyWith(color: figuresColor),
         ),
+      ],
+    ];
+
+    final deadline = status.deadline;
+    final deadlineText =
+        deadline == null
+            ? null
+            : Text(
+              deadline.localized(
+                context.t.subscription,
+                form == SubscriptionInfoForm.bar
+                    ? DeadlineSlot.bar
+                    : DeadlineSlot.note,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: bodyS.copyWith(
+                color: deadlineToneColor(colors, deadline.tone),
+              ),
+            );
+
+    return switch (form) {
+      SubscriptionInfoForm.bar => Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: metrics.spacingXs,
+        children: [
+          ...traffic,
+          if (deadlineText != null) Flexible(child: deadlineText),
+        ],
       ),
-    );
+      SubscriptionInfoForm.line => Row(
+        spacing: metrics.spacingLg,
+        children: [
+          if (traffic.isNotEmpty)
+            Expanded(child: Row(spacing: metrics.spacingXs, children: traffic)),
+          if (deadlineText != null) Flexible(child: deadlineText),
+        ],
+      ),
+      SubscriptionInfoForm.row => Row(
+        spacing: metrics.spacingSm,
+        children: [
+          Expanded(
+            child:
+                traffic.isEmpty
+                    ? const SizedBox.shrink()
+                    : Row(spacing: metrics.spacingXs, children: traffic),
+          ),
+          SizedBox(width: rowNoteWidth * metrics.scale, child: deadlineText),
+        ],
+      ),
+    };
   }
 }
 
