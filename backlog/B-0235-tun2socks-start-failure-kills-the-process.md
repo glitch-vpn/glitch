@@ -34,3 +34,7 @@ its goroutine starts should show it.
 On non-Windows nothing returns an error synchronously after the dup, so B-0234's deferred close does
 not apply here as written; the fix is to call the fork's non-fatal start path (or recover the error
 before `Fatalf`) and to hold the key under the same lock as the start.
+
+## Done
+
+core 6e53a1f with fork glitch-vpn/tun2socks v2.7.2 (upstream #552 plus 8595939): `engine.Start` returns its error instead of exiting, owns the fd:// descriptor from the call on (closes it when it fails before opening the device), and a failed start tears down what it built; the bridge starts tun2socks synchronously and returns the failure as the engine start error. Walked on the phone: xray and mihomo TUN, three quick connect/disconnect cycles each, same process throughout. A failing start was not provoked live (the example has no control for it); the unit test covers it.
