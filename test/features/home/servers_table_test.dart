@@ -2,15 +2,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui' show ImageByteFormat;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
 import 'package:glitch_vpn/core/ui/country_flag.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/inline_name_field.dart';
 import 'package:glitch_vpn/core/utils/timestamp_format.dart';
@@ -91,6 +96,58 @@ void main() {
         (selection! as SelectedServer).serverId,
         store.groups.first.servers.last.id,
       );
+    });
+
+    // The goldens show the ring to an eye; this holds each side, the one the
+    // next line paints over included, to the exact pixel.
+    testWidgets('draws the ring of the selected line on all four sides, '
+        'the next line notwithstanding', (tester) async {
+      final store = await storeWithGroups(names: ['Alpha', 'Bravo']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+      await tester.tap(find.text('Alpha'));
+      await pumpFrames(tester);
+
+      final line = find.ancestor(
+        of: find.text('Alpha'),
+        matching: find.byType(GlitchSurface),
+      );
+      final rect = tester.getRect(line);
+      final boundary =
+          find
+              .descendant(
+                of: find.byType(MaterialApp),
+                matching: find.byType(RepaintBoundary),
+              )
+              .first;
+      final origin = tester.getTopLeft(boundary);
+      final image = await tester.runAsync(
+        () => tester.renderObject<RenderRepaintBoundary>(boundary).toImage(),
+      );
+      final bytes =
+          (await tester.runAsync(
+            () => image!.toByteData(format: ImageByteFormat.rawRgba),
+          ))!;
+
+      Color pixel(double x, double y) {
+        final offset =
+            ((y - origin.dy).floor() * image!.width + (x - origin.dx).floor()) *
+            4;
+        return Color.fromARGB(
+          bytes.getUint8(offset + 3),
+          bytes.getUint8(offset),
+          bytes.getUint8(offset + 1),
+          bytes.getUint8(offset + 2),
+        );
+      }
+
+      final green =
+          tester.element(find.byType(AdvancedHome)).tokens.colors.accentGreen;
+      final middleX = rect.center.dx;
+      final middleY = rect.center.dy;
+      expect(pixel(middleX, rect.top + 0.5), green, reason: 'top');
+      expect(pixel(middleX, rect.bottom - 0.5), green, reason: 'bottom');
+      expect(pixel(rect.left + 0.5, middleY), green, reason: 'left');
+      expect(pixel(rect.right - 0.5, middleY), green, reason: 'right');
     });
 
     testWidgets('picks the balancer of a group by its chip', (tester) async {

@@ -438,13 +438,17 @@ class _GroupTable extends ConsumerWidget {
       );
     }
 
-    return DecoratedBox(
+    final radius = BorderRadius.circular(metrics.roundCard);
+
+    return Container(
       decoration: BoxDecoration(
         color: colors.accentBgGreen,
-        borderRadius: BorderRadius.circular(metrics.roundCard),
-        boxShadow: [
-          BoxShadow(color: colors.accentGreen, spreadRadius: metrics.scale),
-        ],
+        borderRadius: radius,
+      ),
+      foregroundDecoration: surfaceRing(
+        colors.accentGreen,
+        radius,
+        metrics.scale,
       ),
       child: Padding(padding: EdgeInsets.all(reach), child: lines),
     );
@@ -578,16 +582,11 @@ class _AutoChip extends StatelessWidget {
       hovered: selected ? colors.accentBgGreen : colors.surface,
       pressed: colors.accentBgGreen,
       onTap: onTap,
+      ring: selected ? colors.accentGreen : colors.strongMuted,
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(metrics.roundControl),
-            boxShadow: [
-              BoxShadow(
-                color: selected ? colors.accentGreen : colors.strongMuted,
-                spreadRadius: metrics.scale,
-              ),
-            ],
           ),
       child: SizedBox(
         height: height * metrics.scale,
@@ -784,17 +783,12 @@ class _TableLine extends StatelessWidget {
       hovered: colors.surface,
       pressed: colors.surface2,
       picked: selected,
+      ring: selected ? colors.accentGreen : null,
       onTap: onTap,
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(metrics.roundCard),
-            boxShadow:
-                selected
-                    ? [
-                      BoxShadow(color: colors.accentGreen, spreadRadius: scale),
-                    ]
-                    : null,
           ),
       child: SizedBox(
         height: height * scale,

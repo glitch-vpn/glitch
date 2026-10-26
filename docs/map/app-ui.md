@@ -203,8 +203,10 @@ components and the containers, and this file does not repeat them.
 - A row that can sit in a narrow column keeps its trailing content `Expanded`, so grids and two-column
   layouts do not overflow.
 - **A `Border` in a `BoxDecoration` insets its child**: a 42 minimum lays out at 44, and a border on a
-  table row shifts its columns off the header's. Use a 1 px spread shadow as a ring; keep a
-  transparent stroke in the calm state where a state adds one, so the label does not move.
+  table row shifts its columns off the header's. Draw the ring with `GlitchSurface.ring`, a 1 px
+  stroke inside the box painted over its child, so it takes no width and nothing a neighbour or a
+  scroll view paints reaches it. Where the box is no `GlitchSurface`, a foreground decoration from
+  `surfaceRing` does the same.
   `DecoratedBox` paints an edge without adding height, where `Container` adds it.
 - A knob as tall as a bordered track is stacked over the track; as its child it is held to the content
   box and turns into an oval.

@@ -10,6 +10,17 @@ import '../theme/glitch_tokens.dart';
 
 enum GlitchSurfaceState { calm, hovered, pressed }
 
+/// The box of a ring: a 1 px stroke along [borderRadius], for a foreground
+/// decoration so it lies over the content and adds no width.
+BoxDecoration surfaceRing(
+  Color color,
+  BorderRadiusGeometry? borderRadius,
+  double scale,
+) => BoxDecoration(
+  borderRadius: borderRadius,
+  border: Border.all(color: color, width: scale),
+);
+
 typedef GlitchSurfaceDecoration =
     BoxDecoration Function(Color fill, GlitchSurfaceState state);
 
@@ -31,6 +42,7 @@ class GlitchSurface extends StatefulWidget {
     this.hovered,
     this.pressed,
     this.picked = false,
+    this.ring,
     super.key,
   });
 
@@ -63,8 +75,13 @@ class GlitchSurface extends StatefulWidget {
   /// The row is the chosen one (PICKED, K10–K12): it rests on `accent-bg-green`
   /// and the pointer's tint — the rung [calm] would step to — mixes into the
   /// green by half, so it stays green under the pointer. The caller draws the
-  /// `accent-green` ring in every state.
+  /// `accent-green` [ring] in every state.
   final bool picked;
+
+  /// A 1 px ring drawn inside the box, over its [child], so it takes no width
+  /// from the layout and no neighbour's fill or clip reaches it. For a box that
+  /// has no border of its own, to keep its columns where they stand.
+  final Color? ring;
 
   @override
   State<GlitchSurface> createState() => _GlitchSurfaceState();
@@ -167,6 +184,14 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
       duration: GlitchMotion.stateDuration,
       curve: GlitchMotion.stateCurve,
       decoration: decoration,
+      foregroundDecoration: switch (widget.ring) {
+        final color? => surfaceRing(
+          color,
+          decoration.borderRadius,
+          tokens.metrics.scale,
+        ),
+        null => null,
+      },
       child: _SurfaceScope(
         onHover: _setHovered,
         onHighlight: _setPressed,
