@@ -99,11 +99,11 @@ def drawer_panel_mini(animation=''):
             f'<div style="flex:1;"></div>{secondary(bar("32px", 3, "var(--divider)"), height=16, radius=4)}</div>')
 
 
-# The scrim covers the whole body the drawer overlays, between the top-bar and the status bar and right of
-# the rail; the panel stands 4 inside it, the scale of the window's 8.
+# The scrim covers the body the drawer overlays, between the top-bar and the status bar and right of the
+# rail; the panel runs its full height.
 def drawer_layer(scrim_animation='', panel_animation=''):
     return (f'<div style="position:absolute;left:20px;top:12px;right:0;bottom:12px;{SCRIM}{scrim_animation}"></div>'
-            f'<div style="position:absolute;top:16px;right:0;bottom:16px;width:144px;display:flex;">{drawer_panel_mini(panel_animation)}</div>')
+            f'<div style="position:absolute;top:12px;right:0;bottom:12px;width:144px;display:flex;">{drawer_panel_mini(panel_animation)}</div>')
 
 
 def t_drawer():

@@ -8,12 +8,12 @@ from desk import *
 
 def anatomy_simple():
     window = scaled(simple_window(), 900, 730, 0.5, 24, 24)
-    zones = zone(214, 58, 252, 24) + zone(214, 82, 252, 277)
+    zones = zone(214, 54, 252, 24) + zone(214, 78, 252, 285)
     marks = callouts([
-        (440, 36, 28, 'хром окна', 'top-bar 48 и rail 76 — вне скрима · drawer в 8 от top-bar и от status bar'),
+        (440, 36, 28, 'хром окна', 'top-bar 48 и rail 76 — вне скрима · drawer во всю высоту: от top-bar до status bar'),
         (472, 100, 80, 'panel', '536, фиксированная · surface · слева 1 border · без радиуса и тени · padding 12 16'),
-        (458, 70, 146, 'close', 'F1 icon-btn 32 · close'),
-        (466, 82, 186, 'header', 'от 48 · title 16/24 слева, до 2 строк · ← arrow_back в заменённом контенте'),
+        (458, 66, 146, 'close', 'F1 icon-btn 32 · close'),
+        (466, 78, 186, 'header', 'от 48 · title 16/24 слева, до 2 строк · ← arrow_back в заменённом контенте'),
         (466, 220, 236, 'body', 'заполняет остаток, скролл внутри · скроллбар тонкий: на hover и при скролле'),
         (134, 290, 284, 'scrim', 'overlay, плоский, без blur · 288 = 900 − 76 − 536 · главная под ним видна'),
         (466, 349, 344, 'footer', 'только при действиях кроме закрытия; в степпере — secondary во всю ширину внизу тела'),
@@ -26,10 +26,10 @@ def anatomy_simple():
 
 def anatomy_advanced():
     window = scaled(advanced_window(add_config_body(scrollbar=False)), 1180, 730, 0.4, 24, 24)
-    zones = zone(288, 70.4, 201.6, 234.4)
+    zones = zone(288, 67.2, 201.6, 240.8)
     marks = callouts([
-        (483, 61, 44, 'header', 'тот же: title 16 слева, close 32 справа'),
-        (494, 140, 100, 'drawer', 'тот же drawer 536 · бокс: left 76, right 0, top 8, bottom 8 от тела'),
+        (483, 58, 44, 'header', 'тот же: title 16 слева, close 32 справа'),
+        (494, 140, 100, 'drawer', 'тот же drawer 536 · бокс — тело справа от rail: left 76, top 0, right 0, bottom 0'),
         (200, 200, 164, 'скрим над таблицей', 'overlay над таблицей серверов · клик по нему закрывает'),
         (494, 290, 228, 'после Done', 'drawer закрывается — возвращается главная advanced'),
     ], 528, 236, 340)
@@ -53,7 +53,7 @@ def constraints():
                       'Поверх может открыться диалог (F13); drawer остаётся под его скримом.',
                       'Хром окна — top-bar, rail, status bar — вне скрима drawer.']),
         ('body', ['Скроллится внутри; скроллбар тонкий, виден на hover и при скролле. Шапка и футер на месте.']),
-        ('advanced', ['Тот же drawer, отдельного вида нет: выезжает поверх тела справа от rail, скрим — над таблицей серверов. Бокс: left 76, right 0, top 8, bottom 8 от тела.',
+        ('advanced', ['Тот же drawer, отдельного вида нет: выезжает поверх тела справа от rail, скрим — над таблицей серверов. Бокс — тело справа от rail во всю высоту: left 76, top 0, right 0, bottom 0.',
                       'После Done drawer закрывается, и возвращается главная advanced.']),
         ('motion', ['См. F14.']),
     ], key_width=80))
@@ -77,7 +77,7 @@ def mini_window(body, panel=''):
     drawer = ''
     if panel:
         drawer = (f'<div style="position:absolute;left:20px;top:12px;right:0;bottom:12px;{SCRIM}"></div>'
-                  f'<div style="position:absolute;top:16px;right:0;bottom:16px;width:144px;box-sizing:border-box;background:var(--surface);box-shadow:inset 1px 0 0 0 var(--border);padding:4px 8px;display:flex;flex-direction:column;gap:8px;">'
+                  f'<div style="position:absolute;top:12px;right:0;bottom:12px;width:144px;box-sizing:border-box;background:var(--surface);box-shadow:inset 1px 0 0 0 var(--border);padding:4px 8px;display:flex;flex-direction:column;gap:8px;">'
                   f'{panel}</div>')
     return (f'<div style="position:relative;width:240px;height:196px;border-radius:8px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--border);">'
             f'<div style="height:12px;background:var(--surface);box-shadow:inset 0 -1px 0 0 var(--border);display:flex;justify-content:flex-end;align-items:center;gap:4px;padding:0 4px;">'
@@ -131,7 +131,7 @@ def kinds():
                 f'<div style="position:absolute;left:156px;right:0;top:8px;bottom:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:12px;">'
                 f'<div style="width:32px;height:32px;border-radius:999px;background:var(--accent-bg-blue);"></div>{bar("40px", 3)}</div>'
                 f'<div style="position:absolute;left:16px;top:8px;right:0;bottom:0;{SCRIM}"></div>'
-                f'<div style="position:absolute;top:12px;right:0;bottom:4px;display:flex;">'
+                f'<div style="position:absolute;top:8px;right:0;bottom:0;display:flex;">'
                 f'<div style="width:108px;flex-shrink:0;background:var(--surface);box-shadow:inset 1px 0 0 0 var(--border);padding:4px 8px;display:flex;flex-direction:column;gap:4px;">'
                 f'{mini_header()}{mini_steps(4)}'
                 f'<div style="height:32px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);padding:4px;display:flex;flex-direction:column;gap:4px;">'

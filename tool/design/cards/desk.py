@@ -94,10 +94,9 @@ def drawer_panel(title, body, back=False):
 
 
 def drawer_box(panel):
-    """The drawer's panel sits in the window body at left 76, right 0, top 8, bottom 8; the scrim covers the whole
-    body right of the rail — beside the 536 panel and in the 8 strips above and below it."""
-    return (f'<div style="position:absolute;left:76px;top:0;right:0;bottom:0;box-sizing:border-box;'
-            f'border-top:8px solid var(--overlay);border-bottom:8px solid var(--overlay);display:flex;">'
+    """The drawer fills the window body right of the rail, its full height; the scrim covers the body left of the
+    536 panel."""
+    return (f'<div style="position:absolute;left:76px;top:0;right:0;bottom:0;display:flex;">'
             f'<div style="flex:1;min-width:0;{SCRIM}"></div>{panel}</div>')
 
 
