@@ -70,12 +70,12 @@ final fill = switch ((_pressed, _hovered)) {
 ```
 
 Where it lives: `lib/core/ui/glitch_button.dart` (the icon-btn, `surface2 → surface3 →
-border`; every type's look is `glitch_button_look.dart`), `lib/core/ui/balancer_row.dart`
-and `lib/core/ui/server_row.dart` (the same, with the selected variant),
+border`; every type's look is `glitch_button_look.dart`), `lib/features/home/presentation/choice_rows.dart`
+(`surface → surface2 → surface3`, with the picked variant),
 `lib/core/ui/connection_info_panel.dart` (`surface → surface2 → surface3`) and
 `lib/app/shell/connect_action_button.dart` (`bg → surface → surface2`). It is asserted, not just drawn:
-`test/core/ui/balancer_row_test.dart` and `test/core/ui/connection_info_panel_test.dart`
-name the token expected at each rung.
+`test/core/ui/connection_info_panel_test.dart`
+names the token expected at each rung.
 
 ### 1.2 Read the ladder out of one record switch
 
@@ -154,8 +154,8 @@ Material(
 
 Where it lives: painted — `glitch_surface.dart` suppresses the overlay once, for every
 control on it; `glitch_button.dart`, `connect_button.dart` and the ⋮ anchor in
-`glitch_options_menu.dart` suppress their own. Rippled — the round action buttons in
-`provider_card.dart` and the window controls of `glitch_top_bar.dart`.
+`glitch_options_menu.dart` suppress their own. Rippled — the window controls of
+`glitch_top_bar.dart`.
 
 ### 1.4 Hover and press come off `InkWell`, not off a `MouseRegion`/`GestureDetector` pair
 
@@ -281,7 +281,7 @@ would step to into the green, with its `accent-green` ring drawn in every state.
 above: a card whose header is the tap target but whose whole body lightens.
 
 **A target has no hole.** A pointer reaches every `InkWell` on its path, so a nested control
-that must *not* drive the surface goes beside the target, not inside it. In `provider_card`
+that must *not* drive the surface goes beside the target, not inside it. For a card whose header is the target,
 that means the header's padding is split at the seam — `padding.copyWith(right: 0)` on the
 target, `left: 0` on the options menu — which leaves the strip right of the kebab hitting
 nothing. **That dead strip is accepted, not an oversight**: the only way to reclaim it is to
@@ -374,8 +374,8 @@ gaps beside it are measured from. The snippet above is what it does, kept here s
 reason is legible; it is not an invitation to write a seventh copy.
 
 Where it lives: every icon in a flow goes through `GlyphSlot` — `connection_info_panel.dart`,
-`balancer_row.dart`, `side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`,
-`connect_button.dart` and `supported_formats.dart`. `connect_action_button.dart` and `provider_card.dart`'s round buttons are the fixed-size
+`choice_rows.dart`, `side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`,
+`connect_button.dart` and `supported_formats.dart`. `connect_action_button.dart` is the fixed-size
 case and need none of it.
 
 ### 2.2 The em correction applies to glyphs and to nothing else
@@ -429,7 +429,7 @@ SizedBox(height: 40 * scale, child: ...),
 
 // Good
 SizedBox(width: tokens.metrics.spacingMd),
-SizedBox(height: ProviderCard.headerHeight * scale, child: ...),
+SizedBox(height: ConnectionInfoPanel.headerHeight * scale, child: ...),
 ```
 
 A constant that looks like it should have been a token carries a one-line reason, which is
@@ -455,7 +455,7 @@ widget that genuinely defines it if the other is measuring against it.
 
 ```dart
 // Bad — one design number, two owners, and nothing that fails if they diverge.
-// server_row.dart
+// a row of badges
 static const badgeRowHeight = 15.0;
 // badges/protocol_badge.dart
 static const height = 15.0;
@@ -463,13 +463,12 @@ static const height = 15.0;
 // Good — the badge owns its height; the row that reserves space for it says so.
 // badges/protocol_badge.dart
 static const height = 15.0;
-// server_row.dart
+// the row that reserves space for it
 SizedBox(height: ProtocolBadge.height * scale, child: ...)
 ```
 
-Where it lives correctly: `provider_card.dart` computes its grid cell from
-`ServerRow.heightFor(...)` rather than restating the row's height, and `home_screen.dart`
-reads `ProviderCard`'s and `ServerRow`'s types rather than their numbers.
+Where it lives correctly: `choice_rows.dart` ends every row in `ChoiceRow.trailingSlot` and
+places Auto's glyph in `AutoChoiceRow.leadWidth` rather than restating the numbers beside them.
 
 ### 2.5 A constant lives on the widget whose geometry it describes
 
@@ -480,10 +479,10 @@ is where.
 
 ```dart
 // Bad — one control, two homes.
-class ProviderCard {
-  static const layoutToggleIconSize = 12.0;   // the toggle's glyph
+class GlitchExpandableCard {
+  static const toggleIconSize = 12.0;         // the toggle's glyph
 }
-class _LayoutToggle {
+class _Toggle {
   static const size = 24.0;                   // the toggle's box
   static const radius = 4.0;
 }
@@ -551,7 +550,7 @@ is a `Material` for the surface and shape, an `InkWell` for the interaction, and
 // Bad — Material decides the box and the ripple; the design decides neither.
 IconButton(
   onPressed: onToggleExpanded,
-  iconSize: tokens.metrics.icon(ProviderCard.chevronSize),
+  iconSize: tokens.metrics.icon(ConnectionInfoPanel.iconSize),
   icon: Icon(tokens.icons.expand),
 )
 
@@ -572,7 +571,6 @@ SizedBox(
 ```
 
 Where it lives: `glitch_top_bar.dart` (`_WindowControl`),
-`provider_card.dart` (`_Actions`, `_LayoutToggle`),
 `glitch_options_menu.dart`.
 
 `docs/map/app-ui.md`, *Widgets*, already requires every `core/ui` widget to supply its own
@@ -608,7 +606,7 @@ class _Header extends StatelessWidget {
 }
 ```
 
-Where it lives: `provider_card.dart` (`_Header`, `_Actions`, `_ListHeader`, `_ServerList`),
+Where it lives: `choice_rows.dart` (`_TwoLines`, `_Caption`, `_MenuSlot`),
 `connection_info_panel.dart` (`_Header`, `_Body`, `_Row`, `_MonoValue`),
 `glitch_toast.dart` (`_Dismiss`, `_ToastLayer`, `_ToastCard`).
 
@@ -633,8 +631,8 @@ style: tokens.typography.headline.copyWith(color: colors.mutedFg),
 ```
 
 Where it lives: almost every `build` in `lib/core/ui/` and `lib/app/shell/` opens with
-exactly these three lines — `glitch_button.dart`, `server_row.dart`, `bottom_bar.dart`,
-`glitch_toast.dart`, `provider_card.dart`.
+exactly these three lines — `glitch_button.dart`, `choice_rows.dart`, `bottom_bar.dart`,
+`glitch_toast.dart`.
 
 ### 3.4 A widget never reads the clock; the caller decides and passes a flag
 
@@ -646,16 +644,16 @@ label — and the screen that owns the data works it out.
 // Bad — the golden passes until the date goes by, then fails for no change of ours.
 if (subscription.expiresAt!.isBefore(DateTime.now())) Text(labels.expired)
 
-// Good — the card is told, and a golden states which case it is drawing.
-ProviderCard(expired: _hasExpired(subscription), ...)
+// Good — the summary is told the moment, and a golden states which one it draws.
+SubscriptionSummary(now: now, ...)
 ```
 
-The same reason keeps a date's *formatting* out of the widget when the string is what the
-design draws (`updatedLabel`), and it is why `nowUtc` is injected into the repositories
-rather than called inside them.
+The same reason keeps the choice of a date's *form* out of the widget (`core/format/deadline.dart`
+takes `now`), and it is why `nowUtc` is injected into the repositories rather than called
+inside them.
 
-Where it lives: `ProviderCard.expired` with `_hasExpired` beside `_updatedLabel` in
-`home_screen.dart`.
+Where it lives: `SubscriptionSummary.now` and `ProviderChoiceBody.now`, handed over by
+`showServerSelection`.
 
 ### 3.5 A fact the whole tree needs arrives in an `InheritedWidget`, and reads assert
 
@@ -1065,7 +1063,7 @@ moves.
 // ladder, but only to a human, and only until the next design change.
 await expectLater(
   find.byKey(const Key('states')),
-  matchesGoldenFile('goldens/server_rows_states.png'),
+  matchesGoldenFile('goldens/choice_rows_states.png'),
 );
 
 // Good
@@ -1078,8 +1076,7 @@ expect(cardColor(tester), tokensOf(tester).colors.surface2);
 A widget test belongs in the mirror of its source (`test/core/ui/…`), not in
 `test/golden/`, even when it is testing the same widget a golden covers.
 
-Where it lives: `test/core/ui/balancer_row_test.dart`,
-`test/core/ui/connection_info_panel_test.dart`, `test/core/theme/tokens_test.dart`,
+Where it lives: `test/core/ui/connection_info_panel_test.dart`, `test/core/theme/tokens_test.dart`,
 `test/core/ui/icon_ink_test.dart`.
 
 ### 5.4 `settle` and `tickersEnabled` mean specific things
@@ -1098,7 +1095,7 @@ the flag:
 ```dart
 await pumpScreen(
   tester,
-  _framed(ProviderCard(...)),
+  _framed(ServerChoiceRow(...)),
   // The tap starts an ink ripple; with tickers muted it freezes at whatever
   // phase the frame caught, which is not reproducible.
   tickersEnabled: true,

@@ -177,8 +177,7 @@ components and the containers, and this file does not repeat them.
   `onPressed`, while work runs. `forcedState` draws one state regardless of the pointer, for the gallery
   and the goldens; `confirmsCopy` owns the one-second «copied» flash. A widget that draws its own button
   instead is a review failure. The known exceptions, each to be replaced: the window controls and the
-  rail's theme toggle, which are not F1 types and stay private to their bars; `_Actions` and
-  `_LayoutToggle` in `provider_card.dart` and
+  rail's theme toggle, which are not F1 types and stay private to their bars; and
   `connect_action_button.dart` (M5's cards).
 - `GlitchSurface` owns hover and press for any control that paints its own fills, and `GlyphSlot`
   places any icon in a flow (`docs/code-style.md` §1.6, §2.1). Writing either by hand is a review
@@ -242,10 +241,19 @@ components and the containers, and this file does not repeat them.
   `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`.
 - The line under the connect button is the live node's name; no location is shown while
   disconnected, and the line keeps its height.
-- Providers in the picker are sorted by last use, servers by ping. A pick stamps its group
-  (`ConfigRepository.markSelectionUsed`), and `providersByLastUseProvider` in `home_notifier.dart`
-  holds the order the main screen's list and the picker read; a stamp the store refuses is logged
-  by the store-failure path and the pick goes on.
+- **Choosing a server** is `showServerSelection` (`features/home/presentation/server_selection_panel.dart`):
+  K10's provider list, and K11's servers swapped into the same container with ←. The home screen opens it
+  and lists nothing itself. Providers are sorted by last use, servers by ping, an unmeasured one last
+  (`application/server_choice.dart`). A pick stamps its group (`ConfigRepository.markSelectionUsed`), and
+  `providersByLastUseProvider` in `home_notifier.dart` holds the order the picker reads; a stamp the store
+  refuses is logged by the store-failure path and the pick goes on. The search of K10 runs across every
+  provider's servers and shows the matches as K11 rows; K11's runs inside the provider.
+- A row's Delete opens F13 and deletes nothing itself; a group deleted from K10 or a server from K11 is
+  refused while the tunnel is on it, by the repository. K10's provider fact is one of
+  `providerFact`'s four (`core/format/deadline.dart`), with the cap's unit chosen by
+  `formatBytesAgainst`. K11's summary draws a plan with no cap (`trafficTotal` null: the refresher stores
+  a reported `total=0` as none) with no bar, only its end.
+- The widgets read no clock: the panel takes `now` from the call that opens it.
 - A failed first fetch of a new subscription lands on the added step, with an empty group and a toast:
   the design draws no error step, and this is a call made where it is silent, waiting on the person
   (B-0049).
@@ -298,7 +306,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `side_rail`, `bottom_bar`, `shell_controller`, `shell_destination`, `connect_action_button`,
   `shell_mode_provider`. `lib/app/window_sizer.dart` — holds the window to the shell's frame.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
-- `lib/features/home/` — the main screen, the server picker and the add-config flow;
+- `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
 - `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls.
 - `lib/core/ui/` — the kit: `glitch_surface`, `glyph_slot`, `glitch_button`, `glitch_toggle`,

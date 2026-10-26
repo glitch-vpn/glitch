@@ -11,9 +11,9 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
-import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/vpn/installed_apps_source.dart';
 import '../../../i18n/translations.g.dart';
@@ -76,8 +76,8 @@ class AppPickerBody extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SearchField(
-          hint: labels.appPicker.search,
+        GlitchSearchField(
+          placeholder: labels.appPicker.search,
           onChanged:
               (query) =>
                   ref.read(appPickerControllerProvider.notifier).search(query),
@@ -90,36 +90,6 @@ class AppPickerBody extends ConsumerWidget {
           child: _Body(state: state, onSelected: onSelected),
         ),
       ],
-    );
-  }
-}
-
-class _SearchField extends StatefulWidget {
-  const _SearchField({required this.hint, required this.onChanged});
-
-  final String hint;
-  final ValueChanged<String> onChanged;
-
-  @override
-  State<_SearchField> createState() => _SearchFieldState();
-}
-
-class _SearchFieldState extends State<_SearchField> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GlitchField(
-      type: GlitchFieldType.search,
-      controller: _controller,
-      placeholder: widget.hint,
-      onChanged: widget.onChanged,
     );
   }
 }

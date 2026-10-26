@@ -1,0 +1,160 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/traffic_bar.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/features/home/presentation/subscription_summary.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/fixtures.dart';
+import '../../support/home_harness.dart';
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations;
+
+/// The moment every date in these frames is counted from.
+final _now = DateTime(2026, 8, 26, 13, 4);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  group('the subscription summary', () {
+    Future<void> pumpSummary(
+      WidgetTester tester,
+      SubscriptionWithProvider subscription,
+    ) async {
+      await pumpHome(
+        tester,
+        root: SingleChildScrollView(
+          child: SubscriptionSummary(
+            subscription: subscription,
+            now: _now,
+            refreshing: false,
+            measuring: false,
+            onRefresh: () {},
+            onMeasurePings: () {},
+          ),
+        ),
+        overrides: const [],
+      );
+    }
+
+    testWidgets('draws the bar and the end of a metered plan', (tester) async {
+      await pumpSummary(
+        tester,
+        subscriptionWithProvider(
+          trafficUp: 10 * gb,
+          trafficTotal: 20 * gb,
+          expiresAt: DateTime(2026, 10),
+        ),
+      );
+
+      expect(find.byType(TrafficBar), findsOneWidget);
+      expect(find.text('10 GB / 20 GB'), findsOneWidget);
+      expect(
+        find.text(_labels.subscription.expires(date: '01.10.2026')),
+        findsOne,
+      );
+    });
+
+    testWidgets('draws no bar and no limit for an unlimited plan', (
+      tester,
+    ) async {
+      await pumpSummary(
+        tester,
+        subscriptionWithProvider(
+          trafficUp: 10 * gb,
+          expiresAt: DateTime(2026, 10),
+        ),
+      );
+
+      expect(find.byType(TrafficBar), findsNothing);
+      expect(find.textContaining('GB'), findsNothing);
+      expect(
+        find.text(_labels.subscription.expires(date: '01.10.2026')),
+        findsOne,
+      );
+    });
+
+    testWidgets('says the limit is reached and dates its refill', (
+      tester,
+    ) async {
+      await pumpSummary(
+        tester,
+        subscriptionWithProvider(
+          trafficUp: 20 * gb,
+          trafficTotal: 20 * gb,
+          expiresAt: DateTime(2026, 8, 1),
+          refillAt: DateTime(2026, 9, 12),
+        ),
+      );
+
+      expect(find.text('20 GB / 20 GB'), findsOneWidget);
+      expect(find.text(_labels.subscription.expired), findsOneWidget);
+      expect(find.text(_labels.subscription.refill(date: '12.09')), findsOne);
+    });
+
+    testWidgets('names the limit as reached when nothing refills it', (
+      tester,
+    ) async {
+      await pumpSummary(
+        tester,
+        subscriptionWithProvider(
+          trafficUp: 20 * gb,
+          trafficTotal: 20 * gb,
+          expiresAt: DateTime(2026, 10),
+        ),
+      );
+
+      expect(
+        find.text(_labels.serverSelection.summary.limitReached),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('draws one danger line when payment is required', (
+      tester,
+    ) async {
+      await pumpSummary(
+        tester,
+        subscriptionWithProvider(
+          state: SubscriptionState.paymentRequired,
+          trafficTotal: 20 * gb,
+        ),
+      );
+
+      expect(find.text(_labels.subscription.paymentRequired), findsOneWidget);
+      expect(find.byType(TrafficBar), findsNothing);
+    });
+
+    testWidgets('draws the refusal of a provider that rejected the update', (
+      tester,
+    ) async {
+      await pumpSummary(
+        tester,
+        subscriptionWithProvider(state: SubscriptionState.rejected),
+      );
+
+      expect(find.text(_labels.subscription.updateRejected), findsOneWidget);
+    });
+
+    testWidgets('warns about an insecure address', (tester) async {
+      await pumpSummary(tester, subscriptionWithProvider(insecure: true));
+
+      expect(find.text(_labels.subscription.insecure), findsOneWidget);
+    });
+
+    testWidgets('offers Account and Support only where there are links', (
+      tester,
+    ) async {
+      await pumpSummary(tester, subscriptionWithProvider());
+
+      expect(find.byType(GlitchButton), findsNWidgets(2));
+    });
+  });
+}

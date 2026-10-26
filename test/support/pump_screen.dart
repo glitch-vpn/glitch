@@ -185,7 +185,7 @@ Future<void> pumpScreen(
   } else {
     await tester.pump(const Duration(milliseconds: 100));
   }
-  await _precacheImages(tester, settle: settle);
+  await precacheVisibleImages(tester, settle: settle);
 }
 
 /// Widget tests never finish decoding an [Image] on their own, so anything
@@ -194,7 +194,7 @@ Future<void> pumpScreen(
 /// Resolved through the provider rather than `precacheImage`, which keeps a
 /// reference to the element that requested it and asserts once the tree has
 /// rebuilt underneath it.
-Future<void> _precacheImages(
+Future<void> precacheVisibleImages(
   WidgetTester tester, {
   required bool settle,
 }) async {

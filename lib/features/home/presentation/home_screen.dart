@@ -4,39 +4,28 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/format/units.dart';
-import '../../../core/l10n/balancer_text.dart';
 import '../../../core/l10n/failure_text.dart';
-import '../../../core/result.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_info_panel.dart';
 import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
-import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/empty_state.dart';
-import '../../../core/ui/provider_card.dart';
-import '../../../core/ui/retry_card.dart';
-import '../../../core/ui/server_row.dart';
-import '../../../core/utils/open_url.dart';
-import '../../../core/utils/timestamp_format.dart';
+import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/db/tables.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
-import '../../../data/repositories/repository_failure.dart';
-import '../../../data/repositories/store_failure.dart';
-import '../../../data/repositories/subscription_repository.dart';
-import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import 'add_config_panel.dart';
+import 'server_selection_panel.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -45,7 +34,6 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = ref.watch(configGroupsProvider);
     final tokens = context.tokens;
-    final translations = context.t;
 
     final connect = _ConnectSection(
       onAddConfig: () => showAddConfig(context, ref),
@@ -53,12 +41,7 @@ class HomeScreen extends ConsumerWidget {
     // A stream that fails before its first value leaves the provider loading
     // with the error attached, which `when` reads as loading and never draws.
     final list = switch (groups) {
-      AsyncValue(:final error?) => RetryCard(
-        title: translations.storeFailure.title,
-        message: storeFailureOf(error).localized(translations),
-        actionLabel: translations.storeFailure.retry,
-        onRetry: () => ref.invalidate(appDatabaseProvider),
-      ),
+      AsyncValue(:final error?) => StoreFailureCard(error: error),
       AsyncValue(:final value?) => _Groups(groups: value),
       _ => const Center(child: GlitchLoader()),
     };
@@ -350,46 +333,16 @@ class _ConnectionInfoState extends ConsumerState<_ConnectionInfo> {
   }
 }
 
-class _Groups extends ConsumerStatefulWidget {
+/// The way into the provider choice. The home screen holds nothing else of the
+/// list: the servers are chosen in the container.
+class _Groups extends ConsumerWidget {
   const _Groups({required this.groups});
 
   final List<ProviderWithServers> groups;
 
   @override
-  ConsumerState<_Groups> createState() => _GroupsState();
-}
-
-class _GroupsState extends ConsumerState<_Groups> {
-  int? _editingServerId;
-  int? _editingProviderId;
-
-  void _edit({int? serverId, int? providerId}) => setState(() {
-    _editingServerId = serverId;
-    _editingProviderId = providerId;
-  });
-
-  Future<void> _commit(
-    Future<Result<void, RepositoryFailure>> Function() write,
-  ) async {
-    final report = repositoryFailureReporter(context);
-    _edit();
-    report(await write());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final groups = widget.groups;
-    final home = ref.watch(homeControllerProvider);
-    final controller = ref.read(homeControllerProvider.notifier);
-    final tokens = context.tokens;
-    // The projection is keyed by provider and carries no address, so a card
-    // reads only what it draws — usage, expiry, state, the openable links.
-    final subscriptions =
-        ref.watch(subscriptionsProvider).value ??
-        const <int, SubscriptionWithProvider>{};
-
-    final populated = groups.where((g) => g.servers.isNotEmpty).toList();
-    if (populated.isEmpty) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (groups.every((group) => group.servers.isEmpty)) {
       return Center(
         child: EmptyState(
           title: context.t.home.empty.title,
@@ -401,279 +354,10 @@ class _GroupsState extends ConsumerState<_Groups> {
       );
     }
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final group in populated) ...[
-          if (group != populated.first)
-            SizedBox(height: tokens.metrics.spacingSm),
-          ProviderCard(
-            title: group.provider.name,
-            expanded: home.isExpanded(group.provider.id),
-            layout: home.layoutOf(group.provider.id),
-            kind: switch (group.provider.kind) {
-              ProviderKind.manual => ProviderCardKind.manual,
-              ProviderKind.subscription => ProviderCardKind.subscription,
-            },
-            subscription: subscriptions[group.provider.id],
-            expired: _hasExpired(subscriptions[group.provider.id]),
-            updatedLabel: _updatedLabel(
-              context,
-              subscriptions[group.provider.id],
-            ),
-            onOpenLink: openExternalUrl,
-            onToggleExpanded:
-                () => controller.toggleExpanded(group.provider.id),
-            onToggleLayout: () => controller.toggleLayout(group.provider.id),
-            onRefresh:
-                () => _refreshSubscription(context, ref, group.provider.id),
-            onMeasurePings: () async {
-              final report = repositoryFailureReporter(context);
-              report(await controller.measurePings(group.provider.id));
-            },
-            refreshing: home.refreshing.contains(group.provider.id),
-            measuring: home.pinging.contains(group.provider.id),
-            balancerLabel:
-                group.servers.length > 1 ? context.t.home.balancer : null,
-            balancerSelected:
-                home.selectedBalancerProviderId == group.provider.id,
-            onBalancerTap: () async {
-              final report = connectFailureReporter(context);
-              report(await controller.selectBalancer(group.provider.id));
-            },
-            servers: [
-              for (final server in group.servers)
-                ProviderCardServer(
-                  id: server.id,
-                  selected: home.selectedServerId == server.id,
-                  data: ServerRowData(
-                    name: server.name,
-                    protocol: server.protocol,
-                    transport: server.transport,
-                    countryCode: server.countryCode,
-                    pingMs: server.lastPingMs,
-                  ),
-                ),
-            ],
-            onServerTap: (serverId) async {
-              final report = connectFailureReporter(context);
-              report(await controller.selectServer(serverId));
-            },
-            editingTitle: _editingProviderId == group.provider.id,
-            onTitleRenamed:
-                (name) => _commit(
-                  () => ref
-                      .read(configRepositoryProvider)
-                      .renameProvider(group.provider.id, name),
-                ),
-            onTitleRenameCancelled: _edit,
-            editingServerId: _editingServerId,
-            onServerRenamed:
-                (serverId, name) => _commit(
-                  () => ref
-                      .read(configRepositoryProvider)
-                      .renameServer(serverId, name),
-                ),
-            onServerRenameCancelled: _edit,
-            menuItems: _groupMenu(
-              context,
-              ref,
-              group.provider,
-              () => _edit(providerId: group.provider.id),
-            ),
-            balancerMenuItems: _balancerMenu(
-              context,
-              ref,
-              group.provider,
-              group.servers,
-            ),
-            serverMenuItems:
-                group.provider.kind == ProviderKind.manual
-                    ? (serverId) => _serverMenu(
-                      context,
-                      ref,
-                      serverId,
-                      () => _edit(serverId: serverId),
-                    )
-                    : null,
-          ),
-        ],
-      ],
+    return GlitchButton.secondary(
+      label: context.t.serverSelection.change,
+      block: true,
+      onPressed: () => showServerSelection(context),
     );
   }
-}
-
-/// The server-list toolbar's "updated" line, from the last successful fetch of
-/// a subscription group. Null for a manual group and before a first fetch.
-String? _updatedLabel(
-  BuildContext context,
-  SubscriptionWithProvider? subscription,
-) {
-  final at = subscription?.lastSuccessAt;
-  return at == null
-      ? null
-      : context.t.home.updated(date: formatDate(at.toLocal()));
-}
-
-/// The plan's own date, against the clock. What the provider still answers with
-/// is not part of it: a date in the past reads as expired either way.
-bool _hasExpired(SubscriptionWithProvider? subscription) {
-  final at = subscription?.expiresAt;
-  return at != null && at.isBefore(DateTime.now());
-}
-
-List<GlitchMenuItem> _serverMenu(
-  BuildContext context,
-  WidgetRef ref,
-  int serverId,
-  VoidCallback onRename,
-) {
-  final tokens = context.tokens;
-  final translations = context.t;
-
-  return [
-    GlitchMenuItem(
-      icon: tokens.icons.rename,
-      label: translations.home.rename,
-      onSelected: onRename,
-    ),
-    GlitchMenuItem(
-      icon: tokens.icons.delete,
-      label: translations.home.delete,
-      danger: true,
-      onSelected: () => _deleteServer(context, ref, serverId),
-    ),
-  ];
-}
-
-Future<void> _deleteServer(
-  BuildContext context,
-  WidgetRef ref,
-  int serverId,
-) async {
-  final controller = ref.read(homeControllerProvider.notifier);
-  final translations = context.t;
-  final toasts = GlitchToastMessenger.maybeOf(context);
-  final report = repositoryFailureReporter(context);
-  final result = await controller.deleteServer(serverId);
-
-  switch (result) {
-    case Err():
-      report(result);
-    case Ok(value: final server):
-      toasts?.show(
-        type: GlitchToastType.success,
-        title: translations.home.deleteServer.title,
-        countdown:
-            (seconds) => translations.home.deleteServer.countdown(
-              n: seconds,
-              name: server.name,
-            ),
-        actionLabel: translations.home.deleteServer.undo,
-        onAction: () async => report(await controller.restoreServer(server)),
-      );
-  }
-}
-
-Future<void> _refreshSubscription(
-  BuildContext context,
-  WidgetRef ref,
-  int providerId,
-) async {
-  final controller = ref.read(homeControllerProvider.notifier);
-  final translations = context.t;
-  final toasts = GlitchToastMessenger.maybeOf(context);
-  final report = repositoryFailureReporter(context);
-  final result = await controller.refreshSubscription(providerId);
-
-  report(result);
-  if (result case Ok(:final value) when value.isNotEmpty) {
-    toasts?.show(
-      type: GlitchToastType.warning,
-      // The toast cuts its tail, so what matters most comes first: how many
-      // entries were refused, then the profile, then as many entries as fit.
-      message: [
-        if (value.refused.isNotEmpty)
-          translations.addConfig.rejected(count: value.refused.length),
-        if (value.profileRefused case final profile?)
-          profile.localized(translations),
-        for (final failure in value.refused)
-          translations.addConfig.rejectedEntry(
-            entry: failure.entry,
-            reason: failure.localized(translations),
-          ),
-      ].join(' · '),
-    );
-  }
-}
-
-List<GlitchMenuItem> _groupMenu(
-  BuildContext context,
-  WidgetRef ref,
-  ConfigProvider provider,
-  VoidCallback onRename,
-) {
-  final tokens = context.tokens;
-  final translations = context.t;
-
-  return [
-    if (provider.kind == ProviderKind.manual)
-      GlitchMenuItem(
-        icon: tokens.icons.rename,
-        label: translations.home.rename,
-        onSelected: onRename,
-      ),
-    if (provider.deletable)
-      GlitchMenuItem(
-        icon: tokens.icons.delete,
-        label: translations.home.delete,
-        danger: true,
-        onSelected: () async {
-          final report = repositoryFailureReporter(context);
-          report(
-            await ref
-                .read(homeControllerProvider.notifier)
-                .deleteProvider(provider.id),
-          );
-        },
-      ),
-  ];
-}
-
-/// The core reports a different strategy set per engine and rejects a name it
-/// does not know, so the menu is built from what the selected engine accepts
-/// rather than from a list of our own.
-List<GlitchMenuItem> _balancerMenu(
-  BuildContext context,
-  WidgetRef ref,
-  ConfigProvider provider,
-  List<SavedServer> servers,
-) {
-  final translations = context.t;
-  final available = ref.watch(availableEnginesProvider).value ?? const {};
-  final engine = engineForGroup(
-    protocols: servers.map((server) => server.protocol),
-    available: available,
-  );
-  final strategies = <String?>[
-    null,
-    if (engine != null) ...balancerStrategiesFor(engine),
-  ];
-
-  return [
-    for (final strategy in strategies)
-      GlitchMenuItem(
-        label: balancerStrategyText(strategy, translations),
-        checked: provider.balancerStrategy == strategy,
-        onSelected: () async {
-          final report = repositoryFailureReporter(context);
-          report(
-            await ref
-                .read(configRepositoryProvider)
-                .setBalancerStrategy(provider.id, strategy),
-          );
-        },
-      ),
-  ];
 }

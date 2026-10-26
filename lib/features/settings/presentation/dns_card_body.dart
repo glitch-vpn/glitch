@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_checkbox.dart';
@@ -15,11 +14,10 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/retry_card.dart';
 import '../../../core/ui/surface_stroke.dart';
+import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
-import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/dns_editor_text.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
@@ -84,7 +82,6 @@ class DnsCardBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final translations = context.t;
     final preferences = ref.watch(preferencesProvider);
 
     // The delivered groups are read from the same controller the routing card
@@ -100,12 +97,7 @@ class DnsCardBody extends ConsumerWidget {
     ];
 
     return switch (preferences) {
-      AsyncValue(:final error?) => RetryCard(
-        title: translations.storeFailure.title,
-        message: storeFailureOf(error).localized(translations),
-        actionLabel: translations.storeFailure.retry,
-        onRetry: () => ref.invalidate(appDatabaseProvider),
-      ),
+      AsyncValue(:final error?) => StoreFailureCard(error: error),
       AsyncValue(:final value?) => _Body(
         preferences: value,
         providerGroups: providerGroups,

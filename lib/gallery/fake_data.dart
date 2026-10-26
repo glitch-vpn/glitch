@@ -7,51 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../core/l10n/balancer_text.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/glitch_options_menu.dart';
-import '../core/ui/provider_card.dart';
-import '../core/ui/server_row.dart';
-import '../data/sources/parsed_server.dart';
 import '../i18n/translations.g.dart';
-
-const galleryServers = <ProviderCardServer>[
-  ProviderCardServer(
-    id: 1,
-    selected: true,
-    data: ServerRowData(
-      name: 'Amsterdam 1',
-      protocol: ServerProtocol.vless,
-      transport: 'tcp',
-      countryCode: 'nl',
-      pingMs: 87,
-    ),
-  ),
-  ProviderCardServer(
-    id: 2,
-    data: ServerRowData(
-      name: 'Robzebul',
-      protocol: ServerProtocol.vless,
-      transport: 'xhttp',
-      countryCode: 'de',
-      pingMs: 320,
-    ),
-  ),
-  ProviderCardServer(
-    id: 3,
-    data: ServerRowData(
-      name: 'Grazebul',
-      protocol: ServerProtocol.hysteria2,
-      countryCode: 'fi',
-      pingMs: 1200,
-    ),
-  ),
-  ProviderCardServer(
-    id: 4,
-    data: ServerRowData(
-      name: 'Gobzugog',
-      protocol: ServerProtocol.amneziaWg,
-      countryCode: 'pl',
-    ),
-  ),
-];
 
 List<GlitchMenuItem> galleryServerMenu(BuildContext context) => [
   GlitchMenuItem(

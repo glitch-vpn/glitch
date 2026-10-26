@@ -1,0 +1,496 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/core/ui/inline_name_field.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
+import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch_vpn/features/home/presentation/subscription_summary.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
+import '../../support/home_harness.dart';
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations;
+
+/// The moment every date in these frames is counted from.
+final _now = DateTime(2026, 8, 26, 13, 4);
+
+Future<void> _pumpProviders(
+  WidgetTester tester, {
+  required List<ProviderWithServers> groups,
+  Map<int, SubscriptionWithProvider> subscriptions = const {},
+  ValueChanged<ChosenProvider>? onOpen,
+  VoidCallback? onPicked,
+}) async {
+  await pumpHome(
+    tester,
+    root: SingleChildScrollView(
+      child: ProviderChoiceBody(
+        now: _now,
+        onOpen: onOpen ?? (_) {},
+        onPicked: onPicked ?? () {},
+      ),
+    ),
+    overrides: homeOverrides(
+      vpn: FakeVpnService(),
+      groups: groups,
+      subscriptions: subscriptions,
+    ),
+  );
+}
+
+/// The home screen with the picker reached the way the user reaches it.
+Future<void> _openPickerFromHome(
+  WidgetTester tester, {
+  required List<ProviderWithServers> groups,
+  Map<int, SubscriptionWithProvider> subscriptions = const {},
+  AppDatabase? db,
+}) async {
+  await pumpHome(
+    tester,
+    root: const HomeScreen(),
+    overrides: homeOverrides(
+      vpn: FakeVpnService(),
+      db: db,
+      groups: groups,
+      subscriptions: subscriptions,
+    ),
+  );
+  await tester.tap(find.text(_labels.serverSelection.change));
+  await pumpFrames(tester);
+}
+
+double _top(WidgetTester tester, String text) =>
+    tester.getTopLeft(find.text(text)).dy;
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  group('the provider choice', () {
+    testWidgets('lists the provider picked from last first', (tester) async {
+      await _pumpProviders(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'A')],
+          ),
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Old'),
+            servers: [savedServer(2, 'B', providerId: 2)],
+          ),
+          ProviderWithServers(
+            provider: subscriptionProvider(
+              3,
+              'Recent',
+              lastUsedAt: DateTime(2026, 8),
+            ),
+            servers: [savedServer(3, 'C', providerId: 3)],
+          ),
+        ],
+      );
+
+      expect(_top(tester, 'Recent'), lessThan(_top(tester, 'Old')));
+      expect(
+        _top(tester, _labels.serverSelection.myOwnServers),
+        lessThan(_top(tester, 'Old')),
+      );
+    });
+
+    testWidgets('names the group of own configs as the design does', (
+      tester,
+    ) async {
+      await _pumpProviders(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'A')],
+          ),
+        ],
+      );
+
+      expect(find.text(_labels.serverSelection.myOwnServers), findsOneWidget);
+      expect(
+        find.text(_labels.serverSelection.serverCount(n: 1)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says the one fact that matters about each provider', (
+      tester,
+    ) async {
+      ConfigProvider provider(int id, String name) =>
+          subscriptionProvider(id, name);
+      SavedServer server(int id) => savedServer(id, 'S$id', providerId: id);
+
+      await _pumpProviders(
+        tester,
+        groups: [
+          for (final id in [2, 3, 4, 5])
+            ProviderWithServers(
+              provider: provider(id, 'P$id'),
+              servers: [server(id)],
+            ),
+        ],
+        subscriptions: {
+          2: subscriptionWithProvider(
+            providerId: 2,
+            trafficUp: 20 * gb,
+            trafficTotal: 20 * gb,
+          ),
+          3: subscriptionWithProvider(
+            providerId: 3,
+            trafficUp: 5 * gb,
+            trafficTotal: 20 * gb,
+            expiresAt: DateTime(2026, 8, 29),
+          ),
+          4: subscriptionWithProvider(
+            providerId: 4,
+            trafficUp: 17 * gb,
+            trafficTotal: 20 * gb,
+          ),
+          5: subscriptionWithProvider(
+            providerId: 5,
+            trafficUp: (2.3 * gb).round(),
+            trafficTotal: 30 * gb,
+          ),
+        },
+      );
+
+      expect(find.text(_labels.serverSelection.meta.trafficEnded), findsOne);
+      expect(find.text(_labels.subscription.expiresIn(n: 3)), findsOne);
+      expect(
+        find.text(
+          _labels.serverSelection.meta.traffic(
+            used: '17',
+            limit: '20',
+            unit: 'GB',
+          ),
+        ),
+        findsOne,
+      );
+      expect(
+        find.text(
+          _labels.serverSelection.meta.traffic(
+            used: '2.3',
+            limit: '30',
+            unit: 'GB',
+          ),
+        ),
+        findsOne,
+      );
+    });
+
+    testWidgets('renames the group of own configs in its row, focused', (
+      tester,
+    ) async {
+      await _pumpProviders(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'A')],
+          ),
+        ],
+      );
+
+      await tester.tap(find.byType(GlitchOptionsMenu).first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.home.rename));
+      await pumpFrames(tester);
+
+      final field = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byType(InlineNameField),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(field.focusNode.hasFocus, isTrue);
+      expect(field.controller.text, _labels.serverSelection.myOwnServers);
+    });
+
+    testWidgets('opens the servers of the provider a row is tapped on', (
+      tester,
+    ) async {
+      ChosenProvider? opened;
+      await _pumpProviders(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Remote'),
+            servers: [savedServer(2, 'B', providerId: 2)],
+          ),
+        ],
+        onOpen: (provider) => opened = provider,
+      );
+
+      await tester.tap(find.text('Remote'));
+      await pumpFrames(tester);
+
+      expect(opened, (id: 2, name: 'Remote'));
+    });
+
+    testWidgets('searches every provider’s servers at once', (tester) async {
+      await _pumpProviders(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'Amsterdam')],
+          ),
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Remote'),
+            servers: [
+              savedServer(2, 'Amsterdam 2', providerId: 2),
+              savedServer(3, 'Helsinki', providerId: 2),
+            ],
+          ),
+        ],
+      );
+      expect(find.text(_labels.serverSelection.search.all(n: 3)), findsOne);
+
+      await tester.enterText(find.byType(TextField), 'amster');
+      await pumpFrames(tester);
+
+      expect(find.text('Amsterdam'), findsOneWidget);
+      expect(find.text('Amsterdam 2'), findsOneWidget);
+      expect(find.text('Helsinki'), findsNothing);
+      expect(find.text('Remote'), findsNothing);
+    });
+
+    testWidgets('picks the server a search found and closes', (tester) async {
+      var closed = false;
+      await _pumpProviders(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'Amsterdam'), savedServer(2, 'Helsinki')],
+          ),
+        ],
+        onPicked: () => closed = true,
+      );
+
+      await tester.enterText(find.byType(TextField), 'helsinki');
+      await pumpFrames(tester);
+      await tester.tap(find.text('Helsinki'));
+      await pumpFrames(tester);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ProviderChoiceBody)),
+      );
+      expect(container.read(homeControllerProvider).selection, isNotNull);
+      expect(closed, isTrue);
+    });
+  });
+
+  group('the Delete item of a provider', () {
+    Future<void> openDeleteDialog(WidgetTester tester) async {
+      final store = inMemoryStore();
+      final group = await store
+          .into(store.providers)
+          .insertReturning(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      await _openPickerFromHome(
+        tester,
+        db: store,
+        groups: [
+          ProviderWithServers(
+            provider: group,
+            servers: [savedServer(1, 'A', providerId: group.id)],
+          ),
+        ],
+      );
+      await tester.tap(find.byType(GlitchOptionsMenu).first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.home.delete));
+      await pumpFrames(tester);
+    }
+
+    testWidgets('opens the dialog and deletes nothing itself', (tester) async {
+      await openDeleteDialog(tester);
+
+      expect(find.byType(GlitchDialog), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(GlitchDialog),
+          matching: find.text('Remote'),
+        ),
+        findsOneWidget,
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(GlitchDialog)),
+      );
+      expect(
+        await container.read(configRepositoryProvider).loadProviders(),
+        hasLength(2),
+      );
+    });
+
+    testWidgets('keeps the provider when the dialog is cancelled', (
+      tester,
+    ) async {
+      await openDeleteDialog(tester);
+
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(GlitchDialog),
+              matching: find.byType(GlitchButton),
+            )
+            .first,
+      );
+      await pumpFrames(tester);
+
+      expect(find.byType(GlitchDialog), findsNothing);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeScreen)),
+      );
+      expect(
+        await container.read(configRepositoryProvider).loadProviders(),
+        hasLength(2),
+      );
+    });
+  });
+
+  group('the server choice', () {
+    Future<void> openRemote(
+      WidgetTester tester, {
+      required List<SavedServer> servers,
+      SubscriptionWithProvider? subscription,
+    }) async {
+      await _openPickerFromHome(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Remote'),
+            servers: servers,
+          ),
+        ],
+        subscriptions: {if (subscription != null) 2: subscription},
+      );
+      await tester.tap(find.text('Remote'));
+      await pumpFrames(tester);
+    }
+
+    testWidgets('lists the servers by ping under Auto', (tester) async {
+      await openRemote(
+        tester,
+        servers: [
+          savedServer(
+            1,
+            'Slow',
+            providerId: 2,
+          ).copyWith(lastPingMs: const Value(720)),
+          savedServer(
+            2,
+            'Fast',
+            providerId: 2,
+          ).copyWith(lastPingMs: const Value(87)),
+        ],
+      );
+
+      expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
+      expect(
+        find.text(_labels.serverSelection.auto.inProvider(provider: 'Remote')),
+        findsOneWidget,
+      );
+      expect(_top(tester, 'Fast'), lessThan(_top(tester, 'Slow')));
+    });
+
+    testWidgets('picks Auto for the provider and closes', (tester) async {
+      await openRemote(
+        tester,
+        servers: [
+          savedServer(1, 'A', providerId: 2),
+          savedServer(2, 'B', providerId: 2),
+        ],
+      );
+
+      await tester.tap(find.text(_labels.serverSelection.auto.title));
+      await pumpFrames(tester);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeScreen)),
+      );
+      expect(
+        container.read(homeControllerProvider).selection,
+        const SelectedBalancer(2),
+      );
+      expect(find.text(_labels.serverSelection.auto.title), findsNothing);
+    });
+
+    testWidgets('searches inside the provider only', (tester) async {
+      await openRemote(
+        tester,
+        servers: [
+          savedServer(1, 'Amsterdam', providerId: 2),
+          savedServer(2, 'Helsinki', providerId: 2),
+        ],
+      );
+      expect(
+        find.text(
+          _labels.serverSelection.search.inProvider(provider: 'Remote'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byType(TextField), 'amster');
+      await pumpFrames(tester);
+
+      expect(find.text('Amsterdam'), findsOneWidget);
+      expect(find.text('Helsinki'), findsNothing);
+      expect(find.text(_labels.serverSelection.auto.title), findsNothing);
+    });
+
+    testWidgets('has no summary for the group of own configs', (tester) async {
+      await _openPickerFromHome(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'A')],
+          ),
+        ],
+      );
+      await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+      await pumpFrames(tester);
+
+      expect(find.byType(SubscriptionSummary), findsNothing);
+    });
+
+    testWidgets('goes back to the providers by the back arrow', (tester) async {
+      await openRemote(tester, servers: [savedServer(1, 'A', providerId: 2)]);
+
+      await tester.tap(
+        find.byIcon(tester.element(find.byType(HomeScreen)).tokens.icons.back),
+      );
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.serverSelection.chooseProvider), findsOne);
+    });
+  });
+}

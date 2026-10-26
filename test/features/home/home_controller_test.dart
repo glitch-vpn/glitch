@@ -8,7 +8,6 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/ui/provider_card.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -257,27 +256,8 @@ void main() {
     },
   );
 
-  test('groups start collapsed and in row layout', () {
-    final state = container.read(homeControllerProvider);
-
-    expect(state.isExpanded(1), isFalse);
-    expect(state.layoutOf(1), ServerListLayout.rows);
-    expect(state.selectedServerId, isNull);
-  });
-
-  test('expansion and layout are tracked per group', () {
-    controller()
-      ..toggleExpanded(1)
-      ..toggleLayout(2);
-
-    final state = container.read(homeControllerProvider);
-    expect(state.isExpanded(1), isTrue);
-    expect(state.isExpanded(2), isFalse);
-    expect(state.layoutOf(1), ServerListLayout.rows);
-    expect(state.layoutOf(2), ServerListLayout.grid);
-
-    controller().toggleExpanded(1);
-    expect(container.read(homeControllerProvider).isExpanded(1), isFalse);
+  test('nothing is selected to begin with', () {
+    expect(container.read(homeControllerProvider).selectedServerId, isNull);
   });
 
   test('adding configs reports what happened to each entry', () async {

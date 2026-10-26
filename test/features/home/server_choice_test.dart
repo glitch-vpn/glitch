@@ -1,0 +1,114 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/features/home/application/server_choice.dart';
+
+import '../../support/fixtures.dart';
+
+void main() {
+  group('the best ping of a provider', () {
+    test('is the lowest that was measured', () {
+      expect(
+        bestPingOf([
+          savedServer(1, 'A').copyWith(lastPingMs: const Value(320)),
+          savedServer(2, 'B').copyWith(lastPingMs: const Value(87)),
+          savedServer(3, 'C'),
+        ]),
+        87,
+      );
+    });
+
+    test('is none when no server was measured', () {
+      expect(bestPingOf([savedServer(1, 'A')]), isNull);
+    });
+
+    test('leaves out a failed measurement', () {
+      expect(
+        bestPingOf([savedServer(1, 'A').copyWith(lastPingMs: const Value(-1))]),
+        isNull,
+      );
+    });
+  });
+
+  group('the servers of a provider by ping', () {
+    test('put the fastest first and a server never measured last', () {
+      final ranked = serversByPing([
+        savedServer(1, 'A'),
+        savedServer(2, 'B').copyWith(lastPingMs: const Value(720)),
+        savedServer(3, 'C').copyWith(lastPingMs: const Value(87)),
+      ]);
+
+      expect([for (final server in ranked) server.name], ['C', 'B', 'A']);
+    });
+
+    test('keep the stored order between two with the same ping', () {
+      final ranked = serversByPing([
+        savedServer(1, 'A').copyWith(lastPingMs: const Value(87)),
+        savedServer(2, 'B').copyWith(lastPingMs: const Value(87)),
+      ]);
+
+      expect([for (final server in ranked) server.name], ['A', 'B']);
+    });
+  });
+
+  group('a search', () {
+    final server = savedServer(
+      1,
+      'Amsterdam 1 Amsterdam',
+      countryCode: 'nl',
+    ).copyWith(transport: const Value('xhttp'));
+
+    test('matches the name in any case', () {
+      expect(serverMatchesQuery(server, 'amsterdam'), isTrue);
+    });
+
+    test('matches the protocol, the transport and the country', () {
+      expect(serverMatchesQuery(server, ServerProtocol.vless.label), isTrue);
+      expect(serverMatchesQuery(server, 'xhttp'), isTrue);
+      expect(serverMatchesQuery(server, 'nl'), isTrue);
+    });
+
+    test('needs every word to match', () {
+      expect(serverMatchesQuery(server, 'fasgot xhttp'), isTrue);
+      expect(serverMatchesQuery(server, 'fasgot hysteria2'), isFalse);
+    });
+
+    test('matches everything when it is empty', () {
+      expect(serverMatchesQuery(server, '  '), isTrue);
+    });
+  });
+
+  group('the usage of a subscription', () {
+    test('is its traffic against its cap', () {
+      final usage = usageOf(
+        subscriptionWithProvider(
+          trafficUp: 1,
+          trafficDown: 2,
+          trafficTotal: 10,
+        ),
+      );
+
+      expect((usage.used, usage.total), (3, 10));
+    });
+
+    test('has no cap for a subscription that hides its traffic', () {
+      final usage = usageOf(
+        subscriptionWithProvider(
+          hideTraffic: true,
+          trafficUp: 1,
+          trafficTotal: 10,
+        ),
+      );
+
+      expect(usage.metered, isFalse);
+    });
+
+    test('has no cap for a provider without a subscription', () {
+      expect(usageOf(null).metered, isFalse);
+    });
+  });
+}

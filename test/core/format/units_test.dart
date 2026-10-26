@@ -33,4 +33,33 @@ void main() {
       expect(ru.megabytes, isNot(_en.megabytes));
     });
   });
+
+  group('an allowance against its cap', () {
+    const gigabyte = 1024 * 1024 * 1024;
+
+    test('is written in the unit of the cap', () {
+      final figures = formatBytesAgainst(
+        (2.3 * gigabyte).round(),
+        30 * gigabyte,
+        _en,
+      );
+
+      expect((figures.used, figures.limit, figures.unit), ('2.3', '30', 'GB'));
+    });
+
+    test('keeps a small allowance in the unit of the cap', () {
+      final figures = formatBytesAgainst(512 * 1024, 20 * gigabyte, _en);
+
+      expect(figures.used, '0');
+    });
+
+    test('names the unit in the language in force', () async {
+      final ru = (await AppLocale.ru.build()).notification.units;
+
+      expect(
+        formatBytesAgainst(gigabyte, 20 * gigabyte, ru).unit,
+        ru.gigabytes,
+      );
+    });
+  });
 }

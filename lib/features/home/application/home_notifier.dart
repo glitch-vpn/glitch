@@ -13,7 +13,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/l10n/notification_texts.dart';
 import '../../../core/result.dart';
 import '../../../core/ui/connect_button.dart';
-import '../../../core/ui/provider_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -255,15 +254,11 @@ class RefreshRefusals {
 
 class HomeState {
   const HomeState({
-    this.expandedProviders = const {},
-    this.layouts = const {},
     this.selection,
     this.refreshing = const {},
     this.pinging = const {},
   });
 
-  final Set<int> expandedProviders;
-  final Map<int, ServerListLayout> layouts;
   final ServerSelection? selection;
   final Set<int> refreshing;
   final Set<int> pinging;
@@ -278,31 +273,14 @@ class HomeState {
     SelectedServer() || null => null,
   };
 
-  bool isExpanded(int providerId) => expandedProviders.contains(providerId);
-
-  ServerListLayout layoutOf(int providerId) =>
-      layouts[providerId] ?? ServerListLayout.rows;
-
-  HomeState copyWith({
-    Set<int>? expandedProviders,
-    Map<int, ServerListLayout>? layouts,
-    Set<int>? refreshing,
-    Set<int>? pinging,
-  }) => HomeState(
-    expandedProviders: expandedProviders ?? this.expandedProviders,
-    layouts: layouts ?? this.layouts,
+  HomeState copyWith({Set<int>? refreshing, Set<int>? pinging}) => HomeState(
     selection: selection,
     refreshing: refreshing ?? this.refreshing,
     pinging: pinging ?? this.pinging,
   );
 
-  HomeState withSelection(ServerSelection? selection) => HomeState(
-    expandedProviders: expandedProviders,
-    layouts: layouts,
-    selection: selection,
-    refreshing: refreshing,
-    pinging: pinging,
-  );
+  HomeState withSelection(ServerSelection? selection) =>
+      HomeState(selection: selection, refreshing: refreshing, pinging: pinging);
 }
 
 /// The connect button lives in the shell, so every destination acts through
@@ -332,21 +310,6 @@ class HomeController extends _$HomeController {
           VpnStatus.disconnecting:
         break;
     }
-  }
-
-  void toggleExpanded(int providerId) {
-    final expanded = {...state.expandedProviders};
-    if (!expanded.remove(providerId)) expanded.add(providerId);
-    state = state.copyWith(expandedProviders: expanded);
-  }
-
-  void toggleLayout(int providerId) {
-    final layouts = {...state.layouts};
-    layouts[providerId] =
-        state.layoutOf(providerId) == ServerListLayout.rows
-            ? ServerListLayout.grid
-            : ServerListLayout.rows;
-    state = state.copyWith(layouts: layouts);
   }
 
   Future<Result<void, ConnectFailure>> selectServer(int serverId) =>

@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/bottom_bar.dart';
-import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_colors.dart';
@@ -18,12 +17,11 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/retry_card.dart';
 import '../../../core/ui/surface_stroke.dart';
+import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
-import '../../../data/repositories/store_failure.dart';
 import '../../../i18n/translations.g.dart';
 import 'dns_card_body.dart';
 import 'routing_card_body.dart';
@@ -43,19 +41,13 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider);
-    final translations = context.t;
 
     final body = switch (preferences) {
       // A stream that fails before its first value leaves the provider loading
       // with the error attached, which reads here as the error case.
       AsyncValue(:final error?) => Padding(
         padding: EdgeInsets.all(context.tokens.metrics.spacingMd),
-        child: RetryCard(
-          title: translations.storeFailure.title,
-          message: storeFailureOf(error).localized(translations),
-          actionLabel: translations.storeFailure.retry,
-          onRetry: () => ref.invalidate(appDatabaseProvider),
-        ),
+        child: StoreFailureCard(error: error),
       ),
       AsyncValue(:final value?) => _SettingsList(preferences: value),
       _ => const Center(child: GlitchLoader()),

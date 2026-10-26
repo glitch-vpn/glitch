@@ -5,14 +5,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/balancer_row.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connection_info_panel.dart';
 import 'package:glitch_vpn/core/ui/failure_reporter.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/core/ui/provider_card.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
@@ -123,11 +123,23 @@ Future<void> _pumpLiveHome(
   size: _tallMobile,
 );
 
-/// The card's expand control carries no text and no key, so it is reached
-/// through the role its glyph is bound to rather than through the glyph.
-Future<void> _expandCard(WidgetTester tester) async {
-  final icons = tester.element(find.byType(ProviderCard)).tokens.icons;
-  await tester.tap(find.byIcon(icons.expand));
+/// Opens the provider choice from the home screen.
+Future<void> _openProviders(WidgetTester tester) async {
+  await tester.tap(find.text(_labels.serverSelection.change));
+  await pumpFrames(tester);
+}
+
+/// Opens the servers of the group of own configs, the way the user does: the
+/// provider choice, then its row.
+Future<void> _openOwnServers(WidgetTester tester) async {
+  await _openProviders(tester);
+  await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+  await pumpFrames(tester);
+}
+
+/// Picks the server named [name] in the open list, which closes the panel.
+Future<void> _pickServer(WidgetTester tester, String name) async {
+  await tester.tap(find.text(name));
   await pumpFrames(tester);
 }
 
@@ -149,10 +161,20 @@ String? _infoValue(WidgetTester tester, String label) =>
         )
         .firstOrNull;
 
+/// Chooses Delete from a row's menu and the verb of the dialog it opens.
 Future<void> _chooseDelete(WidgetTester tester, Finder menu) async {
   await tester.tap(menu);
   await pumpFrames(tester);
   await tester.tap(find.text(_labels.home.delete));
+  await pumpFrames(tester);
+  await tester.tap(
+    find
+        .descendant(
+          of: find.byType(GlitchDialog),
+          matching: find.byType(GlitchButton),
+        )
+        .last,
+  );
   await pumpFrames(tester);
 }
 
@@ -303,7 +325,7 @@ void main() {
       provider: manualProvider,
       servers: [server],
     );
-    await _expandCard(tester);
+    await _openOwnServers(tester);
 
     await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
 
@@ -347,6 +369,7 @@ void main() {
       provider: group,
       servers: [server],
     );
+    await _openProviders(tester);
 
     await _chooseDelete(tester, find.byType(GlitchOptionsMenu).first);
 
@@ -381,6 +404,7 @@ void main() {
         ),
         size: _tallMobile,
       );
+      await _openProviders(tester);
       await tester.tap(find.byType(GlitchOptionsMenu).first);
       await pumpFrames(tester);
     }
@@ -396,7 +420,10 @@ void main() {
     ) async {
       await openGroupMenu(
         tester,
-        manualProvider.copyWith(kind: ProviderKind.subscription),
+        manualProvider.copyWith(
+          kind: ProviderKind.subscription,
+          deletable: true,
+        ),
       );
 
       expect(find.text(_labels.home.rename), findsNothing);
@@ -422,7 +449,7 @@ void main() {
         provider: manualProvider,
         servers: [server],
       );
-      await _expandCard(tester);
+      await _openOwnServers(tester);
 
       await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
       return (db: store.db, server: server);
@@ -496,9 +523,8 @@ void main() {
       vpn: FakeVpnService(failure: const VpnPermissionDenied()),
     );
 
-    await _expandCard(tester);
-    await tester.tap(find.text('A'));
-    await pumpFrames(tester);
+    await _openOwnServers(tester);
+    await _pickServer(tester, 'A');
 
     await tester.tap(find.byType(ConnectButton));
     await pumpFrames(tester);
@@ -550,7 +576,7 @@ void main() {
       provider: manualProvider,
       servers: [server],
     );
-    await _expandCard(tester);
+    await _openOwnServers(tester);
     await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
 
     await store.db.customStatement('DELETE FROM providers');
@@ -662,9 +688,8 @@ void main() {
         servers: servers,
         vpn: vpn,
       );
-      await _expandCard(tester);
-      await tester.tap(find.text('A'));
-      await pumpFrames(tester);
+      await _openOwnServers(tester);
+      await _pickServer(tester, 'A');
       await tester.tap(find.byType(ConnectButton));
       await pumpFrames(tester);
 
@@ -686,7 +711,8 @@ void main() {
     /// name an exit node the tunnel has already left.
     testWidgets('follows the pick the core moves to', (tester) async {
       final vpn = await connectedThroughA(tester);
-      await tester.tap(find.byType(BalancerRow));
+      await _openOwnServers(tester);
+      await tester.tap(find.text(_labels.serverSelection.auto.title));
       await pumpFrames(tester);
       vpn.emit(VpnStatus.connected);
       await pumpFrames(tester);
@@ -723,8 +749,8 @@ void main() {
     testWidgets('is the node a tap moved the tunnel onto', (tester) async {
       final vpn = await connectedThroughA(tester);
 
-      await tester.tap(find.text('B'));
-      await pumpFrames(tester);
+      await _openOwnServers(tester);
+      await _pickServer(tester, 'B');
 
       expect(vpn.disconnects, 1);
       expect(vpn.connected!.single.rawLink, servers.last.rawLink);
@@ -740,10 +766,8 @@ void main() {
       size: _tallMobile,
     );
 
-    await _expandCard(tester);
-
-    await tester.tap(find.text('A'));
-    await pumpFrames(tester);
+    await _openOwnServers(tester);
+    await _pickServer(tester, 'A');
     expect(
       tester
           .widget<ConnectButton>(find.byType(ConnectButton))
@@ -752,7 +776,8 @@ void main() {
       'A',
     );
 
-    await tester.tap(find.byType(BalancerRow));
+    await _openOwnServers(tester);
+    await tester.tap(find.text(_labels.serverSelection.auto.title));
     await pumpFrames(tester);
 
     final label =
@@ -795,8 +820,10 @@ void main() {
         size: _tallMobile,
       );
 
-      await _expandCard(tester);
-      final icons = tester.element(find.byType(ProviderCard)).tokens.icons;
+      await _openProviders(tester);
+      await tester.tap(find.text('Remote'));
+      await pumpFrames(tester);
+      final icons = tester.element(find.byType(HomeScreen)).tokens.icons;
       await tester.tap(find.byIcon(icons.refresh));
       await pumpFrames(tester);
 

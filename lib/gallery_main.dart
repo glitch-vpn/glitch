@@ -15,7 +15,7 @@ import 'core/ui/glitch_button.dart';
 import 'core/ui/glitch_sheet.dart';
 import 'core/ui/glitch_toast.dart';
 import 'core/ui/empty_state.dart';
-import 'core/ui/provider_card.dart';
+import 'features/home/presentation/choice_rows.dart';
 import 'data/sources/parsed_server.dart';
 import 'gallery/fake_data.dart';
 import 'gallery/fake_screens.dart';
@@ -217,40 +217,69 @@ class _Components extends StatelessWidget {
             ),
           ),
           _Case(
-            label: 'provider card · rows',
+            label: 'provider choice',
             width: 393,
-            child: ProviderCard(
-              title: 'My configs',
-              servers: galleryServers,
-              expanded: true,
-              layout: ServerListLayout.rows,
-              updatedLabel: 'Updated: 06.07.2026',
-              balancerLabel: context.t.home.balancer,
-              onToggleExpanded: () {},
-              onToggleLayout: () {},
-              onMeasurePings: () {},
-              menuItems: galleryGroupMenu(context),
-              balancerMenuItems: galleryBalancerMenu(context),
-              onServerTap: (_) {},
-              serverMenuItems: (_) => galleryServerMenu(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: tokens.metrics.spacingXs,
+              children: [
+                ProviderChoiceRow(
+                  name: 'Glitch VPN',
+                  fact: context.t.serverSelection.meta.traffic(
+                    used: '17',
+                    limit: '20',
+                    unit: context.t.notification.units.gigabytes,
+                  ),
+                  factColor: tokens.colors.accentYellow,
+                  pingMilliseconds: 87,
+                  menuItems: galleryGroupMenu(context),
+                  selected: true,
+                  onOpen: () {},
+                ),
+                ProviderChoiceRow(
+                  name: context.t.serverSelection.myOwnServers,
+                  fact: context.t.serverSelection.serverCount(n: 30),
+                  pingMilliseconds: null,
+                  menuItems: galleryGroupMenu(context),
+                  onOpen: () {},
+                ),
+              ],
             ),
           ),
           _Case(
-            label: 'provider card · grid · measuring',
+            label: 'server choice',
             width: 393,
-            child: ProviderCard(
-              title: 'Glitch VPN',
-              servers: galleryServers,
-              expanded: true,
-              kind: ProviderCardKind.subscription,
-              measuring: true,
-              layout: ServerListLayout.grid,
-              updatedLabel: 'Updated: 06.07.2026',
-              onToggleExpanded: () {},
-              onToggleLayout: () {},
-              onRefresh: () {},
-              onMeasurePings: () {},
-              onServerTap: (_) {},
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: tokens.metrics.spacingXs,
+              children: [
+                AutoChoiceRow(
+                  title: context.t.serverSelection.auto.title,
+                  caption: context.t.serverSelection.auto.inProvider(
+                    provider: 'Glitch VPN',
+                  ),
+                  pingMilliseconds: 87,
+                  menuItems: galleryBalancerMenu(context),
+                  onTap: () {},
+                ),
+                ServerChoiceRow(
+                  name: 'Amsterdam 1',
+                  protocol: ServerProtocol.vless,
+                  transport: 'xhttp',
+                  countryCode: 'nl',
+                  pingMilliseconds: 87,
+                  selected: true,
+                  onTap: () {},
+                ),
+                ServerChoiceRow(
+                  name: 'Gobzugog',
+                  protocol: ServerProtocol.amneziaWg,
+                  countryCode: 'pl',
+                  pingMilliseconds: null,
+                  menuItems: galleryServerMenu(context),
+                  onTap: () {},
+                ),
+              ],
             ),
           ),
           _Case(

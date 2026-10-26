@@ -23,6 +23,22 @@ final manualProvider = ConfigProvider(
   deletable: false,
 );
 
+/// A group a subscription fills, the kind the picker shows under its own name.
+ConfigProvider subscriptionProvider(
+  int id,
+  String name, {
+  DateTime? lastUsedAt,
+  bool deletable = true,
+}) => ConfigProvider(
+  id: id,
+  name: name,
+  kind: ProviderKind.subscription,
+  pinned: false,
+  sortIndex: id,
+  deletable: deletable,
+  lastUsedAt: lastUsedAt,
+);
+
 /// The server [link] parses to, failing the test when it does not parse.
 ParsedServer parsedServer(String link) {
   final result = parseLink(link);

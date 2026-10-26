@@ -1,0 +1,213 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
+
+import '../support/fake_vpn_service.dart';
+import '../support/fixtures.dart';
+import '../support/home_harness.dart';
+import '../support/panel_host.dart';
+import '../support/pump_screen.dart';
+
+// The provider choice (SS3, SM3) and the servers of Glitch VPN (SS4, SM4) as flow
+// S draws them; the advanced shell opens the same drawer.
+final _now = DateTime(2026, 8, 26, 13, 4);
+
+final _glitch = subscriptionProvider(2, 'Glitch VPN');
+
+SavedServer _server(
+  int id,
+  String name,
+  String country,
+  int? ping, {
+  ServerProtocol protocol = ServerProtocol.vless,
+  String? transport = 'xhttp',
+  int providerId = 2,
+}) => savedServer(
+  id,
+  name,
+  protocol: protocol,
+  countryCode: country,
+  providerId: providerId,
+).copyWith(lastPingMs: Value(ping), transport: Value(transport));
+
+final _groups = [
+  ProviderWithServers(
+    provider: manualProvider,
+    servers: [
+      for (var id = 10; id < 40; id++)
+        _server(id, 'Own $id', 'nl', 87, providerId: 1),
+    ],
+  ),
+  ProviderWithServers(
+    provider: _glitch,
+    servers: [
+      _server(40, 'Amsterdam 1 Amsterdam 2', 'nl', 87),
+      _server(41, 'Sindre Germany', 'de', 320),
+      _server(42, 'Ragadas Helsinki 4', 'fi', 720),
+      _server(
+        43,
+        'Abred New York',
+        'us',
+        null,
+        protocol: ServerProtocol.amneziaWg,
+        transport: null,
+      ),
+    ],
+  ),
+  ProviderWithServers(
+    provider: subscriptionProvider(3, 'SecureNet VPN'),
+    servers: [
+      for (var id = 50; id < 100; id++)
+        _server(id, 'Net $id', 'se', 87, providerId: 3),
+    ],
+  ),
+  ProviderWithServers(
+    provider: subscriptionProvider(4, 'SpeedyVPN'),
+    servers: [
+      for (var id = 100; id < 200; id++)
+        _server(id, 'Speedy $id', 'pl', 87, providerId: 4),
+    ],
+  ),
+];
+
+/// The pages draw Glitch VPN twice: with 17 of 20 GB in the provider choice
+/// and with the limit reached, a refill date and an ended plan in its summary.
+Map<int, SubscriptionWithProvider> _subscriptionsFor({required bool summary}) =>
+    {
+      2:
+          summary
+              ? subscriptionWithProvider(
+                providerId: 2,
+                providerName: 'Glitch VPN',
+                trafficUp: 20 * gb,
+                trafficTotal: 20 * gb,
+                expiresAt: DateTime(2026, 8),
+                refillAt: DateTime(2026, 8, 12),
+                lastSuccessAt: DateTime(2026, 8, 26, 13, 4),
+                supportUrl: 'https://glitch.example/support',
+                webPageUrl: 'https://glitch.example/account',
+              )
+              : subscriptionWithProvider(
+                providerId: 2,
+                providerName: 'Glitch VPN',
+                trafficUp: 17 * gb,
+                trafficTotal: 20 * gb,
+              ),
+      3: subscriptionWithProvider(
+        providerId: 3,
+        providerName: 'SecureNet VPN',
+        trafficUp: (2.3 * gb).round(),
+        trafficTotal: 30 * gb,
+      ),
+      4: subscriptionWithProvider(
+        providerId: 4,
+        providerName: 'SpeedyVPN',
+        trafficUp: 20 * gb,
+        trafficTotal: 20 * gb,
+      ),
+    };
+
+class _Selected extends HomeController {
+  _Selected(this._selection);
+
+  final ServerSelection _selection;
+
+  @override
+  HomeState build() => HomeState(selection: _selection);
+}
+
+final _providerGroups = [
+  _groups[0],
+  ProviderWithServers(
+    provider: _glitch.copyWith(lastUsedAt: Value(DateTime(2026, 8, 25))),
+    servers: _groups[1].servers,
+  ),
+  _groups[2],
+  _groups[3],
+];
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  for (final variant in goldenVariants.entries) {
+    for (final shell in goldenShells.entries) {
+      for (final (subject, servers) in [
+        ('providers', false),
+        ('servers', true),
+      ]) {
+        testWidgets('$subject ${shell.key} ${variant.key}', (tester) async {
+          await pumpPanelHost(
+            tester,
+            mode: shell.value,
+            variant: variant.value,
+            overrides: [
+              ...homeOverrides(
+                vpn: FakeVpnService(),
+                groups: _providerGroups,
+                subscriptions: _subscriptionsFor(summary: servers),
+              ),
+              homeControllerProvider.overrideWith(
+                () => _Selected(
+                  servers
+                      ? const SelectedBalancer(2)
+                      : SelectedServer(_groups[1].servers.first.id),
+                ),
+              ),
+            ],
+          );
+
+          await showPanelOverHost(
+            tester,
+            builder:
+                (panelContext) =>
+                    servers
+                        ? GlitchPanelContent(
+                          title: _glitch.name,
+                          onBack: () {},
+                          body: ServerChoiceBody(
+                            providerId: _glitch.id,
+                            now: _now,
+                            onPicked: () {},
+                          ),
+                        )
+                        : GlitchPanelContent(
+                          title: 'Choose a provider',
+                          body: ProviderChoiceBody(
+                            now: _now,
+                            onOpen: (_) {},
+                            onPicked: () {},
+                          ),
+                        ),
+          );
+          // The flags load after the panel opens, and a frame is drawn at rest:
+          // the container asks for focus a few frames after it opens, so it is
+          // taken back only once that has happened.
+          await precacheVisibleImages(tester, settle: false);
+          await tester.pump(const Duration(milliseconds: 300));
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pump(const Duration(milliseconds: 100));
+          await tester.pump(const Duration(milliseconds: 400));
+
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile(
+              'goldens/server_selection_${subject}_${shell.key}_${variant.key}.png',
+            ),
+          );
+        });
+      }
+    }
+  }
+}

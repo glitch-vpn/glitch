@@ -18,13 +18,12 @@ import '../core/result.dart';
 import '../core/ui/glitch_drawer.dart';
 import '../core/ui/glitch_sheet.dart';
 import '../core/ui/empty_state.dart';
-import '../core/ui/provider_card.dart';
+import '../core/ui/glitch_button.dart';
 import '../data/sources/parsed_server.dart';
 import '../features/home/application/add_config_flow.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/add_config_stepper.dart';
 import '../i18n/translations.g.dart';
-import 'fake_data.dart';
 
 enum FakeScene { main, connected, empty, addConfig }
 
@@ -293,35 +292,10 @@ class _Body extends StatelessWidget {
                 onAction: () {},
               ),
             )
-            : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ProviderCard(
-                  title: 'Glitch VPN',
-                  servers: galleryServers,
-                  expanded: true,
-                  kind: ProviderCardKind.subscription,
-                  layout: ServerListLayout.rows,
-                  updatedLabel: 'Updated: 06.07.2026',
-                  balancerLabel: context.t.home.balancer,
-                  onToggleExpanded: () {},
-                  onToggleLayout: () {},
-                  onRefresh: () {},
-                  onMeasurePings: () {},
-                  onServerTap: (_) {},
-                ),
-                SizedBox(height: tokens.metrics.spacingSm),
-                ProviderCard(
-                  title: 'My configs',
-                  servers: const [],
-                  expanded: false,
-                  layout: ServerListLayout.rows,
-                  onToggleExpanded: () {},
-                  onToggleLayout: () {},
-                  menuItems: galleryGroupMenu(context),
-                ),
-              ],
+            : GlitchButton.secondary(
+              label: context.t.serverSelection.change,
+              block: true,
+              onPressed: () {},
             );
 
     if (context.shellMode.isDesktop) {

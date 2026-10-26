@@ -20,13 +20,12 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/retry_card.dart';
 import '../../../core/ui/surface_stroke.dart';
+import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/settings_repository.dart';
-import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/rule_text.dart';
 import '../../../data/sources/rule_values.dart';
 import '../../../i18n/translations.g.dart';
@@ -99,16 +98,10 @@ class RoutingCardBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final translations = context.t;
     final routing = ref.watch(routingControllerProvider);
     final preferences = ref.watch(preferencesProvider);
 
-    Widget retry(Object error) => RetryCard(
-      title: translations.storeFailure.title,
-      message: storeFailureOf(error).localized(translations),
-      actionLabel: translations.storeFailure.retry,
-      onRetry: () => ref.invalidate(appDatabaseProvider),
-    );
+    Widget retry(Object error) => StoreFailureCard(error: error);
 
     return switch ((routing, preferences)) {
       (AsyncValue(:final error?), _) => retry(error),
