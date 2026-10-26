@@ -69,8 +69,12 @@ class ChoiceRow extends StatelessWidget {
 }
 
 /// A label over a second line, filling what the row's ends leave.
-class _TwoLines extends StatelessWidget {
-  const _TwoLines({required this.title, required this.subtitle});
+class ChoiceTwoLines extends StatelessWidget {
+  const ChoiceTwoLines({
+    required this.title,
+    required this.subtitle,
+    super.key,
+  });
 
   final String title;
   final Widget subtitle;
@@ -98,8 +102,8 @@ class _TwoLines extends StatelessWidget {
   }
 }
 
-class _Caption extends StatelessWidget {
-  const _Caption({required this.text, this.color});
+class ChoiceCaption extends StatelessWidget {
+  const ChoiceCaption({required this.text, this.color, super.key});
 
   final String text;
   final Color? color;
@@ -203,9 +207,9 @@ class ProviderChoiceRow extends StatelessWidget {
             onCancelled: onRenameCancelled ?? () {},
           )
         else
-          _TwoLines(
+          ChoiceTwoLines(
             title: name,
-            subtitle: _Caption(text: fact, color: factColor),
+            subtitle: ChoiceCaption(text: fact, color: factColor),
           ),
         PingBadge(milliseconds: pingMilliseconds),
         GlyphSlot(
@@ -220,7 +224,7 @@ class ProviderChoiceRow extends StatelessWidget {
 }
 
 /// K10 and K11's Auto row: `vpn_lock` centred in the list's lead column, which
-/// is the flag's 16 under a provider and the ⋮ slot's 32 over the providers,
+/// is the flag's width under a provider and the ⋮ slot's over the providers,
 /// «Auto» over its caption, the best ping and the strategy menu.
 class AutoChoiceRow extends StatelessWidget {
   const AutoChoiceRow({
@@ -230,11 +234,10 @@ class AutoChoiceRow extends StatelessWidget {
     required this.menuItems,
     required this.onTap,
     this.selected = false,
-    this.lead = flagWidth,
+    this.leadWidth = CountryFlag.rowWidth,
     super.key,
   });
 
-  static const flagWidth = 16.0;
   static const leadGlyphSize = 16.0;
 
   final String title;
@@ -245,7 +248,7 @@ class AutoChoiceRow extends StatelessWidget {
   final bool selected;
 
   /// The width of the column the glyph is centred in.
-  final double lead;
+  final double leadWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -258,10 +261,10 @@ class AutoChoiceRow extends StatelessWidget {
         GlyphSlot(
           icon: tokens.icons.vpnLock,
           size: leadGlyphSize,
-          box: lead,
+          box: leadWidth,
           color: tokens.colors.fg,
         ),
-        _TwoLines(title: title, subtitle: _Caption(text: caption)),
+        ChoiceTwoLines(title: title, subtitle: ChoiceCaption(text: caption)),
         PingBadge(milliseconds: pingMilliseconds),
         MenuSlot(items: menuItems),
       ],
@@ -313,7 +316,7 @@ class ServerChoiceRow extends StatelessWidget {
             onCancelled: onRenameCancelled ?? () {},
           )
         else
-          _TwoLines(
+          ChoiceTwoLines(
             title: name,
             subtitle: ProtocolLine(protocol: protocol, transport: transport),
           ),

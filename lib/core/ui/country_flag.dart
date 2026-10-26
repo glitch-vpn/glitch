@@ -20,7 +20,7 @@ class CountryFlag extends StatelessWidget {
     required this.countryCode,
     this.dimmed = false,
     super.key,
-  }) : width = 16,
+  }) : width = rowWidth,
        height = 12;
 
   /// F5's select-server button draws it 24 by 16.
@@ -30,6 +30,8 @@ class CountryFlag extends StatelessWidget {
     super.key,
   }) : width = 24,
        height = 16;
+
+  static const rowWidth = 16.0;
 
   final double width;
   final double height;

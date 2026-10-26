@@ -468,7 +468,7 @@ SizedBox(height: ProtocolBadge.height * scale, child: ...)
 ```
 
 Where it lives correctly: `choice_rows.dart` ends every row in `ChoiceRow.trailingSlot` and
-places Auto's glyph in `AutoChoiceRow.leadWidth` rather than restating the numbers beside them.
+centres Auto's glyph in `CountryFlag.rowWidth` rather than restating the numbers beside them.
 
 ### 2.5 A constant lives on the widget whose geometry it describes
 
@@ -606,7 +606,7 @@ class _Header extends StatelessWidget {
 }
 ```
 
-Where it lives: `choice_rows.dart` (`_TwoLines`, `_Caption`, `_MenuSlot`),
+Where it lives: `choice_rows.dart` (`_Rename`),
 `connection_status.dart` (`_Traffic`),
 `glitch_toast.dart` (`_Dismiss`, `_ToastLayer`, `_ToastCard`).
 
@@ -718,6 +718,22 @@ GlitchShell(
 Where it lives: `desktop_window.dart` is the only file that imports `window_manager`, and
 exposes the window's actions as free functions; `home_shell.dart` passes them down,
 `glitch_shell.dart` forwards them and `glitch_top_bar.dart` only calls what it was given.
+
+### 3.7 A menu builder is handed its inputs
+
+A function that builds a menu's items takes the values it draws and the callback that writes the
+choice, not a `WidgetRef`: the screen already watches what it needs, and a builder that watches on
+its own hides a dependency and cannot be called from a test without a container.
+
+```dart
+// Bad — the builder reads providers itself.
+List<GlitchMenuItem> strategyMenu(BuildContext context, WidgetRef ref, ...)
+
+// Good
+balancerStrategyMenu(context, engine: engine, current: current, onChosen: write)
+```
+
+Where it lives: `balancerStrategyMenu` in `server_selection_panel.dart`.
 
 ---
 

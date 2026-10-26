@@ -26,13 +26,14 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/server_selection.dart';
-import '../../../data/vpn/engine_support.dart';
 import '../../../data/repositories/subscription_repository.dart';
-
+import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/live_node.dart';
 import '../application/server_choice.dart';
 import 'choice_rows.dart';
 import 'server_actions.dart';
@@ -138,6 +139,8 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final home = ref.watch(homeControllerProvider);
+    final available = ref.watch(availableEnginesProvider).value ?? const {};
+    final preferences = ref.watch(preferencesProvider).value;
     final serverCount = loaded.fold(
       0,
       (sum, group) => sum + group.servers.length,
@@ -179,11 +182,22 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
             AutoChoiceRow(
               title: translations.serverSelection.auto.title,
               caption: translations.serverSelection.auto.allServers,
-              pingMilliseconds: bestPingOf([
-                for (final group in loaded) ...group.servers,
-              ]),
-              lead: ChoiceRow.trailingSlot,
-              menuItems: allProvidersStrategyMenu(context, ref, loaded),
+              pingMilliseconds: bestPingOf(allServers(loaded)),
+              leadWidth: ChoiceRow.trailingSlot,
+              menuItems: balancerStrategyMenu(
+                context,
+                engine: strategyEngine(
+                  const SelectedAllProviders(),
+                  loaded,
+                  available: available,
+                  mode: preferences?.engineMode ?? EngineMode.auto,
+                ),
+                current: preferences?.allProvidersBalancerStrategy,
+                onChosen:
+                    (strategy) => ref
+                        .read(settingsRepositoryProvider)
+                        .setAllProvidersBalancerStrategy(strategy),
+              ),
               selected: home.selectedAllProviders,
               onTap:
                   () => _pick(
@@ -217,27 +231,34 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
   }
 }
 
-/// The strategies of Auto across every provider: what the engine that runs the
-/// whole pool accepts, since the core rejects a name it does not know. The
-/// choice is the settings row's, as a provider's own is on its row.
-List<GlitchMenuItem> allProvidersStrategyMenu(
-  BuildContext context,
-  WidgetRef ref,
-  List<ProviderWithServers> groups,
-) {
+/// The engine a connect of [selection] runs on, null when nothing of it parses
+/// or no engine carries it.
+VpnEngine? strategyEngine(
+  ServerSelection selection,
+  List<ProviderWithServers> groups, {
+  required Set<VpnEngine> available,
+  required EngineMode mode,
+}) {
+  final pool = connectPoolFor(selection, groups);
+  if (pool == null) return null;
+  return poolEngine(
+    [for (final pooled in pool.servers) pooled.parsed],
+    available,
+    mode,
+  );
+}
+
+/// The strategies of an Auto row: the engine's own, then what [engine] accepts,
+/// since the core reports a different set per engine and rejects a name it does
+/// not know. [current] is the strategy in force; [onChosen] writes the pick.
+List<GlitchMenuItem> balancerStrategyMenu(
+  BuildContext context, {
+  required VpnEngine? engine,
+  required String? current,
+  required Future<Result<void, RepositoryFailure>> Function(String? strategy)
+  onChosen,
+}) {
   final translations = context.t;
-  final available = ref.watch(availableEnginesProvider).value ?? const {};
-  final preferences = ref.watch(preferencesProvider).value;
-  final pool = connectPoolFor(const SelectedAllProviders(), groups);
-  final engine =
-      pool == null
-          ? null
-          : poolEngine(
-            [for (final pooled in pool.servers) pooled.parsed],
-            available.isEmpty ? VpnEngine.values.toSet() : available,
-            preferences?.engineMode ?? EngineMode.auto,
-          );
-  final current = preferences?.allProvidersBalancerStrategy;
   final strategies = <String?>[
     null,
     if (engine != null) ...balancerStrategiesFor(engine),
@@ -250,11 +271,7 @@ List<GlitchMenuItem> allProvidersStrategyMenu(
         checked: current == strategy,
         onSelected: () async {
           final report = repositoryFailureReporter(context);
-          report(
-            await ref
-                .read(settingsRepositoryProvider)
-                .setAllProvidersBalancerStrategy(strategy),
-          );
+          report(await onChosen(strategy));
         },
       ),
   ];
@@ -409,38 +426,6 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
     report(await controller.measurePings(providerId));
   }
 
-  /// The core reports a different strategy set per engine and rejects a name it
-  /// does not know, so the menu is built from what the selected engine accepts
-  /// rather than from a list of our own.
-  List<GlitchMenuItem> _strategyMenu(ProviderWithServers group) {
-    final translations = context.t;
-    final available = ref.watch(availableEnginesProvider).value ?? const {};
-    final engine = engineForGroup(
-      protocols: group.servers.map((server) => server.protocol),
-      available: available,
-    );
-    final strategies = <String?>[
-      null,
-      if (engine != null) ...balancerStrategiesFor(engine),
-    ];
-
-    return [
-      for (final strategy in strategies)
-        GlitchMenuItem(
-          label: balancerStrategyText(strategy, translations),
-          checked: group.provider.balancerStrategy == strategy,
-          onSelected: () async {
-            final report = repositoryFailureReporter(context);
-            report(
-              await ref
-                  .read(configRepositoryProvider)
-                  .setBalancerStrategy(group.provider.id, strategy),
-            );
-          },
-        ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -460,6 +445,8 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
     final name = providerDisplayName(translations, provider);
     final subscription = ref.watch(subscriptionsProvider).value?[provider.id];
     final home = ref.watch(homeControllerProvider);
+    final available = ref.watch(availableEnginesProvider).value ?? const {};
+    final preferences = ref.watch(preferencesProvider).value;
     final searching = _query.trim().isNotEmpty;
     final servers = serversByPing([
       for (final server in group.servers)
@@ -500,7 +487,20 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
                   provider: name,
                 ),
                 pingMilliseconds: bestPingOf(group.servers),
-                menuItems: _strategyMenu(group),
+                menuItems: balancerStrategyMenu(
+                  context,
+                  engine: strategyEngine(
+                    SelectedBalancer(provider.id),
+                    [group],
+                    available: available,
+                    mode: preferences?.engineMode ?? EngineMode.auto,
+                  ),
+                  current: provider.balancerStrategy,
+                  onChosen:
+                      (strategy) => ref
+                          .read(configRepositoryProvider)
+                          .setBalancerStrategy(provider.id, strategy),
+                ),
                 selected: home.selectedBalancerProviderId == provider.id,
                 onTap:
                     () => _pick(

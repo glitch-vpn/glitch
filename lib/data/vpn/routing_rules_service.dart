@@ -112,8 +112,8 @@ List<RuleGroupWithRules> includedRuleGroups({
     for (final group in providerRules)
       if (_ifEnabled(group) case final enabled?) enabled,
   ];
-  // Both enabled sets always reach the engine; the toggle only chooses which
-  // tier is read first, and the first match across tiers wins.
+  // Every enabled group reaches the engine; the toggle only chooses whether the
+  // user's is read first, and the first match across tiers wins.
   return [
     if (preferences.overrideProviderRules && user != null) user,
     ...providers,

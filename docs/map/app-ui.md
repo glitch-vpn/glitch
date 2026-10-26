@@ -283,7 +283,7 @@ components and the containers, and this file does not repeat them.
   the group (B-0050). The group the selection sits in is the green in-use panel; «Automatic» is
   K11's Auto for that one provider and exists only on a group of several servers. K10's Auto row and K12's Auto line pick every
   provider at once (`SelectedAllProviders`) and appear once there are two servers or more, never in a search;
-  their ⋮ is the strategy of that pool (`allProvidersStrategyMenu`). The menus are the picker's own (`server_actions.dart`), plus
+  their ⋮ is the strategy of that pool (`balancerStrategyMenu`, the same builder as a provider's own Auto). The menus are the picker's own (`server_actions.dart`), plus
   `Update` on a subscription. A group of own configs with no servers draws no header. The details read
   the live node (`liveNode`, `application/live_node.dart`, the one reader of it for the select-server
   button, the info panel and these details), and an address's copy is an F1 icon button that confirms

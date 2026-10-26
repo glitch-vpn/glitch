@@ -26,11 +26,14 @@ import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/live_node.dart';
 import '../application/server_choice.dart';
 import 'add_config_panel.dart';
 import 'choice_rows.dart';
@@ -113,6 +116,8 @@ class _ServersTableState extends ConsumerState<ServersTable> {
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final home = ref.watch(homeControllerProvider);
+    final available = ref.watch(availableEnginesProvider).value ?? const {};
+    final preferences = ref.watch(preferencesProvider).value;
     final searching = _query.trim().isNotEmpty;
     final serverCount = loaded.fold(
       0,
@@ -172,19 +177,26 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                             bottom: metrics.spacingMd,
                           ),
                           child: _AutoLine(
-                            servers: serversByPing([
-                              for (final group in loaded) ...group.servers,
-                            ]),
-                            strategy:
-                                ref
-                                    .watch(preferencesProvider)
-                                    .value
-                                    ?.allProvidersBalancerStrategy,
+                            servers: serversByPing(allServers(loaded)),
+                            strategy: preferences?.allProvidersBalancerStrategy,
                             selected: home.selectedAllProviders,
-                            menuItems: allProvidersStrategyMenu(
+                            menuItems: balancerStrategyMenu(
                               context,
-                              ref,
-                              loaded,
+                              engine: strategyEngine(
+                                const SelectedAllProviders(),
+                                loaded,
+                                available: available,
+                                mode:
+                                    preferences?.engineMode ?? EngineMode.auto,
+                              ),
+                              current:
+                                  preferences?.allProvidersBalancerStrategy,
+                              onChosen:
+                                  (strategy) => ref
+                                      .read(settingsRepositoryProvider)
+                                      .setAllProvidersBalancerStrategy(
+                                        strategy,
+                                      ),
                             ),
                             onTap:
                                 () => _pick(
@@ -636,122 +648,43 @@ class _AutoLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final metrics = tokens.metrics;
-    final scale = metrics.scale;
     final translations = context.t;
     final first = servers.firstOrNull;
 
-    return GlitchSurface(
-      calm: colors.bg,
-      hovered: colors.surface,
-      pressed: colors.surface2,
-      picked: selected,
-      onTap: onTap,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(metrics.roundCard),
-            boxShadow:
-                selected
-                    ? [
-                      BoxShadow(color: colors.accentGreen, spreadRadius: scale),
-                    ]
-                    : null,
+    return _TableLine(
+      height: height,
+      ground: colors.bg,
+      leadCell: Row(
+        spacing: tokens.metrics.spacingXs,
+        children: [
+          GlyphSlot(
+            icon: tokens.icons.vpnLock,
+            size: AutoChoiceRow.leadGlyphSize,
+            box: CountryFlag.rowWidth,
+            color: colors.fg,
           ),
-      child: SizedBox(
-        height: height * scale,
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: metrics.spacingXs,
-            right: metrics.spacingMd,
+          ChoiceTwoLines(
+            title: translations.serverSelection.auto.title,
+            subtitle: ChoiceCaption(
+              text: translations.serverSelection.auto.strategyAllProviders(
+                strategy: balancerStrategyText(strategy, translations),
+              ),
+            ),
           ),
-          child: Row(
-            spacing: metrics.spacingLg,
-            children: [
-              SizedBox(
-                width: _Columns.server * scale,
-                child: Row(
-                  spacing: metrics.spacingXs,
-                  children: [
-                    GlyphSlot(
-                      icon: tokens.icons.vpnLock,
-                      size: AutoChoiceRow.leadGlyphSize,
-                      box: AutoChoiceRow.flagWidth,
-                      color: colors.fg,
-                    ),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: metrics.spacing2xs,
-                        children: [
-                          Text(
-                            translations.serverSelection.auto.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tokens.typography.label.copyWith(
-                              color: colors.fg,
-                            ),
-                          ),
-                          Text(
-                            translations.serverSelection.auto
-                                .strategyAllProviders(
-                                  strategy: balancerStrategyText(
-                                    strategy,
-                                    translations,
-                                  ),
-                                ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tokens.typography.bodyS.copyWith(
-                              color: colors.mutedFg,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                width: _Columns.ping * scale,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: PingBadge(
-                    milliseconds: bestPingOf(servers),
-                    showUnit: false,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: _Columns.protocol * scale,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child:
-                      first == null
-                          ? null
-                          : ProtocolLine(
-                            protocol: first.protocol,
-                            transport: first.transport,
-                          ),
-                ),
-              ),
-              SizedBox(
-                width: _Columns.updated * scale,
-                child: Text(
-                  '-',
-                  maxLines: 1,
-                  textAlign: TextAlign.right,
-                  style: tokens.typography.codeS.copyWith(
-                    color: colors.mutedFg,
-                  ),
-                ),
-              ),
-              MenuSlot(items: menuItems),
-            ],
-          ),
-        ),
+        ],
       ),
+      pingMilliseconds: bestPingOf(servers),
+      protocol:
+          first == null
+              ? null
+              : ProtocolLine(
+                protocol: first.protocol,
+                transport: first.transport,
+              ),
+      updated: '-',
+      menuItems: menuItems,
+      selected: selected,
+      onTap: onTap,
     );
   }
 }
@@ -790,6 +723,75 @@ class _ServerLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+
+    return _TableLine(
+      height: height,
+      ground: ground,
+      leadCell: Row(
+        spacing: tokens.metrics.spacingXs,
+        children: [
+          CountryFlag.row(countryCode: server.countryCode),
+          Expanded(
+            child:
+                renaming
+                    ? InlineNameField(
+                      initialValue: server.name,
+                      onSubmitted: onRenamed,
+                      onCancelled: onRenameCancelled,
+                    )
+                    : Text(
+                      server.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tokens.typography.label.copyWith(
+                        color: tokens.colors.fg,
+                      ),
+                    ),
+          ),
+        ],
+      ),
+      pingMilliseconds: server.lastPingMs,
+      protocol: ProtocolLine(
+        protocol: server.protocol,
+        transport: server.transport,
+      ),
+      updated: updated == null ? '-' : formatDate(updated!.toLocal()),
+      menuItems: menuItems,
+      selected: selected,
+      onTap: renaming ? null : onTap,
+    );
+  }
+}
+
+/// The columns K12's Auto and server lines share, in the head's widths.
+class _TableLine extends StatelessWidget {
+  const _TableLine({
+    required this.height,
+    required this.ground,
+    required this.leadCell,
+    required this.pingMilliseconds,
+    required this.protocol,
+    required this.updated,
+    required this.menuItems,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final double height;
+  final Color ground;
+
+  /// What fills the server column.
+  final Widget leadCell;
+  final int? pingMilliseconds;
+  final Widget? protocol;
+  final String updated;
+  final List<GlitchMenuItem> menuItems;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
@@ -799,7 +801,7 @@ class _ServerLine extends StatelessWidget {
       hovered: colors.surface,
       pressed: colors.surface2,
       picked: selected,
-      onTap: renaming ? null : onTap,
+      onTap: onTap,
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
@@ -821,56 +823,25 @@ class _ServerLine extends StatelessWidget {
           child: Row(
             spacing: metrics.spacingLg,
             children: [
-              SizedBox(
-                width: _Columns.server * scale,
-                child: Row(
-                  spacing: metrics.spacingXs,
-                  children: [
-                    CountryFlag.row(countryCode: server.countryCode),
-                    Expanded(
-                      child:
-                          renaming
-                              ? InlineNameField(
-                                initialValue: server.name,
-                                onSubmitted: onRenamed,
-                                onCancelled: onRenameCancelled,
-                              )
-                              : Text(
-                                server.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: tokens.typography.label.copyWith(
-                                  color: colors.fg,
-                                ),
-                              ),
-                    ),
-                  ],
-                ),
-              ),
+              SizedBox(width: _Columns.server * scale, child: leadCell),
               SizedBox(
                 width: _Columns.ping * scale,
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: PingBadge(
-                    milliseconds: server.lastPingMs,
+                    milliseconds: pingMilliseconds,
                     showUnit: false,
                   ),
                 ),
               ),
               SizedBox(
                 width: _Columns.protocol * scale,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: ProtocolLine(
-                    protocol: server.protocol,
-                    transport: server.transport,
-                  ),
-                ),
+                child: Align(alignment: Alignment.centerLeft, child: protocol),
               ),
               SizedBox(
                 width: _Columns.updated * scale,
                 child: Text(
-                  updated == null ? '-' : formatDate(updated!.toLocal()),
+                  updated,
                   maxLines: 1,
                   textAlign: TextAlign.right,
                   style: tokens.typography.codeS.copyWith(
