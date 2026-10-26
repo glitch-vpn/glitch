@@ -67,14 +67,18 @@ Theme-invariant (`:root`):
   `main-rose-theme` `#e3d3d2` (Light Rose), `main-cyan-theme` `#cddade` (Light Cyan). K14's four theme
   swatches use them.
 
-The connected mascot (F4) takes its dog from three variables declared per `[data-theme]` beside the
-tokens. They derive from tokens and are not tokens themselves:
+Derived variables are declared per `[data-theme]` beside the tokens, on the UI-kit, Cross-platform and
+Extension New pages. They derive from tokens and are not tokens themselves. The connected mascot (F4)
+takes its dog from three of them; the danger button's text and the share QR code have one pair each:
 
-| variable | dark | light-neutral, light-rose, light-cyan |
-|---|---|---|
-| `--mascot-connected-fill` | `transparent` | `accent-bg-green` |
-| `--mascot-connected-ring` | `transparent` | `accent-green` |
-| `--mascot-connected-art` | `fg` | `accent-bg-green` |
+| variable | dark | light-neutral, light-rose, light-cyan | use |
+|---|---|---|---|
+| `--mascot-connected-fill` | `transparent` | `accent-bg-green` | F4 connected lens |
+| `--mascot-connected-ring` | `transparent` | `accent-green` | F4 connected ring |
+| `--mascot-connected-art` | `fg` | `accent-bg-green` | F4 connected dog |
+| `--on-danger` | `fg` | `bg` | text on a `danger` fill (F1 danger hover and pressed): light in every theme — black on red does not read in any |
+| `--qr-paper` | `fg` | `bg` | the K29 QR code's backing |
+| `--qr-ink` | `bg` | `fg` | the K29 QR code's modules: dark on light in every theme |
 
 **Overlay.** In the three light themes `overlay` is `rgba(8,8,8,0.35)`, deliberately not Figma's white
 veil (`#ffffff59` and its neighbours): that lightens the page, and a scrim must darken, as in dark.
@@ -267,12 +271,13 @@ cell is drawn only for icon-btn, secondary-icon and secondary · compact.
 | primary | 40 × content | `bg`, aberration 3 | `surface2`, aberration 5 | `bg`, aberration 1 |
 | secondary | 40 × content | transparent, 1px `border` ring | `surface`, 4-colour 1px outline | `surface2`, text `muted-fg` |
 | secondary-icon | 40 × 40 | as secondary, icon only | as secondary | as secondary |
-| danger | 40 × content | `surface`, 1px `accent-pink` outer ring, text `accent-pink` | `danger` fill and ring, text `fg` | `danger` fill, inset 2px `danger`, text `strong-muted` |
+| danger | 40 × content | `surface`, 1px `accent-pink` outer ring, text `accent-pink` | `danger` fill and ring, text `on-danger` | `danger` fill, inset 2px ring in `bg`, text `on-danger` |
 | icon-btn | 32 × 32 | `surface2`, `border` ring | `surface3` | `border`, `muted-fg` ring |
 | link | 24 tall | body-s underlined (offset 3), `accent-blue`; external: `arrow_outward` 12, gap 4 | `fg` | `muted-fg` |
 | link · icon | 24 tall | as link, a 16 icon before the text, gap 4, no arrow | `fg` | `muted-fg` |
 | primary, secondary, danger · compact | 32 × content | as the type, padding 0 12, text label-s | as the type | as the type |
 
+- Text on a `danger` fill is `--on-danger` (see Colour tokens), never `fg` or `strong-muted` by hand.
 - Aberration N: `N N 0 0 accent-green, 0 −N 0 0 accent-blue, −N 0 0 0 accent-pink`, zero blur.
   Secondary hover outline: `1px 0 accent-pink, −1px 0 accent-green, 0 1px accent-blue, 0 −1px
   accent-yellow`.
@@ -540,8 +545,9 @@ Anatomy and constraints in Containers.
 Replicas: `Menu({ items, anchor: { up, end }, open })`, `MenuPanel`, `MenuItem({ icon, label, danger,
 checked, state })`.
 
-- **when:** actions on the row the ⋮ belongs to: a provider, my own configs and their servers, Auto, an
-  extension device.
+- **when:** actions on the row the ⋮ belongs to: a provider, my own configs and their servers, an
+  extension device. Auto has no ⋮ and no menu: the balancer strategy is one for the whole app, set in
+  Settings (K14, K15).
 - **anchor:** `more_vert` 16 in a 32 box; `muted-fg` while the menu is open.
 - **place:** under the anchor, 4 from it, left edge on the anchor. No room below — upward, 4 above the
   anchor. Would cross the container's right edge — right edge on the anchor.
@@ -551,14 +557,14 @@ checked, state })`.
   `border`, focus the F1 ring (2px `accent-blue`, offset 2).
 - **destructive:** always last; icon and label `danger`. It opens dialog F13: nothing is deleted from
   the menu itself.
-- **choice:** the balancer strategy — the current one has a trailing `check` 16 `accent-green`. Only
-  strategies the selected engine supports are listed.
+- **choice:** the panel of an open select (K14: language, TLS fingerprint, balancer strategy) — the
+  current item has a trailing `check` 16 `accent-green`. The strategy list holds only the strategies
+  the selected engine supports.
 - **close:** choosing an item, a click outside, Esc. **keys:** arrows move focus, Enter chooses.
 - **motion:** appear — opacity and scale .96 → 1 from the anchor's corner, 150ms ease-out; hide —
   opacity, 100ms ease-in.
 - **Kinds:** provider — Account, Support, Details, Delete (K10, K12; Account and Support only when the
-  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10–K12); Auto — Default, Least ping,
-  Random, Round robin (K10, K12); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
+  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10–K12; Share opens K29); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
   sits under a field (suggestions) or a chip (its menu).
 
 ### F19 — Settings group
@@ -567,9 +573,11 @@ Replicas: `SettingsGroup({ children })`, `SettingsGroupRow({ icon, label, descri
 control, trail, state, danger, density, children })` — `density` `phone` (default) or `popup`;
 `children` is the tall row's control.
 
-- **when:** the items of one section of settings, in the extension popup and on the phone: one block
-  per section. The section's overline stands above it, 12 to the block; blocks sit 24 apart. On the
-  desktop (simple and advanced) settings are rows without a block in the tab's column (NS, NP).
+- **when:** the items of one section, titled on every platform — popup, phone and desktop: an overline
+  above one block, 12 to the block; blocks sit 24 apart. The desktop settings tabs (simple and
+  advanced) draw their sections as overline and rows in the tab's column, with no block (NS, NP; the
+  `SettingsGroup` replica's header comment says the same); the blocks stand in the desktop drawer, see
+  Kinds.
 - **block:** `surface`, a 1px `border` ring drawn over the rows (a hovered row never covers it), radius
   12, no shadow. Between rows a 1px `border` line, inset 12 from the left (the row's padding), to the
   right edge: rows are divided by that line, not by a gap.
@@ -596,8 +604,10 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   subscription details use the same F19 blocks on the phone and in the desktop drawer: one content,
   only the container changes (Cross-platform AS10, AS12, AP10, AM12, AM14).
 - **Kinds:** phone settings (Cross-platform NM1, NM2, the Routing and DNS screens NM3, NM6–NM8, Info
-  IM1); popup profile and settings (Extension New E1, E4, D2, D3, D4). Not a block: the desktop
-  (NS1–NS7, NP1–NP8).
+  IM1); popup profile and settings (Extension New E1, E4, D2, D3, D4); the desktop drawer — the
+  subscription details, the link confirmation and Share (Cross-platform AS12, AP10, AS14, SS5): the
+  same blocks as on the phone, one content, only the container changes. Not a block: a stand-alone
+  card (E1, K11, K17, K16, K22).
 
 ### F20 — Camera view (QR scanner)
 
@@ -652,7 +662,10 @@ type.
 
 **Exit after useful work.** Closing a sheet or drawer by any means (×, Esc, scrim, swipe) after useful
 unfinished work — a link pasted and verified, servers fetched, «Add» not pressed — opens the F13 dialog
-«Close without adding?». Without such work it closes at once.
+«Close without adding?». Without such work it closes at once. Step 3.1 of the add stepper (K7, the first
+fetch failed, Keep and Delete not pressed) is such a step too: closing it opens «Close without keeping?»
+(`ExitDialog work="failed"`), and Close there deletes the subscription. The UI-kit's F6, F12 and F13
+cards describe only the first, «Close without adding?» (`work="checked"`).
 
 ### Sheet (F6)
 
@@ -726,8 +739,11 @@ unfinished work — a link pasted and verified, servers fetched, «Add» not pre
 - **stacking:** never a dialog over a dialog; over a sheet or drawer is fine.
 - **Exit dialog copy (EN):** title «Close without adding?»; body «The subscription is checked and its
   servers are ready to add. If you close now, they won’t be added.»; actions Cancel and Close (danger).
+- **Exit dialog copy, step 3.1 (EN):** title «Close without keeping?»; body «The subscription couldn’t
+  be fetched. If you close now, it is deleted.»; actions Cancel and Close (danger) — Close deletes the
+  subscription, Cancel returns to the step. Both dialogs use the icon `playlist_remove`.
 - **Kinds:** destructive (Extension New E2 sign-out); destructive + scope (E3b remove device); exit
-  after useful work (Cross-platform AS7 drawer, AM7 sheet); banner — the promo exception (G9: ×
+  after useful work (Cross-platform AS7 drawer, AM7 sheet; step 3.1 AS16 drawer, AM18 sheet); banner — the promo exception (G9: ×
   icon-btn 32 in the corner, Esc and scrim click close it, image on top, no shadow).
 
 ## Motion
@@ -836,20 +852,20 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | id | label | file | exports |
 |---|---|---|---|
 | K1 | Window and header — win-header simple / advanced / under a dialog, the mobile header | `design/cross-platform/kit-shell.jsx` | `WinHeader`, `MobileHeader`, `LogoText` |
-| K2 | Rail — collapsed / opened, quick-theme-toggler | `design/cross-platform/kit-shell.jsx` | `Rail`, `QuickThemeToggler` |
+| K2 | Rail — 76 in advanced and simple, quick-theme-toggler | `design/cross-platform/kit-shell.jsx` | `Rail`, `QuickThemeToggler` |
 | K3 | Empty state — Nothing to Connect | `design/cross-platform/kit-shell.jsx` | `EmptyState` |
 | K4 | bottom-status-bar — subscription status and the advanced footer | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
 | K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `AdvancedDetails`, `TABLE_COLUMNS`, `SERVERS_TABLE`, `TABLE_RULE` |
 | K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats` |
-| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2). Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)»), 4 below that «If kept, it is retried every hour» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Container title: Add configuration. Subscription details also hold a «Refresh» setting (K14 Segmented across the column: Auto | 1 h | 4 h | 12 h | 24 h; Auto until another is picked), beside the TLS fingerprint select under «Connection» (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
+| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2). Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)»), 4 below that «If kept, it is retried every hour» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Close without keeping?» (`ExitDialog` with `work="failed"`; `work="checked"` is «Close without adding?», step 2.2): Close deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
 | K8 | Ping and protocol — ping thresholds, protocol colours | `design/cross-platform/kit-servers.jsx` | `ProtocolLine` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
 | K9 | Status under the mascot — desktop simple and mobile, four states | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus` |
 | K10 | Provider choice — choose-provider: Auto, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `ProviderRow`, `ProviderList`, `PROVIDERS` |
 | K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS` |
 | K12 | Advanced servers table — rows, groups, the Automatic chip | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DescribedRow`, `SettingCard`, `SettingNotes`, `SectionOverline`, `SettingsChevron`, `SettingsLeadIcon`, `SIMPLE_COLUMN` |
-| K14 | Interface — mode and engine, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings.jsx` | `Segmented`, `ModeSegmented`, `EngineSegmented`, `MODE_OPTIONS`, `ENGINE_OPTIONS`, `SettingsSelect`, `LanguageDropdown`, `LanguageRow`, `LANGUAGES`, `ThemePicker`, `THEMES`, `ModeRow`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `InterfaceGroup`, `GeneralRows` |
-| K15 | Connection — HWID, IPv6, UDP on desktop and phone | `design/cross-platform/kit-settings.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS` |
+| K14 | Interface — mode, engine and balancer strategy, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings.jsx` | `Segmented`, `ModeSegmented`, `EngineSegmented`, `MODE_OPTIONS`, `ENGINE_OPTIONS`, `SettingsSelect`, `LanguageDropdown`, `LanguageRow`, `LANGUAGES`, `ThemePicker`, `THEMES`, `ModeRow`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `BalancerStrategySelect`, `BalancerStrategyRow` |
+| K15 | Connection — HWID, IPv6, UDP on desktop and phone, the balancer strategy on the phone | `design/cross-platform/kit-settings.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, the Add rule wizard, toast; Advanced: ordered groups, Rules with a 40 toolbar, input row, text | `design/cross-platform/kit-settings.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading | `design/cross-platform/kit-settings.jsx` | `GeoFilesCard`, `GeodatCard`, `GeodatStatus`, `GEO_FILES` |
 | K18 | Split tunneling — rule type, app row, drawer and sheet | `design/cross-platform/kit-settings.jsx` | `RuleTypeRow`, `AppRow`, `SplitTunnelingBody`, `SplitTunnelingFooter`, `WINDOWS_APPS`, `ANDROID_APPS` |
@@ -863,6 +879,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses, the warning, Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesCard`, `DiagnosticsProviderStep` |
 | K27 | Diagnostics, step 2 — progress, the head and a server row: waiting, checking, done, failed | `design/cross-platform/kit-support.jsx` | `DiagnosticServerRow`, `DiagnosticsListHead`, `DiagnosticsProgress`, `DiagnosticsList`, `sampleRun`, `RUN_FAILURES`, `RUN_PARTIAL` |
 | K28 | Diagnostics, step 3 — summary, Save and Share, the provider's support link | `design/cross-platform/kit-support.jsx` | `DiagnosticsSummary`, `failureCounts`, `DiagnosticsActions`, `DiscardReportDialog` |
+| K29 | Share your own server — QR code, link with copy, system Share | `design/cross-platform/kit-servers.jsx` | `SHARED_SERVER`, `ServerNameRow`, `QrCode`, `ShareServer` |
 
 K16 exports, by the file's sections:
 
@@ -892,7 +909,7 @@ Shared, with no card of their own:
   and the page's `XpSpec` / `XpScreen`.
 - `design/cross-platform/kit-shell.jsx`: `ScreenHeader` (a pushed phone screen's header, used by K21), `MobileNav` and
   `MOBILE_NAV_AREA` (the 120 container around the F5 pill), `ArtLayer`, `ArtGlyph`, and the frame
-  boxes `FILL`, `DRAWER_BOX`, `MOBILE_OVERLAY_BOX`, `SimpleHome`, `AdvancedHome`, `MobileHome`, `Stage`.
+  boxes `FILL`, `DRAWER_BOX`, `DESKTOP_DIALOG_BOX`, `MOBILE_OVERLAY_BOX`, `SimpleHome`, `AdvancedHome`, `MobileHome`, `Stage`.
 - `design/cross-platform/kit-servers.jsx`: `PICKED` (the selected look), `Flag`, `MENUS` (the F18
   menus of K10–K12).
 - `design/cross-platform/kit-info.jsx`: `INFO_TABS` (the advanced Info page's tabs Logs and Routing
@@ -909,8 +926,8 @@ UI-kit component goes into its card and its replica together.
 
 | prefix | flow | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
-| A | Add Config («Добавление конфига») | AS0–AS15 | AP0–AP3, AP5–AP11 | AM0–AM17 |
-| S | Server selection («Выбор сервера») | SS1–SS4 | SP1–SP2 | SM1–SM4 |
+| A | Add Config («Добавление конфига») | AS0–AS16 | AP0–AP3, AP5–AP11 | AM0–AM18 |
+| S | Server selection («Выбор сервера») | SS1–SS5 | SP1–SP3 | SM1–SM5 |
 | N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
 | D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM4 |
@@ -921,25 +938,190 @@ the F6 sheet without × on the phone.
 
 - **QR scanner (phone):** AM8 the F20 camera; the primary is «Enter manually», Paste an icon button
   beside it. AM9 no camera access: the empty state with «Allow access».
+- **Step 3.1 (AS13, AP11, AM15) and its exit:** the stepper's failed first fetch (K7). Closing it by
+  ×, Esc, scrim or swipe opens the F13 dialog «Close without keeping?», «The subscription couldn't be
+  fetched. If you close now, it is deleted.», Cancel · Close (danger): Close deletes the subscription,
+  Cancel returns to the step (AS16 drawer over the simple window, AM18 sheet; advanced is as simple).
 - **Link opened from outside:** a `glitchvpn://` link. No «Opened from another app» line. AS8 / AM10
-  a subscription, AS14 / AM16 one server; the content is one F19 value row, a full-width secondary
-  «Add» pinned to the bottom. A subscription's row is «Subscription»: its address masked as the host
-  plus `********`, with show (`visibility_off`, `visibility` once shown) and copy. A single server shows
-  «Server»: its name in body-s `fg` and its K8 protocol, 8 apart. Nothing is stored or fetched
-  before Add; a server is added as it is. Add on a subscription continues into step 3 with the address
-  still masked: AS15 / AM17, the field holds the masked address, never the link.
+  a subscription, AS14 / AM16 one server; the content is F19 blocks, a full-width secondary «Add»
+  pinned to the bottom. A subscription is one block with the value row «Subscription»: its address
+  masked as the host plus `********`, with show (`visibility_off`, `visibility` once shown) and copy.
+  One server is two sections, each an overline over one F19 block: SERVER — «Name» (the name in body-s
+  `fg`, 8 on its K8 protocol) and what the link sets, as value rows in code-s: Address (host and port),
+  Security, SNI, Path; CONNECTION — «TLS fingerprint», the K14 select 32: the value from the link until
+  another is picked, «From the settings» if the link names none. Add adds the server with the chosen
+  fingerprint. Nothing is stored or fetched before Add; a subscription's Add continues into step 3 with
+  the address still masked: AS15 / AM17, the field holds the masked address, never the link; a server
+  is added at once. Closing — ×, Esc, scrim (phone: swipe, back, scrim) — has no dialog: nothing useful
+  is done yet.
 - **Routing link (B-0249):** AS9, AP8, AM11, titled «Import routing profile». It asks for one thing, a
   name: the F2 app-input under the label «Name», prefilled with the profile's own name when the link
   carries one. Under it, read-only, a card (`surface`, `border` ring, radius 12, padding 12) in K22's
   rows of 24: the rule count, each geo file and resolver by its host only, the domain strategy. No
   merge and no conflict table. Nothing is written before the action.
-- **Subscription details** (step 4 AS10, AP10, AM12; from the provider menu AS12, AM14): four sections,
+- **Subscription details** (step 4 AS10, AP10, AM12; from the provider menu AS12, AM14): five sections,
   each an overline over one F19 block of value rows — SUBSCRIPTION (Address: host plus `********`
-  until shown, then in full, wrapping; show and copy, copy confirms itself as F1 «copied»), ROUTING
-  PROFILE (Address, Geoip.dat, Geosite.dat), DNS (Through VPN, Bypass VPN), CONNECTION (TLS
-  fingerprint select 32, «From the settings» until one is picked; Refresh, K14 Segmented across the
-  row, Auto until another is picked). Addresses are code-s `fg`, wrapping, never cut.
+  until shown, then in full, wrapping; show and copy, copy confirms itself as F1 «copied»), UPDATES
+  («Updated», the time of the last fetch, with an icon-btn `reset` at the right — refresh now; it moved
+  here from the K11 summary — and «Refresh», the K14 Segmented across the row «Auto | 1 h | 4 h | 12 h
+  | 24 h», Auto by default: the provider's interval, 12 h without one; before the first successful
+  fetch it retries every hour), ROUTING PROFILE (Address from the last response, Geoip.dat,
+  Geosite.dat), DNS (Through VPN, Bypass VPN), CONNECTION (TLS fingerprint select 32, «From the
+  settings» by default; the provider's choice overrides the setting). Addresses are code-s `fg`,
+  wrapping, never cut. AM14 is scrolled to the end, the select open upward.
 - The provider menu's Details: AS11, AM13, AP9.
+
+**Flow S — Server selection.** The home with a selected server, and the choice in two steps: the
+provider, then its server. In simple both steps run in one F12 drawer (536) on the right — the servers
+replace the providers, ← goes back; on the phone one F6 sheet without ×, by content up to 80 % (675).
+The home stays under the flat `overlay` scrim, no blur. In advanced there is no separate choice: the
+K12 table stands on the home. Selected and in-use rows are green (`accent-bg-green` and an
+`accent-green` ring). The app has no user location anywhere: K9 names the server, and without a
+connection its line is empty. The balancer strategy is one for the app, in Settings (NP1, NM2); Auto
+rows have no menu.
+
+| step | name | frames |
+|---|---|---|
+| 1 | Home, not connected | SS1, SP1, SM1 |
+| 2 | Home, connected | SS2, SP2, SM2 |
+| 3 | Provider choice | SS3, SM3 |
+| 4 | Server choice | SS4, SM4 |
+| 5 | Share your own server | SS5, SP3, SM5 |
+
+Step rules:
+
+1. **Home, not connected.** The F4 mascot at rest, under it K9: «Not connected» and an empty line for
+   the place (the app does not know the user's location; the line keeps the height, so connecting moves
+   nothing below). The F5 select-server-btn is the selected server: the flag, the name «Amsterdam 1» over
+   `vpn_lock` 12 and «Glitch VPN», at the right in its own slot the K8 ping (1200 — `danger`). In
+   advanced the K12 table stands in place of the button: Auto and the provider groups.
+2. **Home, connected.** The connected mascot, K9: «Connected» and the server's name «Amsterdam 1» —
+   under Auto, until the core names the node, «Balancing across 30 servers». On the phone the status
+   line holds the session timer in `accent-green`, below it the traffic. In advanced the group the
+   tunnel runs through stands first in the green in-use panel, its Automatic chip selected — the
+   tunnel follows the group's balancer.
+3. **Provider choice.** Change on desktop and the button on the phone open choose-provider (K10): the
+   F12 drawer on the right, on the phone the F6 sheet without ×. Search over all servers, Auto,
+   providers by last use; the provider of the current choice is green. The meta is the one most urgent
+   fact in the K4 colour, one form in the drawer and the sheet.
+4. **Server choice.** A provider's chevron changes the content of the same container: ← and the
+   provider's name, choose-server (K11). The summary; the search; Auto «Least ping across Glitch VPN»
+   — the app's strategy, no menu — selected as on the home; the servers by ping, the pings at one
+   right edge.
+5. **Share your own server.** Share in the ⋮ of one's own server (K11, K12) shows K29. In simple and
+   on the phone Share replaces the My own servers list with «Share» and ← in the same drawer or sheet
+   (SS5, SM5; on the phone the link has just been copied); in advanced the ⋮ of a table row opens a
+   «Share» drawer without ← (SP3). No footer: ×, Esc and the scrim close it, on the phone swipe and
+   back.
+
+K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.jsx`,
+`kit-shell.jsx` and `kit-settings.jsx`):
+
+- **K2 rail:** 76 wide, full height under the window header; `surface`, a `border` line at the right,
+  no blur. Advanced has three destinations (home, `mobiledata_arrows` Info, settings), simple two
+  (home, settings; simple has no Info screen, a move to simple from Info opens home). Items full
+  width, 56 tall (padding 16), icon 24; active — `surface2` and the icon `accent-green`, inactive —
+  the icon `fg`. The rail does not expand: no labels, always 76. At the bottom, 16 in, centred, the
+  quick-theme-toggler: 40 × 40, a `border` ring, radius 8, icon 24; it shows the theme it switches to
+  (`enable-light`: `main-dark-theme` and `light_mode`; `enable-dark`: `main-light-theme` and
+  `dark_mode`; those two colours do not depend on the active theme). On the phone the F5 bottom
+  navigation stands in a 120 container instead, always three items.
+- **K9 status:** desktop simple — under the mascot, centred: the status in body-s `muted-fg`, 8 under
+  it the server's name in headline 20/28 `fg`; mobile — «Connected» in body-s `muted-fg`, 8 on the
+  timer code-s `accent-green`, 8 under it the name in headline, 8 under that the traffic in code-s
+  `strong-muted` (`arrow_downward` 12 and the value, 24, `arrow_upward` 12 and the value). The status
+  is `home.status`: Not connected · Connecting · Connected · Error; an error is `danger`. On desktop
+  the session duration is in the K4 bar, not under the mascot. Without a connection the name line (28)
+  and the traffic line (16) stay empty so nothing jumps. Connecting, connected and an error after
+  connecting name the selected or connected server as the list does («Amsterdam 1»); the flag and a
+  separator after it are gone, the country reads from the flag; the user's place is not written (that
+  would need an IP geolocation request outside the tunnel). Under a balancer (Auto) it is the pool,
+  «Balancing across 30 servers» (`connectionInfo.live.balancing`), until the core names the node; after
+  that, the node's name. One headline line; a long name takes an ellipsis (F7).
+- **K10 choose-provider:** a column, gap 8: the F2 search «Search 48 servers by name, protocol or
+  country», the Auto row, the providers, always by last use; in the F12 drawer (body 504) on desktop,
+  in the F6 sheet (body 358) on the phone. A two-line row 56, padding 8 12, radius 12, gap 12: the
+  name in label 14/20, 4 under it the meta in body-s 12/16. **Auto:** `vpn_lock` 16 centred in the
+  32 column that the providers' ⋮ use, so names line up; «Least ping across all providers» — the
+  app's strategy and the pool — and the ping. Auto has no menu: the balancer strategy is one for the
+  app, set in Settings (K14, K15). **Provider:** ⋮ at the left (the provider's F18 options; for My own
+  servers, the options of one's own configs), the name over the meta, the provider's best ping,
+  `arrow_forward_ios` 12 centred in a 32 slot opens K11. After the ping every row has a 32 slot — the
+  chevron for providers, empty for Auto and for a provider's servers (K11) — so the pings stand at one
+  right edge. States: default a `border` ring; hover and pressed one step above the container
+  (`surface2`, `surface3`); selected `accent-bg-green` and an `accent-green` ring, and hover and
+  pressed mix into it at 50 % so it stays green under the pointer; rename — the F2 rename field in
+  place of the name and meta, in focus, no message line.
+- **K10 meta:** one fact, the most urgent, in the K4 colour: «traffic ended» `danger`; expiry under 4
+  days «expires in 3 days» `danger`; under a week «expires in 6 days» gold (`accent-yellow`); then the
+  traffic — 70–100 % «17 of 20 GB» gold, otherwise «2.3 of 30 GB» `muted-fg`; without subscription
+  data (My own servers) the server count, `muted-fg`. Nothing after «traffic ended»: the refill date
+  is in the K11 summary. No separators.
+- **K11 choose-server:** the F12 drawer with ← and the provider's name on desktop, the F6 sheet with ←
+  on the phone. Blocks 12 apart: the summary, the F2 search «Search in Glitch VPN», the list — Auto
+  «Least ping across Glitch VPN» (the app's strategy, no menu) and the servers 8 apart; in simple the
+  servers are always sorted by ping. **Summary** (rows 8 apart): the K4 traffic scale (4, track
+  `border` at 70 %) with «20 GB / 20 GB» code-s at the right, coloured by use as in K4; under it the
+  status at the left and the refill at the right, body-s; under that three F1 secondary-icon 40 —
+  `account_circle` and `help_center` at the left, `pulse` (measure ping) at the right, gap 12; the last
+  line in body-s `muted-fg`: the provider's server count at the left («30 servers»), «Updated at 13:04
+  26.08» at the right. Refreshing the subscription is not here: it is the UPDATES section of the
+  details (`reset` and Refresh). Summary states: normal — the scale and «Expires: …»; unlimited — only
+  «Expires: …»; limit reached — the scale `danger`, «Limit (reached)» and «Expired» `danger`; with
+  refill — as limit reached, the reset date in gold at the right («Expired», «refill 12.08»); payment
+  required — one `danger` line «Payment required. Contact the provider»; insecure — a yellow line over
+  the summary «Warning: this provider uses an insecure (http) connection». **Server row:** the flag
+  16, the name in label over the K8 protocol line, the K8 ping; a provider's servers have no ⋮, but the
+  32 slot after the ping stays empty so the pings stand at Auto's edge; one's own server has ⋮ at the
+  right (F18 options of one's own configs) and the rename state with the F2 field. States as in K10.
+- **K12 table:** over it the search and the K5 head. Columns: Server 240 (flag 16, gap 8, name in
+  label), ping 56 to the right, Protocol 120, Updated 80 to the right in code-s `muted-fg`, a ⋮ slot
+  32; gap 24, padding 0 16 0 8 — 648 inside the 672 column (Figma's 264 was narrowed to 240 to fit).
+  Every row has the ⋮ slot, even with no menu, so the columns do not move. The in-use panel goes 8 out
+  of the column on both sides, so its rows stand exactly in the head's columns. A row is 40, radius 12,
+  no ring; the table lies on `bg`, so hover is `surface`, pressed `surface2`; selected `accent-bg-green`
+  and an `accent-green` ring. with options — ⋮ on one's own servers (F18 options of one's own
+  configs); rename — the F2 rename field. **Auto** 56: «Auto» over «Least ping across all providers»
+  in body-s `muted-fg` (the app's strategy from Settings), the ping, the protocol, «-», an empty ⋮
+  slot: Auto has no menu. **Group:** a 48 head — `keyboard_arrow_down` (open) or `arrow_forward_ios`
+  (collapsed) 12 in 32; the name in label `strong-muted` and «30 servers» in body-s `muted-fg`; a 1px
+  `border` line over the rest; the chip; ⋮ with the provider's options; gap 12. A collapsed group is
+  only its head; groups are 16 apart. In use — the group the connection runs through: an
+  `accent-bg-green` panel, an `accent-green` ring, radius 12, padding 8. **Automatic chip:** 24, radius
+  8, padding 0 8, label-s; default `bg` and a `strong-muted` ring and text; hover `surface`; pressed
+  `accent-bg-green`; selected `accent-bg-green`, ring and text `accent-green` — the tunnel runs through
+  the group's balancer. The caption is always «Automatic».
+- **K29 share:** Share is in the ⋮ of one's own server (F18; K11, K12) and only there: a provider's
+  servers have no ⋮, and the app does not hand out their links. Contents: the QR code, 240, centred in
+  the column — dark modules on a light backing in every theme (`--qr-ink`, `--qr-paper`, see Colour
+  tokens), quiet zone 20, radius 12, a `border` ring. 24 under it one F19 block: the value row
+  «Server» (the name in body-s `fg`, 8 on its K8 protocol) and the value row «Link» (the whole link in
+  code-s `fg`, wrapping, never cut), at the right of Link two icon-btn 32, 8 apart: `copy` (confirms
+  itself, F1 «copied», no toast) and `share` (hands the link to the system Share). The link is the one
+  the server was added from, with the name the user gave it. It holds the server's key: it leaves the
+  device only by copy, share or someone else's camera on the screen. No «Done»: the drawer closes by
+  ×, Esc and the scrim, the sheet by swipe, back and the scrim; ← goes back to the list.
+- **K14 balancer strategy:** one for the whole app — for every Auto, across all providers and inside
+  one. Auto rows (K10–K12) have no strategy menu; their caption names it («Least ping across all
+  providers»). Desktop advanced: the «Balancer strategy» row (`vpn_lock`) right under Engine, a 40
+  select (`BalancerStrategySelect`) in a 360 column; simple has no row of its own, as it has no
+  Engine: the one chosen in advanced applies. Phone: there is no engine, so the row
+  (`BalancerStrategyRow`) is the last one of the CONNECTION group — the value at the right and ⌄,
+  opening in place with F18 items, as Language does. The list holds only the strategies of the engine
+  that runs the pool (`balancerStrategiesFor`): Xray-Core, AUTO and Amnezia-WG — Default, Least ping,
+  Random, Round robin; Mihomo — URL test, Fallback, Load balance, Load balance (hash). The current one
+  has `check` `accent-green`. The default is «Least ping».
+- **K15 connection:** desktop (advanced only): three described rows (HWID, IPv6, UDP). On the phone
+  the CONNECTION section is one F19 block: Share HWID to providers, Disable IPv6, Disable UDP (rows
+  56 with an icon, a label, a description line and a toggler; UDP's line in `danger`: «Breaks QUIC,
+  DoH and WebRTC»), and last Balancer strategy (K14), a 48 row with the value and ⌄. The Routing and
+  DNS links are the next block, 24 below (K21).
+- **K20 about:** four rows centred in the body, 400 wide, gap 16: Glitch VPN, Xray-Core, Mihomo,
+  Amnezia-WG (NS7, NP7 show Mihomo 1.19.15). A row is 40, padding 0 12, radius 12, `surface`: the name
+  in label at the left, «ver. 1.0.1» in code-s `strong-muted` at the right, then `copy` 16 in a 24
+  slot. A version the engine did not report reads «ver. —» in `muted-fg` and there is nothing to copy:
+  the slot is empty. Copying is confirmed by the icon itself, no F8 toast: `copy` turns into `check`
+  `accent-green` for 1s. Simple and advanced are the same. The Support row is in Flow D.
 
 **Flow I — Connection info.** The destination of Info, the second item of the rail in advanced and of
 the bottom navigation; simple's rail has no Info. Simple has no info screen of its own: connection
