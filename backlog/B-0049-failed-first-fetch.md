@@ -17,3 +17,13 @@ was a call made where it is silent.
 
 The person decides whether a failed first fetch gets a step of its own, or the call stands; the pages
 then draw it.
+
+## Decision, 2026-10-26
+
+The person: a first fetch that fails inside the add stepper is retried under the loader for a few
+seconds when the failure is transient — a 5xx such as 503, or a 429 whose `Retry-After` is a few
+seconds; a 429 asking for minutes or more is not waited out. If it still fails, the stepper shows the
+failure with two actions, «Keep» and «Delete». A kept subscription is retried every hour. The refresh
+interval is the user's per subscription: in the subscription's details, a segmented choice «Auto» (the
+provider's own interval), «1 h», «4 h», «12 h», «24 h». The pages draw the failure step and the
+interval control first.
