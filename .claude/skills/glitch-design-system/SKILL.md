@@ -813,7 +813,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K4 | bottom-status-bar — subscription status and the advanced footer | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
 | K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `AdvancedDetails`, `TABLE_COLUMNS`, `SERVERS_TABLE`, `TABLE_RULE` |
 | K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats` |
-| K7 | add-config-stepper — the six add steps; its field has no reserved message line (exception to F2) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
+| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2). Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)»), 4 below that «If kept, it is retried every hour» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Container title: Add configuration. Subscription details also hold a «Refresh» setting (K14 Segmented across the column: Auto | 1 h | 4 h | 12 h | 24 h; Auto until another is picked), beside the TLS fingerprint select under «Connection» (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
 | K8 | Ping and protocol — ping thresholds, protocol colours | `design/cross-platform/kit-servers.jsx` | `ProtocolLine` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
 | K9 | Status under the mascot — desktop simple and mobile, four states | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus` |
 | K10 | Provider choice — choose-provider: Auto, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `ProviderRow`, `ProviderList`, `PROVIDERS` |
@@ -881,7 +881,7 @@ UI-kit component goes into its card and its replica together.
 
 | prefix | flow | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
-| A | Add Config («Добавление конфига») | AS0–AS12 | AP0–AP3, AP5–AP10 | AM0–AM14 |
+| A | Add Config («Добавление конфига») | AS0–AS13 | AP0–AP3, AP5–AP11 | AM0–AM15 |
 | S | Server selection («Выбор сервера») | SS1–SS4 | SP1–SP2 | SM1–SM4 |
 | N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
