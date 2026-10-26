@@ -761,8 +761,8 @@ class Translations$addConfig$exit$en {
 	/// en: 'Close without adding?'
 	String get title => 'Close without adding?';
 
-	/// en: 'Its servers are checked but not added yet.'
-	String get body => 'Its servers are checked but not added yet.';
+	/// en: 'The pasted link is discarded.'
+	String get body => 'The pasted link is discarded.';
 
 	/// en: 'Cancel'
 	String get cancel => 'Cancel';
@@ -1404,7 +1404,7 @@ extension on Translations {
 			'addConfig.facts.trafficReset' => 'Limit resets',
 			'addConfig.facts.expires' => 'Expires',
 			'addConfig.exit.title' => 'Close without adding?',
-			'addConfig.exit.body' => 'Its servers are checked but not added yet.',
+			'addConfig.exit.body' => 'The pasted link is discarded.',
 			'addConfig.exit.cancel' => 'Cancel',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',

@@ -103,7 +103,7 @@
     },
     "exit": {
       "title": "Eklemeden kapatılsın mı?",
-      "body": "Sunucuları kontrol edildi ama henüz eklenmedi.",
+      "body": "Yapıştırılan bağlantı silinir.",
       "cancel": "İptal"
     }
   },

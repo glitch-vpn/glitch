@@ -461,7 +461,7 @@ class _Translations$addConfig$exit$ru extends Translations$addConfig$exit$en {
 
 	// Translations
 	@override String get title => 'Закрыть без добавления?';
-	@override String get body => 'Серверы проверены, но ещё не добавлены.';
+	@override String get body => 'Вставленная ссылка не сохранится.';
 	@override String get cancel => 'Отмена';
 }
 
@@ -897,7 +897,7 @@ extension on TranslationsRu {
 			'addConfig.facts.trafficReset' => 'Лимит обновится',
 			'addConfig.facts.expires' => 'Истекает',
 			'addConfig.exit.title' => 'Закрыть без добавления?',
-			'addConfig.exit.body' => 'Серверы проверены, но ещё не добавлены.',
+			'addConfig.exit.body' => 'Вставленная ссылка не сохранится.',
 			'addConfig.exit.cancel' => 'Отмена',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',

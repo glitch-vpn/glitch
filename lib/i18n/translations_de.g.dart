@@ -459,7 +459,7 @@ class _Translations$addConfig$exit$de extends Translations$addConfig$exit$en {
 
 	// Translations
 	@override String get title => 'Schließen ohne Hinzufügen?';
-	@override String get body => 'Die Server sind geprüft, aber noch nicht hinzugefügt.';
+	@override String get body => 'Der eingefügte Link wird verworfen.';
 	@override String get cancel => 'Abbrechen';
 }
 
@@ -895,7 +895,7 @@ extension on TranslationsDe {
 			'addConfig.facts.trafficReset' => 'Limit wird zurückgesetzt',
 			'addConfig.facts.expires' => 'Läuft ab',
 			'addConfig.exit.title' => 'Schließen ohne Hinzufügen?',
-			'addConfig.exit.body' => 'Die Server sind geprüft, aber noch nicht hinzugefügt.',
+			'addConfig.exit.body' => 'Der eingefügte Link wird verworfen.',
 			'addConfig.exit.cancel' => 'Abbrechen',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',

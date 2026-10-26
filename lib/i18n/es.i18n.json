@@ -104,7 +104,7 @@
     },
     "exit": {
       "title": "¿Cerrar sin añadir?",
-      "body": "Sus servidores están comprobados, pero aún no añadidos.",
+      "body": "El enlace pegado se descarta.",
       "cancel": "Cancelar"
     }
   },

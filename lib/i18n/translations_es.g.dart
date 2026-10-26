@@ -459,7 +459,7 @@ class _Translations$addConfig$exit$es extends Translations$addConfig$exit$en {
 
 	// Translations
 	@override String get title => '¿Cerrar sin añadir?';
-	@override String get body => 'Sus servidores están comprobados, pero aún no añadidos.';
+	@override String get body => 'El enlace pegado se descarta.';
 	@override String get cancel => 'Cancelar';
 }
 
@@ -895,7 +895,7 @@ extension on TranslationsEs {
 			'addConfig.facts.trafficReset' => 'El límite se restablece',
 			'addConfig.facts.expires' => 'Vence',
 			'addConfig.exit.title' => '¿Cerrar sin añadir?',
-			'addConfig.exit.body' => 'Sus servidores están comprobados, pero aún no añadidos.',
+			'addConfig.exit.body' => 'El enlace pegado se descarta.',
 			'addConfig.exit.cancel' => 'Cancelar',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema "${scheme}" no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',

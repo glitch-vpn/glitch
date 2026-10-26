@@ -104,7 +104,7 @@
     },
     "exit": {
       "title": "Close without adding?",
-      "body": "Its servers are checked but not added yet.",
+      "body": "The pasted link is discarded.",
       "cancel": "Cancel"
     }
   },

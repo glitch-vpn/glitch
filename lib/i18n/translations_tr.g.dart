@@ -458,7 +458,7 @@ class _Translations$addConfig$exit$tr extends Translations$addConfig$exit$en {
 
 	// Translations
 	@override String get title => 'Eklemeden kapatılsın mı?';
-	@override String get body => 'Sunucuları kontrol edildi ama henüz eklenmedi.';
+	@override String get body => 'Yapıştırılan bağlantı silinir.';
 	@override String get cancel => 'İptal';
 }
 
@@ -894,7 +894,7 @@ extension on TranslationsTr {
 			'addConfig.facts.trafficReset' => 'Sınır sıfırlanır',
 			'addConfig.facts.expires' => 'Bitiş',
 			'addConfig.exit.title' => 'Eklemeden kapatılsın mı?',
-			'addConfig.exit.body' => 'Sunucuları kontrol edildi ama henüz eklenmedi.',
+			'addConfig.exit.body' => 'Yapıştırılan bağlantı silinir.',
 			'addConfig.exit.cancel' => 'İptal',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',

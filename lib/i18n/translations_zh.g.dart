@@ -458,7 +458,7 @@ class _Translations$addConfig$exit$zh extends Translations$addConfig$exit$en {
 
 	// Translations
 	@override String get title => '不添加就关闭？';
-	@override String get body => '服务器已检查，但尚未添加。';
+	@override String get body => '粘贴的链接将被丢弃。';
 	@override String get cancel => '取消';
 }
 
@@ -894,7 +894,7 @@ extension on TranslationsZh {
 			'addConfig.facts.trafficReset' => '限额重置',
 			'addConfig.facts.expires' => '到期',
 			'addConfig.exit.title' => '不添加就关闭？',
-			'addConfig.exit.body' => '服务器已检查，但尚未添加。',
+			'addConfig.exit.body' => '粘贴的链接将被丢弃。',
 			'addConfig.exit.cancel' => '取消',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
