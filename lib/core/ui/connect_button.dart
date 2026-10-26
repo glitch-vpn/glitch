@@ -49,8 +49,12 @@ class ConnectButton extends StatefulWidget {
     this.onPressed,
     this.mascotSeed,
     this.animate = true,
+    this.dimmed = false,
     super.key,
   });
+
+  /// F4's `dimmed`, drawn on the no-servers home.
+  static const dimmedOpacity = 0.6;
 
   static const mascotAsset = 'assets/images/dog.svg';
   static const headsetOutlineAsset = 'assets/images/vr_headset_outline.svg';
@@ -87,6 +91,7 @@ class ConnectButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final int? mascotSeed;
   final bool animate;
+  final bool dimmed;
 
   @override
   State<ConnectButton> createState() => _ConnectButtonState();
@@ -140,58 +145,62 @@ class _ConnectButtonState extends State<ConnectButton> {
     final mascot = ConnectButton.mascotSize * scale;
     final palette = _palette(tokens);
 
-    return Material(
-      type: MaterialType.transparency,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InkWell(
-            onTap: _busy ? null : widget.onPressed,
-            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-            onHighlightChanged: (value) => setState(() => _pressed = value),
-            onHover: (value) => setState(() => _hovered = value),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: ConnectButton.verticalPadding * scale,
-              ),
-              child: SizedBox(
-                width: mascot.width,
-                height: mascot.height,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(child: _mascot(tokens, mascot, palette)),
-                    Positioned(
-                      left: mascot.width * ConnectButton.headsetLeftRatio,
-                      top: mascot.height * ConnectButton.headsetTopRatio,
-                      width: mascot.width * ConnectButton.headsetWidthRatio,
-                      height: mascot.height * ConnectButton.headsetHeightRatio,
-                      child: _Headset(
-                        palette: palette,
-                        label: widget.label,
-                        busy: _busy,
-                        hovered: _hovered,
-                        pressed: _pressed,
+    return Opacity(
+      opacity: widget.dimmed ? ConnectButton.dimmedOpacity : 1,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              onTap: _busy ? null : widget.onPressed,
+              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+              onHighlightChanged: (value) => setState(() => _pressed = value),
+              onHover: (value) => setState(() => _hovered = value),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: ConnectButton.verticalPadding * scale,
+                ),
+                child: SizedBox(
+                  width: mascot.width,
+                  height: mascot.height,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(child: _mascot(tokens, mascot, palette)),
+                      Positioned(
+                        left: mascot.width * ConnectButton.headsetLeftRatio,
+                        top: mascot.height * ConnectButton.headsetTopRatio,
+                        width: mascot.width * ConnectButton.headsetWidthRatio,
+                        height:
+                            mascot.height * ConnectButton.headsetHeightRatio,
+                        child: _Headset(
+                          palette: palette,
+                          label: widget.label,
+                          busy: _busy,
+                          hovered: _hovered,
+                          pressed: _pressed,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(height: ConnectButton.contentGap * scale),
-          // The label spans the button, not the mascot: the design lets a long
-          // server name run wider than the artwork above it.
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ConnectButton.serverLabelPadding * scale,
+            SizedBox(height: ConnectButton.contentGap * scale),
+            // The label spans the button, not the mascot: the design lets a long
+            // server name run wider than the artwork above it.
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: ConnectButton.serverLabelPadding * scale,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: _ServerLabel(server: widget.selectedServer),
+              ),
             ),
-            child: SizedBox(
-              width: double.infinity,
-              child: _ServerLabel(server: widget.selectedServer),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -28,7 +28,7 @@ import 'package:glitch_vpn/data/sources/routing_merge_plan.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/add_config_sheet.dart';
+import 'package:glitch_vpn/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -172,7 +172,7 @@ void main() {
     expect(find.byType(GlitchToast), findsOneWidget);
     expect(find.text(_labels.connectionInfo.notSelected), findsWidgets);
     expect(find.text(_labels.connectFailure.nothingSelected), findsNothing);
-    expect(find.byType(AddConfigSheet), findsNothing);
+    expect(find.byType(AddConfigStepperBody), findsNothing);
   });
 
   testWidgets('a connection that cannot start says why', (tester) async {
@@ -224,8 +224,25 @@ void main() {
     await tester.tap(find.byType(ConnectButton));
     await pumpFrames(tester);
 
-    expect(find.byType(AddConfigSheet), findsOneWidget);
+    expect(find.byType(AddConfigStepperBody), findsOneWidget);
     expect(find.byType(GlitchToast), findsNothing);
+  });
+
+  testWidgets('an empty home offers one way in and no status', (tester) async {
+    await _pumpHome(tester, servers: []);
+
+    expect(find.text(_labels.home.empty.title), findsOneWidget);
+    expect(find.text(_labels.home.empty.description), findsOneWidget);
+    expect(find.byType(ConnectionInfoPanel), findsNothing);
+    expect(
+      tester.widget<ConnectButton>(find.byType(ConnectButton)).dimmed,
+      true,
+    );
+
+    await tester.tap(find.text(_labels.home.empty.action));
+    await pumpFrames(tester);
+
+    expect(find.byType(AddConfigStepperBody), findsOneWidget);
   });
 
   testWidgets(
@@ -246,6 +263,10 @@ void main() {
         find.byType(TextField),
         'vless://uuid@a.example.com:443#A',
       );
+      // The text is read on a worker isolate, in real time.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await tester.pump();
       await tester.tap(find.text(_labels.addConfig.submit));
       await tester.binding.handlePopRoute();
@@ -258,7 +279,7 @@ void main() {
       }
       await pumpFrames(tester);
 
-      expect(find.byType(AddConfigSheet), findsNothing);
+      expect(find.byType(AddConfigStepperBody), findsNothing);
       expect(find.byType(ConnectButton), findsOneWidget);
     },
   );

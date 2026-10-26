@@ -375,7 +375,7 @@ reason is legible; it is not an invitation to write a seventh copy.
 
 Where it lives: every icon in a flow goes through `GlyphSlot` — `connection_info_panel.dart`,
 `balancer_row.dart`, `side_rail.dart`, `glitch_options_menu.dart`, `bottom_bar.dart`,
-`connect_button.dart` and `add_config_sheet.dart`. `connect_action_button.dart` and `provider_card.dart`'s round buttons are the fixed-size
+`connect_button.dart` and `supported_formats.dart`. `connect_action_button.dart` and `provider_card.dart`'s round buttons are the fixed-size
 case and need none of it.
 
 ### 2.2 The em correction applies to glyphs and to nothing else
@@ -686,7 +686,7 @@ return scope!.mode;
 
 Where it lives: `ShellModeScope` and `context.shellMode` in `core/layout/shell_mode.dart`,
 mounted in `glitch_app.dart`, `test/support/pump_screen.dart`, `gallery_main.dart` and
-`gallery/fake_screens.dart`; `showAddConfig` in `home_screen.dart` reads it and passes `showGlitchPanel` its
+`gallery/fake_screens.dart`; `showAddConfig` in `add_config_panel.dart` reads it and passes `showGlitchPanel` its
 `mode:`. A private scope with no extension asserts and bangs the same way:
 `GlitchSurfaceTarget` reading `_SurfaceScope` in `glitch_surface.dart`. The one scope that
 answers `null` is `GlitchToastMessenger.maybeOf`, over the private scope `GlitchToastLayer` mounts through
@@ -697,7 +697,7 @@ answers `null` is `GlitchToastMessenger.maybeOf`, over the private scope `Glitch
 The rule is `docs/map/platform.md`, *Pickers and plugins*; this is how the code carries it.
 It is about **plugins** — a package that reaches a platform channel of its own. Flutter's
 own services are not plugins: a feature file calling `Clipboard.getData` is the tree's
-convention (`add_config_sheet.dart`).
+convention (`add_config_flow.dart`).
 
 The top bar that draws the window's minimize and close controls takes `VoidCallback?`s, the
 shell forwards them, and the screen wired to the composition root supplies them, `null`

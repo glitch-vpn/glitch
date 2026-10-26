@@ -14,10 +14,9 @@ import 'core/ui/connection_info_panel.dart';
 import 'core/ui/glitch_button.dart';
 import 'core/ui/glitch_sheet.dart';
 import 'core/ui/glitch_toast.dart';
-import 'core/ui/no_servers_card.dart';
+import 'core/ui/empty_state.dart';
 import 'core/ui/provider_card.dart';
 import 'data/sources/parsed_server.dart';
-import 'features/home/presentation/add_config_sheet.dart';
 import 'gallery/fake_data.dart';
 import 'gallery/fake_screens.dart';
 import 'i18n/translations.g.dart';
@@ -257,12 +256,12 @@ class _Components extends StatelessWidget {
           _Case(
             label: 'empty state',
             width: 393,
-            child: NoServersCard(
-              title: context.t.home.noServers,
-              subtitle: context.t.home.addConfiguration,
-              onAdd: () {},
-              onScanQr: () {},
-              onPaste: () {},
+            child: EmptyState(
+              title: context.t.home.empty.title,
+              description: context.t.home.empty.description,
+              actionLabel: context.t.home.empty.action,
+              mode: ShellMode.mobile,
+              onAction: () {},
             ),
           ),
           _Case(
@@ -381,7 +380,7 @@ class _Components extends StatelessWidget {
             child: GlitchSheet(
               title: context.t.addConfig.title,
               icon: context.tokens.icons.vpnLock,
-              body: AddConfigSheet(onSubmit: (_) async {}, onScanQr: () {}),
+              body: const GalleryAddStepper(),
             ),
           ),
         ],

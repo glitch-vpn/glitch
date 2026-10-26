@@ -5,20 +5,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/core/ui/provider_card.dart';
 import 'package:glitch_vpn/core/ui/server_row.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/features/home/presentation/add_config_sheet.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
 
-import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 const _servers = <ProviderCardServer>[
@@ -365,22 +360,4 @@ void main() {
       );
     });
   }
-
-  testWidgets('add config sheet', (tester) async {
-    await pumpPanelHost(tester);
-    await showPanelOverHost(
-      tester,
-      builder:
-          (context) => GlitchPanelContent(
-            title: context.t.addConfig.title,
-            icon: context.tokens.icons.vpnLock,
-            body: AddConfigSheet(onSubmit: (_) async {}, onScanQr: () {}),
-          ),
-    );
-
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/add_config_sheet.png'),
-    );
-  });
 }

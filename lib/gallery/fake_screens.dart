@@ -14,12 +14,15 @@ import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
 import '../core/ui/connection_info_panel.dart';
+import '../core/result.dart';
 import '../core/ui/glitch_drawer.dart';
 import '../core/ui/glitch_sheet.dart';
-import '../core/ui/no_servers_card.dart';
+import '../core/ui/empty_state.dart';
 import '../core/ui/provider_card.dart';
 import '../data/sources/parsed_server.dart';
-import '../features/home/presentation/add_config_sheet.dart';
+import '../features/home/application/add_config_flow.dart';
+import '../features/home/application/home_notifier.dart';
+import '../features/home/presentation/add_config_stepper.dart';
 import '../i18n/translations.g.dart';
 import 'fake_data.dart';
 
@@ -119,7 +122,7 @@ class _FakeScreenBody extends StatelessWidget {
 
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final content = AddConfigSheet(onSubmit: (_) async {}, onScanQr: () {});
+    const content = GalleryAddStepper();
 
     // The static frame stands in for the container's route: a drawer keeps the
     // window's top bar and rail outside its scrim, a sheet covers the screen.
@@ -170,6 +173,49 @@ class _FakeScreenBody extends StatelessWidget {
   }
 }
 
+/// The add stepper at its first step, its actions under its body, over no
+/// callbacks.
+class GalleryAddStepper extends StatefulWidget {
+  const GalleryAddStepper({super.key});
+
+  @override
+  State<GalleryAddStepper> createState() => _GalleryAddStepperState();
+}
+
+class _GalleryAddStepperState extends State<GalleryAddStepper> {
+  late final AddConfigFlow _flow = AddConfigFlow(
+    addSubscription: (_) async => const Ok(null),
+    addConfigs:
+        (_) async => const AddConfigOutcome(
+          added: 0,
+          duplicates: 0,
+          rejected: [],
+          unstored: [],
+        ),
+  );
+
+  @override
+  void dispose() {
+    _flow.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _flow,
+    builder:
+        (context, _) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.tokens.metrics.spacingSm,
+          children: [
+            AddConfigStepperBody(flow: _flow),
+            AddConfigStepperActions(flow: _flow, onSubmit: () {}),
+          ],
+        ),
+  );
+}
+
 class _Body extends StatelessWidget {
   const _Body({required this.connected, required this.empty});
 
@@ -187,6 +233,7 @@ class _Body extends StatelessWidget {
           connected ? context.t.connect.disconnect : context.t.connect.connect,
       mascotSeed: 11,
       animate: false,
+      dimmed: empty,
       selectedServer:
           empty
               ? null
@@ -199,44 +246,52 @@ class _Body extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         connect,
-        SizedBox(height: tokens.metrics.spacingMd),
-        ConnectionInfoPanel(
-          status:
-              connected ? labels.state.connected : labels.state.disconnected,
-          emptyMessage: labels.notSelected,
-          expanded: connected,
-          onToggle: () {},
-          entries:
-              empty
-                  ? const []
-                  : [
-                    ConnectionInfoValue(labels.provider, 'Glitch VPN'),
-                    ConnectionInfoName(labels.serverName, 'Amsterdam 1'),
-                    ConnectionInfoCountry(labels.country, 'Netherlands', 'nl'),
-                    ConnectionInfoProtocol(
-                      labels.protocol,
-                      ServerProtocol.vless,
-                      'xhttp',
-                    ),
-                    if (connected) ...[
-                      ConnectionInfoValue(labels.ipv4, '194.71.126..255'),
-                      ConnectionInfoValue(labels.downloaded, '4.2 MB'),
-                      ConnectionInfoValue(labels.uploaded, '429.1 KB'),
-                      ConnectionInfoValue(labels.duration, '23m 58s'),
+        if (!empty) ...[
+          SizedBox(height: tokens.metrics.spacingMd),
+          ConnectionInfoPanel(
+            status:
+                connected ? labels.state.connected : labels.state.disconnected,
+            emptyMessage: labels.notSelected,
+            expanded: connected,
+            onToggle: () {},
+            entries:
+                empty
+                    ? const []
+                    : [
+                      ConnectionInfoValue(labels.provider, 'Glitch VPN'),
+                      ConnectionInfoName(labels.serverName, 'Amsterdam 1'),
+                      ConnectionInfoCountry(
+                        labels.country,
+                        'Netherlands',
+                        'nl',
+                      ),
+                      ConnectionInfoProtocol(
+                        labels.protocol,
+                        ServerProtocol.vless,
+                        'xhttp',
+                      ),
+                      if (connected) ...[
+                        ConnectionInfoValue(labels.ipv4, '194.71.126..255'),
+                        ConnectionInfoValue(labels.downloaded, '4.2 MB'),
+                        ConnectionInfoValue(labels.uploaded, '429.1 KB'),
+                        ConnectionInfoValue(labels.duration, '23m 58s'),
+                      ],
                     ],
-                  ],
-        ),
+          ),
+        ],
       ],
     );
 
     final list =
         empty
-            ? NoServersCard(
-              title: context.t.home.noServers,
-              subtitle: context.t.home.addConfiguration,
-              onAdd: () {},
-              onScanQr: () {},
-              onPaste: () {},
+            ? Center(
+              child: EmptyState(
+                title: context.t.home.empty.title,
+                description: context.t.home.empty.description,
+                actionLabel: context.t.home.empty.action,
+                mode: context.shellMode,
+                onAction: () {},
+              ),
             )
             : Column(
               mainAxisSize: MainAxisSize.min,

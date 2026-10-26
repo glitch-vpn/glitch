@@ -16,11 +16,10 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_info_panel.dart';
 import '../../../core/ui/failure_reporter.dart';
-import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_toast.dart';
-import '../../../core/ui/no_servers_card.dart';
+import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/provider_card.dart';
 import '../../../core/ui/retry_card.dart';
 import '../../../core/ui/server_row.dart';
@@ -34,11 +33,10 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/repositories/subscription_repository.dart';
-import '../../../data/sources/import_link.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
-import 'add_config_sheet.dart';
+import 'add_config_panel.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -97,79 +95,6 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-Future<void> showAddConfig(BuildContext context, WidgetRef ref) async {
-  final toasts = GlitchToastMessenger.maybeOf(context);
-  final translations = context.t;
-  final report = repositoryFailureReporter(context);
-
-  await showGlitchPanel<void>(
-    context,
-    mode: context.shellMode,
-    builder:
-        (panelContext) => GlitchPanelContent(
-          title: translations.addConfig.title,
-          icon: panelContext.tokens.icons.vpnLock,
-          body: AddConfigSheet(
-            onSubmit: (blob) async {
-              void close() => closeGlitchPanel(panelContext);
-
-              final controller = ref.read(homeControllerProvider.notifier);
-
-              switch (await readImportedLink(blob)) {
-                case ImportedEncrypted():
-                  close();
-                  toasts?.show(
-                    type: GlitchToastType.warning,
-                    message: translations.addConfig.cryptUnsupported,
-                  );
-
-                case ImportedUnreadable() || ImportedRoutingProfile():
-                  close();
-                  toasts?.show(
-                    type: GlitchToastType.warning,
-                    message: translations.addConfig.linkUnreadable,
-                  );
-
-                case ImportedSubscription(:final url):
-                  final result = await controller.addSubscription(url);
-                  close();
-                  report(result);
-
-                case ImportedConfigs(:final blob):
-                  final outcome = await controller.addConfigs(blob);
-                  close();
-
-                  final parts = <String>[
-                    if (outcome.added > 0)
-                      translations.addConfig.added(count: outcome.added),
-                    if (outcome.duplicates > 0)
-                      translations.addConfig.duplicates(
-                        count: outcome.duplicates,
-                      ),
-                    if (outcome.rejected.isNotEmpty)
-                      translations.addConfig.rejected(
-                        count: outcome.rejected.length,
-                      ),
-                    if (outcome.unstored.isNotEmpty)
-                      translations.addConfig.unstored(
-                        count: outcome.unstored.length,
-                      ),
-                  ];
-                  if (parts.isEmpty) return;
-                  toasts?.show(
-                    type:
-                        outcome.added > 0
-                            ? GlitchToastType.success
-                            : GlitchToastType.warning,
-                    message: parts.join(' · '),
-                  );
-              }
-            },
-          ),
-        ),
-  );
-}
-
 class _ConnectSection extends ConsumerWidget {
   const _ConnectSection({required this.onAddConfig});
 
@@ -208,6 +133,7 @@ class _ConnectSection extends ConsumerWidget {
       children: [
         ConnectButton(
           phase: phase,
+          dimmed: !hasServers,
           label: switch (phase) {
             ConnectionPhase.connected => translations.connect.disconnect,
             ConnectionPhase.error => translations.connect.error,
@@ -239,13 +165,15 @@ class _ConnectSection extends ConsumerWidget {
             report(await controller.connect());
           },
         ),
-        SizedBox(height: context.tokens.metrics.spacingMd),
-        _ConnectionInfo(
-          live: live,
-          provider: selectedGroup?.provider,
-          server: selected,
-          phase: phase,
-        ),
+        if (hasServers) ...[
+          SizedBox(height: context.tokens.metrics.spacingMd),
+          _ConnectionInfo(
+            live: live,
+            provider: selectedGroup?.provider,
+            server: selected,
+            phase: phase,
+          ),
+        ],
       ],
     );
   }
@@ -459,11 +387,14 @@ class _GroupsState extends ConsumerState<_Groups> {
 
     final populated = groups.where((g) => g.servers.isNotEmpty).toList();
     if (populated.isEmpty) {
-      return NoServersCard(
-        title: context.t.home.noServers,
-        subtitle: context.t.home.addConfiguration,
-        onAdd: () => showAddConfig(context, ref),
-        onPaste: () => showAddConfig(context, ref),
+      return Center(
+        child: EmptyState(
+          title: context.t.home.empty.title,
+          description: context.t.home.empty.description,
+          actionLabel: context.t.home.empty.action,
+          mode: context.shellMode,
+          onAction: () => showAddConfig(context, ref),
+        ),
       );
     }
 

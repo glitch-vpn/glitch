@@ -8,7 +8,6 @@ import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_header.dart';
-import 'package:glitch_vpn/core/ui/no_servers_card.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -34,13 +33,6 @@ void main() {
       minHeight: 56,
       showClose: true,
       onBack: noop,
-    ),
-    'the empty list': NoServersCard(
-      title: 'Title',
-      subtitle: 'Subtitle',
-      onAdd: noop,
-      onScanQr: noop,
-      onPaste: noop,
     ),
   };
 

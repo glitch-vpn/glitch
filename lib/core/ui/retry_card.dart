@@ -6,11 +6,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
-import 'no_servers_card.dart';
 
 /// The design draws no failure state for a list that will not load, so this is
-/// the empty card's own box and chrome with its three actions replaced by one
-/// retry — a failure reads as part of the product rather than as a dead screen.
+/// a card with one retry — a failure reads as part of the product rather than
+/// as a dead screen.
 class RetryCard extends StatelessWidget {
   const RetryCard({
     required this.title,
@@ -19,6 +18,8 @@ class RetryCard extends StatelessWidget {
     required this.onRetry,
     super.key,
   });
+
+  static const height = 352.0;
 
   final String title;
   final String message;
@@ -33,7 +34,7 @@ class RetryCard extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        constraints: BoxConstraints(minHeight: NoServersCard.height * scale),
+        constraints: BoxConstraints(minHeight: RetryCard.height * scale),
         decoration: BoxDecoration(
           color: tokens.colors.surface,
           borderRadius: BorderRadius.circular(tokens.metrics.roundCard),

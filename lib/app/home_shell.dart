@@ -12,6 +12,7 @@ import '../core/ui/failure_reporter.dart';
 import '../core/ui/glitch_toast.dart';
 import '../data/data_providers.dart';
 import '../features/home/application/home_notifier.dart';
+import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../i18n/translations.g.dart';
