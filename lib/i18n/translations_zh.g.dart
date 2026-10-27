@@ -65,6 +65,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$notification$zh notification = _Translations$notification$zh._(_root);
 	@override late final _Translations$subscriptionDetails$zh subscriptionDetails = _Translations$subscriptionDetails$zh._(_root);
 	@override late final _Translations$linkConfirm$zh linkConfirm = _Translations$linkConfirm$zh._(_root);
+	@override late final _Translations$subscriptionMove$zh subscriptionMove = _Translations$subscriptionMove$zh._(_root);
 }
 
 // Path: navigation
@@ -176,6 +177,7 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String get addedTitle => '订阅已添加';
 	@override String get fieldPlaceholder => '粘贴配置或订阅链接';
 	@override String get insecureLink => '不安全的 http 链接';
+	@override String get localLink => '指向本地地址的链接';
 	@override String get fetching => '正在获取服务器…';
 	@override String get subscriptionKind => '订阅';
 	@override String get valid => '有效';
@@ -489,6 +491,20 @@ class _Translations$linkConfirm$zh extends Translations$linkConfirm$en {
 	// Translations
 	@override late final _Translations$linkConfirm$section$zh section = _Translations$linkConfirm$section$zh._(_root);
 	@override late final _Translations$linkConfirm$row$zh row = _Translations$linkConfirm$row$zh._(_root);
+}
+
+// Path: subscriptionMove
+class _Translations$subscriptionMove$zh extends Translations$subscriptionMove$en {
+	_Translations$subscriptionMove$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '新的订阅地址';
+	@override late final _Translations$subscriptionMove$row$zh row = _Translations$subscriptionMove$row$zh._(_root);
+	@override String get move => '迁移';
+	@override String get keep => '保留当前地址';
+	@override String get refused => '无法迁移到本地地址';
 }
 
 // Path: connectionInfo.address
@@ -942,6 +958,17 @@ class _Translations$linkConfirm$row$zh extends Translations$linkConfirm$row$en {
 	@override String get path => '路径';
 }
 
+// Path: subscriptionMove.row
+class _Translations$subscriptionMove$row$zh extends Translations$subscriptionMove$row$en {
+	_Translations$subscriptionMove$row$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get current => '当前';
+	@override String get proposed => '新';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$zh extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1197,6 +1224,7 @@ extension on TranslationsZh {
 			'addConfig.addedTitle' => '订阅已添加',
 			'addConfig.fieldPlaceholder' => '粘贴配置或订阅链接',
 			'addConfig.insecureLink' => '不安全的 http 链接',
+			'addConfig.localLink' => '指向本地地址的链接',
 			'addConfig.fetching' => '正在获取服务器…',
 			'addConfig.subscriptionKind' => '订阅',
 			'addConfig.valid' => '有效',
@@ -1463,6 +1491,12 @@ extension on TranslationsZh {
 			'linkConfirm.row.security' => '安全',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => '路径',
+			'subscriptionMove.title' => '新的订阅地址',
+			'subscriptionMove.row.current' => '当前',
+			'subscriptionMove.row.proposed' => '新',
+			'subscriptionMove.move' => '迁移',
+			'subscriptionMove.keep' => '保留当前地址',
+			'subscriptionMove.refused' => '无法迁移到本地地址',
 			_ => null,
 		};
 	}

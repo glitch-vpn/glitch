@@ -65,6 +65,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$notification$de notification = _Translations$notification$de._(_root);
 	@override late final _Translations$subscriptionDetails$de subscriptionDetails = _Translations$subscriptionDetails$de._(_root);
 	@override late final _Translations$linkConfirm$de linkConfirm = _Translations$linkConfirm$de._(_root);
+	@override late final _Translations$subscriptionMove$de subscriptionMove = _Translations$subscriptionMove$de._(_root);
 }
 
 // Path: navigation
@@ -176,6 +177,7 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get addedTitle => 'Abo hinzugefügt';
 	@override String get fieldPlaceholder => 'Konfiguration oder Abo-Link einfügen';
 	@override String get insecureLink => 'unsicherer http-Link';
+	@override String get localLink => 'Link zu einer lokalen Adresse';
 	@override String get fetching => 'Server werden abgerufen…';
 	@override String get subscriptionKind => 'Abo';
 	@override String get valid => 'gültig';
@@ -492,6 +494,20 @@ class _Translations$linkConfirm$de extends Translations$linkConfirm$en {
 	// Translations
 	@override late final _Translations$linkConfirm$section$de section = _Translations$linkConfirm$section$de._(_root);
 	@override late final _Translations$linkConfirm$row$de row = _Translations$linkConfirm$row$de._(_root);
+}
+
+// Path: subscriptionMove
+class _Translations$subscriptionMove$de extends Translations$subscriptionMove$en {
+	_Translations$subscriptionMove$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Neue Abonnementadresse';
+	@override late final _Translations$subscriptionMove$row$de row = _Translations$subscriptionMove$row$de._(_root);
+	@override String get move => 'Verschieben';
+	@override String get keep => 'Aktuelle Adresse behalten';
+	@override String get refused => 'Umzug auf lokale Adresse nicht möglich';
 }
 
 // Path: connectionInfo.address
@@ -947,6 +963,17 @@ class _Translations$linkConfirm$row$de extends Translations$linkConfirm$row$en {
 	@override String get path => 'Pfad';
 }
 
+// Path: subscriptionMove.row
+class _Translations$subscriptionMove$row$de extends Translations$subscriptionMove$row$en {
+	_Translations$subscriptionMove$row$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get current => 'Aktuell';
+	@override String get proposed => 'Neu';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$de extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -1202,6 +1229,7 @@ extension on TranslationsDe {
 			'addConfig.addedTitle' => 'Abo hinzugefügt',
 			'addConfig.fieldPlaceholder' => 'Konfiguration oder Abo-Link einfügen',
 			'addConfig.insecureLink' => 'unsicherer http-Link',
+			'addConfig.localLink' => 'Link zu einer lokalen Adresse',
 			'addConfig.fetching' => 'Server werden abgerufen…',
 			'addConfig.subscriptionKind' => 'Abo',
 			'addConfig.valid' => 'gültig',
@@ -1468,6 +1496,12 @@ extension on TranslationsDe {
 			'linkConfirm.row.security' => 'Sicherheit',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Pfad',
+			'subscriptionMove.title' => 'Neue Abonnementadresse',
+			'subscriptionMove.row.current' => 'Aktuell',
+			'subscriptionMove.row.proposed' => 'Neu',
+			'subscriptionMove.move' => 'Verschieben',
+			'subscriptionMove.keep' => 'Aktuelle Adresse behalten',
+			'subscriptionMove.refused' => 'Umzug auf lokale Adresse nicht möglich',
 			_ => null,
 		};
 	}

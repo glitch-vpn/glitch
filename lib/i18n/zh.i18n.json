@@ -89,6 +89,7 @@
     "addedTitle": "订阅已添加",
     "fieldPlaceholder": "粘贴配置或订阅链接",
     "insecureLink": "不安全的 http 链接",
+    "localLink": "指向本地地址的链接",
     "fetching": "正在获取服务器…",
     "subscriptionKind": "订阅",
     "valid": "有效",
@@ -485,5 +486,15 @@
       "sni": "SNI",
       "path": "路径"
     }
+  },
+  "subscriptionMove": {
+    "title": "新的订阅地址",
+    "row": {
+      "current": "当前",
+      "proposed": "新"
+    },
+    "move": "迁移",
+    "keep": "保留当前地址",
+    "refused": "无法迁移到本地地址"
   }
 }

@@ -65,6 +65,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$notification$tr notification = _Translations$notification$tr._(_root);
 	@override late final _Translations$subscriptionDetails$tr subscriptionDetails = _Translations$subscriptionDetails$tr._(_root);
 	@override late final _Translations$linkConfirm$tr linkConfirm = _Translations$linkConfirm$tr._(_root);
+	@override late final _Translations$subscriptionMove$tr subscriptionMove = _Translations$subscriptionMove$tr._(_root);
 }
 
 // Path: navigation
@@ -176,6 +177,7 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String get addedTitle => 'Abonelik eklendi';
 	@override String get fieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı yapıştırın';
 	@override String get insecureLink => 'güvensiz http bağlantısı';
+	@override String get localLink => 'yerel adrese bağlantı';
 	@override String get fetching => 'Sunucular getiriliyor…';
 	@override String get subscriptionKind => 'Abonelik';
 	@override String get valid => 'geçerli';
@@ -489,6 +491,20 @@ class _Translations$linkConfirm$tr extends Translations$linkConfirm$en {
 	// Translations
 	@override late final _Translations$linkConfirm$section$tr section = _Translations$linkConfirm$section$tr._(_root);
 	@override late final _Translations$linkConfirm$row$tr row = _Translations$linkConfirm$row$tr._(_root);
+}
+
+// Path: subscriptionMove
+class _Translations$subscriptionMove$tr extends Translations$subscriptionMove$en {
+	_Translations$subscriptionMove$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yeni abonelik adresi';
+	@override late final _Translations$subscriptionMove$row$tr row = _Translations$subscriptionMove$row$tr._(_root);
+	@override String get move => 'Taşı';
+	@override String get keep => 'Mevcut adresi koru';
+	@override String get refused => 'Yerel adrese taşınamaz';
 }
 
 // Path: connectionInfo.address
@@ -942,6 +958,17 @@ class _Translations$linkConfirm$row$tr extends Translations$linkConfirm$row$en {
 	@override String get path => 'Yol';
 }
 
+// Path: subscriptionMove.row
+class _Translations$subscriptionMove$row$tr extends Translations$subscriptionMove$row$en {
+	_Translations$subscriptionMove$row$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get current => 'Mevcut';
+	@override String get proposed => 'Yeni';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$tr extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1197,6 +1224,7 @@ extension on TranslationsTr {
 			'addConfig.addedTitle' => 'Abonelik eklendi',
 			'addConfig.fieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı yapıştırın',
 			'addConfig.insecureLink' => 'güvensiz http bağlantısı',
+			'addConfig.localLink' => 'yerel adrese bağlantı',
 			'addConfig.fetching' => 'Sunucular getiriliyor…',
 			'addConfig.subscriptionKind' => 'Abonelik',
 			'addConfig.valid' => 'geçerli',
@@ -1463,6 +1491,12 @@ extension on TranslationsTr {
 			'linkConfirm.row.security' => 'Güvenlik',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Yol',
+			'subscriptionMove.title' => 'Yeni abonelik adresi',
+			'subscriptionMove.row.current' => 'Mevcut',
+			'subscriptionMove.row.proposed' => 'Yeni',
+			'subscriptionMove.move' => 'Taşı',
+			'subscriptionMove.keep' => 'Mevcut adresi koru',
+			'subscriptionMove.refused' => 'Yerel adrese taşınamaz',
 			_ => null,
 		};
 	}

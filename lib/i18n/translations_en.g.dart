@@ -66,6 +66,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$notification$en notification = Translations$notification$en.internal(_root);
 	late final Translations$subscriptionDetails$en subscriptionDetails = Translations$subscriptionDetails$en.internal(_root);
 	late final Translations$linkConfirm$en linkConfirm = Translations$linkConfirm$en.internal(_root);
+	late final Translations$subscriptionMove$en subscriptionMove = Translations$subscriptionMove$en.internal(_root);
 }
 
 // Path: navigation
@@ -264,6 +265,9 @@ class Translations$addConfig$en {
 
 	/// en: 'insecure http link'
 	String get insecureLink => 'insecure http link';
+
+	/// en: 'link to a local address'
+	String get localLink => 'link to a local address';
 
 	/// en: 'Fetching server configs…'
 	String get fetching => 'Fetching server configs…';
@@ -807,6 +811,29 @@ class Translations$linkConfirm$en {
 	// Translations
 	late final Translations$linkConfirm$section$en section = Translations$linkConfirm$section$en.internal(_root);
 	late final Translations$linkConfirm$row$en row = Translations$linkConfirm$row$en.internal(_root);
+}
+
+// Path: subscriptionMove
+class Translations$subscriptionMove$en {
+	Translations$subscriptionMove$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'New subscription address'
+	String get title => 'New subscription address';
+
+	late final Translations$subscriptionMove$row$en row = Translations$subscriptionMove$row$en.internal(_root);
+
+	/// en: 'Move'
+	String get move => 'Move';
+
+	/// en: 'Keep current address'
+	String get keep => 'Keep current address';
+
+	/// en: 'Can't move to a local address'
+	String get refused => 'Can\'t move to a local address';
 }
 
 // Path: connectionInfo.address
@@ -1520,6 +1547,21 @@ class Translations$linkConfirm$row$en {
 	String get path => 'Path';
 }
 
+// Path: subscriptionMove.row
+class Translations$subscriptionMove$row$en {
+	Translations$subscriptionMove$row$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Current'
+	String get current => 'Current';
+
+	/// en: 'New'
+	String get proposed => 'New';
+}
+
 // Path: settings.routing.catchAll
 class Translations$settings$routing$catchAll$en {
 	Translations$settings$routing$catchAll$en.internal(this._root);
@@ -1877,6 +1919,7 @@ extension on Translations {
 			'addConfig.addedTitle' => 'Subscription added',
 			'addConfig.fieldPlaceholder' => 'Paste config or subscription link',
 			'addConfig.insecureLink' => 'insecure http link',
+			'addConfig.localLink' => 'link to a local address',
 			'addConfig.fetching' => 'Fetching server configs…',
 			'addConfig.subscriptionKind' => 'Config subscription',
 			'addConfig.valid' => 'valid',
@@ -2143,6 +2186,12 @@ extension on Translations {
 			'linkConfirm.row.security' => 'Security',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Path',
+			'subscriptionMove.title' => 'New subscription address',
+			'subscriptionMove.row.current' => 'Current',
+			'subscriptionMove.row.proposed' => 'New',
+			'subscriptionMove.move' => 'Move',
+			'subscriptionMove.keep' => 'Keep current address',
+			'subscriptionMove.refused' => 'Can\'t move to a local address',
 			_ => null,
 		};
 	}

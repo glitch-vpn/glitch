@@ -90,6 +90,7 @@
     "addedTitle": "Suscripción añadida",
     "fieldPlaceholder": "Pega una configuración o un enlace de suscripción",
     "insecureLink": "enlace http inseguro",
+    "localLink": "enlace a una dirección local",
     "fetching": "Obteniendo servidores…",
     "subscriptionKind": "Suscripción",
     "valid": "válida",
@@ -490,5 +491,15 @@
       "sni": "SNI",
       "path": "Ruta"
     }
+  },
+  "subscriptionMove": {
+    "title": "Nueva dirección de suscripción",
+    "row": {
+      "current": "Actual",
+      "proposed": "Nueva"
+    },
+    "move": "Mover",
+    "keep": "Mantener la dirección actual",
+    "refused": "No se puede mover a una dirección local"
   }
 }

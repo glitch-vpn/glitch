@@ -89,6 +89,7 @@
     "addedTitle": "Abonelik eklendi",
     "fieldPlaceholder": "Yapılandırma veya abonelik bağlantısı yapıştırın",
     "insecureLink": "güvensiz http bağlantısı",
+    "localLink": "yerel adrese bağlantı",
     "fetching": "Sunucular getiriliyor…",
     "subscriptionKind": "Abonelik",
     "valid": "geçerli",
@@ -485,5 +486,15 @@
       "sni": "SNI",
       "path": "Yol"
     }
+  },
+  "subscriptionMove": {
+    "title": "Yeni abonelik adresi",
+    "row": {
+      "current": "Mevcut",
+      "proposed": "Yeni"
+    },
+    "move": "Taşı",
+    "keep": "Mevcut adresi koru",
+    "refused": "Yerel adrese taşınamaz"
   }
 }

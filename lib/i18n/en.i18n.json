@@ -90,6 +90,7 @@
     "addedTitle": "Subscription added",
     "fieldPlaceholder": "Paste config or subscription link",
     "insecureLink": "insecure http link",
+    "localLink": "link to a local address",
     "fetching": "Fetching server configs…",
     "subscriptionKind": "Config subscription",
     "valid": "valid",
@@ -490,5 +491,15 @@
       "sni": "SNI",
       "path": "Path"
     }
+  },
+  "subscriptionMove": {
+    "title": "New subscription address",
+    "row": {
+      "current": "Current",
+      "proposed": "New"
+    },
+    "move": "Move",
+    "keep": "Keep current address",
+    "refused": "Can't move to a local address"
   }
 }

@@ -90,6 +90,7 @@
     "addedTitle": "Abo hinzugefügt",
     "fieldPlaceholder": "Konfiguration oder Abo-Link einfügen",
     "insecureLink": "unsicherer http-Link",
+    "localLink": "Link zu einer lokalen Adresse",
     "fetching": "Server werden abgerufen…",
     "subscriptionKind": "Abo",
     "valid": "gültig",
@@ -490,5 +491,15 @@
       "sni": "SNI",
       "path": "Pfad"
     }
+  },
+  "subscriptionMove": {
+    "title": "Neue Abonnementadresse",
+    "row": {
+      "current": "Aktuell",
+      "proposed": "Neu"
+    },
+    "move": "Verschieben",
+    "keep": "Aktuelle Adresse behalten",
+    "refused": "Umzug auf lokale Adresse nicht möglich"
   }
 }
