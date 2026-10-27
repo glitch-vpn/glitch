@@ -75,10 +75,8 @@ final _asciiEscape = RegExp(r'%(?!25)[0-7][0-9A-Fa-f]');
 
 final _badAuthority = RegExp(r'[\u0000- \u007F]|%(?![0-9A-Fa-f]{2})');
 
-/// A host in the spelling the core reports for the same link (`url.Hostname`
-/// in `serverinfo.FromLink`): percent-escapes decoded, so an IDN is Unicode
-/// where [Uri.host] gives `%D0%BF…`, and an IPv6 literal without its brackets.
-/// A punycode host stays as the link wrote it.
+/// A host in the spelling the core reports for the same link: `url.Hostname`
+/// in `serverinfo.FromLink`, where [Uri.host] gives an IDN as `%D0%BF…`.
 String hostInCoreSpelling(String host) {
   var spelled = host;
   if (spelled.startsWith('[') && spelled.endsWith(']')) {

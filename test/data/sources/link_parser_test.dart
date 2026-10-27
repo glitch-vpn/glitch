@@ -240,46 +240,44 @@ void main() {
   group('a host in the core spelling', () {
     const idn = 'пример.рф';
     const escapedIdn = '%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84';
-    const id = '00000000-0000-4000-8000-000000000000';
-
     test('decodes an IDN host for every scheme read as a URI', () {
       for (final link in [
-        'vless://$id@$idn:443',
-        'vless://$id@$escapedIdn:443',
+        'vless://$_uuid@$idn:443',
+        'vless://$_uuid@$escapedIdn:443',
         'trojan://pw@$idn:443',
         'hysteria2://pw@$idn:443',
         'hy2://pw@$escapedIdn:443',
-        'tuic://$id:pw@$idn:443',
+        'tuic://$_uuid:pw@$idn:443',
         'anytls://pw@$idn:443',
         'ss://aes-256-gcm:hunter2@$idn:8388',
         'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@$escapedIdn:8388',
-        'vmess://$id@$idn:443',
+        'vmess://$_uuid@$idn:443',
       ]) {
         expect(parsedServer(link).host, idn, reason: link);
       }
     });
 
     test('names a server after the decoded host when it has no name', () {
-      expect(parsedServer('vless://$id@$idn:443').name, '$idn:443');
+      expect(parsedServer('vless://$_uuid@$idn:443').name, '$idn:443');
     });
 
     test('keeps a punycode host as the link wrote it', () {
       expect(
-        parsedServer('vless://$id@xn--e1afmkfd.xn--p1ai:443').host,
+        parsedServer('vless://$_uuid@xn--e1afmkfd.xn--p1ai:443').host,
         'xn--e1afmkfd.xn--p1ai',
       );
     });
 
     test('drops the brackets of an IPv6 host for every scheme', () {
       for (final link in [
-        'vless://$id@[2001:db8::1]:443',
+        'vless://$_uuid@[2001:db8::1]:443',
         'trojan://pw@[2001:db8::1]:443',
         'hysteria2://pw@[2001:db8::1]:443',
-        'tuic://$id:pw@[2001:db8::1]:443',
+        'tuic://$_uuid:pw@[2001:db8::1]:443',
         'anytls://pw@[2001:db8::1]:443',
         'ss://aes-256-gcm:hunter2@[2001:db8::1]:8388',
         'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@[2001:db8::1]:8388',
-        'vmess://$id@[2001:db8::1]:443',
+        'vmess://$_uuid@[2001:db8::1]:443',
       ]) {
         expect(parsedServer(link).host, '2001:db8::1', reason: link);
       }
@@ -287,12 +285,12 @@ void main() {
 
     test('refuses an escaped ASCII byte in the host as the core does', () {
       for (final link in [
-        'vless://$id@%3A%3A1:443?security=none',
-        'vless://$id@10.0.0.1%3A80:443',
+        'vless://$_uuid@%3A%3A1:443?security=none',
+        'vless://$_uuid@10.0.0.1%3A80:443',
         'trojan://pw@evil.com%40bank.com:443',
-        'vless://$id@a%0Ab.example:443',
-        'vless://$id@a%20b.example:443',
-        'vmess://$id@%31%30.0.0.1:443',
+        'vless://$_uuid@a%0Ab.example:443',
+        'vless://$_uuid@a%20b.example:443',
+        'vmess://$_uuid@%31%30.0.0.1:443',
         'ss://aes-256-gcm:hunter2@%31%30.0.0.1:8388',
         'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@%31%30.0.0.1:8388',
       ]) {
@@ -300,10 +298,21 @@ void main() {
       }
     });
 
-    test('accepts an escaped non-ASCII byte or a zone id, and escapes in '
-        'the userinfo', () {
-      expect(parsedServer('vless://$id@%D0%BF.example:443').host, 'п.example');
-      expect(parsedServer('vless://$id@[fe80::1%25eth0]:443').host, isNotEmpty);
+    test('accepts an escaped non-ASCII byte in the host', () {
+      expect(
+        parsedServer('vless://$_uuid@%D0%BF.example:443').host,
+        'п.example',
+      );
+    });
+
+    test('reads an IPv6 zone id as the core does', () {
+      expect(
+        parsedServer('vless://$_uuid@[fe80::1%25eth0]:443').host,
+        'fe80::1%eth0',
+      );
+    });
+
+    test('accepts an escape in the userinfo', () {
       expect(parsedServer('vless://u%40x@a.example:443').host, 'a.example');
     });
 
@@ -322,7 +331,10 @@ void main() {
     });
 
     test('keeps a v4 literal and an ASCII name unchanged', () {
-      expect(parsedServer('vless://$id@203.0.113.7:443').host, '203.0.113.7');
+      expect(
+        parsedServer('vless://$_uuid@203.0.113.7:443').host,
+        '203.0.113.7',
+      );
       expect(
         parsedServer('ss://aes-256-gcm:hunter2@ss.example.com:8388').host,
         'ss.example.com',
