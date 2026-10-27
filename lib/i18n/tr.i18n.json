@@ -121,8 +121,8 @@
       "notFound": "Bulunamadı ($status)",
       "rejected": "Sağlayıcı reddetti ($status)",
       "other": "Alınamadı",
-      "retriedHourly": "Tutulursa her saat yeniden denenir",
-      "keep": "Tut"
+      "retriedHourly": "Saklanırsa her saat yeniden denenir",
+      "keep": "Sakla"
     },
     "exitFailed": {
       "title": "Abonelik silinsin mi?",

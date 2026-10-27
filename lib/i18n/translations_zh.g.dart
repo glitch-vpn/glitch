@@ -628,7 +628,7 @@ class _Translations$addConfig$failure$zh extends Translations$addConfig$failure$
 	@override String get title => '无法获取订阅';
 	@override String serverUnavailable({required Object status}) => '服务器不可用 (${status})';
 	@override String tooManyRequests({required Object status}) => '请求过多 (${status})';
-	@override String get timeout => '已超时';
+	@override String get timeout => '超时';
 	@override String get tls => 'TLS 握手失败';
 	@override String notFound({required Object status}) => '未找到 (${status})';
 	@override String rejected({required Object status}) => '提供商已拒绝 (${status})';
@@ -1220,7 +1220,7 @@ extension on TranslationsZh {
 			'addConfig.failure.title' => '无法获取订阅',
 			'addConfig.failure.serverUnavailable' => ({required Object status}) => '服务器不可用 (${status})',
 			'addConfig.failure.tooManyRequests' => ({required Object status}) => '请求过多 (${status})',
-			'addConfig.failure.timeout' => '已超时',
+			'addConfig.failure.timeout' => '超时',
 			'addConfig.failure.tls' => 'TLS 握手失败',
 			'addConfig.failure.notFound' => ({required Object status}) => '未找到 (${status})',
 			'addConfig.failure.rejected' => ({required Object status}) => '提供商已拒绝 (${status})',

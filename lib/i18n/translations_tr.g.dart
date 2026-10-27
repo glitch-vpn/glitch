@@ -633,8 +633,8 @@ class _Translations$addConfig$failure$tr extends Translations$addConfig$failure$
 	@override String notFound({required Object status}) => 'Bulunamadı (${status})';
 	@override String rejected({required Object status}) => 'Sağlayıcı reddetti (${status})';
 	@override String get other => 'Alınamadı';
-	@override String get retriedHourly => 'Tutulursa her saat yeniden denenir';
-	@override String get keep => 'Tut';
+	@override String get retriedHourly => 'Saklanırsa her saat yeniden denenir';
+	@override String get keep => 'Sakla';
 }
 
 // Path: addConfig.exitFailed
@@ -1225,8 +1225,8 @@ extension on TranslationsTr {
 			'addConfig.failure.notFound' => ({required Object status}) => 'Bulunamadı (${status})',
 			'addConfig.failure.rejected' => ({required Object status}) => 'Sağlayıcı reddetti (${status})',
 			'addConfig.failure.other' => 'Alınamadı',
-			'addConfig.failure.retriedHourly' => 'Tutulursa her saat yeniden denenir',
-			'addConfig.failure.keep' => 'Tut',
+			'addConfig.failure.retriedHourly' => 'Saklanırsa her saat yeniden denenir',
+			'addConfig.failure.keep' => 'Sakla',
 			'addConfig.exitFailed.title' => 'Abonelik silinsin mi?',
 			'addConfig.exitFailed.body' => 'Alınamadı.',
 			'addConfig.exit.title' => 'Ekleme durdurulsun mu?',

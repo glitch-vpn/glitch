@@ -634,7 +634,7 @@ class _Translations$addConfig$failure$es extends Translations$addConfig$failure$
 	@override String serverUnavailable({required Object status}) => 'Servidor no disponible (${status})';
 	@override String tooManyRequests({required Object status}) => 'Demasiadas solicitudes (${status})';
 	@override String get timeout => 'Tiempo de espera agotado';
-	@override String get tls => 'Falló el handshake TLS';
+	@override String get tls => 'Error en el handshake TLS';
 	@override String notFound({required Object status}) => 'No encontrado (${status})';
 	@override String rejected({required Object status}) => 'Rechazado por el proveedor (${status})';
 	@override String get other => 'No se pudo obtener';
@@ -924,7 +924,7 @@ class _Translations$subscriptionDetails$row$es extends Translations$subscription
 	@override String get updated => 'Actualizado';
 	@override String get interval => 'Intervalo';
 	@override String get throughVpn => 'Por la VPN';
-	@override String get bypassVpn => 'Sin la VPN';
+	@override String get bypassVpn => 'Omite la VPN';
 	@override String get tlsFingerprint => 'Huella TLS';
 }
 
@@ -1227,7 +1227,7 @@ extension on TranslationsEs {
 			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Servidor no disponible (${status})',
 			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Demasiadas solicitudes (${status})',
 			'addConfig.failure.timeout' => 'Tiempo de espera agotado',
-			'addConfig.failure.tls' => 'Falló el handshake TLS',
+			'addConfig.failure.tls' => 'Error en el handshake TLS',
 			'addConfig.failure.notFound' => ({required Object status}) => 'No encontrado (${status})',
 			'addConfig.failure.rejected' => ({required Object status}) => 'Rechazado por el proveedor (${status})',
 			'addConfig.failure.other' => 'No se pudo obtener',
@@ -1464,7 +1464,7 @@ extension on TranslationsEs {
 			'subscriptionDetails.row.updated' => 'Actualizado',
 			'subscriptionDetails.row.interval' => 'Intervalo',
 			'subscriptionDetails.row.throughVpn' => 'Por la VPN',
-			'subscriptionDetails.row.bypassVpn' => 'Sin la VPN',
+			'subscriptionDetails.row.bypassVpn' => 'Omite la VPN',
 			'subscriptionDetails.row.tlsFingerprint' => 'Huella TLS',
 			'subscriptionDetails.intervalAuto' => 'Auto',
 			'subscriptionDetails.fromSettings' => 'De los ajustes',

@@ -118,7 +118,7 @@
       "serverUnavailable": "Servidor no disponible ($status)",
       "tooManyRequests": "Demasiadas solicitudes ($status)",
       "timeout": "Tiempo de espera agotado",
-      "tls": "Falló el handshake TLS",
+      "tls": "Error en el handshake TLS",
       "notFound": "No encontrado ($status)",
       "rejected": "Rechazado por el proveedor ($status)",
       "other": "No se pudo obtener",
@@ -478,7 +478,7 @@
       "updated": "Actualizado",
       "interval": "Intervalo",
       "throughVpn": "Por la VPN",
-      "bypassVpn": "Sin la VPN",
+      "bypassVpn": "Omite la VPN",
       "tlsFingerprint": "Huella TLS"
     },
     "intervalAuto": "Auto",
