@@ -42,9 +42,13 @@ enum GlitchRowDensity {
 /// rows are divided by a `border` line inset by the rows' own padding, not by
 /// a gap.
 class GlitchSettingsGroup extends StatelessWidget {
-  const GlitchSettingsGroup({required this.children, super.key});
+  const GlitchSettingsGroup({required this.children, this.ring, super.key});
 
   final List<Widget> children;
+
+  /// The block's ring where it carries a tone, such as a warning's; the
+  /// `border` colour when null.
+  final Color? ring;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +65,7 @@ class GlitchSettingsGroup extends StatelessWidget {
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: colors.border, width: scale),
+            border: Border.all(color: ring ?? colors.border, width: scale),
           ),
           child: ColoredBox(
             color: colors.surface,

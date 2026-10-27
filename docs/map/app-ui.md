@@ -62,7 +62,9 @@ components and the containers, and this file does not repeat them.
   Connection blocks. It stores and fetches nothing before Add; Add on a subscription continues into
   step 3 with the masked address in the field (AM17, AS15), never the link, and on a server stores
   it with the fingerprint the select holds, rewriting the link's `fp` only when the user picked one.
-  Closing it asks nothing. A link carrying several servers opens the stepper holding them
+  A subscription over http or at an address on the user's network is accepted and gets step 2.3's
+  warning: the `accent-yellow` ring over its block and «insecure http link» under it (AS17, AM20); Add
+  still goes on. Closing it asks nothing. A link carrying several servers opens the stepper holding them
   (`AddConfigFlow.holdIncomingServers`): its field says «$n servers from a link», each server is named
   under it by name, protocol line and host (`HeldServersList`), and nothing of the link's text, keys
   included, is drawn. Add stores them as a paste of the same payload would; editing or clearing the

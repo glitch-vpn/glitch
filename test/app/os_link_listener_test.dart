@@ -11,6 +11,7 @@ import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/os_link_listener.dart';
 import 'package:glitch_vpn/app/os_link_source.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -134,6 +135,33 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
+    });
+
+    testWidgets('over http is warned about as a pasted one is, and Add still '
+        'goes on', (tester) async {
+      await _pump(
+        tester,
+        _FakeSource('glitchvpn://import/http://sub.example.invalid/t'),
+      );
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.insecureLink), findsOneWidget);
+      expect(find.text('http://sub.example.invalid/********'), findsOneWidget);
+      expect(
+        tester
+            .widget<GlitchButton>(
+              find.widgetWithText(GlitchButton, _labels.submit),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    });
+
+    testWidgets('over https shows no warning', (tester) async {
+      await _pump(tester, _FakeSource(_subscriptionLink));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.insecureLink), findsNothing);
     });
 
     testWidgets('shows the address in full only when asked', (tester) async {

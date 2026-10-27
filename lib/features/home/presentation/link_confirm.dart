@@ -49,8 +49,11 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
   @override
   Widget build(BuildContext context) {
     final subscription = widget.subscription;
+    final tokens = context.tokens;
+    final yellow = tokens.colors.accentYellow;
 
-    return GlitchSettingsGroup(
+    final block = GlitchSettingsGroup(
+      ring: subscription.insecure ? yellow : null,
       children: [
         SubscriptionAddressRow(
           label: context.t.subscriptionDetails.section.subscription,
@@ -59,6 +62,21 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
           onToggle: () => setState(() => _revealed = !_revealed),
           onCopy:
               () => Clipboard.setData(ClipboardData(text: subscription.url)),
+        ),
+      ],
+    );
+    if (!subscription.insecure) return block;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacing2xs,
+      children: [
+        block,
+        Text(
+          context.t.addConfig.insecureLink,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: tokens.typography.bodyS.copyWith(color: yellow),
         ),
       ],
     );

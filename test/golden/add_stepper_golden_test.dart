@@ -213,6 +213,11 @@ final _incomingSubscription =
           'glitchvpn://import/https://spellbox.io/sub/8f3ac91e2b7dasdpja',
         )
         as IncomingImport;
+final _incomingInsecure =
+    incomingLinkFrom(
+          'glitchvpn://import/http://spellbox.io/sub/8f3ac91e2b7dasdpja',
+        )
+        as IncomingImport;
 final _incomingServer =
     incomingLinkFrom(
           'glitchvpn://import/vless://00000000-0000-4000-8000-000000000000'
@@ -381,6 +386,15 @@ void main() {
           await _expect(tester, '${heldId}_${variant.key}');
         });
 
+        final insecureId = shell.key == 'simple' ? 'as17' : 'am20';
+
+        testWidgets('${insecureId.toUpperCase()} an http subscription link '
+            'from outside', (tester) async {
+          await pump(tester);
+          await _driveIncoming(tester, _incomingInsecure);
+          await _expect(tester, '${insecureId}_${variant.key}');
+        });
+
         testWidgets('${linkedFetchId.toUpperCase()} the first fetch of a '
             'link from outside', (tester) async {
           await pump(tester);
@@ -398,6 +412,16 @@ void main() {
       });
     }
   }
+
+  testWidgets('AP12 an http subscription link from outside', (tester) async {
+    await _pumpEmptyHome(
+      tester,
+      mode: ShellMode.desktopAdvanced,
+      variant: ThemeVariant.dark,
+    );
+    await _driveIncoming(tester, _incomingInsecure);
+    await _expect(tester, 'ap12_dark');
+  });
 
   testWidgets('AP11 the first fetch failed', (tester) async {
     await _pumpEmptyHome(

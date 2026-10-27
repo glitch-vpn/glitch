@@ -70,6 +70,18 @@ void main() {
       expect(masked, isNot(contains('secret')));
     });
 
+    test('is marked insecure for http and for an address on the users own '
+        'network', () {
+      bool insecure(String address) =>
+          (_read('glitchvpn://import/$address') as IncomingSubscription)
+              .insecure;
+
+      expect(insecure('http://sub.example.invalid/t'), isTrue);
+      expect(insecure('https://192.168.1.10/t'), isTrue);
+      expect(insecure('https://localhost:8443/t'), isTrue);
+      expect(insecure('https://sub.example.invalid/t'), isFalse);
+    });
+
     test('keeps an IPv6 host in brackets', () {
       final link = _read('glitchvpn://import/https://[2001:db8::1]:8443/t');
 

@@ -35,9 +35,17 @@ sealed class IncomingImport extends IncomingLink {
 /// A subscription address. [url] is a credential, so it goes to the repository
 /// and nowhere else; [maskedAddress] is what may be shown.
 final class IncomingSubscription extends IncomingImport {
-  const IncomingSubscription({required this.url, required this.maskedAddress});
+  const IncomingSubscription({
+    required this.url,
+    required this.maskedAddress,
+    this.insecure = false,
+  });
 
   final String url;
+
+  /// The address is http or on the user's own network: the confirmation warns
+  /// as a pasted address does, and Add still goes on.
+  final bool insecure;
 
   /// The scheme and host the address names, then [subscriptionAddressMask].
   final String maskedAddress;
@@ -188,6 +196,7 @@ IncomingLink _subscription(String url) {
 
   return IncomingSubscription(
     url: url.trim(),
+    insecure: address.scheme == 'http' || isLocalHost(address.host),
     maskedAddress: maskedSubscriptionAddress(
       scheme: address.scheme,
       authority: _hostAndPort(
