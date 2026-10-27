@@ -4,6 +4,9 @@
 
 import 'dart:convert';
 
+/// [text] as UTF-8 in standard padded base64.
+String base64Of(String text) => base64.encode(utf8.encode(text));
+
 /// A `vmess://` link in v2rayN's base64 JSON form.
 String vmessJsonLink(Map<String, Object?> fields) =>
     'vmess://${base64.encode(utf8.encode(jsonEncode(fields)))}';

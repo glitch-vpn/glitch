@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/application/link_sharer.dart';
 import 'package:glitch_vpn/features/home/presentation/share_server.dart';
@@ -49,11 +50,37 @@ void main() {
   ];
 
   group('the share body', () {
-    Future<void> pumpBody(WidgetTester tester) => pumpHome(
-      tester,
-      root: SingleChildScrollView(child: ShareServerBody(server: _server)),
-      overrides: overrides(),
-    );
+    Future<void> pumpBody(WidgetTester tester, {SavedServer? server}) =>
+        pumpHome(
+          tester,
+          root: SingleChildScrollView(
+            child: ShareServerBody(server: server ?? _server),
+          ),
+          overrides: overrides(),
+        );
+
+    testWidgets('carries the name the user gave in the QR, the copy and the '
+        'share', (tester) async {
+      const renamedLink = 'vless://uuid@own.example.com:443#Own%20renamed';
+      await pumpBody(tester, server: _server.copyWith(name: 'Own renamed'));
+
+      expect(find.text(renamedLink), findsOneWidget);
+      expect(
+        tester.widget<GlitchQrCode>(find.byType(GlitchQrCode)).data,
+        renamedLink,
+      );
+
+      await tester.tap(findIconButton(_labels.accessibility.copy));
+      await tester.pump();
+      expect(clipboard, renamedLink);
+
+      await tester.tap(findIconButton(_labels.accessibility.share));
+      await tester.pump();
+      expect(shared, [renamedLink]);
+
+      await tester.pump(GlitchButton.copiedDuration);
+      await tester.pumpAndSettle();
+    });
 
     testWidgets('shows the server, its link and the QR code', (tester) async {
       await pumpBody(tester);

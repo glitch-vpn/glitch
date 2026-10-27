@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_qr_code.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/sources/link_label.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/link_sharer.dart';
 
@@ -44,7 +45,7 @@ class ShareServerBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
-    final link = server.rawLink;
+    final link = relabelLink(server.rawLink, server.name);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

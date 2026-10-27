@@ -47,6 +47,7 @@ LinkParseResult parseLink(String input) {
     return LinkFailed(UnsupportedScheme(redactEntry(trimmed), ''));
   }
 
+  // The schemes of this switch are also listed in `relabelLink`.
   final scheme = trimmed.substring(0, schemeEnd).toLowerCase();
   return switch (scheme) {
     'vless' => _parseAuthorityLink(trimmed, ServerProtocol.vless),

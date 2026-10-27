@@ -198,3 +198,48 @@ String _canonicalNetwork(String network) => switch (trimLikeGo(
   'splithttp' => 'xhttp',
   final other => other,
 };
+
+/// Whether [link] is v2rayN's base64 JSON form rather than the URI form, the
+/// test `readVmessLink` makes.
+bool isVmessJsonForm(String link) {
+  final body = trimLikeGo(link);
+  final hash = body.indexOf('#');
+  final payload = body.substring(_scheme.length, hash < 0 ? body.length : hash);
+  return !payload.contains('@');
+}
+
+final _psField = RegExp(r'"ps"\s*:\s*("(?:[^"\\]|\\.)*"|[^,}\s]+)');
+
+/// [link], a JSON-form link, with `ps` set to [name]. The JSON text is
+/// rewritten in place, so every other byte of the payload survives, and
+/// re-encoded in the alphabet and padding it arrived in; a fragment stays as
+/// stored. Null where the payload does not decode.
+String? relabelVmessJsonLink(String link, String name) {
+  final hash = link.indexOf('#');
+  final head = hash < 0 ? link : link.substring(0, hash);
+  final fragment = hash < 0 ? '' : link.substring(hash);
+  final payload = head.substring(_scheme.length);
+
+  final json = decodeBase64Flexible(payload);
+  if (json == null) return null;
+
+  final quoted = jsonEncode(name);
+  final String rewritten;
+  if (_psField.hasMatch(json)) {
+    rewritten = json.replaceFirstMapped(_psField, (_) => '"ps":$quoted');
+  } else {
+    final close = json.lastIndexOf('}');
+    if (close < 0) return null;
+    final body = json.substring(0, close).trimRight();
+    final separator = body.endsWith('{') ? '' : ',';
+    rewritten = '$body$separator"ps":$quoted${json.substring(close)}';
+  }
+
+  final bytes = utf8.encode(rewritten);
+  final urlSafe = payload.contains('-') || payload.contains('_');
+  final encoded = urlSafe ? base64Url.encode(bytes) : base64.encode(bytes);
+  // A payload whose length is a multiple of four may be padded or need none.
+  final unpadded = payload.trim().length % 4 != 0;
+  return '${head.substring(0, _scheme.length)}'
+      '${unpadded ? encoded.replaceAll('=', '') : encoded}$fragment';
+}
