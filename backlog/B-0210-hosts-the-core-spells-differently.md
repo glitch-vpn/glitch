@@ -20,3 +20,13 @@ IPv6 is misread by the core itself (host `[2001`, port 0).
 
 The stored host is compared in the core's spelling: IDN decoded, brackets stripped. The legacy ss
 misread is the core's: it lands in `libglitchcore` and comes back as a new plugin ref.
+
+## Done
+
+c8f3cd55, 65c5575c, 9a55ff07, fbfc3843: a saved host takes the core's spelling (`hostInCoreSpelling`:
+escapes decoded, brackets off, punycode as written) for every scheme the core reads as a URL, and the
+live match puts only the saved side in it, so older rows match too. A link whose host escapes an ASCII
+byte (other than `%25`) is refused, as Go's `url.Parse` refuses it; a legacy base64 ss payload's host is
+kept as the payload wrote it, since the core takes it verbatim. Security-reviewed: no decision is less
+safe than before. The core's legacy ss over IPv6 misread is B-0293; display of invisible characters is
+B-0294. Whole suite green (2730).
