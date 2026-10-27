@@ -507,7 +507,7 @@ class _Translations$subscriptionMove$de extends Translations$subscriptionMove$en
 	@override late final _Translations$subscriptionMove$row$de row = _Translations$subscriptionMove$row$de._(_root);
 	@override String get move => 'Verschieben';
 	@override String get keep => 'Aktuelle Adresse behalten';
-	@override String get refused => 'Umzug auf lokale Adresse nicht möglich';
+	@override String get refused => 'Verschieben auf eine lokale Adresse nicht möglich';
 }
 
 // Path: connectionInfo.address
@@ -1501,7 +1501,7 @@ extension on TranslationsDe {
 			'subscriptionMove.row.proposed' => 'Neu',
 			'subscriptionMove.move' => 'Verschieben',
 			'subscriptionMove.keep' => 'Aktuelle Adresse behalten',
-			'subscriptionMove.refused' => 'Umzug auf lokale Adresse nicht möglich',
+			'subscriptionMove.refused' => 'Verschieben auf eine lokale Adresse nicht möglich',
 			_ => null,
 		};
 	}
