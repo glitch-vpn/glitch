@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
@@ -25,6 +26,7 @@ import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -630,6 +632,34 @@ void main() {
       expect(connected.result, isA<Err<void, ConnectFailure>>());
       expect(connected.vpn.connected, isNull);
       expect(connected.container.read(geoPrepWarningProvider), greaterThan(0));
+    });
+
+    test('an awg session, which takes no routing rule, is not refused over '
+        'a failed build', () async {
+      await (db.update(db.appSettings)..where(
+        (row) => row.id.equals(settingsRowId),
+      )).write(AppSettingsCompanion(engineMode: Value(EngineMode.awg)));
+
+      await controller().addConfigs(
+        'awg://${base64.encode(utf8.encode(_wireguardConf))}#AWG',
+      );
+      serverId =
+          (await db.select(db.servers).get())
+              .firstWhere((server) => server.id != serverId)
+              .id;
+
+      final connected = await connectWith(const Err(GeoSourceNotFetched(1)));
+
+      expect(
+        connected.result,
+        isNot(
+          isA<Err<void, ConnectFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<TunnelSetupFailed>(),
+          ),
+        ),
+      );
     });
   });
 
@@ -1540,3 +1570,15 @@ void main() {
     );
   });
 }
+
+/// Made-up keys in the shape of an AmneziaWG config.
+const _wireguardConf = '''
+[Interface]
+PrivateKey = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+Address = 10.0.0.2/32
+Jc = 4
+[Peer]
+PublicKey = BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
+AllowedIPs = 0.0.0.0/0
+Endpoint = wg.example.com:51820
+''';

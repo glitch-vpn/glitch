@@ -26,6 +26,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
+import '../../../data/vpn/engine_support.dart' show EngineMode;
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
@@ -731,7 +732,11 @@ class HomeController extends _$HomeController {
       preferences: preferences,
     );
 
-    if (geo.refusesConnect) return const Err(TunnelSetupFailed());
+    // awg is L3 and takes no routing rule, so a geo build it cannot use
+    // refuses nothing.
+    if (geo.refusesConnect && preferences.engineMode != EngineMode.awg) {
+      return const Err(TunnelSetupFailed());
+    }
 
     return ref
         .read(vpnServiceProvider)
