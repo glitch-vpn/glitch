@@ -25,3 +25,7 @@ that reads as another matcher in `isWellFormedMatcher` and drops a stored one at
 (644e769), so the tag breaks no connect. Closes with the core tag.
 
 2026-10-26: on libglitchcore main (2fe0446, eef5a54, 8e10f7d), three security reviews; released with the next core tag.
+
+## Done
+
+Released in core v0.2.3, plugin v0.2.3, pinned by the app.

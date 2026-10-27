@@ -29,3 +29,7 @@ glob to translate to. The app sends no `fakeIpFilter` at all, so nothing to mirr
 editor is built (`docs/map/vpn.md`, *DNS, by engine*). Closes with the core tag.
 
 2026-10-26: on libglitchcore main (2fe0446, eef5a54, 8e10f7d), three security reviews; released with the next core tag.
+
+## Done
+
+Released in core v0.2.3, plugin v0.2.3, pinned by the app.

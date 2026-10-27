@@ -18,3 +18,8 @@ on the main thread (0.1–0.2 s observed once B-0270's fix is in).
 
 No synchronous core call that can wait on a start or a stop runs on the root isolate: such calls go
 through `Isolate.run` (as the pick and the ping do) or read a state the core publishes without a lock.
+
+## Done
+
+Core v0.2.3 (d8b56d1) answers which engine runs without its lock; plugin v0.2.3 (b8fb208) starts the
+engine through `Isolate.run`.

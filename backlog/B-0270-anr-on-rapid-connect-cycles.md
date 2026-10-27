@@ -58,3 +58,8 @@ off the UI isolate (b8fb208); B-0272's reads are lock-free (d8b56d1). Phone: 57 
 traffic through the tunnel after every connect, no ANR. Not walked: mihomo (no server for it) and awg
 (no config). Still owed: a permanent gated test that orders a stop between a start's unlock and its
 tail (the review's scratch gate).
+
+## Done
+
+Released in tun2socks v2.7.3, core v0.2.3 and plugin v0.2.3, pinned by the app. awg and mihomo are
+unwalked live on a device (no config for either).
