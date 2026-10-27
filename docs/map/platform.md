@@ -62,7 +62,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   it to Dart (`takeInitialLink`, same channel as Android); a second instance sends it to the running
   window as `WM_COPYDATA` before it exits, and the window lets that message through UIPI so an
   elevated window hears an unelevated shell. The installers register the scheme under `HKA` / `HKMU`
-  because the app installs for everyone.
+  because the app installs for everyone. The window has a class of the app's own
+  (`GlitchVpnDesktopWindow`), not the Flutter runner's default, which every Flutter Windows app
+  shares, and a second instance sends only to a window of that class whose process image is its own
+  executable, so a link carrying a subscription address never reaches another app. The single-instance
+  mutex is `Local\GlitchDesktopInstance`, per session: a `Global\` name could be taken first by
+  another user and stop the app from starting. A debug build and an installed one are different
+  executables and do not forward to each other.
 - Closing the window quits the app until the tray exists; what it does then is decided with the tray
   (B-0042).
 

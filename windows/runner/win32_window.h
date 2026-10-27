@@ -7,8 +7,10 @@
 #include <memory>
 #include <string>
 
-// Exposed so other compilation units (e.g. main.cpp) can locate the Flutter window.
-extern const wchar_t kFlutterWindowClassName[];
+// The window's own class, not the Flutter runner's default: every Flutter
+// Windows app shares that one, so a second instance looking for it could find
+// another app's window. Exposed so main.cpp can locate this app's window.
+extern const wchar_t kGlitchWindowClassName[];
 
 constexpr wchar_t kGlitchWindowTitle[] = L"Glitch";
 

@@ -5,6 +5,33 @@
 #include "flutter_window.h"
 #include "utils.h"
 
+// Whether [window] belongs to a process running this same executable, so a
+// link and the restore request only ever go to this app's own first instance.
+static bool WindowBelongsToThisExecutable(HWND window) {
+  DWORD process_id = 0;
+  ::GetWindowThreadProcessId(window, &process_id);
+  if (process_id == 0) return false;
+
+  HANDLE process =
+      ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process_id);
+  if (!process) return false;
+
+  wchar_t other[MAX_PATH];
+  DWORD other_length = MAX_PATH;
+  const bool read =
+      ::QueryFullProcessImageNameW(process, 0, other, &other_length) != 0;
+  ::CloseHandle(process);
+  if (!read) return false;
+
+  wchar_t own[MAX_PATH];
+  const DWORD own_length = ::GetModuleFileNameW(nullptr, own, MAX_PATH);
+  if (own_length == 0 || own_length >= MAX_PATH) return false;
+
+  return ::CompareStringOrdinal(own, static_cast<int>(own_length), other,
+                                static_cast<int>(other_length), TRUE) ==
+         CSTR_EQUAL;
+}
+
 // The first argument that is not a switch: the link the OS passed when it
 // opened the registered scheme. What it is worth is Dart's to decide.
 static std::string FirstLinkArgument(const std::vector<std::string>& args) {
@@ -27,18 +54,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
   HANDLE instance_mutex =
-      ::CreateMutexW(nullptr, FALSE, L"Global\\GlitchDesktopInstance");
+      ::CreateMutexW(nullptr, FALSE, L"Local\\GlitchDesktopInstance");
   if (!instance_mutex) {
     ::CoUninitialize();
     return EXIT_FAILURE;
   }
   const DWORD mutex_error = ::GetLastError();
   if (mutex_error == ERROR_ALREADY_EXISTS) {
-    HWND existing_window = ::FindWindowW(kFlutterWindowClassName, nullptr);
-    if (!existing_window) {
-      existing_window = ::FindWindowW(nullptr, kGlitchWindowTitle);
-    }
-    if (existing_window) {
+    HWND existing_window = ::FindWindowW(kGlitchWindowClassName, nullptr);
+    if (existing_window && WindowBelongsToThisExecutable(existing_window)) {
       ::PostMessageW(existing_window, kGlitchVpnRestoreMessage, 0, 0);
       const std::string link = FirstLinkArgument(GetCommandLineArguments());
       if (!link.empty()) {

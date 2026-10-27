@@ -6,7 +6,7 @@
 
 #include "resource.h"
 
-const wchar_t kFlutterWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
+const wchar_t kGlitchWindowClassName[] = L"GlitchVpnDesktopWindow";
 
 namespace {
 
@@ -111,7 +111,7 @@ const wchar_t* WindowClassRegistrar::GetWindowClass() {
   if (!class_registered_) {
     WNDCLASS window_class{};
     window_class.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    window_class.lpszClassName = kFlutterWindowClassName;
+    window_class.lpszClassName = kGlitchWindowClassName;
     window_class.style = CS_HREDRAW | CS_VREDRAW;
     window_class.cbClsExtra = 0;
     window_class.cbWndExtra = 0;
@@ -124,11 +124,11 @@ const wchar_t* WindowClassRegistrar::GetWindowClass() {
     RegisterClass(&window_class);
     class_registered_ = true;
   }
-  return kFlutterWindowClassName;
+  return kGlitchWindowClassName;
 }
 
 void WindowClassRegistrar::UnregisterWindowClass() {
-  UnregisterClass(kFlutterWindowClassName, nullptr);
+  UnregisterClass(kGlitchWindowClassName, nullptr);
   class_registered_ = false;
 }
 
