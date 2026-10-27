@@ -392,95 +392,119 @@ class _SheetPageState extends State<_SheetPage>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final media = MediaQuery.of(context);
+
+    final panel = AnimatedBuilder(
+      animation: Listenable.merge([_curved, _pulled]),
+      builder:
+          (context, child) =>
+              widget.reducedMotion
+                  ? Opacity(opacity: _curved.value, child: child)
+                  : FractionalTranslation(
+                    translation: Offset(0, 1 - _curved.value),
+                    child: Transform.translate(
+                      offset: Offset(0, _pulled.value),
+                      child: child,
+                    ),
+                  ),
+      // A tap on the panel's empty parts is the panel's, not the scrim's.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {},
+        child: KeyboardSettleGuard(
+          child: GlitchSheetDragScope(
+            drag: _drag,
+            child: KeyedSubtree(
+              key: _panelKey,
+              child: _PanelContentBuilder(
+                builder: widget.builder,
+                rebuildOn: widget.rebuildOn,
+                panel:
+                    (content) => GlitchSheet(
+                      title: content.title,
+                      body: content.body,
+                      icon: content.icon,
+                      iconColor: content.iconColor,
+                      onBack: content.onBack,
+                      footer: content.footer,
+                      showClose: widget.showClose,
+                      bodyKey: content.bodyKey,
+                      focusesField: content.focusesField,
+                    ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
 
     return _CloseOnEscape(
       onEscape: () => Navigator.of(context).maybePop(),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final maxHeight = math.min(
-            constraints.maxHeight * _SheetPage.maxHeightShare,
-            constraints.maxHeight - media.viewInsets.bottom - media.padding.top,
-          );
-
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_curved, _pulled]),
-                  builder:
-                      (context, child) => Opacity(
-                        opacity:
-                            _curved.value *
-                            (1 - _pulled.value / _panelHeight).clamp(0, 1),
-                        child: child,
-                      ),
-                  child: _Scrim(onTap: () => Navigator.of(context).maybePop()),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: _SheetPage.maxWidth * scale,
-                      maxHeight: maxHeight,
-                    ),
-                    child: AnimatedBuilder(
-                      animation: Listenable.merge([_curved, _pulled]),
-                      builder:
-                          (context, child) =>
-                              widget.reducedMotion
-                                  ? Opacity(
-                                    opacity: _curved.value,
-                                    child: child,
-                                  )
-                                  : FractionalTranslation(
-                                    translation: Offset(0, 1 - _curved.value),
-                                    child: Transform.translate(
-                                      offset: Offset(0, _pulled.value),
-                                      child: child,
-                                    ),
-                                  ),
-                      // A tap on the panel's empty parts is the panel's, not
-                      // the scrim's.
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {},
-                        child: KeyboardSettleGuard(
-                          child: GlitchSheetDragScope(
-                            drag: _drag,
-                            child: KeyedSubtree(
-                              key: _panelKey,
-                              child: _PanelContentBuilder(
-                                builder: widget.builder,
-                                rebuildOn: widget.rebuildOn,
-                                panel:
-                                    (content) => GlitchSheet(
-                                      title: content.title,
-                                      body: content.body,
-                                      icon: content.icon,
-                                      iconColor: content.iconColor,
-                                      onBack: content.onBack,
-                                      footer: content.footer,
-                                      showClose: widget.showClose,
-                                      bodyKey: content.bodyKey,
-                                      focusesField: content.focusesField,
-                                    ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_curved, _pulled]),
+              builder:
+                  (context, child) => Opacity(
+                    opacity:
+                        _curved.value *
+                        (1 - _pulled.value / _panelHeight).clamp(0, 1),
+                    child: child,
                   ),
-                ),
-              ),
-            ],
-          );
-        },
+              child: _Scrim(onTap: () => Navigator.of(context).maybePop()),
+            ),
+          ),
+          _InsetAvoider(
+            maxWidth: _SheetPage.maxWidth * scale,
+            maxHeightShare: _SheetPage.maxHeightShare,
+            child: panel,
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// Seats a sheet's panel on the keyboard and below the status bar. It rebuilds
+/// with every frame of the keyboard's climb, so it holds nothing but the layout
+/// around [child], which it is given built: the content is not rebuilt by it.
+class _InsetAvoider extends StatelessWidget {
+  const _InsetAvoider({
+    required this.maxWidth,
+    required this.maxHeightShare,
+    required this.child,
+  });
+
+  final double maxWidth;
+  final double maxHeightShare;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    final statusBarHeight = MediaQuery.viewPaddingOf(context).top;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxHeight = math.min(
+          constraints.maxHeight * maxHeightShare,
+          constraints.maxHeight - keyboardHeight - statusBarHeight,
+        );
+
+        return Padding(
+          padding: EdgeInsets.only(bottom: keyboardHeight),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: maxWidth,
+                maxHeight: maxHeight,
+              ),
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 }

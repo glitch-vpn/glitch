@@ -55,8 +55,10 @@ class GlitchShell extends StatelessWidget {
     final mode = context.shellMode;
     final desktop = mode.isDesktop;
     final scale = context.tokens.metrics.scale;
+    // `padding` changes on every frame of the keyboard's climb and would
+    // rebuild the page under a sheet each time; `viewPadding` does not.
     final topInset =
-        MediaQuery.paddingOf(context).top +
+        MediaQuery.viewPaddingOf(context).top +
         GlitchTopBar.heightFor(mode) * scale;
     final railEdge = GlitchSideRail.width * scale;
     final destinations = ShellDestination.of(mode);

@@ -144,6 +144,10 @@ components and the containers, and this file does not repeat them.
 - A sheet rises and falls with the keyboard, so `KeyboardSettleGuard` absorbs touches on it while the inset
   moves and for `settleDuration` after: a tap that hides the keyboard must not land on what the layout
   carried under the finger (the summary's Support button in K11).
+- The keyboard's climb is a `MediaQuery` change on every frame. A widget reads the narrowest aspect it
+  needs (`viewPaddingOf`, not `paddingOf`, for the status bar: `padding.bottom` shrinks as the keyboard
+  rises), and a sheet's `_InsetAvoider` is the only reader of the inset, handed the panel already built, so a
+  frame of the climb rebuilds neither the page under the sheet nor the sheet's content.
 - `disableAnimations` turns every shift and scale into a 150 ms fade.
 
 ### Settings in two depths
