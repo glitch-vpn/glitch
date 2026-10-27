@@ -27,6 +27,7 @@ class SubscriptionSummary extends StatelessWidget {
   const SubscriptionSummary({
     required this.subscription,
     required this.now,
+    required this.serverCount,
     required this.measuring,
     required this.onMeasurePings,
     this.onOpenAccount,
@@ -36,6 +37,7 @@ class SubscriptionSummary extends StatelessWidget {
 
   final SubscriptionWithProvider subscription;
   final DateTime now;
+  final int serverCount;
   final bool measuring;
   final VoidCallback onMeasurePings;
 
@@ -101,17 +103,24 @@ class SubscriptionSummary extends StatelessWidget {
             ),
           ],
         ),
-        if (updatedAt != null)
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              labels.updatedAt(
-                date:
-                    '${formatTime(updatedAt)} ${formatDayAndMonth(updatedAt)}',
-              ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: tokens.metrics.spacingSm,
+          children: [
+            Text(
+              translations.serverSelection.serverCount(n: serverCount),
               style: body.copyWith(color: colors.mutedFg),
             ),
-          ),
+            if (updatedAt != null)
+              Text(
+                labels.updatedAt(
+                  date:
+                      '${formatTime(updatedAt)} ${formatDayAndMonth(updatedAt)}',
+                ),
+                style: body.copyWith(color: colors.mutedFg),
+              ),
+          ],
+        ),
       ],
     );
   }

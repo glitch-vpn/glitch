@@ -443,6 +443,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
           SubscriptionSummary(
             subscription: subscription,
             now: widget.now,
+            serverCount: group.servers.length,
             measuring: home.pinging.contains(provider.id),
             onMeasurePings: () => _measure(provider.id),
             onOpenAccount: _opener(subscription.webPageUrl),

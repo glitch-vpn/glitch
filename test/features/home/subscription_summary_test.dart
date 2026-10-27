@@ -34,6 +34,7 @@ void main() {
           child: SubscriptionSummary(
             subscription: subscription,
             now: _now,
+            serverCount: 30,
             measuring: false,
             onMeasurePings: () {},
           ),
@@ -139,6 +140,15 @@ void main() {
       );
 
       expect(find.text(_labels.subscription.updateRejected), findsOneWidget);
+    });
+
+    testWidgets('counts the servers of the provider', (tester) async {
+      await pumpSummary(tester, subscriptionWithProvider());
+
+      expect(
+        find.text(_labels.serverSelection.serverCount(n: 30)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('warns about an insecure address', (tester) async {
