@@ -722,6 +722,11 @@ Where it lives: `desktop_window.dart` is the only file that imports `window_mana
 exposes the window's actions as free functions; `home_shell.dart` passes them down,
 `glitch_shell.dart` forwards them and `glitch_top_bar.dart` only calls what it was given.
 
+A plugin's side effect that no screen hands down — the system share sheet, reached from a body
+several containers show — is reached through a `@riverpod` provider that returns the function
+(`linkSharerProvider`). The widget calls it with `ref.read`, and a test overrides the provider
+with a fake instead of reaching the plugin.
+
 ### 3.7 A menu builder is handed its inputs
 
 A function that builds a menu's items takes the values it draws and the callback that writes the

@@ -18,17 +18,14 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/advanced_home_harness.dart';
+import '../../support/copy_button.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
 
-Finder get _copyButton => find.byWidgetPredicate(
-  (widget) =>
-      widget is GlitchButton &&
-      widget.semanticLabel == _labels.accessibility.copy,
-);
+Finder get _copyButton => findIconButton(_labels.accessibility.copy);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -38,18 +35,7 @@ void main() {
 
     setUp(() {
       clipboard = null;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-            if (call.method == 'Clipboard.setData') {
-              clipboard = (call.arguments as Map)['text'] as String?;
-            }
-            return null;
-          });
-    });
-
-    tearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null);
+      captureClipboard((text) => clipboard = text);
     });
 
     testWidgets('reads «-» and Not connected without a session', (
