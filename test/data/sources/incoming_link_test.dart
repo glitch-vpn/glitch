@@ -142,7 +142,7 @@ void main() {
         server.details.transport!.length,
         lessThanOrEqualTo(maximumDisplayedTransport),
       );
-      expect(server.details.transport, isNot(contains('‮')));
+      expect(server.details.transport, isNot(contains('\u202e')));
     });
 
     test('clamps a path of any length', () {
