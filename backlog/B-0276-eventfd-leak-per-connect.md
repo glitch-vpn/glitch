@@ -25,3 +25,14 @@ fix lands upstream in gVisor), and a test counts the process's fds across cycles
 so the gVisor stopfd may not be the only cause — the plugin's engine start through `Isolate.run`
 (b8fb208), amneziawg-go's device, or the service are candidates. Count per engine before and after
 each, on the phone.
+
+## Cause, 2026-10-27
+
+On xray through the tun2socks bridge, measured on d3c7fce1 with strace: one `eventfd2(0, EFD_NONBLOCK)`
+per connect, from a Go thread, polled with `/dev/tun` by the dispatcher — gVisor's
+`stopfd.New()` (`pkg/tcpip/link/stopfd/stopfd.go`), made per inbound dispatcher in `fdbased`. `Stop()`
+writes it and the dispatch goroutine exits; nothing closes it (`StopFD` has no `Close`, `endpoint.Close`
+is empty, the fork's `FD.Close` closes only the tun fd). The count rises by one per connect and never on
+disconnect; nothing in the plugin, Dart or Java makes an eventfd per session. awg does not go through
+gVisor and amneziawg-go makes no eventfd, so its rise seen earlier is unexplained until an awg session
+is traced the same way.
