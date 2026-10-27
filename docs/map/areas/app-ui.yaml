@@ -69,6 +69,8 @@ areas:
       - test/golden/screens_golden_test.dart
       - test/features/home/server_selection_panel_test.dart
       - test/features/home/servers_table_test.dart
+      - test/features/home/phone_home_layout_test.dart
+      - test/features/home/scanner_preview_test.dart
       - test/features/home/advanced_home_test.dart
       - test/golden/advanced_home_golden_test.dart
       - test/golden/goldens/advanced_home_*
