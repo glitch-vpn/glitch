@@ -8,7 +8,6 @@ import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_surface.dart';
-import 'keyboard_focus.dart';
 
 /// One choice of a [GlitchSegmented] row.
 class GlitchSegment<T> {
@@ -151,54 +150,36 @@ class _Segment extends StatelessWidget {
       enabled: enabled,
       child: Opacity(
         opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
-        child: GlitchKeyboardFocus(
-          builder:
-              (context, focused) => GlitchSurface(
-                calm: selected ? colors.accentBgGreen : calm,
-                hovered: selected ? colors.accentBgGreen : colors.surface2,
-                pressed: selected ? colors.accentBgGreen : colors.surface3,
-                enabled: enabled,
-                onTap: enabled ? onTap : null,
-                decoration: (fill, _) => BoxDecoration(color: fill),
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: BoxDecoration(
-                    border:
-                        focused
-                            ? GlitchFocusRing.innerRing(
-                              colors,
-                              tokens.metrics.scale,
-                            )
-                            : null,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minWidth: minWidth),
-                    child: SizedBox(
-                      height: height,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: tokens.metrics.spacingSm,
-                        ),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: style.copyWith(
-                              color:
-                                  selected
-                                      ? colors.accentGreen
-                                      : colors.strongMuted,
-                            ),
-                          ),
-                        ),
-                      ),
+        child: GlitchSurface(
+          calm: selected ? colors.accentBgGreen : calm,
+          hovered: selected ? colors.accentBgGreen : colors.surface2,
+          pressed: selected ? colors.accentBgGreen : colors.surface3,
+          enabled: enabled,
+          onTap: enabled ? onTap : null,
+          decoration: (fill, _) => BoxDecoration(color: fill),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: minWidth),
+            child: SizedBox(
+              height: height,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: tokens.metrics.spacingSm,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: style.copyWith(
+                      color: selected ? colors.accentGreen : colors.strongMuted,
                     ),
                   ),
                 ),
               ),
+            ),
+          ),
         ),
       ),
     );

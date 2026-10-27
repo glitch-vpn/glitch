@@ -66,16 +66,27 @@ class GlitchFocusVisibility extends ChangeNotifier {
 ///
 /// The widget requests no focus of its own; the control inside it stays the
 /// one in the traversal order.
+///
+/// A control that holds other controls, a row with a menu button in it, sets
+/// [ownFocusOnly]: its ring then follows its own focus node alone, and the
+/// button inside draws a ring of its own while the row draws none.
 class GlitchKeyboardFocus extends StatefulWidget {
-  const GlitchKeyboardFocus({required this.builder, super.key});
+  const GlitchKeyboardFocus({
+    required this.builder,
+    this.ownFocusOnly = false,
+    super.key,
+  });
 
   final Widget Function(BuildContext context, bool focused) builder;
+
+  final bool ownFocusOnly;
 
   @override
   State<GlitchKeyboardFocus> createState() => _GlitchKeyboardFocusState();
 }
 
 class _GlitchKeyboardFocusState extends State<GlitchKeyboardFocus> {
+  final _node = FocusNode(canRequestFocus: false, skipTraversal: true);
   bool _focused = false;
 
   // Each reader listens through callbacks of its own, so that a handler the
@@ -86,17 +97,33 @@ class _GlitchKeyboardFocusState extends State<GlitchKeyboardFocus> {
   void _onPointer(PointerEvent event) =>
       GlitchFocusVisibility.instance.onPointer(event);
 
+  // Moving into a control nested inside changes the primary focus without
+  // changing this node's own focus, so [ownFocusOnly] reads it here.
+  void _onPrimaryFocusChange() {
+    final holdsPrimaryFocus = _node.children.any(
+      (child) => child.hasPrimaryFocus,
+    );
+    if (holdsPrimaryFocus != _focused) {
+      setState(() => _focused = holdsPrimaryFocus);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    if (widget.ownFocusOnly) {
+      FocusManager.instance.addListener(_onPrimaryFocusChange);
+    }
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    FocusManager.instance.removeListener(_onPrimaryFocusChange);
+    _node.dispose();
     super.dispose();
   }
 
@@ -105,8 +132,11 @@ class _GlitchKeyboardFocusState extends State<GlitchKeyboardFocus> {
     listenable: GlitchFocusVisibility.instance,
     builder:
         (context, _) => Focus(
-          canRequestFocus: false,
-          onFocusChange: (focused) => setState(() => _focused = focused),
+          focusNode: _node,
+          onFocusChange:
+              widget.ownFocusOnly
+                  ? null
+                  : (focused) => setState(() => _focused = focused),
           child: widget.builder(
             context,
             _focused && GlitchFocusVisibility.instance.visible,
@@ -154,6 +184,23 @@ class GlitchFocusRing extends StatelessWidget {
       ],
     );
   }
+
+  /// Draws [child] with the ring inside its own edge while [visible], over the
+  /// child, so it takes no room and no neighbour covers it.
+  static Widget inside({
+    required Widget child,
+    required bool visible,
+    required GlitchColors colors,
+    required double scale,
+    BorderRadiusGeometry? borderRadius,
+  }) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(
+      borderRadius: borderRadius,
+      border: visible ? innerRing(colors, scale) : null,
+    ),
+    child: child,
+  );
 
   /// The ring inside a control's own edge.
   static Border innerRing(GlitchColors colors, double scale) =>

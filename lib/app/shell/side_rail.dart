@@ -8,6 +8,7 @@ import '../../core/theme/glitch_colors.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_surface.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/keyboard_focus.dart';
 import '../../core/ui/selectable_button_semantics.dart';
 import '../../core/ui/surface_stroke.dart';
 import '../../i18n/translations.g.dart';
@@ -117,18 +118,26 @@ class _RailItem extends StatelessWidget {
             ),
         child: Material(
           color: selected ? tokens.colors.surface2 : Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              height: GlitchSideRail.itemHeight * scale,
-              child: Center(
-                child: GlyphSlot(
-                  icon: destination.icon(tokens.icons),
-                  size: GlitchSideRail.iconSize,
-                  color: color,
+          child: GlitchKeyboardFocus(
+            builder:
+                (context, focused) => InkWell(
+                  onTap: onTap,
+                  child: GlitchFocusRing.inside(
+                    visible: focused,
+                    colors: tokens.colors,
+                    scale: scale,
+                    child: SizedBox(
+                      height: GlitchSideRail.itemHeight * scale,
+                      child: Center(
+                        child: GlyphSlot(
+                          icon: destination.icon(tokens.icons),
+                          size: GlitchSideRail.iconSize,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
           ),
         ),
       ),
@@ -164,6 +173,7 @@ class _ThemeToggle extends StatelessWidget {
         calm: fill,
         hovered: fill,
         pressed: fill,
+        focus: GlitchSurfaceFocus.outside,
         onTap: onToggle,
         decoration:
             (fillColor, state) => BoxDecoration(

@@ -112,6 +112,7 @@ class _Trigger extends StatelessWidget {
                   hovered: colors.bg,
                   pressed: colors.bg,
                   enabled: enabled,
+                  focus: GlitchSurfaceFocus.none,
                   onTap: enabled ? onTap : null,
                   decoration:
                       (fill, state) => BoxDecoration(

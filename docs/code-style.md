@@ -99,6 +99,10 @@ Where it lives: `glitch_surface.dart` holds the switch every painted control rea
 state from. The two controls outside it keep one of their own — `glitch_button.dart` over
 hover, pressed and its copy flash (keyboard focus is a ring drawn beside the state, not a state of its
 own), `connect_button.dart` over the same pair handed to its headset.
+Keyboard focus is the one signal `GlitchFocusVisibility` (`keyboard_focus.dart`), process-wide: on at a
+navigation or activation key, off at the next pointer or touch down. A ring is drawn only through
+`GlitchKeyboardFocus`, never off `FocusManager.highlightMode` (`traditional` after a mouse click) or off
+`hasFocus` alone, so a click, a tap and focus a program moved show none.
 The stroke a pressed box moves to is `surface_stroke.dart`, resolved from the state the
 surface hands out, so the fill and the border cannot disagree.
 

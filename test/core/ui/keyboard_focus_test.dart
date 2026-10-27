@@ -6,35 +6,29 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/chevron_text_button.dart';
+import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/core/ui/glitch_select.dart';
 import 'package:glitch_vpn/core/ui/glitch_settings_group.dart';
+import 'package:glitch_vpn/core/ui/glitch_surface.dart';
+import 'package:glitch_vpn/core/ui/glitch_tap_target.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 
+import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
   setUpAll(loadAppFonts);
 
-  final colors = GlitchColors.of(ThemeVariant.dark);
   final signal = GlitchFocusVisibility.instance;
 
   setUp(signal.reset);
 
-  Finder ring() => find.byWidgetPredicate((widget) {
-    if (widget is! DecoratedBox) return false;
-    final decoration = widget.decoration;
-    if (decoration is! BoxDecoration) return false;
-    final border = decoration.border;
-    return border != null &&
-        border.top.color == colors.accentBlue &&
-        border.top.width == GlitchFocusRing.width;
-  });
+  Finder ring() => focusRing();
 
   Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
@@ -174,6 +168,72 @@ void main() {
                   ),
             ),
         target: find.byType(GlitchSettingsRow),
+      ),
+      'GlitchSurface': (
+        build:
+            () => Builder(
+              builder:
+                  (context) => GlitchSurface(
+                    calm: context.tokens.colors.surface,
+                    onTap: () {},
+                    decoration: (fill, _) => BoxDecoration(color: fill),
+                    child: const SizedBox(width: 120, height: 40),
+                  ),
+            ),
+        target: find.byType(GlitchSurface),
+      ),
+      'GlitchSurface standing off its box': (
+        build:
+            () => Padding(
+              padding: const EdgeInsets.all(8),
+              child: Builder(
+                builder:
+                    (context) => GlitchSurface(
+                      calm: context.tokens.colors.bg,
+                      focus: GlitchSurfaceFocus.outside,
+                      onTap: () {},
+                      decoration: (fill, _) => BoxDecoration(color: fill),
+                      child: const SizedBox(width: 120, height: 40),
+                    ),
+              ),
+            ),
+        target: find.byType(GlitchSurface),
+      ),
+      'GlitchTapTarget': (
+        build:
+            () => GlitchTapTarget(
+              onTap: () {},
+              focus: GlitchSurfaceFocus.outside,
+              radius: 8,
+              child: const SizedBox(width: 120, height: 40),
+            ),
+        target: find.byType(GlitchTapTarget),
+      ),
+      'ChevronTextButton': (
+        build:
+            () => Builder(
+              builder:
+                  (context) => ChevronTextButton(
+                    label: 'More',
+                    icon: context.tokens.icons.chevronDown,
+                    calm: context.tokens.colors.bg,
+                    onTap: () {},
+                  ),
+            ),
+        target: find.byType(ChevronTextButton),
+      ),
+      'ConnectButton': (
+        build:
+            () => Padding(
+              padding: const EdgeInsets.all(24),
+              child: ConnectButton(
+                phase: ConnectionPhase.disconnected,
+                label: 'Connect',
+                animate: false,
+                onPressed: () {},
+              ),
+            ),
+        target: find.byType(ConnectButton),
       ),
       'GlitchOptionsMenu': (
         build:

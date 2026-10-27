@@ -20,6 +20,7 @@ import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/inline_name_field.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
@@ -537,32 +538,30 @@ class _GroupHeader extends StatelessWidget {
                 ),
               ),
             ] else ...[
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: onToggle,
-                  borderRadius: BorderRadius.circular(metrics.roundControl),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: metrics.spacingSm,
-                    children: [
-                      chevron,
-                      Text(
-                        name,
-                        maxLines: 1,
-                        style: tokens.typography.label.copyWith(
-                          color: colors.strongMuted,
-                        ),
+              GlitchTapTarget(
+                focus: GlitchSurfaceFocus.outside,
+                radius: metrics.roundControl,
+                onTap: onToggle,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: metrics.spacingSm,
+                  children: [
+                    chevron,
+                    Text(
+                      name,
+                      maxLines: 1,
+                      style: tokens.typography.label.copyWith(
+                        color: colors.strongMuted,
                       ),
-                      Text(
-                        count,
-                        maxLines: 1,
-                        style: tokens.typography.bodyS.copyWith(
-                          color: colors.mutedFg,
-                        ),
+                    ),
+                    Text(
+                      count,
+                      maxLines: 1,
+                      style: tokens.typography.bodyS.copyWith(
+                        color: colors.mutedFg,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(

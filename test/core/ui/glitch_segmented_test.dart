@@ -9,6 +9,7 @@ import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 
+import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
@@ -83,16 +84,7 @@ void main() {
       tester,
     ) async {
       await pumpRow(tester);
-      Finder ring() => find.descendant(
-        of: find.byType(GlitchSegmented<String>),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is DecoratedBox &&
-              widget.decoration is BoxDecoration &&
-              (widget.decoration as BoxDecoration).border?.top.color ==
-                  colors.accentBlue,
-        ),
-      );
+      Finder ring() => focusRing(within: find.byType(GlitchSegmented<String>));
 
       expect(ring(), findsNothing);
 

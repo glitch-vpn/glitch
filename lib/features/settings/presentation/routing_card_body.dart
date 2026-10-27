@@ -24,6 +24,7 @@ import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
+import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/inline_name_field.dart';
 import '../../../core/ui/surface_stroke.dart';
@@ -257,8 +258,9 @@ class _OverrideRow extends ConsumerWidget {
     final colors = tokens.colors;
     final labels = context.t.settings.routing.overrideGroup;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return GlitchTapTarget(
+      focus: GlitchSurfaceFocus.outside,
+      radius: tokens.metrics.roundControl,
       onTap: () async {
         final report = repositoryFailureReporter(context);
         report(
@@ -539,8 +541,9 @@ class _GroupHeader extends StatelessWidget {
             GlitchOptionsMenu(items: items),
           ],
           SizedBox(width: tokens.metrics.spacingSm),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          GlitchTapTarget(
+            focus: GlitchSurfaceFocus.outside,
+            radius: tokens.metrics.roundControl,
             onTap: onToggleEnabled,
             child: GlitchToggle(value: enabled),
           ),
@@ -1018,8 +1021,7 @@ class _RuleRow extends StatelessWidget {
                   // — no hover or pressed variant — so the calm row stays a flat
                   // surface and opens the edit off a plain tap, unlike the add
                   // row and group card, which do climb the ladder.
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  child: GlitchTapTarget(
                     onTap: onEdit,
                     child: Row(
                       children: [

@@ -211,6 +211,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
               calm: colors.surface2,
               onTap: widget.onTap,
               autofocus: widget.autofocus,
+              focus: GlitchSurfaceFocus.none,
               decoration:
                   (fill, _) => BoxDecoration(
                     color: fill,

@@ -13,8 +13,8 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_button_loader.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 
+import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';
 
 const _label = 'Add configuration';
@@ -456,16 +456,7 @@ void main() {
   });
 
   group('focus', () {
-    Finder ring() => find.descendant(
-      of: find.byType(GlitchButton),
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is DecoratedBox &&
-            widget.decoration is BoxDecoration &&
-            (widget.decoration as BoxDecoration).border?.top.width ==
-                GlitchFocusRing.width,
-      ),
-    );
+    Finder ring() => focusRing(within: find.byType(GlitchButton));
 
     testWidgets('rings a button the keyboard reached', (tester) async {
       await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
@@ -475,13 +466,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(ring(), findsOneWidget);
-      expect(
-        (tester.widget<DecoratedBox>(ring()).decoration as BoxDecoration)
-            .border!
-            .top
-            .color,
-        colors.accentBlue,
-      );
     });
 
     testWidgets('leaves a clicked button unringed', (tester) async {

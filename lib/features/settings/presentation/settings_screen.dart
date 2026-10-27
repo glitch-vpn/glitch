@@ -21,6 +21,7 @@ import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toggle.dart';
+import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
 import '../../../core/ui/surface_stroke.dart';
@@ -793,8 +794,7 @@ class _ScaleSlider extends ConsumerWidget {
                         child: SelectableButtonSemantics(
                           label: _labels[i],
                           selected: i == selected,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
+                          child: GlitchTapTarget(
                             onTap: () => _select(context, ref, i),
                             child: const SizedBox.expand(),
                           ),

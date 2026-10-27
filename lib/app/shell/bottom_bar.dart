@@ -110,6 +110,8 @@ class _BottomBarItem extends StatelessWidget {
         calm: calm,
         hovered: selected ? calm : null,
         pressed: selected ? calm : null,
+        // The pill is accent blue when selected, so the ring stands off it.
+        focus: GlitchSurfaceFocus.outside,
         onTap: onTap,
         decoration:
             (fill, _) => BoxDecoration(

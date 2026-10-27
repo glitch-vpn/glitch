@@ -9,7 +9,6 @@ import '../theme/glitch_tokens.dart';
 import 'app_icons.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
-import 'keyboard_focus.dart';
 
 /// The trailing glyph of a [GlitchSettingsRow]; no chevron points left.
 enum GlitchRowTrail {
@@ -251,21 +250,11 @@ class GlitchSettingsRow extends StatelessWidget {
 
     return Opacity(
       opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
-      child: GlitchKeyboardFocus(
-        builder:
-            (context, focused) => GlitchSurface(
-              calm: colors.surface,
-              onTap: enabled ? onTap : null,
-              decoration: (fill, _) => BoxDecoration(color: fill),
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-                  border:
-                      focused ? GlitchFocusRing.innerRing(colors, scale) : null,
-                ),
-                child: content,
-              ),
-            ),
+      child: GlitchSurface(
+        calm: colors.surface,
+        onTap: enabled ? onTap : null,
+        decoration: (fill, _) => BoxDecoration(color: fill),
+        child: content,
       ),
     );
   }

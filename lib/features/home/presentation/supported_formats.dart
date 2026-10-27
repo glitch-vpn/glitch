@@ -9,6 +9,8 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../i18n/translations.g.dart';
 
@@ -110,30 +112,28 @@ class _Toggle extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onToggle,
-        borderRadius: BorderRadius.circular(metrics.roundXs),
-        child: SizedBox(
-          height: SupportedFormats.toggleHeight * metrics.scale,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: metrics.spacing2xs,
-            children: [
-              Text(
-                label,
-                style: tokens.typography.bodyS.copyWith(
-                  color: tokens.colors.strongMuted,
-                ),
-              ),
-              GlyphSlot(
-                icon: open ? tokens.icons.chevronUp : tokens.icons.chevronDown,
-                size: GlitchMetrics.chevronGlyphSize,
+    return GlitchTapTarget(
+      focus: GlitchSurfaceFocus.outside,
+      radius: metrics.roundXs,
+      onTap: onToggle,
+      child: SizedBox(
+        height: SupportedFormats.toggleHeight * metrics.scale,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: metrics.spacing2xs,
+          children: [
+            Text(
+              label,
+              style: tokens.typography.bodyS.copyWith(
                 color: tokens.colors.strongMuted,
               ),
-            ],
-          ),
+            ),
+            GlyphSlot(
+              icon: open ? tokens.icons.chevronUp : tokens.icons.chevronDown,
+              size: GlitchMetrics.chevronGlyphSize,
+              color: tokens.colors.strongMuted,
+            ),
+          ],
         ),
       ),
     );

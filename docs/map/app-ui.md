@@ -277,6 +277,14 @@ components and the containers, and this file does not repeat them.
   itself shows no ring, and `GlitchField` reads the same signal for its accent border and its ring:
   focus starts in the add stepper's field (`GlitchInitialFocus`) and the caret shows it, the ring waits
   for Tab.
+- Every control a user can Tab to goes through `GlitchKeyboardFocus`, so the keyboard reaches it and the
+  ring shows. `GlitchSurface` and `GlitchSurfaceTarget` carry it themselves (`GlitchSurfaceFocus.inside`,
+  F19's offset of −2, by default; `outside` for a control with room round it, such as the rail's theme
+  toggle and the bottom bar; `none` where the caller draws a ring of its own); a bare tap target takes
+  `GlitchTapTarget`, never a `GestureDetector`, which Tab does not reach. A control that holds another
+  focusable (a row with a ⋮ in it) is read with `ownFocusOnly`, so the row rings only while it is the
+  one in focus. `GlitchToggle` and `GlitchCheckbox` draw a value and no gesture: the row that owns the tap
+  carries the ring. The tests find a ring through `test/support/focus_ring.dart`.
 - Controls inside a field that commits on focus loss — a rename's ✓ and ✕ — take
   `canRequestFocus: false`, or the commit runs before the cancel tap.
 - Material's tooltip enforces a minimum height (24 on a desktop, 32 on Android) that stretches a
@@ -447,7 +455,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `application/home_notifier.dart` holds the connect wiring.
 - `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls and
   the balancer strategy rows, one per engine (phone and advanced desktop; the simple desktop draws none).
-- `lib/core/ui/` — the kit: `glitch_surface`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
+- `lib/core/ui/` — the kit: `glitch_surface`, `glitch_tap_target`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,

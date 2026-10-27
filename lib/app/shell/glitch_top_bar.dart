@@ -10,6 +10,7 @@ import '../../core/ui/glitch/glitch_animator.dart';
 import '../../core/ui/glitch/glitch_effect_state.dart';
 import '../../core/ui/glitch_button.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/keyboard_focus.dart';
 import '../../i18n/translations.g.dart';
 
 /// On the desktop shells this is the window's header (K1, win-header): the
@@ -179,15 +180,23 @@ class _WindowControl extends StatelessWidget {
       height: side,
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onPressed,
-          child: Center(
-            child: GlyphSlot(
-              icon: icon,
-              size: GlitchTopBar.windowButtonGlyph,
-              color: tokens.colors.fg,
-            ),
-          ),
+        child: GlitchKeyboardFocus(
+          builder:
+              (context, focused) => InkWell(
+                onTap: onPressed,
+                child: GlitchFocusRing.inside(
+                  visible: focused,
+                  colors: tokens.colors,
+                  scale: tokens.metrics.scale,
+                  child: Center(
+                    child: GlyphSlot(
+                      icon: icon,
+                      size: GlitchTopBar.windowButtonGlyph,
+                      color: tokens.colors.fg,
+                    ),
+                  ),
+                ),
+              ),
         ),
       ),
     );

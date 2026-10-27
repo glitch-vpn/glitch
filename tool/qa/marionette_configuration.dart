@@ -9,6 +9,7 @@ import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_checkbox.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_surface.dart';
+import 'package:glitch_vpn/core/ui/glitch_tap_target.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
@@ -24,6 +25,7 @@ MarionetteConfiguration glitchMarionetteConfiguration(
       (element) => switch (element.widget) {
         GlitchSurface(:final onTap, :final enabled) => onTap != null && enabled,
         GlitchSurfaceTarget(:final onTap) => onTap != null,
+        GlitchTapTarget(:final onTap) => onTap != null,
         GlitchButton(:final onPressed) => onPressed != null,
         ConnectButton(:final onPressed) => onPressed != null,
         SelectServerButton() ||

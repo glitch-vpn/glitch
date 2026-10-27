@@ -7,8 +7,22 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'keyboard_focus.dart';
 
 enum GlitchSurfaceState { calm, hovered, pressed }
+
+/// Where a surface the keyboard reached draws F1's ring.
+enum GlitchSurfaceFocus {
+  /// Inside the box's own edge, F19's offset of -2: for a row or a card that a
+  /// neighbour or a clip would cut an outer ring from.
+  inside,
+
+  /// F1's ring standing off the box, for a control with room around it.
+  outside,
+
+  /// The caller draws a ring of its own, around or above the surface.
+  none,
+}
 
 /// The box of a ring: a 1 px stroke along [borderRadius], for a foreground
 /// decoration so it lies over the content and adds no width.
@@ -43,6 +57,7 @@ class GlitchSurface extends StatefulWidget {
     this.pressed,
     this.picked = false,
     this.ring,
+    this.focus = GlitchSurfaceFocus.inside,
     super.key,
   });
 
@@ -83,6 +98,9 @@ class GlitchSurface extends StatefulWidget {
   /// has no border of its own, to keep its columns where they stand.
   final Color? ring;
 
+  /// How the keyboard's focus shows on a surface that answers a tap.
+  final GlitchSurfaceFocus focus;
+
   @override
   State<GlitchSurface> createState() => _GlitchSurfaceState();
 }
@@ -102,14 +120,26 @@ class GlitchSurfaceTarget extends StatelessWidget {
     final scope = context.dependOnInheritedWidgetOfExactType<_SurfaceScope>();
     assert(scope != null, 'a surface target needs a GlitchSurface above it');
 
+    final tokens = context.tokens;
+
     return Material(
       type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-        onHover: scope!.onHover,
-        onHighlightChanged: scope.onHighlight,
-        child: child,
+      child: GlitchKeyboardFocus(
+        ownFocusOnly: true,
+        builder:
+            (context, focused) => InkWell(
+              onTap: onTap,
+              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+              onHover: scope!.onHover,
+              onHighlightChanged: scope.onHighlight,
+              child: GlitchFocusRing.inside(
+                visible: focused,
+                colors: tokens.colors,
+                scale: tokens.metrics.scale,
+                borderRadius: scope.borderRadius,
+                child: child,
+              ),
+            ),
       ),
     );
   }
@@ -119,11 +149,15 @@ class _SurfaceScope extends InheritedWidget {
   const _SurfaceScope({
     required this.onHover,
     required this.onHighlight,
+    required this.borderRadius,
     required super.child,
   });
 
   final ValueChanged<bool> onHover;
   final ValueChanged<bool> onHighlight;
+
+  /// The surface's corners, which a ring inside a target follows.
+  final BorderRadiusGeometry? borderRadius;
 
   @override
   bool updateShouldNotify(_SurfaceScope oldWidget) => false;
@@ -195,6 +229,7 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
       child: _SurfaceScope(
         onHover: _setHovered,
         onHighlight: _setPressed,
+        borderRadius: decoration.borderRadius,
         child: widget.child,
       ),
     );
@@ -215,24 +250,59 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
               // A [GlitchSurfaceTarget] below carries the gesture, or there is
               // none and the surface is decorative.
               ? painted
-              : ClipPath(
-                clipper: ShapeBorderClipper(shape: _hitShape(decoration)),
-                clipBehavior: Clip.none,
-                child: InkWell(
-                  onTap: widget.enabled ? widget.onTap : null,
-                  autofocus: widget.autofocus,
-                  // The fills are the whole of the feedback, so Material's
-                  // translucent overlay would only wash them out.
-                  overlayColor: const WidgetStatePropertyAll(
-                    Colors.transparent,
-                  ),
-                  onHover: _setHovered,
-                  onHighlightChanged: _setPressed,
-                  child: painted,
-                ),
+              : GlitchKeyboardFocus(
+                ownFocusOnly: true,
+                builder: (context, focused) {
+                  final visible = focused && widget.enabled;
+                  final scale = tokens.metrics.scale;
+                  final ringed = switch (widget.focus) {
+                    GlitchSurfaceFocus.inside => GlitchFocusRing.inside(
+                      visible: visible,
+                      colors: tokens.colors,
+                      scale: scale,
+                      borderRadius: decoration.borderRadius,
+                      child: painted,
+                    ),
+                    GlitchSurfaceFocus.outside || GlitchSurfaceFocus.none =>
+                      painted,
+                  };
+                  final tappable = ClipPath(
+                    clipper: ShapeBorderClipper(shape: _hitShape(decoration)),
+                    clipBehavior: Clip.none,
+                    child: InkWell(
+                      onTap: widget.enabled ? widget.onTap : null,
+                      autofocus: widget.autofocus,
+                      // The fills are the whole of the feedback, so Material's
+                      // translucent overlay would only wash them out.
+                      overlayColor: const WidgetStatePropertyAll(
+                        Colors.transparent,
+                      ),
+                      onHover: _setHovered,
+                      onHighlightChanged: _setPressed,
+                      child: ringed,
+                    ),
+                  );
+
+                  return switch (widget.focus) {
+                    GlitchSurfaceFocus.outside => GlitchFocusRing.around(
+                      visible: visible,
+                      radius: _ringRadius(decoration),
+                      scale: scale,
+                      child: tappable,
+                    ),
+                    GlitchSurfaceFocus.inside ||
+                    GlitchSurfaceFocus.none => tappable,
+                  };
+                },
               ),
     );
   }
+
+  static double _ringRadius(BoxDecoration decoration) => switch (decoration
+      .borderRadius) {
+    final BorderRadius radius => radius.topLeft.x,
+    _ => 0,
+  };
 
   static ShapeBorder _hitShape(BoxDecoration decoration) =>
       decoration.shape == BoxShape.circle

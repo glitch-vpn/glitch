@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/surface_stroke.dart';
 import '../../../core/ui/store_failure_card.dart';
@@ -624,8 +625,9 @@ class _CheckboxRow extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return GlitchTapTarget(
+      focus: GlitchSurfaceFocus.outside,
+      radius: tokens.metrics.roundControl,
       onTap: onTap,
       child: Row(
         children: [

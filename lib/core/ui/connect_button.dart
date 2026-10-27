@@ -13,6 +13,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch/glitch_animator.dart';
 import 'glitch/glitch_effect_state.dart';
 import 'glitch_loader.dart';
+import 'keyboard_focus.dart';
 
 enum ConnectionPhase {
   disconnected,
@@ -148,40 +149,58 @@ class _ConnectButtonState extends State<ConnectButton> {
         child: Center(
           widthFactor: 1,
           heightFactor: 1,
-          child: InkWell(
-            onTap: _busy ? null : widget.onPressed,
-            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-            onHighlightChanged: (value) => setState(() => _pressed = value),
-            onHover: (value) => setState(() => _hovered = value),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: verticalPadding * scale),
-              child: SizedBox(
-                width: mascot.width,
-                height: mascot.height,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(child: _mascot(tokens, mascot, palette)),
-                    Positioned(
-                      left: mascot.width * ConnectButton.headsetLeftRatio,
-                      top: mascot.height * ConnectButton.headsetTopRatio,
-                      width: mascot.width * ConnectButton.headsetWidthRatio,
-                      height: mascot.height * ConnectButton.headsetHeightRatio,
-                      child: _Headset(
-                        palette: palette,
-                        label: widget.label,
-                        labelScale:
-                            widget.mascotWidth /
-                            ConnectButton.defaultMascotWidth,
-                        busy: _busy,
-                        hovered: _hovered,
-                        pressed: _pressed,
+          child: GlitchKeyboardFocus(
+            builder:
+                (context, focused) => InkWell(
+                  onTap: _busy ? null : widget.onPressed,
+                  overlayColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  onHighlightChanged:
+                      (value) => setState(() => _pressed = value),
+                  onHover: (value) => setState(() => _hovered = value),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: verticalPadding * scale,
+                    ),
+                    child: SizedBox(
+                      width: mascot.width,
+                      height: mascot.height,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: _mascot(tokens, mascot, palette),
+                          ),
+                          Positioned(
+                            left: mascot.width * ConnectButton.headsetLeftRatio,
+                            top: mascot.height * ConnectButton.headsetTopRatio,
+                            width:
+                                mascot.width * ConnectButton.headsetWidthRatio,
+                            height:
+                                mascot.height *
+                                ConnectButton.headsetHeightRatio,
+                            child: GlitchFocusRing.around(
+                              visible: focused && !_busy,
+                              radius: tokens.metrics.roundControl,
+                              scale: scale,
+                              child: _Headset(
+                                palette: palette,
+                                label: widget.label,
+                                labelScale:
+                                    widget.mascotWidth /
+                                    ConnectButton.defaultMascotWidth,
+                                busy: _busy,
+                                hovered: _hovered,
+                                pressed: _pressed,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
           ),
         ),
       ),
