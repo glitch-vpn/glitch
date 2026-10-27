@@ -44,3 +44,7 @@ the host; keys, passwords and the link itself are never shown.
   (B-0278).
 The person was told that with q50 the guard is the user reading the marked list, and with q51 a
 request with the HWID still reaches a local address once they tap Add.
+
+Copy approved 2026-10-27 (т43): «1 rule sends traffic outside the VPN» / «$n rules send traffic outside the
+VPN»; «1 правило пускает трафик мимо VPN» / «$n правила пускают трафик мимо VPN» / «$n правил пускают
+трафик мимо VPN».
