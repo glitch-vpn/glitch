@@ -51,6 +51,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^5.0.0
   mocktail: ^1.0.3
+  camera_platform_interface: ^2.15.0
   build_runner: ^2.4.11
   args: ^2.6.0
   xml: ^6.5.0
