@@ -34,7 +34,7 @@ class MoveProposal {
     required this.target,
     required this.maskedCurrent,
     required this.maskedTarget,
-    required this.insecure,
+    required this.warning,
     required this.refused,
   });
 
@@ -42,9 +42,9 @@ class MoveProposal {
   final String maskedCurrent;
   final String maskedTarget;
 
-  /// The target is plain `http`, or on the user's network under a stored address
-  /// that is too: the confirmation warns as a pasted address does.
-  final bool insecure;
+  /// What a pasted address would earn a warning for: the confirmation warns as
+  /// the add field does.
+  final SubscriptionAddressWarning? warning;
   final bool refused;
 }
 
@@ -74,7 +74,7 @@ MoveProposal? judgeMove({
     target: target.toString(),
     maskedCurrent: maskedAddressOf(stored),
     maskedTarget: maskedAddressOf(target),
-    insecure: target.scheme == 'http' || local,
+    warning: SubscriptionAddressWarning.of(target),
     refused: local && !isLocalHost(stored.host),
   );
 }

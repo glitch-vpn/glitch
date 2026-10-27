@@ -5,6 +5,7 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/utils/untrusted_input.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
@@ -623,7 +624,10 @@ void main() {
           '#new-url: http://moved.example.com/s',
         );
 
-        expect(offers.next?.proposal.insecure, isTrue);
+        expect(
+          offers.next?.proposal.warning,
+          SubscriptionAddressWarning.insecure,
+        );
         valueOf(await subscriptions.applyMove(id, outcome.move!));
 
         expect(

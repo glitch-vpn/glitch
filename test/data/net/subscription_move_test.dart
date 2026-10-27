@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/utils/untrusted_input.dart';
 import 'package:glitch_vpn/data/net/subscription_move.dart';
 
 // What a provider's `new-url` or `new-domain` comes to before the user is asked:
@@ -22,7 +23,7 @@ void main() {
       expect(proposal.target, _moved);
       expect(proposal.maskedTarget, 'https://moved.example.com/********');
       expect(proposal.maskedCurrent, 'https://panel.example.com/********');
-      expect(proposal.insecure, isFalse);
+      expect(proposal.warning, isNull);
       expect(proposal.refused, isFalse);
     });
 
@@ -45,11 +46,11 @@ void main() {
       expect(proposal.target, _moved);
     });
 
-    test('an http target is offered with the insecure mark', () {
+    test('an http target is offered with the insecure warning', () {
       final proposal =
           _judge(const PendingMove(newUrl: 'http://moved.example.com/sub'))!;
 
-      expect(proposal.insecure, isTrue);
+      expect(proposal.warning, isNotNull);
       expect(proposal.refused, isFalse);
     });
 
@@ -81,7 +82,7 @@ void main() {
           )!;
 
       expect(proposal.refused, isFalse);
-      expect(proposal.insecure, isTrue);
+      expect(proposal.warning, SubscriptionAddressWarning.insecure);
     });
 
     test('a target the add field or the transport would refuse is dropped', () {

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/l10n/failure_text.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
@@ -146,9 +147,9 @@ class _SubscriptionMoveBodyState extends ConsumerState<SubscriptionMoveBody> {
 
     final (tone, message) = switch (proposal) {
       MoveProposal(refused: true) => (tokens.colors.danger, labels.refused),
-      MoveProposal(insecure: true) => (
+      MoveProposal(:final warning?) => (
         tokens.colors.accentYellow,
-        translations.addConfig.insecureLink,
+        warning.localized(translations),
       ),
       _ => (null, null),
     };
