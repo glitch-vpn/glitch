@@ -471,6 +471,8 @@ class Translations$serverSelection$en {
 	/// en: 'Share'
 	String get share => 'Share';
 
+	late final Translations$serverSelection$shareRows$en shareRows = Translations$serverSelection$shareRows$en.internal(_root);
+
 	/// en: 'Change'
 	String get change => 'Change';
 
@@ -724,6 +726,9 @@ class Translations$accessibility$en {
 
 	/// en: 'Copy'
 	String get copy => 'Copy';
+
+	/// en: 'Share'
+	String get share => 'Share';
 }
 
 // Path: notification
@@ -1011,6 +1016,21 @@ class Translations$serverSelection$summary$en {
 
 	/// en: 'Check ping'
 	String get checkPing => 'Check ping';
+}
+
+// Path: serverSelection.shareRows
+class Translations$serverSelection$shareRows$en {
+	Translations$serverSelection$shareRows$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Server'
+	String get server => 'Server';
+
+	/// en: 'Link'
+	String get link => 'Link';
 }
 
 // Path: serverSelection.table
@@ -1726,6 +1746,8 @@ extension on Translations {
 			'serverSelection.support' => 'Support',
 			'serverSelection.details' => 'Details',
 			'serverSelection.share' => 'Share',
+			'serverSelection.shareRows.server' => 'Server',
+			'serverSelection.shareRows.link' => 'Link',
 			'serverSelection.change' => 'Change',
 			'serverSelection.table.server' => 'Server',
 			'serverSelection.table.ping' => 'Ping',
@@ -1871,6 +1893,7 @@ extension on Translations {
 			'accessibility.paste' => 'Paste',
 			'accessibility.update' => 'Update',
 			'accessibility.copy' => 'Copy',
+			'accessibility.share' => 'Share',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',

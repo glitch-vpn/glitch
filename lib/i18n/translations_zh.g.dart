@@ -279,6 +279,7 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	@override String get support => '支持';
 	@override String get details => '详情';
 	@override String get share => '分享';
+	@override late final _Translations$serverSelection$shareRows$zh shareRows = _Translations$serverSelection$shareRows$zh._(_root);
 	@override String get change => '更改';
 	@override late final _Translations$serverSelection$table$zh table = _Translations$serverSelection$table$zh._(_root);
 }
@@ -436,6 +437,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get paste => '粘贴';
 	@override String get update => '更新';
 	@override String get copy => '复制';
+	@override String get share => '分享';
 }
 
 // Path: notification
@@ -624,6 +626,17 @@ class _Translations$serverSelection$summary$zh extends Translations$serverSelect
 	// Translations
 	@override String get limitReached => '限额（已用尽）';
 	@override String get checkPing => '测试延迟';
+}
+
+// Path: serverSelection.shareRows
+class _Translations$serverSelection$shareRows$zh extends Translations$serverSelection$shareRows$en {
+	_Translations$serverSelection$shareRows$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => '服务器';
+	@override String get link => '链接';
 }
 
 // Path: serverSelection.table
@@ -1127,6 +1140,8 @@ extension on TranslationsZh {
 			'serverSelection.support' => '支持',
 			'serverSelection.details' => '详情',
 			'serverSelection.share' => '分享',
+			'serverSelection.shareRows.server' => '服务器',
+			'serverSelection.shareRows.link' => '链接',
 			'serverSelection.change' => '更改',
 			'serverSelection.table.server' => '服务器',
 			'serverSelection.table.ping' => '延迟',
@@ -1272,6 +1287,7 @@ extension on TranslationsZh {
 			'accessibility.paste' => '粘贴',
 			'accessibility.update' => '更新',
 			'accessibility.copy' => '复制',
+			'accessibility.share' => '分享',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',

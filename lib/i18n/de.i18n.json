@@ -194,6 +194,10 @@
     "support": "Support",
     "details": "Details",
     "share": "Teilen",
+    "shareRows": {
+      "server": "Server",
+      "link": "Link"
+    },
     "change": "Ändern",
     "table": {
       "server": "Server",
@@ -412,7 +416,8 @@
     "close": "Schließen",
     "paste": "Einfügen",
     "update": "Aktualisieren",
-    "copy": "Kopieren"
+    "copy": "Kopieren",
+    "share": "Teilen"
   },
   "notification": {
     "title": "Glitch VPN",

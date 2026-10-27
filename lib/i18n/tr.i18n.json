@@ -190,6 +190,10 @@
     "support": "Destek",
     "details": "Ayrıntılar",
     "share": "Paylaş",
+    "shareRows": {
+      "server": "Sunucu",
+      "link": "Bağlantı"
+    },
     "change": "Değiştir",
     "table": {
       "server": "Sunucu",
@@ -408,7 +412,8 @@
     "close": "Kapat",
     "paste": "Yapıştır",
     "update": "Güncelle",
-    "copy": "Kopyala"
+    "copy": "Kopyala",
+    "share": "Paylaş"
   },
   "notification": {
     "title": "Glitch VPN",

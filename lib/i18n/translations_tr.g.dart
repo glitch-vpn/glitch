@@ -279,6 +279,7 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	@override String get support => 'Destek';
 	@override String get details => 'Ayrıntılar';
 	@override String get share => 'Paylaş';
+	@override late final _Translations$serverSelection$shareRows$tr shareRows = _Translations$serverSelection$shareRows$tr._(_root);
 	@override String get change => 'Değiştir';
 	@override late final _Translations$serverSelection$table$tr table = _Translations$serverSelection$table$tr._(_root);
 }
@@ -436,6 +437,7 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get paste => 'Yapıştır';
 	@override String get update => 'Güncelle';
 	@override String get copy => 'Kopyala';
+	@override String get share => 'Paylaş';
 }
 
 // Path: notification
@@ -624,6 +626,17 @@ class _Translations$serverSelection$summary$tr extends Translations$serverSelect
 	// Translations
 	@override String get limitReached => 'Sınır (doldu)';
 	@override String get checkPing => 'Ping\'i ölç';
+}
+
+// Path: serverSelection.shareRows
+class _Translations$serverSelection$shareRows$tr extends Translations$serverSelection$shareRows$en {
+	_Translations$serverSelection$shareRows$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Sunucu';
+	@override String get link => 'Bağlantı';
 }
 
 // Path: serverSelection.table
@@ -1127,6 +1140,8 @@ extension on TranslationsTr {
 			'serverSelection.support' => 'Destek',
 			'serverSelection.details' => 'Ayrıntılar',
 			'serverSelection.share' => 'Paylaş',
+			'serverSelection.shareRows.server' => 'Sunucu',
+			'serverSelection.shareRows.link' => 'Bağlantı',
 			'serverSelection.change' => 'Değiştir',
 			'serverSelection.table.server' => 'Sunucu',
 			'serverSelection.table.ping' => 'Ping',
@@ -1272,6 +1287,7 @@ extension on TranslationsTr {
 			'accessibility.paste' => 'Yapıştır',
 			'accessibility.update' => 'Güncelle',
 			'accessibility.copy' => 'Kopyala',
+			'accessibility.share' => 'Paylaş',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',

@@ -281,6 +281,7 @@ class _Translations$serverSelection$es extends Translations$serverSelection$en {
 	@override String get support => 'Soporte';
 	@override String get details => 'Detalles';
 	@override String get share => 'Compartir';
+	@override late final _Translations$serverSelection$shareRows$es shareRows = _Translations$serverSelection$shareRows$es._(_root);
 	@override String get change => 'Cambiar';
 	@override late final _Translations$serverSelection$table$es table = _Translations$serverSelection$table$es._(_root);
 }
@@ -438,6 +439,7 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get paste => 'Pegar';
 	@override String get update => 'Actualizar';
 	@override String get copy => 'Copiar';
+	@override String get share => 'Compartir';
 }
 
 // Path: notification
@@ -628,6 +630,17 @@ class _Translations$serverSelection$summary$es extends Translations$serverSelect
 	// Translations
 	@override String get limitReached => 'Límite (alcanzado)';
 	@override String get checkPing => 'Medir ping';
+}
+
+// Path: serverSelection.shareRows
+class _Translations$serverSelection$shareRows$es extends Translations$serverSelection$shareRows$en {
+	_Translations$serverSelection$shareRows$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Servidor';
+	@override String get link => 'Enlace';
 }
 
 // Path: serverSelection.table
@@ -1131,6 +1144,8 @@ extension on TranslationsEs {
 			'serverSelection.support' => 'Soporte',
 			'serverSelection.details' => 'Detalles',
 			'serverSelection.share' => 'Compartir',
+			'serverSelection.shareRows.server' => 'Servidor',
+			'serverSelection.shareRows.link' => 'Enlace',
 			'serverSelection.change' => 'Cambiar',
 			'serverSelection.table.server' => 'Servidor',
 			'serverSelection.table.ping' => 'Ping',
@@ -1276,6 +1291,7 @@ extension on TranslationsEs {
 			'accessibility.paste' => 'Pegar',
 			'accessibility.update' => 'Actualizar',
 			'accessibility.copy' => 'Copiar',
+			'accessibility.share' => 'Compartir',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',
