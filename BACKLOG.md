@@ -24,6 +24,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0276](backlog/B-0276-eventfd-leak-per-connect.md) `vpn` Each xray or mihomo connect leaves one eventfd open
   - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
   - B-0281 private
+  - B-0297 private
   - B-0197 private
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
