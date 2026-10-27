@@ -31,3 +31,12 @@ Servers · Updated · Interval · Geoip.dat · Geosite.dat · Through VPN · Byp
 TLS-отпечаток» — «Interval» replaces the pages' «Refresh» (q44); choices «Auto · 1 h · 4 h · 12 h · 24 h»
 / «Авто · 1 ч …»; «From the settings» / «Из настроек»; icon labels «Show address · Hide address» /
 «Показать адрес · Скрыть адрес». The pages take «Interval».
+
+## Done
+
+4b9a90b..1c54fc0: a subscription's details (AS12, AP10, AM14) from the provider menu's «Details» and
+under step 4 (without Servers): the address masked past the host, read from the store only to show or
+copy; Servers; Updated with refresh now (gone from the menu and K11's summary, which gains the server
+count); Interval (`setRefreshInterval`); the routing profile and its resolvers; the provider's TLS
+fingerprint (storage and the connect read already existed, B-0202). One section caption widget
+(`GlitchSection`) for settings, the details and the footer. Whole suite green (2532). Not walked live.
