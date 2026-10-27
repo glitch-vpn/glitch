@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0291](backlog/B-0291-phone-empty-status-line-reserves-room.md) `app-ui` On the phone an empty subscription status still holds room under the button
 
 ## Next
 
