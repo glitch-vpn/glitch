@@ -21,3 +21,12 @@ and the advanced table, the add stepper, Settings, connect and disconnect. Name 
 servers table, shader compilation on first use, image decode, work on the root isolate — the main thread
 since Flutter 3.29 on Android — or an FFI call that waits), and fix the worst at their cause, each with
 a measured before and after. Shader compilation jank is checked against Impeller (Android) first.
+
+## Cases the person saw, 2026-10-27, on the phone
+
+- When the keyboard comes up, the sheet rides up with it to sit on the keyboard, but the climb looks
+  like 10 fps: the sheet follows the inset in steps, not smoothly.
+- After a cold start, a tap on the server/country button shows no pressed state, and the picker sheet,
+  instead of sliding up, appears whole about 1.5 s later — it reads as a freeze. The first open of the
+  picker after a cold start is the one to trace (the first build of the sheet and its lists, a provider
+  first read, a shader, an FFI call such as a ping on the main thread).
