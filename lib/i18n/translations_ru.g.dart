@@ -64,6 +64,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$accessibility$ru accessibility = _Translations$accessibility$ru._(_root);
 	@override late final _Translations$notification$ru notification = _Translations$notification$ru._(_root);
 	@override late final _Translations$subscriptionDetails$ru subscriptionDetails = _Translations$subscriptionDetails$ru._(_root);
+	@override late final _Translations$linkConfirm$ru linkConfirm = _Translations$linkConfirm$ru._(_root);
 }
 
 // Path: navigation
@@ -480,6 +481,17 @@ class _Translations$subscriptionDetails$ru extends Translations$subscriptionDeta
 	@override late final _Translations$subscriptionDetails$row$ru row = _Translations$subscriptionDetails$row$ru._(_root);
 	@override String get intervalAuto => 'Авто';
 	@override String get fromSettings => 'Из настроек';
+}
+
+// Path: linkConfirm
+class _Translations$linkConfirm$ru extends Translations$linkConfirm$en {
+	_Translations$linkConfirm$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$linkConfirm$section$ru section = _Translations$linkConfirm$section$ru._(_root);
+	@override late final _Translations$linkConfirm$row$ru row = _Translations$linkConfirm$row$ru._(_root);
 }
 
 // Path: connectionInfo.address
@@ -914,6 +926,29 @@ class _Translations$subscriptionDetails$row$ru extends Translations$subscription
 	@override String get throughVpn => 'Через VPN';
 	@override String get bypassVpn => 'В обход VPN';
 	@override String get tlsFingerprint => 'TLS-отпечаток';
+}
+
+// Path: linkConfirm.section
+class _Translations$linkConfirm$section$ru extends Translations$linkConfirm$section$en {
+	_Translations$linkConfirm$section$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Сервер';
+}
+
+// Path: linkConfirm.row
+class _Translations$linkConfirm$row$ru extends Translations$linkConfirm$row$en {
+	_Translations$linkConfirm$row$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Название';
+	@override String get security => 'Защита';
+	@override String get sni => 'SNI';
+	@override String get path => 'Путь';
 }
 
 // Path: settings.routing.catchAll
@@ -1431,6 +1466,11 @@ extension on TranslationsRu {
 			'subscriptionDetails.row.tlsFingerprint' => 'TLS-отпечаток',
 			'subscriptionDetails.intervalAuto' => 'Авто',
 			'subscriptionDetails.fromSettings' => 'Из настроек',
+			'linkConfirm.section.server' => 'Сервер',
+			'linkConfirm.row.name' => 'Название',
+			'linkConfirm.row.security' => 'Защита',
+			'linkConfirm.row.sni' => 'SNI',
+			'linkConfirm.row.path' => 'Путь',
 			_ => null,
 		};
 	}

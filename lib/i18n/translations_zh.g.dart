@@ -64,6 +64,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$accessibility$zh accessibility = _Translations$accessibility$zh._(_root);
 	@override late final _Translations$notification$zh notification = _Translations$notification$zh._(_root);
 	@override late final _Translations$subscriptionDetails$zh subscriptionDetails = _Translations$subscriptionDetails$zh._(_root);
+	@override late final _Translations$linkConfirm$zh linkConfirm = _Translations$linkConfirm$zh._(_root);
 }
 
 // Path: navigation
@@ -474,6 +475,17 @@ class _Translations$subscriptionDetails$zh extends Translations$subscriptionDeta
 	@override late final _Translations$subscriptionDetails$row$zh row = _Translations$subscriptionDetails$row$zh._(_root);
 	@override String get intervalAuto => '自动';
 	@override String get fromSettings => '来自设置';
+}
+
+// Path: linkConfirm
+class _Translations$linkConfirm$zh extends Translations$linkConfirm$en {
+	_Translations$linkConfirm$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$linkConfirm$section$zh section = _Translations$linkConfirm$section$zh._(_root);
+	@override late final _Translations$linkConfirm$row$zh row = _Translations$linkConfirm$row$zh._(_root);
 }
 
 // Path: connectionInfo.address
@@ -902,6 +914,29 @@ class _Translations$subscriptionDetails$row$zh extends Translations$subscription
 	@override String get throughVpn => '通过 VPN';
 	@override String get bypassVpn => '绕过 VPN';
 	@override String get tlsFingerprint => 'TLS 指纹';
+}
+
+// Path: linkConfirm.section
+class _Translations$linkConfirm$section$zh extends Translations$linkConfirm$section$en {
+	_Translations$linkConfirm$section$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => '服务器';
+}
+
+// Path: linkConfirm.row
+class _Translations$linkConfirm$row$zh extends Translations$linkConfirm$row$en {
+	_Translations$linkConfirm$row$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => '名称';
+	@override String get security => '安全';
+	@override String get sni => 'SNI';
+	@override String get path => '路径';
 }
 
 // Path: settings.routing.catchAll
@@ -1419,6 +1454,11 @@ extension on TranslationsZh {
 			'subscriptionDetails.row.tlsFingerprint' => 'TLS 指纹',
 			'subscriptionDetails.intervalAuto' => '自动',
 			'subscriptionDetails.fromSettings' => '来自设置',
+			'linkConfirm.section.server' => '服务器',
+			'linkConfirm.row.name' => '名称',
+			'linkConfirm.row.security' => '安全',
+			'linkConfirm.row.sni' => 'SNI',
+			'linkConfirm.row.path' => '路径',
 			_ => null,
 		};
 	}

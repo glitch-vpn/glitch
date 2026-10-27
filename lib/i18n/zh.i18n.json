@@ -471,5 +471,16 @@
     },
     "intervalAuto": "自动",
     "fromSettings": "来自设置"
+  },
+  "linkConfirm": {
+    "section": {
+      "server": "服务器"
+    },
+    "row": {
+      "name": "名称",
+      "security": "安全",
+      "sni": "SNI",
+      "path": "路径"
+    }
   }
 }

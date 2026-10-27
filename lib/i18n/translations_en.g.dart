@@ -65,6 +65,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$accessibility$en accessibility = Translations$accessibility$en.internal(_root);
 	late final Translations$notification$en notification = Translations$notification$en.internal(_root);
 	late final Translations$subscriptionDetails$en subscriptionDetails = Translations$subscriptionDetails$en.internal(_root);
+	late final Translations$linkConfirm$en linkConfirm = Translations$linkConfirm$en.internal(_root);
 }
 
 // Path: navigation
@@ -791,6 +792,17 @@ class Translations$subscriptionDetails$en {
 	String get fromSettings => 'From the settings';
 }
 
+// Path: linkConfirm
+class Translations$linkConfirm$en {
+	Translations$linkConfirm$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$linkConfirm$section$en section = Translations$linkConfirm$section$en.internal(_root);
+	late final Translations$linkConfirm$row$en row = Translations$linkConfirm$row$en.internal(_root);
+}
+
 // Path: connectionInfo.address
 class Translations$connectionInfo$address$en {
 	Translations$connectionInfo$address$en.internal(this._root);
@@ -1469,6 +1481,39 @@ class Translations$subscriptionDetails$row$en {
 	String get tlsFingerprint => 'TLS fingerprint';
 }
 
+// Path: linkConfirm.section
+class Translations$linkConfirm$section$en {
+	Translations$linkConfirm$section$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Server'
+	String get server => 'Server';
+}
+
+// Path: linkConfirm.row
+class Translations$linkConfirm$row$en {
+	Translations$linkConfirm$row$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Name'
+	String get name => 'Name';
+
+	/// en: 'Security'
+	String get security => 'Security';
+
+	/// en: 'SNI'
+	String get sni => 'SNI';
+
+	/// en: 'Path'
+	String get path => 'Path';
+}
+
 // Path: settings.routing.catchAll
 class Translations$settings$routing$catchAll$en {
 	Translations$settings$routing$catchAll$en.internal(this._root);
@@ -2086,6 +2131,11 @@ extension on Translations {
 			'subscriptionDetails.row.tlsFingerprint' => 'TLS fingerprint',
 			'subscriptionDetails.intervalAuto' => 'Auto',
 			'subscriptionDetails.fromSettings' => 'From the settings',
+			'linkConfirm.section.server' => 'Server',
+			'linkConfirm.row.name' => 'Name',
+			'linkConfirm.row.security' => 'Security',
+			'linkConfirm.row.sni' => 'SNI',
+			'linkConfirm.row.path' => 'Path',
 			_ => null,
 		};
 	}

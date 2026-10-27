@@ -483,5 +483,16 @@
     },
     "intervalAuto": "Авто",
     "fromSettings": "Из настроек"
+  },
+  "linkConfirm": {
+    "section": {
+      "server": "Сервер"
+    },
+    "row": {
+      "name": "Название",
+      "security": "Защита",
+      "sni": "SNI",
+      "path": "Путь"
+    }
   }
 }

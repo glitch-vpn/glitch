@@ -64,6 +64,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$accessibility$tr accessibility = _Translations$accessibility$tr._(_root);
 	@override late final _Translations$notification$tr notification = _Translations$notification$tr._(_root);
 	@override late final _Translations$subscriptionDetails$tr subscriptionDetails = _Translations$subscriptionDetails$tr._(_root);
+	@override late final _Translations$linkConfirm$tr linkConfirm = _Translations$linkConfirm$tr._(_root);
 }
 
 // Path: navigation
@@ -474,6 +475,17 @@ class _Translations$subscriptionDetails$tr extends Translations$subscriptionDeta
 	@override late final _Translations$subscriptionDetails$row$tr row = _Translations$subscriptionDetails$row$tr._(_root);
 	@override String get intervalAuto => 'Otomatik';
 	@override String get fromSettings => 'Ayarlardan';
+}
+
+// Path: linkConfirm
+class _Translations$linkConfirm$tr extends Translations$linkConfirm$en {
+	_Translations$linkConfirm$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$linkConfirm$section$tr section = _Translations$linkConfirm$section$tr._(_root);
+	@override late final _Translations$linkConfirm$row$tr row = _Translations$linkConfirm$row$tr._(_root);
 }
 
 // Path: connectionInfo.address
@@ -902,6 +914,29 @@ class _Translations$subscriptionDetails$row$tr extends Translations$subscription
 	@override String get throughVpn => 'VPN üzerinden';
 	@override String get bypassVpn => 'VPN dışında';
 	@override String get tlsFingerprint => 'TLS parmak izi';
+}
+
+// Path: linkConfirm.section
+class _Translations$linkConfirm$section$tr extends Translations$linkConfirm$section$en {
+	_Translations$linkConfirm$section$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Sunucu';
+}
+
+// Path: linkConfirm.row
+class _Translations$linkConfirm$row$tr extends Translations$linkConfirm$row$en {
+	_Translations$linkConfirm$row$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Ad';
+	@override String get security => 'Güvenlik';
+	@override String get sni => 'SNI';
+	@override String get path => 'Yol';
 }
 
 // Path: settings.routing.catchAll
@@ -1419,6 +1454,11 @@ extension on TranslationsTr {
 			'subscriptionDetails.row.tlsFingerprint' => 'TLS parmak izi',
 			'subscriptionDetails.intervalAuto' => 'Otomatik',
 			'subscriptionDetails.fromSettings' => 'Ayarlardan',
+			'linkConfirm.section.server' => 'Sunucu',
+			'linkConfirm.row.name' => 'Ad',
+			'linkConfirm.row.security' => 'Güvenlik',
+			'linkConfirm.row.sni' => 'SNI',
+			'linkConfirm.row.path' => 'Yol',
 			_ => null,
 		};
 	}

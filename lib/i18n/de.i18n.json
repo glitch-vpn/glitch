@@ -475,5 +475,16 @@
     },
     "intervalAuto": "Auto",
     "fromSettings": "Aus den Einstellungen"
+  },
+  "linkConfirm": {
+    "section": {
+      "server": "Server"
+    },
+    "row": {
+      "name": "Name",
+      "security": "Sicherheit",
+      "sni": "SNI",
+      "path": "Pfad"
+    }
   }
 }

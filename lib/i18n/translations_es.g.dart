@@ -64,6 +64,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$accessibility$es accessibility = _Translations$accessibility$es._(_root);
 	@override late final _Translations$notification$es notification = _Translations$notification$es._(_root);
 	@override late final _Translations$subscriptionDetails$es subscriptionDetails = _Translations$subscriptionDetails$es._(_root);
+	@override late final _Translations$linkConfirm$es linkConfirm = _Translations$linkConfirm$es._(_root);
 }
 
 // Path: navigation
@@ -476,6 +477,17 @@ class _Translations$subscriptionDetails$es extends Translations$subscriptionDeta
 	@override late final _Translations$subscriptionDetails$row$es row = _Translations$subscriptionDetails$row$es._(_root);
 	@override String get intervalAuto => 'Auto';
 	@override String get fromSettings => 'De los ajustes';
+}
+
+// Path: linkConfirm
+class _Translations$linkConfirm$es extends Translations$linkConfirm$en {
+	_Translations$linkConfirm$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$linkConfirm$section$es section = _Translations$linkConfirm$section$es._(_root);
+	@override late final _Translations$linkConfirm$row$es row = _Translations$linkConfirm$row$es._(_root);
 }
 
 // Path: connectionInfo.address
@@ -906,6 +918,29 @@ class _Translations$subscriptionDetails$row$es extends Translations$subscription
 	@override String get throughVpn => 'Por la VPN';
 	@override String get bypassVpn => 'Sin la VPN';
 	@override String get tlsFingerprint => 'Huella TLS';
+}
+
+// Path: linkConfirm.section
+class _Translations$linkConfirm$section$es extends Translations$linkConfirm$section$en {
+	_Translations$linkConfirm$section$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Servidor';
+}
+
+// Path: linkConfirm.row
+class _Translations$linkConfirm$row$es extends Translations$linkConfirm$row$en {
+	_Translations$linkConfirm$row$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Nombre';
+	@override String get security => 'Seguridad';
+	@override String get sni => 'SNI';
+	@override String get path => 'Ruta';
 }
 
 // Path: settings.routing.catchAll
@@ -1423,6 +1458,11 @@ extension on TranslationsEs {
 			'subscriptionDetails.row.tlsFingerprint' => 'Huella TLS',
 			'subscriptionDetails.intervalAuto' => 'Auto',
 			'subscriptionDetails.fromSettings' => 'De los ajustes',
+			'linkConfirm.section.server' => 'Servidor',
+			'linkConfirm.row.name' => 'Nombre',
+			'linkConfirm.row.security' => 'Seguridad',
+			'linkConfirm.row.sni' => 'SNI',
+			'linkConfirm.row.path' => 'Ruta',
 			_ => null,
 		};
 	}
