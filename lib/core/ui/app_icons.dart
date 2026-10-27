@@ -60,6 +60,14 @@ class AppIcons {
   IconData get support => GlitchIcons.helpCenter;
   IconData get measurePing => GlitchIcons.pulse;
 
+  /// A subscription's details: the provider menu's item.
+  IconData get details => GlitchIcons.info;
+
+  /// The address's eye shows what it does now: `visibility` while the address
+  /// is in full, `visibilityOff` while it is masked.
+  IconData get addressShown => GlitchIcons.visibility;
+  IconData get addressMasked => GlitchIcons.visibilityOff;
+
   IconData get layoutGrid => GlitchIcons.gridView;
   IconData get layoutRows => GlitchIcons.rowsView;
 
@@ -116,6 +124,9 @@ class AppIcons {
     account,
     support,
     measurePing,
+    details,
+    addressShown,
+    addressMasked,
     layoutGrid,
     layoutRows,
     rulesAsText,

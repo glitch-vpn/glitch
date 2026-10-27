@@ -268,18 +268,21 @@ class GlitchSettingsRow extends StatelessWidget {
 }
 
 /// F19's value row: a fact read off a thing, such as an address or a link, with
-/// optional icon-button [actions] at the right.
+/// optional icon-button [actions] at the right. A [control] row holds a control
+/// across its width in place of a fact, `spacing-xs` under the label.
 class GlitchSettingsValueRow extends StatelessWidget {
   const GlitchSettingsValueRow({
     required this.label,
     required this.child,
     this.actions = const [],
+    this.control = false,
     super.key,
   });
 
   final String label;
   final Widget child;
   final List<Widget> actions;
+  final bool control;
 
   @override
   Widget build(BuildContext context) {
@@ -294,7 +297,7 @@ class GlitchSettingsValueRow extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: metrics.spacing2xs,
+              spacing: control ? metrics.spacingXs : metrics.spacing2xs,
               children: [
                 Text(
                   label,
