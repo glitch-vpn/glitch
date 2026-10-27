@@ -19,9 +19,7 @@ bool exceedsPayloadLimit(String text) {
   return utf8.encode(text).length > maximumPayloadBytes;
 }
 
-/// How long a worker may take to read one payload. A real subscription reads in
-/// well under a second, so a worker still busy after this is stuck on input
-/// shaped to cost far more than its size.
+/// How long a worker may take to read one payload.
 const parseDeadline = Duration(seconds: 20);
 
 /// Reads [input] with [parse] on a worker isolate, off the interface's own: a

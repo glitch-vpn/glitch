@@ -3,9 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/link_syntax.dart';
-import 'package:glitch_vpn/data/sources/parse_failure.dart';
 
 /// What Go's `unicode.IsSpace` takes.
 const _goSpace = <int>{
@@ -66,31 +64,6 @@ void main() {
         expect(trimLikeGo('x${' ' * length}x'), 'x${' ' * length}x');
       }
       expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
-    });
-  });
-
-  group('a link over the length cap', () {
-    test('is refused rather than read', () {
-      final link =
-          'vless://00000000-0000-0000-0000-000000000000@one.example.com:443'
-          '?type=a${'%20' * (maximumLinkLength ~/ 3)}b#One';
-      expect(link.length, greaterThan(maximumLinkLength));
-
-      final result = parseLink(link);
-
-      expect(result, isA<LinkFailed>());
-      expect((result as LinkFailed).failure, isA<MalformedLink>());
-      expect(result.failure.entry, 'vless://…');
-    });
-
-    test('is read when it is the longest allowed', () {
-      const prefix =
-          'vless://00000000-0000-0000-0000-000000000000@one.example.com:443'
-          '?type=';
-      final link = '$prefix${'a' * (maximumLinkLength - prefix.length)}';
-      expect(link.length, maximumLinkLength);
-
-      expect(parseLink(link), isA<LinkParsed>());
     });
   });
 }

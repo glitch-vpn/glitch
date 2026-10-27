@@ -270,11 +270,11 @@ void main() {
     test('is unreadable for every non-ASCII code point inside a host', () {
       for (var unit = 0x80; unit <= 0xffff; unit++) {
         if (unit >= 0xd800 && unit <= 0xdfff) continue;
-        final char = String.fromCharCode(unit);
+        final character = String.fromCharCode(unit);
         for (final entry in [
-          '1${char}27.0.0.1',
-          '10.0$char.0.1',
-          'a${char}b',
+          '1${character}27.0.0.1',
+          '10.0$character.0.1',
+          'a${character}b',
         ]) {
           expect(
             resolverIsLocal(entry),

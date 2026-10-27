@@ -34,9 +34,7 @@ class BlobParseResult {
   bool get isEmpty => servers.isEmpty;
 }
 
-/// The longest link read. A real one is a few hundred bytes and the longest
-/// ever seen a few KB; a link beyond this costs the readers more than it can
-/// be worth.
+/// The longest link read.
 const maximumLinkLength = 64 * 1024;
 
 LinkParseResult parseLink(String input) {

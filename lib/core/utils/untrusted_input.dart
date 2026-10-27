@@ -32,7 +32,7 @@ final _urlUnsafe = RegExp(
 /// predicate that only understood dotted quads would disagree with the platform
 /// about the same text.
 bool isLocalHost(String value) {
-  final host = _decodedHost(value);
+  final host = _lowercasedHost(value);
   if (host.isEmpty) return false;
 
   final name = host.endsWith('.') ? host.substring(0, host.length - 1) : host;
@@ -58,9 +58,7 @@ bool _networkOwned(String value) => switch (value.toLowerCase()) {
 String _unescapedHost(String value) =>
     value.contains('%') ? percentDecoded(value) : value;
 
-/// A host with its escapes resolved and its letters lowered, the form every
-/// address check here reads.
-String _decodedHost(String value) => _unescapedHost(value).toLowerCase();
+String _lowercasedHost(String value) => _unescapedHost(value).toLowerCase();
 
 /// Whether [value] is written in ASCII once its escapes are resolved. The
 /// engines map an internationalised host to ASCII before they dial it, and
@@ -288,7 +286,7 @@ String percentDecoded(String host) {
 final _authorityEnd = RegExp(r'[/?#]');
 
 bool? _literalIsLocal(String literal) {
-  final host = _decodedHost(literal);
+  final host = _lowercasedHost(literal);
   final address = _ipv6Bytes(host) ?? _ipv4Bytes(host);
   return address == null ? null : _isLocalAddressBytes(address);
 }

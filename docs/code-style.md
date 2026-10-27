@@ -949,7 +949,7 @@ that stops matching sends that traffic out in the clear.
 
 ```dart
 // Good — the field has a stand-in, so dropping it is honest.
-fallbackUrl: _allowedFallback(metadata.fallbackUrl, origin),
+fallbackUrl: _allowedFallback(metadata.fallbackUrl, source),
 
 // Bad — nulling a geo address leaves rules matching a different database.
 geoipUrl: allowed ? content.geoipUrl : null,
@@ -968,8 +968,10 @@ field.
 ### 4.7 An address that arrived over the wire is judged against the one already trusted
 
 Every call site that asks "may this be dialled" answers against the **origin** — the address already
-trusted at this layer — not against whatever answered last. The parameter is called `origin` at all
-of them, and the policy lives in `address_policy.dart` rather than in the caller.
+trusted at this layer — not against whatever answered last. A response's named addresses are judged
+against a `NamingSource`: the origin plus two facts the transport reports about the hops, whether every
+hop was on the user's own network and whether any was `https`, and the strictest of them wins. The
+policy lives in `address_policy.dart` rather than in the caller.
 
 ```dart
 // Good — one policy, one word for the anchor, applied per hop.
@@ -985,8 +987,8 @@ response body: `fallback-url`, an `autorouting` address, a profile's geo URLs an
 all measured against the subscription that carried them. What counts as already trusted is per layer,
 not global — a geo download's anchor is the geo URL, and a body fetched from `fallback-url` is
 measured against that address, because that is the host that answered. Transport and address are
-separate questions and both get asked — `redirectAllowed` for the scheme, `localTargetAllowed` for the
-host, and `resolverAllowed` for a resolver, which is not a URL. An address nothing vouches for is judged
+separate questions and both get asked — `NamingSource.allowsAddress` for an address a response named,
+`redirectTarget` for a hop, and `allowsResolver` / `resolverAllowed` for a resolver, which is not a URL. An address nothing vouches for is judged
 as the strictest origin, passed as a null origin, never a made-up URI.
 
 Where it lives: `address_policy.dart`, called from `subscription_client.dart`, `geo_transport.dart`

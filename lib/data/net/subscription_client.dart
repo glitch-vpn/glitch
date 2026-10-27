@@ -21,8 +21,8 @@ import 'response_policy.dart';
 /// replaces the stored subscription URL. What the hops were is here: whether
 /// every one was on the user's own network, and whether any was `https`, so the
 /// addresses the response names are judged against the strictest of the origin
-/// and the hops. [headers] ride along lower-cased for
-/// the metadata reader and stay out of [toString] for the same reason the body
+/// and the hops. [headers] ride along lower-cased for the metadata reader and
+/// stay out of [toString] for the same reason the body
 /// does: a `Set-Cookie` or an auth header must never reach a log.
 class FetchResponse {
   FetchResponse({
@@ -36,6 +36,17 @@ class FetchResponse {
     Uint8List? body,
   }) : headers = headers ?? const {},
        body = body ?? _noBody;
+
+  /// A fetch that ended without an answer names nothing, and what it would have
+  /// named is judged as strictly as possible.
+  FetchResponse.failed(this.status)
+    : everyHopOnUsersNetwork = false,
+      anyHopHttps = true,
+      etag = null,
+      lastModified = null,
+      retryAfter = null,
+      headers = const {},
+      body = _noBody;
 
   static final _noBody = Uint8List(0);
 
@@ -137,10 +148,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           // all transient: the caller keeps its list and retries, never a
           // silent follow of a link we would not have dialled ourselves.
           if (next == null || hop >= maximumRedirects) {
-            return FetchResponse(
-              status: const TransportFailed(TransportFailure.unreachable),
-              everyHopOnUsersNetwork: false,
-              anyHopHttps: true,
+            return FetchResponse.failed(
+              const TransportFailed(TransportFailure.unreachable),
             );
           }
           current = next;
@@ -168,11 +177,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         );
       } on Object catch (error) {
         request?.abort();
-        return FetchResponse(
-          status: TransportFailed(_transportFailure(error)),
-          everyHopOnUsersNetwork: false,
-          anyHopHttps: true,
-        );
+        return FetchResponse.failed(TransportFailed(_transportFailure(error)));
       }
     }
   }

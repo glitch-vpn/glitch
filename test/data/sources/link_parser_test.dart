@@ -802,4 +802,28 @@ trojan://pass@t.example.com:443#T
       expect(result.failures, isEmpty);
     });
   });
+
+  group('a link over the length cap', () {
+    test('is refused rather than read', () {
+      final link =
+          'vless://00000000-0000-0000-0000-000000000000@one.example.com:443'
+          '?type=a${'%20' * (maximumLinkLength ~/ 3)}b#One';
+      expect(link.length, greaterThan(maximumLinkLength));
+
+      final failure = _failure(link);
+
+      expect(failure, isA<MalformedLink>());
+      expect(failure.entry, 'vless://…');
+    });
+
+    test('is read when it is the longest allowed', () {
+      const prefix =
+          'vless://00000000-0000-0000-0000-000000000000@one.example.com:443'
+          '?type=';
+      final link = '$prefix${'a' * (maximumLinkLength - prefix.length)}';
+      expect(link.length, maximumLinkLength);
+
+      expect(parseLink(link), isA<LinkParsed>());
+    });
+  });
 }

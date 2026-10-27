@@ -17,11 +17,15 @@ bool isFollowedRedirect(int status) =>
 /// security but never lower it: `https→http` would send the URL's token and
 /// `x-hwid` in cleartext by our own hand. It may only land on a scheme the app
 /// dials — `file:` and `data:` are not fetches.
-bool redirectAllowed(Uri from, Uri to) => switch (to.scheme) {
-  'https' => true,
-  'http' => from.scheme == 'http',
-  _ => false,
-};
+bool redirectAllowed(Uri from, Uri to) =>
+    _schemeAllowed(to.scheme, heldToHttps: from.scheme != 'http');
+
+bool _schemeAllowed(String scheme, {required bool heldToHttps}) =>
+    switch (scheme) {
+      'https' => true,
+      'http' => !heldToHttps,
+      _ => false,
+    };
 
 /// Whether an address that arrived over the wire may be dialled at all. The
 /// addresses inside the user's own network are the ones a subscription had no
@@ -32,7 +36,10 @@ bool redirectAllowed(Uri from, Uri to) => switch (to.scheme) {
 /// A host written outside ASCII is refused: the dialler may map it to an
 /// address this cannot read.
 bool localTargetAllowed(Uri origin, Uri to) =>
-    isAsciiHost(to.host) && (!isLocalHost(to.host) || isLocalHost(origin.host));
+    _hostAllowed(to.host, onUsersNetwork: isLocalHost(origin.host));
+
+bool _hostAllowed(String host, {required bool onUsersNetwork}) =>
+    isAsciiHost(host) && (!isLocalHost(host) || onUsersNetwork);
 
 /// Where the addresses a response names came from: the subscription's address
 /// and what the fetch did on the way. The two facts about the hops are all the
@@ -61,10 +68,8 @@ class NamingSource {
 
   bool get onUsersNetwork => everyHopOnUsersNetwork && isLocalHost(origin.host);
 
-  bool get https => origin.scheme == 'https' || anyHopHttps;
+  bool get heldToHttps => origin.scheme == 'https' || anyHopHttps;
 
-  /// The same source after a further fetch whose hops are described by the two
-  /// facts: each one can only tighten what was already known.
   NamingSource after({
     required bool everyHopOnUsersNetwork,
     required bool anyHopHttps,
@@ -75,22 +80,15 @@ class NamingSource {
     anyHopHttps: this.anyHopHttps || anyHopHttps,
   );
 
-  /// Whether an address a response named may be dialled: a scheme the app
-  /// dials that does not lower the transport, and a host on the user's own
-  /// network only when this source is wholly on it.
   bool allowsAddress(Uri address) =>
-      switch (address.scheme) {
-        'https' => true,
-        'http' => !https,
-        _ => false,
-      } &&
-      isAsciiHost(address.host) &&
-      (!isLocalHost(address.host) || onUsersNetwork);
+      _schemeAllowed(address.scheme, heldToHttps: heldToHttps) &&
+      _hostAllowed(address.host, onUsersNetwork: onUsersNetwork);
 
-  /// Whether a DNS resolver, which is not a URL, may be used. An entry this
-  /// cannot read is refused, because the engine would still take it verbatim.
-  bool allowsResolver(String entry) =>
-      _resolverAllowed(entry, onUsersNetwork: onUsersNetwork, https: https);
+  bool allowsResolver(String entry) => _resolverAllowed(
+    entry,
+    onUsersNetwork: onUsersNetwork,
+    heldToHttps: heldToHttps,
+  );
 }
 
 /// Whether a DNS resolver may be used under [origin], the subscription that
@@ -99,16 +97,16 @@ class NamingSource {
 bool resolverAllowed(Uri? origin, String entry) => _resolverAllowed(
   entry,
   onUsersNetwork: origin != null && isLocalHost(origin.host),
-  https: origin == null || origin.scheme == 'https',
+  heldToHttps: origin == null || origin.scheme == 'https',
 );
 
 bool _resolverAllowed(
   String entry, {
   required bool onUsersNetwork,
-  required bool https,
+  required bool heldToHttps,
 }) =>
     (onUsersNetwork || resolverIsLocal(entry) == false) &&
-    (!https || !_isCleartextDirectResolver(entry));
+    (!heldToHttps || !_isCleartextDirectResolver(entry));
 
 bool _isCleartextDirectResolver(String entry) {
   final trimmed = entry.trim().toLowerCase();
