@@ -270,26 +270,15 @@ void main() {
     ].join(String.fromCharCode(10));
     final link = 'glitchvpn://import/${base64Text(blob)}';
 
-    testWidgets(
-      'opens the stepper holding them, shows how many and names each, '
-      'and draws nothing of their keys',
-      (tester) async {
-        await _pump(tester, _FakeSource(link));
-        await _awaitWorkers(tester);
+    testWidgets('opens the stepper with their text in the field, storing '
+        'nothing before Add', (tester) async {
+      await _pump(tester, _FakeSource(link));
+      await _awaitWorkers(tester);
 
-        expect(find.text(_labels.title), findsOneWidget);
-        expect(_fieldText(tester), _labels.fromLink(n: 3));
-        expect(find.text('Amsterdam 1'), findsOneWidget);
-        expect(find.text('Trojan three'), findsOneWidget);
-        expect(find.text('ams3.example.invalid:8443'), findsOneWidget);
-        expect(find.textContaining('secretpw'), findsNothing);
-        expect(find.textContaining('00000000-0000'), findsNothing);
-        expect(find.textContaining('FAKEKEY'), findsNothing);
-        expect(find.textContaining('glitchvpn://'), findsNothing);
-        expect(_fieldText(tester), isNot(contains('secretpw')));
-        expect(await _storedServers(tester), 0);
-      },
-    );
+      expect(find.text(_labels.title), findsOneWidget);
+      expect(_fieldText(tester), blob);
+      expect(await _storedServers(tester), 0);
+    });
 
     testWidgets('Add stores them as a paste of the same payload would', (
       tester,
@@ -303,27 +292,6 @@ void main() {
       await _awaitWorkers(tester);
 
       expect(await _storedServers(tester), 3);
-    });
-
-    testWidgets('clearing the field drops them and returns to an empty field', (
-      tester,
-    ) async {
-      await _pump(tester, _FakeSource(link));
-      await _awaitWorkers(tester);
-
-      await tester.enterText(find.byType(TextField), '');
-      await pumpFrames(tester);
-
-      expect(_fieldText(tester), isEmpty);
-      expect(find.text('Amsterdam 1'), findsNothing);
-      expect(
-        tester
-            .widget<GlitchButton>(
-              find.widgetWithText(GlitchButton, _labels.submit),
-            )
-            .onPressed,
-        isNull,
-      );
     });
   });
 

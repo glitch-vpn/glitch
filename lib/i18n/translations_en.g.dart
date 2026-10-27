@@ -286,12 +286,6 @@ class Translations$addConfig$en {
 	late final Translations$addConfig$failure$en failure = Translations$addConfig$failure$en.internal(_root);
 	late final Translations$addConfig$exitFailed$en exitFailed = Translations$addConfig$exitFailed$en.internal(_root);
 	late final Translations$addConfig$exit$en exit = Translations$addConfig$exit$en.internal(_root);
-
-	/// en: '(one) {$n server from a link} (other) {$n servers from a link}'
-	String fromLink({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} server from a link',
-		other: '${n} servers from a link',
-	);
 }
 
 // Path: configImport
@@ -1915,7 +1909,6 @@ extension on Translations {
 			'addConfig.exit.title' => 'Stop adding?',
 			'addConfig.exit.body' => 'Nothing will be saved.',
 			'addConfig.exit.verb' => 'Stop',
-			'addConfig.fromLink' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server from a link', other: '${n} servers from a link', ), 
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',

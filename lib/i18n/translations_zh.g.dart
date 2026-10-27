@@ -187,9 +187,6 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$zh failure = _Translations$addConfig$failure$zh._(_root);
 	@override late final _Translations$addConfig$exitFailed$zh exitFailed = _Translations$addConfig$exitFailed$zh._(_root);
 	@override late final _Translations$addConfig$exit$zh exit = _Translations$addConfig$exit$zh._(_root);
-	@override String fromLink({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '来自链接的 ${n} 台服务器',
-	);
 }
 
 // Path: configImport
@@ -1232,7 +1229,6 @@ extension on TranslationsZh {
 			'addConfig.exit.title' => '停止添加？',
 			'addConfig.exit.body' => '不会保存任何内容。',
 			'addConfig.exit.verb' => '停止',
-			'addConfig.fromLink' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '来自链接的 ${n} 台服务器', ), 
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',

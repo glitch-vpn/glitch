@@ -121,8 +121,6 @@ class AddConfigStepperBody extends StatelessWidget {
             SizedBox(height: metrics.spacingMd),
             if (flow.fieldLocked)
               const _FetchingKind()
-            else if (flow.heldServers case final servers?)
-              HeldServersList(servers: servers)
             else
               SupportedFormats(
                 open: flow.formatsOpen,

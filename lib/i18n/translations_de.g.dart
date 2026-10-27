@@ -187,10 +187,6 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$de failure = _Translations$addConfig$failure$de._(_root);
 	@override late final _Translations$addConfig$exitFailed$de exitFailed = _Translations$addConfig$exitFailed$de._(_root);
 	@override late final _Translations$addConfig$exit$de exit = _Translations$addConfig$exit$de._(_root);
-	@override String fromLink({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: '${n} Server aus einem Link',
-		other: '${n} Server aus einem Link',
-	);
 }
 
 // Path: configImport
@@ -1238,7 +1234,6 @@ extension on TranslationsDe {
 			'addConfig.exit.title' => 'Hinzufügen abbrechen?',
 			'addConfig.exit.body' => 'Es wird nichts gespeichert.',
 			'addConfig.exit.verb' => 'Abbrechen',
-			'addConfig.fromLink' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Server aus einem Link', other: '${n} Server aus einem Link', ), 
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
 			'configImport.malformedLink' => 'Der Link konnte nicht gelesen werden',

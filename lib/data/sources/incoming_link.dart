@@ -76,33 +76,15 @@ final class IncomingRoutingProfile extends IncomingLink {
   String toString() => 'IncomingRoutingProfile';
 }
 
-/// Several servers in one link. The add stepper holds [blob] itself and shows
-/// [servers] by name, protocol and host; [blob] holds their keys, so it is
-/// stored on Add exactly as a paste of it would be and never drawn.
+/// Several servers in one link. [blob] is their decoded text, which the add
+/// stepper's field takes as a paste of it would.
 final class IncomingConfigs extends IncomingLink {
-  const IncomingConfigs({required this.blob, required this.servers});
+  const IncomingConfigs(this.blob);
 
   final String blob;
-  final List<IncomingServerEntry> servers;
 
   @override
-  String toString() => 'IncomingConfigs(${servers.length})';
-}
-
-/// One server of [IncomingConfigs] as it is drawn: each field cut and cleaned,
-/// and no key among them.
-class IncomingServerEntry {
-  const IncomingServerEntry({
-    required this.name,
-    required this.protocol,
-    required this.address,
-    this.transport,
-  });
-
-  final String name;
-  final ServerProtocol protocol;
-  final String address;
-  final String? transport;
+  String toString() => 'IncomingConfigs';
 }
 
 enum IncomingRefusal { unreadable, encrypted }
@@ -221,24 +203,7 @@ IncomingLink _server(String blob) {
     return const IncomingRefused(IncomingRefusal.unreadable);
   }
   if (result.servers.length > 1) {
-    return IncomingConfigs(
-      blob: blob,
-      servers: [
-        for (final server in result.servers)
-          IncomingServerEntry(
-            name: _forDisplay(server.name),
-            protocol: server.protocol,
-            address: _forDisplay(_hostAndPort(server.host, server.port)),
-            transport:
-                server.transport == null
-                    ? null
-                    : clampedForDisplay(
-                      server.transport!,
-                      maximum: maximumDisplayedTransport,
-                    ),
-          ),
-      ],
-    );
+    return IncomingConfigs(blob);
   }
 
   final server = result.servers.single;

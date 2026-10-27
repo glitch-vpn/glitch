@@ -41,8 +41,8 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 
 /// Opens the add stepper: a drawer on the desktop, a sheet on the phone; when
 /// one is already open no second one opens. With [incomingServers], several
-/// servers a link from outside carried, the stepper holds them and its field
-/// shows how many, and an open stepper that shows an empty field takes them. With
+/// servers a link from outside carried, the stepper's field holds their text as
+/// a paste would, and an open stepper that shows an empty field takes it. With
 /// [incoming], a subscription or
 /// server a link from outside names, the stepper opens on its confirmation, and
 /// an open stepper that is still idle shows it instead; one already fetching is
@@ -59,12 +59,7 @@ Future<void> showAddConfig(
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
     if (incomingServers != null) {
-      existing.holdIncomingServers(
-        incomingServers,
-        summary: context.t.addConfig.fromLink(
-          n: incomingServers.servers.length,
-        ),
-      );
+      existing.fillIncomingServers(incomingServers.blob);
     }
     if (incoming != null) existing.confirmIncoming(incoming);
     if (scan) unawaited(existing.startScanning());
@@ -79,11 +74,7 @@ Future<void> showAddConfig(
     addSubscription: controller.addSubscription,
     deleteSubscription: controller.deleteProvider,
     addConfigs: controller.addConfigs,
-    incomingServers: incomingServers,
-    incomingServersSummary:
-        incomingServers == null
-            ? ''
-            : context.t.addConfig.fromLink(n: incomingServers.servers.length),
+    incomingServersText: incomingServers?.blob,
     incoming: incoming,
     onRoutingProfile:
         routingHandler == null

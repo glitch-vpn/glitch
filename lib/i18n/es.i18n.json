@@ -133,10 +133,6 @@
       "title": "¿Dejar de añadir?",
       "body": "No se guardará nada.",
       "verb": "Detener"
-    },
-    "fromLink": {
-      "one": "$n servidor del enlace",
-      "other": "$n servidores del enlace"
     }
   },
   "configImport": {

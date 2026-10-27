@@ -187,12 +187,6 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$ru failure = _Translations$addConfig$failure$ru._(_root);
 	@override late final _Translations$addConfig$exitFailed$ru exitFailed = _Translations$addConfig$exitFailed$ru._(_root);
 	@override late final _Translations$addConfig$exit$ru exit = _Translations$addConfig$exit$ru._(_root);
-	@override String fromLink({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		one: '${n} сервер из ссылки',
-		few: '${n} сервера из ссылки',
-		many: '${n} серверов из ссылки',
-		other: '${n} сервера из ссылки',
-	);
 }
 
 // Path: configImport
@@ -1250,7 +1244,6 @@ extension on TranslationsRu {
 			'addConfig.exit.title' => 'Прервать добавление?',
 			'addConfig.exit.body' => 'Данные не сохранятся.',
 			'addConfig.exit.verb' => 'Прервать',
-			'addConfig.fromLink' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} сервер из ссылки', few: '${n} сервера из ссылки', many: '${n} серверов из ссылки', other: '${n} сервера из ссылки', ), 
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',

@@ -132,9 +132,6 @@
       "title": "Ekleme durdurulsun mu?",
       "body": "Hiçbir şey kaydedilmeyecek.",
       "verb": "Durdur"
-    },
-    "fromLink": {
-      "other": "Bağlantıdan $n sunucu"
     }
   },
   "configImport": {

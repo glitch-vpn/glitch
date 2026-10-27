@@ -207,12 +207,6 @@ void main() {
 
       final configs = link as IncomingConfigs;
       expect(configs.blob, blob);
-      expect(configs.servers.map((entry) => entry.address), [
-        'ams1.example.invalid:443',
-        'ams2.example.invalid:443',
-      ]);
-      expect(configs.servers.first.name, 'Amsterdam 1');
-      expect(configs.servers.first.protocol, ServerProtocol.vless);
     });
   });
 

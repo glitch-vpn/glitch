@@ -187,9 +187,6 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$tr failure = _Translations$addConfig$failure$tr._(_root);
 	@override late final _Translations$addConfig$exitFailed$tr exitFailed = _Translations$addConfig$exitFailed$tr._(_root);
 	@override late final _Translations$addConfig$exit$tr exit = _Translations$addConfig$exit$tr._(_root);
-	@override String fromLink({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
-		other: 'Bağlantıdan ${n} sunucu',
-	);
 }
 
 // Path: configImport
@@ -1232,7 +1229,6 @@ extension on TranslationsTr {
 			'addConfig.exit.title' => 'Ekleme durdurulsun mu?',
 			'addConfig.exit.body' => 'Hiçbir şey kaydedilmeyecek.',
 			'addConfig.exit.verb' => 'Durdur',
-			'addConfig.fromLink' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Bağlantıdan ${n} sunucu', ), 
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',

@@ -110,8 +110,7 @@ class AddConfigFlow extends ChangeNotifier {
     deleteSubscription,
     required Future<AddConfigOutcome> Function(String blob) addConfigs,
     PastedLinkReader readLink = readPastedLink,
-    IncomingConfigs? incomingServers,
-    String incomingServersSummary = '',
+    String? incomingServersText,
     IncomingImport? incoming,
     this.onRoutingProfile,
     QrScanner? scanner,
@@ -122,11 +121,7 @@ class AddConfigFlow extends ChangeNotifier {
        _addConfigs = addConfigs,
        _readLink = readLink {
     input.addListener(_onInput);
-    if (incomingServers != null) {
-      _held = incomingServers;
-      _heldSummary = incomingServersSummary;
-      _setFieldText(incomingServersSummary);
-    }
+    if (incomingServersText != null) input.text = incomingServersText;
     if (_incoming case IncomingServer(:final details)) {
       _chosenFingerprint = details.fingerprint;
     }
@@ -151,11 +146,6 @@ class AddConfigFlow extends ChangeNotifier {
   /// What a link from outside carries while its confirmation stands: nothing of
   /// it is stored before [submit] accepts it.
   IncomingImport? _incoming;
-
-  /// Servers a link from outside carried and the stepper holds, and the line
-  /// the field shows for them. Editing the field drops them.
-  IncomingConfigs? _held;
-  String _heldSummary = '';
 
   /// The fingerprint the confirmation's select holds: the link's own until
   /// another is picked, null for the setting's.
@@ -227,16 +217,11 @@ class AddConfigFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The servers a link from outside carried, while the stepper holds them
-  /// instead of a field's text.
-  List<IncomingServerEntry>? get heldServers => _held?.servers;
-
-  /// Holds the servers a link from outside carried, the field showing
-  /// [summary] in place of any of its text, and adds them as a paste of the
-  /// same payload would. Only when the stepper shows an empty field: nothing
+  /// Puts the text of several servers a link from outside carried in the field,
+  /// as a paste of it would. Only when the stepper shows an empty field: nothing
   /// the user typed or pasted, is confirming, is scanning, is submitting or is
   /// fetching is replaced.
-  void holdIncomingServers(IncomingConfigs servers, {required String summary}) {
+  void fillIncomingServers(String text) {
     if (step != AddConfigStep.empty ||
         input.text.isNotEmpty ||
         _scan != null ||
@@ -248,12 +233,7 @@ class AddConfigFlow extends ChangeNotifier {
         _added != null) {
       return;
     }
-    _held = servers;
-    _heldSummary = summary;
-    _link = null;
-    _fieldError = null;
-    _setFieldText(summary);
-    notifyListeners();
+    input.text = text;
   }
 
   AddConfigStep get step {
@@ -261,7 +241,6 @@ class AddConfigFlow extends ChangeNotifier {
     if (_added != null) return AddConfigStep.added;
     if (_fetching) return AddConfigStep.fetching;
     if (_failed != null) return AddConfigStep.fetchFailed;
-    if (_held != null) return AddConfigStep.rawConfig;
     return switch (_link) {
       ImportedSubscription(:final url) =>
         Uri.tryParse(url.trim())?.scheme == 'http'
@@ -392,17 +371,8 @@ class AddConfigFlow extends ChangeNotifier {
   }
 
   void _onInput() {
-    var text = input.text;
+    final text = input.text;
     if (text == _readText) return;
-    if (_held != null) {
-      // Whatever edits the summary drops the servers; a cut of it, such as a
-      // backspace, leaves the field empty rather than half a sentence.
-      _held = null;
-      if (_heldSummary.contains(text) || text.contains(_heldSummary)) {
-        text = '';
-        _setFieldText('');
-      }
-    }
     final typed = (text.length - _readText.length).abs() <= 1;
     _readText = text;
     final read = ++_reads;
@@ -479,25 +449,21 @@ class AddConfigFlow extends ChangeNotifier {
 
   Future<AddConfigSubmission> _submit() async {
     final ImportedLink link;
-    if (_held case final held?) {
-      link = ImportedConfigs(held.blob);
-    } else {
-      switch (_incoming) {
-        case IncomingServer(:final server, :final details):
-          return _addIncomingServer(
-            _fingerprintPicked && details.setsFingerprint
-                ? linkWithFingerprint(server.rawLink, _chosenFingerprint)
-                : server.rawLink,
-          );
-        case IncomingSubscription(:final url, :final maskedAddress):
-          // The field shows the address masked, so it is not what is read.
-          link = ImportedSubscription(url);
-          _incoming = null;
-          _link = link;
-          _setFieldText(maskedAddress);
-        case null:
-          link = await _readLink(input.text);
-      }
+    switch (_incoming) {
+      case IncomingServer(:final server, :final details):
+        return _addIncomingServer(
+          _fingerprintPicked && details.setsFingerprint
+              ? linkWithFingerprint(server.rawLink, _chosenFingerprint)
+              : server.rawLink,
+        );
+      case IncomingSubscription(:final url, :final maskedAddress):
+        // The field shows the address masked, so it is not what is read.
+        link = ImportedSubscription(url);
+        _incoming = null;
+        _link = link;
+        _setFieldText(maskedAddress);
+      case null:
+        link = await _readLink(input.text);
     }
     if (_disposed) return const NothingSubmitted();
 
