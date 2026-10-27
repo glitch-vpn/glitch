@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0291](backlog/B-0291-phone-empty-status-line-reserves-room.md) `app-ui` On the phone an empty subscription status still holds room under the button
 
 ## Next
 
@@ -154,6 +153,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0291](backlog/B-0291-phone-empty-status-line-reserves-room.md) `app-ui` On the phone an empty subscription status still holds room under the button — 998a1adb
 - [B-0285](backlog/B-0285-scanner-camera-preview-black.md) `app-ui` `platform` The QR scanner opens but its camera view stays black — ef72aa61
 - [B-0287](backlog/B-0287-focus-ring-shows-without-keyboard.md) `app-ui` The focus ring shows on a click or a tap, not only after keyboard navigation — 77037534
 - [B-0289](backlog/B-0289-phone-select-button-bottom-anchored.md) `design` `app-ui` On the phone the select-server button is anchored from the top, where Figma anchors it to the bottom — 7c7eb04d, 62f024e8
@@ -173,4 +173,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0256](backlog/B-0256-picker-small-defects-from-walk.md) `app-ui` Three small defects the phone walk of flow S found in the picker — 1fcc2f5
 - [B-0254](backlog/B-0254-home-small-differences-from-pages.md) `app-ui` Three small differences between the home and SS1/SM1 — 9c21221..a9cd173
 - [B-0251](backlog/B-0251-share-own-server.md) `app-ui` `design` The pages offer «Share» for a server of the user's own, which nothing implements
-- [B-0249](backlog/B-0249-own-rule-groups-routing-link-adds-one.md) `data` `vpn` `app-ui` `copy` `design` A user keeps any number of rule groups of their own, and a routing link adds one by name — 8c23ffc..ddcbef0

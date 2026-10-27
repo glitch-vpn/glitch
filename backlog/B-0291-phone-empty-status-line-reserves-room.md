@@ -19,3 +19,10 @@ K4 line is laid out empty (its 8 padding on each side) plus the 8 gap above it.
 The phone's line is given only when it has something to say — metered traffic, a deadline or a state
 line — so the button sits at SM6's 658–714 otherwise; a widget test at 390×844 asserts it. The desktop
 bar keeps its rule (it carries the session and Details).
+
+## Done
+
+998a1adb: `SubscriptionStatus.hasPhoneLine` (a state line, metered traffic or a deadline) decides
+whether the phone home gives `PhoneHomeLayout` its line; `phone_home_layout_test.dart` asserts SM6's
+658–714 for a subscription with nothing to show. Walked on d3c7fce1: the button's bottom stands 43 dp
+above the floating pill, as SM6 draws it (714 to the pill's 757), which also closes B-0289's phone walk.
