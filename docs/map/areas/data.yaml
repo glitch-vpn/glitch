@@ -43,6 +43,7 @@ areas:
       - lib/data/sources/parsed_server.dart
       - lib/data/sources/dns_editor_text.dart
       - test/data/sources/link_parser_test.dart
+      - test/data/sources/link_syntax_test.dart
       - test/data/sources/link_label_test.dart
       - test/data/sources/subscription_body_test.dart
       - test/data/sources/subscription_metadata_test.dart
@@ -52,7 +53,7 @@ areas:
       - test/support/base64_text.dart
       - test/support/vmess_json_link.dart
     tests:
-      - flutter test test/data/sources/link_parser_test.dart test/data/sources/link_label_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/dns_editor_text_test.dart
+      - flutter test test/data/sources/link_parser_test.dart test/data/sources/link_syntax_test.dart test/data/sources/link_label_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/dns_editor_text_test.dart
     checks: []
     checklists: [UC-06]
 
