@@ -434,7 +434,9 @@
     "paste": "粘贴",
     "update": "更新",
     "copy": "复制",
-    "share": "分享"
+    "share": "分享",
+    "showAddress": "显示地址",
+    "hideAddress": "隐藏地址"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -450,5 +452,24 @@
       "gigabytes": "GB",
       "terabytes": "TB"
     }
+  },
+  "subscriptionDetails": {
+    "title": "订阅详情",
+    "section": {
+      "subscription": "订阅",
+      "updates": "更新",
+      "routingProfile": "路由配置",
+      "connection": "连接"
+    },
+    "row": {
+      "address": "地址",
+      "updated": "已更新",
+      "interval": "间隔",
+      "throughVpn": "通过 VPN",
+      "bypassVpn": "绕过 VPN",
+      "tlsFingerprint": "TLS 指纹"
+    },
+    "intervalAuto": "自动",
+    "fromSettings": "来自设置"
   }
 }

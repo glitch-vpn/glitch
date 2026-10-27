@@ -434,7 +434,9 @@
     "paste": "Yapıştır",
     "update": "Güncelle",
     "copy": "Kopyala",
-    "share": "Paylaş"
+    "share": "Paylaş",
+    "showAddress": "Adresi göster",
+    "hideAddress": "Adresi gizle"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -450,5 +452,24 @@
       "gigabytes": "GB",
       "terabytes": "TB"
     }
+  },
+  "subscriptionDetails": {
+    "title": "Abonelik ayrıntıları",
+    "section": {
+      "subscription": "Abonelik",
+      "updates": "Güncellemeler",
+      "routingProfile": "Yönlendirme profili",
+      "connection": "Bağlantı"
+    },
+    "row": {
+      "address": "Adres",
+      "updated": "Güncellendi",
+      "interval": "Aralık",
+      "throughVpn": "VPN üzerinden",
+      "bypassVpn": "VPN dışında",
+      "tlsFingerprint": "TLS parmak izi"
+    },
+    "intervalAuto": "Otomatik",
+    "fromSettings": "Ayarlardan"
   }
 }

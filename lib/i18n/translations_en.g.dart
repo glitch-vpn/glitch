@@ -64,6 +64,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$routingLink$en routingLink = Translations$routingLink$en.internal(_root);
 	late final Translations$accessibility$en accessibility = Translations$accessibility$en.internal(_root);
 	late final Translations$notification$en notification = Translations$notification$en.internal(_root);
+	late final Translations$subscriptionDetails$en subscriptionDetails = Translations$subscriptionDetails$en.internal(_root);
 }
 
 // Path: navigation
@@ -732,6 +733,12 @@ class Translations$accessibility$en {
 
 	/// en: 'Share'
 	String get share => 'Share';
+
+	/// en: 'Show address'
+	String get showAddress => 'Show address';
+
+	/// en: 'Hide address'
+	String get hideAddress => 'Hide address';
 }
 
 // Path: notification
@@ -761,6 +768,27 @@ class Translations$notification$en {
 	String get disconnectAction => 'Disconnect';
 
 	late final Translations$notification$units$en units = Translations$notification$units$en.internal(_root);
+}
+
+// Path: subscriptionDetails
+class Translations$subscriptionDetails$en {
+	Translations$subscriptionDetails$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Subscription details'
+	String get title => 'Subscription details';
+
+	late final Translations$subscriptionDetails$section$en section = Translations$subscriptionDetails$section$en.internal(_root);
+	late final Translations$subscriptionDetails$row$en row = Translations$subscriptionDetails$row$en.internal(_root);
+
+	/// en: 'Auto'
+	String get intervalAuto => 'Auto';
+
+	/// en: 'From the settings'
+	String get fromSettings => 'From the settings';
 }
 
 // Path: connectionInfo.address
@@ -1393,6 +1421,54 @@ class Translations$notification$units$en {
 	String get terabytes => 'TB';
 }
 
+// Path: subscriptionDetails.section
+class Translations$subscriptionDetails$section$en {
+	Translations$subscriptionDetails$section$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Subscription'
+	String get subscription => 'Subscription';
+
+	/// en: 'Updates'
+	String get updates => 'Updates';
+
+	/// en: 'Routing profile'
+	String get routingProfile => 'Routing profile';
+
+	/// en: 'Connection'
+	String get connection => 'Connection';
+}
+
+// Path: subscriptionDetails.row
+class Translations$subscriptionDetails$row$en {
+	Translations$subscriptionDetails$row$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Address'
+	String get address => 'Address';
+
+	/// en: 'Updated'
+	String get updated => 'Updated';
+
+	/// en: 'Interval'
+	String get interval => 'Interval';
+
+	/// en: 'Through VPN'
+	String get throughVpn => 'Through VPN';
+
+	/// en: 'Bypass VPN'
+	String get bypassVpn => 'Bypass VPN';
+
+	/// en: 'TLS fingerprint'
+	String get tlsFingerprint => 'TLS fingerprint';
+}
+
 // Path: settings.routing.catchAll
 class Translations$settings$routing$catchAll$en {
 	Translations$settings$routing$catchAll$en.internal(this._root);
@@ -1984,6 +2060,8 @@ extension on Translations {
 			'accessibility.update' => 'Update',
 			'accessibility.copy' => 'Copy',
 			'accessibility.share' => 'Share',
+			'accessibility.showAddress' => 'Show address',
+			'accessibility.hideAddress' => 'Hide address',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
@@ -1995,6 +2073,19 @@ extension on Translations {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'subscriptionDetails.title' => 'Subscription details',
+			'subscriptionDetails.section.subscription' => 'Subscription',
+			'subscriptionDetails.section.updates' => 'Updates',
+			'subscriptionDetails.section.routingProfile' => 'Routing profile',
+			'subscriptionDetails.section.connection' => 'Connection',
+			'subscriptionDetails.row.address' => 'Address',
+			'subscriptionDetails.row.updated' => 'Updated',
+			'subscriptionDetails.row.interval' => 'Interval',
+			'subscriptionDetails.row.throughVpn' => 'Through VPN',
+			'subscriptionDetails.row.bypassVpn' => 'Bypass VPN',
+			'subscriptionDetails.row.tlsFingerprint' => 'TLS fingerprint',
+			'subscriptionDetails.intervalAuto' => 'Auto',
+			'subscriptionDetails.fromSettings' => 'From the settings',
 			_ => null,
 		};
 	}

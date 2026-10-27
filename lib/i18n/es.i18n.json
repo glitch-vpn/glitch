@@ -438,7 +438,9 @@
     "paste": "Pegar",
     "update": "Actualizar",
     "copy": "Copiar",
-    "share": "Compartir"
+    "share": "Compartir",
+    "showAddress": "Mostrar dirección",
+    "hideAddress": "Ocultar dirección"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -454,5 +456,24 @@
       "gigabytes": "GB",
       "terabytes": "TB"
     }
+  },
+  "subscriptionDetails": {
+    "title": "Detalles de la suscripción",
+    "section": {
+      "subscription": "Suscripción",
+      "updates": "Actualizaciones",
+      "routingProfile": "Perfil de enrutamiento",
+      "connection": "Conexión"
+    },
+    "row": {
+      "address": "Dirección",
+      "updated": "Actualizado",
+      "interval": "Intervalo",
+      "throughVpn": "Por la VPN",
+      "bypassVpn": "Sin la VPN",
+      "tlsFingerprint": "Huella TLS"
+    },
+    "intervalAuto": "Auto",
+    "fromSettings": "De los ajustes"
   }
 }

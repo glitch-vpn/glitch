@@ -63,6 +63,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$tr routingLink = _Translations$routingLink$tr._(_root);
 	@override late final _Translations$accessibility$tr accessibility = _Translations$accessibility$tr._(_root);
 	@override late final _Translations$notification$tr notification = _Translations$notification$tr._(_root);
+	@override late final _Translations$subscriptionDetails$tr subscriptionDetails = _Translations$subscriptionDetails$tr._(_root);
 }
 
 // Path: navigation
@@ -441,6 +442,8 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get update => 'Güncelle';
 	@override String get copy => 'Kopyala';
 	@override String get share => 'Paylaş';
+	@override String get showAddress => 'Adresi göster';
+	@override String get hideAddress => 'Adresi gizle';
 }
 
 // Path: notification
@@ -457,6 +460,20 @@ class _Translations$notification$tr extends Translations$notification$en {
 	@override String get disconnecting => 'Bağlantı kesiliyor…';
 	@override String get disconnectAction => 'Bağlantıyı kes';
 	@override late final _Translations$notification$units$tr units = _Translations$notification$units$tr._(_root);
+}
+
+// Path: subscriptionDetails
+class _Translations$subscriptionDetails$tr extends Translations$subscriptionDetails$en {
+	_Translations$subscriptionDetails$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Abonelik ayrıntıları';
+	@override late final _Translations$subscriptionDetails$section$tr section = _Translations$subscriptionDetails$section$tr._(_root);
+	@override late final _Translations$subscriptionDetails$row$tr row = _Translations$subscriptionDetails$row$tr._(_root);
+	@override String get intervalAuto => 'Otomatik';
+	@override String get fromSettings => 'Ayarlardan';
 }
 
 // Path: connectionInfo.address
@@ -857,6 +874,34 @@ class _Translations$notification$units$tr extends Translations$notification$unit
 	@override String get megabytes => 'MB';
 	@override String get gigabytes => 'GB';
 	@override String get terabytes => 'TB';
+}
+
+// Path: subscriptionDetails.section
+class _Translations$subscriptionDetails$section$tr extends Translations$subscriptionDetails$section$en {
+	_Translations$subscriptionDetails$section$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get subscription => 'Abonelik';
+	@override String get updates => 'Güncellemeler';
+	@override String get routingProfile => 'Yönlendirme profili';
+	@override String get connection => 'Bağlantı';
+}
+
+// Path: subscriptionDetails.row
+class _Translations$subscriptionDetails$row$tr extends Translations$subscriptionDetails$row$en {
+	_Translations$subscriptionDetails$row$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get address => 'Adres';
+	@override String get updated => 'Güncellendi';
+	@override String get interval => 'Aralık';
+	@override String get throughVpn => 'VPN üzerinden';
+	@override String get bypassVpn => 'VPN dışında';
+	@override String get tlsFingerprint => 'TLS parmak izi';
 }
 
 // Path: settings.routing.catchAll
@@ -1348,6 +1393,8 @@ extension on TranslationsTr {
 			'accessibility.update' => 'Güncelle',
 			'accessibility.copy' => 'Kopyala',
 			'accessibility.share' => 'Paylaş',
+			'accessibility.showAddress' => 'Adresi göster',
+			'accessibility.hideAddress' => 'Adresi gizle',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',
@@ -1359,6 +1406,19 @@ extension on TranslationsTr {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'subscriptionDetails.title' => 'Abonelik ayrıntıları',
+			'subscriptionDetails.section.subscription' => 'Abonelik',
+			'subscriptionDetails.section.updates' => 'Güncellemeler',
+			'subscriptionDetails.section.routingProfile' => 'Yönlendirme profili',
+			'subscriptionDetails.section.connection' => 'Bağlantı',
+			'subscriptionDetails.row.address' => 'Adres',
+			'subscriptionDetails.row.updated' => 'Güncellendi',
+			'subscriptionDetails.row.interval' => 'Aralık',
+			'subscriptionDetails.row.throughVpn' => 'VPN üzerinden',
+			'subscriptionDetails.row.bypassVpn' => 'VPN dışında',
+			'subscriptionDetails.row.tlsFingerprint' => 'TLS parmak izi',
+			'subscriptionDetails.intervalAuto' => 'Otomatik',
+			'subscriptionDetails.fromSettings' => 'Ayarlardan',
 			_ => null,
 		};
 	}

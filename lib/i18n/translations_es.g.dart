@@ -63,6 +63,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$es routingLink = _Translations$routingLink$es._(_root);
 	@override late final _Translations$accessibility$es accessibility = _Translations$accessibility$es._(_root);
 	@override late final _Translations$notification$es notification = _Translations$notification$es._(_root);
+	@override late final _Translations$subscriptionDetails$es subscriptionDetails = _Translations$subscriptionDetails$es._(_root);
 }
 
 // Path: navigation
@@ -443,6 +444,8 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get update => 'Actualizar';
 	@override String get copy => 'Copiar';
 	@override String get share => 'Compartir';
+	@override String get showAddress => 'Mostrar dirección';
+	@override String get hideAddress => 'Ocultar dirección';
 }
 
 // Path: notification
@@ -459,6 +462,20 @@ class _Translations$notification$es extends Translations$notification$en {
 	@override String get disconnecting => 'Desconectando…';
 	@override String get disconnectAction => 'Desconectar';
 	@override late final _Translations$notification$units$es units = _Translations$notification$units$es._(_root);
+}
+
+// Path: subscriptionDetails
+class _Translations$subscriptionDetails$es extends Translations$subscriptionDetails$en {
+	_Translations$subscriptionDetails$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Detalles de la suscripción';
+	@override late final _Translations$subscriptionDetails$section$es section = _Translations$subscriptionDetails$section$es._(_root);
+	@override late final _Translations$subscriptionDetails$row$es row = _Translations$subscriptionDetails$row$es._(_root);
+	@override String get intervalAuto => 'Auto';
+	@override String get fromSettings => 'De los ajustes';
 }
 
 // Path: connectionInfo.address
@@ -861,6 +878,34 @@ class _Translations$notification$units$es extends Translations$notification$unit
 	@override String get megabytes => 'MB';
 	@override String get gigabytes => 'GB';
 	@override String get terabytes => 'TB';
+}
+
+// Path: subscriptionDetails.section
+class _Translations$subscriptionDetails$section$es extends Translations$subscriptionDetails$section$en {
+	_Translations$subscriptionDetails$section$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get subscription => 'Suscripción';
+	@override String get updates => 'Actualizaciones';
+	@override String get routingProfile => 'Perfil de enrutamiento';
+	@override String get connection => 'Conexión';
+}
+
+// Path: subscriptionDetails.row
+class _Translations$subscriptionDetails$row$es extends Translations$subscriptionDetails$row$en {
+	_Translations$subscriptionDetails$row$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get address => 'Dirección';
+	@override String get updated => 'Actualizado';
+	@override String get interval => 'Intervalo';
+	@override String get throughVpn => 'Por la VPN';
+	@override String get bypassVpn => 'Sin la VPN';
+	@override String get tlsFingerprint => 'Huella TLS';
 }
 
 // Path: settings.routing.catchAll
@@ -1352,6 +1397,8 @@ extension on TranslationsEs {
 			'accessibility.update' => 'Actualizar',
 			'accessibility.copy' => 'Copiar',
 			'accessibility.share' => 'Compartir',
+			'accessibility.showAddress' => 'Mostrar dirección',
+			'accessibility.hideAddress' => 'Ocultar dirección',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',
@@ -1363,6 +1410,19 @@ extension on TranslationsEs {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'subscriptionDetails.title' => 'Detalles de la suscripción',
+			'subscriptionDetails.section.subscription' => 'Suscripción',
+			'subscriptionDetails.section.updates' => 'Actualizaciones',
+			'subscriptionDetails.section.routingProfile' => 'Perfil de enrutamiento',
+			'subscriptionDetails.section.connection' => 'Conexión',
+			'subscriptionDetails.row.address' => 'Dirección',
+			'subscriptionDetails.row.updated' => 'Actualizado',
+			'subscriptionDetails.row.interval' => 'Intervalo',
+			'subscriptionDetails.row.throughVpn' => 'Por la VPN',
+			'subscriptionDetails.row.bypassVpn' => 'Sin la VPN',
+			'subscriptionDetails.row.tlsFingerprint' => 'Huella TLS',
+			'subscriptionDetails.intervalAuto' => 'Auto',
+			'subscriptionDetails.fromSettings' => 'De los ajustes',
 			_ => null,
 		};
 	}

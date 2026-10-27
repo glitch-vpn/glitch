@@ -63,6 +63,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$de routingLink = _Translations$routingLink$de._(_root);
 	@override late final _Translations$accessibility$de accessibility = _Translations$accessibility$de._(_root);
 	@override late final _Translations$notification$de notification = _Translations$notification$de._(_root);
+	@override late final _Translations$subscriptionDetails$de subscriptionDetails = _Translations$subscriptionDetails$de._(_root);
 }
 
 // Path: navigation
@@ -443,6 +444,8 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String get update => 'Aktualisieren';
 	@override String get copy => 'Kopieren';
 	@override String get share => 'Teilen';
+	@override String get showAddress => 'Adresse anzeigen';
+	@override String get hideAddress => 'Adresse ausblenden';
 }
 
 // Path: notification
@@ -459,6 +462,20 @@ class _Translations$notification$de extends Translations$notification$en {
 	@override String get disconnecting => 'Verbindung wird getrennt…';
 	@override String get disconnectAction => 'Trennen';
 	@override late final _Translations$notification$units$de units = _Translations$notification$units$de._(_root);
+}
+
+// Path: subscriptionDetails
+class _Translations$subscriptionDetails$de extends Translations$subscriptionDetails$en {
+	_Translations$subscriptionDetails$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Abonnement-Details';
+	@override late final _Translations$subscriptionDetails$section$de section = _Translations$subscriptionDetails$section$de._(_root);
+	@override late final _Translations$subscriptionDetails$row$de row = _Translations$subscriptionDetails$row$de._(_root);
+	@override String get intervalAuto => 'Auto';
+	@override String get fromSettings => 'Aus den Einstellungen';
 }
 
 // Path: connectionInfo.address
@@ -861,6 +878,34 @@ class _Translations$notification$units$de extends Translations$notification$unit
 	@override String get megabytes => 'MB';
 	@override String get gigabytes => 'GB';
 	@override String get terabytes => 'TB';
+}
+
+// Path: subscriptionDetails.section
+class _Translations$subscriptionDetails$section$de extends Translations$subscriptionDetails$section$en {
+	_Translations$subscriptionDetails$section$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get subscription => 'Abonnement';
+	@override String get updates => 'Aktualisierungen';
+	@override String get routingProfile => 'Routingprofil';
+	@override String get connection => 'Verbindung';
+}
+
+// Path: subscriptionDetails.row
+class _Translations$subscriptionDetails$row$de extends Translations$subscriptionDetails$row$en {
+	_Translations$subscriptionDetails$row$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get address => 'Adresse';
+	@override String get updated => 'Aktualisiert';
+	@override String get interval => 'Intervall';
+	@override String get throughVpn => 'Über VPN';
+	@override String get bypassVpn => 'Am VPN vorbei';
+	@override String get tlsFingerprint => 'TLS-Fingerabdruck';
 }
 
 // Path: settings.routing.catchAll
@@ -1352,6 +1397,8 @@ extension on TranslationsDe {
 			'accessibility.update' => 'Aktualisieren',
 			'accessibility.copy' => 'Kopieren',
 			'accessibility.share' => 'Teilen',
+			'accessibility.showAddress' => 'Adresse anzeigen',
+			'accessibility.hideAddress' => 'Adresse ausblenden',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN-Status',
 			'notification.connecting' => 'Verbindung wird hergestellt…',
@@ -1363,6 +1410,19 @@ extension on TranslationsDe {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'subscriptionDetails.title' => 'Abonnement-Details',
+			'subscriptionDetails.section.subscription' => 'Abonnement',
+			'subscriptionDetails.section.updates' => 'Aktualisierungen',
+			'subscriptionDetails.section.routingProfile' => 'Routingprofil',
+			'subscriptionDetails.section.connection' => 'Verbindung',
+			'subscriptionDetails.row.address' => 'Adresse',
+			'subscriptionDetails.row.updated' => 'Aktualisiert',
+			'subscriptionDetails.row.interval' => 'Intervall',
+			'subscriptionDetails.row.throughVpn' => 'Über VPN',
+			'subscriptionDetails.row.bypassVpn' => 'Am VPN vorbei',
+			'subscriptionDetails.row.tlsFingerprint' => 'TLS-Fingerabdruck',
+			'subscriptionDetails.intervalAuto' => 'Auto',
+			'subscriptionDetails.fromSettings' => 'Aus den Einstellungen',
 			_ => null,
 		};
 	}

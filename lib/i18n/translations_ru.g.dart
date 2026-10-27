@@ -63,6 +63,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$ru routingLink = _Translations$routingLink$ru._(_root);
 	@override late final _Translations$accessibility$ru accessibility = _Translations$accessibility$ru._(_root);
 	@override late final _Translations$notification$ru notification = _Translations$notification$ru._(_root);
+	@override late final _Translations$subscriptionDetails$ru subscriptionDetails = _Translations$subscriptionDetails$ru._(_root);
 }
 
 // Path: navigation
@@ -286,7 +287,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	@override late final _Translations$serverSelection$summary$ru summary = _Translations$serverSelection$summary$ru._(_root);
 	@override String get account => 'Аккаунт';
 	@override String get support => 'Поддержка';
-	@override String get details => 'Подробности';
+	@override String get details => 'Подробнее';
 	@override String get share => 'Поделиться';
 	@override late final _Translations$serverSelection$shareRows$ru shareRows = _Translations$serverSelection$shareRows$ru._(_root);
 	@override String get change => 'Сменить';
@@ -447,6 +448,8 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get update => 'Обновить';
 	@override String get copy => 'Копировать';
 	@override String get share => 'Поделиться';
+	@override String get showAddress => 'Показать адрес';
+	@override String get hideAddress => 'Скрыть адрес';
 }
 
 // Path: notification
@@ -463,6 +466,20 @@ class _Translations$notification$ru extends Translations$notification$en {
 	@override String get disconnecting => 'Отключение…';
 	@override String get disconnectAction => 'Отключить';
 	@override late final _Translations$notification$units$ru units = _Translations$notification$units$ru._(_root);
+}
+
+// Path: subscriptionDetails
+class _Translations$subscriptionDetails$ru extends Translations$subscriptionDetails$en {
+	_Translations$subscriptionDetails$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Подробности подписки';
+	@override late final _Translations$subscriptionDetails$section$ru section = _Translations$subscriptionDetails$section$ru._(_root);
+	@override late final _Translations$subscriptionDetails$row$ru row = _Translations$subscriptionDetails$row$ru._(_root);
+	@override String get intervalAuto => 'Авто';
+	@override String get fromSettings => 'Из настроек';
 }
 
 // Path: connectionInfo.address
@@ -871,6 +888,34 @@ class _Translations$notification$units$ru extends Translations$notification$unit
 	@override String get terabytes => 'ТБ';
 }
 
+// Path: subscriptionDetails.section
+class _Translations$subscriptionDetails$section$ru extends Translations$subscriptionDetails$section$en {
+	_Translations$subscriptionDetails$section$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get subscription => 'Подписка';
+	@override String get updates => 'Обновления';
+	@override String get routingProfile => 'Профиль маршрутизации';
+	@override String get connection => 'Подключение';
+}
+
+// Path: subscriptionDetails.row
+class _Translations$subscriptionDetails$row$ru extends Translations$subscriptionDetails$row$en {
+	_Translations$subscriptionDetails$row$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get address => 'Адрес';
+	@override String get updated => 'Обновлено';
+	@override String get interval => 'Интервал';
+	@override String get throughVpn => 'Через VPN';
+	@override String get bypassVpn => 'В обход VPN';
+	@override String get tlsFingerprint => 'TLS-отпечаток';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$ru extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1210,7 +1255,7 @@ extension on TranslationsRu {
 			'serverSelection.summary.checkPing' => 'Замерить пинг',
 			'serverSelection.account' => 'Аккаунт',
 			'serverSelection.support' => 'Поддержка',
-			'serverSelection.details' => 'Подробности',
+			'serverSelection.details' => 'Подробнее',
 			'serverSelection.share' => 'Поделиться',
 			'serverSelection.shareRows.server' => 'Сервер',
 			'serverSelection.shareRows.link' => 'Ссылка',
@@ -1360,6 +1405,8 @@ extension on TranslationsRu {
 			'accessibility.update' => 'Обновить',
 			'accessibility.copy' => 'Копировать',
 			'accessibility.share' => 'Поделиться',
+			'accessibility.showAddress' => 'Показать адрес',
+			'accessibility.hideAddress' => 'Скрыть адрес',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',
@@ -1371,6 +1418,19 @@ extension on TranslationsRu {
 			'notification.units.megabytes' => 'МБ',
 			'notification.units.gigabytes' => 'ГБ',
 			'notification.units.terabytes' => 'ТБ',
+			'subscriptionDetails.title' => 'Подробности подписки',
+			'subscriptionDetails.section.subscription' => 'Подписка',
+			'subscriptionDetails.section.updates' => 'Обновления',
+			'subscriptionDetails.section.routingProfile' => 'Профиль маршрутизации',
+			'subscriptionDetails.section.connection' => 'Подключение',
+			'subscriptionDetails.row.address' => 'Адрес',
+			'subscriptionDetails.row.updated' => 'Обновлено',
+			'subscriptionDetails.row.interval' => 'Интервал',
+			'subscriptionDetails.row.throughVpn' => 'Через VPN',
+			'subscriptionDetails.row.bypassVpn' => 'В обход VPN',
+			'subscriptionDetails.row.tlsFingerprint' => 'TLS-отпечаток',
+			'subscriptionDetails.intervalAuto' => 'Авто',
+			'subscriptionDetails.fromSettings' => 'Из настроек',
 			_ => null,
 		};
 	}

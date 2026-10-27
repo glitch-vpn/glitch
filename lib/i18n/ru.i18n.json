@@ -221,7 +221,7 @@
     },
     "account": "Аккаунт",
     "support": "Поддержка",
-    "details": "Подробности",
+    "details": "Подробнее",
     "share": "Поделиться",
     "shareRows": {
       "server": "Сервер",
@@ -446,7 +446,9 @@
     "paste": "Вставить",
     "update": "Обновить",
     "copy": "Копировать",
-    "share": "Поделиться"
+    "share": "Поделиться",
+    "showAddress": "Показать адрес",
+    "hideAddress": "Скрыть адрес"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -462,5 +464,24 @@
       "gigabytes": "ГБ",
       "terabytes": "ТБ"
     }
+  },
+  "subscriptionDetails": {
+    "title": "Подробности подписки",
+    "section": {
+      "subscription": "Подписка",
+      "updates": "Обновления",
+      "routingProfile": "Профиль маршрутизации",
+      "connection": "Подключение"
+    },
+    "row": {
+      "address": "Адрес",
+      "updated": "Обновлено",
+      "interval": "Интервал",
+      "throughVpn": "Через VPN",
+      "bypassVpn": "В обход VPN",
+      "tlsFingerprint": "TLS-отпечаток"
+    },
+    "intervalAuto": "Авто",
+    "fromSettings": "Из настроек"
   }
 }

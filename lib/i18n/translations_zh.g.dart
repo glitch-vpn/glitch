@@ -63,6 +63,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$zh routingLink = _Translations$routingLink$zh._(_root);
 	@override late final _Translations$accessibility$zh accessibility = _Translations$accessibility$zh._(_root);
 	@override late final _Translations$notification$zh notification = _Translations$notification$zh._(_root);
+	@override late final _Translations$subscriptionDetails$zh subscriptionDetails = _Translations$subscriptionDetails$zh._(_root);
 }
 
 // Path: navigation
@@ -441,6 +442,8 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get update => '更新';
 	@override String get copy => '复制';
 	@override String get share => '分享';
+	@override String get showAddress => '显示地址';
+	@override String get hideAddress => '隐藏地址';
 }
 
 // Path: notification
@@ -457,6 +460,20 @@ class _Translations$notification$zh extends Translations$notification$en {
 	@override String get disconnecting => '正在断开…';
 	@override String get disconnectAction => '断开';
 	@override late final _Translations$notification$units$zh units = _Translations$notification$units$zh._(_root);
+}
+
+// Path: subscriptionDetails
+class _Translations$subscriptionDetails$zh extends Translations$subscriptionDetails$en {
+	_Translations$subscriptionDetails$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '订阅详情';
+	@override late final _Translations$subscriptionDetails$section$zh section = _Translations$subscriptionDetails$section$zh._(_root);
+	@override late final _Translations$subscriptionDetails$row$zh row = _Translations$subscriptionDetails$row$zh._(_root);
+	@override String get intervalAuto => '自动';
+	@override String get fromSettings => '来自设置';
 }
 
 // Path: connectionInfo.address
@@ -857,6 +874,34 @@ class _Translations$notification$units$zh extends Translations$notification$unit
 	@override String get megabytes => 'MB';
 	@override String get gigabytes => 'GB';
 	@override String get terabytes => 'TB';
+}
+
+// Path: subscriptionDetails.section
+class _Translations$subscriptionDetails$section$zh extends Translations$subscriptionDetails$section$en {
+	_Translations$subscriptionDetails$section$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get subscription => '订阅';
+	@override String get updates => '更新';
+	@override String get routingProfile => '路由配置';
+	@override String get connection => '连接';
+}
+
+// Path: subscriptionDetails.row
+class _Translations$subscriptionDetails$row$zh extends Translations$subscriptionDetails$row$en {
+	_Translations$subscriptionDetails$row$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get address => '地址';
+	@override String get updated => '已更新';
+	@override String get interval => '间隔';
+	@override String get throughVpn => '通过 VPN';
+	@override String get bypassVpn => '绕过 VPN';
+	@override String get tlsFingerprint => 'TLS 指纹';
 }
 
 // Path: settings.routing.catchAll
@@ -1348,6 +1393,8 @@ extension on TranslationsZh {
 			'accessibility.update' => '更新',
 			'accessibility.copy' => '复制',
 			'accessibility.share' => '分享',
+			'accessibility.showAddress' => '显示地址',
+			'accessibility.hideAddress' => '隐藏地址',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',
@@ -1359,6 +1406,19 @@ extension on TranslationsZh {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'subscriptionDetails.title' => '订阅详情',
+			'subscriptionDetails.section.subscription' => '订阅',
+			'subscriptionDetails.section.updates' => '更新',
+			'subscriptionDetails.section.routingProfile' => '路由配置',
+			'subscriptionDetails.section.connection' => '连接',
+			'subscriptionDetails.row.address' => '地址',
+			'subscriptionDetails.row.updated' => '已更新',
+			'subscriptionDetails.row.interval' => '间隔',
+			'subscriptionDetails.row.throughVpn' => '通过 VPN',
+			'subscriptionDetails.row.bypassVpn' => '绕过 VPN',
+			'subscriptionDetails.row.tlsFingerprint' => 'TLS 指纹',
+			'subscriptionDetails.intervalAuto' => '自动',
+			'subscriptionDetails.fromSettings' => '来自设置',
 			_ => null,
 		};
 	}
