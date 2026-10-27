@@ -30,6 +30,7 @@ import 'schema/schema_v14.dart';
 import 'schema/schema_v15.dart';
 import 'schema/schema_v16.dart';
 import 'schema/schema_v17.dart';
+import 'schema/schema_v18.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1043,6 +1044,43 @@ void main() {
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.xrayBalancerStrategy, 'roundrobin');
       expect(settings.mihomoBalancerStrategy, isNull);
+    });
+  });
+
+  group('v19 gives a subscription a refresh interval of its own', () {
+    test('starts every stored subscription on Auto', () async {
+      final schema = await verifier.schemaAt(18);
+      final old = DatabaseAtV18(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+      );
+      await old.customStatement(
+        'INSERT INTO subscriptions (provider_id, url, update_interval_hours) '
+        "VALUES (1, 'https://p.test/sub', 6)",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final row = await db.select(db.subscriptions).getSingle();
+      expect(row.refreshIntervalHours, isNull);
+      expect(row.updateIntervalHours, 6);
+    });
+
+    test('opens a database a killed run left with the column added', () async {
+      final schema = await verifier.schemaAt(18);
+      final old = DatabaseAtV18(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE subscriptions ADD COLUMN refresh_interval_hours '
+        'INTEGER NULL',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      expect(await db.select(db.subscriptions).get(), isEmpty);
     });
   });
 

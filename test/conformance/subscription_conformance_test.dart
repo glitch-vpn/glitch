@@ -410,46 +410,92 @@ void main() {
       );
     });
 
-    test('a rejected subscription still refreshes inside three days and stops '
-        'after, and an ended one never refreshes', () async {
+    test(
+      'a rejected subscription still refreshes inside three days and stops '
+      'after, and an ended one never refreshes, once each has succeeded',
+      () async {
+        final start = DateTime.utc(2026, 8, 8, 12);
+
+        final rejectedId = await harness.create();
+        harness.now = start.subtract(const Duration(days: 1));
+        harness.server.script(ScriptedResponse.text(200, _one));
+        await harness.refresher().refresh(rejectedId);
+        harness.now = start;
+        harness.server.script(ScriptedResponse.empty(403));
+        await harness.refresher().refresh(rejectedId);
+        final rejected = await harness.rowOf(rejectedId);
+
+        expect(
+          refreshDue(
+            rejected,
+            start.add(const Duration(days: 2)),
+            fallbackInterval: defaultRefreshInterval,
+          ),
+          isTrue,
+        );
+        expect(
+          refreshDue(
+            rejected,
+            start.add(const Duration(days: 3, hours: 1)),
+            fallbackInterval: defaultRefreshInterval,
+          ),
+          isFalse,
+        );
+
+        final endedId = await harness.create(harness.server.url('/gone'));
+        harness.server.script(ScriptedResponse.text(200, _one));
+        await harness.refresher().refresh(endedId);
+        harness.server.script(ScriptedResponse.empty(410));
+        await harness.refresher().refresh(endedId);
+        final ended = await harness.rowOf(endedId);
+
+        expect(
+          refreshDue(
+            ended,
+            start.add(const Duration(days: 1)),
+            fallbackInterval: defaultRefreshInterval,
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test('a subscription that never succeeded is retried hourly after a 403 '
+        'and a 410', () async {
       final start = DateTime.utc(2026, 8, 8, 12);
+      harness.now = start;
 
       final rejectedId = await harness.create();
-      harness.now = start;
       harness.server.script(ScriptedResponse.empty(403));
       await harness.refresher().refresh(rejectedId);
-      final rejected = await harness.rowOf(rejectedId);
-
-      expect(
-        refreshDue(
-          rejected,
-          start.add(const Duration(days: 2)),
-          fallbackInterval: defaultRefreshInterval,
-        ),
-        isTrue,
-      );
-      expect(
-        refreshDue(
-          rejected,
-          start.add(const Duration(days: 3, hours: 1)),
-          fallbackInterval: defaultRefreshInterval,
-        ),
-        isFalse,
-      );
-
       final endedId = await harness.create(harness.server.url('/gone'));
       harness.server.script(ScriptedResponse.empty(410));
       await harness.refresher().refresh(endedId);
-      final ended = await harness.rowOf(endedId);
 
-      expect(
-        refreshDue(
-          ended,
-          start.add(const Duration(days: 1)),
-          fallbackInterval: defaultRefreshInterval,
-        ),
-        isFalse,
-      );
+      for (final id in [rejectedId, endedId]) {
+        final row = await harness.rowOf(id);
+        for (final elapsed in [
+          const Duration(hours: 1),
+          const Duration(days: 4),
+        ]) {
+          expect(
+            refreshDue(
+              row,
+              start.add(elapsed),
+              fallbackInterval: defaultRefreshInterval,
+            ),
+            isTrue,
+          );
+        }
+        expect(
+          refreshDue(
+            row,
+            start.add(const Duration(minutes: 59)),
+            fallbackInterval: defaultRefreshInterval,
+          ),
+          isFalse,
+        );
+      }
     });
 
     test('a refresh never tears down a live connection', () async {

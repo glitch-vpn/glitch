@@ -28,6 +28,7 @@ class SubscriptionWithProvider {
     this.lastSuccessAt,
     this.rejectedSince,
     this.updateIntervalHours,
+    this.refreshInterval = RefreshInterval.auto,
     this.supportUrl,
     this.webPageUrl,
     this.trafficUp,
@@ -57,6 +58,8 @@ class SubscriptionWithProvider {
   final DateTime? lastSuccessAt;
   final DateTime? rejectedSince;
   final int? updateIntervalHours;
+
+  final RefreshInterval refreshInterval;
   final String? supportUrl;
   final String? webPageUrl;
   final int? trafficUp;
@@ -283,6 +286,21 @@ class SubscriptionRepository {
     return const Ok(null);
   });
 
+  Future<Result<void, RepositoryFailure>> setRefreshInterval(
+    int providerId,
+    RefreshInterval interval,
+  ) => guardedWrite(() async {
+    if (await _find(providerId) == null) {
+      return Err(ProviderMissing(providerId));
+    }
+
+    await _update(
+      providerId,
+      SubscriptionsCompanion(refreshIntervalHours: Value(interval.hours)),
+    );
+    return const Ok(null);
+  });
+
   JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
       _db.select(_db.subscriptions).join([
         innerJoin(
@@ -314,6 +332,7 @@ class SubscriptionRepository {
       lastSuccessAt: row.lastSuccessAt,
       rejectedSince: row.rejectedSince,
       updateIntervalHours: row.updateIntervalHours,
+      refreshInterval: RefreshInterval.ofHours(row.refreshIntervalHours),
       supportUrl: row.supportUrl,
       webPageUrl: row.webPageUrl,
       trafficUp: row.trafficUp,

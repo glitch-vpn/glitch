@@ -22,6 +22,8 @@ import '../../support/results.dart';
 Subscription _row({
   DateTime? lastFetchAt,
   int? updateIntervalHours,
+  int? refreshIntervalHours,
+  bool everSucceeded = true,
   SubscriptionState state = SubscriptionState.ok,
   DateTime? rejectedSince,
 }) => Subscription(
@@ -31,7 +33,9 @@ Subscription _row({
   hideTraffic: false,
   announceEnabled: true,
   lastFetchAt: lastFetchAt,
+  lastSuccessAt: everSucceeded ? lastFetchAt : null,
   updateIntervalHours: updateIntervalHours,
+  refreshIntervalHours: refreshIntervalHours,
   rejectedSince: rejectedSince,
 );
 
@@ -80,6 +84,127 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    test("the user's interval wins over the provider's", () {
+      final fetched = now.subtract(const Duration(hours: 5));
+      expect(
+        due(
+          _row(
+            lastFetchAt: fetched,
+            updateIntervalHours: 24,
+            refreshIntervalHours: 4,
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        due(
+          _row(
+            lastFetchAt: fetched,
+            updateIntervalHours: 1,
+            refreshIntervalHours: 12,
+          ),
+        ),
+        isFalse,
+      );
+    });
+
+    test('Auto without the interval of a provider is twelve hours', () {
+      expect(
+        due(_row(lastFetchAt: now.subtract(const Duration(hours: 11)))),
+        isFalse,
+      );
+      expect(
+        due(_row(lastFetchAt: now.subtract(const Duration(hours: 12)))),
+        isTrue,
+      );
+    });
+
+    group('before the first success', () {
+      test('is retried every hour whatever the interval', () {
+        for (final hours in [null, 4, 24]) {
+          expect(
+            due(
+              _row(
+                lastFetchAt: now.subtract(const Duration(minutes: 59)),
+                refreshIntervalHours: hours,
+                updateIntervalHours: 24,
+                everSucceeded: false,
+                state: SubscriptionState.transient,
+              ),
+            ),
+            isFalse,
+          );
+          expect(
+            due(
+              _row(
+                lastFetchAt: now.subtract(const Duration(hours: 1)),
+                refreshIntervalHours: hours,
+                updateIntervalHours: 24,
+                everSucceeded: false,
+                state: SubscriptionState.transient,
+              ),
+            ),
+            isTrue,
+          );
+        }
+      });
+
+      test('is retried hourly after a 410 or a spent 403 window', () {
+        final fetched = now.subtract(const Duration(hours: 1));
+        expect(
+          due(
+            _row(
+              lastFetchAt: fetched,
+              everSucceeded: false,
+              state: SubscriptionState.ended,
+            ),
+          ),
+          isTrue,
+        );
+        expect(
+          due(
+            _row(
+              lastFetchAt: fetched,
+              everSucceeded: false,
+              state: SubscriptionState.rejected,
+              rejectedSince: now.subtract(const Duration(days: 10)),
+            ),
+          ),
+          isTrue,
+        );
+      });
+
+      test('stops after a 410 or a spent window once it has succeeded', () {
+        final fetched = now.subtract(const Duration(days: 30));
+        expect(
+          due(_row(lastFetchAt: fetched, state: SubscriptionState.ended)),
+          isFalse,
+        );
+        expect(
+          due(
+            _row(
+              lastFetchAt: fetched,
+              state: SubscriptionState.rejected,
+              rejectedSince: now.subtract(const Duration(days: 10)),
+            ),
+          ),
+          isFalse,
+        );
+      });
+
+      test('follows its interval once it has succeeded', () {
+        expect(
+          due(
+            _row(
+              lastFetchAt: now.subtract(const Duration(hours: 2)),
+              refreshIntervalHours: 4,
+            ),
+          ),
+          isFalse,
+        );
+      });
     });
 
     test('an ended subscription is never due', () {
@@ -227,8 +352,78 @@ void main() {
       );
     });
 
+    test('retries a never-fetched subscription hourly, then follows its '
+        'interval', () async {
+      final providerId =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://panel.example.com/sub',
+            ),
+          ).providerId;
+      final scheduler = schedulerWith(
+        responses: [
+          fetchResponse(503),
+          fetchResponse(503),
+          fetchResponse(200, body: 'vless://uuid@one.example.com:443#One'),
+        ],
+      );
+
+      await scheduler.refreshDueNow();
+      expect(transport.calls, hasLength(1));
+
+      clock = clock.add(const Duration(minutes: 59));
+      await scheduler.refreshDueNow();
+      expect(transport.calls, hasLength(1));
+
+      clock = clock.add(const Duration(minutes: 1));
+      await scheduler.refreshDueNow();
+      expect(transport.calls, hasLength(2));
+
+      clock = clock.add(const Duration(hours: 1));
+      await scheduler.refreshDueNow();
+      expect(transport.calls, hasLength(3));
+      expect((await subscriptions.read(providerId))!.lastSuccessAt, isNotNull);
+
+      clock = clock.add(const Duration(hours: 11, minutes: 59));
+      await scheduler.refreshDueNow();
+      expect(transport.calls, hasLength(3));
+
+      clock = clock.add(const Duration(minutes: 1));
+      await scheduler.refreshDueNow();
+      expect(transport.calls, hasLength(4));
+    });
+
+    test('reads the interval the user chose', () async {
+      final providerId =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://panel.example.com/sub',
+            ),
+          ).providerId;
+      await subscriptions.applySuccess(providerId, at: now);
+      await subscriptions.setRefreshInterval(providerId, RefreshInterval.hour4);
+      final scheduler = schedulerWith(responses: [fetchResponse(200)]);
+
+      clock = clock.add(const Duration(hours: 3, minutes: 59));
+      await scheduler.refreshDueNow();
+      expect(transport.calls, isEmpty);
+
+      clock = clock.add(const Duration(minutes: 1));
+      await scheduler.refreshDueNow();
+      expect(transport.calls, hasLength(1));
+    });
+
     test('holds a provider back for the Retry-After it was handed', () async {
-      await subscriptions.createSubscription('https://panel.example.com/sub');
+      final providerId =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://panel.example.com/sub',
+            ),
+          ).providerId;
+      await subscriptions.applySuccess(
+        providerId,
+        at: now.subtract(const Duration(days: 2)),
+      );
 
       // A one-second fallback keeps the schedule from being the gate, so the
       // Retry-After is the only thing that can hold the next fetch back.

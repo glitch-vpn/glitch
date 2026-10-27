@@ -462,6 +462,58 @@ void main() {
     });
   });
 
+  group('the interval the user chose', () {
+    test('is Auto until one is set', () async {
+      await create();
+
+      final row = (await repository.watchAll().first).single;
+      expect(row.refreshInterval, RefreshInterval.auto);
+    });
+
+    test('is stored, shown, and set back to Auto', () async {
+      final providerId = await create();
+
+      for (final interval in RefreshInterval.values) {
+        valueOf(await repository.setRefreshInterval(providerId, interval));
+
+        expect(
+          (await repository.watchAll().first).single.refreshInterval,
+          interval,
+        );
+        expect(
+          (await repository.read(providerId))!.refreshIntervalHours,
+          interval.hours,
+        );
+      }
+    });
+
+    test('survives a fetch that names an interval of the provider', () async {
+      final providerId = await create();
+      valueOf(
+        await repository.setRefreshInterval(providerId, RefreshInterval.hour4),
+      );
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime.utc(2026, 8, 8),
+        updateIntervalHours: 24,
+      );
+
+      final row = (await repository.read(providerId))!;
+      expect(row.refreshIntervalHours, 4);
+      expect(row.updateIntervalHours, 24);
+    });
+
+    test('is refused for a subscription that is not there', () async {
+      expect(
+        failureOf(
+          await repository.setRefreshInterval(99, RefreshInterval.hour1),
+        ),
+        isA<ProviderMissing>(),
+      );
+    });
+  });
+
   group('watching', () {
     test('starts empty rather than never answering', () async {
       expect(await repository.watchAll().first, isEmpty);

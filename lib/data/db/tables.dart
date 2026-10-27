@@ -12,6 +12,25 @@ enum ProviderKind { manual, subscription }
 
 enum SubscriptionState { ok, transient, paymentRequired, rejected, ended }
 
+/// How often the user lets a subscription refresh on its own. Auto leaves it to
+/// the provider, and to `defaultRefreshInterval` when the provider names none.
+enum RefreshInterval {
+  auto(null),
+  hour1(1),
+  hour4(4),
+  hour12(12),
+  hour24(24);
+
+  const RefreshInterval(this.hours);
+
+  final int? hours;
+
+  static RefreshInterval ofHours(int? hours) => values.firstWhere(
+    (interval) => interval.hours == hours,
+    orElse: () => auto,
+  );
+}
+
 enum RuleKind {
   domain,
   full,
@@ -183,7 +202,15 @@ class Subscriptions extends Table {
   /// unchanged and any normalisation makes the conditional request miss.
   TextColumn get etag => text().nullable()();
   TextColumn get lastModified => text().nullable()();
+
+  /// The cadence the provider asked for with `profile-update-interval`, as the
+  /// last response named it.
   IntColumn get updateIntervalHours => integer().nullable()();
+
+  /// The user's own cadence, [RefreshInterval.hours]. Null is Auto: the
+  /// provider's [updateIntervalHours], or `defaultRefreshInterval` when it names
+  /// none.
+  IntColumn get refreshIntervalHours => integer().nullable()();
   DateTimeColumn get lastFetchAt => dateTime().nullable()();
   DateTimeColumn get lastSuccessAt => dateTime().nullable()();
   TextColumn get state =>

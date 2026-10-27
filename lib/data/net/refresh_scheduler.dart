@@ -17,29 +17,41 @@ import 'subscription_refresher.dart';
 /// `profile-update-interval`.
 const defaultRefreshInterval = Duration(hours: 12);
 
+/// How soon a subscription that has never fetched successfully is tried again,
+/// until its first success.
+const firstSuccessRetryInterval = Duration(hours: 1);
+
 /// How often the scheduler re-evaluates which subscriptions are due. It gates
 /// nothing on the network by itself — a tick only reads the rows and fetches the
 /// ones whose interval has elapsed.
 const defaultSchedulerTick = Duration(minutes: 15);
 
 /// Whether a subscription's interval has elapsed and it still refreshes on its
-/// own. An `ended` subscription never does; a `rejected` one stops once its
-/// retry window is spent. Manual refresh ignores this.
+/// own. Manual refresh ignores this.
+///
+/// A subscription that never fetched successfully is due every
+/// [firstSuccessRetryInterval] until it does, whatever its last failure was.
+/// Only once it has succeeded does an `ended` subscription stop for good and a
+/// `rejected` one stop when its retry window is spent; after that its interval
+/// is the user's, else the provider's, else [fallbackInterval].
 bool refreshDue(
   Subscription row,
   DateTime now, {
   required Duration fallbackInterval,
 }) {
+  final last = row.lastFetchAt;
+  if (row.lastSuccessAt == null) {
+    return last == null || now.difference(last) >= firstSuccessRetryInterval;
+  }
+
   if (row.state == SubscriptionState.ended) return false;
   if (row.state == SubscriptionState.rejected &&
       retriesExhausted(row.rejectedSince, now)) {
     return false;
   }
-
-  final last = row.lastFetchAt;
   if (last == null) return true;
 
-  final hours = row.updateIntervalHours;
+  final hours = row.refreshIntervalHours ?? row.updateIntervalHours;
   final interval = hours == null ? fallbackInterval : Duration(hours: hours);
   return now.difference(last) >= interval;
 }

@@ -2184,8 +2184,8 @@ class Settings extends DataClass implements Insertable<Settings> {
   final bool selectedAllProviders;
 
   /// The balancer strategy of every Auto that runs on xray, across all
-  /// providers or inside one; null is the engine's own. The column keeps the
-  /// name it was added under, before mihomo had a strategy of its own.
+  /// providers or inside one; null is the engine's own. Its SQL name is
+  /// `balancer_strategy`, as existing databases hold it.
   final String? xrayBalancerStrategy;
 
   /// The same for an Auto that runs on mihomo; null is the engine's own.
@@ -3132,6 +3132,16 @@ class $SubscriptionsTable extends Subscriptions
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _refreshIntervalHoursMeta =
+      const VerificationMeta('refreshIntervalHours');
+  @override
+  late final GeneratedColumn<int> refreshIntervalHours = GeneratedColumn<int>(
+    'refresh_interval_hours',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _lastFetchAtMeta = const VerificationMeta(
     'lastFetchAt',
   );
@@ -3304,6 +3314,7 @@ class $SubscriptionsTable extends Subscriptions
     etag,
     lastModified,
     updateIntervalHours,
+    refreshIntervalHours,
     lastFetchAt,
     lastSuccessAt,
     state,
@@ -3384,6 +3395,15 @@ class $SubscriptionsTable extends Subscriptions
         updateIntervalHours.isAcceptableOrUnknown(
           data['update_interval_hours']!,
           _updateIntervalHoursMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refresh_interval_hours')) {
+      context.handle(
+        _refreshIntervalHoursMeta,
+        refreshIntervalHours.isAcceptableOrUnknown(
+          data['refresh_interval_hours']!,
+          _refreshIntervalHoursMeta,
         ),
       );
     }
@@ -3528,6 +3548,10 @@ class $SubscriptionsTable extends Subscriptions
         DriftSqlType.int,
         data['${effectivePrefix}update_interval_hours'],
       ),
+      refreshIntervalHours: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refresh_interval_hours'],
+      ),
       lastFetchAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_fetch_at'],
@@ -3615,7 +3639,15 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   /// unchanged and any normalisation makes the conditional request miss.
   final String? etag;
   final String? lastModified;
+
+  /// The cadence the provider asked for with `profile-update-interval`, as the
+  /// last response named it.
   final int? updateIntervalHours;
+
+  /// The user's own cadence, [RefreshInterval.hours]. Null is Auto: the
+  /// provider's [updateIntervalHours], or `defaultRefreshInterval` when it names
+  /// none.
+  final int? refreshIntervalHours;
   final DateTime? lastFetchAt;
   final DateTime? lastSuccessAt;
   final SubscriptionState state;
@@ -3645,6 +3677,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     this.etag,
     this.lastModified,
     this.updateIntervalHours,
+    this.refreshIntervalHours,
     this.lastFetchAt,
     this.lastSuccessAt,
     required this.state,
@@ -3679,6 +3712,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     }
     if (!nullToAbsent || updateIntervalHours != null) {
       map['update_interval_hours'] = Variable<int>(updateIntervalHours);
+    }
+    if (!nullToAbsent || refreshIntervalHours != null) {
+      map['refresh_interval_hours'] = Variable<int>(refreshIntervalHours);
     }
     if (!nullToAbsent || lastFetchAt != null) {
       map['last_fetch_at'] = Variable<DateTime>(lastFetchAt);
@@ -3744,6 +3780,10 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           updateIntervalHours == null && nullToAbsent
               ? const Value.absent()
               : Value(updateIntervalHours),
+      refreshIntervalHours:
+          refreshIntervalHours == null && nullToAbsent
+              ? const Value.absent()
+              : Value(refreshIntervalHours),
       lastFetchAt:
           lastFetchAt == null && nullToAbsent
               ? const Value.absent()
@@ -3809,6 +3849,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       updateIntervalHours: serializer.fromJson<int?>(
         json['updateIntervalHours'],
       ),
+      refreshIntervalHours: serializer.fromJson<int?>(
+        json['refreshIntervalHours'],
+      ),
       lastFetchAt: serializer.fromJson<DateTime?>(json['lastFetchAt']),
       lastSuccessAt: serializer.fromJson<DateTime?>(json['lastSuccessAt']),
       state: $SubscriptionsTable.$converterstate.fromJson(
@@ -3838,6 +3881,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       'etag': serializer.toJson<String?>(etag),
       'lastModified': serializer.toJson<String?>(lastModified),
       'updateIntervalHours': serializer.toJson<int?>(updateIntervalHours),
+      'refreshIntervalHours': serializer.toJson<int?>(refreshIntervalHours),
       'lastFetchAt': serializer.toJson<DateTime?>(lastFetchAt),
       'lastSuccessAt': serializer.toJson<DateTime?>(lastSuccessAt),
       'state': serializer.toJson<String>(
@@ -3865,6 +3909,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     Value<String?> etag = const Value.absent(),
     Value<String?> lastModified = const Value.absent(),
     Value<int?> updateIntervalHours = const Value.absent(),
+    Value<int?> refreshIntervalHours = const Value.absent(),
     Value<DateTime?> lastFetchAt = const Value.absent(),
     Value<DateTime?> lastSuccessAt = const Value.absent(),
     SubscriptionState? state,
@@ -3891,6 +3936,10 @@ class Subscription extends DataClass implements Insertable<Subscription> {
         updateIntervalHours.present
             ? updateIntervalHours.value
             : this.updateIntervalHours,
+    refreshIntervalHours:
+        refreshIntervalHours.present
+            ? refreshIntervalHours.value
+            : this.refreshIntervalHours,
     lastFetchAt: lastFetchAt.present ? lastFetchAt.value : this.lastFetchAt,
     lastSuccessAt:
         lastSuccessAt.present ? lastSuccessAt.value : this.lastSuccessAt,
@@ -3928,6 +3977,10 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           data.updateIntervalHours.present
               ? data.updateIntervalHours.value
               : this.updateIntervalHours,
+      refreshIntervalHours:
+          data.refreshIntervalHours.present
+              ? data.refreshIntervalHours.value
+              : this.refreshIntervalHours,
       lastFetchAt:
           data.lastFetchAt.present ? data.lastFetchAt.value : this.lastFetchAt,
       lastSuccessAt:
@@ -3972,6 +4025,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
           ..write('updateIntervalHours: $updateIntervalHours, ')
+          ..write('refreshIntervalHours: $refreshIntervalHours, ')
           ..write('lastFetchAt: $lastFetchAt, ')
           ..write('lastSuccessAt: $lastSuccessAt, ')
           ..write('state: $state, ')
@@ -3999,6 +4053,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     etag,
     lastModified,
     updateIntervalHours,
+    refreshIntervalHours,
     lastFetchAt,
     lastSuccessAt,
     state,
@@ -4025,6 +4080,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           other.etag == this.etag &&
           other.lastModified == this.lastModified &&
           other.updateIntervalHours == this.updateIntervalHours &&
+          other.refreshIntervalHours == this.refreshIntervalHours &&
           other.lastFetchAt == this.lastFetchAt &&
           other.lastSuccessAt == this.lastSuccessAt &&
           other.state == this.state &&
@@ -4049,6 +4105,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<String?> etag;
   final Value<String?> lastModified;
   final Value<int?> updateIntervalHours;
+  final Value<int?> refreshIntervalHours;
   final Value<DateTime?> lastFetchAt;
   final Value<DateTime?> lastSuccessAt;
   final Value<SubscriptionState> state;
@@ -4071,6 +4128,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
     this.updateIntervalHours = const Value.absent(),
+    this.refreshIntervalHours = const Value.absent(),
     this.lastFetchAt = const Value.absent(),
     this.lastSuccessAt = const Value.absent(),
     this.state = const Value.absent(),
@@ -4094,6 +4152,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
     this.updateIntervalHours = const Value.absent(),
+    this.refreshIntervalHours = const Value.absent(),
     this.lastFetchAt = const Value.absent(),
     this.lastSuccessAt = const Value.absent(),
     this.state = const Value.absent(),
@@ -4117,6 +4176,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Expression<String>? etag,
     Expression<String>? lastModified,
     Expression<int>? updateIntervalHours,
+    Expression<int>? refreshIntervalHours,
     Expression<DateTime>? lastFetchAt,
     Expression<DateTime>? lastSuccessAt,
     Expression<String>? state,
@@ -4141,6 +4201,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       if (lastModified != null) 'last_modified': lastModified,
       if (updateIntervalHours != null)
         'update_interval_hours': updateIntervalHours,
+      if (refreshIntervalHours != null)
+        'refresh_interval_hours': refreshIntervalHours,
       if (lastFetchAt != null) 'last_fetch_at': lastFetchAt,
       if (lastSuccessAt != null) 'last_success_at': lastSuccessAt,
       if (state != null) 'state': state,
@@ -4166,6 +4228,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<String?>? etag,
     Value<String?>? lastModified,
     Value<int?>? updateIntervalHours,
+    Value<int?>? refreshIntervalHours,
     Value<DateTime?>? lastFetchAt,
     Value<DateTime?>? lastSuccessAt,
     Value<SubscriptionState>? state,
@@ -4189,6 +4252,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       etag: etag ?? this.etag,
       lastModified: lastModified ?? this.lastModified,
       updateIntervalHours: updateIntervalHours ?? this.updateIntervalHours,
+      refreshIntervalHours: refreshIntervalHours ?? this.refreshIntervalHours,
       lastFetchAt: lastFetchAt ?? this.lastFetchAt,
       lastSuccessAt: lastSuccessAt ?? this.lastSuccessAt,
       state: state ?? this.state,
@@ -4229,6 +4293,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     }
     if (updateIntervalHours.present) {
       map['update_interval_hours'] = Variable<int>(updateIntervalHours.value);
+    }
+    if (refreshIntervalHours.present) {
+      map['refresh_interval_hours'] = Variable<int>(refreshIntervalHours.value);
     }
     if (lastFetchAt.present) {
       map['last_fetch_at'] = Variable<DateTime>(lastFetchAt.value);
@@ -4287,6 +4354,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
           ..write('updateIntervalHours: $updateIntervalHours, ')
+          ..write('refreshIntervalHours: $refreshIntervalHours, ')
           ..write('lastFetchAt: $lastFetchAt, ')
           ..write('lastSuccessAt: $lastSuccessAt, ')
           ..write('state: $state, ')
@@ -8620,6 +8688,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<String?> etag,
       Value<String?> lastModified,
       Value<int?> updateIntervalHours,
+      Value<int?> refreshIntervalHours,
       Value<DateTime?> lastFetchAt,
       Value<DateTime?> lastSuccessAt,
       Value<SubscriptionState> state,
@@ -8644,6 +8713,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<String?> etag,
       Value<String?> lastModified,
       Value<int?> updateIntervalHours,
+      Value<int?> refreshIntervalHours,
       Value<DateTime?> lastFetchAt,
       Value<DateTime?> lastSuccessAt,
       Value<SubscriptionState> state,
@@ -8722,6 +8792,11 @@ class $$SubscriptionsTableFilterComposer
 
   ColumnFilters<int> get updateIntervalHours => $composableBuilder(
     column: $table.updateIntervalHours,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refreshIntervalHours => $composableBuilder(
+    column: $table.refreshIntervalHours,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8859,6 +8934,11 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get refreshIntervalHours => $composableBuilder(
+    column: $table.refreshIntervalHours,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get lastFetchAt => $composableBuilder(
     column: $table.lastFetchAt,
     builder: (column) => ColumnOrderings(column),
@@ -8988,6 +9068,11 @@ class $$SubscriptionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get refreshIntervalHours => $composableBuilder(
+    column: $table.refreshIntervalHours,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get lastFetchAt => $composableBuilder(
     column: $table.lastFetchAt,
     builder: (column) => column,
@@ -9111,6 +9196,7 @@ class $$SubscriptionsTableTableManager
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
                 Value<int?> updateIntervalHours = const Value.absent(),
+                Value<int?> refreshIntervalHours = const Value.absent(),
                 Value<DateTime?> lastFetchAt = const Value.absent(),
                 Value<DateTime?> lastSuccessAt = const Value.absent(),
                 Value<SubscriptionState> state = const Value.absent(),
@@ -9133,6 +9219,7 @@ class $$SubscriptionsTableTableManager
                 etag: etag,
                 lastModified: lastModified,
                 updateIntervalHours: updateIntervalHours,
+                refreshIntervalHours: refreshIntervalHours,
                 lastFetchAt: lastFetchAt,
                 lastSuccessAt: lastSuccessAt,
                 state: state,
@@ -9157,6 +9244,7 @@ class $$SubscriptionsTableTableManager
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
                 Value<int?> updateIntervalHours = const Value.absent(),
+                Value<int?> refreshIntervalHours = const Value.absent(),
                 Value<DateTime?> lastFetchAt = const Value.absent(),
                 Value<DateTime?> lastSuccessAt = const Value.absent(),
                 Value<SubscriptionState> state = const Value.absent(),
@@ -9179,6 +9267,7 @@ class $$SubscriptionsTableTableManager
                 etag: etag,
                 lastModified: lastModified,
                 updateIntervalHours: updateIntervalHours,
+                refreshIntervalHours: refreshIntervalHours,
                 lastFetchAt: lastFetchAt,
                 lastSuccessAt: lastSuccessAt,
                 state: state,
