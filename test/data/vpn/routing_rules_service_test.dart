@@ -1681,7 +1681,7 @@ void main() {
     });
   });
 
-  group('withoutAbsentGeoTags', () {
+  group('resolveGeoRules', () {
     final groups = [
       ruleGroupWithRules(
         rules: [
@@ -1694,14 +1694,16 @@ void main() {
         ],
       ),
     ];
+    final inputs = resolveGeoInputs(groups);
 
     for (final engine in [VpnEngine.xray, VpnEngine.mihomo]) {
       test('a rule whose tag the file lacks does not reach the ${engine.name} '
-          'intent and a present one does', () {
-        final kept = withoutAbsentGeoTags(
+          'intent and a present one does, in its file\'s namespace', () {
+        final kept = resolveGeoRules(
           groups,
-          geoipTags: {'ru', 'cn'},
-          geositeTags: {'google', 'cn'},
+          inputs: inputs,
+          geoipTags: {'g0_ru', 'cn'},
+          geositeTags: {'g0_google', 'cn'},
         );
         final assembled = _service.assemble(
           engine: engine,
@@ -1711,20 +1713,67 @@ void main() {
         );
 
         final tier = assembled.routing!.tiers.single;
-        expect(tier.direct, ['geoip:ru']);
-        expect(tier.proxy, ['geoip:!RU', 'domain:missing']);
-        expect(tier.block, ['geosite:google@ads']);
+        expect(tier.direct, ['geoip:g0_ru']);
+        expect(tier.proxy, ['geoip:!g0_RU', 'domain:missing']);
+        expect(tier.block, ['geosite:g0_google@ads']);
       });
     }
 
     test('with no tags built every geo rule goes and the rest stays', () {
-      final kept = withoutAbsentGeoTags(
+      final kept = resolveGeoRules(
         groups,
+        inputs: inputs,
         geoipTags: const {},
         geositeTags: const {},
       );
 
       expect([for (final rule in kept.single.rules) rule.id], [6]);
+    });
+
+    group('two groups with files of their own', () {
+      final user = ruleGroupWithRules(
+        id: 1,
+        geoipUrl: 'https://user.example/geoip.dat',
+        rules: [
+          routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.reject),
+          routingRule(2, RuleKind.geoip, 'only-theirs', RuleOutcome.reject),
+        ],
+      );
+      final provider = ruleGroupWithRules(
+        id: 2,
+        provider: true,
+        geoipUrl: 'https://provider.example/geoip.dat',
+        rules: [routingRule(3, RuleKind.geoip, 'ru', RuleOutcome.direct)],
+      );
+      final both = [user, provider];
+      final bothInputs = resolveGeoInputs(both);
+
+      test('each names its own file, and both naming ru get their own', () {
+        final kept = resolveGeoRules(
+          both,
+          inputs: bothInputs,
+          geoipTags: {'g0_ru', 'g1_ru', 'cn'},
+          geositeTags: const {},
+        );
+
+        expect(kept[0].rules.map((rule) => rule.value), ['g0_ru']);
+        expect(kept[1].rules.map((rule) => rule.value), ['g1_ru']);
+      });
+
+      test(
+        'a rule whose tag only another group\'s file carries is dropped',
+        () {
+          final kept = resolveGeoRules(
+            both,
+            inputs: bothInputs,
+            geoipTags: {'g1_ru', 'g1_only-theirs', 'cn'},
+            geositeTags: const {},
+          );
+
+          expect(kept[0].rules, isEmpty);
+          expect(kept[1].rules.map((rule) => rule.value), ['g1_ru']);
+        },
+      );
     });
   });
 

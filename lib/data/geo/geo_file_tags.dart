@@ -18,3 +18,11 @@ class GeoFileTags {
   final Set<String> tags;
   final Set<String> userTags;
 }
+
+/// The tag [tag] of the file at [fileIndex] in its half's list, as it is named
+/// in the merged file and in the rules sent to the core: `g<index>_<tag>`.
+/// Every file keeps its own namespace, so a tag only ever resolves against the
+/// file its group names. The index is a run of digits and the prefix ends at the
+/// first `_` after it, so two namespaced tags are equal only when file and tag
+/// are. Letters, digits, `-` and `_` only, as the core takes a code.
+String geoTagInFile(int fileIndex, String tag) => 'g${fileIndex}_$tag';

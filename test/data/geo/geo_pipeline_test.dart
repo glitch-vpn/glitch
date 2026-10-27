@@ -224,10 +224,10 @@ void main() {
           File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
       final geosite =
           File(p.join(assets.directory, 'geosite.dat')).readAsBytesSync();
-      // The named tag survives; the empty cn is injected because neither slice
-      // kept a real one.
-      expect(tagsIn(geoip), {'ru', 'cn'});
-      expect(tagsIn(geosite), {'google', 'cn'});
+      // The named tag survives in its file's namespace; the empty cn is
+      // injected because no file's namespace holds a plain one.
+      expect(tagsIn(geoip), {'g0_ru', 'cn'});
+      expect(tagsIn(geosite), {'g0_google', 'cn'});
     });
 
     group('two files of one half', () {
@@ -245,45 +245,48 @@ void main() {
           GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
         ]);
 
-        expect(tagsIn(merged), {'ru', 'de', 'cn'});
+        expect(tagsIn(merged), {'g0_ru', 'g1_de', 'cn'});
       });
 
-      test('give a tag both carry to the file listed first', () async {
+      test('keep a tag both carry apart, each file its own', () async {
         await fetched(geoipUrl, datOf([record('ru', entries: 1)]));
         await fetched(otherGeoipUrl, datOf([record('ru', entries: 3)]));
 
-        final firstWins = await mergedGeoip([
+        final listedFirst = await mergedGeoip([
           GeoFileTags(url: geoipUrl, tags: {'ru'}),
           GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
         ]);
-        final secondWins = await mergedGeoip([
+        final listedSecond = await mergedGeoip([
           GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
           GeoFileTags(url: geoipUrl, tags: {'ru'}),
         ]);
 
-        int entriesOfRu(Uint8List bytes) =>
+        int entriesOf(Uint8List bytes, String tag) =>
             geoInventory(
               bytes,
               GeoTagKind.ip,
-            ).where((s) => s.tag == 'ru').single.entries;
-        expect(entriesOfRu(firstWins), 1);
-        expect(entriesOfRu(secondWins), 3);
+            ).where((s) => s.tag == tag).single.entries;
+        expect(entriesOf(listedFirst, 'g0_ru'), 1);
+        expect(entriesOf(listedFirst, 'g1_ru'), 3);
+        expect(entriesOf(listedSecond, 'g0_ru'), 3);
+        expect(entriesOf(listedSecond, 'g1_ru'), 1);
       });
 
-      test(
-        'take a tag from the later file when the earlier lacks it',
-        () async {
-          await fetched(geoipUrl, datOf([record('us')]));
-          await fetched(otherGeoipUrl, datOf([record('ru', entries: 2)]));
+      test('never take a tag from the later file for the earlier', () async {
+        await fetched(geoipUrl, datOf([record('us')]));
+        await fetched(otherGeoipUrl, datOf([record('ru', entries: 2)]));
 
-          final merged = await mergedGeoip([
-            GeoFileTags(url: geoipUrl, tags: {'us', 'ru'}),
-            GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
-          ]);
+        final assets = valueOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'us', 'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
+            ],
+          ),
+        );
 
-          expect(tagsIn(merged), {'us', 'ru', 'cn'});
-        },
-      );
+        expect(assets.geoipTags, {'g0_us', 'g1_ru', 'cn'});
+      });
 
       test('name the file that will not parse', () async {
         await fetched(geoipUrl, datOf([record('ru')]));
@@ -331,7 +334,7 @@ void main() {
           final assets = valueOf(result);
           expect(assets.hasGeoip, isTrue);
           final geoip = File(p.join(assets.directory, 'geoip.dat'));
-          expect(tagsIn(geoip.readAsBytesSync()), {'ru', 'de', 'cn'});
+          expect(tagsIn(geoip.readAsBytesSync()), {'g0_ru', 'g0_de', 'cn'});
           expect(assets.unreadable, [
             isA<GeoSourceNotFetched>().having(
               (f) => f.sourceId,
@@ -381,8 +384,8 @@ void main() {
         expect((failure as GeoSourceNotFetched).sourceId, userFileId);
       });
 
-      test('let a provider\'s tag resolve against another readable file '
-          'when the provider\'s own is skipped', () async {
+      test('build without a provider\'s skipped file, and its tags are not '
+          'the other file\'s', () async {
         await fetched(geoipUrl, datOf([record('ru'), record('de')]));
         valueOf(await repository.ensureSource(otherGeoipUrl));
 
@@ -396,6 +399,7 @@ void main() {
         );
 
         expect(assets.unreadable, hasLength(1));
+        expect(assets.geoipTags, {'g0_ru', 'g0_de', 'cn'});
       });
 
       test('fail only when no file of any half can be read', () async {
@@ -432,7 +436,8 @@ void main() {
       expect(failure.sourceId, skippedId);
     });
 
-    test('keeps a real cn instead of injecting the empty one', () async {
+    test('keeps a real cn in its file\'s namespace beside the empty plain '
+        'one', () async {
       await fetched(geoipUrl, datOf([record('cn', entries: 4), record('ru')]));
 
       final assets = valueOf(
@@ -451,7 +456,8 @@ void main() {
       final geoip =
           File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
       final specs = geoInventory(geoip, GeoTagKind.ip);
-      expect(specs.firstWhere((s) => s.tag == 'cn').entries, 4);
+      expect(specs.firstWhere((s) => s.tag == 'g0_cn').entries, 4);
+      expect(specs.firstWhere((s) => s.tag == 'cn').entries, 0);
     });
 
     test('identical inputs reuse the directory without rewriting', () async {
@@ -467,7 +473,7 @@ void main() {
 
       // Replace the written file with another well-formed one; a reuse leaves
       // the sentinel, a rewrite would restore the real slice.
-      final sentinel = datOf([record('ru', entries: 7)]);
+      final sentinel = datOf([record('g0_ru', entries: 7)]);
       final file = File(p.join(first.directory, 'geoip.dat'));
       file.writeAsBytesSync(sentinel);
 
@@ -481,7 +487,7 @@ void main() {
 
       expect(second.directory, first.directory);
       expect(file.readAsBytesSync(), sentinel);
-      expect(second.geoipTags, {'ru'});
+      expect(second.geoipTags, {'g0_ru'});
       expect(versionDirs(), hasLength(1));
     });
 
@@ -546,8 +552,8 @@ void main() {
 
       final written =
           File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
-      expect(tagsIn(written), {'ru', 'cn'});
-      expect(assets.geoipTags, {'ru', 'cn'});
+      expect(tagsIn(written), {'g0_ru', 'cn'});
+      expect(assets.geoipTags, {'g0_ru', 'cn'});
     });
 
     test('a tag the file lacks is left out of the slice and of the tag set, '
@@ -560,11 +566,11 @@ void main() {
 
       expect(
         tagsIn(File(p.join(first.directory, 'geoip.dat')).readAsBytesSync()),
-        {'ru', 'cn'},
+        {'g0_ru', 'cn'},
       );
-      expect(first.geoipTags, {'ru', 'cn'});
+      expect(first.geoipTags, {'g0_ru', 'cn'});
       expect(reused.directory, first.directory);
-      expect(reused.geoipTags, {'ru', 'cn'});
+      expect(reused.geoipTags, {'g0_ru', 'cn'});
       expect(versionDirs(), hasLength(1));
     });
 

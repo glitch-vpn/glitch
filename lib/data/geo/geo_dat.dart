@@ -75,6 +75,52 @@ Uint8List geoSlice(
   return out.toBytes();
 }
 
+/// [slice] with [prefix] put before the tag of every record, the rest of each
+/// record copied as it is. The tag field is written first in the record.
+Uint8List geoPrefixTags(Uint8List slice, String prefix) {
+  final out = BytesBuilder();
+  var offset = 0;
+  while (offset < slice.length) {
+    final record = _frame(slice, offset);
+    final tag = _scan(slice, record.bodyStart, record.end).tag;
+    final tagBytes = utf8.encode('$prefix$tag');
+    final body =
+        BytesBuilder()
+          ..addByte(0x0A)
+          ..add(_varint(tagBytes.length))
+          ..add(tagBytes);
+
+    var field = record.bodyStart;
+    while (field < record.end) {
+      final key = _readKey(slice, field);
+      final end = _skip(slice, key.wire, key.next, record.end);
+      if (!(key.field == 1 && key.wire == 2)) {
+        body.add(Uint8List.sublistView(slice, field, end));
+      }
+      field = end;
+    }
+
+    final bodyBytes = body.toBytes();
+    out
+      ..addByte(0x0A)
+      ..add(_varint(bodyBytes.length))
+      ..add(bodyBytes);
+    offset = record.end;
+  }
+  return out.toBytes();
+}
+
+List<int> _varint(int value) {
+  final bytes = <int>[];
+  var rest = value;
+  while (rest >= 0x80) {
+    bytes.add((rest & 0x7f) | 0x80);
+    rest >>= 7;
+  }
+  bytes.add(rest);
+  return bytes;
+}
+
 /// The records of [slices] concatenated in order into one list. A tag an
 /// earlier slice already carries is dropped from every later one, so where two
 /// slices hold the same tag the first slice's content stands. Matching is

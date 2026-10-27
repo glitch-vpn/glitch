@@ -141,9 +141,11 @@ void main() {
   Future<GeoFetchResult> fetchOf(Uri url, GeoTagKind kind) async =>
       valueOf(await pipeline.refreshSource(url.toString(), kind));
 
+  /// The lists a written file holds, each without the namespace of the file it
+  /// came from (`g<index>_`), which is how the engine tells two files apart.
   Set<String> tagsIn(String path, GeoTagKind kind) => {
     for (final spec in geoInventory(File(path).readAsBytesSync(), kind))
-      spec.tag,
+      spec.tag.replaceFirst(RegExp(r'^g\d+_'), ''),
   };
 
   int blobFiles() {

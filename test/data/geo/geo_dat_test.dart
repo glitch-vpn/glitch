@@ -112,6 +112,31 @@ void main() {
     });
   });
 
+  group('geoPrefixTags', () {
+    test('puts the prefix before every tag and keeps the entries', () {
+      final prefixed = geoPrefixTags(
+        datOf([record('ru', entries: 2), record('US', entries: 1)]),
+        'g3_',
+      );
+
+      final specs = geoInventory(prefixed, GeoTagKind.ip);
+      expect(specs.map((s) => s.tag), ['g3_ru', 'g3_US']);
+      expect(specs.map((s) => s.entries), [2, 1]);
+    });
+
+    test('an empty slice stays empty', () {
+      expect(geoPrefixTags(Uint8List(0), 'g0_'), isEmpty);
+    });
+
+    test('rejects malformed input the way geoSlice does', () {
+      expect(
+        () =>
+            geoPrefixTags(Uint8List.fromList(const [0x0A, 0x05, 0x0A]), 'g0_'),
+        throwsA(isA<GeoDatFailure>()),
+      );
+    });
+  });
+
   group('geoSliceIsSound', () {
     final cn = record('cn', entries: 2);
     final ru = record('ru', entries: 3);

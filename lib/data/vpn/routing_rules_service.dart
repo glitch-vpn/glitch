@@ -130,53 +130,84 @@ List<RuleGroupWithRules> _enabled(List<RuleGroupWithRules> groups) => [
 ];
 
 /// The geo files a session reads, one list per half, in the order the router
-/// reads the groups that name them. Engine-agnostic — the caller gates on the
-/// engine before acting on it.
+/// reads the groups that name them, and for each group the place in that list
+/// of the file its rules resolve against. Engine-agnostic — the caller gates on
+/// the engine before acting on it.
 class GeoInputs {
-  const GeoInputs({this.geoip = const [], this.geosite = const []});
+  const GeoInputs({
+    this.geoip = const [],
+    this.geosite = const [],
+    this.geoipFileOfGroup = const {},
+    this.geositeFileOfGroup = const {},
+  });
 
   final List<GeoFileTags> geoip;
   final List<GeoFileTags> geosite;
+
+  /// Rule group id to the index in [geoip] / [geosite] of that group's file. A
+  /// group with no rule of the half is absent.
+  final Map<int, int> geoipFileOfGroup;
+  final Map<int, int> geositeFileOfGroup;
 }
 
 /// The geo files and the tags taken from each across [included]. A group's
-/// `geoip:`/`geosite:` tags, read by [geoRuleTag] and deduplicated, come from the file that
-/// group names; a group naming none reads the file [_resolveGeoUrl] settles on.
-/// Groups naming the same file share one entry, and a half no rule references
-/// has none. A tag two files both carry comes from the earlier entry, which is
-/// the group read first.
-GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) => GeoInputs(
-  geoip: _geoFiles(
+/// `geoip:`/`geosite:` tags, read by [geoRuleTag] and deduplicated, come from
+/// the file that group names; a group naming none reads the file
+/// [_resolveGeoUrl] settles on. Groups naming the same file share one entry,
+/// and a half no rule references has none. A group's tags are looked up in its
+/// own file only: two files that both carry a tag keep it apart.
+GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) {
+  final geoip = _geoFiles(
     included,
     RuleKind.geoip,
     (group) => group.geoipUrl,
     defaultGeoipUrl,
-  ),
-  geosite: _geoFiles(
+  );
+  final geosite = _geoFiles(
     included,
     RuleKind.geosite,
     (group) => group.geositeUrl,
     defaultGeositeUrl,
-  ),
-);
+  );
+  return GeoInputs(
+    geoip: geoip.files,
+    geosite: geosite.files,
+    geoipFileOfGroup: geoip.fileOfGroup,
+    geositeFileOfGroup: geosite.fileOfGroup,
+  );
+}
 
-/// [groups] without the `geoip:` and `geosite:` rules whose tag the sliced file
-/// of their half lacks. The core fails a whole start on a well-formed code its
-/// file does not hold, so such a rule never reaches it; the geo set stays. With
-/// no file built a half's tag set is empty, so every rule of that half goes.
-/// A rule is read by [geoRuleTag], the name the slice was cut to.
-List<RuleGroupWithRules> withoutAbsentGeoTags(
+/// [groups] with every `geoip:` and `geosite:` rule moved into the namespace of
+/// its group's file ([geoTagInFile]) and left out when that file's sliced pair
+/// does not hold the tag (`docs/map/vpn.md`, *The geo databases are ours*). The
+/// geo set stays. A rule is read by [geoRuleTag], the name the slice was cut
+/// to; its `!` and `@attribute` are kept. A group with no file in [inputs] and
+/// a half with no built tags lose their geo rules.
+List<RuleGroupWithRules> resolveGeoRules(
   List<RuleGroupWithRules> groups, {
+  required GeoInputs inputs,
   required Set<String> geoipTags,
   required Set<String> geositeTags,
 }) {
-  bool present(RoutingRule rule) {
-    final tags = switch (rule.kind) {
-      RuleKind.geoip => geoipTags,
-      RuleKind.geosite => geositeTags,
-      _ => null,
+  RoutingRule? resolved(RuleGroup group, RoutingRule rule) {
+    final (fileOfGroup, tags) = switch (rule.kind) {
+      RuleKind.geoip => (inputs.geoipFileOfGroup, geoipTags),
+      RuleKind.geosite => (inputs.geositeFileOfGroup, geositeTags),
+      _ => (null, null),
     };
-    return tags == null || tags.contains(geoRuleTag(rule.kind, rule.value));
+    if (fileOfGroup == null || tags == null) return rule;
+
+    final index = fileOfGroup[group.id];
+    if (index == null) return null;
+    final tag = geoTagInFile(index, geoRuleTag(rule.kind, rule.value));
+    if (!tags.contains(tag)) return null;
+
+    final value = rule.value.trim();
+    final inverse = rule.kind == RuleKind.geoip && value.startsWith('!');
+    return rule.copyWith(
+      value:
+          '${inverse ? '!' : ''}${geoTagInFile(index, inverse ? value.substring(1) : value)}',
+    );
   }
 
   return [
@@ -185,7 +216,7 @@ List<RuleGroupWithRules> withoutAbsentGeoTags(
         group: group.group,
         rules: [
           for (final rule in group.rules)
-            if (present(rule)) rule,
+            if (resolved(group.group, rule) case final kept?) kept,
         ],
         providerName: group.providerName,
         subscriptionOrigin: group.subscriptionOrigin,
@@ -193,7 +224,7 @@ List<RuleGroupWithRules> withoutAbsentGeoTags(
   ];
 }
 
-List<GeoFileTags> _geoFiles(
+({List<GeoFileTags> files, Map<int, int> fileOfGroup}) _geoFiles(
   List<RuleGroupWithRules> included,
   RuleKind kind,
   String? Function(RuleGroup group) url,
@@ -202,6 +233,7 @@ List<GeoFileTags> _geoFiles(
   final shared = _resolveGeoUrl(included, url, fallback);
   final tagsByUrl = <String, Set<String>>{};
   final userTagsByUrl = <String, Set<String>>{};
+  final urlOfGroup = <int, String>{};
   for (final group in included) {
     final tags = {
       for (final rule in group.rules)
@@ -212,19 +244,27 @@ List<GeoFileTags> _geoFiles(
 
     final own = url(group.group)?.trim();
     final file = own == null || own.isEmpty ? shared : own;
+    urlOfGroup[group.group.id] = file;
     tagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
     if (group.group.providerId == null) {
       userTagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
     }
   }
-  return [
-    for (final MapEntry(:key, :value) in tagsByUrl.entries)
-      GeoFileTags(
-        url: key,
-        tags: value,
-        userTags: userTagsByUrl[key] ?? const {},
-      ),
-  ];
+  final urls = tagsByUrl.keys.toList();
+  return (
+    files: [
+      for (final MapEntry(:key, :value) in tagsByUrl.entries)
+        GeoFileTags(
+          url: key,
+          tags: value,
+          userTags: userTagsByUrl[key] ?? const {},
+        ),
+    ],
+    fileOfGroup: {
+      for (final MapEntry(:key, :value) in urlOfGroup.entries)
+        key: urls.indexOf(value),
+    },
+  );
 }
 
 String _resolveGeoUrl(

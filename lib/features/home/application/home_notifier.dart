@@ -739,16 +739,8 @@ class HomeController extends _$HomeController {
           xrayBalancerStrategy: pool.xrayBalancerStrategy,
           mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
           fingerprint: pool.fingerprint,
-          ownRules: withoutAbsentGeoTags(
-            ownRules,
-            geoipTags: geo.geoipTags,
-            geositeTags: geo.geositeTags,
-          ),
-          providerRules: withoutAbsentGeoTags(
-            providerRules,
-            geoipTags: geo.geoipTags,
-            geositeTags: geo.geositeTags,
-          ),
+          ownRules: geo.resolve(ownRules),
+          providerRules: geo.resolve(providerRules),
           spansProviders: pool.spansProviders,
           preferences: preferences,
           geoAssetsDir: geo.directory,
@@ -759,14 +751,8 @@ class HomeController extends _$HomeController {
   /// files into a versioned directory the tunnel points at, and prunes the
   /// versions it replaces. No geo rule in play returns the empty path and
   /// builds nothing. A build that fails does not block the connect — the path
-  /// stays empty and the shell is warned — because a session missing its geo
-  /// files still runs, and holding it back on a stale download is worse than
-  /// the routing gap it leaves. The tags the built files hold come back with the
-  /// path, and the caller leaves out every rule naming another: with no build
-  /// the sets are empty and every geo rule goes, since the core fails a start
-  /// on a code its file lacks.
-  Future<({String directory, Set<String> geoipTags, Set<String> geositeTags})>
-  _prepareGeo({
+  /// stays empty, every geo rule goes and the shell is warned.
+  Future<_GeoPreparation> _prepareGeo({
     required List<RuleGroupWithRules> ownRules,
     required List<RuleGroupWithRules> providerRules,
     required AppPreferences preferences,
@@ -776,13 +762,15 @@ class HomeController extends _$HomeController {
       providerRules: providerRules,
       preferences: preferences,
     );
-    final geo = resolveGeoInputs(included);
-    if (geo.geoip.isEmpty && geo.geosite.isEmpty) return _noGeo;
+    final inputs = resolveGeoInputs(included);
+    if (inputs.geoip.isEmpty && inputs.geosite.isEmpty) {
+      return _GeoPreparation(inputs: inputs);
+    }
 
     final pipeline = ref.read(geoPipelineProvider);
     final built = await pipeline.buildAssets(
-      geoipFiles: geo.geoip,
-      geositeFiles: geo.geosite,
+      geoipFiles: inputs.geoip,
+      geositeFiles: inputs.geosite,
     );
     switch (built) {
       case Ok(:final value):
@@ -796,22 +784,17 @@ class HomeController extends _$HomeController {
               .geoUrlsInUse()
               .then(pipeline.pruneUnreferencedSources),
         );
-        return (
+        return _GeoPreparation(
+          inputs: inputs,
           directory: value.directory,
           geoipTags: value.geoipTags,
           geositeTags: value.geositeTags,
         );
       case Err():
         ref.read(geoPrepWarningProvider.notifier).raise();
-        return _noGeo;
+        return _GeoPreparation(inputs: inputs);
     }
   }
-
-  static const _noGeo = (
-    directory: '',
-    geoipTags: <String>{},
-    geositeTags: <String>{},
-  );
 
   Future<void> disconnect() async {
     await ref.read(vpnServiceProvider).disconnect();
@@ -908,4 +891,28 @@ class HomeController extends _$HomeController {
     ),
     SelectedAllProviders() => anyServers(groups),
   };
+}
+
+/// What a session's geo build leaves for the connect: the folder, and the tags
+/// its files hold, which the session's geo rules are resolved against.
+class _GeoPreparation {
+  const _GeoPreparation({
+    required this.inputs,
+    this.directory = '',
+    this.geoipTags = const {},
+    this.geositeTags = const {},
+  });
+
+  final GeoInputs inputs;
+  final String directory;
+  final Set<String> geoipTags;
+  final Set<String> geositeTags;
+
+  List<RuleGroupWithRules> resolve(List<RuleGroupWithRules> groups) =>
+      resolveGeoRules(
+        groups,
+        inputs: inputs,
+        geoipTags: geoipTags,
+        geositeTags: geositeTags,
+      );
 }

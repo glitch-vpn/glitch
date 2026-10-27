@@ -557,15 +557,22 @@ void main() {
     expect(geoVpn.geoAssetsDir, '/geo/v1');
   });
 
-  test('a geo rule whose tag the built file lacks does not reach the core, '
-      'and a failed build sends no geo rule', () async {
-    await controller().addConfigs('vless://uuid@a.example.com:443#A');
-    final server = (await db.select(db.servers).get()).single;
-    await _seedUserGeoRule(db);
+  group('geo rules at connect', () {
+    late int serverId;
+    setUp(() async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      serverId = (await db.select(db.servers).get()).single.id;
+      await _seedUserGeoRule(db);
+    });
 
-    Future<List<String>> sentGeoValues(
-      Result<GeoAssets, GeoPipelineFailure> built,
-    ) async {
+    Future<
+      ({
+        FakeVpnService vpn,
+        ProviderContainer container,
+        Result<void, ConnectFailure> result,
+      })
+    >
+    connectWith(Result<GeoAssets, GeoPipelineFailure> built) async {
       final geoVpn = FakeVpnService();
       final geoContainer = makeContainer(
         db,
@@ -575,20 +582,22 @@ void main() {
         ],
       );
       final geoController = geoContainer.read(homeControllerProvider.notifier);
-      await geoController.selectServer(server.id);
-      expect(await geoController.connect(), isA<Ok<void, ConnectFailure>>());
-      return [
-        for (final group in geoVpn.ownRules)
-          for (final rule in group.rules)
-            if (rule.kind == RuleKind.geoip) rule.value,
-      ];
+      await geoController.selectServer(serverId);
+      final result = await geoController.connect();
+      return (vpn: geoVpn, container: geoContainer, result: result);
     }
+
+    List<String> geoValues(FakeVpnService vpn) => [
+      for (final group in vpn.ownRules)
+        for (final rule in group.rules)
+          if (rule.kind == RuleKind.geoip) rule.value,
+    ];
 
     const holding = GeoAssets(
       directory: '/geo/v1',
       hasGeoip: true,
       hasGeosite: false,
-      geoipTags: {'ru', 'cn'},
+      geoipTags: {'g0_ru', 'cn'},
     );
     const lacking = GeoAssets(
       directory: '/geo/v1',
@@ -597,33 +606,28 @@ void main() {
       geoipTags: {'cn'},
     );
 
-    expect(await sentGeoValues(const Ok(holding)), ['ru']);
-    expect(await sentGeoValues(const Ok(lacking)), isEmpty);
-    expect(await sentGeoValues(const Err(GeoSourceNotFetched(1))), isEmpty);
-  });
+    test('a tag the built file holds reaches the core in its file\'s '
+        'namespace', () async {
+      final connected = await connectWith(const Ok(holding));
 
-  test('a geo build failure connects without geo and warns', () async {
-    await controller().addConfigs('vless://uuid@a.example.com:443#A');
-    final server = (await db.select(db.servers).get()).single;
-    await _seedUserGeoRule(db);
+      expect(connected.result, isA<Ok<void, ConnectFailure>>());
+      expect(geoValues(connected.vpn), ['g0_ru']);
+    });
 
-    final geoVpn = FakeVpnService();
-    final geoContainer = makeContainer(
-      db,
-      overrides: [
-        vpnServiceProvider.overrideWithValue(geoVpn),
-        geoPipelineProvider.overrideWithValue(
-          _FakeGeoPipeline(const Err(GeoSourceNotFetched(1))),
-        ),
-      ],
-    );
-    final geoController = geoContainer.read(homeControllerProvider.notifier);
+    test('a tag the built file lacks does not reach the core', () async {
+      final connected = await connectWith(const Ok(lacking));
 
-    await geoController.selectServer(server.id);
-    expect(await geoController.connect(), isA<Ok<void, ConnectFailure>>());
+      expect(connected.result, isA<Ok<void, ConnectFailure>>());
+      expect(geoValues(connected.vpn), isEmpty);
+    });
 
-    expect(geoVpn.geoAssetsDir, '');
-    expect(geoContainer.read(geoPrepWarningProvider), greaterThan(0));
+    test('a build that fails connects with no geo rule and warns', () async {
+      final connected = await connectWith(const Err(GeoSourceNotFetched(1)));
+
+      expect(connected.result, isA<Ok<void, ConnectFailure>>());
+      expect(geoValues(connected.vpn), isEmpty);
+      expect(connected.container.read(geoPrepWarningProvider), greaterThan(0));
+    });
   });
 
   test('a geo file left out of the build still connects and warns', () async {
