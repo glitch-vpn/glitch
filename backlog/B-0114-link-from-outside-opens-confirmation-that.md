@@ -48,3 +48,4 @@ request with the HWID still reaches a local address once they tap Add.
 Copy approved 2026-10-27 (т43): «1 rule sends traffic outside the VPN» / «$n rules send traffic outside the
 VPN»; «1 правило пускает трафик мимо VPN» / «$n правила пускают трафик мимо VPN» / «$n правил пускают
 трафик мимо VPN».
+The person confirmed on 2026-10-27 that the marked list (q50) and the warning (q51) are enough.
