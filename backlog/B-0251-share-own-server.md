@@ -24,3 +24,11 @@ The person: q32 a drawer with the link to copy and its QR, plus a system-share i
 
 Title «Share» / «Поделиться»; rows «Server» / «Сервер», «Link» / «Ссылка»; the system-share icon's label
 «Share» / «Поделиться»; no QR caption, no Done, the copy confirmed by the button itself.
+
+## Done
+
+A server of the user's own has Share in its ⋮: K29 as a drawer/sheet (the picker swaps to it under ←,
+the advanced table opens it in a container) with the server row, its link (copy confirmed by the button)
+and its QR (`qr_flutter`, BSD; `qrPaper`/`qrInk`), and the system share (`share_plus`, BSD, no network
+code, reached through `linkSharerProvider`). The Windows debug build links it. Not run on a device; the
+shared link keeps the name the server arrived with (B-0275).
