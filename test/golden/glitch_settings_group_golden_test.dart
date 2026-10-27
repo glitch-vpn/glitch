@@ -165,8 +165,6 @@ void main() {
     testWidgets('settings group row states ${variant.key}', (tester) async {
       // A mouse hovers the first row, a finger holds the second and the third
       // takes the keyboard's focus.
-      showKeyboardFocus();
-
       await pumpScreen(
         tester,
         screen([
@@ -201,14 +199,15 @@ void main() {
         tickersEnabled: true,
       );
 
-      for (var row = 0; row < 3; row++) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      }
       await hoverOver(tester, find.text('Hovered'));
       final finger = await tester.startGesture(
         tester.getCenter(find.text('Pressed')),
       );
       addTearDown(finger.cancel);
+      // A pointer down hides the ring, so the keyboard comes last.
+      for (var row = 0; row < 3; row++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      }
       await tester.pumpAndSettle();
 
       await expectLater(

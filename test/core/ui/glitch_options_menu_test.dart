@@ -280,7 +280,6 @@ void main() {
     testWidgets('is drawn on the first item of a menu opened with Enter', (
       tester,
     ) async {
-      showKeyboardFocus();
       await pumpScreen(tester, at(Alignment.topLeft), tickersEnabled: true);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);

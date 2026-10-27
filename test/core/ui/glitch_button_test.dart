@@ -484,37 +484,6 @@ void main() {
       );
     });
 
-    Future<void> reachWithKeyboard(
-      WidgetTester tester,
-      FocusHighlightStrategy strategy,
-    ) async {
-      FocusManager.instance.highlightStrategy = strategy;
-      addTearDown(
-        () =>
-            FocusManager.instance.highlightStrategy =
-                FocusHighlightStrategy.automatic,
-      );
-      await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('rings a focused button while the interaction is the '
-        'keyboard\'s', (tester) async {
-      await reachWithKeyboard(tester, FocusHighlightStrategy.alwaysTraditional);
-
-      expect(_buttonHasFocus(tester), isTrue);
-      expect(ring(), findsOneWidget);
-    });
-
-    testWidgets('leaves a focused button unringed while the interaction is '
-        'touch or the mouse', (tester) async {
-      await reachWithKeyboard(tester, FocusHighlightStrategy.alwaysTouch);
-
-      expect(_buttonHasFocus(tester), isTrue);
-      expect(ring(), findsNothing);
-    });
-
     testWidgets('leaves a clicked button unringed', (tester) async {
       await pump(tester, GlitchButton.primary(label: _label, onPressed: () {}));
 
@@ -542,13 +511,6 @@ void main() {
           ),
         ),
         size: const Size(393, 200),
-      );
-      FocusManager.instance.highlightStrategy =
-          FocusHighlightStrategy.alwaysTraditional;
-      addTearDown(
-        () =>
-            FocusManager.instance.highlightStrategy =
-                FocusHighlightStrategy.automatic,
       );
 
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);

@@ -96,7 +96,6 @@ void main() {
       // The keyboard reaches a segment of the first row, a mouse hovers one of
       // the second and a finger holds one of the third; the selected segment
       // stays picked under any of them.
-      showKeyboardFocus();
       await pumpScreen(
         tester,
         column([
@@ -109,13 +108,14 @@ void main() {
         tickersEnabled: true,
       );
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await hoverOver(tester, find.text('XRAY-CORE').at(1));
       final finger = await tester.startGesture(
         tester.getCenter(find.text('AMNEZIA-WG').at(2)),
       );
       addTearDown(finger.cancel);
+      // A pointer down hides the ring, so the keyboard comes last.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
 
       await expectLater(

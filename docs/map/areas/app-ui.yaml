@@ -193,6 +193,7 @@ areas:
       - test/core/ui/select_server_button_test.dart
       - test/core/ui/country_flag_test.dart
       - test/core/ui/keyboard_settle_guard_test.dart
+      - test/core/ui/keyboard_focus_test.dart
       - test/core/ui/subscription_status_bar_test.dart
       - test/core/ui/glitch_*_test.dart
       - test/golden/glitch_button_golden_test.dart

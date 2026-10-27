@@ -93,16 +93,14 @@ Future<TestGesture> hoverOver(WidgetTester tester, Finder finder) async {
   return gesture;
 }
 
-/// Makes every focused control draw its keyboard ring, which a test pointer
-/// would otherwise suppress.
-void showKeyboardFocus() {
-  FocusManager.instance.highlightStrategy =
-      FocusHighlightStrategy.alwaysTraditional;
-  addTearDown(
-    () =>
-        FocusManager.instance.highlightStrategy =
-            FocusHighlightStrategy.automatic,
-  );
+/// A click of a mouse at [at], which Flutter treats as keyboard-mode input.
+Future<void> clickAt(WidgetTester tester, Offset at) async {
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  addTearDown(mouse.removePointer);
+  await mouse.addPointer(location: at);
+  await mouse.down(at);
+  await mouse.up();
+  await tester.pumpAndSettle();
 }
 
 /// The fill of the nearest painted surface around [finder], as a surface

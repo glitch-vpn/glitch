@@ -2,13 +2,67 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_tokens.dart';
 
-/// Tells its builder whether a descendant holds the keyboard's focus, which is
-/// when the F1 ring is drawn: a finger shows no ring.
+/// Whether the last input was the keyboard's, which is the only time a focus
+/// ring is drawn: `:focus-visible`.
+///
+/// A navigation or activation key turns it on; the next pointer or touch down
+/// turns it off. Flutter's own `FocusManager.highlightMode` keeps `traditional`
+/// after a mouse click, so it cannot tell a click from a Tab.
+class GlitchFocusVisibility extends ChangeNotifier {
+  GlitchFocusVisibility._();
+
+  static final instance = GlitchFocusVisibility._();
+
+  /// The keys Flutter's default shortcuts move focus or activate a control
+  /// with.
+  static final _navigationKeys = {
+    LogicalKeyboardKey.tab,
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowLeft,
+    LogicalKeyboardKey.arrowRight,
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+    LogicalKeyboardKey.select,
+    LogicalKeyboardKey.gameButtonA,
+  };
+
+  bool _visible = false;
+
+  bool get visible => _visible;
+
+  bool onKey(KeyEvent event) {
+    if (event is! KeyUpEvent && _navigationKeys.contains(event.logicalKey)) {
+      _set(true);
+    }
+    return false;
+  }
+
+  void onPointer(PointerEvent event) {
+    if (event is PointerDownEvent) _set(false);
+  }
+
+  void _set(bool value) {
+    if (_visible == value) return;
+    _visible = value;
+    notifyListeners();
+  }
+
+  @visibleForTesting
+  void reset() => _set(false);
+}
+
+/// Tells its builder whether a descendant holds focus while the keyboard was
+/// the last input, which is when the F1 ring is drawn: a click or a finger
+/// shows no ring, and neither does focus that moved by itself after one.
 ///
 /// The widget requests no focus of its own; the control inside it stays the
 /// one in the traversal order.
@@ -24,29 +78,40 @@ class GlitchKeyboardFocus extends StatefulWidget {
 class _GlitchKeyboardFocusState extends State<GlitchKeyboardFocus> {
   bool _focused = false;
 
+  // Each reader listens through callbacks of its own, so that a handler the
+  // binding drops, as a test binding does between tests, never leaves another
+  // reader without one.
+  bool _onKey(KeyEvent event) => GlitchFocusVisibility.instance.onKey(event);
+
+  void _onPointer(PointerEvent event) =>
+      GlitchFocusVisibility.instance.onPointer(event);
+
   @override
   void initState() {
     super.initState();
-    FocusManager.instance.addHighlightModeListener(_onHighlightMode);
+    HardwareKeyboard.instance.addHandler(_onKey);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
   }
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_onHighlightMode);
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     super.dispose();
   }
 
-  void _onHighlightMode(FocusHighlightMode _) => setState(() {});
-
   @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    onFocusChange: (focused) => setState(() => _focused = focused),
-    child: widget.builder(
-      context,
-      _focused &&
-          FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
-    ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: GlitchFocusVisibility.instance,
+    builder:
+        (context, _) => Focus(
+          canRequestFocus: false,
+          onFocusChange: (focused) => setState(() => _focused = focused),
+          child: widget.builder(
+            context,
+            _focused && GlitchFocusVisibility.instance.visible,
+          ),
+        ),
   );
 }
 

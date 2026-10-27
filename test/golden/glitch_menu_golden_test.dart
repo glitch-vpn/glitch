@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -108,8 +109,6 @@ void main() {
       // Hover, press and keyboard focus are three controls' worth of state, so
       // a mouse hovers the first panel, a finger holds the second and the third
       // takes the keyboard's focus.
-      showKeyboardFocus();
-
       await pumpScreen(
         tester,
         panelsRow([
@@ -130,6 +129,10 @@ void main() {
         tester.getCenter(find.text('Account').at(1)),
       );
       addTearDown(finger.cancel);
+      // A pointer down hides the ring, so the keyboard comes last: down and
+      // back up leaves the focus on the third panel's middle row.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
 
       await expectLater(

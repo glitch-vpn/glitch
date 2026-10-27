@@ -82,7 +82,6 @@ void main() {
     testWidgets('a segment the keyboard reached wears the ring inside it', (
       tester,
     ) async {
-      showKeyboardFocus();
       await pumpRow(tester);
       Finder ring() => find.descendant(
         of: find.byType(GlitchSegmented<String>),
