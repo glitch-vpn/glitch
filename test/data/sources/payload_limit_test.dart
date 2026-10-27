@@ -9,6 +9,10 @@ int _length(String text) => text.length;
 
 int _throws(String text) => throw StateError('the parser choked');
 
+int _spins(String text) {
+  while (true) {}
+}
+
 void main() {
   group('exceedsPayloadLimit', () {
     test('counts bytes, not characters', () {
@@ -30,6 +34,30 @@ void main() {
       expect(
         await parseOnWorker('a' * (maximumPayloadBytes + 1), _length),
         isNull,
+      );
+    });
+
+    test('answers null once the worker outlasts the deadline', () async {
+      final watch = Stopwatch()..start();
+
+      final result = await parseOnWorker(
+        'abc',
+        _spins,
+        deadline: const Duration(milliseconds: 300),
+      );
+
+      expect(result, isNull);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+    });
+
+    test('answers a parse that finishes inside the deadline', () async {
+      expect(
+        await parseOnWorker(
+          'abc',
+          _length,
+          deadline: const Duration(seconds: 30),
+        ),
+        3,
       );
     });
 

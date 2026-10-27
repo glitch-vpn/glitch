@@ -216,7 +216,9 @@ break device counting when a provider moves domains.
 - A plain-http subscription is marked insecure, and only that boolean leaves the repository, never the
   address: the address is a credential, and plain `http` shows it to every hop.
 - A fetched body is capped at 8 MB: a subscription is a list of links, and the cap is the guard
-  against a hostile host.
+  against a hostile host. One link is capped at 64 KiB (`maximumLinkLength`) and a payload read on a
+  worker (`parseOnWorker`) has a 20 s deadline, after which the worker is killed and the payload
+  counts as unreadable; every read of a link is linear in its length (`trimLikeGo` included).
 - Plain-http subscriptions stay in the automatic refresh. A `routing` header on one can be injected on
   the path; the insecure mark warns about it, and the risk is accepted.
 - An address a response names may reach the user's own network only when the subscription itself

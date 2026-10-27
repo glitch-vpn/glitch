@@ -18,12 +18,33 @@ int? parseDecimal(String text) =>
 final _decimal = RegExp(r'^[+-]?[0-9]+$');
 
 /// Go's `strings.TrimSpace`, which leaves a byte order mark where [String.trim]
-/// strips it.
-String trimLikeGo(String text) => text.replaceAll(_edgeSpace, '');
+/// strips it. It reads each edge once, so a run of interior whitespace costs
+/// nothing.
+String trimLikeGo(String text) {
+  var start = 0;
+  var end = text.length;
+  while (start < end && _isGoSpace(text.codeUnitAt(start))) {
+    start++;
+  }
+  while (end > start && _isGoSpace(text.codeUnitAt(end - 1))) {
+    end--;
+  }
+  return text.substring(start, end);
+}
 
-const _space = r'\t\n\u000B\f\r \u0085   -     　';
-
-final _edgeSpace = RegExp('^[$_space]+|[$_space]+\$');
+/// The code points `unicode.IsSpace` takes.
+bool _isGoSpace(int unit) =>
+    (unit >= 0x09 && unit <= 0x0d) ||
+    unit == 0x20 ||
+    unit == 0x85 ||
+    unit == 0xa0 ||
+    unit == 0x1680 ||
+    (unit >= 0x2000 && unit <= 0x200a) ||
+    unit == 0x2028 ||
+    unit == 0x2029 ||
+    unit == 0x202f ||
+    unit == 0x205f ||
+    unit == 0x3000;
 
 /// Go's `url.Values.Get` over a raw query: the first value of an exact-case
 /// key, where [Uri.queryParameters] keeps the last. A pair that does not
