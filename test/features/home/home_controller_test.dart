@@ -14,6 +14,8 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
+import 'package:glitch_vpn/data/net/response_policy.dart'
+    show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
@@ -237,12 +239,20 @@ void main() {
 
   SettingsRepository settings() => container.read(settingsRepositoryProvider);
 
+  /// What the first fetch waited between its tries, instead of waiting.
+  final firstFetchWaits = <Duration>[];
+
+  setUp(firstFetchWaits.clear);
+
   ProviderContainer overTransport(FakeSubscriptionTransport transport) =>
       makeContainer(
         db,
         overrides: [
           vpnServiceProvider.overrideWithValue(FakeVpnService()),
           subscriptionTransportProvider.overrideWithValue(transport),
+          firstFetchWaitProvider.overrideWithValue(
+            (delay) async => firstFetchWaits.add(delay),
+          ),
         ],
       );
 
@@ -1299,44 +1309,121 @@ void main() {
         );
         final notifier = other.read(homeControllerProvider.notifier);
 
-        final added = valueOf(
-          await notifier.addSubscription('https://panel.example.com/sub'),
-        );
+        final added =
+            valueOf(
+                  await notifier.addSubscription(
+                    'https://panel.example.com/sub',
+                  ),
+                )
+                as FirstFetchLanded;
 
-        expect(added, isNotNull);
-        expect(added!.name, 'Panel');
-        expect(added.serverCount, 2);
-        expect(added.trafficTotal, 1073741824);
+        expect(added.added.name, 'Panel');
+        expect(added.added.serverCount, 2);
+        expect(added.added.trafficTotal, 1073741824);
 
         final subscriptions =
             await other.read(subscriptionRepositoryProvider).watchAll().first;
         expect(subscriptions, hasLength(1));
         expect(subscriptions.single.state, SubscriptionState.ok);
-        expect(other.read(subscriptionRefreshWarningProvider), 0);
+        expect(firstFetchWaits, isEmpty);
       },
     );
 
-    test(
-      'warns, marks the group and answers null when the first fetch fails',
-      () async {
-        final other = overTransport(
-          FakeSubscriptionTransport([fetchResponse(500)]),
-        );
-        final notifier = other.read(homeControllerProvider.notifier);
+    test('retries a 503 under the loader and lands when it clears', () async {
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(503),
+        fetchResponse(
+          200,
+          body: 'vless://uuid@a.example.com:443#A',
+          headers: const {'profile-title': 'Panel'},
+        ),
+      ]);
+      final other = overTransport(transport);
 
-        expect(
+      final result = valueOf(
+        await other
+            .read(homeControllerProvider.notifier)
+            .addSubscription('https://panel.example.com/sub'),
+      );
+
+      expect(result, isA<FirstFetchLanded>());
+      expect(transport.calls, hasLength(2));
+      expect(firstFetchWaits, [firstFetchDefaultWait]);
+    });
+
+    test('waits out a short 429 Retry-After', () async {
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(429, retryAfter: const Duration(seconds: 3)),
+        fetchResponse(
+          200,
+          body: 'vless://uuid@a.example.com:443#A',
+          headers: const {'profile-title': 'Panel'},
+        ),
+      ]);
+      final other = overTransport(transport);
+
+      await other
+          .read(homeControllerProvider.notifier)
+          .addSubscription('https://panel.example.com/sub');
+
+      expect(firstFetchWaits, [const Duration(seconds: 3)]);
+    });
+
+    test('gives up after the retries and leaves the group empty', () async {
+      final transport = FakeSubscriptionTransport([fetchResponse(503)]);
+      final other = overTransport(transport);
+
+      final result =
           valueOf(
-            await notifier.addSubscription('https://panel.example.com/sub'),
-          ),
-          isNull,
-        );
+                await other
+                    .read(homeControllerProvider.notifier)
+                    .addSubscription('https://panel.example.com/sub'),
+              )
+              as FirstFetchFailed;
 
-        final subscriptions =
-            await other.read(subscriptionRepositoryProvider).watchAll().first;
-        expect(subscriptions.single.state, SubscriptionState.transient);
-        expect(other.read(subscriptionRefreshWarningProvider), 1);
-      },
-    );
+      expect(result.failure.kind, FetchFailureKind.serverUnavailable);
+      expect(result.failure.status, 503);
+      expect(transport.calls, hasLength(1 + firstFetchRetries));
+      final subscriptions =
+          await other.read(subscriptionRepositoryProvider).watchAll().first;
+      expect(subscriptions.single.providerId, result.providerId);
+      expect(subscriptions.single.state, SubscriptionState.transient);
+    });
+
+    test('does not wait out a 429 asking for minutes', () async {
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(429, retryAfter: const Duration(minutes: 5)),
+      ]);
+      final other = overTransport(transport);
+
+      final result =
+          valueOf(
+                await other
+                    .read(homeControllerProvider.notifier)
+                    .addSubscription('https://panel.example.com/sub'),
+              )
+              as FirstFetchFailed;
+
+      expect(result.failure.kind, FetchFailureKind.tooManyRequests);
+      expect(transport.calls, hasLength(1));
+      expect(firstFetchWaits, isEmpty);
+    });
+
+    test('a 404 is not retried', () async {
+      final transport = FakeSubscriptionTransport([fetchResponse(404)]);
+      final other = overTransport(transport);
+
+      final result =
+          valueOf(
+                await other
+                    .read(homeControllerProvider.notifier)
+                    .addSubscription('https://panel.example.com/sub'),
+              )
+              as FirstFetchFailed;
+
+      expect(result.failure.kind, FetchFailureKind.notFound);
+      expect(transport.calls, hasLength(1));
+    });
   });
 
   group('refreshing a subscription by hand', () {

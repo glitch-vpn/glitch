@@ -45,13 +45,6 @@ class HomeShell extends ConsumerWidget {
       )?.show(type: GlitchToastType.warning, message: context.t.geo.prepFailed);
     });
 
-    ref.listen(subscriptionRefreshWarningProvider, (_, _) {
-      GlitchToastMessenger.maybeOf(context)?.show(
-        type: GlitchToastType.warning,
-        message: context.t.subscription.addFetchFailed,
-      );
-    });
-
     final destination =
         ShellDestination.of(context.shellMode).contains(shell.destination)
             ? shell.destination

@@ -10,7 +10,9 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
+import '../../../core/l10n/failure_text.dart';
 import '../../../core/utils/timestamp_format.dart';
+import '../../../data/net/response_policy.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
@@ -20,12 +22,16 @@ import 'supported_formats.dart';
 /// actions are the footer, so a drawer pins them to its bottom and a sheet
 /// keeps them under the body.
 ///
+/// [onDeleteUnfetched] is step 3.1's Delete, which the caller owns because it
+/// closes the container.
+///
 /// [fillSheet] holds a phone's sheet at K7's height from one step to the
 /// next; a drawer fills its own height.
 GlitchPanelContent addConfigStepperContent(
   BuildContext context,
   AddConfigFlow flow, {
   required VoidCallback onSubmit,
+  required VoidCallback onDeleteUnfetched,
   bool fillSheet = false,
 }) {
   final step = flow.step;
@@ -39,7 +45,11 @@ GlitchPanelContent addConfigStepperContent(
     icon: context.tokens.icons.vpnLock,
     bodyKey: step == AddConfigStep.added,
     body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
-    footer: AddConfigStepperActions(flow: flow, onSubmit: onSubmit),
+    footer: AddConfigStepperActions(
+      flow: flow,
+      onSubmit: onSubmit,
+      onDeleteUnfetched: onDeleteUnfetched,
+    ),
   );
 }
 
@@ -89,11 +99,11 @@ class AddConfigStepperBody extends StatelessWidget {
               child: GlitchButton.secondary(
                 label: context.t.accessibility.paste,
                 icon: tokens.icons.paste,
-                onPressed: step == AddConfigStep.fetching ? null : flow.paste,
+                onPressed: flow.fieldLocked ? null : flow.paste,
               ),
             ),
             SizedBox(height: metrics.spacingMd),
-            if (step == AddConfigStep.fetching)
+            if (flow.fieldLocked)
               const _FetchingKind()
             else
               SupportedFormats(
@@ -144,7 +154,7 @@ class _PasteField extends StatelessWidget {
       tone: tone,
       message: message,
       messageLine: message != null,
-      enabled: step != AddConfigStep.fetching,
+      enabled: !flow.fieldLocked,
     );
   }
 }
@@ -297,30 +307,43 @@ class _Fact extends StatelessWidget {
   }
 }
 
-/// The stepper's one action: Add while the text reads, the fetch's own line and
-/// a loading button while it runs, Done once the summary shows.
+/// The stepper's actions: Add while the text reads, the fetch's own line and
+/// a loading button while it runs, Delete and Keep once it failed, Done once
+/// the summary shows.
 class AddConfigStepperActions extends StatelessWidget {
   const AddConfigStepperActions({
     required this.flow,
     required this.onSubmit,
+    required this.onDeleteUnfetched,
     super.key,
   });
 
   /// The fetching line is a 24 line with `spacing-xs` above and below, then
   /// `spacing-xs` to the button.
   static const fetchingLineHeight = 24.0;
-  static const fetchingSpacing = 8.0;
+
+  /// `spacing-xs` and `spacing-2xs`, as the metrics hold them unscaled.
+  static const actionsSpacing = 8.0;
+  static const failureLineSpacing = 4.0;
+
+  /// Step 3.1's title, reason and note take the `title`, `body-s` and `body`
+  /// line heights, `spacing-2xs` apart, inside `spacing-xs` above and below;
+  /// the buttons sit `spacing-xs` under it.
+  static const failureTextHeight =
+      24.0 + 16 + 20 + 2 * failureLineSpacing + 2 * actionsSpacing;
 
   /// The height the actions take for [step], in the page's unscaled pixels.
-  static double heightOf(AddConfigStep step) =>
-      step == AddConfigStep.fetching
-          ? fetchingLineHeight +
-              3 * fetchingSpacing +
-              GlitchButton.regularHeight
-          : GlitchButton.regularHeight;
+  static double heightOf(AddConfigStep step) => switch (step) {
+    AddConfigStep.fetching =>
+      fetchingLineHeight + 3 * actionsSpacing + GlitchButton.regularHeight,
+    AddConfigStep.fetchFailed =>
+      failureTextHeight + actionsSpacing + GlitchButton.regularHeight,
+    _ => GlitchButton.regularHeight,
+  };
 
   final AddConfigFlow flow;
   final VoidCallback onSubmit;
+  final VoidCallback onDeleteUnfetched;
 
   @override
   Widget build(BuildContext context) {
@@ -348,6 +371,11 @@ class AddConfigStepperActions extends StatelessWidget {
           ),
         ],
       ),
+      AddConfigStep.fetchFailed => _FetchFailedActions(
+        failure: flow.fetchFailure!,
+        onDelete: onDeleteUnfetched,
+        onKeep: () => closeGlitchPanel(context),
+      ),
       AddConfigStep.added => GlitchButton.secondary(
         label: translations.done,
         icon: tokens.icons.check,
@@ -362,5 +390,75 @@ class AddConfigStepperActions extends StatelessWidget {
         onPressed: flow.canSubmit ? onSubmit : null,
       ),
     };
+  }
+}
+
+/// Step 3.1: what the first fetch came to, and the two ways out.
+class _FetchFailedActions extends StatelessWidget {
+  const _FetchFailedActions({
+    required this.failure,
+    required this.onDelete,
+    required this.onKeep,
+  });
+
+  final FetchFailure failure;
+  final VoidCallback onDelete;
+  final VoidCallback onKeep;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final translations = context.t.addConfig.failure;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: metrics.spacingXs,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: metrics.spacing2xs,
+            children: [
+              Text(
+                translations.title,
+                style: tokens.typography.title.copyWith(color: colors.fg),
+              ),
+              Text(
+                failure.localized(context.t),
+                style: tokens.typography.bodyS.copyWith(color: colors.danger),
+              ),
+              Text(
+                translations.retriedHourly,
+                style: tokens.typography.body.copyWith(color: colors.mutedFg),
+              ),
+            ],
+          ),
+        ),
+        Row(
+          spacing: metrics.spacingSm,
+          children: [
+            Expanded(
+              child: GlitchButton.secondary(
+                label: context.t.home.delete,
+                icon: tokens.icons.delete,
+                block: true,
+                onPressed: onDelete,
+              ),
+            ),
+            Expanded(
+              child: GlitchButton.secondary(
+                label: translations.keep,
+                icon: tokens.icons.check,
+                block: true,
+                onPressed: onKeep,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }

@@ -4,6 +4,7 @@
 
 import '../../data/geo/geo_pipeline.dart';
 import '../../data/geo/geo_refresh_failure.dart';
+import '../../data/net/response_policy.dart';
 import '../../data/repositories/repository_failure.dart';
 import '../../data/repositories/store_failure.dart';
 import '../../data/sources/parse_failure.dart';
@@ -13,6 +14,24 @@ import '../../data/sources/rule_text.dart';
 import '../../data/vpn/installed_apps_source.dart';
 import '../../data/vpn/vpn_service.dart';
 import '../../i18n/translations.g.dart';
+
+extension FetchFailureText on FetchFailure {
+  String localized(Translations t) {
+    final labels = t.addConfig.failure;
+    final code = status ?? 0;
+    return switch (kind) {
+      FetchFailureKind.serverUnavailable => labels.serverUnavailable(
+        status: code,
+      ),
+      FetchFailureKind.tooManyRequests => labels.tooManyRequests(status: code),
+      FetchFailureKind.timeout => labels.timeout,
+      FetchFailureKind.tls => labels.tls,
+      FetchFailureKind.notFound => labels.notFound(status: code),
+      FetchFailureKind.rejected => labels.rejected(status: code),
+      FetchFailureKind.other => labels.other,
+    };
+  }
+}
 
 extension ParseFailureText on ParseFailure {
   String localized(Translations t) => switch (this) {

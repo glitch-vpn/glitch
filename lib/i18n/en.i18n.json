@@ -107,6 +107,22 @@
       "trafficReset": "Limit resets",
       "expires": "Expires"
     },
+    "failure": {
+      "title": "Couldn't fetch the subscription",
+      "serverUnavailable": "Server unavailable ($status)",
+      "tooManyRequests": "Too many requests ($status)",
+      "timeout": "Timed out",
+      "tls": "TLS handshake failed",
+      "notFound": "Not found ($status)",
+      "rejected": "Rejected by the provider ($status)",
+      "other": "Couldn't be fetched",
+      "retriedHourly": "Retried every hour if kept",
+      "keep": "Keep"
+    },
+    "exitFailed": {
+      "title": "Delete the subscription?",
+      "body": "It couldn't be fetched."
+    },
     "exit": {
       "title": "Stop adding?",
       "body": "Nothing will be saved.",
@@ -151,7 +167,6 @@
     "paymentRequired": "Payment required. Contact the provider",
     "updateFailed": "Couldn't update — it will retry",
     "updateRejected": "The provider rejected the update",
-    "addFetchFailed": "Couldn't fetch the subscription — refresh it to retry",
     "ended": "This subscription has ended",
     "expiresIn": {
       "one": "expires in $n day",

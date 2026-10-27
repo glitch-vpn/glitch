@@ -15,7 +15,8 @@ import '../../../core/result.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/db/tables.dart';
+import '../../../data/net/first_fetch.dart';
+import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -183,17 +184,11 @@ class GeoPrepWarning extends _$GeoPrepWarning {
   void raise() => state = state + 1;
 }
 
-/// A subscription's first fetch runs after the add sheet has closed, so a
-/// failure has nowhere to report but the shell. The provider group already
-/// carries the error state and a refresh control; this only tells the user the
-/// automatic try did not land.
+/// How the add stepper waits between a transient first fetch and its retry.
+/// A provider of its own so a test need not sit out the seconds.
 @Riverpod(keepAlive: true)
-class SubscriptionRefreshWarning extends _$SubscriptionRefreshWarning {
-  @override
-  int build() => 0;
-
-  void raise() => state = state + 1;
-}
+Future<void> Function(Duration) firstFetchWait(Ref ref) =>
+    (delay) => Future<void>.delayed(delay);
 
 /// [rejected] is what could not be parsed and [unstored] what parsed and the
 /// store then refused — the first is the user's paste, the second is not, and
@@ -235,6 +230,25 @@ class AddedSubscription {
   final int? trafficTotal;
   final DateTime? refillAt;
   final DateTime? expiresAt;
+}
+
+/// How a new subscription's first fetch ended.
+sealed class FirstFetch {
+  const FirstFetch();
+}
+
+final class FirstFetchLanded extends FirstFetch {
+  const FirstFetchLanded(this.added);
+
+  final AddedSubscription added;
+}
+
+/// The group exists, empty; [failure] is what the last try came to.
+final class FirstFetchFailed extends FirstFetch {
+  const FirstFetchFailed(this.providerId, this.failure);
+
+  final int providerId;
+  final FetchFailure failure;
 }
 
 /// What a manual subscription refresh refused: each server entry that did not
@@ -419,12 +433,18 @@ class HomeController extends _$HomeController {
   }
 
   /// Creates the provider group under the address' host and waits for its first
-  /// fetch, so the stepper can show the servers that arrived. Answers null when
-  /// the fetch did not land: the group stays, with its refresh control for the
-  /// retry the user drives, and [subscriptionRefreshWarningProvider] is raised.
-  Future<Result<AddedSubscription?, RepositoryFailure>> addSubscription(
-    String url,
-  ) async {
+  /// fetch, retried for a few seconds while the failure is transient, so the
+  /// stepper can show the servers that arrived. A fetch that did not land
+  /// leaves the group, empty, and answers [FirstFetchFailed]; the scheduler
+  /// retries it every hour until the user deletes it.
+  ///
+  /// [onCreated] hears the group's id as soon as it exists, and [cancelled]
+  /// ends the retries when the caller no longer wants the fetch.
+  Future<Result<FirstFetch, RepositoryFailure>> addSubscription(
+    String url, {
+    void Function(int providerId)? onCreated,
+    bool Function()? cancelled,
+  }) async {
     final created = await ref
         .read(subscriptionRepositoryProvider)
         .createSubscription(url);
@@ -432,43 +452,47 @@ class HomeController extends _$HomeController {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        return Ok(await _fetchNewSubscription(value.providerId));
+        onCreated?.call(value.providerId);
+        return Ok(
+          await _fetchNewSubscription(
+            value.providerId,
+            cancelled: cancelled ?? () => false,
+          ),
+        );
     }
   }
 
-  Future<AddedSubscription?> _fetchNewSubscription(int providerId) async {
-    final refreshed = await ref
-        .read(subscriptionRefresherProvider)
-        .refresh(providerId);
+  Future<FirstFetch> _fetchNewSubscription(
+    int providerId, {
+    required bool Function() cancelled,
+  }) async {
+    final refresher = ref.read(subscriptionRefresherProvider);
+    final refreshed = await fetchFirstTime(
+      () => refresher.refresh(providerId),
+      wait: ref.read(firstFetchWaitProvider),
+      cancelled: () => !ref.mounted || cancelled(),
+    );
+
+    final failure = switch (refreshed) {
+      Ok(:final value) => value.failure,
+      Err() => const FetchFailure(FetchFailureKind.other),
+    };
     // The caller can leave while the fetch is open, so a gap here can land
     // after the container went away.
-    if (!ref.mounted) return null;
-
-    var landed = switch (refreshed) {
-      Ok() => true,
-      Err() => false,
-    };
-    if (landed) {
-      final row = await ref
-          .read(subscriptionRepositoryProvider)
-          .read(providerId);
-      if (!ref.mounted) return null;
-
-      landed = switch (row?.state) {
-        null ||
-        SubscriptionState.ok ||
-        SubscriptionState.paymentRequired => true,
-        SubscriptionState.transient ||
-        SubscriptionState.rejected ||
-        SubscriptionState.ended => false,
-      };
+    if (failure != null || !ref.mounted) {
+      return FirstFetchFailed(
+        providerId,
+        failure ?? const FetchFailure(FetchFailureKind.other),
+      );
     }
 
-    if (!landed) {
-      ref.read(subscriptionRefreshWarningProvider.notifier).raise();
-      return null;
-    }
-    return _addedSubscription(providerId);
+    final added = await _addedSubscription(providerId);
+    return added == null
+        ? FirstFetchFailed(
+          providerId,
+          const FetchFailure(FetchFailureKind.other),
+        )
+        : FirstFetchLanded(added);
   }
 
   Future<AddedSubscription?> _addedSubscription(int providerId) async {

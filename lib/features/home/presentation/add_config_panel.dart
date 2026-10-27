@@ -42,6 +42,7 @@ Future<void> showAddConfig(
   final controller = ref.read(homeControllerProvider.notifier);
   final flow = AddConfigFlow(
     addSubscription: controller.addSubscription,
+    deleteSubscription: controller.deleteProvider,
     addConfigs: controller.addConfigs,
     initialText: initialText,
   );
@@ -55,7 +56,8 @@ Future<void> showAddConfig(
 
 /// Shows [flow] in its container and answers what it adds: a failure or a
 /// stored config closes the container with its message, a landed subscription
-/// stays on its summary until Done.
+/// stays on its summary until Done, and one whose first fetch failed stays on
+/// step 3.1 until Keep or Delete.
 Future<void> showAddConfigPanel(
   BuildContext context, {
   required AddConfigFlow flow,
@@ -75,13 +77,13 @@ Future<void> showAddConfigPanel(
       Future<void> submit() async {
         final submission = await flow.submit();
         switch (submission) {
-          case NothingSubmitted() || SubscriptionAdded():
+          case NothingSubmitted() ||
+              SubscriptionAdded() ||
+              SubscriptionNotFetched():
             return;
           case SubscriptionRefused(:final failure):
             close();
             report(Err(failure));
-          case SubscriptionNotFetched():
-            close();
           case ConfigsStored(:final outcome):
             close();
             final message = _outcomeMessage(translations, outcome);
@@ -96,10 +98,20 @@ Future<void> showAddConfigPanel(
         }
       }
 
+      Future<void> deleteUnfetched() async {
+        final deleted = await flow.deleteUnfetched();
+        if (deleted case Err()) {
+          report(deleted);
+          return;
+        }
+        close();
+      }
+
       final content = addConfigStepperContent(
         panelContext,
         flow,
         onSubmit: submit,
+        onDeleteUnfetched: deleteUnfetched,
         fillSheet: !mode.isDesktop,
       );
       return GlitchPanelContent(
@@ -129,9 +141,10 @@ String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
 }
 
 /// Holds the stepper's [flow] for the life of its container, which is the life
-/// of the footer it wraps, and asks before a close throws away a recognised subscription link (F13, AS7 and AM7). Every
-/// close — ×, Esc, the scrim, a swipe, the system back — reaches it through
-/// `maybePop`.
+/// of the footer it wraps, and asks before a close throws away a recognised
+/// subscription link (F13, AS7 and AM7), stops a running first fetch, or
+/// deletes a subscription whose first fetch failed (AS16 and AM18). Every close — ×, Esc, the scrim, a swipe, the
+/// system back — reaches it through `maybePop`.
 class AddConfigExitGuard extends StatefulWidget {
   const AddConfigExitGuard({
     required this.flow,
@@ -157,16 +170,42 @@ class _AddConfigExitGuardState extends State<AddConfigExitGuard> {
     if (didPop) return;
 
     final translations = context.t;
+    final flow = widget.flow;
+    final failed = flow.step == AddConfigStep.fetchFailed;
+    final fetching = flow.step == AddConfigStep.fetching;
+    final report = repositoryFailureReporter(context);
+    final (title, body, verb) =
+        failed
+            ? (
+              translations.addConfig.exitFailed.title,
+              translations.addConfig.exitFailed.body,
+              translations.home.delete,
+            )
+            : (
+              translations.addConfig.exit.title,
+              translations.addConfig.exit.body,
+              translations.addConfig.exit.verb,
+            );
     final discard = await showGlitchDialog(
       context,
-      title: translations.addConfig.exit.title,
-      body: translations.addConfig.exit.body,
+      title: title,
+      body: body,
       cancel: translations.common.cancel,
-      verb: translations.addConfig.exit.verb,
+      verb: verb,
       icon: context.tokens.icons.discardPending,
       mode: context.shellMode,
     );
-    if (discard && mounted) closeGlitchPanel(context);
+    if (!discard || !mounted) return;
+
+    if (failed || fetching) {
+      final deleted =
+          await (failed ? flow.deleteUnfetched() : flow.stopFetching());
+      if (deleted case Err()) {
+        report(deleted);
+        return;
+      }
+    }
+    if (mounted) closeGlitchPanel(context);
   }
 
   @override

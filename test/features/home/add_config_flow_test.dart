@@ -41,7 +41,9 @@ void main() {
   group('the error under the field', () {
     AddConfigFlow flowReading(ImportedLink Function(String text) read) {
       final flow = AddConfigFlow(
-        addSubscription: (_) async => throw UnimplementedError(),
+        addSubscription:
+            (_, {onCreated, cancelled}) async => throw UnimplementedError(),
+        deleteSubscription: (_) async => throw UnimplementedError(),
         addConfigs: (_) async => throw UnimplementedError(),
         readLink: (text) async => read(text),
       );

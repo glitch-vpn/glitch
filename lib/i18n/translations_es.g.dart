@@ -180,6 +180,8 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override String get done => 'Listo';
 	@override late final _Translations$addConfig$formats$es formats = _Translations$addConfig$formats$es._(_root);
 	@override late final _Translations$addConfig$facts$es facts = _Translations$addConfig$facts$es._(_root);
+	@override late final _Translations$addConfig$failure$es failure = _Translations$addConfig$failure$es._(_root);
+	@override late final _Translations$addConfig$exitFailed$es exitFailed = _Translations$addConfig$exitFailed$es._(_root);
 	@override late final _Translations$addConfig$exit$es exit = _Translations$addConfig$exit$es._(_root);
 }
 
@@ -248,7 +250,6 @@ class _Translations$subscription$es extends Translations$subscription$en {
 	@override String get paymentRequired => 'Pago requerido. Contacta con el proveedor';
 	@override String get updateFailed => 'No se pudo actualizar — se reintentará';
 	@override String get updateRejected => 'El proveedor rechazó la actualización';
-	@override String get addFetchFailed => 'No se pudo obtener la suscripción; actualízala para reintentar';
 	@override String get ended => 'Esta suscripción ha finalizado';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'vence en ${n} día',
@@ -569,6 +570,36 @@ class _Translations$addConfig$facts$es extends Translations$addConfig$facts$en {
 	@override String get trafficLimit => 'Límite de tráfico';
 	@override String get trafficReset => 'El límite se restablece';
 	@override String get expires => 'Vence';
+}
+
+// Path: addConfig.failure
+class _Translations$addConfig$failure$es extends Translations$addConfig$failure$en {
+	_Translations$addConfig$failure$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'No se pudo obtener la suscripción';
+	@override String serverUnavailable({required Object status}) => 'Servidor no disponible (${status})';
+	@override String tooManyRequests({required Object status}) => 'Demasiadas solicitudes (${status})';
+	@override String get timeout => 'Tiempo de espera agotado';
+	@override String get tls => 'Falló el handshake TLS';
+	@override String notFound({required Object status}) => 'No encontrado (${status})';
+	@override String rejected({required Object status}) => 'Rechazado por el proveedor (${status})';
+	@override String get other => 'No se pudo obtener';
+	@override String get retriedHourly => 'Si se conserva, se reintenta cada hora';
+	@override String get keep => 'Conservar';
+}
+
+// Path: addConfig.exitFailed
+class _Translations$addConfig$exitFailed$es extends Translations$addConfig$exitFailed$en {
+	_Translations$addConfig$exitFailed$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '¿Eliminar la suscripción?';
+	@override String get body => 'No se pudo obtener.';
 }
 
 // Path: addConfig.exit
@@ -1086,6 +1117,18 @@ extension on TranslationsEs {
 			'addConfig.facts.trafficLimit' => 'Límite de tráfico',
 			'addConfig.facts.trafficReset' => 'El límite se restablece',
 			'addConfig.facts.expires' => 'Vence',
+			'addConfig.failure.title' => 'No se pudo obtener la suscripción',
+			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Servidor no disponible (${status})',
+			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Demasiadas solicitudes (${status})',
+			'addConfig.failure.timeout' => 'Tiempo de espera agotado',
+			'addConfig.failure.tls' => 'Falló el handshake TLS',
+			'addConfig.failure.notFound' => ({required Object status}) => 'No encontrado (${status})',
+			'addConfig.failure.rejected' => ({required Object status}) => 'Rechazado por el proveedor (${status})',
+			'addConfig.failure.other' => 'No se pudo obtener',
+			'addConfig.failure.retriedHourly' => 'Si se conserva, se reintenta cada hora',
+			'addConfig.failure.keep' => 'Conservar',
+			'addConfig.exitFailed.title' => '¿Eliminar la suscripción?',
+			'addConfig.exitFailed.body' => 'No se pudo obtener.',
 			'addConfig.exit.title' => '¿Dejar de añadir?',
 			'addConfig.exit.body' => 'No se guardará nada.',
 			'addConfig.exit.verb' => 'Detener',
@@ -1120,7 +1163,6 @@ extension on TranslationsEs {
 			'subscription.paymentRequired' => 'Pago requerido. Contacta con el proveedor',
 			'subscription.updateFailed' => 'No se pudo actualizar — se reintentará',
 			'subscription.updateRejected' => 'El proveedor rechazó la actualización',
-			'subscription.addFetchFailed' => 'No se pudo obtener la suscripción; actualízala para reintentar',
 			'subscription.ended' => 'Esta suscripción ha finalizado',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'vence en ${n} día', other: 'vence en ${n} días', ), 
 			'subscription.expiresOn' => ({required Object date}) => 'vence el ${date}',

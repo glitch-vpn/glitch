@@ -106,6 +106,22 @@
       "trafficReset": "限额重置",
       "expires": "到期"
     },
+    "failure": {
+      "title": "无法获取订阅",
+      "serverUnavailable": "服务器不可用 ($status)",
+      "tooManyRequests": "请求过多 ($status)",
+      "timeout": "已超时",
+      "tls": "TLS 握手失败",
+      "notFound": "未找到 ($status)",
+      "rejected": "提供商已拒绝 ($status)",
+      "other": "无法获取",
+      "retriedHourly": "保留后每小时重试",
+      "keep": "保留"
+    },
+    "exitFailed": {
+      "title": "删除订阅？",
+      "body": "无法获取。"
+    },
     "exit": {
       "title": "停止添加？",
       "body": "不会保存任何内容。",
@@ -150,7 +166,6 @@
     "paymentRequired": "需要付款。请联系提供商",
     "updateFailed": "更新失败 — 将重试",
     "updateRejected": "提供商拒绝了此次更新",
-    "addFetchFailed": "无法获取订阅 — 请刷新以重试",
     "ended": "此订阅已结束",
     "expiresIn": {
       "other": "$n 天后到期"

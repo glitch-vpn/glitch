@@ -106,6 +106,22 @@
       "trafficReset": "Sınır sıfırlanır",
       "expires": "Bitiş"
     },
+    "failure": {
+      "title": "Abonelik alınamadı",
+      "serverUnavailable": "Sunucu kullanılamıyor ($status)",
+      "tooManyRequests": "Çok fazla istek ($status)",
+      "timeout": "Zaman aşımı",
+      "tls": "TLS el sıkışması başarısız",
+      "notFound": "Bulunamadı ($status)",
+      "rejected": "Sağlayıcı reddetti ($status)",
+      "other": "Alınamadı",
+      "retriedHourly": "Tutulursa her saat yeniden denenir",
+      "keep": "Tut"
+    },
+    "exitFailed": {
+      "title": "Abonelik silinsin mi?",
+      "body": "Alınamadı."
+    },
     "exit": {
       "title": "Ekleme durdurulsun mu?",
       "body": "Hiçbir şey kaydedilmeyecek.",
@@ -150,7 +166,6 @@
     "paymentRequired": "Ödeme gerekli. Sağlayıcıyla iletişime geçin",
     "updateFailed": "Güncellenemedi — yeniden denenecek",
     "updateRejected": "Sağlayıcı güncellemeyi reddetti",
-    "addFetchFailed": "Abonelik alınamadı — yeniden denemek için yenileyin",
     "ended": "Bu abonelik sona erdi",
     "expiresIn": {
       "other": "$n gün kaldı"

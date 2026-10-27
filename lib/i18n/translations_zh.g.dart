@@ -180,6 +180,8 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String get done => '完成';
 	@override late final _Translations$addConfig$formats$zh formats = _Translations$addConfig$formats$zh._(_root);
 	@override late final _Translations$addConfig$facts$zh facts = _Translations$addConfig$facts$zh._(_root);
+	@override late final _Translations$addConfig$failure$zh failure = _Translations$addConfig$failure$zh._(_root);
+	@override late final _Translations$addConfig$exitFailed$zh exitFailed = _Translations$addConfig$exitFailed$zh._(_root);
 	@override late final _Translations$addConfig$exit$zh exit = _Translations$addConfig$exit$zh._(_root);
 }
 
@@ -248,7 +250,6 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get paymentRequired => '需要付款。请联系提供商';
 	@override String get updateFailed => '更新失败 — 将重试';
 	@override String get updateRejected => '提供商拒绝了此次更新';
-	@override String get addFetchFailed => '无法获取订阅 — 请刷新以重试';
 	@override String get ended => '此订阅已结束';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${n} 天后到期',
@@ -566,6 +567,36 @@ class _Translations$addConfig$facts$zh extends Translations$addConfig$facts$en {
 	@override String get trafficLimit => '流量限额';
 	@override String get trafficReset => '限额重置';
 	@override String get expires => '到期';
+}
+
+// Path: addConfig.failure
+class _Translations$addConfig$failure$zh extends Translations$addConfig$failure$en {
+	_Translations$addConfig$failure$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '无法获取订阅';
+	@override String serverUnavailable({required Object status}) => '服务器不可用 (${status})';
+	@override String tooManyRequests({required Object status}) => '请求过多 (${status})';
+	@override String get timeout => '已超时';
+	@override String get tls => 'TLS 握手失败';
+	@override String notFound({required Object status}) => '未找到 (${status})';
+	@override String rejected({required Object status}) => '提供商已拒绝 (${status})';
+	@override String get other => '无法获取';
+	@override String get retriedHourly => '保留后每小时重试';
+	@override String get keep => '保留';
+}
+
+// Path: addConfig.exitFailed
+class _Translations$addConfig$exitFailed$zh extends Translations$addConfig$exitFailed$en {
+	_Translations$addConfig$exitFailed$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '删除订阅？';
+	@override String get body => '无法获取。';
 }
 
 // Path: addConfig.exit
@@ -1082,6 +1113,18 @@ extension on TranslationsZh {
 			'addConfig.facts.trafficLimit' => '流量限额',
 			'addConfig.facts.trafficReset' => '限额重置',
 			'addConfig.facts.expires' => '到期',
+			'addConfig.failure.title' => '无法获取订阅',
+			'addConfig.failure.serverUnavailable' => ({required Object status}) => '服务器不可用 (${status})',
+			'addConfig.failure.tooManyRequests' => ({required Object status}) => '请求过多 (${status})',
+			'addConfig.failure.timeout' => '已超时',
+			'addConfig.failure.tls' => 'TLS 握手失败',
+			'addConfig.failure.notFound' => ({required Object status}) => '未找到 (${status})',
+			'addConfig.failure.rejected' => ({required Object status}) => '提供商已拒绝 (${status})',
+			'addConfig.failure.other' => '无法获取',
+			'addConfig.failure.retriedHourly' => '保留后每小时重试',
+			'addConfig.failure.keep' => '保留',
+			'addConfig.exitFailed.title' => '删除订阅？',
+			'addConfig.exitFailed.body' => '无法获取。',
 			'addConfig.exit.title' => '停止添加？',
 			'addConfig.exit.body' => '不会保存任何内容。',
 			'addConfig.exit.verb' => '停止',
@@ -1116,7 +1159,6 @@ extension on TranslationsZh {
 			'subscription.paymentRequired' => '需要付款。请联系提供商',
 			'subscription.updateFailed' => '更新失败 — 将重试',
 			'subscription.updateRejected' => '提供商拒绝了此次更新',
-			'subscription.addFetchFailed' => '无法获取订阅 — 请刷新以重试',
 			'subscription.ended' => '此订阅已结束',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 天后到期', ), 
 			'subscription.expiresOn' => ({required Object date}) => '${date} 到期',

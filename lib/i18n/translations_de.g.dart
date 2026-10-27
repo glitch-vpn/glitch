@@ -180,6 +180,8 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get done => 'Fertig';
 	@override late final _Translations$addConfig$formats$de formats = _Translations$addConfig$formats$de._(_root);
 	@override late final _Translations$addConfig$facts$de facts = _Translations$addConfig$facts$de._(_root);
+	@override late final _Translations$addConfig$failure$de failure = _Translations$addConfig$failure$de._(_root);
+	@override late final _Translations$addConfig$exitFailed$de exitFailed = _Translations$addConfig$exitFailed$de._(_root);
 	@override late final _Translations$addConfig$exit$de exit = _Translations$addConfig$exit$de._(_root);
 }
 
@@ -248,7 +250,6 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String get paymentRequired => 'Zahlung erforderlich. Anbieter kontaktieren';
 	@override String get updateFailed => 'Aktualisierung fehlgeschlagen — wird wiederholt';
 	@override String get updateRejected => 'Der Anbieter hat die Aktualisierung abgelehnt';
-	@override String get addFetchFailed => 'Abonnement konnte nicht geladen werden — zum erneuten Versuch aktualisieren';
 	@override String get ended => 'Dieses Abo ist beendet';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: 'noch ${n} Tag',
@@ -569,6 +570,36 @@ class _Translations$addConfig$facts$de extends Translations$addConfig$facts$en {
 	@override String get trafficLimit => 'Traffic-Limit';
 	@override String get trafficReset => 'Limit wird zurückgesetzt';
 	@override String get expires => 'Läuft ab';
+}
+
+// Path: addConfig.failure
+class _Translations$addConfig$failure$de extends Translations$addConfig$failure$en {
+	_Translations$addConfig$failure$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Abo konnte nicht geladen werden';
+	@override String serverUnavailable({required Object status}) => 'Server nicht erreichbar (${status})';
+	@override String tooManyRequests({required Object status}) => 'Zu viele Anfragen (${status})';
+	@override String get timeout => 'Zeitüberschreitung';
+	@override String get tls => 'TLS-Handshake fehlgeschlagen';
+	@override String notFound({required Object status}) => 'Nicht gefunden (${status})';
+	@override String rejected({required Object status}) => 'Vom Anbieter abgelehnt (${status})';
+	@override String get other => 'Konnte nicht geladen werden';
+	@override String get retriedHourly => 'Wird beim Behalten stündlich erneut versucht';
+	@override String get keep => 'Behalten';
+}
+
+// Path: addConfig.exitFailed
+class _Translations$addConfig$exitFailed$de extends Translations$addConfig$exitFailed$en {
+	_Translations$addConfig$exitFailed$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Abo löschen?';
+	@override String get body => 'Es konnte nicht geladen werden.';
 }
 
 // Path: addConfig.exit
@@ -1086,6 +1117,18 @@ extension on TranslationsDe {
 			'addConfig.facts.trafficLimit' => 'Traffic-Limit',
 			'addConfig.facts.trafficReset' => 'Limit wird zurückgesetzt',
 			'addConfig.facts.expires' => 'Läuft ab',
+			'addConfig.failure.title' => 'Abo konnte nicht geladen werden',
+			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Server nicht erreichbar (${status})',
+			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Zu viele Anfragen (${status})',
+			'addConfig.failure.timeout' => 'Zeitüberschreitung',
+			'addConfig.failure.tls' => 'TLS-Handshake fehlgeschlagen',
+			'addConfig.failure.notFound' => ({required Object status}) => 'Nicht gefunden (${status})',
+			'addConfig.failure.rejected' => ({required Object status}) => 'Vom Anbieter abgelehnt (${status})',
+			'addConfig.failure.other' => 'Konnte nicht geladen werden',
+			'addConfig.failure.retriedHourly' => 'Wird beim Behalten stündlich erneut versucht',
+			'addConfig.failure.keep' => 'Behalten',
+			'addConfig.exitFailed.title' => 'Abo löschen?',
+			'addConfig.exitFailed.body' => 'Es konnte nicht geladen werden.',
 			'addConfig.exit.title' => 'Hinzufügen abbrechen?',
 			'addConfig.exit.body' => 'Es wird nichts gespeichert.',
 			'addConfig.exit.verb' => 'Abbrechen',
@@ -1120,7 +1163,6 @@ extension on TranslationsDe {
 			'subscription.paymentRequired' => 'Zahlung erforderlich. Anbieter kontaktieren',
 			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen — wird wiederholt',
 			'subscription.updateRejected' => 'Der Anbieter hat die Aktualisierung abgelehnt',
-			'subscription.addFetchFailed' => 'Abonnement konnte nicht geladen werden — zum erneuten Versuch aktualisieren',
 			'subscription.ended' => 'Dieses Abo ist beendet',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'noch ${n} Tag', other: 'noch ${n} Tage', ), 
 			'subscription.expiresOn' => ({required Object date}) => 'läuft am ${date} ab',

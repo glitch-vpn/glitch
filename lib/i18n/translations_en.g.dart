@@ -277,6 +277,8 @@ class Translations$addConfig$en {
 
 	late final Translations$addConfig$formats$en formats = Translations$addConfig$formats$en.internal(_root);
 	late final Translations$addConfig$facts$en facts = Translations$addConfig$facts$en.internal(_root);
+	late final Translations$addConfig$failure$en failure = Translations$addConfig$failure$en.internal(_root);
+	late final Translations$addConfig$exitFailed$en exitFailed = Translations$addConfig$exitFailed$en.internal(_root);
 	late final Translations$addConfig$exit$en exit = Translations$addConfig$exit$en.internal(_root);
 }
 
@@ -407,9 +409,6 @@ class Translations$subscription$en {
 
 	/// en: 'The provider rejected the update'
 	String get updateRejected => 'The provider rejected the update';
-
-	/// en: 'Couldn't fetch the subscription — refresh it to retry'
-	String get addFetchFailed => 'Couldn\'t fetch the subscription — refresh it to retry';
 
 	/// en: 'This subscription has ended'
 	String get ended => 'This subscription has ended';
@@ -929,6 +928,60 @@ class Translations$addConfig$facts$en {
 
 	/// en: 'Expires'
 	String get expires => 'Expires';
+}
+
+// Path: addConfig.failure
+class Translations$addConfig$failure$en {
+	Translations$addConfig$failure$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Couldn't fetch the subscription'
+	String get title => 'Couldn\'t fetch the subscription';
+
+	/// en: 'Server unavailable ($status)'
+	String serverUnavailable({required Object status}) => 'Server unavailable (${status})';
+
+	/// en: 'Too many requests ($status)'
+	String tooManyRequests({required Object status}) => 'Too many requests (${status})';
+
+	/// en: 'Timed out'
+	String get timeout => 'Timed out';
+
+	/// en: 'TLS handshake failed'
+	String get tls => 'TLS handshake failed';
+
+	/// en: 'Not found ($status)'
+	String notFound({required Object status}) => 'Not found (${status})';
+
+	/// en: 'Rejected by the provider ($status)'
+	String rejected({required Object status}) => 'Rejected by the provider (${status})';
+
+	/// en: 'Couldn't be fetched'
+	String get other => 'Couldn\'t be fetched';
+
+	/// en: 'Retried every hour if kept'
+	String get retriedHourly => 'Retried every hour if kept';
+
+	/// en: 'Keep'
+	String get keep => 'Keep';
+}
+
+// Path: addConfig.exitFailed
+class Translations$addConfig$exitFailed$en {
+	Translations$addConfig$exitFailed$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Delete the subscription?'
+	String get title => 'Delete the subscription?';
+
+	/// en: 'It couldn't be fetched.'
+	String get body => 'It couldn\'t be fetched.';
 }
 
 // Path: addConfig.exit
@@ -1688,6 +1741,18 @@ extension on Translations {
 			'addConfig.facts.trafficLimit' => 'Traffic limit',
 			'addConfig.facts.trafficReset' => 'Limit resets',
 			'addConfig.facts.expires' => 'Expires',
+			'addConfig.failure.title' => 'Couldn\'t fetch the subscription',
+			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Server unavailable (${status})',
+			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Too many requests (${status})',
+			'addConfig.failure.timeout' => 'Timed out',
+			'addConfig.failure.tls' => 'TLS handshake failed',
+			'addConfig.failure.notFound' => ({required Object status}) => 'Not found (${status})',
+			'addConfig.failure.rejected' => ({required Object status}) => 'Rejected by the provider (${status})',
+			'addConfig.failure.other' => 'Couldn\'t be fetched',
+			'addConfig.failure.retriedHourly' => 'Retried every hour if kept',
+			'addConfig.failure.keep' => 'Keep',
+			'addConfig.exitFailed.title' => 'Delete the subscription?',
+			'addConfig.exitFailed.body' => 'It couldn\'t be fetched.',
 			'addConfig.exit.title' => 'Stop adding?',
 			'addConfig.exit.body' => 'Nothing will be saved.',
 			'addConfig.exit.verb' => 'Stop',
@@ -1722,7 +1787,6 @@ extension on Translations {
 			'subscription.paymentRequired' => 'Payment required. Contact the provider',
 			'subscription.updateFailed' => 'Couldn\'t update — it will retry',
 			'subscription.updateRejected' => 'The provider rejected the update',
-			'subscription.addFetchFailed' => 'Couldn\'t fetch the subscription — refresh it to retry',
 			'subscription.ended' => 'This subscription has ended',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'expires in ${n} day', other: 'expires in ${n} days', ), 
 			'subscription.expiresOn' => ({required Object date}) => 'expires on ${date}',

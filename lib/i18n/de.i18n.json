@@ -107,6 +107,22 @@
       "trafficReset": "Limit wird zurückgesetzt",
       "expires": "Läuft ab"
     },
+    "failure": {
+      "title": "Abo konnte nicht geladen werden",
+      "serverUnavailable": "Server nicht erreichbar ($status)",
+      "tooManyRequests": "Zu viele Anfragen ($status)",
+      "timeout": "Zeitüberschreitung",
+      "tls": "TLS-Handshake fehlgeschlagen",
+      "notFound": "Nicht gefunden ($status)",
+      "rejected": "Vom Anbieter abgelehnt ($status)",
+      "other": "Konnte nicht geladen werden",
+      "retriedHourly": "Wird beim Behalten stündlich erneut versucht",
+      "keep": "Behalten"
+    },
+    "exitFailed": {
+      "title": "Abo löschen?",
+      "body": "Es konnte nicht geladen werden."
+    },
     "exit": {
       "title": "Hinzufügen abbrechen?",
       "body": "Es wird nichts gespeichert.",
@@ -151,7 +167,6 @@
     "paymentRequired": "Zahlung erforderlich. Anbieter kontaktieren",
     "updateFailed": "Aktualisierung fehlgeschlagen — wird wiederholt",
     "updateRejected": "Der Anbieter hat die Aktualisierung abgelehnt",
-    "addFetchFailed": "Abonnement konnte nicht geladen werden — zum erneuten Versuch aktualisieren",
     "ended": "Dieses Abo ist beendet",
     "expiresIn": {
       "one": "noch $n Tag",

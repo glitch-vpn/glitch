@@ -180,6 +180,8 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String get done => 'Готово';
 	@override late final _Translations$addConfig$formats$ru formats = _Translations$addConfig$formats$ru._(_root);
 	@override late final _Translations$addConfig$facts$ru facts = _Translations$addConfig$facts$ru._(_root);
+	@override late final _Translations$addConfig$failure$ru failure = _Translations$addConfig$failure$ru._(_root);
+	@override late final _Translations$addConfig$exitFailed$ru exitFailed = _Translations$addConfig$exitFailed$ru._(_root);
 	@override late final _Translations$addConfig$exit$ru exit = _Translations$addConfig$exit$ru._(_root);
 }
 
@@ -248,7 +250,6 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get paymentRequired => 'Требуется оплата. Свяжитесь с провайдером';
 	@override String get updateFailed => 'Не удалось обновить — повторим попытку';
 	@override String get updateRejected => 'Провайдер отклонил обновление';
-	@override String get addFetchFailed => 'Не удалось загрузить подписку — обновите вручную';
 	@override String get ended => 'Срок действия подписки истёк';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		one: 'остался ${n} день',
@@ -575,6 +576,36 @@ class _Translations$addConfig$facts$ru extends Translations$addConfig$facts$en {
 	@override String get trafficLimit => 'Лимит трафика';
 	@override String get trafficReset => 'Лимит обновится';
 	@override String get expires => 'Истекает';
+}
+
+// Path: addConfig.failure
+class _Translations$addConfig$failure$ru extends Translations$addConfig$failure$en {
+	_Translations$addConfig$failure$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Не удалось загрузить подписку';
+	@override String serverUnavailable({required Object status}) => 'Сервер недоступен (${status})';
+	@override String tooManyRequests({required Object status}) => 'Слишком много запросов (${status})';
+	@override String get timeout => 'Превышено время ожидания';
+	@override String get tls => 'Не удалось установить TLS-соединение';
+	@override String notFound({required Object status}) => 'Не найдено (${status})';
+	@override String rejected({required Object status}) => 'Отклонено провайдером (${status})';
+	@override String get other => 'Не удалось загрузить';
+	@override String get retriedHourly => 'Если оставить, повтор каждый час';
+	@override String get keep => 'Оставить';
+}
+
+// Path: addConfig.exitFailed
+class _Translations$addConfig$exitFailed$ru extends Translations$addConfig$exitFailed$en {
+	_Translations$addConfig$exitFailed$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Удалить подписку?';
+	@override String get body => 'Загрузить не удалось.';
 }
 
 // Path: addConfig.exit
@@ -1094,6 +1125,18 @@ extension on TranslationsRu {
 			'addConfig.facts.trafficLimit' => 'Лимит трафика',
 			'addConfig.facts.trafficReset' => 'Лимит обновится',
 			'addConfig.facts.expires' => 'Истекает',
+			'addConfig.failure.title' => 'Не удалось загрузить подписку',
+			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Сервер недоступен (${status})',
+			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Слишком много запросов (${status})',
+			'addConfig.failure.timeout' => 'Превышено время ожидания',
+			'addConfig.failure.tls' => 'Не удалось установить TLS-соединение',
+			'addConfig.failure.notFound' => ({required Object status}) => 'Не найдено (${status})',
+			'addConfig.failure.rejected' => ({required Object status}) => 'Отклонено провайдером (${status})',
+			'addConfig.failure.other' => 'Не удалось загрузить',
+			'addConfig.failure.retriedHourly' => 'Если оставить, повтор каждый час',
+			'addConfig.failure.keep' => 'Оставить',
+			'addConfig.exitFailed.title' => 'Удалить подписку?',
+			'addConfig.exitFailed.body' => 'Загрузить не удалось.',
 			'addConfig.exit.title' => 'Прервать добавление?',
 			'addConfig.exit.body' => 'Данные не сохранятся.',
 			'addConfig.exit.verb' => 'Прервать',
@@ -1128,7 +1171,6 @@ extension on TranslationsRu {
 			'subscription.paymentRequired' => 'Требуется оплата. Свяжитесь с провайдером',
 			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',
-			'subscription.addFetchFailed' => 'Не удалось загрузить подписку — обновите вручную',
 			'subscription.ended' => 'Срок действия подписки истёк',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'остался ${n} день', few: 'осталось ${n} дня', many: 'осталось ${n} дней', other: 'осталось ${n} дня', ), 
 			'subscription.expiresOn' => ({required Object date}) => 'истекает ${date}',

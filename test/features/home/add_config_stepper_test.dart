@@ -13,6 +13,7 @@ import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
@@ -48,21 +49,27 @@ Future<ImportedLink> _readLink(String text) async {
   return const ImportedUnreadable();
 }
 
-typedef _Fetched = Result<AddedSubscription?, RepositoryFailure>;
+typedef _Fetched = Result<FirstFetch, RepositoryFailure>;
 
 class _Run {
   _Run({
     Future<_Fetched> Function(String url)? fetch,
     this.mode = ShellMode.mobile,
-  }) : fetch = fetch ?? ((url) async => Ok(_summary));
+    this.deletion = const Ok(null),
+  }) : fetch = fetch ?? ((url) async => Ok(FirstFetchLanded(_summary)));
 
   final Future<_Fetched> Function(String url) fetch;
   final ShellMode mode;
+  final Result<void, RepositoryFailure> deletion;
+  final deletedProviders = <int>[];
+  bool Function()? cancelledProbe;
   final fetchedUrls = <String>[];
   final storedBlobs = <String>[];
   late final AddConfigFlow flow = AddConfigFlow(
-    addSubscription: (url) {
+    addSubscription: (url, {onCreated, cancelled}) {
       fetchedUrls.add(url);
+      cancelledProbe = cancelled;
+      onCreated?.call(7);
       return fetch(url);
     },
     addConfigs: (blob) async {
@@ -73,6 +80,10 @@ class _Run {
         rejected: [],
         unstored: [],
       );
+    },
+    deleteSubscription: (providerId) async {
+      deletedProviders.add(providerId);
+      return deletion;
     },
     readLink: _readLink,
   );
@@ -164,7 +175,7 @@ void main() {
     expect(find.text(_labels.subscriptionKind), findsOneWidget);
     expect(_field(tester).enabled, isFalse);
 
-    fetching.complete(Ok(_summary));
+    fetching.complete(Ok(FirstFetchLanded(_summary)));
     await _pumpStep(tester);
 
     expect(find.text(_labels.addedTitle), findsOneWidget);
@@ -186,8 +197,11 @@ void main() {
   ) async {
     final run = _Run(
       fetch:
-          (_) async =>
-              const Ok(AddedSubscription(name: 'Spellbox VPN', serverCount: 3)),
+          (_) async => const Ok(
+            FirstFetchLanded(
+              AddedSubscription(name: 'Spellbox VPN', serverCount: 3),
+            ),
+          ),
     );
     await run.open(tester);
 
@@ -264,16 +278,175 @@ void main() {
     expect(_addEnabled(tester), isFalse);
   });
 
-  testWidgets('a first fetch that did not land closes the stepper', (
-    tester,
-  ) async {
-    final run = _Run(fetch: (_) async => const Ok(null));
-    await run.open(tester);
+  group('closing while the first fetch runs', () {
+    for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+      group('in ${mode.name}', () {
+        Future<_Run> fetching(WidgetTester tester) async {
+          final pending = Completer<_Fetched>();
+          final run = _Run(fetch: (_) => pending.future, mode: mode);
+          await run.open(tester);
+          await _enter(tester, _subscriptionLink);
+          await _tapAdd(tester);
+          expect(run.flow.step, AddConfigStep.fetching);
+          return run;
+        }
 
-    await _enter(tester, _subscriptionLink);
-    await _tapAdd(tester);
+        testWidgets('asks, and Cancel returns to the loader', (tester) async {
+          final run = await fetching(tester);
 
-    expect(find.byType(GlitchSheet), findsNothing);
+          await tester.binding.handlePopRoute();
+          await _pumpStep(tester);
+
+          expect(find.text(_labels.exit.title), findsOneWidget);
+          expect(find.text(_labels.exit.body), findsOneWidget);
+
+          await tester.tap(find.text(_translations.common.cancel));
+          await _pumpStep(tester);
+
+          expect(find.text(_labels.exit.title), findsNothing);
+          expect(find.text(_labels.fetching), findsOneWidget);
+          expect(run.flow.step, AddConfigStep.fetching);
+          expect(run.deletedProviders, isEmpty);
+          expect(run.cancelledProbe!(), isFalse);
+        });
+
+        testWidgets('Stop ends the retries, deletes the group and closes', (
+          tester,
+        ) async {
+          final run = await fetching(tester);
+
+          await tester.binding.handlePopRoute();
+          await _pumpStep(tester);
+          await tester.tap(find.text(_labels.exit.verb));
+          await tester.pumpAndSettle();
+
+          expect(run.deletedProviders, [7]);
+          expect(run.cancelledProbe!(), isTrue);
+          expect(find.byType(GlitchSheet), findsNothing);
+          expect(find.byType(GlitchDrawer), findsNothing);
+        });
+      });
+    }
+  });
+
+  group('a first fetch that did not land', () {
+    const failure = FirstFetchFailed(
+      7,
+      FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+    );
+
+    for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+      group('in ${mode.name}', () {
+        Future<_Run> failed(
+          WidgetTester tester, {
+          Result<void, RepositoryFailure> deletion = const Ok(null),
+        }) async {
+          final run = _Run(
+            fetch: (_) async => const Ok(failure),
+            mode: mode,
+            deletion: deletion,
+          );
+          await run.open(tester);
+          await _enter(tester, _subscriptionLink);
+          await _tapAdd(tester);
+          return run;
+        }
+
+        testWidgets('stays on step 3.1 with the reason and both actions', (
+          tester,
+        ) async {
+          final run = await failed(tester);
+
+          expect(run.flow.step, AddConfigStep.fetchFailed);
+          expect(find.text(_labels.failure.title), findsOneWidget);
+          expect(
+            find.text(_labels.failure.serverUnavailable(status: 503)),
+            findsOneWidget,
+          );
+          expect(find.text(_labels.failure.retriedHourly), findsOneWidget);
+          expect(find.text(_translations.home.delete), findsOneWidget);
+          expect(find.text(_labels.failure.keep), findsOneWidget);
+          expect(_field(tester).enabled, isFalse);
+        });
+
+        testWidgets('Keep closes with the subscription kept', (tester) async {
+          final run = await failed(tester);
+
+          await tester.tap(find.text(_labels.failure.keep));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(GlitchSheet), findsNothing);
+          expect(find.byType(GlitchDrawer), findsNothing);
+          expect(run.deletedProviders, isEmpty);
+        });
+
+        testWidgets('Delete removes the subscription and closes', (
+          tester,
+        ) async {
+          final run = await failed(tester);
+
+          await tester.tap(find.text(_translations.home.delete));
+          await tester.pumpAndSettle();
+
+          expect(run.deletedProviders, [7]);
+          expect(find.byType(GlitchSheet), findsNothing);
+          expect(find.byType(GlitchDrawer), findsNothing);
+        });
+
+        testWidgets('a refused Delete stays on the step with its reason', (
+          tester,
+        ) async {
+          final run = await failed(
+            tester,
+            deletion: const Err(ProviderMissing(7)),
+          );
+
+          await tester.tap(find.text(_translations.home.delete));
+          await _pumpStep(tester);
+
+          expect(run.flow.step, AddConfigStep.fetchFailed);
+          expect(
+            tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+            GlitchToastType.error,
+          );
+        });
+
+        testWidgets('closing any other way asks, and Cancel returns', (
+          tester,
+        ) async {
+          final run = await failed(tester);
+
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+
+          expect(find.text(_labels.exitFailed.title), findsOneWidget);
+          expect(find.text(_labels.exitFailed.body), findsOneWidget);
+
+          await tester.tap(find.text(_translations.common.cancel));
+          await tester.pumpAndSettle();
+
+          expect(find.text(_labels.exitFailed.title), findsNothing);
+          expect(find.text(_labels.failure.title), findsOneWidget);
+          expect(run.deletedProviders, isEmpty);
+        });
+
+        testWidgets('closing any other way, Delete removes it and closes', (
+          tester,
+        ) async {
+          final run = await failed(tester);
+
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          // The dialog's Delete is drawn over the step's own.
+          await tester.tap(find.text(_translations.home.delete).last);
+          await tester.pumpAndSettle();
+
+          expect(run.deletedProviders, [7]);
+          expect(find.byType(GlitchSheet), findsNothing);
+          expect(find.byType(GlitchDrawer), findsNothing);
+        });
+      });
+    }
   });
 
   testWidgets('a group that could not be created closes with the reason', (

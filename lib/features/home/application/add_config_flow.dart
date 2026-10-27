@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/result.dart';
+import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/config_blob.dart';
 import '../../../data/sources/import_link.dart';
@@ -16,13 +17,15 @@ import 'home_notifier.dart';
 
 /// The stepper's steps, named as K7 numbers them: empty (1), a raw config that
 /// reads (2.1), a subscription link that reads (2.2), an http link that
-/// warns (2.3), the first fetch (3) and the summary (4).
+/// warns (2.3), the first fetch (3), the first fetch that failed (3.1) and the
+/// summary (4).
 enum AddConfigStep {
   empty,
   rawConfig,
   subscription,
   insecureLink,
   fetching,
+  fetchFailed,
   added,
 }
 
@@ -41,7 +44,7 @@ final class SubscriptionRefused extends AddConfigSubmission {
   final RepositoryFailure failure;
 }
 
-/// The group exists and its first fetch did not land; the warning is raised.
+/// The group exists and its first fetch did not land; the flow is on step 3.1.
 final class SubscriptionNotFetched extends AddConfigSubmission {
   const SubscriptionNotFetched();
 }
@@ -86,24 +89,33 @@ ImportedLink _classify(String text) {
 /// `GlitchPanelContent` and the caller owns the container.
 class AddConfigFlow extends ChangeNotifier {
   AddConfigFlow({
-    required Future<Result<AddedSubscription?, RepositoryFailure>> Function(
-      String url,
-    )
+    required Future<Result<FirstFetch, RepositoryFailure>> Function(
+      String url, {
+      void Function(int providerId)? onCreated,
+      bool Function()? cancelled,
+    })
     addSubscription,
+    required Future<Result<void, RepositoryFailure>> Function(int providerId)
+    deleteSubscription,
     required Future<AddConfigOutcome> Function(String blob) addConfigs,
     PastedLinkReader readLink = readPastedLink,
     String initialText = '',
   }) : _addSubscription = addSubscription,
+       _deleteSubscription = deleteSubscription,
        _addConfigs = addConfigs,
        _readLink = readLink {
     input.addListener(_onInput);
     if (initialText.isNotEmpty) input.text = initialText;
   }
 
-  final Future<Result<AddedSubscription?, RepositoryFailure>> Function(
-    String url,
-  )
+  final Future<Result<FirstFetch, RepositoryFailure>> Function(
+    String url, {
+    void Function(int providerId)? onCreated,
+    bool Function()? cancelled,
+  })
   _addSubscription;
+  final Future<Result<void, RepositoryFailure>> Function(int providerId)
+  _deleteSubscription;
   final Future<AddConfigOutcome> Function(String blob) _addConfigs;
   final PastedLinkReader _readLink;
 
@@ -112,6 +124,9 @@ class AddConfigFlow extends ChangeNotifier {
   ImportedLink? _link;
   AddConfigFieldError? _fieldError;
   AddedSubscription? _added;
+  FirstFetchFailed? _failed;
+  int? _pendingProviderId;
+  bool _abandoned = false;
   String _subscriptionAddress = '';
   bool _fetching = false;
   bool _storing = false;
@@ -124,6 +139,7 @@ class AddConfigFlow extends ChangeNotifier {
   AddConfigStep get step {
     if (_added != null) return AddConfigStep.added;
     if (_fetching) return AddConfigStep.fetching;
+    if (_failed != null) return AddConfigStep.fetchFailed;
     return switch (_link) {
       ImportedSubscription(:final url) =>
         Uri.tryParse(url.trim())?.scheme == 'http'
@@ -140,6 +156,9 @@ class AddConfigFlow extends ChangeNotifier {
   AddConfigFieldError? get fieldError => _fieldError;
   AddedSubscription? get added => _added;
 
+  /// What the first fetch came to, on step 3.1.
+  FetchFailure? get fetchFailure => _failed?.failure;
+
   /// The address the first fetch was made for, kept once the field is gone.
   String get subscriptionAddress => _subscriptionAddress;
 
@@ -154,10 +173,36 @@ class AddConfigFlow extends ChangeNotifier {
           step == AddConfigStep.subscription ||
           step == AddConfigStep.insecureLink);
 
-  /// A recognised subscription link is work the user has done: closing over it
-  /// asks first.
+  /// The field and Paste stand disabled from the first fetch on.
+  bool get fieldLocked =>
+      step == AddConfigStep.fetching || step == AddConfigStep.fetchFailed;
+
+  /// A recognised subscription link is work the user has done, a running fetch
+  /// is a group not yet confirmed, and one whose first fetch failed is a group
+  /// left to decide on: closing over any of them asks first.
   bool get asksBeforeClosing =>
-      step == AddConfigStep.subscription || step == AddConfigStep.insecureLink;
+      step == AddConfigStep.subscription ||
+      step == AddConfigStep.insecureLink ||
+      step == AddConfigStep.fetching ||
+      step == AddConfigStep.fetchFailed;
+
+  /// The close dialog's Stop over the loader: the retries end and the
+  /// subscription that was not yet confirmed is deleted, whether or not the
+  /// fetch has answered meanwhile.
+  Future<Result<void, RepositoryFailure>> stopFetching() async {
+    _abandoned = true;
+    final providerId = _pendingProviderId;
+    if (providerId == null) return const Ok(null);
+    return _deleteSubscription(providerId);
+  }
+
+  /// Step 3.1's Delete, and the close dialog's: removes the group the failed
+  /// first fetch left. A refusal leaves the flow on the step.
+  Future<Result<void, RepositoryFailure>> deleteUnfetched() async {
+    final failed = _failed;
+    if (failed == null) return const Ok(null);
+    return _deleteSubscription(failed.providerId);
+  }
 
   void toggleFormats() {
     _formatsOpen = !_formatsOpen;
@@ -244,18 +289,26 @@ class AddConfigFlow extends ChangeNotifier {
         _fetching = true;
         notifyListeners();
 
-        final result = await _addSubscription(url);
+        final result = await _addSubscription(
+          url,
+          onCreated: (providerId) {
+            _pendingProviderId = providerId;
+            if (_abandoned) unawaited(_deleteSubscription(providerId));
+          },
+          cancelled: () => _abandoned,
+        );
         if (_disposed) return const SubscriptionNotFetched();
         _fetching = false;
         switch (result) {
           case Err(:final failure):
             notifyListeners();
             return SubscriptionRefused(failure);
-          case Ok(value: null):
+          case Ok(value: final FirstFetchFailed failed):
+            _failed = failed;
             notifyListeners();
             return const SubscriptionNotFetched();
-          case Ok(:final value?):
-            _added = value;
+          case Ok(value: FirstFetchLanded(:final added)):
+            _added = added;
             notifyListeners();
             return const SubscriptionAdded();
         }

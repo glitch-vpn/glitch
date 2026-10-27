@@ -18,6 +18,7 @@ import '../core/ui/glitch_drawer.dart';
 import '../core/ui/glitch_sheet.dart';
 import '../core/ui/empty_state.dart';
 import '../core/ui/select_server_button.dart';
+import '../data/net/response_policy.dart';
 import '../features/home/application/add_config_flow.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/add_config_stepper.dart';
@@ -174,7 +175,10 @@ class GalleryAddStepper extends StatefulWidget {
 
 class _GalleryAddStepperState extends State<GalleryAddStepper> {
   late final AddConfigFlow _flow = AddConfigFlow(
-    addSubscription: (_) async => const Ok(null),
+    addSubscription:
+        (_, {onCreated, cancelled}) async =>
+            const Ok(FirstFetchFailed(0, FetchFailure(FetchFailureKind.other))),
+    deleteSubscription: (_) async => const Ok(null),
     addConfigs:
         (_) async => const AddConfigOutcome(
           added: 0,
@@ -200,7 +204,11 @@ class _GalleryAddStepperState extends State<GalleryAddStepper> {
           spacing: context.tokens.metrics.spacingSm,
           children: [
             AddConfigStepperBody(flow: _flow),
-            AddConfigStepperActions(flow: _flow, onSubmit: () {}),
+            AddConfigStepperActions(
+              flow: _flow,
+              onSubmit: () {},
+              onDeleteUnfetched: () {},
+            ),
           ],
         ),
   );

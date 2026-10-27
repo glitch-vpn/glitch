@@ -14,6 +14,7 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/empty_state.dart';
+import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
@@ -123,7 +124,7 @@ Future<void> _expect(WidgetTester tester, String name) async {
   );
 }
 
-enum _Frame { step1, step22, step3, step4, closing }
+enum _Frame { step1, step22, step3, step31, step4, closing, closingFailed }
 
 /// Opens the stepper over the empty home and drives it to [frame].
 Future<void> _drive(
@@ -132,9 +133,10 @@ Future<void> _drive(
   bool formatsOpen = false,
   String link = _subscriptionLink,
 }) async {
-  final fetching = Completer<Result<AddedSubscription?, RepositoryFailure>>();
+  final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
   final flow = AddConfigFlow(
-    addSubscription: (_) => fetching.future,
+    addSubscription: (_, {onCreated, cancelled}) => fetching.future,
+    deleteSubscription: (_) async => const Ok(null),
     addConfigs:
         (_) async => const AddConfigOutcome(
           added: 0,
@@ -167,7 +169,24 @@ Future<void> _drive(
   await _pumpSteps(tester);
   if (frame == _Frame.step3) return;
 
-  fetching.complete(Ok(_summary));
+  if (frame == _Frame.step31 || frame == _Frame.closingFailed) {
+    fetching.complete(
+      const Ok(
+        FirstFetchFailed(
+          1,
+          FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+        ),
+      ),
+    );
+    await _pumpSteps(tester);
+    if (frame == _Frame.closingFailed) {
+      await tester.binding.handlePopRoute();
+      await _pumpSteps(tester);
+    }
+    return;
+  }
+
+  fetching.complete(Ok(FirstFetchLanded(_summary)));
   await _pumpSteps(tester);
 }
 
@@ -221,6 +240,22 @@ void main() {
           await _expect(tester, '${prefix}5_${variant.key}');
         });
 
+        testWidgets('${prefix.toUpperCase()}8 the first fetch failed', (
+          tester,
+        ) async {
+          await pump(tester);
+          await _drive(tester, _Frame.step31);
+          await _expect(tester, '${prefix}8_${variant.key}');
+        });
+
+        testWidgets('${prefix.toUpperCase()}9 closing the failed fetch', (
+          tester,
+        ) async {
+          await pump(tester);
+          await _drive(tester, _Frame.closingFailed);
+          await _expect(tester, '${prefix}9_${variant.key}');
+        });
+
         testWidgets('${prefix.toUpperCase()}6 added', (tester) async {
           await pump(tester);
           await _drive(tester, _Frame.step4);
@@ -237,6 +272,16 @@ void main() {
       });
     }
   }
+
+  testWidgets('AP11 the first fetch failed', (tester) async {
+    await _pumpEmptyHome(
+      tester,
+      mode: ShellMode.desktopAdvanced,
+      variant: ThemeVariant.dark,
+    );
+    await _drive(tester, _Frame.step31);
+    await _expect(tester, 'ap11_dark');
+  });
 
   testWidgets('AM2 a raw config', (tester) async {
     await _pumpEmptyHome(

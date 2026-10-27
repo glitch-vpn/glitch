@@ -107,6 +107,22 @@
       "trafficReset": "El límite se restablece",
       "expires": "Vence"
     },
+    "failure": {
+      "title": "No se pudo obtener la suscripción",
+      "serverUnavailable": "Servidor no disponible ($status)",
+      "tooManyRequests": "Demasiadas solicitudes ($status)",
+      "timeout": "Tiempo de espera agotado",
+      "tls": "Falló el handshake TLS",
+      "notFound": "No encontrado ($status)",
+      "rejected": "Rechazado por el proveedor ($status)",
+      "other": "No se pudo obtener",
+      "retriedHourly": "Si se conserva, se reintenta cada hora",
+      "keep": "Conservar"
+    },
+    "exitFailed": {
+      "title": "¿Eliminar la suscripción?",
+      "body": "No se pudo obtener."
+    },
     "exit": {
       "title": "¿Dejar de añadir?",
       "body": "No se guardará nada.",
@@ -151,7 +167,6 @@
     "paymentRequired": "Pago requerido. Contacta con el proveedor",
     "updateFailed": "No se pudo actualizar — se reintentará",
     "updateRejected": "El proveedor rechazó la actualización",
-    "addFetchFailed": "No se pudo obtener la suscripción; actualízala para reintentar",
     "ended": "Esta suscripción ha finalizado",
     "expiresIn": {
       "one": "vence en $n día",

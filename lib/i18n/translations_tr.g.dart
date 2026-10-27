@@ -180,6 +180,8 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String get done => 'Bitti';
 	@override late final _Translations$addConfig$formats$tr formats = _Translations$addConfig$formats$tr._(_root);
 	@override late final _Translations$addConfig$facts$tr facts = _Translations$addConfig$facts$tr._(_root);
+	@override late final _Translations$addConfig$failure$tr failure = _Translations$addConfig$failure$tr._(_root);
+	@override late final _Translations$addConfig$exitFailed$tr exitFailed = _Translations$addConfig$exitFailed$tr._(_root);
 	@override late final _Translations$addConfig$exit$tr exit = _Translations$addConfig$exit$tr._(_root);
 }
 
@@ -248,7 +250,6 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String get paymentRequired => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin';
 	@override String get updateFailed => 'Güncellenemedi — yeniden denenecek';
 	@override String get updateRejected => 'Sağlayıcı güncellemeyi reddetti';
-	@override String get addFetchFailed => 'Abonelik alınamadı — yeniden denemek için yenileyin';
 	@override String get ended => 'Bu abonelik sona erdi';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} gün kaldı',
@@ -566,6 +567,36 @@ class _Translations$addConfig$facts$tr extends Translations$addConfig$facts$en {
 	@override String get trafficLimit => 'Trafik sınırı';
 	@override String get trafficReset => 'Sınır sıfırlanır';
 	@override String get expires => 'Bitiş';
+}
+
+// Path: addConfig.failure
+class _Translations$addConfig$failure$tr extends Translations$addConfig$failure$en {
+	_Translations$addConfig$failure$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Abonelik alınamadı';
+	@override String serverUnavailable({required Object status}) => 'Sunucu kullanılamıyor (${status})';
+	@override String tooManyRequests({required Object status}) => 'Çok fazla istek (${status})';
+	@override String get timeout => 'Zaman aşımı';
+	@override String get tls => 'TLS el sıkışması başarısız';
+	@override String notFound({required Object status}) => 'Bulunamadı (${status})';
+	@override String rejected({required Object status}) => 'Sağlayıcı reddetti (${status})';
+	@override String get other => 'Alınamadı';
+	@override String get retriedHourly => 'Tutulursa her saat yeniden denenir';
+	@override String get keep => 'Tut';
+}
+
+// Path: addConfig.exitFailed
+class _Translations$addConfig$exitFailed$tr extends Translations$addConfig$exitFailed$en {
+	_Translations$addConfig$exitFailed$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Abonelik silinsin mi?';
+	@override String get body => 'Alınamadı.';
 }
 
 // Path: addConfig.exit
@@ -1082,6 +1113,18 @@ extension on TranslationsTr {
 			'addConfig.facts.trafficLimit' => 'Trafik sınırı',
 			'addConfig.facts.trafficReset' => 'Sınır sıfırlanır',
 			'addConfig.facts.expires' => 'Bitiş',
+			'addConfig.failure.title' => 'Abonelik alınamadı',
+			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Sunucu kullanılamıyor (${status})',
+			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Çok fazla istek (${status})',
+			'addConfig.failure.timeout' => 'Zaman aşımı',
+			'addConfig.failure.tls' => 'TLS el sıkışması başarısız',
+			'addConfig.failure.notFound' => ({required Object status}) => 'Bulunamadı (${status})',
+			'addConfig.failure.rejected' => ({required Object status}) => 'Sağlayıcı reddetti (${status})',
+			'addConfig.failure.other' => 'Alınamadı',
+			'addConfig.failure.retriedHourly' => 'Tutulursa her saat yeniden denenir',
+			'addConfig.failure.keep' => 'Tut',
+			'addConfig.exitFailed.title' => 'Abonelik silinsin mi?',
+			'addConfig.exitFailed.body' => 'Alınamadı.',
 			'addConfig.exit.title' => 'Ekleme durdurulsun mu?',
 			'addConfig.exit.body' => 'Hiçbir şey kaydedilmeyecek.',
 			'addConfig.exit.verb' => 'Durdur',
@@ -1116,7 +1159,6 @@ extension on TranslationsTr {
 			'subscription.paymentRequired' => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin',
 			'subscription.updateFailed' => 'Güncellenemedi — yeniden denenecek',
 			'subscription.updateRejected' => 'Sağlayıcı güncellemeyi reddetti',
-			'subscription.addFetchFailed' => 'Abonelik alınamadı — yeniden denemek için yenileyin',
 			'subscription.ended' => 'Bu abonelik sona erdi',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün kaldı', ), 
 			'subscription.expiresOn' => ({required Object date}) => '${date} tarihinde bitiyor',

@@ -511,77 +511,62 @@ abstract class _$GeoPrepWarning extends $Notifier<int> {
   }
 }
 
-/// A subscription's first fetch runs after the add sheet has closed, so a
-/// failure has nowhere to report but the shell. The provider group already
-/// carries the error state and a refresh control; this only tells the user the
-/// automatic try did not land.
+/// How the add stepper waits between a transient first fetch and its retry.
+/// A provider of its own so a test need not sit out the seconds.
 
-@ProviderFor(SubscriptionRefreshWarning)
-final subscriptionRefreshWarningProvider =
-    SubscriptionRefreshWarningProvider._();
+@ProviderFor(firstFetchWait)
+final firstFetchWaitProvider = FirstFetchWaitProvider._();
 
-/// A subscription's first fetch runs after the add sheet has closed, so a
-/// failure has nowhere to report but the shell. The provider group already
-/// carries the error state and a refresh control; this only tells the user the
-/// automatic try did not land.
-final class SubscriptionRefreshWarningProvider
-    extends $NotifierProvider<SubscriptionRefreshWarning, int> {
-  /// A subscription's first fetch runs after the add sheet has closed, so a
-  /// failure has nowhere to report but the shell. The provider group already
-  /// carries the error state and a refresh control; this only tells the user the
-  /// automatic try did not land.
-  SubscriptionRefreshWarningProvider._()
+/// How the add stepper waits between a transient first fetch and its retry.
+/// A provider of its own so a test need not sit out the seconds.
+
+final class FirstFetchWaitProvider
+    extends
+        $FunctionalProvider<
+          Future<void> Function(Duration),
+          Future<void> Function(Duration),
+          Future<void> Function(Duration)
+        >
+    with $Provider<Future<void> Function(Duration)> {
+  /// How the add stepper waits between a transient first fetch and its retry.
+  /// A provider of its own so a test need not sit out the seconds.
+  FirstFetchWaitProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'subscriptionRefreshWarningProvider',
+        name: r'firstFetchWaitProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$subscriptionRefreshWarningHash();
+  String debugGetCreateSourceHash() => _$firstFetchWaitHash();
 
   @$internal
   @override
-  SubscriptionRefreshWarning create() => SubscriptionRefreshWarning();
+  $ProviderElement<Future<void> Function(Duration)> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Future<void> Function(Duration) create(Ref ref) {
+    return firstFetchWait(ref);
+  }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(int value) {
+  Override overrideWithValue(Future<void> Function(Duration) value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<int>(value),
+      providerOverride: $SyncValueProvider<Future<void> Function(Duration)>(
+        value,
+      ),
     );
   }
 }
 
-String _$subscriptionRefreshWarningHash() =>
-    r'90721288d25ec52fb070e3ceae44fb0dcbffbf05';
-
-/// A subscription's first fetch runs after the add sheet has closed, so a
-/// failure has nowhere to report but the shell. The provider group already
-/// carries the error state and a refresh control; this only tells the user the
-/// automatic try did not land.
-
-abstract class _$SubscriptionRefreshWarning extends $Notifier<int> {
-  int build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<int, int>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<int, int>,
-              int,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
+String _$firstFetchWaitHash() => r'2c17c161e3fbe10597be4ea9ab06fb879c1fd813';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway
@@ -625,7 +610,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'ba12f1fb325a7b741e6cd9a01b6ac1546be86986';
+String _$homeControllerHash() => r'cb56a6c49f674a7ac35337ac6f8087e7e83d3db3';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

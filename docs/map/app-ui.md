@@ -321,9 +321,13 @@ components and the containers, and this file does not repeat them.
   (`AdvancedHome.mascotWidth`, F4's D, handed to `ConnectButton.mascotWidth`): the visor, label and
   padding scale from the width. A subscription's servers are dated by the provider's last successful fetch, the user's own by
   when they were added.
-- A failed first fetch of a new subscription lands on the added step, with an empty group and a toast:
-  the design draws no error step, and this is a call made where it is silent, waiting on the person
-  (B-0049).
+- A first fetch that fails in the add stepper ends on step 3.1 (K7, `AddConfigStep.fetchFailed`; AS13,
+  AP11, AM15): the reason by kind, «Retried every hour if kept», Delete and Keep. Keep closes with the
+  empty group kept; Delete removes it. Closing any other way asks «Delete the subscription?» (AS16,
+  AM18) and Delete there removes it too. Closing over step 3's loader asks «Stop adding?»: Stop ends
+  the retries (`AddConfigFlow.stopFetching`) and deletes the group, Cancel returns to the loader. The container stays open until one of the two: no toast.
+  `HomeController.addSubscription` answers `FirstFetchLanded` or `FirstFetchFailed`; what the wait
+  under the loader is, is in `docs/map/data.md`, *A subscription's first fetch*.
 
 ### Dates and deadlines
 
