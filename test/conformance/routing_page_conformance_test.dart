@@ -321,18 +321,29 @@ void main() {
       });
     });
 
-    test(
-      'a body line carries the link form only',
-      () async {
-        final id = await harness.create();
-        final base64Form = routingProfile(_profile(direct: ['body.example']));
-        await serve(id, '# routing: $base64Form\n$_vless');
+    test('a line in the subscription body carries the profile, base64 of it, '
+        'a link, or off', () async {
+      final json = _profile(direct: ['body.example']);
+      final id = await harness.create();
 
-        expect(await groupOf(id), isNull);
-      },
-      skip:
-          'B-0025: the body line takes all four forms, as the header does (38p)',
-    );
+      for (final carrier in [
+        json,
+        routingProfile(json),
+        'glitchvpn://routing/add/${routingProfile(json)}',
+      ]) {
+        await serve(id, '#routing: $carrier\n$_vless');
+        expect(rulesOf(await groupOf(id)), {
+          (RuleKind.domain, 'body.example', RuleOutcome.direct),
+        }, reason: carrier);
+
+        await serve(id, '#routing: off\n$_vless');
+        expect(
+          rulesOf(await groupOf(id)),
+          isEmpty,
+          reason: 'off after $carrier',
+        );
+      }
+    });
 
     test(
       'a deep link the user opens attaches nothing to a subscription',
