@@ -285,12 +285,6 @@ String _resolveGeoUrl(
       if (userUrl != null && userUrl.isNotEmpty) return userUrl;
     }
   }
-  // A group made from a link names a file for its own rules alone.
-  for (final group in included) {
-    if (group.group.providerId == null) continue;
-    final groupUrl = url(group.group)?.trim();
-    if (groupUrl != null && groupUrl.isNotEmpty) return groupUrl;
-  }
   // An emptied field is the settings card's way of saying "the built-in one",
   // which is what it draws in place of a blank. Reading it as "no geo file"
   // would drop every geo rule at connect while the card still showed an

@@ -1894,7 +1894,8 @@ void main() {
       );
     });
 
-    test('a group naming no file reads the user\'s, else the provider\'s', () {
+    test('a group naming no file reads the default group\'s, else the '
+        'built-in, never a provider\'s', () {
       final userNamed = resolveGeoInputs([
         ruleGroupWithRules(
           id: 1,
@@ -1914,7 +1915,8 @@ void main() {
           geoipUrl: 'https://provider/geoip.dat',
         ),
       ]);
-      expect(providerNamed.geoip.single.url, 'https://provider/geoip.dat');
+      expect(providerNamed.geoip.single.url, defaultGeoipUrl);
+      expect(providerNamed.geoip.single.userTags, {'ru'});
     });
 
     test('neither group naming a file falls back to the built-in pair', () {
