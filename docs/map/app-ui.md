@@ -322,7 +322,11 @@ components and the containers, and this file does not repeat them.
   Auto across every provider, the provider of the live node while a session runs, and none before the core
   names one. A provider with no subscription, such as the user's own servers, draws no bar. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
   which the drawer's bottom inset leaves clear) on home and settings, with the live session first and
-  Details floating above it; the phone draws one line under the button. Both take the deadline in their
+  Details floating above it; the phone draws one line under the button. The phone home is
+  `PhoneHomeLayout` (`phone_home_layout.dart`): the select column hangs from the bottom of the body, 10
+  above the navigation's 120, so the button's bottom stands at y 714 in the 844 frame; the bar, when
+  there is one, takes its own height and the 8 gap under the button, and an absent bar reserves
+  nothing. The mascot and K9 centre in what is above (SM1, SM2, SM6, SM7). Both take the deadline in their
   own slot's form and `state.line` in place of the figures when the subscription did not answer well.
   `statusBarMomentProvider` is the bar's clock. Details gives each address an F1 icon button (`copy`,
   `confirmsCopy`), disabled until the core has reported one; it is an overlay entry anchored above the bar,

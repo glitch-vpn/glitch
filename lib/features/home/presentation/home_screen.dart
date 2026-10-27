@@ -27,6 +27,7 @@ import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'advanced_home.dart';
 import 'connect_press.dart';
+import 'phone_home_layout.dart';
 import 'server_selection_panel.dart';
 import 'subscription_status_host.dart';
 
@@ -45,6 +46,7 @@ class HomeScreen extends ConsumerWidget {
     final connect = _ConnectSection(
       onAddConfig: () => showAddConfig(context, ref),
     );
+    final hasServers = anyServers(groups.value ?? const []);
     // A stream that fails before its first value leaves the provider loading
     // with the error attached, which `when` reads as loading and never draws.
     final list = switch (groups) {
@@ -58,8 +60,27 @@ class HomeScreen extends ConsumerWidget {
       return SingleChildScrollView(
         padding: EdgeInsets.all(tokens.metrics.spacingMd),
         child: Column(
-          children: [connect, SizedBox(height: tokens.metrics.spacingMd), list],
+          children: [
+            connect,
+            if (hasServers) ...[
+              SizedBox(height: tokens.metrics.spacingLg),
+              const _SelectionColumn(),
+            ],
+            SizedBox(height: tokens.metrics.spacingMd),
+            list,
+          ],
         ),
+      );
+    }
+
+    if (hasServers) {
+      return PhoneHomeLayout(
+        hero: connect,
+        selectButton: const _SelectionColumn(),
+        statusBar:
+            ref.watch(statusBarSubscriptionProvider) == null
+                ? null
+                : SubscriptionStatusHost(mode: context.shellMode),
       );
     }
 
@@ -134,22 +155,6 @@ class _ConnectSection extends ConsumerWidget {
           ),
           session: _session(ref, phase, translations),
         ),
-        if (hasServers) ...[
-          SizedBox(height: metrics.spacingLg),
-          _SelectServer(
-            now: ref.watch(statusBarMomentProvider),
-            mode: context.shellMode,
-            live: live,
-            group: selectedGroup,
-            server: selected,
-            balancer: home.balanced,
-            pool: allServers(groups),
-          ),
-          if (!context.shellMode.isDesktop) ...[
-            SizedBox(height: metrics.spacingXs),
-            SubscriptionStatusHost(mode: context.shellMode),
-          ],
-        ],
       ],
     );
   }
@@ -203,6 +208,27 @@ class _EmptyHome extends ConsumerWidget {
       onAction: () => showAddConfig(context, ref),
     ),
   );
+}
+
+class _SelectionColumn extends ConsumerWidget {
+  const _SelectionColumn();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final home = ref.watch(homeControllerProvider);
+    final groups = ref.watch(configGroupsProvider).value ?? const [];
+    final (group: selectedGroup, server: selected) = selectionIn(groups, home);
+
+    return _SelectServer(
+      now: ref.watch(statusBarMomentProvider),
+      mode: context.shellMode,
+      live: ref.watch(liveConnectionProvider),
+      group: selectedGroup,
+      server: selected,
+      balancer: home.balanced,
+      pool: allServers(groups),
+    );
+  }
 }
 
 /// F5: the server in use and the way to change it. A live tunnel names the node
