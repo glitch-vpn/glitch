@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0295](backlog/B-0295-add-sheet-field-focused-on-open.md) `app-ui` The add sheet opens with its field drawn focused
 
 ## Next
 
