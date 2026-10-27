@@ -205,6 +205,8 @@ areas:
       - test/core/ui/keyboard_focus_test.dart
       - test/core/ui/subscription_status_bar_test.dart
       - test/core/ui/glitch_*_test.dart
+      - test/core/ui/nested_keyboard_focus_test.dart
+      - test/support/focus_ring.dart
       - test/support/field_ring.dart
       - test/golden/glitch_button_golden_test.dart
       - test/golden/glitch_menu_golden_test.dart
