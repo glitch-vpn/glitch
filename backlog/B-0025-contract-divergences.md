@@ -70,3 +70,13 @@ line, as the app reads; the test follows the page), 38l (5bcbe0da, test only). 3
 profile is refused; withdrawal is `off` or `routing-enable`). Left: 38n in work (the page says a missing
 tag reaches the engine as nothing; today the whole slice is dropped), 38f (`per-app-proxy-list`, size
 M), 38g (show the profile's `name` on the group, with B-0026).
+
+## 38n, 2026-10-27
+
+The pinned core fails the start on a well-formed geo code the file lacks (mihomo's rule parse loads the
+matcher, xray's router build loads the code; B-0218 covers only a malformed code). So the app slices
+each file to the tags it holds and, at session assembly, drops every rule whose tag the sliced file
+lacks — beside the dropping of a stored keyword that reads as another matcher (644e769) — so the core
+never receives it; the routing screen keeps marking it (38j). Only the rule goes, never the geo set; an
+unparseable file still fails. `an unsound slice names the file that lacks the tag` and `a slice that
+re-reads to the wrong tag set blocks activation` in `geo_pipeline_test.dart` change with it.
