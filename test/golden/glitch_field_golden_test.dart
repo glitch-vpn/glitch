@@ -4,9 +4,11 @@
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 
 import '../support/pump_screen.dart';
 
@@ -265,6 +267,16 @@ void main() {
             }
           }
         }
+        // F6 draws its focused state as the keyboard reaches it; a tap above
+        // would otherwise hide the look.
+        GlitchFocusVisibility.instance.onKey(
+          const KeyDownEvent(
+            physicalKey: PhysicalKeyboardKey.tab,
+            logicalKey: LogicalKeyboardKey.tab,
+            timeStamp: Duration.zero,
+          ),
+        );
+        addTearDown(GlitchFocusVisibility.instance.reset);
         // A focus and a hover each take a frame to reach the field's state.
         await pumpFrames(tester, frames: 6);
 
