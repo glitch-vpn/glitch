@@ -16,8 +16,11 @@ import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
 import 'package:path/path.dart' as p;
 
+import '../../support/fixtures.dart';
 import '../../support/geo_dat_fixtures.dart';
 import '../../support/results.dart';
 
@@ -667,6 +670,73 @@ void main() {
       );
 
       expect(heldTags(assets), {'${ns(geoipUrl)}ru'});
+    });
+
+    group('two files of which the second lacks a requested tag', () {
+      final firstGroup = ruleGroupWithRules(
+        id: 1,
+        geoipUrl: geoipUrl,
+        rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct)],
+      );
+      final secondGroup = ruleGroupWithRules(
+        id: 2,
+        provider: true,
+        geoipUrl: otherGeoipUrl,
+        rules: [
+          routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct),
+          routingRule(3, RuleKind.geoip, 'de', RuleOutcome.reject),
+        ],
+      );
+
+      Future<({GeoAssets assets, List<RuleGroupWithRules> kept})>
+      buildAndResolve() async {
+        await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+        await fetched(
+          otherGeoipUrl,
+          datOf([record('ru', entries: 2), record('us')]),
+        );
+        final groups = [firstGroup, secondGroup];
+        final inputs = resolveGeoInputs(groups);
+        final assets = valueOf(
+          await pipeline.buildAssets(geoipFiles: inputs.geoip),
+        );
+        final kept = resolveGeoRules(
+          groups,
+          inputs: inputs,
+          geoipFiles: assets.geoipFiles,
+          geositeFiles: assets.geositeFiles,
+        );
+        return (assets: assets, kept: kept);
+      }
+
+      test('slices each file to what it holds', () async {
+        final built = await buildAndResolve();
+
+        final written =
+            File(p.join(built.assets.directory, 'geoip.dat')).readAsBytesSync();
+        expect(tagsIn(written), {
+          '${ns(geoipUrl)}ru',
+          '${ns(otherGeoipUrl)}ru',
+          'cn',
+        });
+      });
+
+      test(
+        'leaves the lacked tag out of the second file\'s own tags',
+        () async {
+          final built = await buildAndResolve();
+
+          expect(built.assets.geoipFiles[1].tags, {'${ns(otherGeoipUrl)}ru'});
+        },
+      );
+
+      test('drops the rule naming it on the second file\'s group', () async {
+        final built = await buildAndResolve();
+
+        expect(built.kept[1].rules.map((rule) => rule.value), [
+          '${ns(otherGeoipUrl)}ru',
+        ]);
+      });
     });
 
     group('a requested tag the file lacks', () {
