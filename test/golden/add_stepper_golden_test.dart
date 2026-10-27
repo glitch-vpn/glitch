@@ -30,6 +30,7 @@ import '../support/scan_flow.dart';
 import '../support/subscription_details_fixture.dart';
 
 const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
+const _localLink = 'https://192.168.1.1/sub/8f3ac91e2b7dasdpja';
 const _httpLink = 'http://spellbox.io/sub/8f3ac91e2b7dasdpja';
 const _config = 'vless://uuid@a.example.com:443#A';
 
@@ -305,6 +306,14 @@ void main() {
           await _expect(tester, '${prefix}4_${variant.key}');
         });
 
+        testWidgets('${prefix.toUpperCase()}4 a link to a local address', (
+          tester,
+        ) async {
+          await pump(tester);
+          await _drive(tester, _Frame.step22, link: _localLink);
+          await _expect(tester, '${prefix}4_local_${variant.key}');
+        });
+
         testWidgets('${prefix.toUpperCase()}5 fetching', (tester) async {
           await pump(tester);
           await _drive(tester, _Frame.step3);
@@ -353,20 +362,20 @@ void main() {
           await _expect(tester, '${serverId}_${variant.key}');
         });
 
-        final insecureId = shell.key == 'simple' ? 'as17' : 'am20';
+        final warnedId = shell.key == 'simple' ? 'as17' : 'am20';
 
-        testWidgets('${insecureId.toUpperCase()} an http subscription link '
+        testWidgets('${warnedId.toUpperCase()} an http subscription link '
             'from outside', (tester) async {
           await pump(tester);
           await _driveIncoming(tester, _incomingInsecure);
-          await _expect(tester, '${insecureId}_${variant.key}');
+          await _expect(tester, '${warnedId}_${variant.key}');
         });
 
-        testWidgets('${insecureId.toUpperCase()} an https subscription link '
+        testWidgets('${warnedId.toUpperCase()} an https subscription link '
             'to a local address from outside', (tester) async {
           await pump(tester);
           await _driveIncoming(tester, _incomingLocal);
-          await _expect(tester, '${insecureId}_local_${variant.key}');
+          await _expect(tester, '${warnedId}_local_${variant.key}');
         });
 
         testWidgets('${linkedFetchId.toUpperCase()} the first fetch of a '

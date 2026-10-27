@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/utils/untrusted_input.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
@@ -72,17 +73,26 @@ void main() {
 
     test('warns insecure for any http address and local for a local https '
         'one', () {
-      IncomingAddressWarning? warning(String address) =>
+      SubscriptionAddressWarning? warning(String address) =>
           (_read('glitchvpn://import/$address') as IncomingSubscription)
               .warning;
 
       expect(warning('https://sub.example.invalid/t'), isNull);
-      expect(warning('https://192.168.1.10/t'), IncomingAddressWarning.local);
-      expect(warning('https://localhost:8443/t'), IncomingAddressWarning.local);
-      expect(warning('http://192.168.1.10/t'), IncomingAddressWarning.insecure);
+      expect(
+        warning('https://192.168.1.10/t'),
+        SubscriptionAddressWarning.local,
+      );
+      expect(
+        warning('https://localhost:8443/t'),
+        SubscriptionAddressWarning.local,
+      );
+      expect(
+        warning('http://192.168.1.10/t'),
+        SubscriptionAddressWarning.insecure,
+      );
       expect(
         warning('http://sub.example.invalid/t'),
-        IncomingAddressWarning.insecure,
+        SubscriptionAddressWarning.insecure,
       );
     });
 

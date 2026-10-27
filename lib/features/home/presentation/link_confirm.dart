@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -72,10 +73,7 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
       children: [
         block,
         Text(
-          switch (warning) {
-            IncomingAddressWarning.insecure => context.t.addConfig.insecureLink,
-            IncomingAddressWarning.local => context.t.addConfig.localLink,
-          },
+          warning.localized(context.t),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: tokens.typography.bodyS.copyWith(color: yellow),

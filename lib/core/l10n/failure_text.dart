@@ -14,6 +14,14 @@ import '../../data/sources/rule_text.dart';
 import '../../data/vpn/installed_apps_source.dart';
 import '../../data/vpn/vpn_service.dart';
 import '../../i18n/translations.g.dart';
+import '../utils/untrusted_input.dart';
+
+extension SubscriptionAddressWarningText on SubscriptionAddressWarning {
+  String localized(Translations t) => switch (this) {
+    SubscriptionAddressWarning.insecure => t.addConfig.insecureLink,
+    SubscriptionAddressWarning.local => t.addConfig.localLink,
+  };
+}
 
 extension FetchFailureText on FetchFailure {
   String localized(Translations t) {

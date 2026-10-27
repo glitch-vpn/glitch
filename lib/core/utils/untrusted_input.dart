@@ -378,3 +378,15 @@ bool _sameAddress(Uri a, Uri? b) =>
 
 String _withoutTrailingSlash(String path) =>
     path.endsWith('/') ? path.substring(0, path.length - 1) : path;
+
+/// What a subscription address earns a warning for, wherever it is added: any
+/// http address, or one on the user's own network over https.
+enum SubscriptionAddressWarning {
+  insecure,
+  local;
+
+  static SubscriptionAddressWarning? of(Uri address) {
+    if (address.scheme == 'http') return insecure;
+    return isLocalHost(address.host) ? local : null;
+  }
+}

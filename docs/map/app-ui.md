@@ -63,8 +63,9 @@ components and the containers, and this file does not repeat them.
   step 3 with the masked address in the field (AM17, AS15), never the link, and on a server stores
   it with the fingerprint the select holds, rewriting the link's `fp` only when the user picked one.
   A subscription over http or at an address on the user's network is accepted and gets step 2.3's
-  warning: the `accent-yellow` ring over its block and «insecure http link» under it (AS17, AM20); Add
-  still goes on. Closing it asks nothing. A link carrying several servers opens the stepper with its decoded text in the field, as a
+  warning, the same whether it comes from outside or is pasted: the `accent-yellow` ring over its block
+  and, under it, «insecure http link» for any http address or «link to a local address» for a local
+  one over https (AS17, AM20; `SubscriptionAddressWarning` decides); Add still goes on. Closing it asks nothing. A link carrying several servers opens the stepper with its decoded text in the field, as a
   paste of that text; Add reads it as a paste does, and an empty field only takes it, so the user's own
   text is never replaced. A routing
   link, from outside or pasted into the stepper, opens

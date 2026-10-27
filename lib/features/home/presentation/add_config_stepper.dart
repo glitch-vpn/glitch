@@ -211,9 +211,9 @@ class _PasteField extends StatelessWidget {
         GlitchFieldTone.error,
         translations.cryptUnsupported,
       ),
-      (AddConfigStep.insecureLink, _) => (
+      (AddConfigStep.warnedLink, _) => (
         GlitchFieldTone.warning,
-        translations.insecureLink,
+        flow.addressWarning?.localized(context.t),
       ),
       (AddConfigStep.rawConfig || AddConfigStep.subscription, _) => (
         GlitchFieldTone.valid,

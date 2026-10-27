@@ -30,6 +30,8 @@ final _labels = _translations.addConfig;
 
 const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7d';
 const _insecureLink = 'http://spellbox.io/sub/8f3ac91e2b7d';
+const _localLink = 'https://192.168.1.1/sub/8f3ac91e2b7d';
+const _localHttpLink = 'http://192.168.1.1/sub/8f3ac91e2b7d';
 const _serverLink = 'vless://uuid@a.example.com:443#A';
 
 final _summary = AddedSubscription(
@@ -252,13 +254,43 @@ void main() {
 
     await _enter(tester, _insecureLink);
 
-    expect(run.flow.step, AddConfigStep.insecureLink);
+    expect(run.flow.step, AddConfigStep.warnedLink);
     expect(_field(tester).tone, GlitchFieldTone.warning);
     expect(find.text(_labels.insecureLink), findsOneWidget);
     expect(_addEnabled(tester), isTrue);
 
     await _tapAdd(tester);
     expect(run.fetchedUrls, [_insecureLink]);
+  });
+
+  testWidgets('an https link to a local address warns as local and still '
+      'adds', (tester) async {
+    final run = _Run();
+    await run.open(tester);
+
+    await _enter(tester, _localLink);
+
+    expect(run.flow.step, AddConfigStep.warnedLink);
+    expect(_field(tester).tone, GlitchFieldTone.warning);
+    expect(find.text(_labels.localLink), findsOneWidget);
+    expect(find.text(_labels.insecureLink), findsNothing);
+    expect(_addEnabled(tester), isTrue);
+
+    await _tapAdd(tester);
+    expect(run.fetchedUrls, [_localLink]);
+  });
+
+  testWidgets('an http link to a local address warns as insecure', (
+    tester,
+  ) async {
+    final run = _Run();
+    await run.open(tester);
+
+    await _enter(tester, _localHttpLink);
+
+    expect(run.flow.step, AddConfigStep.warnedLink);
+    expect(find.text(_labels.insecureLink), findsOneWidget);
+    expect(find.text(_labels.localLink), findsNothing);
   });
 
   testWidgets('text that reads as nothing is an error and cannot be added', (

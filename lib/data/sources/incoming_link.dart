@@ -32,18 +32,6 @@ sealed class IncomingImport extends IncomingLink {
   const IncomingImport();
 }
 
-/// What a subscription address earns a warning for: any http address, or one
-/// on the user's own network over https.
-enum IncomingAddressWarning {
-  insecure,
-  local;
-
-  static IncomingAddressWarning? of(Uri address) {
-    if (address.scheme == 'http') return insecure;
-    return isLocalHost(address.host) ? local : null;
-  }
-}
-
 /// A subscription address. [url] is a credential, so it goes to the repository
 /// and nowhere else; [maskedAddress] is what may be shown.
 final class IncomingSubscription extends IncomingImport {
@@ -56,7 +44,7 @@ final class IncomingSubscription extends IncomingImport {
   final String url;
 
   /// The confirmation warns of it, and Add still goes on.
-  final IncomingAddressWarning? warning;
+  final SubscriptionAddressWarning? warning;
 
   /// The scheme and host the address names, then [subscriptionAddressMask].
   final String maskedAddress;
@@ -189,7 +177,7 @@ IncomingLink _subscription(String url) {
 
   return IncomingSubscription(
     url: url.trim(),
-    warning: IncomingAddressWarning.of(address),
+    warning: SubscriptionAddressWarning.of(address),
     maskedAddress: maskedSubscriptionAddress(
       scheme: address.scheme,
       authority: _hostAndPort(

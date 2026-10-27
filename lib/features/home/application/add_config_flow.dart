@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/result.dart';
+import '../../../core/utils/untrusted_input.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/config_blob.dart';
@@ -21,16 +22,16 @@ import 'home_notifier.dart';
 import 'qr_scanner.dart';
 
 /// The stepper's steps, named as K7 numbers them: empty (1), a raw config that
-/// reads (2.1), a subscription link that reads (2.2), an http link that
-/// warns (2.3), the first fetch (3), the first fetch that failed (3.1) and the
-/// summary (4). A link from outside is described before any of them
+/// reads (2.1), a subscription link that reads (2.2), an http or local link
+/// that warns (2.3), the first fetch (3), the first fetch that failed (3.1) and
+/// the summary (4). A link from outside is described before any of them
 /// (AM10, AM16): [linkConfirm].
 enum AddConfigStep {
   linkConfirm,
   empty,
   rawConfig,
   subscription,
-  insecureLink,
+  warnedLink,
   fetching,
   fetchFailed,
   added,
@@ -242,10 +243,10 @@ class AddConfigFlow extends ChangeNotifier {
     if (_fetching) return AddConfigStep.fetching;
     if (_failed != null) return AddConfigStep.fetchFailed;
     return switch (_link) {
-      ImportedSubscription(:final url) =>
-        Uri.tryParse(url.trim())?.scheme == 'http'
-            ? AddConfigStep.insecureLink
-            : AddConfigStep.subscription,
+      ImportedSubscription() =>
+        addressWarning == null
+            ? AddConfigStep.subscription
+            : AddConfigStep.warnedLink,
       ImportedConfigs() => AddConfigStep.rawConfig,
       null ||
       ImportedEncrypted() ||
@@ -253,6 +254,15 @@ class AddConfigFlow extends ChangeNotifier {
       ImportedRoutingProfile() => AddConfigStep.empty,
     };
   }
+
+  /// What the pasted subscription address warns of, on step 2.3.
+  SubscriptionAddressWarning? get addressWarning => switch (_link) {
+    ImportedSubscription(:final url) => switch (Uri.tryParse(url.trim())) {
+      final address? => SubscriptionAddressWarning.of(address),
+      null => null,
+    },
+    _ => null,
+  };
 
   AddConfigFieldError? get fieldError => _fieldError;
   AddedSubscription? get added => _added;
@@ -277,7 +287,7 @@ class AddConfigFlow extends ChangeNotifier {
       ((step == AddConfigStep.linkConfirm && !_fetching) ||
           step == AddConfigStep.rawConfig ||
           step == AddConfigStep.subscription ||
-          step == AddConfigStep.insecureLink);
+          step == AddConfigStep.warnedLink);
 
   /// The field and Paste stand disabled from the first fetch on.
   bool get fieldLocked =>
@@ -288,7 +298,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// left to decide on: closing over any of them asks first.
   bool get asksBeforeClosing =>
       step == AddConfigStep.subscription ||
-      step == AddConfigStep.insecureLink ||
+      step == AddConfigStep.warnedLink ||
       step == AddConfigStep.fetching ||
       step == AddConfigStep.fetchFailed;
 
