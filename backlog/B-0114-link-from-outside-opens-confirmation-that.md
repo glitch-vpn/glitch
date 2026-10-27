@@ -32,3 +32,15 @@ The person: the confirmation drops «Opened from another app» (it says nothing 
 «Подписка · Сервер · Название · Адрес · Защита · SNI · Путь · Подключение · TLS-отпечаток · Добавить»;
 a one-server link shows its host and port whole (q49); the subscription's address stays masked past
 the host; keys, passwords and the link itself are never shown.
+
+## Decided, 2026-10-27 (round five)
+
+- q50: a routing profile from outside opens the import drawer showing every rule as a list, the rules
+  that send traffic outside the VPN (`direct`, `app`, `process`, wide CIDRs) marked; the group lands
+  switched on. The pages draw the list first (AS9/AM11).
+- q51: a subscription from outside over http, or at an address on the user's network, is accepted;
+  the confirmation shows the same warning a pasted one gets (step 2.3).
+- q52: a link from outside carrying several servers opens the add stepper with them read, as a paste
+  (B-0278).
+The person was told that with q50 the guard is the user reading the marked list, and with q51 a
+request with the HWID still reaches a local address once they tap Add.

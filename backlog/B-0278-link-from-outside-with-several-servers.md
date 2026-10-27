@@ -18,3 +18,7 @@ pasted into the add stepper is read.
 The person decides: a confirmation that lists the servers (their names, the count, no addresses beyond
 host:port), or the add stepper opened with the servers read as a paste would read them. The pages draw
 it, the copywriter names it.
+
+## Decided, 2026-10-27
+
+q52: the add stepper opens with the servers read, as after a paste.
