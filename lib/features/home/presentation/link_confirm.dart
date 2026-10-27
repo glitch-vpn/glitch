@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -137,6 +139,98 @@ class _ServerConfirm extends StatelessWidget {
             ],
           ),
       ],
+    );
+  }
+}
+
+/// The servers a link from outside carried, one row each by name, protocol line
+/// and host, under the field that says how many. Only the ones in view are
+/// built; none of their keys is among what is drawn.
+class HeldServersList extends StatelessWidget {
+  const HeldServersList({required this.servers, super.key});
+
+  static const _rowHeight = 56.0;
+  static const _rowsBeforeScrolling = 6;
+
+  final List<IncomingServerEntry> servers;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final extent = _rowHeight * metrics.scale + metrics.spacingXs;
+
+    return SizedBox(
+      height: min(servers.length, _rowsBeforeScrolling) * extent,
+      child: ListView.builder(
+        primary: false,
+        itemExtent: extent,
+        itemCount: servers.length,
+        itemBuilder:
+            (context, index) => Padding(
+              padding: EdgeInsets.only(bottom: metrics.spacingXs),
+              child: _HeldServerRow(entry: servers[index]),
+            ),
+      ),
+    );
+  }
+}
+
+class _HeldServerRow extends StatelessWidget {
+  const _HeldServerRow({required this.entry});
+
+  final IncomingServerEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(metrics.roundCard),
+        border: Border.all(color: colors.border, width: metrics.scale),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: metrics.spacingSm,
+          vertical: metrics.spacingXs,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              entry.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.typography.label.copyWith(color: colors.fg),
+            ),
+            Row(
+              spacing: metrics.spacingXs,
+              children: [
+                Flexible(
+                  child: ProtocolLine(
+                    protocol: entry.protocol,
+                    transport: entry.transport,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    entry.address,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.codeS.copyWith(
+                      color: colors.mutedFg,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

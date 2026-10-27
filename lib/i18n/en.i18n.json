@@ -133,6 +133,10 @@
       "title": "Stop adding?",
       "body": "Nothing will be saved.",
       "verb": "Stop"
+    },
+    "fromLink": {
+      "one": "$n server from a link",
+      "other": "$n servers from a link"
     }
   },
   "configImport": {

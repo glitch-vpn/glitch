@@ -68,6 +68,35 @@ final class IncomingRoutingProfile extends IncomingLink {
   String toString() => 'IncomingRoutingProfile';
 }
 
+/// Several servers in one link. The add stepper holds [blob] itself and shows
+/// [servers] by name, protocol and host; [blob] holds their keys, so it is
+/// stored on Add exactly as a paste of it would be and never drawn.
+final class IncomingConfigs extends IncomingLink {
+  const IncomingConfigs({required this.blob, required this.servers});
+
+  final String blob;
+  final List<IncomingServerEntry> servers;
+
+  @override
+  String toString() => 'IncomingConfigs(${servers.length})';
+}
+
+/// One server of [IncomingConfigs] as it is drawn: each field cut and cleaned,
+/// and no key among them.
+class IncomingServerEntry {
+  const IncomingServerEntry({
+    required this.name,
+    required this.protocol,
+    required this.address,
+    this.transport,
+  });
+
+  final String name;
+  final ServerProtocol protocol;
+  final String address;
+  final String? transport;
+}
+
 enum IncomingRefusal { unreadable, encrypted }
 
 /// A link that carries nothing the app may import.
@@ -136,8 +165,8 @@ Future<IncomingLink> readIncomingLink(String raw) async {
 }
 
 /// Only [ownDeepLinkScheme] is answered, so a bare `://` and `happ://` reach
-/// nothing here. A payload with more than one server, or none that reads, is
-/// refused: a confirmation describes one thing.
+/// nothing here. A payload with several servers is [IncomingConfigs], and one
+/// with none that reads is refused.
 IncomingLink incomingLinkFrom(String raw) {
   final link = ownSchemeLinkFrom(raw);
   if (link == null || link.length > maximumIncomingLinkLength) {
@@ -179,8 +208,28 @@ String maskedSubscriptionAddress({
 
 IncomingLink _server(String blob) {
   final result = parseConfigBlob(blob);
-  if (result.servers.length != 1) {
+  if (result.servers.isEmpty) {
     return const IncomingRefused(IncomingRefusal.unreadable);
+  }
+  if (result.servers.length > 1) {
+    return IncomingConfigs(
+      blob: blob,
+      servers: [
+        for (final server in result.servers)
+          IncomingServerEntry(
+            name: _forDisplay(server.name),
+            protocol: server.protocol,
+            address: _forDisplay(_hostAndPort(server.host, server.port)),
+            transport:
+                server.transport == null
+                    ? null
+                    : clampedForDisplay(
+                      server.transport!,
+                      maximum: maximumDisplayedTransport,
+                    ),
+          ),
+      ],
+    );
   }
 
   final server = result.servers.single;

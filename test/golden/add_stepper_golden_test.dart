@@ -24,6 +24,7 @@ import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/base64_text.dart';
 import '../support/fake_qr_scanner.dart';
 import '../support/pump_screen.dart';
 import '../support/scan_flow.dart';
@@ -221,6 +222,35 @@ final _incomingServer =
         )
         as IncomingImport;
 
+final _incomingServers =
+    incomingLinkFrom(
+          'glitchvpn://import/${base64Text(['vless://00000000-0000-4000-8000-000000000000'
+              '@ams1.spellbox.io:443?type=xhttp&security=reality#Amsterdam%201', 'vless://00000000-0000-4000-8000-000000000000'
+              '@fra1.spellbox.io:443?type=tcp&security=tls#Frankfurt%201', 'trojan://secretpw@lon1.spellbox.io:8443?security=tls#London%201'].join(String.fromCharCode(10)))}',
+        )
+        as IncomingConfigs;
+
+/// Opens the stepper over the empty home holding the servers a link from
+/// outside carried: the field says how many, and each is named under it.
+Future<void> _driveHeldServers(WidgetTester tester) async {
+  final flow = AddConfigFlow(
+    addSubscription:
+        (_, {onCreated, cancelled}) =>
+            Completer<Result<FirstFetch, RepositoryFailure>>().future,
+    deleteSubscription: (_) async => const Ok(null),
+    addConfigs: _storeNothing,
+    readLink: _readLink,
+    incomingServers: _incomingServers,
+    incomingServersSummary: AppLocale.en.translations.addConfig.fromLink(
+      n: _incomingServers.servers.length,
+    ),
+  );
+
+  final host = tester.element(find.byKey(_hostBodyKey));
+  unawaited(showAddConfigPanel(host, flow: flow));
+  await _pumpSteps(tester);
+}
+
 /// Opens the stepper over the empty home on a link from outside, and with
 /// [accept] presses Add, which for a subscription goes on to step 3 (AM17,
 /// AS15) with the masked address in the field.
@@ -339,6 +369,16 @@ void main() {
           await pump(tester);
           await _driveIncoming(tester, _incomingServer);
           await _expect(tester, '${serverId}_${variant.key}');
+        });
+
+        final heldId = shell.key == 'simple' ? 'as_held' : 'am_held';
+
+        testWidgets('${heldId.toUpperCase()} servers of a link from outside', (
+          tester,
+        ) async {
+          await pump(tester);
+          await _driveHeldServers(tester);
+          await _expect(tester, '${heldId}_${variant.key}');
         });
 
         testWidgets('${linkedFetchId.toUpperCase()} the first fetch of a '

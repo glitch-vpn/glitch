@@ -187,6 +187,10 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$es failure = _Translations$addConfig$failure$es._(_root);
 	@override late final _Translations$addConfig$exitFailed$es exitFailed = _Translations$addConfig$exitFailed$es._(_root);
 	@override late final _Translations$addConfig$exit$es exit = _Translations$addConfig$exit$es._(_root);
+	@override String fromLink({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} servidor del enlace',
+		other: '${n} servidores del enlace',
+	);
 }
 
 // Path: configImport
@@ -1230,6 +1234,7 @@ extension on TranslationsEs {
 			'addConfig.exit.title' => '¿Dejar de añadir?',
 			'addConfig.exit.body' => 'No se guardará nada.',
 			'addConfig.exit.verb' => 'Detener',
+			'addConfig.fromLink' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servidor del enlace', other: '${n} servidores del enlace', ), 
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema "${scheme}" no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',
 			'configImport.malformedLink' => 'No se pudo leer el enlace',

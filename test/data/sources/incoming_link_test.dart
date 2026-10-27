@@ -188,13 +188,19 @@ void main() {
       expect(server.details.setsFingerprint, isFalse);
     });
 
-    test('refuses a payload with two servers', () {
+    test('hands a payload with two servers on to be read as a paste', () {
       final blob = '$_vless\n${_vless.replaceAll('ams1', 'ams2')}';
 
-      expect(
-        _read('glitchvpn://import/${base64Text(blob)}'),
-        isA<IncomingRefused>(),
-      );
+      final link = _read('glitchvpn://import/${base64Text(blob)}');
+
+      final configs = link as IncomingConfigs;
+      expect(configs.blob, blob);
+      expect(configs.servers.map((entry) => entry.address), [
+        'ams1.example.invalid:443',
+        'ams2.example.invalid:443',
+      ]);
+      expect(configs.servers.first.name, 'Amsterdam 1');
+      expect(configs.servers.first.protocol, ServerProtocol.vless);
     });
   });
 

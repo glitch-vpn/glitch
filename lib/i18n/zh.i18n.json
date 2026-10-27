@@ -132,6 +132,9 @@
       "title": "停止添加？",
       "body": "不会保存任何内容。",
       "verb": "停止"
+    },
+    "fromLink": {
+      "other": "来自链接的 $n 台服务器"
     }
   },
   "configImport": {

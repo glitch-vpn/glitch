@@ -155,9 +155,10 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 `incomingLinkFrom` (`incoming_link.dart`, read on a worker by `readIncomingLink`) is what the OS
 listener turns a `glitchvpn://` link into: `IncomingSubscription` (the address, and the same masked
 past its host, never with userinfo), `IncomingServer` (the parsed server and the fields its link sets,
-each cut and cleaned by `clampedForDisplay`), `IncomingRoutingProfile`, or `IncomingRefused`
-(unreadable, encrypted). A link over `maximumIncomingLinkLength` (64 KiB), another scheme, a payload
-holding more than one server or none, and `autorouting/` are refused. `linkWithFingerprint` sets or
+each cut and cleaned by `clampedForDisplay`), `IncomingConfigs` (several servers: the payload
+for Add, and each server's name, protocol and host cleaned for display), `IncomingRoutingProfile`, or `IncomingRefused` (unreadable, encrypted). A link over
+`maximumIncomingLinkLength` (64 KiB), another scheme, a payload with no server that reads, and
+`autorouting/` are refused. `linkWithFingerprint` sets or
 drops a link's `fp` as text, so everything else of the link stays as it came.
 
 ### A routing link

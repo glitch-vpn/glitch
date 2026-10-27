@@ -278,6 +278,64 @@ void main() {
       expect(fetchedUrls, ['https://a.example.invalid/s']);
     });
 
+    IncomingConfigs servers() =>
+        incomingLinkFrom(
+              'glitchvpn://import/${base64Text('vless://u@a.example.invalid:443#A\nvless://u@b.example.invalid:443#B')}',
+            )
+            as IncomingConfigs;
+
+    testWidgets('servers a link carried never replace what the user pasted, '
+        'and Add stores the users own', (tester) async {
+      final flow = flowFor(null);
+      flow.input.text = 'vless://mine';
+      await tester.pump();
+
+      flow.holdIncomingServers(servers(), summary: '2 servers from a link');
+      expect(flow.input.text, 'vless://mine');
+      expect(flow.heldServers, isNull);
+
+      await flow.submit();
+      expect(storedBlobs, ['vless://mine']);
+    });
+
+    testWidgets('servers a link carried are held by an empty stepper and added '
+        'as a paste would be', (tester) async {
+      final flow = flowFor(null);
+      final held = servers();
+
+      flow.holdIncomingServers(held, summary: '2 servers from a link');
+      expect(flow.input.text, '2 servers from a link');
+      expect(flow.heldServers, hasLength(2));
+      expect(flow.step, AddConfigStep.rawConfig);
+
+      await flow.submit();
+      expect(storedBlobs, [held.blob]);
+    });
+
+    testWidgets('editing the field drops the held servers, a backspace leaving '
+        'it empty', (tester) async {
+      final flow = flowFor(null);
+      flow.holdIncomingServers(servers(), summary: '2 servers from a link');
+
+      flow.input.text = '2 servers from a lin';
+      await tester.pump();
+
+      expect(flow.heldServers, isNull);
+      expect(flow.input.text, isEmpty);
+      expect(flow.step, AddConfigStep.empty);
+    });
+
+    testWidgets('a stepper with a confirmation does not take them', (
+      tester,
+    ) async {
+      final confirming = flowFor(incomingLinkFrom(subscriptionLink));
+
+      confirming.holdIncomingServers(servers(), summary: 'x');
+
+      expect(confirming.heldServers, isNull);
+      expect(confirming.input.text, isEmpty);
+    });
+
     testWidgets('an idle stepper shows it, and one that is fetching is left '
         'alone', (tester) async {
       final idle = flowFor(null);

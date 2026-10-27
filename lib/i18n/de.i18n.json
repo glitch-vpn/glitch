@@ -133,6 +133,10 @@
       "title": "Hinzufügen abbrechen?",
       "body": "Es wird nichts gespeichert.",
       "verb": "Abbrechen"
+    },
+    "fromLink": {
+      "one": "$n Server aus einem Link",
+      "other": "$n Server aus einem Link"
     }
   },
   "configImport": {

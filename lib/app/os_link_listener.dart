@@ -71,6 +71,8 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
     switch (incoming) {
       case final IncomingImport link:
         await showAddConfig(context, ref, incoming: link);
+      case final IncomingConfigs servers:
+        await showAddConfig(context, ref, incomingServers: servers);
       case IncomingRoutingProfile(:final json):
         await openRoutingLink(context, ref, json);
       case IncomingRefused(:final reason):
