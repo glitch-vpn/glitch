@@ -324,22 +324,19 @@ class SubscriptionRepository {
     for (final row in rows) _projected(row),
   ];
 
-  static int? _portOf(String url) {
-    final address = Uri.tryParse(url);
-    return address != null && address.hasPort ? address.port : null;
-  }
-
   SubscriptionWithProvider _projected(TypedResult joined) {
     final row = joined.readTable(_db.subscriptions);
+    final address = Uri.tryParse(row.url);
     return SubscriptionWithProvider(
       providerId: row.providerId,
       providerName: joined.readTable(_db.providers).name,
       state: row.state,
       hideTraffic: row.hideTraffic,
-      insecure: Uri.tryParse(row.url)?.scheme == 'http',
-      subscriptionScheme: Uri.tryParse(row.url)?.scheme ?? '',
-      subscriptionHost: Uri.tryParse(row.url)?.host ?? '',
-      subscriptionPort: _portOf(row.url),
+      insecure: address?.scheme == 'http',
+      subscriptionScheme: address?.scheme ?? '',
+      subscriptionHost: address?.host ?? '',
+      subscriptionPort:
+          address != null && address.hasPort ? address.port : null,
       announce: row.announce,
       announceEnabled: row.announceEnabled,
       lastSuccessAt: row.lastSuccessAt,

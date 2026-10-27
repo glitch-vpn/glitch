@@ -183,9 +183,9 @@ IncomingLink _subscription(String url) {
   );
 }
 
-/// The scheme and host of a subscription address, then
+/// The scheme, host and port of a subscription address, then
 /// [subscriptionAddressMask]: what may be shown of an address that is a
-/// credential. The port is shown, userinfo never.
+/// credential, never its userinfo.
 String maskedSubscriptionAddress({
   required String scheme,
   required String host,
