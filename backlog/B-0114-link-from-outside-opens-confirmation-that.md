@@ -49,3 +49,11 @@ Copy approved 2026-10-27 (т43): «1 rule sends traffic outside the VPN» / «$n
 VPN»; «1 правило пускает трафик мимо VPN» / «$n правила пускают трафик мимо VPN» / «$n правил пускают
 трафик мимо VPN».
 The person confirmed on 2026-10-27 that the marked list (q50) and the warning (q51) are enough.
+
+## Done
+
+The confirmation (AM10, AS14, AM16, AS15/AM17, AS17/AP12/AM20): nothing stored before Add; the
+subscription masked past the host, with step 2.3's warning for http or a local address; a server's rows
+clamped; a second link ignored while one is dealt with; the routing import lists every rule with those
+leaving the VPN marked and counted (lazy past 12 rows, B-0280). tr/zh/es/de of the new strings await the
+copywriter.

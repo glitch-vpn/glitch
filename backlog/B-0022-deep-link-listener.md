@@ -55,3 +55,11 @@ the address. Reviewed (one blocking finding, fixed). Still to come: the drawer (
 (`routingLink.*`), and the OS listener (B-0150).
 
 2026-10-26, B-0249: `openRoutingLink` opens the «Import routing profile» drawer, but a routing link pasted into the add stepper still reads as unreadable (`add_config_flow.dart`, `ImportedRoutingProfile` → `AddConfigStep.empty`); the paste goes to the same drawer as the OS link.
+
+## Done
+
+`OsLinkListener` is the one way in (Android intent, Windows `WM_COPYDATA` through the app's own channel,
+no new dependency): percent-decoding, base64, a 64 KiB cap before decoding, `routing/add` to the import
+drawer, a routing link pasted or scanned into the stepper to the same drawer; the Windows forwarding goes
+only to a window of the app's own class whose process is the same exe, under a per-session mutex. Two
+security reviews. Walked on the phone and on Windows (unelevated).

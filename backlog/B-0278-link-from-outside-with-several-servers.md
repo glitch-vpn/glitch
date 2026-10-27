@@ -26,3 +26,9 @@ q52: the add stepper opens with the servers read, as after a paste.
 2026-10-27, the person: the stepper does not draw the link's raw text (it carries UUIDs, passwords and
 keys); its field shows a summary «$n servers from a link» / «$n сервер(а/ов) из ссылки», and the read
 list below names each server (name, protocol, host), clamped. Add stores them as a paste would.
+
+## Done
+
+A link with several servers opens the stepper holding them: the field shows «$n servers from a link», the
+list names each (name, protocol, host) clamped, Add stores them as a paste would; the user's own text is
+never replaced. The pages do not draw this state yet.
