@@ -32,3 +32,7 @@ list below names each server (name, protocol, host), clamped. Add stores them as
 A link with several servers opens the stepper holding them: the field shows «$n servers from a link», the
 list names each (name, protocol, host) clamped, Add stores them as a paste would; the user's own text is
 never replaced. The pages do not draw this state yet.
+
+2026-10-27, the person, after weighing it: a link with several servers fills the field exactly as a paste
+does (its text, step 2.1), no summary and no list — the link already travelled through other apps, so
+hiding it on screen protects nothing. The guard stays: an incoming link never replaces text in the field.
