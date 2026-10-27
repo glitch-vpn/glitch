@@ -6,6 +6,7 @@ import 'dart:async';
 
 import '../../core/utils/untrusted_input.dart';
 import '../sources/incoming_link.dart';
+import '../sources/link_parser.dart';
 
 /// A subscription asking to relocate: `new-url` moves the whole address,
 /// `new-domain` only its host. It is surfaced for a confirmation step the user
@@ -78,10 +79,8 @@ MoveProposal? judgeMove({
   );
 }
 
-const _maximumAddressLength = 4096;
-
 bool _isFetchable(String address) =>
-    address.length <= _maximumAddressLength && isFetchableUrl(address);
+    address.length <= maximumLinkLength && isFetchableUrl(address);
 
 Uri? _fullAddress(String value) {
   final address = value.trim();

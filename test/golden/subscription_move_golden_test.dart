@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/move_host.dart';
+import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 // A provider's move in the three containers B-0023 draws: AS18, AP13 and AM21
@@ -26,7 +27,7 @@ void main() {
           tester,
         ) async {
           final stored = await moveOverrides();
-          final host = await pumpMoveHost(
+          final host = await pumpPanelHost(
             tester,
             overrides: stored.overrides,
             mode: shell.value,

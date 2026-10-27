@@ -19,6 +19,7 @@ import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
 import 'home_shell.dart';
 import 'os_link_listener.dart';
+import 'route_observer.dart';
 import 'refresh_lifecycle.dart';
 import 'shell/shell_mode_provider.dart';
 import 'window_sizer.dart';
@@ -79,6 +80,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
           locale: TranslationProvider.of(context).flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          navigatorObservers: [ref.watch(appRouteObserverProvider)],
           builder: (context, navigator) => GlitchToastLayer(child: navigator!),
           home: const OsLinkListener(child: HomeShell()),
         ),

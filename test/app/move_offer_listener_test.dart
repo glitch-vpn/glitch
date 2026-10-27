@@ -86,7 +86,6 @@ void main() {
 
     await Navigator.of(home).maybePop();
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
     expect(find.text(_title), findsOneWidget);

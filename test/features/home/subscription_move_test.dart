@@ -14,6 +14,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import '../../support/copy_button.dart';
 import '../../support/home_harness.dart';
 import '../../support/move_host.dart';
+import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 
 // The move confirmation in the three containers (AS18, AP13, AM21), its refusal
@@ -42,7 +43,7 @@ void main() {
     ShellMode mode = ShellMode.mobile,
   }) async {
     final stored = await moveOverrides();
-    final host = await pumpMoveHost(
+    final host = await pumpPanelHost(
       tester,
       overrides: stored.overrides,
       mode: mode,

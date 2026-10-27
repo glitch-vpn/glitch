@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/route_observer.dart';
 import 'package:glitch_vpn/core/l10n/plural_resolvers.dart';
 import 'package:glitch_vpn/core/layout/container_regions.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -160,18 +161,23 @@ Future<void> pumpScreen(
         child: ShellModeScope(
           mode: mode,
           child: ContainerRegions(
-            child: MaterialApp(
-              debugShowCheckedModeBanner: false,
-              theme: glitchTheme(variant, scale: scale),
-              locale: locale.flutterLocale,
+            child: Consumer(
               builder:
-                  (context, navigator) => GlitchToastLayer(child: navigator!),
-              // Widgets that run a ticker of their own — the glitch animator
-              // above all — would leave `pumpAndSettle` waiting forever and would
-              // capture a different frame on every run. Muting them is what a
-              // route does when it goes offscreen, so nothing here has to know it
-              // is a test.
-              home: TickerMode(enabled: tickersEnabled, child: child),
+                  (context, ref, _) => MaterialApp(
+                    navigatorObservers: [ref.watch(appRouteObserverProvider)],
+                    debugShowCheckedModeBanner: false,
+                    theme: glitchTheme(variant, scale: scale),
+                    locale: locale.flutterLocale,
+                    builder:
+                        (context, navigator) =>
+                            GlitchToastLayer(child: navigator!),
+                    // Widgets that run a ticker of their own — the glitch animator
+                    // above all — would leave `pumpAndSettle` waiting forever and would
+                    // capture a different frame on every run. Muting them is what a
+                    // route does when it goes offscreen, so nothing here has to know it
+                    // is a test.
+                    home: TickerMode(enabled: tickersEnabled, child: child),
+                  ),
             ),
           ),
         ),

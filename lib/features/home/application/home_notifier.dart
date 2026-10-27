@@ -522,9 +522,9 @@ class HomeController extends _$HomeController {
   }
 
   /// Goes through the scheduler so the response's `Retry-After` is recorded.
-  /// Answers with what the response refused: the outcome itself carries the
-  /// address a relocation would move to, which is key material the widget
-  /// layer has no use for.
+  /// Answers with what the response refused. The address a relocation would
+  /// move to stays off this answer: it reaches the move panel, masked until the
+  /// user shows or copies it, and nowhere else.
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId,
   ) async {

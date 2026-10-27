@@ -2,22 +2,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/data_providers.dart';
 import '../features/home/presentation/subscription_move.dart';
-
-/// How often an offer that found a container open looks again. A container
-/// that sits over the home does not tell the home it has gone.
-const _recheckInterval = Duration(milliseconds: 500);
+import 'route_observer.dart';
 
 /// Puts a provider's move to the user over the home as soon as nothing else is
 /// open: a drawer never opens another drawer and a sheet replaces the last, so
-/// an offer that arrives under an open container waits for it to close. One
-/// offer is on screen at a time; the next follows its answer.
+/// an offer that arrives under an open container waits until the home is back
+/// on top. One offer is on screen at a time; the next follows its answer.
 class MoveOfferListener extends ConsumerStatefulWidget {
   const MoveOfferListener({required this.child, super.key});
 
@@ -27,39 +22,51 @@ class MoveOfferListener extends ConsumerStatefulWidget {
   ConsumerState<MoveOfferListener> createState() => _MoveOfferListenerState();
 }
 
-class _MoveOfferListenerState extends ConsumerState<MoveOfferListener> {
+class _MoveOfferListenerState extends ConsumerState<MoveOfferListener>
+    with RouteAware {
   bool _showing = false;
-  Timer? _waiting;
+  ModalRoute<void>? _route;
+  late final RouteObserver<ModalRoute<void>> _observer;
 
   @override
   void initState() {
     super.initState();
+    _observer = ref.read(appRouteObserverProvider);
     // The stream says that something changed; what is waiting is read from the
     // offers themselves, which are never a step behind it.
     ref.listenManual(moveOfferProvider, (_, _) => _offer());
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _route)) return;
+
+    _observer.unsubscribe(this);
+    _route = route;
+    if (route != null) _observer.subscribe(this, route);
+  }
+
+  @override
+  void didPopNext() => _offer();
+
   void _offer() {
     if (_showing || !mounted) return;
-    final offer = ref.read(moveOffersProvider).next;
-    if (offer == null) {
-      _stopWaiting();
-      return;
-    }
+    if (ref.read(moveOffersProvider).next == null) return;
 
     _showing = true;
     // Whether a container is open is read a frame later, when the one that just
-    // left has left the navigator.
+    // left has left the navigator; an offer that finds one open waits for
+    // `didPopNext`.
     WidgetsBinding.instance
       ..addPostFrameCallback((_) async {
         var shown = false;
         try {
-          if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
+          final offer = ref.read(moveOffersProvider).next;
+          if (mounted && offer != null && (_route?.isCurrent ?? true)) {
             shown = true;
-            _stopWaiting();
             await showSubscriptionMove(context, ref, offer);
-          } else {
-            _waiting ??= Timer.periodic(_recheckInterval, (_) => _offer());
           }
         } finally {
           _showing = false;
@@ -69,14 +76,9 @@ class _MoveOfferListenerState extends ConsumerState<MoveOfferListener> {
       ..ensureVisualUpdate();
   }
 
-  void _stopWaiting() {
-    _waiting?.cancel();
-    _waiting = null;
-  }
-
   @override
   void dispose() {
-    _stopWaiting();
+    _observer.unsubscribe(this);
     super.dispose();
   }
 

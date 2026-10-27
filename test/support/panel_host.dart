@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
@@ -19,26 +20,36 @@ const _hostBodyKey = Key('panel-host-body');
 
 /// A shell with an empty body, under whatever [showPanelOverHost] opens: a
 /// panel golden draws the container the way a screen opens it, scrim and all,
-/// rather than the bare sheet.
-Future<void> pumpPanelHost(
+/// rather than the bare sheet. Answers the host's context and the `ref` a panel
+/// that needs one is opened through.
+Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
   WidgetTester tester, {
   ShellMode mode = ShellMode.mobile,
   ThemeVariant variant = ThemeVariant.dark,
   List<Override> overrides = const [],
-}) => pumpScreen(
-  tester,
-  GlitchShell(
-    selected: ShellDestination.home,
-    onSelected: (_) {},
-    onToggleTheme: () {},
-    onMinimize: mode.isDesktop ? () {} : null,
-    onClose: mode.isDesktop ? () {} : null,
-    body: const SizedBox.expand(key: _hostBodyKey),
-  ),
-  mode: mode,
-  variant: variant,
-  overrides: overrides,
-);
+}) async {
+  late WidgetRef captured;
+  await pumpScreen(
+    tester,
+    Consumer(
+      builder: (context, ref, _) {
+        captured = ref;
+        return GlitchShell(
+          selected: ShellDestination.home,
+          onSelected: (_) {},
+          onToggleTheme: () {},
+          onMinimize: mode.isDesktop ? () {} : null,
+          onClose: mode.isDesktop ? () {} : null,
+          body: const SizedBox.expand(key: _hostBodyKey),
+        );
+      },
+    ),
+    mode: mode,
+    variant: variant,
+    overrides: overrides,
+  );
+  return (context: tester.element(find.byKey(_hostBodyKey)), ref: captured);
+}
 
 /// Opens [builder] as the shell's panel: the phone's sheet or the desktop's
 /// drawer.

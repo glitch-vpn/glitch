@@ -9,6 +9,7 @@ areas:
       - lib/app/glitch_app.dart
       - lib/app/os_link_listener.dart
       - lib/app/move_offer_listener.dart
+      - lib/app/route_observer.dart
       - lib/app/os_link_source.dart
       - test/app/os_link_listener_test.dart
       - test/app/move_offer_listener_test.dart
