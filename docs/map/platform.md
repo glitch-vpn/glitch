@@ -25,6 +25,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   listener (`lib/app/os_link_listener.dart`) keeps `glitchvpn://` only and opens the add stepper with
   the field filled, which is where the user confirms (`docs/map/data.md`, *Where a server comes
   from*). It never adds anything by itself.
+- **The camera is the one permission the QR scanner adds.** The camera plugin's own manifest also
+  declares `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE` and a required camera feature; the app manifest
+  removes the first two (`tools:node="remove"`) and makes the feature optional, so the merged manifest
+  asks for the camera alone and the store still lists a phone without one. After a refusal the system
+  stops showing its dialog, which the camera plugin cannot tell from a first refusal:
+  `MainActivity`'s channel `app.glitch.vpn/camera` answers `canAskAgain` and opens the app's settings
+  page (the QR bullet of `docs/map/app-ui.md`).
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
 
