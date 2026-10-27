@@ -22,3 +22,7 @@ it, the copywriter names it.
 ## Decided, 2026-10-27
 
 q52: the add stepper opens with the servers read, as after a paste.
+
+2026-10-27, the person: the stepper does not draw the link's raw text (it carries UUIDs, passwords and
+keys); its field shows a summary «$n servers from a link» / «$n сервер(а/ов) из ссылки», and the read
+list below names each server (name, protocol, host), clamped. Add stores them as a paste would.
