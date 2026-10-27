@@ -614,6 +614,24 @@ void main() {
       });
     }
 
+    test('303 is not followed: it reads as an unrecognised answer', () async {
+      final elsewhere = await harness.extraServer();
+      final id = await harness.create();
+      harness.server.script(
+        ScriptedResponse.redirect(303, elsewhere.url().toString()),
+      );
+      elsewhere.script(ScriptedResponse.text(200, _one));
+
+      await harness.refresher().refresh(id);
+
+      expect(elsewhere.requests, isEmpty);
+      expect(await harness.hostsOf(id), isEmpty);
+      expect(
+        await harness.rowOf(id).then((r) => r.state),
+        SubscriptionState.transient,
+      );
+    });
+
     test('five hops are followed', () async {
       final id = await harness.create();
       harness.server.scriptAll([

@@ -2,7 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:io' show HttpStatus;
+
 import '../../core/utils/untrusted_input.dart';
+
+/// Unlike `HttpClientResponse.isRedirect`, a `303` is not followed.
+bool isFollowedRedirect(int status) =>
+    status == HttpStatus.movedPermanently ||
+    status == HttpStatus.found ||
+    status == HttpStatus.temporaryRedirect ||
+    status == HttpStatus.permanentRedirect;
 
 /// Whether a redirect may be followed. A hop may keep or raise the transport's
 /// security but never lower it: `https→http` would send the URL's token and

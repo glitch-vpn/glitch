@@ -303,6 +303,21 @@ void main() {
       );
     });
 
+    test(
+      'only 301, 302, 307 and 308 are followed: a 303 is a failure',
+      () async {
+        final server = await harness.extraServer();
+        final target = await harness.extraServer();
+        server.script(ScriptedResponse.redirect(303, target.url().toString()));
+
+        expect(
+          await transport.fetch(server.url('/geoip.dat')),
+          isA<GeoHttpFailed>(),
+        );
+        expect(target.requests, isEmpty);
+      },
+    );
+
     test('not the user\'s own network: an https subscription naming a '
         'local geo address', () async {
       for (final host in [

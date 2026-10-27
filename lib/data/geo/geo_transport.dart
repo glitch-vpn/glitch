@@ -151,7 +151,7 @@ class GeoTransport {
 
         final response = await request.close().timeout(_stallTimeout);
 
-        if (response.isRedirect) {
+        if (isFollowedRedirect(response.statusCode)) {
           final next = redirectTarget(
             origin: url,
             from: current,
