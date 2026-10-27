@@ -86,6 +86,18 @@ bool _isLocalAddressBytes(List<int> address) {
     };
   }
 
+  // The NAT64 prefix carries an IPv4 address in its last four bytes, which is
+  // the one a gateway dials; its local-use prefix is the user's own network.
+  if (address[0] == 0 &&
+      address[1] == 0x64 &&
+      address[2] == 0xff &&
+      address[3] == 0x9b) {
+    if (address[4] == 0 && address[5] == 1) return true;
+    if (address.getRange(4, 12).every((byte) => byte == 0)) {
+      return _isLocalAddressBytes(address.sublist(12));
+    }
+  }
+
   // `::ffff:a.b.c.d` and `::a.b.c.d` reach the v4 address they embed, so they
   // are judged as that address rather than as a v6 one.
   final mapped = address.take(10).every((byte) => byte == 0);
@@ -100,8 +112,8 @@ bool _isLocalAddressBytes(List<int> address) {
 
   final first = address[0];
   final second = address[1];
-  return (first == 0xfe && second >= 0x80 && second <= 0xbf) ||
-      (first & 0xfe) == 0xfc;
+  // `fe80::/10` link-local and the deprecated `fec0::/10` site-local.
+  return (first == 0xfe && second >= 0x80) || (first & 0xfe) == 0xfc;
 }
 
 /// The four forms `inet_aton` takes — `a.b.c.d`, `a.b.c`, `a.b`, `a` — with a

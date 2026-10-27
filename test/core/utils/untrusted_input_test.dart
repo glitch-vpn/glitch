@@ -141,6 +141,30 @@ void main() {
       }
     });
 
+    test('is one when NAT64 or site-local space leads to the user network', () {
+      for (final url in const [
+        'http://[64:ff9b::7f00:1]/x',
+        'http://[64:ff9b::192.168.1.1]/x',
+        'http://[64:ff9b::a00:1]/x',
+        'http://[64:ff9b::c612:1]/x',
+        'http://[64:ff9b:1::1]/x',
+        'http://[64:ff9b:1:2:3:4:5:6]/x',
+        'http://[fec0::1]/x',
+        'http://[feff::1]/x',
+      ]) {
+        expect(local(url), isTrue, reason: url);
+      }
+      for (final url in const [
+        'http://[64:ff9b::808:808]/x',
+        'http://[64:ff9b:2::1]/x',
+        'http://[64:ff9c::7f00:1]/x',
+        'http://[64:ff9b::1:7f00:1]/x',
+        'http://[ff02::1]/x',
+      ]) {
+        expect(local(url), isFalse, reason: url);
+      }
+    });
+
     test('is one with the root dot left on the name', () {
       for (final url in const [
         'http://localhost./x',
