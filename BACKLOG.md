@@ -6,63 +6,50 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0285](backlog/B-0285-scanner-camera-preview-black.md) `app-ui` `platform` The QR scanner opens but its camera view stays black
+- [B-0287](backlog/B-0287-focus-ring-shows-without-keyboard.md) `app-ui` The focus ring shows on a click or a tap, not only after keyboard navigation
+- [B-0277](backlog/B-0277-servers-table-test-hangs-after-failure.md) `app-ui` A failing servers table test leaves a timer that hangs the next one
+
 ## Next
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing
-  - [B-0022](backlog/B-0022-deep-link-listener.md) `data` `platform` `app-ui` A link opened from outside the app imports nothing
-  - [B-0207](backlog/B-0207-subscription-md-awg-pin-overclaims.md) `data` `vpn` `subscription.md` says a pinned awg ignores the whole profile, where app rules and a resolver still apply
-  - [B-0220](backlog/B-0220-app-refuses-matchers-core-refuses.md) `data` `app-ui` The app accepts a rule the core now refuses — the regexp change waits for the pin, the reason for copy
   - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports
-  - [B-0199](backlog/B-0199-published-pages-say-routing-link-merges.md) `data` The published pages say a routing link merges into the user's rules, and `name` only labels
   - B-0001 private
   - B-0043 private
   - B-0045 private
-  - [B-0084](backlog/B-0084-docs-landing-page-names-every-address.md) `data` The docs' landing page names every address the app dials
-  - [B-0086](backlog/B-0086-published-pages-say-app-shows-providers.md) `data` The published pages say the app shows a provider's announcement
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
-  - [B-0185](backlog/B-0185-subscription-md-lists-vmess-supported.md) `data` `subscription.md` lists VMess as supported
-  - [B-0192](backlog/B-0192-subscription-md-lists-tuic-supported.md) `data` `subscription.md` lists TUIC as supported
-  - [B-0194](backlog/B-0194-subscription-md-lists-anytls.md) `data` `subscription.md` lists AnyTLS
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - B-0066 private
-- B-0197 private
+  - [B-0269](backlog/B-0269-ping-ignores-pinned-engine.md) `vpn` `data` A ping ignores a pinned engine
+  - [B-0271](backlog/B-0271-trojan-transport-dropped-on-mihomo.md) `vpn` A Trojan link's h2 transport or HTTP header is dropped when it runs on mihomo
+  - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
+  - [B-0276](backlog/B-0276-eventfd-leak-per-connect.md) `vpn` Each xray or mihomo connect leaves one eventfd open
+  - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
+  - B-0281 private
+  - B-0197 private
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
   - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
-  - [B-0218](backlog/B-0218-core-drops-or-misreads-matchers.md) `vpn` The core drops an invalid geo code and misreads a keyword that looks like another matcher
-  - [B-0219](backlog/B-0219-mihomo-fake-ip-filter-wildcards.md) `vpn` `data` A fake-ip filter entry with a partial wildcard fails the whole start on mihomo
-  - [B-0225](backlog/B-0225-pinger-engine-by-scheme.md) `vpn` The pinger picks the engine by scheme alone
   - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
   - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
   - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
-  - [B-0236](backlog/B-0236-provider-resolver-scheme-one-engine-refuses.md) `data` `vpn` A provider's resolver that one engine cannot read fails the whole connect
-  - [B-0245](backlog/B-0245-vless-encryption-link-runs-without-it.md) `vpn` `data` A VLESS link that names its encryption runs without it
-  - [B-0248](backlog/B-0248-awg-pool-picks-after-tun.md) `vpn` A pool of several AmneziaWG links gets a made-up tunnel address
-  - [B-0104](backlog/B-0104-release-core-v0-2-0-tagged.md) `vpn` `release` Release core v0.2.0 and a tagged plugin
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
   - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
   - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
-  - [B-0049](backlog/B-0049-failed-first-fetch.md) `app-ui` `design` A subscription whose first fetch fails is still shown as added — waiting on the person's choice
-  - [B-0237](backlog/B-0237-home-beside-drawer-uses-strip.md) `app-ui` The desktop home stays centred under an open drawer instead of moving into the strip beside it
-  - [B-0024](backlog/B-0024-qr-scanner.md) `app-ui` `platform` There is no QR scanner, and `mobile_scanner` is a dependency nothing uses
-  - [B-0200](backlog/B-0200-pages-draw-subscription-details.md) `design` The pages draw a subscription's details, when it is added and from the provider's menu
-  - [B-0201](backlog/B-0201-subscription-details.md) `app-ui` `data` `copy` A subscription's details, when it is added and from the provider's menu
-  - [B-0249](backlog/B-0249-own-rule-groups-routing-link-adds-one.md) `data` `vpn` `app-ui` A user keeps any number of rule groups of their own, and a routing link adds one by name
-  - [B-0198](backlog/B-0198-pages-draw-routing-link-merge-drawer.md) `design` The pages draw the drawer that merges a routing link into the user's rules
-  - [B-0114](backlog/B-0114-link-from-outside-opens-confirmation-that.md) `app-ui` `data` `copy` A link from outside opens a confirmation that shows what it adds
+  - [B-0282](backlog/B-0282-local-address-warning-says-http.md) `app-ui` `copy` A subscription at a local https address is warned about as an «insecure http link»
+  - [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label
+  - B-0279 private
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
-  - [B-0256](backlog/B-0256-picker-small-defects-from-walk.md) `app-ui` Three small defects the phone walk of flow S found in the picker
-  - [B-0260](backlog/B-0260-design-answers-batch.md) `design` The pages take the person's answers of 2026-10-26
   - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
-  - [B-0033](backlog/B-0033-free-resize.md) `app-ui` `design` What a free resize of the desktop window does is undecided — waiting on the person's choice
+  - [B-0283](backlog/B-0283-russian-zero-servers.md) `copy` Russian says «0 сервера» for an empty group, and a provider's name is not declined
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
   - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
   - [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
@@ -87,6 +74,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0134](backlog/B-0134-notification-centre-shows-providers-announcement-switch.md) `app-ui` `copy` The notification centre shows a provider's announcement, with a switch per provider
   - [B-0182](backlog/B-0182-pages-draw-named-outcome-advanced-rule-row.md) `design` The pages draw a named outcome and a chain in advanced routing
   - [B-0183](backlog/B-0183-advanced-rule-routes-named-server-group.md) `app-ui` `vpn` `data` An advanced rule routes to a named server or group, or through a chain
+  - [B-0262](backlog/B-0262-dns-card-hides-linked-group-dns.md) `app-ui` `design` `copy` The DNS card does not show when a linked group's resolvers or domain strategy are in force
+  - [B-0280](backlog/B-0280-panel-body-cannot-hold-lazy-list.md) `app-ui` A sheet's or drawer's body cannot hold a lazy list, so a long one scrolls inside a scroll
+  - [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why
+  - [B-0288](backlog/B-0288-keyboard-focus-gaps.md) `app-ui` Several controls show no focus ring when reached by the keyboard
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
@@ -145,10 +136,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0254](backlog/B-0254-home-small-differences-from-pages.md) `app-ui` Three small differences between the home and SS1/SM1
-- [B-0251](backlog/B-0251-share-own-server.md) `app-ui` `design` The pages offer «Share» for a server of the user's own, which nothing implements — waiting on the person's choice
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` xray's own TUN inbound could replace the tun2socks bridge for xray
-- [B-0242](backlog/B-0242-clash-nesting-test-times-out-under-load.md) `data` The deep Clash nesting test fails under load on a wall-clock limit
 - [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
 - [B-0241](backlog/B-0241-keyboard-under-floating-bar.md) `app-ui` With the keyboard open, the phone's floating bar covers the rule value field
 - [B-0238](backlog/B-0238-settings-overline-not-capitals.md) `app-ui` Settings section titles are drawn in the overline style without its capitals
@@ -165,112 +153,23 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
-- [B-0258](backlog/B-0258-server-name-leading-delimiter.md) `data` A server name keeps the delimiter that followed its flag — 855e085, 575a95d
-- [B-0259](backlog/B-0259-vanished-server-falls-back-to-provider-auto.md) `data` `app-ui` A selected server that vanishes on a refresh falls back to its provider's Auto — a6c97e9, 213e25c
-- [B-0257](backlog/B-0257-one-balancer-strategy-for-all.md) `app-ui` `data` `design` One balancer strategy for the whole app, not a menu on every Auto — 0d4f7f9..a2dbf2e
-- [B-0250](backlog/B-0250-auto-across-all-providers.md) `data` `vpn` `app-ui` K10's Auto picks across every provider's servers, which the app cannot select yet — a182975, fd184cc
-- [B-0253](backlog/B-0253-advanced-footer-and-mascot-size.md) `app-ui` The advanced home lacks its subscriptions footer and draws the mascot at the simple size — da0bea4, ab35d80, a0f74e6
-- [B-0252](backlog/B-0252-home-k9-status-and-old-panel.md) `app-ui` The home lacks K9's status line and still draws the old connection panel — bac0f71, 3679f33
-- [B-0052](backlog/B-0052-connected-mascot-light-themes.md) `app-ui` The connected mascot is drawn in `fg` in the light themes too — 3679f33
-- [B-0119](backlog/B-0119-advanced-servers-table.md) `app-ui` `data` The advanced servers table — 3b0684a..c6da8a6
-- [B-0120](backlog/B-0120-advanced-details-column.md) `app-ui` `vpn` The advanced details column — 2db07de, c6da8a6
-- [B-0050](backlog/B-0050-group-folding-persistence.md) `app-ui` Whether a folded group in the advanced servers table stays folded after a restart — waiting on the person's choice — 3b0684a
-- [B-0116](backlog/B-0116-server-button-status-bar.md) `app-ui` The server button and the status bar — 4ba9bac..c90062a
-- [B-0117](backlog/B-0117-provider-choice.md) `app-ui` `data` The provider choice — ac1b09a
-- [B-0118](backlog/B-0118-server-choice-subscription-summary.md) `app-ui` `data` The server choice and its subscription summary — ac1b09a
-- [B-0004](backlog/B-0004-providers-by-last-use.md) `data` `app-ui` Order the providers in the picker by their last use — parked until K10's picker — 927e25a, 1cdeb98
-- [B-0007](backlog/B-0007-deadline-and-usage-formats.md) `app-ui` Land the deadline, usage and ping formatting as pure, tested logic — the byte figure landed, the rest parked until its screens — 5bab06c, db3ead1
-- [B-0239](backlog/B-0239-sizes-in-app-latin-units.md) `copy` `app-ui` Sizes in the app are written in Latin units in every language — 63cc29f
-- [B-0247](backlog/B-0247-unlimited-traffic-shows-zero.md) `app-ui` `data` An unlimited subscription shows its traffic limit as 0 B — 2e4e237, b63c0d5
-- [B-0244](backlog/B-0244-plugin-stale-safety-timeout-closes-new-session.md) `vpn` A disconnect's safety timeout closes the next session's tunnel on Android — plugin 0474114, v0.2.1, 77734b5
-- [B-0243](backlog/B-0243-bump-xray-core-and-mihomo.md) `vpn` The core's xray-core and mihomo are behind their latest releases — core v0.2.1, plugin v0.2.1, bcba640, 77734b5
-- [B-0235](backlog/B-0235-tun2socks-start-failure-kills-the-process.md) `vpn` A tun2socks start that fails, or a stop that races it, kills the whole process — core 6e53a1f, fork v2.7.2
-- [B-0193](backlog/B-0193-app-reads-anytls-links.md) `data` The app reads `anytls://` links — cfddf94, cddbb48, 0d3c1a2, 4f803f2
-- [B-0191](backlog/B-0191-app-reads-tuic-links.md) `data` The app reads `tuic://` links — cfddf94, cddbb48, 0d3c1a2, 4f803f2
-- [B-0184](backlog/B-0184-app-reads-vmess-links.md) `data` The app reads `vmess://` links — cfddf94, cddbb48, 0d3c1a2, 4f803f2
-- [B-0087](backlog/B-0087-app-pins-new-plugin-lets-regexp.md) `vpn` `data` The app pins the new plugin and lets a regexp hold a comma — c500809, 3e00212, d194de3, fa4e512
-- [B-0215](backlog/B-0215-udp-and-dns-on-core-listeners.md) `vpn` The core's loopback listeners still relay UDP and answer DNS for anonymous local clients — core v0.2.0
-- [B-0221](backlog/B-0221-reserved-proxy-name-goes-direct.md) `vpn` A server named after one of mihomo's built-in groups sends every connection outside the tunnel — core v0.2.0
-- [B-0150](backlog/B-0150-os-hands-link-running-app.md) `platform` The OS hands a link to the running app — be3a0b5, 557296b
-- [B-0112](backlog/B-0112-add-stepper-drawer-or-sheet.md) `app-ui` `data` The add stepper, in its drawer or sheet — 7d55331..18eaaee
-- [B-0111](backlog/B-0111-empty-home-offers-one-way.md) `app-ui` An empty home offers one way in — 633249b
-- [B-0113](backlog/B-0113-closing-checked-subscription-asks-first.md) `app-ui` Closing a checked subscription asks first — 7414ff5
-- [B-0110](backlog/B-0110-copy-for-flow-a.md) `copy` Copy for flow A — f752ffa, 16a1531
-- [B-0232](backlog/B-0232-geo-files-fetched-only-from-settings.md) `data` A delivered profile's geo files are fetched when it arrives and re-checked on the refresh cadence
-- [B-0234](backlog/B-0234-failed-mihomo-start-leaves-tun-up.md) `vpn` A failed mihomo start on Android leaves the tunnel up with no engine — core 7ae31b8
-- [B-0227](backlog/B-0227-mihomo-android-temp-home.md) `vpn` mihomo on Android fails to start without a geo assets directory — core 32d137a, plugin dfe3fb3
-- [B-0061](backlog/B-0061-home-screen-test-builds-the-database-twice.md) `app-ui` Home screen tests build the database class more than once — c9c564a
-- [B-0055](backlog/B-0055-ink-test-covers-only-roles.md) `app-ui` The ink test measures only the glyphs a role names — dabc189
-- [B-0056](backlog/B-0056-even-odd-fill-rule.md) `app-ui` Some icon vectors fill by the even-odd rule — 37bc24e
-- [B-0214](backlog/B-0214-icon-buttons-accessible-names.md) `app-ui` `copy` An icon-only button has no accessible name — 189c253, a334f1d
-- [B-0053](backlog/B-0053-geo-file-precedence-providers-first.md) `vpn` `data` The geo files of both rule sets are merged into one per half — 9c4e4f7
-- [B-0231](backlog/B-0231-process-rule-android-mihomo.md) `data` `vpn` A process rule reads as supported on mihomo on Android — 8bccdfe
-- [B-0230](backlog/B-0230-https-subscription-http-resolver.md) `data` An https subscription can name an http resolver — 0554e4f
-- [B-0233](backlog/B-0233-geo-validators-after-redirect.md) `data` A geo file behind a redirect is downloaded whole on every check — d055d5b
-- [B-0083](backlog/B-0083-every-claim-deep-links-md-devices.md) `data` Every claim on `deep-links.md` and `devices.md` has a conformance test — f2c83e4, ab7c371
-- [B-0082](backlog/B-0082-every-claim-geo-md-has-conformance.md) `data` `vpn` Every claim on `geo.md` has a conformance test — 6ef3872
-- [B-0081](backlog/B-0081-every-claim-routing-md-has-conformance.md) `data` `vpn` Every claim on `routing.md` has a conformance test — dc87e53
-- [B-0222](backlog/B-0222-local-socks-port-reservation-flakes.md) `vpn` The core sometimes cannot reserve a local SOCKS port and refuses the start — core 74a5b75
-- [B-0224](backlog/B-0224-xray-unknown-transport-as-tcp.md) `vpn` A VLESS or Trojan link with kcp, h2 or quic connects as plain TCP on xray — core 3266233
-- [B-0223](backlog/B-0223-xray-allow-insecure-cutoff.md) `vpn` A VLESS or Trojan link with allowInsecure fails to start on xray — core 0e7afa6
-- [B-0102](backlog/B-0102-system-start-or-always-never-leaves.md) `vpn` `platform` A system start or always-on never leaves a tunnel with no engine — plugin 1c6f2d4
-- [B-0101](backlog/B-0101-ipv6-travels-through-android-tunnel.md) `vpn` `platform` IPv6 travels through the Android tunnel — plugin e77b6fb
-- [B-0103](backlog/B-0103-notifications-words-come-from-app.md) `vpn` `platform` The notification's words come from the app — plugin b4c2155
-- [B-0176](backlog/B-0176-amneziawg-3-x-configs-connect.md) `vpn` `data` AmneziaWG 3.x configs connect — core 97a2a2a
-- [B-0211](backlog/B-0211-raw-wireguard-config-in-a-balancer.md) `vpn` A raw WireGuard config in a balanced group makes the whole pool one link to the core — core 9653181
-- [B-0100](backlog/B-0100-amneziawg-refuses-proxy-mode-core.md) `vpn` AmneziaWG refuses proxy mode in the core — core c6fcdf8
-- [B-0046](backlog/B-0046-resolver-direct-fragment.md) `data` `vpn` A provider's resolver can ask to be dialled outside the tunnel — 5885fba, 26da2dc
-- [B-0085](backlog/B-0085-providers-announce-read-kept-for-notification.md) `data` A provider's `announce` is read and kept for the notification centre — schema v11
-- [B-0096](backlog/B-0096-downloaded-uploaded-mean-same-every-engine.md) `vpn` Downloaded and uploaded mean the same on every engine — core a7cd6bf
-- [B-0095](backlog/B-0095-mihomos-inspector-reports-inbound-rejected-connections.md) `vpn` mihomo's inspector reports the inbound and rejected connections — core b1cc774
-- [B-0094](backlog/B-0094-xrays-access-log-runs-only-for.md) `vpn` xray's access log runs only for the inspector, and every detour form is read — core f3c68dc
-- [B-0093](backlog/B-0093-no-secret-leaves-core-log-line.md) `vpn` No secret leaves the core in a log line — core 5da4c46
-- [B-0092](backlog/B-0092-every-engines-log-line-arrives-real.md) `vpn` Every engine's log line arrives with its real level — core 7a7ff3c
-- [B-0173](backlog/B-0173-core-connects-vmess-links.md) `vpn` The core connects VMess links — core 24aa62e
-- [B-0175](backlog/B-0175-core-connects-anytls-links.md) `vpn` The core connects AnyTLS links — core 5b169a4
-- [B-0174](backlog/B-0174-core-connects-tuic-links.md) `vpn` The core connects TUIC links — core 4a9f2cc
-- [B-0026](backlog/B-0026-dead-rule-group-columns.md) `data` A provider's group is labelled with its profile's `name` — ced8119
-- [B-0206](backlog/B-0206-pasted-text-parsed-on-calling-isolate.md) `data` Pasted text and a link from outside are parsed where they are handed in, with no size limit — ae269d4
-- [B-0204](backlog/B-0204-subscription-can-be-renamed.md) `data` `app-ui` A subscription can be renamed, where the page says its name is the provider's — 7328140
-- [B-0203](backlog/B-0203-amneziawg-i1-i5-read-as-wireguard.md) `data` A .conf carrying only AmneziaWG's I1-I5 is read as WireGuard — dea6fac
-- [B-0213](backlog/B-0213-mobile-top-bar-height.md) `app-ui` The phone's top bar is 76 high, where K1 draws 56 — c3453b2
-- [B-0212](backlog/B-0212-state-transition-duration.md) `app-ui` Interactive states change in 140 ms, where F1 gives 200 — 7657dc5
-- [B-0205](backlog/B-0205-selected-row-hover-pressed-check.md) `app-ui` A selected row's hover and pressed do not follow PICKED, and it has no check — 846e855
-- [B-0054](backlog/B-0054-toast-kinds-and-copy-feedback.md) `app-ui` `copy` A copy is confirmed by a toast, and the toast kinds are info, warning and danger — 97b7b6a
-- [B-0108](backlog/B-0108-menu-settings-group-segmented-control-step.md) `app-ui` The menu, the settings group, the segmented control and the step indicator — 5543aa1 to 9841208
-- [B-0107](backlog/B-0107-sheet-drawer-dialog-their-motion.md) `app-ui` The sheet, the drawer and the dialog, with their motion — 4c30903, 1b554e6
-- [B-0106](backlog/B-0106-fields-five-types-seven-states-compact.md) `app-ui` Fields in five types and seven states, with a compact search — 9f5f5fd to c5d66fc
-- [B-0105](backlog/B-0105-buttons-six-types-six-states-compact.md) `app-ui` Buttons in six types and six states, compact, and «copied» — ffa913c to 51cbc2b
-- [B-0060](backlog/B-0060-rail-expands-with-labels.md) `app-ui` The rail still expands to 140 with labels, where the design's rail is 76 icons with tooltips — eb6c6f8
-- [B-0196](backlog/B-0196-bump-mihomo.md) `vpn` The core's mihomo is five releases behind — core a601712
-- [B-0088](backlog/B-0088-core-drops-legacy-rule-keys-comma.md) `vpn` The core drops its legacy rule keys, and a comma cannot break a mihomo rule line — core e05f76e
-- [B-0209](backlog/B-0209-connect-pool-kept-by-server-ids.md) `data` `vpn` The live server is looked up in a pool rebuilt from today's rows, not the one the connect passed — 02d5428 to 871199a
-- [B-0208](backlog/B-0208-autorouting-not-fetched-on-304.md) `data` A subscription that answers 304 leaves its autorouting address unread — 02d5428 to 871199a
-- [B-0202](backlog/B-0202-subscription-keeps-routing-address-fingerprint.md) `data` `vpn` A subscription keeps the routing address it named last, and its own fingerprint — 02d5428 to 871199a
-- [B-0097](backlog/B-0097-exit-address-echo-bypasses-routing-rules.md) `vpn` The exit-address echo bypasses the routing rules — core 8cf2e97
-- [B-0013](backlog/B-0013-plugin-single-tier-comma-join.md) `vpn` The plugin comma-joins a single routing tier, so a regexp may not hold a comma — plugin 7310b8f
-- [B-0089](backlog/B-0089-cores-versions-never-throw-include-mihomos.md) `vpn` The core's versions never throw, and include mihomo's — plugin 7310b8f
-- [B-0090](backlog/B-0090-connect-refuses-code.md) `vpn` `connect()` refuses with a code — plugin 7310b8f
-- [B-0098](backlog/B-0098-failed-ping-run-says-why.md) `vpn` A failed ping run says why — plugin 7310b8f
-- [B-0091](backlog/B-0091-log-lines-connection-events-carry-cores.md) `vpn` Log lines and connection events carry the core's time, level and component — plugin 7310b8f
-- [B-0099](backlog/B-0099-windows-build-carries-service-binary.md) `vpn` `platform` The Windows build carries the service binary — plugin 7310b8f
-- [B-0018](backlog/B-0018-first-token-sync-from-pages.md) `app-ui` The theme still carries Figma's light overlay, its container shadows and the yellow selection — c9c0d56 to cd4694b, goldens f570354
-- [B-0019](backlog/B-0019-type-role-scale.md) `app-ui` The app's type is the old header ramp, where the pages have one role scale — 181d934, 893bf3d
-- [B-0079](backlog/B-0079-live-server-named-cores-pool-index.md) `vpn` `data` The live server is named by the core's pool index, not its endpoint — bbadb7f to 5ce8e8e
-- [B-0080](backlog/B-0080-every-claim-subscription-md-has-conformance.md) `data` Every claim on `subscription.md` has a conformance test — a6f95fd, 2af3cd6
-- [B-0044](backlog/B-0044-autorouting-with-group-off.md) `data` The autorouting address is dialled even after the user switched the provider's group off — edf0d4e to c14cc5d
-- [B-0028](backlog/B-0028-nested-yaml.md) `data` Deliberately nested YAML parses superlinearly — 9ef43fb
-- [B-0029](backlog/B-0029-autorouting-withdrawal.md) `data` A withdrawal published at an autorouting address does nothing — closed against the page, no code
-- [B-0131](backlog/B-0131-providers-group-shows-which-geo-file.md) `app-ui` The provider's group shows which geo file wins — withdrawn by B-0053's answer
-- [B-0040](backlog/B-0040-connection-info-design.md) `design` `app-ui` Connection info has no frames on the pages yet — flow I on the pages
-- [B-0047](backlog/B-0047-land-the-uncommitted-work.md) every domain: Land the uncommitted work, in the order its analysis gave — 001f838
-- [B-0012](backlog/B-0012-old-figma-ui-as-reference.md) `app-ui` `design` Keep the UI built against the old Figma file as a reference, out of the tree — `wip/old-figma-ui`
-- [B-0011](backlog/B-0011-style-guide-rules.md) `repo` Land the style guide's new rules, corrected — 1e9e581
-- [B-0002](backlog/B-0002-format-churn.md) `repo` Files written under the old formatter are rewritten by the current one — 8e0ed41
-- [B-0003](backlog/B-0003-schema-v8-v9.md) `data` Land schema v8 and v9, with every step naming itself and every added column guarded — 7594981
-- [B-0005](backlog/B-0005-engine-and-core-versions.md) `vpn` `data` Land the engine choice and the core versions in the data layer — 37b930a, 805bfe1
-- [B-0006](backlog/B-0006-clash-document-pasted.md) `data` `platform` Read a Clash document that is pasted or picked, not only one a subscription answers — 3e1672b, 0611b41
-- [B-0009](backlog/B-0009-shell-model-and-harness.md) `app-ui` `platform` Land the shell model, the window sizing and the three-shell golden harness — cc80f33 to 36d2ed2
-- [B-0010](backlog/B-0010-token-deltas.md) `app-ui` Land the token changes that survive the redesign, and drop the ones it reversed — 92ee92f, 910c64b
-- [B-0036](backlog/B-0036-width-named-golden-matrix.md) `app-ui` Some goldens are still drawn at the old width breakpoints — with B-0009
-- [B-0017](backlog/B-0017-missing-glyphs.md) `app-ui` `design` Draw the missing glyphs — 5128d9a
+- [B-0289](backlog/B-0289-phone-select-button-bottom-anchored.md) `design` `app-ui` On the phone the select-server button is anchored from the top, where Figma anchors it to the bottom — 7c7eb04d, 62f024e8
+- [B-0278](backlog/B-0278-link-from-outside-with-several-servers.md) `design` `app-ui` `copy` A link from outside that carries several servers is refused
+- [B-0275](backlog/B-0275-shared-link-keeps-old-name.md) `data` A renamed server is shared under its old name — 019f8f5, ae97e91
+- [B-0273](backlog/B-0273-xray-leaks-connections-across-sessions.md) `vpn` xray leaves dialed connections behind across sessions — 447b9df, 2a467de
+- [B-0272](backlog/B-0272-sync-ffi-on-android-main-thread.md) `vpn` `platform` Synchronous core calls run on Android's main thread — d8b56d1, b8fb208
+- [B-0270](backlog/B-0270-anr-on-rapid-connect-cycles.md) `vpn` `platform` Rapid connect and disconnect cycles freeze the Android app
+- [B-0268](backlog/B-0268-rail-and-scale-tiles-unnamed.md) `app-ui` The side rail's items and the interface-scale tiles have no accessible name
+- [B-0267](backlog/B-0267-advanced-home-first-narrow-layout.md) `app-ui` `platform` The advanced home lays out once at a narrow width when the Windows app starts
+- [B-0266](backlog/B-0266-advanced-selection-ring-clipped.md) `app-ui` The advanced servers table cuts the selection ring of a server, a group or Auto — 2f2c849..97fb29d
+- [B-0265](backlog/B-0265-qa-drives-app-through-marionette.md) `tooling` `platform` QA drives the app through its widgets, not through screen coordinates — a48de1a8, 5383b118, fa750c38
+- [B-0264](backlog/B-0264-names-stored-before-delimiter-fix-never-heal.md) `data` Server names stored before the flag-delimiter fix never heal while the provider answers 304 — 4b223a2
+- [B-0263](backlog/B-0263-flag-slot-without-country.md) `design` `app-ui` The pages draw no flag slot for a server without a country, nor F5 under a balancer — 6a0b0e4
+- [B-0261](backlog/B-0261-balancer-strategy-per-engine.md) `app-ui` `data` `vpn` `design` `copy` A balancer strategy per engine, two settings under engine Auto — ce1057d..d5e4766
+- [B-0260](backlog/B-0260-design-answers-batch.md) `design` The pages take the person's answers of 2026-10-26 — 97f32ac0, 81838603
+- [B-0256](backlog/B-0256-picker-small-defects-from-walk.md) `app-ui` Three small defects the phone walk of flow S found in the picker — 1fcc2f5
+- [B-0254](backlog/B-0254-home-small-differences-from-pages.md) `app-ui` Three small differences between the home and SS1/SM1 — 9c21221..a9cd173
+- [B-0251](backlog/B-0251-share-own-server.md) `app-ui` `design` The pages offer «Share» for a server of the user's own, which nothing implements
+- [B-0249](backlog/B-0249-own-rule-groups-routing-link-adds-one.md) `data` `vpn` `app-ui` `copy` `design` A user keeps any number of rule groups of their own, and a routing link adds one by name — 8c23ffc..ddcbef0
+- [B-0248](backlog/B-0248-awg-pool-picks-after-tun.md) `vpn` A pool of several AmneziaWG links gets a made-up tunnel address — 6ef48fa, 2eee4e4
+- [B-0245](backlog/B-0245-vless-encryption-link-runs-without-it.md) `vpn` `data` A VLESS link that names its encryption runs without it — 9ea31d4

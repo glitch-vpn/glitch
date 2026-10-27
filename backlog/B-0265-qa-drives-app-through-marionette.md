@@ -74,3 +74,9 @@ The `marionette` skill carries the how-to; `qa.md`, `agent-flows.md`, `android-d
   row laid out 288 px wide, while the table is 648 px wide once settled and its head texts end inside
   it, so the stripe appears to belong to the window's first narrow layout; not confirmed by a
   screenshot.
+
+## Done
+
+a48de1a8, 5383b118, fa750c38: a QA run starts the app from `tool/qa/main_marionette.dart` and drives it
+by its widgets; the vendored `marionette-flutter-drive-app` skill sits beside the project's `marionette`
+skill. The gaps the first walk found are filed (B-0266, B-0267, B-0268).
