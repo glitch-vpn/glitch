@@ -47,3 +47,13 @@ Step 3.1: «Couldn't fetch the subscription» / «Не удалось загру
 удалось загрузить» for anything else; «Retried every hour if kept» / «Если оставить, повтор каждый час»
 (q45); «Keep» / «Оставить», «Delete» / «Удалить». The superseded toast `subscription.addFetchFailed`
 goes in the same change.
+
+## Done
+
+7dbd8ad..6969a48: schema v19 keeps each subscription's refresh interval (Auto: the provider's, else
+12 h; the setter is B-0201's); a subscription that has never fetched is retried every hour until its
+first success whatever the failure; the stepper retries a 5xx or a short 429 twice under the loader
+(a `Retry-After` up to 5 s honoured, 2 s otherwise) and then shows step 3.1 (reason by kind, Keep,
+Delete — `home.delete`, not the `connectionInfo.delete` named above); closing step 3.1 asks «Delete the
+subscription?», closing the loader asks «Stop adding?» and Stop deletes the unconfirmed subscription.
+The old toast is gone. tr/zh/es/de await the copywriter. Not walked live.
