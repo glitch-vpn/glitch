@@ -47,7 +47,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
   - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
   - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
-  - [B-0283](backlog/B-0283-russian-zero-servers.md) `copy` Russian says «0 сервера» for an empty group, and a provider's name is not declined
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
   - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
   - [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
@@ -152,6 +151,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0283](backlog/B-0283-russian-zero-servers.md) `copy` Russian says «0 сервера» for an empty group, and a provider's name is not declined — 44e84ba9
 - B-0281 private
 - [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why — 28227c7b
 - [B-0295](backlog/B-0295-add-sheet-field-focused-on-open.md) `app-ui` A text field draws its focus ring without the keyboard — c7b8df3d..f308934d
@@ -171,4 +171,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0267](backlog/B-0267-advanced-home-first-narrow-layout.md) `app-ui` `platform` The advanced home lays out once at a narrow width when the Windows app starts
 - [B-0266](backlog/B-0266-advanced-selection-ring-clipped.md) `app-ui` The advanced servers table cuts the selection ring of a server, a group or Auto — 2f2c849..97fb29d
 - [B-0265](backlog/B-0265-qa-drives-app-through-marionette.md) `tooling` `platform` QA drives the app through its widgets, not through screen coordinates — a48de1a8, 5383b118, fa750c38
-- [B-0264](backlog/B-0264-names-stored-before-delimiter-fix-never-heal.md) `data` Server names stored before the flag-delimiter fix never heal while the provider answers 304 — 4b223a2
