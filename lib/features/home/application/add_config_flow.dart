@@ -110,7 +110,6 @@ class AddConfigFlow extends ChangeNotifier {
     deleteSubscription,
     required Future<AddConfigOutcome> Function(String blob) addConfigs,
     PastedLinkReader readLink = readPastedLink,
-    String initialText = '',
     IncomingImport? incoming,
     this.onRoutingProfile,
     QrScanner? scanner,
@@ -121,7 +120,6 @@ class AddConfigFlow extends ChangeNotifier {
        _addConfigs = addConfigs,
        _readLink = readLink {
     input.addListener(_onInput);
-    if (initialText.isNotEmpty) input.text = initialText;
     if (_incoming case IncomingServer(:final details)) {
       _chosenFingerprint = details.fingerprint;
     }
