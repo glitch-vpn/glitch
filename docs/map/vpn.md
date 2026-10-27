@@ -332,9 +332,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   the requested tags it holds and `GeoAssets.geoipTags` / `geositeTags` say what the written file
   holds; `resolveGeoRules` leaves out every `geoip:` / `geosite:` rule outside its half's set when
   the session is assembled (`HomeNotifier`), beside the keyword left out by `isWellFormedMatcher`.
-  Only the rule goes, never the geo set; with no build every geo rule of the session goes. A file
-  that will not parse still fails the build (`GeoDatUnparseable`), and the routing screen keeps
-  marking the missing tag.
+  Only the rule goes, never the geo set. A file that will not parse still fails the build
+  (`GeoDatUnparseable`), and the routing screen keeps marking the missing tag. When the build fails
+  and the session carries a geo rule of the user's own, the connect is refused (`TunnelSetupFailed`,
+  the shell warned): their block rule must not run silently gone. A session whose geo rules are all
+  a provider's connects without them, the shell warned.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
   each file's records are renamed into a namespace of their own, `g<index>_<tag>` (`geoTagInFile`,
   the index being the file's place in its half's list), and `resolveGeoRules` writes the rule the

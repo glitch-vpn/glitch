@@ -731,6 +731,8 @@ class HomeController extends _$HomeController {
       preferences: preferences,
     );
 
+    if (geo.refusesConnect) return const Err(TunnelSetupFailed());
+
     return ref
         .read(vpnServiceProvider)
         .connect(
@@ -750,8 +752,11 @@ class HomeController extends _$HomeController {
   /// Slices the geo tags the session's rules reference out of their source
   /// files into a versioned directory the tunnel points at, and prunes the
   /// versions it replaces. No geo rule in play returns the empty path and
-  /// builds nothing. A build that fails does not block the connect — the path
-  /// stays empty, every geo rule goes and the shell is warned.
+  /// builds nothing. A build that fails leaves the path empty and warns the
+  /// shell, and a session whose geo rules are all a provider's still connects
+  /// without them. One that carries a geo rule of the user's own is refused: a
+  /// block rule of theirs must never be dropped without the user knowing, and
+  /// the connect would run with it gone.
   Future<_GeoPreparation> _prepareGeo({
     required List<RuleGroupWithRules> ownRules,
     required List<RuleGroupWithRules> providerRules,
@@ -792,7 +797,11 @@ class HomeController extends _$HomeController {
         );
       case Err():
         ref.read(geoPrepWarningProvider.notifier).raise();
-        return _GeoPreparation(inputs: inputs);
+        final namesUserRule = [
+          ...inputs.geoip,
+          ...inputs.geosite,
+        ].any((file) => file.userTags.isNotEmpty);
+        return _GeoPreparation(inputs: inputs, refusesConnect: namesUserRule);
     }
   }
 
@@ -901,12 +910,14 @@ class _GeoPreparation {
     this.directory = '',
     this.geoipTags = const {},
     this.geositeTags = const {},
+    this.refusesConnect = false,
   });
 
   final GeoInputs inputs;
   final String directory;
   final Set<String> geoipTags;
   final Set<String> geositeTags;
+  final bool refusesConnect;
 
   List<RuleGroupWithRules> resolve(List<RuleGroupWithRules> groups) =>
       resolveGeoRules(

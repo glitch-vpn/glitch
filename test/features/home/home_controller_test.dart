@@ -621,11 +621,12 @@ void main() {
       expect(geoValues(connected.vpn), isEmpty);
     });
 
-    test('a build that fails connects with no geo rule and warns', () async {
+    test('a build that fails refuses the connect while a geo rule of the '
+        'user is in play, and warns', () async {
       final connected = await connectWith(const Err(GeoSourceNotFetched(1)));
 
-      expect(connected.result, isA<Ok<void, ConnectFailure>>());
-      expect(geoValues(connected.vpn), isEmpty);
+      expect(connected.result, isA<Err<void, ConnectFailure>>());
+      expect(connected.vpn.connected, isNull);
       expect(connected.container.read(geoPrepWarningProvider), greaterThan(0));
     });
   });
