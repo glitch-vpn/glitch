@@ -75,7 +75,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0183](backlog/B-0183-advanced-rule-routes-named-server-group.md) `app-ui` `vpn` `data` An advanced rule routes to a named server or group, or through a chain
   - [B-0262](backlog/B-0262-dns-card-hides-linked-group-dns.md) `app-ui` `design` `copy` The DNS card does not show when a linked group's resolvers or domain strategy are in force
   - [B-0280](backlog/B-0280-panel-body-cannot-hold-lazy-list.md) `app-ui` A sheet's or drawer's body cannot hold a lazy list, so a long one scrolls inside a scroll
-  - [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why
+  - [B-0298](backlog/B-0298-home-idle-raster-near-budget.md) `app-ui` `platform` The home's idle raster takes most of a frame on the phone
   - [B-0288](backlog/B-0288-keyboard-focus-gaps.md) `app-ui` Several controls show no focus ring when reached by the keyboard
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
@@ -153,6 +153,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why — f0906cab
 - [B-0295](backlog/B-0295-add-sheet-field-focused-on-open.md) `app-ui` A text field draws its focus ring without the keyboard — c7b8df3d..f308934d
 - [B-0043](backlog/B-0043-autorouting-correlation.md) `data` `vpn` A provider can name an address that ties the tunnel to the user's real IP — 4f582722
 - B-0045 private
@@ -172,4 +173,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0265](backlog/B-0265-qa-drives-app-through-marionette.md) `tooling` `platform` QA drives the app through its widgets, not through screen coordinates — a48de1a8, 5383b118, fa750c38
 - [B-0264](backlog/B-0264-names-stored-before-delimiter-fix-never-heal.md) `data` Server names stored before the flag-delimiter fix never heal while the provider answers 304 — 4b223a2
 - [B-0263](backlog/B-0263-flag-slot-without-country.md) `design` `app-ui` The pages draw no flag slot for a server without a country, nor F5 under a balancer — 6a0b0e4
-- [B-0261](backlog/B-0261-balancer-strategy-per-engine.md) `app-ui` `data` `vpn` `design` `copy` A balancer strategy per engine, two settings under engine Auto — ce1057d..d5e4766
