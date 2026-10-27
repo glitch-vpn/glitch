@@ -759,21 +759,21 @@ rules:
       expect((await harness.rowOf(id)).url, stored.toString());
     });
 
-    test(
-      'fallback-url: not stored',
-      () async {
-        final fallback = await harness.extraServer();
-        final id = await harness.create();
-        await serve(
-          id,
-          _vless,
-          headers: {'fallback-url': fallback.url().toString()},
-        );
+    test('fallback-url: kept from the response, and never replaces the '
+        'subscription\'s address', () async {
+      final fallback = await harness.extraServer();
+      final stored = harness.server.url();
+      final id = await harness.create(stored);
+      await serve(
+        id,
+        _vless,
+        headers: {'fallback-url': fallback.url().toString()},
+      );
 
-        expect((await harness.rowOf(id)).fallbackUrl, isNull);
-      },
-      skip: 'B-0025: a named fallback-url is kept on the subscription row',
-    );
+      final row = await harness.rowOf(id);
+      expect(row.fallbackUrl, fallback.url().toString());
+      expect(row.url, stored.toString());
+    });
 
     test('fallback-url: a fallback that answers does not replace the stored '
         'URL and asks for no confirmation', () async {
