@@ -297,17 +297,19 @@ bool _portOrNothing(String tail) =>
         _digitsOnly(tail.substring(1), _decimalDigits) &&
         tail.length <= 6);
 
-/// Text the app did not write, made safe to draw beside text it did: the bidi
-/// overrides reorder the words around whatever they land in, and the control
-/// characters break a single-line box into several.
+/// Text the app did not write, made safe to draw beside text it did: the format
+/// characters (the bidi overrides reorder the words around whatever they land
+/// in, the zero-width ones make a name read as one it is not) are dropped, and
+/// the control characters, which break a single-line box into several, become
+/// spaces.
 ///
 /// [maximum] counts code units rather than characters, because that is what
 /// sqlite's own length check counts.
 String clampedForDisplay(String value, {required int maximum}) {
   final buffer = StringBuffer();
-  for (final unit in value.codeUnits) {
-    if (_isBidiOverride(unit)) continue;
-    buffer.writeCharCode(_isControl(unit) ? _space : unit);
+  for (final rune in value.runes) {
+    if (_isFormat(rune)) continue;
+    buffer.writeCharCode(_isControl(rune) ? _space : rune);
   }
 
   final line = buffer.toString().replaceAll(_whitespaceRun, ' ').trim();
@@ -322,14 +324,31 @@ String clampedForDisplay(String value, {required int maximum}) {
 
 const _space = 0x20;
 
-bool _isControl(int unit) => unit <= 0x1f || (unit >= 0x7f && unit <= 0x9f);
+bool _isControl(int rune) => rune <= 0x1f || (rune >= 0x7f && rune <= 0x9f);
 
-bool _isBidiOverride(int unit) =>
-    unit == 0x061c ||
-    unit == 0x200e ||
-    unit == 0x200f ||
-    (unit >= 0x202a && unit <= 0x202e) ||
-    (unit >= 0x2066 && unit <= 0x2069);
+/// Unicode general category Cf, as of Unicode 16.
+bool _isFormat(int rune) =>
+    rune == 0x00ad ||
+    (rune >= 0x0600 && rune <= 0x0605) ||
+    rune == 0x061c ||
+    rune == 0x06dd ||
+    rune == 0x070f ||
+    (rune >= 0x0890 && rune <= 0x0891) ||
+    rune == 0x08e2 ||
+    rune == 0x180e ||
+    (rune >= 0x200b && rune <= 0x200f) ||
+    (rune >= 0x202a && rune <= 0x202e) ||
+    (rune >= 0x2060 && rune <= 0x2064) ||
+    (rune >= 0x2066 && rune <= 0x206f) ||
+    rune == 0xfeff ||
+    (rune >= 0xfff9 && rune <= 0xfffb) ||
+    rune == 0x110bd ||
+    rune == 0x110cd ||
+    (rune >= 0x13430 && rune <= 0x1343f) ||
+    (rune >= 0x1bca0 && rune <= 0x1bca3) ||
+    (rune >= 0x1d173 && rune <= 0x1d17a) ||
+    rune == 0xe0001 ||
+    (rune >= 0xe0020 && rune <= 0xe007f);
 
 bool _isHighSurrogate(int unit) => unit >= 0xd800 && unit <= 0xdbff;
 

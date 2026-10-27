@@ -335,6 +335,37 @@ void main() {
       expect(clampedForDisplay('a\u200eb\u200fc\u061cd', maximum: 64), 'abcd');
     });
 
+    test('loses every format character, and only those', () {
+      final format = RegExp(r'^\p{Cf}$', unicode: true);
+      final control = RegExp(r'^\p{Cc}$', unicode: true);
+      for (var rune = 0; rune <= 0x10ffff; rune++) {
+        if (rune >= 0xd800 && rune <= 0xdfff) continue;
+        final character = String.fromCharCode(rune);
+        if (format.hasMatch(character)) {
+          expect(
+            clampedForDisplay('a${character}b', maximum: 64),
+            'ab',
+            reason: 'U+${rune.toRadixString(16)}',
+          );
+        } else if (!control.hasMatch(character) &&
+            character.trim().isNotEmpty) {
+          expect(
+            clampedForDisplay('a${character}b', maximum: 64),
+            'a${character}b',
+            reason: 'U+${rune.toRadixString(16)}',
+          );
+        }
+      }
+    });
+
+    test('loses zero-width characters and tag characters', () {
+      expect(
+        clampedForDisplay('a\u200bb\u200cc\u200dd\u2060e\ufeff', maximum: 64),
+        'abcde',
+      );
+      expect(clampedForDisplay('a\u{e0041}\u{e007f}b', maximum: 64), 'ab');
+    });
+
     test('comes back as one line', () {
       expect(
         clampedForDisplay('one\ntwo\r\n\tthree\u0000four', maximum: 64),
