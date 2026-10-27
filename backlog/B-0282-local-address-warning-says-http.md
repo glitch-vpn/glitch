@@ -17,3 +17,8 @@ The confirmation of a subscription from outside shows step 2.3's warning (`addCo
 
 A local address over https gets its own line (the copywriter proposes it, the person approves), an http
 address keeps «insecure http link»; an http address on the user's network gets the http one.
+
+## Copy, approved 2026-10-27 (т49)
+
+`addConfig.localLink` «link to a local address» / «ссылка на локальный адрес» for a local address over
+https; any http address, local or not, keeps `addConfig.insecureLink`.

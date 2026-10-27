@@ -31,3 +31,13 @@ is built.
 2026-10-21, B-0080: nothing reads `PendingMove` from `SubscriptionRefresher.refresh` (no caller reads `.move`), so a `new-url` or `new-domain` is never offered; the stored URL does stay unchanged, which the conformance suite holds.
 
 2026-10-21, B-0080: a skipped test in `test/conformance/subscription_page_conformance_test.dart` holds this card's claim and reaches the missing API through `as dynamic` (a guessed name); the card that fixes it replaces that call with the real one and removes the skip.
+
+## Copy, approved 2026-10-27 (т44–т48)
+
+`subscriptionMove.title` «New subscription address» / «Новый адрес подписки»; the rows reuse
+`connectionInfo.provider`, `linkConfirm.row.name`, `subscriptionDetails.row.address`;
+`subscriptionMove.row.current` «Current» / «Текущий», `subscriptionMove.row.proposed` «New» / «Новый»;
+`subscriptionMove.move` «Move» / «Перенести»; `subscriptionMove.keep` «Keep current address» / «Оставить
+текущий адрес»; `subscriptionMove.refused` «Can't move to a local address» / «Нельзя перенести на
+локальный адрес»; an http target shows `addConfig.insecureLink`. Frames AS18, AP13, AM21 and the refusal
+AS19, AP14, AM22.

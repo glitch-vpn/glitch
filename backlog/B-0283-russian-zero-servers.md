@@ -20,3 +20,11 @@ Milestone: B-0071 (M5)
 Every Russian plural gives `zero` (and `other` the form a non-integer takes); the phrases that carry a
 provider's name are worded so any name reads (a colon or a dash, e.g. «Поиск: Мои серверы»), approved by
 the person with B-0115's copy.
+
+## Copy, approved 2026-10-27 (т50–т52)
+
+`zero` for the five Russian plurals that lack it — `home.deleteServer.countdown` «…через $n секунд»,
+`subscription.expiresIn` «осталось $n дней», `serverSelection.search.all` «Поиск по $n серверам: имя,
+протокол, страна», `serverSelection.serverCount` «$n серверов», `routingImport.outsideVpn` «$n правил
+пускают трафик мимо VPN»; `serverSelection.search.inProvider` «Поиск: $provider» and
+`serverSelection.auto.strategyInProvider` «$strategy: $provider». English unchanged.
