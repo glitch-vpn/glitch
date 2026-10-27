@@ -418,6 +418,9 @@ class _Translations$routingImport$zh extends Translations$routingImport$en {
 	@override String get dnsThroughVpn => '通过 VPN 的 DNS';
 	@override String get dnsBypassVpn => '绕过 VPN 的 DNS';
 	@override String get nameTaken => '已存在同名分组';
+	@override String outsideVpn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 条规则会让流量绕过 VPN',
+	);
 }
 
 // Path: routingLink
@@ -1419,6 +1422,7 @@ extension on TranslationsZh {
 			'routingImport.dnsThroughVpn' => '通过 VPN 的 DNS',
 			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
 			'routingImport.nameTaken' => '已存在同名分组',
+			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',

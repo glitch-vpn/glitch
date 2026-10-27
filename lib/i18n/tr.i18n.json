@@ -418,7 +418,10 @@
     "rules": "Kurallar",
     "dnsThroughVpn": "VPN üzerinden DNS",
     "dnsBypassVpn": "VPN'i atlayan DNS",
-    "nameTaken": "Bu adda bir grup zaten var"
+    "nameTaken": "Bu adda bir grup zaten var",
+    "outsideVpn": {
+      "other": "$n kural trafiği VPN dışına gönderiyor"
+    }
   },
   "routingLink": {
     "refused": {

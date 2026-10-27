@@ -418,6 +418,9 @@ class _Translations$routingImport$tr extends Translations$routingImport$en {
 	@override String get dnsThroughVpn => 'VPN üzerinden DNS';
 	@override String get dnsBypassVpn => 'VPN\'i atlayan DNS';
 	@override String get nameTaken => 'Bu adda bir grup zaten var';
+	@override String outsideVpn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} kural trafiği VPN dışına gönderiyor',
+	);
 }
 
 // Path: routingLink
@@ -1419,6 +1422,7 @@ extension on TranslationsTr {
 			'routingImport.dnsThroughVpn' => 'VPN üzerinden DNS',
 			'routingImport.dnsBypassVpn' => 'VPN\'i atlayan DNS',
 			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
+			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural trafiği VPN dışına gönderiyor', ), 
 			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',

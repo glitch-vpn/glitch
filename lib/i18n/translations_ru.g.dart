@@ -427,6 +427,12 @@ class _Translations$routingImport$ru extends Translations$routingImport$en {
 	@override String get dnsThroughVpn => 'DNS через VPN';
 	@override String get dnsBypassVpn => 'DNS в обход VPN';
 	@override String get nameTaken => 'Группа с таким названием уже есть';
+	@override String outsideVpn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} правило пускает трафик мимо VPN',
+		few: '${n} правила пускают трафик мимо VPN',
+		many: '${n} правил пускают трафик мимо VPN',
+		other: '${n} правила пускают трафик мимо VPN',
+	);
 }
 
 // Path: routingLink
@@ -1434,6 +1440,7 @@ extension on TranslationsRu {
 			'routingImport.dnsThroughVpn' => 'DNS через VPN',
 			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
 			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
+			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',

@@ -423,7 +423,11 @@
     "rules": "Rules",
     "dnsThroughVpn": "DNS through VPN",
     "dnsBypassVpn": "DNS bypassing VPN",
-    "nameTaken": "A group with this name exists"
+    "nameTaken": "A group with this name exists",
+    "outsideVpn": {
+      "one": "$n rule sends traffic outside the VPN",
+      "other": "$n rules send traffic outside the VPN"
+    }
   },
   "routingLink": {
     "refused": {

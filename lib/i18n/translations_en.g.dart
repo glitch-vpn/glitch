@@ -694,6 +694,12 @@ class Translations$routingImport$en {
 
 	/// en: 'A group with this name exists'
 	String get nameTaken => 'A group with this name exists';
+
+	/// en: '(one) {$n rule sends traffic outside the VPN} (other) {$n rules send traffic outside the VPN}'
+	String outsideVpn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} rule sends traffic outside the VPN',
+		other: '${n} rules send traffic outside the VPN',
+	);
 }
 
 // Path: routingLink
@@ -2099,6 +2105,7 @@ extension on Translations {
 			'routingImport.dnsThroughVpn' => 'DNS through VPN',
 			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
 			'routingImport.nameTaken' => 'A group with this name exists',
+			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',

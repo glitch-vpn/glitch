@@ -421,6 +421,10 @@ class _Translations$routingImport$de extends Translations$routingImport$en {
 	@override String get dnsThroughVpn => 'DNS über das VPN';
 	@override String get dnsBypassVpn => 'DNS am VPN vorbei';
 	@override String get nameTaken => 'Eine Gruppe mit diesem Namen existiert bereits';
+	@override String outsideVpn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: '${n} Regel leitet Datenverkehr am VPN vorbei',
+		other: '${n} Regeln leiten Datenverkehr am VPN vorbei',
+	);
 }
 
 // Path: routingLink
@@ -1424,6 +1428,7 @@ extension on TranslationsDe {
 			'routingImport.dnsThroughVpn' => 'DNS über das VPN',
 			'routingImport.dnsBypassVpn' => 'DNS am VPN vorbei',
 			'routingImport.nameTaken' => 'Eine Gruppe mit diesem Namen existiert bereits',
+			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel leitet Datenverkehr am VPN vorbei', other: '${n} Regeln leiten Datenverkehr am VPN vorbei', ), 
 			'routingLink.refused.geoAddress' => 'Adresse der Geo-Datei abgelehnt',
 			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
 			'routingLink.refused.domainStrategy' => 'Domain-Strategie abgelehnt',
