@@ -19,6 +19,7 @@ import '../features/home/presentation/subscription_status_host.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
+import 'move_offer_listener.dart';
 import 'shell/glitch_shell.dart';
 import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
@@ -58,26 +59,28 @@ class HomeShell extends ConsumerWidget {
             ? SubscriptionStatusHost(mode: context.shellMode)
             : null;
 
-    return GlitchShell(
-      selected: destination,
-      statusBar: statusBar,
-      statusBarHeight:
-          SubscriptionStatusBar.height * context.tokens.metrics.scale,
-      onSelected: controller.select,
-      onToggleTheme: () async {
-        final report = repositoryFailureReporter(context);
-        report(await controller.toggleTheme());
-      },
-      onAdd: () => showAddConfig(context, ref),
-      onScanQr: () => showAddConfig(context, ref, scan: true),
-      onDragWindow: desktop ? startWindowDrag : null,
-      onMinimize: desktop ? minimizeWindow : null,
-      onClose: desktop ? closeWindow : null,
-      body: switch (destination) {
-        ShellDestination.home => const HomeScreen(),
-        ShellDestination.settings => const SettingsScreen(),
-        ShellDestination.info => _DestinationBody(destination: destination),
-      },
+    return MoveOfferListener(
+      child: GlitchShell(
+        selected: destination,
+        statusBar: statusBar,
+        statusBarHeight:
+            SubscriptionStatusBar.height * context.tokens.metrics.scale,
+        onSelected: controller.select,
+        onToggleTheme: () async {
+          final report = repositoryFailureReporter(context);
+          report(await controller.toggleTheme());
+        },
+        onAdd: () => showAddConfig(context, ref),
+        onScanQr: () => showAddConfig(context, ref, scan: true),
+        onDragWindow: desktop ? startWindowDrag : null,
+        onMinimize: desktop ? minimizeWindow : null,
+        onClose: desktop ? closeWindow : null,
+        body: switch (destination) {
+          ShellDestination.home => const HomeScreen(),
+          ShellDestination.settings => const SettingsScreen(),
+          ShellDestination.info => _DestinationBody(destination: destination),
+        },
+      ),
     );
   }
 }

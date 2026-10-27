@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
@@ -75,6 +77,19 @@ Future<void> pumpHome(
     tickersEnabled: true,
   );
   await pumpFrames(tester);
+}
+
+/// A home controller that counts the refreshes asked of it.
+class CountingRefresh extends HomeController {
+  static final refreshed = <int>[];
+
+  @override
+  Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
+    int providerId,
+  ) async {
+    refreshed.add(providerId);
+    return const Ok(RefreshRefusals());
+  }
 }
 
 /// A home controller that starts with [selection] already made.

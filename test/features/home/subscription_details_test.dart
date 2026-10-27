@@ -6,12 +6,10 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/subscription_details.dart';
@@ -34,18 +32,6 @@ const _masked = 'https://spellbox.io/********';
 const _routing = 'https://spellbox.io/routing/default.json';
 const _geoip = 'https://cdn.spellbox.io/geo/geoip.dat';
 const _geosite = 'https://cdn.spellbox.io/geo/geosite.dat';
-
-class _CountingRefresh extends HomeController {
-  static final refreshed = <int>[];
-
-  @override
-  Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) async {
-    refreshed.add(providerId);
-    return const Ok(RefreshRefusals());
-  }
-}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -127,7 +113,7 @@ void main() {
             ),
         ]),
       ),
-      homeControllerProvider.overrideWith(_CountingRefresh.new),
+      homeControllerProvider.overrideWith(CountingRefresh.new),
     ];
   }
 
@@ -246,13 +232,13 @@ void main() {
     testWidgets('refresh the subscription from the Updated row', (
       tester,
     ) async {
-      _CountingRefresh.refreshed.clear();
+      CountingRefresh.refreshed.clear();
       await pumpBody(tester, await overrides());
 
       await tester.tap(findIconButton(_labels.accessibility.update));
       await pumpFrames(tester);
 
-      expect(_CountingRefresh.refreshed, [_providerId]);
+      expect(CountingRefresh.refreshed, [_providerId]);
     });
 
     testWidgets('keep the interval that is picked', (tester) async {

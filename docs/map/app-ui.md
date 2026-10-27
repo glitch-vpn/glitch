@@ -299,6 +299,10 @@ components and the containers, and this file does not repeat them.
 - A number fitted rather than measured says so where it is declared, so the next design pass knows to
   measure it. Where a line cannot hold its parts at the narrowest frame, which part gives way is the
   design's call: ask.
+- A provider's move (`MoveOfferListener`, `showSubscriptionMove`) opens in that container over the home
+  once nothing else is open, and re-checks every half second while a container is: a container over the
+  home does not tell it that it has gone. Move applies and refetches; every other way out is Keep.
+  The address a move names reaches the widget layer, masked, and in full only on show or copy.
 - Behaviour the design does not draw: `docs/map/platform.md`, *Ported from history*.
 
 ### Home and connect

@@ -8,10 +8,12 @@ areas:
       - lib/main.dart
       - lib/app/glitch_app.dart
       - lib/app/os_link_listener.dart
+      - lib/app/move_offer_listener.dart
       - lib/app/os_link_source.dart
       - test/app/os_link_listener_test.dart
+      - test/app/move_offer_listener_test.dart
     tests:
-      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart
+      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/move_offer_listener_test.dart
     checks: [AF-01/launch, AF-02/install]
     checklists: []
 
@@ -82,6 +84,10 @@ areas:
       - test/support/subscription_details_fixture.dart
       - test/golden/subscription_details_golden_test.dart
       - test/golden/goldens/subscription_details_*
+      - test/features/home/subscription_move_test.dart
+      - test/support/move_host.dart
+      - test/golden/subscription_move_golden_test.dart
+      - test/golden/goldens/subscription_move_*
       - test/features/home/share_server_test.dart
       - test/golden/share_server_golden_test.dart
       - test/golden/goldens/share_server_*
@@ -96,7 +102,7 @@ areas:
       - lib/core/ui/empty_state.dart
     tests:
       - flutter test test/features/home
-      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart
+      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/subscription_move_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02, UC-06]
 

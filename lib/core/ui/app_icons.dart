@@ -41,6 +41,8 @@ class AppIcons {
   /// traffic outside the VPN.
   IconData get warning => GlitchIcons.warning;
   IconData get check => GlitchIcons.check;
+
+  IconData get moveAddress => GlitchIcons.arrowForward;
   IconData get close => GlitchIcons.close;
   IconData get minimize => GlitchIcons.remove; // K1 draws it as remove
   IconData get delete => GlitchIcons.deleteForever;
@@ -110,6 +112,7 @@ class AppIcons {
     rename,
     add,
     check,
+    moveAddress,
     close,
     minimize,
     delete,

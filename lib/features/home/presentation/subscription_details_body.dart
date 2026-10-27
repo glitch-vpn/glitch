@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
@@ -65,27 +64,6 @@ class SubscriptionDetailsBody extends ConsumerStatefulWidget {
 
 class _SubscriptionDetailsBodyState
     extends ConsumerState<SubscriptionDetailsBody> {
-  /// The address in full, held only while it is shown.
-  String? _revealedAddress;
-
-  Future<void> _toggleAddress() async {
-    if (_revealedAddress != null) {
-      setState(() => _revealedAddress = null);
-      return;
-    }
-    final address = await ref
-        .read(subscriptionRepositoryProvider)
-        .subscriptionUrl(widget.providerId);
-    if (mounted) setState(() => _revealedAddress = address);
-  }
-
-  Future<void> _copyAddress() async {
-    final address = await ref
-        .read(subscriptionRepositoryProvider)
-        .subscriptionUrl(widget.providerId);
-    await Clipboard.setData(ClipboardData(text: address));
-  }
-
   Future<void> _setInterval(RefreshInterval interval) async {
     final report = repositoryFailureReporter(context);
     report(
@@ -131,16 +109,14 @@ class _SubscriptionDetailsBodyState
         DetailsSection(
           title: labels.section.subscription,
           rows: [
-            SubscriptionAddressRow(
+            StoredAddressRow(
+              providerId: widget.providerId,
               label: labels.row.address,
               maskedText: maskedSubscriptionAddress(
                 scheme: subscription.subscriptionScheme,
                 host: subscription.subscriptionHost,
                 port: subscription.subscriptionPort,
               ),
-              revealedText: _revealedAddress,
-              onToggle: _toggleAddress,
-              onCopy: _copyAddress,
             ),
             if (widget.showServers)
               GlitchSettingsValueRow(

@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/utils/untrusted_input.dart';
@@ -10,6 +12,7 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 
 /// The longest part of a revealed address that is drawn; the copy button
@@ -95,6 +98,92 @@ class SubscriptionAddressRow extends StatelessWidget {
                 ),
               )
               : AddressValueText(text: maskedText, oneLine: true),
+    );
+  }
+}
+
+/// [SubscriptionAddressRow] for the address a subscription is stored at: it is
+/// read from the store only when the user shows or copies it.
+class StoredAddressRow extends ConsumerStatefulWidget {
+  const StoredAddressRow({
+    required this.providerId,
+    required this.label,
+    required this.maskedText,
+    super.key,
+  });
+
+  final int providerId;
+  final String label;
+  final String maskedText;
+
+  @override
+  ConsumerState<StoredAddressRow> createState() => _StoredAddressRowState();
+}
+
+class _StoredAddressRowState extends ConsumerState<StoredAddressRow> {
+  /// The address in full, held only while it is shown.
+  String? _revealed;
+
+  Future<String> _stored() => ref
+      .read(subscriptionRepositoryProvider)
+      .subscriptionUrl(widget.providerId);
+
+  Future<void> _toggle() async {
+    if (_revealed != null) {
+      setState(() => _revealed = null);
+      return;
+    }
+    final address = await _stored();
+    if (mounted) setState(() => _revealed = address);
+  }
+
+  Future<void> _copy() async =>
+      Clipboard.setData(ClipboardData(text: await _stored()));
+
+  @override
+  Widget build(BuildContext context) => SubscriptionAddressRow(
+    label: widget.label,
+    maskedText: widget.maskedText,
+    revealedText: _revealed,
+    onToggle: _toggle,
+    onCopy: _copy,
+  );
+}
+
+/// An F19 block of address rows with a tone: the ring over it and the [message]
+/// under it, in the tone's colour, as F2 carries a field's tone. With no
+/// [message] it is the block alone.
+class ToneAddressGroup extends StatelessWidget {
+  const ToneAddressGroup({
+    required this.rows,
+    this.tone,
+    this.message,
+    super.key,
+  });
+
+  final List<Widget> rows;
+  final Color? tone;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final block = GlitchSettingsGroup(ring: tone, children: rows);
+    final text = message;
+    if (text == null) return block;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacing2xs,
+      children: [
+        block,
+        Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: tokens.typography.bodyS.copyWith(color: tone),
+        ),
+      ],
     );
   }
 }
