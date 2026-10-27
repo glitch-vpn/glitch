@@ -44,7 +44,9 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   uninstall, `flutter run` falls back to one). The address is in `adb logcat -d | grep "VM service is
   listening"`, and `adb forward tcp:<port> tcp:<port>` reaches it. A build started from the ordinary
   entrypoint has no Marionette: start the app again from this one. Stop it with
-  `adb shell am force-stop`, and `adb forward --remove-all`.
+  `adb shell am force-stop`, and `adb forward --remove-all`. Go back with `press-back-button`, never
+  `adb shell input keyevent KEYCODE_BACK`: on the home screen it ends the activity and the VM service with
+  it (`am start -n …` brings the same address back).
 - The CLI is `dart pub global activate marionette_cli`, once; `--uri ws://127.0.0.1:<port>/<token>=/ws`.
 
 ## PowerShell 5.1
@@ -52,6 +54,9 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
 - `marionette` is found from PowerShell, not from Git Bash.
 - Set `[Console]::OutputEncoding=[Text.Encoding]::UTF8` before a listing or an argument with Cyrillic.
 - An empty quoted argument is dropped: clear a field with `--input=`.
+- `adb exec-out screencap -p > file` corrupts the PNG through PowerShell's pipe: `cmd /c "adb exec-out
+  screencap -p > file"`. `Start-Process adb` returns the Chocolatey shim's id; the real `adb.exe` it
+  starts is a child and is stopped by its own id.
 - `take-screenshots --output` takes a file, not a directory, and the app's DPI scaling hides in
   `GetClientRect` from an unaware PowerShell: read the window's logical size from the bounds
   Marionette lists.

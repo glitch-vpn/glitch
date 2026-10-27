@@ -83,7 +83,8 @@ stored setting, and the screenshot holds as Setup says.
 
 ### AF-01/shells — Simple and advanced
 
-1. Switch the shell in Settings; screenshot home, info and settings in each.
+1. Switch the shell in Settings; screenshot home, info and settings in each. Settings has no shell
+   control until B-0020 lands: mark the section not run, naming it.
 
 **Passed when** the window takes the other frame, the rail stays 76 wide, and every screenshot holds.
 
