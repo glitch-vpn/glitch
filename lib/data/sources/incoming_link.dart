@@ -140,9 +140,6 @@ const _fingerprintProtocols = {
 /// The longest a transport name is drawn.
 const maximumDisplayedTransport = 24;
 
-/// The longest a field of a server link is drawn.
-const maximumDisplayedLinkValue = 256;
-
 /// Reads [raw] on a worker: over [maximumIncomingLinkLength] or not finished is
 /// [IncomingRefused].
 Future<IncomingLink> readIncomingLink(String raw) async {
@@ -180,7 +177,7 @@ IncomingLink _subscription(String url) {
     warning: SubscriptionAddressWarning.of(address),
     maskedAddress: maskedSubscriptionAddress(
       scheme: address.scheme,
-      authority: _hostAndPort(
+      authority: hostAndPort(
         address.host,
         address.hasPort ? address.port : null,
       ),
@@ -194,7 +191,7 @@ IncomingLink _subscription(String url) {
 String maskedSubscriptionAddress({
   required String scheme,
   required String authority,
-}) => '${_forDisplay('$scheme://$authority/')}$subscriptionAddressMask';
+}) => '${displayedText('$scheme://$authority/')}$subscriptionAddressMask';
 
 IncomingLink _server(String blob) {
   final result = parseConfigBlob(blob);
@@ -209,8 +206,8 @@ IncomingLink _server(String blob) {
   final params = _linkParameters(server) ?? const <String, String>{};
   final fingerprint = params['fp'];
 
-  final address = _forDisplay(_hostAndPort(server.host, server.port));
-  final name = _forDisplay(server.name);
+  final address = displayedText(hostAndPort(server.host, server.port));
+  final name = displayedText(server.name);
 
   return IncomingServer(
     server: server,
@@ -223,7 +220,7 @@ IncomingLink _server(String blob) {
       fingerprint:
           fingerprint == null || fingerprint.isEmpty
               ? null
-              : _forDisplay(fingerprint),
+              : displayedText(fingerprint),
       transport:
           server.transport == null
               ? null
@@ -239,15 +236,7 @@ IncomingLink _server(String blob) {
 String? _parameter(Map<String, String> params, String key) {
   final value = params[key];
   if (value == null || value.trim().isEmpty) return null;
-  return _forDisplay(value);
-}
-
-String _forDisplay(String value) =>
-    clampedForDisplay(value, maximum: maximumDisplayedLinkValue);
-
-String _hostAndPort(String host, int? port) {
-  final shown = host.contains(':') ? '[$host]' : host;
-  return port == null ? shown : '$shown:$port';
+  return displayedText(value);
 }
 
 /// The settings a link names, under the URI form's keys, for the protocols that

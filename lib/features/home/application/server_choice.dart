@@ -5,20 +5,16 @@
 import '../../../core/format/subscription_usage.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/db/tables.dart';
 import '../../../data/repositories/subscription_repository.dart';
+import '../../../data/sources/link_syntax.dart';
 
-/// A name or host that came from a link or a subscription, as it is drawn: one
-/// line without format or control characters. The stored value is what search,
-/// matching and the share link keep reading.
-String displayedText(String value) =>
-    clampedForDisplay(value, maximum: Providers.nameLimit);
-
-/// A server's name as it is drawn; a name that is nothing once clamped falls
-/// back to the host and port, as a link with no name already does.
+/// A server's name as it is drawn; a name that is nothing once clamped is
+/// called by its address, as a link with no name is (`hostAndPort`).
 String serverDisplayName(SavedServer server) {
   final name = displayedText(server.name);
-  return name.isEmpty ? displayedText('${server.host}:${server.port}') : name;
+  return name.isEmpty
+      ? displayedText(hostAndPort(server.host, server.port))
+      : name;
 }
 
 /// The provider's best ping, the one its row draws: the lowest of the servers
@@ -47,7 +43,8 @@ List<SavedServer> serversByPing(List<SavedServer> servers) {
 }
 
 /// Whether [server] answers a search typed into K10 or K11: each word of
-/// [query] is part of its name, protocol, transport or country code.
+/// [query] is part of its name (stored or drawn), protocol, transport or
+/// country code.
 bool serverMatchesQuery(SavedServer server, String query) {
   final words = query.toLowerCase().split(RegExp(r'\s+'))
     ..removeWhere((word) => word.isEmpty);
@@ -56,6 +53,7 @@ bool serverMatchesQuery(SavedServer server, String query) {
   final haystack =
       [
         server.name,
+        serverDisplayName(server),
         server.protocol.label,
         server.protocol.name,
         server.transport,

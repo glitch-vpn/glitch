@@ -283,6 +283,20 @@ void main() {
       }
     });
 
+    test(
+      'names a server with no name by its address, an IPv6 one bracketed',
+      () {
+        expect(
+          parsedServer('trojan://pw@[2001:db8::1]:443').name,
+          '[2001:db8::1]:443',
+        );
+        expect(
+          parsedServer('trojan://pw@t.example.com:443').name,
+          't.example.com:443',
+        );
+      },
+    );
+
     test('refuses an escaped ASCII byte in the host as the core does', () {
       for (final link in [
         'vless://$_uuid@%3A%3A1:443?security=none',

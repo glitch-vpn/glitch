@@ -200,7 +200,7 @@ void main() {
 
       expect(
         server.details.path!.length,
-        lessThanOrEqualTo(maximumDisplayedLinkValue),
+        lessThanOrEqualTo(maximumDisplayedText),
       );
     });
 

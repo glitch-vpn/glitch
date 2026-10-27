@@ -96,6 +96,12 @@ final _asciiEscape = RegExp(r'%(?!25)[0-7][0-9A-Fa-f]');
 
 final _badAuthority = RegExp(r'[\u0000- \u007F]|%(?![0-9A-Fa-f]{2})');
 
+/// A host with its port as an address is written: an IPv6 literal is bracketed.
+String hostAndPort(String host, int? port) {
+  final shown = host.contains(':') ? '[$host]' : host;
+  return port == null ? shown : '$shown:$port';
+}
+
 /// A host in the spelling the core reports for the same link: `url.Hostname`
 /// in `serverinfo.FromLink`, where [Uri.host] gives an IDN as `%D0%BF…`.
 String hostInCoreSpelling(String host) {

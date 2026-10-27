@@ -322,6 +322,14 @@ String clampedForDisplay(String value, {required int maximum}) {
   return '${line.substring(0, kept)}…';
 }
 
+/// The longest a name, a host or a field of a link is drawn. One cut for all of
+/// them, wider than a provider's stored name (`Providers.nameLimit`), so a value
+/// drawn from a link is never cut shorter than the same value drawn stored.
+const maximumDisplayedText = 256;
+
+String displayedText(String value) =>
+    clampedForDisplay(value, maximum: maximumDisplayedText);
+
 const _space = 0x20;
 
 bool _isControl(int rune) => rune <= 0x1f || (rune >= 0x7f && rune <= 0x9f);

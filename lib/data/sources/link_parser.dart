@@ -122,7 +122,7 @@ LinkParseResult _parseAuthorityLink(
     ParsedServer(
       rawLink: link,
       protocol: protocol,
-      name: name.nullIfEmpty ?? '$host:$port',
+      name: name.nullIfEmpty ?? hostAndPort(host, port),
       host: host,
       port: port,
       transport: transport,
@@ -155,7 +155,7 @@ LinkParseResult _parseVmess(String link) {
     ParsedServer(
       rawLink: link,
       protocol: ServerProtocol.vmess,
-      name: name.nullIfEmpty ?? '${vmess.host}:${vmess.port}',
+      name: name.nullIfEmpty ?? hostAndPort(vmess.host, vmess.port),
       host: vmess.host,
       port: vmess.port,
       transport: vmess.params['type'],
@@ -216,7 +216,7 @@ LinkParseResult _parseShadowsocks(String link) {
     ParsedServer(
       rawLink: link,
       protocol: ServerProtocol.shadowsocks,
-      name: name.nullIfEmpty ?? '$host:$port',
+      name: name.nullIfEmpty ?? hostAndPort(host, port),
       host: host,
       port: port,
       countryCode: countryCode,
@@ -265,7 +265,7 @@ LinkParseResult _parseWireguardIni(
           config.isAmnezia
               ? ServerProtocol.amneziaWg
               : ServerProtocol.wireguard,
-      name: displayName.nullIfEmpty ?? '${config.host}:${config.port}',
+      name: displayName.nullIfEmpty ?? hostAndPort(config.host, config.port),
       host: config.host,
       port: config.port,
       countryCode: countryCode,

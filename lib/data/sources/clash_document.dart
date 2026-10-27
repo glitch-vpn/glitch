@@ -352,7 +352,7 @@ String? _endpoint(Map<Object?, Object?> source) {
   final port = _port(source['port']);
   if (host == null || port == null) return null;
 
-  return host.contains(':') ? '[$host]:$port' : '$host:$port';
+  return hostAndPort(host, port);
 }
 
 void _write(StringBuffer ini, String key, String? value) {

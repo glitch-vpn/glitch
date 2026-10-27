@@ -35,6 +35,17 @@ const _goSpace = <int>{
 };
 
 void main() {
+  group('hostAndPort', () {
+    test('brackets an IPv6 literal and leaves a name alone', () {
+      expect(hostAndPort('::1', 443), '[::1]:443');
+      expect(
+        hostAndPort('host.example.invalid', 443),
+        'host.example.invalid:443',
+      );
+      expect(hostAndPort('::1', null), '[::1]');
+    });
+  });
+
   group('trimLikeGo', () {
     test('strips exactly the code points Go calls space, at either edge', () {
       for (var unit = 0; unit <= 0xffff; unit++) {

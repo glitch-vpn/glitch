@@ -83,10 +83,11 @@ void main() {
       expect(serverMatchesQuery(server, 'amsterdam'), isTrue);
     });
 
-    test('reads the stored name, invisible characters and all', () {
-      final hidden = savedServer(1, 'Ams\u200bterdam');
+    test('reads the stored name and the drawn one', () {
+      final hidden = savedServer(1, 'Ams\u200bter\u202edam');
 
-      expect(serverMatchesQuery(hidden, 'ams\u200bterdam'), isTrue);
+      expect(serverMatchesQuery(hidden, 'ams\u200bter'), isTrue);
+      expect(serverMatchesQuery(hidden, 'amsterdam'), isTrue);
     });
 
     test('matches the protocol, the transport and the country', () {
