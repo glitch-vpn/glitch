@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0295](backlog/B-0295-add-sheet-field-focused-on-open.md) `app-ui` The add sheet opens with its field drawn focused
 
 ## Next
 
@@ -152,6 +151,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0295](backlog/B-0295-add-sheet-field-focused-on-open.md) `app-ui` A text field draws its focus ring without the keyboard — c7b8df3d..f308934d
 - [B-0043](backlog/B-0043-autorouting-correlation.md) `data` `vpn` A provider can name an address that ties the tunnel to the user's real IP — 4f582722
 - B-0045 private
 - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports — c8f3cd55..fbfc3843
@@ -171,4 +171,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0264](backlog/B-0264-names-stored-before-delimiter-fix-never-heal.md) `data` Server names stored before the flag-delimiter fix never heal while the provider answers 304 — 4b223a2
 - [B-0263](backlog/B-0263-flag-slot-without-country.md) `design` `app-ui` The pages draw no flag slot for a server without a country, nor F5 under a balancer — 6a0b0e4
 - [B-0261](backlog/B-0261-balancer-strategy-per-engine.md) `app-ui` `data` `vpn` `design` `copy` A balancer strategy per engine, two settings under engine Auto — ce1057d..d5e4766
-- [B-0260](backlog/B-0260-design-answers-batch.md) `design` The pages take the person's answers of 2026-10-26 — 97f32ac0, 81838603
