@@ -28,8 +28,11 @@ bool redirectAllowed(Uri from, Uri to) => switch (to.scheme) {
 /// business naming — a router, a printer, a debug listener — and they are
 /// allowed only when the subscription is itself served from there, which is the
 /// case where the user stood that server up on purpose.
+///
+/// A host written outside ASCII is refused: the dialler may map it to an
+/// address this cannot read.
 bool localTargetAllowed(Uri origin, Uri to) =>
-    !isLocalHost(to.host) || isLocalHost(origin.host);
+    isAsciiHost(to.host) && (!isLocalHost(to.host) || isLocalHost(origin.host));
 
 /// Whether a DNS resolver, which is not a URL, may be used under [origin], the
 /// subscription that named it. An entry this cannot read is refused, because

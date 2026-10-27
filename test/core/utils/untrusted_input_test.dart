@@ -73,18 +73,6 @@ void main() {
   group("an address inside the user's own network", () {
     bool local(String url) => isLocalHost(Uri.parse(url).host);
 
-    test('is one written in the fullwidth digits a resolver folds', () {
-      for (final url in const [
-        'https://１９２.１６８.１.１/x',
-        'http://１２７.0.0.1/x',
-        'http://127.0.0。1/x',
-        'http://ｌｏｃａｌｈｏｓｔ/x',
-      ]) {
-        expect(local(url), isTrue, reason: url);
-      }
-      expect(local('https://xn--e1afmkfd.xn--p1ai/x'), isFalse);
-    });
-
     test('is any address that never leaves the machine or the LAN', () {
       for (final url in const [
         'http://127.0.0.1/x',
@@ -221,6 +209,47 @@ void main() {
       }
       for (final entry in const ['%', '%z', '%2', '%C0%AF', '%ED%A0%80']) {
         expect(() => resolverIsLocal(entry), returnsNormally, reason: entry);
+      }
+    });
+
+    test('is unreadable when the host is written outside ASCII', () {
+      // The engines map these to the digits and letters of an address before
+      // they dial, and this reads none of them.
+      for (final entry in const [
+        '①②⑦.0.0.1',
+        '１９２.１６８.１.１',
+        '１２７.０.０.１',
+        'ⓛⓞⓒⓐⓛⓗⓞⓢⓣ',
+        '12\u{AD}7.0.0.1',
+        '127\u{FE0F}.0.0.1',
+        '127。0。0。1',
+        '%E2%91%A0.0.0.1',
+        '%C2%AD127.0.0.1',
+        'https://①②⑦.0.0.1/dns-query',
+        'https://%E2%91%A0.example/dns-query',
+        'tls://１０.0.0.1:853',
+        '[１::1]:53',
+        'dns.example:5３',
+      ]) {
+        expect(resolverIsLocal(entry), isNull, reason: "'$entry'");
+      }
+    });
+
+    test('is unreadable for every non-ASCII code point inside a host', () {
+      for (var unit = 0x80; unit <= 0xffff; unit++) {
+        if (unit >= 0xd800 && unit <= 0xdfff) continue;
+        final char = String.fromCharCode(unit);
+        for (final entry in [
+          '1${char}27.0.0.1',
+          '10.0$char.0.1',
+          'a${char}b',
+        ]) {
+          expect(
+            resolverIsLocal(entry),
+            isNull,
+            reason: 'U+${unit.toRadixString(16)} in $entry',
+          );
+        }
       }
     });
 

@@ -32,7 +32,7 @@ final _urlUnsafe = RegExp(
 /// predicate that only understood dotted quads would disagree with the platform
 /// about the same text.
 bool isLocalHost(String value) {
-  final host = _normalisedHost(value);
+  final host = _decodedHost(value);
   if (host.isEmpty) return false;
 
   final name = host.endsWith('.') ? host.substring(0, host.length - 1) : host;
@@ -55,27 +55,22 @@ bool _networkOwned(String value) => switch (value.toLowerCase()) {
   _ => false,
 };
 
-/// A host as the thing that will dial it reads it, because `１９２.１６８.１.１` and
-/// `%310.0.0.1` would otherwise read as names nothing recognises, and a name is
-/// not a local address. Nothing outside the characters UTS-46 maps one-to-one is
-/// folded: a real internationalised name is judged as a name rather than refused.
-String _normalisedHost(String value) {
-  final host = value.contains('%') ? percentDecoded(value) : value;
-  if (!host.codeUnits.any((unit) => unit > 0x7f)) return host.toLowerCase();
+String _unescapedHost(String value) =>
+    value.contains('%') ? percentDecoded(value) : value;
 
-  return String.fromCharCodes([
-    for (final unit in host.codeUnits)
-      switch (unit) {
-        >= 0xff10 && <= 0xff19 => unit - 0xff10 + 0x30,
-        >= 0xff21 && <= 0xff3a => unit - 0xff21 + 0x61,
-        >= 0xff41 && <= 0xff5a => unit - 0xff41 + 0x61,
-        0xff0e || 0x3002 || 0xff61 => 0x2e,
-        0xff1a => 0x3a,
-        0xff0d => 0x2d,
-        _ => unit,
-      },
-  ]).toLowerCase();
-}
+/// A host with its escapes resolved and its letters lowered, the form every
+/// address check here reads.
+String _decodedHost(String value) => _unescapedHost(value).toLowerCase();
+
+/// Whether [value] is written in ASCII once its escapes are resolved. The
+/// engines map an internationalised host to ASCII before they dial it, and
+/// that mapping turns many spellings — circled digits, fullwidth forms, soft
+/// hyphens, variation selectors — into the digits of an address. This reads
+/// none of them, so a host outside ASCII is one it cannot judge.
+///
+/// Read before lowering: `İ` and the Kelvin sign lower to plain ASCII letters.
+bool isAsciiHost(String value) =>
+    !_unescapedHost(value).codeUnits.any((unit) => unit > 0x7f);
 
 bool _isLocalAddressBytes(List<int> address) {
   if (address.length == 4) {
@@ -220,7 +215,9 @@ bool? resolverIsLocal(String entry) {
     final url = Uri.tryParse(rest);
     if (url == null) return null;
     if (_networkOwned(url.scheme)) return true;
-    return url.host.isEmpty ? null : isLocalHost(url.host);
+    return url.host.isEmpty || !isAsciiHost(url.host)
+        ? null
+        : isLocalHost(url.host);
   }
 
   // Bare forms `Uri` cannot take: an unbracketed IPv6 literal reads as a host
@@ -238,10 +235,12 @@ bool? resolverIsLocal(String entry) {
   if (rest.startsWith('[')) {
     final close = rest.indexOf(']');
     if (close < 0 || !_portOrNothing(rest.substring(close + 1))) return null;
-    return _literalIsLocal(rest.substring(1, close));
+    final literal = rest.substring(1, close);
+    return isAsciiHost(literal) ? _literalIsLocal(literal) : null;
   }
 
   final colon = rest.indexOf(':');
+  if (!isAsciiHost(rest)) return null;
   if (colon < 0) return isLocalHost(rest);
 
   // One colon is a port; more than one is an IPv6 literal written bare.
@@ -274,7 +273,7 @@ String percentDecoded(String host) {
 final _authorityEnd = RegExp(r'[/?#]');
 
 bool? _literalIsLocal(String literal) {
-  final host = _normalisedHost(literal);
+  final host = _decodedHost(literal);
   final address = _ipv6Bytes(host) ?? _ipv4Bytes(host);
   return address == null ? null : _isLocalAddressBytes(address);
 }

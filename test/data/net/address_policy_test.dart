@@ -126,6 +126,32 @@ void main() {
     );
   });
 
+  group('a host written outside ASCII', () {
+    test('is refused as a target even under a local origin', () {
+      for (final host in const [
+        '①②⑦.0.0.1',
+        '１２７.0.0.1',
+        'ⓛⓞⓒⓐⓛⓗⓞⓢⓣ',
+        '12%C2%AD7.0.0.1',
+        '127.0.0.1%EF%B8%8F',
+      ]) {
+        final to = Uri.parse('https://$host/x');
+        expect(
+          localTargetAllowed(_https('192.168.1.5'), to),
+          isFalse,
+          reason: host,
+        );
+        expect(localTargetAllowed(_https(), to), isFalse, reason: host);
+      }
+    });
+
+    test('is not a resolver the policy accepts', () {
+      for (final entry in const ['①②⑦.0.0.1', 'https://１０.0.0.1/dns-query']) {
+        expect(resolverAllowed(_https(), entry), isFalse, reason: entry);
+      }
+    });
+  });
+
   group('a resolver named by an https subscription', () {
     test('is refused when it is cleartext and dialled outside the tunnel', () {
       for (final entry in [

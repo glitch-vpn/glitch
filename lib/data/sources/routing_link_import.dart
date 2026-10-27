@@ -236,7 +236,9 @@ Future<Result<RoutingLinkImport, RoutingLinkRefusal>?> readRoutingLinkOnWorker(
 bool linkGeoAddressAllowed(String url) {
   if (!isFetchableUrl(url)) return false;
   final address = Uri.parse(url.trim());
-  return address.scheme == 'https' && !isLocalHost(address.host);
+  return address.scheme == 'https' &&
+      isAsciiHost(address.host) &&
+      !isLocalHost(address.host);
 }
 
 /// A resolver survives only when it is positively known to be public and is

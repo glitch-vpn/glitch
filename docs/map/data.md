@@ -232,8 +232,10 @@ break device counting when a provider moves domains.
   stays unrestricted. A fix that guards an address has the transport that dials it in scope: the hole
   is often one layer down.
 - Anything carrying a scheme is read through `Uri`; only the forms `Uri` cannot take are read by
-  hand, and normalisation — percent-decode, then fold what UTS-46 maps — happens in one place, since
-  the engine resolves `１９２.１６８.１.１` as `192.168.1.1` while Dart leaves it as it arrived.
+  hand, and percent-decoding happens in one place. A host with any code unit above 0x7f after
+  decoding is unreadable and refused, never folded: the engines map `１９２.１６８.１.１`, circled
+  digits, soft hyphens and variation selectors to ASCII before they dial, and Dart leaves them as they
+  arrived. The same host is refused as a redirect or geo target (`isAsciiHost`).
   `Uri.decodeComponent` throws `ArgumentError` for a malformed escape and `FormatException` for a
   well-formed one that is not UTF-8: catch both.
 - A hand-written parser that must agree with another one — `resolverIsLocal` with Go's authority
