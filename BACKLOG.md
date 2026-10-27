@@ -14,6 +14,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
+  - [B-0296](backlog/B-0296-links-the-core-refuses-still-saved.md) `data` Some links the core refuses are still saved
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - B-0066 private
