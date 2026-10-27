@@ -71,7 +71,11 @@ components and the containers, and this file does not repeat them.
   field drops them. An empty field only takes them, so the user's own text is never replaced. A routing
   link, from outside or pasted into the stepper, opens
   `openRoutingLink` instead: the stepper reaches it through `routingLinkHandlerProvider`, which the
-  listener fills, since a feature never imports another.
+  listener fills, since a feature never imports another. Its drawer lists every rule of the profile
+  under the summary (K16's rule row at 32; AS9, AP8, AM11): a rule that goes direct, names an app or a
+  process, or covers the whole address space (`RuleSpec.bypassesVpn`) has an `accent-yellow` ring and a
+  `warning`, and a `GlitchContentWarning` above the list counts them. The group lands switched on, so
+  the user reading that list is the check.
 - QR exists on the phone alone: the top bar's scan control opens the add stepper with the camera (F20;
   AM8, AM9, AM19) in place of the field. `AddConfigFlow.scan` is its state, `QrScanner`
   (`lib/features/home/application/qr_scanner.dart`, `qrScannerProvider`) the seam tests override. The

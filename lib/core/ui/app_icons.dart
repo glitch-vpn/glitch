@@ -36,6 +36,10 @@ class AppIcons {
 
   IconData get rename => GlitchIcons.pencil;
   IconData get add => GlitchIcons.add;
+
+  /// A caution: F5's warning in the content and the mark on a rule that sends
+  /// traffic outside the VPN.
+  IconData get warning => GlitchIcons.warning;
   IconData get check => GlitchIcons.check;
   IconData get close => GlitchIcons.close;
   IconData get minimize => GlitchIcons.remove; // K1 draws it as remove
@@ -99,6 +103,7 @@ class AppIcons {
     themeDark,
     expand,
     collapse,
+    warning,
     back,
     chevronUp,
     chevronDown,

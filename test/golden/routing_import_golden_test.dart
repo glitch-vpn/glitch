@@ -21,17 +21,52 @@ import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 /// The profile of the design's frames AS9, AP8 and AM11: «Spellbox routing»,
-/// 24 rules, both geo files at one host, one resolver of each kind and a domain
+/// its nine rules, both geo files at one host, one resolver of each kind and a domain
 /// strategy.
 final _link = RoutingLinkImport(
   profileName: 'Spellbox routing',
-  rules: [
-    for (var index = 0; index < 24; index++)
-      RuleSpec(
-        kind: RuleKind.domain,
-        value: 'host$index.example',
-        outcome: RuleOutcome.proxy,
-      ),
+  rules: const [
+    RuleSpec(
+      kind: RuleKind.domain,
+      value: 'spellbox.io',
+      outcome: RuleOutcome.proxy,
+    ),
+    RuleSpec(
+      kind: RuleKind.app,
+      value: 'com.example.browser',
+      outcome: RuleOutcome.direct,
+    ),
+    RuleSpec(
+      kind: RuleKind.geosite,
+      value: 'netflix',
+      outcome: RuleOutcome.proxy,
+    ),
+    RuleSpec(
+      kind: RuleKind.ip,
+      value: '0.0.0.0/0',
+      outcome: RuleOutcome.direct,
+    ),
+    RuleSpec(
+      kind: RuleKind.geosite,
+      value: 'category-ads',
+      outcome: RuleOutcome.reject,
+    ),
+    RuleSpec(kind: RuleKind.geoip, value: 'nl', outcome: RuleOutcome.proxy),
+    RuleSpec(
+      kind: RuleKind.keyword,
+      value: 'stream',
+      outcome: RuleOutcome.proxy,
+    ),
+    RuleSpec(
+      kind: RuleKind.process,
+      value: 'steam.exe',
+      outcome: RuleOutcome.direct,
+    ),
+    RuleSpec(
+      kind: RuleKind.ip,
+      value: '192.168.0.0/16',
+      outcome: RuleOutcome.direct,
+    ),
   ],
   geoipUrl: 'https://cdn.jsdelivr.net/gh/geo/geoip.dat',
   geositeUrl: 'https://cdn.jsdelivr.net/gh/geo/geosite.dat',

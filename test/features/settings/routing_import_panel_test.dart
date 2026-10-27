@@ -254,4 +254,112 @@ void main() {
       expect(_container, findsOneWidget);
     },
   );
+
+  group('the list of rules', () {
+    RoutingLinkImport profile(List<RuleSpec> rules) =>
+        RoutingLinkImport(profileName: 'P', rules: rules);
+
+    testWidgets('shows every rule and counts the ones that send traffic '
+        'outside the VPN', (tester) async {
+      await _Run(
+        link: profile(const [
+          RuleSpec(
+            kind: RuleKind.domain,
+            value: 'ok.example',
+            outcome: RuleOutcome.proxy,
+          ),
+          RuleSpec(
+            kind: RuleKind.app,
+            value: 'com.example.app',
+            outcome: RuleOutcome.proxy,
+          ),
+          RuleSpec(
+            kind: RuleKind.ip,
+            value: '0.0.0.0/0',
+            outcome: RuleOutcome.proxy,
+          ),
+          RuleSpec(
+            kind: RuleKind.domain,
+            value: 'direct.example',
+            outcome: RuleOutcome.direct,
+          ),
+        ]),
+      ).open(tester);
+
+      for (final value in [
+        'ok.example',
+        'com.example.app',
+        '0.0.0.0/0',
+        'direct.example',
+      ]) {
+        expect(find.text(value), findsOneWidget);
+      }
+      expect(find.text(_labels.outsideVpn(n: 3)), findsOneWidget);
+    });
+
+    testWidgets('says the singular for one', (tester) async {
+      await _Run(
+        link: profile(const [
+          RuleSpec(
+            kind: RuleKind.process,
+            value: 'steam.exe',
+            outcome: RuleOutcome.proxy,
+          ),
+        ]),
+      ).open(tester);
+
+      expect(find.text(_labels.outsideVpn(n: 1)), findsOneWidget);
+    });
+
+    testWidgets('draws no count when no rule leaves the VPN', (tester) async {
+      await _Run(
+        link: profile(const [
+          RuleSpec(
+            kind: RuleKind.domain,
+            value: 'ok.example',
+            outcome: RuleOutcome.proxy,
+          ),
+        ]),
+      ).open(tester);
+
+      expect(find.text('ok.example'), findsOneWidget);
+      expect(find.textContaining('outside the VPN'), findsNothing);
+    });
+
+    testWidgets('builds only the rows in view of a profile with thousands', (
+      tester,
+    ) async {
+      final stopwatch = Stopwatch()..start();
+      await _Run(
+        link: profile([
+          for (var index = 0; index < 5000; index++)
+            RuleSpec(
+              kind: RuleKind.domain,
+              value: 'rule$index.example',
+              outcome: RuleOutcome.proxy,
+            ),
+        ]),
+      ).open(tester);
+      stopwatch.stop();
+
+      expect(find.textContaining('rule'), findsAtLeastNWidgets(1));
+      expect(find.textContaining('.example').evaluate().length, lessThan(40));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 10)));
+      expect(find.text(_labels.outsideVpn(n: 1)), findsNothing);
+    });
+
+    testWidgets('draws a value it was handed as clean text', (tester) async {
+      await _Run(
+        link: profile(const [
+          RuleSpec(
+            kind: RuleKind.domain,
+            value: 'a.example\u202e\nb',
+            outcome: RuleOutcome.proxy,
+          ),
+        ]),
+      ).open(tester);
+
+      expect(find.text('a.example b'), findsOneWidget);
+    });
+  });
 }

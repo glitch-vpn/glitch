@@ -16,6 +16,21 @@ class RuleSpec {
   final RuleOutcome outcome;
 }
 
+/// The two networks that hold every address, as a rule may name them.
+const _wholeAddressSpace = {'0.0.0.0/0', '::/0'};
+
+extension RuleSpecReach on RuleSpec {
+  /// Whether the rule sends traffic outside the VPN: it goes direct, it names an
+  /// app or a process (which the user cannot read the reach of), or its network
+  /// is the whole address space. A user reads these before adding a profile
+  /// that carries them.
+  bool get bypassesVpn =>
+      outcome == RuleOutcome.direct ||
+      kind == RuleKind.app ||
+      kind == RuleKind.process ||
+      _wholeAddressSpace.contains(value.trim());
+}
+
 /// What a provider delivers with its rules. The two dns fields are JSON as it
 /// sent them — reading them belongs to the routing layer, not to storage.
 class RuleGroupContent {

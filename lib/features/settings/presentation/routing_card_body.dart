@@ -45,7 +45,7 @@ import 'settings_group.dart';
 
 /// The design labels the address matcher `ip/cidr` and shows every kind and
 /// outcome as words, so the enum name never reaches the screen directly.
-String _kindLabel(Translations t, RuleKind kind) {
+String ruleKindLabel(Translations t, RuleKind kind) {
   final labels = t.settings.routing.ruleKind;
   return switch (kind) {
     RuleKind.domain => labels.domain,
@@ -66,7 +66,7 @@ GlitchOutboundTone _outboundTone(RuleOutcome outcome) => switch (outcome) {
   RuleOutcome.reject => GlitchOutboundTone.reject,
 };
 
-String _outcomeLabel(Translations t, RuleOutcome outcome) {
+String ruleOutcomeLabel(Translations t, RuleOutcome outcome) {
   final labels = t.settings.routing.ruleOutcome;
   return switch (outcome) {
     RuleOutcome.proxy => labels.proxy,
@@ -1026,7 +1026,7 @@ class _RuleRow extends StatelessWidget {
                         SizedBox(
                           width: _typeWidth * tokens.metrics.scale,
                           child: Text(
-                            _kindLabel(translations, rule.kind),
+                            ruleKindLabel(translations, rule.kind),
                             style: tokens.typography.label.copyWith(
                               color: colors.fg,
                             ),
@@ -1081,7 +1081,7 @@ class _RuleOutBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlitchOutboundChip(
     tone: _outboundTone(outcome),
-    label: _outcomeLabel(context.t, outcome),
+    label: ruleOutcomeLabel(context.t, outcome),
   );
 }
 
@@ -1279,7 +1279,7 @@ class _RuleEditRow extends ConsumerWidget {
                       value: draft.kind,
                       options: [
                         for (final kind in offerable)
-                          (value: kind, label: _kindLabel(context.t, kind)),
+                          (value: kind, label: ruleKindLabel(context.t, kind)),
                       ],
                       onChanged: draftController.setKind,
                     ),
@@ -1481,7 +1481,7 @@ class _RuleOutSelector extends StatelessWidget {
         ])
           GlitchOutboundOption(
             value: outcome,
-            label: _outcomeLabel(context.t, outcome),
+            label: ruleOutcomeLabel(context.t, outcome),
             tone: _outboundTone(outcome),
           ),
       ],

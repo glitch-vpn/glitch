@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,14 +13,22 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/glitch_segmented.dart' show GlitchOutboundTone;
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/ui/glyph_slot.dart';
+import '../../../core/utils/untrusted_input.dart';
+import '../../../data/db/tables.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/sources/routing_link_import.dart';
+import '../../../data/sources/rule_content.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_import_flow.dart';
 import 'dns_card_body.dart' show domainStrategyLabel;
+import 'routing_card_body.dart' show ruleKindLabel, ruleOutcomeLabel;
 
 /// Whether a routing import is being read or shown, so a second link finds the
 /// first one still open and does not replace what the user is typing into it.
@@ -226,7 +236,169 @@ class RoutingImportBody extends StatelessWidget {
           ],
         ),
         _ProfileSummary(link: flow.link),
+        _RuleList(rules: flow.link.rules),
       ],
+    );
+  }
+}
+
+/// Every rule of the profile, read-only, under a count of the ones that send
+/// traffic outside the VPN. The user reads the marked ones before Add, since
+/// the group lands switched on.
+class _RuleList extends StatelessWidget {
+  const _RuleList({required this.rules});
+
+  final List<RuleSpec> rules;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final outside = rules.where((rule) => rule.bypassesVpn).length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        if (outside > 0)
+          GlitchContentWarning(
+            text: context.t.routingImport.outsideVpn(n: outside),
+          ),
+        SizedBox(
+          height: _listHeight(tokens.metrics),
+          child: ListView.builder(
+            primary: false,
+            itemExtent: _rowExtent(tokens.metrics),
+            itemCount: rules.length,
+            itemBuilder:
+                (context, index) => Padding(
+                  padding: EdgeInsets.only(bottom: tokens.metrics.spacingXs),
+                  child: _ImportRuleRow(rule: rules[index]),
+                ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The rows a profile shows before its list scrolls on its own: a link holds
+  /// thousands of rules, and only the ones in view are built.
+  static const _rowsBeforeScrolling = 12;
+
+  double _rowExtent(GlitchMetrics metrics) =>
+      (_ImportRuleRow._height * metrics.scale) + metrics.spacingXs;
+
+  double _listHeight(GlitchMetrics metrics) =>
+      min(rules.length, _rowsBeforeScrolling) * _rowExtent(metrics);
+}
+
+/// K16's rule row at the width of a sheet: the kind chip, the value on one line,
+/// the outcome in its outbound's accent. A rule that sends traffic outside the
+/// VPN has an `accent-yellow` ring and a `warning` before its outcome; the slot
+/// stays on every row so the outcomes share one edge.
+class _ImportRuleRow extends StatelessWidget {
+  const _ImportRuleRow({required this.rule});
+
+  static const _height = 32.0;
+  static const _kindColumn = 72.0;
+  static const _outcomeColumn = 48.0;
+  static const _maximumValue = 256;
+
+  final RuleSpec rule;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final translations = context.t;
+    final marked = rule.bypassesVpn;
+
+    return Container(
+      height: _height * metrics.scale,
+      padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+      decoration: BoxDecoration(
+        color: colors.surface2,
+        borderRadius: BorderRadius.circular(metrics.roundCard),
+        border:
+            marked
+                ? Border.all(color: colors.accentYellow, width: metrics.scale)
+                : null,
+      ),
+      child: Row(
+        spacing: metrics.spacingXs,
+        children: [
+          SizedBox(
+            width: _kindColumn * metrics.scale,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _KindChip(label: ruleKindLabel(translations, rule.kind)),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              clampedForDisplay(rule.value, maximum: _maximumValue),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.typography.codeS.copyWith(color: colors.fg),
+            ),
+          ),
+          GlyphSlot(
+            icon: tokens.icons.warning,
+            size: 12,
+            color: marked ? colors.accentYellow : Colors.transparent,
+          ),
+          SizedBox(
+            width: _outcomeColumn * metrics.scale,
+            child: Text(
+              ruleOutcomeLabel(translations, rule.outcome),
+              maxLines: 1,
+              style: tokens.typography.codeS.copyWith(
+                color: _tone(rule.outcome).accent(colors),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  GlitchOutboundTone _tone(RuleOutcome outcome) => switch (outcome) {
+    RuleOutcome.proxy => GlitchOutboundTone.proxy,
+    RuleOutcome.direct => GlitchOutboundTone.direct,
+    RuleOutcome.reject => GlitchOutboundTone.reject,
+  };
+}
+
+class _KindChip extends StatelessWidget {
+  const _KindChip({required this.label});
+
+  static const _height = 24.0;
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return Container(
+      height: _height * metrics.scale,
+      padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
+      decoration: BoxDecoration(
+        color: tokens.colors.surface3,
+        borderRadius: BorderRadius.circular(metrics.roundControl),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/sources/payload_limit.dart';
+import 'package:glitch_vpn/data/sources/rule_content.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
 
@@ -307,5 +308,46 @@ void main() {
       'DnsHosts': {'bank.com': '10.0.0.1'},
     });
     expect(import.rules.single.value, 'a.example');
+  });
+
+  group('a rule that sends traffic outside the VPN', () {
+    bool bypasses(RuleKind kind, String value, RuleOutcome outcome) =>
+        RuleSpec(kind: kind, value: value, outcome: outcome).bypassesVpn;
+
+    test('goes direct', () {
+      expect(
+        bypasses(RuleKind.domain, 'a.example', RuleOutcome.direct),
+        isTrue,
+      );
+      expect(bypasses(RuleKind.geoip, 'ru', RuleOutcome.direct), isTrue);
+    });
+
+    test('names an app or a process, whatever its outcome', () {
+      expect(
+        bypasses(RuleKind.app, 'com.example.app', RuleOutcome.proxy),
+        isTrue,
+      );
+      expect(
+        bypasses(RuleKind.process, 'steam.exe', RuleOutcome.reject),
+        isTrue,
+      );
+    });
+
+    test('names the whole address space', () {
+      expect(bypasses(RuleKind.ip, '0.0.0.0/0', RuleOutcome.proxy), isTrue);
+      expect(bypasses(RuleKind.ip, ' ::/0 ', RuleOutcome.reject), isTrue);
+    });
+
+    test('is not one that proxies or blocks an ordinary matcher', () {
+      expect(
+        bypasses(RuleKind.domain, 'a.example', RuleOutcome.proxy),
+        isFalse,
+      );
+      expect(bypasses(RuleKind.ip, '10.0.0.0/8', RuleOutcome.proxy), isFalse);
+      expect(
+        bypasses(RuleKind.geosite, 'category-ads', RuleOutcome.reject),
+        isFalse,
+      );
+    });
   });
 }
