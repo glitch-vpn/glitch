@@ -32,3 +32,7 @@ Not a drop-in swap; the win is one dependency and one fork less, and xray's leak
 the bridge for xray alone keeps the fork for Windows. The spike counts eventfds across sessions on
 xray's own stack too: B-0276's leak is gVisor's `fdbased` stop fd, and the inbound may build on the
 same.
+The reason mihomo is bridged on Windows is two Wintun bindings in one binary: sing-tun's own and
+wireguard-go's (`golang.zx2c4.com/wintun`, through tun2socks) fought over the adapter («duplicate
+name», the device-installation mutex; `tun2socks_bridge.go`). xray's inbound drives Wintun through its
+own binding, so the spike checks it beside the bridge mihomo keeps, in one process, start after start.
