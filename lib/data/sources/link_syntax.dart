@@ -6,6 +6,8 @@
 // `String.trim` do not: a link the core refuses is never saved here, and a
 // link it takes is never lost.
 
+import 'dart:convert' show utf8;
+
 import '../../core/utils/untrusted_input.dart' show percentDecoded;
 
 bool isValidPort(int port) => port > 0 && port <= 65535;
@@ -72,27 +74,98 @@ Map<String, String> firstQueryValues(String rawQuery) {
   return values;
 }
 
-/// `url.Parse` refuses a space or a control character in the authority, a
-/// `%` not followed by two hex digits, and an escape of an ASCII byte in the
-/// host (see [hostHasAsciiEscape]); [Uri] takes all three.
+/// Whether Go's `url.Parse` takes the authority of [link]. [Uri] takes what Go
+/// refuses, and its [Uri.host] would decode `%3A%3A1` to `::1` and `%31` to
+/// `1`, hiding what the link wrote, so this reads the raw text.
 bool hasWellFormedAuthority(String link) {
   final start = link.indexOf('://');
   if (start < 0) return false;
   final rest = link.substring(start + 3);
   final end = rest.indexOf(RegExp(r'[/?#]'));
   final authority = end < 0 ? rest : rest.substring(0, end);
-  return !_badAuthority.hasMatch(authority) &&
-      !hostHasAsciiEscape(authority.substring(authority.lastIndexOf('@') + 1));
+  if (_badAuthority.hasMatch(authority)) return false;
+  final at = authority.lastIndexOf('@');
+  return (at < 0 || _userinfo.hasMatch(authority.substring(0, at))) &&
+      isHostPartReadableByCore(authority.substring(at + 1));
 }
 
-/// Whether [hostPart], the text after the last `@` of an authority, holds a
-/// `%XX` that Go's `url.Parse` refuses in a host: an ASCII byte (first digit
-/// 0 to 7) other than `%25`, which a zone id uses. [Uri.host] would decode
-/// `%3A%3A1` to `::1` and `%31` to `1`, hiding what the link wrote, so this
-/// reads the raw text.
-bool hostHasAsciiEscape(String hostPart) => _asciiEscape.hasMatch(hostPart);
+/// Whether the core reads a host from [hostPart], the text after the last `@`
+/// of an authority with its port: Go's `url.Parse` takes it and its host is
+/// UTF-8.
+///
+/// Go leaves the bytes of a `%80` to `%FF` escape in `Hostname()`, so a host
+/// whose bytes are not UTF-8 reaches the engines as a name no resolver or
+/// certificate holds. Such a link is refused rather than saved in a spelling
+/// [hostInCoreSpelling] cannot reproduce.
+bool isHostPartReadableByCore(String hostPart) {
+  if (hostPart.startsWith('[')) {
+    final close = hostPart.lastIndexOf(']');
+    if (close < 0 || !_isPortSuffix(hostPart.substring(close + 1))) {
+      return false;
+    }
+    final zone = hostPart.substring(0, close).indexOf('%25');
+    if (zone < 0) return _isHostText(hostPart, isZone: false);
+    return _isHostText(hostPart.substring(0, zone), isZone: false) &&
+        _isHostText(hostPart.substring(zone, close), isZone: true) &&
+        _isHostText(hostPart.substring(close), isZone: false);
+  }
+  final colon = hostPart.lastIndexOf(':');
+  if (colon >= 0 && !_isPortSuffix(hostPart.substring(colon))) return false;
+  return _isHostText(hostPart, isZone: false);
+}
 
-final _asciiEscape = RegExp(r'%(?!25)[0-7][0-9A-Fa-f]');
+bool _isPortSuffix(String text) =>
+    text.isEmpty || (text.startsWith(':') && _portSuffix.hasMatch(text));
+
+final _portSuffix = RegExp(r'^:[0-9]*$');
+
+/// Go's `validUserinfo`.
+final _userinfo = RegExp(r"^[A-Za-z0-9\-._:~!$&'()*+,;=%@]*$");
+
+/// Go's `unescape` in host mode, or in zone mode for the text of an IPv6 zone,
+/// and whether the bytes it leaves outside ASCII are UTF-8.
+bool _isHostText(String text, {required bool isZone}) {
+  final runes = text.runes.toList();
+  final bytes = <int>[];
+  for (var index = 0; index < runes.length; index++) {
+    final rune = runes[index];
+    if (rune == 0x25) {
+      if (index + 2 >= runes.length) return false;
+      final digits = String.fromCharCodes(runes.sublist(index + 1, index + 3));
+      if (!_hexPair.hasMatch(digits)) return false;
+      final value = int.parse(digits, radix: 16);
+      final isPercent = value == 0x25;
+      if (isZone) {
+        if (!isPercent && value != 0x20 && _isRefusedInHost(value)) {
+          return false;
+        }
+      } else if (value < 0x80) {
+        if (!isPercent) return false;
+      } else {
+        bytes.add(value);
+      }
+      index += 2;
+    } else if (rune < 0x80) {
+      if (_isRefusedInHost(rune)) return false;
+    } else if (!isZone) {
+      bytes.addAll(utf8.encode(String.fromCharCode(rune)));
+    }
+  }
+  try {
+    utf8.decode(bytes);
+    return true;
+  } on FormatException {
+    return false;
+  }
+}
+
+final _hexPair = RegExp(r'^[0-9A-Fa-f]{2}$');
+
+/// Go's `shouldEscape` for a byte of a host.
+bool _isRefusedInHost(int byte) =>
+    byte >= 0x80 || !_hostByte.hasMatch(String.fromCharCode(byte));
+
+final _hostByte = RegExp(r'''^[A-Za-z0-9\-._~!$&'()*+,;=:\[\]<>"]$''');
 
 final _badAuthority = RegExp(r'[\u0000- \u007F]|%(?![0-9A-Fa-f]{2})');
 

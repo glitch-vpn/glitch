@@ -181,7 +181,11 @@ LinkParseResult _parseShadowsocks(String link) {
 
   var isFromPayload = false;
   if (body.contains('@')) {
-    if (hostHasAsciiEscape(body.substring(body.lastIndexOf('@') + 1))) {
+    final hostPart = body.substring(body.lastIndexOf('@') + 1);
+    final end = hostPart.indexOf('/');
+    if (!isHostPartReadableByCore(
+      end < 0 ? hostPart : hostPart.substring(0, end),
+    )) {
       return LinkFailed(MalformedLink(redactEntry(link), 'not a valid URI'));
     }
   } else {
