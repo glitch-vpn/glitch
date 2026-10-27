@@ -71,7 +71,8 @@ digest, rather than the pages.
 
 - `design/README.md` — what the copy holds and the one-system rules.
 - `design/UI-kit - Design System.dc.html` — the system: the token block, `renderVals()` with the F
-  cards, S1 palette, S2 type, geometry and icons, the hand-written cards F6, F8–F19.
+  cards, S1 palette, S2 type, geometry and icons, the cards F8–F11 written by hand, and F6 and F12–F20
+  built by `tool/design/cards/` (`apply.py`).
 - `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
   of kit components), `base.jsx`, `kit-shell.jsx`, `kit-controls.jsx`, `kit-servers.jsx`,
   `kit-settings.jsx` (the K cards), `screens-add-config.jsx`, `screens-server-selection.jsx`,
