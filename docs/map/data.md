@@ -228,6 +228,20 @@ break device counting when a provider moves domains.
   Examples show that a bypass exists; a swept space says when to stop looking.
 - One provider's failure never ends the refresh of the providers after it.
 
+### A subscription's first fetch, and how often one refreshes
+
+- The add stepper's first fetch (`fetchFirstTime`) dials again after a `5xx` or a `429`, at most twice,
+  waiting the response's `Retry-After` when it is at most five seconds and two seconds when it names
+  none; a longer `Retry-After` is not waited out. A timeout, TLS, `404` and any other `4xx` are not
+  retried under the loader. What the last try came to is `FetchFailure` on `RefreshOutcome`.
+- A subscription's refresh interval is the user's (`subscriptions.refresh_interval_hours`,
+  `RefreshInterval`; null is Auto), else the provider's `profile-update-interval`, else twelve hours.
+  Until its first success (`last_success_at` null) a subscription is due every hour whatever the
+  interval and whatever its last failure was, a `410` or a spent `rejected` window included
+  (`refreshDue`); the user's choice, and the stop of `ended` and `rejected`, apply from the first
+  success on.
+  `SubscriptionRepository.setRefreshInterval` is the one writer; a response never writes the column.
+
 ### Failures
 
 - A repository returns a typed failure — a sealed class, one variant per real cause. A raw

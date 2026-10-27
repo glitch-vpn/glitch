@@ -43,19 +43,22 @@ class PendingMove {
 
 /// The success payload of a refresh. [move] is set when the response asked to
 /// relocate; [retryAfter] carries a transient response's `Retry-After` so the
-/// scheduler can hold this provider back until it elapses. [refused] is each
-/// entry of the response that did not parse, with its reason, and
-/// [profileRefused] is why the response's routing profile was not applied.
+/// scheduler can hold this provider back until it elapses. [failure] is set
+/// when the fetch did not land: what the response, or its absence, came to.
+/// [refused] is each entry of the response that did not parse, with its reason,
+/// and [profileRefused] is why the response's routing profile was not applied.
 class RefreshOutcome {
   const RefreshOutcome({
     this.move,
     this.retryAfter,
+    this.failure,
     this.refused = const [],
     this.profileRefused,
   });
 
   final PendingMove? move;
   final Duration? retryAfter;
+  final FetchFailure? failure;
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? profileRefused;
 }
@@ -231,7 +234,10 @@ class SubscriptionRefresher {
             at: now,
             state: SubscriptionState.transient,
           ),
-          (_) => RefreshOutcome(retryAfter: retryAfter),
+          (_) => RefreshOutcome(
+            retryAfter: retryAfter,
+            failure: fetchFailureOf(response.status),
+          ),
         );
 
       case Rejected(:final stopsImmediately):
@@ -245,7 +251,7 @@ class SubscriptionRefresher {
                     : SubscriptionState.rejected,
             rejectedSince: row.rejectedSince ?? now,
           ),
-          (_) => const RefreshOutcome(),
+          (_) => RefreshOutcome(failure: fetchFailureOf(response.status)),
         );
     }
   }
