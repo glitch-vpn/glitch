@@ -17,3 +17,7 @@ Lands in: glitch-vpn/docs
 ## What should happen
 
 It lists AnyTLS as supported, landing with B-0193.
+
+## Done
+
+docs 12daded (local): AnyTLS is listed, mihomo only.

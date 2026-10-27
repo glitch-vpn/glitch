@@ -17,3 +17,7 @@ Lands in: glitch-vpn/docs
 ## What should happen
 
 The line is reversed, landing with B-0191.
+
+## Done
+
+docs 12daded (local): TUIC is listed, mihomo only.

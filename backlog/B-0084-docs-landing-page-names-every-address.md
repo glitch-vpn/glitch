@@ -28,3 +28,7 @@ Written in glitch-vpn/docs (local main, d536614 to ea819bb), `mkdocs build --str
 ## Decision, 2026-10-26
 
 The person pushes glitch-vpn/docs at the very end, before the release; development is not open yet. The page corrections stay local commits until then.
+
+## Done
+
+docs f052f7f (local, the person pushes): the landing page also names the user-started diagnostics run and GitHub Releases on «Check for updates».

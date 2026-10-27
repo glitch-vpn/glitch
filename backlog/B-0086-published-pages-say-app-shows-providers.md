@@ -28,3 +28,7 @@ Written in glitch-vpn/docs (local main, d536614 to ea819bb), `mkdocs build --str
 ## Decision, 2026-10-26
 
 The person pushes glitch-vpn/docs at the very end, before the release; development is not open yet. The page corrections stay local commits until then.
+
+## Done
+
+The pages already say what the app does (the announcement, 200 characters, plain text, marked, switchable); no change needed.

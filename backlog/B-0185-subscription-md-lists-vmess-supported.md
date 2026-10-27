@@ -17,3 +17,7 @@ Lands in: glitch-vpn/docs
 ## What should happen
 
 The line is reversed, landing with B-0184.
+
+## Done
+
+docs 12daded (local): VMess is listed, as `vmess://` base64 JSON or URI, on xray or mihomo.

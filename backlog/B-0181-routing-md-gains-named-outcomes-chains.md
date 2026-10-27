@@ -24,3 +24,5 @@ wording.
 
 Decided by the person on 2026-10-20: routing to a named server or group, and chains, are in v1, in the
 advanced mode.
+
+2026-10-27: `routing.md` keeps reject, direct and proxy only until B-0177 (core) and B-0183 (app) land; the page changes with them.

@@ -38,3 +38,7 @@ Written in glitch-vpn/docs (local main, d536614 to ea819bb), `mkdocs build --str
 ## Decision, 2026-10-26
 
 The person pushes glitch-vpn/docs at the very end, before the release; development is not open yet. The page corrections stay local commits until then.
+
+## Done
+
+docs c80bdc2 (local): a routing link becomes a group of the user's own, named by the user, every rule listed and those leaving the VPN marked and counted; `name` suggests the group's name.
