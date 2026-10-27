@@ -26,3 +26,8 @@ mihomo keeps its own TUN (sing-tun), so the core would have one TUN path per eng
 ## Notes
 
 Not a drop-in swap; the win is one dependency and one fork less, and xray's leak blocking on Windows.
+
+2026-10-27: mihomo also runs through the tun2socks bridge on Android and Windows (sing-tun is blocked
+there by `packages.xml` and the Wintun conflict), so replacing the bridge for xray alone keeps the fork.
+The spike counts eventfds across sessions on xray's own stack too: B-0276's leak is gVisor's `fdbased`
+stop fd, and the inbound may build on the same.
