@@ -49,3 +49,12 @@ handler past its route lookup can still register an endpoint after the abort pas
 
 Left to do: review of the three branches, then the fork's tag v2.7.3, the core's `replace` bump, core
 v0.2.3 (with 2fe0446..8e10f7d), the plugin's pin and the app's.
+
+2026-10-27, after three more reviews: the core also counts starts in flight, passes a stop's generation
+so it leaves a newer instance, replaces an ended session's instance instead of reusing it, gives xray,
+awg and mihomo one `engineSession` shape, ends a stale start's loops unless a later start owns them, and
+copies the TUN fd in the FFI call (796738b..a9a8262, on tun2socks v2.7.3). The plugin starts the engine
+off the UI isolate (b8fb208); B-0272's reads are lock-free (d8b56d1). Phone: 57 sessions, stops ≤ 0.04 s,
+traffic through the tunnel after every connect, no ANR. Not walked: mihomo (no server for it) and awg
+(no config). Still owed: a permanent gated test that orders a stop between a start's unlock and its
+tail (the review's scratch gate).
