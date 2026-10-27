@@ -21,3 +21,17 @@ selection's provider has a subscription) is anchored to the bottom of the body, 
 without a subscription the button sits at the bottom, with one it rises above the bar. The mascot and K9
 centre in the area above the column. The pages are corrected first (SM1 and its states, connected and
 disconnected, with and without a subscription), then the app, with goldens for all four.
+
+## Done
+
+7c7eb04d, 62f024e8: the pages hang SM1/SM2's select column from the body's bottom, 10 above the nav, and
+draw the status bar only with a subscription (new SM6, SM7 for the user's own server); the app's
+`PhoneHomeLayout` matches them — the button's bottom at 714 without a bar, 674 with one and the bar under
+it at 682–714 — asserted by `phone_home_layout_test.dart` and four phone goldens in two themes. The button
+stays F5's 56, not Figma's 66: the pages are the source. The old golden sat only ~7 px higher, so the
+80–100 px the person saw came from a phone taller than 844 with the button hung from the top; the
+anchored column removes that. Not walked on the phone yet.
+
+## Cost
+
+One builder (~215k tokens, 12 min).
