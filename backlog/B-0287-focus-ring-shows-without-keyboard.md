@@ -1,0 +1,25 @@
+# B-0287: The focus ring shows on a click or a tap, not only after keyboard navigation
+
+Domain: app-ui
+Kind: defect
+Weight: gets in the way
+Found: 2026-10-27, the person, on Windows and on the phone
+Related: B-0268
+Milestone: B-0071 (M5)
+
+## What happens
+
+Focus rings appear all over the app on ordinary use, on Windows and on the phone. `KeyboardFocus`
+(`lib/core/ui/keyboard_focus.dart`) draws the ring when `FocusManager.instance.highlightMode` is
+`traditional`, which Flutter also sets after a mouse click (it means «the last input was not touch»), so
+every click on Windows lights a ring. On the phone the last input is touch, so other paths draw it too —
+to be found (the text field draws its ring whenever it has focus; a wrapper may check focus without the
+input mode; something may request focus programmatically).
+
+## What should happen
+
+The ring is a keyboard affordance, as `:focus-visible`: it appears after Tab, arrows or another
+navigation key and goes at the next pointer or touch input; one shared «focus visible» signal in
+`keyboard_focus.dart` that every control reads. A click or a tap never draws it, on any platform. A text
+field keeps the active look F6 draws for a focused field (that is its state, not the keyboard ring) —
+confirm against F6 which of the two the person is seeing.
