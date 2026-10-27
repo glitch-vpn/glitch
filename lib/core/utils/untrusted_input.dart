@@ -79,6 +79,9 @@ bool _isLocalAddressBytes(List<int> address) {
       [172, final second, ...] when second >= 16 && second <= 31 => true,
       [100, final second, ...] when second >= 64 && second <= 127 => true,
       [192, 168, ...] || [169, 254, ...] => true,
+      // The benchmarking block: a TUN adapter's own address and the pools a
+      // fake-ip resolver hands out live here.
+      [198, 18 || 19, ...] => true,
       _ => false,
     };
   }
