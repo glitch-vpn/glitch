@@ -20,3 +20,14 @@ The details B-0200 draws: in the add stepper after the check (B-0112), and from 
 provider's menu. The subscription's address masked until revealed, the routing address the last
 response named, the profile's geo addresses and resolvers, and the provider's own TLS fingerprint,
 which overrides the one in Settings (B-0133). Its strings go with flow A's copy (B-0110).
+
+## Copy, 2026-10-27 (round four, approved)
+
+Title «Subscription details» / «Подробности подписки» (q46); the provider menu's «Details» reads
+«Подробнее» in Russian (the person's comment on q46). Sections «Subscription · Updates · Routing profile ·
+DNS · Connection» / «Подписка · Обновления · Профиль маршрутизации · DNS · Подключение». Rows «Address ·
+Servers · Updated · Interval · Geoip.dat · Geosite.dat · Through VPN · Bypass VPN · TLS fingerprint» /
+«Адрес · Серверы · Обновлено · Интервал · Geoip.dat · Geosite.dat · Через VPN · В обход VPN ·
+TLS-отпечаток» — «Interval» replaces the pages' «Refresh» (q44); choices «Auto · 1 h · 4 h · 12 h · 24 h»
+/ «Авто · 1 ч …»; «From the settings» / «Из настроек»; icon labels «Show address · Hide address» /
+«Показать адрес · Скрыть адрес». The pages take «Interval».

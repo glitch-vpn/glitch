@@ -19,3 +19,8 @@ before it is drawn and built; until then the item stays out of the app and the p
 ## Decision, 2026-10-26
 
 The person: q32 a drawer with the link to copy and its QR, plus a system-share icon button.
+
+## Copy, 2026-10-27 (round four, approved)
+
+Title «Share» / «Поделиться»; rows «Server» / «Сервер», «Link» / «Ссылка»; the system-share icon's label
+«Share» / «Поделиться»; no QR caption, no Done, the copy confirmed by the button itself.

@@ -36,3 +36,14 @@ The person: q23 dialog on close, reading «Delete the subscription?» / «It cou
 
 Approved (т35): the dialog on closing step 3.1 reads «Delete the subscription?» / «Удалить подписку?»,
 «It couldn't be fetched.» / «Загрузить не удалось.», Cancel · «Delete» / «Удалить».
+
+## Copy, 2026-10-27 (round four, approved)
+
+Step 3.1: «Couldn't fetch the subscription» / «Не удалось загрузить подписку»; reasons «Server unavailable
+($status)» / «Сервер недоступен ($status)» for a 5xx, «Too many requests ($status)» / «Слишком много
+запросов ($status)», «Timed out» / «Превышено время ожидания», «TLS handshake failed» / «Не удалось
+установить TLS-соединение», «Not found ($status)» / «Не найдено ($status)», «Rejected by the provider
+($status)» / «Отклонено провайдером ($status)» for another 4xx (q43), and «Couldn't be fetched» / «Не
+удалось загрузить» for anything else; «Retried every hour if kept» / «Если оставить, повтор каждый час»
+(q45); «Keep» / «Оставить», «Delete» / «Удалить». The superseded toast `subscription.addFetchFailed`
+goes in the same change.

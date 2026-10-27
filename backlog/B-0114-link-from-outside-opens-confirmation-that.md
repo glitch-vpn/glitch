@@ -25,3 +25,10 @@ with a choice per row (B-0022). The pages do not draw either yet (B-0198).
 ## Decisions, 2026-10-26
 
 The person: the confirmation drops «Opened from another app» (it says nothing a user understands); a subscription shows its address masked with the host visible, with show and copy, as the details do; a link with one server shows «Server: name, protocol»; the step that follows (step 3) shows the same masked address, never the raw link. A routing link opens B-0249's naming drawer instead.
+
+## Copy and decisions, 2026-10-27 (round four, approved)
+
+«Subscription · Server · Name · Address · Security · SNI · Path · Connection · TLS fingerprint · Add» /
+«Подписка · Сервер · Название · Адрес · Защита · SNI · Путь · Подключение · TLS-отпечаток · Добавить»;
+a one-server link shows its host and port whole (q49); the subscription's address stays masked past
+the host; keys, passwords and the link itself are never shown.

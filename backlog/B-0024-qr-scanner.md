@@ -30,3 +30,10 @@ Google's ML Kit on Android.
 ## Decisions, 2026-10-26
 
 The person: the camera view becomes a UI-kit card; under it «Enter manually» is the primary text button and Paste becomes an icon button beside it; with camera access off the button is «Allow access» (it asks again; only a permanently refused permission sends the user to the system settings).
+
+## Copy and decisions, 2026-10-27 (round four, approved)
+
+«Camera access is off» / «Доступ к камере выключен», «Allow access» / «Разрешить доступ», «Enter
+manually» / «Ввести вручную», «Camera is unavailable» / «Камера недоступна» — the last when there is no
+camera or another app holds it, without «Allow access», «Enter manually» staying (q48). A scanned code
+goes through the paste's parsers and says what a paste says (q47). No hint text over the camera view.
