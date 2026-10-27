@@ -113,6 +113,33 @@ void main() {
     });
   });
 
+  group('an error body that never ends', () {
+    for (final status in [
+      HttpStatus.notFound,
+      HttpStatus.internalServerError,
+    ]) {
+      test('is abandoned as a transport failure after $status', () async {
+        final server = await serve((request) {
+          request.response
+            ..statusCode = status
+            ..headers.chunkedTransferEncoding = true
+            ..bufferOutput = false;
+          request.response
+            ..add(const [0x61])
+            ..flush();
+        });
+
+        final watch = Stopwatch()..start();
+        final result = await transport(
+          stallTimeout: const Duration(milliseconds: 400),
+        ).fetch(urlOf(server));
+
+        expect(result, isA<GeoHttpFailed>());
+        expect(watch.elapsed, lessThan(const Duration(seconds: 4)));
+      });
+    }
+  });
+
   group('the size ceiling', () {
     test('a declared Content-Length at or above the cap is refused before the '
         'body is read', () async {

@@ -167,11 +167,11 @@ class GeoTransport {
 
         final status = response.statusCode;
         if (status == HttpStatus.notModified) {
-          await response.drain<void>();
+          await response.drain<void>().timeout(_stallTimeout);
           return const GeoHttpNotModified();
         }
         if (status != HttpStatus.ok) {
-          await response.drain<void>();
+          await response.drain<void>().timeout(_stallTimeout);
           return const GeoHttpFailed(TransportFailure.unreachable);
         }
 
