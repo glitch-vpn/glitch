@@ -405,16 +405,6 @@ void main() {
     }
   });
 
-  test('a tag a skipped geo file was to supply reads as its cause', () async {
-    final translations = await AppLocale.en.build();
-    const cause = GeoSourceNotFetched(1);
-
-    expect(
-      const GeoTagUnavailable('cn', 1, cause).localized(translations),
-      cause.localized(translations),
-    );
-  });
-
   test('every geo refresh failure has a message in every locale', () async {
     for (final locale in AppLocale.values) {
       final translations = await locale.build();

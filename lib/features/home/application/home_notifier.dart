@@ -794,6 +794,8 @@ class HomeController extends _$HomeController {
           directory: value.directory,
           geoipTags: value.geoipTags,
           geositeTags: value.geositeTags,
+          geoipNamespaces: value.geoipNamespaces,
+          geositeNamespaces: value.geositeNamespaces,
         );
       case Err():
         ref.read(geoPrepWarningProvider.notifier).raise();
@@ -910,6 +912,8 @@ class _GeoPreparation {
     this.directory = '',
     this.geoipTags = const {},
     this.geositeTags = const {},
+    this.geoipNamespaces = const [],
+    this.geositeNamespaces = const [],
     this.refusesConnect = false,
   });
 
@@ -917,6 +921,8 @@ class _GeoPreparation {
   final String directory;
   final Set<String> geoipTags;
   final Set<String> geositeTags;
+  final List<String?> geoipNamespaces;
+  final List<String?> geositeNamespaces;
   final bool refusesConnect;
 
   List<RuleGroupWithRules> resolve(List<RuleGroupWithRules> groups) =>
@@ -925,5 +931,7 @@ class _GeoPreparation {
         inputs: inputs,
         geoipTags: geoipTags,
         geositeTags: geositeTags,
+        geoipNamespaces: geoipNamespaces,
+        geositeNamespaces: geositeNamespaces,
       );
 }

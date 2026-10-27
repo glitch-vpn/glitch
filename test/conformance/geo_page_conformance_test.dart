@@ -142,10 +142,10 @@ void main() {
       valueOf(await pipeline.refreshSource(url.toString(), kind));
 
   /// The lists a written file holds, each without the namespace of the file it
-  /// came from (`g<index>_`), which is how the engine tells two files apart.
+  /// came from (`g<12 hex>_`), which is how the engine tells two files apart.
   Set<String> tagsIn(String path, GeoTagKind kind) => {
     for (final spec in geoInventory(File(path).readAsBytesSync(), kind))
-      spec.tag.replaceFirst(RegExp(r'^g\d+_'), ''),
+      spec.tag.toLowerCase().replaceFirst(RegExp(r'^g[0-9a-f]{12}_'), ''),
   };
 
   int blobFiles() {

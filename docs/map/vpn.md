@@ -336,23 +336,30 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   (`GeoDatUnparseable`), and the routing screen keeps marking the missing tag. When the build fails
   and the session carries a geo rule of the user's own, the connect is refused (`TunnelSetupFailed`,
   the shell warned): their block rule must not run silently gone. A session whose geo rules are all
-  a provider's connects without them, the shell warned.
+  a provider's connects without them, the shell warned. An awg session takes no routing rule, so the
+  refusal does not apply to it.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
-  each file's records are renamed into a namespace of their own, `g<index>_<tag>` (`geoTagInFile`,
-  the index being the file's place in its half's list), and `resolveGeoRules` writes the rule the
-  same way (`geoip:g1_ru`, `geoip:!g1_ru`, `geosite:g1_cn@ads`). Two files both carrying `ru` keep
-  two lists, and a tag only another group's file holds is not found by a group that names a file
-  without it: the rule is dropped. A group naming no geo file reads the file `_resolveGeoUrl` settles
-  on (the default group's address, else a linked group's, else the built-in). A rule is read by
-  `geoRuleTag` (`!` and `@attribute` off) in the slice, the set and the routing screen alike. The
-  plain `cn` of a file is the empty one the app injects, since mihomo loads that list to validate the
-  file. Neither engine has been run on a renamed file here; the codes stay within letters, digits,
-  `-` and `_`, which both take.
-- **A skipped geo file is not a silent gap.** A file that is not fetched or whose bytes are gone is
-  skipped, and `buildAssets` fails instead when the user's own rule names a tag from it (a user's rule
-  never resolves against a provider's file) or when no readable file holds a tag it was to supply
-  (`GeoTagUnavailable`, naming the tag and the file). The connect carries on without geo files and the
-  shell is warned.
+  each file's records are renamed into a namespace of their own, `g<12 hex>_<TAG>`: the first 12 hex
+  digits of the source's SHA-256 (`geoNamespaceOf`), written upper-case in the file. The name comes
+  from the content, not from the file's place in a list, because xray keeps the matcher of a code for
+  the life of the process, keyed by the code alone: a position would name another file's list in the
+  next session. `resolveGeoRules` writes the rule in the same namespace (`geoip:g1a2b3c4d5e6f_ru`,
+  `geoip:!g1a2b3c4d5e6f_ru`, `geosite:g1a2b3c4d5e6f_cn@ads`), from the namespace `GeoAssets` reports
+  per file asked for. Two files both carrying `ru` keep two lists, and a tag only another group's file
+  holds is not found by a group that names a file without it: the rule is dropped, as is that of a
+  group whose file was skipped. xray upper-cases a code and seeks its bytes exactly, so a code is
+  written upper-case, only ASCII letters, digits, `_`, `!` and `-` are sliced (`isGeoCodeTag`) and
+  every code stays under 128 bytes. A group naming no geo file reads the default group's address,
+  else the built-in one, whether it is the user's or a provider's, and never another provider's. A
+  rule is read by `geoRuleTag` (`!` and `@attribute` off) in the slice, the set and the routing
+  screen alike. The plain `CN` of the file is the empty one the app injects, since mihomo loads that
+  list to validate the file. Both engines were run on a file written this way (the core's router
+  built and routed on xray, the rules parsed and matched on mihomo), with `!`, `@attribute` and an
+  interior `!`.
+- **A skipped geo file leaves its group's rules out.** A file that is not fetched or whose bytes are
+  gone is skipped and named on `GeoAssets.unreadable`; the rules of the groups naming it go and the
+  shell is warned. `buildAssets` fails instead when the user's own rule names a tag from it, since a
+  user's rule never resolves against another file, and the connect is refused as above.
 - **On Windows the service reads the folder as LocalSystem.** Keep the files under
   `getApplicationCacheDirectory()`, which is LocalAppData and stays on the machine.
   `getApplicationSupportDirectory()` is RoamingAppData and can be redirected to a share the service

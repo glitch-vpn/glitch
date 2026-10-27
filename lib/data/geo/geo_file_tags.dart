@@ -19,10 +19,18 @@ class GeoFileTags {
   final Set<String> userTags;
 }
 
-/// The tag [tag] of the file at [fileIndex] in its half's list, as it is named
-/// in the merged file and in the rules sent to the core: `g<index>_<tag>`.
-/// Every file keeps its own namespace, so a tag only ever resolves against the
-/// file its group names. The index is a run of digits and the prefix ends at the
-/// first `_` after it, so two namespaced tags are equal only when file and tag
-/// are. Letters, digits, `-` and `_` only, as the core takes a code.
-String geoTagInFile(int fileIndex, String tag) => 'g${fileIndex}_$tag';
+/// The namespace a file's tags carry in the merged file and in the rules sent
+/// to the core: `g` and the first 12 hex digits of the file's SHA-256, then `_`.
+/// It names the file by its content, not its place in a list, because xray
+/// keeps the matcher of a code for the life of the process: the same code in a
+/// later session must name the same list. Every file keeps its own namespace, so
+/// a tag only ever resolves against the file its group names.
+String geoNamespaceOf(String sha256) => 'g${sha256.substring(0, 12)}_';
+
+/// Whether [tag] can be written as a code the engines read: ASCII letters,
+/// digits, `_`, `!` and `-`, and short enough to sit under the 128-byte limit
+/// once a namespace is in front of it.
+bool isGeoCodeTag(String tag) =>
+    tag.isNotEmpty && tag.length <= 100 && _geoCodeCharacters.hasMatch(tag);
+
+final _geoCodeCharacters = RegExp(r'^[A-Za-z0-9_!-]+$');

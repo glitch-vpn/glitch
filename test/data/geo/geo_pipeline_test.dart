@@ -102,14 +102,24 @@ void main() {
           ? versionsDir().listSync().whereType<Directory>().toList()
           : const [];
 
+  /// The lower-cased tags a written file holds, as the pipeline reports them.
   Set<String> tagsIn(Uint8List bytes) =>
-      geoInventory(bytes, GeoTagKind.ip).map((s) => s.tag).toSet();
+      geoInventory(
+        bytes,
+        GeoTagKind.ip,
+      ).map((s) => s.tag.toLowerCase()).toSet();
+
+  final namespaces = <String, String>{};
+
+  /// The namespace the pipeline gives the file fetched from [url].
+  String ns(String url) => namespaces[url]!;
 
   /// Records a fetched source and puts its content in the blob store, the state
   /// the pipeline needs before it can slice.
   Future<int> fetched(String url, Uint8List content) async {
     final source = valueOf(await repository.ensureSource(url));
     final sha = blobs.seed(content);
+    namespaces[url] = geoNamespaceOf(sha);
     valueOf(
       await repository.recordFetch(
         source.id,
@@ -226,8 +236,8 @@ void main() {
           File(p.join(assets.directory, 'geosite.dat')).readAsBytesSync();
       // The named tag survives in its file's namespace; the empty cn is
       // injected because no file's namespace holds a plain one.
-      expect(tagsIn(geoip), {'g0_ru', 'cn'});
-      expect(tagsIn(geosite), {'g0_google', 'cn'});
+      expect(tagsIn(geoip), {'${ns(geoipUrl)}ru', 'cn'});
+      expect(tagsIn(geosite), {'${ns(geositeUrl)}google', 'cn'});
     });
 
     group('two files of one half', () {
@@ -245,7 +255,11 @@ void main() {
           GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
         ]);
 
-        expect(tagsIn(merged), {'g0_ru', 'g1_de', 'cn'});
+        expect(tagsIn(merged), {
+          '${ns(geoipUrl)}ru',
+          '${ns(otherGeoipUrl)}de',
+          'cn',
+        });
       });
 
       test('keep a tag both carry apart, each file its own', () async {
@@ -265,11 +279,13 @@ void main() {
             geoInventory(
               bytes,
               GeoTagKind.ip,
-            ).where((s) => s.tag == tag).single.entries;
-        expect(entriesOf(listedFirst, 'g0_ru'), 1);
-        expect(entriesOf(listedFirst, 'g1_ru'), 3);
-        expect(entriesOf(listedSecond, 'g0_ru'), 3);
-        expect(entriesOf(listedSecond, 'g1_ru'), 1);
+            ).where((s) => s.tag == tag.toUpperCase()).single.entries;
+        // Whichever is listed first, each file's list is its own, named by what
+        // the file holds.
+        for (final merged in [listedFirst, listedSecond]) {
+          expect(entriesOf(merged, '${ns(geoipUrl)}RU'), 1);
+          expect(entriesOf(merged, '${ns(otherGeoipUrl)}RU'), 3);
+        }
       });
 
       test('never take a tag from the later file for the earlier', () async {
@@ -285,7 +301,11 @@ void main() {
           ),
         );
 
-        expect(assets.geoipTags, {'g0_us', 'g1_ru', 'cn'});
+        expect(assets.geoipTags, {
+          '${ns(geoipUrl)}us',
+          '${ns(otherGeoipUrl)}ru',
+          'cn',
+        });
       });
 
       test('name the file that will not parse', () async {
@@ -334,7 +354,11 @@ void main() {
           final assets = valueOf(result);
           expect(assets.hasGeoip, isTrue);
           final geoip = File(p.join(assets.directory, 'geoip.dat'));
-          expect(tagsIn(geoip.readAsBytesSync()), {'g0_ru', 'g0_de', 'cn'});
+          expect(tagsIn(geoip.readAsBytesSync()), {
+            '${ns(geoipUrl)}ru',
+            '${ns(geoipUrl)}de',
+            'cn',
+          });
           expect(assets.unreadable, [
             isA<GeoSourceNotFetched>().having(
               (f) => f.sourceId,
@@ -346,13 +370,13 @@ void main() {
         },
       );
 
-      test('fail naming the tag and the file when no readable file holds a '
-          'tag of a skipped one', () async {
+      test('build without a provider\'s skipped file whatever tag it was to '
+          'supply, naming it', () async {
         await fetched(geoipUrl, datOf([record('ru'), record('de')]));
         final skippedId =
             valueOf(await repository.ensureSource(otherGeoipUrl)).id;
 
-        final failure = failureOf(
+        final assets = valueOf(
           await pipeline.buildAssets(
             geoipFiles: [
               GeoFileTags(url: geoipUrl, tags: {'ru'}),
@@ -361,10 +385,12 @@ void main() {
           ),
         );
 
-        expect(failure, isA<GeoTagUnavailable>());
-        expect((failure as GeoTagUnavailable).tag, 'us');
-        expect(failure.sourceId, skippedId);
-        expect(versionDirs(), isEmpty);
+        expect(assets.geoipTags, {'${ns(geoipUrl)}ru', 'cn'});
+        expect(assets.geoipNamespaces, [ns(geoipUrl), null]);
+        expect(
+          (assets.unreadable.single as GeoSourceNotFetched).sourceId,
+          skippedId,
+        );
       });
 
       test('fail naming the user\'s file when it is skipped and a rule of '
@@ -399,7 +425,12 @@ void main() {
         );
 
         expect(assets.unreadable, hasLength(1));
-        expect(assets.geoipTags, {'g0_ru', 'g0_de', 'cn'});
+        expect(assets.geoipTags, {
+          '${ns(geoipUrl)}ru',
+          '${ns(geoipUrl)}de',
+          'cn',
+        });
+        expect(assets.geoipNamespaces, [ns(geoipUrl), null]);
       });
 
       test('fail only when no file of any half can be read', () async {
@@ -415,25 +446,6 @@ void main() {
 
         expect((failure as GeoSourceNotFetched).sourceId, source.id);
       });
-    });
-
-    test('does not inject an empty cn over a cn a skipped file was to '
-        'supply', () async {
-      await fetched(geoipUrl, datOf([record('ru')]));
-      final skippedId =
-          valueOf(await repository.ensureSource(otherGeoipUrl)).id;
-
-      final failure = failureOf(
-        await pipeline.buildAssets(
-          geoipFiles: [
-            GeoFileTags(url: geoipUrl, tags: {'ru'}),
-            GeoFileTags(url: otherGeoipUrl, tags: {'cn'}),
-          ],
-        ),
-      );
-
-      expect((failure as GeoTagUnavailable).tag, 'cn');
-      expect(failure.sourceId, skippedId);
     });
 
     test('keeps a real cn in its file\'s namespace beside the empty plain '
@@ -456,8 +468,13 @@ void main() {
       final geoip =
           File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
       final specs = geoInventory(geoip, GeoTagKind.ip);
-      expect(specs.firstWhere((s) => s.tag == 'g0_cn').entries, 4);
-      expect(specs.firstWhere((s) => s.tag == 'cn').entries, 0);
+      expect(
+        specs
+            .firstWhere((s) => s.tag == '${ns(geoipUrl)}cn'.toUpperCase())
+            .entries,
+        4,
+      );
+      expect(specs.firstWhere((s) => s.tag == 'CN').entries, 0);
     });
 
     test('identical inputs reuse the directory without rewriting', () async {
@@ -473,7 +490,7 @@ void main() {
 
       // Replace the written file with another well-formed one; a reuse leaves
       // the sentinel, a rewrite would restore the real slice.
-      final sentinel = datOf([record('g0_ru', entries: 7)]);
+      final sentinel = datOf([record('${ns(geoipUrl)}ru', entries: 7)]);
       final file = File(p.join(first.directory, 'geoip.dat'));
       file.writeAsBytesSync(sentinel);
 
@@ -487,7 +504,7 @@ void main() {
 
       expect(second.directory, first.directory);
       expect(file.readAsBytesSync(), sentinel);
-      expect(second.geoipTags, {'g0_ru'});
+      expect(second.geoipTags, {'${ns(geoipUrl)}ru'});
       expect(versionDirs(), hasLength(1));
     });
 
@@ -536,6 +553,77 @@ void main() {
       expect(after.directory, isNot(before.directory));
     });
 
+    test(
+      'a file is named by its content, whatever its place in the list',
+      () async {
+        await fetched(geoipUrl, datOf([record('ru', entries: 1)]));
+        await fetched(otherGeoipUrl, datOf([record('ru', entries: 3)]));
+
+        final listedFirst = valueOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
+            ],
+          ),
+        );
+        final listedSecond = valueOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: otherGeoipUrl, tags: {'ru'}),
+              GeoFileTags(url: geoipUrl, tags: {'ru'}),
+            ],
+          ),
+        );
+
+        expect(listedFirst.geoipNamespaces, [ns(geoipUrl), ns(otherGeoipUrl)]);
+        expect(listedSecond.geoipNamespaces, [ns(otherGeoipUrl), ns(geoipUrl)]);
+        expect(ns(geoipUrl), matches(RegExp(r'^g[0-9a-f]{12}_$')));
+        expect(ns(geoipUrl), isNot(ns(otherGeoipUrl)));
+      },
+    );
+
+    test('every code is written upper-case and under 128 bytes', () async {
+      await fetched(geoipUrl, datOf([record('ru'), record('Cn', entries: 2)]));
+
+      final assets = valueOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru', 'cn'}),
+          ],
+        ),
+      );
+
+      final written =
+          File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
+      final codes = [
+        for (final spec in geoInventory(written, GeoTagKind.ip)) spec.tag,
+      ];
+      expect(
+        codes,
+        everyElement(predicate<String>((c) => c == c.toUpperCase())),
+      );
+      expect(codes.every((code) => code.length < 128), isTrue);
+    });
+
+    test('a tag outside letters, digits, _, ! and - is not sliced', () async {
+      final tooLong = 'a' * 101;
+      await fetched(
+        geoipUrl,
+        datOf([record('ru'), record('bad.tag'), record(tooLong)]),
+      );
+
+      final assets = valueOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru', 'bad.tag', tooLong}),
+          ],
+        ),
+      );
+
+      expect(assets.geoipTags, {'${ns(geoipUrl)}ru', 'cn'});
+    });
+
     test('a file is sliced to the tags it holds and the tag set says which '
         'a file lacked', () async {
       await fetched(geoipUrl, datOf([record('ru')]));
@@ -552,8 +640,8 @@ void main() {
 
       final written =
           File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
-      expect(tagsIn(written), {'g0_ru', 'cn'});
-      expect(assets.geoipTags, {'g0_ru', 'cn'});
+      expect(tagsIn(written), {'${ns(geoipUrl)}ru', 'cn'});
+      expect(assets.geoipTags, {'${ns(geoipUrl)}ru', 'cn'});
     });
 
     test('a tag the file lacks is left out of the slice and of the tag set, '
@@ -566,11 +654,11 @@ void main() {
 
       expect(
         tagsIn(File(p.join(first.directory, 'geoip.dat')).readAsBytesSync()),
-        {'g0_ru', 'cn'},
+        {'${ns(geoipUrl)}ru', 'cn'},
       );
-      expect(first.geoipTags, {'g0_ru', 'cn'});
+      expect(first.geoipTags, {'${ns(geoipUrl)}ru', 'cn'});
       expect(reused.directory, first.directory);
-      expect(reused.geoipTags, {'g0_ru', 'cn'});
+      expect(reused.geoipTags, {'${ns(geoipUrl)}ru', 'cn'});
       expect(versionDirs(), hasLength(1));
     });
 

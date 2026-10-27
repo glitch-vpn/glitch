@@ -34,6 +34,8 @@ final class GeoAssets {
     required this.hasGeosite,
     this.geoipTags = const {},
     this.geositeTags = const {},
+    this.geoipNamespaces = const [],
+    this.geositeNamespaces = const [],
     this.unreadable = const [],
   });
 
@@ -45,6 +47,11 @@ final class GeoAssets {
   /// when it was injected.
   final Set<String> geoipTags;
   final Set<String> geositeTags;
+
+  /// For each file asked for, in the order asked, the namespace its tags carry
+  /// in the written file ([geoNamespaceOf]), or null when the file was skipped.
+  final List<String?> geoipNamespaces;
+  final List<String?> geositeNamespaces;
   final List<GeoPipelineFailure> unreadable;
 }
 
@@ -96,18 +103,6 @@ final class GeoSliceUnsound extends GeoPipelineFailure {
   const GeoSliceUnsound(this.sourceId);
 
   final int sourceId;
-}
-
-/// A tag a session's rules name is held by no file that could be read: the
-/// file that was to supply it, [sourceId], was skipped for [cause]. The engine
-/// would match nothing for the tag, or a rule on it would run on the wrong list,
-/// so the build stops here.
-final class GeoTagUnavailable extends GeoPipelineFailure {
-  const GeoTagUnavailable(this.tag, this.sourceId, this.cause);
-
-  final String tag;
-  final int sourceId;
-  final GeoPipelineFailure cause;
 }
 
 /// The sliced pair could not be written to disk — the staging build or the swap
@@ -198,19 +193,20 @@ class GeoPipeline {
   /// merged into one: a tag two files both carry comes from the earlier file.
   /// A file that was never fetched or whose bytes are gone is left out and named
   /// on [GeoAssets.unreadable], so one provider's missing file does not take the
-  /// user's own geo rules with it. It is left out only while nothing depends on
-  /// it: a tag of the user's own rules never resolves against another file, and
-  /// a tag no readable file holds is an error, in both cases naming the skipped
-  /// file; and when no file of either half can be read the build fails with the
-  /// first such cause.
+  /// user's own geo rules with it; the rules of the group naming it are left out
+  /// of the session. It is left out only while the user's own rules do not name
+  /// it: a tag of theirs never resolves against another file, so the build fails
+  /// naming the skipped file; and when no file of either half can be read the
+  /// build fails with the first such cause.
   ///
   /// A file is sliced to the requested tags it holds; a requested tag it lacks
   /// is absent from [GeoAssets.geoipTags] / [GeoAssets.geositeTags]. A file that
   /// will not parse still fails.
   ///
-  /// Both halves carry `cn`, real or injected, because mihomo validates a geo
-  /// file by loading that list. The empty one is injected when no kept file
-  /// holds `cn`.
+  /// Each file's tags are renamed into the file's own namespace
+  /// ([geoNamespaceOf]), so no tag of one file is the tag of another, and are
+  /// written upper-case. Both halves carry a plain `cn`, the empty one injected,
+  /// because mihomo validates a geo file by loading that list.
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
@@ -263,6 +259,8 @@ class GeoPipeline {
             hasGeosite: hasGeosite,
             geoipTags: reused.geoip,
             geositeTags: reused.geosite,
+            geoipNamespaces: geoipResolved.namespaces,
+            geositeNamespaces: geositeResolved.namespaces,
             unreadable: unreadable,
           ),
         );
@@ -321,6 +319,8 @@ class GeoPipeline {
         hasGeosite: hasGeosite,
         geoipTags: geoipTags,
         geositeTags: geositeTags,
+        geoipNamespaces: geoipResolved.namespaces,
+        geositeNamespaces: geositeResolved.namespaces,
         unreadable: unreadable,
       ),
     );
@@ -376,9 +376,9 @@ class GeoPipeline {
   ) async {
     final resolved = <_ResolvedFile>[];
     final unreadable = <GeoPipelineFailure>[];
-    final skipped =
-        <({GeoFileTags file, GeoPipelineFailure cause, int sourceId})>[];
-    for (final (index, file) in files.indexed) {
+    final namespaces = <String?>[];
+    GeoPipelineFailure? blockingFailure;
+    for (final file in files) {
       final ensured = await _repository.ensureSource(file.url);
       final GeoSource source;
       switch (ensured) {
@@ -392,7 +392,8 @@ class GeoPipeline {
       if (sha == null) {
         final cause = GeoSourceNotFetched(source.id);
         unreadable.add(cause);
-        skipped.add((file: file, cause: cause, sourceId: source.id));
+        namespaces.add(null);
+        if (file.userTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
 
@@ -400,13 +401,15 @@ class GeoPipeline {
       if (bytes == null) {
         final cause = GeoBlobMissing(source.id);
         unreadable.add(cause);
-        skipped.add((file: file, cause: cause, sourceId: source.id));
+        namespaces.add(null);
+        if (file.userTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
 
+      namespaces.add(geoNamespaceOf(sha));
       resolved.add(
         _ResolvedFile(
-          index: index,
+          namespace: geoNamespaceOf(sha),
           sourceId: source.id,
           bytes: bytes,
           sha256: sha,
@@ -415,25 +418,10 @@ class GeoPipeline {
       );
     }
 
-    final readableTags = {
-      for (final file in resolved)
-        for (final tag in file.tags) tag.toLowerCase(),
-    };
-    GeoPipelineFailure? blockingFailure;
-    for (final (:file, :cause, :sourceId) in skipped) {
-      if (file.userTags.isNotEmpty) {
-        blockingFailure ??= cause;
-        continue;
-      }
-      for (final tag in file.tags) {
-        if (!readableTags.contains(tag.toLowerCase())) {
-          blockingFailure ??= GeoTagUnavailable(tag, sourceId, cause);
-        }
-      }
-    }
     return Ok(
       _ResolvedHalf(
         files: resolved,
+        namespaces: namespaces,
         unreadable: unreadable,
         blockingFailure: blockingFailure,
       ),
@@ -441,7 +429,7 @@ class GeoPipeline {
   }
 
   /// Each file is sliced to the requested tags it holds and its tags renamed into
-  /// the file's own namespace ([geoTagInFile]), so a file that will not parse is
+  /// the file's own namespace ([geoNamespaceOf]), so a file that will not parse is
   /// named by its source, then the slices are merged and the result re-read. The
   /// tags returned are what the merged file holds, the one set the rules are
   /// held to; a tag of one file is never the tag of another.
@@ -453,15 +441,16 @@ class GeoPipeline {
       try {
         final (:slice, :tags) = await Isolate.run(() {
           final inventory = _inventoryTags(file.bytes, kind);
-          final wanted = {for (final tag in file.tags) tag.toLowerCase()};
+          final requested = file.tags.where(isGeoCodeTag).toSet();
+          final wanted = {for (final tag in requested) tag.toLowerCase()};
           return (
             slice: geoPrefixTags(
-              geoSlice(file.bytes, file.tags, ensureCn: false),
-              geoTagInFile(file.index, ''),
+              geoSlice(file.bytes, requested, ensureCn: false),
+              file.namespace,
             ),
             tags: {
               for (final tag in inventory.intersection(wanted))
-                geoTagInFile(file.index, tag),
+                '${file.namespace}$tag',
             },
           );
         });
@@ -522,8 +511,7 @@ class GeoPipeline {
 
   String _version(List<_ResolvedFile> geoip, List<_ResolvedFile> geosite) {
     String half(List<_ResolvedFile> files) => [
-      for (final file in files)
-        '${file.index}:${file.sha256}:${_sortedLower(file.tags)}',
+      for (final file in files) '${file.sha256}:${_sortedLower(file.tags)}',
     ].join(';');
     final canonical = [half(geoip), half(geosite)].join('\n');
     return sha256.convert(utf8.encode(canonical)).toString();
@@ -536,30 +524,33 @@ class GeoPipeline {
 class _ResolvedHalf {
   const _ResolvedHalf({
     required this.files,
+    required this.namespaces,
     required this.unreadable,
     required this.blockingFailure,
   });
 
   final List<_ResolvedFile> files;
+
+  /// One per file asked for, null where the file was skipped.
+  final List<String?> namespaces;
   final List<GeoPipelineFailure> unreadable;
 
-  /// Why the build cannot go on without a skipped file, or null when nothing
-  /// that was read depends on one.
+  /// Why the build cannot go on without a skipped file, or null when no rule
+  /// of the user's depends on one.
   final GeoPipelineFailure? blockingFailure;
 }
 
 class _ResolvedFile {
   const _ResolvedFile({
-    required this.index,
+    required this.namespace,
     required this.sourceId,
     required this.bytes,
     required this.sha256,
     required this.tags,
   });
 
-  /// The file's place in its half's list as it was asked for, which names its
-  /// tags in the merged file ([geoTagInFile]).
-  final int index;
+  /// What its tags are called in the merged file ([geoNamespaceOf]).
+  final String namespace;
   final int sourceId;
   final Uint8List bytes;
   final String sha256;

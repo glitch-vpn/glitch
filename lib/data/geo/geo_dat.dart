@@ -26,10 +26,11 @@ final class GeoDatFailure implements Exception {
 }
 
 /// The empty `cn` record mihomo needs a `geoip`/`geosite` file to carry when a
-/// slice references no real `cn` — framed country_code "cn" with zero entries.
+/// slice references no real `cn` — framed country_code "CN", as the published
+/// lists write it, with zero entries.
 /// Appended, never prepended, so a real `cn` kept from the source always loads
 /// first (the loader returns the first match).
-const _emptyCnRecord = [0x0A, 0x04, 0x0A, 0x02, 0x63, 0x6E];
+const _emptyCnRecord = [0x0A, 0x04, 0x0A, 0x02, 0x43, 0x4E];
 
 /// One [GeoTagSpec] per top-level record: its tag verbatim, how many field-#2
 /// entries (cidr for geoip, domain for geosite) it holds, and the framed byte
@@ -75,15 +76,17 @@ Uint8List geoSlice(
   return out.toBytes();
 }
 
-/// [slice] with [prefix] put before the tag of every record, the rest of each
-/// record copied as it is. The tag field is written first in the record.
+/// [slice] with [prefix] put before the tag of every record and the whole code
+/// written upper-case, the rest of each record copied as it is. xray reads a
+/// code upper-cased and seeks its bytes exactly, so only an upper-case code is
+/// found. The tag field is written first in the record.
 Uint8List geoPrefixTags(Uint8List slice, String prefix) {
   final out = BytesBuilder();
   var offset = 0;
   while (offset < slice.length) {
     final record = _frame(slice, offset);
     final tag = _scan(slice, record.bodyStart, record.end).tag;
-    final tagBytes = utf8.encode('$prefix$tag');
+    final tagBytes = utf8.encode('$prefix$tag'.toUpperCase());
     final body =
         BytesBuilder()
           ..addByte(0x0A)

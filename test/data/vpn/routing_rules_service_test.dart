@@ -1682,6 +1682,8 @@ void main() {
   });
 
   group('resolveGeoRules', () {
+    const nsA = 'gaaaaaaaaaaaa_';
+    const nsB = 'gbbbbbbbbbbbb_';
     final groups = [
       ruleGroupWithRules(
         rules: [
@@ -1702,8 +1704,10 @@ void main() {
         final kept = resolveGeoRules(
           groups,
           inputs: inputs,
-          geoipTags: {'g0_ru', 'cn'},
-          geositeTags: {'g0_google', 'cn'},
+          geoipTags: {'gaaaaaaaaaaaa_ru', 'cn'},
+          geositeTags: {'gaaaaaaaaaaaa_google', 'cn'},
+          geoipNamespaces: [nsA],
+          geositeNamespaces: [nsA],
         );
         final assembled = _service.assemble(
           engine: engine,
@@ -1713,9 +1717,9 @@ void main() {
         );
 
         final tier = assembled.routing!.tiers.single;
-        expect(tier.direct, ['geoip:g0_ru']);
-        expect(tier.proxy, ['geoip:!g0_RU', 'domain:missing']);
-        expect(tier.block, ['geosite:g0_google@ads']);
+        expect(tier.direct, ['geoip:gaaaaaaaaaaaa_ru']);
+        expect(tier.proxy, ['geoip:!gaaaaaaaaaaaa_RU', 'domain:missing']);
+        expect(tier.block, ['geosite:gaaaaaaaaaaaa_google@ads']);
       });
     }
 
@@ -1725,6 +1729,8 @@ void main() {
         inputs: inputs,
         geoipTags: const {},
         geositeTags: const {},
+        geoipNamespaces: [nsA],
+        geositeNamespaces: [nsA],
       );
 
       expect([for (final rule in kept.single.rules) rule.id], [6]);
@@ -1752,12 +1758,28 @@ void main() {
         final kept = resolveGeoRules(
           both,
           inputs: bothInputs,
-          geoipTags: {'g0_ru', 'g1_ru', 'cn'},
+          geoipTags: {'gaaaaaaaaaaaa_ru', 'gbbbbbbbbbbbb_ru', 'cn'},
           geositeTags: const {},
+          geoipNamespaces: [nsA, nsB],
+          geositeNamespaces: const [],
         );
 
-        expect(kept[0].rules.map((rule) => rule.value), ['g0_ru']);
-        expect(kept[1].rules.map((rule) => rule.value), ['g1_ru']);
+        expect(kept[0].rules.map((rule) => rule.value), ['gaaaaaaaaaaaa_ru']);
+        expect(kept[1].rules.map((rule) => rule.value), ['gbbbbbbbbbbbb_ru']);
+      });
+
+      test('a rule of a group whose file was skipped is dropped', () {
+        final kept = resolveGeoRules(
+          both,
+          inputs: bothInputs,
+          geoipTags: {'gaaaaaaaaaaaa_ru', 'cn'},
+          geositeTags: const {},
+          geoipNamespaces: [nsA, null],
+          geositeNamespaces: const [],
+        );
+
+        expect(kept[0].rules.map((rule) => rule.value), ['gaaaaaaaaaaaa_ru']);
+        expect(kept[1].rules, isEmpty);
       });
 
       test(
@@ -1766,12 +1788,14 @@ void main() {
           final kept = resolveGeoRules(
             both,
             inputs: bothInputs,
-            geoipTags: {'g1_ru', 'g1_only-theirs', 'cn'},
+            geoipTags: {'gbbbbbbbbbbbb_ru', 'gbbbbbbbbbbbb_only-theirs', 'cn'},
             geositeTags: const {},
+            geoipNamespaces: [nsA, nsB],
+            geositeNamespaces: const [],
           );
 
           expect(kept[0].rules, isEmpty);
-          expect(kept[1].rules.map((rule) => rule.value), ['g1_ru']);
+          expect(kept[1].rules.map((rule) => rule.value), ['gbbbbbbbbbbbb_ru']);
         },
       );
     });

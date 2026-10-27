@@ -17,7 +17,7 @@ import 'package:glitch_vpn/data/geo/geo_dat.dart';
 import '../../support/geo_dat_fixtures.dart';
 
 /// The exact bytes `geoSlice` appends for an injected empty `cn` record.
-const _emptyCn = [0x0A, 0x04, 0x0A, 0x02, 0x63, 0x6E];
+const _emptyCn = [0x0A, 0x04, 0x0A, 0x02, 0x43, 0x4E];
 
 void main() {
   group('geoInventory', () {
@@ -113,14 +113,15 @@ void main() {
   });
 
   group('geoPrefixTags', () {
-    test('puts the prefix before every tag and keeps the entries', () {
+    test('puts the prefix before every tag, writes it upper-case and keeps '
+        'the entries', () {
       final prefixed = geoPrefixTags(
         datOf([record('ru', entries: 2), record('US', entries: 1)]),
         'g3_',
       );
 
       final specs = geoInventory(prefixed, GeoTagKind.ip);
-      expect(specs.map((s) => s.tag), ['g3_ru', 'g3_US']);
+      expect(specs.map((s) => s.tag), ['G3_RU', 'G3_US']);
       expect(specs.map((s) => s.entries), [2, 1]);
     });
 

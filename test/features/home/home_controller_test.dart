@@ -597,13 +597,15 @@ void main() {
       directory: '/geo/v1',
       hasGeoip: true,
       hasGeosite: false,
-      geoipTags: {'g0_ru', 'cn'},
+      geoipTags: {'gabcdef012345_ru', 'cn'},
+      geoipNamespaces: ['gabcdef012345_'],
     );
     const lacking = GeoAssets(
       directory: '/geo/v1',
       hasGeoip: true,
       hasGeosite: false,
       geoipTags: {'cn'},
+      geoipNamespaces: ['gabcdef012345_'],
     );
 
     test('a tag the built file holds reaches the core in its file\'s '
@@ -611,7 +613,7 @@ void main() {
       final connected = await connectWith(const Ok(holding));
 
       expect(connected.result, isA<Ok<void, ConnectFailure>>());
-      expect(geoValues(connected.vpn), ['g0_ru']);
+      expect(geoValues(connected.vpn), ['gabcdef012345_ru']);
     });
 
     test('a tag the built file lacks does not reach the core', () async {

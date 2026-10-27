@@ -178,8 +178,9 @@ GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) {
 }
 
 /// [groups] with every `geoip:` and `geosite:` rule moved into the namespace of
-/// its group's file ([geoTagInFile]) and left out when that file's sliced pair
-/// does not hold the tag (`docs/map/vpn.md`, *The geo databases are ours*). The
+/// its group's file ([geoipNamespaces] / [geositeNamespaces], what
+/// `GeoAssets` reports for the files asked for) and left out when that file's
+/// sliced pair does not hold the tag (`docs/map/vpn.md`, *The geo databases are ours*). The
 /// geo set stays. A rule is read by [geoRuleTag], the name the slice was cut
 /// to; its `!` and `@attribute` are kept. A group with no file in [inputs] and
 /// a half with no built tags lose their geo rules.
@@ -188,26 +189,32 @@ List<RuleGroupWithRules> resolveGeoRules(
   required GeoInputs inputs,
   required Set<String> geoipTags,
   required Set<String> geositeTags,
+  required List<String?> geoipNamespaces,
+  required List<String?> geositeNamespaces,
 }) {
   RoutingRule? resolved(RuleGroup group, RoutingRule rule) {
-    final (fileOfGroup, tags) = switch (rule.kind) {
-      RuleKind.geoip => (inputs.geoipFileOfGroup, geoipTags),
-      RuleKind.geosite => (inputs.geositeFileOfGroup, geositeTags),
-      _ => (null, null),
+    final (fileOfGroup, tags, namespaces) = switch (rule.kind) {
+      RuleKind.geoip => (inputs.geoipFileOfGroup, geoipTags, geoipNamespaces),
+      RuleKind.geosite => (
+        inputs.geositeFileOfGroup,
+        geositeTags,
+        geositeNamespaces,
+      ),
+      _ => (null, null, null),
     };
-    if (fileOfGroup == null || tags == null) return rule;
+    if (fileOfGroup == null || tags == null || namespaces == null) return rule;
 
     final index = fileOfGroup[group.id];
-    if (index == null) return null;
-    final tag = geoTagInFile(index, geoRuleTag(rule.kind, rule.value));
+    final namespace =
+        index == null || index >= namespaces.length ? null : namespaces[index];
+    if (namespace == null) return null;
+    final tag = '$namespace${geoRuleTag(rule.kind, rule.value)}';
     if (!tags.contains(tag)) return null;
 
     final value = rule.value.trim();
     final inverse = rule.kind == RuleKind.geoip && value.startsWith('!');
-    return rule.copyWith(
-      value:
-          '${inverse ? '!' : ''}${geoTagInFile(index, inverse ? value.substring(1) : value)}',
-    );
+    final code = inverse ? value.substring(1) : value;
+    return rule.copyWith(value: '${inverse ? '!' : ''}$namespace$code');
   }
 
   return [
