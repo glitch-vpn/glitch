@@ -155,9 +155,8 @@ Off-scale values go to the nearest step: 6 → 4 or 8, 10 → 8 or 12, 14 → 12
 | full | pill | bottom-nav pill and its active item, toggler track and knob, dots |
 
 The Cross-platform page's `:root` names the scale by class: `--round-xs` 4, `--round-control` 8,
-`--round-card` 12, `--round-dialog` 16, `--round-sheet` 24, `--round-pill` 999px. The UI-kit page
-defines no `--round-*`. `--spacing-*` is declared on the UI-kit and Cross-platform pages; Extension New
-declares neither scale.
+`--round-card` 12, `--round-dialog` 16, `--round-sheet` 24, `--round-pill` 999px. The UI-kit and
+Extension New pages declare the same `--round-*` and `--spacing-*`.
 
 **Control heights**
 
@@ -940,7 +939,7 @@ UI-kit component goes into its card and its replica together.
 
 | prefix | flow | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
-| A | Add Config («Добавление конфига») | AS0–AS17 | AP0–AP3, AP5–AP12 | AM0–AM20 |
+| A | Add Config («Добавление конфига») | AS0–AS19 | AP0–AP3, AP5–AP14 | AM0–AM22 |
 | S | Server selection («Выбор сервера») | SS1–SS5 | SP1–SP3 | SM1–SM7 |
 | N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
@@ -982,6 +981,13 @@ the F6 sheet without × on the phone.
   carries several servers opens the stepper with them read, as after a paste (step 2.1 / 2.2, B-0278);
   it has no frame of its own. Closing — ×, Esc, scrim (phone: swipe, back, scrim) — has no dialog:
   nothing useful is done yet.
+- **Subscription move (B-0023):** a provider's `new-url` or `new-domain` opens «New subscription
+  address» (AS18, AP13, AM21: the F12 drawer; on the phone the F6 sheet without ×): a PROVIDER section
+  with its name, an ADDRESS section with «Current» and «New», each masked as the details mask an
+  address with show and copy, then two full-width secondaries, «Move» (`arrow_forward`) and «Keep
+  current address» (`check`). Closing is Keep. A new address over http takes step 2.3's warning
+  (`ToneAddress`, `accent-yellow`); a local new address is refused before anything is stored (AS19,
+  AP14, AM22): the block's ring and the message «Can't move to a local address» in `danger`, no Move.
 - **Routing link (B-0249):** `glitchvpn://routing/add/` adds a rule group of the user's own beside the
   providers' groups, with its own place in the order and its toggler; no merge and no conflict
   table. AS9, AP8, AM11, titled «Import routing profile» (the F12 drawer; on the phone the F6 sheet
@@ -1475,7 +1481,7 @@ and every frame.
 ### Copy
 
 - Write UI text like a settings interface, never like a chat. Do not ask the user questions in
-  labels or titles.
+  labels or titles; a confirmation's title is the one exception, a question with a verb (F13).
 - Use the standard term for every button, label and description: «Routing mode», «Bypass VPN»,
   «Not set by provider», «Applies on next connection» with the action «Reconnect».
 - Never restate what the label, the content or the behaviour already shows. This holds for hints,

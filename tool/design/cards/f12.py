@@ -139,7 +139,7 @@ def kinds():
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
             + kind(form, 'Форма / степпер', 'Cross-platform AS1–AS5', 240)
             + kind(info, 'Инфо / чтение', 'Cross-platform AS6 · Subscription added', 240)
-            + kind(replaced, 'Заменённый контент · ← назад', 'новый, на экранах пока нет · только эскиз', 240)
+            + kind(replaced, 'Заменённый контент · ← назад', 'Cross-platform SS4, SS5, AS12', 240)
             + kind(advanced, 'Тот же drawer в advanced', 'Cross-platform AP1–AP6 · скрим над таблицей', 240)
             + '</div>')
     return section('Виды', grid)
