@@ -18,7 +18,7 @@ the same change as the report.
 |---|---|---|---|---|
 | AF-01 | The Windows app, from this commit | launch, shells, window, connect, disconnect, reattach, inspector | app-ui, platform, vpn, data | 20 min |
 | AF-02 | The Android app on the phone or the emulator | install, consent, connect, split-tunnel, disconnect, reattach | app-ui, platform, vpn | 20 min |
-| AF-03 | The geo databases on a live connect | slice, accepted, new-folder | vpn, app-ui | 10 min |
+| AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
 
 Times are for the whole flow on a machine whose builds are warm; a cold build adds what the flow says.
@@ -188,8 +188,10 @@ Needs `AF-02/connect` first.
 ## AF-03 The geo databases on a live connect
 
 - **Domains:** vpn, app-ui
-- **Needs:** Windows (AF-01's build); network access to the default geo addresses.
-- **Time:** 10 min.
+- **Needs:** Windows (AF-01's build) or the phone (AF-02's); network access to the default geo
+  addresses. On Android the folders are `<app data>/cache/geo/versions/<hash>/`, read with `run-as` on
+  the debug build; no core line about geo reaches logcat.
+- **Time:** 20 min.
 
 **Setup**
 
@@ -216,6 +218,27 @@ Needs `AF-02/connect` first.
 1. Disconnect; add a second `geosite:` tag; connect again.
 
 **Passed when** the connect uses a new folder, and the old one is gone after the next connect.
+
+### AF-03/blocks — A user's geo rule takes effect on each engine
+
+1. Add a `reject` rule for a `geosite:` tag the file holds (`category-ads-all`); connect on an xray
+   server, then on a mihomo one.
+2. From the shell (on the phone, `adb shell curl`), fetch a domain on that list and an ordinary one.
+
+**Passed when** the listed domain is refused and the ordinary one answers, on both engines.
+
+### AF-03/missing — A tag the file lacks drops its rule only
+
+1. Add a rule naming a tag the file lacks; the routing screen marks it missing. Connect.
+
+**Passed when** the connect succeeds, that rule does nothing, and AF-03/blocks still holds.
+
+### AF-03/upgrade — An install over an older build rebuilds the slice
+
+1. With a geo rule in use and a populated cache, install this build over the previous one (`adb install
+   -r` on the phone); connect without changing a rule.
+
+**Passed when** a new version folder is written for the connect and AF-03/blocks holds on it.
 
 ## AF-04 Every string is in all six locales
 
