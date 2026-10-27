@@ -23,6 +23,7 @@ class SubscriptionWithProvider {
     required this.insecure,
     required this.subscriptionScheme,
     required this.subscriptionHost,
+    this.subscriptionPort,
     required this.announceEnabled,
     this.announce,
     this.lastSuccessAt,
@@ -48,10 +49,12 @@ class SubscriptionWithProvider {
   /// a credential and stays out of the projection; only this fact leaves it.
   final bool insecure;
 
-  /// The scheme and host of the subscription address, which name no token; they
-  /// are what a link in [announce] is judged against.
+  /// The scheme, host and port of the subscription address, which name no
+  /// token; the scheme and host are what a link in [announce] is judged
+  /// against.
   final String subscriptionScheme;
   final String subscriptionHost;
+  final int? subscriptionPort;
 
   /// The provider's announcement as the last response carried it, plain text.
   final String? announce;
@@ -321,6 +324,11 @@ class SubscriptionRepository {
     for (final row in rows) _projected(row),
   ];
 
+  static int? _portOf(String url) {
+    final address = Uri.tryParse(url);
+    return address != null && address.hasPort ? address.port : null;
+  }
+
   SubscriptionWithProvider _projected(TypedResult joined) {
     final row = joined.readTable(_db.subscriptions);
     return SubscriptionWithProvider(
@@ -331,6 +339,7 @@ class SubscriptionRepository {
       insecure: Uri.tryParse(row.url)?.scheme == 'http',
       subscriptionScheme: Uri.tryParse(row.url)?.scheme ?? '',
       subscriptionHost: Uri.tryParse(row.url)?.host ?? '',
+      subscriptionPort: _portOf(row.url),
       announce: row.announce,
       announceEnabled: row.announceEnabled,
       lastSuccessAt: row.lastSuccessAt,

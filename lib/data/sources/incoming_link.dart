@@ -177,21 +177,21 @@ IncomingLink _subscription(String url) {
     warning: SubscriptionAddressWarning.of(address),
     maskedAddress: maskedSubscriptionAddress(
       scheme: address.scheme,
-      authority: hostAndPort(
-        address.host,
-        address.hasPort ? address.port : null,
-      ),
+      host: address.host,
+      port: address.hasPort ? address.port : null,
     ),
   );
 }
 
 /// The scheme and host of a subscription address, then
 /// [subscriptionAddressMask]: what may be shown of an address that is a
-/// credential. [authority] is the host with its port, never userinfo.
+/// credential. The port is shown, userinfo never.
 String maskedSubscriptionAddress({
   required String scheme,
-  required String authority,
-}) => '${displayedText('$scheme://$authority/')}$subscriptionAddressMask';
+  required String host,
+  int? port,
+}) =>
+    '${displayedText('$scheme://${hostAndPort(host, port)}/')}$subscriptionAddressMask';
 
 IncomingLink _server(String blob) {
   final result = parseConfigBlob(blob);

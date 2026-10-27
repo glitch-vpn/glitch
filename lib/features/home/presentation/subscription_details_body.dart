@@ -135,7 +135,8 @@ class _SubscriptionDetailsBodyState
               label: labels.row.address,
               maskedText: maskedSubscriptionAddress(
                 scheme: subscription.subscriptionScheme,
-                authority: subscription.subscriptionHost,
+                host: subscription.subscriptionHost,
+                port: subscription.subscriptionPort,
               ),
               revealedText: _revealedAddress,
               onToggle: _toggleAddress,

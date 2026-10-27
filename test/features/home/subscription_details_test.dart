@@ -12,6 +12,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/subscription_details.dart';
 import 'package:glitch_vpn/features/home/presentation/subscription_details_body.dart';
@@ -64,6 +65,7 @@ void main() {
     DateTime? lastSuccessAt,
     RefreshInterval interval = RefreshInterval.auto,
     bool withProfile = true,
+    int? port,
   }) async {
     db = inMemoryStore();
     await db
@@ -106,6 +108,7 @@ void main() {
             providerId: _providerId,
             providerName: 'Spellbox VPN',
             subscriptionHost: 'spellbox.io',
+            subscriptionPort: port,
             lastSuccessAt: lastSuccessAt,
             refreshInterval: interval,
             autoroutingUrl: withProfile ? _routing : null,
@@ -173,6 +176,20 @@ void main() {
       expect(find.text('1.1.1.1, 77.88.8.8'), findsOneWidget);
       expect(find.text(_words.row.interval), findsOneWidget);
       expect(find.text(_words.fromSettings), findsOneWidget);
+    });
+
+    testWidgets('mask an address with a port the way the link confirmation '
+        'does', (tester) async {
+      await pumpBody(tester, await overrides(port: 18765));
+
+      final confirmation =
+          (incomingLinkFrom(
+                    'glitchvpn://import/https://spellbox.io:18765/sub/token',
+                  )
+                  as IncomingSubscription)
+              .maskedAddress;
+      expect(confirmation, 'https://spellbox.io:18765/********');
+      expect(find.text(confirmation), findsOneWidget);
     });
 
     testWidgets('leave out the Servers row under the add stepper', (
