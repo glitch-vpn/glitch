@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'chevron_text_button.dart';
+import 'glitch_section.dart';
 import 'subscription_status_bar.dart';
 
 /// K4's advanced footer under the details column: the subscriptions' traffic
@@ -122,10 +123,7 @@ class _Heading extends StatelessWidget {
       child: Row(
         spacing: metrics.spacingSm,
         children: [
-          Text(
-            context.t.statusBar.subscriptions.toUpperCase(),
-            style: typography.overline.copyWith(color: color),
-          ),
+          GlitchSectionTitle(context.t.statusBar.subscriptions, color: color),
           Text(count, style: typography.labelS.copyWith(color: color)),
         ],
       ),

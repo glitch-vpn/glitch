@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../i18n/translations.g.dart';
@@ -152,14 +153,10 @@ class _Group extends StatelessWidget {
     final metrics = tokens.metrics;
     final colors = tokens.colors;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return GlitchSection(
+      title: label,
       spacing: metrics.spacingXs,
       children: [
-        Text(
-          label.toUpperCase(),
-          style: tokens.typography.overline.copyWith(color: colors.mutedFg),
-        ),
         Wrap(
           spacing: metrics.spacing2xs,
           runSpacing: metrics.spacing2xs,

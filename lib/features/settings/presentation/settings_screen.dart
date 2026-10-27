@@ -17,6 +17,7 @@ import '../../../core/theme/theme_variant.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
 import '../../../core/ui/glitch_loader.dart';
+import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toggle.dart';
@@ -91,8 +92,8 @@ class _SettingsList extends StatelessWidget {
           style: tokens.typography.display.copyWith(color: tokens.colors.fg),
         ),
         SizedBox(height: tokens.metrics.spacingMd),
-        _Section(
-          label: labels.interfaceSection,
+        GlitchSection(
+          title: labels.interfaceSection,
           children: [
             _LanguageDropdown(localeCode: preferences.localeCode),
             _ThemeSelector(selected: preferences.themeVariant),
@@ -100,8 +101,8 @@ class _SettingsList extends StatelessWidget {
           ],
         ),
         SizedBox(height: tokens.metrics.spacingMd),
-        _Section(
-          label: labels.connectionSection,
+        GlitchSection(
+          title: labels.connectionSection,
           children: [
             // The simple desktop has no engine control, so it draws none: the
             // strategy chosen elsewhere applies.
@@ -159,43 +160,6 @@ class _SettingsList extends StatelessWidget {
         ),
         child: list,
       ),
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.label, required this.children});
-
-  final String label;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final gap = context.tokens.metrics.spacingSm;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionLabel(label),
-        for (final child in children) ...[SizedBox(height: gap), child],
-      ],
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Text(
-      label,
-      style: tokens.typography.overline.copyWith(color: tokens.colors.mutedFg),
     );
   }
 }

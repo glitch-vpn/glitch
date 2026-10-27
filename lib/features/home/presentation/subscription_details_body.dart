@@ -12,6 +12,7 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
+import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -282,7 +283,7 @@ class _SubscriptionDetailsBodyState
       resolvers.isEmpty ? SubscriptionDetailsBody.absent : resolvers.join(', ');
 }
 
-/// One section: its overline, then its rows in one F19 block.
+/// One section: its title, then its rows in one F19 block.
 class _DetailsSection extends StatelessWidget {
   const _DetailsSection({required this.title, required this.rows});
 
@@ -290,24 +291,10 @@ class _DetailsSection extends StatelessWidget {
   final List<Widget> rows;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
-      children: [
-        Text(
-          title.toUpperCase(),
-          style: tokens.typography.overline.copyWith(
-            color: tokens.colors.mutedFg,
-          ),
-        ),
-        GlitchSettingsGroup(children: rows),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => GlitchSection(
+    title: title,
+    children: [GlitchSettingsGroup(children: rows)],
+  );
 }
 
 /// An address or a resolver in `code-s`, wrapping where it must and never cut,

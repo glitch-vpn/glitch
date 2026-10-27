@@ -1,0 +1,55 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+
+import '../theme/glitch_tokens.dart';
+
+/// A section's caption: the overline role, upper-cased here because the role
+/// leaves the case to its writer.
+class GlitchSectionTitle extends StatelessWidget {
+  const GlitchSectionTitle(this.title, {this.color, super.key});
+
+  final String title;
+
+  /// `muted-fg` unless a bar's own tone is asked for.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Text(
+      title.toUpperCase(),
+      style: tokens.typography.overline.copyWith(
+        color: color ?? tokens.colors.mutedFg,
+      ),
+    );
+  }
+}
+
+/// A section of a page: its [GlitchSectionTitle], then its [children], each
+/// [spacing] apart (`spacing-sm` unless given).
+class GlitchSection extends StatelessWidget {
+  const GlitchSection({
+    required this.title,
+    required this.children,
+    this.spacing,
+    super.key,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final double? spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: spacing ?? context.tokens.metrics.spacingSm,
+      children: [GlitchSectionTitle(title), ...children],
+    );
+  }
+}
