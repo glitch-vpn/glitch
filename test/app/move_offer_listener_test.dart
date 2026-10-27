@@ -11,7 +11,6 @@ import 'package:glitch_vpn/app/move_offer_listener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/net/subscription_move.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/move_host.dart';
@@ -44,13 +43,7 @@ void main() {
     return tester.element(find.byKey(const Key('home')));
   }
 
-  void offer() => ref
-      .read(moveOffersProvider)
-      .consider(
-        moveProviderId,
-        moveStoredAddress,
-        const PendingMove(newUrl: _target),
-      );
+  void offer() => considerMove(ref.read(moveOffersProvider), _target);
 
   testWidgets('puts an offer to the user when nothing else is open', (
     tester,

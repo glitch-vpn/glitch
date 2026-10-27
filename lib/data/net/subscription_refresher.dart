@@ -153,9 +153,10 @@ class SubscriptionRefresher {
     int providerId,
     Subscription row,
     SubscriptionMetadata metadata,
+    NamingSource source,
   ) {
     final move = _moveFrom(metadata);
-    _moveOffers?.consider(providerId, row.url, move);
+    _moveOffers?.consider(providerId, row.url, move, source);
     return move;
   }
 
@@ -194,7 +195,7 @@ class SubscriptionRefresher {
             paymentRequired: paymentRequired,
           ),
           (profileRefused) => RefreshOutcome(
-            move: _offerMove(providerId, row, metadata),
+            move: _offerMove(providerId, row, metadata, source),
             refused: parsed.failures,
             profileRefused: profileRefused,
           ),
@@ -218,7 +219,7 @@ class SubscriptionRefresher {
             paymentRequired: paymentRequired,
           ),
           (profileRefused) => RefreshOutcome(
-            move: _offerMove(providerId, row, metadata),
+            move: _offerMove(providerId, row, metadata, source),
             refused: parsed?.failures ?? const [],
             profileRefused: profileRefused,
           ),

@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/net/subscription_move.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/copy_button.dart';
@@ -41,11 +40,13 @@ void main() {
     WidgetTester tester, {
     required String target,
     ShellMode mode = ShellMode.mobile,
+    String stored = moveStoredAddress,
+    bool onUsersNetwork = false,
   }) async {
-    final stored = await moveOverrides();
+    final overrides = await moveOverrides(storedAddress: stored);
     final host = await pumpPanelHost(
       tester,
-      overrides: stored.overrides,
+      overrides: overrides.overrides,
       mode: mode,
     );
     await openMove(
@@ -53,6 +54,8 @@ void main() {
       context: host.context,
       ref: host.ref,
       target: target,
+      stored: stored,
+      onUsersNetwork: onUsersNetwork,
     );
     return (context: host.context, ref: host.ref);
   }
@@ -92,21 +95,21 @@ void main() {
         expect(find.text(_words.keep), findsOneWidget);
         expect(find.text('http://192.168.1.20/********'), findsOneWidget);
       });
-
-      testWidgets('an http address shows the warning and stays movable', (
-        tester,
-      ) async {
-        await open(
-          tester,
-          target: 'http://sub.securenet.net/token',
-          mode: shell.value,
-        );
-
-        expect(find.text(_labels.addConfig.insecureLink), findsOneWidget);
-        expect(find.text(_words.move), findsOneWidget);
-      });
     });
   }
+
+  testWidgets('a local address under a local one shows the warning and stays '
+      'movable', (tester) async {
+    await open(
+      tester,
+      target: 'https://192.168.1.21/sub',
+      stored: 'https://192.168.1.20/sub',
+      onUsersNetwork: true,
+    );
+
+    expect(find.text(_labels.addConfig.localLink), findsOneWidget);
+    expect(find.text(_words.move), findsOneWidget);
+  });
 
   testWidgets('Move stores the new address and fetches from it', (
     tester,
@@ -132,18 +135,26 @@ void main() {
     final offers = opened.ref.read(moveOffersProvider);
     expect(await storedAddress(opened.ref), moveStoredAddress);
     expect(CountingRefresh.refreshed, isEmpty);
-    offers.consider(
-      moveProviderId,
-      moveStoredAddress,
-      const PendingMove(newUrl: _target),
-    );
+    considerMove(offers, _target);
     expect(offers.next, isNull);
-    offers.consider(
-      moveProviderId,
-      moveStoredAddress,
-      const PendingMove(newUrl: 'https://another.securenet.net/token'),
+    considerMove(offers, 'https://another.securenet.net/token');
+    expect(offers.next, isNull);
+  });
+
+  testWidgets('Move applies only the address the user was shown', (
+    tester,
+  ) async {
+    final opened = await open(tester, target: _target);
+    considerMove(
+      opened.ref.read(moveOffersProvider),
+      'https://another.securenet.net/token',
     );
-    expect(offers.next, isNotNull);
+
+    await tester.tap(find.text(_words.move));
+    await tester.pumpAndSettle();
+
+    expect(await storedAddress(opened.ref), moveStoredAddress);
+    expect(CountingRefresh.refreshed, isEmpty);
   });
 
   testWidgets('Esc keeps the current address on the desktop', (tester) async {

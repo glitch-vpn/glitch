@@ -4,16 +4,34 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/utils/untrusted_input.dart';
+import 'package:glitch_vpn/data/net/address_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_move.dart';
 
 // What a provider's `new-url` or `new-domain` comes to before the user is asked:
-// judged against the stored address, offered once per target, and stored only
-// by `applyMove`. Every address is made up.
+// judged against the stored address and the fetch that named it, and offered at
+// most once per subscription. Every address is made up.
 const _stored = 'https://panel.example.com/sub/token';
 const _moved = 'https://moved.example.com/sub/token';
+const _localStored = 'https://192.168.1.20/sub';
 
-MoveProposal? _judge(PendingMove move, {String stored = _stored}) =>
-    judgeMove(storedUrl: stored, move: move);
+/// A fetch of [stored] that went nowhere else, over a public network unless
+/// [onUsersNetwork] says it did not.
+NamingSource _fetch(
+  String stored, {
+  bool onUsersNetwork = false,
+  bool? https,
+}) => NamingSource(
+  Uri.parse(stored),
+  everyHopOnUsersNetwork: onUsersNetwork,
+  anyHopHttps: https ?? false,
+);
+
+MoveProposal? _judge(
+  PendingMove move, {
+  String stored = _stored,
+  NamingSource? source,
+}) =>
+    judgeMove(storedUrl: stored, move: move, source: source ?? _fetch(stored));
 
 void main() {
   group('judging a move', () {
@@ -21,8 +39,8 @@ void main() {
       final proposal = _judge(const PendingMove(newUrl: _moved))!;
 
       expect(proposal.target, _moved);
-      expect(proposal.maskedTarget, 'https://moved.example.com/********');
       expect(proposal.maskedCurrent, 'https://panel.example.com/********');
+      expect(proposal.maskedTarget, 'https://moved.example.com/********');
       expect(proposal.warning, isNull);
       expect(proposal.refused, isFalse);
     });
@@ -46,21 +64,51 @@ void main() {
       expect(proposal.target, _moved);
     });
 
-    test('an http target is offered with the insecure warning', () {
-      final proposal =
-          _judge(const PendingMove(newUrl: 'http://moved.example.com/sub'))!;
+    test('a fetch that was not held to https offers nothing', () {
+      final http = _fetch('http://panel.example.com/sub');
 
-      expect(proposal.warning, isNotNull);
-      expect(proposal.refused, isFalse);
+      expect(
+        _judge(
+          const PendingMove(newUrl: _moved),
+          stored: 'http://panel.example.com/sub',
+          source: http,
+        ),
+        isNull,
+      );
+      expect(
+        _judge(
+          const PendingMove(newDomain: 'moved.example.com'),
+          stored: 'http://panel.example.com/sub',
+          source: http,
+        ),
+        isNull,
+      );
+    });
+
+    test('an https hop holds a fetch of an http address to https', () {
+      final proposal = _judge(
+        const PendingMove(newUrl: _moved),
+        stored: 'http://panel.example.com/sub',
+        source: _fetch('http://panel.example.com/sub', https: true),
+      );
+
+      expect(proposal?.target, _moved);
+    });
+
+    test('an http target is not offered over an https fetch', () {
+      expect(
+        _judge(const PendingMove(newUrl: 'http://moved.example.com/sub')),
+        isNull,
+      );
     });
 
     test('a local target under a public address is refused, not dropped', () {
       for (final target in const [
         'http://192.168.1.20/sub',
         'https://localhost/sub',
-        'http://10.0.0.5:8080/sub',
-        'http://[::1]/sub',
-        'http://printer.local/sub',
+        'https://10.0.0.5:8080/sub',
+        'https://[::1]/sub',
+        'https://printer.local/sub',
       ]) {
         final proposal = _judge(PendingMove(newUrl: target));
 
@@ -74,15 +122,46 @@ void main() {
       expect(proposal?.refused, isTrue);
     });
 
-    test('a local target under a local address is offered, with the mark', () {
+    test('a local target is offered under a local address, with a warning', () {
       final proposal =
           _judge(
-            const PendingMove(newUrl: 'http://192.168.1.21/sub'),
-            stored: 'http://192.168.1.20/sub',
+            const PendingMove(newUrl: 'https://192.168.1.21/sub'),
+            stored: _localStored,
+            source: _fetch(_localStored, onUsersNetwork: true),
           )!;
 
       expect(proposal.refused, isFalse);
-      expect(proposal.warning, SubscriptionAddressWarning.insecure);
+      expect(proposal.warning, SubscriptionAddressWarning.local);
+    });
+
+    test('a local origin that redirected out cannot name a local target', () {
+      final proposal = _judge(
+        const PendingMove(newUrl: 'https://192.168.1.99/admin'),
+        stored: _localStored,
+        source: NamingSource(
+          Uri.parse(_localStored),
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: true,
+        ),
+      );
+
+      expect(proposal?.refused, isTrue);
+    });
+
+    test('a fallback host that answered is judged as the origin', () {
+      // The stored address is local but the host that answered, a public
+      // fallback, names a local target.
+      final proposal = _judge(
+        const PendingMove(newUrl: 'https://192.168.1.99/admin'),
+        stored: _localStored,
+        source: NamingSource(
+          Uri.parse('https://fallback.example.com/sub'),
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: false,
+        ),
+      );
+
+      expect(proposal?.refused, isTrue);
     });
 
     test('a target the add field or the transport would refuse is dropped', () {
@@ -105,6 +184,19 @@ void main() {
       );
     });
 
+    test('a host the engines would read differently is dropped', () {
+      for (final target in const [
+        'https://moved%2eexample.com/sub',
+        'https://%31%39%32.168.1.1/sub',
+        'https://moved.example.com../sub',
+        'https://moved.example.com:80x/sub',
+        'https://us er@moved.example.com/sub',
+        'https://[::1/sub',
+      ]) {
+        expect(_judge(PendingMove(newUrl: target)), isNull, reason: target);
+      }
+    });
+
     test('a domain that is not a bare host is dropped', () {
       for (final domain in const [
         '',
@@ -118,6 +210,8 @@ void main() {
         '[::1]',
         'möved.example.com',
         'moved example.com',
+        'moved%2eexample.com',
+        'moved.example.com..',
       ]) {
         expect(_judge(PendingMove(newDomain: domain)), isNull, reason: domain);
       }
@@ -136,69 +230,80 @@ void main() {
   group('the moves waiting for an answer', () {
     late MoveOffers offers;
 
+    void consider(int providerId, PendingMove? move) =>
+        offers.consider(providerId, _stored, move, _fetch(_stored));
+
     setUp(() => offers = MoveOffers());
     tearDown(() => offers.dispose());
 
     test('a move is offered once the response names it', () {
-      offers.consider(1, _stored, const PendingMove(newUrl: _moved));
+      consider(1, const PendingMove(newUrl: _moved));
 
       expect(offers.next?.providerId, 1);
       expect(offers.next?.proposal.target, _moved);
+      expect(offers.pendingFor(1)?.target, _moved);
     });
 
-    test('a target the user kept is not offered again', () {
-      offers.consider(1, _stored, const PendingMove(newUrl: _moved));
+    test('nothing more is offered for a subscription the user kept', () {
+      consider(1, const PendingMove(newUrl: _moved));
       offers.keep(1);
 
-      offers.consider(1, _stored, const PendingMove(newUrl: _moved));
+      consider(1, const PendingMove(newUrl: _moved));
+      expect(offers.next, isNull);
 
+      consider(1, const PendingMove(newUrl: 'https://third.example.com/sub'));
       expect(offers.next, isNull);
     });
 
-    test('another target after a keep is offered', () {
-      offers.consider(1, _stored, const PendingMove(newUrl: _moved));
-      offers.keep(1);
-
-      offers.consider(
-        1,
-        _stored,
-        const PendingMove(newUrl: 'https://third.example.com/sub'),
-      );
-
-      expect(offers.next?.proposal.target, 'https://third.example.com/sub');
-    });
-
     test('a keep holds for its own subscription only', () {
-      offers.consider(1, _stored, const PendingMove(newUrl: _moved));
+      consider(1, const PendingMove(newUrl: _moved));
       offers.keep(1);
 
-      offers.consider(2, _stored, const PendingMove(newUrl: _moved));
+      consider(2, const PendingMove(newUrl: _moved));
 
       expect(offers.next?.providerId, 2);
     });
 
     test('a response with no move withdraws one that waits', () {
-      offers.consider(1, _stored, const PendingMove(newUrl: _moved));
+      consider(1, const PendingMove(newUrl: _moved));
 
-      offers.consider(1, _stored, null);
+      consider(1, null);
 
       expect(offers.next, isNull);
     });
 
+    test(
+      'a later response naming another address replaces the waiting one',
+      () {
+        consider(1, const PendingMove(newUrl: _moved));
+
+        consider(1, const PendingMove(newUrl: 'https://third.example.com/sub'));
+
+        expect(offers.pendingFor(1)?.target, 'https://third.example.com/sub');
+      },
+    );
+
     test('a target that is not to be offered never waits', () {
-      offers.consider(1, _stored, const PendingMove(newUrl: 'ftp://x.example'));
+      consider(1, const PendingMove(newUrl: 'ftp://x.example'));
 
       expect(offers.next, isNull);
     });
 
     test('a local target waits as a refusal', () {
-      offers.consider(
-        1,
-        _stored,
-        const PendingMove(newUrl: 'http://192.168.1.20/sub'),
-      );
+      consider(1, const PendingMove(newUrl: 'https://192.168.1.20/sub'));
 
       expect(offers.next?.proposal.refused, isTrue);
+    });
+
+    test('a fetch that was not held to https leaves nothing waiting', () {
+      offers.consider(
+        1,
+        'http://panel.example.com/sub',
+        const PendingMove(newUrl: _moved),
+        _fetch('http://panel.example.com/sub'),
+      );
+
+      expect(offers.next, isNull);
     });
 
     test('the same target arriving twice announces once', () async {
@@ -206,8 +311,8 @@ void main() {
       final subscription = offers.watch().listen(seen.add);
       await pumpEventQueue();
 
-      offers.consider(1, _stored, const PendingMove(newUrl: _moved));
-      offers.consider(1, _stored, const PendingMove(newUrl: _moved));
+      consider(1, const PendingMove(newUrl: _moved));
+      consider(1, const PendingMove(newUrl: _moved));
       await pumpEventQueue();
       await subscription.cancel();
 

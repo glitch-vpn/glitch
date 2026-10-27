@@ -5,7 +5,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/utils/untrusted_input.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
@@ -536,10 +535,23 @@ void main() {
     setUp(() => offers = MoveOffers());
     tearDown(() => offers.dispose());
 
-    Future<RefreshOutcome> refreshWith(int id, String header) async => valueOf(
+    /// A response over a public network, held to https by the stored address.
+    FetchResponse named(String header, {bool redirectedOut = false}) =>
+        fetchResponse(
+          200,
+          body: '$header\n$oneServerLink',
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: redirectedOut,
+        );
+
+    Future<RefreshOutcome> refreshWith(
+      int id,
+      String header, {
+      bool redirectedOut = false,
+    }) async => valueOf(
       await refresherOver(
         FakeSubscriptionTransport([
-          fetchResponse(200, body: '$header\n$oneServerLink'),
+          named(header, redirectedOut: redirectedOut),
         ]),
         moveOffers: offers,
       ).refresh(id),
@@ -548,32 +560,34 @@ void main() {
     Future<List<String>> serverHosts() async =>
         (await db.select(db.servers).get()).map((s) => s.host).toList();
 
+    Future<MoveProposal> offered() async => offers.next!.proposal;
+
     test('offers the move and stores nothing until it is applied', () async {
       final id = await create(_moveStored);
 
-      final outcome = await refreshWith(id, '#new-url: $_moveTarget');
+      await refreshWith(id, '#new-url: $_moveTarget');
 
       expect(offers.next?.providerId, id);
       expect(await subscriptions.subscriptionUrl(id), _moveStored);
 
-      valueOf(await subscriptions.applyMove(id, outcome.move!));
+      valueOf(await subscriptions.applyMove(id, await offered()));
 
       expect(await subscriptions.subscriptionUrl(id), _moveTarget);
     });
 
     test('applying a move changes the address and nothing else', () async {
       final id = await create(_moveStored);
-      final outcome = await refreshWith(
-        id,
-        '#profile-title: Remote\n#new-url: $_moveTarget',
-      );
+      await refreshWith(id, '#profile-title: Remote\n#new-url: $_moveTarget');
       final before = (await subscriptions.read(id))!;
 
-      valueOf(await subscriptions.applyMove(id, outcome.move!));
+      valueOf(await subscriptions.applyMove(id, await offered()));
 
       final after = (await subscriptions.read(id))!;
       expect(after.url, _moveTarget);
-      expect(after.copyWith(url: before.url), before);
+      expect(
+        after.copyWith(url: before.url, fallbackUrl: const Value(null)),
+        before.copyWith(fallbackUrl: const Value(null)),
+      );
       expect(await serverHosts(), ['one.example.com']);
       expect(
         (await (db.select(db.providers)
@@ -583,59 +597,103 @@ void main() {
       );
     });
 
+    test('applying a move drops the addresses the old one named', () async {
+      final id = await create(_moveStored);
+      await refreshWith(
+        id,
+        '#fallback-url: https://fallback.example.com/sub\n'
+        '#routing: https://rules.example.com/profile.json\n'
+        '#new-url: $_moveTarget',
+      );
+      await (db.update(db.subscriptions)
+        ..where((row) => row.providerId.equals(id))).write(
+        const SubscriptionsCompanion(
+          fallbackUrl: Value('https://fallback.example.com/sub'),
+          autoroutingUrl: Value('https://rules.example.com/profile.json'),
+          etag: Value('"old"'),
+        ),
+      );
+
+      valueOf(await subscriptions.applyMove(id, await offered()));
+
+      final after = (await subscriptions.read(id))!;
+      expect(after.fallbackUrl, isNull);
+      expect(after.autoroutingUrl, isNull);
+      expect(after.etag, isNull);
+    });
+
     test(
       'a move to a local address is refused and nothing is stored',
       () async {
         final id = await create(_moveStored);
-        final outcome = await refreshWith(
-          id,
-          '#new-url: http://192.168.1.20/sub',
-        );
+        await refreshWith(id, '#new-url: https://192.168.1.20/sub');
 
         expect(offers.next?.proposal.refused, isTrue);
-        final applied = await subscriptions.applyMove(id, outcome.move!);
+        final applied = await subscriptions.applyMove(id, await offered());
 
         expect(failureOf(applied), isA<SubscriptionUrlInvalid>());
         expect(await subscriptions.subscriptionUrl(id), _moveStored);
       },
     );
 
-    test('a move from a local address to another goes through', () async {
-      final id = await create('http://192.168.1.20/sub');
-      final outcome = await refreshWith(
-        id,
-        '#new-url: http://192.168.1.21/sub',
-      );
-
-      valueOf(await subscriptions.applyMove(id, outcome.move!));
-
-      expect(
-        await subscriptions.subscriptionUrl(id),
-        'http://192.168.1.21/sub',
-      );
-    });
-
     test(
-      'an http target is offered with the mark and stored on Move',
+      'a local origin that redirected out cannot name a local address',
       () async {
-        final id = await create(_moveStored);
-        final outcome = await refreshWith(
+        final id = await create('https://192.168.1.20/sub');
+
+        await refreshWith(
           id,
-          '#new-url: http://moved.example.com/s',
+          '#new-url: https://192.168.1.99/admin',
+          redirectedOut: true,
         );
 
-        expect(
-          offers.next?.proposal.warning,
-          SubscriptionAddressWarning.insecure,
-        );
-        valueOf(await subscriptions.applyMove(id, outcome.move!));
-
+        expect(offers.next?.proposal.refused, isTrue);
+        final applied = await subscriptions.applyMove(id, await offered());
+        expect(failureOf(applied), isA<SubscriptionUrlInvalid>());
         expect(
           await subscriptions.subscriptionUrl(id),
-          'http://moved.example.com/s',
+          'https://192.168.1.20/sub',
         );
       },
     );
+
+    test('a fallback host that answered cannot name a local address', () async {
+      final id = await create('https://192.168.1.20/sub');
+      await (db.update(db.subscriptions)
+        ..where((row) => row.providerId.equals(id))).write(
+        const SubscriptionsCompanion(
+          fallbackUrl: Value('https://fallback.example.com/sub'),
+        ),
+      );
+
+      valueOf(
+        await refresherOver(
+          FakeSubscriptionTransport([
+            fetchResponse(503),
+            named('#new-url: https://192.168.1.99/admin'),
+          ]),
+          moveOffers: offers,
+        ).refresh(id),
+      );
+
+      expect(offers.next?.proposal.refused, isTrue);
+    });
+
+    test('a fetch that was not held to https offers no move', () async {
+      final id = await create('http://panel.example.com/sub');
+
+      await refreshWith(id, '#new-url: $_moveTarget');
+
+      expect(offers.next, isNull);
+    });
+
+    test('an http target is not offered over https', () async {
+      final id = await create(_moveStored);
+
+      await refreshWith(id, '#new-url: http://moved.example.com/s');
+
+      expect(offers.next, isNull);
+    });
 
     test('a malformed target is ignored and the refresh still lands', () async {
       final id = await create(_moveStored);
@@ -646,23 +704,22 @@ void main() {
       expect(await serverHosts(), ['one.example.com']);
     });
 
-    test('a target the user kept is not offered by the next refresh', () async {
+    test('nothing is offered after a keep', () async {
       final id = await create(_moveStored);
       await refreshWith(id, '#new-url: $_moveTarget');
       offers.keep(id);
 
-      await refreshWith(id, '#new-url: $_moveTarget');
-      expect(offers.next, isNull);
-
       await refreshWith(id, '#new-url: https://third.example.com/sub');
-      expect(offers.next?.proposal.target, 'https://third.example.com/sub');
+
+      expect(offers.next, isNull);
     });
 
     test('a move for a subscription that is gone is refused', () async {
-      final applied = await subscriptions.applyMove(
-        404,
-        const PendingMove(newUrl: _moveTarget),
-      );
+      final id = await create(_moveStored);
+      await refreshWith(id, '#new-url: $_moveTarget');
+      final proposal = await offered();
+
+      final applied = await subscriptions.applyMove(404, proposal);
 
       expect(failureOf(applied), isA<ProviderMissing>());
     });

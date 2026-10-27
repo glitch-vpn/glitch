@@ -128,16 +128,23 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   `hide-*` parameter is ignored.
 - **A move is offered, never applied by a refresh.** `judgeMove` (`net/subscription_move.dart`) reads a
   response's `new-url` (else `new-domain`, the stored address with its host replaced and nothing else
-  of it) against the stored address, by the rules a pasted address meets (`isFetchableUrl`, an ASCII
-  host, a length cap) plus the local-address rule keyed off the stored address: a target on the user's
-  network under a subscription that is not on it comes back `refused`, shown and never stored, since
-  storing it would unlock local `autorouting`, geo and `fallback-url` addresses for that provider. An
-  `http` target is `insecure` and stays movable. Anything else the transport would refuse, and an
-  address equal to the stored one, offers nothing. The refresher hands the proposal to `MoveOffers`,
-  held in memory: a Keep is remembered for that target, a provider naming another is offered again, a
-  `200` without a move withdraws one that waits, and a `304` neither offers nor withdraws. A restart
-  forgets a Keep. `SubscriptionRepository.applyMove` judges again against what is stored then,
-  refuses a `refused` target, and writes the address and nothing else but the old host's validators.
+  of it) against the stored address and the `NamingSource` of the fetch that carried it (the host that
+  answered, a fallback included, and the hops it took), as every other address a response names is
+  judged (*The subscription transport*). Nothing is offered over a fetch that was not held to `https`:
+  that is one test, `heldToHttps`, at the top of `judgeMove`. The target is taken only by the rules a
+  pasted address meets (`isFetchableUrl`, a length cap, an ASCII host) and the link host grammar
+  (`hasWellFormedAuthority`), with no `%` in its host and no trailing `..`. A target on the user's
+  network that the stored address and the fetch are not both on comes back `refused`, shown and never
+  stored, since storing it would unlock local `autorouting`, geo and `fallback-url` addresses for that
+  provider. A target whose scheme the fetch's security would not follow, such as `http` under `https`,
+  an address equal to the stored one, and anything the transport would refuse offers nothing.
+- `MoveOffers` holds the proposals in memory. A `200` without a move withdraws one that waits, a `304`
+  neither offers nor withdraws, and a later response naming another address replaces it. A Keep ends
+  the offers for that subscription until the app restarts. `SubscriptionRepository.applyMove` takes the
+  proposal and judges again against the address stored then, with the proposal's two hop facts, so a
+  refused target or one that no longer passes is not stored. It writes the address and drops what the
+  old address named: the validators, `fallback-url` and the routing profile address. The screen applies
+  only the target still waiting for that subscription, not the one it opened on.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre
   (F8's inbox) as plain text, marked as the provider's, at most 200 characters. Any link in it opens
   only when it points at the subscription's own host or at the provider's `support-url` or

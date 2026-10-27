@@ -8,6 +8,7 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../net/address_policy.dart';
 import '../net/subscription_move.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
@@ -309,30 +310,45 @@ class SubscriptionRepository {
     return const Ok(null);
   });
 
-  /// Stores the address [move] names, judged again against the address stored
-  /// now: a move that is not to be offered, or a local one under an address that
-  /// is not local, is refused and nothing changes. The validators belong to the
-  /// old host, so the next fetch is a full one; everything else about the
-  /// subscription stays.
+  /// Stores the address [proposal] names, judged again against the address
+  /// stored now and the hops the fetch that named it took: a target that is not
+  /// to be offered, or a refused one, changes nothing. The validators, the
+  /// fallback address and the routing profile address were named by the address
+  /// being replaced, so they go with it and the next fetch is a full one;
+  /// everything else about the subscription stays.
   Future<Result<void, RepositoryFailure>> applyMove(
     int providerId,
-    PendingMove move,
+    MoveProposal proposal,
   ) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       final row = await _find(providerId);
       if (row == null) return Err(ProviderMissing(providerId));
 
-      final proposal = judgeMove(storedUrl: row.url, move: move);
-      if (proposal == null || proposal.refused) {
+      final stored = Uri.tryParse(row.url);
+      final judged =
+          stored == null
+              ? null
+              : judgeMove(
+                storedUrl: row.url,
+                move: PendingMove(newUrl: proposal.target),
+                source: NamingSource(
+                  stored,
+                  everyHopOnUsersNetwork: proposal.everyHopOnUsersNetwork,
+                  anyHopHttps: proposal.anyHopHttps,
+                ),
+              );
+      if (judged == null || judged.refused) {
         return const Err(SubscriptionUrlInvalid());
       }
 
       await _update(
         providerId,
         SubscriptionsCompanion(
-          url: Value(proposal.target),
+          url: Value(judged.target),
           etag: const Value(null),
           lastModified: const Value(null),
+          fallbackUrl: const Value(null),
+          autoroutingUrl: const Value(null),
         ),
       );
       return const Ok(null);

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/net/address_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_move.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/subscription_move.dart';
@@ -26,7 +27,9 @@ const moveStoredHost = 'sub.securenet.io';
 
 /// SecureNet VPN, stored at [moveStoredAddress], and the plain streams the move
 /// reads; the writes go to the in-memory store the caller gets back.
-Future<({AppDatabase db, List<Override> overrides})> moveOverrides() async {
+Future<({AppDatabase db, List<Override> overrides})> moveOverrides({
+  String storedAddress = moveStoredAddress,
+}) async {
   final db = inMemoryStore();
   await db
       .into(db.providers)
@@ -42,7 +45,7 @@ Future<({AppDatabase db, List<Override> overrides})> moveOverrides() async {
       .insert(
         SubscriptionsCompanion.insert(
           providerId: const Value(moveProviderId),
-          url: moveStoredAddress,
+          url: storedAddress,
         ),
       );
   CountingRefresh.refreshed.clear();
@@ -65,6 +68,24 @@ Future<({AppDatabase db, List<Override> overrides})> moveOverrides() async {
   );
 }
 
+/// What the provider's response named, read over a fetch of [stored] that
+/// went nowhere else.
+void considerMove(
+  MoveOffers offers,
+  String target, {
+  String stored = moveStoredAddress,
+  bool onUsersNetwork = false,
+}) => offers.consider(
+  moveProviderId,
+  stored,
+  PendingMove(newUrl: target),
+  NamingSource(
+    Uri.parse(stored),
+    everyHopOnUsersNetwork: onUsersNetwork,
+    anyHopHttps: false,
+  ),
+);
+
 /// Puts [target] to the user as the provider named it and waits for the
 /// container to settle.
 Future<void> openMove(
@@ -72,9 +93,11 @@ Future<void> openMove(
   required BuildContext context,
   required WidgetRef ref,
   required String target,
+  String stored = moveStoredAddress,
+  bool onUsersNetwork = false,
 }) async {
-  final offers = ref.read(moveOffersProvider)
-    ..consider(moveProviderId, moveStoredAddress, PendingMove(newUrl: target));
+  final offers = ref.read(moveOffersProvider);
+  considerMove(offers, target, stored: stored, onUsersNetwork: onUsersNetwork);
   unawaited(showSubscriptionMove(context, ref, offers.next!));
   await tester.pumpAndSettle();
 }

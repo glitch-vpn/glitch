@@ -104,9 +104,17 @@ Future<void> showSubscriptionMove(
     return;
   }
 
+  // A later response may have named another address while the panel was open;
+  // only the one the user was shown is applied.
+  final shown = offers.pendingFor(offer.providerId);
+  if (shown == null || shown.target != offer.proposal.target) {
+    offers.resolve(offer.providerId);
+    return;
+  }
+
   final applied = await ref
       .read(subscriptionRepositoryProvider)
-      .applyMove(offer.providerId, PendingMove(newUrl: offer.proposal.target));
+      .applyMove(offer.providerId, shown);
   offers.resolve(offer.providerId);
   report(applied);
   if (applied case Ok() when context.mounted) {
