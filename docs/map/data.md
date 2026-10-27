@@ -252,7 +252,8 @@ paste and a deep link's payload are each parsed on a worker isolate (`parseOnWor
 input off the UI; one over the cap reads as unreadable, and a test that calls `addConfigs` inside
 `testWidgets` runs it in `tester.runAsync`, since the test clock never completes a worker.
 `loadYaml` recurses once per level, so a document nested thousands of levels deep overflows the stack
-inside it; that overflow is refused as a malformed document is.
+inside it; that overflow is refused as a malformed document is. Block mappings cost the square of their
+depth to read, so a line indented past `clashMaxIndentation` refuses the document before it is read.
 
 A rule matcher is held to what the core refuses and no more (`isWellFormedMatcher`,
 `lib/data/sources/rule_values.dart`; the list is in `docs/map/vpn.md`, *What the core refuses in a

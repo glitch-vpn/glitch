@@ -32,10 +32,21 @@ BlobParseResult? parseClashProxies(String text) {
   return BlobParseResult(servers: servers, failures: failures);
 }
 
+/// The deepest indentation, in columns, a Clash document may reach. Real
+/// panels stay under thirty; the cost of reading block mappings grows with the
+/// square of their depth, so a body indented past this is refused unread.
+const clashMaxIndentation = 1000;
+
+final _overIndentedLine = RegExp(
+  '^ {${clashMaxIndentation + 1}}',
+  multiLine: true,
+);
+
 /// A Clash document is recognised by a top-level `proxies` key. `rules` and
 /// `proxy-groups` are not translated — routing arrives as a routing profile.
 List<Object?>? _clashProxies(String body) {
   if (!_proxiesKey.hasMatch(body)) return null;
+  if (_overIndentedLine.hasMatch(body)) return null;
 
   final Object? document;
   try {

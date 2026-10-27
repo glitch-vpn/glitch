@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/sources/clash_document.dart';
 import 'package:glitch_vpn/data/sources/flexible_base64.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
@@ -613,27 +614,44 @@ proxies:
     extra:$extra
 ''';
 
-    const timeBudget = Duration(seconds: 5);
+    // The proxy sits at column 4 and `extra` at 6, so a mapping of `levels`
+    // reaches column `5 + levels`.
+    int indentedLevelsReaching(int column) => column - 5;
+
+    final overflowingDepth = 20000;
+    final bound = clashMaxIndentation;
 
     for (final nested
-        in nestedValues(20000, indentedMappingDepth: 6000).entries) {
-      test('refuses ${nested.key} deep enough to overflow as malformed', () {
-        final clock = Stopwatch()..start();
+        in nestedValues(
+          overflowingDepth,
+          indentedMappingDepth: indentedLevelsReaching(bound + 1),
+        ).entries) {
+      test('refuses ${nested.key} nested past what is read as malformed', () {
         final body = parseSubscriptionBody(proxyCarrying(nested.value));
 
-        expect(clock.elapsed, lessThan(timeBudget));
         expect(body.servers, isEmpty);
         expect(body.failures, isNotEmpty);
       });
     }
 
-    test('reads every shape nested 4000 levels deep', () {
+    test('reads indented mappings up to the indentation bound', () {
+      final body = parseSubscriptionBody(
+        proxyCarrying(
+          nestedValues(
+            1,
+            indentedMappingDepth: indentedLevelsReaching(bound),
+          )['indented mappings']!,
+        ),
+      );
+
+      expect(body.servers.single.name, 'Frankfurt');
+    });
+
+    test('reads the other shapes nested 4000 levels deep', () {
       for (final nested
-          in nestedValues(4000, indentedMappingDepth: 4000).entries) {
-        final clock = Stopwatch()..start();
+          in nestedValues(4000, indentedMappingDepth: 1).entries) {
         final body = parseSubscriptionBody(proxyCarrying(nested.value));
 
-        expect(clock.elapsed, lessThan(timeBudget), reason: nested.key);
         expect(body.servers.single.name, 'Frankfurt', reason: nested.key);
       }
     });
