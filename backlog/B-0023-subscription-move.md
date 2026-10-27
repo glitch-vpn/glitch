@@ -41,3 +41,16 @@ is built.
 текущий адрес»; `subscriptionMove.refused` «Can't move to a local address» / «Нельзя перенести на
 локальный адрес»; an http target shows `addConfig.insecureLink`. Frames AS18, AP13, AM21 and the refusal
 AS19, AP14, AM22.
+
+## Done
+
+b9f4a8d3..bd1d8920: a provider's `new-url`/`new-domain` is judged, offered in «New subscription address»
+(AS18, AP13, AM21; the refusal AS19, AP14, AM22) and stored only on Move. A move is offered only when the
+stored address and the host that answered are both https; the target meets the link host grammar and
+the fetch's `NamingSource` (a local target only when origin and hops stayed on the user's network), is
+re-judged on apply against the stored address, and replaces the old address's fallback and routing
+profile addresses with nothing. Keep silences the provider for the session; Move applies only the
+target on screen; the panel waits for the container above the home to close (route observer).
+Security-reviewed twice with probes over the real transport; the conformance tests for `new-url` and
+`new-domain` run. Whole suite green (2905). Open: q55 — whether a move that arrived over http is
+offered with a warning instead of not at all.

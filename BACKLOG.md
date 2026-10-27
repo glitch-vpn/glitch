@@ -11,7 +11,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
-  - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
@@ -148,6 +147,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing — b9f4a8d3..bd1d8920
 - [B-0296](backlog/B-0296-links-the-core-refuses-still-saved.md) `data` Some links the core refuses are still saved
 - [B-0282](backlog/B-0282-local-address-warning-says-http.md) `app-ui` `copy` A subscription at a local https address is warned about as an «insecure http link»
 - [B-0294](backlog/B-0294-untrusted-names-keep-invisible-characters.md) `app-ui` `data` A server's name and a link's host keep invisible and control characters on screen
@@ -167,4 +167,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0273](backlog/B-0273-xray-leaks-connections-across-sessions.md) `vpn` xray leaves dialed connections behind across sessions — 447b9df, 2a467de
 - [B-0272](backlog/B-0272-sync-ffi-on-android-main-thread.md) `vpn` `platform` Synchronous core calls run on Android's main thread — d8b56d1, b8fb208
 - [B-0270](backlog/B-0270-anr-on-rapid-connect-cycles.md) `vpn` `platform` Rapid connect and disconnect cycles freeze the Android app
-- [B-0268](backlog/B-0268-rail-and-scale-tiles-unnamed.md) `app-ui` The side rail's items and the interface-scale tiles have no accessible name
