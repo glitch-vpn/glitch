@@ -153,7 +153,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
-- [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why — f0906cab
+- [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why — 28227c7b
 - [B-0295](backlog/B-0295-add-sheet-field-focused-on-open.md) `app-ui` A text field draws its focus ring without the keyboard — c7b8df3d..f308934d
 - [B-0043](backlog/B-0043-autorouting-correlation.md) `data` `vpn` A provider can name an address that ties the tunnel to the user's real IP — 4f582722
 - B-0045 private

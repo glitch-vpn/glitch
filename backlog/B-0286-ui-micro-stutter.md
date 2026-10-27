@@ -41,6 +41,6 @@ with the `.debug` suffix and debug signing), against the debug build the person 
   with the touch handled 109 ms late — the missing pressed state and the late, whole sheet the person
   saw. Nothing in the app's code to fix.
 - The keyboard climb: MIUI delivers the inset every ~17 ms and profile follows it at 60 fps; debug draws
-  ~15 fps. f0906cab (rebased) stops rebuilding the page behind a sheet on every frame of the climb (the
+  ~15 fps. 28227c7b stops rebuilding the page behind a sheet on every frame of the climb (the
   shell reads `viewPaddingOf`, one `_InsetAvoider` reads the inset): build+layout 4.8 → 3.6 ms a frame.
 The idle raster on the home (~12 ms a frame with the mascot, Impeller on OpenGLES) is B-0298.
