@@ -116,6 +116,37 @@ void main() {
       expect(live, isA<LiveSavedServer>().having((l) => l.server.id, 'row', 1));
     });
 
+    test(
+      'matches a saved escaped IDN or bracketed IPv6 host to the plain one',
+      () {
+        final rows = [
+          savedServer(
+            1,
+            'idn',
+          ).copyWith(host: '%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84'),
+          savedServer(2, 'v6').copyWith(host: '[2001:db8::1]'),
+        ];
+
+        for (final (row, host) in [
+          (rows[0], 'пример.рф'),
+          (rows[1], '2001:db8::1'),
+        ]) {
+          final picked = liveServer(row.name, host: host);
+          final live = resolveLiveConnection(
+            reportedPool(servers: [picked], selected: picked),
+            [row.id],
+            _groups(rows),
+          );
+
+          expect(
+            live,
+            isA<LiveSavedServer>().having((l) => l.server.id, 'row', row.id),
+            reason: host,
+          );
+        }
+      },
+    );
+
     /// The connect leaves out a link that does not parse, so the core counts
     /// positions without it, and the record does too.
     test('counts positions without a link the connect left out', () {

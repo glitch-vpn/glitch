@@ -106,6 +106,7 @@ LinkParseResult _parseAuthorityLink(
               'tcp')
           : null;
 
+  final host = hostInCoreSpelling(uri.host);
   final (:name, :countryCode) = splitCountryFlag(
     _decodeFragment(uri.fragment) ?? '',
   );
@@ -114,8 +115,8 @@ LinkParseResult _parseAuthorityLink(
     ParsedServer(
       rawLink: link,
       protocol: protocol,
-      name: name.nullIfEmpty ?? '${uri.host}:$port',
-      host: uri.host,
+      name: name.nullIfEmpty ?? '$host:$port',
+      host: host,
       port: port,
       transport: transport,
       countryCode: countryCode,
@@ -186,7 +187,7 @@ LinkParseResult _parseShadowsocks(String link) {
   final colon = hostPort.lastIndexOf(':');
   if (colon <= 0) return LinkFailed(MissingEndpoint(redactEntry(link)));
 
-  final host = hostPort.substring(0, colon);
+  final host = hostInCoreSpelling(hostPort.substring(0, colon));
   final port = int.tryParse(hostPort.substring(colon + 1));
   if (host.isEmpty || port == null || !isValidPort(port)) {
     return LinkFailed(MissingEndpoint(redactEntry(link)));

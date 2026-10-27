@@ -115,7 +115,7 @@ VmessLink? _readUri(String link) {
 
   return VmessLink(
     name: _decodeRemark(uri.fragment),
-    host: uri.host,
+    host: hostInCoreSpelling(uri.host),
     port: uri.port,
     id: uri.userInfo.split(':').first,
     alterId: 0,

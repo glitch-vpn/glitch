@@ -237,6 +237,10 @@ break device counting when a provider moves domains.
 - A hand-written parser that must agree with another one — `resolverIsLocal` with Go's authority
   grammar — is checked by sweeping the input alphabet against the other parser, not by examples.
   Examples show that a bypass exists; a swept space says when to stop looking.
+- A saved server's host is stored in the core's spelling (`hostInCoreSpelling`: an IDN as Unicode,
+  an IPv6 literal without brackets, a punycode host as written), since the core reports it so and
+  the live-connection match compares them. That match puts both sides in this spelling, so a host
+  saved in another spelling still matches, with no schema step.
 - One provider's failure never ends the refresh of the providers after it.
 
 ### A subscription's first fetch, and how often one refreshes

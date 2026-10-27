@@ -237,6 +237,64 @@ void main() {
     });
   });
 
+  group('a host in the core spelling', () {
+    const idn = 'пример.рф';
+    const escapedIdn = '%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84';
+    const id = '00000000-0000-4000-8000-000000000000';
+
+    test('decodes an IDN host for every scheme read as a URI', () {
+      for (final link in [
+        'vless://$id@$idn:443',
+        'vless://$id@$escapedIdn:443',
+        'trojan://pw@$idn:443',
+        'hysteria2://pw@$idn:443',
+        'hy2://pw@$escapedIdn:443',
+        'tuic://$id:pw@$idn:443',
+        'anytls://pw@$idn:443',
+        'ss://aes-256-gcm:hunter2@$idn:8388',
+        'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@$escapedIdn:8388',
+        'vmess://$id@$idn:443',
+      ]) {
+        expect(parsedServer(link).host, idn, reason: link);
+      }
+    });
+
+    test('names a server after the decoded host when it has no name', () {
+      expect(parsedServer('vless://$id@$idn:443').name, '$idn:443');
+    });
+
+    test('keeps a punycode host as the link wrote it', () {
+      expect(
+        parsedServer('vless://$id@xn--e1afmkfd.xn--p1ai:443').host,
+        'xn--e1afmkfd.xn--p1ai',
+      );
+    });
+
+    test('drops the brackets of an IPv6 host for every scheme', () {
+      for (final link in [
+        'vless://$id@[2001:db8::1]:443',
+        'trojan://pw@[2001:db8::1]:443',
+        'hysteria2://pw@[2001:db8::1]:443',
+        'tuic://$id:pw@[2001:db8::1]:443',
+        'anytls://pw@[2001:db8::1]:443',
+        'ss://aes-256-gcm:hunter2@[2001:db8::1]:8388',
+        'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@[2001:db8::1]:8388',
+        'ss://YWVzLTI1Ni1nY206aHVudGVyMkBbMjAwMTpkYjg6OjFdOjgzODg=',
+        'vmess://$id@[2001:db8::1]:443',
+      ]) {
+        expect(parsedServer(link).host, '2001:db8::1', reason: link);
+      }
+    });
+
+    test('keeps a v4 literal and an ASCII name unchanged', () {
+      expect(parsedServer('vless://$id@203.0.113.7:443').host, '203.0.113.7');
+      expect(
+        parsedServer('ss://aes-256-gcm:hunter2@ss.example.com:8388').host,
+        'ss.example.com',
+      );
+    });
+  });
+
   group('fragment names', () {
     test('reads a form-encoded name', () {
       final server = parsedServer(

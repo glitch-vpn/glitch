@@ -6,6 +6,8 @@
 // `String.trim` do not: a link the core refuses is never saved here, and a
 // link it takes is never lost.
 
+import '../../core/utils/untrusted_input.dart' show percentDecoded;
+
 bool isValidPort(int port) => port > 0 && port <= 65535;
 
 /// Go's `strconv.Atoi` for a base-10 text: an optional sign and digits, where
@@ -61,3 +63,15 @@ bool hasWellFormedAuthority(String link) {
 }
 
 final _badAuthority = RegExp(r'[\u0000- \u007F]|%(?![0-9A-Fa-f]{2})');
+
+/// A host in the spelling the core reports for the same link (`url.Hostname`
+/// in `serverinfo.FromLink`): percent-escapes decoded, so an IDN is Unicode
+/// where [Uri.host] gives `%D0%BF…`, and an IPv6 literal without its brackets.
+/// A punycode host stays as the link wrote it.
+String hostInCoreSpelling(String host) {
+  var spelled = host;
+  if (spelled.startsWith('[') && spelled.endsWith(']')) {
+    spelled = spelled.substring(1, spelled.length - 1);
+  }
+  return percentDecoded(spelled);
+}

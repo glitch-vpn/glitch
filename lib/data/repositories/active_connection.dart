@@ -10,6 +10,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../db/app_database.dart';
 import '../sources/link_parser.dart';
+import '../sources/link_syntax.dart' show hostInCoreSpelling;
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import '../vpn/vpn_service.dart';
@@ -296,9 +297,11 @@ LiveConnection _identify(
 
 /// A host saved from a scheme read through `Uri.parse` is lowercased, while ss
 /// and raw WireGuard configs keep the link's spelling, and the core reports it
-/// as the link spelled it.
+/// as the link spelled it. A saved host may still be a percent-escaped IDN or a
+/// bracketed IPv6 literal, so both sides go through [hostInCoreSpelling].
 bool _matches(VpnServerInfo live, SavedServer server) =>
-    live.host.toLowerCase() == server.host.toLowerCase() &&
+    hostInCoreSpelling(live.host).toLowerCase() ==
+        hostInCoreSpelling(server.host).toLowerCase() &&
     live.port == server.port &&
     live.protocol == _reportedLabelOf(server.protocol);
 
