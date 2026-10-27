@@ -11,8 +11,26 @@ import 'vmess_link.dart';
 ///
 /// A link the parser would not read as a link, such as a raw INI or an unknown
 /// scheme, is returned unchanged, and so is a VMess payload that does not
-/// decode. Never log [link]: it carries credentials.
-String relabelLink(String link, String name) {
+/// decode. A [countryCode] puts its flag and a space before the name, which
+/// `splitCountryFlag` reads back as the country. Never log [link]: it carries credentials.
+String relabelLink(String link, String name, {String? countryCode}) {
+  final flag = _flagOf(countryCode);
+  return _relabel(link, flag == null ? name : '$flag $name');
+}
+
+/// The regional-indicator flag of a two-letter [countryCode], the pair
+/// `splitCountryFlag` takes back out of a name; null for anything else.
+String? _flagOf(String? countryCode) {
+  final code = countryCode?.toLowerCase();
+  if (code == null || !_countryCode.hasMatch(code)) return null;
+  return String.fromCharCodes([
+    for (final unit in code.codeUnits) unit - 0x61 + 0x1F1E6,
+  ]);
+}
+
+final _countryCode = RegExp(r'^[a-z]{2}$');
+
+String _relabel(String link, String name) {
   final schemeEnd = link.indexOf('://');
   if (schemeEnd <= 0) return link;
 

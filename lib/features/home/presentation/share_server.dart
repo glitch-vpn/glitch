@@ -45,7 +45,11 @@ class ShareServerBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
-    final link = relabelLink(server.rawLink, server.name);
+    final link = relabelLink(
+      server.rawLink,
+      server.name,
+      countryCode: server.countryCode,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,

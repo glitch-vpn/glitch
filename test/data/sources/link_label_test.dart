@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/link_label.dart';
 import 'package:glitch_vpn/data/sources/link_parser.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
 import '../../support/vmess_json_link.dart';
 
@@ -68,6 +69,54 @@ void main() {
       if (label == 'vmess URI') continue;
       expect(_nameOf(relabelLink(base, 'A+B')), 'A+B', reason: label);
     }
+  });
+
+  group('with a country code', () {
+    ParsedServer parsed(String link) => switch (parseLink(link)) {
+      LinkParsed(:final server) => server,
+      LinkFailed(:final failure) => fail('did not parse: $failure'),
+    };
+
+    final links = {
+      ...uriLinks,
+      'vmess JSON': vmessJsonLink({
+        'ps': 'Old',
+        'add': 'h.example.com',
+        'port': '443',
+        'id': _uuid,
+      }),
+    };
+
+    for (final MapEntry(key: label, value: link) in links.entries) {
+      test('$label parses back to the same name and country', () {
+        final server = parsed(
+          relabelLink(link, 'Amsterdam 1', countryCode: 'nl'),
+        );
+
+        expect(server.name, 'Amsterdam 1');
+        expect(server.countryCode, 'nl');
+      });
+    }
+
+    test('writes the flag and a space before the name', () {
+      expect(
+        relabelLink(uriLinks['vless']!, 'Amsterdam 1', countryCode: 'nl'),
+        '${uriLinks['vless']}#%F0%9F%87%B3%F0%9F%87%B1%20Amsterdam%201',
+      );
+    });
+
+    test('writes no flag without a country', () {
+      final link = relabelLink(uriLinks['vless']!, 'Amsterdam 1');
+
+      expect(parsed(link).countryCode, isNull);
+      expect(link, '${uriLinks['vless']}#Amsterdam%201');
+    });
+
+    test('writes no flag for a code that is not two letters', () {
+      final link = relabelLink(uriLinks['vless']!, 'A', countryCode: 'xyz');
+
+      expect(link, '${uriLinks['vless']}#A');
+    });
   });
 
   test('an emoji name round-trips', () {
