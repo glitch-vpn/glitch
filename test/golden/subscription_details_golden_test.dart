@@ -93,6 +93,9 @@ void main() {
             await tester.ensureVisible(select);
             await tester.pump(const Duration(milliseconds: 300));
             await tester.tap(select);
+            // The panel's reveal starts on the frame that builds it, so a second
+            // frame carries it to full opacity.
+            await tester.pump(const Duration(milliseconds: 400));
             await tester.pump(const Duration(milliseconds: 400));
           case ShellMode.desktopAdvanced:
             break;
