@@ -214,6 +214,8 @@ void main() {
           'mobile': ShellMode.mobile,
         }.entries) {
       final prefix = shell.key == 'simple' ? 'as' : 'am';
+      final failedId = shell.key == 'simple' ? 'as13' : 'am15';
+      final closingFailedId = shell.key == 'simple' ? 'as16' : 'am18';
 
       group('${shell.key} ${variant.key}', () {
         Future<void> pump(WidgetTester tester) =>
@@ -254,21 +256,22 @@ void main() {
           await _expect(tester, '${prefix}5_${variant.key}');
         });
 
-        testWidgets('${prefix.toUpperCase()}8 the first fetch failed', (
+        testWidgets('${failedId.toUpperCase()} the first fetch failed', (
           tester,
         ) async {
           await pump(tester);
           await _drive(tester, _Frame.step31);
-          await _expect(tester, '${prefix}8_${variant.key}');
+          await _expect(tester, '${failedId}_${variant.key}');
         });
 
-        testWidgets('${prefix.toUpperCase()}9 closing the failed fetch', (
-          tester,
-        ) async {
-          await pump(tester);
-          await _drive(tester, _Frame.closingFailed);
-          await _expect(tester, '${prefix}9_${variant.key}');
-        });
+        testWidgets(
+          '${closingFailedId.toUpperCase()} closing the failed fetch',
+          (tester) async {
+            await pump(tester);
+            await _drive(tester, _Frame.closingFailed);
+            await _expect(tester, '${closingFailedId}_${variant.key}');
+          },
+        );
 
         testWidgets('${prefix.toUpperCase()}6 added', (tester) async {
           await pump(tester);
@@ -313,7 +316,7 @@ void main() {
           variant: variant.value,
         );
         await _driveScanner(tester, frame.value);
-        await _expect(tester, 'camera_${frame.key}_${variant.key}');
+        await _expect(tester, '${frame.key}_${variant.key}');
       });
     }
   }
