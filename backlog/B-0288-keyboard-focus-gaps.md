@@ -21,3 +21,14 @@ process-wide `GlitchFocusVisibility` is not yet described in `docs/code-style.md
 Every focusable control goes through `GlitchKeyboardFocus` and draws its kit's focus look after keyboard
 navigation only; one ring finder in `test/support/`; `docs/code-style.md` names the focus-visibility
 signal where it covers app-wide facts.
+
+## Done
+
+b22f03d1: every control Tab reaches draws its ring after the keyboard only — `GlitchSurface` carries the ring
+(inside, outside on the rail toggle and the bottom bar, none where a control draws its own),
+`GlitchTapTarget` replaces the `GestureDetector`s Tab never reached (checkbox rows, the routing group
+toggle, rule rows, the scale stops, the table's group heads, the formats toggle), the rail, window
+buttons and the connect visor ring through `GlitchKeyboardFocus`, and a row holding a ⋮ rings only while
+it is itself focused. Walked on Windows with real Tab and clicks across the top bar, rail, home table,
+connect, the add drawer, the provider list, a dialog, the options menu, Settings and Routing. Left:
+B-0299 (Settings past the lazy list's edge), B-0300 (two rings the design has not drawn).
