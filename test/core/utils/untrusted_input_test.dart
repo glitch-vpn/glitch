@@ -31,6 +31,29 @@ void main() {
       }
     });
 
+    test('is never one that carries an invisible or direction character', () {
+      // A zero-width or direction mark reorders or hides part of an address on
+      // a screen that shows it, so none of them is part of one.
+      for (final mark in [
+        0x061c,
+        0x200b,
+        0x200c,
+        0x200d,
+        0x200e,
+        0x200f,
+        0x202a,
+        0x202e,
+        0x2060,
+        0x2064,
+        0x2066,
+        0x2069,
+      ]) {
+        final address =
+            'https://panel.example.com/a${String.fromCharCode(mark)}b';
+        expect(isFetchableUrl(address), isFalse, reason: '$mark');
+      }
+    });
+
     test('is never one that hides a second token behind whitespace', () {
       // `Uri.parse` folds an interior space, tab or control byte into the path
       // rather than rejecting it, so a config pasted after the URL on one line
@@ -248,6 +271,7 @@ void main() {
     test('loses what reorders the words beside it', () {
       expect(clampedForDisplay('Free\u202eVPN\u202c', maximum: 64), 'FreeVPN');
       expect(clampedForDisplay('a\u2066b\u2069c', maximum: 64), 'abc');
+      expect(clampedForDisplay('a\u200eb\u200fc\u061cd', maximum: 64), 'abcd');
     });
 
     test('comes back as one line', () {

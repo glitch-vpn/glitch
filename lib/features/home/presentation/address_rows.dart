@@ -5,11 +5,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/utils/untrusted_input.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../i18n/translations.g.dart';
+
+/// The longest part of a revealed address that is drawn; the copy button
+/// still copies all of it.
+const _maximumRevealedAddress = 2048;
 
 /// An address or a resolver in `code-s`, wrapping where it must and never cut,
 /// or on one line with an ellipsis where it is masked.
@@ -83,7 +88,12 @@ class SubscriptionAddressRow extends StatelessWidget {
       ],
       child:
           revealed != null
-              ? AddressValueText(text: revealed)
+              ? AddressValueText(
+                text: clampedForDisplay(
+                  revealed,
+                  maximum: _maximumRevealedAddress,
+                ),
+              )
               : AddressValueText(text: maskedText, oneLine: true),
     );
   }

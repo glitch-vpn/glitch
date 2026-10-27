@@ -19,7 +19,7 @@ bool isFetchableUrl(String value) {
 }
 
 final _urlUnsafe = RegExp(
-  r'[\u0000-\u0020\u007f-\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]',
+  r'[\u0000-\u0020\u007f-\u00a0\u061c\u1680\u2000-\u200f\u2028-\u202f\u205f-\u2064\u2066-\u2069\u3000\ufeff]',
 );
 
 /// Whether [value] names a host on the machine the app runs on or on the network
@@ -313,7 +313,11 @@ const _space = 0x20;
 bool _isControl(int unit) => unit <= 0x1f || (unit >= 0x7f && unit <= 0x9f);
 
 bool _isBidiOverride(int unit) =>
-    (unit >= 0x202a && unit <= 0x202e) || (unit >= 0x2066 && unit <= 0x2069);
+    unit == 0x061c ||
+    unit == 0x200e ||
+    unit == 0x200f ||
+    (unit >= 0x202a && unit <= 0x202e) ||
+    (unit >= 0x2066 && unit <= 0x2069);
 
 bool _isHighSurrogate(int unit) => unit >= 0xd800 && unit <= 0xdbff;
 
