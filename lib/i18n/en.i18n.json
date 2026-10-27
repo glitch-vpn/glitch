@@ -94,6 +94,12 @@
     "subscriptionKind": "Config subscription",
     "valid": "valid",
     "done": "Done",
+    "enterManually": "Enter manually",
+    "camera": {
+      "off": "Camera access is off",
+      "allow": "Allow access",
+      "unavailable": "Camera is unavailable"
+    },
     "formats": {
       "toggle": "Supported formats",
       "deepLinks": "Deep links",

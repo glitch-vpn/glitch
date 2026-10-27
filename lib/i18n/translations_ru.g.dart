@@ -178,6 +178,8 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String get subscriptionKind => 'Подписка';
 	@override String get valid => 'корректна';
 	@override String get done => 'Готово';
+	@override String get enterManually => 'Ввести вручную';
+	@override late final _Translations$addConfig$camera$ru camera = _Translations$addConfig$camera$ru._(_root);
 	@override late final _Translations$addConfig$formats$ru formats = _Translations$addConfig$formats$ru._(_root);
 	@override late final _Translations$addConfig$facts$ru facts = _Translations$addConfig$facts$ru._(_root);
 	@override late final _Translations$addConfig$failure$ru failure = _Translations$addConfig$failure$ru._(_root);
@@ -549,6 +551,18 @@ class _Translations$home$status$ru extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'Не подключено';
+}
+
+// Path: addConfig.camera
+class _Translations$addConfig$camera$ru extends Translations$addConfig$camera$en {
+	_Translations$addConfig$camera$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => 'Доступ к камере выключен';
+	@override String get allow => 'Разрешить доступ';
+	@override String get unavailable => 'Камера недоступна';
 }
 
 // Path: addConfig.formats
@@ -1116,6 +1130,10 @@ extension on TranslationsRu {
 			'addConfig.subscriptionKind' => 'Подписка',
 			'addConfig.valid' => 'корректна',
 			'addConfig.done' => 'Готово',
+			'addConfig.enterManually' => 'Ввести вручную',
+			'addConfig.camera.off' => 'Доступ к камере выключен',
+			'addConfig.camera.allow' => 'Разрешить доступ',
+			'addConfig.camera.unavailable' => 'Камера недоступна',
 			'addConfig.formats.toggle' => 'Поддерживаемые форматы',
 			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => 'Ссылки на серверы',

@@ -178,6 +178,8 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String get subscriptionKind => 'Abonelik';
 	@override String get valid => 'geçerli';
 	@override String get done => 'Bitti';
+	@override String get enterManually => 'Elle gir';
+	@override late final _Translations$addConfig$camera$tr camera = _Translations$addConfig$camera$tr._(_root);
 	@override late final _Translations$addConfig$formats$tr formats = _Translations$addConfig$formats$tr._(_root);
 	@override late final _Translations$addConfig$facts$tr facts = _Translations$addConfig$facts$tr._(_root);
 	@override late final _Translations$addConfig$failure$tr failure = _Translations$addConfig$failure$tr._(_root);
@@ -540,6 +542,18 @@ class _Translations$home$status$tr extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'Bağlı değil';
+}
+
+// Path: addConfig.camera
+class _Translations$addConfig$camera$tr extends Translations$addConfig$camera$en {
+	_Translations$addConfig$camera$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => 'Kamera erişimi kapalı';
+	@override String get allow => 'Erişime izin ver';
+	@override String get unavailable => 'Kamera kullanılamıyor';
 }
 
 // Path: addConfig.formats
@@ -1104,6 +1118,10 @@ extension on TranslationsTr {
 			'addConfig.subscriptionKind' => 'Abonelik',
 			'addConfig.valid' => 'geçerli',
 			'addConfig.done' => 'Bitti',
+			'addConfig.enterManually' => 'Elle gir',
+			'addConfig.camera.off' => 'Kamera erişimi kapalı',
+			'addConfig.camera.allow' => 'Erişime izin ver',
+			'addConfig.camera.unavailable' => 'Kamera kullanılamıyor',
 			'addConfig.formats.toggle' => 'Desteklenen biçimler',
 			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => 'Sunucu bağlantıları',

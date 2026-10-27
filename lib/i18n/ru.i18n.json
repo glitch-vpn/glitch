@@ -96,6 +96,12 @@
     "subscriptionKind": "Подписка",
     "valid": "корректна",
     "done": "Готово",
+    "enterManually": "Ввести вручную",
+    "camera": {
+      "off": "Доступ к камере выключен",
+      "allow": "Разрешить доступ",
+      "unavailable": "Камера недоступна"
+    },
     "formats": {
       "toggle": "Поддерживаемые форматы",
       "deepLinks": "Deep links",

@@ -93,6 +93,12 @@
     "subscriptionKind": "Abonelik",
     "valid": "geçerli",
     "done": "Bitti",
+    "enterManually": "Elle gir",
+    "camera": {
+      "off": "Kamera erişimi kapalı",
+      "allow": "Erişime izin ver",
+      "unavailable": "Kamera kullanılamıyor"
+    },
     "formats": {
       "toggle": "Desteklenen biçimler",
       "deepLinks": "Deep links",

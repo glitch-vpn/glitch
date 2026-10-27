@@ -93,6 +93,12 @@
     "subscriptionKind": "订阅",
     "valid": "有效",
     "done": "完成",
+    "enterManually": "手动输入",
+    "camera": {
+      "off": "相机访问已关闭",
+      "allow": "允许访问",
+      "unavailable": "相机不可用"
+    },
     "formats": {
       "toggle": "支持的格式",
       "deepLinks": "Deep links",

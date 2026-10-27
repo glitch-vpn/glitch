@@ -178,6 +178,8 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get subscriptionKind => 'Abo';
 	@override String get valid => 'gültig';
 	@override String get done => 'Fertig';
+	@override String get enterManually => 'Manuell eingeben';
+	@override late final _Translations$addConfig$camera$de camera = _Translations$addConfig$camera$de._(_root);
 	@override late final _Translations$addConfig$formats$de formats = _Translations$addConfig$formats$de._(_root);
 	@override late final _Translations$addConfig$facts$de facts = _Translations$addConfig$facts$de._(_root);
 	@override late final _Translations$addConfig$failure$de failure = _Translations$addConfig$failure$de._(_root);
@@ -543,6 +545,18 @@ class _Translations$home$status$de extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'Nicht verbunden';
+}
+
+// Path: addConfig.camera
+class _Translations$addConfig$camera$de extends Translations$addConfig$camera$en {
+	_Translations$addConfig$camera$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => 'Kamerazugriff ist aus';
+	@override String get allow => 'Zugriff erlauben';
+	@override String get unavailable => 'Kamera nicht verfügbar';
 }
 
 // Path: addConfig.formats
@@ -1108,6 +1122,10 @@ extension on TranslationsDe {
 			'addConfig.subscriptionKind' => 'Abo',
 			'addConfig.valid' => 'gültig',
 			'addConfig.done' => 'Fertig',
+			'addConfig.enterManually' => 'Manuell eingeben',
+			'addConfig.camera.off' => 'Kamerazugriff ist aus',
+			'addConfig.camera.allow' => 'Zugriff erlauben',
+			'addConfig.camera.unavailable' => 'Kamera nicht verfügbar',
 			'addConfig.formats.toggle' => 'Unterstützte Formate',
 			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => 'Server-Links',

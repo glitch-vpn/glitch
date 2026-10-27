@@ -275,6 +275,10 @@ class Translations$addConfig$en {
 	/// en: 'Done'
 	String get done => 'Done';
 
+	/// en: 'Enter manually'
+	String get enterManually => 'Enter manually';
+
+	late final Translations$addConfig$camera$en camera = Translations$addConfig$camera$en.internal(_root);
 	late final Translations$addConfig$formats$en formats = Translations$addConfig$formats$en.internal(_root);
 	late final Translations$addConfig$facts$en facts = Translations$addConfig$facts$en.internal(_root);
 	late final Translations$addConfig$failure$en failure = Translations$addConfig$failure$en.internal(_root);
@@ -883,6 +887,24 @@ class Translations$home$status$en {
 
 	/// en: 'Not connected'
 	String get notConnected => 'Not connected';
+}
+
+// Path: addConfig.camera
+class Translations$addConfig$camera$en {
+	Translations$addConfig$camera$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Camera access is off'
+	String get off => 'Camera access is off';
+
+	/// en: 'Allow access'
+	String get allow => 'Allow access';
+
+	/// en: 'Camera is unavailable'
+	String get unavailable => 'Camera is unavailable';
 }
 
 // Path: addConfig.formats
@@ -1732,6 +1754,10 @@ extension on Translations {
 			'addConfig.subscriptionKind' => 'Config subscription',
 			'addConfig.valid' => 'valid',
 			'addConfig.done' => 'Done',
+			'addConfig.enterManually' => 'Enter manually',
+			'addConfig.camera.off' => 'Camera access is off',
+			'addConfig.camera.allow' => 'Allow access',
+			'addConfig.camera.unavailable' => 'Camera is unavailable',
 			'addConfig.formats.toggle' => 'Supported formats',
 			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => 'Server links',

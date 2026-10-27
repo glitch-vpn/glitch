@@ -178,6 +178,8 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String get subscriptionKind => '订阅';
 	@override String get valid => '有效';
 	@override String get done => '完成';
+	@override String get enterManually => '手动输入';
+	@override late final _Translations$addConfig$camera$zh camera = _Translations$addConfig$camera$zh._(_root);
 	@override late final _Translations$addConfig$formats$zh formats = _Translations$addConfig$formats$zh._(_root);
 	@override late final _Translations$addConfig$facts$zh facts = _Translations$addConfig$facts$zh._(_root);
 	@override late final _Translations$addConfig$failure$zh failure = _Translations$addConfig$failure$zh._(_root);
@@ -540,6 +542,18 @@ class _Translations$home$status$zh extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => '未连接';
+}
+
+// Path: addConfig.camera
+class _Translations$addConfig$camera$zh extends Translations$addConfig$camera$en {
+	_Translations$addConfig$camera$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => '相机访问已关闭';
+	@override String get allow => '允许访问';
+	@override String get unavailable => '相机不可用';
 }
 
 // Path: addConfig.formats
@@ -1104,6 +1118,10 @@ extension on TranslationsZh {
 			'addConfig.subscriptionKind' => '订阅',
 			'addConfig.valid' => '有效',
 			'addConfig.done' => '完成',
+			'addConfig.enterManually' => '手动输入',
+			'addConfig.camera.off' => '相机访问已关闭',
+			'addConfig.camera.allow' => '允许访问',
+			'addConfig.camera.unavailable' => '相机不可用',
 			'addConfig.formats.toggle' => '支持的格式',
 			'addConfig.formats.deepLinks' => 'Deep links',
 			'addConfig.formats.serverLinks' => '服务器链接',

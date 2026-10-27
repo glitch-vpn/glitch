@@ -94,6 +94,12 @@
     "subscriptionKind": "Suscripción",
     "valid": "válida",
     "done": "Listo",
+    "enterManually": "Introducir manualmente",
+    "camera": {
+      "off": "El acceso a la cámara está desactivado",
+      "allow": "Permitir acceso",
+      "unavailable": "La cámara no está disponible"
+    },
     "formats": {
       "toggle": "Formatos admitidos",
       "deepLinks": "Deep links",
