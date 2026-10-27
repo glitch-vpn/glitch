@@ -14,7 +14,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing
   - B-0001 private
-  - B-0043 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
@@ -153,6 +152,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0043](backlog/B-0043-autorouting-correlation.md) `data` `vpn` A provider can name an address that ties the tunnel to the user's real IP — 4f582722
 - B-0045 private
 - [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports — c8f3cd55..fbfc3843
 - [B-0291](backlog/B-0291-phone-empty-status-line-reserves-room.md) `app-ui` On the phone an empty subscription status still holds room under the button — 998a1adb
@@ -172,4 +172,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0263](backlog/B-0263-flag-slot-without-country.md) `design` `app-ui` The pages draw no flag slot for a server without a country, nor F5 under a balancer — 6a0b0e4
 - [B-0261](backlog/B-0261-balancer-strategy-per-engine.md) `app-ui` `data` `vpn` `design` `copy` A balancer strategy per engine, two settings under engine Auto — ce1057d..d5e4766
 - [B-0260](backlog/B-0260-design-answers-batch.md) `design` The pages take the person's answers of 2026-10-26 — 97f32ac0, 81838603
-- [B-0256](backlog/B-0256-picker-small-defects-from-walk.md) `app-ui` Three small defects the phone walk of flow S found in the picker — 1fcc2f5
