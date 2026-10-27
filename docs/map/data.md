@@ -126,6 +126,18 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 
 - `new-url`, `new-domain` and `fallback-url` are honoured, `new-url` after the user confirms. Every
   `hide-*` parameter is ignored.
+- **A move is offered, never applied by a refresh.** `judgeMove` (`net/subscription_move.dart`) reads a
+  response's `new-url` (else `new-domain`, the stored address with its host replaced and nothing else
+  of it) against the stored address, by the rules a pasted address meets (`isFetchableUrl`, an ASCII
+  host, a length cap) plus the local-address rule keyed off the stored address: a target on the user's
+  network under a subscription that is not on it comes back `refused`, shown and never stored, since
+  storing it would unlock local `autorouting`, geo and `fallback-url` addresses for that provider. An
+  `http` target is `insecure` and stays movable. Anything else the transport would refuse, and an
+  address equal to the stored one, offers nothing. The refresher hands the proposal to `MoveOffers`,
+  held in memory: a Keep is remembered for that target, a provider naming another is offered again, a
+  `200` without a move withdraws one that waits, and a `304` neither offers nor withdraws. A restart
+  forgets a Keep. `SubscriptionRepository.applyMove` judges again against what is stored then,
+  refuses a `refused` target, and writes the address and nothing else but the old host's validators.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre
   (F8's inbox) as plain text, marked as the provider's, at most 200 characters. Any link in it opens
   only when it points at the subscription's own host or at the provider's `support-url` or

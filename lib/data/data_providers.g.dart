@@ -468,6 +468,95 @@ final class SubscriptionTransportProvider
 String _$subscriptionTransportHash() =>
     r'9490d7e1d4e16e2f168643de1deb408164affbf0';
 
+/// The moves providers have asked for and the user has not answered.
+
+@ProviderFor(moveOffers)
+final moveOffersProvider = MoveOffersProvider._();
+
+/// The moves providers have asked for and the user has not answered.
+
+final class MoveOffersProvider
+    extends $FunctionalProvider<MoveOffers, MoveOffers, MoveOffers>
+    with $Provider<MoveOffers> {
+  /// The moves providers have asked for and the user has not answered.
+  MoveOffersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'moveOffersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$moveOffersHash();
+
+  @$internal
+  @override
+  $ProviderElement<MoveOffers> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MoveOffers create(Ref ref) {
+    return moveOffers(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MoveOffers value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MoveOffers>(value),
+    );
+  }
+}
+
+String _$moveOffersHash() => r'938e928ce7ae90fa3e7d64c2ad5639a029c91afb';
+
+/// The move to put to the user next, or null; follows every change.
+
+@ProviderFor(moveOffer)
+final moveOfferProvider = MoveOfferProvider._();
+
+/// The move to put to the user next, or null; follows every change.
+
+final class MoveOfferProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<MoveOffer?>,
+          MoveOffer?,
+          Stream<MoveOffer?>
+        >
+    with $FutureModifier<MoveOffer?>, $StreamProvider<MoveOffer?> {
+  /// The move to put to the user next, or null; follows every change.
+  MoveOfferProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'moveOfferProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$moveOfferHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<MoveOffer?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<MoveOffer?> create(Ref ref) {
+    return moveOffer(ref);
+  }
+}
+
+String _$moveOfferHash() => r'a0cdf69ace1c5fca0eeac4079cfc60ab0759e20b';
+
 @ProviderFor(subscriptionRefresher)
 final subscriptionRefresherProvider = SubscriptionRefresherProvider._();
 
@@ -514,7 +603,7 @@ final class SubscriptionRefresherProvider
 }
 
 String _$subscriptionRefresherHash() =>
-    r'9385492c1c616decb01f63d45cb9a8c9a0fa1aa3';
+    r'f110bf3dc5d31288e0ff8653acf5e460b0ccb837';
 
 /// Provided but not started here: `refreshLifecycle` drives
 /// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground

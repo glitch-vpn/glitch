@@ -706,10 +706,10 @@ rules:
         headers: {'new-url': moved.url('/moved').toString()},
       );
 
-      await (harness.subscriptions as dynamic).confirmMove(id, outcome.move);
+      valueOf(await harness.subscriptions.applyMove(id, outcome.move!));
 
       expect((await harness.rowOf(id)).url, moved.url('/moved').toString());
-    }, skip: 'B-0023: nothing offers a move to the user or applies it');
+    });
 
     test('new-domain: once the user confirms, only the host of the stored URL '
         'is replaced', () async {
@@ -721,13 +721,13 @@ rules:
         headers: const {'new-domain': 'moved.example.com'},
       );
 
-      await (harness.subscriptions as dynamic).confirmMove(id, outcome.move);
+      valueOf(await harness.subscriptions.applyMove(id, outcome.move!));
 
       expect(
         (await harness.rowOf(id)).url,
         stored.replace(host: 'moved.example.com').toString(),
       );
-    }, skip: 'B-0023: nothing offers a move to the user or applies it');
+    });
 
     test('new-url: the move is surfaced and the stored URL is '
         'unchanged', () async {

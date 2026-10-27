@@ -8,6 +8,7 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
+import 'package:glitch_vpn/data/net/subscription_move.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';

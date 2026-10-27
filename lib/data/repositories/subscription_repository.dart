@@ -8,6 +8,7 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../net/subscription_move.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
 
@@ -307,6 +308,36 @@ class SubscriptionRepository {
     );
     return const Ok(null);
   });
+
+  /// Stores the address [move] names, judged again against the address stored
+  /// now: a move that is not to be offered, or a local one under an address that
+  /// is not local, is refused and nothing changes. The validators belong to the
+  /// old host, so the next fetch is a full one; everything else about the
+  /// subscription stays.
+  Future<Result<void, RepositoryFailure>> applyMove(
+    int providerId,
+    PendingMove move,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final row = await _find(providerId);
+      if (row == null) return Err(ProviderMissing(providerId));
+
+      final proposal = judgeMove(storedUrl: row.url, move: move);
+      if (proposal == null || proposal.refused) {
+        return const Err(SubscriptionUrlInvalid());
+      }
+
+      await _update(
+        providerId,
+        SubscriptionsCompanion(
+          url: Value(proposal.target),
+          etag: const Value(null),
+          lastModified: const Value(null),
+        ),
+      );
+      return const Ok(null);
+    }),
+  );
 
   JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
       _db.select(_db.subscriptions).join([

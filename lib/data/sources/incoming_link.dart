@@ -175,13 +175,15 @@ IncomingLink _subscription(String url) {
   return IncomingSubscription(
     url: url.trim(),
     warning: SubscriptionAddressWarning.of(address),
-    maskedAddress: maskedSubscriptionAddress(
-      scheme: address.scheme,
-      host: address.host,
-      port: address.hasPort ? address.port : null,
-    ),
+    maskedAddress: maskedAddressOf(address),
   );
 }
+
+String maskedAddressOf(Uri address) => maskedSubscriptionAddress(
+  scheme: address.scheme,
+  host: address.host,
+  port: address.hasPort ? address.port : null,
+);
 
 /// The scheme, host and port of a subscription address, then
 /// [subscriptionAddressMask]: what may be shown of an address that is a

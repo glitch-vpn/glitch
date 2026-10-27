@@ -27,18 +27,7 @@ import '../sources/subscription_metadata.dart';
 import 'address_policy.dart';
 import 'response_policy.dart';
 import 'subscription_client.dart';
-
-/// A subscription asking to relocate: `new-url` moves the whole address,
-/// `new-domain` only its host. It is surfaced for a confirmation step the user
-/// drives and never acted on here — a move applied silently loses every
-/// user who never confirmed it. No `toString`: [newUrl] authorises a fetch the
-/// way the stored address does.
-class PendingMove {
-  const PendingMove({this.newUrl, this.newDomain});
-
-  final String? newUrl;
-  final String? newDomain;
-}
+import 'subscription_move.dart';
 
 /// The success payload of a refresh. [move] is set when the response asked to
 /// relocate; [retryAfter] carries a transient response's `Retry-After` so the
@@ -79,7 +68,9 @@ class SubscriptionRefresher {
     required RuleRepository rules,
     required DateTime Function() nowUtc,
     GeoGroupFetcher? geoFetcher,
+    MoveOffers? moveOffers,
   }) : _geoFetcher = geoFetcher,
+       _moveOffers = moveOffers,
        _transport = transport,
        _subscriptions = subscriptions,
        _configs = configs,
@@ -96,6 +87,9 @@ class SubscriptionRefresher {
   final RuleRepository _rules;
   final DateTime Function() _nowUtc;
   final GeoGroupFetcher? _geoFetcher;
+
+  /// Where a response's `new-url` or `new-domain` is offered to the user.
+  final MoveOffers? _moveOffers;
 
   /// [Ok] carries a [RefreshOutcome] — a [PendingMove] when the response asked
   /// to relocate, and a `Retry-After` when a transient response named one. A
@@ -153,6 +147,18 @@ class SubscriptionRefresher {
     }
   }
 
+  /// A response that carries no move withdraws one still waiting; a `304` reads
+  /// no headers, so it neither offers nor withdraws.
+  PendingMove? _offerMove(
+    int providerId,
+    Subscription row,
+    SubscriptionMetadata metadata,
+  ) {
+    final move = _moveFrom(metadata);
+    _moveOffers?.consider(providerId, row.url, move);
+    return move;
+  }
+
   Future<Result<RefreshOutcome, RepositoryFailure>> _apply(
     int providerId,
     Subscription row,
@@ -188,7 +194,7 @@ class SubscriptionRefresher {
             paymentRequired: paymentRequired,
           ),
           (profileRefused) => RefreshOutcome(
-            move: _moveFrom(metadata),
+            move: _offerMove(providerId, row, metadata),
             refused: parsed.failures,
             profileRefused: profileRefused,
           ),
@@ -212,7 +218,7 @@ class SubscriptionRefresher {
             paymentRequired: paymentRequired,
           ),
           (profileRefused) => RefreshOutcome(
-            move: _moveFrom(metadata),
+            move: _offerMove(providerId, row, metadata),
             refused: parsed?.failures ?? const [],
             profileRefused: profileRefused,
           ),

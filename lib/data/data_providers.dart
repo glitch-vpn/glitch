@@ -16,6 +16,7 @@ import 'geo/geo_pipeline.dart';
 import 'geo/geo_transport.dart';
 import 'net/refresh_scheduler.dart';
 import 'net/subscription_client.dart';
+import 'net/subscription_move.dart';
 import 'net/subscription_refresher.dart';
 import 'repositories/active_connection.dart';
 import 'repositories/config_repository.dart';
@@ -88,6 +89,18 @@ SubscriptionTransport subscriptionTransport(Ref ref) {
   return transport;
 }
 
+/// The moves providers have asked for and the user has not answered.
+@Riverpod(keepAlive: true)
+MoveOffers moveOffers(Ref ref) {
+  final offers = MoveOffers();
+  ref.onDispose(offers.dispose);
+  return offers;
+}
+
+/// The move to put to the user next, or null; follows every change.
+@Riverpod(keepAlive: true)
+Stream<MoveOffer?> moveOffer(Ref ref) => ref.watch(moveOffersProvider).watch();
+
 @Riverpod(keepAlive: true)
 SubscriptionRefresher subscriptionRefresher(Ref ref) => SubscriptionRefresher(
   transport: ref.watch(subscriptionTransportProvider),
@@ -98,6 +111,7 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) => SubscriptionRefresher(
   rules: ref.watch(ruleRepositoryProvider),
   nowUtc: () => DateTime.now().toUtc(),
   geoFetcher: ref.watch(geoGroupFetcherProvider),
+  moveOffers: ref.watch(moveOffersProvider),
 );
 
 /// Provided but not started here: `refreshLifecycle` drives
