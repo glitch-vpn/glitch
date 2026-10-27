@@ -37,3 +37,12 @@ The person: the camera view becomes a UI-kit card; under it «Enter manually» i
 manually» / «Ввести вручную», «Camera is unavailable» / «Камера недоступна» — the last when there is no
 camera or another app holds it, without «Allow access», «Enter manually» staying (q48). A scanned code
 goes through the paste's parsers and says what a paste says (q47). No hint text over the camera view.
+
+## Done
+
+c2012f5..c7a8d64: the top bar's scan control opens the camera in the add stepper on the phone (`camera`
+with `zxing2`, both BSD, no ML Kit, no network code; `mobile_scanner` removed); «Enter manually»,
+«Camera access is off» with «Allow access» (asking again, then the system settings once refused for
+good), «Camera is unavailable» without it; a read code goes through the paste's parsers. The manifest
+adds CAMERA only. Phone only: the desktop keeps the paste field. Walked on d3c7fce1 except decoding a
+real QR code, which the person checks.
