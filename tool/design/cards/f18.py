@@ -34,7 +34,7 @@ def anchor(open_=True):
             f'{glyph("more_vert", 16, "var(--muted-fg)" if open_ else "var(--fg)")}</div>')
 
 
-PROVIDER_ITEMS = [('account_circle', 'Account'), ('help_center', 'Support')]
+PROVIDER_ITEMS = [('account_circle', 'Account'), ('help_center', 'Support'), ('info', 'Details')]
 
 
 def provider_row(name, meta, ping, open_=False, tone='var(--muted-fg)'):
@@ -55,7 +55,7 @@ def anatomy():
         ('My own servers', '30 servers', 87, 'var(--muted-fg)'),
     ]
     body = ''.join(provider_row(n, m, p, open_=(i == 0), tone=t) for i, (n, m, p, t) in enumerate(rows))
-    menu = panel([item(PROVIDER_ITEMS[0][0], PROVIDER_ITEMS[0][1]), item(PROVIDER_ITEMS[1][0], PROVIDER_ITEMS[1][1], 'hover'),
+    menu = panel([item(PROVIDER_ITEMS[0][0], PROVIDER_ITEMS[0][1]), item(PROVIDER_ITEMS[1][0], PROVIDER_ITEMS[1][1], 'hover'), item(PROVIDER_ITEMS[2][0], PROVIDER_ITEMS[2][1]),
                   item('delete_forever', 'Delete', destructive=True)],
                  f'position:absolute;left:{40 + 12}px;top:{40 + 12 + ANCHOR + GAP}px;')
     frame = (f'<div style="position:absolute;left:24px;top:24px;width:432px;height:280px;box-sizing:border-box;padding:16px;border-radius:8px;'
@@ -146,7 +146,7 @@ def kinds():
     my_config = kind_thumb([item('pencil', 'Rename'), item('share', 'Share')], 264)
     device = kind_thumb([item('delete_forever', 'Удалить', destructive=True)], 264)
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
-            + kind(provider, 'Опции провайдера · приложение', 'Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку', 260)
+            + kind(provider, 'Опции провайдера · приложение', 'Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку, Details — всегда', 260)
             + kind(my_config, 'Опции своих конфигов · приложение', 'Cross-platform K10, K11, K12 · My own servers и их серверы', 260)
             + kind(device, 'Опции устройства · расширение', 'Extension New «Мои устройства» · Удалить → E3b', 260)
             + '</div>')

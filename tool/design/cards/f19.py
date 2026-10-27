@@ -160,7 +160,7 @@ def states():
 def values():
     address = group([value_row('Address', 'https://spellbox.io/********', actions=('visibility_off', 'copy'))])
     profile = group([value_row('Address', 'https://spellbox.io/routing/default.json'), value_row('Geoip.dat', 'https://cdn.spellbox.io/geo/geoip.dat')])
-    setting = group([value_row('Refresh', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True))])
+    setting = group([value_row('Interval', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True))])
     cells = ''.join(
         f'<div style="display:flex;flex-direction:column;gap:8px;width:{PHONE}px;">{html}'
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
@@ -195,7 +195,7 @@ def kinds():
     desk = thumb(overline('Subscription') + '<div style="height:12px;"></div>' + group([
         value_row('Address', 'https://spellbox.io/********', actions=('visibility_off', 'copy')),
     ], DRAWER_BODY) + '<div style="height:24px;"></div>' + overline('Updates') + '<div style="height:12px;"></div>' + group([
-        value_row('Refresh', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True)),
+        value_row('Interval', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True)),
     ], DRAWER_BODY), DRAWER_BODY, THUMB_H)
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
             + kind(phone, 'Настройки телефона · приложение', 'Cross-platform NM1, NM2, экраны Routing и DNS (NM3, NM6–NM8), Info (IM1)', 260)

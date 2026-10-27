@@ -20,8 +20,8 @@ def devices_screen():
 
 
 E3B = ('delete_forever', 'Удалить устройство?', 'Устройство выйдет из аккаунта, его слот освободится.', 'Отмена', 'Удалить')
-EXIT = ('playlist_remove', 'Close without adding?',
-        'The subscription is checked and its servers are ready to add. If you close now, they won’t be added.', 'Cancel', 'Close')
+EXIT = ('playlist_remove', 'Stop adding?',
+        'Nothing will be saved.', 'Cancel', 'Stop')
 
 
 def anatomy():
@@ -64,21 +64,21 @@ def exit_specimen():
              f'display:flex;align-items:center;justify-content:center;">'
              f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{dialog}</div>'
              f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 400</span></div>')
-    return section('Закрыть без добавления? · выход после полезной работы', stage)
+    return section('Прервать добавление? · выход после полезной работы', stage)
 
 
 def constraints():
     table = ctable([
         ('when', ['Только деструктивное: необратимое действие или потеря сделанной работы. Всё остальное — sheet (F6) или drawer (F12).']),
-        ('title', ['Вопрос с глаголом: «Выйти из аккаунта?», «Удалить устройство?», «Закрыть без добавления?».',
+        ('title', ['Вопрос с глаголом: «Выйти из аккаунта?», «Удалить устройство?», «Прервать добавление?».',
                    'Тело называет последствие — никогда не «Вы уверены?».',
                    'Переносится, до 2 строк, никогда не обрезается.',
                    f'Диалог в попапе, заголовок 280 = 328 − 2 × 24: {budget_text(280)}.',
                    f'Диалог на телефоне, заголовок 310 = 358 − 2 × 24: {budget_text(310)}.',
                    f'Диалог на десктопе, заголовок 352 = 400 − 2 × 24: {budget_text(352)}.',
                    'Локализованные заголовки подбираются под бюджет.']),
-        ('exit', ['Закрытие sheet или drawer — ×, Esc, скрим, свайп — после полезной незавершённой работы (ссылка вставлена и проверена, серверы получены, «Add» не нажат) открывает «Закрыть без добавления?». Без такой работы закрытие мгновенное.',
-                  'EN: «Close without adding?» · «The subscription is checked and its servers are ready to add. If you close now, they won’t be added.» · Cancel · Close (danger).']),
+        ('exit', ['Закрытие sheet или drawer — ×, Esc, скрим, свайп — после полезной незавершённой работы (ссылка вставлена и проверена, серверы получены, «Add» не нажат) открывает «Прервать добавление?». Без такой работы закрытие мгновенное.',
+                  'EN: «Stop adding?» · «Nothing will be saved.» · Cancel · Stop (danger).']),
         ('actions', ['Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС. Без третьей кнопки и без ×.']),
         ('dismiss', ['«Отмена», Esc, системный back. Тап по скриму ничего не делает.']),
         ('focus', ['На «Отмена»: Enter нажимает «Отмену». Tab и стрелки заперты в диалоге.']),
@@ -156,7 +156,7 @@ def kinds():
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
             + kind(e2, 'Деструктивный', 'Extension New E2 · выход', 240)
             + kind(e3b, 'Деструктивный + scope', 'Extension New E3b · удаление устройства', 240)
-            + kind(exit_kind, 'Выход после полезной работы', 'Cross-platform AS7 (drawer), AM7 (шторка) · «Close without adding?»', 240)
+            + kind(exit_kind, 'Выход после полезной работы', 'Cross-platform AS7 (drawer), AM7 (шторка) · «Stop adding?»', 240)
             + kind(banner, 'Баннер · промо — исключение', 'Extension New G9 · × icon-btn 32 в углу, Esc и клик по скриму · картинка сверху · без тени', 240)
             + '</div>')
     return section('Виды', grid)
