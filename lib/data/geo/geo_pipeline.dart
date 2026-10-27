@@ -32,12 +32,20 @@ final class GeoAssets {
     required this.directory,
     required this.hasGeoip,
     required this.hasGeosite,
+    this.geoipTags = const {},
+    this.geositeTags = const {},
     this.unreadable = const [],
   });
 
   final String directory;
   final bool hasGeoip;
   final bool hasGeosite;
+
+  /// The lower-cased tags the written `geoip.dat` / `geosite.dat` hold, `cn`
+  /// included when it was injected. A rule naming a tag outside its half's set
+  /// is the engine's start failure, so session assembly leaves it out.
+  final Set<String> geoipTags;
+  final Set<String> geositeTags;
   final List<GeoPipelineFailure> unreadable;
 }
 
@@ -82,8 +90,9 @@ final class GeoDatUnparseable extends GeoPipelineFailure {
   final int sourceId;
 }
 
-/// The slice re-read to a tag set other than the one asked for. Serving mihomo
-/// a file it cannot match is worse than not connecting, so this is a hard block.
+/// The merged slice re-read to a tag set other than the one the slices hold.
+/// Serving mihomo a file it cannot match is worse than not connecting, so this
+/// is a hard block.
 final class GeoSliceUnsound extends GeoPipelineFailure {
   const GeoSliceUnsound(this.sourceId);
 
@@ -195,9 +204,13 @@ class GeoPipeline {
   /// a tag no readable file holds is an error, in both cases naming the skipped
   /// file; and when no file of either half can be read the build fails with the
   /// first such cause.
+  /// A file is sliced to the requested tags it holds; a requested tag it lacks
+  /// is left out and absent from [GeoAssets.geoipTags] / [GeoAssets.geositeTags],
+  /// which the caller takes the rules to drop against, because the engine fails
+  /// the start on a code its file lacks. A file that will not parse still fails.
   /// Both halves carry `cn`, real or injected, because mihomo validates a geo
-  /// file by loading that list. The empty one is injected only when no rule
-  /// names `cn`, so a `cn` a skipped file was to supply is never replaced by it.
+  /// file by loading that list. The empty one is injected when no kept file
+  /// holds `cn`.
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
@@ -238,14 +251,20 @@ class GeoPipeline {
     if (await dir.exists() &&
         (!hasGeoip || await geoipFile.exists()) &&
         (!hasGeosite || await geositeFile.exists())) {
-      return Ok(
-        GeoAssets(
-          directory: dir.path,
-          hasGeoip: hasGeoip,
-          hasGeosite: hasGeosite,
-          unreadable: unreadable,
-        ),
-      );
+      try {
+        return Ok(
+          GeoAssets(
+            directory: dir.path,
+            hasGeoip: hasGeoip,
+            hasGeosite: hasGeosite,
+            geoipTags: hasGeoip ? await _tagsIn(geoipFile) : const {},
+            geositeTags: hasGeosite ? await _tagsIn(geositeFile) : const {},
+            unreadable: unreadable,
+          ),
+        );
+      } on Object {
+        // A reused pair that no longer reads is built again below.
+      }
     }
 
     // Built in a sibling staging directory and swapped into place, so a reused
@@ -254,29 +273,30 @@ class GeoPipeline {
     final staging = Directory(
       p.join(versions.path, '$version.${uniqueTempSuffix()}.tmp'),
     );
+    var geoipTags = const <String>{};
+    var geositeTags = const <String>{};
     try {
       await staging.create(recursive: true);
       if (hasGeoip) {
-        switch (await _sliceHalf(geoipHalf, ensureCn: !_namesCn(geoipFiles))) {
+        switch (await _sliceHalf(geoipHalf, GeoTagKind.ip)) {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
+            geoipTags = value.tags;
             await File(
               p.join(staging.path, 'geoip.dat'),
-            ).writeAsBytes(value, flush: true);
+            ).writeAsBytes(value.bytes, flush: true);
         }
       }
       if (hasGeosite) {
-        switch (await _sliceHalf(
-          geositeHalf,
-          ensureCn: !_namesCn(geositeFiles),
-        )) {
+        switch (await _sliceHalf(geositeHalf, GeoTagKind.site)) {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
+            geositeTags = value.tags;
             await File(
               p.join(staging.path, 'geosite.dat'),
-            ).writeAsBytes(value, flush: true);
+            ).writeAsBytes(value.bytes, flush: true);
         }
       }
 
@@ -297,6 +317,8 @@ class GeoPipeline {
         directory: dir.path,
         hasGeoip: hasGeoip,
         hasGeosite: hasGeosite,
+        geoipTags: geoipTags,
+        geositeTags: geositeTags,
         unreadable: unreadable,
       ),
     );
@@ -415,45 +437,61 @@ class GeoPipeline {
     );
   }
 
-  /// Each file is sliced to its own tags, so a file that will not parse is
-  /// named by its source, then the slices are merged and the result re-read.
-  Future<Result<Uint8List, GeoPipelineFailure>> _sliceHalf(
-    List<_ResolvedFile> half, {
-    required bool ensureCn,
-  }) async {
+  /// Each file is sliced to the requested tags it holds, so a file that will
+  /// not parse is named by its source, then the slices are merged and the result
+  /// re-read. The tags returned are what the merged file holds, the one set the
+  /// rules are held to.
+  Future<Result<({Uint8List bytes, Set<String> tags}), GeoPipelineFailure>>
+  _sliceHalf(List<_ResolvedFile> half, GeoTagKind kind) async {
     final slices = <Uint8List>[];
+    final held = <Set<String>>[];
     for (final file in half) {
       try {
-        slices.add(
-          await Isolate.run(
-            () => geoSlice(file.bytes, file.tags, ensureCn: false),
-          ),
-        );
+        final (:slice, :tags) = await Isolate.run(() {
+          final inventory = {
+            for (final spec in geoInventory(file.bytes, kind))
+              spec.tag.toLowerCase(),
+          };
+          final wanted = {for (final tag in file.tags) tag.toLowerCase()};
+          return (
+            slice: geoSlice(file.bytes, file.tags, ensureCn: false),
+            tags: inventory.intersection(wanted),
+          );
+        });
+        slices.add(slice);
+        held.add(tags);
       } on Object {
         return Err(GeoDatUnparseable(file.sourceId));
       }
     }
 
-    final tags = {for (final file in half) ...file.tags};
+    final expected = {for (final tags in held) ...tags};
     final (:merged, :sound) = await Isolate.run(() {
-      final out = geoMerge(slices, ensureCn: ensureCn);
+      final out = geoMerge(slices, ensureCn: true);
       return (
         merged: out,
-        sound: geoSliceIsSound(out, tags, ensureCn: ensureCn),
+        sound: geoSliceIsSound(out, expected, ensureCn: true),
       );
     });
-    if (sound) return Ok(merged);
+    if (sound) return Ok((bytes: merged, tags: {...expected, 'cn'}));
 
-    // The file whose slice lacks one of its own tags is the one to name.
-    final lacking = [
+    // The file whose slice re-reads to other than the tags it holds is named.
+    final unsound = [
       for (var i = 0; i < half.length; i++)
-        if (!geoSliceIsSound(slices[i], half[i].tags, ensureCn: false)) half[i],
+        if (!geoSliceIsSound(slices[i], held[i], ensureCn: false)) half[i],
     ];
-    return Err(GeoSliceUnsound((lacking.firstOrNull ?? half.first).sourceId));
+    return Err(GeoSliceUnsound((unsound.firstOrNull ?? half.first).sourceId));
   }
 
-  bool _namesCn(List<GeoFileTags> files) =>
-      files.any((file) => file.tags.any((tag) => tag.toLowerCase() == 'cn'));
+  Future<Set<String>> _tagsIn(File file) async {
+    final bytes = await file.readAsBytes();
+    return Isolate.run(
+      () => {
+        for (final record in geoInventory(bytes, GeoTagKind.ip))
+          record.tag.toLowerCase(),
+      },
+    );
+  }
 
   String _version(List<_ResolvedFile> geoip, List<_ResolvedFile> geosite) {
     String half(List<_ResolvedFile> files) => [

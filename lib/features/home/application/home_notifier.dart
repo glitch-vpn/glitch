@@ -725,7 +725,7 @@ class HomeController extends _$HomeController {
         if (providerIds.contains(group.group.providerId)) group,
     ];
 
-    final geoAssetsDir = await _prepareGeo(
+    final geo = await _prepareGeo(
       ownRules: ownRules,
       providerRules: providerRules,
       preferences: preferences,
@@ -739,11 +739,19 @@ class HomeController extends _$HomeController {
           xrayBalancerStrategy: pool.xrayBalancerStrategy,
           mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
           fingerprint: pool.fingerprint,
-          ownRules: ownRules,
-          providerRules: providerRules,
+          ownRules: withoutAbsentGeoTags(
+            ownRules,
+            geoipTags: geo.geoipTags,
+            geositeTags: geo.geositeTags,
+          ),
+          providerRules: withoutAbsentGeoTags(
+            providerRules,
+            geoipTags: geo.geoipTags,
+            geositeTags: geo.geositeTags,
+          ),
           spansProviders: pool.spansProviders,
           preferences: preferences,
-          geoAssetsDir: geoAssetsDir,
+          geoAssetsDir: geo.directory,
         );
   }
 
@@ -753,8 +761,12 @@ class HomeController extends _$HomeController {
   /// builds nothing. A build that fails does not block the connect — the path
   /// stays empty and the shell is warned — because a session missing its geo
   /// files still runs, and holding it back on a stale download is worse than
-  /// the routing gap it leaves.
-  Future<String> _prepareGeo({
+  /// the routing gap it leaves. The tags the built files hold come back with the
+  /// path, and the caller leaves out every rule naming another: with no build
+  /// the sets are empty and every geo rule goes, since the core fails a start
+  /// on a code its file lacks.
+  Future<({String directory, Set<String> geoipTags, Set<String> geositeTags})>
+  _prepareGeo({
     required List<RuleGroupWithRules> ownRules,
     required List<RuleGroupWithRules> providerRules,
     required AppPreferences preferences,
@@ -765,7 +777,7 @@ class HomeController extends _$HomeController {
       preferences: preferences,
     );
     final geo = resolveGeoInputs(included);
-    if (geo.geoip.isEmpty && geo.geosite.isEmpty) return '';
+    if (geo.geoip.isEmpty && geo.geosite.isEmpty) return _noGeo;
 
     final pipeline = ref.read(geoPipelineProvider);
     final built = await pipeline.buildAssets(
@@ -784,12 +796,22 @@ class HomeController extends _$HomeController {
               .geoUrlsInUse()
               .then(pipeline.pruneUnreferencedSources),
         );
-        return value.directory;
+        return (
+          directory: value.directory,
+          geoipTags: value.geoipTags,
+          geositeTags: value.geositeTags,
+        );
       case Err():
         ref.read(geoPrepWarningProvider.notifier).raise();
-        return '';
+        return _noGeo;
     }
   }
+
+  static const _noGeo = (
+    directory: '',
+    geoipTags: <String>{},
+    geositeTags: <String>{},
+  );
 
   Future<void> disconnect() async {
     await ref.read(vpnServiceProvider).disconnect();

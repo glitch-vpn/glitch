@@ -1681,6 +1681,53 @@ void main() {
     });
   });
 
+  group('withoutAbsentGeoTags', () {
+    final groups = [
+      ruleGroupWithRules(
+        rules: [
+          routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct),
+          routingRule(2, RuleKind.geoip, 'de', RuleOutcome.direct),
+          routingRule(3, RuleKind.geoip, '!RU', RuleOutcome.proxy),
+          routingRule(4, RuleKind.geosite, 'google@ads', RuleOutcome.reject),
+          routingRule(5, RuleKind.geosite, 'missing', RuleOutcome.proxy),
+          routingRule(6, RuleKind.domain, 'missing', RuleOutcome.proxy),
+        ],
+      ),
+    ];
+
+    for (final engine in [VpnEngine.xray, VpnEngine.mihomo]) {
+      test('a rule whose tag the file lacks does not reach the ${engine.name} '
+          'intent and a present one does', () {
+        final kept = withoutAbsentGeoTags(
+          groups,
+          geoipTags: {'ru', 'cn'},
+          geositeTags: {'google', 'cn'},
+        );
+        final assembled = _service.assemble(
+          engine: engine,
+          platform: RoutingPlatform.desktop,
+          ownRules: kept,
+          preferences: preferences(),
+        );
+
+        final tier = assembled.routing!.tiers.single;
+        expect(tier.direct, ['geoip:ru']);
+        expect(tier.proxy, ['geoip:!RU', 'domain:missing']);
+        expect(tier.block, ['geosite:google@ads']);
+      });
+    }
+
+    test('with no tags built every geo rule goes and the rest stays', () {
+      final kept = withoutAbsentGeoTags(
+        groups,
+        geoipTags: const {},
+        geositeTags: const {},
+      );
+
+      expect([for (final rule in kept.single.rules) rule.id], [6]);
+    });
+  });
+
   group('resolveGeoInputs', () {
     RoutingRule geoipRule(int id, String value) =>
         routingRule(id, RuleKind.geoip, value, RuleOutcome.direct);

@@ -325,8 +325,17 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - **mihomo refuses a file with no `cn` entry**: it validates by loading that list. A slice xray takes
   can fail there. An entry named `cn` with no records is enough (6 bytes); keep the real one when a
   rule references it, and never put an empty `cn` ahead of a real one, since the loader takes the
-  first match. The empty one goes in only when no rule names `cn`; a `cn` that a skipped file was to
-  supply is an error, not a gap to fill.
+  first match. The empty one goes in whenever no kept file holds `cn`; a `cn` that a skipped file was
+  to supply is an error, not a gap to fill.
+- **The core fails the start on a well-formed code its file lacks**, on both engines (mihomo loads the
+  matcher when it parses the rule, xray when it builds the router). So the slicer cuts each file to
+  the requested tags it holds and `GeoAssets.geoipTags` / `geositeTags` say what the written file
+  holds; `withoutAbsentGeoTags` leaves out every `geoip:` / `geosite:` rule outside its half's set
+  when the session is assembled (`HomeNotifier`), beside the keyword left out by `isWellFormedMatcher`.
+  Only the rule goes, never the geo set; with no build every geo rule of the session goes. A rule is
+  read by `geoRuleTag` (`!` and `@attribute` off) in the slice, the set and the routing screen alike.
+  A file that will not parse still fails the build (`GeoDatUnparseable`), and the routing screen keeps
+  marking the missing tag.
 - **A skipped geo file is not a silent gap.** A file that is not fetched or whose bytes are gone is
   skipped, and `buildAssets` fails instead when the user's own rule names a tag from it (a user's rule
   never resolves against a provider's file) or when no readable file holds a tag it was to supply

@@ -491,34 +491,28 @@ void main() {
       expect((await groupOf(id))!.rules.single.geoTagPresent, isTrue);
     });
 
-    test(
-      'at connect a tag the file does not contain reaches the engine as '
-      'nothing: the slice holds only the lists that exist',
-      () async {
-        final server = await harness.extraServer();
-        server.script(file(_v2flyGeoip));
-        await fetchOf(server.url('/geoip.dat'), GeoTagKind.ip);
+    test('at connect a tag the file does not contain reaches the engine as '
+        'nothing: the slice holds only the lists that exist', () async {
+      final server = await harness.extraServer();
+      server.script(file(_v2flyGeoip));
+      await fetchOf(server.url('/geoip.dat'), GeoTagKind.ip);
 
-        final assets = valueOf(
-          await pipeline.buildAssets(
-            geoipFiles: [
-              GeoFileTags(
-                url: server.url('/geoip.dat').toString(),
-                tags: {'ru', 'whitelist'},
-              ),
-            ],
-          ),
-        );
+      final assets = valueOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(
+              url: server.url('/geoip.dat').toString(),
+              tags: {'ru', 'whitelist'},
+            ),
+          ],
+        ),
+      );
 
-        expect(tagsIn(p.join(assets.directory, 'geoip.dat'), GeoTagKind.ip), {
-          'ru',
-          'cn',
-        });
-      },
-      skip:
-          'B-0025: a slice naming a tag the file lacks is refused as unsound '
-          'and the connect runs with no geo files (38n)',
-    );
+      expect(tagsIn(p.join(assets.directory, 'geoip.dat'), GeoTagKind.ip), {
+        'ru',
+        'cn',
+      });
+    });
   });
 
   group('Publish a validator so clients skip unchanged downloads', () {
@@ -738,9 +732,6 @@ void main() {
             'cn',
           });
         },
-        skip:
-            'B-0025: a slice naming a tag the file lacks is refused as unsound '
-            'and the connect runs with no geo files (38n)',
       );
 
       test('slicing does not save the download: the whole file crosses the '

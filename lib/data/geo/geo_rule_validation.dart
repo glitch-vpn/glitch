@@ -37,9 +37,9 @@ Map<int, GeoRuleStatus> validateGeoRules(
   for (final rule in rules) {
     switch (rule.kind) {
       case RuleKind.geoip:
-        result[rule.id] = _status(geoip, _geoipTag(rule.value));
+        result[rule.id] = _status(geoip, geoRuleTag(rule.kind, rule.value));
       case RuleKind.geosite:
-        result[rule.id] = _status(geosite, _geositeTag(rule.value));
+        result[rule.id] = _status(geosite, geoRuleTag(rule.kind, rule.value));
       case RuleKind.domain ||
           RuleKind.full ||
           RuleKind.keyword ||
@@ -153,14 +153,16 @@ Set<String> _lowerCased(Set<String> tags) => {
   for (final tag in tags) tag.toLowerCase(),
 };
 
-/// The tag a `geoip:` rule tests, lower-cased and without the optional leading
-/// `!` — the inverse (`geoip:!ru`) still names the `ru` list.
-String _geoipTag(String value) {
+/// The list a `geoip:` or `geosite:` rule tests, lower-cased: the one name the
+/// slice is cut to, the file's tag set is checked against and the routing
+/// screen marks. A `geoip:` loses its optional leading `!` (`geoip:!ru` still
+/// names `ru`). A `geosite:` loses its `@attribute` (`geosite:cn@ads` is not a
+/// list of its own); an interior `!` (`geolocation-!cn`) is part of the name.
+String geoRuleTag(RuleKind kind, String value) {
   final tag = value.trim().toLowerCase();
-  return tag.startsWith('!') ? tag.substring(1) : tag;
+  return switch (kind) {
+    RuleKind.geoip => tag.startsWith('!') ? tag.substring(1) : tag,
+    RuleKind.geosite => tag.split('@').first,
+    _ => tag,
+  };
 }
-
-/// The base tag a `geosite:` rule tests, before any `@attribute`: the attribute
-/// (`geosite:cn@ads`) is not a separate list, so the base tag is what must
-/// exist. An interior `!` (`geolocation-!cn`) carries no `@` and is kept whole.
-String _geositeTag(String value) => value.trim().toLowerCase().split('@').first;

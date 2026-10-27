@@ -12,6 +12,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_file_tags.dart';
+import '../geo/geo_rule_validation.dart';
 import '../net/address_policy.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -139,7 +140,7 @@ class GeoInputs {
 }
 
 /// The geo files and the tags taken from each across [included]. A group's
-/// `geoip:`/`geosite:` tags, trimmed and deduplicated, come from the file that
+/// `geoip:`/`geosite:` tags, read by [geoRuleTag] and deduplicated, come from the file that
 /// group names; a group naming none reads the file [_resolveGeoUrl] settles on.
 /// Groups naming the same file share one entry, and a half no rule references
 /// has none. A tag two files both carry comes from the earlier entry, which is
@@ -159,6 +160,39 @@ GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) => GeoInputs(
   ),
 );
 
+/// [groups] without the `geoip:` and `geosite:` rules whose tag the sliced file
+/// of their half lacks. The core fails a whole start on a well-formed code its
+/// file does not hold, so such a rule never reaches it; the geo set stays. With
+/// no file built a half's tag set is empty, so every rule of that half goes.
+/// A rule is read by [geoRuleTag], the name the slice was cut to.
+List<RuleGroupWithRules> withoutAbsentGeoTags(
+  List<RuleGroupWithRules> groups, {
+  required Set<String> geoipTags,
+  required Set<String> geositeTags,
+}) {
+  bool present(RoutingRule rule) {
+    final tags = switch (rule.kind) {
+      RuleKind.geoip => geoipTags,
+      RuleKind.geosite => geositeTags,
+      _ => null,
+    };
+    return tags == null || tags.contains(geoRuleTag(rule.kind, rule.value));
+  }
+
+  return [
+    for (final group in groups)
+      RuleGroupWithRules(
+        group: group.group,
+        rules: [
+          for (final rule in group.rules)
+            if (present(rule)) rule,
+        ],
+        providerName: group.providerName,
+        subscriptionOrigin: group.subscriptionOrigin,
+      ),
+  ];
+}
+
 List<GeoFileTags> _geoFiles(
   List<RuleGroupWithRules> included,
   RuleKind kind,
@@ -172,7 +206,7 @@ List<GeoFileTags> _geoFiles(
     final tags = {
       for (final rule in group.rules)
         if (rule.kind == kind && rule.value.trim().isNotEmpty)
-          rule.value.trim(),
+          geoRuleTag(kind, rule.value),
     };
     if (tags.isEmpty) continue;
 

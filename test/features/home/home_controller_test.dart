@@ -557,6 +557,51 @@ void main() {
     expect(geoVpn.geoAssetsDir, '/geo/v1');
   });
 
+  test('a geo rule whose tag the built file lacks does not reach the core, '
+      'and a failed build sends no geo rule', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await _seedUserGeoRule(db);
+
+    Future<List<String>> sentGeoValues(
+      Result<GeoAssets, GeoPipelineFailure> built,
+    ) async {
+      final geoVpn = FakeVpnService();
+      final geoContainer = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(geoVpn),
+          geoPipelineProvider.overrideWithValue(_FakeGeoPipeline(built)),
+        ],
+      );
+      final geoController = geoContainer.read(homeControllerProvider.notifier);
+      await geoController.selectServer(server.id);
+      expect(await geoController.connect(), isA<Ok<void, ConnectFailure>>());
+      return [
+        for (final group in geoVpn.ownRules)
+          for (final rule in group.rules)
+            if (rule.kind == RuleKind.geoip) rule.value,
+      ];
+    }
+
+    const holding = GeoAssets(
+      directory: '/geo/v1',
+      hasGeoip: true,
+      hasGeosite: false,
+      geoipTags: {'ru', 'cn'},
+    );
+    const lacking = GeoAssets(
+      directory: '/geo/v1',
+      hasGeoip: true,
+      hasGeosite: false,
+      geoipTags: {'cn'},
+    );
+
+    expect(await sentGeoValues(const Ok(holding)), ['ru']);
+    expect(await sentGeoValues(const Ok(lacking)), isEmpty);
+    expect(await sentGeoValues(const Err(GeoSourceNotFetched(1))), isEmpty);
+  });
+
   test('a geo build failure connects without geo and warns', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final server = (await db.select(db.servers).get()).single;

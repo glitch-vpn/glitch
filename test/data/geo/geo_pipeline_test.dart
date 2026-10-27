@@ -465,10 +465,11 @@ void main() {
         ),
       );
 
-      // Corrupt the written file; a reuse leaves the sentinel, a rewrite would
-      // restore the real slice.
+      // Replace the written file with another well-formed one; a reuse leaves
+      // the sentinel, a rewrite would restore the real slice.
+      final sentinel = datOf([record('ru', entries: 7)]);
       final file = File(p.join(first.directory, 'geoip.dat'));
-      file.writeAsBytesSync(Uint8List.fromList(const [0xFF, 0xFF]));
+      file.writeAsBytesSync(sentinel);
 
       final second = valueOf(
         await pipeline.buildAssets(
@@ -479,7 +480,8 @@ void main() {
       );
 
       expect(second.directory, first.directory);
-      expect(file.readAsBytesSync(), const [0xFF, 0xFF]);
+      expect(file.readAsBytesSync(), sentinel);
+      expect(second.geoipTags, {'ru'});
       expect(versionDirs(), hasLength(1));
     });
 
@@ -528,11 +530,12 @@ void main() {
       expect(after.directory, isNot(before.directory));
     });
 
-    test('an unsound slice names the file that lacks the tag', () async {
+    test('a file is sliced to the tags it holds and the tag set says which '
+        'a file lacked', () async {
       await fetched(geoipUrl, datOf([record('ru')]));
-      final lackingId = await fetched(otherGeoipUrl, datOf([record('us')]));
+      await fetched(otherGeoipUrl, datOf([record('us')]));
 
-      final failure = failureOf(
+      final assets = valueOf(
         await pipeline.buildAssets(
           geoipFiles: [
             GeoFileTags(url: geoipUrl, tags: {'ru'}),
@@ -541,28 +544,29 @@ void main() {
         ),
       );
 
-      expect((failure as GeoSliceUnsound).sourceId, lackingId);
+      final written =
+          File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
+      expect(tagsIn(written), {'ru', 'cn'});
+      expect(assets.geoipTags, {'ru', 'cn'});
     });
 
-    test(
-      'a slice that re-reads to the wrong tag set blocks activation',
-      () async {
-        // 'de' is requested but absent from the source, so the slice cannot carry
-        // it and fails its own soundness check.
-        final id = await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+    test('a tag the file lacks is left out of the slice and of the tag set, '
+        'and the pair is still built', () async {
+      await fetched(geoipUrl, datOf([record('ru'), record('us')]));
 
-        final result = await pipeline.buildAssets(
-          geoipFiles: [
-            GeoFileTags(url: geoipUrl, tags: {'ru', 'de'}),
-          ],
-        );
+      final request = GeoFileTags(url: geoipUrl, tags: {'ru', 'de'});
+      final first = valueOf(await pipeline.buildAssets(geoipFiles: [request]));
+      final reused = valueOf(await pipeline.buildAssets(geoipFiles: [request]));
 
-        final failure = failureOf(result);
-        expect(failure, isA<GeoSliceUnsound>());
-        expect((failure as GeoSliceUnsound).sourceId, id);
-        expect(versionDirs(), isEmpty);
-      },
-    );
+      expect(
+        tagsIn(File(p.join(first.directory, 'geoip.dat')).readAsBytesSync()),
+        {'ru', 'cn'},
+      );
+      expect(first.geoipTags, {'ru', 'cn'});
+      expect(reused.directory, first.directory);
+      expect(reused.geoipTags, {'ru', 'cn'});
+      expect(versionDirs(), hasLength(1));
+    });
 
     test('malformed stored bytes are unparseable, nothing activated', () async {
       // A truncated top-level frame: key present, length claims a body that is
