@@ -738,12 +738,12 @@ class _ServerLine extends StatelessWidget {
             child:
                 renaming
                     ? InlineNameField(
-                      initialValue: server.name,
+                      initialValue: serverDisplayName(server),
                       onSubmitted: onRenamed,
                       onCancelled: onRenameCancelled,
                     )
                     : Text(
-                      server.name,
+                      serverDisplayName(server),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tokens.typography.label.copyWith(

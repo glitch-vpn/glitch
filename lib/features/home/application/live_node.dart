@@ -7,6 +7,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/sources/parsed_server.dart';
 import 'home_notifier.dart';
+import 'server_choice.dart';
 
 /// Whether any group holds a server to connect to.
 bool anyServers(List<ProviderWithServers> groups) =>
@@ -81,7 +82,7 @@ LiveNode? liveNode({
 }) => switch (live) {
   LiveSavedServer(:final provider, :final server) => _saved(provider, server),
   LiveUnsavedServer(:final name, :final protocol) => LiveNode(
-    name: name,
+    name: displayedText(name),
     protocol: protocol,
   ),
   LiveBalancedPool(:final count) => LiveNode.balancer(poolSize: count),
@@ -93,7 +94,7 @@ LiveNode? liveNode({
 };
 
 LiveNode _saved(ConfigProvider? provider, SavedServer server) => LiveNode(
-  name: server.name,
+  name: serverDisplayName(server),
   countryCode: server.countryCode,
   protocol: server.protocol,
   transport: server.transport,

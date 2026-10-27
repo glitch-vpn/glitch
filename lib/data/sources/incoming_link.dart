@@ -209,11 +209,14 @@ IncomingLink _server(String blob) {
   final params = _linkParameters(server) ?? const <String, String>{};
   final fingerprint = params['fp'];
 
+  final address = _forDisplay(_hostAndPort(server.host, server.port));
+  final name = _forDisplay(server.name);
+
   return IncomingServer(
     server: server,
     details: IncomingServerDetails(
-      name: _forDisplay(server.name),
-      address: _forDisplay(_hostAndPort(server.host, server.port)),
+      name: name.isEmpty ? address : name,
+      address: address,
       security: _parameter(params, 'security'),
       serverName: _parameter(params, 'sni'),
       path: _parameter(params, 'path'),

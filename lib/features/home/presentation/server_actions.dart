@@ -21,6 +21,7 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/server_choice.dart';
 
 /// What the menus of a provider and of a server do, shared by the picker's rows
 /// (K10, K11) and the advanced servers table (K12): each reads what it needs
@@ -94,7 +95,8 @@ Future<void> deleteServer(
   final translations = context.t;
   final toasts = GlitchToastMessenger.maybeOf(context);
   final report = repositoryFailureReporter(context);
-  if (!await confirmDelete(context, server.name, provider: false)) return;
+  final name = serverDisplayName(server);
+  if (!await confirmDelete(context, name, provider: false)) return;
 
   final result = await controller.deleteServer(server.id);
   switch (result) {
@@ -107,7 +109,7 @@ Future<void> deleteServer(
         countdown:
             (seconds) => translations.home.deleteServer.countdown(
               n: seconds,
-              name: deleted.name,
+              name: serverDisplayName(deleted),
             ),
         actionLabel: translations.home.deleteServer.undo,
         onAction: () async => report(await controller.restoreServer(deleted)),

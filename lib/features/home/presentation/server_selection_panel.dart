@@ -189,7 +189,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
                 if (serverMatchesQuery(server, _query)) server,
             ]))
               ServerChoiceRow(
-                name: server.name,
+                name: serverDisplayName(server),
                 protocol: server.protocol,
                 transport: server.transport,
                 countryCode: server.countryCode,
@@ -368,7 +368,7 @@ String providerDisplayName(
     provider.kind == ProviderKind.manual &&
             provider.name == manualProviderDefaultName
         ? translations.serverSelection.myOwnServers
-        : provider.name;
+        : displayedText(provider.name);
 
 /// K11: a provider's subscription summary, the search inside it, then Auto and
 /// the servers by ping.
@@ -485,7 +485,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
               ),
             for (final server in servers)
               ServerChoiceRow(
-                name: server.name,
+                name: serverDisplayName(server),
                 protocol: server.protocol,
                 transport: server.transport,
                 countryCode: server.countryCode,

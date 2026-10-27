@@ -157,6 +157,26 @@ void main() {
       expect(server.details.path, '/a bc');
     });
 
+    test('draws a name and a host without zero-width or bidi characters', () {
+      final link =
+          'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
+          '?type=tcp#${Uri.encodeComponent('Ams\u200bter\u202edam')}';
+      final server =
+          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+      expect(server.details.name, 'Amsterdam');
+    });
+
+    test('draws the address for a name that is nothing once cleaned', () {
+      final link =
+          'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
+          '?type=tcp#${Uri.encodeComponent('\u200b\u202e')}';
+      final server =
+          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+      expect(server.details.name, 'h.example.invalid:443');
+    });
+
     test('cuts a transport that is long or carries direction marks', () {
       final link =
           'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'

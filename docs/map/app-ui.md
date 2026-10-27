@@ -9,6 +9,14 @@ components and the containers, and this file does not repeat them.
 
 ## Rules and traps
 
+### Names that came from outside
+
+- A server's name, a provider's name and a host that came from a link or a subscription are drawn
+  through `serverDisplayName` or `displayedText` (`home/application/server_choice.dart`), which drop format
+  characters (category Cf, the zero-width and bidi ones) and controls, and a server's name that is
+  nothing then falls back to `host:port`. The stored value is never rewritten: search, the share link
+  and a rename starts from what was drawn. A new place that draws such a value goes through them.
+
 ### Where code lives
 
 - A feature folder holds `application/` (Riverpod notifiers and their state) and `presentation/`

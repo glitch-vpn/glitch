@@ -282,6 +282,25 @@ void main() {
       expect(tester.widget<EditableText>(search).focusNode.hasFocus, isTrue);
     });
 
+    testWidgets('draws a server name without invisible characters', (
+      tester,
+    ) async {
+      await _pumpProviders(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'Ams\u200bter\u202edam')],
+          ),
+        ],
+      );
+      await tester.enterText(find.byType(TextField), 'dam');
+      await pumpFrames(tester);
+
+      expect(find.text('Amsterdam'), findsOneWidget);
+      expect(find.text('Ams\u200bter\u202edam'), findsNothing);
+    });
+
     testWidgets('searches every provider’s servers at once', (tester) async {
       await _pumpProviders(
         tester,

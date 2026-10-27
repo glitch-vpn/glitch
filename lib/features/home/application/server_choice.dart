@@ -3,8 +3,23 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../../core/format/subscription_usage.dart';
+import '../../../core/utils/untrusted_input.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/db/tables.dart';
 import '../../../data/repositories/subscription_repository.dart';
+
+/// A name or host that came from a link or a subscription, as it is drawn: one
+/// line without format or control characters. The stored value is what search,
+/// matching and the share link keep reading.
+String displayedText(String value) =>
+    clampedForDisplay(value, maximum: Providers.nameLimit);
+
+/// A server's name as it is drawn; a name that is nothing once clamped falls
+/// back to the host and port, as a link with no name already does.
+String serverDisplayName(SavedServer server) {
+  final name = displayedText(server.name);
+  return name.isEmpty ? displayedText('${server.host}:${server.port}') : name;
+}
 
 /// The provider's best ping, the one its row draws: the lowest of the servers
 /// that were measured, or null when none was.

@@ -26,7 +26,7 @@ SubscriptionStatus statusOf(
   final usage = usageOf(subscription);
   final resolve = slot == DeadlineSlot.bar ? barDeadline : noteDeadline;
   return SubscriptionStatus(
-    providerName: subscription.providerName,
+    providerName: displayedText(subscription.providerName),
     usage: usage,
     deadline: resolve(
       expiresAt: subscription.expiresAt,

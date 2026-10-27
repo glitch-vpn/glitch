@@ -55,6 +55,23 @@ void main() {
     });
   });
 
+  group('the name a server is drawn under', () {
+    test('has no format or control characters', () {
+      final server = savedServer(1, 'Ams\u200bter\u202edam\u0007');
+
+      expect(serverDisplayName(server), 'Amsterdam');
+    });
+
+    test('falls back to the host and port when nothing is left', () {
+      final server = savedServer(1, '\u200b\u202e');
+
+      expect(
+        serverDisplayName(server),
+        '\u200b\u202e.example.com:443'.replaceAll(RegExp('[\u200b\u202e]'), ''),
+      );
+    });
+  });
+
   group('a search', () {
     final server = savedServer(
       1,
@@ -64,6 +81,12 @@ void main() {
 
     test('matches the name in any case', () {
       expect(serverMatchesQuery(server, 'amsterdam'), isTrue);
+    });
+
+    test('reads the stored name, invisible characters and all', () {
+      final hidden = savedServer(1, 'Ams\u200bterdam');
+
+      expect(serverMatchesQuery(hidden, 'ams\u200bterdam'), isTrue);
     });
 
     test('matches the protocol, the transport and the country', () {

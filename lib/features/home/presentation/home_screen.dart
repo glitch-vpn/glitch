@@ -282,7 +282,7 @@ class _SelectServer extends StatelessWidget {
     final button = switch ((shown, balancer)) {
       (final SavedServer saved, _) => SelectServerButton(
         mode: mode,
-        title: saved.name,
+        title: serverDisplayName(saved),
         countryCode: saved.countryCode,
         provider: providerName,
         autoPicked: balancer,

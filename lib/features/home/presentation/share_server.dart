@@ -17,6 +17,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/sources/link_label.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/link_sharer.dart';
+import '../application/server_choice.dart';
 
 /// Opens K29 in a container of its own, without ←: a drawer on the desktop, a
 /// sheet on the phone. The picker shows the same body in its own container.
@@ -66,7 +67,7 @@ class ShareServerBody extends ConsumerWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      server.name,
+                      serverDisplayName(server),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tokens.typography.bodyS.copyWith(
