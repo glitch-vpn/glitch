@@ -19,3 +19,9 @@ It predates the B-0270 fix; it matters only after thousands of cycles in one pro
 
 The fork's FD wrapper closes the dispatcher's stop eventfd once `Attach(nil)` has stopped it (or the
 fix lands upstream in gVisor), and a test counts the process's fds across cycles.
+
+2026-10-27, the awg walk on d3c7fce1 (core v0.2.4): one `anon_inode:[eventfd]` per session on awg too
+(12 → 32 after 20 sessions, 50 after 38) and on xray (50 → 55 over 5); awg does not use gVisor's fdbased,
+so the gVisor stopfd may not be the only cause — the plugin's engine start through `Isolate.run`
+(b8fb208), amneziawg-go's device, or the service are candidates. Count per engine before and after
+each, on the phone.
