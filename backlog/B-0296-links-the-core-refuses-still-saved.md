@@ -18,3 +18,11 @@ spelling differs from Go's `Hostname()`.
 
 `hasWellFormedAuthority` refuses every host character Go refuses, and a non-UTF-8 escape is either
 refused or stored in Go's spelling; the sweep against `url.Parse` runs as a test over that alphabet.
+
+## Done
+
+5b2f35bc: `hasWellFormedAuthority` follows Go's `url.Parse` for the whole authority — host characters,
+escapes (only `%25` of an ASCII byte; a host's escaped bytes must decode as UTF-8, else refused),
+brackets and zone ids, the port suffix, and the userinfo as `validUserinfo` reads it; the plain ss
+host takes the same rule. `link_host_grammar_test.dart` holds Go's verdicts over the ASCII alphabet in
+three host contexts, all 256 escapes, multi-byte sequences and userinfo cases. Whole suite green (2836).
