@@ -1,4 +1,4 @@
-# B-0295: The add sheet opens with its field drawn focused
+# B-0295: A text field draws its focus ring without the keyboard
 
 Domain: app-ui
 Kind: defect
@@ -9,15 +9,13 @@ Milestone: B-0071 (M5)
 
 ## What happens
 
-Opening the add stepper (a subscription or a config) puts focus on its field (`GlitchInitialFocus`), and
-`GlitchField` draws its focused ring, so the sheet opens with a lit field on the phone and the desktop.
-AS1 and AM1 draw the field at rest. B-0287's phone walk read it as F6's focused state; the frames say
-otherwise.
+The add stepper opens with its field focused (`GlitchInitialFocus`), and `GlitchField` draws its focus
+ring on any focus, so the sheet opens with a lit field on the phone and the desktop; a tap or a click in
+a field lights it too. B-0287 made every control's ring follow `GlitchFocusVisibility` but left the
+field, and its phone walk took the field's ring for F6's focused state.
 
 ## What should happen
 
-The stepper opens with nothing drawn focused, as AS1 and AM1 draw it: focus rests on the container's own
-node, as K10 and K11 do (`GlitchPanelContent.focusesField` false), so Esc still closes it, the phone's
-keyboard stays down, and the field takes focus, with its ring, when it is tapped, clicked or reached by
-Tab. The other entry points that open the stepper on an empty field (a paste, the QR scanner's result)
-keep what they do now.
+B-0287's rule holds for the field as for every control: the focus ring shows only after keyboard
+navigation (Tab, arrows), never from opening a container, a tap or a click. Focus itself still starts in
+the field when the stepper opens, so typing or pasting goes straight in.
