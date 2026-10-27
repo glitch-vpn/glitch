@@ -150,6 +150,16 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   `#DIRECT` leaves the tunnel); the user's own resolvers keep theirs. `hosts` is the user's alone, fake-ip is
   the user's global setting, and a provider's routing rules apply either way.
 
+### A link from outside
+
+`incomingLinkFrom` (`incoming_link.dart`, read on a worker by `readIncomingLink`) is what the OS
+listener turns a `glitchvpn://` link into: `IncomingSubscription` (the address, and the same masked
+past its host, never with userinfo), `IncomingServer` (the parsed server and the fields its link sets,
+each cut and cleaned by `clampedForDisplay`), `IncomingRoutingProfile`, or `IncomingRefused`
+(unreadable, encrypted). A link over `maximumIncomingLinkLength` (64 KiB), another scheme, a payload
+holding more than one server or none, and `autorouting/` are refused. `linkWithFingerprint` sets or
+drops a link's `fp` as text, so everything else of the link stays as it came.
+
 ### A routing link
 
 `glitchvpn://routing/add/<base64>` is untrusted input from outside the app, and its profile passes every
@@ -362,7 +372,7 @@ Areas: `docs/map/areas/data.yaml`.
   (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`),
   `subscription_metadata.dart`, `wireguard_config.dart`,
   `routing_profile.dart`, `routing_delivery.dart`, `routing_link_import.dart`, `rule_values.dart`, `rule_text.dart`,
-  `import_link.dart` (`readImportedLink`), `payload_limit.dart`, `deep_link_schemes.dart`,
+  `import_link.dart` (`readImportedLink`), `incoming_link.dart`, `payload_limit.dart`, `deep_link_schemes.dart`,
   `flexible_base64.dart`,
   `parse_failure.dart`.
 - `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`

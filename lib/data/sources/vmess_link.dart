@@ -54,6 +54,52 @@ VmessLink? readVmessLink(String link) {
 
 const _scheme = 'vmess://';
 
+/// Whether [link] is v2rayN's base64 JSON form, told from the URI form by the
+/// `@` of its authority, which only the URI form has. Only the part before a
+/// fragment is looked at.
+bool isVmessJsonLink(String link) {
+  final trimmed = trimLikeGo(link);
+  if (trimmed.length < _scheme.length ||
+      trimmed.substring(0, _scheme.length).toLowerCase() != _scheme) {
+    return false;
+  }
+  final hash = trimmed.indexOf('#');
+  final body = trimmed.substring(
+    _scheme.length,
+    hash < 0 ? trimmed.length : hash,
+  );
+  return !body.contains('@');
+}
+
+/// The JSON-form [link] with its `fp` set to [fingerprint], or dropped when
+/// that is null; the link itself when it does not read as one.
+String vmessJsonLinkWithFingerprint(String link, String? fingerprint) {
+  final trimmed = trimLikeGo(link);
+  final hash = trimmed.indexOf('#');
+  final payload = trimLikeGo(
+    trimmed.substring(_scheme.length, hash < 0 ? trimmed.length : hash),
+  );
+  final fragment = hash < 0 ? '' : trimmed.substring(hash);
+
+  final decoded = decodeBase64Flexible(payload);
+  if (decoded == null) return link;
+  final Object? document;
+  try {
+    document = jsonDecode(decoded);
+  } on FormatException {
+    return link;
+  }
+  if (document is! Map<String, Object?>) return link;
+
+  final fields = {...document};
+  if (fingerprint == null) {
+    fields.remove('fp');
+  } else {
+    fields['fp'] = fingerprint;
+  }
+  return '$_scheme${base64Encode(utf8.encode(jsonEncode(fields)))}$fragment';
+}
+
 /// The core's `maxSharedJSON` (`internal/vmesslink/vmesslink.go`) bounds the
 /// base64 payload.
 const _maxPayloadLength = 64 * 1024;

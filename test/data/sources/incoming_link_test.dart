@@ -1,0 +1,305 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/sources/incoming_link.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+
+import '../../support/base64_text.dart';
+import '../../support/vmess_json_link.dart';
+
+const _vless =
+    'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
+    '?type=xhttp&security=reality&sni=sni.example.invalid&path=%2Fxhttp'
+    '&fp=chrome&pbk=FAKEKEY#Amsterdam%201';
+
+IncomingLink _read(String link) => incomingLinkFrom(link);
+
+void main() {
+  group('a subscription link', () {
+    test('is read plain and shows its scheme and host masked', () {
+      final link = _read(
+        'glitchvpn://import/https://sub.example.invalid/api/token123',
+      );
+
+      expect(link, isA<IncomingSubscription>());
+      final subscription = link as IncomingSubscription;
+      expect(subscription.url, 'https://sub.example.invalid/api/token123');
+      expect(
+        subscription.maskedAddress,
+        'https://sub.example.invalid/********',
+      );
+      expect(subscription.maskedAddress, isNot(contains('token123')));
+    });
+
+    test('is read percent-encoded', () {
+      final link = _read(
+        'glitchvpn://add/https%3A%2F%2Fsub.example.invalid%3A8443%2Fx%3Fk%3D1',
+      );
+
+      final subscription = link as IncomingSubscription;
+      expect(subscription.url, 'https://sub.example.invalid:8443/x?k=1');
+      expect(
+        subscription.maskedAddress,
+        'https://sub.example.invalid:8443/********',
+      );
+    });
+
+    test('is read as base64, padding escaped or not', () {
+      final payload = base64Text('https://sub.example.invalid/t');
+
+      for (final written in [payload, payload.replaceAll('=', '%3D')]) {
+        final link = _read('glitchvpn://import/$written');
+        expect(
+          (link as IncomingSubscription).url,
+          'https://sub.example.invalid/t',
+        );
+      }
+    });
+
+    test('never shows userinfo in its masked address', () {
+      final link = _read(
+        'glitchvpn://import/https://user:secret@sub.example.invalid/t',
+      );
+
+      final masked = (link as IncomingSubscription).maskedAddress;
+      expect(masked, 'https://sub.example.invalid/********');
+      expect(masked, isNot(contains('secret')));
+    });
+
+    test('keeps an IPv6 host in brackets', () {
+      final link = _read('glitchvpn://import/https://[2001:db8::1]:8443/t');
+
+      expect(
+        (link as IncomingSubscription).maskedAddress,
+        'https://[2001:db8::1]:8443/********',
+      );
+    });
+  });
+
+  group('a one-server link', () {
+    test('describes the server from the link and keeps the link apart', () {
+      final link = _read('glitchvpn://import/${base64Text(_vless)}');
+
+      expect(link, isA<IncomingServer>());
+      final server = link as IncomingServer;
+      expect(server.server.protocol, ServerProtocol.vless);
+      expect(server.server.rawLink, _vless);
+      expect(server.details.name, 'Amsterdam 1');
+      expect(server.details.address, 'ams1.example.invalid:443');
+      expect(server.details.security, 'reality');
+      expect(server.details.serverName, 'sni.example.invalid');
+      expect(server.details.path, '/xhttp');
+      expect(server.details.fingerprint, 'chrome');
+      expect(server.details.setsFingerprint, isTrue);
+    });
+
+    test('names no field the link does not set', () {
+      const bare =
+          'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:8443'
+          '?type=tcp#x';
+      final server =
+          _read('glitchvpn://import/${base64Text(bare)}') as IncomingServer;
+
+      expect(server.details.security, isNull);
+      expect(server.details.serverName, isNull);
+      expect(server.details.path, isNull);
+      expect(server.details.fingerprint, isNull);
+    });
+
+    test('draws an IPv6 address whole', () {
+      const link =
+          'trojan://pw@[2001:db8::2]:8443?security=tls&sni=a.example.invalid#v6';
+      final server =
+          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+      expect(server.details.address, '[2001:db8::2]:8443');
+    });
+
+    test('cleans a name and a path an attacker wrote for the screen', () {
+      final link =
+          'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
+          '?type=ws&path=${Uri.encodeQueryComponent('/a\nb\u202ec')}'
+          '#${Uri.encodeComponent('Line\none\u202e')}';
+      final server =
+          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+      expect(server.details.name, 'Line one');
+      expect(server.details.path, '/a bc');
+    });
+
+    test('clamps a path of any length', () {
+      final link =
+          'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
+          '?type=ws&path=/${'a' * 5000}#n';
+      final server =
+          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+      expect(
+        server.details.path!.length,
+        lessThanOrEqualTo(maximumDisplayedLinkValue),
+      );
+    });
+
+    test('reads a vmess link', () {
+      final link = vmessJsonLink({
+        'v': '2',
+        'ps': 'Vmess one',
+        'add': 'v.example.invalid',
+        'port': '443',
+        'id': '00000000-0000-4000-8000-000000000000',
+        'net': 'ws',
+        'path': '/ws',
+        'tls': 'tls',
+        'sni': 'v.example.invalid',
+        'fp': 'firefox',
+      });
+      final server =
+          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+      expect(server.details.security, 'tls');
+      expect(server.details.path, '/ws');
+      expect(server.details.fingerprint, 'firefox');
+    });
+
+    test('does not offer a fingerprint for a protocol without one', () {
+      final link =
+          'ss://${base64Text('aes-128-gcm:pw')}@s.example.invalid:8388#ss';
+      final server =
+          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+      expect(server.details.setsFingerprint, isFalse);
+    });
+
+    test('refuses a payload with two servers', () {
+      final blob = '$_vless\n${_vless.replaceAll('ams1', 'ams2')}';
+
+      expect(
+        _read('glitchvpn://import/${base64Text(blob)}'),
+        isA<IncomingRefused>(),
+      );
+    });
+  });
+
+  group('a routing link', () {
+    test('hands its profile on as JSON', () {
+      final link = _read(
+        'glitchvpn://routing/add/${base64Text('{"Name":"x"}')}',
+      );
+
+      expect((link as IncomingRoutingProfile).json, '{"Name":"x"}');
+    });
+
+    test('is read percent-encoded', () {
+      final payload = Uri.encodeComponent(base64Text('{"Name":"y"}'));
+
+      final link = _read('glitchvpn://routing/add/$payload');
+
+      expect((link as IncomingRoutingProfile).json, '{"Name":"y"}');
+    });
+
+    test('is refused for autorouting', () {
+      final link = _read(
+        'glitchvpn://autorouting/https://example.invalid/profile.json',
+      );
+
+      expect(link, isA<IncomingRefused>());
+    });
+  });
+
+  group('a refused link', () {
+    test('names a crypt link as encrypted', () {
+      final link = _read('glitchvpn://crypt2/abcdef');
+
+      expect((link as IncomingRefused).reason, IncomingRefusal.encrypted);
+    });
+
+    for (final value in [
+      'happ://add/https://sub.example.invalid/t',
+      'incy://import/https://sub.example.invalid/t',
+      'glitch://import/https://sub.example.invalid/t',
+      '://import/https://sub.example.invalid/t',
+      'https://sub.example.invalid/t',
+      'glitchvpn://',
+      'glitchvpn://import/',
+      'glitchvpn://import/not-a-payload',
+      'glitchvpn://import/file:///etc/passwd',
+      'glitchvpn://import/javascript:alert(1)',
+      'glitchvpn://import/https://a.invalid/ b',
+      'glitchvpn://unknown/abc',
+    ]) {
+      test('reads $value as refused', () {
+        expect(_read(value), isA<IncomingRefused>());
+      });
+    }
+
+    test('refuses a link over the length the platforms allow', () async {
+      final link =
+          'glitchvpn://import/https://sub.example.invalid/${'a' * maximumIncomingLinkLength}';
+
+      expect(await readIncomingLink(link), isA<IncomingRefused>());
+      expect(_read(link), isA<IncomingRefused>());
+    });
+
+    test('reads on a worker what it can read', () async {
+      final link = await readIncomingLink(
+        'glitchvpn://import/https://sub.example.invalid/t',
+      );
+
+      expect(link, isA<IncomingSubscription>());
+    });
+  });
+
+  group('a server link given another fingerprint', () {
+    test('replaces the link\'s own and leaves the rest as written', () {
+      expect(
+        linkWithFingerprint(_vless, 'firefox'),
+        _vless.replaceFirst('fp=chrome&pbk=FAKEKEY', 'pbk=FAKEKEY&fp=firefox'),
+      );
+    });
+
+    test('drops it for the settings', () {
+      final changed = linkWithFingerprint(_vless, null);
+
+      expect(changed, isNot(contains('fp=')));
+      expect(changed, contains('pbk=FAKEKEY#Amsterdam%201'));
+    });
+
+    test('adds one to a link that had none, keeping the fragment', () {
+      const bare = 'trojan://pw@h.example.invalid:443#n%20m';
+
+      expect(
+        linkWithFingerprint(bare, 'chrome'),
+        'trojan://pw@h.example.invalid:443?fp=chrome#n%20m',
+      );
+    });
+
+    test('leaves a name that contains fp= alone', () {
+      const link = 'trojan://pw@h.example.invalid:443?security=tls#fp=x';
+
+      expect(linkWithFingerprint(link, null), link);
+    });
+
+    test('edits the fingerprint of vmess JSON', () {
+      final link =
+          '${vmessJsonLink({'v': '2', 'add': 'v.example.invalid', 'port': '443', 'id': '00000000-0000-4000-8000-000000000000', 'fp': 'firefox'})}#n';
+
+      Map<String, Object?> fieldsOf(String edited) =>
+          jsonDecode(
+                utf8.decode(
+                  base64Decode(edited.substring(8, edited.indexOf('#'))),
+                ),
+              )
+              as Map<String, Object?>;
+
+      final changed = linkWithFingerprint(link, 'safari');
+      expect(fieldsOf(changed)['fp'], 'safari');
+      expect(fieldsOf(changed)['add'], 'v.example.invalid');
+      expect(changed, endsWith('#n'));
+      expect(fieldsOf(linkWithFingerprint(link, null)), isNot(contains('fp')));
+    });
+  });
+}
