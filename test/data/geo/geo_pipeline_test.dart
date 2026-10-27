@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -507,7 +508,10 @@ void main() {
 
       // Replace the written file with another well-formed one; a reuse leaves
       // the sentinel, a rewrite would restore the real slice.
-      final sentinel = datOf([record('${ns(geoipUrl)}ru', entries: 7)]);
+      final sentinel = datOf([
+        record('${ns(geoipUrl)}ru', entries: 7),
+        record('CN'),
+      ]);
       final file = File(p.join(first.directory, 'geoip.dat'));
       file.writeAsBytesSync(sentinel);
 
@@ -523,6 +527,61 @@ void main() {
       expect(file.readAsBytesSync(), sentinel);
       expect(heldTags(second), {'${ns(geoipUrl)}ru'});
       expect(versionDirs(), hasLength(1));
+    });
+
+    group('a folder that does not carry what the build would write', () {
+      final request = GeoFileTags(url: geoipUrl, tags: {'ru'});
+
+      Future<GeoAssets> build() async =>
+          valueOf(await pipeline.buildAssets(geoipFiles: [request]));
+
+      test('written before tags were namespaced is not reused', () async {
+        final content = datOf([record('ru'), record('us')]);
+        await fetched(geoipUrl, content);
+        final sha = sha256.convert(content).toString();
+        // The name the previous build gave a folder for these sources and tags.
+        final oldName = sha256.convert(utf8.encode('$sha:ru\n')).toString();
+        final oldDirectory = Directory(p.join(versionsDir().path, oldName))
+          ..createSync(recursive: true);
+        File(
+          p.join(oldDirectory.path, 'geoip.dat'),
+        ).writeAsBytesSync(datOf([record('ru'), record('cn')]));
+
+        final assets = await build();
+
+        expect(p.basename(assets.directory), isNot(oldName));
+        expect(heldTags(assets), {'${ns(geoipUrl)}ru'});
+      });
+
+      test('whose records lack an expected namespace is rebuilt', () async {
+        await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+        final first = await build();
+        final file = File(p.join(first.directory, 'geoip.dat'));
+        file.writeAsBytesSync(datOf([record('ru'), record('CN')]));
+
+        final second = await build();
+
+        expect(second.directory, first.directory);
+        expect(heldTags(second), {'${ns(geoipUrl)}ru'});
+        expect(tagsIn(file.readAsBytesSync()), {'${ns(geoipUrl)}ru', 'cn'});
+      });
+
+      test('with a record of another namespace is rebuilt', () async {
+        await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+        final first = await build();
+        final file = File(p.join(first.directory, 'geoip.dat'));
+        file.writeAsBytesSync(
+          datOf([
+            record('${ns(geoipUrl)}ru'),
+            record('g${'0' * 32}_ru'),
+            record('CN'),
+          ]),
+        );
+
+        await build();
+
+        expect(tagsIn(file.readAsBytesSync()), {'${ns(geoipUrl)}ru', 'cn'});
+      });
     });
 
     test('a different tag set yields a new directory', () async {

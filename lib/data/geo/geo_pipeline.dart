@@ -22,6 +22,10 @@ import 'geo_fetcher.dart';
 import 'geo_file_tags.dart';
 import 'temp_suffix.dart';
 
+/// What the files of a version folder look like, in its name: raised whenever
+/// what is written changes, so a folder of an earlier build is never reused.
+const _writtenFormat = 2;
+
 /// The on-disk geoip/geosite pair `connect(geoAssetsDir:)` points at: the
 /// absolute [directory] holding them and which halves it holds. A half is
 /// absent when its URL was not supplied — the directory is still complete for
@@ -241,8 +245,8 @@ class GeoPipeline {
         (!hasGeoip || await geoipFile.exists()) &&
         (!hasGeosite || await geositeFile.exists())) {
       final reused = await _reusedTags(
-        hasGeoip ? geoipFile : null,
-        hasGeosite ? geositeFile : null,
+        hasGeoip ? (file: geoipFile, files: geoipResolved.files) : null,
+        hasGeosite ? (file: geositeFile, files: geositeResolved.files) : null,
       );
       if (reused != null) {
         return Ok(
@@ -470,24 +474,43 @@ class GeoPipeline {
   }
 
   /// The tags of a pair already on disk, or null when one of its files no
-  /// longer reads, so the pair is built again.
+  /// longer reads or does not carry exactly the namespaces of the files asked
+  /// for, so the pair is built again.
   Future<({Set<String> geoip, Set<String> geosite})?> _reusedTags(
-    File? geoipFile,
-    File? geositeFile,
+    ({File file, List<_ResolvedFile> files})? geoip,
+    ({File file, List<_ResolvedFile> files})? geosite,
   ) async {
     try {
-      final geoip =
-          geoipFile == null
+      final geoipTags =
+          geoip == null ? <String>{} : await _tagsIn(geoip.file, GeoTagKind.ip);
+      final geositeTags =
+          geosite == null
               ? <String>{}
-              : await _tagsIn(geoipFile, GeoTagKind.ip);
-      final geosite =
-          geositeFile == null
-              ? <String>{}
-              : await _tagsIn(geositeFile, GeoTagKind.site);
-      return (geoip: geoip, geosite: geosite);
+              : await _tagsIn(geosite.file, GeoTagKind.site);
+      if (geoip != null && !_carriesNamespaces(geoipTags, geoip.files)) {
+        return null;
+      }
+      if (geosite != null && !_carriesNamespaces(geositeTags, geosite.files)) {
+        return null;
+      }
+      return (geoip: geoipTags, geosite: geositeTags);
     } on Object {
       return null;
     }
+  }
+
+  /// Whether [tags] hold the empty `cn`, every namespace of [files] and nothing
+  /// outside them. A file written before tags were namespaced, or by another
+  /// build, fails this and is not served.
+  bool _carriesNamespaces(Set<String> tags, List<_ResolvedFile> files) {
+    final namespaces = {for (final file in files) file.namespace};
+    final foreign = tags.any(
+      (tag) => tag != 'cn' && !namespaces.any(tag.startsWith),
+    );
+    final missing = namespaces.any(
+      (namespace) => !tags.any((tag) => tag.startsWith(namespace)),
+    );
+    return tags.contains('cn') && !foreign && !missing;
   }
 
   Future<Set<String>> _tagsIn(File file, GeoTagKind kind) async {
@@ -520,7 +543,11 @@ class GeoPipeline {
     String half(List<_ResolvedFile> files) => [
       for (final file in files) '${file.sha256}:${_sortedLower(file.tags)}',
     ].join(';');
-    final canonical = [half(geoip), half(geosite)].join('\n');
+    final canonical = [
+      'format:$_writtenFormat',
+      half(geoip),
+      half(geosite),
+    ].join('\n');
     return sha256.convert(utf8.encode(canonical)).toString();
   }
 

@@ -321,7 +321,10 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   by design. Create it on the app's side before connecting.
 - **A new folder per version.** mihomo memoises geo matchers per folder and clears them only when the
   path changes, so files rewritten in place keep serving the old data until the process restarts.
-  `GeoPipeline` builds a content-versioned folder before connect; `pruneStale` deletes old ones.
+  `GeoPipeline` builds a content-versioned folder before connect; `pruneStale` deletes old ones. The
+  name holds a format number raised whenever what is written changes, and a folder is reused only
+  if its records carry exactly the namespaces of the files asked for: one that does not is built
+  again.
 - **mihomo refuses a file with no `cn` entry**: it validates by loading that list. A slice xray takes
   can fail there. An entry named `cn` with no records is enough (6 bytes); keep the real one when a
   rule references it, and never put an empty `cn` ahead of a real one, since the loader takes the
