@@ -130,8 +130,10 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   response's `new-url` (else `new-domain`, the stored address with its host replaced and nothing else
   of it) against the stored address and the `NamingSource` of the fetch that carried it (the host that
   answered, a fallback included, and the hops it took), as every other address a response names is
-  judged (*The subscription transport*). Nothing is offered over a fetch that was not held to `https`:
-  that is one test, `heldToHttps`, at the top of `judgeMove`. The target is taken only by the rules a
+  judged (*The subscription transport*). Nothing is offered unless the stored address and the host that
+  answered are both `https`, which is one test at the top of `judgeMove`: an `https` to `http` redirect
+  is refused, so an `https` origin means every hop was `https`, while a cleartext first hop chooses any
+  later `https` one, so a hop's scheme proves nothing. The target is taken only by the rules a
   pasted address meets (`isFetchableUrl`, a length cap, an ASCII host) and the link host grammar
   (`hasWellFormedAuthority`), with no `%` in its host and no trailing `..`. A target on the user's
   network that the stored address and the fetch are not both on comes back `refused`, shown and never
@@ -141,8 +143,8 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 - `MoveOffers` holds the proposals in memory. A `200` without a move withdraws one that waits, a `304`
   neither offers nor withdraws, and a later response naming another address replaces it. A Keep ends
   the offers for that subscription until the app restarts. `SubscriptionRepository.applyMove` takes the
-  proposal and judges again against the address stored then, with the proposal's two hop facts, so a
-  refused target or one that no longer passes is not stored. It writes the address and drops what the
+  proposal and judges again against the address stored then, which must be `https`, with whether the
+  fetch stayed on the user's network, so a refused target or one that no longer passes is not stored. It writes the address and drops what the
   old address named: the validators, `fallback-url` and the routing profile address. The screen applies
   only the target still waiting for that subscription, not the one it opened on.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre

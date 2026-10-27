@@ -311,7 +311,7 @@ class SubscriptionRepository {
   });
 
   /// Stores the address [proposal] names, judged again against the address
-  /// stored now and the hops the fetch that named it took: a target that is not
+  /// stored now and whether the fetch that named it stayed on the user's network: a target that is not
   /// to be offered, or a refused one, changes nothing. The validators, the
   /// fallback address and the routing profile address were named by the address
   /// being replaced, so they go with it and the next fetch is a full one;
@@ -334,7 +334,7 @@ class SubscriptionRepository {
                 source: NamingSource(
                   stored,
                   everyHopOnUsersNetwork: proposal.everyHopOnUsersNetwork,
-                  anyHopHttps: proposal.anyHopHttps,
+                  anyHopHttps: false,
                 ),
               );
       if (judged == null || judged.refused) {

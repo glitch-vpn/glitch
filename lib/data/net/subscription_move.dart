@@ -24,8 +24,8 @@ class PendingMove {
 
 /// A [PendingMove] judged against the address stored today and the fetch that
 /// named it: the full address it would move to, what the user is told about it,
-/// and the two facts about the fetch's hops that the same judgement is made
-/// from again when it is applied. [target] is a credential like the stored
+/// and whether every hop was on the user's network, which the same judgement is
+/// made from again when it is applied. [target] is a credential like the stored
 /// address, so only [maskedCurrent] and [maskedTarget] may be drawn, and there
 /// is no `toString`.
 ///
@@ -41,7 +41,6 @@ class MoveProposal {
     required this.warning,
     required this.refused,
     required this.everyHopOnUsersNetwork,
-    required this.anyHopHttps,
   });
 
   final String target;
@@ -53,16 +52,18 @@ class MoveProposal {
   final SubscriptionAddressWarning? warning;
   final bool refused;
   final bool everyHopOnUsersNetwork;
-  final bool anyHopHttps;
 }
 
 /// What a response's `new-url` or `new-domain` comes to against [storedUrl] and
 /// the fetch that carried it ([source]: the host that answered and its hops),
 /// or null when nothing is to be offered.
 ///
-/// Nothing is offered over a fetch that was not held to `https`: a move named on
-/// a path anyone can write to would hand the address to whoever wrote it. That
-/// is the one place the rule is made. Nothing is offered either for a value the
+/// Nothing is offered unless the stored address and the host that answered are
+/// both `https`: a move named on a path anyone can write to would hand the
+/// address to whoever wrote it, and a cleartext first hop chooses any later
+/// `https` one. A redirect from `https` to `http` is refused by the transport,
+/// so an `https` origin means every hop was. That is the one place the rule is
+/// made. Nothing is offered either for a value the
 /// add field would not take, a host the engines would read differently, a
 /// scheme the fetch's own security would not follow, an address that is the
 /// stored one, or a stored address that cannot be read. `new-url` wins when both
@@ -83,12 +84,12 @@ MoveProposal? judgeMove({
 
   // The address that is replaced counts as much as the host that answered, and
   // a fetch answered by a fallback host is judged against both.
+  if (stored.scheme != 'https' || source.origin.scheme != 'https') return null;
   final held = NamingSource(
     stored,
     everyHopOnUsersNetwork: source.everyHopOnUsersNetwork,
-    anyHopHttps: source.anyHopHttps,
+    anyHopHttps: false,
   );
-  if (!source.heldToHttps || !held.heldToHttps) return null;
 
   final target = switch ((move.newUrl, move.newDomain)) {
     (final String url, _) => _fullAddress(url),
@@ -112,7 +113,6 @@ MoveProposal? judgeMove({
     warning: SubscriptionAddressWarning.of(target),
     refused: refused,
     everyHopOnUsersNetwork: source.everyHopOnUsersNetwork,
-    anyHopHttps: source.anyHopHttps,
   );
 }
 

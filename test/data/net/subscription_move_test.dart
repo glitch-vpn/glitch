@@ -85,14 +85,41 @@ void main() {
       );
     });
 
-    test('an https hop holds a fetch of an http address to https', () {
+    test('an https hop does not hold a fetch of an http address', () {
       final proposal = _judge(
         const PendingMove(newUrl: _moved),
         stored: 'http://panel.example.com/sub',
         source: _fetch('http://panel.example.com/sub', https: true),
       );
 
-      expect(proposal?.target, _moved);
+      expect(proposal, isNull);
+    });
+
+    test('an http address redirected to an https host offers nothing', () {
+      final proposal = _judge(
+        const PendingMove(newUrl: _moved),
+        stored: 'http://panel.example.com/sub',
+        source: NamingSource(
+          Uri.parse('https://landing.example.com/sub'),
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: true,
+        ),
+      );
+
+      expect(proposal, isNull);
+    });
+
+    test('a fallback host that is not https offers nothing', () {
+      final proposal = _judge(
+        const PendingMove(newUrl: _moved),
+        source: NamingSource(
+          Uri.parse('http://fallback.example.com/sub'),
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: false,
+        ),
+      );
+
+      expect(proposal, isNull);
     });
 
     test('an http target is not offered over an https fetch', () {

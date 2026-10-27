@@ -687,6 +687,37 @@ void main() {
       expect(offers.next, isNull);
     });
 
+    test(
+      'an http address redirected to an https host offers no move',
+      () async {
+        final id = await create('http://panel.example.com/sub');
+
+        await refreshWith(id, '#new-url: $_moveTarget', redirectedOut: true);
+
+        expect(offers.next, isNull);
+      },
+    );
+
+    test('a proposal is not applied under an http stored address', () async {
+      final id = await create('http://panel.example.com/sub');
+      const forged = MoveProposal(
+        target: _moveTarget,
+        maskedCurrent: '',
+        maskedTarget: '',
+        warning: null,
+        refused: false,
+        everyHopOnUsersNetwork: false,
+      );
+
+      final applied = await subscriptions.applyMove(id, forged);
+
+      expect(failureOf(applied), isA<SubscriptionUrlInvalid>());
+      expect(
+        await subscriptions.subscriptionUrl(id),
+        'http://panel.example.com/sub',
+      );
+    });
+
     test('an http target is not offered over https', () async {
       final id = await create(_moveStored);
 
