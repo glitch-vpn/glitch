@@ -279,11 +279,46 @@ void main() {
         'anytls://pw@[2001:db8::1]:443',
         'ss://aes-256-gcm:hunter2@[2001:db8::1]:8388',
         'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@[2001:db8::1]:8388',
-        'ss://YWVzLTI1Ni1nY206aHVudGVyMkBbMjAwMTpkYjg6OjFdOjgzODg=',
         'vmess://$id@[2001:db8::1]:443',
       ]) {
         expect(parsedServer(link).host, '2001:db8::1', reason: link);
       }
+    });
+
+    test('refuses an escaped ASCII byte in the host as the core does', () {
+      for (final link in [
+        'vless://$id@%3A%3A1:443?security=none',
+        'vless://$id@10.0.0.1%3A80:443',
+        'trojan://pw@evil.com%40bank.com:443',
+        'vless://$id@a%0Ab.example:443',
+        'vless://$id@a%20b.example:443',
+        'vmess://$id@%31%30.0.0.1:443',
+        'ss://aes-256-gcm:hunter2@%31%30.0.0.1:8388',
+        'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@%31%30.0.0.1:8388',
+      ]) {
+        expect(_failure(link), isA<MalformedLink>(), reason: link);
+      }
+    });
+
+    test('accepts an escaped non-ASCII byte or a zone id, and escapes in '
+        'the userinfo', () {
+      expect(parsedServer('vless://$id@%D0%BF.example:443').host, 'п.example');
+      expect(parsedServer('vless://$id@[fe80::1%25eth0]:443').host, isNotEmpty);
+      expect(parsedServer('vless://u%40x@a.example:443').host, 'a.example');
+    });
+
+    test('keeps the host of a decoded ss payload as the payload wrote it', () {
+      final payload = base64Encode(
+        utf8.encode('aes-256-gcm:pw@%D0%BF.example:443'),
+      );
+
+      expect(parsedServer('ss://$payload').host, '%D0%BF.example');
+      expect(
+        parsedServer(
+          'ss://YWVzLTI1Ni1nY206aHVudGVyMkBbMjAwMTpkYjg6OjFdOjgzODg=',
+        ).host,
+        '[2001:db8::1]',
+      );
     });
 
     test('keeps a v4 literal and an ASCII name unchanged', () {

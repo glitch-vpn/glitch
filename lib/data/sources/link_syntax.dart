@@ -51,16 +51,27 @@ Map<String, String> firstQueryValues(String rawQuery) {
   return values;
 }
 
-/// `url.Parse` refuses a space or a control character in the authority, and a
-/// `%` not followed by two hex digits; [Uri] takes both.
+/// `url.Parse` refuses a space or a control character in the authority, a
+/// `%` not followed by two hex digits, and an escape of an ASCII byte in the
+/// host (see [hostHasAsciiEscape]); [Uri] takes all three.
 bool hasWellFormedAuthority(String link) {
   final start = link.indexOf('://');
   if (start < 0) return false;
   final rest = link.substring(start + 3);
   final end = rest.indexOf(RegExp(r'[/?#]'));
   final authority = end < 0 ? rest : rest.substring(0, end);
-  return !_badAuthority.hasMatch(authority);
+  return !_badAuthority.hasMatch(authority) &&
+      !hostHasAsciiEscape(authority.substring(authority.lastIndexOf('@') + 1));
 }
+
+/// Whether [hostPart], the text after the last `@` of an authority, holds a
+/// `%XX` that Go's `url.Parse` refuses in a host: an ASCII byte (first digit
+/// 0 to 7) other than `%25`, which a zone id uses. [Uri.host] would decode
+/// `%3A%3A1` to `::1` and `%31` to `1`, hiding what the link wrote, so this
+/// reads the raw text.
+bool hostHasAsciiEscape(String hostPart) => _asciiEscape.hasMatch(hostPart);
+
+final _asciiEscape = RegExp(r'%(?!25)[0-7][0-9A-Fa-f]');
 
 final _badAuthority = RegExp(r'[\u0000- \u007F]|%(?![0-9A-Fa-f]{2})');
 

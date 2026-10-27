@@ -172,7 +172,12 @@ LinkParseResult _parseShadowsocks(String link) {
   final question = body.indexOf('?');
   if (question >= 0) body = body.substring(0, question);
 
-  if (!body.contains('@')) {
+  var isFromPayload = false;
+  if (body.contains('@')) {
+    if (hostHasAsciiEscape(body.substring(body.lastIndexOf('@') + 1))) {
+      return LinkFailed(MalformedLink(redactEntry(link), 'not a valid URI'));
+    }
+  } else {
     final decoded = decodeBase64Flexible(body);
     if (decoded == null || !decoded.contains('@')) {
       return LinkFailed(
@@ -180,6 +185,7 @@ LinkParseResult _parseShadowsocks(String link) {
       );
     }
     body = decoded;
+    isFromPayload = true;
   }
 
   final at = body.lastIndexOf('@');
@@ -187,7 +193,9 @@ LinkParseResult _parseShadowsocks(String link) {
   final colon = hostPort.lastIndexOf(':');
   if (colon <= 0) return LinkFailed(MissingEndpoint(redactEntry(link)));
 
-  final host = hostInCoreSpelling(hostPort.substring(0, colon));
+  // The core takes the host of a decoded payload as it stands.
+  final rawHost = hostPort.substring(0, colon);
+  final host = isFromPayload ? rawHost : hostInCoreSpelling(rawHost);
   final port = int.tryParse(hostPort.substring(colon + 1));
   if (host.isEmpty || port == null || !isValidPort(port)) {
     return LinkFailed(MissingEndpoint(redactEntry(link)));
