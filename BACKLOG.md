@@ -39,6 +39,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
   - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
   - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
+  - [B-0292](backlog/B-0292-pages-disagree-with-themselves.md) `design` The pages disagree with themselves in a few places
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
   - [B-0282](backlog/B-0282-local-address-warning-says-http.md) `app-ui` `copy` A subscription at a local https address is warned about as an «insecure http link»
   - [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label
