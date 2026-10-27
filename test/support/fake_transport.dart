@@ -87,8 +87,12 @@ FetchResponse fetchResponse(
   String? lastModified,
   Duration? retryAfter,
   Map<String, String> headers = const {},
+  bool everyHopOnUsersNetwork = true,
+  bool anyHopHttps = false,
 }) => FetchResponse(
   status: StatusCode(status),
+  everyHopOnUsersNetwork: everyHopOnUsersNetwork,
+  anyHopHttps: anyHopHttps,
   etag: etag,
   lastModified: lastModified,
   retryAfter: retryAfter,

@@ -34,22 +34,81 @@ bool redirectAllowed(Uri from, Uri to) => switch (to.scheme) {
 bool localTargetAllowed(Uri origin, Uri to) =>
     isAsciiHost(to.host) && (!isLocalHost(to.host) || isLocalHost(origin.host));
 
-/// Whether a DNS resolver, which is not a URL, may be used under [origin], the
-/// subscription that named it. An entry this cannot read is refused, because
-/// the engine would still take it verbatim, and one dialled from the device in
-/// cleartext lowers the security of an `https` origin. A null [origin] is the
-/// strictest case: https, and not on the user's own network.
-bool resolverAllowed(Uri? origin, String entry) {
-  final inUsersNetwork = origin != null && isLocalHost(origin.host);
-  return (inUsersNetwork || resolverIsLocal(entry) == false) &&
-      resolverTransportAllowed(origin, entry);
+/// Where the addresses a response names came from: the subscription's address
+/// and what the fetch did on the way. The two facts about the hops are all the
+/// transport reports, never an address, because the address a redirect ends on
+/// is a credential's neighbour and stays inside the transport.
+///
+/// What a response names is judged against the strictest of the origin and the
+/// hops. It may name the user's own network only when the origin and every hop
+/// are on it, and it may name cleartext only when neither the origin nor any hop
+/// used `https`.
+class NamingSource {
+  const NamingSource(
+    this.origin, {
+    required this.everyHopOnUsersNetwork,
+    required this.anyHopHttps,
+  });
+
+  /// A fetch that went nowhere but to [origin].
+  NamingSource.direct(this.origin)
+    : everyHopOnUsersNetwork = true,
+      anyHopHttps = false;
+
+  final Uri origin;
+  final bool everyHopOnUsersNetwork;
+  final bool anyHopHttps;
+
+  bool get onUsersNetwork => everyHopOnUsersNetwork && isLocalHost(origin.host);
+
+  bool get https => origin.scheme == 'https' || anyHopHttps;
+
+  /// The same source after a further fetch whose hops are described by the two
+  /// facts: each one can only tighten what was already known.
+  NamingSource after({
+    required bool everyHopOnUsersNetwork,
+    required bool anyHopHttps,
+  }) => NamingSource(
+    origin,
+    everyHopOnUsersNetwork:
+        this.everyHopOnUsersNetwork && everyHopOnUsersNetwork,
+    anyHopHttps: this.anyHopHttps || anyHopHttps,
+  );
+
+  /// Whether an address a response named may be dialled: a scheme the app
+  /// dials that does not lower the transport, and a host on the user's own
+  /// network only when this source is wholly on it.
+  bool allowsAddress(Uri address) =>
+      switch (address.scheme) {
+        'https' => true,
+        'http' => !https,
+        _ => false,
+      } &&
+      isAsciiHost(address.host) &&
+      (!isLocalHost(address.host) || onUsersNetwork);
+
+  /// Whether a DNS resolver, which is not a URL, may be used. An entry this
+  /// cannot read is refused, because the engine would still take it verbatim.
+  bool allowsResolver(String entry) =>
+      _resolverAllowed(entry, onUsersNetwork: onUsersNetwork, https: https);
 }
 
-/// Whether [entry] may be used under [origin]'s transport. A null [origin] is
-/// held to https.
-bool resolverTransportAllowed(Uri? origin, String entry) =>
-    (origin != null && origin.scheme != 'https') ||
-    !_isCleartextDirectResolver(entry);
+/// Whether a DNS resolver may be used under [origin], the subscription that
+/// named it, as read from the stored address. A null [origin] is the strictest
+/// case: https, and not on the user's own network.
+bool resolverAllowed(Uri? origin, String entry) => _resolverAllowed(
+  entry,
+  onUsersNetwork: origin != null && isLocalHost(origin.host),
+  https: origin == null || origin.scheme == 'https',
+);
+
+bool _resolverAllowed(
+  String entry, {
+  required bool onUsersNetwork,
+  required bool https,
+}) =>
+    (onUsersNetwork || resolverIsLocal(entry) == false) &&
+    (!https || !_isCleartextDirectResolver(entry));
 
 bool _isCleartextDirectResolver(String entry) {
   final trimmed = entry.trim().toLowerCase();

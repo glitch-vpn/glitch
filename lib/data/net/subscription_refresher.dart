@@ -134,12 +134,19 @@ class SubscriptionRefresher {
 
       // The host that answered, not the primary: what a response may name is
       // measured against where it came from, and the two differ on a fallback.
-      final applied = await _apply(providerId, row, response, read, origin);
+      // The hops the answer took count too, so a local host that redirects out
+      // does not lend the host it lands on its own freedom.
+      final source = NamingSource(
+        origin,
+        everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
+        anyHopHttps: response.anyHopHttps,
+      );
+      final applied = await _apply(providerId, row, response, read, source);
       // Whatever the response, the group's files are revalidated on this
       // refresh's cadence, off the refresh; a group switched off fetches nothing.
       _geoFetcher?.scheduleProvider(
         providerId,
-        allowed: (url) => _urlAllowed(url, origin),
+        allowed: (url) => _urlAllowed(url, source),
       );
       return applied;
     } on StoreFailure catch (failure) {
@@ -152,7 +159,7 @@ class SubscriptionRefresher {
     Subscription row,
     FetchResponse response,
     _Read read,
-    Uri origin,
+    NamingSource source,
   ) async {
     final now = _nowUtc();
     final outcome = read.outcome;
@@ -178,7 +185,7 @@ class SubscriptionRefresher {
             row,
             response,
             metadata,
-            origin,
+            source,
             paymentRequired: paymentRequired,
           ),
           (profileRefused) => RefreshOutcome(
@@ -202,7 +209,7 @@ class SubscriptionRefresher {
             row,
             response,
             metadata,
-            origin,
+            source,
             paymentRequired: paymentRequired,
           ),
           (profileRefused) => RefreshOutcome(
@@ -220,7 +227,7 @@ class SubscriptionRefresher {
         final attached =
             kept == null
                 ? null
-                : await _applyProfileAt(providerId, kept, origin);
+                : await _applyProfileAt(providerId, kept, source);
 
         return _then(
           await _subscriptions.touchFetched(providerId, now),
@@ -262,10 +269,10 @@ class SubscriptionRefresher {
     Subscription row,
     FetchResponse response,
     SubscriptionMetadata metadata,
-    Uri origin, {
+    NamingSource source, {
     required bool paymentRequired,
   }) async {
-    final applied = await _applyRoutingCarrier(providerId, metadata, origin);
+    final applied = await _applyRoutingCarrier(providerId, metadata, source);
     final setAside = applied.carrier == _Carrier.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
@@ -278,7 +285,7 @@ class SubscriptionRefresher {
       title: metadata.title,
       supportUrl: metadata.supportUrl,
       webPageUrl: metadata.webPageUrl,
-      fallbackUrl: _allowedFallback(metadata.fallbackUrl, origin),
+      fallbackUrl: _allowedFallback(metadata.fallbackUrl, source),
       autoroutingUrl: applied.autoroutingUrl,
       updateIntervalHours: metadata.updateIntervalHours,
       trafficUp: hidden ? null : traffic?.up,
@@ -320,7 +327,7 @@ class SubscriptionRefresher {
   Future<_AppliedCarrier> _applyRoutingCarrier(
     int providerId,
     SubscriptionMetadata metadata,
-    Uri origin,
+    NamingSource source,
   ) async {
     if (metadata.routingEnabled == false) {
       await _rules.clearProviderGroup(providerId);
@@ -341,13 +348,13 @@ class SubscriptionRefresher {
         if (await _switchedOff(providerId)) {
           return const _AppliedCarrier(_Carrier.setAside);
         }
-        final attached = await _attachProfile(providerId, json, origin);
+        final attached = await _attachProfile(providerId, json, source);
         return _AppliedCarrier(attached.carrier, refusal: attached.refusal);
       case RoutingProfileAt(:final url):
-        final attached = await _applyProfileAt(providerId, url, origin);
+        final attached = await _applyProfileAt(providerId, url, source);
         return _AppliedCarrier(
           attached.carrier,
-          autoroutingUrl: _urlAllowed(url, origin) ? url : null,
+          autoroutingUrl: _urlAllowed(url, source) ? url : null,
           refusal: attached.refusal,
         );
     }
@@ -357,14 +364,14 @@ class SubscriptionRefresher {
   Future<_AppliedCarrier> _applyProfileAt(
     int providerId,
     String url,
-    Uri origin,
+    NamingSource source,
   ) async {
     if (await _switchedOff(providerId)) {
       return const _AppliedCarrier(_Carrier.setAside);
     }
-    final json = await _profileAt(url, origin);
-    if (json == null) return const _AppliedCarrier(_Carrier.read);
-    return _attachProfile(providerId, json, origin);
+    final fetched = await _profileAt(url, source);
+    if (fetched == null) return const _AppliedCarrier(_Carrier.read);
+    return _attachProfile(providerId, fetched.json, fetched.source);
   }
 
   /// A store that cannot say reads as off: the carrier is best-effort, and
@@ -380,7 +387,7 @@ class SubscriptionRefresher {
   Future<_AppliedCarrier> _attachProfile(
     int providerId,
     String json,
-    Uri origin,
+    NamingSource source,
   ) async {
     switch (parseRoutingProfile(json)) {
       case Err(:final failure):
@@ -389,7 +396,7 @@ class SubscriptionRefresher {
           refusal: RoutingLinkProfileRefused(failure),
         );
       case Ok(:final value):
-        switch (_dialableContent(value, origin)) {
+        switch (_dialableContent(value, source)) {
           case Err(:final failure):
             return _AppliedCarrier(_Carrier.read, refusal: failure);
           case Ok(value: final content):
@@ -418,21 +425,21 @@ class SubscriptionRefresher {
   /// `docs/code-style.md` §4.6.
   Result<RuleGroupContent, RoutingLinkRefusal> _dialableContent(
     RuleGroupContent content,
-    Uri origin,
+    NamingSource source,
   ) {
     if (content.geoipUrl != null &&
         (!isFetchableUrl(content.geoipUrl!) ||
-            !_urlAllowed(content.geoipUrl, origin))) {
+            !_urlAllowed(content.geoipUrl, source))) {
       return const Err(RoutingLinkGeoAddressRefused(GeoAddressKind.geoip));
     }
     if (content.geositeUrl != null &&
         (!isFetchableUrl(content.geositeUrl!) ||
-            !_urlAllowed(content.geositeUrl, origin))) {
+            !_urlAllowed(content.geositeUrl, source))) {
       return const Err(RoutingLinkGeoAddressRefused(GeoAddressKind.geosite));
     }
 
-    final servers = _allowedResolvers(content.dnsServers, origin);
-    final directServers = _allowedResolvers(content.dnsDirectServers, origin);
+    final servers = _allowedResolvers(content.dnsServers, source);
+    final directServers = _allowedResolvers(content.dnsDirectServers, source);
     if (servers == content.dnsServers &&
         directServers == content.dnsDirectServers) {
       return Ok(content);
@@ -442,7 +449,7 @@ class SubscriptionRefresher {
     );
   }
 
-  String? _allowedResolvers(String? encoded, Uri origin) {
+  String? _allowedResolvers(String? encoded, NamingSource source) {
     if (encoded == null) return null;
 
     final Object? decoded;
@@ -455,26 +462,24 @@ class SubscriptionRefresher {
 
     final kept = [
       for (final entry in decoded)
-        if (entry is! String || resolverAllowed(origin, entry)) entry,
+        if (entry is! String || source.allowsResolver(entry)) entry,
     ];
     if (kept.length == decoded.length) return encoded;
     return kept.isEmpty ? null : jsonEncode(kept);
   }
 
-  String? _allowedFallback(String? url, Uri origin) =>
-      _urlAllowed(url, origin) ? url : null;
+  String? _allowedFallback(String? url, NamingSource source) =>
+      _urlAllowed(url, source) ? url : null;
 
   /// Held to the transport as well as the address, because a stored second
   /// address is dialled on every failed fetch and the provider decides when a
   /// fetch fails: without this, answering `404` on an https subscription moves
   /// the app onto a cleartext one it named itself, carrying the token and the
   /// identifier. An address that will not parse is refused for the same reason.
-  bool _urlAllowed(String? url, Uri origin) {
+  bool _urlAllowed(String? url, NamingSource source) {
     if (url == null) return true;
     final address = Uri.tryParse(url.trim());
-    return address != null &&
-        redirectAllowed(origin, address) &&
-        localTargetAllowed(origin, address);
+    return address != null && source.allowsAddress(address);
   }
 
   /// Reads the profile an `autorouting` carrier named. The address arrives on the
@@ -482,8 +487,11 @@ class SubscriptionRefresher {
   /// live rather than a stranger choosing what this app dials — but it is held
   /// to the same bar as every other address a response names, and a body that
   /// names another address is not followed: one hop, or nothing.
-  Future<String?> _profileAt(String url, Uri origin) async {
-    if (!isFetchableUrl(url) || !_urlAllowed(url, origin)) return null;
+  Future<({String json, NamingSource source})?> _profileAt(
+    String url,
+    NamingSource source,
+  ) async {
+    if (!isFetchableUrl(url) || !_urlAllowed(url, source)) return null;
 
     final response = await _transport.get(Uri.parse(url));
     final status = response.status;
@@ -493,11 +501,19 @@ class SubscriptionRefresher {
     // the same 8 MB ceiling, and this runs on a sweep the user did not ask for.
     final text = response.text;
     try {
-      return await Isolate.run(
+      final json = await Isolate.run(
         () => switch (routingDeliveryFrom(text)) {
           RoutingProfileDelivered(:final json) => json,
           RoutingProfileAt() || RoutingWithdrawn() || null => null,
         },
+      );
+      if (json == null) return null;
+      return (
+        json: json,
+        source: source.after(
+          everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
+          anyHopHttps: response.anyHopHttps,
+        ),
       );
     } on Object {
       return null;

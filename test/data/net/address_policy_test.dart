@@ -152,6 +152,61 @@ void main() {
     });
   });
 
+  group('what a response names, judged against the origin and the hops', () {
+    NamingSource source(
+      Uri origin, {
+      bool everyHopOnUsersNetwork = true,
+      bool anyHopHttps = false,
+    }) => NamingSource(
+      origin,
+      everyHopOnUsersNetwork: everyHopOnUsersNetwork,
+      anyHopHttps: anyHopHttps,
+    );
+    final local = Uri.parse('http://192.168.1.5/r');
+    final cleartext = Uri.parse('http://rules.example.com/r');
+
+    test('may name a local address when the whole fetch was local', () {
+      expect(source(_http('192.168.1.5')).allowsAddress(local), isTrue);
+      expect(source(_http('192.168.1.5')).allowsResolver('10.0.0.53'), isTrue);
+    });
+
+    test('may not once a hop left the user network', () {
+      final out = source(_http('192.168.1.5'), everyHopOnUsersNetwork: false);
+      expect(out.allowsAddress(local), isFalse);
+      expect(out.allowsResolver('10.0.0.53'), isFalse);
+      expect(out.allowsResolver('1.1.1.1'), isTrue);
+    });
+
+    test('may not name cleartext once a hop used https', () {
+      expect(source(_http()).allowsAddress(cleartext), isTrue);
+      final secured = source(_http(), anyHopHttps: true);
+      expect(secured.allowsAddress(cleartext), isFalse);
+      expect(
+        secured.allowsAddress(Uri.parse('https://rules.example.com/r')),
+        isTrue,
+      );
+      expect(secured.allowsResolver('http://dns.example.com/q'), isFalse);
+      expect(
+        source(_http()).allowsResolver('http://dns.example.com/q'),
+        isTrue,
+      );
+    });
+
+    test('takes the strictest of two fetches', () {
+      final twice = source(
+        _http('192.168.1.5'),
+      ).after(everyHopOnUsersNetwork: false, anyHopHttps: true);
+      expect(twice.everyHopOnUsersNetwork, isFalse);
+      expect(twice.anyHopHttps, isTrue);
+      expect(
+        twice
+            .after(everyHopOnUsersNetwork: true, anyHopHttps: false)
+            .onUsersNetwork,
+        isFalse,
+      );
+    });
+  });
+
   group('a resolver named by an https subscription', () {
     test('is refused when it is cleartext and dialled outside the tunnel', () {
       for (final entry in [
@@ -170,11 +225,7 @@ void main() {
         'localhost',
         ' Localhost ',
       ]) {
-        expect(
-          resolverTransportAllowed(_https(), entry),
-          isFalse,
-          reason: entry,
-        );
+        expect(resolverAllowed(_https(), entry), isFalse, reason: entry);
       }
     });
 
@@ -193,16 +244,12 @@ void main() {
         'dns.google',
         'httpdns.example:53',
       ]) {
-        expect(
-          resolverTransportAllowed(_https(), entry),
-          isTrue,
-          reason: entry,
-        );
+        expect(resolverAllowed(_https(), entry), isTrue, reason: entry);
       }
     });
 
     test('is not held to the transport by an http subscription', () {
-      expect(resolverTransportAllowed(_http(), 'http://dns.example/q'), isTrue);
+      expect(resolverAllowed(_http(), 'http://dns.example/q'), isTrue);
     });
   });
 

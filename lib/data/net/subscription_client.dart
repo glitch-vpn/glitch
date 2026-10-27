@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../sources/payload_limit.dart';
 import 'address_policy.dart';
 import 'response_policy.dart';
@@ -17,12 +18,17 @@ import 'response_policy.dart';
 /// stays out of [toString] because a subscription body is a list of config
 /// links and `debugPrint` survives a release build. The address the fetch ended
 /// on is not here either: a redirect applies to that fetch only and never
-/// replaces the stored subscription URL. [headers] ride along lower-cased for
+/// replaces the stored subscription URL. What the hops were is here: whether
+/// every one was on the user's own network, and whether any was `https`, so the
+/// addresses the response names are judged against the strictest of the origin
+/// and the hops. [headers] ride along lower-cased for
 /// the metadata reader and stay out of [toString] for the same reason the body
 /// does: a `Set-Cookie` or an auth header must never reach a log.
 class FetchResponse {
   FetchResponse({
     required this.status,
+    required this.everyHopOnUsersNetwork,
+    required this.anyHopHttps,
     this.etag,
     this.lastModified,
     this.retryAfter,
@@ -34,6 +40,8 @@ class FetchResponse {
   static final _noBody = Uint8List(0);
 
   final FetchStatus status;
+  final bool everyHopOnUsersNetwork;
+  final bool anyHopHttps;
   final String? etag;
   final String? lastModified;
   final Duration? retryAfter;
@@ -95,8 +103,12 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? hwid,
   }) async {
     var current = url;
+    var everyHopOnUsersNetwork = true;
+    var anyHopHttps = false;
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
+      everyHopOnUsersNetwork &= isLocalHost(current.host);
+      anyHopHttps |= current.scheme == 'https';
       try {
         request = await _client.getUrl(current).timeout(_stallTimeout);
         request
@@ -127,6 +139,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           if (next == null || hop >= maximumRedirects) {
             return FetchResponse(
               status: const TransportFailed(TransportFailure.unreachable),
+              everyHopOnUsersNetwork: false,
+              anyHopHttps: true,
             );
           }
           current = next;
@@ -142,6 +156,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
         return FetchResponse(
           status: StatusCode(response.statusCode),
+          everyHopOnUsersNetwork: everyHopOnUsersNetwork,
+          anyHopHttps: anyHopHttps,
           etag: response.headers.value(HttpHeaders.etagHeader),
           lastModified: response.headers.value(HttpHeaders.lastModifiedHeader),
           retryAfter: _retryAfter(
@@ -152,7 +168,11 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         );
       } on Object catch (error) {
         request?.abort();
-        return FetchResponse(status: TransportFailed(_transportFailure(error)));
+        return FetchResponse(
+          status: TransportFailed(_transportFailure(error)),
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: true,
+        );
       }
     }
   }

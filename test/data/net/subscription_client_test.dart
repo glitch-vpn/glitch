@@ -395,6 +395,41 @@ void main() {
     );
   });
 
+  group('the hops a response reports', () {
+    test('are all on the user network when every one is', () async {
+      final inside = await serve((request) => request.response.close());
+      final server = await redirectingTo(urlOf(inside, '/moved').toString());
+
+      final response = await transport().get(urlOf(server));
+
+      expect(response.everyHopOnUsersNetwork, isTrue);
+      expect(response.anyHopHttps, isFalse);
+    });
+
+    test('are not all on it when a local host redirected out', () async {
+      resolveHostsToLoopback();
+      final outside = await serve((request) => request.response.close());
+      final server = await redirectingTo(
+        'http://panel.example.com:${outside.port}/moved',
+      );
+
+      final response = await transport().get(urlOf(server));
+
+      expect(response.status, isA<StatusCode>());
+      expect(response.everyHopOnUsersNetwork, isFalse);
+    });
+
+    test('are not all on it when a public host redirected in', () async {
+      resolveHostsToLoopback();
+      final server = await redirectingTo('http://192.168.13.7:1/moved');
+
+      final response = await transport().get(publicOrigin(server));
+
+      expect(response.status, isA<TransportFailed>());
+      expect(response.everyHopOnUsersNetwork, isFalse);
+    });
+  });
+
   group('a body past the size cap', () {
     test('is abandoned as a transport failure', () async {
       final server = await serve((request) {

@@ -222,7 +222,13 @@ break device counting when a provider moves domains.
 - An address a response names may reach the user's own network only when the subscription itself
   lives there. That covers every address a response names — the `autorouting` address, a profile's
   geo addresses, `fallback-url`, a profile's resolvers — and every redirect hop of a subscription
-  fetch or a geo download, judged against the origin rather than the previous hop. Each is also held
+  fetch or a geo download, judged against the origin rather than the previous hop. The transport
+  reports what the hops were as two booleans on `FetchResponse`, never an address: whether every hop
+  was on the user's own network, and whether any hop was `https`. What a response names is judged
+  against the strictest of the origin and those hops (`NamingSource`), so a local subscription that
+  redirects out lends the host it lands on nothing, and an `https` hop under an `http` origin cannot
+  name `http` addresses. A fetch made for a named address (the `autorouting` profile) tightens the
+  source for what its own body names. Each is also held
   to the subscription's own transport (`docs/code-style.md` §4.7); a resolver is judged by
   `resolverAllowed`, and under an `https` subscription, or with no origin, one that is cleartext and
   dialled from the device outside the tunnel is refused: `http`, `h2c`, `tcp+local`, `udp+local`,

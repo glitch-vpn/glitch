@@ -1096,6 +1096,116 @@ void main() {
       expect((await groupOf(id))!.dnsServers, '["10.0.0.53"]');
     });
 
+    test(
+      'a local subscription that redirected out keeps no local resolver',
+      () async {
+        final id = await create('http://192.168.1.10/sub');
+        final profile = routingProfile(
+          '{"name": "home-dns", "proxy": ["example.com"], '
+          '"dns": {"servers": ["10.0.0.53", "1.1.1.1"]}}',
+        );
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {'routing': profile},
+            everyHopOnUsersNetwork: false,
+          ),
+        ]).refresh(id);
+
+        expect((await groupOf(id))!.dnsServers, '["1.1.1.1"]');
+      },
+    );
+
+    test(
+      'a local subscription that redirected out names no local address',
+      () async {
+        final id = await create('http://192.168.1.10/sub');
+        await seed(id);
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {
+              'routing': 'incy://autorouting/add/http://192.168.1.10/r',
+            },
+            everyHopOnUsersNetwork: false,
+          ),
+        ]).refresh(id);
+
+        expect(transport.calls, hasLength(1));
+        expect((await subscriptions.read(id))!.autoroutingUrl, isNull);
+      },
+    );
+
+    test(
+      'a cleartext subscription that an https hop answered names no http address',
+      () async {
+        final id = await create('http://panel.example.com/sub');
+        await seed(id);
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {
+              'routing': 'incy://autorouting/add/http://rules.example.com/r',
+            },
+            anyHopHttps: true,
+          ),
+        ]).refresh(id);
+
+        expect(transport.calls, hasLength(1));
+        expect((await subscriptions.read(id))!.autoroutingUrl, isNull);
+      },
+    );
+
+    test(
+      'a cleartext subscription that stayed cleartext may name an http address',
+      () async {
+        final id = await create('http://panel.example.com/sub');
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {
+              'routing': 'incy://autorouting/add/http://rules.example.com/r',
+            },
+          ),
+          fetchResponse(200, body: nativeRoutingBase64),
+        ]).refresh(id);
+
+        expect((await subscriptions.read(id))!.autoroutingUrl, isNotNull);
+      },
+    );
+
+    test(
+      'a profile fetched through a hop outside keeps no local resolver',
+      () async {
+        final id = await create('http://192.168.1.10/sub');
+        final profile = routingProfile(
+          '{"name": "home-dns", "proxy": ["example.com"], '
+          '"dns": {"servers": ["10.0.0.53", "1.1.1.1"]}}',
+        );
+
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {
+              'routing': 'incy://autorouting/add/http://192.168.1.10/r',
+            },
+          ),
+          fetchResponse(200, body: profile, everyHopOnUsersNetwork: false),
+        ]).refresh(id);
+
+        expect((await groupOf(id))?.dnsServers, isNot(contains('10.0.0.53')));
+      },
+    );
+
     test('a local resolver written with a port is dropped as well', () async {
       final id = await create();
       final profile = routingProfile(
