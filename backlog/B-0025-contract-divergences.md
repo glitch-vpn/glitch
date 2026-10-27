@@ -60,3 +60,13 @@ Done on oss: `_attachProfile` (`subscription_refresher.dart`) surfaces a refused
 (`addConfig.rejectedEntry`) alongside any refused profile on the warning status line.
 
 38h (an empty profile refused) and 38j (a geo tag checked on arrival, stored on the rule, schema v12, back-filled on upgrade) are done on oss, 2026-10-21.
+
+## 2026-10-27
+
+Done on oss: 38m (d9c390eb, only 301, 302, 307 and 308 are followed, on the subscription and the geo
+transport), 38o (1d32fd24, a document with any of the native keys is read as native, so an unknown
+PascalCase key no longer empties the group), 38p (4fb6d4d8: the page now names four forms for the body
+line, as the app reads; the test follows the page), 38l (5bcbe0da, test only). 38h stands (an empty
+profile is refused; withdrawal is `off` or `routing-enable`). Left: 38n in work (the page says a missing
+tag reaches the engine as nothing; today the whole slice is dropped), 38f (`per-app-proxy-list`, size
+M), 38g (show the profile's `name` on the group, with B-0026).
