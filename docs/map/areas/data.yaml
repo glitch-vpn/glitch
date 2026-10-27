@@ -49,6 +49,7 @@ areas:
       - test/data/sources/dns_editor_text_test.dart
       - test/fixtures/**
       - test/support/fixtures.dart
+      - test/support/base64_text.dart
       - test/support/vmess_json_link.dart
     tests:
       - flutter test test/data/sources/link_parser_test.dart test/data/sources/link_label_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/dns_editor_text_test.dart
