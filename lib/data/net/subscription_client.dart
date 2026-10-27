@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../sources/payload_limit.dart';
 import 'address_policy.dart';
 import 'response_policy.dart';
@@ -114,12 +113,10 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? hwid,
   }) async {
     var current = url;
-    var everyHopOnUsersNetwork = true;
-    var anyHopHttps = false;
+    final trail = HopTrail();
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
-      everyHopOnUsersNetwork &= isLocalHost(current.host);
-      anyHopHttps |= current.scheme == 'https';
+      trail.add(current);
       try {
         request = await _client.getUrl(current).timeout(_stallTimeout);
         request
@@ -165,8 +162,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
         return FetchResponse(
           status: StatusCode(response.statusCode),
-          everyHopOnUsersNetwork: everyHopOnUsersNetwork,
-          anyHopHttps: anyHopHttps,
+          everyHopOnUsersNetwork: trail.everyHopOnUsersNetwork,
+          anyHopHttps: trail.anyHopHttps,
           etag: response.headers.value(HttpHeaders.etagHeader),
           lastModified: response.headers.value(HttpHeaders.lastModifiedHeader),
           retryAfter: _retryAfter(

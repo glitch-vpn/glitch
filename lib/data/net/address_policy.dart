@@ -41,6 +41,18 @@ bool localTargetAllowed(Uri origin, Uri to) =>
 bool _hostAllowed(String host, {required bool onUsersNetwork}) =>
     isAsciiHost(host) && (!isLocalHost(host) || onUsersNetwork);
 
+/// What a fetch's hops add up to, the two facts [NamingSource] is judged by.
+/// Every hop is added, the first included.
+class HopTrail {
+  bool everyHopOnUsersNetwork = true;
+  bool anyHopHttps = false;
+
+  void add(Uri hop) {
+    everyHopOnUsersNetwork &= isLocalHost(hop.host);
+    anyHopHttps |= hop.scheme == 'https';
+  }
+}
+
 /// Where the addresses a response names came from: the subscription's address
 /// and what the fetch did on the way. The two facts about the hops are all the
 /// transport reports, never an address, because the address a redirect ends on

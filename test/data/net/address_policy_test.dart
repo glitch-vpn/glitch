@@ -192,6 +192,20 @@ void main() {
       );
     });
 
+    test('are added up over every hop of a trail', () {
+      final trail = HopTrail()..add(Uri.parse('http://192.168.1.5/a'));
+      expect(trail.everyHopOnUsersNetwork, isTrue);
+      expect(trail.anyHopHttps, isFalse);
+
+      trail.add(Uri.parse('https://rules.example.com/b'));
+      expect(trail.everyHopOnUsersNetwork, isFalse);
+      expect(trail.anyHopHttps, isTrue);
+
+      trail.add(Uri.parse('http://192.168.1.6/c'));
+      expect(trail.everyHopOnUsersNetwork, isFalse);
+      expect(trail.anyHopHttps, isTrue);
+    });
+
     test('takes the strictest of two fetches', () {
       final twice = source(
         _http('192.168.1.5'),
