@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +16,7 @@ import '../../../core/ui/glitch_toast.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import '../application/qr_scanner.dart';
 import 'add_config_stepper.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
@@ -26,18 +29,23 @@ final openAddConfigProvider = Provider<OpenAddConfig>((ref) => OpenAddConfig());
 
 /// Opens the add stepper: a drawer on the desktop, a sheet on the phone. With
 /// [initialText] the field starts filled; when a stepper is already open that
-/// text goes into its field and no second one opens.
+/// text goes into its field and no second one opens. With [scan] the camera
+/// replaces the field, on the phone, which alone has one.
 Future<void> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
   String initialText = '',
+  bool scan = false,
 }) async {
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
     if (initialText.isNotEmpty) existing.input.text = initialText;
+    if (scan) unawaited(existing.startScanning());
     return;
   }
+
+  final hasCamera = !context.shellMode.isDesktop;
 
   final controller = ref.read(homeControllerProvider.notifier);
   final flow = AddConfigFlow(
@@ -45,8 +53,10 @@ Future<void> showAddConfig(
     deleteSubscription: controller.deleteProvider,
     addConfigs: controller.addConfigs,
     initialText: initialText,
+    scanner: hasCamera ? ref.read(qrScannerProvider) : null,
   );
   open.flow = flow;
+  if (scan) unawaited(flow.startScanning());
   try {
     await showAddConfigPanel(context, flow: flow);
   } finally {

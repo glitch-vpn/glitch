@@ -69,7 +69,7 @@ class HomeShell extends ConsumerWidget {
         report(await controller.toggleTheme());
       },
       onAdd: () => showAddConfig(context, ref),
-      onScanQr: () => showAddConfig(context, ref),
+      onScanQr: () => showAddConfig(context, ref, scan: true),
       onDragWindow: desktop ? startWindowDrag : null,
       onMinimize: desktop ? minimizeWindow : null,
       onClose: desktop ? closeWindow : null,

@@ -56,8 +56,15 @@ components and the containers, and this file does not repeat them.
 - Simple keeps a one-line `bottom-status-bar`, and none is drawn without a subscription; advanced
   replaces it with inline tables and panels. Logs and the Routing Inspector exist in advanced and on
   the phone only.
-- QR exists on the phone alone: the Add Config input swaps to the scanner. Until a scanner exists, QR
-  and Add open the same panel and the QR control is hidden rather than dead.
+- QR exists on the phone alone: the top bar's scan control opens the add stepper with the camera (F20;
+  AM8, AM9, AM19) in place of the field. `AddConfigFlow.scan` is its state, `QrScanner`
+  (`lib/features/home/application/qr_scanner.dart`, `qrScannerProvider`) the seam tests override. The
+  camera is `camera` with ZXing's pure-Dart port `zxing2` decoding each frame's luminance on a worker
+  isolate (`camera_qr_scanner.dart`); no ML Kit, no Firebase, and nothing leaves the device. A read code
+  is written into the field as a paste, so the paste's parsers answer it. «Allow access» asks again,
+  or opens the system's settings once the system has stopped asking (`MainActivity`, channel
+  `app.glitch.vpn/camera`); no camera, or one another app holds, has no such button. The desktop has
+  no scanner: `showAddConfig` hands none to the flow there, and the top bar draws no scan control.
 - The design's numbers are logical pixels, taken as drawn. Nothing zooms with the window, and the type
   never scales with a frame. Two things scale the whole interface: the system's text scale, and the
   user's «Interface scale» setting (1.0 by default), which every token is multiplied by.

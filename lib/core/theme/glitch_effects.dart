@@ -18,10 +18,14 @@ class GlitchEffects {
   final GlitchColors colors;
   final double scale;
 
+  /// How far the calm primary's aberration reaches; a row that sits beside
+  /// one insets itself by as much.
+  static const buttonPrimaryReach = 3.0;
+
   List<BoxShadow> get buttonPrimary => _accentAberration(
-    pink: const Offset(-3, 0),
-    blue: const Offset(0, -3),
-    green: const Offset(3, 3),
+    pink: const Offset(-buttonPrimaryReach, 0),
+    blue: const Offset(0, -buttonPrimaryReach),
+    green: const Offset(buttonPrimaryReach, buttonPrimaryReach),
   );
 
   List<BoxShadow> get buttonPrimaryHovered => _accentAberration(

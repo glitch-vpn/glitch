@@ -19,10 +19,13 @@ import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/fake_qr_scanner.dart';
 import '../support/pump_screen.dart';
+import '../support/scan_flow.dart';
 
 const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
 const _httpLink = 'http://spellbox.io/sub/8f3ac91e2b7dasdpja';
@@ -190,6 +193,17 @@ Future<void> _drive(
   await _pumpSteps(tester);
 }
 
+/// Opens the stepper over the empty home with the camera in place of the
+/// field, as [start] answers.
+Future<void> _driveScanner(WidgetTester tester, ScannerStart start) async {
+  final flow = scanOnlyFlow(FakeQrScanner([start]));
+  final host = tester.element(find.byKey(_hostBodyKey));
+  unawaited(showAddConfigPanel(host, flow: flow));
+  await _pumpSteps(tester);
+  await flow.startScanning();
+  await _pumpSteps(tester);
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -282,6 +296,27 @@ void main() {
     await _drive(tester, _Frame.step31);
     await _expect(tester, 'ap11_dark');
   });
+
+  for (final variant in goldenVariants.entries) {
+    final frames = {
+      'am8': const ScannerReady(),
+      'am9': const ScannerDenied(canAskAgain: true),
+      'am19': const ScannerUnavailable(),
+    };
+    for (final frame in frames.entries) {
+      testWidgets('${frame.key.toUpperCase()} the camera, ${variant.key}', (
+        tester,
+      ) async {
+        await _pumpEmptyHome(
+          tester,
+          mode: ShellMode.mobile,
+          variant: variant.value,
+        );
+        await _driveScanner(tester, frame.value);
+        await _expect(tester, 'camera_${frame.key}_${variant.key}');
+      });
+    }
+  }
 
   testWidgets('AM2 a raw config', (tester) async {
     await _pumpEmptyHome(

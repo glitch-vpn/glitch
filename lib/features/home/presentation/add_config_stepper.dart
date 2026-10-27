@@ -2,12 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/format/units.dart';
+import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_camera_view.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/l10n/failure_text.dart';
@@ -91,6 +95,10 @@ class AddConfigStepperBody extends StatelessWidget {
             _AddressLine(address: flow.subscriptionAddress),
             SizedBox(height: metrics.spacingMd),
             _Summary(added: flow.added!),
+          ] else if (flow.scan case final scan?) ...[
+            _ScannerView(flow: flow, scan: scan),
+            // The footer sits `spacing-sm` below; the design leaves `spacing-md`.
+            SizedBox(height: metrics.spacing2xs),
           ] else ...[
             _PasteField(flow: flow),
             SizedBox(height: metrics.spacingMd),
@@ -113,6 +121,60 @@ class AddConfigStepperBody extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// AM8, AM9 and AM19: F20's camera view where the field was.
+class _ScannerView extends StatefulWidget {
+  const _ScannerView({required this.flow, required this.scan});
+
+  final AddConfigFlow flow;
+  final AddConfigScan scan;
+
+  @override
+  State<_ScannerView> createState() => _ScannerViewState();
+}
+
+class _ScannerViewState extends State<_ScannerView> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Coming back from the system's settings, where access may have been given.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (widget.scan == AddConfigScan.denied) {
+          unawaited(widget.flow.startScanning());
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = context.t.addConfig.camera;
+    final flow = widget.flow;
+
+    return GlitchCameraView(
+      state: switch (widget.scan) {
+        AddConfigScan.starting ||
+        AddConfigScan.reading => GlitchCameraState.scanning,
+        AddConfigScan.denied => GlitchCameraState.denied,
+        AddConfigScan.unavailable => GlitchCameraState.unavailable,
+      },
+      deniedLabel: camera.off,
+      unavailableLabel: camera.unavailable,
+      allowLabel: camera.allow,
+      feed: widget.scan == AddConfigScan.reading ? flow.scanPreview : null,
+      onAllow: flow.allowCamera,
     );
   }
 }
@@ -351,6 +413,8 @@ class AddConfigStepperActions extends StatelessWidget {
     final translations = context.t.addConfig;
     final step = flow.step;
 
+    if (flow.scan != null) return _ScannerActions(flow: flow);
+
     return switch (step) {
       AddConfigStep.fetching => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -390,6 +454,41 @@ class AddConfigStepperActions extends StatelessWidget {
         onPressed: flow.canSubmit ? onSubmit : null,
       ),
     };
+  }
+}
+
+class _ScannerActions extends StatelessWidget {
+  const _ScannerActions({required this.flow});
+
+  final AddConfigFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: GlitchEffects.buttonPrimaryReach * metrics.scale,
+      ),
+      child: Row(
+        spacing: metrics.spacingSm,
+        children: [
+          Expanded(
+            child: GlitchButton.primary(
+              label: context.t.addConfig.enterManually,
+              block: true,
+              onPressed: flow.enterManually,
+            ),
+          ),
+          GlitchButton.secondaryIcon(
+            icon: tokens.icons.paste,
+            semanticLabel: context.t.accessibility.paste,
+            onPressed: flow.paste,
+          ),
+        ],
+      ),
+    );
   }
 }
 

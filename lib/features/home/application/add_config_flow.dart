@@ -14,6 +14,7 @@ import '../../../data/sources/config_blob.dart';
 import '../../../data/sources/import_link.dart';
 import '../../../data/sources/payload_limit.dart';
 import 'home_notifier.dart';
+import 'qr_scanner.dart';
 
 /// The stepper's steps, named as K7 numbers them: empty (1), a raw config that
 /// reads (2.1), a subscription link that reads (2.2), an http link that
@@ -31,6 +32,10 @@ enum AddConfigStep {
 
 /// Why the pasted text cannot be added, for the line under the field.
 enum AddConfigFieldError { unreadable, encrypted }
+
+/// What the camera in the stepper's input shows: it is starting, it reads, the
+/// user has not allowed it, or there is none to use.
+enum AddConfigScan { starting, reading, denied, unavailable }
 
 /// What [AddConfigFlow.submit] did, for the caller that owns the container.
 sealed class AddConfigSubmission {
@@ -100,7 +105,9 @@ class AddConfigFlow extends ChangeNotifier {
     required Future<AddConfigOutcome> Function(String blob) addConfigs,
     PastedLinkReader readLink = readPastedLink,
     String initialText = '',
-  }) : _addSubscription = addSubscription,
+    QrScanner? scanner,
+  }) : _scanner = scanner,
+       _addSubscription = addSubscription,
        _deleteSubscription = deleteSubscription,
        _addConfigs = addConfigs,
        _readLink = readLink {
@@ -119,6 +126,9 @@ class AddConfigFlow extends ChangeNotifier {
   final Future<AddConfigOutcome> Function(String blob) _addConfigs;
   final PastedLinkReader _readLink;
 
+  /// Null where there is no camera to scan with: the desktop.
+  final QrScanner? _scanner;
+
   final TextEditingController input = TextEditingController();
 
   ImportedLink? _link;
@@ -135,6 +145,8 @@ class AddConfigFlow extends ChangeNotifier {
   String _readText = '';
   int _reads = 0;
   Timer? _errorTimer;
+  AddConfigScan? _scan;
+  bool _canAskAgain = true;
 
   AddConfigStep get step {
     if (_added != null) return AddConfigStep.added;
@@ -163,6 +175,13 @@ class AddConfigFlow extends ChangeNotifier {
   String get subscriptionAddress => _subscriptionAddress;
 
   bool get isDisposed => _disposed;
+
+  /// Where the camera replaces the field, what it shows; null while the field
+  /// is shown.
+  AddConfigScan? get scan => _scan;
+
+  /// The live feed under [AddConfigScan.reading].
+  Widget get scanPreview => _scanner?.preview ?? const SizedBox.shrink();
 
   bool get storing => _storing;
   bool get formatsOpen => _formatsOpen;
@@ -204,6 +223,53 @@ class AddConfigFlow extends ChangeNotifier {
     return _deleteSubscription(failed.providerId);
   }
 
+  /// Swaps the field for the camera. Does nothing without a scanner.
+  Future<void> startScanning() async {
+    final scanner = _scanner;
+    if (scanner == null || _fetching || _added != null) return;
+    if (_scan != AddConfigScan.denied) {
+      _scan = AddConfigScan.starting;
+      notifyListeners();
+    }
+
+    final started = await scanner.start(_onScanned);
+    if (_disposed || _scan == null) {
+      await scanner.stop();
+      return;
+    }
+    switch (started) {
+      case ScannerReady():
+        _scan = AddConfigScan.reading;
+      case ScannerDenied(:final canAskAgain):
+        _canAskAgain = canAskAgain;
+        _scan = AddConfigScan.denied;
+      case ScannerUnavailable():
+        _scan = AddConfigScan.unavailable;
+    }
+    notifyListeners();
+  }
+
+  /// «Allow access»: asks again, or opens the system's settings once the
+  /// system has stopped asking.
+  Future<void> allowCamera() async {
+    if (_scan != AddConfigScan.denied) return;
+    if (_canAskAgain) return startScanning();
+    await _scanner?.openSettings();
+  }
+
+  void enterManually() {
+    if (_scan == null) return;
+    _scan = null;
+    unawaited(_scanner?.stop());
+    notifyListeners();
+  }
+
+  void _onScanned(String text) {
+    if (_disposed || _scan != AddConfigScan.reading) return;
+    enterManually();
+    input.text = text.trim();
+  }
+
   void toggleFormats() {
     _formatsOpen = !_formatsOpen;
     notifyListeners();
@@ -213,6 +279,7 @@ class AddConfigFlow extends ChangeNotifier {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text;
     if (_disposed || text == null || text.trim().isEmpty) return;
+    enterManually();
     input.text = text;
   }
 
@@ -337,6 +404,7 @@ class AddConfigFlow extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _errorTimer?.cancel();
+    unawaited(_scanner?.stop());
     input
       ..removeListener(_onInput)
       ..dispose();
