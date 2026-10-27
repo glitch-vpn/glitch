@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
-import 'dart:isolate';
 
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
@@ -499,25 +498,15 @@ class SubscriptionRefresher {
 
     // Read on a worker for the reason the subscription body is: it arrives under
     // the same 8 MB ceiling, and this runs on a sweep the user did not ask for.
-    final text = response.text;
-    try {
-      final json = await Isolate.run(
-        () => switch (routingDeliveryFrom(text)) {
-          RoutingProfileDelivered(:final json) => json,
-          RoutingProfileAt() || RoutingWithdrawn() || null => null,
-        },
-      );
-      if (json == null) return null;
-      return (
-        json: json,
-        source: source.after(
-          everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
-          anyHopHttps: response.anyHopHttps,
-        ),
-      );
-    } on Object {
-      return null;
-    }
+    final json = await parseOnWorker(response.text, _deliveredProfile);
+    if (json == null) return null;
+    return (
+      json: json,
+      source: source.after(
+        everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
+        anyHopHttps: response.anyHopHttps,
+      ),
+    );
   }
 
   Future<String?> _hwid() async {
@@ -619,3 +608,8 @@ class _AppliedCarrier {
 
   final RoutingLinkRefusal? refusal;
 }
+
+String? _deliveredProfile(String text) => switch (routingDeliveryFrom(text)) {
+  RoutingProfileDelivered(:final json) => json,
+  RoutingProfileAt() || RoutingWithdrawn() || null => null,
+};
