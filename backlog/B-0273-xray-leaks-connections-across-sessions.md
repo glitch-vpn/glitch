@@ -22,3 +22,10 @@ cycles.
 2026-10-27, the B-0270 phone run on core a9a8262: about 7 sockets per session stay open (209 → 609 fds,
 403 → 3158 goroutines over 57 sessions), xray's dialed connections of ended sessions; the v0.2.2 run
 showed the same.
+
+## Done
+
+Core v0.2.4 (447b9df xray: the instance runs under a context its stop cancels, which ends accepted,
+bridged and dialed connections; 2a467de mihomo: its tracked flows are closed at teardown), plugin
+v0.2.4, pinned by the app. Real-TUN smoke on Linux: xray 20 → 140 goroutines and 2 → 22 sockets before,
+flat after; mihomo likewise. The gVisor eventfd per session remains (B-0276). Not counted on the phone.
