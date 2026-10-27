@@ -803,20 +803,14 @@ void main() {
       });
     });
 
-    test(
-      'an unknown field that is spelled like a field of the other format '
-      'is ignored too',
-      () async {
-        final content = _parsed(
-          '{"name": "n", "direct": ["kept.example"], "GlobalProxy": "false"}',
-        );
+    test('an unknown field that is spelled like a field of the other format '
+        'is ignored too', () async {
+      final content = _parsed(
+        '{"name": "n", "direct": ["kept.example"], "GlobalProxy": "false"}',
+      );
 
-        expect(content.rules.map((rule) => rule.value), ['kept.example']);
-      },
-      skip:
-          'B-0025: a stray PascalCase key switches the document to the other '
-          'shape, yielding an empty group (38o)',
-    );
+      expect(content.rules.map((rule) => rule.value), ['kept.example']);
+    });
 
     test('dns.hosts is dropped at parse', () async {
       final content = _parsed(

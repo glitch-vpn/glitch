@@ -47,9 +47,8 @@ final class RoutingRuleUnclassified extends RoutingProfileFailure {
 }
 
 /// Reads a decoded routing profile in either of the two documented shapes into
-/// the storage-layer [RuleGroupContent]. Detection is by key: a PascalCase key
-/// marks the legacy shape, whose fields are otherwise all lowercase in the
-/// native one.
+/// the storage-layer [RuleGroupContent]. Detection is by key: a document with a
+/// PascalCase key and none of the native shape's keys is the legacy shape.
 ///
 /// Classification only — a rule the routing core would refuse is still typed
 /// here and rejected when the rule repository stores the group, which is what
@@ -75,7 +74,8 @@ Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
   return parsed;
 }
 
-bool _isLegacy(Map<String, Object?> map) => _legacyKeys.any(map.containsKey);
+bool _isLegacy(Map<String, Object?> map) =>
+    !_nativeKeys.any(map.containsKey) && _legacyKeys.any(map.containsKey);
 
 Result<RuleGroupContent, RoutingProfileFailure> _parseNative(
   Map<String, Object?> map,
@@ -221,6 +221,18 @@ const _prefixes = <String, RuleKind>{
   'regexp:': RuleKind.regexp,
   'process:': RuleKind.process,
   'app:': RuleKind.app,
+};
+
+// The fields `_parseNative` reads; a second copy of that list.
+const _nativeKeys = {
+  'name',
+  'reject',
+  'direct',
+  'proxy',
+  'geoip',
+  'geosite',
+  'domainStrategy',
+  'dns',
 };
 
 const _legacyKeys = {
