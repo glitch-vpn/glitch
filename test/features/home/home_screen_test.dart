@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connection_status.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/core/ui/failure_reporter.dart';
@@ -29,6 +28,7 @@ import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/subscription_details.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -36,6 +36,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../../support/copy_button.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
@@ -778,16 +779,18 @@ void main() {
               ),
             },
           ),
+          ruleGroupsProvider.overrideWith((ref) => Stream.value(const [])),
           homeControllerProvider.overrideWith(_RefusingRefreshController.new),
         ],
         size: _tallMobile,
       );
 
       await _openProviders(tester);
-      await tester.tap(find.text('Remote'));
+      await tester.tap(find.byType(GlitchOptionsMenu).first);
       await pumpFrames(tester);
-      final icons = tester.element(find.byType(HomeScreen)).tokens.icons;
-      await tester.tap(find.byIcon(icons.refresh));
+      await tester.tap(find.text(_labels.serverSelection.details));
+      await pumpFrames(tester);
+      await tester.tap(findIconButton(_labels.accessibility.update));
       await pumpFrames(tester);
 
       final expectedEntry = _labels.addConfig.rejectedEntry(

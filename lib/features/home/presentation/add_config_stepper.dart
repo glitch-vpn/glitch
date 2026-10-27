@@ -21,6 +21,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
 import 'scanner_preview.dart';
+import 'subscription_details_body.dart';
 import 'supported_formats.dart';
 
 /// K7: the add stepper's content for [flow], as the container holds it. The
@@ -93,9 +94,12 @@ class AddConfigStepperBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (step == AddConfigStep.added) ...[
-            _AddressLine(address: flow.subscriptionAddress),
-            SizedBox(height: metrics.spacingMd),
             _Summary(added: flow.added!),
+            SizedBox(height: metrics.spacingLg),
+            SubscriptionDetailsBody(
+              providerId: flow.added!.providerId,
+              showServers: false,
+            ),
           ] else if (flow.scan case final scan?) ...[
             _ScannerView(flow: flow, scan: scan),
             // The footer sits `spacing-sm` below; the design leaves `spacing-md`.
@@ -256,36 +260,6 @@ class _FetchingKind extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _AddressLine extends StatelessWidget {
-  const _AddressLine({required this.address});
-
-  static const height = 24.0;
-
-  final String address;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-
-    return Container(
-      height: height * metrics.scale,
-      alignment: Alignment.centerLeft,
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: tokens.colors.border, width: metrics.scale),
-        ),
-      ),
-      child: Text(
-        address,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: tokens.typography.code.copyWith(color: tokens.colors.mutedFg),
       ),
     );
   }

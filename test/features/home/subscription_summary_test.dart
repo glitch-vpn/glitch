@@ -34,9 +34,7 @@ void main() {
           child: SubscriptionSummary(
             subscription: subscription,
             now: _now,
-            refreshing: false,
             measuring: false,
-            onRefresh: () {},
             onMeasurePings: () {},
           ),
         ),
@@ -154,7 +152,7 @@ void main() {
     ) async {
       await pumpSummary(tester, subscriptionWithProvider());
 
-      expect(find.byType(GlitchButton), findsNWidgets(2));
+      expect(find.byType(GlitchButton), findsOneWidget);
     });
   });
 }

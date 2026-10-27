@@ -40,6 +40,7 @@ import 'choice_rows.dart';
 import 'server_actions.dart';
 import 'server_selection_panel.dart';
 import 'share_server.dart';
+import 'subscription_details_body.dart';
 
 /// K12's columns, which the head and every line share. Ping, protocol and
 /// updated keep a fixed width, so a ping stays under «Ping» whatever the name;
@@ -418,7 +419,7 @@ class _GroupTable extends ConsumerWidget {
             name: name,
             onRename: onStartRenameProvider,
             onDelete: () => deleteProvider(context, ref, provider, name),
-            onRefresh: () => refreshProvider(context, ref, provider.id),
+            onDetails: () => showSubscriptionDetails(context, provider.id),
           ),
           onToggle: onToggle,
           onPickBalancer: onPickBalancer,

@@ -179,6 +179,7 @@ void main() {
                           body: ProviderChoiceBody(
                             now: _now,
                             onOpen: (_) {},
+                            onDetails: (_) {},
                             onPicked: () {},
                           ),
                         ),

@@ -26,12 +26,14 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import '../support/fake_qr_scanner.dart';
 import '../support/pump_screen.dart';
 import '../support/scan_flow.dart';
+import '../support/subscription_details_fixture.dart';
 
 const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
 const _httpLink = 'http://spellbox.io/sub/8f3ac91e2b7dasdpja';
 const _config = 'vless://uuid@a.example.com:443#A';
 
 final _summary = AddedSubscription(
+  providerId: 1,
   name: 'Spellbox VPN',
   serverCount: 15,
   trafficTotal: 100 * 1024 * 1024 * 1024,
@@ -102,6 +104,7 @@ Future<void> _pumpEmptyHome(
   ),
   mode: mode,
   variant: variant,
+  overrides: [detailsOverride(spellboxDetails())],
   // The loader of the fetching step never settles; a frame is pumped by hand.
   settle: false,
 );

@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
 import 'package:glitch_vpn/core/ui/country_flag.dart';
@@ -17,7 +16,6 @@ import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/inline_name_field.dart';
 import 'package:glitch_vpn/core/utils/timestamp_format.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
@@ -27,23 +25,12 @@ import '../../support/advanced_home_harness.dart';
 import '../../support/captured_pixels.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
+import '../../support/subscription_details_fixture.dart';
 
 final _labels = AppLocale.en.translations;
 
 ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(AdvancedHome)));
-
-class _CountingRefresh extends HomeController {
-  static final refreshed = <int>[];
-
-  @override
-  Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) async {
-    refreshed.add(providerId);
-    return const Ok(RefreshRefusals());
-  }
-}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -343,22 +330,27 @@ void main() {
       expect(find.byType(GlitchOptionsMenu), findsOneWidget);
     });
 
-    testWidgets('refreshes a subscription from its menu', (tester) async {
-      _CountingRefresh.refreshed.clear();
+    testWidgets('opens the details of a subscription from its menu', (
+      tester,
+    ) async {
       final store = await storeWithGroups(remoteNames: ['Beta']);
       await pumpAdvancedHome(
         tester,
         db: store.db,
         groups: store.groups,
-        extra: [homeControllerProvider.overrideWith(_CountingRefresh.new)],
+        extra: [
+          detailsOverride(
+            securenetDetails(providerId: store.groups.last.provider.id),
+          ),
+        ],
       );
 
       await tester.tap(find.byType(GlitchOptionsMenu).last);
       await pumpFrames(tester);
-      await tester.tap(find.text(_labels.accessibility.update));
+      await tester.tap(find.text(_labels.serverSelection.details));
       await pumpFrames(tester);
 
-      expect(_CountingRefresh.refreshed, [store.groups.last.provider.id]);
+      expect(find.text(_labels.subscriptionDetails.title), findsOneWidget);
     });
 
     testWidgets('keeps the head and a line on one set of column edges when '

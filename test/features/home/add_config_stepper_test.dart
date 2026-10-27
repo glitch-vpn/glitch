@@ -23,6 +23,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
+import '../../support/subscription_details_fixture.dart';
 
 final _translations = AppLocale.en.translations;
 final _labels = _translations.addConfig;
@@ -32,6 +33,7 @@ const _insecureLink = 'http://spellbox.io/sub/8f3ac91e2b7d';
 const _serverLink = 'vless://uuid@a.example.com:443#A';
 
 final _summary = AddedSubscription(
+  providerId: 1,
   name: 'Spellbox VPN',
   serverCount: 15,
   trafficTotal: 100 * 1024 * 1024 * 1024,
@@ -89,7 +91,11 @@ class _Run {
   );
 
   Future<void> open(WidgetTester tester) async {
-    await pumpPanelHost(tester, mode: mode);
+    await pumpPanelHost(
+      tester,
+      mode: mode,
+      overrides: [detailsOverride(spellboxDetails())],
+    );
     final host = tester.element(find.byKey(const Key('panel-host-body')));
     unawaited(showAddConfigPanel(host, flow: flow));
     await tester.pumpAndSettle();
@@ -199,7 +205,11 @@ void main() {
       fetch:
           (_) async => const Ok(
             FirstFetchLanded(
-              AddedSubscription(name: 'Spellbox VPN', serverCount: 3),
+              AddedSubscription(
+                providerId: 1,
+                name: 'Spellbox VPN',
+                serverCount: 3,
+              ),
             ),
           ),
     );

@@ -34,6 +34,7 @@ import '../application/server_choice.dart';
 import 'choice_rows.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
+import 'subscription_details_body.dart';
 import 'subscription_summary.dart';
 
 /// A provider whose servers the panel is showing.
@@ -46,15 +47,25 @@ typedef ChosenProvider = ({int id, String name});
 Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   final chosen = ValueNotifier<ChosenProvider?>(null);
   final sharing = ValueNotifier<SavedServer?>(null);
+  final detailed = ValueNotifier<ChosenProvider?>(null);
   final moment = now ?? DateTime.now();
   final title = context.t.serverSelection.chooseProvider;
 
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    rebuildOn: Listenable.merge([chosen, sharing]),
+    rebuildOn: Listenable.merge([chosen, sharing, detailed]),
     builder: (panelContext) {
       final provider = chosen.value;
+      if (detailed.value case final opened?) {
+        return GlitchPanelContent(
+          title: panelContext.t.subscriptionDetails.title,
+          bodyKey: 'details',
+          focusesField: false,
+          onBack: () => detailed.value = null,
+          body: SubscriptionDetailsBody(providerId: opened.id),
+        );
+      }
       if (sharing.value case final server?) {
         return GlitchPanelContent(
           title: panelContext.t.serverSelection.share,
@@ -74,6 +85,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                 ? ProviderChoiceBody(
                   now: moment,
                   onOpen: (opened) => chosen.value = opened,
+                  onDetails: (opened) => detailed.value = opened,
                   onPicked: () => closeGlitchPanel(panelContext),
                 )
                 : ServerChoiceBody(
@@ -87,6 +99,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   ).whenComplete(() {
     chosen.dispose();
     sharing.dispose();
+    detailed.dispose();
   });
 }
 
@@ -111,12 +124,14 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
   const ProviderChoiceBody({
     required this.now,
     required this.onOpen,
+    required this.onDetails,
     required this.onPicked,
     super.key,
   });
 
   final DateTime now;
   final ValueChanged<ChosenProvider> onOpen;
+  final ValueChanged<ChosenProvider> onDetails;
   final VoidCallback onPicked;
 
   @override
@@ -225,6 +240,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
                   ),
               renaming: _renamingProviderId == group.provider.id,
               onOpen: widget.onOpen,
+              onDetails: widget.onDetails,
               onRename: () => _rename(group.provider.id),
               onRenamed: (name) => _commitRename(group.provider.id, name),
               onRenameCancelled: () => _rename(null),
@@ -247,6 +263,7 @@ class _ProviderRow extends StatelessWidget {
     required this.selected,
     required this.renaming,
     required this.onOpen,
+    required this.onDetails,
     required this.onRename,
     required this.onRenamed,
     required this.onRenameCancelled,
@@ -259,6 +276,7 @@ class _ProviderRow extends StatelessWidget {
   final bool selected;
   final bool renaming;
   final ValueChanged<ChosenProvider> onOpen;
+  final ValueChanged<ChosenProvider> onDetails;
   final VoidCallback onRename;
   final ValueChanged<String> onRenamed;
   final VoidCallback onRenameCancelled;
@@ -279,6 +297,7 @@ class _ProviderRow extends StatelessWidget {
       name: name,
       onRename: onRename,
       onDelete: () => onDelete(name),
+      onDetails: () => onDetails((id: provider.id, name: name)),
     );
 
     return ProviderChoiceRow(
@@ -424,9 +443,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
           SubscriptionSummary(
             subscription: subscription,
             now: widget.now,
-            refreshing: home.refreshing.contains(provider.id),
             measuring: home.pinging.contains(provider.id),
-            onRefresh: () => refreshProvider(context, ref, provider.id),
             onMeasurePings: () => _measure(provider.id),
             onOpenAccount: _opener(subscription.webPageUrl),
             onOpenSupport: _opener(subscription.supportUrl),

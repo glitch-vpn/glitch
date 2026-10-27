@@ -50,6 +50,7 @@ Future<void> _pumpProviders(
       child: ProviderChoiceBody(
         now: _now,
         onOpen: onOpen ?? (_) {},
+        onDetails: (_) {},
         onPicked: onPicked ?? () {},
       ),
     ),

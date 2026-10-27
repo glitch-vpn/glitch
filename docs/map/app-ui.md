@@ -303,6 +303,17 @@ components and the containers, and this file does not repeat them.
   `statusBarMomentProvider` is the bar's clock. Details gives each address an F1 icon button (`copy`,
   `confirmsCopy`), disabled until the core has reported one; it is an overlay entry anchored above the bar,
   because a `Stack` does not hit-test a child outside its own box and the controls would be dead.
+- **A subscription's details** (`subscription_details_body.dart`, B-0200's AS12, AP10, AM14, and under step 4 of
+  the add stepper AS10, AM12 without the Servers row) are five F19 blocks under their overlines, behind
+  «Details» in a subscription's menu: the picker swaps its content to them with ←, the advanced table's ⋮
+  opens them in a drawer of their own (`showSubscriptionDetails`). The subscription's address is a
+  credential: the body shows its host and a fixed mask, reads the address from the store only when it is
+  revealed or copied, holds it only while it is shown, and never logs it. Updated carries the refresh-now
+  button, which is not on K11's summary or in a menu; Interval is `setRefreshInterval`; the routing
+  address, the geo files and the resolvers are the last response's, for showing only; the TLS fingerprint
+  select lists what the provider's engine lists (`fingerprintNames`) and stores the provider's own choice
+  (`ConfigRepository.setFingerprint`), which the connect passes (`docs/map/vpn.md`). What the body reads is
+  `subscriptionDetailsProvider`.
 - A row's Delete opens F13 and deletes nothing itself; a group deleted from K10 or a server from K11 is
   refused while the tunnel is on it, by the repository. K10's provider fact is one of
   `providerFact`'s four (`core/format/deadline.dart`), with the cap's unit chosen by
@@ -316,8 +327,7 @@ components and the containers, and this file does not repeat them.
   the group (B-0050). The group the selection sits in is the green in-use panel; «Automatic» is
   K11's Auto for that one provider and exists only on a group of several servers. K10's Auto row and K12's Auto line pick every
   provider at once (`SelectedAllProviders`) and appear once there are two servers or more, never in a search;
-  they and a provider's own Auto have no menu: the strategy is the app's one, set in Settings, and each caption names it (`autoStrategyText`). The menus are the picker's own (`server_actions.dart`), plus
-  `Update` on a subscription. A group of own configs with no servers draws no header. The details read
+  they and a provider's own Auto have no menu: the strategy is the app's one, set in Settings, and each caption names it (`autoStrategyText`). The menus are the picker's own (`server_actions.dart`). A group of own configs with no servers draws no header. The details read
   the live node (`liveNode`, `application/live_node.dart`, the one reader of it for the select-server
   button, the info panel and these details), and an address's copy is an F1 icon button that confirms
   itself.

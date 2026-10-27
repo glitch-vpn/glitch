@@ -138,7 +138,6 @@ class AddConfigFlow extends ChangeNotifier {
   FirstFetchFailed? _failed;
   int? _pendingProviderId;
   bool _abandoned = false;
-  String _subscriptionAddress = '';
   bool _fetching = false;
   bool _storing = false;
   bool _formatsOpen = false;
@@ -171,9 +170,6 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// What the first fetch came to, on step 3.1.
   FetchFailure? get fetchFailure => _failed?.failure;
-
-  /// The address the first fetch was made for, kept once the field is gone.
-  String get subscriptionAddress => _subscriptionAddress;
 
   bool get isDisposed => _disposed;
 
@@ -353,7 +349,6 @@ class AddConfigFlow extends ChangeNotifier {
 
     switch (link) {
       case ImportedSubscription(:final url):
-        _subscriptionAddress = url;
         _fetching = true;
         notifyListeners();
 

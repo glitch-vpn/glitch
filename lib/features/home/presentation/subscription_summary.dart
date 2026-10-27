@@ -27,9 +27,7 @@ class SubscriptionSummary extends StatelessWidget {
   const SubscriptionSummary({
     required this.subscription,
     required this.now,
-    required this.refreshing,
     required this.measuring,
-    required this.onRefresh,
     required this.onMeasurePings,
     this.onOpenAccount,
     this.onOpenSupport,
@@ -38,9 +36,7 @@ class SubscriptionSummary extends StatelessWidget {
 
   final SubscriptionWithProvider subscription;
   final DateTime now;
-  final bool refreshing;
   final bool measuring;
-  final VoidCallback onRefresh;
   final VoidCallback onMeasurePings;
 
   /// Null when the subscription gave no such link, which leaves the button out.
@@ -95,12 +91,6 @@ class SubscriptionSummary extends StatelessWidget {
             Row(
               spacing: tokens.metrics.spacingSm,
               children: [
-                GlitchButton.secondaryIcon(
-                  icon: tokens.icons.refresh,
-                  semanticLabel: translations.accessibility.update,
-                  loading: refreshing,
-                  onPressed: onRefresh,
-                ),
                 GlitchButton.secondaryIcon(
                   icon: tokens.icons.measurePing,
                   semanticLabel: translations.serverSelection.summary.checkPing,

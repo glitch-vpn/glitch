@@ -215,6 +215,7 @@ class AddConfigOutcome {
 /// provider reported. A fact the provider did not report is null.
 class AddedSubscription {
   const AddedSubscription({
+    required this.providerId,
     required this.name,
     required this.serverCount,
     this.trafficTotal,
@@ -222,6 +223,7 @@ class AddedSubscription {
     this.expiresAt,
   });
 
+  final int providerId;
   final String name;
   final int serverCount;
 
@@ -508,6 +510,7 @@ class HomeController extends _$HomeController {
     if (subscription == null || group == null) return null;
 
     return AddedSubscription(
+      providerId: providerId,
       name: subscription.providerName,
       serverCount: group.servers.length,
       trafficTotal: subscription.hideTraffic ? null : subscription.trafficTotal,

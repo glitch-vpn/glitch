@@ -148,7 +148,7 @@ Future<void> refreshProvider(
 }
 
 /// F18's menu of a provider: Rename for the user's own group, Account and
-/// Support where the subscription gave a link, Update for a subscription, and
+/// Support where the subscription gave a link, Details for a subscription, and
 /// Delete, always last.
 List<GlitchMenuItem> providerMenu(
   BuildContext context, {
@@ -157,7 +157,7 @@ List<GlitchMenuItem> providerMenu(
   required String name,
   required VoidCallback onRename,
   required VoidCallback onDelete,
-  VoidCallback? onRefresh,
+  required VoidCallback onDetails,
 }) {
   final tokens = context.tokens;
   final translations = context.t;
@@ -171,12 +171,6 @@ List<GlitchMenuItem> providerMenu(
         label: translations.home.rename,
         onSelected: onRename,
       ),
-    if (onRefresh != null && provider.kind == ProviderKind.subscription)
-      GlitchMenuItem(
-        icon: tokens.icons.refresh,
-        label: translations.accessibility.update,
-        onSelected: onRefresh,
-      ),
     if (account != null)
       GlitchMenuItem(
         icon: tokens.icons.account,
@@ -188,6 +182,12 @@ List<GlitchMenuItem> providerMenu(
         icon: tokens.icons.support,
         label: translations.serverSelection.support,
         onSelected: () => openExternalUrl(support),
+      ),
+    if (provider.kind == ProviderKind.subscription)
+      GlitchMenuItem(
+        icon: tokens.icons.details,
+        label: translations.serverSelection.details,
+        onSelected: onDetails,
       ),
     if (provider.deletable)
       GlitchMenuItem(

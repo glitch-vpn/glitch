@@ -29,6 +29,7 @@ class SubscriptionWithProvider {
     this.rejectedSince,
     this.updateIntervalHours,
     this.refreshInterval = RefreshInterval.auto,
+    this.autoroutingUrl,
     this.supportUrl,
     this.webPageUrl,
     this.trafficUp,
@@ -60,6 +61,9 @@ class SubscriptionWithProvider {
   final int? updateIntervalHours;
 
   final RefreshInterval refreshInterval;
+
+  /// The routing profile address the last response named, kept to be shown.
+  final String? autoroutingUrl;
   final String? supportUrl;
   final String? webPageUrl;
   final int? trafficUp;
@@ -333,6 +337,7 @@ class SubscriptionRepository {
       rejectedSince: row.rejectedSince,
       updateIntervalHours: row.updateIntervalHours,
       refreshInterval: RefreshInterval.ofHours(row.refreshIntervalHours),
+      autoroutingUrl: row.autoroutingUrl,
       supportUrl: row.supportUrl,
       webPageUrl: row.webPageUrl,
       trafficUp: row.trafficUp,

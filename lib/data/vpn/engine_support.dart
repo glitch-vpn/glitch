@@ -419,3 +419,8 @@ String? balancerStrategyInForce(VpnEngine engine, String? stored) {
 /// The strategy a connect on [engine] runs, always a name.
 String balancerStrategyRunning(VpnEngine engine, String? stored) =>
     balancerStrategyInForce(engine, stored) ?? balancerStrategyFor(engine);
+
+/// The uTLS fingerprints [engine] lists, which a provider's own choice is held
+/// to at connect. AmneziaWG lists none.
+List<String> fingerprintNames(VpnEngine engine) =>
+    fingerprintsFor(engine).toList();
