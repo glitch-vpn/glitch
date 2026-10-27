@@ -112,6 +112,22 @@ void main() {
     });
   });
 
+  group('geoSlice and a tag the engines cannot seek', () {
+    test('keeps no record whose raw tag is not a code, whatever it '
+        'lower-cases to', () {
+      // U+212A KELVIN SIGN lower-cases to a plain k.
+      final kelvin = record('\u212Ax');
+      final ru = record('ru');
+
+      final sliced = geoSlice(datOf([kelvin, ru]), {
+        'kx',
+        'ru',
+      }, ensureCn: false);
+
+      expect(sliced, ru);
+    });
+  });
+
   group('geoPrefixTags', () {
     test('puts the prefix before every tag, writes it upper-case and keeps '
         'the entries', () {

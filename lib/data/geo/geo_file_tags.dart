@@ -20,17 +20,30 @@ class GeoFileTags {
 }
 
 /// The namespace a file's tags carry in the merged file and in the rules sent
-/// to the core: `g` and the first 12 hex digits of the file's SHA-256, then `_`.
+/// to the core: `g` and the first 32 hex digits (128 bits) of the file's
+/// SHA-256, then `_`.
 /// It names the file by its content, not its place in a list, because xray
 /// keeps the matcher of a code for the life of the process: the same code in a
 /// later session must name the same list. Every file keeps its own namespace, so
 /// a tag only ever resolves against the file its group names.
-String geoNamespaceOf(String sha256) => 'g${sha256.substring(0, 12)}_';
+String geoNamespaceOf(String sha256) => 'g${sha256.substring(0, 32)}_';
 
 /// Whether [tag] can be written as a code the engines read: ASCII letters,
 /// digits, `_`, `!` and `-`, and short enough to sit under the 128-byte limit
-/// once a namespace is in front of it.
+/// once a namespace (34 bytes) is in front of it.
 bool isGeoCodeTag(String tag) =>
-    tag.isNotEmpty && tag.length <= 100 && _geoCodeCharacters.hasMatch(tag);
+    tag.isNotEmpty && tag.length <= 93 && _geoCodeCharacters.hasMatch(tag);
 
 final _geoCodeCharacters = RegExp(r'^[A-Za-z0-9_!-]+$');
+
+/// The index of the first file whose namespace another file with different
+/// content already holds, or null. Two sources must never share a namespace, or
+/// a tag of one would be read as a tag of the other.
+int? indexOfNamespaceClash(List<({String namespace, String sha256})> files) {
+  final shaOfNamespace = <String, String>{};
+  for (final (index, file) in files.indexed) {
+    final known = shaOfNamespace.putIfAbsent(file.namespace, () => file.sha256);
+    if (known != file.sha256) return index;
+  }
+  return null;
+}

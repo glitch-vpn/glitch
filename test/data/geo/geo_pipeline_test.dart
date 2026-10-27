@@ -578,7 +578,7 @@ void main() {
 
         expect(listedFirst.geoipNamespaces, [ns(geoipUrl), ns(otherGeoipUrl)]);
         expect(listedSecond.geoipNamespaces, [ns(otherGeoipUrl), ns(geoipUrl)]);
-        expect(ns(geoipUrl), matches(RegExp(r'^g[0-9a-f]{12}_$')));
+        expect(ns(geoipUrl), matches(RegExp(r'^g[0-9a-f]{32}_$')));
         expect(ns(geoipUrl), isNot(ns(otherGeoipUrl)));
       },
     );
@@ -606,8 +606,27 @@ void main() {
       expect(codes.every((code) => code.length < 128), isTrue);
     });
 
+    test('a record whose raw tag is not a code is neither sliced nor counted, '
+        'whatever it lower-cases to', () async {
+      // U+212A KELVIN SIGN lower-cases to a plain k.
+      await fetched(geoipUrl, datOf([record('ru'), record('\u212Ax')]));
+
+      final assets = valueOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru', 'kx'}),
+          ],
+        ),
+      );
+
+      expect(assets.geoipTags, {'${ns(geoipUrl)}ru', 'cn'});
+      final written =
+          File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
+      expect(tagsIn(written), {'${ns(geoipUrl)}ru', 'cn'});
+    });
+
     test('a tag outside letters, digits, _, ! and - is not sliced', () async {
-      final tooLong = 'a' * 101;
+      final tooLong = 'a' * 94;
       await fetched(
         geoipUrl,
         datOf([record('ru'), record('bad.tag'), record(tooLong)]),

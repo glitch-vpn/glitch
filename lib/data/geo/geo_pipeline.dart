@@ -435,6 +435,11 @@ class GeoPipeline {
   /// held to; a tag of one file is never the tag of another.
   Future<Result<({Uint8List bytes, Set<String> tags}), GeoPipelineFailure>>
   _sliceHalf(List<_ResolvedFile> half, GeoTagKind kind) async {
+    final clash = indexOfNamespaceClash([
+      for (final file in half) (namespace: file.namespace, sha256: file.sha256),
+    ]);
+    if (clash != null) return Err(GeoSliceUnsound(half[clash].sourceId));
+
     final slices = <Uint8List>[];
     final held = <Set<String>>[];
     for (final file in half) {
@@ -505,8 +510,11 @@ class GeoPipeline {
     return Isolate.run(() => _inventoryTags(bytes, kind));
   }
 
+  /// The lower-cased tags of [bytes] a code can be written for; a record whose
+  /// raw tag the engines could not seek is not counted.
   static Set<String> _inventoryTags(Uint8List bytes, GeoTagKind kind) => {
-    for (final spec in geoInventory(bytes, kind)) spec.tag.toLowerCase(),
+    for (final spec in geoInventory(bytes, kind))
+      if (isGeoCodeTag(spec.tag)) spec.tag.toLowerCase(),
   };
 
   String _version(List<_ResolvedFile> geoip, List<_ResolvedFile> geosite) {

@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import '../db/tables.dart' show GeoTagKind;
 import '../repositories/geo_repository.dart' show GeoTagSpec;
+import 'geo_file_tags.dart' show isGeoCodeTag;
 
 /// A `.dat` buffer that is not a well-formed GeoIPList / GeoSiteList.
 ///
@@ -48,7 +49,9 @@ List<GeoTagSpec> geoInventory(Uint8List bytes, GeoTagKind kind) => [
 
 /// The framed bytes of every record whose tag is in [tags], copied verbatim in
 /// source order, concatenated into a fresh GeoIPList / GeoSiteList. Matching is
-/// case-insensitive: a source `RU` record matches a `ru` in [tags].
+/// case-insensitive: a source `RU` record matches a `ru` in [tags]. A record
+/// whose raw tag is not a code the engines read ([isGeoCodeTag]) is never kept,
+/// whatever it lower-cases to.
 ///
 /// With [ensureCn] and no record tagged `cn` kept, [_emptyCnRecord] is appended
 /// last. A real `cn` that was kept is emitted as-is and never duplicated.
@@ -64,8 +67,9 @@ Uint8List geoSlice(
 
   while (offset < bytes.length) {
     final record = _frame(bytes, offset);
-    final tag = _scan(bytes, record.bodyStart, record.end).tag.toLowerCase();
-    if (wanted.contains(tag)) {
+    final rawTag = _scan(bytes, record.bodyStart, record.end).tag;
+    final tag = rawTag.toLowerCase();
+    if (isGeoCodeTag(rawTag) && wanted.contains(tag)) {
       out.add(Uint8List.sublistView(bytes, offset, record.end));
       keptCn = keptCn || tag == 'cn';
     }

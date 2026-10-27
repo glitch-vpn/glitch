@@ -339,7 +339,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   a provider's connects without them, the shell warned. An awg session takes no routing rule, so the
   refusal does not apply to it.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
-  each file's records are renamed into a namespace of their own, `g<12 hex>_<TAG>`: the first 12 hex
+  each file's records are renamed into a namespace of their own, `g<32 hex>_<TAG>`: the first 32 hex
   digits of the source's SHA-256 (`geoNamespaceOf`), written upper-case in the file. The name comes
   from the content, not from the file's place in a list, because xray keeps the matcher of a code for
   the life of the process, keyed by the code alone: a position would name another file's list in the
@@ -348,8 +348,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   per file asked for. Two files both carrying `ru` keep two lists, and a tag only another group's file
   holds is not found by a group that names a file without it: the rule is dropped, as is that of a
   group whose file was skipped. xray upper-cases a code and seeks its bytes exactly, so a code is
-  written upper-case, only ASCII letters, digits, `_`, `!` and `-` are sliced (`isGeoCodeTag`) and
-  every code stays under 128 bytes. A group naming no geo file reads the default group's address,
+  written upper-case. Only records whose raw tag is ASCII letters, digits, `_`, `!` and `-`, up to
+  93 characters, are sliced and counted (`isGeoCodeTag`), so a tag xray could not seek (a Kelvin
+  sign that lower-cases to `k`) is never taken and every code stays under 128 bytes. Two sources of
+  different content sharing one namespace fail the build. A group naming no geo file reads the
+  default group's address,
   else the built-in one, whether it is the user's or a provider's, and never another provider's. A
   rule is read by `geoRuleTag` (`!` and `@attribute` off) in the slice, the set and the routing
   screen alike. The plain `CN` of the file is the empty one the app injects, since mihomo loads that
