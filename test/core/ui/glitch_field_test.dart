@@ -9,7 +9,9 @@ import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 
+import '../../support/field_ring.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
@@ -88,20 +90,65 @@ void main() {
   }
 
   group('the ring', () {
-    testWidgets('is strong-muted at rest, fg on hover and accent-blue on '
-        'focus', (tester) async {
-      final focus = FocusNode();
-      addTearDown(focus.dispose);
-      await pump(tester, focusNode: focus);
+    testWidgets('is strong-muted at rest and fg on hover', (tester) async {
+      await pump(tester);
       expect(ring(tester), colors.strongMuted);
 
       await hoverOver(tester, find.byType(TextField));
       expect(ring(tester), colors.fg);
+    });
 
-      focus.requestFocus();
-      await tester.pump();
-      await tester.pump();
-      expect(ring(tester), colors.accentBlue);
+    group('on focus', () {
+      final signal = GlitchFocusVisibility.instance;
+      setUp(signal.reset);
+
+      testWidgets('shows none while the program holds focus', (tester) async {
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        await pump(tester, focusNode: focus);
+
+        focus.requestFocus();
+        await tester.pump();
+        await tester.pump();
+        expect(focus.hasFocus, isTrue);
+        expect(ring(tester), colors.strongMuted);
+        expect(fieldRingOpacity(tester), 0);
+      });
+
+      testWidgets('shows none after a tap', (tester) async {
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        await pump(tester, focusNode: focus);
+
+        await tester.tap(find.byType(TextField));
+        await tester.pump();
+        await tester.pump();
+        expect(focus.hasFocus, isTrue);
+        expect(ring(tester), colors.strongMuted);
+        expect(fieldRingOpacity(tester), 0);
+      });
+
+      testWidgets('shows after Tab and goes at the next pointer down', (
+        tester,
+      ) async {
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        await pump(tester, focusNode: focus);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        await tester.pump();
+        expect(focus.hasFocus, isTrue);
+        expect(ring(tester), colors.accentBlue);
+        expect(fieldRingOpacity(tester), 1);
+
+        final gesture = await tester.startGesture(const Offset(5, 500));
+        await gesture.up();
+        await tester.pump();
+        await tester.pump();
+        expect(ring(tester), colors.strongMuted);
+        expect(fieldRingOpacity(tester), 0);
+      });
     });
 
     testWidgets('carries the warning and the error', (tester) async {
@@ -331,7 +378,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(focus.hasFocus, isTrue);
-      expect(ring(tester), colors.accentBlue);
+      expect(ring(tester), colors.strongMuted);
       expect(find.text(url), findsOneWidget);
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).style.color,

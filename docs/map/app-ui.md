@@ -258,9 +258,10 @@ components and the containers, and this file does not repeat them.
 - F1's focus ring is a keyboard affordance, as `:focus-visible`: a control draws it through
   `GlitchKeyboardFocus`, which reads `GlitchFocusVisibility` — on after Tab, an arrow, Enter or Space,
   off at the next pointer or touch down — and never through `FocusManager.highlightMode`, which stays
-  `traditional` after a mouse click. A click, a tap or focus a dialog moved by itself shows no ring. The
-  text field is the exception: F6 draws a focused field's accent border and ring as its state, whatever
-  the input.
+  `traditional` after a mouse click. A click, a tap, a container's opening or focus a dialog moved by
+  itself shows no ring, and `GlitchField` reads the same signal for its accent border and its ring:
+  focus starts in the add stepper's field (`GlitchInitialFocus`) and the caret shows it, the ring waits
+  for Tab.
 - Controls inside a field that commits on focus loss — a rename's ✓ and ✕ — take
   `canRequestFocus: false`, or the commit runs before the cancel tap.
 - Material's tooltip enforces a minimum height (24 on a desktop, 32 on Android) that stretches a

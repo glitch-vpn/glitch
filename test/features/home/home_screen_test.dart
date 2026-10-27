@@ -10,7 +10,9 @@ import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/connection_status.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/core/ui/failure_reporter.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -38,6 +40,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/copy_button.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/field_ring.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
@@ -240,6 +243,21 @@ void main() {
 
     expect(find.byType(AddConfigStepperBody), findsOneWidget);
     expect(find.byType(GlitchToast), findsNothing);
+  });
+
+  testWidgets('the add stepper opens with its field focused and no ring', (
+    tester,
+  ) async {
+    GlitchFocusVisibility.instance.reset();
+    await _pumpHome(tester, servers: []);
+
+    await tester.tap(find.byType(ConnectButton));
+    await pumpFrames(tester);
+
+    final editor = tester.widget<EditableText>(find.byType(EditableText));
+    expect(editor.focusNode.hasFocus, isTrue);
+    expect(find.byType(GlitchField), findsOneWidget);
+    expect(fieldRingOpacity(tester), 0);
   });
 
   testWidgets('an empty home offers one way in', (tester) async {

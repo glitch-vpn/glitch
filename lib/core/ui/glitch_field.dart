@@ -24,7 +24,7 @@ enum GlitchFieldTone { none, valid, warning, error }
 /// The app's one text field (F2): five types, the tones, a compact search and
 /// a config on one line.
 ///
-/// Hover and focus are the field's own. The box is painted here, with the
+/// Hover is the field's own. The box is painted here, with the
 /// [TextField] inside stripped to nothing: Material's outline border reserves
 /// room for a label and fights a fixed height.
 class GlitchField extends StatefulWidget {
@@ -183,10 +183,11 @@ class _GlitchFieldState extends State<GlitchField> {
   }
 
   /// The tone owns the ring; without one the ring follows the interaction,
-  /// focus over hover.
-  Color _ringColor(GlitchTokens tokens) {
+  /// keyboard focus over hover. Focus without the keyboard shows the caret
+  /// only.
+  Color _ringColor(GlitchTokens tokens, {required bool keyboardFocused}) {
     final colors = tokens.colors;
-    final interactive = switch ((_focused, _hovered && widget.enabled)) {
+    final interactive = switch ((keyboardFocused, _hovered && widget.enabled)) {
       (true, _) => colors.accentBlue,
       (_, true) => _isSearch ? colors.mutedFg : colors.fg,
       _ => _isSearch ? colors.border : colors.strongMuted,
@@ -339,47 +340,58 @@ class _GlitchFieldState extends State<GlitchField> {
     // the ring rather than a fill (`docs/code-style.md` §1.4).
     final field = TextFieldTapRegion(
       key: _boxKey,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        cursor:
-            widget.enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
-        child: Opacity(
-          opacity: widget.enabled ? 1 : GlitchMetrics.disabledOpacity,
-          child: Stack(
-            fit: StackFit.passthrough,
-            clipBehavior: Clip.none,
-            children: [
-              AnimatedContainer(
-                duration: GlitchMotion.stateDuration,
-                curve: GlitchMotion.stateCurve,
-                decoration: BoxDecoration(
-                  color: _isSearch ? colors.surface2 : colors.bg,
-                  borderRadius: radius,
+      child: GlitchKeyboardFocus(
+        builder:
+            (context, keyboardFocused) => MouseRegion(
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              cursor:
+                  widget.enabled
+                      ? SystemMouseCursors.text
+                      : SystemMouseCursors.basic,
+              child: Opacity(
+                opacity: widget.enabled ? 1 : GlitchMetrics.disabledOpacity,
+                child: Stack(
+                  fit: StackFit.passthrough,
+                  clipBehavior: Clip.none,
+                  children: [
+                    AnimatedContainer(
+                      duration: GlitchMotion.stateDuration,
+                      curve: GlitchMotion.stateCurve,
+                      decoration: BoxDecoration(
+                        color: _isSearch ? colors.surface2 : colors.bg,
+                        borderRadius: radius,
+                      ),
+                      foregroundDecoration: BoxDecoration(
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: _ringColor(
+                            tokens,
+                            keyboardFocused: keyboardFocused,
+                          ),
+                          width: scale,
+                        ),
+                      ),
+                      child: box,
+                    ),
+                    Positioned(
+                      top: -ringReach,
+                      left: -ringReach,
+                      right: -ringReach,
+                      bottom: -ringReach,
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          duration: GlitchMotion.stateDuration,
+                          curve: GlitchMotion.stateCurve,
+                          opacity: keyboardFocused && widget.enabled ? 1 : 0,
+                          child: GlitchFocusRing(radius: radius.topLeft.x),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: radius,
-                  border: Border.all(color: _ringColor(tokens), width: scale),
-                ),
-                child: box,
               ),
-              Positioned(
-                top: -ringReach,
-                left: -ringReach,
-                right: -ringReach,
-                bottom: -ringReach,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    duration: GlitchMotion.stateDuration,
-                    curve: GlitchMotion.stateCurve,
-                    opacity: _focused && widget.enabled ? 1 : 0,
-                    child: GlitchFocusRing(radius: radius.topLeft.x),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+            ),
       ),
     );
 
