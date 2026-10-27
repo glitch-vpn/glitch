@@ -32,6 +32,8 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   `adb shell input tap <x> <y>` presses it, read off a screenshot.
 - `adb shell dumpsys connectivity` lists the VPN network and the apps outside it; this is how split
   tunnelling is checked, since the app's own package is excluded from the tunnel by the plugin.
+- Whether the tunnel interface is up: `adb shell cat /sys/class/net/tun0/operstate`; `ip link` from the
+  shell user does not list it on MIUI.
 - `adb logcat --pid=$(adb shell pidof app.glitch.vpn.debug)` follows the app alone. `debugPrint`
   lands there in a release build too, which is why no raw store error is ever printed
   (`docs/map/data.md`, *The encrypted database*).

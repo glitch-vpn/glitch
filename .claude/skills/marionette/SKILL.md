@@ -39,7 +39,8 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   http://127.0.0.1:<port>/<token>=/` names the address. The debug process is `glitch.exe`; the
   installed `glitch_vpn.exe` and its service are not yours to stop. Stop the run by the debug
   process's id, then `git checkout windows/flutter` (the run rewrites the plugin registrants).
-- Android: `flutter build apk --debug -t tool/qa/main_marionette.dart`, then `adb install -r`, then
+- Android: `flutter build apk --debug -t tool/qa/main_marionette.dart` (it rewrites the plugin
+  registrants too: `git checkout windows/flutter` after), then `adb install -r`, then
   `adb shell am start -n app.glitch.vpn.debug/app.glitch.vpn.MainActivity` (`android-device`; never an
   uninstall, `flutter run` falls back to one). The address is in `adb logcat -d | grep "VM service is
   listening"`, and `adb forward tcp:<port> tcp:<port>` reaches it. A build started from the ordinary
@@ -54,6 +55,9 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
 - `marionette` is found from PowerShell, not from Git Bash.
 - Set `[Console]::OutputEncoding=[Text.Encoding]::UTF8` before a listing or an argument with Cyrillic.
 - An empty quoted argument is dropped: clear a field with `--input=`.
+- A multi-line value, a config pasted into the add field, loses its newlines through the
+  `marionette.bat` shim: run the snapshot directly,
+  `dart $env:PUB_CACHE\global_packages\marionette_cli\bin\marionette.dart-<version>.snapshot …`.
 - `adb exec-out screencap -p > file` corrupts the PNG through PowerShell's pipe: `cmd /c "adb exec-out
   screencap -p > file"`. `Start-Process adb` returns the Chocolatey shim's id; the real `adb.exe` it
   starts is a child and is stopped by its own id.
