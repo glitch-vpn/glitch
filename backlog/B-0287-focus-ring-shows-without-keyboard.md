@@ -30,3 +30,11 @@ confirm against F6 which of the two the person is seeing.
 every `GlitchKeyboardFocus` ring reads it; programmatic focus shows none; the F6 text field keeps its
 focused look (a state, as F6 draws it). Walked on Windows with real clicks and Tab. The phone is not
 walked yet: what draws the rings the person sees there is still to be confirmed on the device.
+
+## Done
+
+Walked on d3c7fce1 with 77037534 (taps through Marionette and `adb input tap`): home, the picker, a
+provider list and its search, server rows, the add stepper and its field, the scanner, settings with its
+selects, segmented controls, toggles and expand rows, Info and the bell. No tap draws a ring. The one
+focus look is the add sheet's field, which the sheet focuses on opening — F6's focused state. The green
+borders are the selected and valid states, the connect button's outline is the visor's hairline.
