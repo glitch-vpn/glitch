@@ -44,3 +44,7 @@ through that server (probably no IPv6 exit, not proven). mihomo failed to start 
    notification counter and units) is merged on plugin main; bump `libglitchcore_version: v0.2.0` with its `libglitchcore_sha256`,
    push to plugin main, and tag the plugin.
 5. The app pins that tag (B-0087).
+
+## Done
+
+Core v0.2.0 and the plugin were tagged; the app has since moved on to core v0.2.3 / plugin v0.2.3.

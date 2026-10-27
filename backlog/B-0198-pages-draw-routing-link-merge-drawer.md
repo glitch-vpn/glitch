@@ -23,3 +23,7 @@ It goes to the design through the coordinator (`docs/map/design.md`).
 ## Withdrawn, 2026-10-26
 
 The person dropped the merge: a routing link adds a group of its own by name (B-0249). The pages draw the naming drawer instead of this one.
+
+## Done
+
+Withdrawn on 2026-10-26: no merge drawer; a routing link becomes a group of the user's own (B-0249), drawn as the naming drawer with its rule list (B-0114).

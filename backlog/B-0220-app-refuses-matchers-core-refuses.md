@@ -34,3 +34,7 @@ locales (the next copy batch).
 The inline rule editor (`_RuleEditRow`) now names why a refused matcher cannot be committed
 (`settings.routing.invalid.comma`, `regexpSpace`, `other` via `matcherFault` / `RuleDraft.fault`). Only
 cherry-picking `hold/b0220-regexp-comma` (`3754653`) remains, waiting on B-0087 (`v0.2.0` plugin).
+
+## Done
+
+`isWellFormedMatcher` refuses exactly what the core refuses (a comma in domain/full/keyword, a regexp with a space beside a comma, a {2,5} quantifier taken), the editor names the reason, a provider's profile carrying one is refused whole, a stored one is left out at session assembly.

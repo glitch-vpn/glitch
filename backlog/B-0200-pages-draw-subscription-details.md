@@ -27,3 +27,7 @@ through the coordinator (`docs/map/design.md`).
 ## Decisions, 2026-10-26
 
 The person: the details read as a sheet of white text and must be easier to scan — each setting in a card on a surface, or another grouping the pages choose; the address is masked with the host visible, with show and copy; the TLS fingerprint lists the options of the active engine.
+
+## Done
+
+The pages draw the details (AS12, AP10, AM14, under step 4) with the decided sections, «Servers» and «Interval»; built in B-0201.

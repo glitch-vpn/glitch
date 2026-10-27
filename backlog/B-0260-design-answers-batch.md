@@ -33,3 +33,7 @@ Milestone: B-0070 (M4)
 - The server count shows in K11's summary and in the subscription details, a «Servers» row under
   SUBSCRIPTION, left out under step 4 whose facts give it (q36, drawn on AS12, AP10, AM14).
 - The danger button's pressed ring stays (q40); K9 and the server button both name the server (q41).
+
+## Done
+
+Both rounds are on the pages and in the design digest (97f32ac0, 81838603).
