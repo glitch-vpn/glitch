@@ -258,6 +258,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get updateRejected => 'Провайдер отклонил обновление';
 	@override String get ended => 'Срок действия подписки истёк';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'осталось ${n} дней',
 		one: 'остался ${n} день',
 		few: 'осталось ${n} дня',
 		many: 'осталось ${n} дней',
@@ -282,6 +283,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	@override late final _Translations$serverSelection$auto$ru auto = _Translations$serverSelection$auto$ru._(_root);
 	@override late final _Translations$serverSelection$meta$ru meta = _Translations$serverSelection$meta$ru._(_root);
 	@override String serverCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} серверов',
 		one: '${n} сервер',
 		few: '${n} сервера',
 		many: '${n} серверов',
@@ -424,6 +426,7 @@ class _Translations$routingImport$ru extends Translations$routingImport$en {
 	@override String get dnsBypassVpn => 'DNS в обход VPN';
 	@override String get nameTaken => 'Группа с таким названием уже есть';
 	@override String outsideVpn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} правил пускают трафик мимо VPN',
 		one: '${n} правило пускает трафик мимо VPN',
 		few: '${n} правила пускают трафик мимо VPN',
 		many: '${n} правил пускают трафик мимо VPN',
@@ -586,6 +589,7 @@ class _Translations$home$deleteServer$ru extends Translations$home$deleteServer$
 	// Translations
 	@override String get title => 'Удаление сервера';
 	@override String countdown({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Сервер ${name} будет удалён через ${n} секунд',
 		one: 'Сервер ${name} будет удалён через ${n} секунду',
 		few: 'Сервер ${name} будет удалён через ${n} секунды',
 		many: 'Сервер ${name} будет удалён через ${n} секунд',
@@ -693,12 +697,13 @@ class _Translations$serverSelection$search$ru extends Translations$serverSelecti
 
 	// Translations
 	@override String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Поиск по ${n} серверам: имя, протокол, страна',
 		one: 'Поиск по ${n} серверу: имя, протокол, страна',
 		few: 'Поиск по ${n} серверам: имя, протокол, страна',
 		many: 'Поиск по ${n} серверам: имя, протокол, страна',
 		other: 'Поиск по ${n} серверам: имя, протокол, страна',
 	);
-	@override String inProvider({required Object provider}) => 'Поиск в ${provider}';
+	@override String inProvider({required Object provider}) => 'Поиск: ${provider}';
 }
 
 // Path: serverSelection.auto
@@ -711,7 +716,7 @@ class _Translations$serverSelection$auto$ru extends Translations$serverSelection
 	@override String get title => 'Авто';
 	@override String get chip => 'Автоматически';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy} по всем провайдерам';
-	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy} у ${provider}';
+	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}: ${provider}';
 }
 
 // Path: serverSelection.meta
@@ -1225,7 +1230,7 @@ extension on TranslationsRu {
 			'home.confirmDelete.serverTitle' => 'Удалить сервер?',
 			'home.rename' => 'Переименовать',
 			'home.deleteServer.title' => 'Удаление сервера',
-			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Сервер ${name} будет удалён через ${n} секунду', few: 'Сервер ${name} будет удалён через ${n} секунды', many: 'Сервер ${name} будет удалён через ${n} секунд', other: 'Сервер ${name} будет удалён через ${n} секунды', ), 
+			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Сервер ${name} будет удалён через ${n} секунд', one: 'Сервер ${name} будет удалён через ${n} секунду', few: 'Сервер ${name} будет удалён через ${n} секунды', many: 'Сервер ${name} будет удалён через ${n} секунд', other: 'Сервер ${name} будет удалён через ${n} секунды', ), 
 			'home.deleteServer.undo' => 'Отмена',
 			'home.status.notConnected' => 'Не подключено',
 			'addConfig.title' => 'Добавление конфигурации',
@@ -1304,22 +1309,22 @@ extension on TranslationsRu {
 			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',
 			'subscription.ended' => 'Срок действия подписки истёк',
-			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'остался ${n} день', few: 'осталось ${n} дня', many: 'осталось ${n} дней', other: 'осталось ${n} дня', ), 
+			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'осталось ${n} дней', one: 'остался ${n} день', few: 'осталось ${n} дня', many: 'осталось ${n} дней', other: 'осталось ${n} дня', ), 
 			'subscription.expiresOn' => ({required Object date}) => 'истекает ${date}',
 			'subscription.refill' => ({required Object date}) => 'сброс ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'лимит обновится: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
 			'serverSelection.myOwnServers' => 'Мои серверы',
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
-			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Поиск по ${n} серверу: имя, протокол, страна', few: 'Поиск по ${n} серверам: имя, протокол, страна', many: 'Поиск по ${n} серверам: имя, протокол, страна', other: 'Поиск по ${n} серверам: имя, протокол, страна', ), 
-			'serverSelection.search.inProvider' => ({required Object provider}) => 'Поиск в ${provider}',
+			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Поиск по ${n} серверам: имя, протокол, страна', one: 'Поиск по ${n} серверу: имя, протокол, страна', few: 'Поиск по ${n} серверам: имя, протокол, страна', many: 'Поиск по ${n} серверам: имя, протокол, страна', other: 'Поиск по ${n} серверам: имя, протокол, страна', ), 
+			'serverSelection.search.inProvider' => ({required Object provider}) => 'Поиск: ${provider}',
 			'serverSelection.auto.title' => 'Авто',
 			'serverSelection.auto.chip' => 'Автоматически',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} по всем провайдерам',
-			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy} у ${provider}',
+			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}: ${provider}',
 			'serverSelection.meta.trafficEnded' => 'трафик исчерпан',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}',
-			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} сервер', few: '${n} сервера', many: '${n} серверов', other: '${n} сервера', ), 
+			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} серверов', one: '${n} сервер', few: '${n} сервера', many: '${n} серверов', other: '${n} сервера', ), 
 			'serverSelection.summary.limitReached' => 'Лимит (исчерпан)',
 			'serverSelection.summary.checkPing' => 'Замерить пинг',
 			'serverSelection.account' => 'Аккаунт',
@@ -1461,7 +1466,7 @@ extension on TranslationsRu {
 			'routingImport.dnsThroughVpn' => 'DNS через VPN',
 			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
 			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
-			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
+			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил пускают трафик мимо VPN', one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',

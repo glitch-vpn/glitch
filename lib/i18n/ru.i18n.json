@@ -69,6 +69,7 @@
     "deleteServer": {
       "title": "Удаление сервера",
       "countdown": {
+        "zero": "Сервер $name будет удалён через $n секунд",
         "one": "Сервер $name будет удалён через $n секунду",
         "few": "Сервер $name будет удалён через $n секунды",
         "many": "Сервер $name будет удалён через $n секунд",
@@ -178,6 +179,7 @@
     "updateRejected": "Провайдер отклонил обновление",
     "ended": "Срок действия подписки истёк",
     "expiresIn": {
+      "zero": "осталось $n дней",
       "one": "остался $n день",
       "few": "осталось $n дня",
       "many": "осталось $n дней",
@@ -193,24 +195,26 @@
     "chooseProvider": "Выбор провайдера",
     "search": {
       "all": {
+        "zero": "Поиск по $n серверам: имя, протокол, страна",
         "one": "Поиск по $n серверу: имя, протокол, страна",
         "few": "Поиск по $n серверам: имя, протокол, страна",
         "many": "Поиск по $n серверам: имя, протокол, страна",
         "other": "Поиск по $n серверам: имя, протокол, страна"
       },
-      "inProvider": "Поиск в $provider"
+      "inProvider": "Поиск: $provider"
     },
     "auto": {
       "title": "Авто",
       "chip": "Автоматически",
       "strategyAllProviders": "$strategy по всем провайдерам",
-      "strategyInProvider": "$strategy у $provider"
+      "strategyInProvider": "$strategy: $provider"
     },
     "meta": {
       "trafficEnded": "трафик исчерпан",
       "traffic": "$used из $limit $unit"
     },
     "serverCount": {
+      "zero": "$n серверов",
       "one": "$n сервер",
       "few": "$n сервера",
       "many": "$n серверов",
@@ -430,6 +434,7 @@
     "dnsBypassVpn": "DNS в обход VPN",
     "nameTaken": "Группа с таким названием уже есть",
     "outsideVpn": {
+      "zero": "$n правил пускают трафик мимо VPN",
       "one": "$n правило пускает трафик мимо VPN",
       "few": "$n правила пускают трафик мимо VPN",
       "many": "$n правил пускают трафик мимо VPN",

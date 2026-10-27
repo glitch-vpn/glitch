@@ -18,6 +18,41 @@ void main() {
     expect(countdown(n: 5, name: 'Tokyo'), contains('5 секунд'));
   });
 
+  test('russian gives an empty count the genitive plural', () async {
+    final translations = await AppLocale.ru.build();
+
+    expect(translations.serverSelection.serverCount(n: 0), '0 серверов');
+    expect(translations.subscription.expiresIn(n: 0), 'осталось 0 дней');
+    expect(
+      translations.serverSelection.search.all(n: 0),
+      'Поиск по 0 серверам: имя, протокол, страна',
+    );
+    expect(
+      translations.home.deleteServer.countdown(n: 0, name: 'Tokyo'),
+      'Сервер Tokyo будет удалён через 0 секунд',
+    );
+    expect(
+      translations.routingImport.outsideVpn(n: 0),
+      '0 правил пускают трафик мимо VPN',
+    );
+  });
+
+  test('russian names a provider after a colon, in no case', () async {
+    final translations = await AppLocale.ru.build();
+
+    expect(
+      translations.serverSelection.search.inProvider(provider: 'Мои серверы'),
+      'Поиск: Мои серверы',
+    );
+    expect(
+      translations.serverSelection.auto.strategyInProvider(
+        strategy: 'Мин. задержка',
+        provider: 'Мои серверы',
+      ),
+      'Мин. задержка: Мои серверы',
+    );
+  });
+
   test('every locale keeps the server and the count it counts down', () async {
     for (final locale in AppLocale.values) {
       final translations = await locale.build();
