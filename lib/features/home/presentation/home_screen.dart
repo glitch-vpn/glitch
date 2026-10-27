@@ -34,6 +34,14 @@ import 'subscription_status_host.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
+  /// The phone's status line, or null when the subscription has nothing for it
+  /// to say, so no room is held under the select button.
+  Widget? _phoneStatusBar(BuildContext context, WidgetRef ref) {
+    final status = watchSubscriptionStatus(ref, context, context.shellMode);
+    if (status == null || !status.hasPhoneLine) return null;
+    return SubscriptionStatusHost(mode: context.shellMode);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (context.shellMode == ShellMode.desktopAdvanced) {
@@ -77,10 +85,7 @@ class HomeScreen extends ConsumerWidget {
       return PhoneHomeLayout(
         hero: connect,
         selectButton: const _SelectionColumn(),
-        statusBar:
-            ref.watch(statusBarSubscriptionProvider) == null
-                ? null
-                : SubscriptionStatusHost(mode: context.shellMode),
+        statusBar: _phoneStatusBar(context, ref),
       );
     }
 

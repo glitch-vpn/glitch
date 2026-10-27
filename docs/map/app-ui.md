@@ -322,7 +322,8 @@ components and the containers, and this file does not repeat them.
   Auto across every provider, the provider of the live node while a session runs, and none before the core
   names one. A provider with no subscription, such as the user's own servers, draws no bar. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
   which the drawer's bottom inset leaves clear) on home and settings, with the live session first and
-  Details floating above it; the phone draws one line under the button. The phone home is
+  Details floating above it; the phone draws one line under the button, and only when the status has something to say
+  (`SubscriptionStatus.hasPhoneLine`: metered traffic, a deadline or a state line). The phone home is
   `PhoneHomeLayout` (`phone_home_layout.dart`): the select column hangs from the bottom of the body, 10
   above the navigation's 120, so the button's bottom stands at y 714 in the 844 frame; the bar, when
   there is one, takes its own height and the 8 gap under the button, and an absent bar reserves

@@ -33,6 +33,9 @@ class SubscriptionStatus {
   final SubscriptionDeadline? deadline;
   final String? stateLine;
 
+  bool get hasPhoneLine =>
+      stateLine != null || usage.metered || deadline != null;
+
   bool get runningLow =>
       stateLine != null ||
       usageToneOf(usage) != UsageTone.calm ||

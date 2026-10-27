@@ -19,6 +19,23 @@ import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/subscription_status.dart';
 
+/// What K4 draws of the status bar's subscription in the form of [mode]'s
+/// deadline slot; null when no subscription speaks.
+SubscriptionStatus? watchSubscriptionStatus(
+  WidgetRef ref,
+  BuildContext context,
+  ShellMode mode,
+) {
+  final subscription = ref.watch(statusBarSubscriptionProvider);
+  if (subscription == null) return null;
+  return statusOf(
+    subscription,
+    context.t.subscription,
+    ref.watch(statusBarMomentProvider),
+    mode.isDesktop ? DeadlineSlot.bar : DeadlineSlot.note,
+  );
+}
+
 /// K4's status of the subscription in use, in the form [mode] draws. Draws
 /// nothing while no subscription exists. The desktop form leads with the live
 /// session and opens its Details over the content above it.
@@ -45,18 +62,10 @@ class _SubscriptionStatusHostState
 
   @override
   Widget build(BuildContext context) {
-    final subscription = ref.watch(statusBarSubscriptionProvider);
-    if (subscription == null) return const SizedBox.shrink();
+    final status = watchSubscriptionStatus(ref, context, widget.mode);
+    if (status == null) return const SizedBox.shrink();
 
-    final now = ref.watch(statusBarMomentProvider);
     final desktop = widget.mode.isDesktop;
-    final status = statusOf(
-      subscription,
-      context.t.subscription,
-      now,
-      desktop ? DeadlineSlot.bar : DeadlineSlot.note,
-    );
-
     if (!desktop) {
       return SubscriptionStatusBar(mode: widget.mode, status: status);
     }

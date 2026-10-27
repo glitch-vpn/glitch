@@ -32,6 +32,7 @@ final _glitch = subscriptionProvider(2, 'Glitch VPN');
 Future<void> _pump(
   WidgetTester tester, {
   required bool withSubscription,
+  bool metered = true,
 }) async {
   final provider = withSubscription ? _glitch : manualProvider;
   await pumpHome(
@@ -51,8 +52,8 @@ Future<void> _pump(
             provider.id: subscriptionWithProvider(
               providerId: provider.id,
               providerName: 'Glitch VPN',
-              trafficDown: 3 * 1024 * 1024 * 1024,
-              trafficTotal: 20 * 1024 * 1024 * 1024,
+              trafficDown: metered ? 3 * 1024 * 1024 * 1024 : null,
+              trafficTotal: metered ? 20 * 1024 * 1024 * 1024 : null,
             ),
         },
       ),
@@ -81,6 +82,17 @@ void main() {
     expect(button.bottom, _columnBottom);
     expect(button.top, _columnBottom - SelectServerButton.height);
     expect(button.width, SelectServerButton.maxWidth);
+  });
+
+  testWidgets('holds no room for a subscription with nothing to show', (
+    tester,
+  ) async {
+    await _pump(tester, withSubscription: true, metered: false);
+
+    final button = tester.getRect(find.byType(SelectServerButton));
+    expect(find.byType(SubscriptionStatusBar), findsNothing);
+    expect(button.top, _columnBottom - SelectServerButton.height);
+    expect(button.bottom, _columnBottom);
   });
 
   testWidgets('lifts the button over the status bar with a subscription', (
