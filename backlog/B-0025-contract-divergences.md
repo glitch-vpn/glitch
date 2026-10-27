@@ -80,3 +80,11 @@ lacks — beside the dropping of a stored keyword that reads as another matcher 
 never receives it; the routing screen keeps marking it (38j). Only the rule goes, never the geo set; an
 unparseable file still fails. `an unsound slice names the file that lacks the tag` and `a slice that
 re-reads to the wrong tag set blocks activation` in `geo_pipeline_test.dart` change with it.
+
+## 38n, done 2026-10-27
+
+5f51b3c5..113857da: each geo file is sliced to the tags it holds, a rule whose tag its own group's file
+lacks is dropped before the core sees it, and a connect whose user geo rules have no files is refused.
+Walked on d3c7fce1 (xray): a user's `reject geosite:category-ads-all` refuses its domains, a rule naming
+a missing tag drops only itself, and an install over an older build rebuilds the slice (AF-03). mihomo
+is covered by the core-side probe, not walked live: the phone has no mihomo server.

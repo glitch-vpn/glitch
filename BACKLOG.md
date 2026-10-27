@@ -23,7 +23,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
   - [B-0276](backlog/B-0276-eventfd-leak-per-connect.md) `vpn` Each xray or mihomo connect leaves one eventfd open
   - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
-  - B-0281 private
   - B-0297 private
   - B-0197 private
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
@@ -153,6 +152,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- B-0281 private
 - [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why — 28227c7b
 - [B-0295](backlog/B-0295-add-sheet-field-focused-on-open.md) `app-ui` A text field draws its focus ring without the keyboard — c7b8df3d..f308934d
 - [B-0043](backlog/B-0043-autorouting-correlation.md) `data` `vpn` A provider can name an address that ties the tunnel to the user's real IP — 4f582722
@@ -172,4 +172,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0266](backlog/B-0266-advanced-selection-ring-clipped.md) `app-ui` The advanced servers table cuts the selection ring of a server, a group or Auto — 2f2c849..97fb29d
 - [B-0265](backlog/B-0265-qa-drives-app-through-marionette.md) `tooling` `platform` QA drives the app through its widgets, not through screen coordinates — a48de1a8, 5383b118, fa750c38
 - [B-0264](backlog/B-0264-names-stored-before-delimiter-fix-never-heal.md) `data` Server names stored before the flag-delimiter fix never heal while the provider answers 304 — 4b223a2
-- [B-0263](backlog/B-0263-flag-slot-without-country.md) `design` `app-ui` The pages draw no flag slot for a server without a country, nor F5 under a balancer — 6a0b0e4
