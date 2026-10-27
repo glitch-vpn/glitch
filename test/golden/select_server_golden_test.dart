@@ -14,11 +14,12 @@ import 'package:glitch_vpn/core/ui/connection_status.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
+import 'package:glitch_vpn/features/home/presentation/phone_home_layout.dart';
 
 import '../support/pump_screen.dart';
 
 // F5's select-server button and K4's status bar as the home draws them (SS1,
-// SM1), then each alone in the states the bar has. Advanced draws neither: its
+// SM1, SM2, SM6, SM7), then each alone in the states the bar has. Advanced draws neither: its
 // table is the picker and its footer lists the subscriptions.
 
 /// Advanced draws neither the button nor the bar.
@@ -41,17 +42,24 @@ SubscriptionStatus _refillStatus(ShellMode mode) => SubscriptionStatus(
 
 /// The home as SS1 and SM1 compose it, from the shell and the real pieces: the
 /// mascot is seeded and still, since the home's own draws a fresh glitch on each
-/// run. The desktop's bar is the shell's; the phone's sits under the button.
-Widget _home(ShellMode mode) {
+/// run. The desktop's bar is the shell's; the phone's sits under the button, in
+/// the column the phone home hangs from the bottom of the body. [subscription]
+/// false is a server of the user's own (SM6, SM7): no bar, nothing reserved.
+Widget _home(
+  ShellMode mode, {
+  bool connected = false,
+  bool subscription = true,
+}) {
   final desktop = mode.isDesktop;
   final button = SelectServerButton(
     mode: mode,
-    title: 'Amsterdam 1',
-    countryCode: 'nl',
-    provider: 'Glitch VPN',
-    pingMilliseconds: 1200,
+    title: connected ? 'Amsterdam 1' : 'Amsterdam 1',
+    countryCode: subscription ? 'nl' : null,
+    provider: subscription ? 'Glitch VPN' : 'My own servers',
+    pingMilliseconds: connected ? 87 : 1200,
     onPressed: () {},
   );
+  final bar = SubscriptionStatusBar(mode: mode, status: _refillStatus(mode));
 
   return GlitchShell(
     selected: ShellDestination.home,
@@ -59,43 +67,62 @@ Widget _home(ShellMode mode) {
     onToggleTheme: () {},
     onMinimize: desktop ? () {} : null,
     onClose: desktop ? () {} : null,
-    statusBar:
-        desktop
-            ? SubscriptionStatusBar(mode: mode, status: _refillStatus(mode))
-            : null,
+    statusBar: desktop ? bar : null,
     statusBarHeight: SubscriptionStatusBar.height,
     body: Builder(
-      builder:
-          (context) => Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 24,
-              children: [
-                ConnectButton(
-                  phase: ConnectionPhase.disconnected,
-                  label: 'CONNECT',
-                  mascotSeed: 11,
-                  animate: false,
-                ),
-                ConnectionStatus(
-                  mode: mode,
-                  status: context.t.home.status.notConnected,
-                ),
-                Column(
-                  spacing: 8,
-                  children: [
-                    SizedBox(width: SelectServerButton.maxWidth, child: button),
-                    if (!desktop)
-                      SubscriptionStatusBar(
-                        mode: mode,
-                        status: _refillStatus(mode),
-                      ),
-                  ],
-                ),
-              ],
+      builder: (context) {
+        final hero = Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 24,
+          children: [
+            ConnectButton(
+              phase:
+                  connected
+                      ? ConnectionPhase.connected
+                      : ConnectionPhase.disconnected,
+              label: connected ? 'DISCONNECT' : 'CONNECT',
+              mascotSeed: 11,
+              animate: false,
             ),
+            ConnectionStatus(
+              mode: mode,
+              status:
+                  connected
+                      ? context.t.connectionInfo.state.connected
+                      : context.t.home.status.notConnected,
+              location: connected ? 'Amsterdam 1' : null,
+              session:
+                  connected
+                      ? const SessionFigures(
+                        duration: '00:23:58',
+                        downloaded: '4.2 MB',
+                        uploaded: '429.1 KB',
+                      )
+                      : null,
+            ),
+          ],
+        );
+
+        if (!desktop) {
+          return PhoneHomeLayout(
+            hero: hero,
+            selectButton: button,
+            statusBar: subscription ? bar : null,
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 24,
+            children: [
+              hero,
+              SizedBox(width: SelectServerButton.maxWidth, child: button),
+            ],
           ),
+        );
+      },
     ),
   );
 }
@@ -122,6 +149,42 @@ void main() {
           ),
         );
       });
+    }
+  }
+
+  // The phone's four homes: connected or not, with a subscription's bar or a
+  // server of the user's own. SM1, the idle one with a bar, is drawn above.
+  for (final variant in goldenVariants.entries) {
+    for (final connected in [false, true]) {
+      for (final subscription in [false, true]) {
+        if (!connected && subscription) continue;
+        final state =
+            '${connected ? 'connected' : 'idle'}'
+            '_${subscription ? 'subscription' : 'own'}';
+        testWidgets(
+          'home mobile ${state.replaceAll('_', ' ')} ${variant.key}',
+          (tester) async {
+            await pumpScreen(
+              tester,
+              _home(
+                ShellMode.mobile,
+                connected: connected,
+                subscription: subscription,
+              ),
+              mode: ShellMode.mobile,
+              variant: variant.value,
+            );
+            await precacheVisibleImages(tester, settle: true);
+
+            await expectLater(
+              find.byType(GlitchShell),
+              matchesGoldenFile(
+                'goldens/home_select_server_mobile_${state}_${variant.key}.png',
+              ),
+            );
+          },
+        );
+      }
     }
   }
 
