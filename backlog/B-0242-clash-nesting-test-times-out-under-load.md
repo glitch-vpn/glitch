@@ -15,3 +15,10 @@ parallel; it passed on rerun.
 
 The test proves the parser refuses the input without walking it all — by a bound it can count (depth
 reached, nodes visited) rather than by the machine's speed.
+
+## Done
+
+A Clash document with a line indented past `clashMaxIndentation` (1000 columns) is refused before it
+is read, so the quadratic cost of deep block mappings is bounded by input, not by a clock; the test
+asserts the bound and the refusals, no wall-clock limit. 27 runs in a row and `test/data` under a
+parallel golden run, green.
