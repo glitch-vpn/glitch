@@ -298,10 +298,10 @@ LiveConnection _identify(
 /// A host saved from a scheme read through `Uri.parse` is lowercased, while ss
 /// and raw WireGuard configs keep the link's spelling, and the core reports it
 /// as the link spelled it. A saved host may still be a percent-escaped IDN or a
-/// bracketed IPv6 literal, so both sides go through [hostInCoreSpelling].
+/// bracketed IPv6 literal, so it goes through [hostInCoreSpelling]; the live
+/// host is already the core's.
 bool _matches(VpnServerInfo live, SavedServer server) =>
-    hostInCoreSpelling(live.host).toLowerCase() ==
-        hostInCoreSpelling(server.host).toLowerCase() &&
+    live.host.toLowerCase() == hostInCoreSpelling(server.host).toLowerCase() &&
     live.port == server.port &&
     live.protocol == _reportedLabelOf(server.protocol);
 

@@ -147,6 +147,18 @@ void main() {
       },
     );
 
+    test('does not decode the host the core reports', () {
+      final picked = liveServer('A', host: '%2531.example');
+
+      final live = resolveLiveConnection(
+        reportedPool(servers: [picked], selected: picked),
+        [1],
+        _groups([savedServer(1, 'a').copyWith(host: '1.example')]),
+      );
+
+      expect(live, isA<LiveUnsavedServer>());
+    });
+
     /// The connect leaves out a link that does not parse, so the core counts
     /// positions without it, and the record does too.
     test('counts positions without a link the connect left out', () {
