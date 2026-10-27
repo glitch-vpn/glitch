@@ -266,3 +266,54 @@ class GlitchSettingsRow extends StatelessWidget {
     );
   }
 }
+
+/// F19's value row: a fact read off a thing, such as an address or a link. The
+/// [label] stands in label-s `muted-fg` over the [child], which takes its own
+/// role and wraps where it must; [actions] are F1 icon buttons at the right on
+/// the row's centre line.
+class GlitchSettingsValueRow extends StatelessWidget {
+  const GlitchSettingsValueRow({
+    required this.label,
+    required this.child,
+    this.actions = const [],
+    super.key,
+  });
+
+  final String label;
+  final Widget child;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return Padding(
+      padding: EdgeInsets.all(metrics.spacingSm),
+      child: Row(
+        spacing: metrics.spacingSm,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: metrics.spacing2xs,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.labelS.copyWith(
+                    color: tokens.colors.mutedFg,
+                  ),
+                ),
+                child,
+              ],
+            ),
+          ),
+          if (actions.isNotEmpty)
+            Row(spacing: metrics.spacingXs, children: actions),
+        ],
+      ),
+    );
+  }
+}

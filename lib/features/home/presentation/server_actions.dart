@@ -199,10 +199,11 @@ List<GlitchMenuItem> providerMenu(
   ];
 }
 
-/// F18's menu of a server the user pasted.
+/// F18's menu of a server the user pasted: Rename, Share, then Delete.
 List<GlitchMenuItem> ownServerMenu(
   BuildContext context, {
   required VoidCallback onRename,
+  required VoidCallback onShare,
   required VoidCallback onDelete,
 }) {
   final tokens = context.tokens;
@@ -213,6 +214,11 @@ List<GlitchMenuItem> ownServerMenu(
       icon: tokens.icons.rename,
       label: translations.home.rename,
       onSelected: onRename,
+    ),
+    GlitchMenuItem(
+      icon: tokens.icons.share,
+      label: translations.serverSelection.share,
+      onSelected: onShare,
     ),
     GlitchMenuItem(
       icon: tokens.icons.delete,

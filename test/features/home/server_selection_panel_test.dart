@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -22,6 +23,7 @@ import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch_vpn/features/home/presentation/share_server.dart';
 import 'package:glitch_vpn/features/home/presentation/subscription_summary.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -485,6 +487,41 @@ void main() {
       await tester.tap(find.text('Remote'));
       await pumpFrames(tester);
     }
+
+    testWidgets('offers Share on an own server, and ← comes back to the list', (
+      tester,
+    ) async {
+      await _openPickerFromHome(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'Own')],
+          ),
+        ],
+      );
+      await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+      await pumpFrames(tester);
+
+      await tester.tap(find.byType(GlitchOptionsMenu));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.serverSelection.share));
+      await pumpFrames(tester);
+
+      expect(find.byType(ShareServerBody), findsOneWidget);
+      expect(find.text(savedServer(1, 'Own').rawLink), findsOneWidget);
+
+      await tester.tap(find.byIcon(const AppIcons().back));
+      await pumpFrames(tester);
+      expect(find.byType(ShareServerBody), findsNothing);
+      expect(find.text('Own'), findsOneWidget);
+    });
+
+    testWidgets('has no menu, so no Share, on a remote server', (tester) async {
+      await openRemote(tester, servers: [savedServer(1, 'A', providerId: 2)]);
+
+      expect(find.byType(GlitchOptionsMenu), findsNothing);
+    });
 
     testWidgets('lists the servers by ping under Auto', (tester) async {
       await openRemote(

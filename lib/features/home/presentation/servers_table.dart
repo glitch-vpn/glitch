@@ -38,6 +38,7 @@ import '../application/server_choice.dart';
 import 'add_config_panel.dart';
 import 'choice_rows.dart';
 import 'server_actions.dart';
+import 'share_server.dart';
 import 'server_selection_panel.dart';
 
 /// K12's columns, which the head and every line share. Ping, protocol and
@@ -438,6 +439,7 @@ class _GroupTable extends ConsumerWidget {
                       ? ownServerMenu(
                         context,
                         onRename: () => onStartRenameServer(server.id),
+                        onShare: () => showShareServer(context, server),
                         onDelete: () => deleteServer(context, ref, server),
                       )
                       : const [],

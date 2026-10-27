@@ -1,0 +1,124 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/features/home/application/link_sharer.dart';
+import 'package:glitch_vpn/features/home/presentation/share_server.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
+import '../../support/home_harness.dart';
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations;
+const _icons = AppIcons();
+
+const _link = 'vless://uuid@own.example.com:443#Own';
+
+final _server = savedServer(7, 'Own').copyWith(rawLink: _link);
+
+Finder _button(String label) => find.byWidgetPredicate(
+  (widget) => widget is GlitchButton && widget.semanticLabel == label,
+);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  late String? clipboard;
+  late List<String> shared;
+
+  setUp(() {
+    clipboard = null;
+    shared = [];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        });
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null);
+  });
+
+  List<Override> overrides() => [
+    ...homeOverrides(
+      vpn: FakeVpnService(),
+      groups: [
+        ProviderWithServers(provider: manualProvider, servers: [_server]),
+      ],
+    ),
+    linkSharerProvider.overrideWithValue((link) async => shared.add(link)),
+  ];
+
+  group('the share body', () {
+    Future<void> pumpBody(WidgetTester tester) => pumpHome(
+      tester,
+      root: SingleChildScrollView(child: ShareServerBody(server: _server)),
+      overrides: overrides(),
+    );
+
+    testWidgets('shows the server, its link and the QR code', (tester) async {
+      await pumpBody(tester);
+
+      expect(
+        find.text(_labels.serverSelection.shareRows.server),
+        findsOneWidget,
+      );
+      expect(find.text(_labels.serverSelection.shareRows.link), findsOneWidget);
+      expect(find.text('Own'), findsOneWidget);
+      expect(find.text(_link), findsOneWidget);
+      expect(find.byType(GlitchQrCode), findsOneWidget);
+    });
+
+    testWidgets('copies the link and confirms it on the button itself', (
+      tester,
+    ) async {
+      await pumpBody(tester);
+      final copy = _button(_labels.accessibility.copy);
+
+      await tester.tap(copy);
+      await tester.pump();
+
+      expect(clipboard, _link);
+      expect(
+        find.descendant(of: copy, matching: find.byIcon(_icons.check)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: copy, matching: find.byIcon(_icons.copy)),
+        findsNothing,
+      );
+
+      await tester.pump(GlitchButton.copiedDuration);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: copy, matching: find.byIcon(_icons.copy)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('hands the link to the system share through its seam', (
+      tester,
+    ) async {
+      await pumpBody(tester);
+
+      await tester.tap(_button(_labels.accessibility.share));
+      await tester.pump();
+
+      expect(shared, [_link]);
+    });
+  });
+}

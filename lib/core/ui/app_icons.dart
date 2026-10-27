@@ -44,6 +44,7 @@ class AppIcons {
   IconData get refresh => GlitchIcons.reset;
   IconData get paste => GlitchIcons.contentPaste;
   IconData get copy => GlitchIcons.copy;
+  IconData get share => GlitchIcons.share;
   IconData get download => GlitchIcons.download;
   IconData get upload => GlitchIcons.upload;
 
@@ -103,6 +104,7 @@ class AppIcons {
     refresh,
     paste,
     copy,
+    share,
     download,
     upload,
     externalLink,

@@ -77,6 +77,12 @@ components and the containers, and this file does not repeat them.
   caller never branches on the shell; `showGlitchDialog` is F13, for the destructive alone, and resolves
   true only when the verb was chosen. The panel widgets (`GlitchSheet`, `GlitchDrawer`, `GlitchDialog`)
   hold the anatomy; the route holds the scrim, the size limits and F14's motion.
+- Share (K29) is the F18 menu item of a server of the user's own, and of none a provider gave. The picker
+  swaps its content to `ShareServerBody` with ← (`showServerSelection`); a table row opens the same body
+  in a container of its own without ← (`showShareServer`). The link is the server's `rawLink` and holds
+  its key: it is drawn as text and as the QR code (`GlitchQrCode`, `qr-paper`/`qr-ink`, pure Dart
+  `qr_flutter`) only there, goes out only through copy or `linkSharerProvider` (`share_plus`, the seam a
+  test overrides), and is never logged.
 - Every close gesture — ×, Esc, a tap on the scrim, the swipe, the system back — goes through
   `Navigator.maybePop`, so a caller that must ask first (unfinished work, the exit dialog) wraps its
   content in a `PopScope`; a swipe the guard refused springs back. A dialog is answered, not dismissed:

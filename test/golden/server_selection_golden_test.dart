@@ -170,6 +170,7 @@ void main() {
                           body: ServerChoiceBody(
                             providerId: _glitch.id,
                             now: _now,
+                            onShare: (_) {},
                             onPicked: () {},
                           ),
                         )

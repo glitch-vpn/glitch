@@ -33,6 +33,7 @@ import '../application/live_node.dart';
 import '../application/server_choice.dart';
 import 'choice_rows.dart';
 import 'server_actions.dart';
+import 'share_server.dart';
 import 'subscription_summary.dart';
 
 /// A provider whose servers the panel is showing.
@@ -44,15 +45,25 @@ typedef ChosenProvider = ({int id, String name});
 /// the call when left out.
 Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   final chosen = ValueNotifier<ChosenProvider?>(null);
+  final sharing = ValueNotifier<SavedServer?>(null);
   final moment = now ?? DateTime.now();
   final title = context.t.serverSelection.chooseProvider;
 
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    rebuildOn: chosen,
+    rebuildOn: Listenable.merge([chosen, sharing]),
     builder: (panelContext) {
       final provider = chosen.value;
+      if (sharing.value case final server?) {
+        return GlitchPanelContent(
+          title: panelContext.t.serverSelection.share,
+          bodyKey: 'share',
+          focusesField: false,
+          onBack: () => sharing.value = null,
+          body: ShareServerBody(server: server),
+        );
+      }
       return GlitchPanelContent(
         title: provider?.name ?? title,
         bodyKey: provider?.id,
@@ -68,11 +79,15 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                 : ServerChoiceBody(
                   providerId: provider.id,
                   now: moment,
+                  onShare: (server) => sharing.value = server,
                   onPicked: () => closeGlitchPanel(panelContext),
                 ),
       );
     },
-  ).whenComplete(chosen.dispose);
+  ).whenComplete(() {
+    chosen.dispose();
+    sharing.dispose();
+  });
 }
 
 /// Closes the panel on a pick and lets the selection go on behind it: a
@@ -342,12 +357,14 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
   const ServerChoiceBody({
     required this.providerId,
     required this.now,
+    required this.onShare,
     required this.onPicked,
     super.key,
   });
 
   final int providerId;
   final DateTime now;
+  final ValueChanged<SavedServer> onShare;
   final VoidCallback onPicked;
 
   @override
@@ -461,6 +478,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
                         ? ownServerMenu(
                           context,
                           onRename: () => _rename(server.id),
+                          onShare: () => widget.onShare(server),
                           onDelete: () => deleteServer(context, ref, server),
                         )
                         : const [],
