@@ -15,6 +15,7 @@ import '../../../core/result.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
@@ -750,7 +751,7 @@ class HomeController extends _$HomeController {
           providerRules: geo.resolve(providerRules),
           spansProviders: pool.spansProviders,
           preferences: preferences,
-          geoAssetsDir: geo.directory,
+          geoAssetsDir: geo.assets?.directory ?? '',
         );
   }
 
@@ -794,14 +795,7 @@ class HomeController extends _$HomeController {
               .geoUrlsInUse()
               .then(pipeline.pruneUnreferencedSources),
         );
-        return _GeoPreparation(
-          inputs: inputs,
-          directory: value.directory,
-          geoipTags: value.geoipTags,
-          geositeTags: value.geositeTags,
-          geoipNamespaces: value.geoipNamespaces,
-          geositeNamespaces: value.geositeNamespaces,
-        );
+        return _GeoPreparation(inputs: inputs, assets: value);
       case Err():
         ref.read(geoPrepWarningProvider.notifier).raise();
         final namesUserRule = [
@@ -914,29 +908,21 @@ class HomeController extends _$HomeController {
 class _GeoPreparation {
   const _GeoPreparation({
     required this.inputs,
-    this.directory = '',
-    this.geoipTags = const {},
-    this.geositeTags = const {},
-    this.geoipNamespaces = const [],
-    this.geositeNamespaces = const [],
+    this.assets,
     this.refusesConnect = false,
   });
 
   final GeoInputs inputs;
-  final String directory;
-  final Set<String> geoipTags;
-  final Set<String> geositeTags;
-  final List<String?> geoipNamespaces;
-  final List<String?> geositeNamespaces;
+
+  /// Null when nothing was built.
+  final GeoAssets? assets;
   final bool refusesConnect;
 
   List<RuleGroupWithRules> resolve(List<RuleGroupWithRules> groups) =>
       resolveGeoRules(
         groups,
         inputs: inputs,
-        geoipTags: geoipTags,
-        geositeTags: geositeTags,
-        geoipNamespaces: geoipNamespaces,
-        geositeNamespaces: geositeNamespaces,
+        geoipFiles: assets?.geoipFiles ?? const [],
+        geositeFiles: assets?.geositeFiles ?? const [],
       );
 }

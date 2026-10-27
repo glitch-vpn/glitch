@@ -19,20 +19,41 @@ class GeoFileTags {
   final Set<String> userTags;
 }
 
+/// What a built pair holds of one geo file that was asked for: the
+/// [namespace] its tags carry in the written file, null for a file that was
+/// skipped, and the lower-cased [tags] of the written file that are its own.
+class GeoFileSlice {
+  const GeoFileSlice({required String this.namespace, required this.tags});
+
+  const GeoFileSlice.skipped() : namespace = null, tags = const {};
+
+  final String? namespace;
+  final Set<String> tags;
+}
+
+const _namespaceHexLength = 32;
+
+/// `g`, the hex digits and `_`.
+const _namespaceLength = 1 + _namespaceHexLength + 1;
+
+/// The most bytes xray takes in a code, the namespace included.
+const _codeByteLimit = 127;
+
 /// The namespace a file's tags carry in the merged file and in the rules sent
-/// to the core: `g` and the first 32 hex digits (128 bits) of the file's
-/// SHA-256, then `_`.
-/// It names the file by its content, not its place in a list, because xray
-/// keeps the matcher of a code for the life of the process: the same code in a
-/// later session must name the same list. Every file keeps its own namespace, so
-/// a tag only ever resolves against the file its group names.
-String geoNamespaceOf(String sha256) => 'g${sha256.substring(0, 32)}_';
+/// to the core: `g`, the first 32 hex digits (128 bits) of the file's SHA-256
+/// and `_`. It comes from the content, not from a place in a list, because xray
+/// keeps the matcher of a code for the life of the process and the same code in
+/// a later session must name the same list.
+String geoNamespaceOf(String sha256) =>
+    'g${sha256.substring(0, _namespaceHexLength)}_';
 
 /// Whether [tag] can be written as a code the engines read: ASCII letters,
-/// digits, `_`, `!` and `-`, and short enough to sit under the 128-byte limit
-/// once a namespace (34 bytes) is in front of it.
+/// digits, `_`, `!` and `-`, short enough that a namespace in front of it keeps
+/// the code within 127 bytes.
 bool isGeoCodeTag(String tag) =>
-    tag.isNotEmpty && tag.length <= 93 && _geoCodeCharacters.hasMatch(tag);
+    tag.isNotEmpty &&
+    tag.length <= _codeByteLimit - _namespaceLength &&
+    _geoCodeCharacters.hasMatch(tag);
 
 final _geoCodeCharacters = RegExp(r'^[A-Za-z0-9_!-]+$');
 

@@ -80,22 +80,16 @@ Uint8List geoSlice(
   return out.toBytes();
 }
 
-/// [slice] with [prefix] put before the tag of every record and the whole code
-/// written upper-case, the rest of each record copied as it is. xray reads a
-/// code upper-cased and seeks its bytes exactly, so only an upper-case code is
-/// found. The tag field is written first in the record.
+/// [slice] with [prefix] put before the tag of every record, the whole code
+/// upper-case: xray seeks the exact upper-case bytes of a code.
 Uint8List geoPrefixTags(Uint8List slice, String prefix) {
   final out = BytesBuilder();
   var offset = 0;
   while (offset < slice.length) {
     final record = _frame(slice, offset);
     final tag = _scan(slice, record.bodyStart, record.end).tag;
-    final tagBytes = utf8.encode('$prefix$tag'.toUpperCase());
     final body =
-        BytesBuilder()
-          ..addByte(0x0A)
-          ..add(_varint(tagBytes.length))
-          ..add(tagBytes);
+        BytesBuilder()..add(_framed(utf8.encode('$prefix$tag'.toUpperCase())));
 
     var field = record.bodyStart;
     while (field < record.end) {
@@ -107,15 +101,14 @@ Uint8List geoPrefixTags(Uint8List slice, String prefix) {
       field = end;
     }
 
-    final bodyBytes = body.toBytes();
-    out
-      ..addByte(0x0A)
-      ..add(_varint(bodyBytes.length))
-      ..add(bodyBytes);
+    out.add(_framed(body.toBytes()));
     offset = record.end;
   }
   return out.toBytes();
 }
+
+/// [body] as a `field #1, wire 2` frame, the shape [_frame] reads.
+List<int> _framed(List<int> body) => [0x0A, ..._varint(body.length), ...body];
 
 List<int> _varint(int value) {
   final bytes = <int>[];

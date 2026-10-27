@@ -163,6 +163,12 @@ String geoRuleTag(RuleKind kind, String value) {
   return switch (kind) {
     RuleKind.geoip => tag.startsWith('!') ? tag.substring(1) : tag,
     RuleKind.geosite => tag.split('@').first,
-    _ => tag,
+    RuleKind.domain ||
+    RuleKind.full ||
+    RuleKind.keyword ||
+    RuleKind.regexp ||
+    RuleKind.ip ||
+    RuleKind.app ||
+    RuleKind.process => tag,
   };
 }

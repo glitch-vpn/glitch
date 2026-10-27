@@ -32,10 +32,8 @@ final class GeoAssets {
     required this.directory,
     required this.hasGeoip,
     required this.hasGeosite,
-    this.geoipTags = const {},
-    this.geositeTags = const {},
-    this.geoipNamespaces = const [],
-    this.geositeNamespaces = const [],
+    this.geoipFiles = const [],
+    this.geositeFiles = const [],
     this.unreadable = const [],
   });
 
@@ -43,15 +41,10 @@ final class GeoAssets {
   final bool hasGeoip;
   final bool hasGeosite;
 
-  /// The lower-cased tags the written file of each half holds, `cn` included
-  /// when it was injected.
-  final Set<String> geoipTags;
-  final Set<String> geositeTags;
-
-  /// For each file asked for, in the order asked, the namespace its tags carry
-  /// in the written file ([geoNamespaceOf]), or null when the file was skipped.
-  final List<String?> geoipNamespaces;
-  final List<String?> geositeNamespaces;
+  /// For each file asked for, in the order asked, what the written file holds of
+  /// it.
+  final List<GeoFileSlice> geoipFiles;
+  final List<GeoFileSlice> geositeFiles;
   final List<GeoPipelineFailure> unreadable;
 }
 
@@ -200,8 +193,8 @@ class GeoPipeline {
   /// build fails with the first such cause.
   ///
   /// A file is sliced to the requested tags it holds; a requested tag it lacks
-  /// is absent from [GeoAssets.geoipTags] / [GeoAssets.geositeTags]. A file that
-  /// will not parse still fails.
+  /// is absent from its [GeoFileSlice.tags]. A file that will not parse still
+  /// fails.
   ///
   /// Each file's tags are renamed into the file's own namespace
   /// ([geoNamespaceOf]), so no tag of one file is the tag of another, and are
@@ -257,10 +250,8 @@ class GeoPipeline {
             directory: dir.path,
             hasGeoip: hasGeoip,
             hasGeosite: hasGeosite,
-            geoipTags: reused.geoip,
-            geositeTags: reused.geosite,
-            geoipNamespaces: geoipResolved.namespaces,
-            geositeNamespaces: geositeResolved.namespaces,
+            geoipFiles: _slicesOf(geoipResolved, reused.geoip),
+            geositeFiles: _slicesOf(geositeResolved, reused.geosite),
             unreadable: unreadable,
           ),
         );
@@ -317,10 +308,8 @@ class GeoPipeline {
         directory: dir.path,
         hasGeoip: hasGeoip,
         hasGeosite: hasGeosite,
-        geoipTags: geoipTags,
-        geositeTags: geositeTags,
-        geoipNamespaces: geoipResolved.namespaces,
-        geositeNamespaces: geositeResolved.namespaces,
+        geoipFiles: _slicesOf(geoipResolved, geoipTags),
+        geositeFiles: _slicesOf(geositeResolved, geositeTags),
         unreadable: unreadable,
       ),
     );
@@ -374,9 +363,8 @@ class GeoPipeline {
   Future<Result<_ResolvedHalf, GeoPipelineFailure>> _resolveHalf(
     List<GeoFileTags> files,
   ) async {
-    final resolved = <_ResolvedFile>[];
     final unreadable = <GeoPipelineFailure>[];
-    final namespaces = <String?>[];
+    final requested = <_ResolvedFile?>[];
     GeoPipelineFailure? blockingFailure;
     for (final file in files) {
       final ensured = await _repository.ensureSource(file.url);
@@ -392,7 +380,7 @@ class GeoPipeline {
       if (sha == null) {
         final cause = GeoSourceNotFetched(source.id);
         unreadable.add(cause);
-        namespaces.add(null);
+        requested.add(null);
         if (file.userTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
@@ -401,27 +389,24 @@ class GeoPipeline {
       if (bytes == null) {
         final cause = GeoBlobMissing(source.id);
         unreadable.add(cause);
-        namespaces.add(null);
+        requested.add(null);
         if (file.userTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
 
-      namespaces.add(geoNamespaceOf(sha));
-      resolved.add(
-        _ResolvedFile(
-          namespace: geoNamespaceOf(sha),
-          sourceId: source.id,
-          bytes: bytes,
-          sha256: sha,
-          tags: file.tags,
-        ),
+      final resolvedFile = _ResolvedFile(
+        namespace: geoNamespaceOf(sha),
+        sourceId: source.id,
+        bytes: bytes,
+        sha256: sha,
+        tags: file.tags,
       );
+      requested.add(resolvedFile);
     }
 
     return Ok(
       _ResolvedHalf(
-        files: resolved,
-        namespaces: namespaces,
+        requested: requested,
         unreadable: unreadable,
         blockingFailure: blockingFailure,
       ),
@@ -517,6 +502,20 @@ class GeoPipeline {
       if (isGeoCodeTag(spec.tag)) spec.tag.toLowerCase(),
   };
 
+  List<GeoFileSlice> _slicesOf(_ResolvedHalf half, Set<String> written) => [
+    for (final file in half.requested)
+      if (file == null)
+        const GeoFileSlice.skipped()
+      else
+        GeoFileSlice(
+          namespace: file.namespace,
+          tags: {
+            for (final tag in written)
+              if (tag.startsWith(file.namespace)) tag,
+          },
+        ),
+  ];
+
   String _version(List<_ResolvedFile> geoip, List<_ResolvedFile> geosite) {
     String half(List<_ResolvedFile> files) => [
       for (final file in files) '${file.sha256}:${_sortedLower(file.tags)}',
@@ -531,16 +530,18 @@ class GeoPipeline {
 
 class _ResolvedHalf {
   const _ResolvedHalf({
-    required this.files,
-    required this.namespaces,
+    required this.requested,
     required this.unreadable,
     required this.blockingFailure,
   });
 
-  final List<_ResolvedFile> files;
-
   /// One per file asked for, null where the file was skipped.
-  final List<String?> namespaces;
+  final List<_ResolvedFile?> requested;
+
+  List<_ResolvedFile> get files => [
+    for (final file in requested)
+      if (file != null) file,
+  ];
   final List<GeoPipelineFailure> unreadable;
 
   /// Why the build cannot go on without a skipped file, or null when no rule

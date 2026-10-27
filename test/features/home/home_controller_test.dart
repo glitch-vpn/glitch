@@ -599,15 +599,15 @@ void main() {
       directory: '/geo/v1',
       hasGeoip: true,
       hasGeosite: false,
-      geoipTags: {'gabcdef012345_ru', 'cn'},
-      geoipNamespaces: ['gabcdef012345_'],
+      geoipFiles: [
+        GeoFileSlice(namespace: 'gabcdef012345_', tags: {'gabcdef012345_ru'}),
+      ],
     );
     const lacking = GeoAssets(
       directory: '/geo/v1',
       hasGeoip: true,
       hasGeosite: false,
-      geoipTags: {'cn'},
-      geoipNamespaces: ['gabcdef012345_'],
+      geoipFiles: [GeoFileSlice(namespace: 'gabcdef012345_', tags: <String>{})],
     );
 
     test('a tag the built file holds reaches the core in its file\'s '
@@ -626,11 +626,16 @@ void main() {
     });
 
     test('a build that fails refuses the connect while a geo rule of the '
-        'user is in play, and warns', () async {
+        'user is in play', () async {
       final connected = await connectWith(const Err(GeoSourceNotFetched(1)));
 
       expect(connected.result, isA<Err<void, ConnectFailure>>());
       expect(connected.vpn.connected, isNull);
+    });
+
+    test('a build that fails warns the shell', () async {
+      final connected = await connectWith(const Err(GeoSourceNotFetched(1)));
+
       expect(connected.container.read(geoPrepWarningProvider), greaterThan(0));
     });
 

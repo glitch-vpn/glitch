@@ -110,9 +110,7 @@ void main() {
     test('yields an empty buffer when nothing matches', () {
       expect(geoSlice(all, {'de'}, ensureCn: false), isEmpty);
     });
-  });
 
-  group('geoSlice and a tag the engines cannot seek', () {
     test('keeps no record whose raw tag is not a code, whatever it '
         'lower-cases to', () {
       // U+212A KELVIN SIGN lower-cases to a plain k.
@@ -129,15 +127,20 @@ void main() {
   });
 
   group('geoPrefixTags', () {
-    test('puts the prefix before every tag, writes it upper-case and keeps '
-        'the entries', () {
-      final prefixed = geoPrefixTags(
-        datOf([record('ru', entries: 2), record('US', entries: 1)]),
-        'g3_',
-      );
+    final prefixed = geoPrefixTags(
+      datOf([record('ru', entries: 2), record('US', entries: 1)]),
+      'g3_',
+    );
 
+    test('puts the prefix before every tag and writes it upper-case', () {
       final specs = geoInventory(prefixed, GeoTagKind.ip);
+
       expect(specs.map((s) => s.tag), ['G3_RU', 'G3_US']);
+    });
+
+    test('keeps the entries of every record', () {
+      final specs = geoInventory(prefixed, GeoTagKind.ip);
+
       expect(specs.map((s) => s.entries), [2, 1]);
     });
 

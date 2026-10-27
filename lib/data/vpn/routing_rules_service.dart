@@ -178,38 +178,43 @@ GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) {
 }
 
 /// [groups] with every `geoip:` and `geosite:` rule moved into the namespace of
-/// its group's file ([geoipNamespaces] / [geositeNamespaces], what
-/// `GeoAssets` reports for the files asked for) and left out when that file's
-/// sliced pair does not hold the tag (`docs/map/vpn.md`, *The geo databases are ours*). The
-/// geo set stays. A rule is read by [geoRuleTag], the name the slice was cut
-/// to; its `!` and `@attribute` are kept. A group with no file in [inputs] and
-/// a half with no built tags lose their geo rules.
+/// its group's file, and left out when the file's own tags lack it or the file
+/// was skipped. [geoipFiles] and [geositeFiles] are what the pipeline built, one
+/// per file asked for.
 List<RuleGroupWithRules> resolveGeoRules(
   List<RuleGroupWithRules> groups, {
   required GeoInputs inputs,
-  required Set<String> geoipTags,
-  required Set<String> geositeTags,
-  required List<String?> geoipNamespaces,
-  required List<String?> geositeNamespaces,
+  required List<GeoFileSlice> geoipFiles,
+  required List<GeoFileSlice> geositeFiles,
 }) {
   RoutingRule? resolved(RuleGroup group, RoutingRule rule) {
-    final (fileOfGroup, tags, namespaces) = switch (rule.kind) {
-      RuleKind.geoip => (inputs.geoipFileOfGroup, geoipTags, geoipNamespaces),
-      RuleKind.geosite => (
-        inputs.geositeFileOfGroup,
-        geositeTags,
-        geositeNamespaces,
-      ),
-      _ => (null, null, null),
-    };
-    if (fileOfGroup == null || tags == null || namespaces == null) return rule;
+    final Map<int, int> fileOfGroup;
+    final List<GeoFileSlice> files;
+    switch (rule.kind) {
+      case RuleKind.geoip:
+        fileOfGroup = inputs.geoipFileOfGroup;
+        files = geoipFiles;
+      case RuleKind.geosite:
+        fileOfGroup = inputs.geositeFileOfGroup;
+        files = geositeFiles;
+      case RuleKind.domain ||
+          RuleKind.full ||
+          RuleKind.keyword ||
+          RuleKind.regexp ||
+          RuleKind.ip ||
+          RuleKind.app ||
+          RuleKind.process:
+        return rule;
+    }
 
     final index = fileOfGroup[group.id];
-    final namespace =
-        index == null || index >= namespaces.length ? null : namespaces[index];
+    if (index == null || index >= files.length) return null;
+    final file = files[index];
+    final namespace = file.namespace;
     if (namespace == null) return null;
-    final tag = '$namespace${geoRuleTag(rule.kind, rule.value)}';
-    if (!tags.contains(tag)) return null;
+    if (!file.tags.contains('$namespace${geoRuleTag(rule.kind, rule.value)}')) {
+      return null;
+    }
 
     final value = rule.value.trim();
     final inverse = rule.kind == RuleKind.geoip && value.startsWith('!');

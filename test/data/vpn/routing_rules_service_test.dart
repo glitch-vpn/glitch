@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
+import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
@@ -1704,10 +1705,12 @@ void main() {
         final kept = resolveGeoRules(
           groups,
           inputs: inputs,
-          geoipTags: {'gaaaaaaaaaaaa_ru', 'cn'},
-          geositeTags: {'gaaaaaaaaaaaa_google', 'cn'},
-          geoipNamespaces: [nsA],
-          geositeNamespaces: [nsA],
+          geoipFiles: [
+            GeoFileSlice(namespace: nsA, tags: {'gaaaaaaaaaaaa_ru'}),
+          ],
+          geositeFiles: [
+            GeoFileSlice(namespace: nsA, tags: {'gaaaaaaaaaaaa_google'}),
+          ],
         );
         final assembled = _service.assemble(
           engine: engine,
@@ -1727,10 +1730,8 @@ void main() {
       final kept = resolveGeoRules(
         groups,
         inputs: inputs,
-        geoipTags: const {},
-        geositeTags: const {},
-        geoipNamespaces: [nsA],
-        geositeNamespaces: [nsA],
+        geoipFiles: [GeoFileSlice(namespace: nsA, tags: const {})],
+        geositeFiles: [GeoFileSlice(namespace: nsA, tags: const {})],
       );
 
       expect([for (final rule in kept.single.rules) rule.id], [6]);
@@ -1754,28 +1755,37 @@ void main() {
       final both = [user, provider];
       final bothInputs = resolveGeoInputs(both);
 
-      test('each names its own file, and both naming ru get their own', () {
-        final kept = resolveGeoRules(
-          both,
-          inputs: bothInputs,
-          geoipTags: {'gaaaaaaaaaaaa_ru', 'gbbbbbbbbbbbb_ru', 'cn'},
-          geositeTags: const {},
-          geoipNamespaces: [nsA, nsB],
-          geositeNamespaces: const [],
-        );
+      final bothFilesBuilt = resolveGeoRules(
+        both,
+        inputs: bothInputs,
+        geoipFiles: [
+          GeoFileSlice(namespace: nsA, tags: {'gaaaaaaaaaaaa_ru'}),
+          GeoFileSlice(namespace: nsB, tags: {'gbbbbbbbbbbbb_ru'}),
+        ],
+        geositeFiles: const [],
+      );
 
-        expect(kept[0].rules.map((rule) => rule.value), ['gaaaaaaaaaaaa_ru']);
-        expect(kept[1].rules.map((rule) => rule.value), ['gbbbbbbbbbbbb_ru']);
+      test('a rule is sent in the namespace of its own group\'s file', () {
+        expect(bothFilesBuilt[0].rules.map((rule) => rule.value), [
+          'gaaaaaaaaaaaa_ru',
+        ]);
+      });
+
+      test('two groups naming one tag each get their own file\'s', () {
+        expect(bothFilesBuilt[1].rules.map((rule) => rule.value), [
+          'gbbbbbbbbbbbb_ru',
+        ]);
       });
 
       test('a rule of a group whose file was skipped is dropped', () {
         final kept = resolveGeoRules(
           both,
           inputs: bothInputs,
-          geoipTags: {'gaaaaaaaaaaaa_ru', 'cn'},
-          geositeTags: const {},
-          geoipNamespaces: [nsA, null],
-          geositeNamespaces: const [],
+          geoipFiles: [
+            GeoFileSlice(namespace: nsA, tags: {'gaaaaaaaaaaaa_ru'}),
+            const GeoFileSlice.skipped(),
+          ],
+          geositeFiles: const [],
         );
 
         expect(kept[0].rules.map((rule) => rule.value), ['gaaaaaaaaaaaa_ru']);
@@ -1788,10 +1798,14 @@ void main() {
           final kept = resolveGeoRules(
             both,
             inputs: bothInputs,
-            geoipTags: {'gbbbbbbbbbbbb_ru', 'gbbbbbbbbbbbb_only-theirs', 'cn'},
-            geositeTags: const {},
-            geoipNamespaces: [nsA, nsB],
-            geositeNamespaces: const [],
+            geoipFiles: [
+              GeoFileSlice(namespace: nsA, tags: const {}),
+              GeoFileSlice(
+                namespace: nsB,
+                tags: {'gbbbbbbbbbbbb_ru', 'gbbbbbbbbbbbb_only-theirs'},
+              ),
+            ],
+            geositeFiles: const [],
           );
 
           expect(kept[0].rules, isEmpty);
