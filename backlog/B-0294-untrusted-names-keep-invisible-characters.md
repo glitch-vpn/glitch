@@ -19,3 +19,11 @@ none — is not clamped at all, so a bidi override or a control character reache
 Every name and host that came from a link or a subscription is drawn through one display clamp that
 drops format characters (Unicode category Cf) and controls, in the lists, the picker, the details and the
 confirmation; the stored value stays as it came.
+
+## Done
+
+d60992f5..8ef57fad: `clampedForDisplay` drops every Cf code point and turns controls into spaces;
+`displayedText` (one display cut, `maximumDisplayedText`) draws every server and provider name, the
+live node line, the status bar's provider and the link-from-outside confirmation; a name that clamps to
+empty falls back to `hostAndPort`, one formatter that brackets IPv6 everywhere; search matches the stored
+or the drawn name. Stored values unchanged. Whole suite green (2825).

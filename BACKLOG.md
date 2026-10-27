@@ -39,10 +39,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
   - [B-0292](backlog/B-0292-pages-disagree-with-themselves.md) `design` The pages disagree with themselves in a few places
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
-  - [B-0282](backlog/B-0282-local-address-warning-says-http.md) `app-ui` `copy` A subscription at a local https address is warned about as an «insecure http link»
   - [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label
   - B-0279 private
-  - [B-0294](backlog/B-0294-untrusted-names-keep-invisible-characters.md) `app-ui` `data` A server's name and a link's host keep invisible and control characters on screen
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
   - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
@@ -151,6 +149,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0282](backlog/B-0282-local-address-warning-says-http.md) `app-ui` `copy` A subscription at a local https address is warned about as an «insecure http link»
+- [B-0294](backlog/B-0294-untrusted-names-keep-invisible-characters.md) `app-ui` `data` A server's name and a link's host keep invisible and control characters on screen
 - [B-0283](backlog/B-0283-russian-zero-servers.md) `copy` Russian says «0 сервера» for an empty group, and a provider's name is not declined — 44e84ba9
 - B-0281 private
 - [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why — 28227c7b
@@ -169,5 +169,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0270](backlog/B-0270-anr-on-rapid-connect-cycles.md) `vpn` `platform` Rapid connect and disconnect cycles freeze the Android app
 - [B-0268](backlog/B-0268-rail-and-scale-tiles-unnamed.md) `app-ui` The side rail's items and the interface-scale tiles have no accessible name
 - [B-0267](backlog/B-0267-advanced-home-first-narrow-layout.md) `app-ui` `platform` The advanced home lays out once at a narrow width when the Windows app starts
-- [B-0266](backlog/B-0266-advanced-selection-ring-clipped.md) `app-ui` The advanced servers table cuts the selection ring of a server, a group or Auto — 2f2c849..97fb29d
-- [B-0265](backlog/B-0265-qa-drives-app-through-marionette.md) `tooling` `platform` QA drives the app through its widgets, not through screen coordinates — a48de1a8, 5383b118, fa750c38
