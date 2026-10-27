@@ -4,14 +4,15 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/share_server.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/copy_button.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
@@ -35,16 +36,7 @@ void main() {
   for (final variant in goldenVariants.entries) {
     for (final shell in goldenShells.entries) {
       testWidgets('share ${shell.key} ${variant.key}', (tester) async {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-              return null;
-            });
-        addTearDown(
-          () => TestDefaultBinaryMessengerBinding
-              .instance
-              .defaultBinaryMessenger
-              .setMockMethodCallHandler(SystemChannels.platform, null),
-        );
+        captureClipboard((_) {});
 
         await pumpPanelHost(
           tester,
@@ -63,7 +55,7 @@ void main() {
               (panelContext) => GlitchPanelContent(
                 title: AppLocale.en.translations.serverSelection.share,
                 focusesField: false,
-                onBack: shell.key == 'advanced' ? null : () {},
+                onBack: shell.value == ShellMode.desktopAdvanced ? null : () {},
                 body: ShareServerBody(server: _server),
               ),
         );
@@ -72,14 +64,9 @@ void main() {
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pump(const Duration(milliseconds: 100));
 
-        if (shell.key == 'mobile') {
+        if (shell.value == ShellMode.mobile) {
           await tester.tap(
-            find.byWidgetPredicate(
-              (widget) =>
-                  widget is GlitchButton &&
-                  widget.semanticLabel ==
-                      AppLocale.en.translations.accessibility.copy,
-            ),
+            findIconButton(AppLocale.en.translations.accessibility.copy),
           );
           await tester.pump(const Duration(milliseconds: 300));
         } else {

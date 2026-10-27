@@ -8,9 +8,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_surface.dart';
 
-/// K29's QR code: [data]'s modules in `qr-ink` on `qr-paper` — dark on light in
-/// every theme — inside a quiet zone of 20, radius 12 and a `border` ring.
-/// Draws nothing for a payload too long for any code.
+/// K29's QR code of [data], dark on light in every theme. Draws nothing for a
+/// payload too long for any code.
 class GlitchQrCode extends StatelessWidget {
   const GlitchQrCode({required this.data, super.key});
 
@@ -19,7 +18,7 @@ class GlitchQrCode extends StatelessWidget {
 
   final String data;
 
-  static bool fits(String data) =>
+  static bool _fits(String data) =>
       QrValidator.validate(
         data: data,
         version: QrVersions.auto,
@@ -33,7 +32,7 @@ class GlitchQrCode extends StatelessWidget {
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundCard);
-    if (!fits(data)) return const SizedBox.shrink();
+    if (!_fits(data)) return const SizedBox.shrink();
 
     return ExcludeSemantics(
       child: Container(

@@ -267,10 +267,8 @@ class GlitchSettingsRow extends StatelessWidget {
   }
 }
 
-/// F19's value row: a fact read off a thing, such as an address or a link. The
-/// [label] stands in label-s `muted-fg` over the [child], which takes its own
-/// role and wraps where it must; [actions] are F1 icon buttons at the right on
-/// the row's centre line.
+/// F19's value row: a fact read off a thing, such as an address or a link, with
+/// optional icon-button [actions] at the right.
 class GlitchSettingsValueRow extends StatelessWidget {
   const GlitchSettingsValueRow({
     required this.label,

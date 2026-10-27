@@ -38,8 +38,8 @@ import '../application/server_choice.dart';
 import 'add_config_panel.dart';
 import 'choice_rows.dart';
 import 'server_actions.dart';
-import 'share_server.dart';
 import 'server_selection_panel.dart';
+import 'share_server.dart';
 
 /// K12's columns, which the head and every line share. Ping, protocol and
 /// updated keep a fixed width, so a ping stays under «Ping» whatever the name;

@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
@@ -16,6 +15,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/copy_button.dart';
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 
@@ -26,10 +26,6 @@ const _link = 'vless://uuid@own.example.com:443#Own';
 
 final _server = savedServer(7, 'Own').copyWith(rawLink: _link);
 
-Finder _button(String label) => find.byWidgetPredicate(
-  (widget) => widget is GlitchButton && widget.semanticLabel == label,
-);
-
 void main() {
   setUpAll(loadAppFonts);
 
@@ -39,18 +35,7 @@ void main() {
   setUp(() {
     clipboard = null;
     shared = [];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-          if (call.method == 'Clipboard.setData') {
-            clipboard = (call.arguments as Map)['text'] as String?;
-          }
-          return null;
-        });
-  });
-
-  tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, null);
+    captureClipboard((text) => clipboard = text);
   });
 
   List<Override> overrides() => [
@@ -87,7 +72,7 @@ void main() {
       tester,
     ) async {
       await pumpBody(tester);
-      final copy = _button(_labels.accessibility.copy);
+      final copy = findIconButton(_labels.accessibility.copy);
 
       await tester.tap(copy);
       await tester.pump();
@@ -115,7 +100,7 @@ void main() {
     ) async {
       await pumpBody(tester);
 
-      await tester.tap(_button(_labels.accessibility.share));
+      await tester.tap(findIconButton(_labels.accessibility.share));
       await tester.pump();
 
       expect(shared, [_link]);

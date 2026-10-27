@@ -199,7 +199,7 @@ List<GlitchMenuItem> providerMenu(
   ];
 }
 
-/// F18's menu of a server the user pasted: Rename, Share, then Delete.
+/// F18's menu of a server the user pasted.
 List<GlitchMenuItem> ownServerMenu(
   BuildContext context, {
   required VoidCallback onRename,
