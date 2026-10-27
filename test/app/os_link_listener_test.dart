@@ -185,6 +185,22 @@ void main() {
       expect(await _storedServers(tester), 0);
     });
 
+    testWidgets('keeps the name on screen when the transport is huge', (
+      tester,
+    ) async {
+      final link =
+          'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
+          '?type=${'x' * 5000}%E2%80%AE#Amsterdam%201';
+      await _pump(
+        tester,
+        _FakeSource('glitchvpn://import/${base64Text(link)}'),
+      );
+      await pumpFrames(tester);
+
+      expect(find.text('Amsterdam 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Add stores the server and closes the stepper', (tester) async {
       await _pump(tester, _FakeSource(_serverLink));
       await pumpFrames(tester);

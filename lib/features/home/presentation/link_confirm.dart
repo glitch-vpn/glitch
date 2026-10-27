@@ -98,6 +98,7 @@ class _ServerConfirm extends StatelessWidget {
                 spacing: tokens.metrics.spacingXs,
                 children: [
                   Flexible(
+                    flex: 2,
                     child: Text(
                       details.name,
                       maxLines: 1,
@@ -107,9 +108,11 @@ class _ServerConfirm extends StatelessWidget {
                       ),
                     ),
                   ),
-                  ProtocolLine(
-                    protocol: link.server.protocol,
-                    transport: link.server.transport,
+                  Flexible(
+                    child: ProtocolLine(
+                      protocol: link.server.protocol,
+                      transport: details.transport,
+                    ),
                   ),
                 ],
               ),

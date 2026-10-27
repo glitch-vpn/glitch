@@ -86,6 +86,7 @@ class IncomingServerDetails {
     this.security,
     this.serverName,
     this.path,
+    this.transport,
     this.fingerprint,
     this.setsFingerprint = false,
   });
@@ -105,6 +106,10 @@ class IncomingServerDetails {
 
   /// Whether the link's protocol carries a fingerprint the user may change.
   final bool setsFingerprint;
+
+  /// The link's transport (`tcp`, `xhttp`), cut short: it shares a line with
+  /// the name.
+  final String? transport;
 }
 
 /// The protocols whose links carry a `fp` the engines read.
@@ -113,6 +118,9 @@ const _fingerprintProtocols = {
   ServerProtocol.trojan,
   ServerProtocol.vmess,
 };
+
+/// The longest a transport name is drawn.
+const maximumDisplayedTransport = 24;
 
 /// The longest a field of a server link is drawn.
 const maximumDisplayedLinkValue = 256;
@@ -191,6 +199,13 @@ IncomingLink _server(String blob) {
           fingerprint == null || fingerprint.isEmpty
               ? null
               : _forDisplay(fingerprint),
+      transport:
+          server.transport == null
+              ? null
+              : clampedForDisplay(
+                server.transport!,
+                maximum: maximumDisplayedTransport,
+              ),
       setsFingerprint: _fingerprintProtocols.contains(server.protocol),
     ),
   );

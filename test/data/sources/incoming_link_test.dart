@@ -131,6 +131,20 @@ void main() {
       expect(server.details.path, '/a bc');
     });
 
+    test('cuts a transport that is long or carries direction marks', () {
+      final link =
+          'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
+          '?type=${'x' * 5000}%E2%80%AE#n';
+      final server =
+          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+      expect(
+        server.details.transport!.length,
+        lessThanOrEqualTo(maximumDisplayedTransport),
+      );
+      expect(server.details.transport, isNot(contains('‮')));
+    });
+
     test('clamps a path of any length', () {
       final link =
           'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
