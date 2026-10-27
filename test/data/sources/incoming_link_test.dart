@@ -70,16 +70,20 @@ void main() {
       expect(masked, isNot(contains('secret')));
     });
 
-    test('is marked insecure for http and for an address on the users own '
-        'network', () {
-      bool insecure(String address) =>
+    test('warns insecure for any http address and local for a local https '
+        'one', () {
+      IncomingAddressWarning? warning(String address) =>
           (_read('glitchvpn://import/$address') as IncomingSubscription)
-              .insecure;
+              .warning;
 
-      expect(insecure('http://sub.example.invalid/t'), isTrue);
-      expect(insecure('https://192.168.1.10/t'), isTrue);
-      expect(insecure('https://localhost:8443/t'), isTrue);
-      expect(insecure('https://sub.example.invalid/t'), isFalse);
+      expect(warning('https://sub.example.invalid/t'), isNull);
+      expect(warning('https://192.168.1.10/t'), IncomingAddressWarning.local);
+      expect(warning('https://localhost:8443/t'), IncomingAddressWarning.local);
+      expect(warning('http://192.168.1.10/t'), IncomingAddressWarning.insecure);
+      expect(
+        warning('http://sub.example.invalid/t'),
+        IncomingAddressWarning.insecure,
+      );
     });
 
     test('keeps an IPv6 host in brackets', () {

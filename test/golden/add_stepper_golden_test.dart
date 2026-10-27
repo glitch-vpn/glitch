@@ -217,6 +217,11 @@ final _incomingInsecure =
           'glitchvpn://import/http://spellbox.io/sub/8f3ac91e2b7dasdpja',
         )
         as IncomingImport;
+final _incomingLocal =
+    incomingLinkFrom(
+          'glitchvpn://import/https://192.168.1.1/sub/8f3ac91e2b7dasdpja',
+        )
+        as IncomingImport;
 final _incomingServer =
     incomingLinkFrom(
           'glitchvpn://import/vless://00000000-0000-4000-8000-000000000000'
@@ -355,6 +360,13 @@ void main() {
           await pump(tester);
           await _driveIncoming(tester, _incomingInsecure);
           await _expect(tester, '${insecureId}_${variant.key}');
+        });
+
+        testWidgets('${insecureId.toUpperCase()} an https subscription link '
+            'to a local address from outside', (tester) async {
+          await pump(tester);
+          await _driveIncoming(tester, _incomingLocal);
+          await _expect(tester, '${insecureId}_local_${variant.key}');
         });
 
         testWidgets('${linkedFetchId.toUpperCase()} the first fetch of a '

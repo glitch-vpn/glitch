@@ -50,8 +50,9 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
     final tokens = context.tokens;
     final yellow = tokens.colors.accentYellow;
 
+    final warning = subscription.warning;
     final block = GlitchSettingsGroup(
-      ring: subscription.insecure ? yellow : null,
+      ring: warning != null ? yellow : null,
       children: [
         SubscriptionAddressRow(
           label: context.t.subscriptionDetails.section.subscription,
@@ -63,7 +64,7 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
         ),
       ],
     );
-    if (!subscription.insecure) return block;
+    if (warning == null) return block;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,7 +72,10 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
       children: [
         block,
         Text(
-          context.t.addConfig.insecureLink,
+          switch (warning) {
+            IncomingAddressWarning.insecure => context.t.addConfig.insecureLink,
+            IncomingAddressWarning.local => context.t.addConfig.localLink,
+          },
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: tokens.typography.bodyS.copyWith(color: yellow),
