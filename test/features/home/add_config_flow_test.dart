@@ -130,6 +130,8 @@ void main() {
     AddConfigFlow flowFor(
       IncomingLink? incoming, {
       Future<Result<FirstFetch, RepositoryFailure>> Function()? fetch,
+      Future<void> Function()? beforeStoring,
+      Future<ImportedLink> Function(String text)? read,
     }) {
       fetchedUrls.clear();
       storedBlobs.clear();
@@ -144,6 +146,7 @@ void main() {
         },
         deleteSubscription: (_) async => const Ok(null),
         addConfigs: (blob) async {
+          await beforeStoring?.call();
           storedBlobs.add(blob);
           return const AddConfigOutcome(
             added: 1,
@@ -152,7 +155,7 @@ void main() {
             unstored: [],
           );
         },
-        readLink: (text) async => importedLinkFrom(text),
+        readLink: read ?? (text) async => importedLinkFrom(text),
         incoming: incoming as IncomingImport?,
         onRoutingProfile: routed.add,
       );
@@ -212,6 +215,68 @@ void main() {
         expect(storedBlobs.single, endsWith('#Amsterdam'));
       },
     );
+
+    testWidgets('one that arrives while a confirmation stands does not replace '
+        'it', (tester) async {
+      final first = incomingLinkFrom(subscriptionLink) as IncomingImport;
+      final flow = flowFor(first);
+
+      flow.confirmIncoming(incomingLinkFrom(serverLink) as IncomingImport);
+
+      expect(flow.confirming, same(first));
+    });
+
+    testWidgets('one that arrives while a server is being stored is ignored', (
+      tester,
+    ) async {
+      final release = Completer<void>();
+      final flow = flowFor(
+        incomingLinkFrom(serverLink),
+        beforeStoring: () => release.future,
+      );
+
+      final submission = flow.submit();
+      await tester.pump();
+      expect(flow.storing, isTrue);
+      flow.confirmIncoming(
+        incomingLinkFrom(subscriptionLink) as IncomingImport,
+      );
+      release.complete();
+      await submission;
+
+      expect(flow.confirming, isNotNull);
+      expect(flow.confirming, isA<IncomingServer>());
+      expect(storedBlobs, hasLength(1));
+    });
+
+    testWidgets('one that arrives while a submit awaits its read is ignored, '
+        'and a second submit does not start another fetch', (tester) async {
+      final read = Completer<ImportedLink>();
+      var reads = 0;
+      final flow = flowFor(
+        null,
+        read: (_) async {
+          // The first read recognises the pasted text; the second is submit's.
+          if (++reads == 1) {
+            return const ImportedSubscription('https://a.example.invalid/s');
+          }
+          return read.future;
+        },
+      );
+      flow.input.text = 'https://a.example.invalid/sub';
+      await tester.pump();
+
+      final first = flow.submit();
+      expect(await flow.submit(), isA<NothingSubmitted>());
+      flow.confirmIncoming(
+        incomingLinkFrom(subscriptionLink) as IncomingImport,
+      );
+      read.complete(const ImportedSubscription('https://a.example.invalid/s'));
+      await first;
+
+      expect(flow.confirming, isNull);
+      expect(fetchedUrls, ['https://a.example.invalid/s']);
+    });
 
     testWidgets('an idle stepper shows it, and one that is fetching is left '
         'alone', (tester) async {

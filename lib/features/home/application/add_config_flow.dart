@@ -166,6 +166,9 @@ class AddConfigFlow extends ChangeNotifier {
   bool _abandoned = false;
   bool _fetching = false;
   bool _storing = false;
+
+  /// A [submit] is under way, from its read of the field to its answer.
+  bool _submitting = false;
   bool _formatsOpen = false;
   bool _disposed = false;
   String _readText = '';
@@ -191,10 +194,18 @@ class AddConfigFlow extends ChangeNotifier {
   }
 
   /// Shows [link]'s confirmation in this stepper, which is idle: the field
-  /// is left as it was. A stepper that is fetching or has fetched is not
-  /// interrupted.
+  /// is left as it was. A confirmation that stands, and a stepper that is
+  /// submitting, storing, fetching or has fetched, are not interrupted: the
+  /// link can be opened again from where it came.
   void confirmIncoming(IncomingImport link) {
-    if (_fetching || _failed != null || _added != null) return;
+    if (_incoming != null ||
+        _submitting ||
+        _storing ||
+        _fetching ||
+        _failed != null ||
+        _added != null) {
+      return;
+    }
     _incoming = link;
     _chosenFingerprint = switch (link) {
       IncomingServer(:final details) => details.fingerprint,
@@ -242,7 +253,7 @@ class AddConfigFlow extends ChangeNotifier {
 
   bool get canSubmit =>
       !_storing &&
-      (step == AddConfigStep.linkConfirm ||
+      ((step == AddConfigStep.linkConfirm && !_fetching) ||
           step == AddConfigStep.rawConfig ||
           step == AddConfigStep.subscription ||
           step == AddConfigStep.insecureLink);
@@ -405,8 +416,17 @@ class AddConfigFlow extends ChangeNotifier {
   /// summary, configs are stored as they are. [NothingSubmitted] when the text
   /// does not read.
   Future<AddConfigSubmission> submit() async {
-    if (!canSubmit) return const NothingSubmitted();
+    if (!canSubmit || _submitting) return const NothingSubmitted();
 
+    _submitting = true;
+    try {
+      return await _submit();
+    } finally {
+      _submitting = false;
+    }
+  }
+
+  Future<AddConfigSubmission> _submit() async {
     final ImportedLink link;
     switch (_incoming) {
       case IncomingServer(:final server, :final details):

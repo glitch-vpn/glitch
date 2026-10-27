@@ -241,6 +241,23 @@ void main() {
       expect(find.text(_labels.title), findsNothing);
     });
 
+    testWidgets('a second one while the drawer is open does not replace it', (
+      tester,
+    ) async {
+      final source = _FakeSource();
+      await _pump(tester, source);
+      source.controller.add(_routingLink);
+      await _awaitWorkers(tester);
+
+      await tester.enterText(find.byType(TextField), 'My rules');
+      await pumpFrames(tester);
+      source.controller.add(_routingLink);
+      await _awaitWorkers(tester);
+
+      expect(find.text(_translations.routingImport.title), findsOneWidget);
+      expect(_fieldText(tester), 'My rules');
+    });
+
     testWidgets('pasted into the stepper opens the same drawer', (
       tester,
     ) async {

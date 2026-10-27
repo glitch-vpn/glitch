@@ -20,11 +20,38 @@ import '../../../i18n/translations.g.dart';
 import '../application/routing_import_flow.dart';
 import 'dns_card_body.dart' show domainStrategyLabel;
 
+/// Whether a routing import is being read or shown, so a second link finds the
+/// first one still open and does not replace what the user is typing into it.
+class OpenRoutingImport {
+  bool open = false;
+}
+
+final openRoutingImportProvider = Provider<OpenRoutingImport>(
+  (ref) => OpenRoutingImport(),
+);
+
 /// Reads the profile a routing link carried and opens «Import routing profile»
 /// (AS9, AP8, AM11) over it: a drawer on the desktop, a sheet on the phone. A
 /// profile the app would refuse is a toast and no container, since there is
-/// nothing to name.
+/// nothing to name. A link arriving while one is open is ignored: it can be
+/// opened again once the first is closed.
 Future<void> openRoutingLink(
+  BuildContext context,
+  WidgetRef ref,
+  String profileJson,
+) async {
+  final routing = ref.read(openRoutingImportProvider);
+  if (routing.open) return;
+
+  routing.open = true;
+  try {
+    await _readAndShow(context, ref, profileJson);
+  } finally {
+    routing.open = false;
+  }
+}
+
+Future<void> _readAndShow(
   BuildContext context,
   WidgetRef ref,
   String profileJson,
