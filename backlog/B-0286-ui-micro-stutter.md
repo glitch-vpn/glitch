@@ -1,0 +1,23 @@
+# B-0286: The interface stutters slightly; profile it and find why
+
+Domain: app-ui, platform
+Kind: defect
+Weight: gets in the way
+Found: 2026-10-27, the person, using the app
+Milestone: B-0072 (M6)
+
+## What happens
+
+The interface has small stutters (micro-jank) in ordinary use. Where and on which shell is not yet
+narrowed down.
+
+## What should happen
+
+Profile a profile or release build (not debug: debug is slow by design) on the phone (d3c7fce1) and on
+Windows with Flutter DevTools' performance view and `flutter run --profile --trace-skia` / the frame
+timeline: home with the mascot animating, opening the picker and a provider, scrolling the server lists
+and the advanced table, the add stepper, Settings, connect and disconnect. Name the frames over budget
+(UI or raster thread), their cause (rebuilds of a large subtree on a ticker or a provider, layout of the
+servers table, shader compilation on first use, image decode, work on the root isolate — the main thread
+since Flutter 3.29 on Android — or an FFI call that waits), and fix the worst at their cause, each with
+a measured before and after. Shader compilation jank is checked against Impeller (Android) first.
