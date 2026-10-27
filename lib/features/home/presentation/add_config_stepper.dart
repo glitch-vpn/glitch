@@ -20,6 +20,7 @@ import '../../../data/net/response_policy.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import 'scanner_preview.dart';
 import 'supported_formats.dart';
 
 /// K7: the add stepper's content for [flow], as the container holds it. The
@@ -173,7 +174,12 @@ class _ScannerViewState extends State<_ScannerView> {
       deniedLabel: camera.off,
       unavailableLabel: camera.unavailable,
       allowLabel: camera.allow,
-      feed: widget.scan == AddConfigScan.reading ? flow.scanPreview : null,
+      feed: switch ((widget.scan, flow.scanCamera)) {
+        (AddConfigScan.reading, final camera?) => ScannerPreview(
+          controller: camera,
+        ),
+        _ => null,
+      },
       onAllow: flow.allowCamera,
     );
   }

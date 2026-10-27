@@ -8,7 +8,6 @@ import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:zxing2/qrcode.dart';
 
 import 'qr_scanner.dart';
@@ -77,18 +76,7 @@ class CameraQrScanner implements QrScanner {
   }
 
   @override
-  Widget get preview {
-    final controller = _controller;
-    if (controller == null) return const SizedBox.shrink();
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: AspectRatio(
-        aspectRatio: 1 / controller.value.aspectRatio,
-        child: CameraPreview(controller),
-      ),
-    );
-  }
+  CameraController? get cameraController => _controller;
 
   @override
   Future<void> stop() async {

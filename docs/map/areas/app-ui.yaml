@@ -62,6 +62,8 @@ areas:
     paths:
       - lib/features/home/presentation/**
       - test/features/home/add_config_*_test.dart
+      - test/support/fake_qr_scanner.dart
+      - test/support/scan_flow.dart
       - test/features/home/home_screen_test.dart
       - test/golden/home_golden_test.dart
       - test/golden/screens_golden_test.dart

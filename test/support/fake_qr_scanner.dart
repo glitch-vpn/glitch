@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/widgets.dart';
+import 'package:camera/camera.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 
 /// A scanner the test drives: each [start] answers the next of [starts] (the
@@ -28,7 +28,7 @@ class FakeQrScanner implements QrScanner {
   void scan(String text) => _onCode?.call(text);
 
   @override
-  Widget get preview => const SizedBox.shrink();
+  CameraController? get cameraController => null;
 
   @override
   Future<void> stop() async {

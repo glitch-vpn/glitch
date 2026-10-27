@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:camera/camera.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
@@ -180,8 +181,8 @@ class AddConfigFlow extends ChangeNotifier {
   /// is shown.
   AddConfigScan? get scan => _scan;
 
-  /// The live feed under [AddConfigScan.reading].
-  Widget get scanPreview => _scanner?.preview ?? const SizedBox.shrink();
+  /// What the live feed under [AddConfigScan.reading] is drawn from.
+  CameraController? get scanCamera => _scanner?.cameraController;
 
   bool get storing => _storing;
   bool get formatsOpen => _formatsOpen;

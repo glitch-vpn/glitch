@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/widgets.dart';
+import 'package:camera/camera.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'camera_qr_scanner.dart';
@@ -14,7 +14,7 @@ sealed class ScannerStart {
   const ScannerStart();
 }
 
-/// The camera runs and [QrScanner.preview] shows it.
+/// The camera runs and [QrScanner.cameraController] draws it.
 final class ScannerReady extends ScannerStart {
   const ScannerReady();
 }
@@ -39,8 +39,9 @@ abstract interface class QrScanner {
   /// Opens the camera and hands each decoded text to [onCode] until [stop].
   Future<ScannerStart> start(void Function(String text) onCode);
 
-  /// The live feed, once [start] answered [ScannerReady].
-  Widget get preview;
+  /// What the live feed is drawn from, once [start] answered [ScannerReady];
+  /// null where nothing is drawn.
+  CameraController? get cameraController;
 
   Future<void> stop();
 
