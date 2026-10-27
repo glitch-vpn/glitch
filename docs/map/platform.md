@@ -22,9 +22,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   and the list it reads never leaves the device. Accepted; do not reopen it.
 - The manifest registers `glitchvpn://` as BROWSABLE, so any app can launch the scheme. `MainActivity`
   hands the launch intent and each new one to Dart over the channel `app.glitch.vpn/links`; the
-  listener (`lib/app/os_link_listener.dart`) keeps `glitchvpn://` only and opens the add stepper with
-  the field filled, which is where the user confirms (`docs/map/data.md`, *Where a server comes
-  from*). It never adds anything by itself.
+  listener (`lib/app/os_link_listener.dart`) is the one way a link from outside gets in: it keeps
+  `glitchvpn://` only, reads the link (`readIncomingLink`, `docs/map/data.md`, *A link from outside*)
+  and opens the add stepper on its confirmation, or the routing import for a routing profile, or
+  toasts a link that carries nothing importable. It never adds anything by itself. The channel is
+  our own rather than `app_links`: no dependency, no licence to check, and the Windows runner needs
+  the same channel anyway.
 - **The camera is the one permission the QR scanner adds.** The camera plugin's own manifest also
   declares `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE` and a required camera feature; the app manifest
   removes the first two (`tools:node="remove"`) and makes the feature optional, so the merged manifest

@@ -7,21 +7,26 @@ import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/result.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/config_blob.dart';
 import '../../../data/sources/import_link.dart';
+import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/payload_limit.dart';
+import '../../../data/vpn/engine_support.dart';
 import 'home_notifier.dart';
 import 'qr_scanner.dart';
 
 /// The stepper's steps, named as K7 numbers them: empty (1), a raw config that
 /// reads (2.1), a subscription link that reads (2.2), an http link that
 /// warns (2.3), the first fetch (3), the first fetch that failed (3.1) and the
-/// summary (4).
+/// summary (4). A link from outside is described before any of them
+/// (AM10, AM16): [linkConfirm].
 enum AddConfigStep {
+  linkConfirm,
   empty,
   rawConfig,
   subscription,
@@ -106,14 +111,20 @@ class AddConfigFlow extends ChangeNotifier {
     required Future<AddConfigOutcome> Function(String blob) addConfigs,
     PastedLinkReader readLink = readPastedLink,
     String initialText = '',
+    IncomingImport? incoming,
+    this.onRoutingProfile,
     QrScanner? scanner,
   }) : _scanner = scanner,
+       _incoming = incoming,
        _addSubscription = addSubscription,
        _deleteSubscription = deleteSubscription,
        _addConfigs = addConfigs,
        _readLink = readLink {
     input.addListener(_onInput);
     if (initialText.isNotEmpty) input.text = initialText;
+    if (_incoming case IncomingServer(:final details)) {
+      _chosenFingerprint = details.fingerprint;
+    }
   }
 
   final Future<Result<FirstFetch, RepositoryFailure>> Function(
@@ -126,6 +137,23 @@ class AddConfigFlow extends ChangeNotifier {
   _deleteSubscription;
   final Future<AddConfigOutcome> Function(String blob) _addConfigs;
   final PastedLinkReader _readLink;
+
+  /// Called with the profile's JSON when a routing link is pasted or scanned,
+  /// which is not something this stepper adds: it belongs to the routing
+  /// import.
+  final void Function(String profileJson)? onRoutingProfile;
+
+  /// What a link from outside carries while its confirmation stands: nothing of
+  /// it is stored before [submit] accepts it.
+  IncomingImport? _incoming;
+
+  /// The fingerprint the confirmation's select holds: the link's own until
+  /// another is picked, null for the setting's.
+  String? _chosenFingerprint;
+
+  /// Whether the user picked one, so a link's own is kept byte for byte until
+  /// then.
+  bool _fingerprintPicked = false;
 
   /// Null where there is no camera to scan with: the desktop.
   final QrScanner? _scanner;
@@ -148,7 +176,38 @@ class AddConfigFlow extends ChangeNotifier {
   AddConfigScan? _scan;
   bool _canAskAgain = true;
 
+  /// The subscription or server a link from outside names, while its
+  /// confirmation shows; null once accepted or when the stepper was opened by
+  /// hand.
+  IncomingImport? get confirming => _incoming;
+
+  String? get fingerprintChoice => _chosenFingerprint;
+
+  List<String> get fingerprintChoices => fingerprintNames(VpnEngine.xray);
+
+  void chooseFingerprint(String? fingerprint) {
+    if (_chosenFingerprint == fingerprint) return;
+    _fingerprintPicked = true;
+    _chosenFingerprint = fingerprint;
+    notifyListeners();
+  }
+
+  /// Shows [link]'s confirmation in this stepper, which is idle: the field
+  /// is left as it was. A stepper that is fetching or has fetched is not
+  /// interrupted.
+  void confirmIncoming(IncomingImport link) {
+    if (_fetching || _failed != null || _added != null) return;
+    _incoming = link;
+    _chosenFingerprint = switch (link) {
+      IncomingServer(:final details) => details.fingerprint,
+      IncomingSubscription() => null,
+    };
+    _fingerprintPicked = false;
+    notifyListeners();
+  }
+
   AddConfigStep get step {
+    if (_incoming != null) return AddConfigStep.linkConfirm;
     if (_added != null) return AddConfigStep.added;
     if (_fetching) return AddConfigStep.fetching;
     if (_failed != null) return AddConfigStep.fetchFailed;
@@ -185,7 +244,8 @@ class AddConfigFlow extends ChangeNotifier {
 
   bool get canSubmit =>
       !_storing &&
-      (step == AddConfigStep.rawConfig ||
+      (step == AddConfigStep.linkConfirm ||
+          step == AddConfigStep.rawConfig ||
           step == AddConfigStep.subscription ||
           step == AddConfigStep.insecureLink);
 
@@ -304,6 +364,11 @@ class AddConfigFlow extends ChangeNotifier {
     // A newer edit, or a submit already under way, owns the answer.
     if (_disposed || read != _reads || _fetching || _added != null) return;
 
+    if (link case ImportedRoutingProfile(:final json) when !typed) {
+      onRoutingProfile?.call(json);
+      return;
+    }
+
     final isError =
         link is ImportedEncrypted ||
         link is ImportedUnreadable ||
@@ -344,7 +409,23 @@ class AddConfigFlow extends ChangeNotifier {
   Future<AddConfigSubmission> submit() async {
     if (!canSubmit) return const NothingSubmitted();
 
-    final link = await _readLink(input.text);
+    final ImportedLink link;
+    switch (_incoming) {
+      case IncomingServer(:final server, :final details):
+        return _addIncomingServer(
+          _fingerprintPicked && details.setsFingerprint
+              ? linkWithFingerprint(server.rawLink, _chosenFingerprint)
+              : server.rawLink,
+        );
+      case IncomingSubscription(:final url, :final maskedAddress):
+        // The field shows the address masked, so it is not what is read.
+        link = ImportedSubscription(url);
+        _incoming = null;
+        _link = link;
+        _setFieldText(maskedAddress);
+      case null:
+        link = await _readLink(input.text);
+    }
     if (_disposed) return const NothingSubmitted();
 
     switch (link) {
@@ -393,6 +474,24 @@ class AddConfigFlow extends ChangeNotifier {
         _apply(link);
         notifyListeners();
         return const NothingSubmitted();
+    }
+  }
+
+  /// Writes [text] into the field without reading it as typed or pasted.
+  void _setFieldText(String text) {
+    _readText = text;
+    input.text = text;
+  }
+
+  Future<AddConfigSubmission> _addIncomingServer(String rawLink) async {
+    _storing = true;
+    notifyListeners();
+    try {
+      final outcome = await _addConfigs(rawLink);
+      return ConfigsStored(outcome);
+    } finally {
+      _storing = false;
+      if (!_disposed) notifyListeners();
     }
   }
 

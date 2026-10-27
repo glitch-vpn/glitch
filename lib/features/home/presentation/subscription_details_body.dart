@@ -12,16 +12,16 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
-import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_segmented.dart';
-import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/subscription_details.dart';
+import 'address_rows.dart';
 import 'server_actions.dart';
 
 /// Opens a subscription's details in a container of their own, without ←: a
@@ -51,9 +51,6 @@ class SubscriptionDetailsBody extends ConsumerStatefulWidget {
     this.showServers = true,
     super.key,
   });
-
-  /// What stands after the host of a masked address.
-  static const addressMask = '********';
 
   /// Stands where a fact the last response did not carry would be.
   static const absent = '—';
@@ -125,56 +122,33 @@ class _SubscriptionDetailsBodyState
         details.fingerprintChoices.contains(details.fingerprint)
             ? details.fingerprint
             : null;
-    final revealed = _revealedAddress != null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
       children: [
-        _DetailsSection(
+        DetailsSection(
           title: labels.section.subscription,
           rows: [
-            GlitchSettingsValueRow(
+            SubscriptionAddressRow(
               label: labels.row.address,
-              actions: [
-                GlitchButton.icon(
-                  icon:
-                      revealed
-                          ? tokens.icons.addressShown
-                          : tokens.icons.addressMasked,
-                  semanticLabel:
-                      revealed
-                          ? translations.accessibility.hideAddress
-                          : translations.accessibility.showAddress,
-                  onPressed: _toggleAddress,
-                ),
-                GlitchButton.icon(
-                  icon: tokens.icons.copy,
-                  semanticLabel: translations.accessibility.copy,
-                  confirmsCopy: true,
-                  onPressed: _copyAddress,
-                ),
-              ],
-              child:
-                  revealed
-                      ? _ValueText(text: _revealedAddress!)
-                      : _ValueText(
-                        text:
-                            '${subscription.subscriptionScheme}://'
-                            '${subscription.subscriptionHost}/'
-                            '${SubscriptionDetailsBody.addressMask}',
-                        oneLine: true,
-                      ),
+              maskedText: maskedSubscriptionAddress(
+                scheme: subscription.subscriptionScheme,
+                authority: subscription.subscriptionHost,
+              ),
+              revealedText: _revealedAddress,
+              onToggle: _toggleAddress,
+              onCopy: _copyAddress,
             ),
             if (widget.showServers)
               GlitchSettingsValueRow(
                 label: translations.addConfig.facts.servers,
-                child: _ValueText(text: '${details.serverCount}'),
+                child: AddressValueText(text: '${details.serverCount}'),
               ),
           ],
         ),
-        _DetailsSection(
+        DetailsSection(
           title: labels.section.updates,
           rows: [
             GlitchSettingsValueRow(
@@ -188,7 +162,7 @@ class _SubscriptionDetailsBodyState
                       () => refreshProvider(context, ref, widget.providerId),
                 ),
               ],
-              child: _ValueText(
+              child: AddressValueText(
                 text:
                     updatedAt == null
                         ? SubscriptionDetailsBody.absent
@@ -218,12 +192,12 @@ class _SubscriptionDetailsBodyState
             ),
           ],
         ),
-        _DetailsSection(
+        DetailsSection(
           title: labels.section.routingProfile,
           rows: [
             GlitchSettingsValueRow(
               label: labels.row.address,
-              child: _ValueText(
+              child: AddressValueText(
                 text:
                     details.subscription.autoroutingUrl ??
                     SubscriptionDetailsBody.absent,
@@ -231,47 +205,42 @@ class _SubscriptionDetailsBodyState
             ),
             GlitchSettingsValueRow(
               label: translations.settings.routing.geo.geoip,
-              child: _ValueText(
+              child: AddressValueText(
                 text: details.geoipUrl ?? SubscriptionDetailsBody.absent,
               ),
             ),
             GlitchSettingsValueRow(
               label: translations.settings.routing.geo.geosite,
-              child: _ValueText(
+              child: AddressValueText(
                 text: details.geositeUrl ?? SubscriptionDetailsBody.absent,
               ),
             ),
           ],
         ),
-        _DetailsSection(
+        DetailsSection(
           title: translations.settings.dns.title,
           rows: [
             GlitchSettingsValueRow(
               label: labels.row.throughVpn,
-              child: _ValueText(text: _resolvers(details.throughVpnResolvers)),
+              child: AddressValueText(
+                text: _resolvers(details.throughVpnResolvers),
+              ),
             ),
             GlitchSettingsValueRow(
               label: labels.row.bypassVpn,
-              child: _ValueText(text: _resolvers(details.bypassVpnResolvers)),
+              child: AddressValueText(
+                text: _resolvers(details.bypassVpnResolvers),
+              ),
             ),
           ],
         ),
-        _DetailsSection(
+        DetailsSection(
           title: labels.section.connection,
           rows: [
-            GlitchSettingsValueRow(
-              label: labels.row.tlsFingerprint,
-              control: true,
-              child: GlitchSelect<String?>(
-                compact: true,
-                value: fingerprint,
-                options: [
-                  (value: null, label: labels.fromSettings),
-                  for (final name in details.fingerprintChoices)
-                    (value: name, label: name),
-                ],
-                onChanged: _setFingerprint,
-              ),
+            TlsFingerprintRow(
+              value: fingerprint,
+              names: details.fingerprintChoices,
+              onChanged: _setFingerprint,
             ),
           ],
         ),
@@ -281,39 +250,4 @@ class _SubscriptionDetailsBodyState
 
   String _resolvers(List<String> resolvers) =>
       resolvers.isEmpty ? SubscriptionDetailsBody.absent : resolvers.join(', ');
-}
-
-/// One section: its title, then its rows in one F19 block.
-class _DetailsSection extends StatelessWidget {
-  const _DetailsSection({required this.title, required this.rows});
-
-  final String title;
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) => GlitchSection(
-    title: title,
-    children: [GlitchSettingsGroup(children: rows)],
-  );
-}
-
-/// An address or a resolver in `code-s`, wrapping where it must and never cut,
-/// or on one line with an ellipsis where it is masked.
-class _ValueText extends StatelessWidget {
-  const _ValueText({required this.text, this.oneLine = false});
-
-  final String text;
-  final bool oneLine;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Text(
-      text,
-      maxLines: oneLine ? 1 : null,
-      overflow: oneLine ? TextOverflow.ellipsis : TextOverflow.clip,
-      style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
-    );
-  }
 }

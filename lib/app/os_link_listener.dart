@@ -7,17 +7,30 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ui/glitch_toast.dart';
 import '../data/sources/deep_link_schemes.dart';
+import '../data/sources/incoming_link.dart';
 import '../features/home/presentation/add_config_panel.dart';
+import '../features/settings/presentation/routing_import_panel.dart';
+import '../i18n/translations.g.dart';
 import 'os_link_source.dart';
 
-/// Opens the add stepper with the field filled when the OS hands over a
-/// `glitchvpn://` link, as if it had been pasted. A link arriving while that
-/// stepper is open fills its field instead of opening a second one.
+/// The one way a link from outside gets in: whatever the OS hands over is read
+/// as what it carries and shown before anything is stored. Only `glitchvpn://`
+/// is answered; `happ://` and `incy://` stay paste-only. A link arriving while
+/// the add stepper is idle shows its confirmation there, not in a second
+/// stepper.
 class OsLinkListener extends ConsumerStatefulWidget {
-  const OsLinkListener({required this.child, super.key});
+  const OsLinkListener({
+    required this.child,
+    this.readLink = readIncomingLink,
+    super.key,
+  });
 
   final Widget child;
+
+  /// Reads a delivered link; a test hands one that does not spawn a worker.
+  final Future<IncomingLink> Function(String link) readLink;
 
   @override
   ConsumerState<OsLinkListener> createState() => _OsLinkListenerState();
@@ -25,10 +38,13 @@ class OsLinkListener extends ConsumerStatefulWidget {
 
 class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
   StreamSubscription<String>? _subscription;
+  late final RoutingLinkHandler _routingHandler;
 
   @override
   void initState() {
     super.initState();
+    _routingHandler = ref.read(routingLinkHandlerProvider)
+      ..open = (json) => openRoutingLink(context, ref, json);
     final source = ref.read(osLinkSourceProvider);
     _subscription = source.links.listen(_deliver);
     unawaited(
@@ -42,11 +58,37 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
     final link = ownSchemeLinkFrom(raw);
     if (link == null) return;
 
-    unawaited(showAddConfig(context, ref, initialText: link));
+    unawaited(_open(link));
+  }
+
+  Future<void> _open(String link) async {
+    final toasts = GlitchToastMessenger.maybeOf(context);
+    final translations = context.t;
+
+    final incoming = await widget.readLink(link);
+    if (!mounted) return;
+
+    switch (incoming) {
+      case final IncomingImport link:
+        await showAddConfig(context, ref, incoming: link);
+      case IncomingRoutingProfile(:final json):
+        await openRoutingLink(context, ref, json);
+      case IncomingRefused(:final reason):
+        toasts?.show(
+          type: GlitchToastType.warning,
+          message: switch (reason) {
+            IncomingRefusal.unreadable =>
+              translations.configImport.malformedLink,
+            IncomingRefusal.encrypted =>
+              translations.addConfig.cryptUnsupported,
+          },
+        );
+    }
   }
 
   @override
   void dispose() {
+    _routingHandler.open = null;
     unawaited(_subscription?.cancel());
     super.dispose();
   }

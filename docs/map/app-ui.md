@@ -56,6 +56,15 @@ components and the containers, and this file does not repeat them.
 - Simple keeps a one-line `bottom-status-bar`, and none is drawn without a subscription; advanced
   replaces it with inline tables and panels. Logs and the Routing Inspector exist in advanced and on
   the phone only.
+- A link from outside (`glitchvpn://`, through `OsLinkListener`) opens the add stepper on its
+  confirmation (`AddConfigStep.linkConfirm`; AM10, AS8, AM16, AS14, `link_confirm.dart`): a
+  subscription as its address masked past the host with show and copy, one server as Server and
+  Connection blocks. It stores and fetches nothing before Add; Add on a subscription continues into
+  step 3 with the masked address in the field (AM17, AS15), never the link, and on a server stores
+  it with the fingerprint the select holds, rewriting the link's `fp` only when the user picked one.
+  Closing it asks nothing. A routing link, from outside or pasted into the stepper, opens
+  `openRoutingLink` instead: the stepper reaches it through `routingLinkHandlerProvider`, which the
+  listener fills, since a feature never imports another.
 - QR exists on the phone alone: the top bar's scan control opens the add stepper with the camera (F20;
   AM8, AM9, AM19) in place of the field. `AddConfigFlow.scan` is its state, `QrScanner`
   (`lib/features/home/application/qr_scanner.dart`, `qrScannerProvider`) the seam tests override. The

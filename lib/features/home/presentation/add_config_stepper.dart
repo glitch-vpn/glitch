@@ -20,6 +20,7 @@ import '../../../data/net/response_policy.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import 'link_confirm.dart';
 import 'scanner_preview.dart';
 import 'subscription_details_body.dart';
 import 'supported_formats.dart';
@@ -49,7 +50,7 @@ GlitchPanelContent addConfigStepperContent(
             ? translations.addedTitle
             : translations.title,
     icon: context.tokens.icons.vpnLock,
-    bodyKey: step == AddConfigStep.added,
+    bodyKey: step == AddConfigStep.added || step == AddConfigStep.linkConfirm,
     body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
     footer: AddConfigStepperActions(
       flow: flow,
@@ -93,7 +94,9 @@ class AddConfigStepperBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (step == AddConfigStep.added) ...[
+          if (step == AddConfigStep.linkConfirm)
+            LinkConfirmBody(flow: flow)
+          else if (step == AddConfigStep.added) ...[
             _Summary(added: flow.added!),
             SizedBox(height: metrics.spacingLg),
             SubscriptionDetailsBody(

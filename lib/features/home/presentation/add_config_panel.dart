@@ -13,6 +13,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
@@ -27,20 +28,36 @@ class OpenAddConfig {
 
 final openAddConfigProvider = Provider<OpenAddConfig>((ref) => OpenAddConfig());
 
+/// Where a routing link that reaches the stepper goes: the routing import,
+/// which the settings feature owns and a feature never imports, so the app
+/// shell fills this in.
+class RoutingLinkHandler {
+  Future<void> Function(String profileJson)? open;
+}
+
+final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
+  (ref) => RoutingLinkHandler(),
+);
+
 /// Opens the add stepper: a drawer on the desktop, a sheet on the phone. With
 /// [initialText] the field starts filled; when a stepper is already open that
-/// text goes into its field and no second one opens. With [scan] the camera
-/// replaces the field, on the phone, which alone has one.
+/// text goes into its field and no second one opens. With [incoming], a
+/// subscription or server a link from outside names, the stepper opens on its
+/// confirmation, and an open stepper that is still idle shows it instead; one
+/// already fetching is left as it is. With [scan] the camera replaces the
+/// field, on the phone, which alone has one.
 Future<void> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
   String initialText = '',
+  IncomingImport? incoming,
   bool scan = false,
 }) async {
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
     if (initialText.isNotEmpty) existing.input.text = initialText;
+    if (incoming != null) existing.confirmIncoming(incoming);
     if (scan) unawaited(existing.startScanning());
     return;
   }
@@ -48,11 +65,17 @@ Future<void> showAddConfig(
   final hasCamera = !context.shellMode.isDesktop;
 
   final controller = ref.read(homeControllerProvider.notifier);
+  final routingHandler = ref.read(routingLinkHandlerProvider).open;
   final flow = AddConfigFlow(
     addSubscription: controller.addSubscription,
     deleteSubscription: controller.deleteProvider,
     addConfigs: controller.addConfigs,
     initialText: initialText,
+    incoming: incoming,
+    onRoutingProfile:
+        routingHandler == null
+            ? null
+            : (json) => unawaited(routingHandler(json)),
     scanner: hasCamera ? ref.read(qrScannerProvider) : null,
   );
   open.flow = flow;

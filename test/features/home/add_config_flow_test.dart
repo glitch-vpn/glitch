@@ -2,9 +2,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
+import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+
+import '../../support/base64_text.dart';
 
 /// The reader runs on a worker isolate, which the test clock never completes,
 /// so each call runs in real time.
@@ -105,6 +113,141 @@ void main() {
       await tester.pump();
 
       expect(flow.step, AddConfigStep.subscription);
+    });
+  });
+
+  group('a link from outside', () {
+    const subscriptionLink =
+        'glitchvpn://import/https://sub.example.invalid/api/token123';
+    const serverLink =
+        'glitchvpn://import/vless://00000000-0000-4000-8000-000000000000'
+        '@ams1.example.invalid:443?type=tcp&security=tls&fp=chrome#Amsterdam';
+
+    final fetchedUrls = <String>[];
+    final storedBlobs = <String>[];
+    final routed = <String>[];
+
+    AddConfigFlow flowFor(
+      IncomingLink? incoming, {
+      Future<Result<FirstFetch, RepositoryFailure>> Function()? fetch,
+    }) {
+      fetchedUrls.clear();
+      storedBlobs.clear();
+      routed.clear();
+      final flow = AddConfigFlow(
+        addSubscription: (url, {onCreated, cancelled}) async {
+          fetchedUrls.add(url);
+          if (fetch != null) return fetch();
+          return const Err<FirstFetch, RepositoryFailure>(
+            SubscriptionUrlInvalid(),
+          );
+        },
+        deleteSubscription: (_) async => const Ok(null),
+        addConfigs: (blob) async {
+          storedBlobs.add(blob);
+          return const AddConfigOutcome(
+            added: 1,
+            duplicates: 0,
+            rejected: [],
+            unstored: [],
+          );
+        },
+        readLink: (text) async => importedLinkFrom(text),
+        incoming: incoming as IncomingImport?,
+        onRoutingProfile: routed.add,
+      );
+      addTearDown(flow.dispose);
+      return flow;
+    }
+
+    testWidgets('stands on its confirmation, stores and fetches nothing, and '
+        'closes without asking', (tester) async {
+      final flow = flowFor(incomingLinkFrom(subscriptionLink));
+
+      expect(flow.step, AddConfigStep.linkConfirm);
+      expect(flow.canSubmit, isTrue);
+      expect(flow.asksBeforeClosing, isFalse);
+      expect(flow.input.text, isEmpty);
+      expect(fetchedUrls, isEmpty);
+      expect(storedBlobs, isEmpty);
+    });
+
+    testWidgets('a subscription goes on to its first fetch with the masked '
+        'address in the field and never the link', (tester) async {
+      final flow = flowFor(incomingLinkFrom(subscriptionLink));
+
+      final submission = await flow.submit();
+
+      expect(fetchedUrls, ['https://sub.example.invalid/api/token123']);
+      expect(flow.input.text, 'https://sub.example.invalid/********');
+      expect(flow.confirming, isNull);
+      expect(submission, isA<SubscriptionRefused>());
+    });
+
+    testWidgets('a server is stored as the link came when no fingerprint is '
+        'picked', (tester) async {
+      final link = incomingLinkFrom(serverLink) as IncomingServer;
+      final flow = flowFor(link);
+
+      expect(flow.fingerprintChoice, 'chrome');
+      final submission = await flow.submit();
+
+      expect(submission, isA<ConfigsStored>());
+      expect(storedBlobs, [link.server.rawLink]);
+    });
+
+    testWidgets(
+      'a picked fingerprint, or the settings own, goes into the stored '
+      'link',
+      (tester) async {
+        final link = incomingLinkFrom(serverLink) as IncomingServer;
+        var flow = flowFor(link)..chooseFingerprint('firefox');
+        await flow.submit();
+        expect(storedBlobs.single, contains('fp=firefox'));
+        expect(storedBlobs.single, isNot(contains('fp=chrome')));
+
+        flow = flowFor(link)..chooseFingerprint(null);
+        await flow.submit();
+        expect(storedBlobs.single, isNot(contains('fp=')));
+        expect(storedBlobs.single, endsWith('#Amsterdam'));
+      },
+    );
+
+    testWidgets('an idle stepper shows it, and one that is fetching is left '
+        'alone', (tester) async {
+      final idle = flowFor(null);
+      idle.confirmIncoming(
+        incomingLinkFrom(subscriptionLink) as IncomingImport,
+      );
+      expect(idle.step, AddConfigStep.linkConfirm);
+
+      final fetching = flowFor(
+        null,
+        fetch: () => Completer<Result<FirstFetch, RepositoryFailure>>().future,
+      );
+      fetching.input.text = 'https://a.example.invalid/sub';
+      await tester.pump();
+      unawaited(fetching.submit());
+      await tester.pump();
+      expect(fetching.step, AddConfigStep.fetching);
+
+      fetching.confirmIncoming(
+        incomingLinkFrom(subscriptionLink) as IncomingImport,
+      );
+      expect(fetching.step, isNot(AddConfigStep.linkConfirm));
+    });
+
+    testWidgets('a routing link pasted goes to the routing import', (
+      tester,
+    ) async {
+      final flow = flowFor(null);
+      const profile = '{"proxy":["example.org"]}';
+
+      flow.input.text = 'glitchvpn://routing/add/${base64Text(profile)}';
+      await tester.pump();
+
+      expect(routed, [profile]);
+      expect(flow.step, AddConfigStep.empty);
     });
   });
 }

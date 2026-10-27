@@ -17,6 +17,7 @@ import 'package:glitch_vpn/core/ui/empty_state.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
+import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
@@ -42,6 +43,9 @@ final _summary = AddedSubscription(
 );
 
 const _hostBodyKey = Key('add-stepper-host-body');
+
+Future<AddConfigOutcome> _storeNothing(String blob) async =>
+    const AddConfigOutcome(added: 0, duplicates: 0, rejected: [], unstored: []);
 
 Future<ImportedLink> _readLink(String text) async {
   final trimmed = text.trim();
@@ -143,13 +147,7 @@ Future<void> _drive(
   final flow = AddConfigFlow(
     addSubscription: (_, {onCreated, cancelled}) => fetching.future,
     deleteSubscription: (_) async => const Ok(null),
-    addConfigs:
-        (_) async => const AddConfigOutcome(
-          added: 0,
-          duplicates: 0,
-          rejected: [],
-          unstored: [],
-        ),
+    addConfigs: _storeNothing,
     readLink: _readLink,
   );
 
@@ -204,6 +202,48 @@ Future<void> _driveScanner(WidgetTester tester, ScannerStart start) async {
   unawaited(showAddConfigPanel(host, flow: flow));
   await _pumpSteps(tester);
   await flow.startScanning();
+  await _pumpSteps(tester);
+}
+
+/// The links of the design's frames AM10 / AS8 (a subscription) and AM16 /
+/// AS14 (one server), with made-up addresses.
+final _incomingSubscription =
+    incomingLinkFrom(
+          'glitchvpn://import/https://spellbox.io/sub/8f3ac91e2b7dasdpja',
+        )
+        as IncomingImport;
+final _incomingServer =
+    incomingLinkFrom(
+          'glitchvpn://import/vless://00000000-0000-4000-8000-000000000000'
+          '@ams1.spellbox.io:443?type=xhttp&security=reality'
+          '&sni=www.microsoft.com&path=%2Fxhttp&fp=chrome&pbk=FAKEKEY'
+          '#Amsterdam%201',
+        )
+        as IncomingImport;
+
+/// Opens the stepper over the empty home on a link from outside, and with
+/// [accept] presses Add, which for a subscription goes on to step 3 (AM17,
+/// AS15) with the masked address in the field.
+Future<void> _driveIncoming(
+  WidgetTester tester,
+  IncomingImport link, {
+  bool accept = false,
+}) async {
+  final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
+  final flow = AddConfigFlow(
+    addSubscription: (_, {onCreated, cancelled}) => fetching.future,
+    deleteSubscription: (_) async => const Ok(null),
+    addConfigs: _storeNothing,
+    readLink: _readLink,
+    incoming: link,
+  );
+
+  final host = tester.element(find.byKey(_hostBodyKey));
+  unawaited(showAddConfigPanel(host, flow: flow));
+  await _pumpSteps(tester);
+  if (!accept) return;
+
+  await tester.tap(find.text(AppLocale.en.translations.addConfig.submit));
   await _pumpSteps(tester);
 }
 
@@ -280,6 +320,32 @@ void main() {
           await pump(tester);
           await _drive(tester, _Frame.step4);
           await _expect(tester, '${prefix}6_${variant.key}');
+        });
+
+        final confirmId = shell.key == 'simple' ? 'as8' : 'am10';
+        final serverId = shell.key == 'simple' ? 'as14' : 'am16';
+        final linkedFetchId = shell.key == 'simple' ? 'as15' : 'am17';
+
+        testWidgets('${confirmId.toUpperCase()} a subscription link from '
+            'outside', (tester) async {
+          await pump(tester);
+          await _driveIncoming(tester, _incomingSubscription);
+          await _expect(tester, '${confirmId}_${variant.key}');
+        });
+
+        testWidgets('${serverId.toUpperCase()} a server link from outside', (
+          tester,
+        ) async {
+          await pump(tester);
+          await _driveIncoming(tester, _incomingServer);
+          await _expect(tester, '${serverId}_${variant.key}');
+        });
+
+        testWidgets('${linkedFetchId.toUpperCase()} the first fetch of a '
+            'link from outside', (tester) async {
+          await pump(tester);
+          await _driveIncoming(tester, _incomingSubscription, accept: true);
+          await _expect(tester, '${linkedFetchId}_${variant.key}');
         });
 
         testWidgets('${prefix.toUpperCase()}7 closing over a link', (

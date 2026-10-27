@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,17 +11,36 @@ import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/os_link_listener.dart';
 import 'package:glitch_vpn/app/os_link_source.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/base64_text.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
 
-final _labels = AppLocale.en.translations.addConfig;
+final _translations = AppLocale.en.translations;
+final _labels = _translations.addConfig;
+final _confirm = _translations.linkConfirm;
 
-const _link = 'glitchvpn://import/aHR0cHM6Ly9zdWIuZXhhbXBsZS5pbnZhbGlkL3g=';
+const _subscription = 'https://sub.example.invalid/api/token123';
+final _subscriptionLink = 'glitchvpn://import/${base64Text(_subscription)}';
+
+const _vless =
+    'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
+    '?type=xhttp&security=reality&sni=sni.example.invalid&path=%2Fxhttp'
+    '&fp=chrome&pbk=FAKEKEY#Amsterdam%201';
+final _serverLink = 'glitchvpn://import/${base64Text(_vless)}';
+
+final _routingLink =
+    'glitchvpn://routing/add/${base64Text(jsonEncode({
+      'proxy': ['example.org'],
+    }))}';
 
 class _FakeSource implements OsLinkSource {
   _FakeSource([this.initial]);
@@ -39,23 +59,46 @@ class _FakeSource implements OsLinkSource {
   }
 }
 
-Future<void> _pump(WidgetTester tester, _FakeSource source) => pumpHome(
-  tester,
-  root: const OsLinkListener(child: HomeShell()),
-  overrides: [
-    ...homeOverrides(
-      db: inMemoryStore(),
-      vpn: FakeVpnService(),
-      groups: [
-        ProviderWithServers(
-          provider: manualProvider,
-          servers: [savedServer(1, 'A')],
-        ),
-      ],
+late AppDatabase _db;
+
+Future<void> _pump(WidgetTester tester, _FakeSource source) async {
+  _db = inMemoryStore();
+  await pumpHome(
+    tester,
+    root: OsLinkListener(
+      readLink: (raw) async => incomingLinkFrom(raw),
+      child: const HomeShell(),
     ),
-    osLinkSourceProvider.overrideWithValue(source),
-  ],
-);
+    overrides: [
+      ...homeOverrides(
+        db: _db,
+        vpn: FakeVpnService(),
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'A')],
+          ),
+        ],
+      ),
+      osLinkSourceProvider.overrideWithValue(source),
+      appVersionProvider.overrideWithValue('1.0.0'),
+    ],
+  );
+}
+
+/// The links are read on worker isolates, which only a real clock completes.
+Future<void> _awaitWorkers(WidgetTester tester) async {
+  await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+  await pumpFrames(tester);
+}
+
+Future<int> _storedServers(WidgetTester tester) async =>
+    (await tester.runAsync(() => _db.select(_db.servers).get()))!.length;
+
+Future<int> _subscriptionGroups(WidgetTester tester) async =>
+    (await tester.runAsync(
+      () => _db.select(_db.providers).get(),
+    ))!.where((row) => row.kind == ProviderKind.subscription).length;
 
 String? _fieldText(WidgetTester tester) {
   final fields = find.byType(TextField);
@@ -66,68 +109,189 @@ String? _fieldText(WidgetTester tester) {
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('a link the app was started with opens the stepper filled', (
-    tester,
-  ) async {
-    await _pump(tester, _FakeSource(_link));
-    await pumpFrames(tester);
+  group('a subscription link', () {
+    testWidgets('started with the app shows its masked address and stores '
+        'nothing', (tester) async {
+      await _pump(tester, _FakeSource(_subscriptionLink));
+      await pumpFrames(tester);
 
-    expect(find.text(_labels.submit), findsOneWidget);
-    expect(_fieldText(tester), _link);
+      expect(find.text(_labels.title), findsOneWidget);
+      expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
+      expect(find.textContaining('token123'), findsNothing);
+      expect(find.textContaining('glitchvpn://'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      expect(await _subscriptionGroups(tester), 0);
+    });
+
+    testWidgets('arriving while the app runs opens the same confirmation', (
+      tester,
+    ) async {
+      final source = _FakeSource();
+      await _pump(tester, source);
+      expect(find.text('https://sub.example.invalid/********'), findsNothing);
+
+      source.controller.add(_subscriptionLink);
+      await pumpFrames(tester);
+
+      expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
+    });
+
+    testWidgets('shows the address in full only when asked', (tester) async {
+      await _pump(tester, _FakeSource(_subscriptionLink));
+      await pumpFrames(tester);
+
+      await tester.tap(
+        find.bySemanticsLabel(_translations.accessibility.showAddress),
+      );
+      await pumpFrames(tester);
+
+      expect(find.text(_subscription), findsOneWidget);
+      await tester.tap(
+        find.bySemanticsLabel(_translations.accessibility.hideAddress),
+      );
+      await pumpFrames(tester);
+      expect(find.text(_subscription), findsNothing);
+    });
+
+    testWidgets('closing it stores nothing and asks nothing', (tester) async {
+      await _pump(tester, _FakeSource(_subscriptionLink));
+      await pumpFrames(tester);
+
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester);
+
+      expect(find.text('https://sub.example.invalid/********'), findsNothing);
+      expect(find.text(_translations.addConfig.exit.title), findsNothing);
+      expect(await _subscriptionGroups(tester), 0);
+    });
   });
 
-  testWidgets('a link that arrives while running opens the stepper filled', (
-    tester,
-  ) async {
+  group('a one-server link', () {
+    testWidgets('describes the server and keeps its link and key out of '
+        'sight', (tester) async {
+      await _pump(tester, _FakeSource(_serverLink));
+      await pumpFrames(tester);
+
+      expect(find.text(_confirm.section.server.toUpperCase()), findsOneWidget);
+      expect(find.text('Amsterdam 1'), findsOneWidget);
+      expect(find.text('ams1.example.invalid:443'), findsOneWidget);
+      expect(find.text('reality'), findsOneWidget);
+      expect(find.text('sni.example.invalid'), findsOneWidget);
+      expect(find.text('/xhttp'), findsOneWidget);
+      expect(find.text('chrome'), findsOneWidget);
+      expect(find.textContaining('FAKEKEY'), findsNothing);
+      expect(find.textContaining('00000000-0000'), findsNothing);
+      expect(find.textContaining('glitchvpn://'), findsNothing);
+      expect(await _storedServers(tester), 0);
+    });
+
+    testWidgets('Add stores the server and closes the stepper', (tester) async {
+      await _pump(tester, _FakeSource(_serverLink));
+      await pumpFrames(tester);
+
+      await tester.tap(find.text(_labels.submit));
+      await tester.pump();
+      await _awaitWorkers(tester);
+
+      expect(await _storedServers(tester), 1);
+      expect(find.text('Amsterdam 1'), findsNothing);
+    });
+
+    testWidgets('Add keeps the link as it came when no fingerprint was '
+        'picked', (tester) async {
+      await _pump(tester, _FakeSource(_serverLink));
+      await pumpFrames(tester);
+
+      await tester.tap(find.text(_labels.submit));
+      await tester.pump();
+      await _awaitWorkers(tester);
+
+      final links =
+          (await tester.runAsync(
+            () => _db.select(_db.servers).get(),
+          ))!.map((row) => row.rawLink).toList();
+      expect(links, [_vless]);
+    });
+  });
+
+  group('a routing link', () {
+    testWidgets('opens the routing import and not the add stepper', (
+      tester,
+    ) async {
+      await _pump(tester, _FakeSource(_routingLink));
+      await _awaitWorkers(tester);
+
+      expect(find.text(_translations.routingImport.title), findsOneWidget);
+      expect(find.text(_labels.title), findsNothing);
+    });
+
+    testWidgets('pasted into the stepper opens the same drawer', (
+      tester,
+    ) async {
+      await _pump(tester, _FakeSource());
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+
+      await tester.enterText(find.byType(TextField), _routingLink);
+      await _awaitWorkers(tester);
+      await _awaitWorkers(tester);
+
+      expect(find.text(_translations.routingImport.title), findsOneWidget);
+    });
+  });
+
+  group('a link that cannot be imported', () {
+    testWidgets('is a warning and opens nothing', (tester) async {
+      final source = _FakeSource();
+      await _pump(tester, source);
+
+      source.controller.add('glitchvpn://import/not-a-payload');
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_translations.configImport.malformedLink),
+        findsOneWidget,
+      );
+      expect(find.text(_labels.title), findsNothing);
+    });
+
+    testWidgets('names an encrypted link', (tester) async {
+      final source = _FakeSource();
+      await _pump(tester, source);
+
+      source.controller.add('glitchvpn://crypt2/abcdef');
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.cryptUnsupported), findsOneWidget);
+    });
+
+    testWidgets('of another scheme opens nothing and says nothing', (
+      tester,
+    ) async {
+      final source = _FakeSource('happ://add/abc');
+      await _pump(tester, source);
+
+      source.controller.add('incy://import/abc');
+      source.controller.add('://import/abc');
+      await pumpFrames(tester);
+
+      expect(find.text(_translations.configImport.malformedLink), findsNothing);
+      expect(find.text(_labels.title), findsNothing);
+      expect(_fieldText(tester), isNull);
+    });
+  });
+
+  testWidgets('a link arriving over a stepper the user is typing in shows its '
+      'confirmation there', (tester) async {
     final source = _FakeSource();
     await _pump(tester, source);
-    expect(_fieldText(tester), isNull);
-
-    source.controller.add(_link);
-    await pumpFrames(tester);
-
-    expect(_fieldText(tester), _link);
-  });
-
-  testWidgets('a link of another scheme opens nothing', (tester) async {
-    final source = _FakeSource('happ://add/abc');
-    await _pump(tester, source);
-
-    source.controller.add('incy://import/abc');
-    source.controller.add('://import/abc');
-    await pumpFrames(tester);
-
-    expect(_fieldText(tester), isNull);
-  });
-
-  testWidgets('a link fills a stepper the user opened by hand', (tester) async {
-    final source = _FakeSource();
-    await _pump(tester, source);
-
     await tester.tap(find.byIcon(GlitchIcons.add).first);
     await pumpFrames(tester);
-    expect(_fieldText(tester), '');
 
-    source.controller.add(_link);
+    source.controller.add(_subscriptionLink);
     await pumpFrames(tester);
 
-    expect(find.byType(TextField), findsOneWidget);
-    expect(_fieldText(tester), _link);
-  });
-
-  testWidgets('a second link fills the open stepper, not another one', (
-    tester,
-  ) async {
-    final source = _FakeSource();
-    await _pump(tester, source);
-
-    source.controller.add(_link);
-    await pumpFrames(tester);
-    const second = 'glitchvpn://add/aHR0cHM6Ly9vdGhlci5leGFtcGxlLmludmFsaWQv';
-    source.controller.add(second);
-    await pumpFrames(tester);
-
-    expect(find.byType(TextField), findsOneWidget);
-    expect(_fieldText(tester), second);
+    expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 }
