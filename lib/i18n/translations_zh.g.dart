@@ -506,6 +506,7 @@ class _Translations$subscriptionMove$zh extends Translations$subscriptionMove$en
 	@override String get move => '迁移';
 	@override String get keep => '保留当前地址';
 	@override String get refused => '无法迁移到本地地址';
+	@override String get insecureOffer => '通过不安全的 http 链接提供';
 }
 
 // Path: connectionInfo.address
@@ -1499,6 +1500,7 @@ extension on TranslationsZh {
 			'subscriptionMove.move' => '迁移',
 			'subscriptionMove.keep' => '保留当前地址',
 			'subscriptionMove.refused' => '无法迁移到本地地址',
+			'subscriptionMove.insecureOffer' => '通过不安全的 http 链接提供',
 			_ => null,
 		};
 	}

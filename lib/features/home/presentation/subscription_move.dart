@@ -24,7 +24,8 @@ import '../../../i18n/translations.g.dart';
 import 'address_rows.dart';
 import 'server_actions.dart';
 
-/// AS18, AP13, AM21 and, for a local address, AS19, AP14, AM22: a provider's
+/// AS18, AP13, AM21; AS20, AP15, AM23 for a move that arrived over http; and,
+/// for a local address, AS19, AP14, AM22: a provider's
 /// `new-url` or `new-domain` put to the user over the home. Move stores the new
 /// address and fetches from it; every other way out keeps the current one, and
 /// this target is not asked about again until the provider names another.
@@ -155,6 +156,10 @@ class _SubscriptionMoveBodyState extends ConsumerState<SubscriptionMoveBody> {
 
     final (tone, message) = switch (proposal) {
       MoveProposal(refused: true) => (tokens.colors.danger, labels.refused),
+      MoveProposal(arrivedOverHttp: true) => (
+        tokens.colors.accentYellow,
+        labels.insecureOffer,
+      ),
       MoveProposal(:final warning?) => (
         tokens.colors.accentYellow,
         warning.localized(translations),

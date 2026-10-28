@@ -10,15 +10,21 @@ import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 // A provider's move in the three containers B-0023 draws: AS18, AP13 and AM21
-// put the new address to the user, AS19, AP14 and AM22 refuse a local one. The
+// put the new address to the user, AS19, AP14 and AM22 refuse a local one, and
+// AS20, AP15 and AM23 warn that it arrived over http. The
 // addresses are made up.
 const _target = 'https://sub.securenet.net/api/v1/token/c41d0e77b9';
 const _localTarget = 'http://192.168.1.20/api/v1/token/c41d0e77b9';
+const _httpStored = 'http://sub.securenet.io/api/v1/token/c41d0e77b9';
 
 void main() {
   setUpAll(loadAppFonts);
 
-  const frames = {'': _target, '_refused': _localTarget};
+  const frames = {
+    '': (target: _target, stored: moveStoredAddress),
+    '_refused': (target: _localTarget, stored: moveStoredAddress),
+    '_insecure': (target: _target, stored: _httpStored),
+  };
 
   for (final variant in goldenVariants.entries) {
     for (final shell in goldenShells.entries) {
@@ -26,7 +32,7 @@ void main() {
         testWidgets('subscription move${frame.key} ${shell.key} ${variant.key}', (
           tester,
         ) async {
-          final stored = await moveOverrides();
+          final stored = await moveOverrides(storedAddress: frame.value.stored);
           final host = await pumpPanelHost(
             tester,
             overrides: stored.overrides,
@@ -37,7 +43,8 @@ void main() {
             tester,
             context: host.context,
             ref: host.ref,
-            target: frame.value,
+            target: frame.value.target,
+            stored: frame.value.stored,
           );
           FocusManager.instance.primaryFocus?.unfocus();
           await tester.pump(const Duration(milliseconds: 100));

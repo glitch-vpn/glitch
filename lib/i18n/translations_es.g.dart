@@ -509,6 +509,7 @@ class _Translations$subscriptionMove$es extends Translations$subscriptionMove$en
 	@override String get move => 'Mover';
 	@override String get keep => 'Mantener la dirección actual';
 	@override String get refused => 'No se puede mover a una dirección local';
+	@override String get insecureOffer => 'ofrecido por un enlace http inseguro';
 }
 
 // Path: connectionInfo.address
@@ -1504,6 +1505,7 @@ extension on TranslationsEs {
 			'subscriptionMove.move' => 'Mover',
 			'subscriptionMove.keep' => 'Mantener la dirección actual',
 			'subscriptionMove.refused' => 'No se puede mover a una dirección local',
+			'subscriptionMove.insecureOffer' => 'ofrecido por un enlace http inseguro',
 			_ => null,
 		};
 	}

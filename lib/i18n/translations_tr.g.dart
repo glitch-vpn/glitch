@@ -506,6 +506,7 @@ class _Translations$subscriptionMove$tr extends Translations$subscriptionMove$en
 	@override String get move => 'Taşı';
 	@override String get keep => 'Mevcut adresi koru';
 	@override String get refused => 'Yerel adrese taşınamaz';
+	@override String get insecureOffer => 'güvensiz bir http bağlantısı üzerinden sunuldu';
 }
 
 // Path: connectionInfo.address
@@ -1499,6 +1500,7 @@ extension on TranslationsTr {
 			'subscriptionMove.move' => 'Taşı',
 			'subscriptionMove.keep' => 'Mevcut adresi koru',
 			'subscriptionMove.refused' => 'Yerel adrese taşınamaz',
+			'subscriptionMove.insecureOffer' => 'güvensiz bir http bağlantısı üzerinden sunuldu',
 			_ => null,
 		};
 	}

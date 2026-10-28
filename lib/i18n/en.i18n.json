@@ -501,6 +501,7 @@
     },
     "move": "Move",
     "keep": "Keep current address",
-    "refused": "Can't move to a local address"
+    "refused": "Can't move to a local address",
+    "insecureOffer": "offered over an insecure http link"
   }
 }

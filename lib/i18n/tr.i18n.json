@@ -496,6 +496,7 @@
     },
     "move": "Taşı",
     "keep": "Mevcut adresi koru",
-    "refused": "Yerel adrese taşınamaz"
+    "refused": "Yerel adrese taşınamaz",
+    "insecureOffer": "güvensiz bir http bağlantısı üzerinden sunuldu"
   }
 }

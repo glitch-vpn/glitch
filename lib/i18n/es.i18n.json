@@ -501,6 +501,7 @@
     },
     "move": "Mover",
     "keep": "Mantener la dirección actual",
-    "refused": "No se puede mover a una dirección local"
+    "refused": "No se puede mover a una dirección local",
+    "insecureOffer": "ofrecido por un enlace http inseguro"
   }
 }

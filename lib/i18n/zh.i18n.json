@@ -496,6 +496,7 @@
     },
     "move": "迁移",
     "keep": "保留当前地址",
-    "refused": "无法迁移到本地地址"
+    "refused": "无法迁移到本地地址",
+    "insecureOffer": "通过不安全的 http 链接提供"
   }
 }

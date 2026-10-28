@@ -518,6 +518,7 @@ class _Translations$subscriptionMove$ru extends Translations$subscriptionMove$en
 	@override String get move => 'Перенести';
 	@override String get keep => 'Оставить текущий адрес';
 	@override String get refused => 'Нельзя перенести на локальный адрес';
+	@override String get insecureOffer => 'предложено по небезопасной http-ссылке';
 }
 
 // Path: connectionInfo.address
@@ -1519,6 +1520,7 @@ extension on TranslationsRu {
 			'subscriptionMove.move' => 'Перенести',
 			'subscriptionMove.keep' => 'Оставить текущий адрес',
 			'subscriptionMove.refused' => 'Нельзя перенести на локальный адрес',
+			'subscriptionMove.insecureOffer' => 'предложено по небезопасной http-ссылке',
 			_ => null,
 		};
 	}

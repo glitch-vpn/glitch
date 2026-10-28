@@ -501,6 +501,7 @@
     },
     "move": "Verschieben",
     "keep": "Aktuelle Adresse behalten",
-    "refused": "Verschieben auf eine lokale Adresse nicht möglich"
+    "refused": "Verschieben auf eine lokale Adresse nicht möglich",
+    "insecureOffer": "über einen unsicheren http-Link angeboten"
   }
 }

@@ -837,6 +837,9 @@ class Translations$subscriptionMove$en {
 
 	/// en: 'Can't move to a local address'
 	String get refused => 'Can\'t move to a local address';
+
+	/// en: 'offered over an insecure http link'
+	String get insecureOffer => 'offered over an insecure http link';
 }
 
 // Path: connectionInfo.address
@@ -2196,6 +2199,7 @@ extension on Translations {
 			'subscriptionMove.move' => 'Move',
 			'subscriptionMove.keep' => 'Keep current address',
 			'subscriptionMove.refused' => 'Can\'t move to a local address',
+			'subscriptionMove.insecureOffer' => 'offered over an insecure http link',
 			_ => null,
 		};
 	}
