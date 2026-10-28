@@ -90,6 +90,7 @@ RoutingRuleView _rule(
     value: value,
     outcome: outcome,
     sortIndex: id,
+    fromAppList: false,
   ),
   geoStatus: geoStatus,
 );

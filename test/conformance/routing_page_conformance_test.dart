@@ -38,6 +38,7 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/routing_delivery.dart';
+import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
 import 'package:glitch_vpn/data/sources/rule_values.dart';
@@ -1282,8 +1283,8 @@ void main() {
       });
     });
 
-    test('the per-app-proxy-list header is read as a list of app: rules and '
-        'joins the provider\'s group', () async {
+    test('the per-app-proxy-list header in bypass mode is read as app: rules '
+        'with the outcome direct and joins the provider\'s group', () async {
       final id = await harness.create();
       await deliverProfile(id, _profile(direct: ['kept.example']));
       await harness.rules.addRule(
@@ -1296,18 +1297,202 @@ void main() {
       await serve(
         id,
         _vless,
-        headers: const {'per-app-proxy-list': 'com.first.app,com.second.app'},
+        headers: const {
+          'per-app-proxy-mode': 'bypass',
+          'per-app-proxy-list': 'com.first.app,com.second.app',
+        },
       );
 
       final apps = {
         for (final rule in (await groupOf(id))!.rules)
-          if (rule.kind == RuleKind.app) rule.value,
+          if (rule.kind == RuleKind.app) (rule.value, rule.outcome),
       };
-      expect(apps, {'com.first.app', 'com.second.app'});
+      expect(apps, {
+        ('com.first.app', RuleOutcome.direct),
+        ('com.second.app', RuleOutcome.direct),
+      });
       expect(rulesOf(await userGroup()), {
         (RuleKind.app, 'com.user.choice', RuleOutcome.direct),
       });
-    }, skip: 'B-0025: per-app-proxy-list is not read (38f)');
+    });
+
+    group('the app list', () {
+      const bypass = {
+        'per-app-proxy-mode': 'bypass',
+        'per-app-proxy-list': 'com.first.app,com.second.app',
+      };
+
+      Future<Set<String>> bypassedApps(int id) async => {
+        for (final rule in (await groupOf(id))?.rules ?? const <RoutingRule>[])
+          if (rule.kind == RuleKind.app) rule.value,
+      };
+
+      test('creates the provider\'s group when it had none', () async {
+        final id = await harness.create();
+
+        await serve(id, _vless, headers: bypass);
+
+        expect(await bypassedApps(id), {'com.first.app', 'com.second.app'});
+        expect((await groupOf(id))!.group.enabled, isTrue);
+      });
+
+      test('is replaced by the next response\'s list', () async {
+        final id = await harness.create();
+        await serve(id, _vless, headers: bypass);
+
+        await serve(
+          id,
+          _vless,
+          headers: const {
+            'per-app-proxy-mode': 'bypass',
+            'per-app-proxy-list': '[com.second.app, com.third.app]',
+          },
+        );
+
+        expect(await bypassedApps(id), {'com.second.app', 'com.third.app'});
+      });
+
+      test(
+        'is removed by a response without it, the profile staying',
+        () async {
+          final id = await harness.create();
+          await deliverProfile(id, _profile(direct: ['kept.example']));
+          await serve(id, _vless, headers: bypass);
+
+          await serve(id, _vless);
+
+          expect(await bypassedApps(id), isEmpty);
+          expect(rulesOf(await groupOf(id)), {
+            (RuleKind.domain, 'kept.example', RuleOutcome.direct),
+          });
+        },
+      );
+
+      test('is read from `#` lines of the body', () async {
+        final id = await harness.create();
+
+        await serve(
+          id,
+          '# per-app-proxy-mode: bypass\n'
+          '# per-app-proxy-list: com.first.app\n$_vless',
+        );
+
+        expect(await bypassedApps(id), {'com.first.app'});
+      });
+
+      test('survives a new profile, which keeps its own rules apart', () async {
+        final id = await harness.create();
+        await serve(
+          id,
+          _vless,
+          headers: {
+            ...bypass,
+            'routing': routingProfile(_profile(direct: ['old.example'])),
+          },
+        );
+
+        await serve(
+          id,
+          _vless,
+          headers: {
+            ...bypass,
+            'routing': routingProfile(_profile(direct: ['new.example'])),
+          },
+        );
+
+        expect(await bypassedApps(id), {'com.first.app', 'com.second.app'});
+        expect(
+          rulesOf(
+            await groupOf(id),
+          ).where((rule) => rule.$1 == RuleKind.domain),
+          {(RuleKind.domain, 'new.example', RuleOutcome.direct)},
+        );
+      });
+
+      test('a profile\'s own app: rule is not taken for the list\'s', () async {
+        final id = await harness.create();
+        await deliverProfile(id, _profile(direct: ['app:com.profile.app']));
+        await serve(id, _vless, headers: bypass);
+
+        await serve(id, _vless);
+
+        expect(await bypassedApps(id), {'com.profile.app'});
+      });
+
+      for (final mode in ['on', 'off']) {
+        test(
+          'does nothing in mode $mode and removes the earlier list',
+          () async {
+            final id = await harness.create();
+            await serve(id, _vless, headers: bypass);
+
+            await serve(
+              id,
+              _vless,
+              headers: {...bypass, 'per-app-proxy-mode': mode},
+            );
+
+            expect(await bypassedApps(id), isEmpty);
+          },
+        );
+      }
+
+      test('drops an entry that is no package name and names it', () async {
+        final id = await harness.create();
+        harness.server.script(
+          ScriptedResponse.text(
+            200,
+            _vless,
+            headers: const {
+              'per-app-proxy-mode': 'bypass',
+              'per-app-proxy-list': 'com.first.app,not a package',
+            },
+          ),
+        );
+
+        final outcome = valueOf(await harness.refresher().refresh(id));
+
+        expect(await bypassedApps(id), {'com.first.app'});
+        expect(
+          outcome.profileRefused,
+          isA<RoutingLinkRuleRefused>().having(
+            (refusal) => refusal.entry,
+            'entry',
+            'not a package',
+          ),
+        );
+      });
+
+      test('is not stored in a group the user switched off', () async {
+        final id = await harness.create();
+        await deliverProfile(id, _profile(direct: ['kept.example']));
+        await harness.rules.setGroupEnabled(
+          (await groupOf(id))!.group.id,
+          false,
+        );
+
+        await serve(id, _vless, headers: bypass);
+
+        expect(await bypassedApps(id), isEmpty);
+      });
+
+      test('leaves the user\'s own groups alone', () async {
+        final id = await harness.create();
+        await harness.rules.addRule(
+          groupId: (await userGroup()).group.id,
+          kind: RuleKind.app,
+          value: 'com.user.choice',
+          outcome: RuleOutcome.proxy,
+        );
+
+        await serve(id, _vless, headers: bypass);
+        await serve(id, _vless);
+
+        expect(rulesOf(await userGroup()), {
+          (RuleKind.app, 'com.user.choice', RuleOutcome.proxy),
+        });
+      });
+    });
   });
 
   group('DNS', () {

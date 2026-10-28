@@ -557,6 +557,53 @@ void main() {
       expect(assembled.splitTunnelingApps, isEmpty);
     });
 
+    group('a provider\'s bypassed apps', () {
+      final bypassed = [
+        ruleGroupWithRules(
+          provider: true,
+          rules: [
+            routingRule(1, RuleKind.app, 'com.first.app', RuleOutcome.direct),
+            routingRule(2, RuleKind.app, 'com.second.app', RuleOutcome.direct),
+          ],
+        ),
+      ];
+
+      for (final engine in VpnEngine.values) {
+        test('leave the tunnel on Android under ${engine.name}', () {
+          final assembled = _service.assemble(
+            engine: engine,
+            platform: RoutingPlatform.android,
+            providerRules: bypassed,
+            preferences: preferences(catchAll: CatchAll.proxyAll),
+          );
+
+          expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
+          expect(assembled.splitTunnelingApps, [
+            'com.first.app',
+            'com.second.app',
+          ]);
+        });
+
+        test('are skipped on Windows under ${engine.name}', () {
+          final assembled = _service.assemble(
+            engine: engine,
+            platform: RoutingPlatform.desktop,
+            providerRules: bypassed,
+            preferences: preferences(catchAll: CatchAll.proxyAll),
+          );
+
+          expect(assembled.splitTunnelingType, isNull);
+          expect(assembled.splitTunnelingApps, isEmpty);
+          expect(
+            assembled.routing?.tiers.expand(
+              (tier) => [...tier.block, ...tier.direct, ...tier.proxy],
+            ),
+            anyOf(isNull, isEmpty),
+          );
+        });
+      }
+    });
+
     test('the split collects across both included groups', () {
       final assembled = _service.assemble(
         engine: VpnEngine.mihomo,

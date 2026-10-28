@@ -47,6 +47,7 @@ final _state = RoutingState(
             value: '.ru',
             outcome: RuleOutcome.direct,
             sortIndex: 1,
+            fromAppList: false,
           ),
         ),
       ],

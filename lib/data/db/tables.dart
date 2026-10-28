@@ -284,6 +284,12 @@ class Rules extends Table {
   /// is written when a rule or its group's addresses arrive or change, and when
   /// a file's inventory is recorded — never worked out on the way to the screen.
   BoolColumn get geoTagPresent => boolean().nullable()();
+
+  /// True on a rule made from a provider's `per-app-proxy-list` header rather
+  /// than from its routing profile. A new profile replaces the profile's rules
+  /// and leaves these; a response without the list removes them and leaves the
+  /// profile's.
+  BoolColumn get fromAppList => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('GeoSource')

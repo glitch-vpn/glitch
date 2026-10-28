@@ -69,6 +69,8 @@ class SubscriptionMetadata {
     this.webPageUrl,
     this.routing,
     this.routingEnabled,
+    this.perAppProxyMode,
+    this.perAppProxyList,
     this.newUrl,
     this.newDomain,
     this.fallbackUrl,
@@ -93,6 +95,11 @@ class SubscriptionMetadata {
   /// `routing-enable`, the other spelling of the same request: false is the
   /// provider taking its rules back.
   final bool? routingEnabled;
+
+  /// `per-app-proxy-mode` and `per-app-proxy-list` as they arrived: the list is
+  /// untrusted text, read by `providerAppListFrom`.
+  final String? perAppProxyMode;
+  final String? perAppProxyList;
   final String? newUrl;
   final String? newDomain;
   final String? fallbackUrl;
@@ -116,6 +123,8 @@ class SubscriptionMetadata {
           other.webPageUrl == webPageUrl &&
           other.routing == routing &&
           other.routingEnabled == routingEnabled &&
+          other.perAppProxyMode == perAppProxyMode &&
+          other.perAppProxyList == perAppProxyList &&
           other.newUrl == newUrl &&
           other.newDomain == newDomain &&
           other.fallbackUrl == fallbackUrl &&
@@ -131,6 +140,8 @@ class SubscriptionMetadata {
     webPageUrl,
     routing,
     routingEnabled,
+    perAppProxyMode,
+    perAppProxyList,
     newUrl,
     newDomain,
     fallbackUrl,
@@ -180,6 +191,8 @@ SubscriptionMetadata mergeMetadata(
   webPageUrl: header.webPageUrl ?? body.webPageUrl,
   routing: header.routing ?? body.routing,
   routingEnabled: header.routingEnabled ?? body.routingEnabled,
+  perAppProxyMode: header.perAppProxyMode ?? body.perAppProxyMode,
+  perAppProxyList: header.perAppProxyList ?? body.perAppProxyList,
   newUrl: header.newUrl ?? body.newUrl,
   newDomain: header.newDomain ?? body.newDomain,
   fallbackUrl: header.fallbackUrl ?? body.fallbackUrl,
@@ -198,6 +211,8 @@ SubscriptionMetadata _read(Map<String, String> fields) {
     webPageUrl: value('profile-web-page-url') ?? value('homepage'),
     routing: value('routing'),
     routingEnabled: _onOff(value('routing-enable')),
+    perAppProxyMode: value('per-app-proxy-mode'),
+    perAppProxyList: value('per-app-proxy-list'),
     newUrl: value('new-url'),
     newDomain: value('new-domain'),
     fallbackUrl: value('fallback-url'),

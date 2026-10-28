@@ -18,6 +18,7 @@ import '../repositories/store_failure.dart';
 import '../repositories/subscription_repository.dart';
 import '../sources/parse_failure.dart';
 import '../sources/payload_limit.dart';
+import '../sources/provider_app_list.dart';
 import '../sources/routing_delivery.dart';
 import '../sources/routing_link_import.dart';
 import '../sources/routing_profile.dart';
@@ -34,7 +35,8 @@ import 'subscription_move.dart';
 /// scheduler can hold this provider back until it elapses. [failure] is set
 /// when the fetch did not land: what the response, or its absence, came to.
 /// [refused] is each entry of the response that did not parse, with its reason,
-/// and [profileRefused] is why the response's routing profile was not applied.
+/// and [profileRefused] is why the response's routing profile, or an app in
+/// its list, was not applied.
 class RefreshOutcome {
   const RefreshOutcome({
     this.move,
@@ -279,6 +281,7 @@ class SubscriptionRefresher {
     required bool paymentRequired,
   }) async {
     final applied = await _applyRoutingCarrier(providerId, metadata, source);
+    final appListRefusal = await _applyAppList(providerId, metadata);
     final setAside = applied.carrier == _Carrier.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
@@ -308,7 +311,7 @@ class SubscriptionRefresher {
       paymentRequired: paymentRequired,
     );
     return switch (written) {
-      Ok() => Ok(applied.refusal),
+      Ok() => Ok(applied.refusal ?? appListRefusal),
       Err(:final failure) => Err(failure),
     };
   }
@@ -364,6 +367,23 @@ class SubscriptionRefresher {
           refusal: attached.refusal,
         );
     }
+  }
+
+  /// Best-effort like the profile: a store that cannot write leaves the
+  /// refresh's result alone. Returns the first entry dropped from the list, for
+  /// the status line.
+  Future<RoutingLinkRefusal?> _applyAppList(
+    int providerId,
+    SubscriptionMetadata metadata,
+  ) async {
+    final list = providerAppListFrom(
+      mode: metadata.perAppProxyMode,
+      list: metadata.perAppProxyList,
+    );
+    await _rules.replaceProviderAppList(providerId, list.bypassed);
+    return list.refused.isEmpty
+        ? null
+        : RoutingLinkRuleRefused(list.refused.first);
   }
 
   /// A group switched off is not dialled.

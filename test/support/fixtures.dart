@@ -238,6 +238,7 @@ RoutingRule routingRule(
   value: value,
   outcome: outcome,
   sortIndex: id,
+  fromAppList: false,
 );
 
 RuleGroupWithRules ruleGroupWithRules({

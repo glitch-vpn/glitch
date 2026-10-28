@@ -40,6 +40,10 @@ class RuleGroupWithRules {
   String? get label => group.name ?? providerName;
 }
 
+/// Where the rules made from a provider's app list start in the group's order,
+/// past the profile's, whose own order starts at 0.
+const _appListSortOffset = 1000000;
+
 /// A group the user switched off takes no delivery: refusing it is not a
 /// failure the user is told about.
 enum ProviderGroupReplacement { replaced, refusedSwitchedOff }
@@ -460,8 +464,9 @@ class RuleRepository {
         groupId = existing.id;
         await (_db.update(_db.ruleGroups)
           ..where((g) => g.id.equals(groupId))).write(values);
-        await (_db.delete(_db.rules)
-          ..where((r) => r.groupId.equals(groupId))).go();
+        await (_db.delete(_db.rules)..where(
+          (r) => r.groupId.equals(groupId) & r.fromAppList.equals(false),
+        )).go();
       }
 
       await _db.batch((batch) {
@@ -501,6 +506,49 @@ class RuleRepository {
           if (url?.trim() case final named? when named.isNotEmpty) named,
     };
   });
+
+  /// Replaces only the rules an earlier list made; the profile's stay. An empty
+  /// list removes them. A group the user switched off takes the removal and
+  /// nothing else, and a provider with no group gets one, enabled, when there
+  /// is something to put in it.
+  Future<Result<void, RepositoryFailure>> replaceProviderAppList(
+    int providerId,
+    List<String> packages,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (await _findProvider(providerId) == null) {
+        return Err(ProviderMissing(providerId));
+      }
+      var group = await _findProviderGroup(providerId);
+      if (group != null) {
+        await (_db.delete(_db.rules)..where(
+          (r) => r.groupId.equals(group!.id) & r.fromAppList.equals(true),
+        )).go();
+      }
+      if (packages.isEmpty || group?.enabled == false) return const Ok(null);
+
+      group ??= await _db
+          .into(_db.ruleGroups)
+          .insertReturning(
+            RuleGroupsCompanion.insert(providerId: Value(providerId)),
+          );
+      final groupId = group.id;
+      await _db.batch((batch) {
+        batch.insertAll(_db.rules, [
+          for (final (index, package) in packages.indexed)
+            RulesCompanion.insert(
+              groupId: groupId,
+              kind: RuleKind.app,
+              value: package,
+              outcome: RuleOutcome.direct,
+              sortIndex: Value(_appListSortOffset + index),
+              fromAppList: const Value(true),
+            ),
+        ]);
+      });
+      return const Ok(null);
+    }),
+  );
 
   /// A provider that never delivered has no group yet, and a first delivery
   /// lands enabled.

@@ -38,6 +38,17 @@ empties it. The response whose profile it set aside leaves the stored `ETag` and
 they were, so the first refresh after the user switches it back on reads the carrier in full rather
 than taking a `304`.
 
+A provider's `per-app-proxy-mode` and `per-app-proxy-list` (header or `#` lines) are read apart from the
+profile, on every response that applies a body, `200` and `402`; a `304` reads no headers and leaves them. Only
+`bypass` acts: each listed app becomes an `app:` rule with the outcome direct in the provider's group, made
+when none exists, marked `rules.from_app_list` so a new profile replaces the profile's rules and keeps these
+and a response without the list removes these and keeps the profile's. The list is untrusted text: split on
+commas, spaces and brackets trimmed, at most 500 apps, an entry only if it is an Android package name (two
+or more dot-joined segments of `[A-Za-z][A-Za-z0-9_]*`, 255 characters at most); the rest, and any mode
+but `bypass`, give no rules, and the first dropped entry is named on the status line. A group the user
+switched off takes the removal and no rules. Windows stores the rules and the assembler skips every `app:`
+rule there (`RoutingRulesService._supported`, no split tunnel off Android), so they have no effect.
+
 The subscription's row keeps the `autorouting` address the last response named, to show it and to
 read it again: a refresh dials it whether the subscription answered `200` or `304`, since a
 provider changes its rules at that address without touching the subscription. A response that names

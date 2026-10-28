@@ -263,8 +263,8 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                       borderRadius: decoration.borderRadius,
                       child: painted,
                     ),
-                    GlitchSurfaceFocus.outside || GlitchSurfaceFocus.none =>
-                      painted,
+                    GlitchSurfaceFocus.outside ||
+                    GlitchSurfaceFocus.none => painted,
                   };
                   final tappable = ClipPath(
                     clipper: ShapeBorderClipper(shape: _hitShape(decoration)),

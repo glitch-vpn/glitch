@@ -24,6 +24,7 @@ RoutingRule _rule(
   value: value,
   outcome: outcome,
   sortIndex: 0,
+  fromAppList: false,
 );
 
 void main() {
