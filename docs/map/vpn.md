@@ -252,6 +252,13 @@ rather than implying it took effect.
 - Priority is kill-switches, then the tiers in list order (`block`, `direct`, `proxy` within each),
   then local networks, then the mode's catch-all, first match winning across the whole sequence. A
   rule set that must win goes in an earlier tier; do not reason about outcomes.
+- **Local networks go direct only for a flow addressed by IP.** A name never goes direct on them,
+  whatever it resolves to, and content sniffing skips local destinations, so a LAN device reached by
+  name still goes direct while a name answering a local and a public address cannot leave outside the
+  tunnel.
+- **A `process:` rule sending an app through the VPN** beats `direct` but not `block`: that app's flows
+  meet the kill-switches, then every tier's `block` in tier order, then local networks, then the
+  proxy (B-0216).
 - **`process:` ignores tiers.** Where the desktop tun2socks dialer owns the per-process split — xray on
   a desktop, mihomo on Windows — it takes one flat map, so a process name resolves by `block >
   direct > proxy` whatever tier it sat in. Never promise a caller's precedence for `process:`.
