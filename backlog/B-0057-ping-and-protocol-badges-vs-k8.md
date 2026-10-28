@@ -32,3 +32,8 @@ The ping and server-row goldens move. Look at each in a light theme.
 ## Evidence
 
 2026-10-21, B-0018: `ProtocolBadge` still separates with «•», which the pages ban, and fills a chip where K8 draws plain `code-s`.
+
+## Done
+
+The ping half already matched K8 on oss; cd20ff30 removes the filled protocol badge nothing drew, and
+d0ae9f37 colours the protocol line by transport family as B-0195 decided and K8 now draws.

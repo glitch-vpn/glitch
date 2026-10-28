@@ -34,7 +34,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
   - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
-  - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
   - [B-0292](backlog/B-0292-pages-disagree-with-themselves.md) `design` The pages disagree with themselves in a few places
   - [B-0300](backlog/B-0300-focus-rings-the-design-lacks.md) `design` `app-ui` Two focus rings the design has not drawn
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
@@ -42,7 +41,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
   - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
-  - [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
   - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
   - [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
@@ -147,6 +145,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0057](backlog/B-0057-ping-and-protocol-badges-vs-k8.md) `app-ui` The ping and protocol badges draw colours K8 does not
+- [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
 - [B-0301](backlog/B-0301-move-over-http-with-warning.md) `data` `app-ui` `copy` `design` A move that arrived over http is offered with a warning
 - [B-0299](backlog/B-0299-settings-tab-past-lazy-edge.md) `app-ui` Tab cannot reach the settings below the list's build edge
 - [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label — a572e8d5..8a2b30b9
@@ -165,5 +165,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0291](backlog/B-0291-phone-empty-status-line-reserves-room.md) `app-ui` On the phone an empty subscription status still holds room under the button — 998a1adb
 - [B-0285](backlog/B-0285-scanner-camera-preview-black.md) `app-ui` `platform` The QR scanner opens but its camera view stays black — ef72aa61
 - [B-0287](backlog/B-0287-focus-ring-shows-without-keyboard.md) `app-ui` The focus ring shows on a click or a tap, not only after keyboard navigation — 77037534
-- [B-0289](backlog/B-0289-phone-select-button-bottom-anchored.md) `design` `app-ui` On the phone the select-server button is anchored from the top, where Figma anchors it to the bottom — 7c7eb04d, 62f024e8
-- [B-0278](backlog/B-0278-link-from-outside-with-several-servers.md) `design` `app-ui` `copy` A link from outside that carries several servers is refused

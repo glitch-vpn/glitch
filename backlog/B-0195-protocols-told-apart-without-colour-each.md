@@ -27,3 +27,9 @@ carrying the rest. The ping and protocol badges (B-0057) and the Routing Inspect
 The person approved colouring by transport family: TLS-based (vless, vmess, trojan, anytls) blue,
 QUIC-based (hysteria2, tuic) green, WireGuard-based (wg, awg) yellow, shadowsocks muted; the name
 carries the protocol.
+
+## Done
+
+d0ae9f37 and the pages: K8's `PROTOCOL_COLOR` and the app's `protocolAccent` colour by transport family —
+vless, vmess, trojan, anytls `accent-blue`; hysteria2, tuic `accent-green`; wg, awg `accent-yellow`; ss
+`strong-muted` (`muted-fg` is the transport word's). Six advanced-home goldens redrawn.
