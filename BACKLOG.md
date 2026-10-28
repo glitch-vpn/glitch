@@ -39,7 +39,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0300](backlog/B-0300-focus-rings-the-design-lacks.md) `design` `app-ui` Two focus rings the design has not drawn
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
   - B-0279 private
-  - [B-0301](backlog/B-0301-move-over-http-with-warning.md) `data` `app-ui` `copy` `design` A move that arrived over http is offered with a warning
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
   - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
@@ -71,7 +70,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0262](backlog/B-0262-dns-card-hides-linked-group-dns.md) `app-ui` `design` `copy` The DNS card does not show when a linked group's resolvers or domain strategy are in force
   - [B-0280](backlog/B-0280-panel-body-cannot-hold-lazy-list.md) `app-ui` A sheet's or drawer's body cannot hold a lazy list, so a long one scrolls inside a scroll
   - [B-0298](backlog/B-0298-home-idle-raster-near-budget.md) `app-ui` `platform` The home's idle raster takes most of a frame on the phone
-  - [B-0299](backlog/B-0299-settings-tab-past-lazy-edge.md) `app-ui` Tab cannot reach the settings below the list's build edge
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
@@ -149,6 +147,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0301](backlog/B-0301-move-over-http-with-warning.md) `data` `app-ui` `copy` `design` A move that arrived over http is offered with a warning
+- [B-0299](backlog/B-0299-settings-tab-past-lazy-edge.md) `app-ui` Tab cannot reach the settings below the list's build edge
 - [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label — a572e8d5..8a2b30b9
 - [B-0288](backlog/B-0288-keyboard-focus-gaps.md) `app-ui` Several controls show no focus ring when reached by the keyboard
 - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing — b9f4a8d3..bd1d8920
@@ -167,5 +167,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0287](backlog/B-0287-focus-ring-shows-without-keyboard.md) `app-ui` The focus ring shows on a click or a tap, not only after keyboard navigation — 77037534
 - [B-0289](backlog/B-0289-phone-select-button-bottom-anchored.md) `design` `app-ui` On the phone the select-server button is anchored from the top, where Figma anchors it to the bottom — 7c7eb04d, 62f024e8
 - [B-0278](backlog/B-0278-link-from-outside-with-several-servers.md) `design` `app-ui` `copy` A link from outside that carries several servers is refused
-- [B-0275](backlog/B-0275-shared-link-keeps-old-name.md) `data` A renamed server is shared under its old name — 019f8f5, ae97e91
-- [B-0273](backlog/B-0273-xray-leaks-connections-across-sessions.md) `vpn` xray leaves dialed connections behind across sessions — 447b9df, 2a467de
