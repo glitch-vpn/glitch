@@ -14,3 +14,6 @@ A profile whose every rule list is empty is refused (`docs/map/data.md`), though
 ## What should happen
 
 A profile with no rules is accepted when it carries DNS, a domain strategy or geo addresses, and applies them.
+
+As built: geo addresses count only alongside rules, since no rule reads a file a profile without rules
+names; a profile carrying only geo addresses is refused and the provider's group stands.

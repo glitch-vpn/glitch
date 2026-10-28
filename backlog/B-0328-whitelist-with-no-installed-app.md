@@ -5,7 +5,7 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-10-28, the domain review of B-0327 (read from the plugin at 129693c, not run)
 Related: B-0327
-Milestone: B-0068 (M2)
+Milestone: B-0067 (M1), with B-0327, which lets a provider's text reach it
 Lands in: glitch_vpn_core_plugin (new ref), then this app
 
 ## What happens

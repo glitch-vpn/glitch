@@ -13,6 +13,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
+  - [B-0328](backlog/B-0328-whitelist-with-no-installed-app.md) `vpn` `platform` A split-tunnel whitelist with no installed app sends the engine into its own tunnel
   - [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
   - [B-0327](backlog/B-0327-per-app-proxy-mode-on.md) `data` `vpn` A provider's `per-app-proxy-mode: on` is ignored
   - [B-0313](backlog/B-0313-profile-without-rules-accepted.md) `data` A routing profile with no rules but DNS or a strategy is refused
@@ -36,7 +37,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0310](backlog/B-0310-ip-if-non-match-never-resolves.md) `vpn` Under IPIfNonMatch, xray never applies a geoip or CIDR rule to a name
   - [B-0311](backlog/B-0311-mihomo-never-sniffs-ip-flows.md) `vpn` mihomo never sniffs a flow addressed by IP, so domain rules miss it
   - [B-0326](backlog/B-0326-specific-rule-is-exception.md) `vpn` `data` Inside a group, a broad category beats a single site by outcome
-  - [B-0328](backlog/B-0328-whitelist-with-no-installed-app.md) `vpn` `platform` A split-tunnel whitelist with no installed app sends the engine into its own tunnel
   - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
   - [B-0318](backlog/B-0318-geo-failure-refuses-only-block.md) `vpn` `data` A geo file that fails to build refuses the connection whatever the rule's outcome
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
