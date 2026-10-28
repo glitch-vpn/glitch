@@ -36,3 +36,7 @@ The reason mihomo is bridged on Windows is two Wintun bindings in one binary: si
 wireguard-go's (`golang.zx2c4.com/wintun`, through tun2socks) fought over the adapter («duplicate
 name», the device-installation mutex; `tun2socks_bridge.go`). xray's inbound drives Wintun through its
 own binding, so the spike checks it beside the bridge mihomo keeps, in one process, start after start.
+
+2026-10-28, the person: on Android mihomo left the bridge because fake-ip stopped resolving addresses
+through it; the `packages.xml` block the core's comment (`engine_mihomo_bridge_multi.go`) gives was not
+the main reason. The comment is corrected in the core.

@@ -56,3 +56,7 @@ builds `fdbased.New` from `metacubex/gvisor`, whose `stopfd` is the same never-c
 reading. Fix: a fork of `metacubex/sing-tun` (or of `metacubex/gvisor`) closing the dispatchers' stop fds
 on close, as tun2socks v2.7.4 does, wired in by `replace`; or the bridge on Android
 (`GLITCH_MIHOMO_ANDROID_BRIDGE=1`), which has the fix but trades the reason sing-tun was chosen there.
+
+2026-10-28, the person: the fork goes ahead (`glitch-vpn/sing-tun`, created). The bridge is not an
+option on Android: historically mihomo left the tun2socks bridge there because fake-ip stopped resolving
+addresses through it, not mainly for the `packages.xml` block the core's comment names.
