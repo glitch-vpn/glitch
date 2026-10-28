@@ -70,8 +70,14 @@ No provider icon exists. Provider and server names carry emoji instead. Happ per
 in a server name but takes them literally in a subscription header: read both. A flag emoji in a
 server's name becomes its country and is stripped from the name, or it draws twice; a delimiter
 (`|`, `-`, `–`, `—`, `·`, `:`, `/`, with its spaces) that followed a leading flag goes with it. A refresh
-that keeps a subscription's row (same link) rewrites its name and country from the fresh parse, so a
-stored name heals on the next refresh; a row of the user's own is never rewritten.
+keeps a subscription's row when the link is the same, or when a dropped row and a new link read the
+same without their names (`linkWithoutName`: the fragment, or VMess `ps`, and nothing else; a
+reordered query is another server) and that text is one dropped row and one new link, none other on
+either side. The kept row keeps its id, so the selection and rules that name it survive a provider's
+rename, and takes the fresh link, name and country, so a stored name heals on the next refresh. A
+changed credential, host, port or any other part is another server, and an ambiguous pair is two
+deletions and two inserts: never guess which id became which link. A row of the user's own is never
+rewritten or paired.
 A `304` rewrites nothing, so a change in how names are read reaches stored rows only through a
 schema step that clears the stored validators.
 

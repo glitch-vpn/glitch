@@ -18,6 +18,15 @@ String relabelLink(String link, String name, {String? countryCode}) {
   return _relabel(link, flag == null ? name : '$flag $name');
 }
 
+/// [link] with its name part removed and nothing else: the `#fragment`, or a
+/// VMess JSON payload's `ps` set empty. Links of one server that differ only
+/// by name give the same text. The query keeps the order it came in, so a
+/// provider reordering parameters reads as another server and gets a new row:
+/// a reordering is not a rename, and a refresh must not guess that a
+/// normalised query carries the same credential. Never log [link]: it carries
+/// credentials.
+String linkWithoutName(String link) => _relabel(link, '');
+
 /// The regional-indicator flag of a two-letter [countryCode], the pair
 /// `splitCountryFlag` takes back out of a name; null for anything else.
 String? _flagOf(String? countryCode) {

@@ -10,6 +10,7 @@ import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../sources/config_blob.dart';
+import '../sources/link_label.dart';
 import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
 import '../sources/payload_limit.dart';
@@ -201,7 +202,9 @@ class ConfigRepository {
     }
   }
 
-  /// A subscription refresh diffs its response against the group by `rawLink`:
+  /// A subscription refresh diffs its response against the group by `rawLink`,
+  /// then by the link without its name where that pairs one dropped row with
+  /// one new link, so a renamed server keeps its row:
   /// a link in both keeps its row — id, ping history and sort index survive; a
   /// new link is appended after the current maximum; a link the response dropped
   /// is deleted, unless the tunnel is carrying it, when the row is marked
@@ -257,19 +260,25 @@ class ConfigRepository {
         await (_db.select(_db.servers)
           ..where((s) => s.providerId.equals(providerId))).get();
     final incoming = {for (final server in servers) server.rawLink: server};
+    final renamed =
+        namedByProvider
+            ? _renamedLinks(existing, incoming)
+            : const <String, String>{};
     var nextIndex = existing.fold<int>(
       -1,
       (max, s) => s.sortIndex > max ? s.sortIndex : max,
     );
 
     for (final row in existing) {
-      final fresh = incoming[row.rawLink];
+      final fresh = incoming[row.rawLink] ?? incoming[renamed[row.rawLink]];
       if (fresh != null) {
         // The provider names its servers, and may rename one: the kept row
-        // takes the fresh name and country.
+        // takes the fresh link, name and country.
         await _writeServer(
           row.id,
           ServersCompanion(
+            rawLink:
+                namedByProvider ? Value(fresh.rawLink) : const Value.absent(),
             name: namedByProvider ? Value(fresh.name) : const Value.absent(),
             countryCode:
                 namedByProvider
@@ -291,7 +300,7 @@ class ConfigRepository {
       }
     }
 
-    final known = existing.map((s) => s.rawLink).toSet();
+    final known = {...existing.map((s) => s.rawLink), ...renamed.values};
     final addedAt = DateTime.now();
     for (final server in servers) {
       if (!known.add(server.rawLink)) continue;
@@ -315,6 +324,37 @@ class ConfigRepository {
     }
 
     return const Ok(null);
+  }
+
+  /// The rows of a provider's group a refresh renamed, as old link to new link.
+  /// A row whose link the response dropped pairs with a new link only when
+  /// both read the same without their names (`linkWithoutName`), and that text
+  /// belongs to exactly one dropped row and one new link: with two on either
+  /// side, which row became which link is a guess, and a wrong guess would
+  /// point the user's selection and rules at another server. A link in both
+  /// answers is never a candidate.
+  Map<String, String> _renamedLinks(
+    List<SavedServer> existing,
+    Map<String, ParsedServer> incoming,
+  ) {
+    final existingLinks = {for (final row in existing) row.rawLink};
+    final dropped = <String, List<String>>{};
+    for (final row in existing) {
+      if (incoming.containsKey(row.rawLink)) continue;
+      dropped
+          .putIfAbsent(linkWithoutName(row.rawLink), () => [])
+          .add(row.rawLink);
+    }
+    final added = <String, List<String>>{};
+    for (final link in incoming.keys) {
+      if (existingLinks.contains(link)) continue;
+      added.putIfAbsent(linkWithoutName(link), () => []).add(link);
+    }
+    return {
+      for (final entry in dropped.entries)
+        if (entry.value.length == 1 && added[entry.key]?.length == 1)
+          entry.value.single: added[entry.key]!.single,
+    };
   }
 
   Future<Result<void, RepositoryFailure>> _announcingSelectionMove(

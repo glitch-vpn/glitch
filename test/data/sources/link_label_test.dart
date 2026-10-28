@@ -236,4 +236,28 @@ void main() {
       expect(relabelLink(link, 'New'), link.replaceFirst('#Old', '#New'));
     });
   });
+
+  group('linkWithoutName', () {
+    test('drops the fragment and nothing else', () {
+      expect(
+        linkWithoutName('vless://$_uuid@h.example.com:443?b=2&a=1#Old%20name'),
+        'vless://$_uuid@h.example.com:443?b=2&a=1',
+      );
+    });
+
+    test('gives one text for two names of a VMess JSON link', () {
+      String link(String name) =>
+          vmessJsonLink({'v': '2', 'ps': name, 'add': 'h', 'port': '443'});
+
+      expect(linkWithoutName(link('One')), linkWithoutName(link('Two')));
+      expect(linkWithoutName(link('One')), isNot(link('One')));
+    });
+
+    test('keeps a different credential different', () {
+      expect(
+        linkWithoutName('vless://a@h:443#S'),
+        isNot(linkWithoutName('vless://b@h:443#S')),
+      );
+    });
+  });
 }

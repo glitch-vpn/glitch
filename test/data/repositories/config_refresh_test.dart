@@ -238,4 +238,156 @@ void main() {
       expect(await rows(), isEmpty);
     });
   });
+
+  group('a provider renaming a server', () {
+    late int remote;
+    late SettingsRepository settings;
+
+    ParsedServer named(String base, String name) =>
+        _server('$base#$name', name: name);
+
+    setUp(() async {
+      settings = SettingsRepository(db);
+      remote = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+    });
+
+    Future<List<SavedServer>> remoteRows() =>
+        (db.select(db.servers)
+          ..where((s) => s.providerId.equals(remote))).get();
+
+    test('keeps the row, the selection and the new name', () async {
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443?x=1', 'Old'),
+      ], isConnected: _none);
+      final before = (await remoteRows()).single;
+      await settings.setSelection(SelectedServer(before.id));
+
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443?x=1', 'New'),
+      ], isConnected: _none);
+
+      final after = (await remoteRows()).single;
+      expect(after.id, before.id);
+      expect(after.rawLink, 'vless://u@h:443?x=1#New');
+      expect(after.name, 'New');
+      expect(await settings.readSelection(), SelectedServer(before.id));
+    });
+
+    test('keeps the row of a link with no name before and after', () async {
+      await repository.refreshServers(remote, [
+        _server('vless://u@h:443', name: 'h'),
+      ], isConnected: _none);
+      final before = (await remoteRows()).single;
+
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443', 'Named'),
+      ], isConnected: _none);
+
+      final after = (await remoteRows()).single;
+      expect(after.id, before.id);
+      expect(after.name, 'Named');
+    });
+
+    test('gives a changed credential a new row', () async {
+      await repository.refreshServers(remote, [
+        named('vless://u1@h:443', 'S'),
+      ], isConnected: _none);
+      final before = (await remoteRows()).single;
+      await settings.setSelection(SelectedServer(before.id));
+
+      await repository.refreshServers(remote, [
+        named('vless://u2@h:443', 'S'),
+      ], isConnected: _none);
+
+      final after = await remoteRows();
+      expect(after.single.rawLink, 'vless://u2@h:443#S');
+      expect(after.single.id, isNot(before.id));
+      expect(await settings.readSelection(), SelectedBalancer(remote));
+    });
+
+    test('treats a reordered query as another server', () async {
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443?a=1&b=2', 'S'),
+      ], isConnected: _none);
+      final before = (await remoteRows()).single;
+
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443?b=2&a=1', 'S'),
+      ], isConnected: _none);
+
+      expect((await remoteRows()).single.id, isNot(before.id));
+    });
+
+    test('pairs nothing when two new links read the same', () async {
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443', 'Old'),
+      ], isConnected: _none);
+      final before = (await remoteRows()).single;
+
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443', 'One'),
+        named('vless://u@h:443', 'Two'),
+      ], isConnected: _none);
+
+      final after = await remoteRows();
+      expect(after, hasLength(2));
+      expect(after.map((s) => s.id), isNot(contains(before.id)));
+    });
+
+    test('pairs nothing when two old rows read the same', () async {
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443', 'One'),
+        named('vless://u@h:443', 'Two'),
+      ], isConnected: _none);
+      final before = await remoteRows();
+
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443', 'Three'),
+      ], isConnected: _none);
+
+      final after = await remoteRows();
+      expect(after, hasLength(1));
+      expect(before.map((s) => s.id), isNot(contains(after.single.id)));
+    });
+
+    test('keeps each id on its own link when the names swap', () async {
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443', 'A'),
+        named('vless://u@h:443', 'B'),
+      ], isConnected: _none);
+      final before = await remoteRows();
+
+      await repository.refreshServers(remote, [
+        named('vless://u@h:443', 'B'),
+        named('vless://u@h:443', 'A'),
+      ], isConnected: _none);
+
+      final after = await remoteRows();
+      for (final row in before) {
+        expect(byLink(after, row.rawLink).id, row.id);
+      }
+    });
+
+    test('lets the row of the user keep its own name', () async {
+      await repository.refreshServers(providerId, [
+        named('vless://u@h:443', 'Mine'),
+      ], isConnected: _none);
+      final before = (await rows()).single;
+
+      await repository.refreshServers(providerId, [
+        named('vless://u@h:443', 'Theirs'),
+      ], isConnected: _none);
+
+      final after = await rows();
+      expect(after.single.id, isNot(before.id));
+      expect(after.single.name, 'Theirs');
+    });
+  });
 }
