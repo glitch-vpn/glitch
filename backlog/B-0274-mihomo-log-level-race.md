@@ -35,3 +35,9 @@ coverage. Left: report the races upstream to MetaCubeX/mihomo.
 The review of a82357e measured the racing globals as multi-word (slice headers, an interface), so a torn
 read can panic a mihomo goroutine at a stop or reconnect; the comment in `race_test.go` must not call
 them tolerated, and the report upstream should ask for `atomic.Pointer`.
+
+## Done in the core
+
+Core v0.2.6 (a82357e, 4dc0e4e): `go test -race ./internal/...` passes and runs in CI; the five tests
+that apply a mihomo config twice skip under `-race` for mihomo's own races. Left: report those races to
+MetaCubeX/mihomo (`atomic.Pointer` for the globals `ApplyConfig` writes).

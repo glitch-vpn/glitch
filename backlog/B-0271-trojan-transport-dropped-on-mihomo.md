@@ -19,3 +19,9 @@ such links to mihomo, since xray cannot carry them.
 
 mihomo carries the transport the link names (its Trojan `network: h2` / the HTTP options), or the link
 is refused on mihomo with a reason, rather than run as something else.
+
+## Done
+
+Core v0.2.6 (512dd10): mihomo carries a Trojan link over tcp/raw, ws, httpupgrade and grpc, and refuses h2,
+an HTTP tcp header, xhttp, kcp, quic and any other transport rather than running another one; plugin
+v0.2.6; the app pins it (9d30ab6e) and its mirror (`mihomoCarries`, e86a2afa) keeps such links off mihomo.

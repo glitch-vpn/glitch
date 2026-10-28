@@ -17,3 +17,8 @@ run on mihomo dials plain TLS to the SNI instead; xray carries REALITY for Troja
 
 mihomo's Trojan gets `reality-opts` (public key, short id) from the link as its VLESS builder does, or the
 link is refused on mihomo with a reason; a test builds the config through mihomo's parser.
+
+## Done
+
+Core v0.2.6 (36aa416, e0ca47a): Trojan REALITY runs on mihomo as `reality-opts` over tcp/raw and grpc,
+refused without a public key, with `spx`, or over another transport; the app's mirror matches.

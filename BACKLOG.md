@@ -16,7 +16,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - B-0066 private
-  - [B-0271](backlog/B-0271-trojan-transport-dropped-on-mihomo.md) `vpn` A Trojan link's h2 transport or HTTP header is dropped when it runs on mihomo
   - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
   - [B-0276](backlog/B-0276-eventfd-leak-per-connect.md) `vpn` Each xray or mihomo connect leaves one eventfd open
   - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
@@ -28,8 +27,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
   - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
   - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
-  - [B-0303](backlog/B-0303-trojan-reality-on-mihomo.md) `vpn` A Trojan link with REALITY runs as plain TLS on mihomo
-  - B-0304 private
   - [B-0305](backlog/B-0305-mirror-misses-mihomo-cert-checks.md) `vpn` The engine mirror does not know mihomo's certificate checks
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
@@ -145,6 +142,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0271](backlog/B-0271-trojan-transport-dropped-on-mihomo.md) `vpn` A Trojan link's h2 transport or HTTP header is dropped when it runs on mihomo
+- [B-0303](backlog/B-0303-trojan-reality-on-mihomo.md) `vpn` A Trojan link with REALITY runs as plain TLS on mihomo
+- B-0304 private
 - [B-0269](backlog/B-0269-ping-ignores-pinned-engine.md) `vpn` `data` A ping ignores a pinned engine
 - [B-0293](backlog/B-0293-core-legacy-ss-ipv6-misread.md) `vpn` The core misreads a legacy base64 ss link to an IPv6 server
 - B-0297 private
@@ -162,6 +162,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - B-0281 private
 - [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why — 28227c7b
 - [B-0295](backlog/B-0295-add-sheet-field-focused-on-open.md) `app-ui` A text field draws its focus ring without the keyboard — c7b8df3d..f308934d
-- [B-0043](backlog/B-0043-autorouting-correlation.md) `data` `vpn` A provider can name an address that ties the tunnel to the user's real IP — 4f582722
-- B-0045 private
-- [B-0210](backlog/B-0210-hosts-the-core-spells-differently.md) `data` `vpn` A non-ASCII host or an ss link over IPv6 never matches the host the core reports — c8f3cd55..fbfc3843
