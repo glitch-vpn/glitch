@@ -26,3 +26,6 @@ both.
 
 The person: a per-app «always through the VPN» flow beats direct, not block — every tier's block still
 applies to it, and every non-block outcome becomes proxy for it. Normal flows keep the tier order.
+
+The person, same day: when the profile sends local networks direct, that applies to a per-app VPN flow
+too — after every tier's block, before the proxy.
