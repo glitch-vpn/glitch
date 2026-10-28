@@ -19,3 +19,11 @@ link pings as alive though a connect on the pinned engine refuses it. Security r
 
 The ping request carries the pinned engine (a field in its JSON, not a new export), the pinger then
 measures on that engine only, and the app passes it when one is pinned.
+
+## Core side, 2026-10-28 (unreleased)
+
+libglitchcore d99711c (local main, not pushed): `pinger.Request` takes an optional `"engine"`
+(`"xray"`, `"mihomo"`, `"awg"`); with it every link is measured on that engine alone, a link it cannot
+carry answers `alive:false` with `error:"link not carried by the pinned engine"`, and the mihomo retry
+of an xray capability refusal is skipped. Left: the plugin passes the field, the app passes the pinned
+engine when one is pinned.
