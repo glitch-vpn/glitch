@@ -149,8 +149,15 @@ class FakeVpnService extends VpnService {
 
   @override
   Future<Result<List<PingResult>, PingRunFailed>> measurePings(
-    List<String> links,
-  ) async => pingRunFailed ? const Err(PingRunFailed()) : const Ok([]);
+    List<String> links, {
+    VpnEngine? engine,
+  }) async {
+    pingedEngines.add(engine);
+    return pingRunFailed ? const Err(PingRunFailed()) : const Ok([]);
+  }
+
+  /// The engine each ping run was asked to measure on; null is none pinned.
+  final pingedEngines = <VpnEngine?>[];
 
   /// The core refusing a whole ping run, as `PING_FAILED`.
   bool pingRunFailed = false;

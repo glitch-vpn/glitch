@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -274,6 +276,20 @@ void main() {
       ).measurePings(['vless://uuid@h.example.com:443']);
 
       expect(failureOf(run), isA<PingRunFailed>());
+    });
+
+    test('names the pinned engine in the request', () async {
+      String? request;
+      GlitchVpnCore.debugMeasurePingsJsonProvider = (json) async {
+        request = json;
+        return '[]';
+      };
+
+      await VpnService(core: core).measurePings([
+        'vless://uuid@h.example.com:443',
+      ], engine: VpnEngine.xray);
+
+      expect(jsonDecode(request!)['engine'], 'xray');
     });
 
     test('answers a result per link', () async {

@@ -56,6 +56,8 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
 - `measurePings(links)` needs no connection, no TUN and no administrator; the ping badges use it. A
   link that fails carries its own error; a run the core refuses as a whole throws `PING_FAILED`, which
   `VpnService.measurePings` answers as `PingRunFailed`, and the badges then keep what they showed.
+  With an engine pinned in settings the ping carries it: the core measures every link on that engine
+  alone, and a link it cannot carry comes back not alive with the core's reason. Auto passes none.
 - Every `connect()` takes `notification: VpnNotificationTexts`, built from slang's `notification.*`
   keys (`notificationTexts`, `lib/core/l10n/notification_texts.dart`) in the language slang holds
   then; the title is also the session name in Android's VPN settings. A change of language while a

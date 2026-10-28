@@ -350,12 +350,14 @@ class VpnService {
   }
 
   /// A run the core refuses as a whole is [PingRunFailed]; a single link that
-  /// fails arrives as a result of its own.
+  /// fails arrives as a result of its own. With a pinned [engine] a link it
+  /// cannot carry arrives not alive, never measured on another engine.
   Future<Result<List<PingResult>, PingRunFailed>> measurePings(
-    List<String> links,
-  ) async {
+    List<String> links, {
+    VpnEngine? engine,
+  }) async {
     try {
-      return Ok(await GlitchVpnCore.measurePings(links));
+      return Ok(await GlitchVpnCore.measurePings(links, engine: engine));
     } on PlatformException catch (error) {
       if (error.code != 'PING_FAILED') rethrow;
       return const Err(PingRunFailed());

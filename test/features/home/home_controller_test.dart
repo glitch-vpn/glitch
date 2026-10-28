@@ -277,6 +277,35 @@ void main() {
     },
   );
 
+  group('a ping run and the pinned engine', () {
+    Future<int> addProvider() async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      return (await container.read(configRepositoryProvider).loadProviders())
+          .single
+          .provider
+          .id;
+    }
+
+    test('passes no engine under auto', () async {
+      final providerId = await addProvider();
+
+      await controller().measurePings(providerId);
+
+      expect(vpn.pingedEngines, [null]);
+    });
+
+    test('passes the pinned engine', () async {
+      final providerId = await addProvider();
+      await (db.update(db.appSettings)..where(
+        (row) => row.id.equals(settingsRowId),
+      )).write(AppSettingsCompanion(engineMode: Value(EngineMode.xray)));
+
+      await controller().measurePings(providerId);
+
+      expect(vpn.pingedEngines, [VpnEngine.xray]);
+    });
+  });
+
   test('nothing is selected to begin with', () {
     expect(container.read(homeControllerProvider).selectedServerId, isNull);
   });
