@@ -402,18 +402,44 @@ const _mihomoTrojanRealityTransports = {..._plainTcpTransports, 'grpc'};
 Map<String, String> _linkParameters(ParsedServer server) =>
     firstQueryValues(Uri.tryParse(server.rawLink)?.query ?? '');
 
+const _encryptedClientHelloSwitches = {'', '0', 'false', '1', 'true'};
+
+final _paddedStandardBase64 = RegExp(
+  r'^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$',
+);
+
+/// Whether mihomo's `applyCertChecks` (`internal/mihomoconfig/linkparams.go`)
+/// takes the certificate options of [linkParameters]: a second copy, moved
+/// with it.
+bool _mihomoTakesCertChecks(Map<String, String> linkParameters) {
+  final pinnedHash = linkParameters['pcs'] ?? '';
+  final pin = pinnedHash.isEmpty ? (linkParameters['hpkp'] ?? '') : pinnedHash;
+  if (pin.contains(',')) return false;
+  if ((linkParameters['vcn'] ?? '').contains(',')) return false;
+  if (_encryptedClientHelloSwitches.contains(
+    _normalised(linkParameters['ech']),
+  )) {
+    return true;
+  }
+  final encryptedClientHello = trimLikeGo(linkParameters['ech'] ?? '');
+  // Go's decoder skips line breaks.
+  return _paddedStandardBase64.hasMatch(
+    encryptedClientHello.replaceAll(RegExp(r'[\r\n]'), ''),
+  );
+}
+
 /// Whether mihomo's builder takes [server]: a link of a protocol it lists that
-/// its Trojan and VLESS builders then refuse comes back false.
+/// its protocol builder then refuses comes back false.
 ///
-/// The rules mirror `trojanProxy`, `applyTrojanReality`, `applyTrojanTransport`
-/// and `vlessProxy` (`internal/mihomoconfig/mihomoconfig.go`): a second copy
-/// of what the core decides, to be moved with it. The core reads `security` and
-/// `type` trimmed and lower-cased, and an empty `type` as tcp.
+/// The rules mirror the protocol builders in `internal/mihomoconfig/`: a second
+/// copy of what the core decides, to be moved with it. The core reads
+/// `security` and `type` trimmed and lower-cased, and an empty `type` as tcp.
 bool mihomoCarries(ParsedServer server) {
   if (!supportsProtocol(VpnEngine.mihomo, server.protocol)) return false;
   switch (server.protocol) {
     case ServerProtocol.trojan:
       final linkParameters = _linkParameters(server);
+      if (!_mihomoTakesCertChecks(linkParameters)) return false;
       final transport = _normalised(linkParameters['type']);
       if (!_mihomoTrojanTransports.contains(transport)) return false;
       if (_plainTcpTransports.contains(transport) &&
@@ -430,16 +456,21 @@ bool mihomoCarries(ParsedServer server) {
       final linkParameters = _linkParameters(server);
       final security = _normalised(linkParameters['security']);
       if (!_mihomoVlessSecurities.contains(security)) return false;
+      if (security == 'tls') return _mihomoTakesCertChecks(linkParameters);
       if (security != 'reality') return true;
       final transport = _normalised(linkParameters['type']);
       return _mihomoVlessRealityTransports.contains(
         transport.isEmpty ? 'tcp' : transport,
       );
-    case ServerProtocol.shadowsocks:
-    case ServerProtocol.hysteria2:
     case ServerProtocol.tuic:
     case ServerProtocol.anytls:
+      return _mihomoTakesCertChecks(_linkParameters(server));
     case ServerProtocol.vmess:
+      final vmess = readVmessLink(server.rawLink);
+      if (vmess == null || vmess.params['security'] != 'tls') return true;
+      return _mihomoTakesCertChecks(vmess.params);
+    case ServerProtocol.shadowsocks:
+    case ServerProtocol.hysteria2:
     case ServerProtocol.wireguard:
     case ServerProtocol.amneziaWg:
       return true;

@@ -696,6 +696,117 @@ void main() {
     );
   });
 
+  group('what mihomo refuses of a link with certificate options', () {
+    const echList = 'AEX+DQBBAAAgACB5';
+    const tlsLinks = [
+      'trojan://p@h.example.com:443?',
+      'vless://u@h.example.com:443?security=tls&',
+      'vmess://u@vm.example.com:443?security=tls&',
+      'anytls://p@h.example.com:443?',
+      'tuic://u:p@h.example.com:443?',
+    ];
+
+    void expectMihomo(String query, {required bool carried}) {
+      for (final prefix in tlsLinks) {
+        final raw = '$prefix$query';
+        expect(mihomoCarries(parsedServer(raw)), carried, reason: raw);
+      }
+    }
+
+    test('refuses more than one pcs pin', () {
+      expectMihomo('pcs=aa,bb', carried: false);
+    });
+
+    test('refuses more than one hpkp pin, read when pcs is empty', () {
+      expectMihomo('hpkp=aa,bb', carried: false);
+      expectMihomo('pcs=&hpkp=aa,bb', carried: false);
+      expectMihomo('pcs=aa&hpkp=bb,cc', carried: true);
+    });
+
+    test('refuses more than one vcn name', () {
+      expectMihomo('vcn=a.example.com,b.example.com', carried: false);
+    });
+
+    test('refuses an ech that is neither a switch nor base64', () {
+      expectMihomo(
+        'ech=example.com%2Bhttps%3A%2F%2Fdns.example',
+        carried: false,
+      );
+      expectMihomo('ech=AEX', carried: false);
+      expectMihomo('ech=AEX-', carried: false);
+    });
+
+    test('runs one pin, one name and a valid ech', () {
+      expectMihomo('pcs=aa&vcn=a.example.com', carried: true);
+      expectMihomo('hpkp=aa', carried: true);
+      expectMihomo('ech=${Uri.encodeQueryComponent(echList)}', carried: true);
+      for (final value in const ['', '0', 'false', '1', 'true', ' TRUE ']) {
+        expectMihomo('ech=${Uri.encodeQueryComponent(value)}', carried: true);
+      }
+    });
+
+    test('reads the options of a vless or vmess link only under tls', () {
+      for (final raw in const [
+        'vless://u@nas.local:443?pcs=aa,bb',
+        'vless://u@nas.local:443?security=none&vcn=a,b',
+        'vmess://u@vm.example.com:443?pcs=aa,bb',
+      ]) {
+        expect(mihomoCarries(parsedServer(raw)), isTrue, reason: raw);
+      }
+    });
+
+    test('leaves the options of a hysteria2 or shadowsocks link unread', () {
+      for (final raw in const [
+        'hysteria2://p@h.example.com:443?pcs=aa,bb&ech=%21',
+        'ss://YWVzLTI1Ni1nY206cGFzcw@h.example.com:8388?pcs=aa,bb',
+      ]) {
+        expect(mihomoCarries(parsedServer(raw)), isTrue, reason: raw);
+      }
+    });
+
+    test('reads the options of a vmess link in its JSON form', () {
+      final raw = vmessJsonLink({
+        'add': 'vm.example.com',
+        'port': '443',
+        'id': 'u',
+        'net': 'tcp',
+        'tls': 'tls',
+        'pcs': 'aa,bb',
+      });
+      expect(mihomoCarries(parsedServer(raw)), isFalse);
+    });
+
+    test('leaves xray carrying the links mihomo refuses', () {
+      for (final raw in const [
+        'trojan://p@h.example.com:443?pcs=aa,bb',
+        'vless://u@h.example.com:443?security=tls&vcn=a,b',
+        'trojan://p@h.example.com:443?ech=%21',
+      ]) {
+        final server = parsedServer(raw);
+        expect(mihomoCarries(server), isFalse, reason: raw);
+        expect(xrayCarries(server), isTrue, reason: raw);
+        expect(
+          engineForServers([server], _all, EngineMode.auto),
+          VpnEngine.xray,
+          reason: raw,
+        );
+      }
+    });
+
+    test('leaves a tuic and an anytls link out when xray cannot take it', () {
+      for (final raw in const [
+        'tuic://u:p@h.example.com:443?pcs=aa,bb',
+        'anytls://p@h.example.com:443?vcn=a,b',
+      ]) {
+        expect(
+          engineForServers([parsedServer(raw)], _all, EngineMode.auto),
+          isNull,
+          reason: raw,
+        );
+      }
+    });
+  });
+
   test('balancer strategies are ones the core actually accepts', () {
     for (final engine in VpnEngine.values) {
       expect(

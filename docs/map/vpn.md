@@ -138,8 +138,11 @@ mihomo refuses a link too, one it cannot build: a Trojan link over anything but 
 WebSocket, HTTPUpgrade and gRPC (HTTP/2, an HTTP TCP header, xhttp, mKCP and QUIC fail), Trojan REALITY
 without a public key, with a `spx` or over anything but plain TCP and gRPC, and VLESS REALITY over
 WebSocket or HTTPUpgrade (it runs only on TCP, gRPC, xhttp, HTTP/2 and HTTP), and a VLESS link whose
-security is none of `tls`, `reality`, `none` or empty (`xtls`, `ssl`), which xray refuses too. `auto` therefore counts an
-engine only when it carries every link of the group (`xrayCarries`, `mihomoCarries`, `engineCarries` in
+security is none of `tls`, `reality`, `none` or empty (`xtls`, `ssl`), which xray refuses too. Its
+certificate checks (`applyCertChecks`) refuse more than one `pcs` or `hpkp` pin, more than one `vcn` name
+and an `ech` that is neither a switch nor padded base64, on Trojan, AnyTLS and TUIC links, and on VLESS and
+VMess links under `tls`; xray takes such a Trojan, VLESS or VMess link, and a TUIC or AnyTLS one runs on
+neither. `auto` therefore counts an engine only when it carries every link of the group (`xrayCarries`, `mihomoCarries`, `engineCarries` in
 `lib/data/vpn/engine_support.dart`): a group holding a link xray refuses runs on mihomo, and one holding a
 link neither carries runs on neither. A pinned engine is left as the user chose it, and a pool across
 providers leaves such a link out, as below.
