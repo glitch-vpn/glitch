@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -69,9 +70,7 @@ class ServersTable extends ConsumerStatefulWidget {
 
   /// The head ends where the ⋮ slot and the line's end padding begin.
   static double _headEndPadding(GlitchMetrics metrics) =>
-      ChoiceRow.trailingSlot * metrics.scale +
-      metrics.spacingLg +
-      metrics.spacingMd;
+      TableColumns.menuCell(metrics) + metrics.spacingMd;
 
   @override
   ConsumerState<ServersTable> createState() => _ServersTableState();
@@ -133,6 +132,8 @@ class _ServersTableState extends ConsumerState<ServersTable> {
         const <int, SubscriptionWithProvider>{};
     final home = ref.watch(homeControllerProvider);
     final preferences = ref.watch(preferencesProvider).value;
+    final availableEngines =
+        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final searching = _query.trim().isNotEmpty;
     final serverCount = loaded.fold(
       0,
@@ -203,6 +204,7 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                                   autoPoolEngine(
                                     allServers(loaded),
                                     preferences?.engineMode ?? EngineMode.auto,
+                                    available: availableEngines,
                                   ),
                                 ),
                                 selected: home.selectedAllProviders,
@@ -819,12 +821,9 @@ class _TableLine extends StatelessWidget {
       child: SizedBox(
         height: height * scale,
         child: Padding(
-          padding: EdgeInsets.only(
-            left: metrics.spacingXs,
-            right: metrics.spacingMd,
-          ),
+          padding: TableColumns.linePadding(metrics),
           child: Row(
-            spacing: metrics.spacingLg,
+            spacing: TableColumns.gutter(metrics),
             children: [
               Expanded(child: leadCell),
               SizedBox(

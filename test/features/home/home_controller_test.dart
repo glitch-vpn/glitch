@@ -435,17 +435,14 @@ void main() {
         'vless://uuid@own.example.com:443?security=tls#Own',
       );
       final remote = await _insertSubscription(db);
+      final hysteria = hysteriaServer(0, 'hy');
       for (final (name, link, protocol) in [
         (
           'Remote',
           'vless://uuid@remote.example.com:443?security=tls#Remote',
           ServerProtocol.vless,
         ),
-        (
-          'Hy',
-          'hysteria2://pass@hy.example.com:443#Hy',
-          ServerProtocol.hysteria2,
-        ),
+        (hysteria.name, hysteria.rawLink, hysteria.protocol),
       ]) {
         await db
             .into(db.servers)

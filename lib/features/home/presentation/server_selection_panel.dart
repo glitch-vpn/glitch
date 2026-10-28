@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/format/deadline.dart';
 import '../../../core/format/subscription_usage.dart';
@@ -170,6 +171,8 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
         const <int, SubscriptionWithProvider>{};
     final home = ref.watch(homeControllerProvider);
     final preferences = ref.watch(preferencesProvider).value;
+    final availableEngines =
+        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final serverCount = loaded.fold(
       0,
       (sum, group) => sum + group.servers.length,
@@ -222,6 +225,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
                           autoPoolEngine(
                             allServers(loaded),
                             preferences?.engineMode ?? EngineMode.auto,
+                            available: availableEngines,
                           ),
                         ),
                       ),
@@ -425,6 +429,8 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
     final translations = context.t;
     final groups = ref.watch(configGroupsProvider);
     final preferences = ref.watch(preferencesProvider).value;
+    final availableEngines =
+        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
 
     if (groups case AsyncValue(:final error?)) {
       return StoreFailureCard(error: error);
@@ -481,6 +487,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
                     autoPoolEngine(
                       group.servers,
                       preferences?.engineMode ?? EngineMode.auto,
+                      available: availableEngines,
                     ),
                   ),
                   provider: name,

@@ -208,16 +208,21 @@ ConnectPool? narrowToEngine(
   );
 }
 
-/// The engine an Auto row's pool of [servers] runs on, as far as it is known
-/// before the connect: [poolEngine] with every engine a candidate, xray when
-/// none carries a link. The build's own engine set is settled at connect.
-VpnEngine autoPoolEngine(Iterable<SavedServer> servers, EngineMode mode) =>
+/// The engine an Auto row's pool of [servers] runs on, as the connect settles
+/// it: [poolEngine] over the build's [available] engines, xray when none carries
+/// a link. [available] is empty while the build's engines are unknown, which
+/// keeps every engine a candidate.
+VpnEngine autoPoolEngine(
+  Iterable<SavedServer> servers,
+  EngineMode mode, {
+  Set<VpnEngine> available = const {},
+}) =>
     poolEngine(
       [
         for (final saved in servers)
           if (parseLink(saved.rawLink) case LinkParsed(:final server)) server,
       ],
-      const {},
+      available,
       mode,
     ) ??
     VpnEngine.xray;

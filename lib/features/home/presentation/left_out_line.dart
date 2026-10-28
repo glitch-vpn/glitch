@@ -164,13 +164,10 @@ class _LeftOutServer extends StatelessWidget {
       child: Padding(
         padding:
             table
-                ? EdgeInsets.only(
-                  left: metrics.spacingXs,
-                  right: metrics.spacingMd,
-                )
+                ? TableColumns.linePadding(metrics)
                 : EdgeInsets.symmetric(horizontal: metrics.spacingSm),
         child: Row(
-          spacing: table ? metrics.spacingLg : metrics.spacingSm,
+          spacing: table ? TableColumns.gutter(metrics) : metrics.spacingSm,
           children:
               table
                   ? [
@@ -185,9 +182,8 @@ class _LeftOutServer extends StatelessWidget {
                     ),
                     SizedBox(
                       width:
-                          (TableColumns.updated + ChoiceRow.trailingSlot) *
-                              scale +
-                          metrics.spacingLg,
+                          TableColumns.updated * scale +
+                          TableColumns.menuCell(metrics),
                     ),
                   ]
                   : [

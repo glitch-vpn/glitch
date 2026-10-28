@@ -69,6 +69,7 @@ SubscriptionDetails? subscriptionDetails(Ref ref, int providerId) {
   final engine = autoPoolEngine(
     group.servers,
     ref.watch(preferencesProvider).value?.engineMode ?? EngineMode.auto,
+    available: ref.watch(availableEnginesProvider).value ?? const {},
   );
 
   return SubscriptionDetails(
