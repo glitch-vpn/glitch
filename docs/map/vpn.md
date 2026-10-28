@@ -132,15 +132,21 @@ not call private: the core judges the host pre-resolved to IPv4, which the app c
 judged as the core does and any name off xray's private domain list counts as public.
 
 xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling (`allowInsecure`, `allow_insecure`,
-`insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none
-and an unknown security, and one refused link fails the whole xray pool. `auto` therefore leaves xray
-out when any link of the group is one of these (`xrayCarries`, `lib/data/vpn/engine_support.dart`), and
-the group runs on mihomo, which carries them. A pinned xray is left as the user chose it.
+`insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none, an unknown
+security and REALITY over WebSocket or HTTPUpgrade, and one refused link fails the whole xray pool.
+mihomo refuses a link too, one it cannot build: a Trojan link over anything but plain TCP with header none,
+WebSocket, HTTPUpgrade and gRPC (HTTP/2, an HTTP TCP header, xhttp, mKCP and QUIC fail), Trojan REALITY
+without a public key, with a `spx` or over anything but plain TCP and gRPC, and VLESS REALITY over
+WebSocket or HTTPUpgrade (it runs only on TCP, gRPC, xhttp, HTTP/2 and HTTP). `auto` therefore counts an
+engine only when it carries every link of the group (`xrayCarries`, `mihomoCarries`, `engineCarries` in
+`lib/data/vpn/engine_support.dart`): a group holding a link xray refuses runs on mihomo, and one holding a
+link neither carries runs on neither. A pinned engine is left as the user chose it, and a pool across
+providers leaves such a link out, as below.
 
 Auto across every provider pools links of any protocol, so the group-wide rule above cannot hold:
 `narrowToEngine` (`lib/data/repositories/active_connection.dart`) settles the engine first, as `auto`
-does over the pool's protocols, or the available one carrying the most links when none carries them
-all, and leaves out the links it cannot carry. A pinned engine keeps what it carries, xray's checks
+does over the pool's links, or the available one carrying the most links when none carries them
+all, and leaves out the links it cannot carry. A pinned engine keeps what it carries, by the same checks
 included. The links left out are not in the connect's record of ids, so they take no position, and
 `HomeState.leftOut` names them. A pool of several providers hands the engine each provider's routing
 tier in turn, passes a fingerprint only when every provider names the same, and keeps the user's DNS

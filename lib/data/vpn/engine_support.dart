@@ -14,7 +14,9 @@ import '../sources/vmess_link.dart';
 enum EngineMode { auto, xray, mihomo, awg }
 
 /// Mirrors the core's link matchers in `internal/pinger/xray.go`,
-/// `internal/pinger/pinger.go` and `internal/mihomoconfig/mihomoconfig.go`.
+/// `internal/pinger/pinger.go` and `internal/mihomoconfig/mihomoconfig.go`. A
+/// protocol listed here is only the first test: [xrayCarries] and
+/// [mihomoCarries] hold the links of a listed protocol an engine still refuses.
 const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
   VpnEngine.xray: {
     ServerProtocol.vless,
@@ -134,8 +136,8 @@ Set<VpnEngine> candidateEngines(Set<VpnEngine> available) =>
     available.isEmpty ? VpnEngine.values.toSet() : available;
 
 /// The engine that runs [servers] whole, null when none does. Under
-/// [EngineMode.auto] xray counts only when it carries every link, since it
-/// refuses a link it cannot build rather than skipping it.
+/// [EngineMode.auto] an engine counts only when it carries every link, since
+/// each refuses a link it cannot build rather than skipping it.
 VpnEngine? engineForServers(
   List<ParsedServer> servers,
   Set<VpnEngine> available,
@@ -145,8 +147,11 @@ VpnEngine? engineForServers(
   return selectEngine(
     protocols: servers.map((server) => server.protocol),
     available:
-        mode == EngineMode.auto && !xrayCarriesAll(servers)
-            ? candidates.difference({VpnEngine.xray})
+        mode == EngineMode.auto
+            ? {
+              for (final engine in candidates)
+                if (engineCarriesAll(engine, servers)) engine,
+            }
             : candidates,
     mode: mode,
   );
@@ -166,7 +171,10 @@ const _xrayTransports = {
   'splithttp',
 };
 
-const _xrayTcpHeaders = {'', 'none'};
+/// The transports xray refuses REALITY over.
+const _xrayRealityRefusedTransports = {'ws', 'websocket', 'httpupgrade'};
+
+const _plainTcpHeaders = {'', 'none'};
 
 const _xraySecurities = {'', 'none', 'tls', 'reality'};
 
@@ -305,15 +313,17 @@ bool _isTruthy(String value) {
 /// with neither TLS nor REALITY to a host xray does not call private.
 ///
 /// xray refuses a TLS link that skips certificate verification, a transport it
-/// has no mapping for (mKCP, HTTP/2, QUIC), a TCP header other than none and an
-/// unknown security, and one refused link fails the whole pool it sits in.
-/// mihomo carries all of them, so a group holding one runs there.
+/// has no mapping for (mKCP, HTTP/2, QUIC), a TCP header other than none, an
+/// unknown security and REALITY over WebSocket or HTTPUpgrade, and one refused
+/// link fails the whole pool it sits in. mihomo carries most of them, so a
+/// group holding one runs there unless [mihomoCarries] refuses it too.
 ///
 /// The lists mirror the core's `sharelink.SkipsVerification`
 /// (`internal/sharelink/sharelink.go`) and `buildStreamSettings`
 /// (`internal/xrayconfig/xrayconfig.go`), and `ssCiphers`, `vmessCiphers` and
 /// `requireTransportSecurity` (`internal/xrayconfig/transportsecurity.go`,
-/// `vmess.go`): a second copy of what the core decides, to be moved with it.
+/// `vmess.go`, and the REALITY guard of `buildStreamSettings`): a second copy
+/// of what the core decides, to be moved with it.
 bool xrayCarries(ParsedServer server) {
   if (!supportsProtocol(VpnEngine.xray, server.protocol)) return false;
   if (server.protocol == ServerProtocol.shadowsocks) {
@@ -337,9 +347,7 @@ bool xrayCarries(ParsedServer server) {
       return false;
     }
   } else {
-    linkParameters = firstQueryValues(
-      Uri.tryParse(server.rawLink)?.query ?? '',
-    );
+    linkParameters = _linkParameters(server);
   }
 
   if (!_xrayTransports.contains(_normalised(linkParameters['type']))) {
@@ -351,8 +359,14 @@ bool xrayCarries(ParsedServer server) {
     return false;
   }
   final header = (linkParameters['headerType'] ?? '').toLowerCase();
-  if (!_xrayTcpHeaders.contains(header)) return false;
+  if (!_plainTcpHeaders.contains(header)) return false;
   if (!_xraySecurities.contains(_normalised(linkParameters['security']))) {
+    return false;
+  }
+  if (_normalised(linkParameters['security']) == 'reality' &&
+      _xrayRealityRefusedTransports.contains(
+        _normalised(linkParameters['type']),
+      )) {
     return false;
   }
   return !_skipVerificationKeys.any(
@@ -362,8 +376,82 @@ bool xrayCarries(ParsedServer server) {
 
 String _normalised(String? value) => trimLikeGo(value ?? '').toLowerCase();
 
-bool xrayCarriesAll(Iterable<ParsedServer> servers) =>
-    servers.every(xrayCarries);
+const _plainTcpTransports = {'', 'tcp', 'raw'};
+
+const _mihomoTrojanTransports = {
+  ..._plainTcpTransports,
+  'ws',
+  'websocket',
+  'httpupgrade',
+  'grpc',
+};
+
+/// Matched exact-case, as the core does: a link naming one in another case is
+/// refused.
+const _mihomoVlessRealityTransports = {
+  'tcp',
+  'raw',
+  'grpc',
+  'xhttp',
+  'h2',
+  'http',
+};
+
+const _mihomoTrojanRealityTransports = {..._plainTcpTransports, 'grpc'};
+
+Map<String, String> _linkParameters(ParsedServer server) =>
+    firstQueryValues(Uri.tryParse(server.rawLink)?.query ?? '');
+
+/// Whether mihomo's builder takes [server]: a link of a protocol it lists that
+/// its Trojan and VLESS builders then refuse comes back false.
+///
+/// The rules mirror `trojanProxy`, `applyTrojanReality`, `applyTrojanTransport`
+/// and `vlessProxy` (`internal/mihomoconfig/mihomoconfig.go`): a second copy
+/// of what the core decides, to be moved with it. The core reads a Trojan link's
+/// keys trimmed and lower-cased, and a VLESS link's exact.
+bool mihomoCarries(ParsedServer server) {
+  if (!supportsProtocol(VpnEngine.mihomo, server.protocol)) return false;
+  switch (server.protocol) {
+    case ServerProtocol.trojan:
+      final linkParameters = _linkParameters(server);
+      final transport = _normalised(linkParameters['type']);
+      if (!_mihomoTrojanTransports.contains(transport)) return false;
+      if (_plainTcpTransports.contains(transport) &&
+          !_plainTcpHeaders.contains(
+            _normalised(linkParameters['headerType']),
+          )) {
+        return false;
+      }
+      if (_normalised(linkParameters['security']) != 'reality') return true;
+      return (linkParameters['pbk'] ?? '').isNotEmpty &&
+          _mihomoTrojanRealityTransports.contains(transport) &&
+          (linkParameters['spx'] ?? '').isEmpty;
+    case ServerProtocol.vless:
+      final linkParameters = _linkParameters(server);
+      if (linkParameters['security'] != 'reality') return true;
+      final transport = linkParameters['type'] ?? '';
+      return _mihomoVlessRealityTransports.contains(
+        transport.isEmpty ? 'tcp' : transport,
+      );
+    case ServerProtocol.shadowsocks:
+    case ServerProtocol.hysteria2:
+    case ServerProtocol.tuic:
+    case ServerProtocol.anytls:
+    case ServerProtocol.vmess:
+    case ServerProtocol.wireguard:
+    case ServerProtocol.amneziaWg:
+      return true;
+  }
+}
+
+bool engineCarries(VpnEngine engine, ParsedServer server) => switch (engine) {
+  VpnEngine.xray => xrayCarries(server),
+  VpnEngine.mihomo => mihomoCarries(server),
+  VpnEngine.awg => supportsProtocol(engine, server.protocol),
+};
+
+bool engineCarriesAll(VpnEngine engine, Iterable<ParsedServer> servers) =>
+    servers.every((server) => engineCarries(engine, server));
 
 /// mihomo has no `leastping`; `url-test` is its least-ping equivalent.
 String balancerStrategyFor(VpnEngine engine) => switch (engine) {

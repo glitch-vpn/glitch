@@ -190,7 +190,7 @@ ConnectPool? narrowToEngine(
   final kept = <PooledServer>[];
   final leftOut = <PooledServer>[];
   for (final pooled in pool.servers) {
-    (_carries(engine, pooled.parsed) ? kept : leftOut).add(pooled);
+    (engineCarries(engine, pooled.parsed) ? kept : leftOut).add(pooled);
   }
   if (kept.isEmpty) return null;
   if (leftOut.isEmpty) return pool;
@@ -207,10 +207,6 @@ ConnectPool? narrowToEngine(
     leftOut: leftOut,
   );
 }
-
-bool _carries(VpnEngine engine, ParsedServer server) =>
-    supportsProtocol(engine, server.protocol) &&
-    (engine != VpnEngine.xray || xrayCarries(server));
 
 /// The engine an Auto row's pool of [servers] runs on, as far as it is known
 /// before the connect: [poolEngine] with every engine a candidate, xray when
@@ -242,7 +238,8 @@ VpnEngine? poolEngine(
   var bestCount = 0;
   for (final engine in [VpnEngine.mihomo, VpnEngine.xray, VpnEngine.awg]) {
     if (!candidates.contains(engine)) continue;
-    final count = parsed.where((server) => _carries(engine, server)).length;
+    final count =
+        parsed.where((server) => engineCarries(engine, server)).length;
     if (count > bestCount) {
       best = engine;
       bestCount = count;

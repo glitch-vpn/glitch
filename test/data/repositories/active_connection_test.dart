@@ -766,6 +766,19 @@ void main() {
       expect(pool.providers.map((provider) => provider.id), [1, 2]);
     });
 
+    test('settles on the engine carrying most when a link fits none', () {
+      final carried = parsedServer('trojan://p@h.example.com:443?type=ws');
+      final hysteria = parsedServer('hysteria2://p@h.example.com:443');
+      final refused = parsedServer('trojan://p@h.example.com:443?type=h2');
+      const both = {VpnEngine.xray, VpnEngine.mihomo};
+
+      expect(
+        poolEngine([carried, hysteria, refused], both, EngineMode.auto),
+        VpnEngine.mihomo,
+      );
+      expect(poolEngine([refused], both, EngineMode.auto), isNull);
+    });
+
     test('keeps a pinned engine to what it carries', () {
       final pool =
           narrowToEngine(

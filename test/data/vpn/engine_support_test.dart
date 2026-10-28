@@ -315,8 +315,8 @@ void main() {
           'vless://u@h.example.com:443?security=tls&allowInsecure=1',
         ),
       ];
-      expect(xrayCarriesAll(group), isFalse);
-      expect(xrayCarriesAll(group.take(1)), isTrue);
+      expect(engineCarriesAll(VpnEngine.xray, group), isFalse);
+      expect(engineCarriesAll(VpnEngine.xray, group.take(1)), isTrue);
     });
   });
 
@@ -464,8 +464,8 @@ void main() {
         parsedServer(json({'aid': '1'})),
       ];
 
-      expect(xrayCarriesAll(group.take(1)), isTrue);
-      expect(xrayCarriesAll(group), isFalse);
+      expect(engineCarriesAll(VpnEngine.xray, group.take(1)), isTrue);
+      expect(engineCarriesAll(VpnEngine.xray, group), isFalse);
       expect(
         selectEngine(
           protocols: group.map((server) => server.protocol),
@@ -507,6 +507,156 @@ void main() {
         expect(xrayCarries(parsedServer(raw)), carried, reason: raw);
       }
     });
+  });
+
+  group('what each engine carries of a link with REALITY or a transport', () {
+    final realityPublicKey = 'A' * 43;
+
+    void expectCarried(String raw, {required bool xray, required bool mihomo}) {
+      final server = parsedServer(raw);
+      expect(xrayCarries(server), xray, reason: 'xray: $raw');
+      expect(mihomoCarries(server), mihomo, reason: 'mihomo: $raw');
+    }
+
+    test('runs a trojan link on both over tcp, ws, httpupgrade and grpc', () {
+      for (final raw in const [
+        'trojan://p@h.example.com:443',
+        'trojan://p@h.example.com:443?type=tcp&headerType=none',
+        'trojan://p@h.example.com:443?type=RAW',
+        'trojan://p@h.example.com:443?type=ws&path=/a',
+        'trojan://p@h.example.com:443?type=websocket',
+        'trojan://p@h.example.com:443?type=httpupgrade',
+        'trojan://p@h.example.com:443?type=grpc&serviceName=s',
+      ]) {
+        expectCarried(raw, xray: true, mihomo: true);
+      }
+    });
+
+    test(
+      'keeps a trojan link off both for a transport mihomo lacks, xhttp on xray alone',
+      () {
+        for (final raw in const [
+          'trojan://p@h.example.com:443?type=h2',
+          'trojan://p@h.example.com:443?type=kcp',
+          'trojan://p@h.example.com:443?type=quic',
+          'trojan://p@h.example.com:443?type=tcp&headerType=http',
+        ]) {
+          expectCarried(raw, xray: false, mihomo: false);
+        }
+        expectCarried(
+          'trojan://p@h.example.com:443?type=xhttp',
+          xray: true,
+          mihomo: false,
+        );
+      },
+    );
+
+    test('runs trojan REALITY over tcp and grpc on both', () {
+      for (final raw in [
+        'trojan://p@h.example.com:443?security=reality&pbk=$realityPublicKey&sid=01',
+        'trojan://p@h.example.com:443?security=reality&pbk=$realityPublicKey&type=grpc',
+        'trojan://p@h.example.com:443?security=Reality&pbk=$realityPublicKey&type=raw',
+      ]) {
+        expectCarried(raw, xray: true, mihomo: true);
+      }
+    });
+
+    test('keeps trojan REALITY off both over ws and httpupgrade', () {
+      for (final type in const [
+        'ws',
+        'websocket',
+        'httpupgrade',
+        'HTTPUpgrade',
+      ]) {
+        expectCarried(
+          'trojan://p@h.example.com:443?security=reality&pbk=$realityPublicKey&type=$type',
+          xray: false,
+          mihomo: false,
+        );
+      }
+    });
+
+    test('keeps trojan REALITY off mihomo without a key or with spx', () {
+      expectCarried(
+        'trojan://p@h.example.com:443?security=reality',
+        xray: true,
+        mihomo: false,
+      );
+      expectCarried(
+        'trojan://p@h.example.com:443?security=reality&pbk=$realityPublicKey&spx=%2F',
+        xray: true,
+        mihomo: false,
+      );
+    });
+
+    test('keeps trojan REALITY over xhttp on xray alone', () {
+      expectCarried(
+        'trojan://p@h.example.com:443?security=reality&pbk=$realityPublicKey&type=xhttp',
+        xray: true,
+        mihomo: false,
+      );
+    });
+
+    test('runs vless REALITY over tcp, grpc and xhttp', () {
+      for (final raw in [
+        'vless://u@h.example.com:443?security=reality&pbk=$realityPublicKey',
+        'vless://u@h.example.com:443?security=reality&pbk=$realityPublicKey&type=tcp',
+        'vless://u@h.example.com:443?security=reality&pbk=$realityPublicKey&type=grpc',
+        'vless://u@h.example.com:443?security=reality&pbk=$realityPublicKey&type=xhttp',
+      ]) {
+        expectCarried(raw, xray: true, mihomo: true);
+      }
+    });
+
+    test('keeps vless REALITY off both over ws and httpupgrade', () {
+      for (final type in const ['ws', 'httpupgrade']) {
+        expectCarried(
+          'vless://u@h.example.com:443?security=reality&pbk=$realityPublicKey&type=$type',
+          xray: false,
+          mihomo: false,
+        );
+      }
+    });
+
+    test('runs vless over ws and httpupgrade with tls on both', () {
+      for (final type in const ['ws', 'httpupgrade']) {
+        expectCarried(
+          'vless://u@h.example.com:443?security=tls&type=$type',
+          xray: true,
+          mihomo: true,
+        );
+      }
+    });
+
+    test(
+      'runs a pool on the one engine that carries every link, and on none when none does',
+      () {
+        final trojanXhttp = parsedServer(
+          'trojan://p@h.example.com:443?type=xhttp',
+        );
+        final trojanKcp = parsedServer('trojan://p@h.example.com:443?type=kcp');
+        final hysteria = parsedServer('hysteria2://p@h.example.com:443');
+        final plain = parsedServer('trojan://p@h.example.com:443');
+
+        expect(
+          engineForServers([plain], _all, EngineMode.auto),
+          VpnEngine.xray,
+        );
+        expect(
+          engineForServers([trojanXhttp], _all, EngineMode.auto),
+          VpnEngine.xray,
+        );
+        expect(
+          engineForServers([plain, hysteria], _all, EngineMode.auto),
+          VpnEngine.mihomo,
+        );
+        expect(engineForServers([trojanKcp], _all, EngineMode.auto), isNull);
+        expect(
+          engineForServers([plain, trojanKcp], _all, EngineMode.auto),
+          isNull,
+        );
+      },
+    );
   });
 
   test('balancer strategies are ones the core actually accepts', () {
