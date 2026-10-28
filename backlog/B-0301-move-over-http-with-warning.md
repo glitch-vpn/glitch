@@ -19,3 +19,9 @@ over an insecure http link, whatever the target's scheme. The one switch at the 
 opens for it; the move keeps every other rule (the naming source, the local-address rule, the re-judge
 on apply). Needs a line in six locales (the copywriter, the person approves EN and RU) and the frame on
 the pages (AS18/AP13/AM21 with the warning).
+
+## Copy and frames, 2026-10-28
+
+т54 approved: `subscriptionMove.insecureOffer` «offered over an insecure http link» / «предложено по
+небезопасной http-ссылке». Frames AS20, AP15, AM23: the ADDRESS block ringed `accent-yellow`, the line 4
+under it, Move available; shown when the stored address or the host that answered is http.
