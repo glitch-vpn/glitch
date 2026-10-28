@@ -145,6 +145,36 @@ class _GlitchKeyboardFocusState extends State<GlitchKeyboardFocus> {
   );
 }
 
+/// Scrolls the control Tab reaches into view when focus enters [child] from
+/// outside it, or wraps round to its first control.
+///
+/// Flutter's traversal only scrolls a stop that lies past the end of the
+/// viewport, so a stop above it would take focus with no ring on screen. Put
+/// this around a scroll view whose controls the keyboard walks.
+class GlitchRevealKeyboardFocus extends StatelessWidget {
+  const GlitchRevealKeyboardFocus({required this.child, super.key});
+
+  final Widget child;
+
+  void _reveal(bool hasFocus) {
+    if (!hasFocus || !GlitchFocusVisibility.instance.visible) return;
+    final target = FocusManager.instance.primaryFocus?.context;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onFocusChange: _reveal,
+    child: child,
+  );
+}
+
 /// F1's focus ring: [width] of `accent-blue` standing [offset] off a control.
 ///
 /// A control the ring may overflow wraps itself in [around]. One whose

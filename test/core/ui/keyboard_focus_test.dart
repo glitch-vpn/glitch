@@ -305,4 +305,95 @@ void main() {
       });
     }
   });
+
+  group('GlitchRevealKeyboardFocus', () {
+    final outside = FocusNode();
+    final first = FocusNode();
+
+    Future<void> pumpList(WidgetTester tester, {required bool reveal}) async {
+      final list = SingleChildScrollView(
+        child: Column(
+          children: [
+            for (var index = 0; index < 30; index++)
+              SizedBox(
+                height: 80,
+                child: Focus(
+                  focusNode: index == 0 ? first : null,
+                  child: Text('row $index'),
+                ),
+              ),
+          ],
+        ),
+      );
+      await pumpScreen(
+        tester,
+        Column(
+          children: [
+            Expanded(
+              child: reveal ? GlitchRevealKeyboardFocus(child: list) : list,
+            ),
+            Focus(focusNode: outside, child: const Text('outside')),
+          ],
+        ),
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -5000),
+      );
+      await tester.pumpAndSettle();
+      outside.requestFocus();
+      await tester.pump();
+    }
+
+    // Tab moving focus in from outside, with the keyboard the last input.
+    Future<void> enterFirstRow(WidgetTester tester) async {
+      signal.onKey(
+        KeyDownEvent(
+          physicalKey: PhysicalKeyboardKey.tab,
+          logicalKey: LogicalKeyboardKey.tab,
+          timeStamp: Duration.zero,
+        ),
+      );
+      first.requestFocus();
+      await tester.pumpAndSettle();
+    }
+
+    bool firstRowOnScreen(WidgetTester tester) {
+      final viewport = tester.getRect(find.byType(SingleChildScrollView));
+      return viewport.contains(first.rect.center);
+    }
+
+    double scrollPixels(WidgetTester tester) =>
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+
+    testWidgets('Tab from outside into a control above the view scrolls it '
+        'into view', (tester) async {
+      await pumpList(tester, reveal: true);
+
+      await enterFirstRow(tester);
+
+      expect(first.hasPrimaryFocus, isTrue);
+      expect(firstRowOnScreen(tester), isTrue);
+    });
+
+    testWidgets('without it that control takes focus out of view', (
+      tester,
+    ) async {
+      await pumpList(tester, reveal: false);
+
+      await enterFirstRow(tester);
+
+      expect(first.hasPrimaryFocus, isTrue);
+      expect(firstRowOnScreen(tester), isFalse);
+    });
+
+    testWidgets('a click into a control does not scroll', (tester) async {
+      await pumpList(tester, reveal: true);
+      final before = scrollPixels(tester);
+
+      await clickAt(tester, tester.getCenter(find.text('row 29')));
+
+      expect(scrollPixels(tester), before);
+    });
+  });
 }

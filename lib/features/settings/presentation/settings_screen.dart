@@ -79,7 +79,7 @@ class _SettingsList extends StatelessWidget {
     final labels = translations.settings;
     final mobile = context.shellMode == ShellMode.mobile;
 
-    final list = _RevealKeyboardFocus(
+    final list = GlitchRevealKeyboardFocus(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           tokens.metrics.spacingMd,
@@ -176,34 +176,6 @@ class _SettingsList extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Scrolls the control Tab reaches into view when focus enters the list from
-/// outside it, or wraps round to its first control. Flutter's traversal only
-/// scrolls a stop that lies past the end of the viewport, so a stop above it
-/// would take focus with no ring on screen.
-class _RevealKeyboardFocus extends StatelessWidget {
-  const _RevealKeyboardFocus({required this.child});
-
-  final Widget child;
-
-  void _reveal(bool hasFocus) {
-    if (!hasFocus || !GlitchFocusVisibility.instance.visible) return;
-    final target = FocusManager.instance.primaryFocus?.context;
-    if (target == null) return;
-    Scrollable.ensureVisible(
-      target,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    onFocusChange: _reveal,
-    child: child,
-  );
 }
 
 /// The bordered surface every setting sits on. Decorative when [onTap] is null —
