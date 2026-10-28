@@ -54,7 +54,7 @@ feature `routeTargets`; core v0.3.0. Plugin: `VpnRoutingTier.routes`, `VpnRoutin
 opts without them (byte-identical, tested), refusals `UNKNOWN_ROUTE_TARGET`, `ROUTES_NOT_SUPPORTED`,
 `routeTargetsSupported()`; plugin v0.3.0.
 
-App. Schema v21: `RuleOutcome.route` (not proxy plus a column — `replaceUserRulesForOutcome(proxy)` would
+App. Schema v22 (v21 drops `rejected_since`, B-0316): `RuleOutcome.route` (not proxy plus a column — `replaceUserRulesForOutcome(proxy)` would
 drop them), `RuleTargets` (ruleId PK cascade, kind server/group/chain/providerName, providerId set-null,
 name) and `RuleTargetHops` (ruleId, position, serverId set-null, label); migration creates the tables;
 `ruleFault` refuses `app`/`process`→`route`; the text view leaves route rules alone; the profile parser
@@ -64,7 +64,7 @@ gives `ruleSupport` reasons, sends no routes to awg.
 
 Cards, in order: D1 = B-0181 (draft routing.md, the person approves, publishes with B-0183); C1 routing
 types, parse, validation (first); C2 xray and C3 mihomo builders (parallel, after C1); C4 wiring,
-capability, smoke, core v0.3.0; P1 plugin (after C1's contract, tagged after C4); A1 schema v21 and A2
+capability, smoke, core v0.3.0; P1 plugin (after C1's contract, tagged after C4); A1 schema v22 and A2
 rename-keeps-id (now, parallel); A3 profile `proxy:<name>`; A4 assembly; A5 pin; B-0182 design (now —
 needs only the semantics); B-0183 UI. Smoke for C4: the exit sees the connection from hop 1, never from
 the client; with hop 1 down chained traffic fails and never goes via the pool or direct; a named server
