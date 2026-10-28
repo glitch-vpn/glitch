@@ -319,7 +319,11 @@ break device counting when a provider moves domains.
 - `401`, `403` and `404` leave the subscription `rejected`: its refresh slows to once a day
   (`rejectedRetryInterval`, or the subscription's own interval when that is longer) and never stops,
   since a `403` is often a middlebox and a block outlasts any window. Only `410` ends the automatic
-  refresh. `rejected_since` records the first refusal and nothing reads it.
+  refresh.
+- What a response with no server means — empty or unreadable, with a subscription header or without —
+  is `responses.md`'s (`ResponseBody`, `_classify`). One mechanic is the app's: an answer no provider
+  signed is a transient failure, so it tries the fallback, and a fallback that refuses never leaves
+  the subscription worse than the answer the primary gave.
 
 ### Failures
 

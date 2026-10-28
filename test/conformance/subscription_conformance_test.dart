@@ -128,20 +128,52 @@ void main() {
     }
 
     test(
-      "'200 with an empty body' clears the list, the subscription stays",
+      "'200 with an empty body and no subscription headers' is an error, the "
+      'list stays',
       () async {
         final id = await withOneServer();
 
         harness.server.script(ScriptedResponse.empty(200));
         await harness.refresher().refresh(id);
 
-        expect(await harness.serversOf(id), isEmpty);
+        expect(await harness.serversOf(id), hasLength(1));
         expect(
           await harness.rowOf(id).then((r) => r.state),
-          SubscriptionState.ok,
+          SubscriptionState.transient,
         );
       },
     );
+
+    test("'200 with an empty body and a subscription header' is the provider's "
+        'own empty list, and clears it', () async {
+      final id = await withOneServer();
+
+      harness.server.script(
+        ScriptedResponse.empty(
+          200,
+          headers: {'subscription-userinfo': 'upload=0; download=0; total=1'},
+        ),
+      );
+      await harness.refresher().refresh(id);
+
+      expect(await harness.serversOf(id), isEmpty);
+      expect(
+        await harness.rowOf(id).then((r) => r.state),
+        SubscriptionState.ok,
+      );
+    });
+
+    test("'200 with an empty body and only a profile-title header' clears the "
+        'list', () async {
+      final id = await withOneServer();
+
+      harness.server.script(
+        ScriptedResponse.empty(200, headers: {'profile-title': 'Ended'}),
+      );
+      await harness.refresher().refresh(id);
+
+      expect(await harness.serversOf(id), isEmpty);
+    });
 
     test(
       "'200 with only metadata lines and no links' clears the list",
@@ -163,18 +195,99 @@ void main() {
       },
     );
 
-    test("'204 No Content' clears the list", () async {
-      final id = await withOneServer();
+    test(
+      "'204 No Content' with a subscription header clears the list",
+      () async {
+        final id = await withOneServer();
 
-      harness.server.script(ScriptedResponse.empty(204));
+        harness.server.script(
+          ScriptedResponse.empty(204, headers: {'profile-title': 'Ended'}),
+        );
+        await harness.refresher().refresh(id);
+
+        expect(await harness.serversOf(id), isEmpty);
+        expect(
+          await harness.rowOf(id).then((r) => r.state),
+          SubscriptionState.ok,
+        );
+      },
+    );
+
+    test(
+      "'204 No Content' with no subscription header keeps the list",
+      () async {
+        final id = await withOneServer();
+
+        harness.server.script(ScriptedResponse.empty(204));
+        await harness.refresher().refresh(id);
+
+        expect(await harness.serversOf(id), hasLength(1));
+        expect(
+          await harness.rowOf(id).then((r) => r.state),
+          SubscriptionState.transient,
+        );
+      },
+    );
+
+    test("'200 with an empty body' is tried on the fallback, and a fallback "
+        'refusal leaves the subscription transient', () async {
+      final fallback = await harness.extraServer();
+      final id = await withOneServer();
+      await harness.setColumns(
+        id,
+        SubscriptionsCompanion(fallbackUrl: Value(fallback.url().toString())),
+      );
+
+      harness.server.script(ScriptedResponse.empty(200));
+      fallback.script(ScriptedResponse.empty(404));
       await harness.refresher().refresh(id);
 
-      expect(await harness.serversOf(id), isEmpty);
+      expect(fallback.requests, hasLength(1));
+      expect(await harness.serversOf(id), hasLength(1));
       expect(
         await harness.rowOf(id).then((r) => r.state),
-        SubscriptionState.ok,
+        SubscriptionState.transient,
       );
     });
+
+    test(
+      'a primary 503 followed by a fallback 410 ends the subscription',
+      () async {
+        final fallback = await harness.extraServer();
+        final id = await withOneServer();
+        await harness.setColumns(
+          id,
+          SubscriptionsCompanion(fallbackUrl: Value(fallback.url().toString())),
+        );
+
+        harness.server.script(ScriptedResponse.empty(503));
+        fallback.script(ScriptedResponse.empty(410));
+        await harness.refresher().refresh(id);
+
+        expect(
+          await harness.rowOf(id).then((r) => r.state),
+          SubscriptionState.ended,
+        );
+      },
+    );
+
+    test(
+      "'200 with an empty body' is replaced by the fallback's list",
+      () async {
+        final fallback = await harness.extraServer();
+        final id = await withOneServer();
+        await harness.setColumns(
+          id,
+          SubscriptionsCompanion(fallbackUrl: Value(fallback.url().toString())),
+        );
+
+        harness.server.script(ScriptedResponse.empty(200));
+        fallback.script(ScriptedResponse.text(200, _two));
+        await harness.refresher().refresh(id);
+
+        expect(await harness.hostsOf(id), {'two.example.com'});
+      },
+    );
 
     test(
       'a body whose links are all unsupported keeps the previous list',
@@ -430,6 +543,9 @@ void main() {
           start.add(after),
           fallbackInterval: defaultRefreshInterval,
         );
+        expect(due(const Duration(hours: 13)), isFalse);
+        expect(due(const Duration(days: 1)), isTrue);
+        expect(due(const Duration(days: 40)), isTrue);
 
         final endedId = await harness.create(harness.server.url('/gone'));
         harness.server.script(ScriptedResponse.text(200, _one));
@@ -462,9 +578,6 @@ void main() {
       await harness.refresher().refresh(endedId);
 
       for (final id in [rejectedId, endedId]) {
-        expect(due(const Duration(hours: 13)), isFalse);
-        expect(due(const Duration(days: 1)), isTrue);
-        expect(due(const Duration(days: 40)), isTrue);
         final row = await harness.rowOf(id);
         for (final elapsed in [
           const Duration(hours: 1),
@@ -617,6 +730,7 @@ void main() {
       await harness.refresher().refresh(id);
 
       expect(elsewhere.requests, hasLength(1));
+      expect(elsewhere.requests.single.method, 'GET');
       expect(await harness.hostsOf(id), {'one.example.com'});
     });
 
@@ -677,7 +791,6 @@ void main() {
 
       expect(elsewhere.requests, hasLength(1));
       expect(await harness.hostsOf(id), {'one.example.com'});
-      expect(elsewhere.requests.single.method, 'GET');
       expect(await harness.rowOf(id).then((r) => r.url), stored.toString());
     });
   });

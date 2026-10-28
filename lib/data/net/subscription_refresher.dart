@@ -16,6 +16,7 @@ import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/store_failure.dart';
 import '../repositories/subscription_repository.dart';
+import '../sources/link_parser.dart' show unsupportedProxySchemes;
 import '../sources/parse_failure.dart';
 import '../sources/payload_limit.dart';
 import '../sources/provider_app_list.dart';
@@ -123,8 +124,22 @@ class SubscriptionRefresher {
         // The stored validators belong to the primary host, so the fallback is
         // fetched fresh: a 304 to headers it never set would read as an answer.
         origin = Uri.parse(fallbackUrl);
-        response = await _transport.get(origin, hwid: hwid);
-        read = await _interpret(response);
+        final fallbackResponse = await _transport.get(origin, hwid: hwid);
+        final fallbackRead = await _interpret(fallbackResponse);
+        // A fallback's `401`, `403` or `404` must not leave the subscription
+        // worse than an answer the primary did give: a stub page followed by a
+        // `404` stays transient. A `410` is the provider saying it is over.
+        final primaryAnswered =
+            read.outcome is Transient && response.status is StatusCode;
+        final fallbackOutcome = fallbackRead.outcome;
+        if (primaryAnswered &&
+            fallbackOutcome is Rejected &&
+            !fallbackOutcome.stopsImmediately) {
+          origin = Uri.parse(url);
+        } else {
+          response = fallbackResponse;
+          read = fallbackRead;
+        }
       }
 
       // The host that answered, not the primary: what a response may name is
@@ -252,6 +267,7 @@ class SubscriptionRefresher {
           (_) => RefreshOutcome(
             retryAfter: retryAfter,
             failure: fetchFailureOf(response.status),
+            refused: read.parsed?.failures ?? const [],
           ),
         );
 
@@ -590,7 +606,10 @@ class SubscriptionRefresher {
       return (
         outcome: outcomeFor(
           status: status,
-          body: _classify(parsed),
+          body: _classify(
+            parsed,
+            signed: _signed(response.headers, parsed.metadata),
+          ),
           retryAfter: response.retryAfter,
         ),
         parsed: parsed,
@@ -600,7 +619,10 @@ class SubscriptionRefresher {
     return (
       outcome: outcomeFor(
         status: status,
-        body: ResponseBody.empty,
+        body:
+            _signed(response.headers, SubscriptionMetadata.empty)
+                ? ResponseBody.empty
+                : ResponseBody.unsignedEmpty,
         retryAfter: response.retryAfter,
       ),
       parsed: null,
@@ -609,16 +631,42 @@ class SubscriptionRefresher {
   }
 }
 
-ResponseBody _classify(SubscriptionBody parsed) {
+/// Whether a provider vouches for the answer: a subscription header, or a
+/// metadata line in the body. `Content-Disposition` is generic HTTP, so it may
+/// name the subscription but vouches for nothing.
+bool _signed(Map<String, String> headers, SubscriptionMetadata fromBody) {
+  final named = {
+    for (final header in headers.entries)
+      if (header.key.trim().toLowerCase() != 'content-disposition')
+        header.key: header.value,
+  };
+  return mergeMetadata(parseMetadataHeaders(named), fromBody) !=
+      SubscriptionMetadata.empty;
+}
+
+/// A body with no server and nothing from a provider — empty, or lines nothing
+/// here can read, like a captive portal's page — is no provider's answer
+/// ([ResponseBody.unsignedEmpty], [ResponseBody.unsignedUnreadable]). With
+/// anything [signed], lines with no scheme or only an unsupported one leave the
+/// list standing, and malformed links clear it.
+ResponseBody _classify(SubscriptionBody parsed, {required bool signed}) {
   if (parsed.servers.isNotEmpty) return ResponseBody.servers;
-  if (parsed.failures.isNotEmpty) {
-    return parsed.failures.every((failure) => failure is UnsupportedScheme)
-        ? ResponseBody.unsupportedOnly
-        : ResponseBody.empty;
+  if (parsed.failures.isEmpty) {
+    return signed ? ResponseBody.metadataOnly : ResponseBody.unsignedEmpty;
   }
-  return parsed.metadata == SubscriptionMetadata.empty
-      ? ResponseBody.empty
-      : ResponseBody.metadataOnly;
+
+  // A link of a proxy scheme this app does not speak is a provider's own line.
+  // A line of any other scheme, or of none, is a page, not a link.
+  final namesUnsupportedLink = parsed.failures.any(
+    (failure) =>
+        failure is UnsupportedScheme &&
+        unsupportedProxySchemes.contains(failure.scheme),
+  );
+  if (!signed && !namesUnsupportedLink) return ResponseBody.unsignedUnreadable;
+
+  return parsed.failures.every((failure) => failure is UnsupportedScheme)
+      ? ResponseBody.unsupportedOnly
+      : ResponseBody.empty;
 }
 
 PendingMove? _moveFrom(SubscriptionMetadata metadata) =>

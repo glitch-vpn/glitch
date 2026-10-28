@@ -178,19 +178,258 @@ void main() {
       );
     });
 
+    test('a 200 with no links and a subscription header clears the list but '
+        'keeps the subscription', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+      expect(await serversOf(id), hasLength(1));
+
+      await refresherWith([
+        fetchResponse(200, headers: {'profile-title': 'Ended'}),
+      ]).refresh(id);
+
+      expect(await serversOf(id), isEmpty);
+      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+    });
+
+    test('a 200 with no links and no subscription header keeps the list as a '
+        'transient failure', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      final result = await refresherWith([fetchResponse(200)]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.transient,
+      );
+      expect(valueOf(result).failure?.status, 200);
+    });
+
+    test('a 200 of unreadable lines and no subscription header keeps the list '
+        'as a transient failure', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: '<html><body>Sign in to the network</body></html>',
+        ),
+      ]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.transient,
+      );
+    });
+
+    test('a 200 of lines with no scheme and a subscription header keeps '
+        'the list and applies the header', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: '<html><body>Sign in to the network</body></html>',
+          headers: {'profile-title': 'Ended'},
+        ),
+      ]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+    });
+
+    test('a 200 of malformed links with a subscription header clears the '
+        'list', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: 'vless://broken',
+          headers: {'profile-title': 'Ended'},
+        ),
+      ]).refresh(id);
+
+      expect(await serversOf(id), isEmpty);
+    });
+
+    test('a 200 of malformed links and no subscription header keeps the '
+        'list', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([
+        fetchResponse(200, body: 'vless://broken'),
+      ]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.transient,
+      );
+    });
+
+    test('a 200 naming only a web page keeps the list', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      final result = await refresherWith([
+        fetchResponse(200, body: 'Moved to https://portal.example.com/login'),
+        fetchResponse(200, body: 'https://portal.example.com/login'),
+      ]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.transient,
+      );
+      expect(valueOf(result).refused, isNotEmpty);
+    });
+
+    test('a line of a scheme that is no proxy keeps what was stored', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'fallback-url': 'https://mirror.example.com/sub'},
+        ),
+      ]).refresh(id);
+      final before = (await subscriptions.read(id))!;
+
+      await refresherWith([
+        fetchResponse(200, body: 'wss://portal.example.com/socket'),
+      ]).refresh(id);
+
+      final after = (await subscriptions.read(id))!;
+      expect(after.state, SubscriptionState.transient);
+      expect(after.lastSuccessAt, before.lastSuccessAt);
+      expect(after.fallbackUrl, 'https://mirror.example.com/sub');
+      expect(await serversOf(id), hasLength(1));
+    });
+
     test(
-      'a 200 with no links clears the list but keeps the subscription',
+      'a line of a proxy scheme the app cannot read keeps the list as ok',
       () async {
         final id = await create();
         await configs.addConfigs(oneServerLink, providerId: id);
+
+        await refresherWith([
+          fetchResponse(200, body: 'ssr://abc'),
+        ]).refresh(id);
+
         expect(await serversOf(id), hasLength(1));
-
-        await refresherWith([fetchResponse(200)]).refresh(id);
-
-        expect(await serversOf(id), isEmpty);
         expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
       },
     );
+
+    test(
+      'a bare web address records no success and keeps what was stored',
+      () async {
+        final id = await create();
+        await configs.addConfigs(oneServerLink, providerId: id);
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {
+              'profile-title': 'Kept',
+              'fallback-url': 'https://mirror.example.com/sub',
+            },
+          ),
+        ]).refresh(id);
+        final before = (await subscriptions.read(id))!;
+
+        await refresherWith([
+          fetchResponse(200, body: 'https://portal.example.com/'),
+        ]).refresh(id);
+
+        final after = (await subscriptions.read(id))!;
+        expect(after.state, SubscriptionState.transient);
+        expect(after.lastSuccessAt, before.lastSuccessAt);
+        expect(after.fallbackUrl, 'https://mirror.example.com/sub');
+        expect(await serversOf(id), hasLength(1));
+      },
+    );
+
+    test('a Content-Disposition alone does not make an empty answer the '
+        "provider's", () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          headers: {'content-disposition': 'attachment; filename="Stub.txt"'},
+        ),
+      ]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.transient,
+      );
+    });
+
+    test('a 402 with an empty body clears the list', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([fetchResponse(402)]).refresh(id);
+
+      expect(await serversOf(id), isEmpty);
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.paymentRequired,
+      );
+    });
+
+    test('a 402 with a page that cannot be read keeps the list', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([
+        fetchResponse(402, body: '<html><body>Payment due</body></html>'),
+      ]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.paymentRequired,
+      );
+    });
+
+    test('a 204 with no subscription header keeps the list', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([fetchResponse(204)]).refresh(id);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.transient,
+      );
+    });
+
+    test('a 204 with a subscription header clears the list', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([
+        fetchResponse(204, headers: {'profile-title': 'Ended'}),
+      ]).refresh(id);
+
+      expect(await serversOf(id), isEmpty);
+      expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+    });
 
     test('a body of only unsupported links keeps the previous list', () async {
       final id = await create();

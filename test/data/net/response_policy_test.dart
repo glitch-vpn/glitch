@@ -47,8 +47,36 @@ void main() {
   });
 
   group('a response serving no servers', () {
-    test('an empty body clears the list', () {
+    test('a body of unreadable links clears the list', () {
       expect(_outcome(200, body: ResponseBody.empty), isA<ClearServers>());
+    });
+
+    test('an empty body with no provider headers keeps the list', () {
+      final outcome = _outcome(200, body: ResponseBody.unsignedEmpty);
+
+      expect(outcome, isA<Transient>());
+      expect(shouldTryFallback(outcome: outcome, triedFallback: false), isTrue);
+    });
+
+    test('unreadable lines with no provider headers keep the list', () {
+      final outcome = _outcome(200, body: ResponseBody.unsignedUnreadable);
+
+      expect(outcome, isA<Transient>());
+      expect(shouldTryFallback(outcome: outcome, triedFallback: false), isTrue);
+    });
+
+    test('an empty 402 is still the provider speaking', () {
+      final outcome = _outcome(402, body: ResponseBody.unsignedEmpty);
+
+      expect(outcome, isA<ClearServers>());
+      expect((outcome as ClearServers).paymentRequired, isTrue);
+    });
+
+    test('an unreadable 402 keeps the list and raises the notice', () {
+      final outcome = _outcome(402, body: ResponseBody.unsignedUnreadable);
+
+      expect(outcome, isA<ApplyBody>());
+      expect((outcome as ApplyBody).paymentRequired, isTrue);
     });
 
     test('metadata lines without links clear it too', () {
@@ -58,9 +86,13 @@ void main() {
       );
     });
 
-    test('204 clears it whatever the caller read', () {
+    test('204 with a subscription header clears it', () {
       expect(_outcome(204, body: ResponseBody.empty), isA<ClearServers>());
       expect(_outcome(204, body: ResponseBody.servers), isA<ClearServers>());
+    });
+
+    test('204 with none keeps it', () {
+      expect(_outcome(204, body: ResponseBody.unsignedEmpty), isA<Transient>());
     });
 
     test('none of the three ends the subscription', () {

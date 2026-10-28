@@ -34,6 +34,25 @@ class BlobParseResult {
   bool get isEmpty => servers.isEmpty;
 }
 
+/// Schemes of proxy links this app does not read but a provider may still
+/// serve: a line of one is the provider's own and is counted as skipped, where
+/// a line of any other unread scheme is a page and not a link.
+const unsupportedProxySchemes = {
+  'ssr',
+  'hysteria',
+  'hy',
+  'socks',
+  'socks4',
+  'socks5',
+  'wireguard',
+  'wg',
+  'snell',
+  'naive',
+  'brook',
+  'juicity',
+  'mieru',
+};
+
 /// The longest link read.
 const maximumLinkLength = 64 * 1024;
 

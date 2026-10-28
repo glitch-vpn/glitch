@@ -520,7 +520,9 @@ void main() {
     test('a second sweep while one is in flight does not fetch again', () async {
       await subscriptions.createSubscription('https://panel.example.com/sub');
 
-      final held = HeldSubscriptionTransport([fetchResponse(200)]);
+      final held = HeldSubscriptionTransport([
+        fetchResponse(200, body: oneServerLink),
+      ]);
       // Zero fallback keeps the row due after the first sweep, so a later call
       // would fetch again if the flag never cleared.
       final scheduler = schedulerWith(

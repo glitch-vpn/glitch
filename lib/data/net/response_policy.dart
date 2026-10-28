@@ -30,10 +30,22 @@ final class TransportFailed extends FetchStatus {
 /// decision differs: all four are transient.
 enum TransportFailure { unreachable, dns, tls, timeout }
 
-/// What a successful body carried, as the caller's parse read it. The three
-/// ways of carrying no servers are not one case — two of them empty the list
-/// and the third leaves it standing.
-enum ResponseBody { servers, empty, metadataOnly, unsupportedOnly }
+/// What a successful body carried, as the caller's parse read it. Carrying no
+/// servers is not one case: [empty] and [metadataOnly] are the provider's own
+/// empty list and clear it, [unsupportedOnly] is a list this app cannot read
+/// and leaves it standing, and the two unsigned ones are an answer no provider
+/// signed — no subscription header, no metadata line — so the list stands.
+/// They are apart because a `402` and a `204` treat them differently:
+/// [unsignedEmpty] has no body at all, [unsignedUnreadable] has lines nothing
+/// here can read, such as a captive portal's page.
+enum ResponseBody {
+  servers,
+  empty,
+  metadataOnly,
+  unsupportedOnly,
+  unsignedEmpty,
+  unsignedUnreadable,
+}
 
 sealed class FetchOutcome {
   const FetchOutcome();
@@ -89,7 +101,12 @@ FetchOutcome outcomeFor({
   StatusCode(:final value) => switch (value) {
     200 => _bodyOutcome(body, paymentRequired: false),
     402 => _bodyOutcome(body, paymentRequired: true),
-    204 => const ClearServers(paymentRequired: false),
+    // A `204` has no body, so only a subscription header says a provider sent
+    // it: a sinkhole's `204` must not wipe a list.
+    204 =>
+      body == ResponseBody.unsignedEmpty
+          ? const Transient()
+          : const ClearServers(paymentRequired: false),
     304 => const NotModified(),
     401 || 403 || 404 => const Rejected(stopsImmediately: false),
     410 => const Rejected(stopsImmediately: true),
@@ -161,9 +178,10 @@ Duration? firstFetchRetryDelay(FetchFailure failure, {Duration? retryAfter}) {
   }
 }
 
-/// The fallback address is tried on every failed fetch and on nothing else:
-/// `200`, `304` and `402` are answers, and a status code is only a statement by
-/// whichever host replied.
+/// The fallback address is tried on every failed fetch and on nothing else: a
+/// `200` no provider signed counts as failed, since a primary's domain may
+/// answer a stub page, while a signed `200`, `304` and `402` are answers. A
+/// status code is only a statement by whichever host replied.
 bool shouldTryFallback({
   required FetchOutcome outcome,
   required bool triedFallback,
@@ -179,6 +197,15 @@ FetchOutcome _bodyOutcome(ResponseBody body, {required bool paymentRequired}) =>
       ResponseBody.servers || ResponseBody.unsupportedOnly => ApplyBody(
         paymentRequired: paymentRequired,
       ),
+      // A `200` with no server and no word from a provider is a broken deploy,
+      // a stranger's host or a network's stub: the list stands and the fetch is
+      // retried. A `402` is the provider's own statement, headers or not, so an
+      // empty one clears the list and an unreadable one leaves it.
+      ResponseBody.unsignedEmpty || ResponseBody.unsignedUnreadable
+          when !paymentRequired =>
+        const Transient(),
+      ResponseBody.unsignedEmpty => const ClearServers(paymentRequired: true),
+      ResponseBody.unsignedUnreadable => const ApplyBody(paymentRequired: true),
       ResponseBody.empty || ResponseBody.metadataOnly => ClearServers(
         paymentRequired: paymentRequired,
       ),
