@@ -96,3 +96,7 @@ B-0041 is decided.
 The person asked to reconsider the UDP later hop, since its DNS lookup outside the tunnel names the next
 hop. Proposed, waiting on the person: a UDP-based later hop is allowed only when its address is an IP
 literal (no lookup at all); one named by host is refused by the core and marked in the app.
+
+The person decided q61, same day: every later hop's host name is resolved through the first hop, never
+outside the tunnel, whatever the mix of names and addresses in the chain. A UDP-based later hop is then
+allowed; C3's smoke shows no lookup of a later hop leaves outside the tunnel.
