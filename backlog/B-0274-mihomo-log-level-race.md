@@ -32,3 +32,6 @@ the auth and IP-filter prefixes) under its own lock while its goroutines read th
 core-side happens-before can fix that. The seven tests that run a live mihomo skip under `-race`
 (`internal/core/race_test.go` says why), so the core's mihomo bridge and session code has no race
 coverage. Left: report the races upstream to MetaCubeX/mihomo.
+The review of a82357e measured the racing globals as multi-word (slice headers, an interface), so a torn
+read can panic a mihomo goroutine at a stop or reconnect; the comment in `race_test.go` must not call
+them tolerated, and the report upstream should ask for `atomic.Pointer`.
