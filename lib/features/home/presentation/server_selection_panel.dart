@@ -29,10 +29,12 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/auto_left_out.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import '../application/server_choice.dart';
 import 'choice_rows.dart';
+import 'left_out_line.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
 import 'subscription_details_body.dart';
@@ -206,28 +208,37 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
               )
         else ...[
           if (serverCount > 1)
-            AutoChoiceRow(
-              title: translations.serverSelection.auto.title,
-              caption: translations.serverSelection.auto.strategyAllProviders(
-                strategy: autoStrategyText(
-                  translations,
-                  preferences,
-                  autoPoolEngine(
-                    allServers(loaded),
-                    preferences?.engineMode ?? EngineMode.auto,
-                  ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: tokens.metrics.spacing2xs,
+              children: [
+                AutoChoiceRow(
+                  title: translations.serverSelection.auto.title,
+                  caption: translations.serverSelection.auto
+                      .strategyAllProviders(
+                        strategy: autoStrategyText(
+                          translations,
+                          preferences,
+                          autoPoolEngine(
+                            allServers(loaded),
+                            preferences?.engineMode ?? EngineMode.auto,
+                          ),
+                        ),
+                      ),
+                  pingMilliseconds: bestPingOf(allServers(loaded)),
+                  leadWidth: ChoiceRow.trailingSlot,
+                  selected: home.selectedAllProviders,
+                  onTap:
+                      () => _pick(
+                        context,
+                        ref,
+                        widget.onPicked,
+                        (controller) => controller.selectAllProviders(),
+                      ),
                 ),
-              ),
-              pingMilliseconds: bestPingOf(allServers(loaded)),
-              leadWidth: ChoiceRow.trailingSlot,
-              selected: home.selectedAllProviders,
-              onTap:
-                  () => _pick(
-                    context,
-                    ref,
-                    widget.onPicked,
-                    (controller) => controller.selectAllProviders(),
-                  ),
+                if (home.selectedAllProviders)
+                  LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
+              ],
             ),
           for (final group in loaded)
             _ProviderRow(

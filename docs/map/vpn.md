@@ -148,8 +148,9 @@ Auto across every provider pools links of any protocol, so the group-wide rule a
 `narrowToEngine` (`lib/data/repositories/active_connection.dart`) settles the engine first, as `auto`
 does over the pool's links, or the available one carrying the most links when none carries them
 all, and leaves out the links it cannot carry. A pinned engine keeps what it carries, by the same checks
-included. The links left out are not in the connect's record of ids, so they take no position, and
-`HomeState.leftOut` names them. A pool of several providers hands the engine each provider's routing
+included. The links left out are not in the connect's record of ids, so they take no position. The
+picker and the table name them before any connect (`autoLeftOut`,
+`lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`. A pool of several providers hands the engine each provider's routing
 tier in turn, passes a fingerprint only when every provider names the same, and keeps the user's DNS
 (`spansProviders`): one provider's resolvers cannot stand for another's servers.
 

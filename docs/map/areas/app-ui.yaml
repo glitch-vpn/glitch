@@ -81,6 +81,9 @@ areas:
       - test/features/home/subscription_status_host_test.dart
       - test/golden/server_selection_golden_test.dart
       - test/golden/goldens/server_selection_*
+      - test/features/home/left_out_test.dart
+      - test/golden/left_out_golden_test.dart
+      - test/golden/goldens/left_out_*
       - test/features/home/subscription_details_test.dart
       - test/support/subscription_details_fixture.dart
       - test/golden/subscription_details_golden_test.dart
@@ -103,7 +106,7 @@ areas:
       - lib/core/ui/empty_state.dart
     tests:
       - flutter test test/features/home
-      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/subscription_move_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart
+      - flutter test test/golden/home_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/left_out_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/subscription_move_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02, UC-06]
 

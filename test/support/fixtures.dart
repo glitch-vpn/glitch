@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
@@ -270,4 +271,23 @@ RuleGroupWithRules ruleGroupWithRules({
   rules: rules,
   providerName: provider ? 'ACME' : null,
   subscriptionOrigin: subscriptionOrigin,
+);
+
+/// A Hysteria2 server, which mihomo carries and xray does not.
+SavedServer hysteriaServer(
+  int id,
+  String name, {
+  int providerId = 1,
+  String? countryCode,
+  int? ping,
+}) => savedServer(
+  id,
+  name,
+  protocol: ServerProtocol.hysteria2,
+  countryCode: countryCode,
+  providerId: providerId,
+).copyWith(
+  rawLink: 'hysteria2://p@${name.replaceAll(' ', '')}.example.com:443#$name',
+  lastPingMs: Value(ping),
+  transport: const Value(null),
 );

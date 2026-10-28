@@ -33,27 +33,18 @@ import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/auto_left_out.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import '../application/server_choice.dart';
 import 'add_config_panel.dart';
 import 'choice_rows.dart';
+import 'left_out_line.dart';
 import 'server_actions.dart';
 import 'server_selection_panel.dart';
 import 'share_server.dart';
 import 'subscription_details_body.dart';
-
-/// K12's columns, which the head and every line share. Ping, protocol and
-/// updated keep a fixed width, so a ping stays under «Ping» whatever the name;
-/// the server column takes what the table's width leaves.
-class _Columns {
-  static const ping = 56.0;
-  static const protocol = 120.0;
-  static const updated = 80.0;
-
-  /// The least the server column keeps before the table gives up its width.
-  static const serverMinimum = 80.0;
-}
+import 'table_columns.dart';
 
 /// The advanced home's left column: the search across every server, K5's head
 /// and K12's groups under it. A fold is the user's and stays across restarts.
@@ -70,10 +61,10 @@ class ServersTable extends ConsumerStatefulWidget {
       metrics.spacingXs +
       _headEndPadding(metrics) +
       3 * metrics.spacingLg +
-      (_Columns.serverMinimum +
-              _Columns.ping +
-              _Columns.protocol +
-              _Columns.updated) *
+      (TableColumns.serverMinimum +
+              TableColumns.ping +
+              TableColumns.protocol +
+              TableColumns.updated) *
           metrics.scale;
 
   /// The head ends where the ⋮ slot and the line's end padding begin.
@@ -200,22 +191,34 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                                 ServersTable.inUsePanelPadding * metrics.scale,
                             bottom: metrics.spacingMd,
                           ),
-                          child: _AutoLine(
-                            servers: serversByPing(allServers(loaded)),
-                            strategy: autoStrategyText(
-                              translations,
-                              preferences,
-                              autoPoolEngine(
-                                allServers(loaded),
-                                preferences?.engineMode ?? EngineMode.auto,
-                              ),
-                            ),
-                            selected: home.selectedAllProviders,
-                            onTap:
-                                () => _pick(
-                                  (controller) =>
-                                      controller.selectAllProviders(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: metrics.spacing2xs,
+                            children: [
+                              _AutoLine(
+                                servers: serversByPing(allServers(loaded)),
+                                strategy: autoStrategyText(
+                                  translations,
+                                  preferences,
+                                  autoPoolEngine(
+                                    allServers(loaded),
+                                    preferences?.engineMode ?? EngineMode.auto,
+                                  ),
                                 ),
+                                selected: home.selectedAllProviders,
+                                onTap:
+                                    () => _pick(
+                                      (controller) =>
+                                          controller.selectAllProviders(),
+                                    ),
+                              ),
+                              if (home.selectedAllProviders)
+                                LeftOutLine(
+                                  servers:
+                                      ref.watch(autoLeftOutProvider).servers,
+                                  placement: LeftOutPlacement.table,
+                                ),
+                            ],
                           ),
                         ),
                       for (final group in loaded)
@@ -332,13 +335,16 @@ class ServersTableHead extends StatelessWidget {
               Expanded(child: label(translations.serverSelection.table.server)),
               caption(
                 translations.serverSelection.table.ping,
-                _Columns.ping,
+                TableColumns.ping,
                 right: true,
               ),
-              caption(translations.connectionInfo.protocol, _Columns.protocol),
+              caption(
+                translations.connectionInfo.protocol,
+                TableColumns.protocol,
+              ),
               caption(
                 translations.serverSelection.table.updated,
-                _Columns.updated,
+                TableColumns.updated,
                 right: true,
               ),
             ],
@@ -822,7 +828,7 @@ class _TableLine extends StatelessWidget {
             children: [
               Expanded(child: leadCell),
               SizedBox(
-                width: _Columns.ping * scale,
+                width: TableColumns.ping * scale,
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: PingBadge(
@@ -832,11 +838,11 @@ class _TableLine extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: _Columns.protocol * scale,
+                width: TableColumns.protocol * scale,
                 child: Align(alignment: Alignment.centerLeft, child: protocol),
               ),
               SizedBox(
-                width: _Columns.updated * scale,
+                width: TableColumns.updated * scale,
                 child: Text(
                   updated,
                   maxLines: 1,

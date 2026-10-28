@@ -345,6 +345,11 @@ components and the containers, and this file does not repeat them.
   `providersByLastUseProvider` in `home_notifier.dart` holds the order the picker reads; a stamp the store
   refuses is logged by the store-failure path and the pick goes on. The search of K10 runs across every
   provider's servers and shows the matches as K11 rows; K11's runs inside the provider.
+  Under the Auto row, while it is the selection, `LeftOutLine` (`left_out_line.dart`) counts the servers
+  the pool's engine cannot carry, collapsed until tapped and then naming them; the advanced table draws it
+  under its Auto line (`LeftOutPlacement.table`). The set is `autoLeftOutProvider`
+  (`application/auto_left_out.dart`), the connect's own `narrowToEngine` taken before a connect from the
+  stored servers, the engine mode and the build's engines; nothing is drawn when it is empty.
 - **The select-server button** (`core/ui/select_server_button.dart`, F5) is the home's way into that
   panel. On a live balanced tunnel it names the node the core reports, with `vpn_lock` before the
   provider; before a session a balancer is named «Auto» with its provider's best ping, and no selection

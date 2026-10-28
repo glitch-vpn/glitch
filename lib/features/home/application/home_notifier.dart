@@ -276,16 +276,11 @@ class HomeState {
     this.selection,
     this.refreshing = const {},
     this.pinging = const {},
-    this.leftOut = const [],
   });
 
   final ServerSelection? selection;
   final Set<int> refreshing;
   final Set<int> pinging;
-
-  /// The links the last connect across providers did not hand the core because
-  /// the pool's engine cannot carry them.
-  final List<SavedServer> leftOut;
 
   int? get selectedServerId => switch (selection) {
     SelectedServer(:final serverId) => serverId,
@@ -305,23 +300,14 @@ class HomeState {
     SelectedServer() || null => false,
   };
 
-  HomeState copyWith({
-    Set<int>? refreshing,
-    Set<int>? pinging,
-    List<SavedServer>? leftOut,
-  }) => HomeState(
+  HomeState copyWith({Set<int>? refreshing, Set<int>? pinging}) => HomeState(
     selection: selection,
     refreshing: refreshing ?? this.refreshing,
     pinging: pinging ?? this.pinging,
-    leftOut: leftOut ?? this.leftOut,
   );
 
-  HomeState withSelection(ServerSelection? selection) => HomeState(
-    selection: selection,
-    refreshing: refreshing,
-    pinging: pinging,
-    leftOut: leftOut,
-  );
+  HomeState withSelection(ServerSelection? selection) =>
+      HomeState(selection: selection, refreshing: refreshing, pinging: pinging);
 }
 
 /// The connect button lives in the shell, so every destination acts through
@@ -723,9 +709,6 @@ class HomeController extends _$HomeController {
         );
       }
     }
-    state = state.copyWith(
-      leftOut: [for (final pooled in pool.leftOut) pooled.saved],
-    );
     await active.started(pool.serverIds);
 
     final ownRules = [

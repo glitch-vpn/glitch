@@ -490,7 +490,6 @@ void main() {
       expect(linked.mihomoStrategy, 'fallback');
       expect(linked.spansProviders, isTrue);
       expect(await settings().readConnectedServerIds(), hasLength(3));
-      expect(container.read(homeControllerProvider).leftOut, isEmpty);
     });
 
     test('leaves out the links the only linked engine cannot carry', () async {
@@ -505,10 +504,6 @@ void main() {
         'remote.example.com',
       ]);
       expect(await settings().readConnectedServerIds(), hasLength(2));
-      expect(
-        container.read(homeControllerProvider).leftOut.map((s) => s.name),
-        ['Hy'],
-      );
     });
 
     test('is stored and comes back after a restart', () async {

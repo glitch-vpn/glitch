@@ -1,0 +1,189 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/features/home/application/auto_left_out.dart';
+import 'package:glitch_vpn/features/home/presentation/left_out_line.dart';
+import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/advanced_home_harness.dart';
+import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
+import '../../support/home_harness.dart';
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations;
+
+List<ProviderWithServers> _pool({int hysteriaServers = 2}) => [
+  ProviderWithServers(
+    provider: manualProvider,
+    servers: [tlsServer(1, 'Alpha', 1)],
+  ),
+  ProviderWithServers(
+    provider: subscriptionProvider(2, 'Remote'),
+    servers: [
+      tlsServer(2, 'Beta', 2),
+      for (var index = 0; index < hysteriaServers; index++)
+        hysteriaServer(
+          3 + index,
+          'Hy${index + 1}',
+          providerId: 2,
+          ping: 900 - index * 100,
+        ),
+    ],
+  ),
+];
+
+Future<void> _pumpPicker(
+  WidgetTester tester,
+  List<ProviderWithServers> groups, {
+  Set<VpnEngine> engines = const {VpnEngine.xray},
+  ServerSelection selection = const SelectedAllProviders(),
+}) => pumpHome(
+  tester,
+  root: SingleChildScrollView(
+    child: ProviderChoiceBody(
+      now: DateTime(2026, 8, 26),
+      onOpen: (_) {},
+      onDetails: (_) {},
+      onPicked: () {},
+    ),
+  ),
+  overrides: [
+    ...homeOverrides(vpn: FakeVpnService(engines: engines), groups: groups),
+    homeControllerProvider.overrideWith(
+      () => SelectedHomeController(selection),
+    ),
+  ],
+);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  group('the servers Auto would leave out', () {
+    test('are the links the only available engine cannot carry, by ping', () {
+      final left = serversLeftOutOfAuto(
+        _pool(),
+        available: {VpnEngine.xray},
+        mode: EngineMode.auto,
+      );
+
+      expect(left.map((server) => server.name), ['Hy2', 'Hy1']);
+    });
+
+    test('are none when an engine carries the whole pool', () {
+      expect(
+        serversLeftOutOfAuto(
+          _pool(),
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+          mode: EngineMode.auto,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('follow the pinned engine', () {
+      final left = serversLeftOutOfAuto(
+        _pool(),
+        available: {VpnEngine.xray, VpnEngine.mihomo},
+        mode: EngineMode.xray,
+      );
+
+      expect(left.map((server) => server.name), ['Hy2', 'Hy1']);
+    });
+
+    test('are none for a pool with nothing stored', () {
+      expect(
+        serversLeftOutOfAuto(
+          const [],
+          available: {VpnEngine.xray},
+          mode: EngineMode.auto,
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('the line under the Auto row', () {
+    testWidgets('counts the servers left out and names none until opened', (
+      tester,
+    ) async {
+      await _pumpPicker(tester, _pool());
+
+      expect(
+        find.text(_labels.serverSelection.auto.leftOut(n: 2)),
+        findsOneWidget,
+      );
+      expect(find.text('Hy1'), findsNothing);
+
+      await tester.tap(find.text(_labels.serverSelection.auto.leftOut(n: 2)));
+      await pumpFrames(tester);
+
+      expect(find.text('Hy1'), findsOneWidget);
+      expect(find.text('Hy2'), findsOneWidget);
+      expect(find.text('hysteria2'), findsNWidgets(2));
+
+      await tester.tap(find.text(_labels.serverSelection.auto.leftOut(n: 2)));
+      await pumpFrames(tester);
+
+      expect(find.text('Hy1'), findsNothing);
+    });
+
+    testWidgets('reads singular for one server', (tester) async {
+      await _pumpPicker(tester, _pool(hysteriaServers: 1));
+
+      expect(
+        find.text(_labels.serverSelection.auto.leftOut(n: 1)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('is absent when every link is carried', (tester) async {
+      await _pumpPicker(tester, _pool(), engines: {VpnEngine.mihomo});
+
+      expect(find.textContaining('left out'), findsNothing);
+    });
+
+    testWidgets('is absent when another choice is selected', (tester) async {
+      await _pumpPicker(tester, _pool(), selection: const SelectedBalancer(2));
+
+      expect(find.byType(LeftOutLine), findsNothing);
+    });
+
+    testWidgets('stands under the Auto row of the advanced table', (
+      tester,
+    ) async {
+      final db = inMemoryStore();
+      await pumpAdvancedHome(
+        tester,
+        db: db,
+        groups: _pool(),
+        extra: [
+          homeControllerProvider.overrideWith(
+            () => SelectedHomeController(const SelectedAllProviders()),
+          ),
+        ],
+      );
+
+      expect(
+        find.text(_labels.serverSelection.auto.leftOut(n: 2)),
+        findsOneWidget,
+      );
+      // The group's own line for Hy1 is there either way.
+      expect(find.text('Hy1'), findsOneWidget);
+
+      await tester.tap(find.text(_labels.serverSelection.auto.leftOut(n: 2)));
+      await pumpFrames(tester);
+
+      expect(find.text('Hy1'), findsNWidgets(2));
+    });
+  });
+}
