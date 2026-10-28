@@ -88,3 +88,12 @@ lacks is dropped before the core sees it, and a connect whose user geo rules hav
 Walked on d3c7fce1 (xray): a user's `reject geosite:category-ads-all` refuses its domains, a rule naming
 a missing tag drops only itself, and an install over an older build rebuilds the slice (AF-03). mihomo
 is covered by the core-side probe, not walked live: the phone has no mihomo server.
+
+## 38f, decided by the person 2026-10-28 (q54)
+
+Read `per-app-proxy-mode` and `per-app-proxy-list` together, as Happ sends them; only `bypass` acts: the
+listed apps become `app:` rules with the outcome direct in the provider's group; `on` and `off` do
+nothing. The list is Happ's: comma-separated, spaces and [brackets] trimmed; an entry that is not a
+valid Android package name is dropped and named on the status line. A response without the header
+removes those rules from the group. Android only; on Windows the list is kept and has no effect.
+`routing.md` says so in the same change.

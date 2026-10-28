@@ -19,3 +19,8 @@ Milestone: B-0070 (M4)
 One mask, `maskedSubscriptionAddress`, used by both, keeping the port; each ⋮ named («More options» or the
 existing key the menus use) through the shared semantics wrapper (`SelectableButtonSemantics` or a plain
 `Semantics(button, label)`).
+
+## Copy, approved 2026-10-28 (т53)
+
+`accessibility.moreOptions` «More options» / «Ещё», the label of every ⋮ (`GlitchOptionsMenu`'s
+trigger); the mask half is done (a572e8d5, 173dc0e0).
