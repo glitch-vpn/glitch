@@ -13,7 +13,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
-  - [B-0328](backlog/B-0328-whitelist-with-no-installed-app.md) `vpn` `platform` A split-tunnel whitelist with no installed app sends the engine into its own tunnel
+  - B-0328 private
   - [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
   - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
   - [B-0316](backlog/B-0316-refresh-not-stopped-by-4xx.md) `data` Automatic refresh stops after three days of 401, 403 or 404
