@@ -35,7 +35,7 @@ import 'subscription_move.dart';
 /// scheduler can hold this provider back until it elapses. [failure] is set
 /// when the fetch did not land: what the response, or its absence, came to.
 /// [refused] is each entry of the response that did not parse, with its reason,
-/// and [profileRefused] is why the response's routing profile, or an app in
+/// and [routingRefused] is why the response's routing profile, or an app in
 /// its list, was not applied.
 class RefreshOutcome {
   const RefreshOutcome({
@@ -43,14 +43,14 @@ class RefreshOutcome {
     this.retryAfter,
     this.failure,
     this.refused = const [],
-    this.profileRefused,
+    this.routingRefused,
   });
 
   final PendingMove? move;
   final Duration? retryAfter;
   final FetchFailure? failure;
   final List<ParseFailure> refused;
-  final RoutingLinkRefusal? profileRefused;
+  final RoutingLinkRefusal? routingRefused;
 }
 
 /// Runs one subscription's refresh end to end: fetch, classify, and hand the
@@ -196,10 +196,10 @@ class SubscriptionRefresher {
             source,
             paymentRequired: paymentRequired,
           ),
-          (profileRefused) => RefreshOutcome(
+          (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
             refused: parsed.failures,
-            profileRefused: profileRefused,
+            routingRefused: routingRefused,
           ),
         );
 
@@ -220,10 +220,10 @@ class SubscriptionRefresher {
             source,
             paymentRequired: paymentRequired,
           ),
-          (profileRefused) => RefreshOutcome(
+          (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
             refused: parsed?.failures ?? const [],
-            profileRefused: profileRefused,
+            routingRefused: routingRefused,
           ),
         );
 
@@ -239,7 +239,7 @@ class SubscriptionRefresher {
 
         return _then(
           await _subscriptions.touchFetched(providerId, now),
-          (_) => RefreshOutcome(profileRefused: attached?.refusal),
+          (_) => RefreshOutcome(routingRefused: attached?.refusal),
         );
 
       case Transient(:final retryAfter):
@@ -369,11 +369,7 @@ class SubscriptionRefresher {
     }
   }
 
-  /// Best-effort like the profile: a store that cannot write leaves the
-  /// refresh's result alone. Returns the first entry dropped from the list, for
-  /// the status line, and whether the list was set aside, by a group switched
-  /// off or a write that failed, so the validators stay and the next refresh
-  /// reads the headers again.
+  /// The first dropped entry, and whether the list is set aside for a retry.
   Future<({RoutingLinkRefusal? refusal, bool setAside})> _applyAppList(
     int providerId,
     SubscriptionMetadata metadata,

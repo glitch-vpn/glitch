@@ -1570,7 +1570,7 @@ void main() {
         );
 
         expect(refusals.refused, [isA<UnsupportedScheme>()]);
-        expect(refusals.profileRefused, isA<RoutingLinkProfileRefused>());
+        expect(refusals.routingRefused, isA<RoutingLinkProfileRefused>());
       },
     );
   });

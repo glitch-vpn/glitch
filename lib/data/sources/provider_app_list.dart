@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'link_syntax.dart';
+
 /// The most apps one response may list; the rest are refused.
 const providerAppListLimit = 500;
 
@@ -75,20 +77,7 @@ String _trimmed(String text, int from, int to) {
   return text.substring(start, end);
 }
 
-bool _isEdge(int unit) => unit == 0x5b || unit == 0x5d || _isSpace(unit);
-
-bool _isSpace(int unit) =>
-    (unit >= 0x09 && unit <= 0x0d) ||
-    unit == 0x20 ||
-    unit == 0x85 ||
-    unit == 0xa0 ||
-    unit == 0x1680 ||
-    (unit >= 0x2000 && unit <= 0x200a) ||
-    unit == 0x2028 ||
-    unit == 0x2029 ||
-    unit == 0x202f ||
-    unit == 0x205f ||
-    unit == 0x3000;
+bool _isEdge(int unit) => unit == 0x5b || unit == 0x5d || isGoSpace(unit);
 
 bool _isPackageName(String value) =>
     value.length <= packageNameLimit && _packageName.hasMatch(value);

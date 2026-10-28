@@ -137,7 +137,7 @@ Future<void> refreshProvider(
       message: [
         if (value.refused.isNotEmpty)
           translations.addConfig.rejected(count: value.refused.length),
-        if (value.profileRefused case final profile?)
+        if (value.routingRefused case final profile?)
           profile.localized(translations),
         for (final failure in value.refused)
           translations.addConfig.rejectedEntry(

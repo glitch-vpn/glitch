@@ -1067,7 +1067,7 @@ void main() {
       ]).refresh(id);
 
       expect(
-        valueOf(result).profileRefused,
+        valueOf(result).routingRefused,
         isA<RoutingLinkProfileRefused>().having(
           (r) => r.failure,
           'failure',
@@ -1587,7 +1587,7 @@ void main() {
       ),
     ]).refresh(id);
     expect(
-      valueOf(empty).profileRefused,
+      valueOf(empty).routingRefused,
       isA<RoutingLinkProfileRefused>().having(
         (r) => r.failure,
         'failure',
@@ -1607,7 +1607,7 @@ void main() {
       ),
     ]).refresh(id);
     expect(
-      valueOf(unclassified).profileRefused,
+      valueOf(unclassified).routingRefused,
       isA<RoutingLinkProfileRefused>().having(
         (r) => r.failure,
         'failure',
@@ -1631,7 +1631,7 @@ void main() {
       ),
     ]).refresh(id);
     expect(
-      valueOf(invalidRule).profileRefused,
+      valueOf(invalidRule).routingRefused,
       isA<RoutingLinkRuleRefused>().having(
         (r) => r.entry,
         'entry',
@@ -1652,7 +1652,7 @@ void main() {
       ),
     ]).refresh(id);
     expect(
-      valueOf(badGeo).profileRefused,
+      valueOf(badGeo).routingRefused,
       isA<RoutingLinkGeoAddressRefused>().having(
         (r) => r.kind,
         'kind',

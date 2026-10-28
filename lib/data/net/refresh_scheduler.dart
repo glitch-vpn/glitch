@@ -109,8 +109,7 @@ class RefreshScheduler {
       _recordBackoff(providerId, result);
       return result;
     } on Object {
-      // The response is a stranger's: whatever it broke is not the caller's to
-      // catch, as in the sweep.
+      // A thrown error becomes a failed outcome, as the sweep's does.
       return const Ok(
         RefreshOutcome(failure: FetchFailure(FetchFailureKind.other)),
       );

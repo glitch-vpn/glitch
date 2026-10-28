@@ -25,17 +25,17 @@ final _decimal = RegExp(r'^[+-]?[0-9]+$');
 String trimLikeGo(String text) {
   var start = 0;
   var end = text.length;
-  while (start < end && _isGoSpace(text.codeUnitAt(start))) {
+  while (start < end && isGoSpace(text.codeUnitAt(start))) {
     start++;
   }
-  while (end > start && _isGoSpace(text.codeUnitAt(end - 1))) {
+  while (end > start && isGoSpace(text.codeUnitAt(end - 1))) {
     end--;
   }
   return text.substring(start, end);
 }
 
 /// The code points `unicode.IsSpace` takes.
-bool _isGoSpace(int unit) =>
+bool isGoSpace(int unit) =>
     (unit >= 0x09 && unit <= 0x0d) ||
     unit == 0x20 ||
     unit == 0x85 ||

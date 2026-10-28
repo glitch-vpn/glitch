@@ -260,14 +260,14 @@ final class FirstFetchFailed extends FirstFetch {
 /// apart from [RefreshOutcome] so the relocation address on the outcome never
 /// crosses into the widget layer.
 class RefreshRefusals {
-  const RefreshRefusals({this.refused = const [], this.profileRefused});
+  const RefreshRefusals({this.refused = const [], this.routingRefused});
 
   static const empty = RefreshRefusals();
 
   final List<ParseFailure> refused;
-  final RoutingLinkRefusal? profileRefused;
+  final RoutingLinkRefusal? routingRefused;
 
-  bool get isEmpty => refused.isEmpty && profileRefused == null;
+  bool get isEmpty => refused.isEmpty && routingRefused == null;
   bool get isNotEmpty => !isEmpty;
 }
 
@@ -543,7 +543,7 @@ class HomeController extends _$HomeController {
         Ok(:final value) => Ok(
           RefreshRefusals(
             refused: value.refused,
-            profileRefused: value.profileRefused,
+            routingRefused: value.routingRefused,
           ),
         ),
         Err(:final failure) => Err(failure),

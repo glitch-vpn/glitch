@@ -41,7 +41,9 @@ class RuleGroupWithRules {
 }
 
 /// Where the rules made from a provider's app list start in the group's order,
-/// past the profile's, whose own order starts at 0.
+/// past the profile's, whose own order starts at 0. It assumes a profile of
+/// fewer than a million rules; the parser bounds no count, only the response
+/// (`maximumPayloadBytes`), and a larger profile would interleave the two.
 const _appListSortOffset = 1000000;
 
 /// A group the user switched off takes no delivery: refusing it is not a

@@ -904,7 +904,7 @@ class _RefusingRefreshController extends HomeController {
         UnsupportedScheme('ssr://…', 'ssr'),
         UnsupportedScheme('vless://…', 'vless'),
       ],
-      profileRefused: RoutingLinkProfileRefused(RoutingProfileEmpty()),
+      routingRefused: RoutingLinkProfileRefused(RoutingProfileEmpty()),
     ),
   );
 }

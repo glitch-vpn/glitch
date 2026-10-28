@@ -1454,7 +1454,7 @@ void main() {
 
         expect(await bypassedApps(id), {'com.first.app'});
         expect(
-          outcome.profileRefused,
+          outcome.routingRefused,
           isA<RoutingLinkRuleRefused>().having(
             (refusal) => refusal.entry,
             'entry',
