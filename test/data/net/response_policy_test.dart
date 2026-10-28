@@ -105,19 +105,19 @@ void main() {
   });
 
   group('a rejected subscription', () {
-    test('401 is retried within the window', () {
+    test('401 is retried and never stops', () {
       final outcome = _outcome(401) as Rejected;
 
       expect(outcome.stopsImmediately, isFalse);
     });
 
-    test('403 is retried within the window', () {
+    test('403 is retried and never stops', () {
       final outcome = _outcome(403) as Rejected;
 
       expect(outcome.stopsImmediately, isFalse);
     });
 
-    test('404 is retried within the window', () {
+    test('404 is retried and never stops', () {
       final outcome = _outcome(404) as Rejected;
 
       expect(outcome.stopsImmediately, isFalse);
@@ -133,48 +133,6 @@ void main() {
       for (final body in ResponseBody.values) {
         expect(_outcome(403, body: body), isA<Rejected>());
       }
-    });
-  });
-
-  group('the three-day window', () {
-    final opened = DateTime.utc(2026, 3, 1, 12);
-
-    test('has not opened while nothing was rejected', () {
-      expect(
-        retriesExhausted(null, opened.add(const Duration(days: 40))),
-        isFalse,
-      );
-    });
-
-    test('still retries a minute before it closes', () {
-      expect(
-        retriesExhausted(
-          opened,
-          opened.add(const Duration(days: 3) - const Duration(minutes: 1)),
-        ),
-        isFalse,
-      );
-    });
-
-    test('stops once three days have passed', () {
-      expect(
-        retriesExhausted(opened, opened.add(const Duration(days: 3))),
-        isTrue,
-      );
-      expect(
-        retriesExhausted(
-          opened,
-          opened.add(const Duration(days: 3) + const Duration(seconds: 1)),
-        ),
-        isTrue,
-      );
-    });
-
-    test('a clock that went backwards does not close it', () {
-      expect(
-        retriesExhausted(opened, opened.subtract(const Duration(days: 9))),
-        isFalse,
-      );
     });
   });
 

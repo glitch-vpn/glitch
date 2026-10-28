@@ -67,8 +67,7 @@ final class Transient extends FetchOutcome {
 }
 
 /// The host refused the subscription. [stopsImmediately] is `410` — the
-/// provider stating it is over; the rest keep retrying until
-/// [retriesExhausted].
+/// provider stating it is over; the rest keep being retried, once a day.
 final class Rejected extends FetchOutcome {
   const Rejected({required this.stopsImmediately});
 
@@ -77,9 +76,9 @@ final class Rejected extends FetchOutcome {
 
 const maximumRetryAfter = Duration(days: 1);
 
-/// How long `401`, `403` and `404` keep being retried before automatic
-/// refreshes stop. Manual refresh is unaffected.
-const rejectedRetryWindow = Duration(days: 3);
+/// How often `401`, `403` and `404` are retried automatically. A `403` is often
+/// a middlebox, and a block outlasts any window: only `410` stops the refresh.
+const rejectedRetryInterval = Duration(days: 1);
 
 FetchOutcome outcomeFor({
   required FetchStatus status,
@@ -174,11 +173,6 @@ bool shouldTryFallback({
       Transient() || Rejected() => true,
       ApplyBody() || ClearServers() || NotModified() => false,
     };
-
-/// A null [rejectedSince] is a window that never opened, not one that expired.
-bool retriesExhausted(DateTime? rejectedSince, DateTime now) =>
-    rejectedSince != null &&
-    now.difference(rejectedSince) >= rejectedRetryWindow;
 
 FetchOutcome _bodyOutcome(ResponseBody body, {required bool paymentRequired}) =>
     switch (body) {

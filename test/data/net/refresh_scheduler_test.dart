@@ -151,7 +151,7 @@ void main() {
         }
       });
 
-      test('is retried hourly after a 410 or a spent 403 window', () {
+      test('is retried hourly after a 410 or a 403', () {
         final fetched = now.subtract(const Duration(hours: 1));
         expect(
           due(
@@ -176,23 +176,26 @@ void main() {
         );
       });
 
-      test('stops after a 410 or a spent window once it has succeeded', () {
-        final fetched = now.subtract(const Duration(days: 30));
-        expect(
-          due(_row(lastFetchAt: fetched, state: SubscriptionState.ended)),
-          isFalse,
-        );
-        expect(
-          due(
-            _row(
-              lastFetchAt: fetched,
-              state: SubscriptionState.rejected,
-              rejectedSince: now.subtract(const Duration(days: 10)),
+      test(
+        'stops after a 410 once it has succeeded, and never after a 403',
+        () {
+          final fetched = now.subtract(const Duration(days: 30));
+          expect(
+            due(_row(lastFetchAt: fetched, state: SubscriptionState.ended)),
+            isFalse,
+          );
+          expect(
+            due(
+              _row(
+                lastFetchAt: fetched,
+                state: SubscriptionState.rejected,
+                rejectedSince: now.subtract(const Duration(days: 10)),
+              ),
             ),
-          ),
-          isFalse,
-        );
-      });
+            isTrue,
+          );
+        },
+      );
 
       test('follows its interval once it has succeeded', () {
         expect(
@@ -219,13 +222,23 @@ void main() {
       );
     });
 
-    test('a rejected one refreshes until the retry window is spent', () {
+    test('a rejected one waits a day, even when its interval is shorter', () {
+      DateTime ago(Duration age) => now.subtract(age);
+
       expect(
         due(
           _row(
-            lastFetchAt: now.subtract(const Duration(hours: 13)),
+            lastFetchAt: ago(const Duration(hours: 13)),
             state: SubscriptionState.rejected,
-            rejectedSince: now.subtract(const Duration(days: 2)),
+          ),
+        ),
+        isFalse,
+      );
+      expect(
+        due(
+          _row(
+            lastFetchAt: ago(const Duration(hours: 25)),
+            state: SubscriptionState.rejected,
           ),
         ),
         isTrue,
@@ -233,12 +246,38 @@ void main() {
       expect(
         due(
           _row(
-            lastFetchAt: now.subtract(const Duration(hours: 13)),
+            lastFetchAt: ago(const Duration(hours: 5)),
             state: SubscriptionState.rejected,
-            rejectedSince: now.subtract(const Duration(days: 4)),
+            refreshIntervalHours: 1,
           ),
         ),
         isFalse,
+      );
+    });
+
+    test('a rejected one with a longer interval keeps that interval', () {
+      expect(
+        due(
+          _row(
+            lastFetchAt: now.subtract(const Duration(hours: 30)),
+            state: SubscriptionState.rejected,
+            refreshIntervalHours: 48,
+          ),
+        ),
+        isFalse,
+      );
+    });
+
+    test('a rejected one is still due after weeks of refusals', () {
+      expect(
+        due(
+          _row(
+            lastFetchAt: now.subtract(const Duration(days: 2)),
+            state: SubscriptionState.rejected,
+            rejectedSince: now.subtract(const Duration(days: 60)),
+          ),
+        ),
+        isTrue,
       );
     });
 

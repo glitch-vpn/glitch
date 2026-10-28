@@ -31,9 +31,10 @@ const defaultSchedulerTick = Duration(minutes: 15);
 ///
 /// A subscription that never fetched successfully is due every
 /// [firstSuccessRetryInterval] until it does, whatever its last failure was.
-/// Only once it has succeeded does an `ended` subscription stop for good and a
-/// `rejected` one stop when its retry window is spent; after that its interval
-/// is the user's, else the provider's, else [fallbackInterval].
+/// Only once it has succeeded does an `ended` subscription stop for good; after
+/// that its interval is the user's, else the provider's, else
+/// [fallbackInterval]. A `rejected` one waits at least [rejectedRetryInterval]
+/// and never stops.
 bool refreshDue(
   Subscription row,
   DateTime now, {
@@ -45,14 +46,14 @@ bool refreshDue(
   }
 
   if (row.state == SubscriptionState.ended) return false;
-  if (row.state == SubscriptionState.rejected &&
-      retriesExhausted(row.rejectedSince, now)) {
-    return false;
-  }
   if (last == null) return true;
 
   final hours = row.refreshIntervalHours ?? row.updateIntervalHours;
-  final interval = hours == null ? fallbackInterval : Duration(hours: hours);
+  var interval = hours == null ? fallbackInterval : Duration(hours: hours);
+  if (row.state == SubscriptionState.rejected &&
+      interval < rejectedRetryInterval) {
+    interval = rejectedRetryInterval;
+  }
   return now.difference(last) >= interval;
 }
 
@@ -98,8 +99,9 @@ class RefreshScheduler {
     _timer = Timer.periodic(_tick, (_) => unawaited(refreshDueNow()));
   }
 
-  /// The manual refresh button. Ignores the schedule and the retry window, so a
-  /// fix on the provider's side is picked up even after automatic retries stop.
+  /// The manual refresh button. Ignores the schedule, so a fix on the
+  /// provider's side is picked up at once, even after a `410` ended the
+  /// automatic refresh.
   Future<Result<RefreshOutcome, RepositoryFailure>> refreshNow(
     int providerId,
   ) async {

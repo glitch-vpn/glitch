@@ -313,10 +313,13 @@ break device counting when a provider moves domains.
 - A subscription's refresh interval is the user's (`subscriptions.refresh_interval_hours`,
   `RefreshInterval`; null is Auto), else the provider's `profile-update-interval`, else twelve hours.
   Until its first success (`last_success_at` null) a subscription is due every hour whatever the
-  interval and whatever its last failure was, a `410` or a spent `rejected` window included
-  (`refreshDue`); the user's choice, and the stop of `ended` and `rejected`, apply from the first
-  success on.
+  interval and whatever its last failure was, a `410` included (`refreshDue`); the user's choice, and
+  the stop of `ended`, apply from the first success on.
   `SubscriptionRepository.setRefreshInterval` is the one writer; a response never writes the column.
+- `401`, `403` and `404` leave the subscription `rejected`: its refresh slows to once a day
+  (`rejectedRetryInterval`, or the subscription's own interval when that is longer) and never stops,
+  since a `403` is often a middlebox and a block outlasts any window. Only `410` ends the automatic
+  refresh. `rejected_since` records the first refusal and nothing reads it.
 
 ### Failures
 

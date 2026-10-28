@@ -385,7 +385,7 @@ void main() {
 
   group('Rejected subscriptions', () {
     for (final status in const [401, 403, 404]) {
-      test('$status sets rejected and opens the retry window', () async {
+      test('$status sets rejected and opens the retry mark', () async {
         final id = await harness.create();
         harness.now = DateTime.utc(2026, 8, 8, 12);
 
@@ -411,8 +411,8 @@ void main() {
     });
 
     test(
-      'a rejected subscription still refreshes inside three days and stops '
-      'after, and an ended one never refreshes, once each has succeeded',
+      'a rejected subscription is retried once a day and never stops, and an '
+      'ended one never refreshes, once each has succeeded',
       () async {
         final start = DateTime.utc(2026, 8, 8, 12);
 
@@ -425,21 +425,10 @@ void main() {
         await harness.refresher().refresh(rejectedId);
         final rejected = await harness.rowOf(rejectedId);
 
-        expect(
-          refreshDue(
-            rejected,
-            start.add(const Duration(days: 2)),
-            fallbackInterval: defaultRefreshInterval,
-          ),
-          isTrue,
-        );
-        expect(
-          refreshDue(
-            rejected,
-            start.add(const Duration(days: 3, hours: 1)),
-            fallbackInterval: defaultRefreshInterval,
-          ),
-          isFalse,
+        bool due(Duration after) => refreshDue(
+          rejected,
+          start.add(after),
+          fallbackInterval: defaultRefreshInterval,
         );
 
         final endedId = await harness.create(harness.server.url('/gone'));
@@ -452,7 +441,7 @@ void main() {
         expect(
           refreshDue(
             ended,
-            start.add(const Duration(days: 1)),
+            start.add(const Duration(days: 40)),
             fallbackInterval: defaultRefreshInterval,
           ),
           isFalse,
@@ -473,6 +462,9 @@ void main() {
       await harness.refresher().refresh(endedId);
 
       for (final id in [rejectedId, endedId]) {
+        expect(due(const Duration(hours: 13)), isFalse);
+        expect(due(const Duration(days: 1)), isTrue);
+        expect(due(const Duration(days: 40)), isTrue);
         final row = await harness.rowOf(id);
         for (final elapsed in [
           const Duration(hours: 1),
