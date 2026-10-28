@@ -97,3 +97,12 @@ nothing. The list is Happ's: comma-separated, spaces and [brackets] trimmed; an 
 valid Android package name is dropped and named on the status line. A response without the header
 removes those rules from the group. Android only; on Windows the list is kept and has no effect.
 `routing.md` says so in the same change.
+
+## 38f, done 2026-10-28
+
+44f0659c..6bebbdf5: `per-app-proxy-mode: bypass` with `per-app-proxy-list` puts the listed apps as
+`app:` direct rules, marked (schema v20), in the provider's group; Android only; bounded (500 apps, a
+package name of 255, the whole list `providerAppListTextLimit`) and read in linear time; a dropped entry
+is named; a group switched off or a failed write keeps the old validators so the list is read again.
+Security-reviewed twice with probes; the conformance test runs. `routing.md` in the docs repository
+says so (local commit ad25c04). Whole suite green (2989).
