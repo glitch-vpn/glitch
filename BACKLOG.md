@@ -38,7 +38,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0292](backlog/B-0292-pages-disagree-with-themselves.md) `design` The pages disagree with themselves in a few places
   - [B-0300](backlog/B-0300-focus-rings-the-design-lacks.md) `design` `app-ui` Two focus rings the design has not drawn
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
-  - [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label
   - B-0279 private
   - [B-0301](backlog/B-0301-move-over-http-with-warning.md) `data` `app-ui` `copy` `design` A move that arrived over http is offered with a warning
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
@@ -149,6 +148,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label — a572e8d5..8a2b30b9
 - [B-0288](backlog/B-0288-keyboard-focus-gaps.md) `app-ui` Several controls show no focus ring when reached by the keyboard
 - [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing — b9f4a8d3..bd1d8920
 - [B-0296](backlog/B-0296-links-the-core-refuses-still-saved.md) `data` Some links the core refuses are still saved
@@ -168,4 +168,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0278](backlog/B-0278-link-from-outside-with-several-servers.md) `design` `app-ui` `copy` A link from outside that carries several servers is refused
 - [B-0275](backlog/B-0275-shared-link-keeps-old-name.md) `data` A renamed server is shared under its old name — 019f8f5, ae97e91
 - [B-0273](backlog/B-0273-xray-leaks-connections-across-sessions.md) `vpn` xray leaves dialed connections behind across sessions — 447b9df, 2a467de
-- [B-0272](backlog/B-0272-sync-ffi-on-android-main-thread.md) `vpn` `platform` Synchronous core calls run on Android's main thread — d8b56d1, b8fb208

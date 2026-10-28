@@ -24,3 +24,9 @@ existing key the menus use) through the shared semantics wrapper (`SelectableBut
 
 `accessibility.moreOptions` «More options» / «Ещё», the label of every ⋮ (`GlitchOptionsMenu`'s
 trigger); the mask half is done (a572e8d5, 173dc0e0).
+
+## Done
+
+a572e8d5, 173dc0e0, 8a2b30b9: one mask with the port for the details and the confirmation; every ⋮
+(`GlitchOptionsMenu`) is a button named «More options» / «Ещё» in six locales through
+`SelectableButtonSemantics`, which gained `onTap` so a screen reader can open it.
