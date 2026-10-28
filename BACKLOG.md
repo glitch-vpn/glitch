@@ -27,6 +27,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
   - B-0306 private
   - B-0308 private
+  - B-0309 private
+  - [B-0310](backlog/B-0310-ip-if-non-match-never-resolves.md) `vpn` Under IPIfNonMatch, xray never applies a geoip or CIDR rule to a name
   - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
