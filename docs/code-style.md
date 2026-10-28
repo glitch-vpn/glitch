@@ -464,14 +464,14 @@ widget that genuinely defines it if the other is measuring against it.
 // Bad — one design number, two owners, and nothing that fails if they diverge.
 // a row of badges
 static const badgeRowHeight = 15.0;
-// badges/protocol_badge.dart
+// badges/status_badge.dart
 static const height = 15.0;
 
 // Good — the badge owns its height; the row that reserves space for it says so.
-// badges/protocol_badge.dart
+// badges/status_badge.dart
 static const height = 15.0;
 // the row that reserves space for it
-SizedBox(height: ProtocolBadge.height * scale, child: ...)
+SizedBox(height: StatusBadge.height * scale, child: ...)
 ```
 
 Where it lives correctly: `choice_rows.dart` ends every row in `ChoiceRow.trailingSlot` and

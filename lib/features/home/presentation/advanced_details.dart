@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/badges/protocol_badge.dart';
+import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../data/sources/parsed_server.dart';

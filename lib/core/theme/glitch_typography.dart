@@ -49,8 +49,7 @@ class GlitchTypography {
   /// Configs, links, codes, code and config fields.
   TextStyle get code => _mono(14, 20, FontWeight.w400, tracking: 0.03);
 
-  /// Ping, chips, inline values, timers. `ProtocolBadge.height` is this role's
-  /// line.
+  /// Ping, chips, inline values, timers.
   TextStyle get codeS => _mono(12, 16, FontWeight.w400);
 
   /// The digits of a one-cell-per-digit code field.
