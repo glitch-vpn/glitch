@@ -24,3 +24,7 @@ Lands in: libglitchcore
 ## What should happen
 
 Each is fixed or written down where the code is, as its own small change.
+
+## Done
+
+Released in core v0.2.7, plugin v0.2.7; the app pins it.

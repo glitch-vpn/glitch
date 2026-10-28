@@ -29,3 +29,7 @@ applies to it, and every non-block outcome becomes proxy for it. Normal flows ke
 
 The person, same day: when the profile sends local networks direct, that applies to a per-app VPN flow
 too — after every tier's block, before the proxy.
+
+## Done
+
+Released in core v0.2.7, plugin v0.2.7; the app pins it.

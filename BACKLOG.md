@@ -21,12 +21,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0197 private
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
-  - [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
-  - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
-  - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
-  - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
   - B-0306 private
-  - B-0308 private
   - B-0309 private
   - [B-0310](backlog/B-0310-ip-if-non-match-never-resolves.md) `vpn` Under IPIfNonMatch, xray never applies a geoip or CIDR rule to a name
   - [B-0311](backlog/B-0311-mihomo-never-sniffs-ip-flows.md) `vpn` mihomo never sniffs a flow addressed by IP, so domain rules miss it
@@ -144,6 +139,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- B-0308 private
+- [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
+- [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
+- [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
+- [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
 - [B-0305](backlog/B-0305-mirror-misses-mihomo-cert-checks.md) `vpn` The engine mirror does not know mihomo's certificate checks — 71d373e6
 - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so — 784920e9..20f44247
 - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges

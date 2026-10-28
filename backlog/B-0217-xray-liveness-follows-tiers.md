@@ -18,3 +18,7 @@ too.
 ## What should happen
 
 Liveness, like the echo, is pinned to the proxy whatever the tiers say.
+
+## Done
+
+Released in core v0.2.7, plugin v0.2.7; the app pins it.

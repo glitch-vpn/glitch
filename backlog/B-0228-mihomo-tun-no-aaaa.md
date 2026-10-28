@@ -18,3 +18,7 @@ tunnel.
 ## What should happen
 
 `DNS.IPv6 = !DisableIPv6` with a v6 fake-ip range, measured on the phone with a dual-stack name.
+
+## Done
+
+Released in core v0.2.7, plugin v0.2.7; the app pins it.
