@@ -107,9 +107,9 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   warning `accent-yellow`, error `danger`.
 - **Ping** (F5, K8) — `code-s`, the number in its level colour, `ms` in `muted-fg`: up to 150
   `accent-green`, up to 500 `accent-yellow`, above and `n/a` `danger`.
-- **Protocol** (K8) — `code-s`, protocol in its colour, one space, transport in `muted-fg`: vless,
-  vmess, trojan, shadowsocks `accent-blue`; awg `accent-yellow`; hysteria2 `accent-green`; wireguard
-  `accent-pink`.
+- **Protocol** (K8) — `code-s`, protocol in its colour, one space, transport in `muted-fg`, the colour
+  by transport family: TLS-based (vless, vmess, trojan, anytls) `accent-blue`, QUIC-based (hysteria2,
+  tuic) `accent-green`, WireGuard-based (wg, awg) `accent-yellow`, ss `strong-muted`.
 - **Provider meta** (K10) — the most urgent fact: traffic ended `danger`; expiry under 4 days
   `danger`, under 7 days `accent-yellow`; traffic at 70–100 % `accent-yellow`; otherwise `muted-fg`.
 - **Outbounds** (K16 `OUTBOUND`) — proxy `accent-green` / `accent-bg-green`, direct `accent-blue` /

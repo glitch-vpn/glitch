@@ -8,19 +8,20 @@ import '../../../data/sources/parsed_server.dart';
 import '../../theme/glitch_colors.dart';
 import '../../theme/glitch_tokens.dart';
 
-/// K8's protocol colour, the protocol word's in a protocol line.
-Color protocolAccent(GlitchColors colors, ServerProtocol protocol) =>
-    switch (protocol) {
-      ServerProtocol.vless => colors.accentBlue,
-      ServerProtocol.hysteria2 => colors.accentGreen,
-      ServerProtocol.wireguard => colors.accentPink,
-      ServerProtocol.amneziaWg => colors.accentYellow,
-      ServerProtocol.shadowsocks ||
-      ServerProtocol.trojan ||
-      ServerProtocol.vmess ||
-      ServerProtocol.tuic ||
-      ServerProtocol.anytls => colors.strongMuted,
-    };
+/// K8's protocol colour, the protocol word's in a protocol line: by transport
+/// family, TLS-based blue, QUIC-based green, WireGuard-based yellow.
+Color protocolAccent(
+  GlitchColors colors,
+  ServerProtocol protocol,
+) => switch (protocol) {
+  ServerProtocol.vless ||
+  ServerProtocol.vmess ||
+  ServerProtocol.trojan ||
+  ServerProtocol.anytls => colors.accentBlue,
+  ServerProtocol.hysteria2 || ServerProtocol.tuic => colors.accentGreen,
+  ServerProtocol.wireguard || ServerProtocol.amneziaWg => colors.accentYellow,
+  ServerProtocol.shadowsocks => colors.strongMuted,
+};
 
 /// K8's protocol line, `vless xhttp`: the protocol in its colour, one space,
 /// and the transport in `muted-fg`. No fill and no separator glyph.

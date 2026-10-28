@@ -49,4 +49,31 @@ void main() {
 
     expect(find.text('awg', findRichText: true), findsOneWidget);
   });
+
+  testWidgets('colours a protocol by its transport family', (tester) async {
+    await pumpScreen(tester, const SizedBox());
+    final colors = tester.element(find.byType(SizedBox).first).tokens.colors;
+
+    for (final protocol in [
+      ServerProtocol.vless,
+      ServerProtocol.vmess,
+      ServerProtocol.trojan,
+      ServerProtocol.anytls,
+    ]) {
+      expect(protocolAccent(colors, protocol), colors.accentBlue);
+    }
+    for (final protocol in [ServerProtocol.hysteria2, ServerProtocol.tuic]) {
+      expect(protocolAccent(colors, protocol), colors.accentGreen);
+    }
+    for (final protocol in [
+      ServerProtocol.wireguard,
+      ServerProtocol.amneziaWg,
+    ]) {
+      expect(protocolAccent(colors, protocol), colors.accentYellow);
+    }
+    expect(
+      protocolAccent(colors, ServerProtocol.shadowsocks),
+      colors.strongMuted,
+    );
+  });
 }
