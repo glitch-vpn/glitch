@@ -203,9 +203,7 @@ class ConfigRepository {
   }
 
   /// A subscription refresh diffs its response against the group by `rawLink`,
-  /// then by the link without its name where that pairs one dropped row with
-  /// one new link, so a renamed server keeps its row:
-  /// a link in both keeps its row — id, ping history and sort index survive; a
+  /// then by [_renamedLinks]: a link in both keeps its row — id, ping history and sort index survive; a
   /// new link is appended after the current maximum; a link the response dropped
   /// is deleted, unless the tunnel is carrying it, when the row is marked
   /// [Servers.pendingRemoval] and kept. A dropped link that returns clears the
@@ -272,13 +270,10 @@ class ConfigRepository {
     for (final row in existing) {
       final fresh = incoming[row.rawLink] ?? incoming[renamed[row.rawLink]];
       if (fresh != null) {
-        // The provider names its servers, and may rename one: the kept row
-        // takes the fresh link, name and country.
         await _writeServer(
           row.id,
           ServersCompanion(
-            rawLink:
-                namedByProvider ? Value(fresh.rawLink) : const Value.absent(),
+            rawLink: Value(fresh.rawLink),
             name: namedByProvider ? Value(fresh.name) : const Value.absent(),
             countryCode:
                 namedByProvider
@@ -331,8 +326,7 @@ class ConfigRepository {
   /// both read the same without their names (`linkWithoutName`), and that text
   /// belongs to exactly one dropped row and one new link: with two on either
   /// side, which row became which link is a guess, and a wrong guess would
-  /// point the user's selection and rules at another server. A link in both
-  /// answers is never a candidate.
+  /// point the user's selection and rules at another server.
   Map<String, String> _renamedLinks(
     List<SavedServer> existing,
     Map<String, ParsedServer> incoming,

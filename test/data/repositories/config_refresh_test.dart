@@ -280,7 +280,7 @@ void main() {
       expect(await settings.readSelection(), SelectedServer(before.id));
     });
 
-    test('keeps the row of a link with no name before and after', () async {
+    test('keeps the row when an unnamed link gains a name', () async {
       await repository.refreshServers(remote, [
         _server('vless://u@h:443', name: 'h'),
       ], isConnected: _none);
@@ -375,7 +375,7 @@ void main() {
       }
     });
 
-    test('lets the row of the user keep its own name', () async {
+    test('gives a renamed link of the user a new row', () async {
       await repository.refreshServers(providerId, [
         named('vless://u@h:443', 'Mine'),
       ], isConnected: _none);
