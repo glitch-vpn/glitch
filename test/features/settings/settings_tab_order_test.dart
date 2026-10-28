@@ -1,0 +1,126 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
+import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/fixtures.dart';
+import '../../support/pump_screen.dart';
+import '../../support/routing_card_host.dart';
+import '../../support/routing_fixtures.dart';
+
+RoutingRuleView _rule(int id, String value) => RoutingRuleView(
+  rule: RoutingRule(
+    id: id,
+    groupId: 1,
+    kind: RuleKind.domain,
+    value: value,
+    outcome: RuleOutcome.proxy,
+    sortIndex: id,
+    fromAppList: false,
+  ),
+);
+
+final _routing = RoutingState(
+  groups: [
+    RoutingGroupView(
+      group: RuleGroup(id: 1, isDefault: true, enabled: true),
+      rules: [_rule(1, '.ru'), _rule(2, '.com'), _rule(3, '.org')],
+    ),
+  ],
+);
+
+Future<void> _tab(WidgetTester tester) async {
+  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  await pumpFrames(tester, frames: 12);
+}
+
+// A golden shows the screen at rest. Whether Tab reaches every control with
+// its ring on screen is a property of the focus order, which a picture misses.
+void main() {
+  setUpAll(loadAppFonts);
+
+  for (final shell in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+    testWidgets('Tab reaches every control of Settings on ${shell.name}', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const SettingsScreen(),
+        mode: shell,
+        overrides: [
+          routingControllerProvider.overrideWith(
+            () => StaticRoutingController(_routing),
+          ),
+          geoSettingsControllerProvider(
+            groupId: 1,
+            geoipUrl: null,
+            geositeUrl: null,
+          ).overrideWith(
+            () => StaticGeoSettingsController(emptyGeoSettingsState),
+          ),
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(preferences()),
+          ),
+        ],
+        // The screen shows its loader until the preferences stream emits, and
+        // the Tab presses scroll the list on live tickers.
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      final labels = tester.element(find.byType(SettingsScreen)).t.settings;
+      for (final title in [labels.routing.title, labels.dns.title]) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await pumpFrames(tester);
+      }
+
+      final scroller = find.byType(SingleChildScrollView).first;
+      final viewport = tester.getRect(scroller);
+      bool onScreen(FocusNode node) =>
+          viewport.contains(node.rect.center) &&
+          viewport.contains(node.rect.topLeft + const Offset(1, 1));
+
+      // The list rests at its end, as it does after the user read down it,
+      // and focus arrives from outside it.
+      await tester.drag(scroller, const Offset(0, -5000));
+      await pumpFrames(tester);
+
+      final stops = <FocusNode>[];
+      final hidden = <String>[];
+      FocusNode? previous;
+      var editableStops = 0;
+      for (var press = 0; press < 80; press++) {
+        await _tab(tester);
+        final node = FocusManager.instance.primaryFocus!;
+        if (node == previous) break;
+        if (stops.contains(node)) break;
+        stops.add(node);
+        previous = node;
+        if (!onScreen(node)) hidden.add('stop $press at ${node.rect}');
+        if (node.context?.findAncestorWidgetOfExactType<EditableText>() !=
+            null) {
+          editableStops++;
+        }
+      }
+
+      expect(hidden, isEmpty, reason: 'stops with no ring on screen');
+      // Language through the last toggle: the two geo addresses and the three
+      // DNS fields are among them.
+      expect(stops.length, greaterThanOrEqualTo(40));
+      expect(editableStops, greaterThanOrEqualTo(5));
+    });
+  }
+}

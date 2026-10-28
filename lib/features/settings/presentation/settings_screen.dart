@@ -20,6 +20,7 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -78,76 +79,88 @@ class _SettingsList extends StatelessWidget {
     final labels = translations.settings;
     final mobile = context.shellMode == ShellMode.mobile;
 
-    final list = ListView(
-      padding: EdgeInsets.fromLTRB(
-        tokens.metrics.spacingMd,
-        tokens.metrics.spacingMd,
-        tokens.metrics.spacingMd,
-        mobile
-            ? GlitchBottomBar.clearance * tokens.metrics.scale
-            : tokens.metrics.spacingMd,
+    final list = _RevealKeyboardFocus(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          tokens.metrics.spacingMd,
+          tokens.metrics.spacingMd,
+          tokens.metrics.spacingMd,
+          mobile
+              ? GlitchBottomBar.clearance * tokens.metrics.scale
+              : tokens.metrics.spacingMd,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              labels.title,
+              style: tokens.typography.display.copyWith(
+                color: tokens.colors.fg,
+              ),
+            ),
+            SizedBox(height: tokens.metrics.spacingMd),
+            GlitchSection(
+              title: labels.interfaceSection,
+              children: [
+                _LanguageDropdown(localeCode: preferences.localeCode),
+                _ThemeSelector(selected: preferences.themeVariant),
+                _ScaleSlider(scale: preferences.interfaceScale),
+              ],
+            ),
+            SizedBox(height: tokens.metrics.spacingMd),
+            GlitchSection(
+              title: labels.connectionSection,
+              children: [
+                // The simple desktop has no engine control, so it draws none: the
+                // strategy chosen elsewhere applies.
+                if (!mobile && context.shellMode != ShellMode.desktopSimple)
+                  for (final engine in strategyEnginesShown(
+                    preferences.engineMode,
+                  ))
+                    _BalancerStrategy(engine: engine, preferences: preferences),
+                _ToggleCard(
+                  icon: tokens.icons.shareHwid,
+                  title: labels.hwid.title,
+                  subtitle: labels.hwid.description,
+                  value: preferences.shareHwid,
+                  write: (repo) => repo.setShareHwid(!preferences.shareHwid),
+                ),
+                GlitchExpandableCard(
+                  icon: tokens.icons.routing,
+                  title: labels.routing.title,
+                  child: const RoutingCardBody(),
+                ),
+                GlitchExpandableCard(
+                  icon: tokens.icons.dns,
+                  title: labels.dns.title,
+                  child: const DnsCardBody(),
+                ),
+                _ToggleCard(
+                  icon: tokens.icons.disableIpv6,
+                  title: labels.disableIpv6.title,
+                  value: preferences.disableIpv6,
+                  write:
+                      (repo) => repo.setDisableIpv6(!preferences.disableIpv6),
+                ),
+                _ToggleCard(
+                  icon: tokens.icons.disableUdp,
+                  title: labels.disableUdp.title,
+                  subtitle: labels.disableUdp.warning,
+                  subtitleColor: tokens.colors.danger,
+                  subtitleGap: tokens.metrics.spacing2xs,
+                  value: preferences.disableUdp,
+                  write: (repo) => repo.setDisableUdp(!preferences.disableUdp),
+                ),
+                if (mobile)
+                  for (final engine in strategyEnginesShown(
+                    preferences.engineMode,
+                  ))
+                    _BalancerStrategy(engine: engine, preferences: preferences),
+              ],
+            ),
+          ],
+        ),
       ),
-      children: [
-        Text(
-          labels.title,
-          style: tokens.typography.display.copyWith(color: tokens.colors.fg),
-        ),
-        SizedBox(height: tokens.metrics.spacingMd),
-        GlitchSection(
-          title: labels.interfaceSection,
-          children: [
-            _LanguageDropdown(localeCode: preferences.localeCode),
-            _ThemeSelector(selected: preferences.themeVariant),
-            _ScaleSlider(scale: preferences.interfaceScale),
-          ],
-        ),
-        SizedBox(height: tokens.metrics.spacingMd),
-        GlitchSection(
-          title: labels.connectionSection,
-          children: [
-            // The simple desktop has no engine control, so it draws none: the
-            // strategy chosen elsewhere applies.
-            if (!mobile && context.shellMode != ShellMode.desktopSimple)
-              for (final engine in strategyEnginesShown(preferences.engineMode))
-                _BalancerStrategy(engine: engine, preferences: preferences),
-            _ToggleCard(
-              icon: tokens.icons.shareHwid,
-              title: labels.hwid.title,
-              subtitle: labels.hwid.description,
-              value: preferences.shareHwid,
-              write: (repo) => repo.setShareHwid(!preferences.shareHwid),
-            ),
-            GlitchExpandableCard(
-              icon: tokens.icons.routing,
-              title: labels.routing.title,
-              child: const RoutingCardBody(),
-            ),
-            GlitchExpandableCard(
-              icon: tokens.icons.dns,
-              title: labels.dns.title,
-              child: const DnsCardBody(),
-            ),
-            _ToggleCard(
-              icon: tokens.icons.disableIpv6,
-              title: labels.disableIpv6.title,
-              value: preferences.disableIpv6,
-              write: (repo) => repo.setDisableIpv6(!preferences.disableIpv6),
-            ),
-            _ToggleCard(
-              icon: tokens.icons.disableUdp,
-              title: labels.disableUdp.title,
-              subtitle: labels.disableUdp.warning,
-              subtitleColor: tokens.colors.danger,
-              subtitleGap: tokens.metrics.spacing2xs,
-              value: preferences.disableUdp,
-              write: (repo) => repo.setDisableUdp(!preferences.disableUdp),
-            ),
-            if (mobile)
-              for (final engine in strategyEnginesShown(preferences.engineMode))
-                _BalancerStrategy(engine: engine, preferences: preferences),
-          ],
-        ),
-      ],
     );
 
     if (mobile) return list;
@@ -163,6 +176,34 @@ class _SettingsList extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Scrolls the control Tab reaches into view when focus enters the list from
+/// outside it, or wraps round to its first control. Flutter's traversal only
+/// scrolls a stop that lies past the end of the viewport, so a stop above it
+/// would take focus with no ring on screen.
+class _RevealKeyboardFocus extends StatelessWidget {
+  const _RevealKeyboardFocus({required this.child});
+
+  final Widget child;
+
+  void _reveal(bool hasFocus) {
+    if (!hasFocus || !GlitchFocusVisibility.instance.visible) return;
+    final target = FocusManager.instance.primaryFocus?.context;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onFocusChange: _reveal,
+    child: child,
+  );
 }
 
 /// The bordered surface every setting sits on. Decorative when [onTap] is null —
@@ -768,20 +809,23 @@ class _ScaleSlider extends ConsumerWidget {
                       ),
                     ),
                     SizedBox(height: tokens.metrics.spacingLg),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (var i = 0; i < _labels.length; i++)
-                          Text(
-                            _labels[i],
-                            style: tokens.typography.code.copyWith(
-                              color:
-                                  i == selected
-                                      ? colors.accentGreen
-                                      : colors.fg,
+                    // The tiles over these values are the named buttons.
+                    ExcludeSemantics(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (var i = 0; i < _labels.length; i++)
+                            Text(
+                              _labels[i],
+                              style: tokens.typography.code.copyWith(
+                                color:
+                                    i == selected
+                                        ? colors.accentGreen
+                                        : colors.fg,
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
