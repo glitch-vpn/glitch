@@ -36,3 +36,10 @@ high-risk.
 
 This card is the app's half: the installer takes the service from the build output, where B-0099 puts
 it, and the WiX template goes.
+
+## Seen again, 2026-10-28
+
+A release build with plugin v0.2.6 already places `glitch_vpn_core_service.exe` in
+`build\windows\x64\runner\Release`, which `[Files]` takes whole, so a separate `ServiceSource` only
+repeats it. An update over an install of the proprietary layout leaves `glitch_vpn.exe`,
+`libxrayawg.dll` and `glitch_vpn_core_plugin.dll` in `{app}`: `[InstallDelete]` removes them.
