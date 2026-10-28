@@ -32,6 +32,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0310](backlog/B-0310-ip-if-non-match-never-resolves.md) `vpn` Under IPIfNonMatch, xray never applies a geoip or CIDR rule to a name
   - [B-0311](backlog/B-0311-mihomo-never-sniffs-ip-flows.md) `vpn` mihomo never sniffs a flow addressed by IP, so domain rules miss it
   - [B-0326](backlog/B-0326-specific-rule-is-exception.md) `vpn` `data` Inside a group, a broad category beats a single site by outcome
+  - [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
   - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
   - [B-0318](backlog/B-0318-geo-failure-refuses-only-block.md) `vpn` `data` A geo file that fails to build refuses the connection whatever the rule's outcome
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
