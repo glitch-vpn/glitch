@@ -10,6 +10,20 @@ Uri _http([String host = 'a.example.com']) => Uri.parse('http://$host/sub');
 Uri _https([String host = 'a.example.com']) => Uri.parse('https://$host/sub');
 
 void main() {
+  group('the statuses followed as redirects', () {
+    test('301, 302, 303, 307 and 308', () {
+      for (final status in const [301, 302, 303, 307, 308]) {
+        expect(isFollowedRedirect(status), isTrue, reason: '$status');
+      }
+    });
+
+    test('not 300, 304, 305 or 306', () {
+      for (final status in const [300, 304, 305, 306]) {
+        expect(isFollowedRedirect(status), isFalse, reason: '$status');
+      }
+    });
+  });
+
   group('a redirect that keeps or raises the transport', () {
     test('http to another http host is allowed', () {
       expect(redirectAllowed(_http(), _http('b.example.com')), isTrue);

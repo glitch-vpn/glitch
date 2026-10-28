@@ -258,8 +258,8 @@ break device counting when a provider moves domains.
 
 ### The subscription transport
 
-- Only `301`, `302`, `307` and `308` are followed (`isFollowedRedirect`); a `303` reads as an
-  unrecognised answer and is retried. A redirect from `https` to `http` is refused;
+- Only `301`, `302`, `303`, `307` and `308` are followed (`isFollowedRedirect`); every request is a
+  GET, so a `303` is followed as the `302` is. A redirect from `https` to `http` is refused;
   an `https` target is always followed, an `http` one only from `http`, any other scheme never. Plain
   `http` the user typed is allowed.
 - A plain-http subscription is marked insecure, and only that boolean leaves the repository, never the

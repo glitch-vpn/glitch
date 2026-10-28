@@ -305,20 +305,19 @@ void main() {
       );
     });
 
-    test(
-      'only 301, 302, 307 and 308 are followed: a 303 is a failure',
-      () async {
-        final server = await harness.extraServer();
-        final target = await harness.extraServer();
-        server.script(ScriptedResponse.redirect(303, target.url().toString()));
+    test('a 303 is followed as a GET', () async {
+      final server = await harness.extraServer();
+      final target = await harness.extraServer();
+      server.script(ScriptedResponse.redirect(303, target.url().toString()));
+      target.script(file(_v2flyGeoip));
 
-        expect(
-          await transport.fetch(server.url('/geoip.dat')),
-          isA<GeoHttpFailed>(),
-        );
-        expect(target.requests, isEmpty);
-      },
-    );
+      expect(
+        await transport.fetch(server.url('/geoip.dat')),
+        isA<GeoHttpBody>(),
+      );
+      expect(target.requests, hasLength(1));
+      expect(target.requests.single.method, 'GET');
+    });
 
     test('not the user\'s own network: an https subscription naming a '
         'local geo address', () async {

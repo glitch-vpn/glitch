@@ -347,6 +347,59 @@ void main() {
     });
   });
 
+  group('a 303', () {
+    Future<HttpServer> seeOtherTo(String location) => serve((request) {
+      request.response
+        ..statusCode = HttpStatus.seeOther
+        ..headers.set(HttpHeaders.locationHeader, location)
+        ..close();
+    });
+
+    test('is followed as a GET', () async {
+      late String method;
+      final target = await serve((request) {
+        method = request.method;
+        request.response
+          ..write('vless://token@example.com:443')
+          ..close();
+      });
+      final server = await seeOtherTo(urlOf(target, '/moved').toString());
+
+      final response = await transport().get(urlOf(server));
+
+      expect(method, 'GET');
+      expect(response.text, 'vless://token@example.com:443');
+    });
+
+    test('is refused when it lands off http(s)', () async {
+      final server = await seeOtherTo('ftp://example.com/servers.txt');
+
+      final response = await transport().get(urlOf(server));
+
+      expect(response.status, isA<TransportFailed>());
+    });
+
+    test(
+      "is refused into the user's own network from a public origin",
+      () async {
+        resolveHostsToLoopback();
+        var dialled = 0;
+        final inside = await serve((request) {
+          dialled++;
+          request.response.close();
+        });
+        final server = await seeOtherTo(
+          'http://192.168.13.7:${inside.port}/moved',
+        );
+
+        final response = await transport().get(publicOrigin(server));
+
+        expect(response.status, isA<TransportFailed>());
+        expect(dialled, isZero);
+      },
+    );
+  });
+
   group("a redirect into the user's own network", () {
     test('is refused when the subscription came from a public host', () async {
       resolveHostsToLoopback();

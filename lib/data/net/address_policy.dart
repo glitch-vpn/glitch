@@ -6,10 +6,11 @@ import 'dart:io' show HttpStatus;
 
 import '../../core/utils/untrusted_input.dart';
 
-/// Unlike `HttpClientResponse.isRedirect`, a `303` is not followed.
+/// Every request is a GET, so a `303` is followed as the `302` is.
 bool isFollowedRedirect(int status) =>
     status == HttpStatus.movedPermanently ||
     status == HttpStatus.found ||
+    status == HttpStatus.seeOther ||
     status == HttpStatus.temporaryRedirect ||
     status == HttpStatus.permanentRedirect;
 

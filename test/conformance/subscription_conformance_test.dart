@@ -614,7 +614,7 @@ void main() {
       });
     }
 
-    test('303 is not followed: it reads as an unrecognised answer', () async {
+    test('303 is followed as a GET', () async {
       final elsewhere = await harness.extraServer();
       final id = await harness.create();
       harness.server.script(
@@ -624,12 +624,22 @@ void main() {
 
       await harness.refresher().refresh(id);
 
-      expect(elsewhere.requests, isEmpty);
-      expect(await harness.hostsOf(id), isEmpty);
-      expect(
-        await harness.rowOf(id).then((r) => r.state),
-        SubscriptionState.transient,
-      );
+      expect(elsewhere.requests, hasLength(1));
+      expect(await harness.hostsOf(id), {'one.example.com'});
+    });
+
+    test('a 303 chain is followed to its end', () async {
+      final id = await harness.create();
+      harness.server.scriptAll([
+        ScriptedResponse.redirect(303, '/a'),
+        ScriptedResponse.redirect(302, '/b'),
+        ScriptedResponse.redirect(303, '/c'),
+        ScriptedResponse.text(200, _one),
+      ]);
+
+      await harness.refresher().refresh(id);
+
+      expect(await harness.hostsOf(id), {'one.example.com'});
     });
 
     test('five hops are followed', () async {
@@ -675,6 +685,7 @@ void main() {
 
       expect(elsewhere.requests, hasLength(1));
       expect(await harness.hostsOf(id), {'one.example.com'});
+      expect(elsewhere.requests.single.method, 'GET');
       expect(await harness.rowOf(id).then((r) => r.url), stored.toString());
     });
   });
