@@ -13,4 +13,4 @@ An empty `200` clears the subscription's servers (`responses.md`), so a broken d
 
 ## What should happen
 
-The person, 2026-10-28: keep the old list. Proposed, waiting on the person: an empty body with no subscription headers is an error and keeps the list; a response with `subscription-userinfo` or other provider headers and no servers is the provider's own empty list and applies.
+The person, 2026-10-28: told apart by the headers, since the body is empty either way. A `200` with an empty body and none of the subscription headers (`subscription-userinfo`, `profile-title` and the rest) is a broken deploy, a stranger's server or a network's stub, and keeps the old list; the same with the provider's headers is the provider's own empty list, as when a subscription ends, and applies, as in Happ. The published pages say so.
