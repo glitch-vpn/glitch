@@ -90,7 +90,7 @@ build ships mihomo alone.
 | DNS config (`VpnDns`) | yes | yes | first plain server only, verbatim |
 | `VpnDns.hosts` / `directServers` | yes | `hosts` ignores prefixed keys | **ignored** |
 | `domainStrategy` | `domainStrategiesFor(engine)` | **no equivalent** | **no equivalent** |
-| `process:` matcher | desktop only (tun2socks dialer) | Windows and Linux; **not Android**, where a VpnService flow cannot be attributed to a process name | no |
+| `process:` matcher | desktop only (tun2socks dialer) | Windows and Linux; **not Android**, where the core does not match a flow by its app | no |
 | Proxy mode (`proxyPort`) | yes | yes | **rejected** |
 | Balancer strategies | `balancerStrategiesFor(engine)` | the same | the same |
 | uTLS fingerprints | `fingerprintsFor(engine)` | the same | empty |
