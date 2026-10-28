@@ -215,7 +215,6 @@ class Subscriptions extends Table {
   DateTimeColumn get lastSuccessAt => dateTime().nullable()();
   TextColumn get state =>
       textEnum<SubscriptionState>().withDefault(const Constant('ok'))();
-  DateTimeColumn get rejectedSince => dateTime().nullable()();
   TextColumn get supportUrl => text().nullable()();
   TextColumn get webPageUrl => text().nullable()();
   IntColumn get trafficUp => integer().nullable()();

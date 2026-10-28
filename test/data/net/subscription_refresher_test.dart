@@ -618,7 +618,6 @@ void main() {
 
       final row = (await subscriptions.read(id))!;
       expect(row.state, SubscriptionState.rejected);
-      expect(row.rejectedSince!.isAtSameMomentAs(now), isTrue);
     });
 
     test('a 410 ends it', () async {
@@ -636,7 +635,6 @@ void main() {
 
       final row = (await subscriptions.read(id))!;
       expect(row.state, SubscriptionState.transient);
-      expect(row.rejectedSince, isNull);
     });
   });
 

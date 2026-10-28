@@ -280,7 +280,6 @@ class SubscriptionRefresher {
                 stopsImmediately
                     ? SubscriptionState.ended
                     : SubscriptionState.rejected,
-            rejectedSince: row.rejectedSince ?? now,
           ),
           (_) => RefreshOutcome(failure: fetchFailureOf(response.status)),
         );

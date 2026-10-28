@@ -17,7 +17,8 @@ import '../geo/geo_rule_validation.dart';
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
-import 'schema_versions.dart' show Schema14, Schema2, Schema3, Schema5;
+import 'schema_versions.dart'
+    show Schema14, Schema2, Schema20, Schema3, Schema5;
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -42,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 20;
+  static const latestSchemaVersion = 21;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -276,6 +277,16 @@ class AppDatabase extends _$AppDatabase {
       if (from < 20) {
         await _step('upgrade-to-20', () async {
           await _addColumnOnce(m, rules, rules.fromAppList);
+        });
+      }
+      if (from < 21) {
+        await _step('upgrade-to-21', () async {
+          final subscriptionsAtV20 = Schema20(database: this).subscriptions;
+          await _dropColumnOnce(
+            m,
+            subscriptionsAtV20,
+            subscriptionsAtV20.rejectedSince,
+          );
         });
       }
       if (from < 12) {

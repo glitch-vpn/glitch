@@ -278,20 +278,18 @@ void main() {
       );
     });
 
-    test('clears the state and the rejection it was in', () async {
+    test('clears the state it was in', () async {
       final providerId = await create();
       await repository.applyFailure(
         providerId,
         at: DateTime(2026, 8, 1),
         state: SubscriptionState.rejected,
-        rejectedSince: DateTime(2026, 8, 1),
       );
 
       await repository.applySuccess(providerId, at: DateTime(2026, 8, 5));
 
       final row = (await repository.read(providerId))!;
       expect(row.state, SubscriptionState.ok);
-      expect(row.rejectedSince, isNull);
     });
 
     test('names the group it could not find', () async {
@@ -426,27 +424,6 @@ void main() {
       expect(row.state, SubscriptionState.transient);
       expect(row.lastFetchAt, at);
       expect(row.lastSuccessAt, isNull);
-      expect(row.rejectedSince, isNull);
-    });
-
-    test('leaves the mark the first rejection made', () async {
-      final providerId = await create();
-      final first = DateTime(2026, 8, 1);
-      await repository.applyFailure(
-        providerId,
-        at: first,
-        state: SubscriptionState.rejected,
-        rejectedSince: first,
-      );
-
-      await repository.applyFailure(
-        providerId,
-        at: DateTime(2026, 8, 3),
-        state: SubscriptionState.rejected,
-        rejectedSince: DateTime(2026, 8, 3),
-      );
-
-      expect((await repository.read(providerId))!.rejectedSince, first);
     });
 
     test('reports the group it could not find', () async {
@@ -614,20 +591,18 @@ void main() {
       expect(provider.name, 'Remote');
     });
 
-    test('clears a rejection it recovers from', () async {
+    test('clears the state it recovers from', () async {
       final providerId = await create();
       await repository.applyFailure(
         providerId,
         at: DateTime(2026, 8, 1),
         state: SubscriptionState.rejected,
-        rejectedSince: DateTime(2026, 8, 1),
       );
 
       await repository.touchFetched(providerId, DateTime(2026, 8, 6));
 
       final row = (await repository.read(providerId))!;
       expect(row.state, SubscriptionState.ok);
-      expect(row.rejectedSince, isNull);
     });
 
     test('names the group it could not find', () async {
@@ -655,7 +630,6 @@ void main() {
       expect(row.state, SubscriptionState.paymentRequired);
       expect(row.supportUrl, 'https://t.me/support');
       expect(row.trafficTotal, 100);
-      expect(row.rejectedSince, isNull);
 
       final provider =
           await (db.select(db.providers)

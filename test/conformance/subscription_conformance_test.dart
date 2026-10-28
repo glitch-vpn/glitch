@@ -498,7 +498,7 @@ void main() {
 
   group('Rejected subscriptions', () {
     for (final status in const [401, 403, 404]) {
-      test('$status sets rejected and opens the retry mark', () async {
+      test('$status sets rejected', () async {
         final id = await harness.create();
         harness.now = DateTime.utc(2026, 8, 8, 12);
 
@@ -507,7 +507,6 @@ void main() {
 
         final row = await harness.rowOf(id);
         expect(row.state, SubscriptionState.rejected);
-        expect(row.rejectedSince!.isAtSameMomentAs(harness.now), isTrue);
       });
     }
 
@@ -626,7 +625,7 @@ void main() {
 
   group('Transient failures', () {
     for (final status in const [408, 429, 500, 502, 503, 418]) {
-      test('$status sets transient and opens no window', () async {
+      test('$status sets transient', () async {
         final id = await harness.create();
 
         harness.server.script(ScriptedResponse.empty(status));
@@ -634,11 +633,10 @@ void main() {
 
         final row = await harness.rowOf(id);
         expect(row.state, SubscriptionState.transient);
-        expect(row.rejectedSince, isNull);
       });
     }
 
-    test('a refused connection sets transient and opens no window', () async {
+    test('a refused connection sets transient', () async {
       final dead = await ScriptedServer.start();
       final deadUrl = dead.url();
       await dead.close();
@@ -648,7 +646,6 @@ void main() {
 
       final row = await harness.rowOf(id);
       expect(row.state, SubscriptionState.transient);
-      expect(row.rejectedSince, isNull);
     });
 
     test('a stalled response times out as transient', () async {
@@ -659,7 +656,6 @@ void main() {
 
       final row = await harness.rowOf(id);
       expect(row.state, SubscriptionState.transient);
-      expect(row.rejectedSince, isNull);
     });
 
     test("'429' Retry-After in seconds is read and capped at a day", () async {

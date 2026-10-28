@@ -29,7 +29,6 @@ class SubscriptionWithProvider {
     required this.announceEnabled,
     this.announce,
     this.lastSuccessAt,
-    this.rejectedSince,
     this.updateIntervalHours,
     this.refreshInterval = RefreshInterval.auto,
     this.autoroutingUrl,
@@ -62,7 +61,6 @@ class SubscriptionWithProvider {
   final String? announce;
   final bool announceEnabled;
   final DateTime? lastSuccessAt;
-  final DateTime? rejectedSince;
   final int? updateIntervalHours;
 
   final RefreshInterval refreshInterval;
@@ -181,7 +179,6 @@ class SubscriptionRepository {
           ),
           lastFetchAt: Value(at),
           lastSuccessAt: Value(at),
-          rejectedSince: const Value(null),
           etag: Value(etag),
           lastModified: Value(lastModified),
           updateIntervalHours: Value(updateIntervalHours),
@@ -224,13 +221,10 @@ class SubscriptionRepository {
     }),
   );
 
-  /// The first refusal opens the window the retry policy measures, so a later
-  /// one leaves the mark where it is and only a success clears it.
   Future<Result<void, RepositoryFailure>> applyFailure(
     int providerId, {
     required DateTime at,
     required SubscriptionState state,
-    DateTime? rejectedSince,
   }) {
     assert(state != SubscriptionState.ok, 'a failed fetch is not an ok state');
 
@@ -241,14 +235,7 @@ class SubscriptionRepository {
 
         await _update(
           providerId,
-          SubscriptionsCompanion(
-            state: Value(state),
-            lastFetchAt: Value(at),
-            rejectedSince:
-                rejectedSince != null && row.rejectedSince == null
-                    ? Value(rejectedSince)
-                    : const Value.absent(),
-          ),
+          SubscriptionsCompanion(state: Value(state), lastFetchAt: Value(at)),
         );
         return const Ok(null);
       }),
@@ -273,7 +260,6 @@ class SubscriptionRepository {
           state: const Value(SubscriptionState.ok),
           lastFetchAt: Value(at),
           lastSuccessAt: Value(at),
-          rejectedSince: const Value(null),
         ),
       );
       return const Ok(null);
@@ -388,7 +374,6 @@ class SubscriptionRepository {
       announce: row.announce,
       announceEnabled: row.announceEnabled,
       lastSuccessAt: row.lastSuccessAt,
-      rejectedSince: row.rejectedSince,
       updateIntervalHours: row.updateIntervalHours,
       refreshInterval: RefreshInterval.ofHours(row.refreshIntervalHours),
       autoroutingUrl: row.autoroutingUrl,

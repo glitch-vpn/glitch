@@ -25,7 +25,6 @@ Subscription _row({
   int? refreshIntervalHours,
   bool everSucceeded = true,
   SubscriptionState state = SubscriptionState.ok,
-  DateTime? rejectedSince,
 }) => Subscription(
   providerId: 1,
   url: 'https://panel.example.com/sub',
@@ -36,7 +35,6 @@ Subscription _row({
   lastSuccessAt: everSucceeded ? lastFetchAt : null,
   updateIntervalHours: updateIntervalHours,
   refreshIntervalHours: refreshIntervalHours,
-  rejectedSince: rejectedSince,
 );
 
 void main() {
@@ -169,7 +167,6 @@ void main() {
               lastFetchAt: fetched,
               everSucceeded: false,
               state: SubscriptionState.rejected,
-              rejectedSince: now.subtract(const Duration(days: 10)),
             ),
           ),
           isTrue,
@@ -185,13 +182,7 @@ void main() {
             isFalse,
           );
           expect(
-            due(
-              _row(
-                lastFetchAt: fetched,
-                state: SubscriptionState.rejected,
-                rejectedSince: now.subtract(const Duration(days: 10)),
-              ),
-            ),
+            due(_row(lastFetchAt: fetched, state: SubscriptionState.rejected)),
             isTrue,
           );
         },
@@ -265,19 +256,6 @@ void main() {
           ),
         ),
         isFalse,
-      );
-    });
-
-    test('a rejected one is still due after weeks of refusals', () {
-      expect(
-        due(
-          _row(
-            lastFetchAt: now.subtract(const Duration(days: 2)),
-            state: SubscriptionState.rejected,
-            rejectedSince: now.subtract(const Duration(days: 60)),
-          ),
-        ),
-        isTrue,
       );
     });
 

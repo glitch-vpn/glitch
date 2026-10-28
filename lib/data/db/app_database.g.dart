@@ -3175,18 +3175,6 @@ class $SubscriptionsTable extends Subscriptions
         requiredDuringInsert: false,
         defaultValue: const Constant('ok'),
       ).withConverter<SubscriptionState>($SubscriptionsTable.$converterstate);
-  static const VerificationMeta _rejectedSinceMeta = const VerificationMeta(
-    'rejectedSince',
-  );
-  @override
-  late final GeneratedColumn<DateTime> rejectedSince =
-      GeneratedColumn<DateTime>(
-        'rejected_since',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
   static const VerificationMeta _supportUrlMeta = const VerificationMeta(
     'supportUrl',
   );
@@ -3318,7 +3306,6 @@ class $SubscriptionsTable extends Subscriptions
     lastFetchAt,
     lastSuccessAt,
     state,
-    rejectedSince,
     supportUrl,
     webPageUrl,
     trafficUp,
@@ -3422,15 +3409,6 @@ class $SubscriptionsTable extends Subscriptions
         lastSuccessAt.isAcceptableOrUnknown(
           data['last_success_at']!,
           _lastSuccessAtMeta,
-        ),
-      );
-    }
-    if (data.containsKey('rejected_since')) {
-      context.handle(
-        _rejectedSinceMeta,
-        rejectedSince.isAcceptableOrUnknown(
-          data['rejected_since']!,
-          _rejectedSinceMeta,
         ),
       );
     }
@@ -3566,10 +3544,6 @@ class $SubscriptionsTable extends Subscriptions
           data['${effectivePrefix}state'],
         )!,
       ),
-      rejectedSince: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}rejected_since'],
-      ),
       supportUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}support_url'],
@@ -3651,7 +3625,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   final DateTime? lastFetchAt;
   final DateTime? lastSuccessAt;
   final SubscriptionState state;
-  final DateTime? rejectedSince;
   final String? supportUrl;
   final String? webPageUrl;
   final int? trafficUp;
@@ -3681,7 +3654,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     this.lastFetchAt,
     this.lastSuccessAt,
     required this.state,
-    this.rejectedSince,
     this.supportUrl,
     this.webPageUrl,
     this.trafficUp,
@@ -3726,9 +3698,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       map['state'] = Variable<String>(
         $SubscriptionsTable.$converterstate.toSql(state),
       );
-    }
-    if (!nullToAbsent || rejectedSince != null) {
-      map['rejected_since'] = Variable<DateTime>(rejectedSince);
     }
     if (!nullToAbsent || supportUrl != null) {
       map['support_url'] = Variable<String>(supportUrl);
@@ -3793,10 +3762,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
               ? const Value.absent()
               : Value(lastSuccessAt),
       state: Value(state),
-      rejectedSince:
-          rejectedSince == null && nullToAbsent
-              ? const Value.absent()
-              : Value(rejectedSince),
       supportUrl:
           supportUrl == null && nullToAbsent
               ? const Value.absent()
@@ -3857,7 +3822,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       state: $SubscriptionsTable.$converterstate.fromJson(
         serializer.fromJson<String>(json['state']),
       ),
-      rejectedSince: serializer.fromJson<DateTime?>(json['rejectedSince']),
       supportUrl: serializer.fromJson<String?>(json['supportUrl']),
       webPageUrl: serializer.fromJson<String?>(json['webPageUrl']),
       trafficUp: serializer.fromJson<int?>(json['trafficUp']),
@@ -3887,7 +3851,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       'state': serializer.toJson<String>(
         $SubscriptionsTable.$converterstate.toJson(state),
       ),
-      'rejectedSince': serializer.toJson<DateTime?>(rejectedSince),
       'supportUrl': serializer.toJson<String?>(supportUrl),
       'webPageUrl': serializer.toJson<String?>(webPageUrl),
       'trafficUp': serializer.toJson<int?>(trafficUp),
@@ -3913,7 +3876,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     Value<DateTime?> lastFetchAt = const Value.absent(),
     Value<DateTime?> lastSuccessAt = const Value.absent(),
     SubscriptionState? state,
-    Value<DateTime?> rejectedSince = const Value.absent(),
     Value<String?> supportUrl = const Value.absent(),
     Value<String?> webPageUrl = const Value.absent(),
     Value<int?> trafficUp = const Value.absent(),
@@ -3944,8 +3906,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     lastSuccessAt:
         lastSuccessAt.present ? lastSuccessAt.value : this.lastSuccessAt,
     state: state ?? this.state,
-    rejectedSince:
-        rejectedSince.present ? rejectedSince.value : this.rejectedSince,
     supportUrl: supportUrl.present ? supportUrl.value : this.supportUrl,
     webPageUrl: webPageUrl.present ? webPageUrl.value : this.webPageUrl,
     trafficUp: trafficUp.present ? trafficUp.value : this.trafficUp,
@@ -3988,10 +3948,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
               ? data.lastSuccessAt.value
               : this.lastSuccessAt,
       state: data.state.present ? data.state.value : this.state,
-      rejectedSince:
-          data.rejectedSince.present
-              ? data.rejectedSince.value
-              : this.rejectedSince,
       supportUrl:
           data.supportUrl.present ? data.supportUrl.value : this.supportUrl,
       webPageUrl:
@@ -4029,7 +3985,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           ..write('lastFetchAt: $lastFetchAt, ')
           ..write('lastSuccessAt: $lastSuccessAt, ')
           ..write('state: $state, ')
-          ..write('rejectedSince: $rejectedSince, ')
           ..write('supportUrl: $supportUrl, ')
           ..write('webPageUrl: $webPageUrl, ')
           ..write('trafficUp: $trafficUp, ')
@@ -4057,7 +4012,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     lastFetchAt,
     lastSuccessAt,
     state,
-    rejectedSince,
     supportUrl,
     webPageUrl,
     trafficUp,
@@ -4084,7 +4038,6 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           other.lastFetchAt == this.lastFetchAt &&
           other.lastSuccessAt == this.lastSuccessAt &&
           other.state == this.state &&
-          other.rejectedSince == this.rejectedSince &&
           other.supportUrl == this.supportUrl &&
           other.webPageUrl == this.webPageUrl &&
           other.trafficUp == this.trafficUp &&
@@ -4109,7 +4062,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<DateTime?> lastFetchAt;
   final Value<DateTime?> lastSuccessAt;
   final Value<SubscriptionState> state;
-  final Value<DateTime?> rejectedSince;
   final Value<String?> supportUrl;
   final Value<String?> webPageUrl;
   final Value<int?> trafficUp;
@@ -4132,7 +4084,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.lastFetchAt = const Value.absent(),
     this.lastSuccessAt = const Value.absent(),
     this.state = const Value.absent(),
-    this.rejectedSince = const Value.absent(),
     this.supportUrl = const Value.absent(),
     this.webPageUrl = const Value.absent(),
     this.trafficUp = const Value.absent(),
@@ -4156,7 +4107,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.lastFetchAt = const Value.absent(),
     this.lastSuccessAt = const Value.absent(),
     this.state = const Value.absent(),
-    this.rejectedSince = const Value.absent(),
     this.supportUrl = const Value.absent(),
     this.webPageUrl = const Value.absent(),
     this.trafficUp = const Value.absent(),
@@ -4180,7 +4130,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Expression<DateTime>? lastFetchAt,
     Expression<DateTime>? lastSuccessAt,
     Expression<String>? state,
-    Expression<DateTime>? rejectedSince,
     Expression<String>? supportUrl,
     Expression<String>? webPageUrl,
     Expression<int>? trafficUp,
@@ -4206,7 +4155,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       if (lastFetchAt != null) 'last_fetch_at': lastFetchAt,
       if (lastSuccessAt != null) 'last_success_at': lastSuccessAt,
       if (state != null) 'state': state,
-      if (rejectedSince != null) 'rejected_since': rejectedSince,
       if (supportUrl != null) 'support_url': supportUrl,
       if (webPageUrl != null) 'web_page_url': webPageUrl,
       if (trafficUp != null) 'traffic_up': trafficUp,
@@ -4232,7 +4180,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<DateTime?>? lastFetchAt,
     Value<DateTime?>? lastSuccessAt,
     Value<SubscriptionState>? state,
-    Value<DateTime?>? rejectedSince,
     Value<String?>? supportUrl,
     Value<String?>? webPageUrl,
     Value<int?>? trafficUp,
@@ -4256,7 +4203,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       lastFetchAt: lastFetchAt ?? this.lastFetchAt,
       lastSuccessAt: lastSuccessAt ?? this.lastSuccessAt,
       state: state ?? this.state,
-      rejectedSince: rejectedSince ?? this.rejectedSince,
       supportUrl: supportUrl ?? this.supportUrl,
       webPageUrl: webPageUrl ?? this.webPageUrl,
       trafficUp: trafficUp ?? this.trafficUp,
@@ -4308,9 +4254,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
         $SubscriptionsTable.$converterstate.toSql(state.value),
       );
     }
-    if (rejectedSince.present) {
-      map['rejected_since'] = Variable<DateTime>(rejectedSince.value);
-    }
     if (supportUrl.present) {
       map['support_url'] = Variable<String>(supportUrl.value);
     }
@@ -4358,7 +4301,6 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
           ..write('lastFetchAt: $lastFetchAt, ')
           ..write('lastSuccessAt: $lastSuccessAt, ')
           ..write('state: $state, ')
-          ..write('rejectedSince: $rejectedSince, ')
           ..write('supportUrl: $supportUrl, ')
           ..write('webPageUrl: $webPageUrl, ')
           ..write('trafficUp: $trafficUp, ')
@@ -8758,7 +8700,6 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<DateTime?> lastFetchAt,
       Value<DateTime?> lastSuccessAt,
       Value<SubscriptionState> state,
-      Value<DateTime?> rejectedSince,
       Value<String?> supportUrl,
       Value<String?> webPageUrl,
       Value<int?> trafficUp,
@@ -8783,7 +8724,6 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<DateTime?> lastFetchAt,
       Value<DateTime?> lastSuccessAt,
       Value<SubscriptionState> state,
-      Value<DateTime?> rejectedSince,
       Value<String?> supportUrl,
       Value<String?> webPageUrl,
       Value<int?> trafficUp,
@@ -8880,11 +8820,6 @@ class $$SubscriptionsTableFilterComposer
   get state => $composableBuilder(
     column: $table.state,
     builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnFilters<DateTime> get rejectedSince => $composableBuilder(
-    column: $table.rejectedSince,
-    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<String> get supportUrl => $composableBuilder(
@@ -9020,11 +8955,6 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get rejectedSince => $composableBuilder(
-    column: $table.rejectedSince,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get supportUrl => $composableBuilder(
     column: $table.supportUrl,
     builder: (column) => ColumnOrderings(column),
@@ -9152,11 +9082,6 @@ class $$SubscriptionsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<SubscriptionState, String> get state =>
       $composableBuilder(column: $table.state, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get rejectedSince => $composableBuilder(
-    column: $table.rejectedSince,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get supportUrl => $composableBuilder(
     column: $table.supportUrl,
     builder: (column) => column,
@@ -9266,7 +9191,6 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> lastFetchAt = const Value.absent(),
                 Value<DateTime?> lastSuccessAt = const Value.absent(),
                 Value<SubscriptionState> state = const Value.absent(),
-                Value<DateTime?> rejectedSince = const Value.absent(),
                 Value<String?> supportUrl = const Value.absent(),
                 Value<String?> webPageUrl = const Value.absent(),
                 Value<int?> trafficUp = const Value.absent(),
@@ -9289,7 +9213,6 @@ class $$SubscriptionsTableTableManager
                 lastFetchAt: lastFetchAt,
                 lastSuccessAt: lastSuccessAt,
                 state: state,
-                rejectedSince: rejectedSince,
                 supportUrl: supportUrl,
                 webPageUrl: webPageUrl,
                 trafficUp: trafficUp,
@@ -9314,7 +9237,6 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> lastFetchAt = const Value.absent(),
                 Value<DateTime?> lastSuccessAt = const Value.absent(),
                 Value<SubscriptionState> state = const Value.absent(),
-                Value<DateTime?> rejectedSince = const Value.absent(),
                 Value<String?> supportUrl = const Value.absent(),
                 Value<String?> webPageUrl = const Value.absent(),
                 Value<int?> trafficUp = const Value.absent(),
@@ -9337,7 +9259,6 @@ class $$SubscriptionsTableTableManager
                 lastFetchAt: lastFetchAt,
                 lastSuccessAt: lastSuccessAt,
                 state: state,
-                rejectedSince: rejectedSince,
                 supportUrl: supportUrl,
                 webPageUrl: webPageUrl,
                 trafficUp: trafficUp,

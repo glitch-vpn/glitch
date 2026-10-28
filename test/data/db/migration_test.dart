@@ -32,6 +32,7 @@ import 'schema/schema_v16.dart';
 import 'schema/schema_v17.dart';
 import 'schema/schema_v18.dart';
 import 'schema/schema_v19.dart';
+import 'schema/schema_v20.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1137,6 +1138,55 @@ void main() {
       expect(rule.value, 'com.first.app');
       expect(rule.fromAppList, isFalse);
     });
+  });
+
+  group('v21 drops the rejection mark', () {
+    test('keeps every stored subscription and its state', () async {
+      final schema = await verifier.schemaAt(20);
+      final old = DatabaseAtV20(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+      );
+      await old.customStatement(
+        'INSERT INTO subscriptions (provider_id, url, state, rejected_since) '
+        "VALUES (1, 'https://p.test/sub', 'rejected', 1785000000)",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final row = await db.select(db.subscriptions).getSingle();
+      expect(row.url, 'https://p.test/sub');
+      expect(row.state, SubscriptionState.rejected);
+      final columns =
+          await db
+              .customSelect(
+                "SELECT name FROM pragma_table_info('subscriptions')",
+              )
+              .get();
+      expect(
+        columns.map((column) => column.read<String>('name')),
+        isNot(contains('rejected_since')),
+      );
+    });
+
+    test(
+      'opens a database a killed run left with the column dropped',
+      () async {
+        final schema = await verifier.schemaAt(20);
+        final old = DatabaseAtV20(schema.newConnection());
+        await old.customStatement(
+          'ALTER TABLE subscriptions DROP COLUMN rejected_since',
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+
+        expect(await db.select(db.subscriptions).get(), isEmpty);
+      },
+    );
   });
 
   test('a step that sqlite refuses reports which step it was', () async {
