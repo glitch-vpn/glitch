@@ -453,6 +453,7 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get share => 'Compartir';
 	@override String get showAddress => 'Mostrar dirección';
 	@override String get hideAddress => 'Ocultar dirección';
+	@override String get moreOptions => 'Más opciones';
 }
 
 // Path: notification
@@ -1467,6 +1468,7 @@ extension on TranslationsEs {
 			'accessibility.share' => 'Compartir',
 			'accessibility.showAddress' => 'Mostrar dirección',
 			'accessibility.hideAddress' => 'Ocultar dirección',
+			'accessibility.moreOptions' => 'Más opciones',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',

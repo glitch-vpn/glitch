@@ -440,7 +440,8 @@
     "copy": "复制",
     "share": "分享",
     "showAddress": "显示地址",
-    "hideAddress": "隐藏地址"
+    "hideAddress": "隐藏地址",
+    "moreOptions": "更多选项"
   },
   "notification": {
     "title": "Glitch VPN",

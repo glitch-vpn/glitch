@@ -445,7 +445,8 @@
     "copy": "Copy",
     "share": "Share",
     "showAddress": "Show address",
-    "hideAddress": "Hide address"
+    "hideAddress": "Hide address",
+    "moreOptions": "More options"
   },
   "notification": {
     "title": "Glitch VPN",

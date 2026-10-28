@@ -321,6 +321,18 @@ void main() {
       expect(find.text(_labels.home.deleteServer.undo), findsOneWidget);
     });
 
+    testWidgets('names the menu of a header and of an own server', (
+      tester,
+    ) async {
+      final store = await storeWithGroups(names: ['Alpha']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      expect(
+        find.bySemanticsLabel(_labels.accessibility.moreOptions),
+        findsNWidgets(2),
+      );
+    });
+
     testWidgets('has no menu on a server a subscription holds', (tester) async {
       final store = await storeWithGroups(remoteNames: ['Beta']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);

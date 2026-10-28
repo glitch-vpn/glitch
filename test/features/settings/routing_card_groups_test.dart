@@ -148,6 +148,10 @@ void main() {
     await pumpCard(tester);
 
     expect(find.byType(GlitchOptionsMenu), findsNWidgets(2));
+    expect(
+      find.bySemanticsLabel(translations.accessibility.moreOptions),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('switches a linked group like a provider\'s', (tester) async {

@@ -450,6 +450,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get share => '分享';
 	@override String get showAddress => '显示地址';
 	@override String get hideAddress => '隐藏地址';
+	@override String get moreOptions => '更多选项';
 }
 
 // Path: notification
@@ -1462,6 +1463,7 @@ extension on TranslationsZh {
 			'accessibility.share' => '分享',
 			'accessibility.showAddress' => '显示地址',
 			'accessibility.hideAddress' => '隐藏地址',
+			'accessibility.moreOptions' => '更多选项',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',

@@ -8,9 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
+import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
+import 'selectable_button_semantics.dart';
 import 'keyboard_focus.dart';
 
 /// One entry of an F18 menu.
@@ -304,24 +306,31 @@ class GlitchOptionsMenu extends StatelessWidget {
                   child: SizedBox(
                     width: size * scale,
                     height: size * scale,
-                    child: Material(
-                      color: Colors.transparent,
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: toggle,
-                        // The ring is the focus feedback, not Material's
-                        // overlay.
-                        overlayColor: const WidgetStatePropertyAll(
-                          Colors.transparent,
-                        ),
-                        splashFactory: NoSplash.splashFactory,
-                        child: Center(
-                          child: GlyphSlot(
-                            icon: tokens.icons.more,
-                            size: iconSize,
-                            color:
-                                open ? tokens.colors.mutedFg : tokens.colors.fg,
+                    child: SelectableButtonSemantics(
+                      label: context.t.accessibility.moreOptions,
+                      selected: open,
+                      onTap: toggle,
+                      child: Material(
+                        color: Colors.transparent,
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: toggle,
+                          // The ring is the focus feedback, not Material's
+                          // overlay.
+                          overlayColor: const WidgetStatePropertyAll(
+                            Colors.transparent,
+                          ),
+                          splashFactory: NoSplash.splashFactory,
+                          child: Center(
+                            child: GlyphSlot(
+                              icon: tokens.icons.more,
+                              size: iconSize,
+                              color:
+                                  open
+                                      ? tokens.colors.mutedFg
+                                      : tokens.colors.fg,
+                            ),
                           ),
                         ),
                       ),

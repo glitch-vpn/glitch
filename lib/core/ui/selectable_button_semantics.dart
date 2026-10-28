@@ -6,24 +6,28 @@ import 'package:flutter/widgets.dart';
 
 /// Names a control whose visible child is an icon or a bare hit area as a
 /// button, and says whether it is the selected one. What the child itself
-/// reports is dropped, so the name is the only one read.
+/// reports is dropped, so the name is the only one read; [onTap] is the action
+/// a screen reader runs.
 class SelectableButtonSemantics extends StatelessWidget {
   const SelectableButtonSemantics({
     required this.label,
     required this.selected,
     required this.child,
+    this.onTap,
     super.key,
   });
 
   final String label;
   final bool selected;
   final Widget child;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
     label: label,
+    onTap: onTap,
     excludeSemantics: true,
     child: child,
   );

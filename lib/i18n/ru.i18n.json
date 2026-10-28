@@ -460,7 +460,8 @@
     "copy": "Копировать",
     "share": "Поделиться",
     "showAddress": "Показать адрес",
-    "hideAddress": "Скрыть адрес"
+    "hideAddress": "Скрыть адрес",
+    "moreOptions": "Ещё"
   },
   "notification": {
     "title": "Glitch VPN",

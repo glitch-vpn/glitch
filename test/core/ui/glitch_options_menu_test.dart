@@ -10,8 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
+import '../../support/semantics_expectations.dart';
+
+final _labels = AppLocale.en.translations;
 
 void main() {
   setUpAll(loadAppFonts);
@@ -88,6 +92,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(surfaceFillAround(tester, label), colors.border);
     await finger.cancel();
+  });
+
+  testWidgets('the anchor is named', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpScreen(tester, at(Alignment.center));
+
+    expectSelectableButton(
+      tester,
+      _labels.accessibility.moreOptions,
+      selected: false,
+    );
+    handle.dispose();
   });
 
   testWidgets('the panel is at least 160 wide', (tester) async {

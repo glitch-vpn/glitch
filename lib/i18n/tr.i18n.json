@@ -440,7 +440,8 @@
     "copy": "Kopyala",
     "share": "Paylaş",
     "showAddress": "Adresi göster",
-    "hideAddress": "Adresi gizle"
+    "hideAddress": "Adresi gizle",
+    "moreOptions": "Diğer seçenekler"
   },
   "notification": {
     "title": "Glitch VPN",

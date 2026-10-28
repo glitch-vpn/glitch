@@ -750,6 +750,9 @@ class Translations$accessibility$en {
 
 	/// en: 'Hide address'
 	String get hideAddress => 'Hide address';
+
+	/// en: 'More options'
+	String get moreOptions => 'More options';
 }
 
 // Path: notification
@@ -2157,6 +2160,7 @@ extension on Translations {
 			'accessibility.share' => 'Share',
 			'accessibility.showAddress' => 'Show address',
 			'accessibility.hideAddress' => 'Hide address',
+			'accessibility.moreOptions' => 'More options',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
