@@ -74,3 +74,19 @@ Questions for the person: q56–q61 on the questions page (2026-10-28). Decided 
 cap 3 hops, groups are not chain hops (xray cannot), a named server the engine cannot carry blocks and
 is marked, B-0181 moves to M6 and publishes with B-0183, route rules are left out of an export until
 B-0041 is decided.
+
+## Decided by the person, 2026-10-28
+
+- A missing target (deleted server, server the provider dropped, chain that lost a hop) blocks what the
+  rule matches, and the rule is marked in the list (q56).
+- A provider's routing profile may name its own servers, `proxy:<server name>`, looked up among that
+  provider's servers only; no groups or chains in a profile (q57).
+- Several of a provider's servers with the name a rule gives form one group, balanced like any group
+  (q58).
+- With AmneziaWG pinned, the app connects and marks route and chain rules as not carried by the engine,
+  as it does ordinary rules on awg (q59).
+- A provider's change of a named server's key or address makes the target missing (q56); a rename keeps
+  it (A2) (q60).
+- A UDP-based hop (hysteria2, tuic, wireguard) after the first is allowed in a chain on mihomo; its
+  host's DNS lookup leaving outside the tunnel is measured in C3's smoke and stated in the docs (B-0181)
+  rather than refused (q61).
