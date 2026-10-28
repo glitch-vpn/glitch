@@ -90,3 +90,9 @@ B-0041 is decided.
 - A UDP-based hop (hysteria2, tuic, wireguard) after the first is allowed in a chain on mihomo; its
   host's DNS lookup leaving outside the tunnel is measured in C3's smoke and stated in the docs (B-0181)
   rather than refused (q61).
+
+## q61 reopened, 2026-10-28
+
+The person asked to reconsider the UDP later hop, since its DNS lookup outside the tunnel names the next
+hop. Proposed, waiting on the person: a UDP-based later hop is allowed only when its address is an IP
+literal (no lookup at all); one named by host is refused by the core and marked in the app.

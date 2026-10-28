@@ -274,8 +274,9 @@ groups never combine with each other. The user's groups — the default one and 
 routing link, newest last — and that group are all assembled on every connect, each included group a
 tier of its own. The setting the design
 calls «When rules disagree: Mine / Provider's» (`overrideProviderRules` in the settings) only chooses
-whether the user's groups, in their order, are read before the provider's or after it. A provider
-group never silences the user's rules: a user's `reject` holds under any subscription.
+whether the user's groups, in their order, are read before the provider's or after it. The group read
+first wins for a block too: with the provider's group first, its `direct` beats a user's `block` on
+the same address. Blocks are not lifted above the order; the user orders the groups (B-0320).
 
 Where two groups' rules overlap, the group read first wins for these kinds and no others:
 

@@ -25,3 +25,9 @@ counted reason. Groups and rules are a contract change.
 Remnawave picks the format by User-Agent. What decides it: whether a target provider serves only JSON.
 
 Decided by the person on 2026-10-20: not planned («super specific»), unless a target provider needs it.
+
+## Decided, 2026-10-28
+
+The person: build it whole, xray-JSON subscriptions and mihomo's groups and rules. They offer a server to
+set up Remnawave on for debugging; ask for it when the work starts, and keep its address and keys
+outside the repository.

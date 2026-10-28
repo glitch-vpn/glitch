@@ -13,6 +13,15 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
+  - [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
+  - [B-0313](backlog/B-0313-profile-without-rules-accepted.md) `data` A routing profile with no rules but DNS or a strategy is refused
+  - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
+  - [B-0316](backlog/B-0316-refresh-not-stopped-by-4xx.md) `data` Automatic refresh stops after three days of 401, 403 or 404
+  - [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
+  - [B-0319](backlog/B-0319-follow-303.md) `data` A 303 redirect reads as an unknown response
+  - [B-0321](backlog/B-0321-empty-response-keeps-servers.md) `data` An empty 200 response clears the server list
+  - [B-0322](backlog/B-0322-http-profile-not-auto-applied.md) `data` A routing profile from an http subscription applies at once
+  - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - B-0066 private
@@ -26,11 +35,13 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0310](backlog/B-0310-ip-if-non-match-never-resolves.md) `vpn` Under IPIfNonMatch, xray never applies a geoip or CIDR rule to a name
   - [B-0311](backlog/B-0311-mihomo-never-sniffs-ip-flows.md) `vpn` mihomo never sniffs a flow addressed by IP, so domain rules miss it
   - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
+  - [B-0318](backlog/B-0318-geo-failure-refuses-only-block.md) `vpn` `data` A geo file that fails to build refuses the connection whatever the rule's outcome
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
   - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
   - [B-0292](backlog/B-0292-pages-disagree-with-themselves.md) `design` The pages disagree with themselves in a few places
   - [B-0300](backlog/B-0300-focus-rings-the-design-lacks.md) `design` `app-ui` Two focus rings the design has not drawn
+  - [B-0325](backlog/B-0325-announce-length-vs-inbox.md) `design` `app-ui` A provider's announcement is cut at 200 characters
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
   - B-0279 private
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
@@ -62,6 +73,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0262](backlog/B-0262-dns-card-hides-linked-group-dns.md) `app-ui` `design` `copy` The DNS card does not show when a linked group's resolvers or domain strategy are in force
   - [B-0280](backlog/B-0280-panel-body-cannot-hold-lazy-list.md) `app-ui` A sheet's or drawer's body cannot hold a lazy list, so a long one scrolls inside a scroll
   - [B-0298](backlog/B-0298-home-idle-raster-near-budget.md) `app-ui` `platform` The home's idle raster takes most of a frame on the phone
+  - [B-0315](backlog/B-0315-setting-how-subscriptions-fetched.md) `data` `platform` `app-ui` `copy` `design` Subscriptions and geo files on Android always download outside the tunnel
+  - [B-0320](backlog/B-0320-rule-group-order-users-choice.md) `data` `app-ui` `copy` `design` The order of rule groups is a two-way switch, and a new provider's group is read first
+  - [B-0323](backlog/B-0323-simple-engine-auto-awg-warning.md) `app-ui` `copy` `design` The engine is open to change in Simple mode, and AmneziaWG drops routing silently
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
