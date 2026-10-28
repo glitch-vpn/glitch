@@ -60,3 +60,10 @@ on close, as tun2socks v2.7.4 does, wired in by `replace`; or the bridge on Andr
 2026-10-28, the person: the fork goes ahead (`glitch-vpn/sing-tun`, created). The bridge is not an
 option on Android: historically mihomo left the tun2socks bridge there because fake-ip stopped resolving
 addresses through it, not mainly for the `packages.xml` block the core's comment names.
+
+## Done
+
+Core v0.2.6 takes `glitch-vpn/sing-tun` v0.4.28-glitch.1, which closes the gVisor stack's stop eventfd
+on close; plugin v0.2.6; app 9d30ab6e. On d3c7fce1: ten cycles on an awg config under Auto (mihomo) and
+five on the Glitch VPN pool (xray) — 10 idle, 11 while connected, 10 after every disconnect. The pinned
+awg engine (amneziawg-go) makes no eventfd by reading; not measured, since the app has no control to pin it.
