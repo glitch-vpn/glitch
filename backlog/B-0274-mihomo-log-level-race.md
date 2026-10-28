@@ -16,3 +16,9 @@ own logging goroutines.
 
 The core sets mihomo's level once, before any of its goroutines run, or the test isolates it; the core
 package passes `-race` whole.
+
+2026-10-28, a Docker `-race` run of libglitchcore main (go1.27.3): five `internal/core` tests fail the
+same on main and on a branch — `TestMihomoBridge_CarriesTCPAndUDP`, `…_AnswersTheAppsDNSInProcess`,
+`…_ForceProxyFlowsTakeTheProxy`, `TestMihomoStart_ReplacesTheInstanceOfAStoppedSession` (mihomo's
+`log.go` and `executor.go`) and `TestXrayStart_ReplacesTheInstanceOfAStoppedSession` (xray, not yet
+looked at). CI runs without `-race`, so none of them gate a release today.
