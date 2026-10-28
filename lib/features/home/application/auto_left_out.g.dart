@@ -8,17 +8,13 @@ part of 'auto_left_out.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// [serversLeftOutOfAuto] over the stored servers and the current engine mode.
 
 @ProviderFor(autoLeftOut)
 final autoLeftOutProvider = AutoLeftOutProvider._();
 
-/// [serversLeftOutOfAuto] over the stored servers and the current engine mode.
-
 final class AutoLeftOutProvider
     extends $FunctionalProvider<LeftOutServers, LeftOutServers, LeftOutServers>
     with $Provider<LeftOutServers> {
-  /// [serversLeftOutOfAuto] over the stored servers and the current engine mode.
   AutoLeftOutProvider._()
     : super(
         from: null,
