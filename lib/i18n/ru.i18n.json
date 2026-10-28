@@ -207,7 +207,14 @@
       "title": "Авто",
       "chip": "Автоматически",
       "strategyAllProviders": "$strategy по всем провайдерам",
-      "strategyInProvider": "$strategy: $provider"
+      "strategyInProvider": "$strategy: $provider",
+      "leftOut": {
+        "zero": "Исключено $n серверов",
+        "one": "Исключён $n сервер",
+        "few": "Исключено $n сервера",
+        "many": "Исключено $n серверов",
+        "other": "Исключено $n сервера"
+      }
     },
     "meta": {
       "trafficEnded": "трафик исчерпан",

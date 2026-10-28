@@ -195,7 +195,10 @@
       "title": "自动",
       "chip": "自动",
       "strategyAllProviders": "所有提供商：$strategy",
-      "strategyInProvider": "$provider：$strategy"
+      "strategyInProvider": "$provider：$strategy",
+      "leftOut": {
+        "other": "已排除 $n 个服务器"
+      }
     },
     "meta": {
       "trafficEnded": "流量已用尽",

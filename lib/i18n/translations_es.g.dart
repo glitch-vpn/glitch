@@ -704,6 +704,10 @@ class _Translations$serverSelection$auto$es extends Translations$serverSelection
 	@override String get chip => 'Automático';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy}, todos los proveedores';
 	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}, ${provider}';
+	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} servidor excluido',
+		other: '${n} servidores excluidos',
+	);
 }
 
 // Path: serverSelection.meta
@@ -1309,6 +1313,7 @@ extension on TranslationsEs {
 			'serverSelection.auto.chip' => 'Automático',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, todos los proveedores',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}, ${provider}',
+			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servidor excluido', other: '${n} servidores excluidos', ), 
 			'serverSelection.meta.trafficEnded' => 'tráfico agotado',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} de ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servidor', other: '${n} servidores', ), 

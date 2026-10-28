@@ -699,6 +699,9 @@ class _Translations$serverSelection$auto$zh extends Translations$serverSelection
 	@override String get chip => '自动';
 	@override String strategyAllProviders({required Object strategy}) => '所有提供商：${strategy}';
 	@override String strategyInProvider({required Object provider, required Object strategy}) => '${provider}：${strategy}';
+	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '已排除 ${n} 个服务器',
+	);
 }
 
 // Path: serverSelection.meta
@@ -1304,6 +1307,7 @@ extension on TranslationsZh {
 			'serverSelection.auto.chip' => '自动',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '所有提供商：${strategy}',
 			'serverSelection.auto.strategyInProvider' => ({required Object provider, required Object strategy}) => '${provider}：${strategy}',
+			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已排除 ${n} 个服务器', ), 
 			'serverSelection.meta.trafficEnded' => '流量已用尽',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个服务器', ), 

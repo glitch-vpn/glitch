@@ -198,7 +198,11 @@
       "title": "Auto",
       "chip": "Automatisch",
       "strategyAllProviders": "$strategy über alle Anbieter",
-      "strategyInProvider": "$strategy bei $provider"
+      "strategyInProvider": "$strategy bei $provider",
+      "leftOut": {
+        "one": "$n Server ausgeschlossen",
+        "other": "$n Server ausgeschlossen"
+      }
     },
     "meta": {
       "trafficEnded": "Traffic aufgebraucht",

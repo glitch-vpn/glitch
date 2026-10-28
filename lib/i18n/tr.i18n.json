@@ -195,7 +195,10 @@
       "title": "Otomatik",
       "chip": "Otomatik",
       "strategyAllProviders": "$strategy, tüm sağlayıcılarda",
-      "strategyInProvider": "$strategy, $provider içinde"
+      "strategyInProvider": "$strategy, $provider içinde",
+      "leftOut": {
+        "other": "$n sunucu hariç tutuldu"
+      }
     },
     "meta": {
       "trafficEnded": "trafik bitti",
