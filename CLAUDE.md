@@ -98,9 +98,12 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   address handed to the browser on an explicit tap is not an endpoint, since the app never opens a
   connection to it; `glitch-vpn.github.io/docs` in the add-config flow is the only one that qualifies.
 - **The core is a pinned dependency.** `glitch_vpn_core` is a git dependency pinned by ref, not a
-  submodule and not editable from here; a change it needs lands in `glitch-vpn/glitch_vpn_core_plugin`
-  and comes back as a new ref — stop and say so. Its `lib/src/bindings_generated.dart` is ffigen output
-  and is never edited.
+  submodule and not editable from here; a change it needs lands in `glitch-vpn/libglitchcore`,
+  `glitch-vpn/glitch_vpn_core_plugin` or the `glitch-vpn/tun2socks` fork and comes back as a new ref. The
+  coordinating session does that chain itself, without asking: it reviews the change (with a separate
+  reviewer, since these repositories are public), runs the repository's own gate, pushes `main`, waits
+  for green CI, tags the release, and bumps the pin in the next repository down. Its
+  `lib/src/bindings_generated.dart` is ffigen output and is never edited.
 - **Delete rather than deprecate.** No compatibility shims, no parallel old and new paths, no dead code
   kept "until later": what is superseded goes in the same change.
 - **Fixtures are made up, or redacted.** No live credential belongs in a file under this repository, a
