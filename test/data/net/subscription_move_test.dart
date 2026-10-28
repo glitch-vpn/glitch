@@ -64,62 +64,87 @@ void main() {
       expect(proposal.target, _moved);
     });
 
-    test('a fetch that was not held to https offers nothing', () {
-      final http = _fetch('http://panel.example.com/sub');
+    test('an https stored address and host arrive unflagged', () {
+      expect(
+        _judge(const PendingMove(newUrl: _moved))!.arrivedOverHttp,
+        isFalse,
+      );
+    });
+
+    test('an http stored address is offered, flagged', () {
+      const stored = 'http://panel.example.com/sub';
+      final http = _fetch(stored);
+
+      for (final move in const [
+        PendingMove(newUrl: _moved),
+        PendingMove(newUrl: 'http://moved.example.com/sub'),
+        PendingMove(newDomain: 'moved.example.com'),
+      ]) {
+        final proposal = _judge(move, stored: stored, source: http);
+
+        expect(proposal, isNotNull, reason: '${move.newUrl}');
+        expect(proposal!.arrivedOverHttp, isTrue);
+        expect(proposal.refused, isFalse);
+      }
+    });
+
+    test('an https hop leaves an http target of an http address refused', () {
+      const stored = 'http://panel.example.com/sub';
+      final hopped = _fetch(stored, https: true);
+
+      expect(
+        _judge(
+          const PendingMove(newUrl: 'http://moved.example.com/sub'),
+          stored: stored,
+          source: hopped,
+        ),
+        isNull,
+      );
+      expect(
+        _judge(
+          const PendingMove(newUrl: _moved),
+          stored: stored,
+          source: hopped,
+        )?.arrivedOverHttp,
+        isTrue,
+      );
+    });
+
+    test('an https address answered by an http fallback host is flagged', () {
+      // The stored address still holds the target to https.
+      final fallback = NamingSource(
+        Uri.parse('http://fallback.example.com/sub'),
+        everyHopOnUsersNetwork: false,
+        anyHopHttps: false,
+      );
 
       expect(
         _judge(
           const PendingMove(newUrl: _moved),
-          stored: 'http://panel.example.com/sub',
-          source: http,
-        ),
-        isNull,
+          source: fallback,
+        )?.arrivedOverHttp,
+        isTrue,
       );
       expect(
         _judge(
-          const PendingMove(newDomain: 'moved.example.com'),
-          stored: 'http://panel.example.com/sub',
-          source: http,
+          const PendingMove(newUrl: 'http://moved.example.com/sub'),
+          source: fallback,
         ),
         isNull,
       );
     });
 
-    test('an https hop does not hold a fetch of an http address', () {
+    test('a local target over http is still refused', () {
+      const stored = 'http://panel.example.com/sub';
+
       final proposal = _judge(
-        const PendingMove(newUrl: _moved),
-        stored: 'http://panel.example.com/sub',
-        source: _fetch('http://panel.example.com/sub', https: true),
+        const PendingMove(newUrl: 'http://192.168.1.20/sub'),
+        stored: stored,
+        source: _fetch(stored),
       );
 
-      expect(proposal, isNull);
-    });
-
-    test('an http address redirected to an https host offers nothing', () {
-      final proposal = _judge(
-        const PendingMove(newUrl: _moved),
-        stored: 'http://panel.example.com/sub',
-        source: NamingSource(
-          Uri.parse('https://landing.example.com/sub'),
-          everyHopOnUsersNetwork: false,
-          anyHopHttps: true,
-        ),
-      );
-
-      expect(proposal, isNull);
-    });
-
-    test('a fallback host that is not https offers nothing', () {
-      final proposal = _judge(
-        const PendingMove(newUrl: _moved),
-        source: NamingSource(
-          Uri.parse('http://fallback.example.com/sub'),
-          everyHopOnUsersNetwork: false,
-          anyHopHttps: false,
-        ),
-      );
-
-      expect(proposal, isNull);
+      expect(proposal?.refused, isTrue);
+      expect(proposal?.arrivedOverHttp, isTrue);
     });
 
     test('an http target is not offered over an https fetch', () {
@@ -322,7 +347,7 @@ void main() {
       expect(offers.next?.proposal.refused, isTrue);
     });
 
-    test('a fetch that was not held to https leaves nothing waiting', () {
+    test('a move over http waits flagged', () {
       offers.consider(
         1,
         'http://panel.example.com/sub',
@@ -330,7 +355,7 @@ void main() {
         _fetch('http://panel.example.com/sub'),
       );
 
-      expect(offers.next, isNull);
+      expect(offers.next?.proposal.arrivedOverHttp, isTrue);
     });
 
     test('the same target arriving twice announces once', () async {

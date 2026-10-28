@@ -679,44 +679,63 @@ void main() {
       expect(offers.next?.proposal.refused, isTrue);
     });
 
-    test('a fetch that was not held to https offers no move', () async {
-      final id = await create('http://panel.example.com/sub');
+    test(
+      'an http address offers a move flagged as arrived over http',
+      () async {
+        final id = await create('http://panel.example.com/sub');
 
-      await refreshWith(id, '#new-url: $_moveTarget');
+        await refreshWith(id, '#new-url: $_moveTarget');
 
-      expect(offers.next, isNull);
-    });
+        expect(offers.next?.proposal.arrivedOverHttp, isTrue);
+      },
+    );
 
     test(
-      'an http address redirected to an https host offers no move',
+      'an http address redirected to an https host is still flagged',
       () async {
         final id = await create('http://panel.example.com/sub');
 
         await refreshWith(id, '#new-url: $_moveTarget', redirectedOut: true);
 
-        expect(offers.next, isNull);
+        expect(offers.next?.proposal.arrivedOverHttp, isTrue);
       },
     );
 
-    test('a proposal is not applied under an http stored address', () async {
-      final id = await create('http://panel.example.com/sub');
-      const forged = MoveProposal(
-        target: _moveTarget,
-        maskedCurrent: '',
-        maskedTarget: '',
-        warning: null,
-        refused: false,
-        everyHopOnUsersNetwork: false,
-      );
+    test(
+      'a move offered over http is applied after the judge agrees',
+      () async {
+        final id = await create('http://panel.example.com/sub');
+        await refreshWith(id, '#new-url: $_moveTarget');
 
-      final applied = await subscriptions.applyMove(id, forged);
+        valueOf(await subscriptions.applyMove(id, await offered()));
 
-      expect(failureOf(applied), isA<SubscriptionUrlInvalid>());
-      expect(
-        await subscriptions.subscriptionUrl(id),
-        'http://panel.example.com/sub',
-      );
-    });
+        expect(await subscriptions.subscriptionUrl(id), _moveTarget);
+      },
+    );
+
+    test(
+      'a forged proposal for a local target is refused under http',
+      () async {
+        final id = await create('http://panel.example.com/sub');
+        const forged = MoveProposal(
+          target: 'https://192.168.1.20/sub',
+          maskedCurrent: '',
+          maskedTarget: '',
+          warning: null,
+          refused: false,
+          arrivedOverHttp: false,
+          everyHopOnUsersNetwork: true,
+        );
+
+        final applied = await subscriptions.applyMove(id, forged);
+
+        expect(failureOf(applied), isA<SubscriptionUrlInvalid>());
+        expect(
+          await subscriptions.subscriptionUrl(id),
+          'http://panel.example.com/sub',
+        );
+      },
+    );
 
     test('an http target is not offered over https', () async {
       final id = await create(_moveStored);

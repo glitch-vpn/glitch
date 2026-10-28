@@ -143,10 +143,12 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   response's `new-url` (else `new-domain`, the stored address with its host replaced and nothing else
   of it) against the stored address and the `NamingSource` of the fetch that carried it (the host that
   answered, a fallback included, and the hops it took), as every other address a response names is
-  judged (*The subscription transport*). Nothing is offered unless the stored address and the host that
-  answered are both `https`, which is one test at the top of `judgeMove`: an `https` to `http` redirect
-  is refused, so an `https` origin means every hop was `https`, while a cleartext first hop chooses any
-  later `https` one, so a hop's scheme proves nothing. The target is taken only by the rules a
+  judged (*The subscription transport*). A move that arrived over `http`, the stored address or the host
+  that answered, is offered like any other and comes back `arrivedOverHttp`, which the confirmation
+  answers with a yellow ring and `subscriptionMove.insecureOffer`; no rule reads the flag, and it is
+  the one thing the scheme decides. An `https` to `http` redirect is refused by the transport, and a
+  cleartext first hop can choose a later `https` one, so a hop's scheme proves nothing and a target is
+  held to `https` by the stored address or an `https` hop as it always was. The target is taken only by the rules a
   pasted address meets (`isFetchableUrl`, a length cap, an ASCII host) and the link host grammar
   (`hasWellFormedAuthority`), with no `%` in its host and no trailing `..`. A target on the user's
   network that the stored address and the fetch are not both on comes back `refused`, shown and never
@@ -156,8 +158,8 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 - `MoveOffers` holds the proposals in memory. A `200` without a move withdraws one that waits, a `304`
   neither offers nor withdraws, and a later response naming another address replaces it. A Keep ends
   the offers for that subscription until the app restarts. `SubscriptionRepository.applyMove` takes the
-  proposal and judges again against the address stored then, which must be `https`, with whether the
-  fetch stayed on the user's network, so a refused target or one that no longer passes is not stored. It writes the address and drops what the
+  proposal and judges again against the address stored then, with whether the
+  fetch stayed on the user's network and never with a carried flag, so a refused target or one that no longer passes is not stored. It writes the address and drops what the
   old address named: the validators, `fallback-url` and the routing profile address. The screen applies
   only the target still waiting for that subscription, not the one it opened on.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre

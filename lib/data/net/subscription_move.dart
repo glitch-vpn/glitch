@@ -40,6 +40,7 @@ class MoveProposal {
     required this.maskedTarget,
     required this.warning,
     required this.refused,
+    required this.arrivedOverHttp,
     required this.everyHopOnUsersNetwork,
   });
 
@@ -51,6 +52,11 @@ class MoveProposal {
   /// the add field does.
   final SubscriptionAddressWarning? warning;
   final bool refused;
+
+  /// The stored address or the host that answered is `http`, so whoever could
+  /// write on that path could have named the move. It only decides what the
+  /// confirmation says; nothing that judges a move reads it.
+  final bool arrivedOverHttp;
   final bool everyHopOnUsersNetwork;
 }
 
@@ -58,16 +64,17 @@ class MoveProposal {
 /// the fetch that carried it ([source]: the host that answered and its hops),
 /// or null when nothing is to be offered.
 ///
-/// Nothing is offered unless the stored address and the host that answered are
-/// both `https`: a move named on a path anyone can write to would hand the
-/// address to whoever wrote it, and a cleartext first hop chooses any later
-/// `https` one. A redirect from `https` to `http` is refused by the transport,
-/// so an `https` origin means every hop was. That is the one place the rule is
-/// made. Nothing is offered either for a value the
-/// add field would not take, a host the engines would read differently, a
-/// scheme the fetch's own security would not follow, an address that is the
-/// stored one, or a stored address that cannot be read. `new-url` wins when both
-/// are named.
+/// A move that arrived over `http` — the stored address or the host that
+/// answered is `http` — is offered like any other and comes back
+/// [MoveProposal.arrivedOverHttp], so the confirmation says so. That is the
+/// only thing the scheme of either decides here: every other rule below holds
+/// for it as for `https`, and a cleartext first hop that chooses a later
+/// `https` one is held by the same `allowsAddress`. A redirect from `https` to
+/// `http` is refused by the transport. Nothing is offered for a value the add
+/// field would not take, a host the engines would read differently, a scheme
+/// the fetch's own security would not follow, an address that is the stored
+/// one, or a stored address that cannot be read. `new-url` wins when both are
+/// named.
 ///
 /// A target on the user's own network that the stored address and the fetch are
 /// not on comes back [MoveProposal.refused], to be shown and never stored.
@@ -84,7 +91,6 @@ MoveProposal? judgeMove({
 
   // The address that is replaced counts as much as the host that answered, and
   // a fetch answered by a fallback host is judged against both.
-  if (stored.scheme != 'https' || source.origin.scheme != 'https') return null;
   final held = NamingSource(
     stored,
     everyHopOnUsersNetwork: source.everyHopOnUsersNetwork,
@@ -112,6 +118,8 @@ MoveProposal? judgeMove({
     maskedTarget: maskedAddressOf(target),
     warning: SubscriptionAddressWarning.of(target),
     refused: refused,
+    arrivedOverHttp:
+        stored.scheme != 'https' || source.origin.scheme != 'https',
     everyHopOnUsersNetwork: source.everyHopOnUsersNetwork,
   );
 }
