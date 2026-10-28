@@ -21,3 +21,8 @@ and not on the other.
 
 Both engines place it where `routing.go` documents, after the kill-switches; a smoke test holds it on
 both.
+
+## Decided, 2026-10-28
+
+The person: a per-app «always through the VPN» flow beats direct, not block — every tier's block still
+applies to it, and every non-block outcome becomes proxy for it. Normal flows keep the tier order.
