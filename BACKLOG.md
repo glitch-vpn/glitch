@@ -25,7 +25,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
   - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
   - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
-  - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
   - [B-0305](backlog/B-0305-mirror-misses-mihomo-cert-checks.md) `vpn` The engine mirror does not know mihomo's certificate checks
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
@@ -141,6 +140,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
 - [B-0276](backlog/B-0276-eventfd-leak-per-connect.md) `vpn` Each xray or mihomo connect leaves one eventfd open
 - [B-0271](backlog/B-0271-trojan-transport-dropped-on-mihomo.md) `vpn` A Trojan link's h2 transport or HTTP header is dropped when it runs on mihomo
 - [B-0303](backlog/B-0303-trojan-reality-on-mihomo.md) `vpn` A Trojan link with REALITY runs as plain TLS on mihomo
@@ -160,4 +160,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0294](backlog/B-0294-untrusted-names-keep-invisible-characters.md) `app-ui` `data` A server's name and a link's host keep invisible and control characters on screen
 - [B-0283](backlog/B-0283-russian-zero-servers.md) `copy` Russian says «0 сервера» for an empty group, and a provider's name is not declined — 44e84ba9
 - B-0281 private
-- [B-0286](backlog/B-0286-ui-micro-stutter.md) `app-ui` `platform` The interface stutters slightly; profile it and find why — 28227c7b

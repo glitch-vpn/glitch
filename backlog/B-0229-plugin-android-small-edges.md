@@ -29,3 +29,12 @@ Each fixed or written down, as small changes.
 2026-10-26, the build of B-0244: `GlitchVpnCorePluginTest.onMethodCall_getPlatformVersion_returnsExpectedValue` fails in `./gradlew :glitch_vpn_core:testDebugUnitTest` (before that change too; `Build.VERSION.RELEASE` is probably not stubbed in the JVM test). The example app's Logs card row overflows by 78 px on a 1080-wide phone.
 
 2026-10-26, plugin a498c7c, 8315f56, 1f8f2c0: the JVM unit tests construct the plugin (`unitTests.returnDefaultValues`), `_runSystemStart` has five tests through `@visibleForTesting` seams, the example's Logs controls wrap on a phone. Already fixed before: the notification counts direct traffic in the app's units, and `stopTunnel` no longer starts a stopped service. The 16 px engine row did not reproduce at idle. The awg pool address is B-0248. Left: IPv6 through a server with no IPv6 egress, and the sticky-restart path, both not walked.
+
+## Done
+
+Checked against plugin v0.2.6 (2026-10-28): every item is already fixed — the awg pool's TUN from the
+picked link (2eee4e4), the notification's traffic from the app's uid counters and its byte units from the
+app's texts (a0c87c5), `_runSystemStart` tested (8315f56, a498c7c), `stopTunnel` finalising only a service
+in the foreground. Not reproduced: the example's engine row overflow. Not walked: IPv6 through a server
+without IPv6 egress under normal DNS, and the sticky restart (MIUI never restarted the service) — both
+belong to the release walk (M11).
