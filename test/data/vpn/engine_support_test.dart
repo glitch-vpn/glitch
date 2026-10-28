@@ -618,6 +618,22 @@ void main() {
       }
     });
 
+    test('reads security and type of a vless link trimmed and lower-cased', () {
+      for (final raw in [
+        'vless://u@h.example.com:443?security=Reality&pbk=$realityPublicKey&type=WS',
+        'vless://u@h.example.com:443?security=%20reality&pbk=$realityPublicKey&type=ws',
+        'vless://u@h.example.com:443?security=REALITY&pbk=$realityPublicKey&type=%20HTTPUpgrade',
+      ]) {
+        expectCarried(raw, xray: false, mihomo: false);
+      }
+      for (final raw in [
+        'vless://u@h.example.com:443?security=Reality&pbk=$realityPublicKey&type=GRPC',
+        'vless://u@h.example.com:443?security=%20reality&pbk=$realityPublicKey',
+      ]) {
+        expectCarried(raw, xray: true, mihomo: true);
+      }
+    });
+
     test('runs vless over ws and httpupgrade with tls on both', () {
       for (final type in const ['ws', 'httpupgrade']) {
         expectCarried(

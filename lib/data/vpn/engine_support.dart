@@ -386,8 +386,6 @@ const _mihomoTrojanTransports = {
   'grpc',
 };
 
-/// Matched exact-case, as the core does: a link naming one in another case is
-/// refused.
 const _mihomoVlessRealityTransports = {
   'tcp',
   'raw',
@@ -407,8 +405,8 @@ Map<String, String> _linkParameters(ParsedServer server) =>
 ///
 /// The rules mirror `trojanProxy`, `applyTrojanReality`, `applyTrojanTransport`
 /// and `vlessProxy` (`internal/mihomoconfig/mihomoconfig.go`): a second copy
-/// of what the core decides, to be moved with it. The core reads a Trojan link's
-/// keys trimmed and lower-cased, and a VLESS link's exact.
+/// of what the core decides, to be moved with it. The core reads `security` and
+/// `type` trimmed and lower-cased, and an empty `type` as tcp.
 bool mihomoCarries(ParsedServer server) {
   if (!supportsProtocol(VpnEngine.mihomo, server.protocol)) return false;
   switch (server.protocol) {
@@ -428,8 +426,8 @@ bool mihomoCarries(ParsedServer server) {
           (linkParameters['spx'] ?? '').isEmpty;
     case ServerProtocol.vless:
       final linkParameters = _linkParameters(server);
-      if (linkParameters['security'] != 'reality') return true;
-      final transport = linkParameters['type'] ?? '';
+      if (_normalised(linkParameters['security']) != 'reality') return true;
+      final transport = _normalised(linkParameters['type']);
       return _mihomoVlessRealityTransports.contains(
         transport.isEmpty ? 'tcp' : transport,
       );
