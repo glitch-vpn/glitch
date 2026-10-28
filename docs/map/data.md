@@ -45,8 +45,10 @@ when none exists, marked `rules.from_app_list` so a new profile replaces the pro
 and a response without the list removes these and keeps the profile's. The list is untrusted text: split on
 commas, spaces and brackets trimmed, at most 500 apps, an entry only if it is an Android package name (two
 or more dot-joined segments of `[A-Za-z][A-Za-z0-9_]*`, 255 characters at most); the rest, and any mode
-but `bypass`, give no rules, and the first dropped entry is named on the status line. A group the user
-switched off takes the removal and no rules. Windows stores the rules and the assembler skips every `app:`
+but `bypass`, give no rules, and the first dropped entry is named on the status line. The text is read in
+one linear scan and a list over 500 x 256 characters is refused unread. A group the user switched off takes
+the removal and no rules, and a list it could not take, or a write that failed, is set aside as a profile is:
+the stored validators stay, so the next refresh reads the headers again. Windows stores the rules and the assembler skips every `app:`
 rule there (`RoutingRulesService._supported`, no split tunnel off Android), so they have no effect.
 
 The subscription's row keeps the `autorouting` address the last response named, to show it and to

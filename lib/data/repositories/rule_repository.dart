@@ -509,45 +509,51 @@ class RuleRepository {
 
   /// Replaces only the rules an earlier list made; the profile's stay. An empty
   /// list removes them. A group the user switched off takes the removal and
-  /// nothing else, and a provider with no group gets one, enabled, when there
-  /// is something to put in it.
-  Future<Result<void, RepositoryFailure>> replaceProviderAppList(
-    int providerId,
-    List<String> packages,
-  ) => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      if (await _findProvider(providerId) == null) {
-        return Err(ProviderMissing(providerId));
-      }
-      var group = await _findProviderGroup(providerId);
-      if (group != null) {
-        await (_db.delete(_db.rules)..where(
-          (r) => r.groupId.equals(group!.id) & r.fromAppList.equals(true),
-        )).go();
-      }
-      if (packages.isEmpty || group?.enabled == false) return const Ok(null);
+  /// nothing else, which comes back as refused when there was a list to take,
+  /// and a provider with no group gets one, enabled, when there is something to
+  /// put in it.
+  Future<Result<ProviderGroupReplacement, RepositoryFailure>>
+  replaceProviderAppList(int providerId, List<String> packages) => guardedWrite(
+    () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
+      () async {
+        if (await _findProvider(providerId) == null) {
+          return Err(ProviderMissing(providerId));
+        }
+        var group = await _findProviderGroup(providerId);
+        if (group != null) {
+          await (_db.delete(_db.rules)..where(
+            (r) => r.groupId.equals(group!.id) & r.fromAppList.equals(true),
+          )).go();
+        }
+        if (packages.isEmpty) {
+          return const Ok(ProviderGroupReplacement.replaced);
+        }
+        if (group?.enabled == false) {
+          return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
+        }
 
-      group ??= await _db
-          .into(_db.ruleGroups)
-          .insertReturning(
-            RuleGroupsCompanion.insert(providerId: Value(providerId)),
-          );
-      final groupId = group.id;
-      await _db.batch((batch) {
-        batch.insertAll(_db.rules, [
-          for (final (index, package) in packages.indexed)
-            RulesCompanion.insert(
-              groupId: groupId,
-              kind: RuleKind.app,
-              value: package,
-              outcome: RuleOutcome.direct,
-              sortIndex: Value(_appListSortOffset + index),
-              fromAppList: const Value(true),
-            ),
-        ]);
-      });
-      return const Ok(null);
-    }),
+        group ??= await _db
+            .into(_db.ruleGroups)
+            .insertReturning(
+              RuleGroupsCompanion.insert(providerId: Value(providerId)),
+            );
+        final groupId = group.id;
+        await _db.batch((batch) {
+          batch.insertAll(_db.rules, [
+            for (final (index, package) in packages.indexed)
+              RulesCompanion.insert(
+                groupId: groupId,
+                kind: RuleKind.app,
+                value: package,
+                outcome: RuleOutcome.direct,
+                sortIndex: Value(_appListSortOffset + index),
+                fromAppList: const Value(true),
+              ),
+          ]);
+        });
+        return const Ok(ProviderGroupReplacement.replaced);
+      },
+    ),
   );
 
   /// A provider that never delivered has no group yet, and a first delivery

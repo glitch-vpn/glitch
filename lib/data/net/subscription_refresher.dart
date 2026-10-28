@@ -281,8 +281,8 @@ class SubscriptionRefresher {
     required bool paymentRequired,
   }) async {
     final applied = await _applyRoutingCarrier(providerId, metadata, source);
-    final appListRefusal = await _applyAppList(providerId, metadata);
-    final setAside = applied.carrier == _Carrier.setAside;
+    final appList = await _applyAppList(providerId, metadata);
+    final setAside = applied.carrier == _Carrier.setAside || appList.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
 
@@ -311,7 +311,7 @@ class SubscriptionRefresher {
       paymentRequired: paymentRequired,
     );
     return switch (written) {
-      Ok() => Ok(applied.refusal ?? appListRefusal),
+      Ok() => Ok(applied.refusal ?? appList.refusal),
       Err(:final failure) => Err(failure),
     };
   }
@@ -371,8 +371,10 @@ class SubscriptionRefresher {
 
   /// Best-effort like the profile: a store that cannot write leaves the
   /// refresh's result alone. Returns the first entry dropped from the list, for
-  /// the status line.
-  Future<RoutingLinkRefusal?> _applyAppList(
+  /// the status line, and whether the list was set aside, by a group switched
+  /// off or a write that failed, so the validators stay and the next refresh
+  /// reads the headers again.
+  Future<({RoutingLinkRefusal? refusal, bool setAside})> _applyAppList(
     int providerId,
     SubscriptionMetadata metadata,
   ) async {
@@ -380,10 +382,20 @@ class SubscriptionRefresher {
       mode: metadata.perAppProxyMode,
       list: metadata.perAppProxyList,
     );
-    await _rules.replaceProviderAppList(providerId, list.bypassed);
-    return list.refused.isEmpty
-        ? null
-        : RoutingLinkRuleRefused(list.refused.first);
+    final written = await _rules.replaceProviderAppList(
+      providerId,
+      list.bypassed,
+    );
+    return (
+      refusal:
+          list.refused.isEmpty
+              ? null
+              : RoutingLinkRuleRefused(list.refused.first),
+      setAside: switch (written) {
+        Ok(value: ProviderGroupReplacement.replaced) => false,
+        Ok(value: ProviderGroupReplacement.refusedSwitchedOff) || Err() => true,
+      },
+    );
   }
 
   /// A group switched off is not dialled.

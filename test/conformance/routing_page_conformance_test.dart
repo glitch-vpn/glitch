@@ -1476,6 +1476,40 @@ void main() {
         expect(await bypassedApps(id), isEmpty);
       });
 
+      test('is set aside by a group switched off, and read again once it is '
+          'switched on', () async {
+        final id = await harness.create();
+        await serve(id, _vless, headers: {...bypass, 'etag': '"v1"'});
+        await harness.rules.setGroupEnabled(
+          (await groupOf(id))!.group.id,
+          false,
+        );
+
+        await serve(id, _vless, headers: {...bypass, 'etag': '"v2"'});
+        expect(await bypassedApps(id), isEmpty);
+        expect((await harness.rowOf(id)).etag, '"v1"');
+
+        await harness.rules.setGroupEnabled(
+          (await groupOf(id))!.group.id,
+          true,
+        );
+        await serve(id, _vless, headers: {...bypass, 'etag': '"v2"'});
+
+        expect(await bypassedApps(id), {'com.first.app', 'com.second.app'});
+        expect((await harness.rowOf(id)).etag, '"v2"');
+      });
+
+      test('a failed write keeps the validators so the next refresh tries '
+          'again', () async {
+        final id = await harness.create();
+        await serve(id, _vless, headers: {'etag': '"v1"'});
+        await harness.db.customStatement('ALTER TABLE rules RENAME TO moved');
+
+        await serve(id, _vless, headers: {...bypass, 'etag': '"v2"'});
+
+        expect((await harness.rowOf(id)).etag, '"v1"');
+      });
+
       test('leaves the user\'s own groups alone', () async {
         final id = await harness.create();
         await harness.rules.addRule(

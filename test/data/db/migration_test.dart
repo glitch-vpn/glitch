@@ -31,6 +31,7 @@ import 'schema/schema_v15.dart';
 import 'schema/schema_v16.dart';
 import 'schema/schema_v17.dart';
 import 'schema/schema_v18.dart';
+import 'schema/schema_v19.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1081,6 +1082,60 @@ void main() {
       addTearDown(db.close);
 
       expect(await db.select(db.subscriptions).get(), isEmpty);
+    });
+  });
+
+  group('v20 marks the rules an app list makes', () {
+    test('keeps every stored rule unmarked', () async {
+      final schema = await verifier.schemaAt(19);
+      final old = DatabaseAtV19(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+      );
+      await old.customStatement(
+        'INSERT INTO rule_groups (id, provider_id) VALUES (1, 1)',
+      );
+      await old.customStatement(
+        'INSERT INTO rules (group_id, kind, value, outcome, sort_index) VALUES '
+        "(1, 'app', 'com.first.app', 'direct', 0), "
+        "(1, 'domain', 'example.com', 'proxy', 1)",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final rules = await db.select(db.rules).get();
+      expect(rules, hasLength(2));
+      expect(rules.every((rule) => !rule.fromAppList), isTrue);
+      expect(rules.map((rule) => rule.value), ['com.first.app', 'example.com']);
+    });
+
+    test('opens a database a killed run left with the column added', () async {
+      final schema = await verifier.schemaAt(19);
+      final old = DatabaseAtV19(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+      );
+      await old.customStatement(
+        'INSERT INTO rule_groups (id, provider_id) VALUES (1, 1)',
+      );
+      await old.customStatement(
+        'INSERT INTO rules (group_id, kind, value, outcome) VALUES '
+        "(1, 'app', 'com.first.app', 'direct')",
+      );
+      await old.customStatement(
+        'ALTER TABLE rules ADD COLUMN from_app_list INTEGER NOT NULL '
+        'DEFAULT 0 CHECK (from_app_list IN (0, 1))',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final rule = await db.select(db.rules).getSingle();
+      expect(rule.value, 'com.first.app');
+      expect(rule.fromAppList, isFalse);
     });
   });
 

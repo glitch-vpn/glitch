@@ -352,6 +352,24 @@ void main() {
       );
     });
 
+    test('a manual refresh that meets a thrown error reports a failed '
+        'fetch', () async {
+      final id =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://broken.example.com/sub',
+            ),
+          ).providerId;
+
+      final result = await schedulerWith(
+        through: ThrowingSubscriptionTransport([
+          fetchResponse(200),
+        ], throwingHost: 'broken.example.com'),
+      ).refreshNow(id);
+
+      expect(valueOf(result).failure, isNotNull);
+    });
+
     test('retries a never-fetched subscription hourly, then follows its '
         'interval', () async {
       final providerId =
