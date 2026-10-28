@@ -18,6 +18,13 @@ import '../../support/fixtures.dart';
 
 const _service = RoutingRulesService();
 
+/// Every app the groups name, as the installed set of a device that has them.
+Set<String> _namedApps(List<RuleGroupWithRules> groups) => {
+  for (final group in groups)
+    for (final rule in group.rules)
+      if (rule.kind == RuleKind.app) rule.value.trim(),
+};
+
 void main() {
   group('tier order and inclusion', () {
     test('the user tier precedes the provider tier when override is on', () {
@@ -356,10 +363,137 @@ void main() {
           ),
         ],
         preferences: preferences(catchAll: CatchAll.directAll),
+        installedApps: {'com.through.vpn', 'com.skipped'},
       );
 
       expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
       expect(assembled.splitTunnelingApps, ['com.through.vpn']);
+    });
+
+    group('a whitelist holds installed apps only', () {
+      AssembledRouting assembleWith(
+        CatchAll catchAll,
+        List<RuleGroupWithRules> providerRules,
+        Set<String>? installedApps, {
+        List<RuleGroupWithRules> ownRules = const [],
+      }) => _service.assemble(
+        engine: VpnEngine.xray,
+        platform: RoutingPlatform.android,
+        ownRules: ownRules,
+        providerRules: providerRules,
+        preferences: preferences(catchAll: catchAll),
+        installedApps: installedApps,
+      );
+
+      RuleGroupWithRules onList(List<String> apps) => ruleGroupWithRules(
+        id: 9,
+        provider: true,
+        rules: [
+          for (final (index, app) in apps.indexed)
+            routingRule(
+              90 + index,
+              RuleKind.app,
+              app,
+              RuleOutcome.proxy,
+              fromAppList: true,
+            ),
+        ],
+      );
+
+      RuleGroupWithRules bypass(String app) => ruleGroupWithRules(
+        id: 1,
+        isDefault: true,
+        rules: [routingRule(1, RuleKind.app, app, RuleOutcome.direct)],
+      );
+
+      test('an `on` list of absent apps falls back to the blacklist', () {
+        final assembled = assembleWith(
+          CatchAll.proxyAll,
+          [
+            onList(['com.absent.one', 'com.absent.two']),
+          ],
+          {'com.bank'},
+          ownRules: [bypass('com.bank')],
+        );
+
+        expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
+        expect(assembled.splitTunnelingApps, ['com.bank']);
+      });
+
+      test('a mixed list keeps the installed apps', () {
+        final assembled = assembleWith(
+          CatchAll.proxyAll,
+          [
+            onList(['com.absent', 'com.present']),
+          ],
+          {'com.present'},
+        );
+
+        expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
+        expect(assembled.splitTunnelingApps, ['com.present']);
+      });
+
+      test('direct-all app→proxy rules for absent apps give no whitelist', () {
+        final assembled = assembleWith(
+          CatchAll.directAll,
+          [
+            ruleGroupWithRules(
+              provider: true,
+              rules: [
+                routingRule(1, RuleKind.app, 'com.absent', RuleOutcome.proxy),
+              ],
+            ),
+          ],
+          {'com.other'},
+        );
+
+        expect(assembled.splitTunnelingType, isNull);
+        expect(assembled.splitTunnelingApps, isEmpty);
+      });
+
+      test('the installed apps are needed only where a whitelist can form', () {
+        RuleGroupWithRules group(
+          RuleOutcome outcome, {
+          bool provider = false,
+        }) => ruleGroupWithRules(
+          provider: provider,
+          rules: [routingRule(1, RuleKind.app, 'com.app', outcome)],
+        );
+
+        InstalledAppsNeed need(RuleGroupWithRules g, CatchAll catchAll) =>
+            RoutingRulesService.installedAppsNeed([g], catchAll);
+
+        expect(
+          need(group(RuleOutcome.direct), CatchAll.directAll),
+          InstalledAppsNeed.none,
+        );
+        expect(
+          need(group(RuleOutcome.proxy, provider: true), CatchAll.directAll),
+          InstalledAppsNeed.fallbackOnUnknown,
+        );
+        expect(
+          need(group(RuleOutcome.proxy), CatchAll.proxyAll),
+          InstalledAppsNeed.fallbackOnUnknown,
+        );
+        expect(
+          need(group(RuleOutcome.proxy), CatchAll.directAll),
+          InstalledAppsNeed.refuseOnUnknown,
+        );
+      });
+
+      test('an unknown installed list falls back like an empty one', () {
+        final assembled = assembleWith(
+          CatchAll.proxyAll,
+          [
+            onList(['com.present']),
+          ],
+          null,
+          ownRules: [bypass('com.bank')],
+        );
+
+        expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
+        expect(assembled.splitTunnelingApps, ['com.bank']);
+      });
     });
 
     group('an app named by several groups', () {
@@ -379,6 +513,7 @@ void main() {
           catchAll: catchAll,
           overrideProviderRules: overrideProviderRules,
         ),
+        installedApps: _namedApps([...own, ...providers]),
       );
 
       List<String> appsOf(

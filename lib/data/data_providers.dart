@@ -39,7 +39,8 @@ AppDatabase appDatabase(Ref ref) {
 }
 
 @Riverpod(keepAlive: true)
-VpnService vpnService(Ref ref) => VpnService();
+VpnService vpnService(Ref ref) =>
+    VpnService(installedAppsSource: ref.watch(installedAppsSourceProvider));
 
 @Riverpod(keepAlive: true)
 InstalledAppsSource installedAppsSource(Ref ref) => InstalledAppsSource();

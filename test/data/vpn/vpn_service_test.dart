@@ -8,8 +8,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
@@ -24,12 +26,25 @@ class _CoreSpy extends Mock implements GlitchVpnCore {}
 /// `availableEngines()` asks the loaded binary through a static, so what a build
 /// links is fixed by overriding it rather than by the injected core.
 class _Build extends VpnService {
-  _Build(this.engines, {required super.core});
+  _Build(this.engines, {required super.core, super.installedAppsSource});
 
   final Set<VpnEngine> engines;
 
   @override
   Future<Set<VpnEngine>> availableEngines() async => engines;
+}
+
+/// An installed-apps read that answers [packages], or fails when it is null.
+class _InstalledPackages extends InstalledAppsSource {
+  _InstalledPackages(this.packages);
+
+  final Set<String>? packages;
+
+  @override
+  Future<Result<Set<String>, InstalledAppsFailure>> installedPackages() async {
+    final read = packages;
+    return read == null ? const Err(InstalledAppsCoreError()) : Ok(read);
+  }
 }
 
 /// A VLESS link carries `security=tls`, since xray refuses one with none to a
@@ -581,6 +596,127 @@ void main() {
     );
     expect(captured.whereType<List<String>>().single, ['com.my.bank']);
     expect(captured.whereType<String>().single, '/geo/assets');
+  });
+
+  group('a split-tunnel whitelist', () {
+    Future<Result<void, ConnectFailure>> connectWith(
+      Set<String>? installed, {
+      required CatchAll catchAll,
+      required List<RuleGroupWithRules> ownRules,
+      List<RuleGroupWithRules> providerRules = const [],
+    }) => _Build(
+      const {VpnEngine.mihomo},
+      core: core,
+      installedAppsSource: _InstalledPackages(installed),
+    ).connect(
+      notification: testNotificationTexts,
+      servers: [_server(ServerProtocol.vless)],
+      preferences: preferences(
+        engineMode: EngineMode.mihomo,
+        catchAll: catchAll,
+      ),
+      ownRules: ownRules,
+      providerRules: providerRules,
+    );
+
+    List<Object?> sentToCore() =>
+        verify(
+          () => core.connect(
+            engine: any(named: 'engine'),
+            config: any(named: 'config'),
+            notification: any(named: 'notification'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+            routing: any(named: 'routing'),
+            dns: any(named: 'dns'),
+            domainStrategy: any(named: 'domainStrategy'),
+            splitTunnelingType: captureAny(named: 'splitTunnelingType'),
+            splitTunnelingApps: captureAny(named: 'splitTunnelingApps'),
+            geoAssetsDir: any(named: 'geoAssetsDir'),
+          ),
+        ).captured;
+
+    final userProxy = ruleGroupWithRules(
+      id: 1,
+      isDefault: true,
+      rules: [routingRule(1, RuleKind.app, 'com.present', RuleOutcome.proxy)],
+    );
+    final providerOnList = ruleGroupWithRules(
+      id: 2,
+      provider: true,
+      rules: [
+        routingRule(
+          2,
+          RuleKind.app,
+          'com.listed',
+          RuleOutcome.proxy,
+          groupId: 2,
+          fromAppList: true,
+        ),
+      ],
+    );
+    final userBypass = ruleGroupWithRules(
+      id: 3,
+      rules: [routingRule(3, RuleKind.app, 'com.bank', RuleOutcome.direct)],
+    );
+
+    test('names the installed apps the device reports', () async {
+      final result = await connectWith(
+        {'com.present'},
+        catchAll: CatchAll.directAll,
+        ownRules: [userProxy],
+      );
+
+      expect(result, isA<Ok<void, ConnectFailure>>());
+      expect(sentToCore(), [
+        SplitTunnelingType.whitelist,
+        ['com.present'],
+      ]);
+    });
+
+    test(
+      'refuses a direct-all connect whose own rule cannot be checked',
+      () async {
+        final result = await connectWith(
+          null,
+          catchAll: CatchAll.directAll,
+          ownRules: [userProxy],
+        );
+
+        expect(failureOf(result), isA<TunnelSetupFailed>());
+        verifyNever(
+          () => core.connect(
+            engine: any(named: 'engine'),
+            config: any(named: 'config'),
+            notification: any(named: 'notification'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+            routing: any(named: 'routing'),
+            dns: any(named: 'dns'),
+            domainStrategy: any(named: 'domainStrategy'),
+            splitTunnelingType: any(named: 'splitTunnelingType'),
+            splitTunnelingApps: any(named: 'splitTunnelingApps'),
+            geoAssetsDir: any(named: 'geoAssetsDir'),
+          ),
+        );
+      },
+    );
+
+    test(
+      'falls back to the blacklist in proxy-all when the read fails',
+      () async {
+        final result = await connectWith(
+          null,
+          catchAll: CatchAll.proxyAll,
+          ownRules: [userBypass],
+          providerRules: [providerOnList],
+        );
+
+        expect(result, isA<Ok<void, ConnectFailure>>());
+        expect(sentToCore(), [
+          SplitTunnelingType.blacklist,
+          ['com.bank'],
+        ]);
+      },
+    );
   });
 
   group('the addresses traffic leaves by', () {

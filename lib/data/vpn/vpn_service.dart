@@ -14,6 +14,7 @@ import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
+import 'installed_apps_source.dart';
 import 'routing_rules_service.dart';
 
 sealed class ConnectFailure {
@@ -162,16 +163,21 @@ class VpnService {
     LinkedEngineReader? readLinkedEngines,
     NotificationPermissionRequester? requestNotificationPermission,
     RoutingPlatform? platform,
+    InstalledAppsSource? installedAppsSource,
   }) : _core = core ?? GlitchVpnCore.instance,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
        _requestNotificationPermission =
            requestNotificationPermission ?? _askNotificationPermission,
-       _platform = platform ?? defaultRoutingPlatform();
+       _platform = platform ?? defaultRoutingPlatform(),
+       _installedAppsSource =
+           installedAppsSource ??
+           InstalledAppsSource(core: core, platform: platform);
 
   final GlitchVpnCore _core;
   final LinkedEngineReader _readLinkedEngines;
   final NotificationPermissionRequester _requestNotificationPermission;
   final RoutingPlatform _platform;
+  final InstalledAppsSource _installedAppsSource;
   Set<VpnEngine>? _available;
   bool _unavailable = false;
 
@@ -309,6 +315,27 @@ class VpnService {
           fingerprint: acceptedFingerprint,
         );
       } else {
+        final included = includedRuleGroups(
+          ownRules: ownRules,
+          providerRules: providerRules,
+          preferences: preferences,
+        );
+        final need = RoutingRulesService.installedAppsNeed(
+          included,
+          preferences.catchAll,
+        );
+        Set<String>? installedApps;
+        if (need != InstalledAppsNeed.none) {
+          switch (await _installedAppsSource.installedPackages()) {
+            case Ok(:final value):
+              installedApps = value;
+            case Err(failure: InstalledAppsCoreError())
+                when need == InstalledAppsNeed.refuseOnUnknown:
+              return const Err(TunnelSetupFailed());
+            case Err():
+              break;
+          }
+        }
         final assembled = const RoutingRulesService().assemble(
           engine: engine,
           platform: _platform,
@@ -316,6 +343,7 @@ class VpnService {
           providerRules: providerRules,
           spansProviders: spansProviders,
           preferences: preferences,
+          installedApps: installedApps,
         );
         await _core.connect(
           engine: engine,

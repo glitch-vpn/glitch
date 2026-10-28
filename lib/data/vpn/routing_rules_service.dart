@@ -129,6 +129,20 @@ List<RuleGroupWithRules> _enabled(List<RuleGroupWithRules> groups) => [
     if (group.group.enabled) group,
 ];
 
+/// What a connect needs of the installed apps, from the rules it assembles.
+enum InstalledAppsNeed {
+  /// No rule sends an app through the tunnel, so no whitelist is made.
+  none,
+
+  /// A whitelist may be made; without the installed apps the other rules'
+  /// fallback applies.
+  fallbackOnUnknown,
+
+  /// The user's own `app → proxy` rule in `direct-all` is the whitelist, and
+  /// dropping it unchecked would send that app outside the tunnel.
+  refuseOnUnknown,
+}
+
 /// This app's own package ids. A split tunnel never names them, from whatever
 /// rule: an allowed own process routes the engine's connection into the tunnel
 /// it carries.
@@ -315,6 +329,9 @@ class RoutingRulesService {
     List<RuleGroupWithRules> providerRules = const [],
     bool spansProviders = false,
     required AppPreferences preferences,
+    // The apps installed on the device; null when they could not be read, which
+    // leaves a whitelist with no app in it.
+    Set<String>? installedApps,
   }) {
     final isAwg = engine == VpnEngine.awg;
 
@@ -345,7 +362,12 @@ class RoutingRulesService {
     // engine-agnostic though — awg included — so it is not gated on the engine.
     final split =
         platform == RoutingPlatform.android
-            ? _splitTunnel(included, preferences.catchAll, soleProvider)
+            ? _splitTunnel(
+              included,
+              preferences.catchAll,
+              soleProvider,
+              installedApps,
+            )
             : null;
 
     // awg is L3: it ignores tiers and reads only `disableIPv6` off the routing,
@@ -395,6 +417,24 @@ class RoutingRulesService {
     );
   }
 
+  /// What the connect needs of the installed apps, given the [included] groups.
+  static InstalledAppsNeed installedAppsNeed(
+    List<RuleGroupWithRules> included,
+    CatchAll catchAll,
+  ) {
+    var needed = InstalledAppsNeed.none;
+    for (final group in included) {
+      for (final rule in group.rules) {
+        if (!_sendsAppThroughTunnel(rule)) continue;
+        if (catchAll == CatchAll.directAll && group.group.providerId == null) {
+          return InstalledAppsNeed.refuseOnUnknown;
+        }
+        needed = InstalledAppsNeed.fallbackOnUnknown;
+      }
+    }
+    return needed;
+  }
+
   /// `app:` rules drive VpnService.Builder, not a tier. In `proxy-all` the tun
   /// is a blacklist and only `app → direct` carries meaning; `direct-all`
   /// inverts both. The opposite outcome is a no-op, so it is skipped.
@@ -409,10 +449,14 @@ class RoutingRulesService {
   /// An app has one answer: the first rule that names it, in the order the
   /// groups are read, decides it, so a lower group's rule for an app a higher
   /// group names never takes it in or out of the tunnel.
+  ///
+  /// A whitelist holds installed apps only, and one with none left is not
+  /// sent. A null [installedApps], the apps unread, counts as none installed.
   ({SplitTunnelingType type, List<String> apps}) _splitTunnel(
     List<RuleGroupWithRules> groups,
     CatchAll catchAll,
     RuleGroupWithRules? soleProvider,
+    Set<String>? installedApps,
   ) {
     final onlyListed = soleProvider?.rules.any(_isOnListRule) ?? false;
 
@@ -437,7 +481,10 @@ class RoutingRulesService {
     }
 
     if (onlyListed || catchAll == CatchAll.directAll) {
-      final allowed = appsWhere(RuleOutcome.proxy, onList: onlyListed);
+      final allowed = [
+        for (final app in appsWhere(RuleOutcome.proxy, onList: onlyListed))
+          if (installedApps?.contains(app) ?? false) app,
+      ];
       if (allowed.isNotEmpty || catchAll == CatchAll.directAll) {
         return (type: SplitTunnelingType.whitelist, apps: allowed);
       }
@@ -448,10 +495,11 @@ class RoutingRulesService {
     );
   }
 
+  static bool _sendsAppThroughTunnel(RoutingRule rule) =>
+      rule.kind == RuleKind.app && rule.outcome == RuleOutcome.proxy;
+
   bool _isOnListRule(RoutingRule rule) =>
-      rule.fromAppList &&
-      rule.kind == RuleKind.app &&
-      rule.outcome == RuleOutcome.proxy;
+      rule.fromAppList && _sendsAppThroughTunnel(rule);
 
   VpnRoutingTier? _bucket(List<RoutingRule> rules) {
     final block = <String>[];

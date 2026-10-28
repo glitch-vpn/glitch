@@ -89,7 +89,7 @@ final class VpnServiceProvider
   }
 }
 
-String _$vpnServiceHash() => r'4be7b7dc746eae1008a47cc9c7e09feb846f594d';
+String _$vpnServiceHash() => r'ad4f61c8f84b5fa13e76b3feb44ad05954d47ac3';
 
 @ProviderFor(installedAppsSource)
 final installedAppsSourceProvider = InstalledAppsSourceProvider._();

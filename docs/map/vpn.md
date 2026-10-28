@@ -231,7 +231,14 @@ They are not synonyms, and this is the commonest place to get it wrong.
   app takes it out when the user's group is read first (below). In `proxy-all` a whitelist that comes out empty falls
   back to the blacklist of the other `app → direct` rules, never to an empty one, which Android reads as
   every app; in `direct-all` no split-tunnel type means every app enters the tun, as that mode says. The
-  app's own package ids are never in either list, whichever rule names them. A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
+  app's own package ids are never in either list, whichever rule names them. A whitelist names installed apps
+  only: an app the device does not have is left out, and a whitelist left with no app is not sent, so the
+  fallback above applies. `VpnService.connect` reads the installed packages once
+  (`InstalledAppsSource.installedPackages`, system apps included), and only when a rule sends an app through
+  the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist app is taken and
+  the fallback applies, except that a `direct-all` connect with the user's own `app → proxy` rule is refused
+  (`TunnelSetupFailed`, as an unbuildable geo set with a user's rule is).
+  A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
   tunnel in `proxy-all` and is a no-op in `direct-all`, like any `app → direct` rule.
 - **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a
   `process:<exe>` routing rule, where `reject` is available.

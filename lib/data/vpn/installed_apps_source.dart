@@ -62,7 +62,7 @@ class InstalledAppsSource {
 
   /// The Android side pages, so a first screen is asked for rather than the
   /// whole device — the picker adds paging on top when it needs more.
-  static const _pageLimit = 200;
+  static const _pickerPageLimit = 200;
 
   /// `RoutingPlatform` folds macOS, Linux and iOS into `desktop`, but the plugin
   /// lists installed apps on Android and Windows alone. The running OS is what
@@ -81,6 +81,20 @@ class InstalledAppsSource {
         RoutingPlatform.android => Ok(await _listAndroid(query)),
         RoutingPlatform.desktop => Ok(await _listDesktop(query)),
       };
+    } catch (_) {
+      return const Err(InstalledAppsCoreError());
+    }
+  }
+
+  /// Every package installed on an Android device, system apps included, from
+  /// one call. Other platforms are [InstalledAppsUnsupported].
+  Future<Result<Set<String>, InstalledAppsFailure>> installedPackages() async {
+    if (_platform != RoutingPlatform.android) {
+      return const Err(InstalledAppsUnsupported());
+    }
+    try {
+      final page = await _core.appsListing(null, includeSystem: true);
+      return Ok({for (final info in page.items) info.packageName});
     } catch (_) {
       return const Err(InstalledAppsCoreError());
     }
@@ -106,7 +120,7 @@ class InstalledAppsSource {
       null,
       query: query,
       includeSystem: false,
-      limit: _pageLimit,
+      limit: _pickerPageLimit,
     );
     return [for (final info in page.items) _fromAndroid(info)];
   }

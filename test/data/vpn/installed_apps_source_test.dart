@@ -66,6 +66,38 @@ void main() {
       expect(failureOf(await source().list()), isA<InstalledAppsCoreError>());
     });
 
+    test(
+      'reads every installed package in one call, system apps included',
+      () async {
+        when(() => core.appsListing(any(), includeSystem: true)).thenAnswer(
+          (_) async => const AndroidAppsPage(
+            items: [
+              AndroidAppInfo(packageName: 'com.one', appName: 'One'),
+              AndroidAppInfo(packageName: 'com.two', appName: 'Two'),
+            ],
+            total: 2,
+          ),
+        );
+
+        expect(valueOf(await source().installedPackages()), {
+          'com.one',
+          'com.two',
+        });
+      },
+    );
+
+    test('reports a failed read as a core error', () async {
+      when(
+        () =>
+            core.appsListing(any(), includeSystem: any(named: 'includeSystem')),
+      ).thenThrow(Exception('platform channel died'));
+
+      expect(
+        failureOf(await source().installedPackages()),
+        isA<InstalledAppsCoreError>(),
+      );
+    });
+
     test('returns the icon bytes the core hands back', () async {
       final bytes = Uint8List.fromList(const [1, 2, 3]);
       when(
