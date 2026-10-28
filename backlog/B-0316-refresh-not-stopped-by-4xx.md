@@ -13,3 +13,7 @@ After 401, 403 or 404 the automatic refresh stops after three days (`responses.m
 ## What should happen
 
 401, 403 and 404 slow the refresh to once a day and never stop it; only 410 stops it. The published pages say so.
+
+## Done
+
+482c3daf..d84f8b46 on oss; the provider page says so (docs repo).

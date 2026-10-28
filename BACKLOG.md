@@ -16,10 +16,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0328 private
   - [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
   - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
-  - [B-0316](backlog/B-0316-refresh-not-stopped-by-4xx.md) `data` Automatic refresh stops after three days of 401, 403 or 404
   - [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
-  - [B-0319](backlog/B-0319-follow-303.md) `data` A 303 redirect reads as an unknown response
-  - [B-0321](backlog/B-0321-empty-response-keeps-servers.md) `data` An empty 200 response clears the server list
   - [B-0322](backlog/B-0322-http-profile-not-auto-applied.md) `data` A routing profile from an http subscription applies at once
   - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
@@ -154,6 +151,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0321](backlog/B-0321-empty-response-keeps-servers.md) `data` An empty 200 response clears the server list
+- [B-0319](backlog/B-0319-follow-303.md) `data` A 303 redirect reads as an unknown response
+- [B-0316](backlog/B-0316-refresh-not-stopped-by-4xx.md) `data` Automatic refresh stops after three days of 401, 403 or 404
 - [B-0327](backlog/B-0327-per-app-proxy-mode-on.md) `data` `vpn` A provider's `per-app-proxy-mode: on` is ignored
 - [B-0313](backlog/B-0313-profile-without-rules-accepted.md) `data` A routing profile with no rules but DNS or a strategy is refused
 - B-0308 private

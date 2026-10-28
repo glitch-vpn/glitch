@@ -14,3 +14,7 @@ An empty `200` clears the subscription's servers (`responses.md`), so a broken d
 ## What should happen
 
 The person, 2026-10-28: told apart by the headers, since the body is empty either way. A `200` with an empty body and none of the subscription headers (`subscription-userinfo`, `profile-title` and the rest) is a broken deploy, a stranger's server or a network's stub, and keeps the old list; the same with the provider's headers is the provider's own empty list, as when a subscription ends, and applies, as in Happ. The published pages say so.
+
+## Done
+
+482c3daf..d84f8b46 on oss; the provider page says so (docs repo).
