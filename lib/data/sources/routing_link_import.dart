@@ -102,7 +102,7 @@ sealed class RoutingLinkRefusal {
 }
 
 /// The profile is not one: not JSON, a shape of rules the parser cannot type, or
-/// no rule at all.
+/// nothing at all to apply.
 final class RoutingLinkProfileRefused extends RoutingLinkRefusal {
   const RoutingLinkProfileRefused(this.failure);
 
@@ -204,6 +204,19 @@ Result<RoutingLinkImport, RoutingLinkRefusal> readRoutingLink(
     } else {
       droppedStrategy = clampedForDisplay(written, maximum: linkEntryLimit);
     }
+  }
+
+  final kept = RuleGroupContent(
+    rules: rules,
+    geoipUrl: profile.geoipUrl,
+    geositeUrl: profile.geositeUrl,
+    domainStrategy: strategy,
+    dnsServers: lists[ResolverRole.servers]!.isEmpty ? null : '[]',
+    dnsDirectServers: lists[ResolverRole.directServers]!.isEmpty ? null : '[]',
+  );
+  // What the profile carried may all have been dropped above.
+  if (kept.isEmpty) {
+    return const Err(RoutingLinkProfileRefused(RoutingProfileEmpty()));
   }
 
   return Ok(

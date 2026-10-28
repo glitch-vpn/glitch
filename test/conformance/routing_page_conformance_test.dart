@@ -729,7 +729,7 @@ void main() {
           'the provider\'s name (38g; B-0026 chose the fallback)',
     );
 
-    test('at least one list has to be non-empty', () async {
+    test('a profile that carries nothing is refused', () async {
       for (final empty in [
         '{"name": "n"}',
         '{"name": "n", "reject": [], "direct": [], "proxy": []}',

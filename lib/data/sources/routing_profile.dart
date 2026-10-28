@@ -21,9 +21,8 @@ final class RoutingProfileMalformed extends RoutingProfileFailure {
   String toString() => 'RoutingProfileMalformed()';
 }
 
-/// Every rule list is empty. A profile that sets no rule has nothing to apply,
-/// and taking a group's rules back is a withdrawal (`off`, `routing-enable: 0`),
-/// not an empty profile.
+/// [RuleGroupContent.isEmpty]: nothing to apply. Taking a group's rules back is
+/// a withdrawal (`off`, `routing-enable: 0`), not an empty profile.
 final class RoutingProfileEmpty extends RoutingProfileFailure {
   const RoutingProfileEmpty();
 
@@ -68,7 +67,7 @@ Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
   }
   final parsed =
       _isLegacy(decoded) ? _parseLegacy(decoded) : _parseNative(decoded);
-  if (parsed case Ok(:final value) when value.rules.isEmpty) {
+  if (parsed case Ok(:final value) when value.isEmpty) {
     return const Err(RoutingProfileEmpty());
   }
   return parsed;
@@ -237,6 +236,7 @@ const _nativeKeys = {
 
 const _legacyKeys = {
   'Name',
+  'DomainStrategy',
   'ProxySites',
   'ProxyIp',
   'DirectSites',

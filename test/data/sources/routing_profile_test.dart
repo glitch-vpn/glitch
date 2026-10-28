@@ -234,18 +234,47 @@ void main() {
       expect((failure as RoutingRuleUnclassified).entry, 'geosite:');
     });
 
-    test('a profile whose every rule list is empty is refused', () {
+    test('a profile that sets nothing at all is refused', () {
       for (final json in [
         '{"name": "x"}',
         '{"name": "x", "reject": [], "direct": [], "proxy": []}',
+        '{"name": "x", "dns": {"servers": []}, "geoip": "", "domainStrategy": ""}',
         '{"name": "x", "geoip": "https://example.com/geoip.dat"}',
+        '{"Name": "x", "Geositeurl": "https://example.com/geosite.dat"}',
         '{"Name": "x", "ProxySites": [], "DirectIp": []}',
       ]) {
         expect(
           failureOf(parseRoutingProfile(json)),
           isA<RoutingProfileEmpty>(),
+          reason: json,
         );
       }
+    });
+
+    test('a profile with no rules and only DNS is accepted', () {
+      final content = valueOf(
+        parseRoutingProfile(
+          '{"name": "x", "dns": {"servers": ["https://dns.example/q"]}}',
+        ),
+      );
+      expect(content.rules, isEmpty);
+      expect(content.dnsServers, '["https://dns.example/q"]');
+    });
+
+    test('a profile with no rules and only a domain strategy is accepted', () {
+      final content = valueOf(
+        parseRoutingProfile('{"name": "x", "domainStrategy": "IPIfNonMatch"}'),
+      );
+      expect(content.rules, isEmpty);
+      expect(content.domainStrategy, 'ipifnonmatch');
+    });
+
+    test('a legacy profile with only a domain strategy is accepted', () {
+      final content = valueOf(
+        parseRoutingProfile('{"DomainStrategy": "AsIs"}'),
+      );
+      expect(content.rules, isEmpty);
+      expect(content.domainStrategy, 'asis');
     });
 
     test('a rule list that is not a list is malformed', () {

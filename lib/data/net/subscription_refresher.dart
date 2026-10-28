@@ -453,7 +453,8 @@ class SubscriptionRefresher {
     }
   }
 
-  /// The profile with the resolvers it may not name removed, or a
+  /// The profile with the resolvers and domain strategy it may not name removed, or a
+  /// [RoutingLinkProfileRefused] when nothing is left, or a
   /// [RoutingLinkGeoAddressRefused] when it names a geo address it may not: a
   /// geo address is refused whole rather than nulled. Why the two differ is
   /// `docs/code-style.md` §4.6.
@@ -474,13 +475,24 @@ class SubscriptionRefresher {
 
     final servers = _allowedResolvers(content.dnsServers, source);
     final directServers = _allowedResolvers(content.dnsDirectServers, source);
+    final strategy = content.domainStrategy;
+    final listedStrategy =
+        strategy != null && linkDomainStrategyAllowed(strategy)
+            ? strategy
+            : null;
     if (servers == content.dnsServers &&
-        directServers == content.dnsDirectServers) {
+        directServers == content.dnsDirectServers &&
+        listedStrategy == strategy) {
       return Ok(content);
     }
-    return Ok(
-      content.withResolvers(servers: servers, directServers: directServers),
-    );
+    final dialable = content
+        .withResolvers(servers: servers, directServers: directServers)
+        .withDomainStrategy(listedStrategy);
+    // A profile accepted only for what it may not name carries nothing.
+    if (dialable.isEmpty) {
+      return const Err(RoutingLinkProfileRefused(RoutingProfileEmpty()));
+    }
+    return Ok(dialable);
   }
 
   String? _allowedResolvers(String? encoded, NamingSource source) {

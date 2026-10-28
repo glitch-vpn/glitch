@@ -808,7 +808,29 @@ void main() {
       expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
     });
 
-    test('a profile with no rules is refused and the group stands', () async {
+    test('a profile with no rules and only DNS replaces the group', () async {
+      final id = await create();
+      await seed(id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {
+            'routing':
+                '{"name": "dns-only", "dns": {"servers": ["https://dns.example/q"]}}',
+          },
+        ),
+      ]).refresh(id);
+
+      final group = (await groupOf(id))!;
+      expect(group.name, 'dns-only');
+      expect(group.dnsServers, '["https://dns.example/q"]');
+      expect(await rulesOf(id), isEmpty);
+    });
+
+    test('a profile left with nothing once its resolvers are dropped '
+        'is refused and the group stands', () async {
       final id = await create();
       await seed(id);
 
@@ -816,14 +838,67 @@ void main() {
         fetchResponse(
           200,
           body: oneServerLink,
-          headers: {'routing': '{"name": "empty"}'},
+          headers: {
+            'routing': '{"name": "local", "dns": {"servers": ["192.168.1.1"]}}',
+          },
         ),
       ]).refresh(id);
 
-      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+      expect(
+        valueOf(result).routingRefused,
+        isA<RoutingLinkProfileRefused>().having(
+          (r) => r.failure,
+          'failure',
+          isA<RoutingProfileEmpty>(),
+        ),
+      );
       expect((await groupOf(id))!.name, 'seeded');
       expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
     });
+
+    test('a profile whose only content is an unlisted strategy is refused '
+        'and the group stands', () async {
+      final id = await create();
+      await seed(id);
+
+      final result = await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'routing': '{"domainStrategy": "bogus"}'},
+        ),
+      ]).refresh(id);
+
+      expect(
+        valueOf(result).routingRefused,
+        isA<RoutingLinkProfileRefused>().having(
+          (r) => r.failure,
+          'failure',
+          isA<RoutingProfileEmpty>(),
+        ),
+      );
+      expect((await groupOf(id))!.name, 'seeded');
+    });
+
+    test(
+      'a profile that sets nothing is refused and the group stands',
+      () async {
+        final id = await create();
+        await seed(id);
+
+        final result = await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {'routing': '{"name": "empty"}'},
+          ),
+        ]).refresh(id);
+
+        expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
+        expect((await groupOf(id))!.name, 'seeded');
+        expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+      },
+    );
 
     test('a response without the header leaves the group untouched', () async {
       final id = await create();

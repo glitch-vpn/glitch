@@ -52,6 +52,24 @@ class RuleGroupContent {
   final String? dnsServers;
   final String? dnsDirectServers;
 
+  /// The name alone is a label, not a setting, and a geo address only serves
+  /// rules, so neither counts.
+  bool get isEmpty =>
+      rules.isEmpty &&
+      domainStrategy == null &&
+      dnsServers == null &&
+      dnsDirectServers == null;
+
+  RuleGroupContent withDomainStrategy(String? strategy) => RuleGroupContent(
+    rules: rules,
+    name: name,
+    geoipUrl: geoipUrl,
+    geositeUrl: geositeUrl,
+    domainStrategy: strategy,
+    dnsServers: dnsServers,
+    dnsDirectServers: dnsDirectServers,
+  );
+
   /// Named rather than a `copyWith` because both replacements are meaningfully
   /// null — an emptied list means "fall back to the user's own" — which
   /// `copyWith` cannot say.

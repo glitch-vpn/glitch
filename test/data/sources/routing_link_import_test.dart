@@ -88,7 +88,7 @@ void main() {
       );
     });
 
-    test('refuse a profile with no rule, and one that is not JSON', () {
+    test('refuse a profile that carries nothing, and one that is not JSON', () {
       expect(
         _refusal({'name': 'x'}),
         isA<RoutingLinkProfileRefused>().having(
@@ -120,6 +120,17 @@ void main() {
 
       expect(import.geoipUrl, 'https://geo.example.com/geoip.dat');
       expect(import.geositeUrl, 'https://geo.example.com/geosite.dat');
+    });
+
+    test('refuse a profile that carries only geo addresses', () {
+      expect(
+        _refusal({'geoip': 'https://geo.example.com/geoip.dat'}),
+        isA<RoutingLinkProfileRefused>().having(
+          (r) => r.failure,
+          'failure',
+          isA<RoutingProfileEmpty>(),
+        ),
+      );
     });
 
     test('refuse the profile on a cleartext, local or non-http address', () {
@@ -216,6 +227,21 @@ void main() {
 
       expect(import.dnsServers, isEmpty);
       expect(import.resolverAdjustments.single.entry, '#DIRECT');
+    });
+
+    test('refuse a profile whose only content is resolvers it drops', () {
+      expect(
+        _refusal({
+          'dns': {
+            'servers': ['192.168.1.1'],
+          },
+        }),
+        isA<RoutingLinkProfileRefused>().having(
+          (r) => r.failure,
+          'failure',
+          isA<RoutingProfileEmpty>(),
+        ),
+      );
     });
   });
 

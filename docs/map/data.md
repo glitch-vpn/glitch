@@ -29,7 +29,8 @@ subscription: one profile per subscription, which any later one replaces whateve
 They appear under «Providers rules» as a read-only group the user can switch off, apart from the
 user's own rules. A `glitchvpn://routing/add/` link belongs to no subscription: its rules, geo
 addresses, resolvers and domain strategy become a group of the user's own, named by them in a drawer,
-because a link bound to a subscription could pass any page's rules off as the provider's. A profile whose every rule list is empty is refused and the group stands: a provider takes its group
+because a link bound to a subscription could pass any page's rules off as the provider's. A profile with no rules is accepted when it carries DNS or a domain strategy, and applies those: the
+group then holds no rule. Geo addresses count only alongside rules, since no rule would read the file. A profile that carries nothing, once every resolver and any domain strategy the engine does not list are dropped, is refused and the group stands: a provider takes its group
 back by withdrawing (`off`, `routing-enable: 0`), never by an empty profile. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the
 precedence setting and switching the group off by hand. A group switched off dials nothing at its
@@ -224,7 +225,7 @@ subscription, the default group or the settings.
   provider's: a geo address is `https` and off the user's network, a resolver is known to be public
   and, as under an `https` subscription, is not cleartext dialled outside the tunnel, and none of it
   is judged against an origin. A rule the core refuses (`ruleFault`, shared with the repository),
-  a geo address that fails, or a profile that is not one or sets no rule refuses the whole profile, named by
+  a geo address that fails, or a profile that is not one or carries nothing refuses the whole profile, named by
   the rule or by which geo address, never by the address. A resolver loses its `#…` fragment and a local or
   unreadable one is dropped; a domain strategy the engine does not list is dropped. Each is named on the
   import with the list it came from. `GlobalProxy` and `dns.hosts` are ignored, as for a provider.
