@@ -17,3 +17,10 @@ which.
 The pages draw where a pool's left-out links are named (a line under the Auto row or the status, with
 the count, and the links by name on demand), the copywriter writes it in six locales, and the home
 shows it.
+
+## Frames and copy, 2026-10-28
+
+Pages: SS6, SP4, SM8 (flow S step 8) — a line under the Auto row, body-s `muted-fg`, with a disclosure
+listing the left-out servers (flag, name, K8 protocol line). Copy approved (т55): EN «1 server left out»
+/ «$n servers left out», RU «Исключён 1 сервер» / «Исключено $n сервера» (few) / «Исключено $n серверов»
+(many, zero).
