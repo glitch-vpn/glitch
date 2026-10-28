@@ -58,7 +58,9 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
 - An empty quoted argument is dropped: clear a field with `--input=`.
 - A multi-line value, a config pasted into the add field, loses its newlines through the
   `marionette.bat` shim: run the snapshot directly,
-  `dart $env:PUB_CACHE\global_packages\marionette_cli\bin\marionette.dart-<version>.snapshot …`.
+  `dart $env:PUB_CACHE\global_packages\marionette_cli\bin\marionette.dart-<version>.snapshot …`, and
+  pass the value as its own argument, `--input "<text>"`: `--input=<multi-line>` reads as a missing
+  option.
 - `adb exec-out screencap -p > file` corrupts the PNG through PowerShell's pipe: `cmd /c "adb exec-out
   screencap -p > file"`. `Start-Process adb` returns the Chocolatey shim's id; the real `adb.exe` it
   starts is a child and is stopped by its own id.
