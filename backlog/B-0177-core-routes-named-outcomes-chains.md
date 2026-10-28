@@ -19,3 +19,58 @@ Tiers carry block, direct and proxy only, with one proxy pool per session.
 Tiers gain named outcomes (`proxy:<group>`), and the core builds one outbound or group per name; a chain
 is xray's `dialerProxy` and mihomo's `dialer-proxy`. The plugin's routing types carry both, and its
 example app shows them.
+
+## Plan, 2026-10-28 (read at core aa2a213, plugin 9526225, app schema v20)
+
+Contract. The app stores targets by id, the core never sees names: a user's server by `servers.id` (A2
+makes a provider's rename keep the id: match by exact `rawLink`, then by the link without its name part
+when unique on both sides; a changed credential or endpoint is another server); a user's group by
+`providers.id` (that provider's balancer); a provider's own profile rule `proxy:<name>` by the delivered
+link name, resolved at every connect against that provider's own servers only. A chain is 2–3 servers
+(core cap 4), no server twice, hops are servers only (xray's `dialerProxy` takes outbound handlers only);
+the last hop exits; no `app:` or `process:` matcher takes a named outcome. In-tier precedence: block >
+direct > routes (in order) > proxy. A missing target — row gone, any hop gone, name unresolved, or the
+session's engine cannot carry it — goes to the core as block at the same tier and the row is marked;
+never Proxy or Direct, a chain never shortened; the core refuses a start whose route names an undefined
+id (both engines fail closed there too).
+
+Engines. xray: a server is an outbound `rt-<id>`, a group a balancer `rb-<id>` over `rg-<id>-<i>` (no tag
+may start `proxy-`; ids `[a-z0-9]`; the observatory selector gains each group prefix; a group's
+`FallbackTag` is its own member), a chain sets `sockopt.dialerProxy` on hop i to hop i-1 — never
+`proxySettings` (removed); later hops are not pre-resolved and carry no `domainStrategy`; Windows /32
+pins (`DialIPv4s`, B-0179's permit list) hold entry hops and directly dialled named servers only; stats
+sum directly dialled tags; named tags stay out of `res.Servers`/`OutboundTags` and the pool's
+fingerprint (each named link carries its own). xray chains only vless, vmess, ss, trojan. mihomo: extra
+proxies, a group per target with the session strategy, `dialer-proxy` per hop (parse refuses a missing
+one or a cycle); generated names after `ProxyNames(links)` and `reservedNames`; chain traffic counted
+once; a UDP-based later hop's host is resolved locally (to verify). awg takes no routes.
+
+Intent. Core opts gain `routingTargets` `{version:1, servers:[{id,link}], groups:[{id,servers}],
+chains:[{id,hops}]}` and a tier field `routes:[{to,match}]`; per-session ids `^[a-z0-9]{1,16}$`; the core
+refuses an unknown version, a duplicate or unknown id, an empty group or chain, a chain out of 2..cap, a
+repeated hop, `process:` in a route, over caps (64 servers, 16 groups, 16 chains), a link the engine
+cannot build. The tier decoder uses `DisallowUnknownFields` so an older core refuses `routes`; capability
+feature `routeTargets`; core v0.3.0. Plugin: `VpnRoutingTier.routes`, `VpnRouting.targets`, unchanged
+opts without them (byte-identical, tested), refusals `UNKNOWN_ROUTE_TARGET`, `ROUTES_NOT_SUPPORTED`,
+`routeTargetsSupported()`; plugin v0.3.0.
+
+App. Schema v21: `RuleOutcome.route` (not proxy plus a column — `replaceUserRulesForOutcome(proxy)` would
+drop them), `RuleTargets` (ruleId PK cascade, kind server/group/chain/providerName, providerId set-null,
+name) and `RuleTargetHops` (ruleId, position, serverId set-null, label); migration creates the tables;
+`ruleFault` refuses `app`/`process`→`route`; the text view leaves route rules alone; the profile parser
+reads `proxy:<name>` (A3). Assembly (A4) resolves targets into links with their fingerprints, chooses the
+engine over the pool's and the named links (pool first), turns a missing or uncarried target into block,
+gives `ruleSupport` reasons, sends no routes to awg.
+
+Cards, in order: D1 = B-0181 (draft routing.md, the person approves, publishes with B-0183); C1 routing
+types, parse, validation (first); C2 xray and C3 mihomo builders (parallel, after C1); C4 wiring,
+capability, smoke, core v0.3.0; P1 plugin (after C1's contract, tagged after C4); A1 schema v21 and A2
+rename-keeps-id (now, parallel); A3 profile `proxy:<name>`; A4 assembly; A5 pin; B-0182 design (now —
+needs only the semantics); B-0183 UI. Smoke for C4: the exit sees the connection from hop 1, never from
+the client; with hop 1 down chained traffic fails and never goes via the pool or direct; a named server
+reaches its own server, not the pool's exit — on both engines.
+
+Questions for the person: q56–q61 on the questions page (2026-10-28). Decided by the coordinator: chain
+cap 3 hops, groups are not chain hops (xray cannot), a named server the engine cannot carry blocks and
+is marked, B-0181 moves to M6 and publishes with B-0183, route rules are left out of an export until
+B-0041 is decided.
