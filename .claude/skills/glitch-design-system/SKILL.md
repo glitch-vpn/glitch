@@ -939,7 +939,7 @@ UI-kit component goes into its card and its replica together.
 
 | prefix | flow | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
-| A | Add Config («Добавление конфига») | AS0–AS19 | AP0–AP3, AP5–AP14 | AM0–AM22 |
+| A | Add Config («Добавление конфига») | AS0–AS20 | AP0–AP3, AP5–AP15 | AM0–AM23 |
 | S | Server selection («Выбор сервера») | SS1–SS5 | SP1–SP3 | SM1–SM7 |
 | N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
@@ -985,8 +985,10 @@ the F6 sheet without × on the phone.
   address» (AS18, AP13, AM21: the F12 drawer; on the phone the F6 sheet without ×): a PROVIDER section
   with its name, an ADDRESS section with «Current» and «New», each masked as the details mask an
   address with show and copy, then two full-width secondaries, «Move» (`arrow_forward`) and «Keep
-  current address» (`check`). Closing is Keep. A new address over http takes step 2.3's warning
-  (`ToneAddress`, `accent-yellow`); a local new address is refused before anything is stored (AS19,
+  current address» (`check`). Closing is Keep. A move that arrived over http (the stored address or the
+  host that answered is http) is offered with the block ringed `accent-yellow` and «offered over an
+  insecure http link» 4 under it, Move still available (AS20, AP15, AM23; the line is a draft until
+  т54); a local new address is refused before anything is stored (AS19,
   AP14, AM22): the block's ring and the message «Can't move to a local address» in `danger`, no Move.
 - **Routing link (B-0249):** `glitchvpn://routing/add/` adds a rule group of the user's own beside the
   providers' groups, with its own place in the order and its toggler; no merge and no conflict
