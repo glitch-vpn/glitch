@@ -17,3 +17,7 @@ Happ only the listed apps go through the VPN, is ignored, though `bypass` is tak
 The person, 2026-10-28: support `on` — the provider's group then sends only its listed apps through the
 VPN, and that list loses to the user's groups by the group order (B-0320). `off` is not explicit and
 stays unsupported. The published pages say so.
+
+## Done
+
+b86f1b15, 0b2546af on oss. The provider page says so (docs repo). Android whitelist safety waits on B-0328.

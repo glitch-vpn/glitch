@@ -15,8 +15,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
   - [B-0328](backlog/B-0328-whitelist-with-no-installed-app.md) `vpn` `platform` A split-tunnel whitelist with no installed app sends the engine into its own tunnel
   - [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
-  - [B-0327](backlog/B-0327-per-app-proxy-mode-on.md) `data` `vpn` A provider's `per-app-proxy-mode: on` is ignored
-  - [B-0313](backlog/B-0313-profile-without-rules-accepted.md) `data` A routing profile with no rules but DNS or a strategy is refused
   - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
   - [B-0316](backlog/B-0316-refresh-not-stopped-by-4xx.md) `data` Automatic refresh stops after three days of 401, 403 or 404
   - [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
@@ -156,6 +154,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0327](backlog/B-0327-per-app-proxy-mode-on.md) `data` `vpn` A provider's `per-app-proxy-mode: on` is ignored
+- [B-0313](backlog/B-0313-profile-without-rules-accepted.md) `data` A routing profile with no rules but DNS or a strategy is refused
 - B-0308 private
 - [B-0216](backlog/B-0216-process-proxy-precedence.md) `vpn` A per-app «proxy» rule sits at a different place in the rule order on each engine
 - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers

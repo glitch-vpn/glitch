@@ -17,3 +17,7 @@ A profile with no rules is accepted when it carries DNS, a domain strategy or ge
 
 As built: geo addresses count only alongside rules, since no rule reads a file a profile without rules
 names; a profile carrying only geo addresses is refused and the provider's group stands.
+
+## Done
+
+b86f1b15, 0b2546af on oss. The provider page says so (docs repo). Android whitelist safety waits on B-0328.
