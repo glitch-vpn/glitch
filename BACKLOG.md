@@ -35,7 +35,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0279 private
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
   - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
-  - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
   - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
   - [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
@@ -140,6 +139,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so — 784920e9..20f44247
 - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
 - [B-0276](backlog/B-0276-eventfd-leak-per-connect.md) `vpn` Each xray or mihomo connect leaves one eventfd open
 - [B-0271](backlog/B-0271-trojan-transport-dropped-on-mihomo.md) `vpn` A Trojan link's h2 transport or HTTP header is dropped when it runs on mihomo
@@ -159,4 +159,3 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0282](backlog/B-0282-local-address-warning-says-http.md) `app-ui` `copy` A subscription at a local https address is warned about as an «insecure http link»
 - [B-0294](backlog/B-0294-untrusted-names-keep-invisible-characters.md) `app-ui` `data` A server's name and a link's host keep invisible and control characters on screen
 - [B-0283](backlog/B-0283-russian-zero-servers.md) `copy` Russian says «0 сервера» for an empty group, and a provider's name is not declined — 44e84ba9
-- B-0281 private

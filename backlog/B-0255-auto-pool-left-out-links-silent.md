@@ -24,3 +24,11 @@ Pages: SS6, SP4, SM8 (flow S step 8) — a line under the Auto row, body-s `mute
 listing the left-out servers (flag, name, K8 protocol line). Copy approved (т55): EN «1 server left out»
 / «$n servers left out», RU «Исключён 1 сервер» / «Исключено $n сервера» (few) / «Исключено $n серверов»
 (many, zero).
+
+## Done
+
+784920e9, 4ef83e4d, 20f44247: under Auto across all providers, the picker (drawer, sheet) and the advanced
+table draw «N servers left out» under the Auto row, collapsed, opening to the left-out servers; no line
+when the pool's engine carries every link. The set is the connect's own (`connectPoolFor` then
+`narrowToEngine`, over the build's engines), and the Auto caption names the strategy of that same engine.
+Six goldens; whole suite green (3037).
