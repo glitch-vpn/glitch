@@ -36,3 +36,11 @@ is empty, the fork's `FD.Close` closes only the tun fd). The count rises by one 
 disconnect; nothing in the plugin, Dart or Java makes an eventfd per session. awg does not go through
 gVisor and amneziawg-go makes no eventfd, so its rise seen earlier is unexplained until an awg session
 is traced the same way.
+
+## xray, done 2026-10-28
+
+tun2socks v2.7.4 closes each inbound dispatcher's stop eventfd; core v0.2.5 and plugin v0.2.5 take it,
+and the app pins it (85f24710). On d3c7fce1, eleven connect/disconnect cycles on the Glitch VPN pool
+(vless, xray): 10 eventfds idle, 11 while connected, back to 10 after every disconnect. Left: the awg rise
+seen on 2026-10-27, which does not go through gVisor — trace an awg session with strace
+(`eventfd2`) the same way.

@@ -27,3 +27,8 @@ libglitchcore d99711c (local main, not pushed): `pinger.Request` takes an option
 carry answers `alive:false` with `error:"link not carried by the pinned engine"`, and the mihomo retry
 of an xray capability refusal is skipped. Left: the plugin passes the field, the app passes the pinned
 engine when one is pinned.
+
+## Done
+
+Core v0.2.5 (d99711c), plugin v0.2.5 (ee19512), app a8fb8629: a ping with an engine pinned is measured
+on that engine alone; auto passes none.
