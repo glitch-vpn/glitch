@@ -363,34 +363,65 @@ void main() {
     });
 
     group('an app named by several groups', () {
+      AssembledRouting splitOf(
+        CatchAll catchAll, {
+        required List<RuleGroupWithRules> own,
+        List<RuleGroupWithRules> providers = const [],
+        bool overrideProviderRules = false,
+        bool spansProviders = false,
+      }) => _service.assemble(
+        engine: VpnEngine.mihomo,
+        platform: RoutingPlatform.android,
+        ownRules: own,
+        providerRules: providers,
+        spansProviders: spansProviders,
+        preferences: preferences(
+          catchAll: catchAll,
+          overrideProviderRules: overrideProviderRules,
+        ),
+      );
+
       List<String> appsOf(
         CatchAll catchAll, {
         required List<RuleGroupWithRules> own,
         List<RuleGroupWithRules> providers = const [],
         bool overrideProviderRules = false,
       }) =>
-          _service
-              .assemble(
-                engine: VpnEngine.mihomo,
-                platform: RoutingPlatform.android,
-                ownRules: own,
-                providerRules: providers,
-                preferences: preferences(
-                  catchAll: catchAll,
-                  overrideProviderRules: overrideProviderRules,
-                ),
-              )
-              .splitTunnelingApps;
+          splitOf(
+            catchAll,
+            own: own,
+            providers: providers,
+            overrideProviderRules: overrideProviderRules,
+          ).splitTunnelingApps;
 
       RuleGroupWithRules appGroup(
         int id,
         RuleOutcome outcome, {
         bool provider = false,
+        String app = 'com.bank',
+        bool fromAppList = false,
       }) => ruleGroupWithRules(
         id: id,
         provider: provider,
         isDefault: !provider && id == 1,
-        rules: [routingRule(id, RuleKind.app, 'com.bank', outcome)],
+        rules: [
+          routingRule(id, RuleKind.app, app, outcome, fromAppList: fromAppList),
+        ],
+      );
+
+      RuleGroupWithRules onList(List<String> apps) => ruleGroupWithRules(
+        id: 9,
+        provider: true,
+        rules: [
+          for (final (index, app) in apps.indexed)
+            routingRule(
+              90 + index,
+              RuleKind.app,
+              app,
+              RuleOutcome.proxy,
+              fromAppList: true,
+            ),
+        ],
       );
 
       test('is decided by the highest group, in proxy-all', () {
@@ -491,6 +522,184 @@ void main() {
           ),
           ['com.other'],
         );
+      });
+
+      group("a provider's `on` list", () {
+        test('lets only the listed apps into the tunnel', () {
+          final assembled = splitOf(
+            CatchAll.proxyAll,
+            own: const [],
+            providers: [
+              onList(['com.a.one', 'com.b.two']),
+            ],
+          );
+
+          expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
+          expect(assembled.splitTunnelingApps, ['com.a.one', 'com.b.two']);
+        });
+
+        test('loses to a user group read first', () {
+          final assembled = splitOf(
+            CatchAll.proxyAll,
+            own: [appGroup(1, RuleOutcome.direct, app: 'com.a.one')],
+            providers: [
+              onList(['com.a.one', 'com.b.two']),
+            ],
+            overrideProviderRules: true,
+          );
+
+          expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
+          expect(assembled.splitTunnelingApps, ['com.b.two']);
+        });
+
+        test('wins over a user group read later', () {
+          final assembled = splitOf(
+            CatchAll.proxyAll,
+            own: [appGroup(1, RuleOutcome.direct, app: 'com.a.one')],
+            providers: [
+              onList(['com.a.one']),
+            ],
+          );
+
+          expect(assembled.splitTunnelingApps, ['com.a.one']);
+        });
+
+        test("falls back to the user's blacklist when no app is left", () {
+          final assembled = splitOf(
+            CatchAll.proxyAll,
+            own: [
+              appGroup(1, RuleOutcome.direct, app: 'com.a.one'),
+              appGroup(2, RuleOutcome.direct, app: 'com.c.three'),
+            ],
+            providers: [
+              onList(['com.a.one']),
+            ],
+            overrideProviderRules: true,
+          );
+
+          expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
+          expect(assembled.splitTunnelingApps, ['com.a.one', 'com.c.three']);
+        });
+
+        test('is ignored in a pool that spans providers', () {
+          final assembled = splitOf(
+            CatchAll.proxyAll,
+            own: const [],
+            providers: [
+              onList(['com.a.one']),
+            ],
+            spansProviders: true,
+          );
+
+          expect(assembled.splitTunnelingType, isNull);
+          expect(assembled.splitTunnelingApps, isEmpty);
+        });
+
+        test(
+          'in direct-all lets the listed apps in, and is ignored in a pool',
+          () {
+            final sole = splitOf(
+              CatchAll.directAll,
+              own: const [],
+              providers: [
+                onList(['com.a.one']),
+              ],
+            );
+            final pool = splitOf(
+              CatchAll.directAll,
+              own: const [],
+              providers: [
+                onList(['com.a.one']),
+              ],
+              spansProviders: true,
+            );
+
+            expect(sole.splitTunnelingType, SplitTunnelingType.whitelist);
+            expect(sole.splitTunnelingApps, ['com.a.one']);
+            expect(pool.splitTunnelingType, isNull);
+            expect(pool.splitTunnelingApps, isEmpty);
+          },
+        );
+
+        test('in direct-all with no app left sets no split tunnel', () {
+          final assembled = splitOf(
+            CatchAll.directAll,
+            own: [appGroup(1, RuleOutcome.direct, app: 'com.a.one')],
+            providers: [
+              onList(['com.a.one']),
+            ],
+            overrideProviderRules: true,
+          );
+
+          expect(assembled.splitTunnelingType, isNull);
+          expect(assembled.splitTunnelingApps, isEmpty);
+        });
+
+        test("never lets this app's own package in, from any rule", () {
+          for (final catchAll in CatchAll.values) {
+            final assembled = splitOf(
+              catchAll,
+              own: [
+                appGroup(1, RuleOutcome.proxy, app: 'app.glitch.vpn'),
+                appGroup(2, RuleOutcome.proxy, app: 'app.glitch.vpn.debug'),
+              ],
+              providers: [
+                onList(['com.a.one']),
+              ],
+            );
+
+            expect(assembled.splitTunnelingApps, [
+              'com.a.one',
+            ], reason: '$catchAll');
+          }
+        });
+
+        test('does nothing once the provider group is switched off', () {
+          final assembled = splitOf(
+            CatchAll.proxyAll,
+            own: const [],
+            providers: [
+              ruleGroupWithRules(
+                id: 9,
+                provider: true,
+                enabled: false,
+                rules: [
+                  routingRule(
+                    90,
+                    RuleKind.app,
+                    'com.a.one',
+                    RuleOutcome.proxy,
+                    fromAppList: true,
+                  ),
+                ],
+              ),
+            ],
+          );
+
+          expect(assembled.splitTunnelingType, isNull);
+        });
+      });
+
+      test("a provider's `bypass` list takes its apps out of the tunnel", () {
+        final bypass = appGroup(
+          9,
+          RuleOutcome.direct,
+          provider: true,
+          app: 'com.a.one',
+          fromAppList: true,
+        );
+
+        for (final spansProviders in [false, true]) {
+          final assembled = splitOf(
+            CatchAll.proxyAll,
+            own: const [],
+            providers: [bypass],
+            spansProviders: spansProviders,
+          );
+
+          expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
+          expect(assembled.splitTunnelingApps, ['com.a.one']);
+        }
       });
     });
 

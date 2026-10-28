@@ -40,16 +40,20 @@ they were, so the first refresh after the user switches it back on reads the car
 than taking a `304`.
 
 A provider's `per-app-proxy-mode` and `per-app-proxy-list` (header or `#` lines) are read apart from the
-profile, on every response that applies a body, `200` and `402`; a `304` reads no headers and leaves them. Only
-`bypass` acts: each listed app becomes an `app:` rule with the outcome direct in the provider's group, made
-when none exists, marked `rules.from_app_list` so a new profile replaces the profile's rules and keeps these
-and a response without the list removes these and keeps the profile's. The list is untrusted text: split on
+profile, on every response that applies a body, `200` and `402`; a `304` reads no headers and leaves them. `bypass`
+and `on` act: each listed app becomes an `app:` rule in the provider's group, made when none exists, with the
+outcome direct for `bypass` (the app leaves the tunnel) and proxy for `on` (only the listed apps enter it), marked
+`rules.from_app_list` so a new profile replaces the profile's rules and keeps these
+and a response without the list removes these and keeps the profile's. `off`, an unknown word and a missing mode
+give no rules: `off` is not an explicit instruction. The list is untrusted text: split on
 commas, spaces and brackets trimmed, at most 500 apps, an entry only if it is an Android package name (two
-or more dot-joined segments of `[A-Za-z][A-Za-z0-9_]*`, 255 characters at most); the rest, and any mode
-but `bypass`, give no rules, and the first dropped entry is named on the status line. The text is read in
+or more dot-joined segments of `[A-Za-z][A-Za-z0-9_]*`, 255 characters at most); the rest give no rules, and the
+first dropped entry is named on the status line. The app's own package ids are kept out of the split tunnel whatever names them
+(`docs/map/vpn.md`). The text is read in
 one linear scan and a list over 500 x 256 characters is refused unread. A group the user switched off takes
 the removal and no rules, and a list it could not take, or a write that failed, is set aside as a profile is:
-the stored validators stay, so the next refresh reads the headers again. Windows stores the rules and the assembler skips every `app:`
+the stored validators stay, so the next refresh reads the headers again. How `on` reaches the tunnel is
+`docs/map/vpn.md`, *`app` rules and `process` rules take different paths*. Windows stores the rules and the assembler skips every `app:`
 rule there (`RoutingRulesService._supported`, no split tunnel off Android), so they have no effect.
 
 The subscription's row keeps the `autorouting` address the last response named, to show it and to

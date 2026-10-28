@@ -515,7 +515,11 @@ class RuleRepository {
   /// and a provider with no group gets one, enabled, when there is something to
   /// put in it.
   Future<Result<ProviderGroupReplacement, RepositoryFailure>>
-  replaceProviderAppList(int providerId, List<String> packages) => guardedWrite(
+  replaceProviderAppList(
+    int providerId,
+    List<String> packages, {
+    required RuleOutcome outcome,
+  }) => guardedWrite(
     () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
       () async {
         if (await _findProvider(providerId) == null) {
@@ -547,7 +551,7 @@ class RuleRepository {
                 groupId: groupId,
                 kind: RuleKind.app,
                 value: package,
-                outcome: RuleOutcome.direct,
+                outcome: outcome,
                 sortIndex: Value(_appListSortOffset + index),
                 fromAppList: const Value(true),
               ),

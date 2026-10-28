@@ -224,6 +224,15 @@ They are not synonyms, and this is the commonest place to get it wrong.
   The opposite rule in each mode is a no-op by definition, so a mixed list expresses correctly.
   `reject` is never offered for `app`: VpnService cannot express it, so the design's Block card has
   no apps.
+  A provider's `per-app-proxy-mode: on` (`app → proxy` rules marked `from_app_list`, `docs/map/data.md`)
+  acts only when the session's servers all come from that provider, the limit the DNS takeover has
+  (`soleProvider`); in a pool spanning providers it is ignored. It then makes the tun a whitelist in either
+  mode, so only the apps some rule sends through the tunnel are in it; a user's `app → direct` for a listed
+  app takes it out when the user's group is read first (below). In `proxy-all` a whitelist that comes out empty falls
+  back to the blacklist of the other `app → direct` rules, never to an empty one, which Android reads as
+  every app; in `direct-all` no split-tunnel type means every app enters the tun, as that mode says. The
+  app's own package ids are never in either list, whichever rule names them. A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
+  tunnel in `proxy-all` and is a no-op in `direct-all`, like any `app → direct` rule.
 - **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a
   `process:<exe>` routing rule, where `reject` is available.
 - **`process`** is the desktop's raw exe name. It is not offered on Android, where `app` covers it.

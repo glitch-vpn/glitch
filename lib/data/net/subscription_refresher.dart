@@ -380,7 +380,8 @@ class SubscriptionRefresher {
     );
     final written = await _rules.replaceProviderAppList(
       providerId,
-      list.bypassed,
+      list.apps,
+      outcome: list.outcome,
     );
     return (
       refusal:

@@ -181,6 +181,11 @@ void main() {
       (rule.kind, rule.value, rule.outcome),
   };
 
+  Set<(String, RuleOutcome)> appRulesOf(RuleGroupWithRules? group) => {
+    for (final (kind, value, outcome) in rulesOf(group))
+      if (kind == RuleKind.app) (value, outcome),
+  };
+
   var publicSubscriptions = 0;
 
   /// A subscription on a public host, refreshed over [responses] in order. The
@@ -1303,11 +1308,7 @@ void main() {
         },
       );
 
-      final apps = {
-        for (final rule in (await groupOf(id))!.rules)
-          if (rule.kind == RuleKind.app) (rule.value, rule.outcome),
-      };
-      expect(apps, {
+      expect(appRulesOf(await groupOf(id)), {
         ('com.first.app', RuleOutcome.direct),
         ('com.second.app', RuleOutcome.direct),
       });
@@ -1322,17 +1323,18 @@ void main() {
         'per-app-proxy-list': 'com.first.app,com.second.app',
       };
 
-      Future<Set<String>> bypassedApps(int id) async => {
-        for (final rule in (await groupOf(id))?.rules ?? const <RoutingRule>[])
-          if (rule.kind == RuleKind.app) rule.value,
-      };
+      Future<Set<(String, RuleOutcome)>> listedApps(int id) async =>
+          appRulesOf(await groupOf(id));
 
       test('creates the provider\'s group when it had none', () async {
         final id = await harness.create();
 
         await serve(id, _vless, headers: bypass);
 
-        expect(await bypassedApps(id), {'com.first.app', 'com.second.app'});
+        expect(await listedApps(id), {
+          ('com.first.app', RuleOutcome.direct),
+          ('com.second.app', RuleOutcome.direct),
+        });
         expect((await groupOf(id))!.group.enabled, isTrue);
       });
 
@@ -1349,7 +1351,10 @@ void main() {
           },
         );
 
-        expect(await bypassedApps(id), {'com.second.app', 'com.third.app'});
+        expect(await listedApps(id), {
+          ('com.second.app', RuleOutcome.direct),
+          ('com.third.app', RuleOutcome.direct),
+        });
       });
 
       test(
@@ -1361,7 +1366,7 @@ void main() {
 
           await serve(id, _vless);
 
-          expect(await bypassedApps(id), isEmpty);
+          expect(await listedApps(id), isEmpty);
           expect(rulesOf(await groupOf(id)), {
             (RuleKind.domain, 'kept.example', RuleOutcome.direct),
           });
@@ -1377,7 +1382,7 @@ void main() {
           '# per-app-proxy-list: com.first.app\n$_vless',
         );
 
-        expect(await bypassedApps(id), {'com.first.app'});
+        expect(await listedApps(id), {('com.first.app', RuleOutcome.direct)});
       });
 
       test('survives a new profile, which keeps its own rules apart', () async {
@@ -1400,7 +1405,10 @@ void main() {
           },
         );
 
-        expect(await bypassedApps(id), {'com.first.app', 'com.second.app'});
+        expect(await listedApps(id), {
+          ('com.first.app', RuleOutcome.direct),
+          ('com.second.app', RuleOutcome.direct),
+        });
         expect(
           rulesOf(
             await groupOf(id),
@@ -1416,26 +1424,37 @@ void main() {
 
         await serve(id, _vless);
 
-        expect(await bypassedApps(id), {'com.profile.app'});
+        expect(await listedApps(id), {('com.profile.app', RuleOutcome.direct)});
       });
 
-      for (final mode in ['on', 'off']) {
-        test(
-          'does nothing in mode $mode and removes the earlier list',
-          () async {
-            final id = await harness.create();
-            await serve(id, _vless, headers: bypass);
+      test('mode on makes the listed apps proxy rules of the group', () async {
+        final id = await harness.create();
+        await serve(id, _vless, headers: bypass);
 
-            await serve(
-              id,
-              _vless,
-              headers: {...bypass, 'per-app-proxy-mode': mode},
-            );
-
-            expect(await bypassedApps(id), isEmpty);
-          },
+        await serve(
+          id,
+          _vless,
+          headers: {...bypass, 'per-app-proxy-mode': 'on'},
         );
-      }
+
+        expect(await listedApps(id), {
+          ('com.first.app', RuleOutcome.proxy),
+          ('com.second.app', RuleOutcome.proxy),
+        });
+      });
+
+      test('does nothing in mode off and removes the earlier list', () async {
+        final id = await harness.create();
+        await serve(id, _vless, headers: bypass);
+
+        await serve(
+          id,
+          _vless,
+          headers: {...bypass, 'per-app-proxy-mode': 'off'},
+        );
+
+        expect(await listedApps(id), isEmpty);
+      });
 
       test('drops an entry that is no package name and names it', () async {
         final id = await harness.create();
@@ -1452,7 +1471,7 @@ void main() {
 
         final outcome = valueOf(await harness.refresher().refresh(id));
 
-        expect(await bypassedApps(id), {'com.first.app'});
+        expect(await listedApps(id), {('com.first.app', RuleOutcome.direct)});
         expect(
           outcome.routingRefused,
           isA<RoutingLinkRuleRefused>().having(
@@ -1473,7 +1492,7 @@ void main() {
 
         await serve(id, _vless, headers: bypass);
 
-        expect(await bypassedApps(id), isEmpty);
+        expect(await listedApps(id), isEmpty);
       });
 
       test('is set aside by a group switched off, and read again once it is '
@@ -1486,7 +1505,7 @@ void main() {
         );
 
         await serve(id, _vless, headers: {...bypass, 'etag': '"v2"'});
-        expect(await bypassedApps(id), isEmpty);
+        expect(await listedApps(id), isEmpty);
         expect((await harness.rowOf(id)).etag, '"v1"');
 
         await harness.rules.setGroupEnabled(
@@ -1495,7 +1514,10 @@ void main() {
         );
         await serve(id, _vless, headers: {...bypass, 'etag': '"v2"'});
 
-        expect(await bypassedApps(id), {'com.first.app', 'com.second.app'});
+        expect(await listedApps(id), {
+          ('com.first.app', RuleOutcome.direct),
+          ('com.second.app', RuleOutcome.direct),
+        });
         expect((await harness.rowOf(id)).etag, '"v2"');
       });
 

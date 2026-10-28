@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../db/tables.dart';
 import 'link_syntax.dart';
 
 /// The most apps one response may list; the rest are refused.
@@ -14,34 +15,46 @@ const packageNameLimit = 255;
 /// longest, and a comma between. A longer one is refused whole and unread.
 const providerAppListTextLimit = providerAppListLimit * (packageNameLimit + 1);
 
-/// The apps a provider's `per-app-proxy-mode` and `per-app-proxy-list` ask to
-/// keep out of the tunnel, and the entries read from the list that are not
-/// package names or lie past [providerAppListLimit].
+/// The apps a provider's `per-app-proxy-mode` and `per-app-proxy-list` name,
+/// and the entries read from the list that are not package names or lie past
+/// [providerAppListLimit].
 class ProviderAppList {
-  const ProviderAppList({this.bypassed = const [], this.refused = const []});
+  const ProviderAppList({
+    this.apps = const [],
+    this.outcome = RuleOutcome.direct,
+    this.refused = const [],
+  });
 
   static const none = ProviderAppList();
 
-  final List<String> bypassed;
+  final List<String> apps;
+
+  /// What the list does to [apps]: proxy for `on` (only they go through the
+  /// tunnel), direct for `bypass` (they leave it).
+  final RuleOutcome outcome;
   final List<String> refused;
 }
 
-/// Only `bypass` acts: `on`, `off`, an unknown word and a missing mode all read
-/// as no list, because a list the app misreads must tunnel more, never less.
+/// `bypass` keeps the listed apps out of the tunnel and `on` lets only them in.
+/// `off`, an unknown word and a missing mode read as no list: `off` is not an
+/// explicit instruction, and a list the app misreads must not take apps out.
 ///
 /// The list is comma-separated; spaces and square brackets around an entry are
 /// trimmed. Android's package grammar decides what an entry is: two or more
 /// dot-joined segments, each a letter followed by letters, digits and `_`.
 /// Every step is linear in the text, which is a stranger's.
 ProviderAppList providerAppListFrom({String? mode, String? list}) {
-  if (mode == null || mode.trim().toLowerCase() != 'bypass' || list == null) {
-    return ProviderAppList.none;
-  }
+  final outcome = switch (mode?.trim().toLowerCase()) {
+    'on' => RuleOutcome.proxy,
+    'bypass' => RuleOutcome.direct,
+    _ => null,
+  };
+  if (outcome == null || list == null) return ProviderAppList.none;
   if (list.length > providerAppListTextLimit) {
     return ProviderAppList(refused: [list.substring(0, packageNameLimit)]);
   }
 
-  final bypassed = <String>[];
+  final apps = <String>[];
   final refused = <String>[];
   var start = 0;
   while (start <= list.length) {
@@ -53,14 +66,14 @@ ProviderAppList providerAppListFrom({String? mode, String? list}) {
 
     if (!_isPackageName(entry)) {
       refused.add(entry);
-    } else if (bypassed.length >= providerAppListLimit) {
+    } else if (apps.length >= providerAppListLimit) {
       refused.add(entry);
       break;
-    } else if (!bypassed.contains(entry)) {
-      bypassed.add(entry);
+    } else if (!apps.contains(entry)) {
+      apps.add(entry);
     }
   }
-  return ProviderAppList(bypassed: bypassed, refused: refused);
+  return ProviderAppList(apps: apps, outcome: outcome, refused: refused);
 }
 
 /// [text] between [from] and [to] without the spaces and square brackets at

@@ -129,6 +129,11 @@ List<RuleGroupWithRules> _enabled(List<RuleGroupWithRules> groups) => [
     if (group.group.enabled) group,
 ];
 
+/// This app's own package ids. A split tunnel never names them, from whatever
+/// rule: an allowed own process routes the engine's connection into the tunnel
+/// it carries.
+const _ownPackageIds = {'app.glitch.vpn', 'app.glitch.vpn.debug'};
+
 /// The geo files a session reads, one list per half, in the order the router
 /// reads the groups that name them, and for each group the place in that list
 /// of the file its rules resolve against. Engine-agnostic — the caller gates on
@@ -340,7 +345,7 @@ class RoutingRulesService {
     // engine-agnostic though — awg included — so it is not gated on the engine.
     final split =
         platform == RoutingPlatform.android
-            ? _splitTunnel(included, preferences.catchAll)
+            ? _splitTunnel(included, preferences.catchAll, soleProvider)
             : null;
 
     // awg is L3: it ignores tiers and reads only `disableIPv6` off the routing,
@@ -394,36 +399,59 @@ class RoutingRulesService {
   /// is a blacklist and only `app → direct` carries meaning; `direct-all`
   /// inverts both. The opposite outcome is a no-op, so it is skipped.
   ///
+  /// A provider's `on` list is a set of `app → proxy` rules the app list made.
+  /// It acts only when the session's servers all come from that provider
+  /// ([soleProvider]): the tun is then a whitelist whatever the catch-all, so
+  /// only apps some rule sends through the tunnel are in it. Anywhere else it is
+  /// ignored. A whitelist that comes out empty falls back to the blacklist the
+  /// other rules form, since an empty whitelist would let every app in.
+  ///
   /// An app has one answer: the first rule that names it, in the order the
   /// groups are read, decides it, so a lower group's rule for an app a higher
   /// group names never takes it in or out of the tunnel.
   ({SplitTunnelingType type, List<String> apps}) _splitTunnel(
     List<RuleGroupWithRules> groups,
     CatchAll catchAll,
+    RuleGroupWithRules? soleProvider,
   ) {
-    final type =
-        catchAll == CatchAll.proxyAll
-            ? SplitTunnelingType.blacklist
-            : SplitTunnelingType.whitelist;
-    final meaningful =
-        catchAll == CatchAll.proxyAll ? RuleOutcome.direct : RuleOutcome.proxy;
+    final onlyListed = soleProvider?.rules.any(_isOnListRule) ?? false;
 
-    final decided = <String, RuleOutcome>{};
-    for (final group in groups) {
-      for (final rule in group.rules) {
-        final value = rule.value.trim();
-        if (rule.kind != RuleKind.app || value.isEmpty) continue;
-        decided.putIfAbsent(value, () => rule.outcome);
+    List<String> appsWhere(RuleOutcome meaningful, {required bool onList}) {
+      final decided = <String, RuleOutcome>{};
+      for (final group in groups) {
+        for (final rule in group.rules) {
+          final value = rule.value.trim();
+          if (rule.kind != RuleKind.app ||
+              value.isEmpty ||
+              _ownPackageIds.contains(value)) {
+            continue;
+          }
+          if (!onList && _isOnListRule(rule)) continue;
+          decided.putIfAbsent(value, () => rule.outcome);
+        }
+      }
+      return [
+        for (final MapEntry(:key, :value) in decided.entries)
+          if (value == meaningful) key,
+      ];
+    }
+
+    if (onlyListed || catchAll == CatchAll.directAll) {
+      final allowed = appsWhere(RuleOutcome.proxy, onList: onlyListed);
+      if (allowed.isNotEmpty || catchAll == CatchAll.directAll) {
+        return (type: SplitTunnelingType.whitelist, apps: allowed);
       }
     }
     return (
-      type: type,
-      apps: [
-        for (final MapEntry(:key, :value) in decided.entries)
-          if (value == meaningful) key,
-      ],
+      type: SplitTunnelingType.blacklist,
+      apps: appsWhere(RuleOutcome.direct, onList: false),
     );
   }
+
+  bool _isOnListRule(RoutingRule rule) =>
+      rule.fromAppList &&
+      rule.kind == RuleKind.app &&
+      rule.outcome == RuleOutcome.proxy;
 
   VpnRoutingTier? _bucket(List<RoutingRule> rules) {
     final block = <String>[];

@@ -232,6 +232,7 @@ RoutingRule routingRule(
   String value,
   RuleOutcome outcome, {
   int groupId = 0,
+  bool fromAppList = false,
 }) => RoutingRule(
   id: id,
   groupId: groupId,
@@ -239,7 +240,7 @@ RoutingRule routingRule(
   value: value,
   outcome: outcome,
   sortIndex: id,
-  fromAppList: false,
+  fromAppList: fromAppList,
 );
 
 RuleGroupWithRules ruleGroupWithRules({
