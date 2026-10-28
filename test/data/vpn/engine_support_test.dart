@@ -634,6 +634,27 @@ void main() {
       }
     });
 
+    test('keeps a vless link of an unknown security off both', () {
+      for (final security in const ['xtls', 'ssl', 'tls1']) {
+        expectCarried(
+          'vless://u@nas.local:443?security=$security',
+          xray: false,
+          mihomo: false,
+        );
+      }
+    });
+
+    test('runs a vless link of a known security, trimmed and lower-cased', () {
+      for (final raw in const [
+        'vless://u@nas.local:443?security=%20TLS%20',
+        'vless://u@nas.local:443?security=none',
+        'vless://u@nas.local:443?security=',
+        'vless://u@nas.local:443',
+      ]) {
+        expectCarried(raw, xray: true, mihomo: true);
+      }
+    });
+
     test('runs vless over ws and httpupgrade with tls on both', () {
       for (final type in const ['ws', 'httpupgrade']) {
         expectCarried(

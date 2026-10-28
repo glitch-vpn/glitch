@@ -395,6 +395,8 @@ const _mihomoVlessRealityTransports = {
   'http',
 };
 
+const _mihomoVlessSecurities = {'', 'none', 'tls', 'reality'};
+
 const _mihomoTrojanRealityTransports = {..._plainTcpTransports, 'grpc'};
 
 Map<String, String> _linkParameters(ParsedServer server) =>
@@ -426,7 +428,9 @@ bool mihomoCarries(ParsedServer server) {
           (linkParameters['spx'] ?? '').isEmpty;
     case ServerProtocol.vless:
       final linkParameters = _linkParameters(server);
-      if (_normalised(linkParameters['security']) != 'reality') return true;
+      final security = _normalised(linkParameters['security']);
+      if (!_mihomoVlessSecurities.contains(security)) return false;
+      if (security != 'reality') return true;
       final transport = _normalised(linkParameters['type']);
       return _mihomoVlessRealityTransports.contains(
         transport.isEmpty ? 'tcp' : transport,
