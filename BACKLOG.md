@@ -25,7 +25,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
   - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
   - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
-  - [B-0305](backlog/B-0305-mirror-misses-mihomo-cert-checks.md) `vpn` The engine mirror does not know mihomo's certificate checks
   - B-0306 private
   - B-0308 private
   - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
@@ -142,6 +141,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0305](backlog/B-0305-mirror-misses-mihomo-cert-checks.md) `vpn` The engine mirror does not know mihomo's certificate checks — 71d373e6
 - [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so — 784920e9..20f44247
 - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
 - [B-0276](backlog/B-0276-eventfd-leak-per-connect.md) `vpn` Each xray or mihomo connect leaves one eventfd open

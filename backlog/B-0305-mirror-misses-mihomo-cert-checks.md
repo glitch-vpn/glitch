@@ -17,3 +17,7 @@ such a link to mihomo, which then fails the whole start.
 
 The mirror refuses what `applyCertChecks` refuses, so such a link goes to xray when xray carries it or is
 left out of the pool, with tests per case.
+
+## Done
+
+The mirror refuses what `applyCertChecks` refuses (71d373e6).
