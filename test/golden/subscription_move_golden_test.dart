@@ -11,8 +11,8 @@ import '../support/pump_screen.dart';
 
 // A provider's move in the three containers B-0023 draws: AS18, AP13 and AM21
 // put the new address to the user, AS19, AP14 and AM22 refuse a local one, and
-// AS20, AP15 and AM23 warn that it arrived over http. The
-// addresses are made up.
+// AS20, AP15 and AM23 warn that it arrived over http. The addresses are made
+// up.
 const _target = 'https://sub.securenet.net/api/v1/token/c41d0e77b9';
 const _localTarget = 'http://192.168.1.20/api/v1/token/c41d0e77b9';
 const _httpStored = 'http://sub.securenet.io/api/v1/token/c41d0e77b9';

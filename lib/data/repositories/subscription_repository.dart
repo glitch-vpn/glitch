@@ -311,11 +311,12 @@ class SubscriptionRepository {
   });
 
   /// Stores the address [proposal] names, judged again against the address
-  /// stored now and whether the fetch that named it stayed on the user's network: a target that is not
-  /// to be offered, or a refused one, changes nothing. The validators, the
-  /// fallback address and the routing profile address were named by the address
-  /// being replaced, so they go with it and the next fetch is a full one;
-  /// everything else about the subscription stays.
+  /// stored now and whether the fetch that named it stayed on the user's
+  /// network: a target that is not to be offered, or a refused one, changes
+  /// nothing. The validators, the fallback address and the routing profile
+  /// address were named by the address being replaced, so they go with it and
+  /// the next fetch is a full one; everything else about the subscription
+  /// stays.
   Future<Result<void, RepositoryFailure>> applyMove(
     int providerId,
     MoveProposal proposal,
