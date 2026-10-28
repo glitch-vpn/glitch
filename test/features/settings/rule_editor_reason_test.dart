@@ -17,17 +17,6 @@ import '../../support/pump_screen.dart';
 import '../../support/routing_card_host.dart';
 import '../../support/routing_fixtures.dart';
 
-const _source = GeoSourceView(
-  url: 'https://example.com/geo.dat',
-  fetchedAt: null,
-  bytes: null,
-  refusedTooLarge: false,
-  download: null,
-);
-
-GeoSettingsState _emptyState(String? geoipUrl, String? geositeUrl) =>
-    const GeoSettingsState(geoip: _source, geosite: _source);
-
 final _state = RoutingState(
   groups: [
     RoutingGroupView(
@@ -61,7 +50,7 @@ List<Override> _overrides(RuleDraft draft) => [
     groupId: 1,
     geoipUrl: null,
     geositeUrl: null,
-  ).overrideWith(() => StaticGeoSettingsController(_emptyState)),
+  ).overrideWith(() => StaticGeoSettingsController(emptyGeoSettingsState)),
   ruleDraftControllerProvider.overrideWith(() => SeededDraftController(draft)),
   offerableKindsProvider.overrideWithValue(const [
     RuleKind.domain,

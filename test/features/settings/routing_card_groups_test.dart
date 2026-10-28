@@ -23,17 +23,6 @@ import '../../support/pump_screen.dart';
 import '../../support/routing_card_host.dart';
 import '../../support/routing_fixtures.dart';
 
-const _source = GeoSourceView(
-  url: 'https://example.com/geo.dat',
-  fetchedAt: null,
-  bytes: null,
-  refusedTooLarge: false,
-  download: null,
-);
-
-GeoSettingsState _emptyState(String? geoipUrl, String? geositeUrl) =>
-    const GeoSettingsState(geoip: _source, geosite: _source);
-
 RoutingGroupView _group(
   int id, {
   String? label,
@@ -113,7 +102,9 @@ void main() {
           groupId: id,
           geoipUrl: null,
           geositeUrl: null,
-        ).overrideWith(() => StaticGeoSettingsController(_emptyState)),
+        ).overrideWith(
+          () => StaticGeoSettingsController(emptyGeoSettingsState),
+        ),
       preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
     ];
     await pumpScreen(

@@ -29,6 +29,18 @@ class SeededDraftController extends RuleDraftController {
 typedef GeoSettingsStateOf =
     GeoSettingsState Function(String? geoipUrl, String? geositeUrl);
 
+const _emptySource = GeoSourceView(
+  url: 'https://example.com/geo.dat',
+  fetchedAt: null,
+  bytes: null,
+  refusedTooLarge: false,
+  download: null,
+);
+
+/// Both geo cards unfetched, whatever addresses the group was built for.
+GeoSettingsState emptyGeoSettingsState(String? geoipUrl, String? geositeUrl) =>
+    const GeoSettingsState(geoip: _emptySource, geosite: _emptySource);
+
 /// Stands in for the real geo-settings controller so a test shows a fixed state
 /// and never touches the store.
 class StaticGeoSettingsController extends GeoSettingsController {
