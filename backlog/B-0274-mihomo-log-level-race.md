@@ -22,3 +22,13 @@ same on main and on a branch — `TestMihomoBridge_CarriesTCPAndUDP`, `…_Answe
 `…_ForceProxyFlowsTakeTheProxy`, `TestMihomoStart_ReplacesTheInstanceOfAStoppedSession` (mihomo's
 `log.go` and `executor.go`) and `TestXrayStart_ReplacesTheInstanceOfAStoppedSession` (xray, not yet
 looked at). CI runs without `-race`, so none of them gate a release today.
+
+## Core side, 2026-10-28 (a82357e, unreleased)
+
+`go test -race ./internal/...` passes whole and runs in CI. The xray test's race was the test's own
+hook rewritten under a leftover stop goroutine (hooks now installed once). The mihomo races are inside
+mihomo v1.19.33: `executor.ApplyConfig` writes package globals (the log level, `resolver.DefaultHostMapper`,
+the auth and IP-filter prefixes) under its own lock while its goroutines read them without one — no
+core-side happens-before can fix that. The seven tests that run a live mihomo skip under `-race`
+(`internal/core/race_test.go` says why), so the core's mihomo bridge and session code has no race
+coverage. Left: report the races upstream to MetaCubeX/mihomo.
