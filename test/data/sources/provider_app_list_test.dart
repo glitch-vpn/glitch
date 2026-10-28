@@ -91,13 +91,52 @@ void main() {
     });
   });
 
-  test('a list past $providerAppListLimit apps keeps the first and refuses '
-      'the rest', () {
+  test('a list past $providerAppListLimit apps keeps the first and names '
+      'the next', () {
     final names = [for (var i = 0; i < providerAppListLimit + 3; i++) 'a.b$i'];
     final list = providerAppListFrom(mode: 'bypass', list: names.join(','));
 
     expect(list.bypassed, names.take(providerAppListLimit));
-    expect(list.refused, names.skip(providerAppListLimit));
+    expect(list.refused, [names[providerAppListLimit]]);
+  });
+
+  group('text from a stranger is read in bounded time', () {
+    const bounded = Timeout(Duration(seconds: 5));
+
+    test('20 KB of padding around an entry', () {
+      final padded = '${' ' * 20000}com.a.one${' ' * 20000}';
+      final list = providerAppListFrom(mode: 'bypass', list: padded);
+
+      expect(list.bypassed, ['com.a.one']);
+    }, timeout: bounded);
+
+    test(
+      'a list past $providerAppListTextLimit characters is refused unread',
+      () {
+        final huge = '[${' ' * 7000000}]';
+        final list = providerAppListFrom(mode: 'bypass', list: huge);
+
+        expect(list.bypassed, isEmpty);
+        expect(list.refused, hasLength(1));
+      },
+      timeout: bounded,
+    );
+
+    test('brackets and spaces filling the limit', () {
+      final filled = '[${' [' * (providerAppListTextLimit ~/ 2 - 2)}]';
+      final list = providerAppListFrom(mode: 'bypass', list: filled);
+
+      expect(list.bypassed, isEmpty);
+      expect(list.refused, isEmpty);
+    }, timeout: bounded);
+
+    test('one entry that is far too long is refused whole', () {
+      final long = 'com.${'a' * 100000}';
+      final list = providerAppListFrom(mode: 'bypass', list: long);
+
+      expect(list.bypassed, isEmpty);
+      expect(list.refused, [long]);
+    }, timeout: bounded);
   });
 
   group('the metadata', () {
