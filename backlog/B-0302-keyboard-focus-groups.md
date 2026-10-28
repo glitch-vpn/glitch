@@ -1,4 +1,4 @@
-# B-0302: Tab walks every control in one flat line instead of by group
+# B-0302: Tab jumps across the screen to an unrelated control instead of finishing its group
 
 Domain: app-ui
 Kind: idea
@@ -10,16 +10,15 @@ Milestone: after B-0072 (M6)
 ## What happens
 
 Only the drawer and the sheet set a traversal order (body, footer, header; `OrderedTraversalPolicy`).
-Everywhere else Tab walks every control in one line: the top bar, the rail, each row of the servers
-table and its ⋮, every segment of a segmented control, every theme swatch and scale stop, every rule
-row in Settings — 49 presses through Settings alone.
+Everywhere else Tab follows Flutter's default reading order over the whole screen, which picks the next
+control by position: from a control in one column or card it can jump to the other end of the screen —
+the rail, the top bar, a card beside it — before the rest of its own group is done.
 
 ## What should happen
 
-Tab moves between groups and arrows move within one, as desktop settings interfaces do: the top bar, the
-rail and the page are groups (F6 or Ctrl+F6 cycles them if the platform expects it); a segmented
-control, a set of swatches or scale stops, and a radio-like list are one Tab stop whose arrows move the
-choice; a list of rows (servers, providers, rules) is one stop whose arrows move between rows, with the
-row's own buttons (⋮) reached by Tab inside the focused row or by a key the pages name. The design names
-the grouping and the keys first (`FocusTraversalGroup`, `DirectionalFocus`); the ring rule of B-0287
-holds throughout.
+Tab keeps going through every control, one at a time, but it finishes a group before it leaves it: the
+top bar, the rail, the page, and on the page each card, section, table and list (a server row and its
+⋮, a provider's rows, a routing group's rules) are `FocusTraversalGroup`s, so Tab walks a group's
+controls in order and only then moves to the next group, in the order the screen reads. Shift+Tab walks
+back the same way. Arrows are not part of this. The ring rule of B-0287 holds; walk each shell with
+real Tab presses and record the order.
