@@ -44,3 +44,15 @@ and the app pins it (85f24710). On d3c7fce1, eleven connect/disconnect cycles on
 (vless, xray): 10 eventfds idle, 11 while connected, back to 10 after every disconnect. Left: the awg rise
 seen on 2026-10-27, which does not go through gVisor — trace an awg session with strace
 (`eventfd2`) the same way.
+
+## The awg rise, 2026-10-28
+
+An awg config under Auto runs on mihomo (its WireGuard outbound), and on Android mihomo uses its own
+sing-tun with the gVisor stack, not the tun2socks bridge. Measured on d3c7fce1 with core v0.2.5: +1
+eventfd per connect, 0 per disconnect (10 → 20 over ten cycles); strace names `eventfd2(0, EFD_NONBLOCK)`
+from the dispatcher thread, never closed. Cause: `metacubex/sing-tun@v0.4.28` `NativeTun.NewEndpoint`
+builds `fdbased.New` from `metacubex/gvisor`, whose `stopfd` is the same never-closed eventfd; sing-tun's
+`GVisor.Close()` only detaches. The pinned awg engine (`awg_android.go`, amneziawg-go) makes none, by
+reading. Fix: a fork of `metacubex/sing-tun` (or of `metacubex/gvisor`) closing the dispatchers' stop fds
+on close, as tun2socks v2.7.4 does, wired in by `replace`; or the bridge on Android
+(`GLITCH_MIHOMO_ANDROID_BRIDGE=1`), which has the fix but trades the reason sing-tun was chosen there.
