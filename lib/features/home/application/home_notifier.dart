@@ -746,6 +746,7 @@ class HomeController extends _$HomeController {
           spansProviders: pool.spansProviders,
           preferences: preferences,
           geoAssetsDir: geo.assets?.directory ?? '',
+          geoRuleIdsWithoutFile: geo.ruleIdsWithoutFile,
         );
   }
 
@@ -753,10 +754,8 @@ class HomeController extends _$HomeController {
   /// files into a versioned directory the tunnel points at, and prunes the
   /// versions it replaces. No geo rule in play returns the empty path and
   /// builds nothing. A build that fails leaves the path empty and warns the
-  /// shell, and a session whose geo rules are all a provider's still connects
-  /// without them. One that carries a geo rule of the user's own is refused: a
-  /// block rule of theirs must never be dropped without the user knowing, and
-  /// the connect would run with it gone.
+  /// shell, and a rule whose file is missing is left out of the session. A
+  /// user's `block` or `proxy` rule without its file refuses the connect.
   Future<_GeoPreparation> _prepareGeo({
     required List<RuleGroupWithRules> ownRules,
     required List<RuleGroupWithRules> providerRules,
@@ -769,7 +768,7 @@ class HomeController extends _$HomeController {
     );
     final inputs = resolveGeoInputs(included);
     if (inputs.geoip.isEmpty && inputs.geosite.isEmpty) {
-      return _GeoPreparation(inputs: inputs);
+      return _GeoPreparation(inputs: inputs, included: included);
     }
 
     final pipeline = ref.read(geoPipelineProvider);
@@ -789,14 +788,22 @@ class HomeController extends _$HomeController {
               .geoUrlsInUse()
               .then(pipeline.pruneUnreferencedSources),
         );
-        return _GeoPreparation(inputs: inputs, assets: value);
+        return _GeoPreparation(
+          inputs: inputs,
+          included: included,
+          assets: value,
+        );
       case Err():
         ref.read(geoPrepWarningProvider.notifier).raise();
-        final namesUserRule = [
+        final namesUserMustHoldRule = [
           ...inputs.geoip,
           ...inputs.geosite,
-        ].any((file) => file.userTags.isNotEmpty);
-        return _GeoPreparation(inputs: inputs, refusesConnect: namesUserRule);
+        ].any((file) => file.userMustHoldTags.isNotEmpty);
+        return _GeoPreparation(
+          inputs: inputs,
+          included: included,
+          refusesConnect: namesUserMustHoldRule,
+        );
     }
   }
 
@@ -902,11 +909,15 @@ class HomeController extends _$HomeController {
 class _GeoPreparation {
   const _GeoPreparation({
     required this.inputs,
+    required this.included,
     this.assets,
     this.refusesConnect = false,
   });
 
   final GeoInputs inputs;
+
+  /// The rule groups the session reads.
+  final List<RuleGroupWithRules> included;
 
   /// Null when nothing was built.
   final GeoAssets? assets;
@@ -919,4 +930,11 @@ class _GeoPreparation {
         geoipFiles: assets?.geoipFiles ?? const [],
         geositeFiles: assets?.geositeFiles ?? const [],
       );
+
+  Set<int> get ruleIdsWithoutFile => geoRuleIdsWithoutFile(
+    included,
+    inputs: inputs,
+    geoipFiles: assets?.geoipFiles ?? const [],
+    geositeFiles: assets?.geositeFiles ?? const [],
+  );
 }

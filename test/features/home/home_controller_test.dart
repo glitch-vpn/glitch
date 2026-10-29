@@ -55,6 +55,7 @@ class _DropsWhileConnecting extends FakeVpnService {
     bool spansProviders = false,
     AppPreferences? preferences,
     String geoAssetsDir = '',
+    Set<int> geoRuleIdsWithoutFile = const {},
   }) async {
     emit(VpnStatus.disconnected);
     await pumpEventQueue();
@@ -69,6 +70,7 @@ class _DropsWhileConnecting extends FakeVpnService {
       spansProviders: spansProviders,
       preferences: preferences,
       geoAssetsDir: geoAssetsDir,
+      geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
     );
   }
 }
@@ -131,6 +133,7 @@ class _HoldsTheMove extends FakeVpnService {
     bool spansProviders = false,
     AppPreferences? preferences,
     String geoAssetsDir = '',
+    Set<int> geoRuleIdsWithoutFile = const {},
   }) async {
     await _released.future;
     return super.connect(
@@ -144,6 +147,7 @@ class _HoldsTheMove extends FakeVpnService {
       spansProviders: spansProviders,
       preferences: preferences,
       geoAssetsDir: geoAssetsDir,
+      geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
     );
   }
 }
@@ -179,24 +183,30 @@ class _FakeGeoPipeline implements GeoPipeline {
   }) => throw UnimplementedError();
 }
 
-/// Gives the user group a geoip rule and a geoip URL so a connect resolves geo
-/// inputs and reaches the pipeline. Written straight to the store to skip the
+/// Gives the user group one geoip rule per outcome, each with a tag of its own
+/// (`tag0`, `tag1`), and a geoip URL so a connect resolves geo inputs and
+/// reaches the pipeline. Written straight to the store to skip the
 /// repository's tag validation, which a fixed test file cannot satisfy.
-Future<void> _seedUserGeoRule(AppDatabase db) async {
+Future<void> _seedUserGeoRules(
+  AppDatabase db, {
+  List<RuleOutcome> outcomes = const [RuleOutcome.reject],
+}) async {
   final userGroup =
       await (db.select(db.ruleGroups)
         ..where((g) => g.providerId.isNull())).getSingle();
-  await db
-      .into(db.rules)
-      .insert(
-        RulesCompanion.insert(
-          groupId: userGroup.id,
-          kind: RuleKind.geoip,
-          value: 'ru',
-          outcome: RuleOutcome.direct,
-          sortIndex: const Value(0),
-        ),
-      );
+  for (final (index, outcome) in outcomes.indexed) {
+    await db
+        .into(db.rules)
+        .insert(
+          RulesCompanion.insert(
+            groupId: userGroup.id,
+            kind: RuleKind.geoip,
+            value: 'tag$index',
+            outcome: outcome,
+            sortIndex: Value(index),
+          ),
+        );
+  }
   await (db.update(db.ruleGroups)
     ..where((g) => g.id.equals(userGroup.id))).write(
     const RuleGroupsCompanion(
@@ -552,7 +562,7 @@ void main() {
   test('a geo rule builds the assets directory and passes it on', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final server = (await db.select(db.servers).get()).single;
-    await _seedUserGeoRule(db);
+    await _seedUserGeoRules(db);
 
     final geoVpn = FakeVpnService();
     final geoContainer = makeContainer(
@@ -585,7 +595,7 @@ void main() {
     setUp(() async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
       serverId = (await db.select(db.servers).get()).single.id;
-      await _seedUserGeoRule(db);
+      await _seedUserGeoRules(db);
     });
 
     Future<
@@ -621,7 +631,7 @@ void main() {
       hasGeoip: true,
       hasGeosite: false,
       geoipFiles: [
-        GeoFileSlice(namespace: 'gabcdef012345_', tags: {'gabcdef012345_ru'}),
+        GeoFileSlice(namespace: 'gabcdef012345_', tags: {'gabcdef012345_tag0'}),
       ],
     );
     const lacking = GeoAssets(
@@ -636,7 +646,7 @@ void main() {
       final connected = await connectWith(const Ok(holding));
 
       expect(connected.result, isA<Ok<void, ConnectFailure>>());
-      expect(geoValues(connected.vpn), ['gabcdef012345_ru']);
+      expect(geoValues(connected.vpn), ['gabcdef012345_tag0']);
     });
 
     test('a tag the built file lacks does not reach the core', () async {
@@ -646,18 +656,143 @@ void main() {
       expect(geoValues(connected.vpn), isEmpty);
     });
 
-    test('a build that fails refuses the connect while a geo rule of the '
-        'user is in play', () async {
-      final connected = await connectWith(const Err(GeoSourceNotFetched(1)));
+    group('when the build fails', () {
+      const failed = Err<GeoAssets, GeoPipelineFailure>(GeoSourceNotFetched(1));
+      final refused = isA<Err<void, ConnectFailure>>().having(
+        (result) => result.failure,
+        'failure',
+        isA<TunnelSetupFailed>(),
+      );
 
-      expect(connected.result, isA<Err<void, ConnectFailure>>());
-      expect(connected.vpn.connected, isNull);
-    });
+      Future<void> reseed(List<RuleOutcome> outcomes) async {
+        await db.delete(db.rules).go();
+        await _seedUserGeoRules(db, outcomes: outcomes);
+      }
 
-    test('a build that fails warns the shell', () async {
-      final connected = await connectWith(const Err(GeoSourceNotFetched(1)));
+      Future<Set<int>> allRuleIds() async => {
+        for (final rule in await db.select(db.rules).get()) rule.id,
+      };
 
-      expect(connected.container.read(geoPrepWarningProvider), greaterThan(0));
+      Future<void> seedProviderRule(RuleOutcome outcome) async {
+        final providerId =
+            (await db.select(db.servers).get()).single.providerId;
+        final group = await db
+            .into(db.ruleGroups)
+            .insertReturning(
+              RuleGroupsCompanion.insert(
+                providerId: Value(providerId),
+                geoipUrl: const Value('https://provider.test/geoip.dat'),
+              ),
+            );
+        await db
+            .into(db.rules)
+            .insert(
+              RulesCompanion.insert(
+                groupId: group.id,
+                kind: RuleKind.geoip,
+                value: 'provider-tag',
+                outcome: outcome,
+              ),
+            );
+      }
+
+      Future<void> setCatchAll(CatchAll catchAll) => (db.update(db.appSettings)
+        ..where(
+          (row) => row.id.equals(settingsRowId),
+        )).write(AppSettingsCompanion(catchAll: Value(catchAll)));
+
+      test('a user block rule refuses the connect', () async {
+        final connected = await connectWith(failed);
+
+        expect(connected.result, refused);
+        expect(connected.vpn.connected, isNull);
+      });
+
+      for (final catchAll in CatchAll.values) {
+        test(
+          'a user proxy rule refuses the connect in ${catchAll.name}',
+          () async {
+            await reseed([RuleOutcome.proxy]);
+            await setCatchAll(catchAll);
+
+            final connected = await connectWith(failed);
+
+            expect(connected.result, refused);
+            expect(connected.vpn.connected, isNull);
+          },
+        );
+      }
+
+      test('a user direct rule connects without it and is marked', () async {
+        await reseed([RuleOutcome.direct]);
+
+        final connected = await connectWith(failed);
+
+        expect(connected.result, isA<Ok<void, ConnectFailure>>());
+        expect(geoValues(connected.vpn), isEmpty);
+        expect(connected.vpn.geoRuleIdsWithoutFile, await allRuleIds());
+      });
+
+      test('a block rule among direct ones refuses the connect', () async {
+        await reseed([
+          RuleOutcome.direct,
+          RuleOutcome.reject,
+          RuleOutcome.direct,
+        ]);
+
+        final connected = await connectWith(failed);
+
+        expect(connected.result, refused);
+        expect(connected.vpn.connected, isNull);
+      });
+
+      test('a provider rule of any outcome is left out and marked beside a '
+          'user\'s direct one', () async {
+        await reseed([RuleOutcome.direct]);
+        await seedProviderRule(RuleOutcome.reject);
+
+        final connected = await connectWith(failed);
+
+        expect(connected.result, isA<Ok<void, ConnectFailure>>());
+        expect(connected.vpn.geoRuleIdsWithoutFile, await allRuleIds());
+      });
+
+      test(
+        'a disabled group\'s rule is not marked with no build at all',
+        () async {
+          await reseed([RuleOutcome.direct]);
+          await (db.update(db.ruleGroups)..where(
+            (g) => g.providerId.isNull(),
+          )).write(const RuleGroupsCompanion(enabled: Value(false)));
+
+          final connected = await connectWith(failed);
+
+          expect(connected.result, isA<Ok<void, ConnectFailure>>());
+          expect(connected.vpn.geoRuleIdsWithoutFile, isEmpty);
+        },
+      );
+
+      test('a disabled group\'s rule is not marked after a build', () async {
+        await reseed([RuleOutcome.direct]);
+        await (db.update(db.ruleGroups)..where(
+          (g) => g.providerId.isNull(),
+        )).write(const RuleGroupsCompanion(enabled: Value(false)));
+        await seedProviderRule(RuleOutcome.reject);
+
+        final connected = await connectWith(const Ok(holding));
+
+        expect(connected.result, isA<Ok<void, ConnectFailure>>());
+        expect(connected.vpn.geoRuleIdsWithoutFile, isEmpty);
+      });
+
+      test('the shell is warned', () async {
+        final connected = await connectWith(failed);
+
+        expect(
+          connected.container.read(geoPrepWarningProvider),
+          greaterThan(0),
+        );
+      });
     });
 
     test('an awg session, which takes no routing rule, is not refused over '
@@ -692,7 +827,7 @@ void main() {
   test('a geo file left out of the build still connects and warns', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final server = (await db.select(db.servers).get()).single;
-    await _seedUserGeoRule(db);
+    await _seedUserGeoRules(db);
 
     final geoVpn = FakeVpnService();
     final geoContainer = makeContainer(

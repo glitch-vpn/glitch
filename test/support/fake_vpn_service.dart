@@ -55,6 +55,7 @@ class FakeVpnService extends VpnService {
   List<RuleGroupWithRules> providerRules = const [];
   bool spansProviders = false;
   String? geoAssetsDir;
+  Set<int> geoRuleIdsWithoutFile = const {};
   int disconnects = 0;
 
   @override
@@ -99,6 +100,7 @@ class FakeVpnService extends VpnService {
     bool spansProviders = false,
     AppPreferences? preferences,
     String geoAssetsDir = '',
+    Set<int> geoRuleIdsWithoutFile = const {},
   }) async {
     connected = servers;
     xrayStrategy = xrayBalancerStrategy;
@@ -109,6 +111,7 @@ class FakeVpnService extends VpnService {
     this.spansProviders = spansProviders;
     this.preferences = preferences;
     this.geoAssetsDir = geoAssetsDir;
+    this.geoRuleIdsWithoutFile = geoRuleIdsWithoutFile;
     final refused = failure;
     return refused == null ? const Ok(null) : Err(refused);
   }

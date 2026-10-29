@@ -952,7 +952,8 @@ void main() {
           rule.value:
               assembled.ruleSupport
                   .singleWhere((support) => support.ruleId == rule.id)
-                  .supported,
+                  .support ==
+              RuleSupportState.supported,
       };
     }
 

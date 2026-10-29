@@ -409,7 +409,11 @@ void main() {
         final failure = failureOf(
           await pipeline.buildAssets(
             geoipFiles: [
-              GeoFileTags(url: geoipUrl, tags: {'ru'}, userTags: {'ru'}),
+              GeoFileTags(
+                url: geoipUrl,
+                tags: {'ru'},
+                userMustHoldTags: {'ru'},
+              ),
               GeoFileTags(url: otherGeoipUrl, tags: {'ru', 'de'}),
             ],
           ),
@@ -429,7 +433,7 @@ void main() {
                 GeoFileTags(
                   url: geoipUrl,
                   tags: {'ru', 'de'},
-                  userTags: {'ru'},
+                  userMustHoldTags: {'ru'},
                 ),
                 GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
               ],

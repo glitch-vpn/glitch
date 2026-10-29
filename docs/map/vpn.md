@@ -242,7 +242,7 @@ They are not synonyms, and this is the commonest place to get it wrong.
   (`InstalledAppsSource.installedPackages`, system apps included), and only when a rule sends an app through
   the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist app is taken and
   the fallback applies, except that a `direct-all` connect with the user's own `app → proxy` rule is refused
-  (`TunnelSetupFailed`, as an unbuildable geo set with a user's rule is).
+  (`TunnelSetupFailed`, as an unbuildable geo set with a user's block or proxy rule is).
   A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
   tunnel in `proxy-all` and is a no-op in `direct-all`, like any `app → direct` rule.
 - **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a
@@ -250,8 +250,11 @@ They are not synonyms, and this is the commonest place to get it wrong.
 - **`process`** is the desktop's raw exe name. It is not offered on Android, where `app` covers it.
 
 `RoutingRulesService` (`lib/data/vpn/routing_rules_service.dart`) owns this split: it decides where
-each rule goes and reports, per rule, whether the current engine and platform honour it
-(`ruleSupport`); the offer set per platform is `offerableRuleKinds`. A rule the engine ignores — any
+each rule goes and reports, per rule, a `RuleSupportState` in `ruleSupport`: `supported`,
+`notCarried` (the engine or platform has no equivalent) or `geoFileMissing` (a geo rule left out
+of the session because its file could not be built; the rule is no longer among the groups
+`assemble` reads, so `connect` passes the ids as `geoRuleIdsWithoutFile`, those of the enabled
+groups only, and on awg they read `notCarried`); the offer set per platform is `offerableRuleKinds`. A rule the engine ignores — any
 tier rule on an awg server, a `process:` rule on Android — keeps its traffic in the tunnel: it
 over-tunnels rather than leaks, and the design shows the limit on the affected row. A screen shows
 what it is told and never decides support, or branches on engine or platform, itself.
@@ -379,10 +382,13 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   the session is assembled (`HomeNotifier`), beside the keyword left out by `isWellFormedMatcher`.
   Only the rule goes, never the geo set. A file that will not parse still fails the build
   (`GeoDatUnparseable`), and the routing screen keeps marking the missing tag. When the build fails
-  and the session carries a geo rule of the user's own, the connect is refused (`TunnelSetupFailed`,
-  the shell warned): their block rule must not run silently gone. A session whose geo rules are all
-  a provider's connects without them, the shell warned. An awg session takes no routing rule, so the
-  refusal does not apply to it.
+  and the session carries a `block` or `proxy` rule of the user's own that names a tag of a file that
+  failed (`GeoFileTags.userMustHoldTags`), the connect is refused (`TunnelSetupFailed`, the shell warned): a
+  `block` rule must not run silently gone, and a `proxy` rule gone would let its traffic reach a later
+  `direct` tier or the direct catch-all and leave the tunnel. Any other geo rule in that state, a
+  user's `direct` rule or a provider's, is left out of the session, and `geoRuleIdsWithoutFile` names
+  it for `ruleSupport` (`geoFileMissing`); the shell is warned. An awg session takes no routing rule,
+  so the refusal does not apply to it.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
   each file's records are renamed into a namespace of their own, `g<32 hex>_<TAG>`: the first 32 hex
   digits of the source's SHA-256 (`geoNamespaceOf`), written upper-case in the file. The name comes
@@ -406,8 +412,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   interior `!`.
 - **A skipped geo file leaves its group's rules out.** A file that is not fetched or whose bytes are
   gone is skipped and named on `GeoAssets.unreadable`; the rules of the groups naming it go and the
-  shell is warned. `buildAssets` fails instead when the user's own rule names a tag from it, since a
-  user's rule never resolves against another file, and the connect is refused as above.
+  shell is warned. `buildAssets` fails instead when the user's own `block` or `proxy` rule names a tag from it,
+  since a user's rule never resolves against another file, and the connect is refused as above; a
+  user's `direct` rule is left out with the rest of its file's.
 - **On Windows the service reads the folder as LocalSystem.** Keep the files under
   `getApplicationCacheDirectory()`, which is LocalAppData and stays on the machine.
   `getApplicationSupportDirectory()` is RoamingAppData and can be redirected to a share the service

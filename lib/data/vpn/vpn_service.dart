@@ -272,6 +272,7 @@ class VpnService {
     bool spansProviders = false,
     AppPreferences? preferences,
     String geoAssetsDir = '',
+    Set<int> geoRuleIdsWithoutFile = const {},
   }) async {
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());
@@ -344,6 +345,7 @@ class VpnService {
           spansProviders: spansProviders,
           preferences: preferences,
           installedApps: installedApps,
+          geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
         );
         await _core.connect(
           engine: engine,

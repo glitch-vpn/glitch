@@ -385,7 +385,7 @@ class GeoPipeline {
         final cause = GeoSourceNotFetched(source.id);
         unreadable.add(cause);
         requested.add(null);
-        if (file.userTags.isNotEmpty) blockingFailure ??= cause;
+        if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
 
@@ -394,7 +394,7 @@ class GeoPipeline {
         final cause = GeoBlobMissing(source.id);
         unreadable.add(cause);
         requested.add(null);
-        if (file.userTags.isNotEmpty) blockingFailure ??= cause;
+        if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
 

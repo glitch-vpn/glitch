@@ -75,10 +75,21 @@ bool _offerable(RuleKind kind, RoutingPlatform platform) => switch (kind) {
 /// Whether a single rule can take effect on the current engine and platform.
 /// The UI shows an unsupported rule as such instead of implying it works.
 class RuleSupport {
-  const RuleSupport({required this.ruleId, required this.supported});
+  const RuleSupport({required this.ruleId, required this.support});
 
   final int ruleId;
-  final bool supported;
+  final RuleSupportState support;
+}
+
+/// Whether a rule takes effect in the session, and if not, why.
+enum RuleSupportState {
+  supported,
+
+  /// The engine or the platform has no equivalent of the rule's kind.
+  notCarried,
+
+  /// A geo rule left out because the file it resolves against is missing.
+  geoFileMissing,
 }
 
 /// Everything the connect call needs that comes out of the rule groups and
@@ -207,30 +218,11 @@ List<RuleGroupWithRules> resolveGeoRules(
   required List<GeoFileSlice> geositeFiles,
 }) {
   RoutingRule? resolved(RuleGroup group, RoutingRule rule) {
-    final Map<int, int> fileOfGroup;
-    final List<GeoFileSlice> files;
-    switch (rule.kind) {
-      case RuleKind.geoip:
-        fileOfGroup = inputs.geoipFileOfGroup;
-        files = geoipFiles;
-      case RuleKind.geosite:
-        fileOfGroup = inputs.geositeFileOfGroup;
-        files = geositeFiles;
-      case RuleKind.domain ||
-          RuleKind.full ||
-          RuleKind.keyword ||
-          RuleKind.regexp ||
-          RuleKind.ip ||
-          RuleKind.app ||
-          RuleKind.process:
-        return rule;
-    }
-
-    final index = fileOfGroup[group.id];
-    if (index == null || index >= files.length) return null;
-    final file = files[index];
-    final namespace = file.namespace;
-    if (namespace == null) return null;
+    final half = _geoHalfOf(rule.kind, inputs, geoipFiles, geositeFiles);
+    if (half == null) return rule;
+    final file = _builtFileOf(half, group.id);
+    final namespace = file?.namespace;
+    if (file == null || namespace == null) return null;
     if (!file.tags.contains('$namespace${geoRuleTag(rule.kind, rule.value)}')) {
       return null;
     }
@@ -255,6 +247,60 @@ List<RuleGroupWithRules> resolveGeoRules(
   ];
 }
 
+/// The ids of the `geoip:` and `geosite:` rules of [included] whose group's file
+/// is not there to resolve against, because the build failed or skipped it.
+/// [resolveGeoRules] leaves these out, and the session's `ruleSupport` lists
+/// them. A rule with no value, or whose tag the built file lacks, is not one.
+Set<int> geoRuleIdsWithoutFile(
+  List<RuleGroupWithRules> included, {
+  required GeoInputs inputs,
+  required List<GeoFileSlice> geoipFiles,
+  required List<GeoFileSlice> geositeFiles,
+}) {
+  final ids = <int>{};
+  for (final group in included) {
+    for (final rule in group.rules) {
+      if (rule.value.trim().isEmpty) continue;
+      final half = _geoHalfOf(rule.kind, inputs, geoipFiles, geositeFiles);
+      if (half == null) continue;
+      if (_builtFileOf(half, group.group.id)?.namespace == null) {
+        ids.add(rule.id);
+      }
+    }
+  }
+  return ids;
+}
+
+/// The files a geo [kind] resolves against, null for a kind that is not geo.
+({Map<int, int> fileOfGroup, List<GeoFileSlice> built})? _geoHalfOf(
+  RuleKind kind,
+  GeoInputs inputs,
+  List<GeoFileSlice> geoipFiles,
+  List<GeoFileSlice> geositeFiles,
+) => switch (kind) {
+  RuleKind.geoip => (fileOfGroup: inputs.geoipFileOfGroup, built: geoipFiles),
+  RuleKind.geosite => (
+    fileOfGroup: inputs.geositeFileOfGroup,
+    built: geositeFiles,
+  ),
+  RuleKind.domain ||
+  RuleKind.full ||
+  RuleKind.keyword ||
+  RuleKind.regexp ||
+  RuleKind.ip ||
+  RuleKind.app ||
+  RuleKind.process => null,
+};
+
+GeoFileSlice? _builtFileOf(
+  ({Map<int, int> fileOfGroup, List<GeoFileSlice> built}) half,
+  int groupId,
+) {
+  final index = half.fileOfGroup[groupId];
+  if (index == null || index >= half.built.length) return null;
+  return half.built[index];
+}
+
 ({List<GeoFileTags> files, Map<int, int> fileOfGroup}) _geoFiles(
   List<RuleGroupWithRules> included,
   RuleKind kind,
@@ -263,14 +309,17 @@ List<RuleGroupWithRules> resolveGeoRules(
 ) {
   final shared = _resolveGeoUrl(included, url, fallback);
   final tagsByUrl = <String, Set<String>>{};
-  final userTagsByUrl = <String, Set<String>>{};
+  final userMustHoldTagsByUrl = <String, Set<String>>{};
   final urlOfGroup = <int, String>{};
   for (final group in included) {
-    final tags = {
-      for (final rule in group.rules)
-        if (rule.kind == kind && rule.value.trim().isNotEmpty)
-          geoRuleTag(kind, rule.value),
-    };
+    final tags = <String>{};
+    final mustHoldTags = <String>{};
+    for (final rule in group.rules) {
+      if (rule.kind != kind || rule.value.trim().isEmpty) continue;
+      final tag = geoRuleTag(kind, rule.value);
+      tags.add(tag);
+      if (rule.outcome != RuleOutcome.direct) mustHoldTags.add(tag);
+    }
     if (tags.isEmpty) continue;
 
     final own = url(group.group)?.trim();
@@ -278,7 +327,7 @@ List<RuleGroupWithRules> resolveGeoRules(
     urlOfGroup[group.group.id] = file;
     tagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
     if (group.group.providerId == null) {
-      userTagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
+      userMustHoldTagsByUrl.putIfAbsent(file, () => {}).addAll(mustHoldTags);
     }
   }
   final urls = tagsByUrl.keys.toList();
@@ -288,7 +337,7 @@ List<RuleGroupWithRules> resolveGeoRules(
         GeoFileTags(
           url: key,
           tags: value,
-          userTags: userTagsByUrl[key] ?? const {},
+          userMustHoldTags: userMustHoldTagsByUrl[key] ?? const {},
         ),
     ],
     fileOfGroup: {
@@ -332,6 +381,8 @@ class RoutingRulesService {
     // The apps installed on the device; null when they could not be read, which
     // leaves a whitelist with no app in it.
     Set<String>? installedApps,
+    // The geo rules left out of the groups above for want of their file.
+    Set<int> geoRuleIdsWithoutFile = const {},
   }) {
     final isAwg = engine == VpnEngine.awg;
 
@@ -411,8 +462,19 @@ class RoutingRulesService {
           for (final rule in group.rules)
             RuleSupport(
               ruleId: rule.id,
-              supported: _supported(rule.kind, engine, platform),
+              support:
+                  _supported(rule.kind, engine, platform)
+                      ? RuleSupportState.supported
+                      : RuleSupportState.notCarried,
             ),
+        for (final ruleId in geoRuleIdsWithoutFile)
+          RuleSupport(
+            ruleId: ruleId,
+            support:
+                isAwg
+                    ? RuleSupportState.notCarried
+                    : RuleSupportState.geoFileMissing,
+          ),
       ],
     );
   }

@@ -1024,7 +1024,7 @@ void main() {
                 preferences: preferences(),
               )
               .ruleSupport)
-        s.ruleId: s.supported,
+        s.ruleId: s.support == RuleSupportState.supported,
     };
 
     test('android with mihomo: process has no equivalent', () {
@@ -1057,6 +1057,39 @@ void main() {
         2: true,
         3: true,
       });
+    });
+
+    test('a rule left out for its geo file is listed with that reason beside '
+        'the rules the engine carries', () {
+      final assembled = _service.assemble(
+        engine: VpnEngine.xray,
+        platform: RoutingPlatform.desktop,
+        ownRules: [
+          ruleGroupWithRules(
+            rules: [
+              routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.proxy),
+            ],
+          ),
+        ],
+        preferences: preferences(),
+        geoRuleIdsWithoutFile: {7},
+      );
+
+      expect(
+        {for (final s in assembled.ruleSupport) s.ruleId: s.support},
+        {1: RuleSupportState.supported, 7: RuleSupportState.geoFileMissing},
+      );
+    });
+
+    test('on awg a rule left out for its geo file is not carried', () {
+      final assembled = _service.assemble(
+        engine: VpnEngine.awg,
+        platform: RoutingPlatform.desktop,
+        preferences: preferences(),
+        geoRuleIdsWithoutFile: {7},
+      );
+
+      expect(assembled.ruleSupport.single.support, RuleSupportState.notCarried);
     });
 
     test('awg: process and geo unsupported, app follows the platform', () {
@@ -2053,12 +2086,12 @@ void main() {
       final geo = resolveGeoInputs([
         ruleGroupWithRules(
           id: 1,
-          rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct)],
+          rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.reject)],
         ),
         linked(
           2,
           geoipUrl: 'https://linked.example/geoip.dat',
-          rules: [routingRule(2, RuleKind.geoip, 'cn', RuleOutcome.direct)],
+          rules: [routingRule(2, RuleKind.geoip, 'cn', RuleOutcome.reject)],
         ),
       ]);
 
@@ -2069,7 +2102,10 @@ void main() {
           'https://linked.example/geoip.dat': {'cn'},
         },
       );
-      expect(geo.geoip.every((file) => file.userTags.isNotEmpty), isTrue);
+      expect(
+        geo.geoip.every((file) => file.userMustHoldTags.isNotEmpty),
+        isTrue,
+      );
     });
   });
 
@@ -2168,6 +2204,52 @@ void main() {
         ]);
       });
 
+      test('only a rule whose group\'s file is skipped is named as without '
+          'its file, a missing tag is not', () {
+        final skipped = [
+          GeoFileSlice(namespace: nsA, tags: const {}),
+          const GeoFileSlice.skipped(),
+        ];
+
+        expect(
+          geoRuleIdsWithoutFile(
+            both,
+            inputs: bothInputs,
+            geoipFiles: skipped,
+            geositeFiles: const [],
+          ),
+          {3},
+        );
+        expect(
+          geoRuleIdsWithoutFile(
+            both,
+            inputs: bothInputs,
+            geoipFiles: const [],
+            geositeFiles: const [],
+          ),
+          {1, 2, 3},
+        );
+      });
+
+      test('a rule with no value is not named as without its file', () {
+        final blank = [
+          ruleGroupWithRules(
+            id: 1,
+            rules: [routingRule(1, RuleKind.geoip, ' ', RuleOutcome.direct)],
+          ),
+        ];
+
+        expect(
+          geoRuleIdsWithoutFile(
+            blank,
+            inputs: resolveGeoInputs(blank),
+            geoipFiles: const [],
+            geositeFiles: const [],
+          ),
+          isEmpty,
+        );
+      });
+
       test('a rule of a group whose file was skipped is dropped', () {
         final kept = resolveGeoRules(
           both,
@@ -2207,8 +2289,11 @@ void main() {
   });
 
   group('resolveGeoInputs', () {
-    RoutingRule geoipRule(int id, String value) =>
-        routingRule(id, RuleKind.geoip, value, RuleOutcome.direct);
+    RoutingRule geoipRule(
+      int id,
+      String value, [
+      RuleOutcome outcome = RuleOutcome.direct,
+    ]) => routingRule(id, RuleKind.geoip, value, outcome);
 
     test('a group\'s tags are trimmed and deduplicated', () {
       final geo = resolveGeoInputs([
@@ -2247,12 +2332,30 @@ void main() {
       expect(geo.geoip.single.tags, {'ru', 'us'});
     });
 
-    test('the tags of the user\'s own rules are marked on their file', () {
+    test('the tags of the user\'s own block and proxy rules are marked on '
+        'their file, a direct rule\'s is not', () {
       final geo = resolveGeoInputs([
         ruleGroupWithRules(
           id: 1,
           geoipUrl: 'https://one/geoip.dat',
-          rules: [geoipRule(1, 'ru')],
+          rules: [
+            geoipRule(1, 'ru', RuleOutcome.direct),
+            geoipRule(2, 'de', RuleOutcome.proxy),
+            geoipRule(3, 'us', RuleOutcome.reject),
+          ],
+        ),
+      ]);
+
+      expect(geo.geoip.single.tags, {'ru', 'de', 'us'});
+      expect(geo.geoip.single.userMustHoldTags, {'de', 'us'});
+    });
+
+    test('only the user\'s own groups mark tags on their file', () {
+      final geo = resolveGeoInputs([
+        ruleGroupWithRules(
+          id: 1,
+          geoipUrl: 'https://one/geoip.dat',
+          rules: [geoipRule(1, 'ru', RuleOutcome.reject)],
         ),
         ruleGroupWithRules(
           id: 2,
@@ -2268,8 +2371,8 @@ void main() {
         ),
       ]);
 
-      expect(geo.geoip[0].userTags, {'ru'});
-      expect(geo.geoip[1].userTags, isEmpty);
+      expect(geo.geoip[0].userMustHoldTags, {'ru'});
+      expect(geo.geoip[1].userMustHoldTags, isEmpty);
     });
 
     test('groups naming different files give one entry each, first read '
@@ -2277,7 +2380,7 @@ void main() {
       final user = ruleGroupWithRules(
         id: 1,
         geoipUrl: 'https://user/geoip.dat',
-        rules: [geoipRule(1, 'ru')],
+        rules: [geoipRule(1, 'ru', RuleOutcome.reject)],
       );
       final provider = ruleGroupWithRules(
         id: 2,
@@ -2305,7 +2408,7 @@ void main() {
         ruleGroupWithRules(
           id: 1,
           geoipUrl: 'https://user/geoip.dat',
-          rules: [geoipRule(1, 'ru')],
+          rules: [geoipRule(1, 'ru', RuleOutcome.reject)],
         ),
         ruleGroupWithRules(id: 2, provider: true, rules: [geoipRule(2, 'us')]),
       ]);
@@ -2313,7 +2416,10 @@ void main() {
       expect(userNamed.geoip.single.tags, {'ru', 'us'});
 
       final providerNamed = resolveGeoInputs([
-        ruleGroupWithRules(id: 1, rules: [geoipRule(1, 'ru')]),
+        ruleGroupWithRules(
+          id: 1,
+          rules: [geoipRule(1, 'ru', RuleOutcome.reject)],
+        ),
         ruleGroupWithRules(
           id: 2,
           provider: true,
@@ -2321,7 +2427,7 @@ void main() {
         ),
       ]);
       expect(providerNamed.geoip.single.url, defaultGeoipUrl);
-      expect(providerNamed.geoip.single.userTags, {'ru'});
+      expect(providerNamed.geoip.single.userMustHoldTags, {'ru'});
     });
 
     test('neither group naming a file falls back to the built-in pair', () {
