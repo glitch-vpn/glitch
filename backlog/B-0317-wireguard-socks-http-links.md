@@ -34,3 +34,15 @@ Decided by the coordinator, following the rules already in place:
 - `socks4://` is refused as unsupported: mihomo has no SOCKS4 outbound and reading it as SOCKS5 would
   misdescribe it.
 - An `https://` proxy with `insecure=1` is refused, like every other skip-verification link.
+
+## After the core review, 2026-10-29
+
+- `http(s)://` proxies run on xray only: mihomo skips a rule whose target lacks UDP and falls through to
+  DIRECT, so UDP through an http proxy would leave in the clear; xray drops it. The app's mirror says the
+  same.
+- A link's userinfo holding `/` or `@` is read only when it is pure base64 (the v2rayNG form); otherwise the
+  link is refused, so the app and the core always dial the host a URL parser shows.
+- Control characters are refused in the decoded login, password, name and query values too.
+- A `DNS=` with no usable IPv4 server continues awg's ladder to 1.1.1.1.
+- Waiting on the person: whether plain `socks://` and `http://` servers, which send the password and
+  every destination in the clear, are marked as unencrypted in the list.
