@@ -19,3 +19,7 @@ Only a `block` rule's missing geo file refuses the connect; a `direct` or `proxy
 The domain review showed a user's `proxy` rule left out can send its traffic past a later `direct` tier
 or to the direct catch-all in direct-all, outside the tunnel. So a user's `block` or `proxy` rule whose
 file is missing refuses the connect; only a user's `direct` rule is left out and marked.
+
+## Done
+
+fd479c71 on oss. The marks are drawn by B-0021.
