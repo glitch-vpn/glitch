@@ -13,3 +13,9 @@ A user's geo rule whose file does not build refuses the connect (`docs/map/vpn.m
 ## What should happen
 
 Only a `block` rule's missing geo file refuses the connect; a `direct` or `proxy` rule without its file is left out and marked.
+
+## Corrected, 2026-10-29
+
+The domain review showed a user's `proxy` rule left out can send its traffic past a later `direct` tier
+or to the direct catch-all in direct-all, outside the tunnel. So a user's `block` or `proxy` rule whose
+file is missing refuses the connect; only a user's `direct` rule is left out and marked.
