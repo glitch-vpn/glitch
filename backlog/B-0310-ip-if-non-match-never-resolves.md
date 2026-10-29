@@ -21,3 +21,7 @@ name: a tier `block: geoip:cn` and a name resolving into it give the catch-all u
 
 Under IPIfNonMatch an IP rule applies to a name whose first pass matches nothing but the catch-all, on
 both normal and per-app flows, with a test through xray's real router.
+
+## Done
+
+Released in core v0.2.8, plugin v0.2.8; the app pins it.

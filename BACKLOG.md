@@ -13,7 +13,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
-  - B-0328 private
   - [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
   - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
   - [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
@@ -28,9 +27,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0306 private
-  - B-0309 private
-  - [B-0310](backlog/B-0310-ip-if-non-match-never-resolves.md) `vpn` Under IPIfNonMatch, xray never applies a geoip or CIDR rule to a name
-  - [B-0311](backlog/B-0311-mihomo-never-sniffs-ip-flows.md) `vpn` mihomo never sniffs a flow addressed by IP, so domain rules miss it
   - [B-0326](backlog/B-0326-specific-rule-is-exception.md) `vpn` `data` Inside a group, a broad category beats a single site by outcome
   - [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
   - [B-0330](backlog/B-0330-xray-dns-uses-first-proxy.md) `vpn` xray's own DNS lookups use the first proxy, not the balancer's pick
@@ -153,6 +149,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- B-0328 private
+- B-0309 private
+- [B-0311](backlog/B-0311-mihomo-never-sniffs-ip-flows.md) `vpn` mihomo never sniffs a flow addressed by IP, so domain rules miss it
+- [B-0310](backlog/B-0310-ip-if-non-match-never-resolves.md) `vpn` Under IPIfNonMatch, xray never applies a geoip or CIDR rule to a name
 - [B-0321](backlog/B-0321-empty-response-keeps-servers.md) `data` An empty 200 response clears the server list
 - [B-0319](backlog/B-0319-follow-303.md) `data` A 303 redirect reads as an unknown response
 - [B-0316](backlog/B-0316-refresh-not-stopped-by-4xx.md) `data` Automatic refresh stops after three days of 401, 403 or 404

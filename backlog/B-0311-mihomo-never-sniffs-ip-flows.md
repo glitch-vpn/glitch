@@ -28,3 +28,7 @@ shows a sniffed blocked name to a public address blocked and `nas.local` to a lo
 The person: ship it (core branch `fix/mihomo-sniff-ip-flows`, 819934f and 8591294, reviewed), with the
 known limit written down: a sniffed name decides the route while the dial keeps the address, so a client
 whose SNI or Host does not match its address meets the rules of the name.
+
+## Done
+
+Released in core v0.2.8, plugin v0.2.8; the app pins it.
