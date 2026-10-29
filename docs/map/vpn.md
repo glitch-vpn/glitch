@@ -201,7 +201,12 @@ more than one geo pair per connection; a live update of routing (a change applie
   outbound always exists. The cost of AsIs is that xray matches a `geoip:` rule only against an
   address, so a profile whose direct list is `["geoip:ru"]` never matches a request that arrives as a
   name — which is why a provider asks for another strategy, and why it gets one only behind the user's
-  consent (`docs/map/data.md`, *What a provider may set*). The stored value is the xray router's own
+  consent (`docs/map/data.md`, *What a provider may set*). Under `ipifnonmatch` a name is resolved only
+  when some tier holds a `geoip:` or CIDR entry, and a per-app VPN app's names never are. In proxy-all a
+  tier's `geoip:` or CIDR `direct` entry dials only an address it holds: a name it covers in part is
+  refused rather than sent to an address outside it. On both engines a sniffed name decides the route
+  while the dial keeps the address, so a client whose SNI or Host names another site meets that site's
+  rules — a known limit, as in every client that sniffs route-only. The stored value is the xray router's own
   name, and AsIs is stored as unset. `auto` may resolve to xray, so it offers xray's list; mihomo and awg offer none, which locks
   the control.
 - **fake-ip is the user's toggle, on by default.** Off, the Routing Inspector shows addresses rather
