@@ -305,8 +305,12 @@ the same address. Blocks are not lifted above the order; the user orders the gro
 Where two groups' rules overlap, the group read first wins for these kinds and no others:
 
 - **Tier rules** — `domain:`, `full:`, `keyword:`, `regexp:`, `ip` (bare address or CIDR), `geoip:`
-  and `geosite:` — go in the group's tier, and the first tier that matches decides; within a tier
-  `block` beats `direct` beats `proxy`.
+  and `geosite:` — go in the group's tier, and the first tier that matches decides. Within a tier a
+  site named on its own is an exception to a broader entry: `full:`, then `domain:` (more labels
+  first), then `keyword:` and `regexp:`, then `geosite:`; a bare IP or CIDR (narrower first), then
+  `geoip:`. A block yields only to a more specific entry of its own kind (a name to a name, an address
+  to an address); at equal rank `block` beats `direct` beats `proxy` (B-0326). A per-app VPN flow meets
+  every block whatever the exceptions.
 - **`app:` rules** (Android's split tunnel) are decided per app by the first rule that names it, in
   the order the groups are read: a lower group's `app → direct` never takes out of the tunnel an app a
   higher group sends through it. The decision is then kept only if its outcome is the meaningful one
