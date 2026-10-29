@@ -14,3 +14,23 @@ Milestone: B-0067 (M1)
 ## What should happen
 
 The person, 2026-10-28: add them. The parser reads each into a server, the engine mirror knows which engine carries it, the core builds it, and the pages list it. socks and http also serve as chain hops (B-0177).
+
+## Plan, 2026-10-29
+
+- Core is the parser of record. `wireguard://`/`wg://` fold into the existing WireGuard path
+  (`awgconfig.NormalizeToINI`), keeping `reserved`, `dns` (as `DNS=`) and any AWG keys (which make it
+  `amneziaWg`); `socks://`, `socks5://`, `socks5h://` and `http://`/`https://` proxies get builders on both
+  xray and mihomo, so a mixed group can stay on xray. Userinfo plain `user:pass` or base64, read by the
+  last `@`. Redaction: the socks schemes join `shareLinkSchemes`; http links already lose userinfo and tail.
+- Plugin: doc of `VpnServerInfo.protocol`, then the pin.
+- App: `ServerProtocol.socks` and `.http`, parser cases (v2rayNG, v2rayN, Hiddify spellings), the engine
+  mirror, Clash `type: socks5`/`http`, docs and the provider page.
+
+Decided by the coordinator, following the rules already in place:
+- An `http(s)://` proxy line counts only in a body the provider signed (a subscription header or metadata
+  line), with the strict shape (explicit port, empty path, no query but `sni`); unsigned, it stays an
+  unreadable line (B-0321). A single pasted `http(s)://` line imports as a server only with userinfo or a
+  `#name`; otherwise it is a subscription address.
+- `socks4://` is refused as unsupported: mihomo has no SOCKS4 outbound and reading it as SOCKS5 would
+  misdescribe it.
+- An `https://` proxy with `insecure=1` is refused, like every other skip-verification link.
