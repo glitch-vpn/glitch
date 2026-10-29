@@ -26,3 +26,5 @@ setting with no per-rule mark.
 ## How to see it
 
 Pin awg, add a `domain:` rule, open Routing.
+
+Also to draw (2026-10-29): a user rule left out of a session because its geo file is unavailable (B-0318) reaches `ruleSupport` with its own reason; the row marks it.
