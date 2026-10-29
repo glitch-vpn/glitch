@@ -14,3 +14,29 @@ A geo file over 40 MB is refused, and a fetched file is kept whole.
 ## What should happen
 
 The person, 2026-10-28: download up to 150 MB, keep only the categories the rules use, merged and deduplicated across every rule's files, and drop the original. The cost, a full download on each refresh even when a rule uses a few kilobytes, is accepted.
+
+## Plan, 2026-10-29
+
+All in this app; the core and plugin already read a cut-down, renamed `.dat` on both engines (B-0281), and
+`docs/map/vpn.md` keeps geo trimming out of the plugin.
+
+1. `geoTagsWantedByUrl(allGroups)`: the union of codes per address over every stored group, switched-off
+   groups included, so switching one on needs no download.
+2. `GeoTransport` streams the body to a temporary file in the blob folder, hashing as it goes, cap 150 MB
+   inclusive; the total timeout grows to 30 minutes.
+3. `reduceGeoFile` streams the file with a fixed window in an isolate and keeps the wanted records: the
+   held file, the full tag list, the held tags.
+4. Schema step: `GeoSources.upstreamSha256`, `upstreamBytes`, `GeoTags.held`; `sha256` keeps naming the
+   held file, so `buildAssets` and the B-0281 names stand.
+5. The fetcher keeps the ETag and `.sha256` checks against the upstream digest, and fetches anyway when a
+   wanted code is not held; it writes the held file, drops the original, and records the fetch and tags in
+   one transaction; a failure leaves the held file.
+6. Rule writes and switching a group on schedule missing codes; `validateGeoRules` gains "the source has
+   it, the held file lacks it"; removing a code shrinks the held file locally.
+7. Existing installs: one local pass cuts each stored file down; rows refused under 40 MB are fetched at
+   once.
+8. Docs, and a live walk on both engines.
+
+Decided by the coordinator: one held file per address, each group still checked against its own file
+(B-0281); a user's code still waiting follows B-0318 (a block refuses, direct or proxy is left out).
+Waiting on the person: whether background downloads of large geo files wait for Wi-Fi.
