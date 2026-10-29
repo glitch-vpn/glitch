@@ -1,6 +1,6 @@
 # B-0324: Geo files are capped at 40 MB and kept whole
 
-Domain: data, vpn
+Domain: data, vpn, app-ui, copy, design
 Kind: decision
 Weight: gets in the way
 Found: 2026-10-28, the person's review of how strict the rules are against other clients
@@ -39,4 +39,6 @@ All in this app; the core and plugin already read a cut-down, renamed `.dat` on 
 
 Decided by the coordinator: one held file per address, each group still checked against its own file
 (B-0281); a user's code still waiting follows B-0318 (a block refuses, direct or proxy is left out).
-Waiting on the person: whether background downloads of large geo files wait for Wi-Fi.
+The person, 2026-10-29: the user chooses whether background geo downloads wait for Wi-Fi (an unmetered
+network); the default is to wait. A download the user starts (a refresh, a new rule) goes on any network.
+The setting needs a frame and copy first (design batch with B-0315, B-0320, B-0323).
