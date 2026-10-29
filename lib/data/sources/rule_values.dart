@@ -16,6 +16,8 @@ import '../db/tables.dart';
 /// such entry would fail every connect; a `{2,5}` quantifier is taken. A
 /// `keyword` that starts with a prefix xray reads as a matcher type is refused
 /// too, since the core fails the start over it rather than match a substring.
+/// Parentheses must pair in a `domain`, `full`, `keyword` or `regexp` value,
+/// escaped ones included: mihomo reads them when it nests a rule.
 bool isWellFormedMatcher(RuleKind kind, String value) {
   final matcher = value.trim();
   if (matcher.isEmpty) return false;
@@ -27,13 +29,15 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
     RuleKind.regexp =>
       _compiles(matcher) &&
           !_hasLineBreak(matcher) &&
-          !_hasSpaceBesideComma(matcher),
+          !_hasSpaceBesideComma(matcher) &&
+          _parenthesesPair(matcher),
     RuleKind.keyword =>
-      _isSeparatorFree(matcher) && !_readsAsAnotherMatcher(matcher),
+      _isSeparatorFree(matcher) &&
+          !_readsAsAnotherMatcher(matcher) &&
+          _parenthesesPair(matcher),
     RuleKind.domain ||
-    RuleKind.full ||
-    RuleKind.app ||
-    RuleKind.process => _isSeparatorFree(matcher),
+    RuleKind.full => _isSeparatorFree(matcher) && _parenthesesPair(matcher),
+    RuleKind.app || RuleKind.process => _isSeparatorFree(matcher),
   };
 }
 
@@ -158,6 +162,21 @@ bool _readsAsAnotherMatcher(String value) =>
 /// breaks a value's single line.
 bool _isSeparatorFree(String value) =>
     !value.contains(',') && !_hasLineBreak(value);
+
+/// Counts every `(` and `)` character, an escaped one too, as the core's
+/// `parenthesesPair` (libglitchcore `internal/routing/routing.go`, called from
+/// `validateMatcher`) does; the two must move together.
+bool _parenthesesPair(String value) {
+  var depth = 0;
+  for (final unit in value.codeUnits) {
+    if (unit == 0x28) {
+      depth++;
+    } else if (unit == 0x29 && --depth < 0) {
+      return false;
+    }
+  }
+  return depth == 0;
+}
 
 bool _hasLineBreak(String value) =>
     value.contains('\n') || value.contains('\r');

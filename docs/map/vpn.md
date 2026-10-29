@@ -339,7 +339,9 @@ the other group names, else the built-in.
 `VpnRouting.toOpts()` JSON-encodes every tier (`routingTiers`), so a comma in a value does not split
 it. The core still fails a whole start over a comma in a `domain:`, `full:`,
 `keyword:` or bare domain matcher and over a `regexp:` with a space beside a comma, and a line break
-breaks a value's single line. It refuses a `geoip:` or `geosite:` code outside ASCII letters, digits,
+breaks a value's single line. It refuses a `domain:`, `full:`, `keyword:` or `regexp:` value whose
+parentheses do not pair, counting escaped ones (`parenthesesPair` in libglitchcore's
+`internal/routing/routing.go`), and it refuses a `geoip:` or `geosite:` code outside ASCII letters, digits,
 `-` and `_`, and a `keyword:` value starting with a prefix xray reads as another matcher (`regexp:`,
 `domain:`, `full:`, `keyword:`, `dotless:`, `geosite:`, `ext:`, `ext-domain:`, `ext-site:`).
 `isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses exactly those, so a user's rule is

@@ -189,6 +189,23 @@ void main() {
       expect(isWellFormedMatcher(RuleKind.regexp, r'a{1,2}'), isTrue);
     });
 
+    test('refuse parentheses that do not pair, escaped ones included', () {
+      expect(isWellFormedMatcher(RuleKind.regexp, r'^a\(b$'), isFalse);
+      expect(isWellFormedMatcher(RuleKind.keyword, 'a(b'), isFalse);
+      expect(isWellFormedMatcher(RuleKind.domain, 'a)b('), isFalse);
+      expect(isWellFormedMatcher(RuleKind.full, 'a)b'), isFalse);
+    });
+
+    test('take parentheses that pair', () {
+      expect(isWellFormedMatcher(RuleKind.regexp, r'^(a|b)x{1,2}$'), isTrue);
+      expect(isWellFormedMatcher(RuleKind.keyword, 'a(b)'), isTrue);
+    });
+
+    test('leave a process name with a parenthesis alone', () {
+      expect(isWellFormedMatcher(RuleKind.process, 'app (1).exe'), isTrue);
+      expect(isWellFormedMatcher(RuleKind.process, 'a(b'), isTrue);
+    });
+
     test('a regexp is refused over a space beside a comma or a line break', () {
       for (final value in const [r'a{1, 2}', r'a{1 ,2}', 'a\nb', 'a\rb']) {
         expect(isWellFormedMatcher(RuleKind.regexp, value), isFalse);

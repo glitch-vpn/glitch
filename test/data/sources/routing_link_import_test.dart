@@ -65,6 +65,16 @@ void main() {
       );
     });
 
+    test('refuse the profile whole on parentheses that do not pair', () {
+      final refusal = _refusal({
+        'proxy': ['ok.example', 'keyword:a(b'],
+      });
+      expect(
+        refusal,
+        isA<RoutingLinkRuleRefused>().having((r) => r.entry, 'entry', 'a(b'),
+      );
+    });
+
     test('refuse the profile whole on a keyword that reads as a matcher', () {
       final refusal = _refusal({
         'proxy': ['ok.example', 'keyword:domain:example.com'],
