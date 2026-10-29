@@ -23,3 +23,7 @@ matchers reach the engine sorted by how specific they are: `full:`, then `domain
 `geoip:`. At equal specificity `block` beats `direct` beats `proxy`, as now. Between groups the group
 order still decides (B-0320). Per-app VPN flows keep their order (kill-switches, every tier's block,
 local networks, proxy), the blocks inside it sorted the same way. Tests on both engines' real routers.
+
+## Done
+
+Released in core v0.2.9, plugin v0.2.9; the app pins it and refuses unpaired parentheses as the core does.

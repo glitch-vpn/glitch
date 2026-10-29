@@ -27,7 +27,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0306 private
-  - [B-0326](backlog/B-0326-specific-rule-is-exception.md) `vpn` `data` Inside a group, a broad category beats a single site by outcome
   - [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
   - [B-0330](backlog/B-0330-xray-dns-uses-first-proxy.md) `vpn` xray's own DNS lookups use the first proxy, not the balancer's pick
   - [B-0331](backlog/B-0331-desktop-process-direct-before-block.md) `vpn` `platform` On the desktop bridge a `process:` direct app is dialled before its tier's block
@@ -149,6 +148,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0326](backlog/B-0326-specific-rule-is-exception.md) `vpn` `data` Inside a group, a broad category beats a single site by outcome
 - [B-0318](backlog/B-0318-geo-failure-refuses-only-block.md) `vpn` `data` A geo file that fails to build refuses the connection whatever the rule's outcome
 - B-0328 private
 - B-0309 private
