@@ -46,3 +46,10 @@ Decided by the coordinator, following the rules already in place:
 - A `DNS=` with no usable IPv4 server continues awg's ladder to 1.1.1.1.
 - Waiting on the person: whether plain `socks://` and `http://` servers, which send the password and
   every destination in the clear, are marked as unencrypted in the list.
+
+## Paused, 2026-10-29
+
+- Core: branch `feat/wireguard-socks-http-links` (worktree `libglitchcore-m2h`), rebased on main 8b645e7
+  (B-0330), reviewed twice; the combined gate for v0.2.10 was stopped before it finished, so rerun it.
+- App: unfinished work kept as a WIP commit on `worktree-agent-a6c32877d48ff8399`
+  (`.claude/worktrees/agent-a6c32877d48ff8399`); not reviewed, not tested.
