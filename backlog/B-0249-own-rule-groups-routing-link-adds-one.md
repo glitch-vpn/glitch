@@ -47,7 +47,7 @@ group that sets one wins, as for providers' groups. app-ui — the «Import rout
 and DNS by host only — and Add; empty name: Add disabled; a name another group has: «A group with this
 name exists» under the field); the routing settings list every own group (rename, delete, include).
 Contract: none beyond today's.
-Design: design/cross-platform/screens-add-config-more.jsx (RoutingImport), kit-settings.jsx routing
+Design: design/cross-platform/screens-add-config-more.jsx (RoutingImport), kit-settings-routing.jsx
 cards; the pages win.
 Copy: new strings for the drawer (Name, the duplicate message) through the copywriter after the person's
 approval; until then stop and report the missing keys.

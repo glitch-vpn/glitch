@@ -26,7 +26,7 @@ The pages settled things the Dart theme does not follow yet:
   `buttonSecondaryHovered` draws `brand-*` where F1's secondary hover outline is `accent-*`. None of the
   four is read today — `GlitchButton` draws only the primary look — so each is defined from F1 when a
   button draws it, and deleted if none does.
-- **The theme controls** (K14, `kit-settings.jsx:456, :474`; the quick toggler, `kit-shell.jsx:764,
+- **The theme controls** (K14, `kit-settings-interface.jsx:179, :197`; the quick toggler, `kit-shell.jsx:764,
   :771`): the selected swatch is a 1px `accent-green` ring and hover a 1px `fg` ring, where
   `_ThemeSwatch` draws a 2px `strongMuted` one; the rail's toggle is 40×40 centred 16 above the rail's
   foot, where `side_rail.dart` draws a 44 left-aligned button.
@@ -49,7 +49,7 @@ Domains: app-ui (`lib/core/theme/`, `server_row.dart` for the selection, the the
 rail's toggle in `side_rail.dart`).
 Contract: none.
 Design: the token block of the pages in `design/`, read by `tokens-sync`; F1 rings inset
-(`design/cross-platform/system.jsx:5`); K14 swatches (`kit-settings.jsx:456, :474`) and the quick
+(`design/cross-platform/system.jsx:5`); K14 swatches (`kit-settings-interface.jsx:179, :197`) and the quick
 toggler (`kit-shell.jsx:764, :771`); UI-kit S2 geometry. The pages win where this card disagrees.
 Copy: none.
 Flows: UC-01, UC-02.

@@ -3,7 +3,7 @@
 Domain: platform, design, app-ui
 Kind: decision
 Weight: gets in the way
-Found: 2026-09-04, the settings pass (`mimic-to-app`); on the pages in `design/cross-platform/kit-settings.jsx`
+Found: 2026-09-04, the settings pass (`mimic-to-app`); on the pages in `design/cross-platform/kit-settings-interface.jsx`
 Milestone: B-0072 (M6)
 Size: M
 

@@ -38,9 +38,11 @@ div{box-sizing:border-box}
     const css = page.match(/<style>([\s\S]*?)<\/style>/)[1];
     document.getElementById('tokens').textContent = css.replace(/html,body\{[^}]*\}/, '');
     root.setAttribute('data-theme', q.get('theme') || 'dark');
-    for (const f of ['base', 'system', 'kit-shell', 'kit-controls', 'kit-servers', 'kit-settings', 'screens-add-config', 'screens-server-selection', 'screens-add-config-more', 'screens-settings', 'kit-info', 'screens-info', 'kit-support', 'screens-support']) {
-      const src = await (await fetch('./cross-platform/' + f + '.jsx?' + Date.now())).text();
-      const code = Babel.transform(src, { filename: f + '.jsx', presets: ['react', 'typescript'] }).code;
+    // Each file runs in its own scope and reads what earlier ones published, so the page's order holds.
+    const files = page.match(/component-from-global-scope="XpScreen" from="([^"]+)"/)[1].trim().split(/\s+/);
+    for (const f of files) {
+      const src = await (await fetch(f + '?' + Date.now())).text();
+      const code = f.endsWith('.jsx') ? Babel.transform(src, { filename: f, presets: ['react', 'typescript'] }).code : src;
       new Function('React', 'module', 'exports', 'require', code)(React, { exports: {} }, {}, () => ({}));
     }
     await Promise.all(['400 16px Tektur', '500 16px Tektur', '600 16px Tektur', '400 16px "Fira Sans"', '500 16px "Fira Sans"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '500 16px "Fira Mono"', '400 24px "Material Symbols Rounded"', '16px "Glitch Icons"'].map((f) => document.fonts.load(f)));

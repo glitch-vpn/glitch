@@ -55,7 +55,12 @@ digest, rather than the pages.
 - The UI-kit's cards F6 and F12–F20 are written by `tool/design/cards/apply.py`: change the card's
   generator and run it, never the card on the page, which the next run overwrites.
 - A page holds its text and data in `renderVals()`; visuals are JSX registered as `XP.specs.K<n>` and
-  `XP.screens.<id>` and rendered through `<x-import>`.
+  `XP.screens.<id>` and rendered through `<x-import>`. The Cross-platform page keeps only the K card
+  list there: each flow's steps, labels and rows of frames are in `design/cross-platform/flow-<id>.js`,
+  which registers it as `XP.flows.<id>`, and `renderVals()` reads them once the x-imports have loaded.
+- Every file an `<x-import>` lists runs in a scope of its own, in the list's order: a name another file
+  uses is published on `window`, and a new file goes into every `from` list on the page, after what it
+  needs. What several settings cards share is `kit-settings-shared.jsx`, loaded before them.
 - Pages render for a check straight from disk: headless Chrome with `--allow-file-access-from-files`
   and a `file://` address, no server. `--virtual-time-budget` does not step compositor animations
   (opacity), so a looping demo can show a state it never reaches: check motion with paused
@@ -74,9 +79,11 @@ digest, rather than the pages.
   cards, S1 palette, S2 type, geometry and icons, the cards F8–F11 written by hand, and F6 and F12–F20
   built by `tool/design/cards/` (`apply.py`).
 - `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
-  of kit components), `base.jsx`, `kit-shell.jsx`, `kit-controls.jsx`, `kit-servers.jsx`,
-  `kit-settings.jsx` (the K cards), `screens-add-config.jsx`, `screens-server-selection.jsx`,
-  `screens-settings.jsx` (the frames).
+  of kit components), `base.jsx`, the K cards in `kit-shell.jsx`, `kit-controls.jsx`,
+  `kit-servers.jsx`, `kit-info.jsx`, `kit-support.jsx` and one file per settings card —
+  `kit-settings-page.jsx` (K13), `-interface` (K14), `-connection` (K15), `-routing` (K16), `-geo`
+  (K17), `-split-tunneling` (K18), `-dns` (K19), `-about` (K20), `-phone` (K21), on
+  `kit-settings-shared.jsx`; the frames in `screens-*.jsx`; each flow's text in `flow-<id>.js`.
 - `design/Extension New.dc.html` — the extension's screens.
 - `design/glitch-icons.js`, `design/glitch-art.js` — the icon font and the mascot on the pages.
 - `.claude/skills/glitch-design-system/SKILL.md`, `.claude/agents/design-system-sync.md`.

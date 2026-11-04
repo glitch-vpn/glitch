@@ -28,7 +28,7 @@ Goal: F18 menu, F19 settings group, K14's segmented control and the Add rule wiz
 Out of scope: The wizard itself (B-0125); settings screens (M6).
 Domains: app-ui (`lib/core/ui/`, `glitch_options_menu.dart`, `routing_card_body.dart`'s segments).
 Contract: none.
-Design: UI-kit F18, F19, K14 and the step bars; replicas in `system.jsx` and `kit-settings.jsx`. The
+Design: UI-kit F18, F19, K14 and the step bars; replicas in `system.jsx` and `kit-settings-*.jsx`. The
 pages win.
 Copy: none.
 Flows: UC-01, UC-02.

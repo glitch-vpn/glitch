@@ -34,7 +34,9 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
    use. Their header comments state sizes and states. Where a replica and its card disagree,
    the card wins; report it.
 3. **`design/Cross-platform app.dc.html`** — the `kit` list (K-cards): the app-only components,
-   indexed by id and label.
+   indexed by id and label. Each card is drawn in `design/cross-platform/kit-*.jsx` (the settings
+   cards K13–K21 one file each, `kit-settings-*.jsx`), and each flow's steps and frames are in
+   `design/cross-platform/flow-<id>.js`.
 4. **`design/README.md`** — the project overview, which states the one-system rules.
 
 Read pages with Grep and targeted Read offsets. The pages are huge single-line HTML, so search
