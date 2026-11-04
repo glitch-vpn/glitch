@@ -45,10 +45,10 @@ def anatomy():
 
 
 def desktop():
-    dialog = dialog_card(*EXIT, width='400px')
+    dialog = dialog_card(*EXIT, width='400px', button_height=DESK_CONTROL)
     window = scaled(simple_window(dialog=dialog, subscription=True), 900, 730, 0.5, 24, 24)
     marks = callouts([
-        (380, 36, 36, 'top-bar вне скрима', 'add и уведомления заблокированы — 0.4 · кнопки окна живые'),
+        (380, 34, 36, 'top-bar вне скрима', 'add и уведомления заблокированы — 0.4 · кнопки окна живые'),
         (440, 120, 104, 'drawer под скримом', 'F12 после полезной работы · остаётся открытым'),
         (349, 214, 176, 'dialog 400', 'по центру области под top-bar · при любой ширине окна'),
         (48, 300, 260, 'скрим', 'overlay, плоский · rail, тело, status bar и drawer — под ним'),
@@ -59,7 +59,7 @@ def desktop():
 
 
 def exit_specimen():
-    dialog = dialog_card(*EXIT, width='400px')
+    dialog = dialog_card(*EXIT, width='400px', button_height=DESK_CONTROL)
     stage = (f'<div style="position:relative;width:448px;height:416px;border-radius:8px;background:var(--bg);overflow:hidden;'
              f'display:flex;align-items:center;justify-content:center;">'
              f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{dialog}</div>'
@@ -148,7 +148,7 @@ def kinds():
     exit_kind = thumb(phone_sheet_under(), mini_dialog('playlist_remove'))
     banner_card = (f'<div style="width:188px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);overflow:hidden;display:flex;flex-direction:column;position:relative;">'
                    f'<div style="aspect-ratio:16/9;background:repeating-linear-gradient(135deg,var(--surface2) 0 4px,var(--surface3) 4px 8px);"></div>'
-                   f'<div style="position:absolute;top:8px;right:8px;">{icon_btn("close", 20, 12, 4)}</div>'
+                   f'<div style="position:absolute;top:8px;right:8px;">{icon_btn("close", 20, 12, 4, tonal=True)}</div>'
                    f'<div style="padding:12px;display:flex;flex-direction:column;gap:8px;">{bar("74%", 8, "var(--divider)")}'
                    f'<div style="display:flex;flex-direction:column;gap:4px;">{bar("100%", 5)}{bar("64%", 5)}</div>'
                    f'<div style="margin:4px 4px 0;">{primary(bar("60px", 4, "var(--divider)"), height=24, n=2, radius=4)}</div></div></div>')
@@ -157,7 +157,7 @@ def kinds():
             + kind(e2, 'Деструктивный', 'Extension New E2 · выход', 240)
             + kind(e3b, 'Деструктивный + scope', 'Extension New E3b · удаление устройства', 240)
             + kind(exit_kind, 'Выход после полезной работы', 'Cross-platform AS7 (drawer), AM7 (шторка) · «Stop adding?»', 240)
-            + kind(banner, 'Баннер · промо — исключение', 'Extension New G9 · × icon-btn 32 в углу, Esc и клик по скриму · картинка сверху · без тени', 240)
+            + kind(banner, 'Баннер · промо — исключение', 'Extension New G9 · × tonal icon-btn 32 в углу — подложка поверх картинки, Esc и клик по скриму · картинка сверху · без тени', 240)
             + '</div>')
     return section('Виды', grid)
 

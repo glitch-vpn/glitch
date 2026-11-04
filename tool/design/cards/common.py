@@ -10,6 +10,18 @@ PHONE = 358  # the phone's column: 390 − 2 × 16
 DRAWER = 536  # the F12 drawer's panel
 DRAWER_BODY = DRAWER - 2 * 16  # the drawer's body inside its 16 padding
 ABERRATION = 3  # the primary button's calm aberration, F1
+# The desktop's metrics on its 32 grid, the page token block's [data-platform="desktop"] values:
+# --control, --icon-btn, --segment, --round-card, --win-header, --rail, --rail-item. A helper's default
+# is the phone's value.
+DESK_CONTROL = 32
+DESK_ICON_BTN = 28
+DESK_SEGMENT = 28
+DESK_ROUND_CARD = 8
+WIN_HEADER = 40
+RAIL = 56
+RAIL_ITEM = 40
+# A specimen's stage: the app's bg, where a surface fill with no ring shows.
+STAGE = 'padding:16px;border-radius:8px;background:var(--bg);'
 
 
 def ab(n, accent=True):
@@ -25,9 +37,12 @@ def glyph(name, size, color='var(--fg)', extra=''):
     return f'<glitch-icon name="{name}" size="{size}" style="color:{color};{extra}"></glitch-icon>'
 
 
-def icon_btn(name='close', size=32, glyph_size=16, radius=8):
-    return (f'<div style="width:{size}px;height:{size}px;border-radius:{radius}px;background:var(--surface2);'
-            f'box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
+def icon_btn(name='close', size=32, glyph_size=16, radius=8, tonal=False):
+    """F1 icon-btn: ghost — no fill and no ring at rest — or tonal, a surface2 plate with no ring, for a
+    control floating over content or imagery."""
+    plate = 'background:var(--surface2);' if tonal else ''
+    return (f'<div style="width:{size}px;height:{size}px;border-radius:{radius}px;{plate}'
+            f'display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
             f'{glyph(name, glyph_size)}</div>')
 
 
@@ -186,14 +201,16 @@ def header_icon(name):
     return f'<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{glyph(name, 16)}</div>'
 
 
-def title_band(rows):
+def title_band(rows, button_size=32):
     """rows: (name, panel_width, padding, radius, lead, close, title). Each specimen is the container's real header.
-    lead: an icon-btn name, or ('icon', name) for the sheet's header icon."""
+    lead: an icon-btn name, or ('icon', name) for the sheet's header icon. button_size: the icon-btn's, DESK_ICON_BTN
+    in the desktop's drawer. The budget counts 40 per button on every platform — the phone's icon-btn and its gap —
+    so one localized title fits them all."""
     items = ''
     for name, panel_width, padding, radius, lead, close, title in rows:
         title_width = panel_width - 2 * padding - (40 if lead else 0) - (40 if close else 0)
-        lead_html = (header_icon(lead[1]) if isinstance(lead, tuple) else icon_btn(lead)) if lead else ''
-        close_html = icon_btn() if close else ''
+        lead_html = (header_icon(lead[1]) if isinstance(lead, tuple) else icon_btn(lead, button_size)) if lead else ''
+        close_html = icon_btn('close', button_size) if close else ''
         header = (f'<div style="width:{panel_width}px;border-radius:{radius};background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);'
                   f'padding:12px {padding}px;display:flex;align-items:flex-start;gap:8px;flex-shrink:0;">{lead_html}'
                   f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);padding:4px 0;">{title}</span>{close_html}</div>')
