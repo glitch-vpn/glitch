@@ -828,10 +828,6 @@ void main() {
       vless = parsedServer('vless://uuid@v.example.com:443?security=tls');
       hysteria = parsedServer('hysteria2://p@h.example.com:443');
     });
-    final key = base64.encode(List.filled(32, 7));
-    String wireguard(String extra) =>
-        'wg://${Uri.encodeComponent(key)}@w.example.com:51820'
-        '?publickey=${Uri.encodeComponent(key)}&address=10.0.0.2$extra';
 
     test('xray carries socks and http, mihomo socks only', () {
       expect(xrayCarries(http), isTrue);
@@ -839,6 +835,29 @@ void main() {
       expect(mihomoCarries(socks), isTrue);
       expect(mihomoCarries(http), isFalse);
       expect(engineCarries(VpnEngine.awg, socks), isFalse);
+    });
+
+    test('xray refuses an https proxy whose pin is not a SHA-256 hash', () {
+      final hash = 'ab' * 32;
+      final colons = List.filled(32, 'ab').join(':');
+
+      for (final (pin, isCarried) in [
+        (hash, true),
+        (colons, true),
+        ('$hash,$colons', true),
+        ('$hash,', true),
+        ('', true),
+        ('ab12', false),
+        ('zz' * 32, false),
+        ('${'ab' * 31}a', false),
+        ('$hash,ab12', false),
+      ]) {
+        final server = parsedServer(
+          'https://u:p@h.example.com:8443?sni=h.example.com&pcs=$pin',
+        );
+
+        expect(xrayCarries(server), isCarried, reason: pin);
+      }
     });
 
     test('a group of http and vless runs on xray', () {
@@ -874,13 +893,16 @@ void main() {
     });
 
     test('a WireGuard link with reserved bytes is not carried by awg', () {
-      final reserved = parsedServer(wireguard('&reserved=1,2,3'));
-      final zeros = parsedServer(wireguard('&reserved=0,0,0'));
+      final reserved = parsedServer(wireguardLink(query: '&reserved=1,2,3'));
+      final zeros = parsedServer(wireguardLink(query: '&reserved=0,0,0'));
 
       expect(engineCarries(VpnEngine.awg, reserved), isFalse);
       expect(engineCarries(VpnEngine.mihomo, reserved), isTrue);
       expect(engineCarries(VpnEngine.awg, zeros), isTrue);
-      expect(engineCarries(VpnEngine.awg, parsedServer(wireguard(''))), isTrue);
+      expect(
+        engineCarries(VpnEngine.awg, parsedServer(wireguardLink(query: ''))),
+        isTrue,
+      );
     });
   });
 

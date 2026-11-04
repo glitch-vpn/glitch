@@ -9,6 +9,7 @@ import 'package:glitch_vpn/data/sources/link_label.dart';
 import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
+import '../../support/fixtures.dart';
 import '../../support/vmess_json_link.dart';
 
 const _uuid = '00000000-0000-4000-8000-000000000000';
@@ -219,12 +220,8 @@ void main() {
     });
   });
 
-  group('left as stored', () {
-    test('returns a raw INI unchanged', () {
-      expect(relabelLink(_awgIni, 'New'), _awgIni);
-    });
-
-    test('rewrites the name of a socks or https link', () {
+  group('socks, http and WireGuard links', () {
+    test('rewrite the name and drop it', () {
       expect(
         relabelLink('socks5://a:b@s.example.com:1080#Old', 'New'),
         'socks5://a:b@s.example.com:1080#New',
@@ -233,6 +230,28 @@ void main() {
         linkWithoutName('https://a:b@h.example.com:8443#Old'),
         'https://a:b@h.example.com:8443',
       );
+    });
+
+    test('parse back to a name holding a plus and a space', () {
+      for (final link in [
+        'socks5://a:b@s.example.com:1080',
+        'http://a:b@h.example.com:8080',
+        wireguardLink(),
+      ]) {
+        final relabelled = relabelLink(link, 'Berlin+1 fast');
+
+        expect(
+          parsedServer(relabelled).name,
+          'Berlin+1 fast',
+          reason: relabelled,
+        );
+      }
+    });
+  });
+
+  group('left as stored', () {
+    test('returns a raw INI unchanged', () {
+      expect(relabelLink(_awgIni, 'New'), _awgIni);
     });
 
     test('returns an unknown scheme unchanged', () {

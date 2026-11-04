@@ -138,7 +138,7 @@ LinkParseResult _parseAuthorityLink(
 
   final host = hostInCoreSpelling(uri.host);
   final (:name, :countryCode) = splitCountryFlag(
-    _decodeFragment(uri.fragment) ?? '',
+    decodeLinkFragment(uri.fragment) ?? '',
   );
 
   return LinkParsed(
@@ -236,7 +236,7 @@ LinkParseResult _parseShadowsocks(String link) {
   }
 
   final (:name, :countryCode) = splitCountryFlag(
-    _decodeFragment(fragment) ?? '',
+    decodeLinkFragment(fragment) ?? '',
   );
 
   return LinkParsed(
@@ -269,7 +269,7 @@ LinkParseResult _parseAwgLink(String link) {
   return _parseWireguardIni(
     ini,
     rawLink: link,
-    name: _decodeFragment(fragment),
+    name: decodeLinkFragment(fragment),
   );
 }
 
@@ -311,7 +311,7 @@ LinkParseResult _parseWireguardIni(
 /// `%2B` a plus, and a fragment that already spells a space out is left alone,
 /// since a producer encoding spaces the standard way had no reason to
 /// form-encode this one character.
-String? _decodeFragment(String fragment) {
+String? decodeLinkFragment(String fragment) {
   if (fragment.trim().isEmpty) return null;
 
   final source =

@@ -41,12 +41,6 @@ const _vlessXhttp =
     'vless://$_uuid@mirror-xhttp.example.com:443'
     '?type=xhttp&security=reality&encryption=none&fp=chrome#Amsterdam 1';
 
-ParseFailure _failure(String link) {
-  final result = parseLink(link);
-  expect(result, isA<LinkFailed>(), reason: 'expected $link to fail');
-  return (result as LinkFailed).failure;
-}
-
 void main() {
   group('a clash document pasted as a blob', () {
     test('reads its proxies rather than its lines', () {
@@ -132,7 +126,10 @@ void main() {
     });
 
     test('fails without a port', () {
-      expect(_failure('vless://uuid@example.com'), isA<MissingEndpoint>());
+      expect(
+        parseFailureOf('vless://uuid@example.com'),
+        isA<MissingEndpoint>(),
+      );
     });
   });
 
@@ -165,7 +162,10 @@ void main() {
     });
 
     test('fails on an undecodable payload', () {
-      expect(_failure('ss://not-base64-and-no-at-sign'), isA<MalformedLink>());
+      expect(
+        parseFailureOf('ss://not-base64-and-no-at-sign'),
+        isA<MalformedLink>(),
+      );
     });
   });
 
@@ -229,7 +229,7 @@ void main() {
 
     test('fails when the INI has no peer endpoint', () {
       expect(
-        _failure(
+        parseFailureOf(
           '[Interface]\nPrivateKey = abc\n[Peer]\nAllowedIPs = 0.0.0.0/0',
         ),
         isA<MissingEndpoint>(),
@@ -308,7 +308,7 @@ void main() {
         'ss://aes-256-gcm:hunter2@%31%30.0.0.1:8388',
         'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@%31%30.0.0.1:8388',
       ]) {
-        expect(_failure(link), isA<MalformedLink>(), reason: link);
+        expect(parseFailureOf(link), isA<MalformedLink>(), reason: link);
       }
     });
 
@@ -520,11 +520,20 @@ void main() {
     });
 
     test('refuses a link with no host, no credential or a bad port', () {
-      expect(_failure('tuic://$_uuid:pw@:443'), isA<MissingEndpoint>());
-      expect(_failure('tuic://h.example.com:443'), isA<MalformedLink>());
-      expect(_failure('tuic://pw@h.example.com:0'), isA<MissingEndpoint>());
-      expect(_failure('tuic://pw@h.example.com:x1'), isA<MalformedLink>());
-      expect(_failure('tuic://:pw@h.example.com:443'), isA<MalformedLink>());
+      expect(parseFailureOf('tuic://$_uuid:pw@:443'), isA<MissingEndpoint>());
+      expect(parseFailureOf('tuic://h.example.com:443'), isA<MalformedLink>());
+      expect(
+        parseFailureOf('tuic://pw@h.example.com:0'),
+        isA<MissingEndpoint>(),
+      );
+      expect(
+        parseFailureOf('tuic://pw@h.example.com:x1'),
+        isA<MalformedLink>(),
+      );
+      expect(
+        parseFailureOf('tuic://:pw@h.example.com:443'),
+        isA<MalformedLink>(),
+      );
     });
   });
 
@@ -550,11 +559,17 @@ void main() {
     });
 
     test('refuses a link with no password, no host or a bad port', () {
-      expect(_failure('anytls://h.example.com:443'), isA<MalformedLink>());
-      expect(_failure('anytls://pw@:443'), isA<MissingEndpoint>());
-      expect(_failure('anytls://pw@h.example.com:0'), isA<MissingEndpoint>());
       expect(
-        _failure('anytls://pw@h.example.com:70000'),
+        parseFailureOf('anytls://h.example.com:443'),
+        isA<MalformedLink>(),
+      );
+      expect(parseFailureOf('anytls://pw@:443'), isA<MissingEndpoint>());
+      expect(
+        parseFailureOf('anytls://pw@h.example.com:0'),
+        isA<MissingEndpoint>(),
+      );
+      expect(
+        parseFailureOf('anytls://pw@h.example.com:70000'),
         isA<MissingEndpoint>(),
       );
     });
@@ -645,7 +660,7 @@ void main() {
           'id': _uuid,
           ...field,
         });
-        expect(_failure(link), isA<MalformedLink>(), reason: '$field');
+        expect(parseFailureOf(link), isA<MalformedLink>(), reason: '$field');
       }
     });
 
@@ -657,7 +672,11 @@ void main() {
           'id': _uuid,
           'aid': aid,
         });
-        expect(_failure(link), isA<MalformedLink>(), reason: '$port $aid');
+        expect(
+          parseFailureOf(link),
+          isA<MalformedLink>(),
+          reason: '$port $aid',
+        );
       }
     });
 
@@ -686,18 +705,21 @@ void main() {
 
     test('refuses a space or a bad escape in the authority', () {
       expect(
-        _failure('vmess://$_uuid@vm.example .com:443'),
+        parseFailureOf('vmess://$_uuid@vm.example .com:443'),
         isA<MalformedLink>(),
       );
       expect(
-        _failure('vmess://$_uuid@vm.example.com%zz:443'),
+        parseFailureOf('vmess://$_uuid@vm.example.com%zz:443'),
         isA<MalformedLink>(),
       );
       expect(
-        _failure('tuic://$_uuid:p w@h.example.com:443'),
+        parseFailureOf('tuic://$_uuid:p w@h.example.com:443'),
         isA<MalformedLink>(),
       );
-      expect(_failure('anytls://p%2@h.example.com:443'), isA<MalformedLink>());
+      expect(
+        parseFailureOf('anytls://p%2@h.example.com:443'),
+        isA<MalformedLink>(),
+      );
     });
 
     test('refuses what the core refuses to read', () {
@@ -715,25 +737,34 @@ void main() {
       });
       final notJson = 'vmess://${base64.encode(utf8.encode('plain text'))}';
 
-      expect(_failure(noHost), isA<MissingEndpoint>());
-      expect(_failure('vmess://@vm.example.com:443'), isA<MissingEndpoint>());
-      expect(_failure(badPort), isA<MalformedLink>());
-      expect(_failure(badAlterId), isA<MalformedLink>());
-      expect(_failure(notJson), isA<MalformedLink>());
-      expect(_failure('vmess://vm.example.com:443'), isA<MalformedLink>());
-      expect(_failure('vmess://$_uuid@vm.example.com'), isA<MalformedLink>());
+      expect(parseFailureOf(noHost), isA<MissingEndpoint>());
+      expect(
+        parseFailureOf('vmess://@vm.example.com:443'),
+        isA<MissingEndpoint>(),
+      );
+      expect(parseFailureOf(badPort), isA<MalformedLink>());
+      expect(parseFailureOf(badAlterId), isA<MalformedLink>());
+      expect(parseFailureOf(notJson), isA<MalformedLink>());
+      expect(
+        parseFailureOf('vmess://vm.example.com:443'),
+        isA<MalformedLink>(),
+      );
+      expect(
+        parseFailureOf('vmess://$_uuid@vm.example.com'),
+        isA<MalformedLink>(),
+      );
     });
   });
 
   group('unsupported input', () {
     test('names the scheme it does not know', () {
-      final failure = _failure('ssr://whatever');
+      final failure = parseFailureOf('ssr://whatever');
       expect(failure, isA<UnsupportedScheme>());
       expect((failure as UnsupportedScheme).scheme, 'ssr');
     });
 
     test('shows no scheme when the text before :// is part of the entry', () {
-      final failure = _failure(
+      final failure = parseFailureOf(
         'b831381d-6324-4d53-ad4f-8cda48b30811@srv.example.com:443'
         '?type=ws&host=https://cdn.example#x',
       );
@@ -741,13 +772,13 @@ void main() {
     });
 
     test('rejects text that is not a link at all', () {
-      expect(_failure('just some words'), isA<UnsupportedScheme>());
+      expect(parseFailureOf('just some words'), isA<UnsupportedScheme>());
     });
   });
 
   group('failure redaction', () {
     test('keeps the scheme and nothing after it', () {
-      final failure = _failure(
+      final failure = parseFailureOf(
         'ssr://secret-uuid@host.example.com:443?key=leak#Name',
       );
 
@@ -769,7 +800,7 @@ void main() {
         ('vless://$uuid@:8443', 'vless'),
         ('ss://srv.example.com:8443', 'ss'),
       ]) {
-        final entry = _failure(link).entry;
+        final entry = parseFailureOf(link).entry;
 
         expect(entry, '$scheme://…', reason: link);
         for (final secret in [payload, uuid, 'srv.example.com', '8443']) {
@@ -779,7 +810,9 @@ void main() {
     });
 
     test('collapses an INI to its header', () {
-      final failure = _failure('[Interface]\nPrivateKey = super-secret-key');
+      final failure = parseFailureOf(
+        '[Interface]\nPrivateKey = super-secret-key',
+      );
       expect(failure.entry, '[Interface] …');
       expect(failure.toString(), isNot(contains('super-secret-key')));
     });
@@ -824,7 +857,7 @@ trojan://pass@t.example.com:443#T
           '?type=a${'%20' * (maximumLinkLength ~/ 3)}b#One';
       expect(link.length, greaterThan(maximumLinkLength));
 
-      final failure = _failure(link);
+      final failure = parseFailureOf(link);
 
       expect(failure, isA<MalformedLink>());
       expect(failure.entry, 'vless://…');

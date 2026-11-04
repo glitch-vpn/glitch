@@ -9,7 +9,8 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import '../sources/flexible_base64.dart';
 import '../sources/link_syntax.dart';
 import '../sources/parsed_server.dart';
-import '../sources/share_link_server.dart' show wireguardSetsReservedBytes;
+import '../sources/share_link_server.dart'
+    show httpProxyPinIsReadable, wireguardSetsReservedBytes;
 import '../sources/vmess_link.dart';
 
 enum EngineMode { auto, xray, mihomo, awg }
@@ -38,6 +39,8 @@ const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
     ServerProtocol.vmess,
     ServerProtocol.wireguard,
     ServerProtocol.amneziaWg,
+    // No http: a proxy of that kind carries no UDP, which mihomo would send
+    // direct (`errHTTPProxyOnMihomo`), where xray drops it.
     ServerProtocol.socks,
   },
 };
@@ -330,10 +333,11 @@ bool _isTruthy(String value) {
 /// of what the core decides, to be moved with it.
 bool xrayCarries(ParsedServer server) {
   if (!supportsProtocol(VpnEngine.xray, server.protocol)) return false;
-  // The app refuses at parse what the core's proxy builders refuse.
-  if (server.protocol == ServerProtocol.socks ||
-      server.protocol == ServerProtocol.http) {
-    return true;
+  // The app refuses at parse what the core's proxy link reader refuses; what
+  // is left is xray's own check of an `https` proxy's certificate pin.
+  if (server.protocol == ServerProtocol.socks) return true;
+  if (server.protocol == ServerProtocol.http) {
+    return httpProxyPinIsReadable(server.rawLink);
   }
   if (server.protocol == ServerProtocol.shadowsocks) {
     final method = _shadowsocksMethod(server.rawLink);
@@ -485,8 +489,6 @@ bool mihomoCarries(ParsedServer server) {
     case ServerProtocol.socks:
       return true;
     case ServerProtocol.http:
-      // An http proxy carries no UDP, which mihomo would send direct
-      // (`errHTTPProxyOnMihomo`).
       return false;
   }
 }

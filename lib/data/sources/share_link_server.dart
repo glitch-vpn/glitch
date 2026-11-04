@@ -8,10 +8,15 @@
 // here, since a saved link the core cannot run fails the whole connect.
 
 import 'dart:convert';
-import 'dart:io' show InternetAddress;
+import 'dart:io' show InternetAddress, InternetAddressType;
 
 import 'link_parser.dart'
-    show LinkFailed, LinkParseResult, LinkParsed, splitCountryFlag;
+    show
+        LinkFailed,
+        LinkParseResult,
+        LinkParsed,
+        decodeLinkFragment,
+        splitCountryFlag;
 import 'link_syntax.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
@@ -28,10 +33,11 @@ LinkParseResult _refused(String link, ShareLinkRefusal refusal) =>
       ShareLinkRefusal.endpoint => MissingEndpoint(redactEntry(link)),
     });
 
-/// The name a link's fragment gives: share-link generators write a space as
-/// `+` (`proxylink.Parse`, `awgconfig.LinkName`).
+/// The name a link's fragment gives, read as every other link's is, so that the
+/// name [relabelLink] writes comes back unchanged. The core reads every `+` of
+/// a name as a space, so one it shows may differ from the one stored.
 String _nameOf(ShareLinkParts parts) =>
-    parts.fragment.replaceAll('+', ' ').trim();
+    decodeLinkFragment(parts.rawFragment) ?? '';
 
 ServerProtocol? proxyProtocolOfScheme(String scheme) => switch (scheme) {
   'socks' || 'socks5' || 'socks5h' => ServerProtocol.socks,
@@ -148,8 +154,8 @@ bool _hasReadableCredentials(String userInfo) {
 /// What the core's `awgconfig.linkToINI` reads of a `wireguard://` or `wg://`
 /// link: v2rayNG's and v2rayN's keys (`publickey`, `presharedkey`, `address`,
 /// `mtu`, `reserved`, `dns`) and Hiddify's (`privatekey` or `pk`,
-/// `peerpublickey` or `pub`, `ip` or `localaddress`, `allowedips`, `psk`,
-/// `keepalive`), plus the AmneziaWG keys, any of which makes the link AmneziaWG.
+/// `peerpublickey`, `peerpub` or `pub`, `ip` or `localaddress`, `allowedips`,
+/// `psk`, `keepalive`), plus the AmneziaWG keys, any of which makes the link AmneziaWG.
 LinkParseResult readWireguardLink(String link) {
   final trimmed = trimLikeGo(link);
   return switch (splitShareLink(trimmed)) {
@@ -269,7 +275,7 @@ bool _isReadableWireguardQuery(
 }
 
 List<String> _list(String value) =>
-    value.split(RegExp('[, ]')).where((part) => part.isNotEmpty).toList();
+    value.split(_listSeparator).where((part) => part.isNotEmpty).toList();
 
 /// `awgconfig.KeyBytes`: 32 bytes as 64 hex digits (with an optional `hex:` or
 /// `0x`) or as standard base64, padded or not, or unpadded URL base64.
@@ -279,33 +285,44 @@ bool _isKey(String value) {
   if (key.startsWith('0x')) key = key.substring(2);
 
   if (_hexDigits.hasMatch(key) && key.length.isEven) return key.length == 64;
-  if (key.contains('=') && RegExp('[-_]').hasMatch(key)) return false;
+  if (key.contains('=') && _urlOnlyCharacter.hasMatch(key)) return false;
   return decodeShareBase64(key)?.length == 32;
 }
 
 final _hexDigits = RegExp(r'^[0-9a-fA-F]*$');
+final _listSeparator = RegExp('[, ]');
+final _urlOnlyCharacter = RegExp('[-_]');
+final _prefixLength = RegExp(r'^(?:0|[1-9][0-9]*)$');
+final _decimalDigits = RegExp(r'^[0-9]+$');
+final _threeBytesBase64 = RegExp(r'^[A-Za-z0-9+/]{4}$');
 
-final _ipv4Octet = r'(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])';
+const _ipv4Octet = r'(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])';
 final _ipv4 = RegExp('^$_ipv4Octet(?:\\.$_ipv4Octet){3}\$');
 
-bool _isAddress(String text) =>
-    _ipv4.hasMatch(text) ||
-    (text.contains(':') &&
-        !text.contains('%') &&
-        InternetAddress.tryParse(text) != null);
+/// Go's `netip.ParseAddr`: an IPv4 without leading zeros, or an IPv6, which
+/// may carry a zone after `%`. IPv6 parsing is [InternetAddress.tryParse]'s,
+/// which takes at least what `netip` takes.
+bool _isAddress(String text, {bool allowZone = false}) {
+  if (_ipv4.hasMatch(text)) return true;
+  final zone = text.indexOf('%');
+  if (zone >= 0 && (!allowZone || zone == text.length - 1)) return false;
+  final address = zone < 0 ? text : text.substring(0, zone);
+  return address.contains(':') &&
+      InternetAddress.tryParse(address)?.type == InternetAddressType.IPv6;
+}
 
 bool _areAddresses(String value) {
   for (final field in _list(value)) {
     final slash = field.indexOf('/');
     if (slash < 0) {
-      if (!_isAddress(field)) return false;
+      if (!_isAddress(field, allowZone: true)) return false;
       continue;
     }
     final address = field.substring(0, slash);
     final bits = field.substring(slash + 1);
     final longest = address.contains(':') ? 128 : 32;
     final isLength =
-        RegExp(r'^(?:0|[1-9][0-9]*)$').hasMatch(bits) &&
+        _prefixLength.hasMatch(bits) &&
         (int.tryParse(bits) ?? longest + 1) <= longest;
     if (!_isAddress(address) || !isLength) return false;
   }
@@ -323,9 +340,26 @@ bool _isRange(String value) {
 }
 
 int? _unsigned32(String text) {
-  if (!RegExp(r'^[0-9]+$').hasMatch(text)) return null;
+  if (!_decimalDigits.hasMatch(text)) return null;
   final value = int.tryParse(text);
   return value != null && value <= 0xffffffff ? value : null;
+}
+
+/// Whether xray's TLS builder takes the `pcs` of an `https://` proxy link:
+/// comma-separated SHA-256 hashes as 64 hex digits, colons allowed, empty
+/// entries skipped (`TLSConfig.Build`). A link with no `pcs` is taken.
+bool httpProxyPinIsReadable(String rawLink) {
+  final pin = switch (splitShareLink(rawLink)) {
+    ShareLinkCut(:final parts) => parseShareQuery(parts.rawQuery)?['pcs'],
+    ShareLinkRefused() => null,
+  };
+  if (pin == null) return true;
+  for (final entry in trimLikeGo(pin).split(',')) {
+    final digits = trimLikeGo(entry).replaceAll(':', '');
+    if (digits.isEmpty) continue;
+    if (digits.length != 64 || !_hexDigits.hasMatch(digits)) return false;
+  }
+  return true;
 }
 
 /// Whether a socks or http link sends its login and every destination in the
@@ -385,13 +419,13 @@ List<int>? parseReservedBytes(String value) {
   if (parts.length == 3) {
     final bytes = [
       for (final part in parts)
-        if (RegExp(r'^[0-9]+$').hasMatch(part)) int.tryParse(part) ?? 256,
+        if (_decimalDigits.hasMatch(part)) int.tryParse(part) ?? 256,
     ];
     return bytes.length == 3 && bytes.every((byte) => byte < 256)
         ? bytes
         : null;
   }
   final text = trimLikeGo(value);
-  if (!RegExp(r'^[A-Za-z0-9+/]{4}$').hasMatch(text)) return null;
+  if (!_threeBytesBase64.hasMatch(text)) return null;
   return base64.decode(text);
 }

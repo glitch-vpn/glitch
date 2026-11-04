@@ -34,6 +34,7 @@ class ShareLinkParts {
     required this.path,
     required this.rawQuery,
     required this.fragment,
+    required this.rawFragment,
   });
 
   /// Lowercased.
@@ -47,6 +48,9 @@ class ShareLinkParts {
   final String path;
   final String rawQuery;
   final String fragment;
+
+  /// The fragment as written, for a reader that decodes `+` and `%2B` apart.
+  final String rawFragment;
 }
 
 sealed class ShareLinkSplit {
@@ -135,6 +139,7 @@ ShareLinkSplit splitShareLink(String link) {
       path: slash < 0 ? '' : rest.substring(slash),
       rawQuery: rawQuery,
       fragment: fragment,
+      rawFragment: rawFragment,
     ),
   );
 }

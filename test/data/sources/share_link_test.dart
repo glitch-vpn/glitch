@@ -15,30 +15,11 @@ import 'package:glitch_vpn/data/sources/subscription_body.dart';
 
 import '../../support/fixtures.dart';
 
-final _privateKey = base64.encode(List.filled(32, 7));
-final _publicKey = base64.encode(List.filled(32, 9));
-
-ParseFailure _failure(String link) {
-  final result = parseLink(link);
-  expect(result, isA<LinkFailed>(), reason: 'expected $link to fail');
-  return (result as LinkFailed).failure;
-}
-
-String _wireguard({
-  String scheme = 'wireguard',
-  String? userInfo,
-  String query = '',
-  String fragment = '',
-}) =>
-    '$scheme://${userInfo ?? Uri.encodeComponent(_privateKey)}@wg.example.com:51820'
-    '?publickey=${Uri.encodeComponent(_publicKey)}&address=10.0.0.2$query'
-    '$fragment';
-
 void main() {
   group('wireguard links', () {
     test('read the v2rayNG spelling, key in the userinfo', () {
       final server = parsedServer(
-        _wireguard(query: '&mtu=1280&reserved=0,0,0', fragment: '#Berlin+1'),
+        wireguardLink(query: '&mtu=1280&reserved=0,0,0', fragment: '#Berlin+1'),
       );
 
       expect(server.protocol, ServerProtocol.wireguard);
@@ -49,7 +30,7 @@ void main() {
 
     test('read the wg:// scheme and the v2rayN spelling', () {
       final server = parsedServer(
-        _wireguard(scheme: 'WG', query: '&dns=1.1.1.1'),
+        wireguardLink(scheme: 'WG', query: '&dns=1.1.1.1'),
       );
 
       expect(server.protocol, ServerProtocol.wireguard);
@@ -58,21 +39,42 @@ void main() {
 
     test('read the Hiddify spelling, key in the query', () {
       final server = parsedServer(
-        'wg://wg.example.com:51820?pk=${Uri.encodeComponent(_privateKey)}'
-        '&pub=${Uri.encodeComponent(_publicKey)}&localaddress=10.0.0.2/32'
+        'wg://wg.example.com:51820?pk=${Uri.encodeComponent(wireguardPrivateKey)}'
+        '&pub=${Uri.encodeComponent(wireguardPublicKey)}&localaddress=10.0.0.2/32'
         '&allowedips=0.0.0.0/0&keepalive=25',
       );
 
       expect(server.protocol, ServerProtocol.wireguard);
     });
 
+    test('read an address with an IPv6 zone and a prefixed one', () {
+      expect(
+        parseLink(
+          wireguardLink(query: '').replaceFirst(
+            'address=10.0.0.2',
+            'address=fe80::1%25eth0,fd00::2/64,10.0.0.2/32',
+          ),
+        ),
+        isA<LinkParsed>(),
+      );
+      expect(
+        parseLink(
+          wireguardLink().replaceFirst(
+            'address=10.0.0.2',
+            'address=fd00::2%25eth0/64',
+          ),
+        ),
+        isA<LinkFailed>(),
+      );
+    });
+
     test('any AmneziaWG key makes the link AmneziaWG', () {
       expect(
-        parsedServer(_wireguard(query: '&jc=4&jmin=10')).protocol,
+        parsedServer(wireguardLink(query: '&jc=4&jmin=10')).protocol,
         ServerProtocol.amneziaWg,
       );
       expect(
-        parsedServer(_wireguard(query: '&i1=%3Cb+0x01%3E')).protocol,
+        parsedServer(wireguardLink(query: '&i1=%3Cb+0x01%3E')).protocol,
         ServerProtocol.amneziaWg,
       );
     });
@@ -81,53 +83,53 @@ void main() {
       final key = base64.encode(List.filled(32, 0xfb));
       expect(key, contains('/'));
 
-      final server = parsedServer(_wireguard(userInfo: key));
+      final server = parsedServer(wireguardLink(userInfo: key));
 
       expect(server.host, 'wg.example.com');
     });
 
     test('refuse a link the core cannot build', () {
       for (final link in [
-        _wireguard(userInfo: 'not-a-key'),
-        'wireguard://${Uri.encodeComponent(_privateKey)}@wg.example.com:51820',
-        _wireguard(query: '&mtu=0'),
-        _wireguard(query: '&reserved=1,2'),
-        _wireguard(query: '&keepalive=9-3'),
-        _wireguard().replaceFirst('address=10.0.0.2', 'address=ten'),
-        _wireguard(userInfo: 'good/@evil.example.com:51820'),
-        '${_wireguard()}%0A',
+        wireguardLink(userInfo: 'not-a-key'),
+        'wireguard://${Uri.encodeComponent(wireguardPrivateKey)}@wg.example.com:51820',
+        wireguardLink(query: '&mtu=0'),
+        wireguardLink(query: '&reserved=1,2'),
+        wireguardLink(query: '&keepalive=9-3'),
+        wireguardLink().replaceFirst('address=10.0.0.2', 'address=ten'),
+        wireguardLink(userInfo: 'good/@evil.example.com:51820'),
+        '${wireguardLink()}%0A',
       ]) {
         expect(parseLink(link), isA<LinkFailed>(), reason: link);
       }
       expect(
-        _failure(
-          'wireguard://${Uri.encodeComponent(_privateKey)}@wg.example.com'
-          '?publickey=${Uri.encodeComponent(_publicKey)}',
+        parseFailureOf(
+          'wireguard://${Uri.encodeComponent(wireguardPrivateKey)}@wg.example.com'
+          '?publickey=${Uri.encodeComponent(wireguardPublicKey)}',
         ),
         isA<MissingEndpoint>(),
       );
     });
 
     test('name only the scheme in a failure', () {
-      final failure = _failure(_wireguard(userInfo: 'secret'));
+      final failure = parseFailureOf(wireguardLink(userInfo: 'secret'));
 
       expect(failure.entry, 'wireguard://…');
     });
 
     test('tell reserved bytes apart from zeros', () {
       expect(
-        wireguardSetsReservedBytes(_wireguard(query: '&reserved=1,2,3')),
+        wireguardSetsReservedBytes(wireguardLink(query: '&reserved=1,2,3')),
         isTrue,
       );
       expect(
-        wireguardSetsReservedBytes(_wireguard(query: '&reserved=AQID')),
+        wireguardSetsReservedBytes(wireguardLink(query: '&reserved=AQID')),
         isTrue,
       );
       expect(
-        wireguardSetsReservedBytes(_wireguard(query: '&reserved=0,0,0')),
+        wireguardSetsReservedBytes(wireguardLink(query: '&reserved=0,0,0')),
         isFalse,
       );
-      expect(wireguardSetsReservedBytes(_wireguard()), isFalse);
+      expect(wireguardSetsReservedBytes(wireguardLink()), isFalse);
       const ini =
           '[Interface]\nPrivateKey = a\n[Peer]\nPublicKey = b\n'
           'Endpoint = h.example.com:51820\nReserved = 1, 2, 3\n';
@@ -172,7 +174,7 @@ void main() {
 
     test('refuse SOCKS4 as an unsupported scheme', () {
       for (final scheme in ['socks4', 'socks4a']) {
-        final failure = _failure('$scheme://s.example.com:1080');
+        final failure = parseFailureOf('$scheme://s.example.com:1080');
 
         expect(failure, isA<UnsupportedScheme>());
         expect(unsupportedProxySchemes, contains(scheme));
@@ -182,9 +184,9 @@ void main() {
     });
 
     test('refuse a link with no port or an unreadable login', () {
-      expect(_failure('socks5://s.example.com'), isA<MissingEndpoint>());
+      expect(parseFailureOf('socks5://s.example.com'), isA<MissingEndpoint>());
       expect(
-        _failure('socks5://nocolon@s.example.com:1080'),
+        parseFailureOf('socks5://nocolon@s.example.com:1080'),
         isA<MalformedLink>(),
       );
     });
@@ -205,7 +207,7 @@ void main() {
 
     test('refuse an https proxy that skips verification', () {
       for (final key in ['insecure', 'allowInsecure', 'allow_insecure']) {
-        final failure = _failure('https://a:b@h.example.com:8443?$key=1');
+        final failure = parseFailureOf('https://a:b@h.example.com:8443?$key=1');
 
         expect(failure, isA<MalformedLink>(), reason: key);
         expect(failure.entry, 'https://…');
@@ -242,7 +244,7 @@ void main() {
         'https://h.example.com:443/?token=1',
         'http://h.example.com:8080?x=1',
       ]) {
-        final failure = _failure(link);
+        final failure = parseFailureOf(link);
 
         expect(failure, isA<UnsupportedScheme>(), reason: link);
         expect(
@@ -376,8 +378,8 @@ proxies:
     type: wireguard
     server: w.example.com
     port: 2408
-    private-key: $_privateKey
-    public-key: $_publicKey
+    private-key: $wireguardPrivateKey
+    public-key: $wireguardPublicKey
     ip: 172.16.0.2
     reserved: [1, 2, 3]
 ''');
@@ -401,7 +403,7 @@ proxies:
         isFalse,
       );
       expect(parsedServer(oneServerLink).isUnencrypted, isFalse);
-      expect(parsedServer(_wireguard()).isUnencrypted, isFalse);
+      expect(parsedServer(wireguardLink()).isUnencrypted, isFalse);
     });
   });
 }
