@@ -60,7 +60,10 @@ SubscriptionBody parseSubscriptionBody(String raw) {
       servers: clash.servers,
       failures: clash.failures,
       metadata: SubscriptionMetadata.empty,
-      signedOnly: const [],
+      signedOnly: [
+        for (final server in clash.servers)
+          if (server.protocol == ServerProtocol.http) server,
+      ],
     );
   }
 

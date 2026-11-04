@@ -294,6 +294,28 @@ void main() {
       },
     );
 
+    test('a web address in a signed body keeps the list as ok', () async {
+      for (final line in [
+        'https://t.me/@support_bot',
+        'https://mastodon.example/@provider',
+        'https://pay.example.com:abc/',
+      ]) {
+        final id = await create();
+        await configs.addConfigs(oneServerLink, providerId: id);
+
+        await refresherWith([
+          fetchResponse(200, body: '#profile-title: Remote\n$line'),
+        ]).refresh(id);
+
+        expect(await serversOf(id), hasLength(1), reason: line);
+        expect(
+          (await subscriptions.read(id))!.state,
+          SubscriptionState.ok,
+          reason: line,
+        );
+      }
+    });
+
     test('an http proxy line in a signed body is a server', () async {
       final id = await create();
       await configs.addConfigs(oneServerLink, providerId: id);

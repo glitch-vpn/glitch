@@ -79,7 +79,7 @@ ShareLinkSplit splitShareLink(String link) {
 
   final trimmed = trimLikeGo(link);
   final schemeEnd = trimmed.indexOf('://');
-  if (schemeEnd < 0 || _hasControlCharacter(trimmed)) return malformed;
+  if (schemeEnd < 0 || hasControlCharacter(trimmed)) return malformed;
 
   final scheme = trimmed.substring(0, schemeEnd).toLowerCase();
   var rest = trimmed.substring(schemeEnd + 3);
@@ -98,9 +98,9 @@ ShareLinkSplit splitShareLink(String link) {
   }
 
   final fragment = unescapeShareText(rawFragment, plusIsSpace: false);
-  if (fragment == null || _hasControlCharacter(fragment)) return malformed;
+  if (fragment == null || hasControlCharacter(fragment)) return malformed;
   final query = unescapeShareText(rawQuery, plusIsSpace: true);
-  if (query == null || _hasControlCharacter(query)) return malformed;
+  if (query == null || hasControlCharacter(query)) return malformed;
 
   var userInfo = '';
   final at = rest.lastIndexOf('@');
@@ -111,7 +111,7 @@ ShareLinkSplit splitShareLink(String link) {
       return malformed;
     }
     final decoded = unescapeShareText(rawUserInfo, plusIsSpace: false);
-    if (decoded == null || _hasControlCharacter(decoded)) return malformed;
+    if (decoded == null || hasControlCharacter(decoded)) return malformed;
     userInfo = decoded;
     rest = rest.substring(at + 1);
   }
@@ -165,7 +165,7 @@ final _bracketsAtEdges = RegExp(r'^[\[\]]+|[\[\]]+$');
     host = hostPort.substring(0, lastColon);
     if (host.contains(':')) return null;
     hostStart = 0;
-    portStart = lastColon;
+    portStart = 0;
   }
   if (hostPort.substring(hostStart).contains('[') ||
       hostPort.substring(portStart).contains(']')) {
@@ -175,7 +175,7 @@ final _bracketsAtEdges = RegExp(r'^[\[\]]+|[\[\]]+$');
 }
 
 /// Go's `unicode.IsControl`: the C0 and C1 control characters.
-bool _hasControlCharacter(String text) =>
+bool hasControlCharacter(String text) =>
     text.codeUnits.any((unit) => unit < 0x20 || (unit >= 0x7f && unit <= 0x9f));
 
 final _base64UserInfo = RegExp(r'^[A-Za-z0-9+/_-]+={0,2}$');
@@ -195,7 +195,7 @@ bool _readsAsBase64UserInfo(String scheme, String raw) {
       } on FormatException {
         return false;
       }
-      return login.contains(':') && !_hasControlCharacter(login);
+      return login.contains(':') && !hasControlCharacter(login);
     case 'wireguard' || 'wg':
       return bytes.length == 32;
   }

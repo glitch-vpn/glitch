@@ -85,9 +85,22 @@ const _skipVerificationKeys = ['allowInsecure', 'insecure', 'allow_insecure'];
 LinkParseResult readProxyLink(String link) {
   final trimmed = trimLikeGo(link);
   return switch (splitShareLink(trimmed)) {
+    // A web address the core cannot cut is a page, not a broken proxy link: a
+    // malformed link would clear a signed subscription's list.
+    ShareLinkRefused() when _isHttpScheme(trimmed) => _failed(
+      UnsupportedScheme(
+        redactEntry(trimmed),
+        schemeOrEmpty(trimmed.substring(0, trimmed.indexOf('://'))),
+      ),
+    ),
     ShareLinkRefused(:final refusal) => _refused(trimmed, refusal),
     ShareLinkCut(:final parts) => _proxyLinkOf(trimmed, parts),
   };
+}
+
+bool _isHttpScheme(String link) {
+  final lower = link.toLowerCase();
+  return lower.startsWith('http://') || lower.startsWith('https://');
 }
 
 LinkParseResult _proxyLinkOf(String trimmed, ShareLinkParts parts) {
@@ -148,7 +161,9 @@ bool _skipsVerification(Map<String, String> query) => _skipVerificationKeys.any(
 bool _hasReadableCredentials(String userInfo) {
   if (userInfo.isEmpty || userInfo.contains(':')) return true;
   final bytes = decodeShareBase64(trimLikeGo(userInfo));
-  return bytes != null && bytes.contains(0x3a);
+  return bytes != null &&
+      bytes.contains(0x3a) &&
+      !hasControlCharacter(utf8.decode(bytes, allowMalformed: true));
 }
 
 /// What the core's `awgconfig.linkToINI` reads of a `wireguard://` or `wg://`
@@ -408,8 +423,9 @@ bool wireguardSetsReservedBytes(String rawLink) {
 }
 
 bool _isNonZero(String value) {
-  final bytes = value.isEmpty ? null : parseReservedBytes(value);
-  return bytes != null && bytes.any((byte) => byte != 0);
+  if (value.isEmpty) return false;
+  final bytes = parseReservedBytes(value);
+  return bytes == null || bytes.any((byte) => byte != 0);
 }
 
 /// WireGuard's three reserved header bytes, written as `a,b,c` or as the base64

@@ -388,6 +388,100 @@ proxies:
     });
   });
 
+  group('a host Go cannot split', () {
+    test('is refused when an unbracketed host holds a bracket', () {
+      for (final link in [
+        'socks://x]:1080',
+        'socks://]:1080',
+        'http://u:p@x]:8080#n',
+        'wg://${Uri.encodeComponent(wireguardPrivateKey)}@good]:51820'
+            '?publickey=${Uri.encodeComponent(wireguardPublicKey)}'
+            '&address=10.0.0.2',
+      ]) {
+        expect(parseLink(link), isA<LinkFailed>(), reason: link);
+      }
+    });
+
+    test('is a page, not a broken proxy, when it is an http(s) address', () {
+      for (final link in [
+        'https://t.me/@support_bot',
+        'https://mastodon.example/@provider',
+        'https://pay.example.com:abc/',
+        'http://alice:x@good.example:8080/@evil.example:8080',
+      ]) {
+        expect(parseFailureOf(link), isA<UnsupportedScheme>(), reason: link);
+      }
+    });
+  });
+
+  group('a login written as base64', () {
+    test('is refused when it decodes to a control character', () {
+      for (final link in [
+        'socks://YToK@good.example.com:80',
+        'http://YToB@good.example.com:80',
+      ]) {
+        expect(parseLink(link), isA<LinkFailed>(), reason: link);
+      }
+    });
+  });
+
+  group('reserved bytes', () {
+    String clash(String reserved) => '''
+proxies:
+  - name: Warp
+    type: wireguard
+    server: w.example.com
+    port: 2408
+    private-key: $wireguardPrivateKey
+    public-key: $wireguardPublicKey
+    ip: 172.16.0.2
+    reserved: $reserved
+''';
+
+    test('of a clash wireguard proxy are refused when unreadable', () {
+      for (final reserved in ['[1, 2, 300]', '[1, 2]', '"zz"']) {
+        final result = parseConfigBlob(clash(reserved));
+
+        expect(result.servers, isEmpty, reason: reserved);
+        expect(result.failures.single, isA<MalformedLink>());
+      }
+      expect(parseConfigBlob(clash('[1, 2, 3]')).servers, hasLength(1));
+    });
+
+    test('that cannot be read keep a link off awg', () {
+      const ini =
+          '[Interface]\nPrivateKey = a\n[Peer]\nPublicKey = b\n'
+          'Endpoint = h.example.com:51820\nReserved = 1, 2\n';
+
+      expect(wireguardSetsReservedBytes(ini), isTrue);
+    });
+  });
+
+  group('a clash http proxy', () {
+    const document = '''
+proxies:
+  - name: Plain
+    type: http
+    server: h.example.com
+    port: 8080
+  - name: Socks
+    type: socks5
+    server: s.example.com
+    port: 1080
+''';
+
+    test('counts only in a body a provider vouched for', () {
+      final body = parseSubscriptionBody(document);
+
+      expect(body.servers, hasLength(2));
+      final unsigned = withoutSignedOnlyServers(body);
+      expect(unsigned.servers.map((server) => server.protocol), [
+        ServerProtocol.socks,
+      ]);
+      expect(unsigned.failures.single, isA<UnsupportedScheme>());
+    });
+  });
+
   group('an unencrypted proxy', () {
     test('is a socks or plain http link', () {
       expect(parsedServer('socks5://s.example.com:1080').isUnencrypted, isTrue);

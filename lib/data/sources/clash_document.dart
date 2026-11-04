@@ -10,6 +10,7 @@ import 'link_parser.dart';
 import 'link_syntax.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'share_link_server.dart' show parseReservedBytes;
 
 /// Reads the `proxies` of a Clash or mihomo document, or answers null where the
 /// text is not one.
@@ -354,11 +355,11 @@ LinkParseResult _wireguard(Map<Object?, Object?> proxy, String? name) {
   _write(ini, 'PresharedKey', _text(peer['pre-shared-key']));
   _write(ini, 'AllowedIPs', _joined(peer['allowed-ips']) ?? '0.0.0.0/0, ::/0');
   _write(ini, 'Endpoint', endpoint);
-  _write(
-    ini,
-    'Reserved',
-    _joined(peer['reserved']) ?? _joined(proxy['reserved']),
-  );
+  final reserved = _joined(peer['reserved']) ?? _joined(proxy['reserved']);
+  if (reserved != null && parseReservedBytes(reserved) == null) {
+    return LinkFailed(MalformedLink(name ?? _unnamed, 'reserved'));
+  }
+  _write(ini, 'Reserved', reserved);
 
   return parseLink('awg://${_base64Url(ini.toString())}${_tag(name)}');
 }
