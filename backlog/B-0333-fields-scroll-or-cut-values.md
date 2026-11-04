@@ -39,3 +39,12 @@ person's approval.
 ```
 
 Order: the design files are split first (B-0334), then the rule goes on F2 and the frames are redrawn.
+
+## Drawn, 2026-11-04
+
+All twelve items redrawn on «Cross-platform app» (the F2 replica in `system.jsx` wraps at `/ . : ,`, keeps
+`://` and short hyphenated pieces together, and caps at 5 lines plus «Show all N lines»); draft strings
+«Show all N lines», «Add record», «Not an http or https address», «Not a DNS server address», «Not an IP
+address». Left: the SM3 search placeholder in Russian with 1000+ servers needs 313 of 310 (a copy
+decision); phone fields with a delete button have 270 of text, below the rule's 334; rename in K10–K12
+has no message line for its counter. Then: the UI-kit F2 specimens, design-system-sync, the build.
