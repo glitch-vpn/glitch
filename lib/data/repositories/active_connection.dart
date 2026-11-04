@@ -300,11 +300,19 @@ LiveConnection _identify(
 /// A host saved from a scheme read through `Uri.parse` is lowercased, while ss
 /// and raw WireGuard configs keep the link's spelling, and the core reports it
 /// as the link spelled it. A saved host may hold an escaped IDN or brackets, so
-/// only it is put in the core's spelling; the live host already is.
-bool _matches(VpnServerInfo live, SavedServer server) =>
-    live.host.toLowerCase() == hostInCoreSpelling(server.host).toLowerCase() &&
-    live.port == server.port &&
-    live.protocol == _reportedLabelOf(server.protocol);
+/// only it is put in the core's spelling; the live host already is. The core
+/// takes the host of a socks, http or WireGuard link as written, escapes
+/// included, where it decodes the host of a URI scheme, so either spelling of
+/// the saved host counts.
+bool _matches(VpnServerInfo live, SavedServer server) {
+  final liveHost = live.host.toLowerCase();
+  final isSameHost =
+      liveHost == hostInCoreSpelling(server.host).toLowerCase() ||
+      liveHost == server.host.toLowerCase();
+  return isSameHost &&
+      live.port == server.port &&
+      live.protocol == _reportedLabelOf(server.protocol);
+}
 
 /// The core names the engine that carries the link, not the scheme it was
 /// written with, and plain WireGuard is carried by awg. Comparing labels

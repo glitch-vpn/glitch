@@ -147,6 +147,19 @@ void main() {
       },
     );
 
+    test('matches a host with an escape the core reports as written', () {
+      final row = savedServer(1, 'a').copyWith(host: 'a%2Eexample.com');
+      final picked = liveServer('A', host: 'a%2Eexample.com');
+
+      final live = resolveLiveConnection(
+        reportedPool(servers: [picked], selected: picked),
+        [1],
+        _groups([row]),
+      );
+
+      expect(live, isA<LiveSavedServer>());
+    });
+
     test('does not decode the host the core reports', () {
       final picked = liveServer('A', host: '%2531.example');
 
