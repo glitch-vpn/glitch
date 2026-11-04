@@ -48,3 +48,10 @@ All twelve items redrawn on «Cross-platform app» (the F2 replica in `system.js
 address». Left: the SM3 search placeholder in Russian with 1000+ servers needs 313 of 310 (a copy
 decision); phone fields with a delete button have 270 of text, below the rule's 334; rename in K10–K12
 has no message line for its counter. Then: the UI-kit F2 specimens, design-system-sync, the build.
+
+## Decided, 2026-11-04
+
+The server search placeholder names no count: en «Search by name, protocol or country», ru «Поиск по
+имени, протоколу или стране» — the list shows how many servers there are, and the count made the text
+grow with it. On the phone a row whose value is a field (a DNS server, a rule) gives the field the whole
+column and puts «Delete» in the row's menu, so no field falls below the rule's 334.
