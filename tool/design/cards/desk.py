@@ -47,15 +47,15 @@ def home_simple(narrow):
             f'{bar("120px", 10)}{bar("200px", 12)}{bar("152px", 8)}</div>')
 
 
-# A value that reads rings green. The add stepper's field reserves no message line, and this one has no message.
+# A value that reads keeps the neutral strong-muted ring. The add stepper's field reserves no message line, and this one has no message.
 def config_field(subscription=False):
     if subscription:
-        field = (f'<div style="min-height:32px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--accent-green);padding:8px 12px;'
+        field = (f'<div style="min-height:32px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--strong-muted);padding:8px 12px;'
                  f'display:flex;align-items:center;font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">'
                  f'<span>https://spellbox.io/sub/8f3ac91e</span></div>')
     else:
         lines = ''.join(f'<span>{t}</span>' for t in ('[Interface]', 'PrivateKey = qL9c', 'Address = 10.8.0.2/32', '[Peer]', '...'))
-        field = (f'<div style="border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--accent-green);padding:8px 12px;'
+        field = (f'<div style="border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--strong-muted);padding:8px 12px;'
                  f'display:flex;flex-direction:column;font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">{lines}</div>')
     return f'<div style="flex-shrink:0;">{field}</div>'
 

@@ -145,7 +145,7 @@ def kinds():
                     f'{swatch(token)}{bar("44%", 5)}<div style="flex:1;"></div>'
                     f'{glyph("check_circle", 12, "var(--accent-green)") if selected else ""}</div>')
     choice = thumb(176, thumb_header('palette', 'var(--fg)', '40px') + f'<div style="display:flex;flex-direction:column;gap:4px;">{options}</div>')
-    code = ''.join(f'<div style="width:24px;height:28px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px {"var(--accent-blue)" if i == 2 else "var(--border)"};"></div>' for i in range(6))
+    code = ''.join(f'<div style="width:24px;height:28px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px {"var(--fg)" if i == 2 else "var(--border)"};"></div>' for i in range(6))
     form = thumb(176, thumb_header('shield_lock', 'var(--fg)', '72px')
                  + f'<div style="height:24px;border-radius:8px;background:var(--accent-bg-yellow);box-shadow:inset 0 0 0 1px var(--accent-yellow);display:flex;align-items:center;gap:8px;padding:0 8px;">'
                    f'{glyph("warning", 12, "var(--accent-yellow)")}{bar("70%", 5, "var(--accent-yellow)", "opacity:0.5;")}</div>'
