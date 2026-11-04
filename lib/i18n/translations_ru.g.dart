@@ -698,13 +698,7 @@ class _Translations$serverSelection$search$ru extends Translations$serverSelecti
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		zero: 'Поиск по ${n} серверам: имя, протокол, страна',
-		one: 'Поиск по ${n} серверу: имя, протокол, страна',
-		few: 'Поиск по ${n} серверам: имя, протокол, страна',
-		many: 'Поиск по ${n} серверам: имя, протокол, страна',
-		other: 'Поиск по ${n} серверам: имя, протокол, страна',
-	);
+	@override String get all => 'Поиск по имени, протоколу или стране';
 	@override String inProvider({required Object provider}) => 'Поиск: ${provider}';
 }
 
@@ -1325,7 +1319,7 @@ extension on TranslationsRu {
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
 			'serverSelection.myOwnServers' => 'Мои серверы',
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
-			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Поиск по ${n} серверам: имя, протокол, страна', one: 'Поиск по ${n} серверу: имя, протокол, страна', few: 'Поиск по ${n} серверам: имя, протокол, страна', many: 'Поиск по ${n} серверам: имя, протокол, страна', other: 'Поиск по ${n} серверам: имя, протокол, страна', ), 
+			'serverSelection.search.all' => 'Поиск по имени, протоколу или стране',
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Поиск: ${provider}',
 			'serverSelection.auto.title' => 'Авто',
 			'serverSelection.auto.chip' => 'Автоматически',

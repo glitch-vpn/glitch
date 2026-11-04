@@ -682,9 +682,7 @@ class _Translations$serverSelection$search$tr extends Translations$serverSelecti
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
-		other: '${n} sunucuda ad, protokol veya ülkeye göre ara',
-	);
+	@override String get all => 'Ad, protokol veya ülkeye göre ara';
 	@override String inProvider({required Object provider}) => '${provider} içinde ara';
 }
 
@@ -1301,7 +1299,7 @@ extension on TranslationsTr {
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
 			'serverSelection.myOwnServers' => 'Kendi sunucularım',
 			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
-			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucuda ad, protokol veya ülkeye göre ara', ), 
+			'serverSelection.search.all' => 'Ad, protokol veya ülkeye göre ara',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '${provider} içinde ara',
 			'serverSelection.auto.title' => 'Otomatik',
 			'serverSelection.auto.chip' => 'Otomatik',

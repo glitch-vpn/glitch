@@ -188,10 +188,7 @@
     "myOwnServers": "Mis servidores",
     "chooseProvider": "Elegir proveedor",
     "search": {
-      "all": {
-        "one": "$n servidor: nombre, protocolo o país",
-        "other": "$n servidores: nombre, protocolo o país"
-      },
+      "all": "Buscar por nombre, protocolo o país",
       "inProvider": "Buscar en $provider"
     },
     "auto": {

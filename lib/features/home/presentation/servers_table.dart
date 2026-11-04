@@ -155,9 +155,7 @@ class _ServersTableState extends ConsumerState<ServersTable> {
             spacing: metrics.spacingMd,
             children: [
               GlitchSearchField(
-                placeholder: translations.serverSelection.search.all(
-                  n: serverCount,
-                ),
+                placeholder: translations.serverSelection.search.all,
                 onChanged: (query) => setState(() => _query = query),
               ),
               const ServersTableHead(),

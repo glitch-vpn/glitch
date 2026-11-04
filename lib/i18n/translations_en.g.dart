@@ -1111,11 +1111,8 @@ class Translations$serverSelection$search$en {
 
 	// Translations
 
-	/// en: '(one) {Search $n server by name, protocol or country} (other) {Search $n servers by name, protocol or country}'
-	String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Search ${n} server by name, protocol or country',
-		other: 'Search ${n} servers by name, protocol or country',
-	);
+	/// en: 'Search by name, protocol or country'
+	String get all => 'Search by name, protocol or country';
 
 	/// en: 'Search in $provider'
 	String inProvider({required Object provider}) => 'Search in ${provider}';
@@ -2003,7 +2000,7 @@ extension on Translations {
 			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
 			'serverSelection.myOwnServers' => 'My own servers',
 			'serverSelection.chooseProvider' => 'Choose a provider',
-			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Search ${n} server by name, protocol or country', other: 'Search ${n} servers by name, protocol or country', ), 
+			'serverSelection.search.all' => 'Search by name, protocol or country',
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Search in ${provider}',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatic',

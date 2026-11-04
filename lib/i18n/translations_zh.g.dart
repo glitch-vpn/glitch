@@ -682,9 +682,7 @@ class _Translations$serverSelection$search$zh extends Translations$serverSelecti
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '按名称、协议或国家搜索 ${n} 个服务器',
-	);
+	@override String get all => '按名称、协议或国家搜索';
 	@override String inProvider({required Object provider}) => '在 ${provider} 中搜索';
 }
 
@@ -1301,7 +1299,7 @@ extension on TranslationsZh {
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
 			'serverSelection.myOwnServers' => '我的服务器',
 			'serverSelection.chooseProvider' => '选择提供商',
-			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '按名称、协议或国家搜索 ${n} 个服务器', ), 
+			'serverSelection.search.all' => '按名称、协议或国家搜索',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '在 ${provider} 中搜索',
 			'serverSelection.auto.title' => '自动',
 			'serverSelection.auto.chip' => '自动',

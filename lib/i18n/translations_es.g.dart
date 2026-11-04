@@ -686,10 +686,7 @@ class _Translations$serverSelection$search$es extends Translations$serverSelecti
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String all({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
-		one: '${n} servidor: nombre, protocolo o país',
-		other: '${n} servidores: nombre, protocolo o país',
-	);
+	@override String get all => 'Buscar por nombre, protocolo o país';
 	@override String inProvider({required Object provider}) => 'Buscar en ${provider}';
 }
 
@@ -1307,7 +1304,7 @@ extension on TranslationsEs {
 			'subscription.updatedAt' => ({required Object date}) => 'Actualizado el ${date}',
 			'serverSelection.myOwnServers' => 'Mis servidores',
 			'serverSelection.chooseProvider' => 'Elegir proveedor',
-			'serverSelection.search.all' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servidor: nombre, protocolo o país', other: '${n} servidores: nombre, protocolo o país', ), 
+			'serverSelection.search.all' => 'Buscar por nombre, protocolo o país',
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Buscar en ${provider}',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automático',

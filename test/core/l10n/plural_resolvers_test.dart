@@ -24,10 +24,6 @@ void main() {
     expect(translations.serverSelection.serverCount(n: 0), '0 серверов');
     expect(translations.subscription.expiresIn(n: 0), 'осталось 0 дней');
     expect(
-      translations.serverSelection.search.all(n: 0),
-      'Поиск по 0 серверам: имя, протокол, страна',
-    );
-    expect(
       translations.home.deleteServer.countdown(n: 0, name: 'Tokyo'),
       'Сервер Tokyo будет удалён через 0 секунд',
     );

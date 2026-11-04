@@ -186,9 +186,7 @@
     "myOwnServers": "Kendi sunucularım",
     "chooseProvider": "Sağlayıcı seç",
     "search": {
-      "all": {
-        "other": "$n sunucuda ad, protokol veya ülkeye göre ara"
-      },
+      "all": "Ad, protokol veya ülkeye göre ara",
       "inProvider": "$provider içinde ara"
     },
     "auto": {

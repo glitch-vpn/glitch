@@ -318,7 +318,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text(_labels.serverSelection.search.all(n: 3)), findsOne);
+      expect(find.text(_labels.serverSelection.search.all), findsOne);
 
       await tester.enterText(find.byType(TextField), 'amster');
       await pumpFrames(tester);

@@ -185,7 +185,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
       spacing: tokens.metrics.spacingXs,
       children: [
         GlitchSearchField(
-          placeholder: translations.serverSelection.search.all(n: serverCount),
+          placeholder: translations.serverSelection.search.all,
           onChanged: (query) => setState(() => _query = query),
         ),
         if (searching)

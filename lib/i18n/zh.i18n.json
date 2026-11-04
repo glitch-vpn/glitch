@@ -186,9 +186,7 @@
     "myOwnServers": "我的服务器",
     "chooseProvider": "选择提供商",
     "search": {
-      "all": {
-        "other": "按名称、协议或国家搜索 $n 个服务器"
-      },
+      "all": "按名称、协议或国家搜索",
       "inProvider": "在 $provider 中搜索"
     },
     "auto": {
