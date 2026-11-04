@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0338](backlog/B-0338-server-search-placeholder-without-count.md) `copy` The server search placeholder names no count
 
 ## Next
 
@@ -152,6 +151,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0338](backlog/B-0338-server-search-placeholder-without-count.md) `copy` The server search placeholder names no count
 - [B-0334](backlog/B-0334-split-design-files.md) `design` The design pages' largest files are too big to work in
 - [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
 - [B-0330](backlog/B-0330-xray-dns-uses-first-proxy.md) `vpn` xray's own DNS lookups use the first proxy, not the balancer's pick

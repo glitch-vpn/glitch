@@ -30,3 +30,12 @@ Flows: none — a placeholder.
 Done when: `dart run slang` leaves the tree unchanged; `flutter analyze` clean; the home tests and
 `test/core/l10n` pass; goldens that show the placeholder redrawn and looked at.
 Base: oss at d26d6130
+
+## Done
+4c4afa21 — the placeholder in six locales, both call sites, two tests, 18 goldens redrawn and looked at
+(server selection, left out, advanced home). analyze clean; test/features/home, test/core/l10n and the
+parity test pass.
+
+## Cost
+copywriter (Sonnet, medium): 59k tokens, 4 tool calls, under a minute. style-reviewer: no findings.
+The call sites, tests and goldens were done by the coordinator.
