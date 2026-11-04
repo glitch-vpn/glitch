@@ -19,3 +19,7 @@ live servers.
 
 xray's internal DNS (`dns-internal`) follows the balancer, after the tiers, so a dead first server never
 stalls resolution; a test with `proxy-0` dead and another server alive.
+
+## Done
+
+Released in core v0.2.10, plugin v0.2.10; the app reads the links (feat/B-0317-links merged) and pins it. The unencrypted mark is B-0336.

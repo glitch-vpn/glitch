@@ -15,7 +15,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
   - [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
   - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
-  - [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
   - [B-0322](backlog/B-0322-http-profile-not-auto-applied.md) `data` A routing profile from an http subscription applies at once
   - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
@@ -28,7 +27,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0306 private
   - [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
-  - [B-0330](backlog/B-0330-xray-dns-uses-first-proxy.md) `vpn` xray's own DNS lookups use the first proxy, not the balancer's pick
   - [B-0331](backlog/B-0331-desktop-process-direct-before-block.md) `vpn` `platform` On the desktop bridge a `process:` direct app is dialled before its tier's block
   - [B-0335](backlog/B-0335-core-control-chars-in-base64-login.md) `vpn` The core accepts control characters in a base64-decoded proxy login
   - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
@@ -75,6 +73,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0332](backlog/B-0332-geo-block-advanced-reads-badly.md) `design` `app-ui` The advanced Geo files block makes the user scroll a one-line field
   - [B-0333](backlog/B-0333-fields-scroll-or-cut-values.md) `design` `app-ui` Fields on the pages scroll or cut the values the user must check
   - [B-0334](backlog/B-0334-split-design-files.md) `design` The design pages' largest files are too big to work in
+  - [B-0336](backlog/B-0336-unencrypted-proxy-mark.md) `design` `app-ui` `copy` A plain SOCKS or HTTP server is not marked as unencrypted
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
@@ -152,6 +151,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
+- [B-0330](backlog/B-0330-xray-dns-uses-first-proxy.md) `vpn` xray's own DNS lookups use the first proxy, not the balancer's pick
 - [B-0326](backlog/B-0326-specific-rule-is-exception.md) `vpn` `data` Inside a group, a broad category beats a single site by outcome
 - [B-0318](backlog/B-0318-geo-failure-refuses-only-block.md) `vpn` `data` A geo file that fails to build refuses the connection whatever the rule's outcome
 - B-0328 private

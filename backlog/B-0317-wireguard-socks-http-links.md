@@ -53,3 +53,7 @@ Decided by the coordinator, following the rules already in place:
   (B-0330), reviewed twice; the combined gate for v0.2.10 was stopped before it finished, so rerun it.
 - App: unfinished work kept as a WIP commit on `worktree-agent-a6c32877d48ff8399`
   (`.claude/worktrees/agent-a6c32877d48ff8399`); not reviewed, not tested.
+
+## Done
+
+Released in core v0.2.10, plugin v0.2.10; the app reads the links (feat/B-0317-links merged) and pins it. The unencrypted mark is B-0336.
