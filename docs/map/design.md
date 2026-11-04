@@ -45,6 +45,11 @@ digest, rather than the pages.
 
 ### Working on the pages
 
+- **Look it up before drawing.** Before drawing anything, read `docs/map/design-index.md`: every card,
+  frame, component and flow step of the Cross-platform design with its file and line, and the cards and
+  frames that use each component. Reuse a component it lists rather than drawing a new one; a new
+  component means its absence was checked there. The index is generated, never edited by hand: after
+  any change to a design file, run `python -I tool/design/design_index.py` and commit the index.
 - Work directly in `design/`. It is untracked, so git cannot roll a file back: back one up before
   editing it.
 - Two agents work on it in parallel through a copy in the scratchpad: a `base/` snapshot beside the
@@ -86,6 +91,8 @@ digest, rather than the pages.
   `kit-settings-shared.jsx`; the frames in `screens-*.jsx`; each flow's text in `flow-<id>.js`.
 - `design/Extension New.dc.html` — the extension's screens.
 - `design/glitch-icons.js`, `design/glitch-art.js` — the icon font and the mascot on the pages.
+- `docs/map/design-index.md` — where each card, frame, component and flow step is drawn, written by
+  `tool/design/design_index.py`.
 - `.claude/skills/glitch-design-system/SKILL.md`, `.claude/agents/design-system-sync.md`.
 - `tool/design/` — the screenshot and probe tools and the UI-kit card generator; `tool/design/README.md`
   says what each does and how to run it.

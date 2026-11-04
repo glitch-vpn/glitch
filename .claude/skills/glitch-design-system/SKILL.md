@@ -21,6 +21,7 @@ In order of authority:
    select-server-btn and the content warning, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, F19
    settings group, F20 camera view, and the K8 ping).
    Where a replica and its card disagree, the card wins.
+   The file and line of every replica, card, frame and flow step: `docs/map/design-index.md`.
 3. `design/Cross-platform app.dc.html` — the app-only components (K-cards) and the flows.
 4. `design/README.md` — project overview and the one-system rules.
 

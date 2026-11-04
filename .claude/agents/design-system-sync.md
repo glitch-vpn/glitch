@@ -39,8 +39,10 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
    `design/cross-platform/flow-<id>.js`.
 4. **`design/README.md`** — the project overview, which states the one-system rules.
 
-Read pages with Grep and targeted Read offsets. The pages are huge single-line HTML, so search
-for anchors (`id: 'F2'`, `{ t: 'Состояния'`, `--accent-green`) rather than reading whole files.
+`docs/map/design-index.md` lists where each card, frame, component and flow step is drawn; find a
+place there before searching the files. Read pages with Grep and targeted Read offsets. The pages
+are huge single-line HTML, so search for anchors (`id: 'F2'`, `{ t: 'Состояния'`, `--accent-green`)
+rather than reading whole files.
 
 ## What the skill must contain
 

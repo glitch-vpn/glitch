@@ -12,7 +12,8 @@ You build a small task in Glitch VPN across the one or two domains its card name
 1. CLAUDE.md and CLAUDE.local.md (loaded already).
 2. The card (`backlog/B-NNNN-*.md`).
 3. `docs/map/<domain>.md` for each domain the card names, and no other.
-4. For `app-ui`: the `glitch-design-system` skill, and the frames the card names.
+4. For `app-ui`: the `glitch-design-system` skill, and the frames the card names;
+   `docs/map/design-index.md` gives each frame's and component's file and line.
 
 If the work turns out to reach a third domain, or to grow well past the card's size, stop and report
 it. The coordinator will split the task.
