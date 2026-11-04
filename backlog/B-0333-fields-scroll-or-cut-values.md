@@ -55,3 +55,8 @@ The server search placeholder names no count: en «Search by name, protocol or c
 имени, протоколу или стране» — the list shows how many servers there are, and the count made the text
 grow with it. On the phone a row whose value is a field (a DNS server, a rule) gives the field the whole
 column and puts «Delete» in the row's menu, so no field falls below the rule's 334.
+
+Revised the same day, after seeing ⋮ drawn on a line of its own under every field: on the phone a list
+of field rows (check addresses, DNS records) has an «Edit» mode opened from its group's header; only in
+that mode does each row show ×, and the field narrows for as long as the mode lasts. Delete removes at
+once with an undo toast, as rules do in K16 — no dialog.
