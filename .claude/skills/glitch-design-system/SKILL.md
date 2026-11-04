@@ -150,25 +150,46 @@ Off-scale values go to the nearest step: 6 → 4 or 8, 10 → 8 or 12, 14 → 12
 | px | class | elements |
 |---|---|---|
 | 4 | xs | badges, chips, checkbox, small tags |
-| 8 | control | buttons, fields, icon-btn, segment and mode items, theme switch |
-| 12 | card | cards, list rows, search (both sizes), menus, panels inside a container |
+| 8 | control | buttons, fields, search (every size), icon-btn, segment and mode items, tabs and rail items, theme switch; on the desktop also cards and F19 groups |
+| 12 | card | cards and F19 groups on the phone and in the popup (8 on the desktop: `--round-card`), list rows, menus, panels inside a container |
 | 16 | dialog | dialog card, desktop window frame |
 | 24 | sheet | sheet top corners |
 | full | pill | bottom-nav pill and its active item, toggler track and knob, dots |
 
 The Cross-platform page's `:root` names the scale by class: `--round-xs` 4, `--round-control` 8,
 `--round-card` 12, `--round-dialog` 16, `--round-sheet` 24, `--round-pill` 999px. The UI-kit and
-Extension New pages declare the same `--round-*` and `--spacing-*`.
+Extension New pages declare the same `--round-*` and `--spacing-*`, and the per-platform metrics below.
 
-**Control heights**
+**Control heights.** The phone and the popup keep 40 controls and 48 touch targets; the desktop stands
+on a 32 grid.
 
 | px | class | elements |
 |---|---|---|
-| 24 | inline | text buttons in a row, chips |
-| 32 | compact | icon-btn, single-line F2 fields, compact search, small segment |
-| 40 | control | every F1 button including secondary-icon; search field |
-| 48 | header | header rows: win-header, drawer header, top-bar items |
-| 56 | bar | navigation pill, cards with a caption |
+| 24 | inline | text buttons in a row, chips; desktop F1 compact; icon-btn inside a table row or a field |
+| 32 | compact | desktop: F1 buttons, search, select, tab; phone: icon-btn, F1 compact, compact search, segments; single-line F2 fields everywhere |
+| 40 | control | phone and popup: every F1 button including secondary-icon, search, select; desktop: window header, tab strip, rail item |
+| 48 | header | drawer header, popup top-bar; the phone icon-btn's hit area |
+| 56 | bar | navigation pill, cards with a caption, the rail's width |
+
+**Per platform** — tokens in the pages' token block: `:root` holds the phone's and the popup's value,
+and `[data-platform="desktop"]` overrides it. A desktop frame (`XpScreen` from its id: the second letter
+S or P), `WinHeader`, `Rail`, `RightDrawer`, the desktop `Dialog` and `Stage platform="desktop"` open
+the desktop scope, so a replica sized by a token takes the right value wherever it is drawn.
+
+| token | phone, popup | desktop | use |
+|---|---|---|---|
+| `--control` | 40 | 32 | F1 primary, secondary, danger, secondary-icon; select |
+| `--control-compact` | 32 | 24 | F1 compact |
+| `--control-pad`, `--control-pad-compact` | 16, 12 | 12, 8 | F1 side padding |
+| `--icon-btn` | 32 | 28 | ghost icon-btn; `--icon-btn-hit` 48 on the phone |
+| `--icon-btn-dense` | 24 | 24 | icon-btn inside a table row or a field |
+| `--icon-btn-tonal` | 32 | 32 | tonal icon-btn |
+| `--search`, `--search-compact` | 40, 32 | 32, 32 | F2 search |
+| `--segment` | 32 | 28 | K14 segmented |
+| `--round-card` | 12 | 8 | card, F19 group, select-server-btn |
+| `--win-header` | — | 40 | window header |
+| `--tab-strip`, `--tab` | — | 40, 32 | desktop tab strip and tab |
+| `--rail`, `--rail-item` | — | 56, 40 | rail and its item |
 
 **Icons** — 12 meta (inline beside body-s and code-s), 16 default (inside controls and rows), 24 nav
 (rail, bottom navigation, phone top-bar), 32 state (empty, error). Nothing at 8, 14, 18 or 20.
@@ -178,7 +199,7 @@ Extension New pages declare the same `--round-*` and `--spacing-*`.
 - Fixed widths are multiples of 4: popup 360, phone 390 (device), sheet panel at most 500, desktop
   dialog 400, drawer 536.
 - Frames: desktop simple 900×730, desktop advanced 1180×730 (mode chosen in Settings, «Standard /
-  Advanced»), mobile 390×844, extension popup 360×600. Desktop rail 76.
+  Advanced»), mobile 390×844, extension popup 360×600. Desktop window header 40, rail 56.
 - Stroke: 1px for every ring, frame and divider. Focus: 2px `accent-blue` ring, offset 2. Type sizes
   are not set from these scales — they are in Typography.
 
@@ -188,10 +209,11 @@ Three families: Tektur, Fira Sans, JetBrains Mono. One scale for both products.
 
 | role | font | weight | size / line | tracking, case | use |
 |---|---|---|---|---|---|
-| `display` | Tektur | 600 | 24/32 | — | screen title |
+| `display` | Tektur | 500 | 20/28 | — | screen title |
 | `headline` | Tektur | 400 | 20/28 | — | empty-state title, large section title |
 | `title` | Tektur | 400 | 16/24 | — | container title (sheet, drawer, dialog), card and top-bar title; location under the mascot |
-| `label` | Tektur | 500 | 14/20 | — | buttons, row titles, tabs |
+| `label` | Tektur | 500 | 14/20 | — | buttons, tabs, a section card's title |
+| `row-title` | Fira Sans | 500 | 14/20 | — | the title of a row: F19 group rows, list rows, setting rows (`T.rowTitle`) |
 | `label-s` | Tektur | 500 | 12/16 | — | statuses, small segment, compact Tektur chips, active-tab label |
 | `overline` | Tektur | 500 | 12/16 | +8 %, caps | section captions, table headers, chip-group captions |
 | `body` | Fira Sans | 400 | 14/20 | — | default text, text in fields |
@@ -205,7 +227,7 @@ Three families: Tektur, Fira Sans, JetBrains Mono. One scale for both products.
 
 Rules:
 
-- **Old sizes map to roles.** 24 → display. 22 and 20 → headline. 18 → title, or headline if it is a
+- **Old sizes map to roles.** 24 → display (20/28). 22 and 20 → headline. 18 → title, or headline if it is a
   real heading. Tektur: 16 and 15 → title; 14 → label, 14 in caps → overline; 12 → label-s; 11 and
   10.5 in caps → overline. Fira Sans: 13 and 14 → body; 12 → body-s; 11 and 10 → body-s, in badges →
   micro. JetBrains Mono: 14 → code; 12, 11 and 10 → code-s.
@@ -216,11 +238,13 @@ Rules:
   — code 14/20, JetBrains Mono, placeholder included: «Paste config or subscription link» is
   monospace. The message under a field is body-s, one line in the reserved 16 line; no status is
   written inside the field. A multiline config grows by 20px lines, up to 6. Details in F2.
-- **Weights.** 400 — all default text: headline, title, body, code. 500 — interactive and status:
-  label, label-s, overline, micro; and code-l in the code field. 600 — only display, the screen title.
+- **Weights.** 400 — all default text: headline, title, body, code. 500 — interactive, status and
+  the screen title: display, label, label-s, overline, row-title, micro; and code-l in the code field.
+  The scale has no 600.
+- **Families.** Tektur stays on buttons, tabs and titles; a row's title is Fira Sans (row-title).
 - **Caps** only in overline and the mascot label; emphasis by colour, not weight.
 - **Minimum** 12px; 10 only for micro in badges. Text contrast 4.5:1 (WCAG 2.2); click target from
-  24×24 — ours are 32 and 40.
+  24×24 — on the phone 48 (icon-btn 32 with a 48 hit area, buttons 40), on the desktop 28 and 32.
 - **Wrapping.** Sheet, drawer and dialog titles wrap to at most 2 lines and are never truncated (budgets
   in F6, F12, F13). Server, country, device and model names — one line, ellipsis (F7). The location
   under the mascot — up to 2 lines. Message and sheet texts wrap freely. Numbers and codes are
@@ -266,23 +290,26 @@ generator in `tool/design/cards/` that writes F6 and F12–F20.
 
 Replicas: `BtnPrimary`, `BtnDanger` (each `{ label, icon, state, block, size }`, size `regular` or
 `compact`), `BtnSecondary({ label, icon, state, block, size, copied })`,
-`BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied })`,
+`BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied, tonal, dense })`,
 `BtnLink({ label, icon, external, state })`, `Loader`. `copied` draws the calm look with `check` in
 `accent-green` in place of the icon; a label stays.
 
 The card's columns: calm, hover, pressed, focus, loading, disabled, «скопировано» (copied); the copied
-cell is drawn only for icon-btn, secondary-icon and secondary · compact.
+cell is drawn only for the icon-btns, secondary-icon and secondary · compact. Under the phone's rows the
+card draws the desktop's: primary, secondary and danger 32, secondary-icon 32, compact 24, icon-btn 28
+and 24.
 
 | type | size | calm | hover | pressed |
 |---|---|---|---|---|
-| primary | 40 × content | `bg`, aberration 3 | `surface2`, aberration 5 | `bg`, aberration 1 |
-| secondary | 40 × content | transparent, 1px `border` ring | `surface`, 4-colour 1px outline | `surface2`, text `muted-fg` |
-| secondary-icon | 40 × 40 | as secondary, icon only | as secondary | as secondary |
-| danger | 40 × content | `surface`, 1px `accent-pink` outer ring, text `accent-pink` | `danger` fill and ring, text `on-danger` | `danger` fill, inset 2px ring in `bg`, text `on-danger` |
-| icon-btn | 32 × 32 | `surface2`, `border` ring | `surface3` | `border`, `muted-fg` ring |
+| primary | 40 × content (desktop 32) | `bg`, aberration 3 | `surface2`, aberration 5 | `bg`, aberration 1 |
+| secondary | 40 × content (desktop 32) | transparent, 1px `border` ring | `surface`, 4-colour 1px outline | `surface2`, text `muted-fg` |
+| secondary-icon | 40 × 40 (desktop 32 × 32) | as secondary, icon only | as secondary | as secondary |
+| danger | 40 × content (desktop 32) | `surface`, 1px `accent-pink` outer ring, text `accent-pink` | `danger` fill and ring, text `on-danger` | `danger` fill, inset 2px ring in `bg`, text `on-danger` |
+| icon-btn (ghost) | 32 × 32, hit area 48 (desktop 28; in a table row or a field 24) | transparent, no ring | `surface2` | `surface3` |
+| icon-btn · tonal | 32 × 32 | `surface2`, no ring | `surface3` | `border` |
 | link | 24 tall | body-s underlined (offset 3), `accent-blue`; external: `arrow_outward` 12, gap 4 | `fg` | `muted-fg` |
 | link · icon | 24 tall | as link, a 16 icon before the text, gap 4, no arrow | `fg` | `muted-fg` |
-| primary, secondary, danger · compact | 32 × content | as the type, padding 0 12, text label-s | as the type | as the type |
+| primary, secondary, danger · compact | 32 × content (desktop 24) | as the type, padding 0 12 (desktop 0 8), text label-s | as the type | as the type |
 
 - Text on a `danger` fill is `--on-danger` (see Colour tokens), never `fg` or `strong-muted` by hand.
 - Aberration N: `N N 0 0 accent-green, 0 −N 0 0 accent-blue, −N 0 0 0 accent-pink`, zero blur.
@@ -290,11 +317,16 @@ cell is drawn only for icon-btn, secondary-icon and secondary · compact.
   accent-yellow`.
 - **When:** primary — the one main action on a screen: connect, activate the trial, accept the terms;
   aberration shadow 3px in accent-green / accent-blue / accent-pink. secondary — the lesser ones: «I
-  saved the code», «Copy all», «Cancel». secondary-icon 40×40 — an icon button next to a button of the
+  saved the code», «Copy all», «Cancel». secondary-icon (40, on the desktop 32) — an icon button next to a button of the
   same height (QR next to Paste in the app). In the app's sheets (F6) and drawers (F12) the action is a
   full-width secondary (Add, Done); there is no «large» variant. danger — the irreversible: sign out,
-  remove a device; only inside a confirmation dialog (F13). icon-btn 32×32 — copy, show code, menu,
-  close.
+  remove a device; only inside a confirmation dialog (F13). icon-btn — copy, show code, menu, close.
+- **icon-btn is ghost by default:** no fill until hover or press, never a ring; the focus ring only.
+  Every header action — WinHeader, MobileHeader, ScreenHeader, the ← and × of F6 and F12 — is ghost.
+  **tonal** (a `surface2` plate, no ring, 32) only for a control floating over content or imagery (the
+  banner ×) or a single standalone action. A ring belongs to text buttons only.
+- **icon-btn sizes:** phone 32 visual with a 48 hit area — icon-btns side by side stand 16 apart so the
+  hit areas meet and never overlap; desktop 28; `dense` 24 inside a table row or a field.
 - **link** — height 24, two forms. External — `arrow_outward` 12, opens the browser (pricing). An
   action inside the app (for example «Browse…») — no arrow. The replica's `external` picks the form.
 - **link · icon** — a 16 icon before the text, gap 4, no arrow; the icon takes the text's colour and
@@ -310,9 +342,10 @@ cell is drawn only for icon-btn, secondary-icon and secondary · compact.
 - **copied** («скопировано») — icon-btn and secondary-icon with `copy`: after a copy the icon turns
   into `check` in `accent-green` for 1s, then returns. On a labelled secondary compact with `copy`
   («Copy JSON») only the icon changes the same way; the label stays. No toast.
-- Height 40, radius 8, padding 0 16, icon 16, gap 8. compact — height 32, padding 0 12, text label-s
-  (Tektur 500 12/16); radius, icon and gap the same. Text in label (Tektur 500 14/20); link in body-s,
-  underlined. No caps, no trailing period.
+- Phone and popup: height 40, padding 0 16; compact 32, padding 0 12. Desktop, on its 32 grid: height
+  32, padding 0 12; compact 24, padding 0 8 (`--control`, `--control-compact`, `--control-pad`). Radius
+  8, icon 16, gap 8 everywhere. Text in label (Tektur 500 14/20), compact in label-s (Tektur 500
+  12/16); link in body-s, underlined. No caps, no trailing period.
 - A full-width popup button: the popup width minus 16 + 4 px (room for the 3px shadow).
 - State transitions 200ms ease.
 
@@ -324,12 +357,13 @@ only). `breakAtTokens(text)` and `TOKEN_WRAP` (`white-space: pre-wrap`, `overflo
 published beside it, and every screen that wraps a value uses them. The card's config rows are drawn by
 this replica, so the card and the screens wrap, cap and fit a value one way.
 
-The card's rows: app-input, search, search · compact, rename, code, config, config · more than 6 lines
+The card's rows: app-input, search, search · desktop · compact, rename, code, config, config · more than 6 lines
 (the filled column only), config · one line · short value (every state but warning).
 
 - **Types:** app-input — a one-line value: a site for the lists, a group's name; Enter or «+» adds. search — filters servers as you
-  type; «×» clears. search · compact — height 32, in a toolbar where every control of the row has one
-  height; the radius stays 12. rename — device name: ✓ saves, × or Esc cancels, blur saves. code — the
+  type; «×» clears; a fill and no ring, radius 8: 40 on the phone, 32 on the desktop. search · compact —
+  32 on both, in a phone toolbar where every control of the row has one height (the card's row «search ·
+  desktop · compact»). rename — device name: ✓ saves, × or Esc cancels, blur saves. code — the
   2FA recovery code: one field, not cells. config — paste a config or subscription link (app,
   add-config-stepper): multiline, grows by 20px lines up to 6 lines; longer — 5 lines, and on the sixth
   the F1 link «Show all N lines» (a draft string), which expands the field whole. Wrapping is after
@@ -386,9 +420,9 @@ The card's rows: app-input, search, search · compact, rename, code, config, con
   field's own width, not the container's: Fira Sans 12 — Cyrillic 6.087 px a character (Latin 5.269),
   down to a multiple of 4; for example a field of 328 — 52 characters, 358 — 56, 504 — 80. Localized
   messages are written to it; an error is never cut.
-- Height 32 (search 40, search compact 32), radius 8 (search 12 at both sizes), icons 16, field fill
-  `bg` (search `surface2` with a leading `search` 16 and a `border` ring: hover `muted-fg`, focused
-  `accent-blue`). config — padding 6 12: one line 32, each further line +20 — 52, 72 and on, up to 6
+- Height 32 (search: phone 40, desktop and compact 32), radius 8 for every field, search included,
+  icons 16, field fill `bg`. Search is a fill and never a resting ring: `surface2` with a leading `search`
+  16, hover `surface3`, focused adds the 1px `accent-blue` ring and the focus ring. config — padding 6 12: one line 32, each further line +20 — 52, 72 and on, up to 6
   lines (132). rename — padding 0 4 0 12; × (`muted-fg`) and ✓ (`accent-green` on `accent-bg-green`) are
   24 buttons with a 12 icon, gap 4. Search clear × — a 12 icon in a 24 zone. Caret 1 × 16
   `accent-blue`, blinking 1s.
@@ -453,16 +487,20 @@ card's states are idle, connecting, connected, error, offline.
 Replicas: `SelectServerBtn`, `BottomNav`, `Ping`, `ContentWarning({ text })` (the warning in the
 content).
 
-- **Cards:** radius 12, fill `surface`, 1px `surface3`/`border` ring, min-height 40 (56 with a
-  caption), padding 8 4 8 12, gap 12, flag 24×16 (radius 4). Title label (Tektur 500 14/20) or body
-  for names; caption body-s `muted-fg`; leading icon 16 in a 24 slot; trailing icon in a 32 slot.
-  Selected — `accent-bg-green` + `accent-green` ring + `check`. Premium without access — 0.5 + `lock`.
-  hover — `surface2`, pressed — `surface3`.
-- **select-server-btn** (app) — 56, padding 8 12, gap 12: flag 24×16, the server in title 16/24
+- **One cue per container.** A card or group is a fill or a ring, never both. A card: fill `surface`,
+  no ring, radius 12 on the phone and 8 on the desktop (`--round-card`). A list row: no ring and no
+  fill at rest; hover `surface2`, pressed `surface3`; selected — `accent-bg-green` fill +
+  `accent-green` ring + `check`. Premium without access — 0.5 + `lock`. The card draws its specimens on
+  `bg` (`GridCard` `stage`), where a fill shows.
+- **Cards and rows:** min-height 40 (56 with a caption), padding 8 4 8 12, gap 12, flag 24×16 (radius
+  4). The title in row-title (Fira Sans 500 14/20); caption body-s `muted-fg`; leading icon 16 in a 24
+  slot; trailing icon in a 32 slot.
+- **select-server-btn** (app) — a card: `surface` fill, no ring, radius 12 on the phone and 8 on the
+  desktop; 56, padding 8 12, gap 12: flag 24×16, the server in title 16/24
   Tektur, under it only the provider in body-s `muted-fg`; if Auto chose the server, `vpn_lock` 12
   `muted-fg` before the provider, gap 4. Ping in its own slot right of the text, before «Change» or the
   chevron: code-s in the K8 colour (up to 150 green, up to 500 yellow, above and n/a danger), «ms»
-  muted, as in list rows. desktop — F1 secondary «Change» 40 at the right; mobile — chevron
+  muted, as in list rows. desktop — F1 secondary «Change» 32 at the right; mobile — chevron
   (`arrow_forward_ios`) 12 in 32. Otherwise identical.
 - **The flag slot of select-server-btn** (replica `SelectServerBtn({ variant, title, flag, auto,
   balancing, provider, ping })`, the K10–K12 rows through `Flag`): a server without a country — a
@@ -524,7 +562,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   `accent-blue`; unread — an 8 `accent-pink` dot ringed in the top-bar colour, and a sway. **Badge** on
   the toolbar icon = unread_count while the popup is closed, `accent-pink`, above 9 → «9+». **System
   notification** — rendered by the OS.
-- **Banner:** modal 312, radius 16, no shadow, × icon-btn 32 in the corner, `image_url` 16:9 on top;
+- **Banner:** modal 312, radius 16, no shadow, × tonal icon-btn 32 in the corner (over the image), `image_url` 16:9 on top;
   without cta it closes by ×, Esc or the scrim; the title never runs under ×.
 - API: inbox → bell + panel; push → toast, or a system notification when the popup is closed; banner →
   modal on popup open; telegram and in-app overlay are not shown.
@@ -634,13 +672,13 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   advanced) draw their sections as overline and rows in the tab's column, with no block (NS, NP; the
   `SettingsGroup` replica's header comment says the same); the blocks stand in the desktop drawer, see
   Kinds.
-- **block:** `surface`, a 1px `border` ring drawn over the rows (a hovered row never covers it), radius
-  12, no shadow. Between rows a 1px `border` line, inset 12 from the left (the row's padding), to the
-  right edge: rows are divided by that line, not by a gap.
+- **block:** a `surface` fill and no ring — one cue per container — radius 12 on the phone and in the
+  popup, 8 on the desktop (`--round-card`), no shadow. Between rows a 1px `border` line, inset 12 from
+  the left (the row's padding), to the right edge: rows are divided by that line, not by a gap.
 - **row:** 48, or 56 with a one-line description, on the phone; 40, or 48, in the extension popup
-  («в попапе строки 40, на телефоне 48»); padding 0 12, gap 12; icon 16, the label in label
-  14/20, the description in body-s `muted-fg` 4 under it (`danger` for a danger note). At the right
-  one of: a control (F3 toggler or checkbox, a 32 segmented row, an F1 compact), a value in body
+  («в попапе строки 40, на телефоне 48»); padding 0 12, gap 12; icon 16, the label in row-title
+  (Fira Sans 500 14/20), the description in body-s `muted-fg` 4 under it (`danger` for a danger note). At the right
+  one of: a control (F3 toggler or checkbox, a segmented row — 32, 28 on the desktop — an F1 compact), a value in body
   `muted-fg`, or the trailing glyph 12 `muted-fg` ending on the row's padding — › a screen of its own,
   ⌄ expands in place, ⌃ expanded, ↗ the browser; no chevron points left.
 - **tall row:** a large control (theme swatches, the scale, Mimic's tiles, the opened language list)
@@ -656,7 +694,8 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   thing (an address, a resolver), or a setting whose control takes the row's whole width. Padding 12;
   the label in label-s `muted-fg` on a 16 line; 4 under it the value in its own role — an address in
   code-s `fg`, wrapping where it must, never cut — or 8 under it the control, 32, across the row.
-  `actions` (F1 icon-btn 32, 8 apart: show, copy) sit at the right on the row's centre line. The
+  `actions` (F1 ghost icon-btns, 8 apart: show, copy; 32 on the phone, 28 on the desktop) sit at the
+  right on the row's centre line. The
   subscription details use the same F19 blocks on the phone and in the desktop drawer: one content,
   only the container changes (Cross-platform AS10, AS12, AP10, AM12, AM14).
 - **Kinds:** phone settings (Cross-platform NM1, NM2, the Routing and DNS screens NM3, NM6–NM8, Info
@@ -736,7 +775,7 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   by content, at most 80 %: popup 480 of 600, phone 675 of 844.
 - **handle** 48×4, radius full, `divider` at 80 %, 8 from the top, centred.
 - **header** min-height 32: an icon 16 in a 32 box, coloured by meaning; the title in title 16/24 `fg`
-  (≤ 2 lines); **close** — F1 icon-btn 32 `close`.
+  (≤ 2 lines); **close** — F1 ghost icon-btn 32 `close`.
 - **body** by content; beyond the max it scrolls inside under a 36 fade into `surface`; the header
   stays. **footer** — the actions, last in the content, pinned at the bottom while scrolling, the
   panel's inner width; a stepper keeps its actions inside the body.
@@ -754,18 +793,19 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 ### Drawer (F12)
 
 - **when:** everything a sheet does on the phone: reading, form, choice, steps. Destructive → dialog.
-- **window chrome** — top-bar 48, rail 76 and the bottom-status-bar stay outside the scrim; the drawer
+- **window chrome** — top-bar 40, rail 56 and the bottom-status-bar stay outside the scrim; the drawer
   runs from the top-bar's bottom edge to the window's bottom (or the status bar), no 8 gap.
 - **panel** 536, fixed (never grows with the window), `surface`, 1 `border` on the left (an inset
   ring that takes no width), no radius or shadow, padding 12 16 (body 504).
-- **header** from 48: title 16/24 at the left, ≤ 2 lines (two 24 lines); close F1 icon-btn 32 at the
-  right; ← `arrow_back` in replaced content.
+- **header** from 48: title 16/24 at the left, ≤ 2 lines (two 24 lines); close F1 ghost icon-btn 28 at
+  the right; ← `arrow_back`, ghost 28, in replaced content. The drawer is drawn on the desktop alone and
+  opens the desktop scope of the tokens: its controls are 32.
 - **body** fills the rest and scrolls inside; header and footer stay; thin scrollbar, visible on hover
   and while scrolling. **footer** only for actions other than closing; in a stepper — a full-width
   secondary at the body's bottom.
-- **scrim** `overlay`, flat: 288 = 900 − 76 − 536 in the simple window, the home visible under it. It
-  covers the whole body right of the rail, the drawer's own scrim taking the side; the box has no
-  overlay borders (`DRAWER_BOX`: left 76, top 0, right 0, bottom 0).
+- **scrim** `overlay`, flat: 308 = 900 − 56 − 536 in the simple window (`SIMPLE_SCRIM`), the home
+  visible under it. It covers the whole body right of the rail, the drawer's own scrim taking the side;
+  the box has no overlay borders (`DRAWER_BOX`: left `--rail`, top 0, right 0, bottom 0).
 - **advanced:** the same drawer, no separate kind: it slides over the body right of the rail; box
   `DRAWER_BOX`, full height as above; the scrim lies over the servers table and a click on
   it closes. After Done the drawer closes and the advanced home returns.
@@ -795,7 +835,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 - **dismiss:** «Cancel», Esc, system back. **focus** on «Cancel»: Enter presses Cancel; Tab and arrows
   are trapped. **after:** focus returns to the element that opened the dialog.
 - **desktop:** the window's top-bar stays outside the scrim — add and notifications disabled at 0.4,
-  window buttons live; rail, body, status bar and an open drawer are under the scrim.
+  window buttons live; rail, body, status bar and an open drawer are under the scrim. The card keeps
+  padding 24; its buttons are the desktop's 32.
 - **stacking:** never a dialog over a dialog; over a sheet or drawer is fine.
 - **Exit dialog copy (EN):** title «Stop adding?»; body «Nothing will be saved.»; actions Cancel and
   Stop (danger).
@@ -804,7 +845,7 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   the step. Both dialogs use the icon `playlist_remove`.
 - **Kinds:** destructive (Extension New E2 sign-out); destructive + scope (E3b remove device); exit
   after useful work (Cross-platform AS7 drawer, AM7 sheet; step 3.1 AS16 drawer, AM18 sheet); banner — the promo exception (G9: ×
-  icon-btn 32 in the corner, Esc and scrim click close it, image on top, no shadow).
+  tonal icon-btn 32 in the corner, Esc and scrim click close it, image on top, no shadow).
 
 ## Motion
 
@@ -912,7 +953,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | id | label | file | exports |
 |---|---|---|---|
 | K1 | Window and header — win-header simple / advanced / under a dialog, the mobile header | `design/cross-platform/kit-shell.jsx` | `WinHeader`, `MobileHeader`, `LogoText` |
-| K2 | Rail — 76 in advanced and simple, quick-theme-toggler | `design/cross-platform/kit-shell.jsx` | `Rail`, `QuickThemeToggler` |
+| K2 | Rail — 56 in advanced and simple, quick-theme-toggler | `design/cross-platform/kit-shell.jsx` | `Rail`, `QuickThemeToggler` |
 | K3 | Empty state — No servers | `design/cross-platform/kit-shell.jsx` | `EmptyState` |
 | K4 | bottom-status-bar — subscription status and the advanced footer | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
 | K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `AdvancedDetails`, `TABLE_COLUMNS`, `SERVERS_TABLE`, `TABLE_RULE` |
@@ -964,21 +1005,23 @@ K16 exports, by the file's sections:
 
 Shared, with no card of their own:
 
-- `design/cross-platform/base.jsx`: `Icon`, `T` (the S2 roles: `display`, `headline`, `title`, `label`, `labelS`,
-  `overline`, `body`, `bodyS`, `code`, `codeS`, `micro`), `FONT`, `ART_DIR`, `XP`, the card
-  scaffolding `Spec`, `SpecGrid`, `Specimen`, `SpecRules`, `SPEC_HEAD`, `SPEC_ROW`, `SPEC_CAPTION`,
-  and the page's `XpSpec` / `XpScreen`.
-- `design/cross-platform/kit-shell.jsx`: `ScreenHeader({ title, actions })` (a pushed phone screen's header, used by K21, K23, K24; `actions` are the screen's own F1 icon-btns 32 at the right edge, 8 apart), `MobileNav` and
+- `design/cross-platform/base.jsx`: `Icon`, `T` (the S2 roles: `display`, `headline`, `title`, `label`,
+  `rowTitle`, `labelS`, `overline`, `body`, `bodyS`, `code`, `codeS`, `micro`), `FONT`, `ART_DIR`, `XP`,
+  the card scaffolding `Spec`, `SpecGrid`, `Specimen`, `SpecRules`, `SPEC_HEAD`, `SPEC_ROW`,
+  `SPEC_CAPTION`, and the page's `XpSpec` / `XpScreen` (which sets a frame's `data-platform` from its
+  id).
+- `design/cross-platform/kit-shell.jsx`: `ScreenHeader({ title, actions })` (a pushed phone screen's header, used by K21, K23, K24; `actions` are the screen's own F1 ghost icon-btns 32 at the right edge, 16 apart so their 48 hit areas meet), `MobileNav` and
   `MOBILE_NAV_AREA` (the 120 container around the F5 pill), `ArtLayer`, `ArtGlyph`, and the frame
-  boxes `FILL`, `DRAWER_BOX`, `DESKTOP_DIALOG_BOX`, `MOBILE_OVERLAY_BOX`, `MOBILE_TOAST_BOX` and
-  `MOBILE_TOAST_WIDTH` (the phone's toast, F8), `SimpleHome`, `AdvancedHome`, `MobileHome`, `Stage`;
+  boxes `FILL`, `DRAWER_BOX`, `SIMPLE_SCRIM` (308), `DESKTOP_DIALOG_BOX`, `MOBILE_OVERLAY_BOX`,
+  `MOBILE_TOAST_BOX` and `MOBILE_TOAST_WIDTH` (the phone's toast, F8), `SimpleHome`, `AdvancedHome`,
+  `MobileHome`, `Stage` (`platform="desktop"` opens the desktop scope for a card's specimen);
   `ScrolledToEnd({ short })` (a scrolled frame: the nearest scroller shows its end, or `short` px before
   it so the top cut falls between rows).
 - `design/cross-platform/kit-servers.jsx`: `PICKED` (the selected look), `Flag`, `MENUS` (the F18
   menus of K10–K12).
 - `design/cross-platform/kit-settings-shared.jsx`, loaded before the K13–K21 files: the setting text
   styles `SET_LABEL`, `SET_DESCRIPTION`, `SET_WARNING`, `SET_DANGER`, `SET_OVERLINE`, `SET_TITLE`,
-  `ONE_LINE`; `SettingNotes`, `SettingsLeadIcon`, `SettingsChevron`, `HWID_DESCRIPTION`; a list of
+  `ONE_LINE` (`SET_LABEL` is the row-title role; `CARD` is a `surface` fill, no ring, `--round-card`); `SettingNotes`, `SettingsLeadIcon`, `SettingsChevron`, `HWID_DESCRIPTION`; a list of
   field rows (K19, K26): `RemovableField({ remove })` (the field and the icon-btn that removes its row
   on the field's first line — `delete_forever` on desktop, `close` in the phone's Edit mode, none on the
   phone outside it) and `ListEditLink({ editing })` (the header's «Edit» / «Done»); the columns
@@ -1173,11 +1216,11 @@ empty home (K3).
 K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.jsx`,
 `kit-shell.jsx` and `kit-settings-*.jsx`):
 
-- **K2 rail:** 76 wide, full height under the window header; `surface`, a `border` line at the right,
-  no blur. Advanced has three destinations (home, `mobiledata_arrows` Info, settings), simple two
-  (home, settings; simple has no Info screen, a move to simple from Info opens home). Items full
-  width, 56 tall (padding 16), icon 24; active — `surface2` and the icon `accent-green`, inactive —
-  the icon `fg`. The rail does not expand: no labels, always 76. At the bottom, 16 in, centred, the
+- **K2 rail:** 56 wide, full height under the window header, padding 8; `surface`, a `border` line at
+  the right, no blur. Advanced has three destinations (home, `mobiledata_arrows` Info, settings), simple
+  two (home, settings; simple has no Info screen, a move to simple from Info opens home). Items are 40
+  squares, radius 8, 8 apart, icon 24; active — a `surface2` fill and the icon `accent-green`, inactive
+  — the icon `fg`; no ring. The rail does not expand: no labels, always 56. At the bottom, 8 in, centred, the
   quick-theme-toggler: 40 × 40, a `border` ring, radius 8, icon 24; it shows the theme it switches to
   (`enable-light`: `main-dark-theme` and `light_mode`; `enable-dark`: `main-light-theme` and
   `dark_mode`; those two colours do not depend on the active theme). On the phone the F5 bottom
@@ -1265,9 +1308,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
 - **K14 balancer strategy:** one per engine, for the pools that engine runs — across all providers and
   inside one. Auto rows (K10–K12) have no strategy menu; their caption names the strategy of the engine
   the pool runs on («Least ping across all providers»). Desktop advanced: under Engine one row per
-  engine, «Xray balancer strategy» and «Mihomo balancer strategy» (`vpn_lock`), each a 40 select
-  (`BalancerStrategySelect`) in a 360 column, the label naming the engine. Under Engine Auto both rows
-  stand, one under the other, in the place of the former single row; with an engine pinned, only its
+  engine, «Xray balancer strategy» and «Mihomo balancer strategy» (`vpn_lock`), each a select
+  (`BalancerStrategySelect`, 32: the desktop's control height) in a 360 column, the label naming the
+  engine. Under Engine Auto both rows
+  stand, one under the other; with an engine pinned, only its
   row (Amnezia-WG takes Xray's strategies, so it shows the Xray row). Simple has no rows of its own, as
   it has no Engine: the ones chosen in advanced apply. Phone: there is no engine control, so both rows
   (`BalancerStrategyRow`) are the last of the CONNECTION group, Xray then Mihomo — the value at the
@@ -1291,8 +1335,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
 the bottom navigation; simple's rail has no Info. Simple has no info screen of its own: connection
 details are Details in the status bar, support is Settings › About › Support (flow D).
 
-- **Advanced:** rail 76 with Info active, no status bar. Body 1104: the K22 strip 56, the K13 tabs
-  «Logs | Routing Inspector» 64, the toolbar 56, then the table to the window's bottom, scrolling on
+- **Advanced:** rail 56 with Info active, no status bar. Body 1104: the K22 strip 56, the K13 tabs
+  «Logs | Routing Inspector» 40, the toolbar 56, then the table to the window's bottom, scrolling on
   its own. A click on a row opens the K25 details column at the right — an advanced inline panel like
   K5's details column, not a drawer: the table narrows to 760 beside the 344 column (a `border` line on
   its left, no scrim) and stays live and selectable. Steps 1 and 4 are not drawn separately: the strip
@@ -1720,9 +1764,18 @@ and every frame.
 - **Nesting:** at most one container level inside a page. A section is an overline title plus
   rows. A card groups only what forms one object.
 - **Collapsing:** primary sections never collapse. Only secondary detail may.
-- **Rows:** every control in one row has the same height — 40 (buttons, fields, search), 32
-  (segmented controls, small icon buttons) or 24 (chips) — never mixed, and everything in the row
-  sits on one centre line.
+- **Rows:** every control in one row has the same height, and everything in the row sits on one
+  centre line. Phone and popup: 40 (buttons, search, selects), 32 (segmented controls, icon buttons,
+  compact buttons) or 24 (chips). Desktop, on its 32 grid: 32 (buttons, search, selects), 28 (segmented
+  controls, icon buttons) or 24 (compact buttons, chips, an icon button in a table row).
+- **One cue per container:** a card or group is a fill or a ring, never both — fill-only, radius 12 on
+  the phone and 8 on the desktop. A list row has no ring: a hover fill, and the selected row the green
+  fill plus its ring. A desktop tab or rail item is a fill, never a ringed card.
+- **Icon buttons:** ghost — no fill until hover or press, no ring, the focus ring only; every header
+  action is ghost. Tonal (a plate, no ring, 32) only over content or imagery or as a single standalone
+  action. A ring belongs to text buttons.
+- **Type:** row titles are Fira Sans 500 14 (row-title); Tektur stays on buttons, tabs and titles. A
+  section card's title is label 14; the phone's screen title is display 20/28.
 - **Spacing:** use the scale only. Sections 24, a section title to its rows 12, rows 8, card
   padding 12 in the popup and on the phone and 16 on desktop, page side padding 16 on the phone and
   24 on desktop.
