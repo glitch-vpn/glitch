@@ -30,6 +30,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
   - [B-0330](backlog/B-0330-xray-dns-uses-first-proxy.md) `vpn` xray's own DNS lookups use the first proxy, not the balancer's pick
   - [B-0331](backlog/B-0331-desktop-process-direct-before-block.md) `vpn` `platform` On the desktop bridge a `process:` direct app is dialled before its tier's block
+  - [B-0335](backlog/B-0335-core-control-chars-in-base64-login.md) `vpn` The core accepts control characters in a base64-decoded proxy login
   - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
