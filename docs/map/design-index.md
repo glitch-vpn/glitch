@@ -15,7 +15,7 @@ In the page's order. A card a generator writes names it: change that generator i
 and run `apply.py`, never the card's file.
 
 - **F1** `design/ui-kit/buttons.jsx:42` — Кнопки — 6 типов × 6 состояний, «скопировано», размер compact
-- **F2** `design/ui-kit/fields.jsx:33` — Поля ввода — 5 типов × 7 состояний, search compact, config в одну строку
+- **F2** `design/ui-kit/fields.jsx:51` — Поля ввода — 5 типов × 7 состояний, search compact; config переносится по токенам и растёт до 6 строк, в одну строку — только короткое значение, которое влезает целиком
 - **F3** `design/ui-kit/toggles.jsx:13` — Тоглер и чекбокс
 - **F16** `design/ui-kit/toggler-motion.jsx:4` — Тоглер — анимация; written by `tool/design/cards/f16.py`
 - **F4** `design/ui-kit/connect-button.jsx:16` — connect-btn — маскот из кода расширения
