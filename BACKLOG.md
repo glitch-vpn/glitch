@@ -71,6 +71,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0315](backlog/B-0315-setting-how-subscriptions-fetched.md) `data` `platform` `app-ui` `copy` `design` Subscriptions and geo files on Android always download outside the tunnel
   - [B-0320](backlog/B-0320-rule-group-order-users-choice.md) `data` `app-ui` `copy` `design` The order of rule groups is a two-way switch, and a new provider's group is read first
   - [B-0323](backlog/B-0323-simple-engine-auto-awg-warning.md) `app-ui` `copy` `design` The engine is open to change in Simple mode, and AmneziaWG drops routing silently
+  - [B-0332](backlog/B-0332-geo-block-advanced-reads-badly.md) `design` `app-ui` The advanced Geo files block makes the user scroll a one-line field
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
