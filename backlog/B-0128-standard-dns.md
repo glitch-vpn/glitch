@@ -15,7 +15,11 @@ DNS is an advanced-only card.
 
 ## What should happen
 
-K19 Standard: Automatic, Provider's, Custom with its presets, and the engine tags (NS6, NM6).
+K19 Standard: one list of choices, each a row with a radio — Automatic, Provider's, Cloudflare,
+Quad9, AdGuard, Google (each with its address at the end of the row), Custom — and only under Custom
+the server field with the formats line and the engine tags (NS6, NM6). The field keeps what was typed
+while another choice is picked, so going back to Custom brings the address back. Decided by the person
+on 2026-11-04: presets as chips under Custom left it unclear which address was in use.
 
 ## Evidence
 
