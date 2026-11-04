@@ -1,0 +1,32 @@
+# B-0339: The add-config field is an editor: it grows, then scrolls, with line numbers and highlighting
+
+Domain: app-ui
+Kind: idea
+Weight: gets in the way
+Found: 2026-11-04, the person on AM2 of the density review
+Related: B-0333
+
+## What happens
+
+The add-config field (K7) caps a long paste at 5 lines with «Show all N lines». A field that collapses
+and expands jumps under the cursor while it is edited, and the cap hides most of a config that still has
+room in the sheet.
+
+## What should happen
+
+As K7, AS2, AP2 and AM2 draw it on the pages:
+
+- the field grows with its content until the sheet, drawer or dialog is at its maximum height, then
+  scrolls inside, vertically only; it never collapses, and with the keyboard up it scrolls sooner;
+- with more than one line, a gutter of line numbers (code-s, muted-fg, right-aligned, as wide as the
+  largest number); a line wrapped by width gets no new number;
+- syntax highlighting of WireGuard / AmneziaWG INI, mihomo YAML and xray JSON through the `--syntax-*`
+  tokens (dark: the accents; light: darker shades of the same hues, each above 5:1); a link or unknown
+  text is plain;
+- no highlighting above 2000 lines or 64 KB, with no message.
+
+## Notes
+
+The `--syntax-*` tokens need `tokens-sync` first. A ready-made editor package is checked for its licence
+before it goes in (CLAUDE.md, *Hard rules*); highlighting through a `TextEditingController.buildTextSpan`
+override needs no package, and the gutter has to follow the wrapped layout of each line.

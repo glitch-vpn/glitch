@@ -131,6 +131,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0339](backlog/B-0339-config-editor-line-numbers-highlighting.md) `app-ui` The add-config field grows then scrolls, with line numbers and highlighting
 - [B-0337](backlog/B-0337-awg-config-mtu-not-on-tun.md) `vpn` An AmneziaWG config's MTU does not reach the phone's tun
 - [B-0302](backlog/B-0302-keyboard-focus-groups.md) `app-ui` Tab jumps across the screen to an unrelated control instead of finishing its group — after M6
 - [B-0277](backlog/B-0277-servers-table-test-hangs-after-failure.md) `app-ui` A failing servers table test leaves a timer that hangs the next one — not reproduced
