@@ -327,14 +327,14 @@ this replica, so the card and the screens wrap, cap and fit a value one way.
 The card's rows: app-input, search, search · compact, rename, code, config, config · more than 6 lines
 (the filled column only), config · one line · short value (every state but warning).
 
-- **Types:** app-input — a site URL for the lists; Enter or «+» adds. search — filters servers as you
+- **Types:** app-input — a one-line value: a site for the lists, a group's name; Enter or «+» adds. search — filters servers as you
   type; «×» clears. search · compact — height 32, in a toolbar where every control of the row has one
   height; the radius stays 12. rename — device name: ✓ saves, × or Esc cancels, blur saves. code — the
   2FA recovery code: one field, not cells. config — paste a config or subscription link (app,
   add-config-stepper): multiline, grows by 20px lines up to 6 lines; longer — 5 lines, and on the sixth
   the F1 link «Show all N lines» (a draft string), which expands the field whole. Wrapping is after
-  `/ . : ,` and a space; `://` is not broken, and neither is a hyphenated piece up to 20 characters. A
-  value that was read gets the `accent-green` ring; an http link warns «insecure http link» and Add stays
+  `/ . : ,` and a space; `://` is not broken, and neither is a hyphenated piece up to 20 characters or an
+  IP address (v4, v6, CIDR: «10.8.0.2/32» breaks only after the `/`). A value that was read gets the `accent-green` ring; an http link warns «insecure http link» and Add stays
   available; an unreadable link errors «This link could not be read». config · one line — only for a
   short value that fits the field's width whole in all six locales, for example a DNS address
   «tls://1.1.1.1»; it never gets an ellipsis (see Width and wrap). Codes of 16 and 6 digits are F15, not
@@ -353,12 +353,15 @@ The card's rows: app-input, search, search · compact, rename, code, config, con
     everything the user types or has to check by eye — is seen whole: such a field is multiline and
     grows by lines of 20. It wraps at a token's edge (`/ . : ,` and a space), not inside a word. A
     token longer than the line still breaks (`overflow-wrap: break-word`), so nothing is cut.
+  - An IP address is one token: IPv4, IPv6 and CIDR («10.8.0.2/32», «2606:4700::1111/128») break only
+    after the `/` of the prefix. A domain breaks after a dot even with digits around it (`cdn2.3cx.com`).
   - **maxLines** (K7, 6): a value of more lines shows its first 5 lines, cut between two lines with no
     ellipsis, and on the sixth line the F1 link «Show all N lines» (body-s, `accent-blue`, underlined);
     the capped field is 132 tall (6 × 20 + 12).
   - An ellipsis only in search and in a name in a list row; a value input does not get one.
-  - Text width not less than: URL, address, rule — 400 on desktop, the whole column on the phone (334);
-    a name — 200; search — 200. If it does not fit, the field takes its own line and the buttons and
+  - Text width not less than, by what the field holds rather than its type: URL, address, rule, a site
+    in app-input — 400 on desktop, the whole column on the phone (334); code — the popup card's inside,
+    304 (F15); a name (rename, a group's name in app-input) — 200; search — 200. If it does not fit, the field takes its own line and the buttons and
     selects go under it rather than squeeze it.
   - Beside a field in a row, at most one icon-btn 32. The rest go on the next line or into the screen's
     header.
