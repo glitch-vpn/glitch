@@ -184,4 +184,4 @@ def build():
     ])
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>')
-    return card('F6', 6, 'Sheet — анатомия, виды, ограничения', 1240, body)
+    return card(1240, body)

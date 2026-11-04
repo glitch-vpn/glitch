@@ -45,11 +45,12 @@ digest, rather than the pages.
 
 ### Working on the pages
 
-- **Look it up before drawing.** Before drawing anything, read `docs/map/design-index.md`: every card,
-  frame, component and flow step of the Cross-platform design with its file and line, and the cards and
-  frames that use each component. Reuse a component it lists rather than drawing a new one; a new
-  component means its absence was checked there. The index is generated, never edited by hand: after
-  any change to a design file, run `python -I tool/design/design_index.py` and commit the index.
+- **Look it up before drawing.** Before drawing anything, read `docs/map/design-index.md`: the file and
+  line of every UI-kit card, and of every card, frame, component and flow step of the Cross-platform
+  design, with the cards and frames that use each component. Reuse a component it lists rather than
+  drawing a new one; a new component means its absence was checked there. The index is generated, never
+  edited by hand: after any change to a design file, run `python -I tool/design/design_index.py` and
+  commit the index.
 - Work directly in `design/`. It is untracked, so git cannot roll a file back: back one up before
   editing it.
 - Two agents work on it in parallel through a copy in the scratchpad: a `base/` snapshot beside the
@@ -57,15 +58,20 @@ digest, rather than the pages.
   an anchor present in `base/`, the exact text) for the coordinator to replay onto the real folder.
   A three-way merge with `git merge-file` works once line endings are normalised: agents have written
   CRLF into LF files.
-- The UI-kit's cards F6 and F12–F20 are written by `tool/design/cards/apply.py`: change the card's
-  generator and run it, never the card on the page, which the next run overwrites.
-- A page holds its text and data in `renderVals()`; visuals are JSX registered as `XP.specs.K<n>` and
-  `XP.screens.<id>` and rendered through `<x-import>`. The Cross-platform page keeps only the K card
-  list there: each flow's steps, labels and rows of frames are in `design/cross-platform/flow-<id>.js`,
-  which registers it as `XP.flows.<id>`, and `renderVals()` reads them once the x-imports have loaded.
+- The UI-kit's cards F6 and F12–F20 are written by `tool/design/cards/apply.py` into their files in
+  `design/ui-kit/`: change the card's generator and run it, never the card's file, which the next run
+  overwrites. A generated file's first line names its generator, in the words of `GENERATED_BY` in
+  `tool/design/cards/jsx.py`; the design index reads that line to say which cards are generated.
+- A page holds its text and data in `renderVals()`; visuals are JSX registered as `XP.specs.K<n>`,
+  `XP.screens.<id>` and, on the UI-kit, `UIKIT.cards.F<n>`, and rendered through `<x-import>`. The
+  UI-kit page keeps only the F card list there, each card's id and label; a card's whole frame — its
+  box, specimens and rules — is its file's. The Cross-platform page keeps only the K card list there:
+  each flow's steps, labels and rows of frames are in `design/cross-platform/flow-<id>.js`, which
+  registers it as `XP.flows.<id>`, and `renderVals()` reads them once the x-imports have loaded.
 - Every file an `<x-import>` lists runs in a scope of its own, in the list's order: a name another file
   uses is published on `window`, and a new file goes into every `from` list on the page, after what it
-  needs. What several settings cards share is `kit-settings-shared.jsx`, loaded before them.
+  needs. What several settings cards share is `kit-settings-shared.jsx`, loaded before them; what the
+  UI-kit's grid cards share is `UIKIT.grid`, from `ui-kit/grid.jsx`.
 - Pages render for a check straight from disk: headless Chrome with `--allow-file-access-from-files`
   and a `file://` address, no server. `--virtual-time-budget` does not step compositor animations
   (opacity), so a looping demo can show a state it never reaches: check motion with paused
@@ -80,9 +86,10 @@ digest, rather than the pages.
 ### Where it is
 
 - `design/README.md` — what the copy holds and the one-system rules.
-- `design/UI-kit - Design System.dc.html` — the system: the token block, `renderVals()` with the F
-  cards, S1 palette, S2 type, geometry and icons, the cards F8–F11 written by hand, and F6 and F12–F20
-  built by `tool/design/cards/` (`apply.py`).
+- `design/UI-kit - Design System.dc.html` and `design/ui-kit/` — the system: the token block and the
+  keyframes, `renderVals()` with the F card list, S1 palette, S2 type, geometry and icons; each F card in
+  a file of its own, on `base.jsx` (the registry): F1–F5 and F7 as cells `grid.jsx` draws, F8–F11 written
+  by hand, F6 and F12–F20 built by `tool/design/cards/` (`apply.py`).
 - `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
   of kit components), `base.jsx`, the K cards in `kit-shell.jsx`, `kit-controls.jsx`,
   `kit-servers.jsx`, `kit-info.jsx`, `kit-support.jsx` and one file per settings card —

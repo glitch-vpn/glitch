@@ -217,4 +217,4 @@ def build():
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{values()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>'
             + rules)
-    return card('F19', 19, 'Группа настроек — блок секции, строки, высокая строка, строка-значение, состояния', 1240, body)
+    return card(1240, body)

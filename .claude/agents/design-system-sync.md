@@ -22,14 +22,14 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
 
 ## Sources, in order of authority
 
-1. **`design/UI-kit - Design System.dc.html`** — the system itself.
+1. **`design/UI-kit - Design System.dc.html`** and **`design/ui-kit/`** — the system itself.
    - The token blocks in the page's `<style>`: `:root` and the `[data-theme=…]` rules.
-   - `renderVals()`: the `kit` array, where each `F<n>` entry has its `label`, its specimen
-     data, and `rules: [{ t, items }]`.
+   - `renderVals()`: the `kit` array, each F card's id and label.
    - The S1 and S2 sections: palette, geometry, typography, icons, the missing-icon list, and
      the «Разделители» rule.
-   - The cards F6 and F8–F20 as rendered HTML (F6 and F12–F20 are built by `tool/design/cards/`):
-     their anatomy callouts, constraint tables, kinds and notes.
+   - The F cards, one `UIKIT.cards.F<n>` each in `design/ui-kit/`: F1–F5 and F7 as their cells and
+     `rules: [{ t, items }]` (drawn by `grid.jsx`), the others as JSX with their anatomy callouts,
+     constraint tables, kinds and notes. F6 and F12–F20 are written by `tool/design/cards/`.
 2. **`design/cross-platform/system.jsx`** — the replicas of UI-kit components that the app frames
    use. Their header comments state sizes and states. Where a replica and its card disagree,
    the card wins; report it.
@@ -41,7 +41,7 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
 
 `docs/map/design-index.md` lists where each card, frame, component and flow step is drawn; find a
 place there before searching the files. Read pages with Grep and targeted Read offsets. The pages
-are huge single-line HTML, so search for anchors (`id: 'F2'`, `{ t: 'Состояния'`, `--accent-green`)
+are large, so search for anchors (`id: 'F2'`, `{ t: 'Состояния'`, `--accent-green`)
 rather than reading whole files.
 
 ## What the skill must contain

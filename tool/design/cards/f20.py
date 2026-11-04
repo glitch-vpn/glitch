@@ -81,4 +81,4 @@ def build():
         ('Где', 'Только телефон, внутри шторки добавления (K7). Компонент — CameraView в design/cross-platform/system.jsx.'),
     ])
     body = top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>' + rules
-    return card('F20', 20, 'Камера — сканер QR: изображение, рамка наведения, нет доступа', 1240, body)
+    return card(1240, body)

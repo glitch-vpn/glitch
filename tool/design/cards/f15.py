@@ -148,4 +148,4 @@ def build():
     mid = f'<div style="display:flex;gap:32px;align-items:flex-start;"><div style="flex-shrink:0;">{anatomy()}</div>{rules()}</div>'
     body = (states_table() + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{mid}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{in_context()}</div>')
-    return card('F15', 15, 'Поле кода — авторизация и 2FA', 1240, body)
+    return card(1240, body)

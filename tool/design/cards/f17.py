@@ -211,4 +211,4 @@ def build():
                                'stiffness: 256, damping: 19.2)) на раскрытие, ClipRRect для инвертированных иконок. '
                                'Расширение — то же в CSS/JS.'),
             ]))
-    return card('F17', 5, 'Нижнее меню — анимация', 1440, body)
+    return card(1440, body)

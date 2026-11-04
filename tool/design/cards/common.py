@@ -159,16 +159,10 @@ def notes(items):
     return f'<div style="display:grid;grid-template-columns:repeat({len(items)},1fr);gap:16px 24px;border-top:1px solid var(--surface3);padding-top:16px;">{cols}</div>'
 
 
-def card(card_id, order, label, width, inner):
-    return (f'    <div id="{card_id}" style="display:flex;flex-direction:column;gap:8px;order:{order};">\n'
-            f'      <div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,0.55);">'
-            f'<a href="#{card_id}" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,0.08);'
-            f'color:rgb(26,26,26);border-radius:5px;text-decoration:none;">{card_id}</a>{label}</div>\n'
-            f'      <div style="width:{width}px;border-radius:12px;box-shadow:0 0 0 1px var(--border);background:var(--surface);'
-            f"padding:24px;display:flex;flex-direction:column;gap:24px;color:var(--fg);font-family:{TEK};\">\n"
-            f'{inner}\n'
-            f'      </div>\n'
-            f'    </div>')
+def card(width, inner):
+    """A card's whole frame: the page adds only the id and label above it."""
+    return (f'<div style="width:{width}px;border-radius:12px;box-shadow:0 0 0 1px var(--border);background:var(--surface);'
+            f"padding:24px;display:flex;flex-direction:column;gap:24px;color:var(--fg);font-family:{TEK};\">{inner}</div>")
 
 
 TITLE_ADVANCE = 9.259  # Tektur 400 16 per character, spaces included, over five Russian titles; five English ones give 8.099

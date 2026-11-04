@@ -2,9 +2,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# Writes docs/map/design-index.md from the Cross-platform design files: where each card, frame, component
-# and flow step is drawn, and which cards and frames use each component. Deterministic: a second run
-# changes nothing. Reads the flows' frames through headless Chrome, since the flow files build them.
+# Writes docs/map/design-index.md from the design files: where each UI-kit card is drawn, where each
+# Cross-platform card, frame, component and flow step is, and which cards and frames use each component.
+# Deterministic: a second run changes nothing. Reads the flows' frames through headless Chrome, since
+# the flow files build them.
 #   python -I tool/design/design_index.py
 
 import html
@@ -18,11 +19,15 @@ import uuid
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cards'))
 
 import chrome  # noqa: E402
+import jsx  # noqa: E402
 
 SOURCE = os.path.join(chrome.DESIGN, 'cross-platform')
 PAGE = os.path.join(chrome.DESIGN, 'Cross-platform app.dc.html')
+UIKIT_SOURCE = os.path.join(chrome.DESIGN, 'ui-kit')
+UIKIT_PAGE = os.path.join(chrome.DESIGN, 'UI-kit - Design System.dc.html')
 INDEX = os.path.join(chrome.REPO, 'docs', 'map', 'design-index.md')
 USERS_SHOWN = 12
 DOC_LENGTH = 160
@@ -35,6 +40,8 @@ OBJECT_KEY = re.compile(r'([{,]\s*)[A-Za-z_$][\w$]*(\s*:)')
 ATTRIBUTE = re.compile(r'(\s)[A-Za-z_$][\w$-]*(=["{])')
 STRING = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"")
 CARD_ID = re.compile(r'K\d+')
+UIKIT_CARD = re.compile(r'^UIKIT\.cards\.(F\d+) =')
+GENERATED = re.compile(re.escape(jsx.GENERATED_BY) + r'(\w+\.py)')
 
 
 def relative(path):
@@ -136,10 +143,31 @@ def window_exports(path):
     return names
 
 
-def card_labels():
-    page = read(PAGE)
-    pattern = r"\{ id: '(K\d+)', label: '((?:[^'\\]|\\.)*)' \}"
-    return {match.group(1): match.group(2).replace("\\'", "'") for match in re.finditer(pattern, page)}
+def card_labels(page, letter):
+    """The labels of a page's kit list, by card id; a card's entry may carry more fields after its label."""
+    pattern = r"\{ id: '(%s\d+)', label: '((?:[^'\\]|\\.)*)'" % letter
+    return {match.group(1): match.group(2).replace("\\'", "'") for match in re.finditer(pattern, read(page))}
+
+
+def uikit_cards():
+    """The UI-kit's cards in the page's order, as (id, file, line, label, generator or None)."""
+    labels = card_labels(UIKIT_PAGE, 'F')
+    drawn = {}
+    for name in sorted(os.listdir(UIKIT_SOURCE)):
+        if not name.endswith('.jsx'):
+            continue
+        path = os.path.join(UIKIT_SOURCE, name)
+        lines = read(path).split('\n')
+        generator = GENERATED.search(lines[0])
+        for number, line in enumerate(lines):
+            match = UIKIT_CARD.match(line)
+            if match:
+                drawn[match.group(1)] = (path, number + 1, generator.group(1) if generator else None)
+    cards = []
+    for card_id in list(labels) + sorted(set(drawn) - set(labels), key=card_number):
+        path, line, generator = drawn.get(card_id, (None, None, None))
+        cards.append((card_id, path, line, labels.get(card_id), generator))
+    return cards
 
 
 def flows_from_chrome():
@@ -183,7 +211,7 @@ def card_number(card_id):
 def main():
     definitions = [definition for path in design_files() for definition in definitions_of(path)]
     exported = {path: window_exports(path) for path in design_files()}
-    labels = card_labels()
+    labels = card_labels(PAGE, 'K')
     flows = flows_from_chrome()
 
     frame_order = []
@@ -257,19 +285,28 @@ def main():
         return '`%s:%d`' % (relative(definition['file']), definition['line'])
 
     out = [
-        '<!-- ABOUT: Where each card, frame, component and flow step of the Cross-platform design is drawn, and which',
-        'cards and frames use each component. Written by tool/design/design_index.py; never edited by hand. -->',
+        '<!-- ABOUT: Where each UI-kit card is drawn, and each card, frame, component and flow step of the',
+        'Cross-platform design, with the cards and frames that use each component. Written by',
+        'tool/design/design_index.py; never edited by hand. -->',
         '',
         '# Design index',
         '',
-        'Generated from `design/cross-platform/` and «Cross-platform app.dc.html» by',
-        '`python -I tool/design/design_index.py`; run it again after any change to a design file. Line numbers',
-        'are 1-based. A component\'s users are the cards and frames that reach it, directly or through other',
-        'components.',
+        'Generated from `design/ui-kit/`, `design/cross-platform/` and their pages, «UI-kit - Design System.dc.html»',
+        'and «Cross-platform app.dc.html», by `python -I tool/design/design_index.py`; run it again after any change',
+        'to a design file. Line numbers are 1-based. A component\'s users are the cards and frames that reach it,',
+        'directly or through other components.',
         '',
-        '## Cards',
+        '## UI-kit cards',
+        '',
+        'In the page\'s order. A card a generator writes names it: change that generator in `tool/design/cards/`',
+        'and run `apply.py`, never the card\'s file.',
         '',
     ]
+    for card_id, path, line, label, generator in uikit_cards():
+        where = '`%s:%d`' % (relative(path), line) if path else '(no `UIKIT.cards` entry draws it)'
+        written = '; written by `tool/design/cards/%s`' % generator if generator else ''
+        out.append('- **%s** %s — %s%s' % (card_id, where, label or 'not in the page\'s kit list', written))
+    out += ['', '## Cards', '']
     cards = sorted((definition for definition in definitions if definition['kind'] == 'card'),
                    key=lambda card: card_number(card['name']))
     for card in cards:

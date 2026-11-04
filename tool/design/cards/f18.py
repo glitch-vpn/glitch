@@ -159,4 +159,4 @@ def build():
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{placement()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>')
-    return card('F18', 18, 'Меню ⋮ — анатомия, виды, ограничения', 1240, body)
+    return card(1240, body)

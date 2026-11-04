@@ -173,4 +173,4 @@ def build():
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{mid}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>')
-    return card('F13', 13, 'Dialog — анатомия, виды, ограничения', 1240, body)
+    return card(1240, body)
