@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0338](backlog/B-0338-server-search-placeholder-without-count.md) `copy` The server search placeholder names no count
 
 ## Next
 
