@@ -44,8 +44,8 @@ Decided by the coordinator, following the rules already in place:
   link is refused, so the app and the core always dial the host a URL parser shows.
 - Control characters are refused in the decoded login, password, name and query values too.
 - A `DNS=` with no usable IPv4 server continues awg's ladder to 1.1.1.1.
-- Waiting on the person: whether plain `socks://` and `http://` servers, which send the password and
-  every destination in the clear, are marked as unencrypted in the list.
+- The person, 2026-11-04: a plain `socks://` or `http://` server (no TLS) is marked as unencrypted in the
+  list; `https://` is not. The mark needs a frame and copy (the design batch, with K8's protocol line).
 
 ## Paused, 2026-10-29
 
