@@ -9,6 +9,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import '../sources/flexible_base64.dart';
 import '../sources/link_syntax.dart';
 import '../sources/parsed_server.dart';
+import '../sources/share_link_server.dart' show wireguardSetsReservedBytes;
 import '../sources/vmess_link.dart';
 
 enum EngineMode { auto, xray, mihomo, awg }
@@ -23,6 +24,8 @@ const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
     ServerProtocol.shadowsocks,
     ServerProtocol.trojan,
     ServerProtocol.vmess,
+    ServerProtocol.socks,
+    ServerProtocol.http,
   },
   VpnEngine.awg: {ServerProtocol.wireguard, ServerProtocol.amneziaWg},
   VpnEngine.mihomo: {
@@ -35,6 +38,7 @@ const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
     ServerProtocol.vmess,
     ServerProtocol.wireguard,
     ServerProtocol.amneziaWg,
+    ServerProtocol.socks,
   },
 };
 
@@ -114,10 +118,10 @@ VpnEngine? selectEngine({
     return available.contains(pinned) ? pinned : null;
   }
 
-  final preferred =
-      supportsAll(VpnEngine.xray, wanted) ? VpnEngine.xray : VpnEngine.mihomo;
-
-  if (available.contains(preferred)) return preferred;
+  if (available.contains(VpnEngine.xray) &&
+      supportsAll(VpnEngine.xray, wanted)) {
+    return VpnEngine.xray;
+  }
   if (available.contains(VpnEngine.mihomo) &&
       supportsAll(VpnEngine.mihomo, wanted)) {
     return VpnEngine.mihomo;
@@ -326,6 +330,11 @@ bool _isTruthy(String value) {
 /// of what the core decides, to be moved with it.
 bool xrayCarries(ParsedServer server) {
   if (!supportsProtocol(VpnEngine.xray, server.protocol)) return false;
+  // The app refuses at parse what the core's proxy builders refuse.
+  if (server.protocol == ServerProtocol.socks ||
+      server.protocol == ServerProtocol.http) {
+    return true;
+  }
   if (server.protocol == ServerProtocol.shadowsocks) {
     final method = _shadowsocksMethod(server.rawLink);
     return method != null &&
@@ -473,14 +482,21 @@ bool mihomoCarries(ParsedServer server) {
     case ServerProtocol.hysteria2:
     case ServerProtocol.wireguard:
     case ServerProtocol.amneziaWg:
+    case ServerProtocol.socks:
       return true;
+    case ServerProtocol.http:
+      // An http proxy carries no UDP, which mihomo would send direct
+      // (`errHTTPProxyOnMihomo`).
+      return false;
   }
 }
 
 bool engineCarries(VpnEngine engine, ParsedServer server) => switch (engine) {
   VpnEngine.xray => xrayCarries(server),
   VpnEngine.mihomo => mihomoCarries(server),
-  VpnEngine.awg => supportsProtocol(engine, server.protocol),
+  VpnEngine.awg =>
+    supportsProtocol(engine, server.protocol) &&
+        !wireguardSetsReservedBytes(server.rawLink),
 };
 
 bool engineCarriesAll(VpnEngine engine, Iterable<ParsedServer> servers) =>

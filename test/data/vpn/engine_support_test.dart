@@ -115,12 +115,12 @@ void main() {
       );
     });
 
-    test('mihomo carries everything the app can parse', () {
+    test('mihomo carries everything the app can parse but http proxies', () {
       for (final protocol in ServerProtocol.values) {
         expect(
           supportsProtocol(VpnEngine.mihomo, protocol),
-          isTrue,
-          reason: 'mihomo should carry ${protocol.label}',
+          protocol != ServerProtocol.http,
+          reason: 'mihomo and ${protocol.label}',
         );
       }
     });
@@ -815,6 +815,73 @@ void main() {
         reason: 'strategy for ${engine.name} must be supported by the core',
       );
     }
+  });
+
+  group('socks, http and WireGuard URI links', () {
+    late final ParsedServer http;
+    late final ParsedServer socks;
+    late final ParsedServer vless;
+    late final ParsedServer hysteria;
+    setUpAll(() {
+      http = parsedServer('http://u:p@h.example.com:8080');
+      socks = parsedServer('socks5://u:p@s.example.com:1080');
+      vless = parsedServer('vless://uuid@v.example.com:443?security=tls');
+      hysteria = parsedServer('hysteria2://p@h.example.com:443');
+    });
+    final key = base64.encode(List.filled(32, 7));
+    String wireguard(String extra) =>
+        'wg://${Uri.encodeComponent(key)}@w.example.com:51820'
+        '?publickey=${Uri.encodeComponent(key)}&address=10.0.0.2$extra';
+
+    test('xray carries socks and http, mihomo socks only', () {
+      expect(xrayCarries(http), isTrue);
+      expect(xrayCarries(socks), isTrue);
+      expect(mihomoCarries(socks), isTrue);
+      expect(mihomoCarries(http), isFalse);
+      expect(engineCarries(VpnEngine.awg, socks), isFalse);
+    });
+
+    test('a group of http and vless runs on xray', () {
+      expect(
+        selectEngine(
+          protocols: [http.protocol, vless.protocol],
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+        VpnEngine.xray,
+      );
+      expect(
+        engineForServers([http, vless], _all, EngineMode.auto),
+        VpnEngine.xray,
+      );
+    });
+
+    test('a group of http and hysteria2 runs on neither', () {
+      expect(
+        selectEngine(
+          protocols: [http.protocol, hysteria.protocol],
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+        isNull,
+      );
+      expect(engineForServers([http, hysteria], _all, EngineMode.auto), isNull);
+    });
+
+    test('a group of socks and hysteria2 runs on mihomo', () {
+      expect(
+        engineForServers([socks, hysteria], _all, EngineMode.auto),
+        VpnEngine.mihomo,
+      );
+    });
+
+    test('a WireGuard link with reserved bytes is not carried by awg', () {
+      final reserved = parsedServer(wireguard('&reserved=1,2,3'));
+      final zeros = parsedServer(wireguard('&reserved=0,0,0'));
+
+      expect(engineCarries(VpnEngine.awg, reserved), isFalse);
+      expect(engineCarries(VpnEngine.mihomo, reserved), isTrue);
+      expect(engineCarries(VpnEngine.awg, zeros), isTrue);
+      expect(engineCarries(VpnEngine.awg, parsedServer(wireguard(''))), isTrue);
+    });
   });
 
   group('the strategy setting', () {

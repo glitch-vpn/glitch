@@ -141,6 +141,8 @@ void main() {
         ServerProtocol.anytls: {VpnEngine.mihomo},
         ServerProtocol.amneziaWg: {VpnEngine.awg, VpnEngine.mihomo},
         ServerProtocol.wireguard: {VpnEngine.awg, VpnEngine.mihomo},
+        ServerProtocol.socks: {VpnEngine.xray, VpnEngine.mihomo},
+        ServerProtocol.http: {VpnEngine.xray},
       };
 
       for (final protocol in ServerProtocol.values) {
@@ -158,12 +160,9 @@ void main() {
     test('every unsupported scheme is a skipped entry and the rest of the '
         'subscription loads normally', () async {
       const unsupported = [
-        'socks://user:pass@socks.example.com:1080#Socks',
-        'socks5://user:pass@socks5.example.com:1080#Socks5',
-        'http://user:pass@proxy.example.com:8080#Http',
+        'socks4://socks4.example.com:1080#Socks4',
         'ssr://c3NyLmV4YW1wbGUuY29tOjQ0Mw',
         'hysteria://hy1.example.com:443?auth=made-up#Hy1',
-        'wireguard://made-up@wg-link.example.com:51820#WgLink',
       ];
       final id = await harness.create();
       final outcome = await serve(id, [...unsupported, _vless].join('\n'));

@@ -111,9 +111,12 @@ passing them: `connect()` emits `VpnStatus.error` instead of connecting when one
 ### Choosing an engine
 
 A group runs on one engine, and `auto` picks the engine that accepts every link in it, so no link is
-ever dropped. xray takes `vless://`, `vmess://`, `ss://` and `trojan://`; awg takes `awg://` and raw
-`[Interface]`; mihomo takes all of them, `hysteria2://` / `hy2://`, `tuic://` and `anytls://` included,
-and runs AmneziaWG through its WireGuard outbound. A group of vless, vmess, ss and trojan alone runs on xray with `leastping`; any other
+ever dropped. xray takes `vless://`, `vmess://`, `ss://`, `trojan://` and the socks and http proxies
+(`socks://`, `socks5://`, `socks5h://`, `http://`, `https://`); awg takes `awg://`, `wireguard://` / `wg://`
+and raw `[Interface]`, but not a link with non-zero `reserved` bytes; mihomo takes all of them but the http
+proxies, `hysteria2://` / `hy2://`, `tuic://` and `anytls://` included, and runs AmneziaWG through its
+WireGuard outbound. An http proxy carries no UDP, which mihomo would send direct where xray drops it, so
+mihomo refuses it. A group of vless, vmess, ss, trojan, socks and http alone runs on xray with `leastping`; any other
 mix runs on mihomo with `url-test`, mihomo's least-ping, since it has no `leastping`. `auto` never
 picks awg: awg ignores routing and DNS, and mihomo carries the same links with both intact. awg runs
 only when the user pins it. The choice is then intersected with `availableEngines()`, and mihomo is the
