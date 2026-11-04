@@ -55,7 +55,7 @@ and run `apply.py`, never the card's file.
 - **K16** `design/cross-platform/kit-settings-routing.jsx:962` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, мастер Add rule, тост; Advanced: группы по порядку, Rules с тулбаром 40, строка ввода, текст
 - **K17** `design/cross-platform/kit-settings-geo.jsx:112` — Geo files — geodat: не скачан, загружен, скачивается, не скачался; переключатель загрузки в фоне только по Wi-Fi
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:100` — Раздельное туннелирование — тип правила, строка приложения, дровер и шторка
-- **K19** `design/cross-platform/kit-settings-dns.jsx:280` — DNS — Standard: секция DNS server; Advanced: провайдеры, FakeIp, Domain Strategy, серверы, свои записи; экран телефона
+- **K19** `design/cross-platform/kit-settings-dns.jsx:294` — DNS — Standard: секция DNS server; Advanced: провайдеры, FakeIp, Domain Strategy, серверы, свои записи; экран телефона
 - **K20** `design/cross-platform/kit-settings-about.jsx:72` — О приложении — версии, копирование и вход в диагностику Support
 - **K21** `design/cross-platform/kit-settings-phone.jsx:171` — Экраны Routing и DNS на телефоне — шапка экрана, блок строк-переходов, Advanced, правило
 - **K22** `design/cross-platform/kit-info.jsx:607` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус
@@ -134,7 +134,7 @@ and run `apply.py`, never the card's file.
 - **SS3** `design/cross-platform/screens-server-selection.jsx:192` — S Выбор сервера · Desktop · simple · Выбор провайдера
 - **SS4** `design/cross-platform/screens-server-selection.jsx:193` — S Выбор сервера · Desktop · simple · Выбор сервера
 - **SS5** `design/cross-platform/screens-server-selection.jsx:194` — S Выбор сервера · Desktop · simple · Share своего сервера
-- **SS6** `design/cross-platform/screens-server-selection.jsx:196` — S Выбор сервера · Desktop · simple · Главная, свой сервер, не подключено
+- **SS6** `design/cross-platform/screens-server-selection.jsx:196` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы
 - **SP1** `design/cross-platform/screens-server-selection.jsx:198` — S Выбор сервера · Desktop · advanced · Главная, не подключено
 - **SP2** `design/cross-platform/screens-server-selection.jsx:199` — S Выбор сервера · Desktop · advanced · Главная, подключено
 - **SP3** `design/cross-platform/screens-server-selection.jsx:200` — S Выбор сервера · Desktop · advanced · Share своего сервера
@@ -318,14 +318,14 @@ and run `apply.py`, never the card's file.
 - `EngineTags` :79 — The engines' limits on a server field, as tags: 24, padding 0 8, radius 8, surface3, body-s strong-muted. — used by K19, NS6, NP6, NM6
 - `DnsServerFields` :98 — dns-server's body: an F2 field in code holding the servers, one per line, each wrapping at its tokens' edges and never cut; 4 under it the formats in body-s… — used by K19, NS6, NP6, NM6
 - `DnsServerCard` :111 — dns-server: the label over its fields, the card across the content column. — used by K19, NP6
-- `DnsRecordRow` :138 — One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line; 4 under it the addresses in a second F2 field, one per… — used by K19, NP6
-- `DnsRecords` :151 — The records 8 apart, a 1 px border line between two, and the F1 link «Add record» with its icon. — used by K19, NP6
-- `DnsHostsBody` :165 — used by K19, NP6
-- `DnsHostsCard` :169 — used by K19, NP6
-- `PhoneDnsGroup` :182 — The selected group's DNS settings on the phone: one F19 group. — used by K19, NP6
-- `DnsStandard` :223 — Standard's DNS, desktop tab and phone screen alike: one section «DNS server» of choice rows. — used by K19, NS6, NM6
-- `DnsGroupContent` :247 — The selected group's DNS: Import/Export, then on the desktop the cards FakeIp, Domain Strategy, the two servers one under the other across the column, and th… — used by K19, NP6
-- `PhoneDnsAdvanced` :268 — Advanced DNS on the phone's DNS screen: the provider setting, the groups, then the selected group's settings under its name. — used by K19
+- `DnsRecordRow` :140 — One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line; 4 under it the addresses in a second F2 field, one per… — used by K19, NP6
+- `DnsRecords` :165 — The records 8 apart, a 1 px border line between two, and the F1 link «Add record» with its icon. — used by K19, NP6
+- `DnsHostsBody` :179 — used by K19, NP6
+- `DnsHostsCard` :183 — used by K19, NP6
+- `PhoneDnsGroup` :196 — The selected group's DNS settings on the phone: one F19 group. — used by K19, NP6
+- `DnsStandard` :237 — Standard's DNS, desktop tab and phone screen alike: one section «DNS server» of choice rows. — used by K19, NS6, NM6
+- `DnsGroupContent` :261 — The selected group's DNS: Import/Export, then on the desktop the cards FakeIp, Domain Strategy, the two servers one under the other across the column, and th… — used by K19, NP6
+- `PhoneDnsAdvanced` :282 — Advanced DNS on the phone's DNS screen: the provider setting, the groups, then the selected group's settings under its name. — used by K19
 
 ### `design/cross-platform/kit-settings-geo.jsx`
 
@@ -437,7 +437,7 @@ and run `apply.py`, never the card's file.
 - `SettingNotes` :17 — A setting's explanatory lines: the description in muted-fg, then a warning in accent-yellow or a danger note in danger, each its own line. — used by K13, K15, K19, K22, NP2, NP6, IM1
 - `SettingsLeadIcon` :29 — An icon 16 centred in a 32 box: the lead of a setting row, a card header and a section card. — used by K13, K14, K16, K17, K21, K22, K26, NS1, NP1, NP3, NP4, NP5 and 16 more (7 cards, 21 frames)
 - `SettingsChevron` :41 — used by K16, K17, K21, K26, NP3, NP4, NP5, NP8, NM7, NM8, DS1, DS2 and 10 more (4 cards, 18 frames)
-- `FieldRowMenuLine` :62 — On the phone a field keeps the whole column (F2, «Width and wrap»: 334 in a 358 card or tall row), so the row's actions go under it: one 32 line right under… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM3 and 1 more (1 cards, 12 frames)
+- `FieldRowMenuLine` :62 — On the phone a field keeps the whole column (F2, «Width and wrap»: 334 in a 358 card or tall row), so the row's actions go under it: one 32 line right under… — used by K19, K26, NP6, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1 and 3 more (2 cards, 13 frames)
 - `stageFor` :83 — used by K14, K16, K17, K18, K19, K20
 - `movesHere` :95 — A site or an app lives in one routing list at a time: adding one the opposite list holds moves it, and the picker and the field say so as a warning. — used by K16, K18, NS3, NS4, NS5, NP5, NM4, NM5
 - `parsedKind` :100 — used by K16, K21, NP3, NP4, NP5, NP8, NM7, NM8
@@ -599,36 +599,36 @@ and run `apply.py`, never the card's file.
 - `IconBtn` :154 — UI-kit F1 — icon-btn: 32 × 32, radius 8, icon 16 everywhere. — used by K1, K19, K21, K23, K24, K25, K26, K29, AS0, AS1, AS2, AS3 and 117 more (8 cards, 121 frames)
 - `RenameActions` :243 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K10, K11, K12, K16, K17, K18, K19, K21, K23, K24 and 85 more (13 cards, 84 frames)
 - `Caret` :256 — used by K5, K7, K10, K11, K12, K16, K17, K18, K19, K21, K23, K24 and 85 more (13 cards, 84 frames)
-- `insideNumber` :279 — A dot between two digits sits inside an IP address or a CIDR (10.8.0.2/32), which is one token. — used by K5, K7, K10, K11, K12, K16, K17, K18, K19, K21, K23, K24 and 85 more (13 cards, 84 frames)
+- `addressSpans` :279 — used by K5, K7, K10, K11, K12, K16, K17, K18, K19, K21, K23, K24 and 85 more (13 cards, 84 frames)
 - `breakAtTokens` :285 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K10, K11, K12, K16, K17, K18, K19, K21, K23, K24 and 85 more (13 cards, 84 frames)
-- `Field` :326 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K10, K11, K12, K16, K17, K18, K19, K21, K23, K24 and 85 more (13 cards, 84 frames)
-- `BtnLink` :411 — UI-kit F1 — link: body-s underlined in accent-blue, 24 tall, gap 4. — used by K16, K18, K19, K26, K28, NS2, NS3, NS4, NS5, NP5, NP6, NM3 and 14 more (5 cards, 21 frames)
-- `Toggle` :440 — UI-kit F3 — toggler 48 × 24, fully round, 1px muted-fg ring (fg on hover): off is a border track (surface3 on hover) with the bg knob at the left, on the thr… — used by K13, K15, K16, K17, K19, K21, NS2, NS3, NS4, NS5, NP2, NP3 and 15 more (6 cards, 21 frames)
-- `Checkbox` :469 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K15, K16, K18, K19, K21, NS3, NS4, NS5, NP3, NP4, NP5, NP6 and 5 more (5 cards, 12 frames)
-- `maskOf` :499 — used by no card or frame
-- `outline` :514 — CSS applies `filter` before `mask` on one element, so a 1px outline of masked art sits on a wrapper. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0, AP1 and 66 more (0 cards, 78 frames)
-- `Visor` :534 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0, AP1 and 66 more (0 cards, 78 frames)
-- `ConnectBtn` :575 — UI-kit F4 — connect-btn, the extension's mascot. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0, AP1 and 66 more (0 cards, 78 frames)
-- `BottomNav` :618 — UI-kit F5 — bottom navigation pill: 56 tall, fully round, padding 8, gap 12; items 40 tall with a 24 icon, the active one a pill in accent-blue with its labe… — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 37 more (0 cards, 49 frames)
-- `pingColor` :669 — used by K8, K10, K11, K12, K26, K27, AS11, AS12, AS18, AS19, AS20, AP9 and 39 more (6 cards, 45 frames)
-- `Ping` :673 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K26, K27, AS11, AS12, AS18, AS19, AS20, AP9 and 39 more (6 cards, 45 frames)
-- `SelectServerBtn` :690 — UI-kit F5 — select-server-btn, 56 tall: card surface, 1px surface3 ring, radius 12, padding 8 12, gap 12. — used by AS11, AS12, AS18, AS19, AS20, AM13, AM14, AM21, AM22, AM23, SS1, SS2 and 12 more (0 cards, 24 frames)
-- `ContentWarning` :736 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the text in accent-yellow, padding 12, radius 12, gap 8, warning 16 and the words in bod… — used by K26, AS9, AP8, AM11, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 4 more (1 cards, 15 frames)
-- `MenuItem` :776 — UI-kit F18 — a menu item, 48 tall, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K10, K11, K12, K14, K15, K19, K21, K26, AS8, AS14, AS17, AS10 and 42 more (8 cards, 46 frames)
-- `MenuPanel` :803 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K10, K11, K12, K26, AS11, AP9, AP10, AP13, AP14, AP15, AM13, SS3 and 21 more (4 cards, 29 frames)
-- `Menu` :831 — UI-kit F18 — menu ⋮. — used by K10, K11, K12, K26, AS11, AP9, AP10, AP13, AP14, AP15, AM13, SS3 and 21 more (4 cards, 29 frames)
-- `SettingsGroup` :879 — UI-kit F19 — the settings group: the items of one section in one block. — used by K13, K14, K15, K16, K17, K19, K20, K21, K29, AS8, AS14, AS17 and 53 more (9 cards, 56 frames)
-- `SettingsGroupRow` :903 — used by K13, K14, K15, K16, K17, K19, K20, K21, NS7, NP3, NP4, NP5 and 20 more (8 cards, 24 frames)
-- `SettingsGroupValueRow` :943 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12, AP10 and 14 more (1 cards, 25 frames)
-- `CameraView` :965 — used by AM8, AM9, AM19
-- `useMoreBelow` :1012 — Tracks whether a scrolling body still hides content below its fold. — used by K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 37 more (1 cards, 48 frames)
-- `Sheet` :1039 — UI-kit F6 — sheet. — used by K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 37 more (1 cards, 48 frames)
-- `DrawerBody` :1103 — The body's scrollbar is thin and shows only under the pointer. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 44 more (0 cards, 56 frames)
-- `RightDrawer` :1131 — UI-kit F12 — drawer, the desktop's one container in both modes. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 44 more (0 cards, 56 frames)
-- `DialogScope` :1169 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 7 more (0 cards, 19 frames)
-- `Dialog` :1203 — UI-kit F13 — dialog. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 7 more (0 cards, 19 frames)
-- `Toast` :1258 — used by K16
-- `SummaryRow` :1276 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K22, AS9, AP8, AM11, IM1
+- `Field` :328 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K10, K11, K12, K16, K17, K18, K19, K21, K23, K24 and 85 more (13 cards, 84 frames)
+- `BtnLink` :413 — UI-kit F1 — link: body-s underlined in accent-blue, 24 tall, gap 4. — used by K16, K18, K19, K26, K28, NS2, NS3, NS4, NS5, NP5, NP6, NM3 and 14 more (5 cards, 21 frames)
+- `Toggle` :442 — UI-kit F3 — toggler 48 × 24, fully round, 1px muted-fg ring (fg on hover): off is a border track (surface3 on hover) with the bg knob at the left, on the thr… — used by K13, K15, K16, K17, K19, K21, NS2, NS3, NS4, NS5, NP2, NP3 and 15 more (6 cards, 21 frames)
+- `Checkbox` :471 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K15, K16, K18, K19, K21, NS3, NS4, NS5, NP3, NP4, NP5, NP6 and 5 more (5 cards, 12 frames)
+- `maskOf` :501 — used by no card or frame
+- `outline` :516 — CSS applies `filter` before `mask` on one element, so a 1px outline of masked art sits on a wrapper. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0, AP1 and 66 more (0 cards, 78 frames)
+- `Visor` :536 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0, AP1 and 66 more (0 cards, 78 frames)
+- `ConnectBtn` :577 — UI-kit F4 — connect-btn, the extension's mascot. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0, AP1 and 66 more (0 cards, 78 frames)
+- `BottomNav` :620 — UI-kit F5 — bottom navigation pill: 56 tall, fully round, padding 8, gap 12; items 40 tall with a 24 icon, the active one a pill in accent-blue with its labe… — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 37 more (0 cards, 49 frames)
+- `pingColor` :671 — used by K8, K10, K11, K12, K26, K27, AS11, AS12, AS18, AS19, AS20, AP9 and 39 more (6 cards, 45 frames)
+- `Ping` :675 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K26, K27, AS11, AS12, AS18, AS19, AS20, AP9 and 39 more (6 cards, 45 frames)
+- `SelectServerBtn` :692 — UI-kit F5 — select-server-btn, 56 tall: card surface, 1px surface3 ring, radius 12, padding 8 12, gap 12. — used by AS11, AS12, AS18, AS19, AS20, AM13, AM14, AM21, AM22, AM23, SS1, SS2 and 12 more (0 cards, 24 frames)
+- `ContentWarning` :738 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the text in accent-yellow, padding 12, radius 12, gap 8, warning 16 and the words in bod… — used by K26, AS9, AP8, AM11, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 4 more (1 cards, 15 frames)
+- `MenuItem` :778 — UI-kit F18 — a menu item, 48 tall, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K10, K11, K12, K14, K15, K19, K21, K26, AS8, AS14, AS17, AS10 and 42 more (8 cards, 46 frames)
+- `MenuPanel` :805 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K10, K11, K12, K19, K26, AS11, AP9, AP10, AP13, AP14, AP15, AM13 and 23 more (5 cards, 30 frames)
+- `Menu` :833 — UI-kit F18 — menu ⋮. — used by K10, K11, K12, K19, K26, AS11, AP9, AP10, AP13, AP14, AP15, AM13 and 23 more (5 cards, 30 frames)
+- `SettingsGroup` :881 — UI-kit F19 — the settings group: the items of one section in one block. — used by K13, K14, K15, K16, K17, K19, K20, K21, K29, AS8, AS14, AS17 and 53 more (9 cards, 56 frames)
+- `SettingsGroupRow` :905 — used by K13, K14, K15, K16, K17, K19, K20, K21, NS7, NP3, NP4, NP5 and 20 more (8 cards, 24 frames)
+- `SettingsGroupValueRow` :945 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12, AP10 and 14 more (1 cards, 25 frames)
+- `CameraView` :967 — used by AM8, AM9, AM19
+- `useMoreBelow` :1014 — Tracks whether a scrolling body still hides content below its fold. — used by K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 37 more (1 cards, 48 frames)
+- `Sheet` :1041 — UI-kit F6 — sheet. — used by K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 37 more (1 cards, 48 frames)
+- `DrawerBody` :1105 — The body's scrollbar is thin and shows only under the pointer. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 44 more (0 cards, 56 frames)
+- `RightDrawer` :1133 — UI-kit F12 — drawer, the desktop's one container in both modes. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 44 more (0 cards, 56 frames)
+- `DialogScope` :1171 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 7 more (0 cards, 19 frames)
+- `Dialog` :1205 — UI-kit F13 — dialog. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 7 more (0 cards, 19 frames)
+- `Toast` :1260 — used by K16
+- `SummaryRow` :1278 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K22, AS9, AP8, AM11, IM1
 
 ## Flow texts
 
