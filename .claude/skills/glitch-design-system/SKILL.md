@@ -229,8 +229,8 @@ Rules:
 - **Separators** (S2 «Разделители»). No separator glyphs in product UI: no «•», «·», «|» or « — »
   between data. Different data take different slots: ping in its own column or slot, traffic as a bar
   and its value, status as a colour or one phrase. Parts of one value differ by colour or weight, with
-  a plain space or gap: «vless xhttp». A phrase is written in words: «Search servers by name, protocol
-  or country», «Least ping across all providers».
+  a plain space or gap: «vless xhttp». A phrase is written in words: «Search by name, protocol or
+  country», «Least ping across all providers».
 
 ## Icons
 
@@ -365,6 +365,14 @@ The card's rows: app-input, search, search · compact, rename, code, config, con
     selects go under it rather than squeeze it.
   - Beside a field in a row, at most one icon-btn 32. The rest go on the next line or into the screen's
     header.
+  - A phone list of field rows (K26's check addresses, K19's DNS records) has no delete control on
+    its rows: each row is its field alone, at the whole column (334), with its message line. The
+    list's group header carries the F1 link «Edit» (a draft string), which opens an Edit mode: each
+    row shows an F1 icon-btn × (`close`) 32 on the field's first line, 8 from it, and the field
+    narrows to 294 for as long as the mode lasts; the link reads «Done» and leaves the mode. × removes
+    the row at once, with no dialog: the F8 success toast with Undo, as K16 removes a rule
+    (`UndoToast`, titled «Address removed», «Record removed», draft strings). The desktop keeps the
+    icon-btn `delete_forever` on every row.
   - One line (config · one line) — only for a value that fits the field's width whole in all six
     locales.
   - Every field whose value is checked has its own message line; a field with no room for an error is
@@ -502,7 +510,9 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
 - **App toast:** the same toast in the app, three kinds by the colour of the ring and the 8 left
   edge, and no others: success `accent-green`, needs attention (warning) `accent-yellow`, error
   `danger`. Without an action it hides after 3s, with an action after 5s; the timer bar runs over that
-  time. A copy shows no toast — F1 «copied». The action is an F1 secondary compact.
+  time. A copy shows no toast — F1 «copied». The action is an F1 secondary compact. On the phone it
+  stands above every sheet and dialog, 16 under the status bar, 16 from each edge: 358 wide
+  (`MOBILE_TOAST_BOX`, `MOBILE_TOAST_WIDTH`; DM5).
 - **App toast specimens:** success — «Rule removed» with Undo, «Profile imported»; warning — «Applies
   on next connection» with Reconnect, «Subscription not updated»; error — «Could not connect» with
   Retry, «Network error».
@@ -919,14 +929,14 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, the Add rule wizard, toast; Advanced: ordered groups, Rules with a 40 toolbar, input row, text; a rule's long value wraps | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed; the background-download switch, Wi-Fi only | `design/cross-platform/kit-settings-geo.jsx` | `GeoFilesCard`, `GeodatCard`, `GeodatStatus`, `GEO_FILES` |
 | K18 | Split tunneling — rule type, app row, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `SplitTunnelingBody`, `SplitTunnelingFooter`, `WINDOWS_APPS`, `ANDROID_APPS` |
-| K19 | DNS — Standard: the DNS server section; Advanced: providers, FakeIp, Domain Strategy, servers, own records; the phone screen | `design/cross-platform/kit-settings-dns.jsx` | `DnsStandard`, `DnsServerCard`, `AllowProvidersRow`, `FakeIpCard`, `DomainStrategyCard`, `DOMAIN_STRATEGIES`, `DnsHostsCard`, `DnsRecords`, `DnsRecordRow`, `SAMPLE_RECORDS`, `DnsGroupContent`, `PhoneDnsGroup`, `PhoneDnsAdvanced`, `EngineTags` |
+| K19 | DNS — Standard: the DNS server section; Advanced: providers, FakeIp, Domain Strategy, servers, own records; the phone screen | `design/cross-platform/kit-settings-dns.jsx` | `DnsStandard`, `DnsServerCard`, `AllowProvidersRow`, `FakeIpCard`, `DomainStrategyCard`, `DOMAIN_STRATEGIES`, `DnsHostsCard`, `DnsRecords`, `DnsRecordRow`, `PhoneDnsHostsRow`, `SAMPLE_RECORDS`, `DnsGroupContent`, `PhoneDnsGroup`, `PhoneDnsAdvanced`, `EngineTags` |
 | K20 | About — versions, copying and the entry to Support diagnostics | `design/cross-platform/kit-settings-about.jsx` | `VersionsList`, `VersionRow`, `VERSIONS`, `SupportRow`, `AboutTab` |
 | K21 | The phone's Routing and DNS screens — screen header, a block of link rows, Advanced, a rule | `design/cross-platform/kit-settings-phone.jsx` | `NavRow`, `NavGroup` (entries `routing`, `dns`, `logs`, `inspector`), `PhoneConnection`, `PhoneRoutingAdvanced`, `PhoneRuleRow`, `PhoneRulesBar`, `PhoneRuleInput`, `MOBILE_RULES_SELECTED` |
 | K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status | `design/cross-platform/kit-info.jsx` | `ConnectionStrip`, `ConnectionSummaryCard`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
 | K23 | Logs — level, toolbar, table, row; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `PhoneStreamActions`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
 | K24 | Routing Inspector — toolbar, connections table, row, the outcome in its outbound's colour; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `InspectorToolbar`, `InspectorTableHead`, `InspectorRow`, `InspectorTable`, `PhoneInspectorRow`, `SAMPLE_CONNECTIONS`, `outcomeColor` |
 | K25 | Record details — the right column in advanced and the phone's sheet: fields, message, engine note, copying | `design/cross-platform/kit-info.jsx` | `RecordDetails`, `DetailField`, `LogDetails`, `ConnectionDetails`, `DETAILS_COLUMN` |
-| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses (F2 config fields that wrap), the warning, Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesCard`, `DiagnosticsProviderStep` |
+| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses (F2 config fields that wrap), the warning, Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `ADDRESS_REMOVED`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesCard`, `DiagnosticsProviderStep` |
 | K27 | Diagnostics, step 2 — progress, the head and a server row: waiting, checking, done, failed | `design/cross-platform/kit-support.jsx` | `DiagnosticServerRow`, `DiagnosticsListHead`, `DiagnosticsProgress`, `DiagnosticsList`, `sampleRun`, `RUN_FAILURES`, `RUN_PARTIAL` |
 | K28 | Diagnostics, step 3 — summary, Save and Share, the provider's support link | `design/cross-platform/kit-support.jsx` | `DiagnosticsSummary`, `failureCounts`, `DiagnosticsActions`, `DiscardReportDialog` |
 | K29 | Share your own server — QR code, link with copy, system Share | `design/cross-platform/kit-servers.jsx` | `SHARED_SERVER`, `ServerNameRow`, `QrCode`, `ShareServer` |
@@ -934,7 +944,8 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 K16 exports, by the file's sections:
 
 - outbounds and shared rows: `OUTBOUND`, `RULE_OUTBOUNDS`, `APP_OUTBOUNDS`, `OutboundSelector`,
-  `OutboundChip`, `CatchAllRow`, `SectionCard`, `SplitTunnelingLink`, `ImportExportHeader`;
+  `OutboundChip`, `CatchAllRow`, `SectionCard` (`action`: a header control before the chevron, such as
+  the Edit link), `SplitTunnelingLink`, `ImportExportHeader`;
 - shared small pieces: `Section`, `Sections`, `Chip`, `ChoiceRow`, `ChoiceList`, `CountryMark`;
 - Standard: `RoutingToolbar`, `StandardRouting`, `ROUTING_MODES`, `LIST_TITLE`, `ListRow`,
   `BlockRows`, `EntryRow`, `EntryRows`, `MoreRulesLine`, `PresetRow`, `ProviderRuleGroup` (a provider's group
@@ -942,9 +953,9 @@ K16 exports, by the file's sections:
   surface), `PriorityRow`, `STANDARD_ENTRIES`, `STANDARD_PROVIDERS`;
 - the Add rule wizard (F12 drawer on desktop, F6 sheet on the phone): `AddRuleWizard`,
   `StepSegments`, `WizardTypeStep`, `WizardTextStep`, `WizardCountryStep`, `WizardFooter`,
-  `COUNTRIES`; `ReconnectToast` (warning, Reconnect) and `UndoToast` (success, Undo), the two F8 app
-  toasts, both with an action, so 5s, drawn with the `Toast` replica from
-  `design/cross-platform/system.jsx`;
+  `COUNTRIES`; `ReconnectToast` (warning, Reconnect) and `UndoToast({ title, width })` (success, Undo:
+  «Rule removed», or what a phone list's Edit mode removed), the two F8 app toasts, both with an
+  action, so 5s, drawn with the `Toast` replica from `design/cross-platform/system.jsx`;
 - Advanced: `OrderedGroupsList`, `ORDERED_GROUPS`, `ORDERED_GROUPS_COLUMN`, `ROUTING_RIGHT_ADVANCED`,
   `ORDER_NOTE`, `RULE_GROUPS`, `GroupRow`, `GroupsList`, `AdvancedGroupHead`;
 - the rules table: `RulesCard`, `RulesToolbar`, `RulesTableHead`, `RuleRow`, `RulesTable`,
@@ -959,12 +970,18 @@ Shared, with no card of their own:
   and the page's `XpSpec` / `XpScreen`.
 - `design/cross-platform/kit-shell.jsx`: `ScreenHeader({ title, actions })` (a pushed phone screen's header, used by K21, K23, K24; `actions` are the screen's own F1 icon-btns 32 at the right edge, 8 apart), `MobileNav` and
   `MOBILE_NAV_AREA` (the 120 container around the F5 pill), `ArtLayer`, `ArtGlyph`, and the frame
-  boxes `FILL`, `DRAWER_BOX`, `DESKTOP_DIALOG_BOX`, `MOBILE_OVERLAY_BOX`, `SimpleHome`, `AdvancedHome`, `MobileHome`, `Stage`.
+  boxes `FILL`, `DRAWER_BOX`, `DESKTOP_DIALOG_BOX`, `MOBILE_OVERLAY_BOX`, `MOBILE_TOAST_BOX` and
+  `MOBILE_TOAST_WIDTH` (the phone's toast, F8), `SimpleHome`, `AdvancedHome`, `MobileHome`, `Stage`;
+  `ScrolledToEnd({ short })` (a scrolled frame: the nearest scroller shows its end, or `short` px before
+  it so the top cut falls between rows).
 - `design/cross-platform/kit-servers.jsx`: `PICKED` (the selected look), `Flag`, `MENUS` (the F18
   menus of K10–K12).
 - `design/cross-platform/kit-settings-shared.jsx`, loaded before the K13–K21 files: the setting text
   styles `SET_LABEL`, `SET_DESCRIPTION`, `SET_WARNING`, `SET_DANGER`, `SET_OVERLINE`, `SET_TITLE`,
-  `ONE_LINE`; `SettingNotes`, `SettingsLeadIcon`, `SettingsChevron`, `HWID_DESCRIPTION`; the columns
+  `ONE_LINE`; `SettingNotes`, `SettingsLeadIcon`, `SettingsChevron`, `HWID_DESCRIPTION`; a list of
+  field rows (K19, K26): `RemovableField({ remove })` (the field and the icon-btn that removes its row
+  on the field's first line — `delete_forever` on desktop, `close` in the phone's Edit mode, none on the
+  phone outside it) and `ListEditLink({ editing })` (the header's «Edit» / «Done»); the columns
   and stages `CONTROL_COLUMN`, `CARD`, `SET_SURFACE`, `SIMPLE_COLUMN`, `DESKTOP_ADVANCED_BODY`,
   `PHONE_COLUMN`, `SET_DRAWER_BODY`, `STAGE_SIMPLE`, `stageFor`; the routing rule helpers
   `OUTCOME_TAG`, `movesHere`, `parsedKind`, `RULE_CELL`, `RULE_VALUE`, `RULE_FILTERS`, `SELECTION_ACTIONS`.
@@ -988,7 +1005,7 @@ UI-kit component goes into its card and its replica together.
 | S | Server selection («Выбор сервера») | SS1–SS6 | SP1–SP4 | SM1–SM8 |
 | N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
-| D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM4 |
+| D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM5 |
 
 **Flow A — Add Config.** Frames around the stepper (K7), in `screens-add-config.jsx` and
 `screens-add-config-more.jsx`; containers as in the stepper: the F12 drawer on desktop in both modes,
@@ -1092,9 +1109,8 @@ ping at xray, URL test at mihomo).
 
 The page's frame list puts the phone's frames in the order SM1, SM2, SM6, SM7, SM3, SM4, SM5, SM8. Its
 step rules cover steps 1–5 and 8; steps 6 and 7 have a label and the Mobile row's note, and no rule of
-their own. The page's frame list gives SS6 step 6's label («Home, own server, not connected»), while
-`screens-server-selection.jsx` draws SS6 as the step 8 drawer (the left-out line open) and step 6 is
-phone-only (SM6).
+their own. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
+with the left-out line open; step 6 is phone-only (SM6).
 
 Step rules:
 
@@ -1178,10 +1194,11 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   would need an IP geolocation request outside the tunnel). Under a balancer (Auto) it is the pool,
   «Balancing across 30 servers» (`connectionInfo.live.balancing`), until the core names the node; after
   that, the node's name. One headline line; a long name takes an ellipsis (F7).
-- **K10 choose-provider:** a column, gap 8: the F2 search «Search 48 servers by name, protocol or
-  country», the Auto row, the providers, always by last use; in the F12 drawer (body 504) on desktop,
-  in the F6 sheet (body 358) on the phone. A two-line row 56, padding 8 12, radius 12, gap 12: the
-  name in label 14/20, 4 under it the meta in body-s 12/16. **Auto:** `vpn_lock` 16 centred in the
+- **K10 choose-provider:** a column, gap 8: the F2 search «Search by name, protocol or country» —
+  no count: the list shows how many servers there are — the Auto row, the providers, always by last
+  use; in the F12 drawer (body 504) on desktop, in the F6 sheet (body 358) on the phone. A two-line
+  row 56, padding 8 12, radius 12, gap 12: the name in label 14/20, 4 under it the meta in body-s
+  12/16. **Auto:** `vpn_lock` 16 centred in the
   32 column that the providers' ⋮ use, so names line up; «Least ping across all providers» (on a pool
   mihomo runs, «URL test across all providers») — the strategy of the engine that runs the pool, and
   the pool — and the ping. Auto has no menu: the balancer
@@ -1434,12 +1451,13 @@ report leaves the device only by Save or Share.
   are as in simple.
 - **Mobile:** the settings home scrolled to ABOUT (NM2), over it the F6 sheet «Diagnostics» without ×,
   by content up to 80 % (675). The provider is My own servers: own configs never have a support-url.
+  DM5 is the addresses' Edit mode, the sheet's body scrolled down to them, the toast over the sheet.
 
 | step | name | frames |
 |---|---|---|
 | 0 | Entry | NS7, NP7, NM2 |
 | 1 | Provider | DS1, DP1, DM1 |
-| 2 | Check addresses | DS2, DM2 |
+| 2 | Check addresses | DS2, DM2; DM5 the Edit mode, an address just removed |
 | 3 | Run | DS3, DP2, DM3 |
 | 4 | Result | DS4 (with the support link), DP3, DM4; DS5 closing without saving |
 
@@ -1456,8 +1474,12 @@ Step rules:
    then returns to the selected server. At the bottom the F1 primary «Run», full width.
 2. **Check addresses.** «Check addresses» expanded: six default addresses — generate_204 at Google and
    Cloudflare, connecttest.txt at Microsoft, captive at Apple, and the exit address echo for IPv4 and
-   IPv6 — as F2 config fields, each address wrapped at its tokens and seen whole, with removal as an
-   icon-btn on the field's first line, each field with its own message line; below them «Add address». Each address is
+   IPv6 — as F2 config fields, each address wrapped at its tokens and seen whole, each field with its
+   own message line; below them «Add address». Removal on desktop is the icon-btn `delete_forever` on
+   the field's first line. On the phone each field takes the card's whole column (334) with no removal,
+   and the card's header carries «Edit»: in the Edit mode each field has the icon-btn × on its first
+   line and narrows to 294, the link reads «Done» (DM5); × removes the address at once, with no dialog,
+   and the toast «Address removed» with Undo, as a removed K16 rule. Each address is
    requested only through the server being checked and never directly, so none of them sees the
    user's address. The frame is from the top of the step: the expanded card goes under the footer
    with «Run».
@@ -1500,14 +1522,18 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   the bottom, the drawer's and the sheet's footer; the button is inset 3 at each side so the
   aberration stays in the column.
 - **K26 check addresses:** a section card «Check addresses» like Geo files (K17): collapsed by default
-  (⌄); expanded (⌃) it shows the addresses 4 apart — an F2 config field and an icon-btn
-  `delete_forever` 32 on the field's first line — and under them the F1 link with icon «Add address».
-  On the phone a 48 header and 12 inset. The list is visible and editable, like the geo addresses. An
-  address is seen whole (F2, «Width and wrap»): the field wraps it at `/ . : ,`, grows by lines of 20, does
-  not scroll or cut. Every field has its own message line, always reserved, so the addresses stand 4
-  apart and show 24 apart. An address that does not read: a `danger` ring and, in the message line,
-  «Not an http or https address» (a draft string; the budget by the field's width in the sheet, 294 — 48
-  characters).
+  (⌄); expanded (⌃) it shows the addresses 4 apart and under them the F1 link with icon «Add address».
+  Desktop: an F2 config field and an icon-btn `delete_forever` 32 on the field's first line, always.
+  Phone: a 48 header and 12 inset; a row is the field alone across the card's 334, with no removal.
+  The expanded card's header carries the F1 link «Edit» before ⌃ (a draft string): in its mode each
+  field has the icon-btn × (`close`) 32 on its first line, 8 from it, and narrows to 294; the link reads
+  «Done» and leaves the mode. × removes the address at once, with no dialog: the F8 success toast
+  «Address removed» (a draft string) with Undo, K16's `UndoToast`, 5s (DM5). The list is visible and
+  editable, like the geo addresses. An address is seen whole (F2, «Width and wrap»): the field wraps it
+  at `/ . : ,`, grows by lines of 20, does not scroll or cut. Every field has its own message line,
+  always reserved, so the addresses stand 4 apart and show 24 apart. An address that does not read: a
+  `danger` ring and, in the message line, «Not an http or https address» (a draft string; the budget by
+  the field's width: on the phone 334 — 52 characters, in the Edit mode 294 — 48).
 - **K26 warning:** under the card the F5 warning in the content: `accent-bg-yellow`, ring and text
   `accent-yellow`, padding 12, radius 12, `warning` 16, body-s; a few words, «The VPN disconnects during
   the run».
@@ -1622,7 +1648,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   card across the whole column, one under the other — and Custom DNS records. On desktop a card is one
   setting: `surface`, `border` ring, radius 12, padding 16, gap 8; 12 between cards.
 - **K19 records:** Custom DNS records are rows of records. A record: the F2 field of the domain and the
-  icon-btn `delete_forever` on its first line; 4 under it the F2 field of the addresses, one per line,
+  icon-btn `delete_forever` on its first line (on the phone only in the Edit mode, see K19 phone); 4
+  under it the F2 field of the addresses, one per line,
   ending where the domain's field does; both fields have their message lines. Records 8 apart with a
   1px `border` line between two, and at the bottom the F1 link with its icon «Add record» (a draft
   string). JSON comes and goes only through Import/Export: there is no field with JSON. A record's
@@ -1632,7 +1659,12 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   group's settings are one F19 group under Import/Export: FakeIp a 56 row with its checkbox; Domain
   Strategy a tall row (the label, under it «Xray-Core only», the dropdown and the warning); the two
   servers and Custom DNS records tall rows too — the label line and, 12 under it, the field with its
-  formats line and the tags; the records as on desktop.
+  formats line and the tags. A record's two fields take the row's whole 334, each with its message
+  line, and no removal; the label line of Custom DNS records carries the F1 link «Edit» at its right (a
+  draft string). In its mode the domain's field has the icon-btn × (`close`) 32 on its first line, 8
+  from it, and both fields narrow to 294; the link reads «Done» and leaves the mode. × removes the
+  record at once, with no dialog: the F8 success toast «Record removed» (a draft string) with Undo,
+  K16's `UndoToast`, 5s. A provider's group, whose records are not applied, has no «Edit».
 - **K19 provider group:** a provider's settings are shown, not edited, and only switched: every control
   0.4, the fields disabled, no help lines. A provider's own records are not applied: in place of the
   field «Disabled for providers» in `accent-yellow`. A Domain Strategy locked because the engine is
