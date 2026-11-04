@@ -17,11 +17,12 @@ TRAIL = {'link': 'arrow_forward_ios', 'collapsed': 'keyboard_arrow_down', 'expan
 
 
 def toggle(on=False):
-    track = ('linear-gradient(to bottom,var(--brand-blue) 0 33.4%,var(--brand-green) 33.4% 66.7%,var(--brand-pink) 66.7% 100%)'
-             if on else 'var(--border)')
-    return (f'<div style="width:48px;height:24px;border-radius:999px;background:{track};box-shadow:inset 0 0 0 1px var(--muted-fg);'
+    """The F3 toggler 36 × 20, knob 16 inset 2: on an fg track with a bg knob, off a muted-fg ring and knob."""
+    track = 'background:var(--fg);' if on else 'box-shadow:inset 0 0 0 1px var(--muted-fg);'
+    knob = 'var(--bg)' if on else 'var(--muted-fg)'
+    return (f'<div style="width:36px;height:20px;padding:2px;box-sizing:border-box;border-radius:999px;{track}'
             f'display:flex;justify-content:{"flex-end" if on else "flex-start"};flex-shrink:0;">'
-            f'<div style="width:24px;height:24px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--muted-fg);"></div></div>')
+            f'<div style="width:16px;height:16px;border-radius:999px;background:{knob};"></div></div>')
 
 
 def segmented(options, selected, fill=False, height=32):
