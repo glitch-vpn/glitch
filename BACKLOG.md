@@ -72,7 +72,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0323](backlog/B-0323-simple-engine-auto-awg-warning.md) `app-ui` `copy` `design` The engine is open to change in Simple mode, and AmneziaWG drops routing silently
   - [B-0332](backlog/B-0332-geo-block-advanced-reads-badly.md) `design` `app-ui` The advanced Geo files block makes the user scroll a one-line field
   - [B-0333](backlog/B-0333-fields-scroll-or-cut-values.md) `design` `app-ui` Fields on the pages scroll or cut the values the user must check
-  - [B-0334](backlog/B-0334-split-design-files.md) `design` The design pages' largest files are too big to work in
   - [B-0336](backlog/B-0336-unencrypted-proxy-mark.md) `design` `app-ui` `copy` A plain SOCKS or HTTP server is not marked as unencrypted
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
@@ -151,6 +150,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0334](backlog/B-0334-split-design-files.md) `design` The design pages' largest files are too big to work in
 - [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
 - [B-0330](backlog/B-0330-xray-dns-uses-first-proxy.md) `vpn` xray's own DNS lookups use the first proxy, not the balancer's pick
 - [B-0326](backlog/B-0326-specific-rule-is-exception.md) `vpn` `data` Inside a group, a broad category beats a single site by outcome

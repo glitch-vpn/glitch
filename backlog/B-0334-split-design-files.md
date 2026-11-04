@@ -22,3 +22,7 @@ UI-kit's F cards as jsx components in files. Every page renders pixel-identical 
 by screenshots of every card and frame in both themes, and the project still loads in Claude Design (the
 pages list the files they import). `docs/map/design.md`, the `glitch-design-system` skill and
 `tool/design/cards/` follow the new paths.
+
+## Done
+
+Pass 1: c98521f4, 7be349ca (settings split by card, flow texts in `flow-*.js`, the design index). Pass 2: 54ab30a2 (UI-kit cards as jsx in `design/ui-kit/`). 312 + 108 screenshots pixel-identical before and after.
