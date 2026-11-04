@@ -18,7 +18,7 @@ In order of authority:
    `typeNotes`, `iconSet`), S1 palette, S2 typography / geometry / icons, S3 one screen in four themes;
    each F card is drawn by its file in `design/ui-kit/` (listed under «Components F1–F20»).
 2. `design/cross-platform/system.jsx` — replicas of the UI-kit components the app frames use (F1
-   buttons, link and loader, F2 fields, F3 toggler and checkbox, F4 connect-btn, F5 bottom navigation,
+   buttons, link and loader, F2 fields with `breakAtTokens`, F3 toggler and checkbox, F4 connect-btn, F5 bottom navigation,
    select-server-btn and the content warning, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, F19
    settings group, F20 camera view, and the K8 ping).
    Where a replica and its card disagree, the card wins.
@@ -215,7 +215,7 @@ Rules:
   app-input, search, rename — body 14/20, Fira Sans; search is no longer in Tektur 12. code and config
   — code 14/20, JetBrains Mono, placeholder included: «Paste config or subscription link» is
   monospace. The message under a field is body-s, one line in the reserved 16 line; no status is
-  written inside the field. A multiline config grows by 20px lines. Details in F2.
+  written inside the field. A multiline config grows by 20px lines, up to 6. Details in F2.
 - **Weights.** 400 — all default text: headline, title, body, code. 500 — interactive and status:
   label, label-s, overline, micro; and code-l in the code field. 600 — only display, the screen title.
 - **Caps** only in overline and the mascot label; emphasis by colour, not weight.
@@ -224,7 +224,8 @@ Rules:
 - **Wrapping.** Sheet, drawer and dialog titles wrap to at most 2 lines and are never truncated (budgets
   in F6, F12, F13). Server, country, device and model names — one line, ellipsis (F7). The location
   under the mascot — up to 2 lines. Message and sheet texts wrap freely. Numbers and codes are
-  monospace and do not wrap.
+  monospace and do not wrap. A value the user types or checks by eye (URL, link, address, rule, key)
+  wraps at a token's edge and is never cut or ellipsised (F2, «Width and wrap»).
 - **Separators** (S2 «Разделители»). No separator glyphs in product UI: no «•», «·», «|» or « — »
   between data. Different data take different slots: ping in its own column or slot, traffic as a bar
   and its value, status as a colour or one phrase. Parts of one value differ by colour or weight, with
@@ -315,22 +316,29 @@ cell is drawn only for icon-btn, secondary-icon and secondary · compact.
 - A full-width popup button: the popup width minus 16 + 4 px (room for the 3px shadow).
 - State transitions 200ms ease.
 
-### F2 — Fields (5 types × 7 states, search compact, config on one line)
+### F2 — Fields (5 types × 7 states, search compact; config wraps at its tokens and grows to 6 lines, one line only for a short value that fits whole)
 
-Replica: `Field({ type, state, size, value, message, placeholder, messageLine, singleLine })` with
-types `config`, `search`, `rename`, `app-input`; `size` `regular` or `compact` (search only).
+Replica: `Field({ type, state, size, value, message, placeholder, messageLine, singleLine, maxLines,
+style })` with types `config`, `search`, `rename`, `app-input`; `size` `regular` or `compact` (search
+only). `breakAtTokens(text)` and `TOKEN_WRAP` (`white-space: pre-wrap`, `overflow-wrap: break-word`) are
+published beside it, and every screen that wraps a value uses them. The card's config rows are drawn by
+this replica, so the card and the screens wrap, cap and fit a value one way.
 
-The card's rows: app-input, search, search · compact, rename, code, config, config · one line.
+The card's rows: app-input, search, search · compact, rename, code, config, config · more than 6 lines
+(the filled column only), config · one line · short value (every state but warning).
 
 - **Types:** app-input — a site URL for the lists; Enter or «+» adds. search — filters servers as you
   type; «×» clears. search · compact — height 32, in a toolbar where every control of the row has one
   height; the radius stays 12. rename — device name: ✓ saves, × or Esc cancels, blur saves. code — the
   2FA recovery code: one field, not cells. config — paste a config or subscription link (app,
-  add-config-stepper): multiline, grows by 20px lines; a value that was read gets the `accent-green`
-  ring; an http link warns «insecure http link» and Add stays available; an unreadable link errors
-  «This link could not be read». config · one line — where the field stands in a row of one height
-  (a geo file's URL): height 32, the value does not wrap, what does not fit is cut with an ellipsis.
-  Codes of 16 and 6 digits are F15, not F2.
+  add-config-stepper): multiline, grows by 20px lines up to 6 lines; longer — 5 lines, and on the sixth
+  the F1 link «Show all N lines» (a draft string), which expands the field whole. Wrapping is after
+  `/ . : ,` and a space; `://` is not broken, and neither is a hyphenated piece up to 20 characters. A
+  value that was read gets the `accent-green` ring; an http link warns «insecure http link» and Add stays
+  available; an unreadable link errors «This link could not be read». config · one line — only for a
+  short value that fits the field's width whole in all six locales, for example a DNS address
+  «tls://1.1.1.1»; it never gets an ellipsis (see Width and wrap). Codes of 16 and 6 digits are F15, not
+  F2.
 - **States:** default — 1px `strong-muted` ring, placeholder `muted-fg`. hover — ring `fg`. focused —
   1px `accent-blue` ring plus the 2px `accent-blue` focus ring, offset 2. filled (valid) — config and
   code once the value is verified: `accent-green` ring, no text under the field; for app-input and
@@ -339,25 +347,47 @@ The card's rows: app-input, search, search · compact, rename, code, config, con
   («Already in another list»); a warning, not a block — the action stays available. error — `danger`
   ring and message; it disappears on typing. disabled — 0.4, no input.
 - **Search has no warning and no error** (the card leaves both cells empty; finding nothing is the
-  list's empty state). code has no warning.
+  list's empty state). code has no warning. The short-value config row has no warning cell either.
+- **Width and wrap** (the card's «Ширина и перенос» column):
+  - A field does not scroll inside and does not cut its value. A URL, link, DNS address, rule, key —
+    everything the user types or has to check by eye — is seen whole: such a field is multiline and
+    grows by lines of 20. It wraps at a token's edge (`/ . : ,` and a space), not inside a word. A
+    token longer than the line still breaks (`overflow-wrap: break-word`), so nothing is cut.
+  - **maxLines** (K7, 6): a value of more lines shows its first 5 lines, cut between two lines with no
+    ellipsis, and on the sixth line the F1 link «Show all N lines» (body-s, `accent-blue`, underlined);
+    the capped field is 132 tall (6 × 20 + 12).
+  - An ellipsis only in search and in a name in a list row; a value input does not get one.
+  - Text width not less than: URL, address, rule — 400 on desktop, the whole column on the phone (334);
+    a name — 200; search — 200. If it does not fit, the field takes its own line and the buttons and
+    selects go under it rather than squeeze it.
+  - Beside a field in a row, at most one icon-btn 32. The rest go on the next line or into the screen's
+    header.
+  - One line (config · one line) — only for a value that fits the field's width whole in all six
+    locales.
+  - Every field whose value is checked has its own message line; a field with no room for an error is
+    not drawn. A placeholder fits the field's width in Cyrillic.
 - **No status inside the field:** no badge, label or status icon. The ring carries the tone, the words
   go on the line under the field.
 - **Message line** — always reserved (exception: the K7 stepper, where the line appears only with a
   message and moves Paste down): gap 4 and one body-s 12/16 line (Fira Sans 400); empty when
   there is nothing to say, so a message appearing moves nothing below. For app-input, rename, code,
-  config and the F15 code field; search has none. One line, never wraps. Budget by Fira Sans 12 —
-  Cyrillic 6.087 px a character (Latin 5.269), down to a multiple of 4: popup sheet (328) — 52
-  characters, phone sheet (358) — 56, drawer body (504) — 80. Localized messages are written to it.
+  config and the F15 code field; search has none. One line, never wraps. The budget is counted by the
+  field's own width, not the container's: Fira Sans 12 — Cyrillic 6.087 px a character (Latin 5.269),
+  down to a multiple of 4; for example a field of 328 — 52 characters, 358 — 56, 504 — 80. Localized
+  messages are written to it; an error is never cut.
 - Height 32 (search 40, search compact 32), radius 8 (search 12 at both sizes), icons 16, field fill
-  `bg` (search `surface2` with a
-  leading `search` 16 and a `border` ring: hover `muted-fg`, focused `accent-blue`). config — padding
-  6 12: one line 32, each further line +20 — 52, 72 and on. rename — padding 0 4 0 12; × (`muted-fg`)
-  and ✓ (`accent-green` on `accent-bg-green`) are 24 buttons with a 12 icon, gap 4. Search clear × — a
-  12 icon in a 24 zone. Caret 1 × 16 `accent-blue`, blinking 1s.
+  `bg` (search `surface2` with a leading `search` 16 and a `border` ring: hover `muted-fg`, focused
+  `accent-blue`). config — padding 6 12: one line 32, each further line +20 — 52, 72 and on, up to 6
+  lines (132). rename — padding 0 4 0 12; × (`muted-fg`) and ✓ (`accent-green` on `accent-bg-green`) are
+  24 buttons with a 12 icon, gap 4. Search clear × — a 12 icon in a 24 zone. Caret 1 × 16
+  `accent-blue`, blinking 1s.
 - Show an error after blur or submit, not on every keystroke. Character limit — a counter bottom-right
   from 80 % of the limit; at the limit — warning: ring and counter `accent-yellow`, input refused.
-- Replica: `singleLine` draws config · one line (K17); `size` compact draws search · compact.
-  Replica only: `messageLine` false drops the line where the field replaces a row's text in place.
+- One style per field (Typography): app-input, search, rename — body 14/20; code and config — code
+  14/20, placeholder included.
+- Replica: `singleLine` draws config · one line; `size` compact draws search · compact; `maxLines` draws
+  the cap. Replica only: `messageLine` false drops the line where the field replaces a row's text in
+  place, or where a caption under the field stands in for it (K19's formats line).
 
 ### F3 — Toggler and checkbox
 
@@ -874,26 +904,26 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K4 | bottom-status-bar — subscription status and the advanced footer | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
 | K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `AdvancedDetails`, `TABLE_COLUMNS`, `SERVERS_TABLE`, `TABLE_RULE` |
 | K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats` |
-| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2). Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)», «Rejected by the provider (403)» for the other 4xx, «Couldn't be fetched» for anything else), 4 below that «Retried every hour if kept» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (`ExitDialog` with `work="failed"`; `work="checked"` is «Stop adding?» / «Nothing will be saved.» / Cancel · Stop, step 2.2): Delete deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
+| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2). The field is the F2 config with `maxLines` 6: the value wraps at its tokens' edges and the field grows 32, 52, 72 … up to 6 lines (132); a longer paste shows 5 lines and the F1 link «Show all N lines» (a draft string) on the sixth, and the field never scrolls inside. Step 4 shows the link whole, wrapped at its tokens (an ordinary subscription link in 2 lines), no ellipsis. Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)», «Rejected by the provider (403)» for the other 4xx, «Couldn't be fetched» for anything else), 4 below that «Retried every hour if kept» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (`ExitDialog` with `work="failed"`; `work="checked"` is «Stop adding?» / «Nothing will be saved.» / Cancel · Stop, step 2.2): Delete deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
 | K8 | Ping and protocol — ping thresholds, protocol colours | `design/cross-platform/kit-servers.jsx` | `ProtocolLine` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
 | K9 | Status under the mascot — desktop simple and mobile, four states | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus` |
-| K10 | Provider choice — choose-provider: Auto, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `ProviderRow`, `ProviderList`, `PROVIDERS` |
+| K10 | Provider choice — choose-provider: Auto, the line of servers left out of it, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `LeftOut`, `LEFT_OUT`, `ProviderRow`, `ProviderList`, `PROVIDERS` |
 | K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS` |
-| K12 | Advanced servers table — rows, groups, the Automatic chip | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS` |
+| K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DescribedRow`, `SettingCard`, `SectionOverline` |
 | K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented`, `ModeSegmented`, `EngineSegmented`, `MODE_OPTIONS`, `ENGINE_OPTIONS`, `SettingsSelect`, `LanguageDropdown`, `LanguageRow`, `LANGUAGES`, `ThemePicker`, `THEMES`, `ModeRow`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `BalancerStrategySelect`, `BalancerStrategyRow` |
 | K15 | Connection — HWID, IPv6, UDP on desktop and phone, the balancer strategies on the phone | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS` |
-| K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, the Add rule wizard, toast; Advanced: ordered groups, Rules with a 40 toolbar, input row, text | `design/cross-platform/kit-settings-routing.jsx` | below |
-| K17 | Geo files — geodat: not downloaded, loaded, downloading | `design/cross-platform/kit-settings-geo.jsx` | `GeoFilesCard`, `GeodatCard`, `GeodatStatus`, `GEO_FILES` |
+| K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, the Add rule wizard, toast; Advanced: ordered groups, Rules with a 40 toolbar, input row, text; a rule's long value wraps | `design/cross-platform/kit-settings-routing.jsx` | below |
+| K17 | Geo files — geodat: not downloaded, loaded, downloading, failed; the background-download switch, Wi-Fi only | `design/cross-platform/kit-settings-geo.jsx` | `GeoFilesCard`, `GeodatCard`, `GeodatStatus`, `GEO_FILES` |
 | K18 | Split tunneling — rule type, app row, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `SplitTunnelingBody`, `SplitTunnelingFooter`, `WINDOWS_APPS`, `ANDROID_APPS` |
-| K19 | DNS — Standard: the DNS server section; Advanced: providers, FakeIp, Domain Strategy, servers, own records; the phone screen | `design/cross-platform/kit-settings-dns.jsx` | `DnsStandard`, `DnsServerCard`, `AllowProvidersRow`, `FakeIpCard`, `DomainStrategyCard`, `DOMAIN_STRATEGIES`, `DnsHostsCard`, `DnsGroupContent`, `PhoneDnsGroup`, `PhoneDnsAdvanced`, `EngineTags`, `SAMPLE_HOSTS` |
+| K19 | DNS — Standard: the DNS server section; Advanced: providers, FakeIp, Domain Strategy, servers, own records; the phone screen | `design/cross-platform/kit-settings-dns.jsx` | `DnsStandard`, `DnsServerCard`, `AllowProvidersRow`, `FakeIpCard`, `DomainStrategyCard`, `DOMAIN_STRATEGIES`, `DnsHostsCard`, `DnsRecords`, `DnsRecordRow`, `SAMPLE_RECORDS`, `DnsGroupContent`, `PhoneDnsGroup`, `PhoneDnsAdvanced`, `EngineTags` |
 | K20 | About — versions, copying and the entry to Support diagnostics | `design/cross-platform/kit-settings-about.jsx` | `VersionsList`, `VersionRow`, `VERSIONS`, `SupportRow`, `AboutTab` |
 | K21 | The phone's Routing and DNS screens — screen header, a block of link rows, Advanced, a rule | `design/cross-platform/kit-settings-phone.jsx` | `NavRow`, `NavGroup` (entries `routing`, `dns`, `logs`, `inspector`), `PhoneConnection`, `PhoneRoutingAdvanced`, `PhoneRuleRow`, `PhoneRulesBar`, `PhoneRuleInput`, `MOBILE_RULES_SELECTED` |
 | K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status | `design/cross-platform/kit-info.jsx` | `ConnectionStrip`, `ConnectionSummaryCard`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
-| K23 | Logs — level, toolbar, table, row; on the phone a two-line row | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
-| K24 | Routing Inspector — toolbar, connections table, row, the outcome in its outbound's colour; on the phone a two-line row | `design/cross-platform/kit-info.jsx` | `InspectorToolbar`, `InspectorTableHead`, `InspectorRow`, `InspectorTable`, `PhoneInspectorRow`, `SAMPLE_CONNECTIONS`, `outcomeColor` |
+| K23 | Logs — level, toolbar, table, row; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `PhoneStreamActions`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
+| K24 | Routing Inspector — toolbar, connections table, row, the outcome in its outbound's colour; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `InspectorToolbar`, `InspectorTableHead`, `InspectorRow`, `InspectorTable`, `PhoneInspectorRow`, `SAMPLE_CONNECTIONS`, `outcomeColor` |
 | K25 | Record details — the right column in advanced and the phone's sheet: fields, message, engine note, copying | `design/cross-platform/kit-info.jsx` | `RecordDetails`, `DetailField`, `LogDetails`, `ConnectionDetails`, `DETAILS_COLUMN` |
-| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses, the warning, Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesCard`, `DiagnosticsProviderStep` |
+| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses (F2 config fields that wrap), the warning, Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesCard`, `DiagnosticsProviderStep` |
 | K27 | Diagnostics, step 2 — progress, the head and a server row: waiting, checking, done, failed | `design/cross-platform/kit-support.jsx` | `DiagnosticServerRow`, `DiagnosticsListHead`, `DiagnosticsProgress`, `DiagnosticsList`, `sampleRun`, `RUN_FAILURES`, `RUN_PARTIAL` |
 | K28 | Diagnostics, step 3 — summary, Save and Share, the provider's support link | `design/cross-platform/kit-support.jsx` | `DiagnosticsSummary`, `failureCounts`, `DiagnosticsActions`, `DiscardReportDialog` |
 | K29 | Share your own server — QR code, link with copy, system Share | `design/cross-platform/kit-servers.jsx` | `SHARED_SERVER`, `ServerNameRow`, `QrCode`, `ShareServer` |
@@ -916,7 +946,7 @@ K16 exports, by the file's sections:
   `ORDER_NOTE`, `RULE_GROUPS`, `GroupRow`, `GroupsList`, `AdvancedGroupHead`;
 - the rules table: `RulesCard`, `RulesToolbar`, `RulesTableHead`, `RuleRow`, `RulesTable`,
   `KindChip`, `RuleInputRow`, `ViewToggle`, `RulesTextEditor`, `SAMPLE_RULES`, `INVALID_RULE`,
-  `NP3_RULES`.
+  `NP3_RULES`, `LONG_RULE`.
 
 Shared, with no card of their own:
 
@@ -924,7 +954,7 @@ Shared, with no card of their own:
   `overline`, `body`, `bodyS`, `code`, `codeS`, `micro`), `FONT`, `ART_DIR`, `XP`, the card
   scaffolding `Spec`, `SpecGrid`, `Specimen`, `SpecRules`, `SPEC_HEAD`, `SPEC_ROW`, `SPEC_CAPTION`,
   and the page's `XpSpec` / `XpScreen`.
-- `design/cross-platform/kit-shell.jsx`: `ScreenHeader` (a pushed phone screen's header, used by K21), `MobileNav` and
+- `design/cross-platform/kit-shell.jsx`: `ScreenHeader({ title, actions })` (a pushed phone screen's header, used by K21, K23, K24; `actions` are the screen's own F1 icon-btns 32 at the right edge, 8 apart), `MobileNav` and
   `MOBILE_NAV_AREA` (the 120 container around the F5 pill), `ArtLayer`, `ArtGlyph`, and the frame
   boxes `FILL`, `DRAWER_BOX`, `DESKTOP_DIALOG_BOX`, `MOBILE_OVERLAY_BOX`, `SimpleHome`, `AdvancedHome`, `MobileHome`, `Stage`.
 - `design/cross-platform/kit-servers.jsx`: `PICKED` (the selected look), `Flag`, `MENUS` (the F18
@@ -934,7 +964,7 @@ Shared, with no card of their own:
   `ONE_LINE`; `SettingNotes`, `SettingsLeadIcon`, `SettingsChevron`, `HWID_DESCRIPTION`; the columns
   and stages `CONTROL_COLUMN`, `CARD`, `SET_SURFACE`, `SIMPLE_COLUMN`, `DESKTOP_ADVANCED_BODY`,
   `PHONE_COLUMN`, `SET_DRAWER_BODY`, `STAGE_SIMPLE`, `stageFor`; the routing rule helpers
-  `OUTCOME_TAG`, `movesHere`, `parsedKind`, `RULE_CELL`, `RULE_FILTERS`, `SELECTION_ACTIONS`.
+  `OUTCOME_TAG`, `movesHere`, `parsedKind`, `RULE_CELL`, `RULE_VALUE`, `RULE_FILTERS`, `SELECTION_ACTIONS`.
 - `design/cross-platform/kit-info.jsx`: `INFO_TABS` (the advanced Info page's tabs Logs and Routing
   Inspector, drawn by K13's tab strip), `PhoneRecordList` (the phone's list of K23 and K24 rows).
 - `design/cross-platform/kit-support.jsx`: `DiagnosticsWizard` (the wizard in its container: the F12
@@ -952,7 +982,7 @@ UI-kit component goes into its card and its replica together.
 | prefix | flow | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
 | A | Add Config («Добавление конфига») | AS0–AS20 | AP0–AP3, AP5–AP15 | AM0–AM23 |
-| S | Server selection («Выбор сервера») | SS1–SS5 | SP1–SP3 | SM1–SM7 |
+| S | Server selection («Выбор сервера») | SS1–SS6 | SP1–SP4 | SM1–SM8 |
 | N | Settings («Настройки») | NS1–NS7 | NP1–NP8 | NM1–NM8 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP3 | IM1–IM5 |
 | D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM4 |
@@ -1055,9 +1085,13 @@ ping at xray, URL test at mihomo).
 | 5 | Share your own server | SS5, SP3, SM5 |
 | 6 | Home, own server, not connected | SM6 |
 | 7 | Home, own server, connected | SM7 |
+| 8 | Auto, left-out servers | SS6, SP4, SM8 |
 
-The page's frame list puts the phone's frames in the order SM1, SM2, SM6, SM7, SM3, SM4, SM5. Its step
-rules cover steps 1–5; steps 6 and 7 have a label and the Mobile row's note, and no rule of their own.
+The page's frame list puts the phone's frames in the order SM1, SM2, SM6, SM7, SM3, SM4, SM5, SM8. Its
+step rules cover steps 1–5 and 8; steps 6 and 7 have a label and the Mobile row's note, and no rule of
+their own. The page's frame list gives SS6 step 6's label («Home, own server, not connected»), while
+`screens-server-selection.jsx` draws SS6 as the step 8 drawer (the left-out line open) and step 6 is
+phone-only (SM6).
 
 Step rules:
 
@@ -1094,6 +1128,18 @@ Step rules:
    bar and nothing is reserved for it.
 7. **Home, own server, connected** (SM7). The same with the connected mascot and K9 (the name and ping
    as in SM2).
+8. **Auto, left-out servers** (SS6, SP4, SM8). Under Auto across all providers one engine holds the
+   whole pool and does not take the links it cannot carry; the choice says so, not the home. Under
+   the Auto row (K10 in the drawer and the sheet, K12 in the table) one line of 32, no fill or ring,
+   body-s `muted-fg`: «3 servers left out» (4 under Auto; «1 server left out» for one). In simple and on
+   the phone the text sits in Auto's name column and at the right the F19 glyph ⌄ (⌃ opened) in a 32
+   slot; in advanced the chevron stands at the left in a 32 slot, as in a group head (arrow_forward_ios
+   collapsed, ⌄ opened). A tap opens the line in place: the links by name, 32 each — flag 16, the name
+   in body-s `strong-muted`, at the right the K8 protocol; collapsed by default, open in the frames.
+   No links — no line. It is not a warning or a toast: Auto stays selected. Nothing is added to the
+   home: the K9 status is still «Balancing across N servers». RU (approved, т55): «Исключён 1 сервер»,
+   «Исключено 3 сервера», «Исключено 5 серверов». The replica marks the English copy as a draft pending
+   the person.
 
 **Phone home layout** (SM1, SM2, SM6, SM7; `design/cross-platform/screens-server-selection.jsx`). The
 select column hangs from the bottom of the body, `MOBILE_COLUMN_BOTTOM` = 10 above the navigation's
@@ -1136,7 +1182,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   32 column that the providers' ⋮ use, so names line up; «Least ping across all providers» (on a pool
   mihomo runs, «URL test across all providers») — the strategy of the engine that runs the pool, and
   the pool — and the ping. Auto has no menu: the balancer
-  strategies are set in Settings, one per engine (K14, K15). **Provider:** ⋮ at the left (the provider's F18 options; for My own
+  strategies are set in Settings, one per engine (K14, K15). Under Auto, when the engine leaves out links it
+  cannot carry, the left-out line (`LeftOut`, Flow S step 8). **Provider:** ⋮ at the left (the provider's F18 options; for My own
   servers, the options of one's own configs), the name over the meta, the provider's best ping,
   `arrow_forward_ios` 12 centred in a 32 slot opens K11. After the ping every row has a 32 slot — the
   chevron for providers, empty for Auto and for a provider's servers (K11) — so the pings stand at one
@@ -1175,9 +1222,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   of the column on both sides, so its rows stand exactly in the head's columns. A row is 40, radius 12,
   no ring; the table lies on `bg`, so hover is `surface`, pressed `surface2`; selected `accent-bg-green`
   and an `accent-green` ring. with options — ⋮ on one's own servers (F18 options of one's own
-  configs); rename — the F2 rename field. **Auto** 56: «Auto» over «Least ping across all providers»
+  configs); rename — the F2 rename field after the flag, in place of the columns Server … Updated (568), the ⋮ slot stays: a name is not edited in the 240 column (F2: a name is at least 200 wide). **Auto** 56: «Auto» over «Least ping across all providers»
   in body-s `muted-fg` (the strategy of the pool's engine, from Settings; on mihomo «URL test across all providers»), the ping, the protocol, «-», an empty ⋮
-  slot: Auto has no menu. **Group:** a 48 head — `keyboard_arrow_down` (open) or `arrow_forward_ios`
+  slot: Auto has no menu. Under it, when links are left out, the table variant of the left-out line (Flow S step 8). **Group:** a 48 head — `keyboard_arrow_down` (open) or `arrow_forward_ios`
   (collapsed) 12 in 32; the name in label `strong-muted` and «30 servers» in body-s `muted-fg`; a 1px
   `border` line over the rest; the chip; ⋮ with the provider's options; gap 12. A collapsed group is
   only its head; groups are 16 apart. In use — the group the connection runs through: an
@@ -1233,9 +1280,11 @@ details are Details in the status bar, support is Settings › About › Support
   is on Mihomo, with the RULE column.
 - **Mobile:** header 100; the Info screen is one scrolling page in the 358 column with the floating
   navigation, Info active: the K22 connection card and, 24 under it, an F19 block of two link rows «Logs»
-  and «Routing Inspector» (›). Logs and Routing Inspector are their own screens with the ← header (K21). The Logs toolbar is two
-  lines: the log level full width, under it search, pause, Clear and Share at 32; the inspector's is one
-  line without the level. Details are the F6 sheet without ×, by content up to 80 % (675). The phone
+  and «Routing Inspector» (›). Logs and Routing Inspector are their own screens with the ← header (K21);
+  pause, Clear and Share are three F1 icon-btns 32 in that header, at the right edge, 8 apart
+  (`ScreenHeader` `actions`, `PhoneStreamActions`). The Logs toolbar is two lines: the log level full
+  width, under it the F2 compact search on a line of its own across the column; the inspector's is one
+  line, the search, without the level. Details are the F6 sheet without ×, by content up to 80 % (675). The phone
   inspector is shown on Xray-Core: no rule, the engine note instead.
 - The inspector runs only while its tab or screen is open; logs are switched off by the level Off. A
   copy is confirmed by the button itself (F1 «copied»), no toast.
@@ -1326,9 +1375,11 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`
   component `strong-muted`, message `fg`. Rows stacked with no gap on `bg`, no zebra; hover `surface`;
   selected `PICKED` with the ring all round, the height unchanged. The list scrolls under the head;
   nothing scrolls sideways.
-- **K23 phone:** the Logs screen is its own, with the ← header (K21). The toolbar is two lines 12
-  apart: «Log level» and the level across the remaining width; under them search, pause, Clear, Share
-  at 32. A `border` line under the toolbar; the list scrolls under it. Row 48, padding 8 12, radius 12,
+- **K23 phone:** the Logs screen is its own, with the ← header (K21); pause, Clear (`delete_forever`)
+  and Share are icon-btns 32, 8 apart, at the right edge of the header. The toolbar is two lines 12
+  apart (padding 12 16): «Log level» and the level across the remaining width; under them the F2
+  compact search on its own line across the column (F2, «Width and wrap»: at most one icon-btn beside a
+  field). A `border` line under the toolbar; the list scrolls under it. Row 48, padding 8 12, radius 12,
   two code-s lines: time `muted-fg` and the level in its colour 8 apart, under them the message `fg` on
   one line with an ellipsis. The component and the whole message are in the details sheet (K25).
 - **K24 inspector:** the Routing Inspector tab or screen switches the core's inspector on
@@ -1342,8 +1393,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`
   rejected connection `accent-pink`; the rule `fg`. The Rule column exists only while the engine
   reports a rule — Mihomo. On Xray-Core it is absent, and Host and Source share its width (3 : 2).
   Hover `surface`, selected `PICKED`, the height unchanged.
-- **K24 phone:** the Routing Inspector screen is its own, with the ← header (K21); the toolbar one
-  line: search, pause, Clear, Share at 32. Row 48, padding 8 12, radius 12, two code-s lines: host:port
+- **K24 phone:** the Routing Inspector screen is its own, with the ← header (K21); pause, Clear and
+  Share are icon-btns 32 in the header, as in Logs. The toolbar is one line: the F2 compact search
+  across the column. Row 48, padding 8 12, radius 12, two code-s lines: host:port
   `fg` with an ellipsis, under it time and network `muted-fg` and the outbound in its colour — slots 8
   apart.
 - **K25 advanced column:** a click on a row selects it and opens the 344 column at the right — an
@@ -1401,7 +1453,8 @@ Step rules:
    then returns to the selected server. At the bottom the F1 primary «Run», full width.
 2. **Check addresses.** «Check addresses» expanded: six default addresses — generate_204 at Google and
    Cloudflare, connecttest.txt at Microsoft, captive at Apple, and the exit address echo for IPv4 and
-   IPv6 — as F2 config fields on one line with removal, below them «Add address». Each address is
+   IPv6 — as F2 config fields, each address wrapped at its tokens and seen whole, with removal as an
+   icon-btn on the field's first line, each field with its own message line; below them «Add address». Each address is
    requested only through the server being checked and never directly, so none of them sees the
    user's address. The frame is from the top of the step: the expanded card goes under the footer
    with «Run».
@@ -1444,9 +1497,14 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   the bottom, the drawer's and the sheet's footer; the button is inset 3 at each side so the
   aberration stays in the column.
 - **K26 check addresses:** a section card «Check addresses» like Geo files (K17): collapsed by default
-  (⌄); expanded (⌃) it shows the addresses 8 apart — an F2 config field on one line 32 and an icon-btn
-  `delete_forever` 32 on one axis — and under them the F1 link with icon «Add address». On the phone a
-  48 header and 12 inset. The list is visible and editable, like the geo addresses.
+  (⌄); expanded (⌃) it shows the addresses 4 apart — an F2 config field and an icon-btn
+  `delete_forever` 32 on the field's first line — and under them the F1 link with icon «Add address».
+  On the phone a 48 header and 12 inset. The list is visible and editable, like the geo addresses. An
+  address is seen whole (F2, «Width and wrap»): the field wraps it at `/ . : ,`, grows by lines of 20, does
+  not scroll or cut. Every field has its own message line, always reserved, so the addresses stand 4
+  apart and show 24 apart. An address that does not read: a `danger` ring and, in the message line,
+  «Not an http or https address» (a draft string; the budget by the field's width in the sheet, 294 — 48
+  characters).
 - **K26 warning:** under the card the F5 warning in the content: `accent-bg-yellow`, ring and text
   `accent-yellow`, padding 12, radius 12, `warning` 16, body-s; a few words, «The VPN disconnects during
   the run».
@@ -1486,6 +1544,122 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   and code), each check's status and time, the exit address; the core's log for the run at Debug,
   sanitised by construction. No keys, UUIDs, passwords or subscription address, no other providers, no
   HWID.
+
+**Flow N — Settings.** Frames in `screens-settings.jsx`; the step rules are `design/cross-platform/flow-N.js`.
+Both depths, Standard and Advanced, edit one data set: the ordered list of rule groups (My rules and each
+provider's group) and Catch All. Standard is a projection: what it cannot show is not deleted but
+counted as the F1 link «N more rules in Advanced mode». Layout: at most one container level inside a
+page; a section is an overline and rows; primary sections do not collapse; controls of one row share
+one height and one axis; paddings only 24, 12 and 8, card padding 16 (12 on the phone), the page's side
+padding 24 on desktop and 16 on the phone; a frame shows the initial scroll, except the scrolled
+steps, whose cut falls between rows. Adding in Standard is the «Add rule» wizard (F12 drawer on
+desktop, F6 sheet without × on the phone). Edits apply on the next connection: while connected, the F8
+toast «Applies on next connection» with «Reconnect» (K16). Selected is green everywhere; an outbound
+choice takes its outbound's colour.
+
+| platform | frames |
+|---|---|
+| desktop simple (rail of two, tabs without Connection, a 640 column centred under the tabs, the status bar below; Routing and DNS are Standard: no Catch All, Geo files, Import/Export or table) | NS1 General, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 DNS Standard, NS7 About |
+| desktop advanced (five tabs, no status bar; Routing and DNS are Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself) | NP1 General, NP2 Connection, NP3 Routing table, NP4 Routing text, NP5 Split tunneling, NP6 DNS, NP7 About, NP8 Routing with Geo files expanded |
+| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing and DNS are screens of their own with the ← header (K21); Mode in INTERFACE sets their depth) | NM1 Interface, NM2 Connection, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 DNS Standard, NM7 Routing Advanced text, NM8 Routing Advanced table |
+
+K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-*.jsx`):
+
+- **K16 Advanced rules:** the Rules card's toolbar is a 40 row — the title, the F2 compact search at a
+  fixed 240, «Table | Text», the chevron; every control 32 on the row's centre line. Under it, 8 apart,
+  the filter chips or «3 selected» with Direct, Proxy, Block, Delete, wrapping at the card's edge: the
+  search gives them no width. A rule's value is not cut (F2, «Width and wrap»): it wraps at `/ . : ,`
+  and the row grows by lines of 16, the checkbox, type, outcome and actions staying on the first line;
+  an error under the row starts at the type column, its budget by the row's width, and is not cut. The
+  input row is always open: the F2 field in code across the row with its own message line (the parse
+  error stands in it), under it the type chip and the outcome selector 32; Enter adds, the keys 1
+  Direct, 2 Proxy, 3 Block, Enter Add are written under the row. Editing a rule is the same row in its
+  place, × and ✓ at the end of the chip row. Text: an editor with line numbers, a line wraps at its
+  tokens, an error with its mark and message across the text column's width, not cut; Save is disabled
+  beside Cancel.
+- **K17 geo files:** a geodat is a 40 header row, the file's name in label at the left and, at the right
+  edge, the refresh — an F1 secondary-icon 40 (`reset`) that turns into the loader (3 bars) while the
+  file downloads. The refresh is on the header row, off the field's line. 8 under it the URL in the F2
+  config field across the full width, wrapping over as many 20 lines as the address needs (32, 52, 72
+  …) and never cut; the field has no message line, the status takes its place. Then the status line.
+  The bar's 4 line is reserved in every state, so the status does not move when a download starts or
+  ends. Statuses: not downloaded — «Not downloaded yet», body-s `muted-fg`; loaded — «Updated
+  02.08.2026 14:01» with the size «32 MB» in code-s at the right; downloading — the bar (track
+  `surface3`, fill `accent-green`), «Downloading…» and «12 MB / 32 MB» in code-s at the right; failed
+  — the reason from `geo.refresh.*` in `danger`, one line («The geo database could not be
+  downloaded»). Desktop: inside the Geo files card, geoip over geosite 24 apart, each a header, a field
+  and a status. Phone: each file in a card of its own (`surface`, `border` ring, radius 12, padding 12)
+  with the same header. The switch «Background downloads on Wi-Fi only» is on by default: a background
+  refresh waits for Wi-Fi (an unmetered network); a refresh the user starts (Refresh, a new rule) goes
+  on any network. Desktop — a 40 row inside the card, 24 under geosite, the label at the left and the
+  F3 toggler at the right edge; phone — one F19 row of 48 in a block of its own; a click anywhere on
+  the row toggles it. The label is a DRAFT awaiting the person (B-0324): the person's wording
+  «Download in the background only on Wi-Fi» does not fit the phone's F19 row (358, label up to 274).
+  Geo files is only in advanced and on the phone, not in simple. Collapsed on desktop it stands in a row
+  with Split tunneling; expanded it leaves the row and becomes a full-width card under Split tunneling
+  (NP3, NP8). On the phone the expanded card is only its header (⌃); the two geodat cards and the F19
+  block with the switch stand under it in the open group's section, 8 apart (K21): no card in a card.
+- **K19 Standard:** one section «DNS SERVER» (overline and rows) — on desktop in the 640 column, on the
+  phone a screen of its own. Choice rows of 48: Automatic, Provider (0.4 and «Not set by provider»
+  when the provider sent no server), Custom. Custom: 12 under its row the chips Cloudflare 1.1.1.1,
+  Quad9 9.9.9.9, AdGuard 94.140.14.14, Google 8.8.8.8 (the picked one green); 8 under them the F2
+  field, 4 under that the formats line `IP[:port], https://, quic://, tls://, tcp://` — the field's
+  message line, so on an error the `danger` message takes its place and the ring turns `danger`
+  («Not a DNS server address», a draft string); 8 under, the engine tags «DoT: mihomo only»,
+  «AmneziaWG: first server only» (24, padding 0 8, radius 8, `surface3`, body-s `strong-muted`). The
+  server field (F2, «Width and wrap»): one server per line, a DoH address wraps at a token's edge, the
+  field grows by lines of 20, nothing is cut. Own records are only in Advanced.
+- **K19 Advanced:** at the left the groups (256 between 24 insets, a `border` line at the right): My
+  rules, 24 under it the overline PROVIDER RULES and the providers' groups 8 apart. At the right the
+  column inset 24: «Use provider DNS settings» with one line «Wrong settings can leak DNS» and a
+  checkbox, then the selected group's content: «Import/Export» with two secondary-icons, the cards
+  FakeIp (a checkbox), Domain Strategy (the K14 segments AsIs, IpIfNonMatch, IpOnDemand, the note
+  «Xray-Core only» over the label, the warning «IpIfNonMatch and IpOnDemand can leak DNS»), the two
+  servers — «DNS for traffic through the VPN» and «DNS for traffic bypassing the VPN», each its own
+  card across the whole column, one under the other — and Custom DNS records. On desktop a card is one
+  setting: `surface`, `border` ring, radius 12, padding 16, gap 8; 12 between cards.
+- **K19 records:** Custom DNS records are rows of records. A record: the F2 field of the domain and the
+  icon-btn `delete_forever` on its first line; 4 under it the F2 field of the addresses, one per line,
+  ending where the domain's field does; both fields have their message lines. Records 8 apart with a
+  1px `border` line between two, and at the bottom the F1 link with its icon «Add record» (a draft
+  string). JSON comes and goes only through Import/Export: there is no field with JSON. A record's
+  error is a `danger` ring and the message in its own field's line («Not an IP address», a draft
+  string).
+- **K19 phone:** «Use provider DNS settings» is a block of one 56 row with the checkbox. The selected
+  group's settings are one F19 group under Import/Export: FakeIp a 56 row with its checkbox; Domain
+  Strategy a tall row (the label, under it «Xray-Core only», the dropdown and the warning); the two
+  servers and Custom DNS records tall rows too — the label line and, 12 under it, the field with its
+  formats line and the tags; the records as on desktop.
+- **K19 provider group:** a provider's settings are shown, not edited, and only switched: every control
+  0.4, the fields disabled, no help lines. A provider's own records are not applied: in place of the
+  field «Disabled for providers» in `accent-yellow`. A Domain Strategy locked because the engine is
+  not Xray: the control 0.4 and the note «Xray-Core only» in `accent-yellow`.
+- **K21 screens:** in CONNECTION of the settings home, HWID, IPv6 and UDP are one F19 group and, 24
+  under it, a second block of link rows Routing and DNS (icon 16, the label, › 12 `muted-fg` at the
+  row's right inset, hover `surface2`) that open screens of their own. A screen: the iOS status bar, a
+  56 `surface` header — the F1 icon-btn `arrow_back_ios` and the title in the title role (Logs and
+  Routing Inspector add `actions`) — and a body that scrolls with 16 insets; the bottom navigation
+  stays, Settings active.
+- **K21 Advanced on the phone:** the two desktop columns one under the other: Catch All — an F19 block
+  of one 48 row; the groups in order (handle, number, toggler; a long press drags) and «Process rules
+  ignore order»; the selected group's section — Import/Export, Split tunneling (the F6 sheet), Geo
+  files; then the RULES section with «Table | Text» on the overline's line. Table: over the rows the
+  filter chips (All, Errors, Unsupported) or, with a selection, «2 selected» and Direct, Proxy, Block,
+  Delete, wrapping at the column's edge; rows 8 apart; at the bottom the input row. Text is the
+  desktop's editor. Groups, Split tunneling and Geo files are things with contents of their own and
+  stay rows and cards of their own; the rules in RULES are an editor with its own selection and
+  errors, like the desktop table, not a settings group.
+- **K21 rule row (phone):** from 40, padding 4 4 4 12, radius 12, `surface2`, gap 8 — the type tag (the
+  input row's type chip) in a 72 column, the value in code-s, the outcome in code-s in its accent, ⋮ 16
+  in a 32 slot (the F18 menu: Edit, Delete). A long press selects: every row leads with the F3
+  checkbox, the selected rows are green. The value is not cut (F2, «Width and wrap»): it wraps at a
+  token's edge and the row grows by lines of 16, the tag, outcome and ⋮ staying on the first line. An
+  error is a `danger` ring and the reason under the row in body-s `danger`, from the value's column; the
+  budget is by that column's width and the error is not cut.
+- **K21 rule input (phone, NM8):** the input row at 358 — a `strong-muted` ring, radius 12, padding 8,
+  gap 8; the F2 field in code across the row's whole width with its own message line, under it the
+  parsed-type chip and the outcome selector 32, 8 apart. No keycaps: a phone has no keyboard to press
+  them on.
 
 ## Review rules
 
