@@ -586,7 +586,13 @@ class SubscriptionRefresher {
     final status = response.status;
     if (status is StatusCode && (status.value == 200 || status.value == 402)) {
       final text = response.text;
-      final parsed = await parseOnWorker(text, parseSubscriptionBody);
+      final read = await parseOnWorker(text, parseSubscriptionBody);
+      final parsed =
+          read == null
+              ? null
+              : _signed(response.headers, read.metadata)
+              ? read
+              : withoutSignedOnlyServers(read);
       if (parsed == null) {
         // Whatever the worker could not finish — a body the parsers choke on, an
         // isolate that would not spawn — reads as a response that did not

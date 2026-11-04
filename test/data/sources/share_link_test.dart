@@ -1,0 +1,407 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/sources/config_blob.dart';
+import 'package:glitch_vpn/data/sources/import_link.dart';
+import 'package:glitch_vpn/data/sources/link_parser.dart';
+import 'package:glitch_vpn/data/sources/parse_failure.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/share_link_server.dart';
+import 'package:glitch_vpn/data/sources/subscription_body.dart';
+
+import '../../support/fixtures.dart';
+
+final _privateKey = base64.encode(List.filled(32, 7));
+final _publicKey = base64.encode(List.filled(32, 9));
+
+ParseFailure _failure(String link) {
+  final result = parseLink(link);
+  expect(result, isA<LinkFailed>(), reason: 'expected $link to fail');
+  return (result as LinkFailed).failure;
+}
+
+String _wireguard({
+  String scheme = 'wireguard',
+  String? userInfo,
+  String query = '',
+  String fragment = '',
+}) =>
+    '$scheme://${userInfo ?? Uri.encodeComponent(_privateKey)}@wg.example.com:51820'
+    '?publickey=${Uri.encodeComponent(_publicKey)}&address=10.0.0.2$query'
+    '$fragment';
+
+void main() {
+  group('wireguard links', () {
+    test('read the v2rayNG spelling, key in the userinfo', () {
+      final server = parsedServer(
+        _wireguard(query: '&mtu=1280&reserved=0,0,0', fragment: '#Berlin+1'),
+      );
+
+      expect(server.protocol, ServerProtocol.wireguard);
+      expect(server.host, 'wg.example.com');
+      expect(server.port, 51820);
+      expect(server.name, 'Berlin 1');
+    });
+
+    test('read the wg:// scheme and the v2rayN spelling', () {
+      final server = parsedServer(
+        _wireguard(scheme: 'WG', query: '&dns=1.1.1.1'),
+      );
+
+      expect(server.protocol, ServerProtocol.wireguard);
+      expect(server.name, 'wg.example.com:51820');
+    });
+
+    test('read the Hiddify spelling, key in the query', () {
+      final server = parsedServer(
+        'wg://wg.example.com:51820?pk=${Uri.encodeComponent(_privateKey)}'
+        '&pub=${Uri.encodeComponent(_publicKey)}&localaddress=10.0.0.2/32'
+        '&allowedips=0.0.0.0/0&keepalive=25',
+      );
+
+      expect(server.protocol, ServerProtocol.wireguard);
+    });
+
+    test('any AmneziaWG key makes the link AmneziaWG', () {
+      expect(
+        parsedServer(_wireguard(query: '&jc=4&jmin=10')).protocol,
+        ServerProtocol.amneziaWg,
+      );
+      expect(
+        parsedServer(_wireguard(query: '&i1=%3Cb+0x01%3E')).protocol,
+        ServerProtocol.amneziaWg,
+      );
+    });
+
+    test('read a key with a slash written unescaped', () {
+      final key = base64.encode(List.filled(32, 0xfb));
+      expect(key, contains('/'));
+
+      final server = parsedServer(_wireguard(userInfo: key));
+
+      expect(server.host, 'wg.example.com');
+    });
+
+    test('refuse a link the core cannot build', () {
+      for (final link in [
+        _wireguard(userInfo: 'not-a-key'),
+        'wireguard://${Uri.encodeComponent(_privateKey)}@wg.example.com:51820',
+        _wireguard(query: '&mtu=0'),
+        _wireguard(query: '&reserved=1,2'),
+        _wireguard(query: '&keepalive=9-3'),
+        _wireguard().replaceFirst('address=10.0.0.2', 'address=ten'),
+        _wireguard(userInfo: 'good/@evil.example.com:51820'),
+        '${_wireguard()}%0A',
+      ]) {
+        expect(parseLink(link), isA<LinkFailed>(), reason: link);
+      }
+      expect(
+        _failure(
+          'wireguard://${Uri.encodeComponent(_privateKey)}@wg.example.com'
+          '?publickey=${Uri.encodeComponent(_publicKey)}',
+        ),
+        isA<MissingEndpoint>(),
+      );
+    });
+
+    test('name only the scheme in a failure', () {
+      final failure = _failure(_wireguard(userInfo: 'secret'));
+
+      expect(failure.entry, 'wireguard://…');
+    });
+
+    test('tell reserved bytes apart from zeros', () {
+      expect(
+        wireguardSetsReservedBytes(_wireguard(query: '&reserved=1,2,3')),
+        isTrue,
+      );
+      expect(
+        wireguardSetsReservedBytes(_wireguard(query: '&reserved=AQID')),
+        isTrue,
+      );
+      expect(
+        wireguardSetsReservedBytes(_wireguard(query: '&reserved=0,0,0')),
+        isFalse,
+      );
+      expect(wireguardSetsReservedBytes(_wireguard()), isFalse);
+      const ini =
+          '[Interface]\nPrivateKey = a\n[Peer]\nPublicKey = b\n'
+          'Endpoint = h.example.com:51820\nReserved = 1, 2, 3\n';
+      expect(wireguardSetsReservedBytes(ini), isTrue);
+      expect(
+        wireguardSetsReservedBytes(
+          'awg://${base64Url.encode(utf8.encode(ini))}',
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  group('socks links', () {
+    test('read each scheme with a plain login', () {
+      for (final scheme in ['socks', 'socks5', 'SOCKS5H']) {
+        final server = parsedServer('$scheme://user:pass@s.example.com:1080#S');
+
+        expect(server.protocol, ServerProtocol.socks, reason: scheme);
+        expect(server.host, 's.example.com');
+        expect(server.port, 1080);
+        expect(server.name, 'S');
+      }
+    });
+
+    test('read a base64 login, and one that holds a slash', () {
+      expect(
+        parsedServer(
+          'socks5://${base64Url.encode(utf8.encode('user:pass'))}@s.example.com:1080',
+        ).protocol,
+        ServerProtocol.socks,
+      );
+      final withSlash = base64.encode(utf8.encode('a:b???'));
+      expect(withSlash, contains('/'));
+      final server = parsedServer('socks://$withSlash@s.example.com:1080');
+      expect(server.host, 's.example.com');
+    });
+
+    test('read a link with no login', () {
+      expect(parsedServer('socks5://s.example.com:1080').port, 1080);
+    });
+
+    test('refuse SOCKS4 as an unsupported scheme', () {
+      for (final scheme in ['socks4', 'socks4a']) {
+        final failure = _failure('$scheme://s.example.com:1080');
+
+        expect(failure, isA<UnsupportedScheme>());
+        expect(unsupportedProxySchemes, contains(scheme));
+      }
+      expect(unsupportedProxySchemes, isNot(contains('socks5')));
+      expect(unsupportedProxySchemes, isNot(contains('wg')));
+    });
+
+    test('refuse a link with no port or an unreadable login', () {
+      expect(_failure('socks5://s.example.com'), isA<MissingEndpoint>());
+      expect(
+        _failure('socks5://nocolon@s.example.com:1080'),
+        isA<MalformedLink>(),
+      );
+    });
+  });
+
+  group('http proxy links', () {
+    test('read http and https with a login and a name', () {
+      final plain = parsedServer('http://alice:x@h.example.com:8080#Proxy');
+      final tls = parsedServer(
+        'https://alice:x@h.example.com:8443?sni=h.example.com&pcs=ab12#Secure',
+      );
+
+      expect(plain.protocol, ServerProtocol.http);
+      expect(plain.name, 'Proxy');
+      expect(tls.protocol, ServerProtocol.http);
+      expect(tls.port, 8443);
+    });
+
+    test('refuse an https proxy that skips verification', () {
+      for (final key in ['insecure', 'allowInsecure', 'allow_insecure']) {
+        final failure = _failure('https://a:b@h.example.com:8443?$key=1');
+
+        expect(failure, isA<MalformedLink>(), reason: key);
+        expect(failure.entry, 'https://…');
+      }
+    });
+
+    test('refuse an authority that reads two ways', () {
+      expect(
+        parseLink('http://alice:x@good.example:8080/@evil.example:8080'),
+        isA<LinkFailed>(),
+      );
+      expect(parseLink('http://goodexample/@evil:8080'), isA<LinkFailed>());
+      expect(
+        parseLink('socks5://alice:x@good.example:1080/@evil.example:1080'),
+        isA<LinkFailed>(),
+      );
+    });
+
+    test('read a base64 login that holds a slash', () {
+      final login = base64.encode(utf8.encode('a:b???'));
+      expect(login, contains('/'));
+
+      final server = parsedServer('http://$login@h.example.com:8080');
+
+      expect(server.host, 'h.example.com');
+      expect(server.port, 8080);
+    });
+
+    test('leave a page and any other shape of http(s) text unread', () {
+      for (final link in [
+        'http://portal.example.com/login',
+        'http://h.example.com',
+        'http://h.example.com:8080/sub/token',
+        'https://h.example.com:443/?token=1',
+        'http://h.example.com:8080?x=1',
+      ]) {
+        final failure = _failure(link);
+
+        expect(failure, isA<UnsupportedScheme>(), reason: link);
+        expect(
+          (failure as UnsupportedScheme).scheme,
+          isNot(isIn(unsupportedProxySchemes)),
+        );
+      }
+    });
+  });
+
+  group('an http(s) line in a subscription body', () {
+    const proxy = 'http://alice:x@h.example.com:8080#Proxy';
+
+    test('is held for a signed body', () {
+      final body = parseSubscriptionBody(
+        '#profile-title: Signed\n$oneServerLink\n$proxy',
+      );
+
+      expect(body.servers, hasLength(2));
+      expect(body.signedOnly.single.protocol, ServerProtocol.http);
+    });
+
+    test('is an unreadable line once the body is not vouched for', () {
+      final body = withoutSignedOnlyServers(
+        parseSubscriptionBody('$oneServerLink\n$proxy'),
+      );
+
+      expect(body.servers.map((server) => server.protocol), [
+        ServerProtocol.vless,
+      ]);
+      expect(body.failures.single, isA<UnsupportedScheme>());
+      expect(body.failures.single.entry, 'http://…');
+    });
+
+    test('a captive portal page is no server', () {
+      final body = withoutSignedOnlyServers(
+        parseSubscriptionBody('http://192.0.2.1:8080'),
+      );
+
+      expect(body.servers, isEmpty);
+      expect(body.failures.single, isA<UnsupportedScheme>());
+    });
+  });
+
+  group('a pasted http(s) line', () {
+    test('is a subscription address when it names no login and no name', () {
+      for (final link in [
+        'https://panel.example.com/sub/token',
+        'http://h.example.com:8080',
+        'https://h.example.com:443/',
+      ]) {
+        expect(
+          importedLinkFrom(link),
+          isA<ImportedSubscription>(),
+          reason: link,
+        );
+        expect(parseConfigBlob(link).servers, isEmpty, reason: link);
+      }
+    });
+
+    test('is a server with a login or a name', () {
+      for (final link in [
+        'http://user:pass@h.example.com:8080#n',
+        'http://user:pass@h.example.com:8080',
+        'https://h.example.com:443#Name',
+      ]) {
+        expect(importedLinkFrom(link), isA<ImportedConfigs>(), reason: link);
+        expect(parseConfigBlob(link).servers, hasLength(1), reason: link);
+      }
+    });
+  });
+
+  group('a clash document', () {
+    test('reads socks5 and http proxies', () {
+      final result = parseConfigBlob('''
+proxies:
+  - name: Socks
+    type: socks5
+    server: s.example.com
+    port: 1080
+    username: u
+    password: p
+  - name: Plain
+    type: http
+    server: h.example.com
+    port: 8080
+  - name: Secure
+    type: http
+    server: t.example.com
+    port: 8443
+    tls: true
+    sni: t.example.com
+''');
+
+      expect(result.servers.map((server) => server.protocol), [
+        ServerProtocol.socks,
+        ServerProtocol.http,
+        ServerProtocol.http,
+      ]);
+      expect(result.servers.map((server) => server.name), [
+        'Socks',
+        'Plain',
+        'Secure',
+      ]);
+      expect(result.servers.map((server) => server.isUnencrypted), [
+        true,
+        true,
+        false,
+      ]);
+    });
+
+    test('refuses an https proxy that skips verification', () {
+      final result = parseConfigBlob('''
+proxies:
+  - name: Loose
+    type: http
+    server: t.example.com
+    port: 8443
+    tls: true
+    skip-cert-verify: true
+''');
+
+      expect(result.servers, isEmpty);
+      expect(result.failures.single, isA<MalformedLink>());
+    });
+
+    test('keeps the reserved bytes of a wireguard proxy', () {
+      final result = parseConfigBlob('''
+proxies:
+  - name: Warp
+    type: wireguard
+    server: w.example.com
+    port: 2408
+    private-key: $_privateKey
+    public-key: $_publicKey
+    ip: 172.16.0.2
+    reserved: [1, 2, 3]
+''');
+
+      expect(wireguardSetsReservedBytes(result.servers.single.rawLink), isTrue);
+    });
+  });
+
+  group('an unencrypted proxy', () {
+    test('is a socks or plain http link', () {
+      expect(parsedServer('socks5://s.example.com:1080').isUnencrypted, isTrue);
+      expect(
+        parsedServer('http://a:b@h.example.com:8080').isUnencrypted,
+        isTrue,
+      );
+    });
+
+    test('is not an https proxy or any other protocol', () {
+      expect(
+        parsedServer('https://a:b@h.example.com:8443').isUnencrypted,
+        isFalse,
+      );
+      expect(parsedServer(oneServerLink).isUnencrypted, isFalse);
+      expect(parsedServer(_wireguard()).isUnencrypted, isFalse);
+    });
+  });
+}

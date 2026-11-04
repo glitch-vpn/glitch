@@ -85,6 +85,7 @@ LinkParseResult _clashProxy(Object? proxy) {
     'ss' => _shadowsocks(proxy, name),
     'hysteria2' || 'hy2' => _hysteria2(proxy, name),
     'wireguard' => _wireguard(proxy, name),
+    'socks5' || 'http' => _proxyServer(proxy, name, type),
     _ => LinkFailed(UnsupportedScheme(name ?? _unnamed, schemeOrEmpty(type))),
   };
 }
@@ -286,6 +287,42 @@ LinkParseResult _hysteria2(Map<Object?, Object?> proxy, String? name) {
   );
 }
 
+/// A `socks5` or `http` proxy as the link the core reads. `tls` makes an http
+/// proxy an `https://` one, pinned by `fingerprint`; the core's SOCKS has no TLS.
+LinkParseResult _proxyServer(
+  Map<Object?, Object?> proxy,
+  String? name,
+  String type,
+) {
+  final endpoint = _endpoint(proxy);
+  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
+
+  final isTls = _flag(proxy['tls']);
+  if (isTls && type == 'socks5') {
+    return LinkFailed(MalformedLink(name ?? _unnamed, 'tls'));
+  }
+
+  final username = _text(proxy['username']);
+  final password = _text(proxy['password']);
+  final userInfo =
+      username == null && password == null
+          ? ''
+          : '${Uri.encodeComponent(username ?? '')}:'
+              '${Uri.encodeComponent(password ?? '')}@';
+
+  final query = <String, String>{};
+  if (isTls) {
+    query.addAllPresent({
+      'sni': _text(proxy['sni']) ?? _text(proxy['servername']),
+      'pcs': _text(proxy['fingerprint']),
+    });
+    if (_flag(proxy['skip-cert-verify'])) query['insecure'] = '1';
+  }
+
+  final scheme = type == 'socks5' ? 'socks5' : (isTls ? 'https' : 'http');
+  return parseLink('$scheme://$userInfo$endpoint${_query(query)}${_tag(name)}');
+}
+
 /// Wrapped as `awg://` rather than left as a bare INI so the proxy keeps its
 /// name: a raw `.conf` has nowhere to carry one, and the core reads both.
 LinkParseResult _wireguard(Map<Object?, Object?> proxy, String? name) {
@@ -317,6 +354,11 @@ LinkParseResult _wireguard(Map<Object?, Object?> proxy, String? name) {
   _write(ini, 'PresharedKey', _text(peer['pre-shared-key']));
   _write(ini, 'AllowedIPs', _joined(peer['allowed-ips']) ?? '0.0.0.0/0, ::/0');
   _write(ini, 'Endpoint', endpoint);
+  _write(
+    ini,
+    'Reserved',
+    _joined(peer['reserved']) ?? _joined(proxy['reserved']),
+  );
 
   return parseLink('awg://${_base64Url(ini.toString())}${_tag(name)}');
 }

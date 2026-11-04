@@ -62,4 +62,11 @@ const _schemes = {
   'anytls',
   'ss',
   'awg',
+  'wireguard',
+  'wg',
+  'socks',
+  'socks5',
+  'socks5h',
+  'http',
+  'https',
 };

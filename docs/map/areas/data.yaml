@@ -39,6 +39,8 @@ areas:
       - lib/data/sources/wireguard_config.dart
       - lib/data/sources/vmess_link.dart
       - lib/data/sources/link_syntax.dart
+      - lib/data/sources/share_link.dart
+      - lib/data/sources/share_link_server.dart
       - lib/data/sources/flexible_base64.dart
       - lib/data/sources/parse_failure.dart
       - lib/data/sources/parsed_server.dart
@@ -47,6 +49,7 @@ areas:
       - test/data/sources/link_syntax_test.dart
       - test/data/sources/link_host_grammar_test.dart
       - test/data/sources/link_label_test.dart
+      - test/data/sources/share_link_test.dart
       - test/data/sources/subscription_body_test.dart
       - test/data/sources/subscription_metadata_test.dart
       - test/data/sources/provider_app_list_test.dart
@@ -56,7 +59,7 @@ areas:
       - test/support/base64_text.dart
       - test/support/vmess_json_link.dart
     tests:
-      - flutter test test/data/sources/link_parser_test.dart test/data/sources/link_syntax_test.dart test/data/sources/link_host_grammar_test.dart test/data/sources/link_label_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/provider_app_list_test.dart test/data/sources/dns_editor_text_test.dart
+      - flutter test test/data/sources/link_parser_test.dart test/data/sources/link_syntax_test.dart test/data/sources/link_host_grammar_test.dart test/data/sources/link_label_test.dart test/data/sources/share_link_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/provider_app_list_test.dart test/data/sources/dns_editor_text_test.dart
     checks: []
     checklists: [UC-06]
 

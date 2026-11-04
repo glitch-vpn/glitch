@@ -18,8 +18,26 @@ A provider is a source of servers, and every server came from one:
    Remnawave, 3x-ui and v2rayNG.
 2. **A Clash or mihomo YAML** subscription.
 3. **Single links** — `vless://`, `vmess://` (v2rayN's base64 JSON and the URI form), `ss://`,
-   `hysteria2://`, `tuic://`, `anytls://`, `awg://` — and raw AmneziaWG INI
-   (`[Interface]`): the «My own» tab.
+   `hysteria2://`, `tuic://`, `anytls://`, `awg://`, `wireguard://` / `wg://` (v2rayNG, v2rayN and
+   Hiddify spellings), `socks://`, `socks5://`, `socks5h://`, `http://` and `https://` proxies — and raw
+   AmneziaWG INI (`[Interface]`): the «My own» tab.
+
+   The core cuts the WireGuard, socks and http links by hand (`sharelink.Split`), and the app reads them
+   the same way (`share_link.dart`, `share_link_server.dart`), not through `Uri`: the userinfo runs to
+   the last `@` before the query, and one holding `/` or `@` is read only as bare base64 of a login (or of
+   a 32-byte WireGuard key), else the link is refused, so the app names the host the core dials. A
+   WireGuard link keeps the INI path's naming: any AmneziaWG key makes it `awg`, otherwise `wg`. A link the
+   core refuses is refused at parse: `socks4://` and `socks4a://` (counted as a provider's own unread
+   line), an `https` proxy asking to skip verification, a login that is neither `user:pass` nor its
+   base64. An `http(s)://` line is a server only in the strict shape of a proxy link (explicit port, empty
+   path or `/`, no query but `sni` and `pcs`), and then only in a subscription body a provider vouched for
+   (a subscription header or a metadata line): `parseSubscriptionBody` keeps those in `signedOnly` and the
+   refresher drops them (`withoutSignedOnlyServers`) from an unsigned body, where they are an unreadable
+   line like a captive portal's page. A pasted `http(s)://` line is a server only with a login or a
+   `#name`; otherwise it is a subscription address (`importedLinkFrom`). A Clash `socks5` or `http` proxy
+   is read as the same link, and a Clash WireGuard proxy keeps its `reserved` bytes.
+   `ParsedServer.isUnencrypted` says whether a link sends its login and destinations in the clear (socks,
+   plain `http`).
 4. **Deep links**: the app's own `glitchvpn://`, which the Android manifest and the Windows installer
    register, plus imports of `happ://` and `incy://`.
 
@@ -446,7 +464,8 @@ Areas: `docs/map/areas/data.yaml`.
   `subscription_metadata.dart`, `wireguard_config.dart`,
   `routing_profile.dart`, `routing_delivery.dart`, `routing_link_import.dart`, `rule_values.dart`, `rule_text.dart`,
   `import_link.dart` (`readImportedLink`), `incoming_link.dart`, `payload_limit.dart`, `deep_link_schemes.dart`,
-  `flexible_base64.dart`,
+  `flexible_base64.dart`, `share_link.dart` (the core's `Split`), `share_link_server.dart` (the
+  WireGuard, socks and http readers),
   `parse_failure.dart`.
 - `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
   (`redirectTarget`, the local-address rule), `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the

@@ -20,7 +20,9 @@ Color protocolAccent(
   ServerProtocol.anytls => colors.accentBlue,
   ServerProtocol.hysteria2 || ServerProtocol.tuic => colors.accentGreen,
   ServerProtocol.wireguard || ServerProtocol.amneziaWg => colors.accentYellow,
-  ServerProtocol.shadowsocks => colors.strongMuted,
+  ServerProtocol.shadowsocks ||
+  ServerProtocol.socks ||
+  ServerProtocol.http => colors.strongMuted,
 };
 
 /// K8's protocol line, `vless xhttp`: the protocol in its colour, one space,

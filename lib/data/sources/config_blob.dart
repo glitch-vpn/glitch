@@ -6,6 +6,7 @@ import 'clash_document.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'share_link_server.dart' show isBareHttpAddress, unreadHttpEntry;
 
 BlobParseResult parseConfigBlob(String blob) {
   // A Clash document is one thing rather than a list of links, so it is read
@@ -18,6 +19,9 @@ BlobParseResult parseConfigBlob(String blob) {
 
   for (final entry in splitBlobEntries(blob)) {
     switch (parseLink(entry)) {
+      // A pasted `http(s)://host:port` alone is a subscription address.
+      case LinkParsed() when isBareHttpAddress(entry):
+        failures.add(unreadHttpEntry(entry));
       case LinkParsed(:final server):
         servers.add(server);
       case LinkFailed(:final failure):

@@ -17,6 +17,7 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
@@ -273,6 +274,40 @@ void main() {
         (await subscriptions.read(id))!.state,
         SubscriptionState.transient,
       );
+    });
+
+    test(
+      'an http line in a body nobody vouched for stays unreadable',
+      () async {
+        final id = await create();
+        await configs.addConfigs(oneServerLink, providerId: id);
+
+        await refresherWith([
+          fetchResponse(200, body: 'http://192.0.2.1:8080'),
+        ]).refresh(id);
+
+        expect(await serversOf(id), hasLength(1));
+        expect(
+          (await subscriptions.read(id))!.state,
+          SubscriptionState.transient,
+        );
+      },
+    );
+
+    test('an http proxy line in a signed body is a server', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: '#profile-title: Remote\nhttp://u:p@192.0.2.1:8080#Proxy',
+        ),
+      ]).refresh(id);
+
+      final servers = await serversOf(id);
+      expect(servers, hasLength(1));
+      expect(servers.single.protocol, ServerProtocol.http);
     });
 
     test('a 200 naming only a web page keeps the list', () async {

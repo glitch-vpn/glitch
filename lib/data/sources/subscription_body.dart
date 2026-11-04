@@ -8,6 +8,7 @@ import 'flexible_base64.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'share_link_server.dart' show unreadHttpEntry;
 import 'subscription_metadata.dart';
 
 typedef SubscriptionBody =
@@ -15,7 +16,27 @@ typedef SubscriptionBody =
       List<ParsedServer> servers,
       List<ParseFailure> failures,
       SubscriptionMetadata metadata,
+      List<ParsedServer> signedOnly,
     });
+
+/// [body] as a provider that did not vouch for it reads: the `http(s)://`
+/// proxy lines, which a captive portal's page can spell too, are unreadable
+/// lines and no servers.
+SubscriptionBody withoutSignedOnlyServers(SubscriptionBody body) {
+  if (body.signedOnly.isEmpty) return body;
+  return (
+    servers: [
+      for (final server in body.servers)
+        if (!body.signedOnly.contains(server)) server,
+    ],
+    failures: [
+      ...body.failures,
+      for (final server in body.signedOnly) unreadHttpEntry(server.rawLink),
+    ],
+    metadata: body.metadata,
+    signedOnly: const [],
+  );
+}
 
 /// Reads a subscription response body in whichever of the four documented
 /// shapes it arrived in. Metadata comes back even when nothing parsed, so a
@@ -29,6 +50,7 @@ SubscriptionBody parseSubscriptionBody(String raw) {
       servers: blob.servers,
       failures: blob.failures,
       metadata: SubscriptionMetadata.empty,
+      signedOnly: const [],
     );
   }
 
@@ -38,6 +60,7 @@ SubscriptionBody parseSubscriptionBody(String raw) {
       servers: clash.servers,
       failures: clash.failures,
       metadata: SubscriptionMetadata.empty,
+      signedOnly: const [],
     );
   }
 
@@ -66,6 +89,7 @@ SubscriptionBody _readLines(String body) {
   final servers = <ParsedServer>[];
   final failures = <ParseFailure>[];
   final hashLines = <String>[];
+  final signedOnly = <ParsedServer>[];
 
   for (final raw in body.split('\n')) {
     final line = raw.trim();
@@ -79,6 +103,7 @@ SubscriptionBody _readLines(String body) {
     switch (parseLink(line)) {
       case LinkParsed(:final server):
         servers.add(server);
+        if (server.protocol == ServerProtocol.http) signedOnly.add(server);
       case LinkFailed(:final failure):
         failures.add(failure);
     }
@@ -88,6 +113,7 @@ SubscriptionBody _readLines(String body) {
     servers: servers,
     failures: failures,
     metadata: parseMetadataLines(hashLines),
+    signedOnly: signedOnly,
   );
 }
 

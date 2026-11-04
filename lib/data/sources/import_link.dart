@@ -8,6 +8,7 @@ import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
 import 'payload_limit.dart';
 import 'routing_delivery.dart';
+import 'share_link_server.dart' show namesHttpProxyServer;
 
 /// What a pasted blob or a handed-over deep link turns out to be.
 sealed class ImportedLink {
@@ -79,9 +80,15 @@ ImportedLink importedLinkFrom(String input) {
     for (final line in input.split('\n'))
       if (line.trim().isNotEmpty) line.trim(),
   ];
-  return lines.length == 1 && isFetchableUrl(lines.single)
+  return lines.length == 1 && _isSubscriptionAddress(lines.single)
       ? ImportedSubscription(lines.single)
       : ImportedConfigs(input);
+}
+
+/// An `http(s)` address is a subscription unless it is also a proxy link with a
+/// login or a name, such as `http://user:pass@host:8080#name`.
+bool _isSubscriptionAddress(String value) {
+  return isFetchableUrl(value) && !namesHttpProxyServer(value);
 }
 
 ImportedLink? _fromDeepLink(String value) {
@@ -117,13 +124,15 @@ ImportedLink _fromPayload(String payload) {
   final decoded = percentDecoded(written);
 
   for (final candidate in {written, decoded}) {
-    if (isFetchableUrl(candidate)) return ImportedSubscription(candidate);
+    if (_isSubscriptionAddress(candidate)) {
+      return ImportedSubscription(candidate);
+    }
     if (_carriesConfig(candidate)) return ImportedConfigs(candidate);
   }
 
   final text = decodeBase64Flexible(decoded)?.trim();
   if (text == null) return const ImportedUnreadable();
-  if (isFetchableUrl(text)) return ImportedSubscription(text);
+  if (_isSubscriptionAddress(text)) return ImportedSubscription(text);
   return _carriesConfig(text)
       ? ImportedConfigs(text)
       : const ImportedUnreadable();

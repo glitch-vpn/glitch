@@ -132,7 +132,7 @@ bool _isHostText(String text, {required bool isZone}) {
     if (rune == 0x25) {
       if (index + 2 >= runes.length) return false;
       final digits = String.fromCharCodes(runes.sublist(index + 1, index + 3));
-      if (!_hexPair.hasMatch(digits)) return false;
+      if (!hexPair.hasMatch(digits)) return false;
       final value = int.parse(digits, radix: 16);
       final isPercent = value == 0x25;
       if (isZone) {
@@ -159,7 +159,7 @@ bool _isHostText(String text, {required bool isZone}) {
   }
 }
 
-final _hexPair = RegExp(r'^[0-9A-Fa-f]{2}$');
+final hexPair = RegExp(r'^[0-9A-Fa-f]{2}$');
 
 /// Go's `shouldEscape` for a byte of a host.
 bool _isRefusedInHost(int byte) =>

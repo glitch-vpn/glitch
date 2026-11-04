@@ -1,0 +1,397 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// Reads the links the core cuts by hand: socks and http proxies
+// (`internal/proxylink/proxylink.go`) and WireGuard URIs
+// (`internal/awgconfig/wireguardlink.go`). A link the core refuses is refused
+// here, since a saved link the core cannot run fails the whole connect.
+
+import 'dart:convert';
+import 'dart:io' show InternetAddress;
+
+import 'link_parser.dart'
+    show LinkFailed, LinkParseResult, LinkParsed, splitCountryFlag;
+import 'link_syntax.dart';
+import 'parse_failure.dart';
+import 'parsed_server.dart';
+import 'share_link.dart';
+
+LinkParseResult _failed(ParseFailure failure) => LinkFailed(failure);
+
+LinkParseResult _refused(String link, ShareLinkRefusal refusal) =>
+    _failed(switch (refusal) {
+      ShareLinkRefusal.malformed => MalformedLink(
+        redactEntry(link),
+        'not a valid link',
+      ),
+      ShareLinkRefusal.endpoint => MissingEndpoint(redactEntry(link)),
+    });
+
+/// The name a link's fragment gives: share-link generators write a space as
+/// `+` (`proxylink.Parse`, `awgconfig.LinkName`).
+String _nameOf(ShareLinkParts parts) =>
+    parts.fragment.replaceAll('+', ' ').trim();
+
+ServerProtocol? proxyProtocolOfScheme(String scheme) => switch (scheme) {
+  'socks' || 'socks5' || 'socks5h' => ServerProtocol.socks,
+  'http' || 'https' => ServerProtocol.http,
+  _ => null,
+};
+
+/// Whether [link] has the shape of an `http(s)://` proxy link and a login or a
+/// name as well, which is what tells a pasted server from a subscription
+/// address or a captive portal's page.
+bool namesHttpProxyServer(String link) =>
+    _httpProxyHasLoginOrName(link) == true;
+
+/// Whether [link] has the shape of an `http(s)://` proxy link and neither a
+/// login nor a name.
+bool isBareHttpAddress(String link) => _httpProxyHasLoginOrName(link) == false;
+
+/// Null when [link] is no `http(s)://` proxy link.
+bool? _httpProxyHasLoginOrName(String link) {
+  final read = readProxyLink(link);
+  if (read is! LinkParsed || read.server.protocol != ServerProtocol.http) {
+    return null;
+  }
+  return switch (splitShareLink(link)) {
+    ShareLinkCut(:final parts) =>
+      parts.userInfo.isNotEmpty || _nameOf(parts).isNotEmpty,
+    ShareLinkRefused() => null,
+  };
+}
+
+/// The scheme of [link], lower-cased, as an [UnsupportedScheme] names it.
+UnsupportedScheme unreadHttpEntry(String link) => UnsupportedScheme(
+  redactEntry(link),
+  schemeOrEmpty(link.substring(0, link.indexOf('://')).toLowerCase()),
+);
+
+const _skipVerificationKeys = ['allowInsecure', 'insecure', 'allow_insecure'];
+
+/// The `socks://`, `socks5://`, `socks5h://`, `http://` and `https://` proxy of
+/// the core's `proxylink.Parse`, with a port required and `socks4://` unread.
+///
+/// An `http(s)://` line is taken for a server only in the shape a proxy link
+/// has: a port, no path and no query but `sni` and `pcs`. Any other
+/// `http(s)://` text is a page, and comes back as an [UnsupportedScheme].
+LinkParseResult readProxyLink(String link) {
+  final trimmed = trimLikeGo(link);
+  return switch (splitShareLink(trimmed)) {
+    ShareLinkRefused(:final refusal) => _refused(trimmed, refusal),
+    ShareLinkCut(:final parts) => _proxyLinkOf(trimmed, parts),
+  };
+}
+
+LinkParseResult _proxyLinkOf(String trimmed, ShareLinkParts parts) {
+  final protocol = proxyProtocolOfScheme(parts.scheme);
+  if (protocol == null) {
+    return _failed(
+      UnsupportedScheme(redactEntry(trimmed), schemeOrEmpty(parts.scheme)),
+    );
+  }
+  final isTls = parts.scheme == 'https';
+  final isHttp = protocol == ServerProtocol.http;
+  final page = _failed(
+    UnsupportedScheme(redactEntry(trimmed), schemeOrEmpty(parts.scheme)),
+  );
+
+  if (parts.port == 0) {
+    return isHttp ? page : _failed(MissingEndpoint(redactEntry(trimmed)));
+  }
+  if (isHttp && parts.path.isNotEmpty && parts.path != '/') return page;
+
+  if (!_hasReadableCredentials(parts.userInfo)) {
+    return _failed(MalformedLink(redactEntry(trimmed), 'unreadable login'));
+  }
+
+  if (isTls || isHttp) {
+    final query = parseShareQuery(parts.rawQuery);
+    if (query == null) {
+      return isTls
+          ? _failed(MalformedLink(redactEntry(trimmed), 'malformed query'))
+          : page;
+    }
+    if (isTls && _skipsVerification(query)) {
+      return _failed(MalformedLink(redactEntry(trimmed), 'skips verification'));
+    }
+    if (query.keys.any((key) => key != 'sni' && key != 'pcs')) return page;
+  }
+
+  final name = splitCountryFlag(_nameOf(parts));
+  return LinkParsed(
+    ParsedServer(
+      rawLink: trimmed,
+      protocol: protocol,
+      name: name.name.isEmpty ? hostAndPort(parts.host, parts.port) : name.name,
+      host: parts.host,
+      port: parts.port,
+      countryCode: name.countryCode,
+    ),
+  );
+}
+
+bool _skipsVerification(Map<String, String> query) => _skipVerificationKeys.any(
+  (key) =>
+      const {'1', 'true'}.contains(trimLikeGo(query[key] ?? '').toLowerCase()),
+);
+
+/// `proxylink.credentials`: a userinfo with no `:` has to be the base64 of one
+/// that has.
+bool _hasReadableCredentials(String userInfo) {
+  if (userInfo.isEmpty || userInfo.contains(':')) return true;
+  final bytes = decodeShareBase64(trimLikeGo(userInfo));
+  return bytes != null && bytes.contains(0x3a);
+}
+
+/// What the core's `awgconfig.linkToINI` reads of a `wireguard://` or `wg://`
+/// link: v2rayNG's and v2rayN's keys (`publickey`, `presharedkey`, `address`,
+/// `mtu`, `reserved`, `dns`) and Hiddify's (`privatekey` or `pk`,
+/// `peerpublickey` or `pub`, `ip` or `localaddress`, `allowedips`, `psk`,
+/// `keepalive`), plus the AmneziaWG keys, any of which makes the link AmneziaWG.
+LinkParseResult readWireguardLink(String link) {
+  final trimmed = trimLikeGo(link);
+  return switch (splitShareLink(trimmed)) {
+    ShareLinkRefused(:final refusal) => _refused(trimmed, refusal),
+    ShareLinkCut(:final parts) => _wireguardLinkOf(trimmed, parts),
+  };
+}
+
+LinkParseResult _wireguardLinkOf(String trimmed, ShareLinkParts parts) {
+  if (parts.port == 0) return _failed(MissingEndpoint(redactEntry(trimmed)));
+
+  final query = _wireguardQuery(parts.rawQuery);
+  if (query == null || !_isReadableWireguardQuery(parts, query)) {
+    return _failed(MalformedLink(redactEntry(trimmed), 'unreadable link'));
+  }
+
+  final name = splitCountryFlag(_nameOf(parts));
+  return LinkParsed(
+    ParsedServer(
+      rawLink: trimmed,
+      protocol:
+          _amneziaKeys.any((key) => (query[key] ?? '').isNotEmpty)
+              ? ServerProtocol.amneziaWg
+              : ServerProtocol.wireguard,
+      name: name.name.isEmpty ? hostAndPort(parts.host, parts.port) : name.name,
+      host: parts.host,
+      port: parts.port,
+      countryCode: name.countryCode,
+    ),
+  );
+}
+
+const _amneziaKeys = [
+  'jc',
+  'jmin',
+  'jmax',
+  's1',
+  's2',
+  's3',
+  's4',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'i1',
+  'i2',
+  'i3',
+  'i4',
+  'i5',
+];
+
+/// `linkQuery`: keys folded to lower case, the first occurrence of each
+/// winning even when empty, values with `+` kept (a base64 key is written with
+/// it unescaped as often as not) except in `i1` to `i5`, where it is a space.
+Map<String, String>? _wireguardQuery(String rawQuery) {
+  final query = <String, String>{};
+  for (final pair in rawQuery.split('&')) {
+    final equals = pair.indexOf('=');
+    final rawKey = equals < 0 ? pair : pair.substring(0, equals);
+    final rawValue = equals < 0 ? '' : pair.substring(equals + 1);
+    final key = unescapeShareText(rawKey, plusIsSpace: false);
+    var value = unescapeShareText(rawValue, plusIsSpace: false);
+    if (key == null || value == null) return null;
+
+    final folded = trimLikeGo(key).toLowerCase();
+    if (_isInitialPacketKey.hasMatch(folded)) {
+      value = value.replaceAll('+', ' ');
+    }
+    if (folded.isNotEmpty && !query.containsKey(folded)) {
+      query[folded] = trimLikeGo(value);
+    }
+  }
+  return query;
+}
+
+final _isInitialPacketKey = RegExp(r'^i[1-5]$');
+
+String? _firstOf(Map<String, String> query, List<String> keys) {
+  for (final key in keys) {
+    final value = query[key];
+    if (value != null && value.isNotEmpty) return value;
+  }
+  return null;
+}
+
+bool _isReadableWireguardQuery(
+  ShareLinkParts parts,
+  Map<String, String> query,
+) {
+  final privateKey =
+      parts.userInfo.isNotEmpty
+          ? parts.userInfo
+          : _firstOf(query, const ['privatekey', 'pk']) ?? '';
+  if (!_isKey(privateKey)) return false;
+  if (!_isKey(
+    _firstOf(query, const ['publickey', 'peerpublickey', 'pub', 'peerpub']) ??
+        '',
+  )) {
+    return false;
+  }
+  if (!_areAddresses(
+    _firstOf(query, const ['address', 'ip', 'localaddress']) ?? '',
+  )) {
+    return false;
+  }
+  final mtu = query['mtu'] ?? '';
+  if (mtu.isNotEmpty) {
+    final value = parseDecimal(mtu);
+    if (value == null || value <= 0) return false;
+  }
+  final presharedKey = _firstOf(query, const ['presharedkey', 'psk']);
+  if (presharedKey != null && !_isKey(presharedKey)) return false;
+  final keepalive = query['keepalive'] ?? '';
+  if (keepalive.isNotEmpty && !_isRange(keepalive)) return false;
+  final reserved = query['reserved'] ?? '';
+  return reserved.isEmpty || parseReservedBytes(reserved) != null;
+}
+
+List<String> _list(String value) =>
+    value.split(RegExp('[, ]')).where((part) => part.isNotEmpty).toList();
+
+/// `awgconfig.KeyBytes`: 32 bytes as 64 hex digits (with an optional `hex:` or
+/// `0x`) or as standard base64, padded or not, or unpadded URL base64.
+bool _isKey(String value) {
+  var key = trimLikeGo(value);
+  if (key.startsWith('hex:')) key = key.substring(4);
+  if (key.startsWith('0x')) key = key.substring(2);
+
+  if (_hexDigits.hasMatch(key) && key.length.isEven) return key.length == 64;
+  if (key.contains('=') && RegExp('[-_]').hasMatch(key)) return false;
+  return decodeShareBase64(key)?.length == 32;
+}
+
+final _hexDigits = RegExp(r'^[0-9a-fA-F]*$');
+
+final _ipv4Octet = r'(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])';
+final _ipv4 = RegExp('^$_ipv4Octet(?:\\.$_ipv4Octet){3}\$');
+
+bool _isAddress(String text) =>
+    _ipv4.hasMatch(text) ||
+    (text.contains(':') &&
+        !text.contains('%') &&
+        InternetAddress.tryParse(text) != null);
+
+bool _areAddresses(String value) {
+  for (final field in _list(value)) {
+    final slash = field.indexOf('/');
+    if (slash < 0) {
+      if (!_isAddress(field)) return false;
+      continue;
+    }
+    final address = field.substring(0, slash);
+    final bits = field.substring(slash + 1);
+    final longest = address.contains(':') ? 128 : 32;
+    final isLength =
+        RegExp(r'^(?:0|[1-9][0-9]*)$').hasMatch(bits) &&
+        (int.tryParse(bits) ?? longest + 1) <= longest;
+    if (!_isAddress(address) || !isLength) return false;
+  }
+  return true;
+}
+
+/// `awgconfig.CheckRange`: `lo` or `lo-hi`, both unsigned 32-bit, lo <= hi.
+bool _isRange(String value) {
+  final dash = value.indexOf('-');
+  final low = _unsigned32(dash < 0 ? value : value.substring(0, dash));
+  if (low == null) return false;
+  if (dash < 0) return true;
+  final high = _unsigned32(value.substring(dash + 1));
+  return high != null && high >= low;
+}
+
+int? _unsigned32(String text) {
+  if (!RegExp(r'^[0-9]+$').hasMatch(text)) return null;
+  final value = int.tryParse(text);
+  return value != null && value <= 0xffffffff ? value : null;
+}
+
+/// Whether a socks or http link sends its login and every destination in the
+/// clear: a socks proxy has no TLS, and an http one has it only as `https://`.
+bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
+    switch (protocol) {
+      ServerProtocol.socks => true,
+      ServerProtocol.http =>
+        !trimLikeGo(rawLink).toLowerCase().startsWith('https://'),
+      _ => false,
+    };
+
+/// Whether a WireGuard link, an `awg://` link or an INI sets reserved bytes
+/// other than zeros, which the awg engine refuses and mihomo carries
+/// (`awgconfig.ErrReservedBytes`).
+bool wireguardSetsReservedBytes(String rawLink) {
+  final link = trimLikeGo(rawLink);
+  final lower = link.toLowerCase();
+  if (lower.startsWith('wireguard://') || lower.startsWith('wg://')) {
+    final query = switch (splitShareLink(link)) {
+      ShareLinkCut(:final parts) => _wireguardQuery(parts.rawQuery),
+      ShareLinkRefused() => null,
+    };
+    return _isNonZero(query?['reserved'] ?? '');
+  }
+
+  var ini = link;
+  if (lower.startsWith('awg://')) {
+    final payload = link.substring('awg://'.length).split('#').first;
+    final bytes = decodeShareBase64(trimLikeGo(payload));
+    if (bytes == null) return false;
+    ini = utf8.decode(bytes, allowMalformed: true);
+  }
+  var isPeer = false;
+  for (final raw in ini.split('\n')) {
+    final line = raw.trim();
+    if (line.startsWith('[')) isPeer = line.toLowerCase().contains('peer');
+    final equals = line.indexOf('=');
+    if (!isPeer || equals <= 0) continue;
+    if (line.substring(0, equals).trim().toLowerCase() == 'reserved' &&
+        _isNonZero(line.substring(equals + 1).trim())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool _isNonZero(String value) {
+  final bytes = value.isEmpty ? null : parseReservedBytes(value);
+  return bytes != null && bytes.any((byte) => byte != 0);
+}
+
+/// WireGuard's three reserved header bytes, written as `a,b,c` or as the base64
+/// of the three bytes; null when they are neither.
+List<int>? parseReservedBytes(String value) {
+  final parts = _list(value);
+  if (parts.length == 3) {
+    final bytes = [
+      for (final part in parts)
+        if (RegExp(r'^[0-9]+$').hasMatch(part)) int.tryParse(part) ?? 256,
+    ];
+    return bytes.length == 3 && bytes.every((byte) => byte < 256)
+        ? bytes
+        : null;
+  }
+  final text = trimLikeGo(value);
+  if (!RegExp(r'^[A-Za-z0-9+/]{4}$').hasMatch(text)) return null;
+  return base64.decode(text);
+}

@@ -224,8 +224,19 @@ void main() {
       expect(relabelLink(_awgIni, 'New'), _awgIni);
     });
 
+    test('rewrites the name of a socks or https link', () {
+      expect(
+        relabelLink('socks5://a:b@s.example.com:1080#Old', 'New'),
+        'socks5://a:b@s.example.com:1080#New',
+      );
+      expect(
+        linkWithoutName('https://a:b@h.example.com:8443#Old'),
+        'https://a:b@h.example.com:8443',
+      );
+    });
+
     test('returns an unknown scheme unchanged', () {
-      const link = 'socks5://h.example.com:1080#Old';
+      const link = 'ssr://h.example.com:1080#Old';
 
       expect(relabelLink(link, 'New'), link);
     });

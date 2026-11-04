@@ -6,6 +6,7 @@ import 'flexible_base64.dart';
 import 'link_syntax.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'share_link_server.dart';
 import 'vmess_link.dart';
 import 'wireguard_config.dart';
 
@@ -41,11 +42,8 @@ const unsupportedProxySchemes = {
   'ssr',
   'hysteria',
   'hy',
-  'socks',
   'socks4',
-  'socks5',
-  'wireguard',
-  'wg',
+  'socks4a',
   'snell',
   'naive',
   'brook',
@@ -95,6 +93,12 @@ LinkParseResult parseLink(String input) {
     ),
     'ss' => _parseShadowsocks(trimmed),
     'awg' => _parseAwgLink(trimmed),
+    'wireguard' || 'wg' => readWireguardLink(trimmed),
+    'socks' ||
+    'socks5' ||
+    'socks5h' ||
+    'http' ||
+    'https' => readProxyLink(trimmed),
     _ => LinkFailed(
       UnsupportedScheme(redactEntry(trimmed), schemeOrEmpty(scheme)),
     ),
