@@ -346,6 +346,7 @@ class SubscriptionStatusDetails extends StatelessWidget {
     required this.downloaded,
     required this.uploaded,
     this.protocol,
+    this.rawLink,
     this.transport,
     this.onCopyIpv4,
     this.onCopyIpv6,
@@ -362,6 +363,7 @@ class SubscriptionStatusDetails extends StatelessWidget {
   final String downloaded;
   final String uploaded;
   final ServerProtocol? protocol;
+  final String? rawLink;
   final String? transport;
 
   /// Each address carries a copy control; one with no address to copy yet has
@@ -419,6 +421,7 @@ class SubscriptionStatusDetails extends StatelessWidget {
                           ? _MonoValue(none)
                           : ProtocolLine(
                             protocol: protocol!,
+                            rawLink: rawLink,
                             transport: transport,
                           ),
                     ),

@@ -259,6 +259,7 @@ class _Components extends StatelessWidget {
                 ServerChoiceRow(
                   name: 'Amsterdam 1',
                   protocol: ServerProtocol.vless,
+                  rawLink: 'vless://id@example.com:443',
                   transport: 'xhttp',
                   countryCode: 'nl',
                   pingMilliseconds: 87,
@@ -267,7 +268,8 @@ class _Components extends StatelessWidget {
                 ),
                 ServerChoiceRow(
                   name: 'Gobzugog',
-                  protocol: ServerProtocol.amneziaWg,
+                  protocol: ServerProtocol.socks,
+                  rawLink: 'socks5://example.com:1080',
                   countryCode: 'pl',
                   pingMilliseconds: null,
                   menuItems: galleryServerMenu(context),

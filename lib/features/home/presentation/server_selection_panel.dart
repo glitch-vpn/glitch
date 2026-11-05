@@ -201,6 +201,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
                   ServerChoiceRow(
                     name: serverDisplayName(server),
                     protocol: server.protocol,
+                    rawLink: server.rawLink,
                     transport: server.transport,
                     countryCode: server.countryCode,
                     pingMilliseconds: server.lastPingMs,
@@ -515,6 +516,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
               ServerChoiceRow(
                 name: serverDisplayName(server),
                 protocol: server.protocol,
+                rawLink: server.rawLink,
                 transport: server.transport,
                 countryCode: server.countryCode,
                 pingMilliseconds: server.lastPingMs,

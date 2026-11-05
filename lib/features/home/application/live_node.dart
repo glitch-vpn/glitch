@@ -52,6 +52,7 @@ class LiveNode {
     required this.name,
     this.countryCode,
     this.protocol,
+    this.rawLink,
     this.transport,
     this.provider,
   }) : balancer = false,
@@ -63,12 +64,16 @@ class LiveNode {
     : name = null,
       countryCode = null,
       protocol = null,
+      rawLink = null,
       transport = null,
       balancer = true;
 
   final String? name;
   final String? countryCode;
   final ServerProtocol? protocol;
+
+  /// The saved link; null for a node the core reported with no row behind it.
+  final String? rawLink;
   final String? transport;
   final ConfigProvider? provider;
   final bool balancer;
@@ -98,6 +103,7 @@ LiveNode _saved(ConfigProvider? provider, SavedServer server) => LiveNode(
   name: serverDisplayName(server),
   countryCode: server.countryCode,
   protocol: server.protocol,
+  rawLink: server.rawLink,
   transport: server.transport,
   provider: provider,
 );

@@ -76,4 +76,77 @@ void main() {
       colors.strongMuted,
     );
   });
+
+  group('the unencrypted mark', () {
+    Future<void> pumpLine(
+      WidgetTester tester,
+      ServerProtocol protocol,
+      String rawLink, {
+      bool compact = false,
+    }) => pumpScreen(
+      tester,
+      Center(
+        child: ProtocolLine(
+          protocol: protocol,
+          rawLink: rawLink,
+          compact: compact,
+        ),
+      ),
+    );
+
+    testWidgets('marks a socks proxy', (tester) async {
+      await pumpLine(tester, ServerProtocol.socks, 'socks5://h:1080');
+
+      expect(find.text('socks', findRichText: true), findsOneWidget);
+      expect(find.text('unencrypted'), findsOneWidget);
+      expect(find.byType(UnencryptedMark), findsOneWidget);
+    });
+
+    testWidgets('marks an http proxy', (tester) async {
+      await pumpLine(tester, ServerProtocol.http, 'http://h:8080');
+
+      expect(find.text('http', findRichText: true), findsOneWidget);
+      expect(find.text('unencrypted'), findsOneWidget);
+    });
+
+    testWidgets('reads an https proxy as https, in the TLS colour, unmarked', (
+      tester,
+    ) async {
+      await pumpLine(tester, ServerProtocol.http, 'https://h:443');
+
+      final colors = tester.element(find.byType(ProtocolLine)).tokens.colors;
+      final span = tester.widget<Text>(find.byType(Text)).textSpan! as TextSpan;
+      expect(find.text('https', findRichText: true), findsOneWidget);
+      expect(span.style!.color, colors.accentBlue);
+      expect(find.byType(UnencryptedMark), findsNothing);
+    });
+
+    testWidgets('leaves other protocols unmarked', (tester) async {
+      await pumpLine(tester, ServerProtocol.shadowsocks, 'ss://x@h:1');
+
+      expect(find.byType(UnencryptedMark), findsNothing);
+    });
+
+    testWidgets('draws the glyph alone, with the word as its tooltip, when '
+        'compact', (tester) async {
+      await pumpLine(
+        tester,
+        ServerProtocol.socks,
+        'socks5://h:1080',
+        compact: true,
+      );
+
+      expect(find.text('unencrypted'), findsNothing);
+      expect(find.byTooltip('unencrypted'), findsOneWidget);
+    });
+
+    testWidgets('marks an http line that has no link', (tester) async {
+      await pumpScreen(
+        tester,
+        const Center(child: ProtocolLine(protocol: ServerProtocol.http)),
+      );
+
+      expect(find.byType(UnencryptedMark), findsOneWidget);
+    });
+  });
 }

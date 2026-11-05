@@ -377,13 +377,17 @@ bool httpProxyPinIsReadable(String rawLink) {
   return true;
 }
 
+/// Whether an http-protocol link is an `https://` proxy, a proxy over TLS.
+bool isTlsProxyLink(ServerProtocol protocol, String rawLink) =>
+    protocol == ServerProtocol.http &&
+    trimLikeGo(rawLink).toLowerCase().startsWith('https://');
+
 /// Whether a socks or http link sends its login and every destination in the
 /// clear: a socks proxy has no TLS, and an http one has it only as `https://`.
 bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
     switch (protocol) {
       ServerProtocol.socks => true,
-      ServerProtocol.http =>
-        !trimLikeGo(rawLink).toLowerCase().startsWith('https://'),
+      ServerProtocol.http => !isTlsProxyLink(protocol, rawLink),
       _ => false,
     };
 

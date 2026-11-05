@@ -636,6 +636,8 @@ class _AutoLine extends StatelessWidget {
               ? null
               : ProtocolLine(
                 protocol: first.protocol,
+                rawLink: first.rawLink,
+                compact: true,
                 transport: first.transport,
               ),
       updated: '-',
@@ -704,7 +706,9 @@ class _ServerLine extends StatelessWidget {
       pingMilliseconds: server.lastPingMs,
       protocol: ProtocolLine(
         protocol: server.protocol,
+        rawLink: server.rawLink,
         transport: server.transport,
+        compact: true,
       ),
       updated: updated == null ? '-' : formatDate(updated!.toLocal()),
       menuItems: menuItems,

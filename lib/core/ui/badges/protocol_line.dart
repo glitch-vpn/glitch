@@ -5,21 +5,27 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/sources/parsed_server.dart';
+import '../../../data/sources/share_link_server.dart';
+import '../../../i18n/translations.g.dart';
 import '../../theme/glitch_colors.dart';
 import '../../theme/glitch_tokens.dart';
+import '../glyph_slot.dart';
 
 /// K8's protocol colour, the protocol word's in a protocol line: by transport
-/// family, TLS-based blue, QUIC-based green, WireGuard-based yellow.
+/// family, TLS-based blue (an `https://` proxy included, [isTlsProxy]), QUIC-based
+/// green, WireGuard-based yellow.
 Color protocolAccent(
   GlitchColors colors,
-  ServerProtocol protocol,
-) => switch (protocol) {
+  ServerProtocol protocol, {
+  bool isTlsProxy = false,
+}) => switch (protocol) {
   ServerProtocol.vless ||
   ServerProtocol.vmess ||
   ServerProtocol.trojan ||
   ServerProtocol.anytls => colors.accentBlue,
   ServerProtocol.hysteria2 || ServerProtocol.tuic => colors.accentGreen,
   ServerProtocol.wireguard || ServerProtocol.amneziaWg => colors.accentYellow,
+  ServerProtocol.http when isTlsProxy => colors.accentBlue,
   ServerProtocol.shadowsocks ||
   ServerProtocol.socks ||
   ServerProtocol.http => colors.strongMuted,
@@ -27,26 +33,52 @@ Color protocolAccent(
 
 /// K8's protocol line, `vless xhttp`: the protocol in its colour, one space,
 /// and the transport in `muted-fg`. No fill and no separator glyph.
+///
+/// A socks or plain http proxy carries the unencrypted mark in a slot of its
+/// own after the line (K8 `UnencryptedMark`); an `https://` proxy reads `https`
+/// and carries none. [rawLink] tells the two http schemes apart; a line drawn
+/// from the core's report alone has no link and reads `http` with the mark.
+/// [compact] is the advanced table's Protocol column, where the word does not
+/// fit in every locale: the glyph alone, the word in its tooltip.
 class ProtocolLine extends StatelessWidget {
-  const ProtocolLine({required this.protocol, this.transport, super.key});
+  const ProtocolLine({
+    required this.protocol,
+    this.rawLink,
+    this.transport,
+    this.compact = false,
+    this.style,
+    super.key,
+  });
 
   final ServerProtocol protocol;
+  final String? rawLink;
   final String? transport;
+  final bool compact;
+
+  /// The text role of the line; `code-s` when null.
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    final link = rawLink;
+    final isTlsProxy = link != null && isTlsProxyLink(protocol, link);
+    final isUnencrypted =
+        link == null
+            ? protocol == ServerProtocol.socks ||
+                protocol == ServerProtocol.http
+            : isUnencryptedProxyLink(protocol, link);
 
-    return Text.rich(
+    final line = Text.rich(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       TextSpan(
-        style: tokens.typography.codeS.copyWith(
-          color: protocolAccent(colors, protocol),
+        style: (style ?? tokens.typography.codeS).copyWith(
+          color: protocolAccent(colors, protocol, isTlsProxy: isTlsProxy),
         ),
         children: [
-          TextSpan(text: protocol.label),
+          TextSpan(text: isTlsProxy ? 'https' : protocol.label),
           if (transport case final transport?)
             TextSpan(
               text: ' $transport',
@@ -54,6 +86,52 @@ class ProtocolLine extends StatelessWidget {
             ),
         ],
       ),
+    );
+    if (!isUnencrypted) return line;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: tokens.metrics.spacingXs,
+      children: [Flexible(child: line), UnencryptedMark(compact: compact)],
+    );
+  }
+}
+
+/// K8's mark of a server that sends its login and every destination in the
+/// clear: `warning` 12 and, 4 after it, the word in `body-s`, both
+/// `accent-yellow`. It does not shrink. [compact] draws the glyph alone, with
+/// the word as its tooltip.
+class UnencryptedMark extends StatelessWidget {
+  const UnencryptedMark({this.compact = false, super.key});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final yellow = tokens.colors.accentYellow;
+    final word = context.t.serverSelection.unencrypted;
+    final glyph = GlyphSlot(
+      icon: tokens.icons.warning,
+      size: 12,
+      color: yellow,
+    );
+
+    if (compact) {
+      return Tooltip(message: word, child: glyph);
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: tokens.metrics.spacing2xs,
+      children: [
+        glyph,
+        Text(
+          word,
+          maxLines: 1,
+          softWrap: false,
+          style: tokens.typography.bodyS.copyWith(color: yellow),
+        ),
+      ],
     );
   }
 }

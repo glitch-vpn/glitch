@@ -156,7 +156,9 @@ class _LeftOutServer extends StatelessWidget {
     );
     final protocol = ProtocolLine(
       protocol: server.protocol,
+      rawLink: server.rawLink,
       transport: server.transport,
+      compact: table,
     );
 
     return SizedBox(

@@ -131,13 +131,20 @@ class _Details extends ConsumerWidget {
     final addresses =
         connected ? ref.watch(externalAddressesControllerProvider) : null;
 
-    final (protocol, transport) = switch (ref.watch(liveConnectionProvider)) {
+    final (protocol, rawLink, transport) = switch (ref.watch(
+      liveConnectionProvider,
+    )) {
       LiveSavedServer(:final server) when connected => (
         server.protocol,
+        server.rawLink,
         server.transport,
       ),
-      LiveUnsavedServer(:final protocol) when connected => (protocol, null),
-      _ => (null, null),
+      LiveUnsavedServer(:final protocol) when connected => (
+        protocol,
+        null,
+        null,
+      ),
+      _ => (null, null, null),
     };
 
     VoidCallback? copyOf(ExternalAddress? address) => switch (address) {
@@ -159,6 +166,7 @@ class _Details extends ConsumerWidget {
           addresses?.ipv6.localized(translations) ??
           SubscriptionStatusDetails.none,
       protocol: protocol,
+      rawLink: rawLink,
       transport: transport,
       downloaded:
           stats == null

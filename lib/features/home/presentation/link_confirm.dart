@@ -116,6 +116,7 @@ class _ServerConfirm extends StatelessWidget {
                   Flexible(
                     child: ProtocolLine(
                       protocol: link.server.protocol,
+                      rawLink: link.server.rawLink,
                       transport: details.transport,
                     ),
                   ),

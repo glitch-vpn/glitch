@@ -77,6 +77,7 @@ class ShareServerBody extends ConsumerWidget {
                   ),
                   ProtocolLine(
                     protocol: server.protocol,
+                    rawLink: server.rawLink,
                     transport: server.transport,
                   ),
                 ],

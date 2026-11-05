@@ -19,6 +19,14 @@ components and the containers, and this file does not repeat them.
   rewritten: the share link reads it, search reads it and the drawn name both, and a rename starts
   from what was drawn. A new place that draws such a value goes through them.
 
+### A server's protocol
+
+- A server's protocol is drawn through `ProtocolLine` (`core/ui/badges/protocol_line.dart`), given the
+  server's `rawLink`: the link, not `ServerProtocol`, tells an `https://` proxy (reads `https`, TLS
+  colour, no mark) from a plain `http://` one. A socks or plain http proxy carries `UnencryptedMark`
+  after the line; the advanced table's Protocol column passes `compact` for the glyph with the word in
+  its tooltip. A line drawn from the core's report alone has no link and reads `http` with the mark.
+
 ### Where code lives
 
 - A feature folder holds `application/` (Riverpod notifiers and their state) and `presentation/`

@@ -195,6 +195,7 @@ class ConnectedDetails extends ConsumerWidget {
       session: SessionDetails(
         duration: stats == null ? null : formatDuration(stats.durationMs),
         protocol: node?.protocol,
+        rawLink: node?.rawLink,
         transport: node?.transport,
         downloaded:
             stats == null ? null : formatBytes(stats.downloadBytes, units),

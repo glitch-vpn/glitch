@@ -23,11 +23,13 @@ class SessionDetails {
     required this.ipv4,
     required this.ipv6,
     this.protocol,
+    this.rawLink,
     this.transport,
   });
 
   final String? duration;
   final ServerProtocol? protocol;
+  final String? rawLink;
   final String? transport;
   final String? downloaded;
   final String? uploaded;
@@ -71,7 +73,8 @@ class AdvancedDetails extends StatelessWidget {
         value: switch (session?.protocol) {
           final ServerProtocol protocol => _Value.protocol(
             protocol,
-            session!.transport,
+            session!.rawLink,
+            session.transport,
           ),
           null => dash,
         },
@@ -239,23 +242,29 @@ class _Cell extends StatelessWidget {
 class _Value extends StatelessWidget {
   const _Value.text(this.text, {this.muted = false})
     : protocol = null,
+      rawLink = null,
       transport = null,
       note = false;
 
-  const _Value.protocol(ServerProtocol this.protocol, this.transport)
-    : text = '',
+  const _Value.protocol(
+    ServerProtocol this.protocol,
+    this.rawLink,
+    this.transport,
+  ) : text = '',
       muted = false,
       note = false;
 
   const _Value.note(this.text)
     : muted = true,
       protocol = null,
+      rawLink = null,
       transport = null,
       note = true;
 
   final String text;
   final bool muted;
   final ServerProtocol? protocol;
+  final String? rawLink;
   final String? transport;
   final bool note;
 
@@ -273,21 +282,11 @@ class _Value extends StatelessWidget {
       );
     }
     if (protocol case final protocol?) {
-      return Text.rich(
-        maxLines: 1,
-        TextSpan(
-          style: tokens.typography.code.copyWith(
-            color: protocolAccent(colors, protocol),
-          ),
-          children: [
-            TextSpan(text: protocol.label),
-            if (transport case final transport?)
-              TextSpan(
-                text: ' $transport',
-                style: TextStyle(color: colors.mutedFg),
-              ),
-          ],
-        ),
+      return ProtocolLine(
+        protocol: protocol,
+        rawLink: rawLink,
+        transport: transport,
+        style: tokens.typography.code,
       );
     }
     return Text(

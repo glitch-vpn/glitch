@@ -269,6 +269,7 @@ class ServerChoiceRow extends StatelessWidget {
   const ServerChoiceRow({
     required this.name,
     required this.protocol,
+    required this.rawLink,
     required this.pingMilliseconds,
     required this.onTap,
     this.transport,
@@ -283,6 +284,7 @@ class ServerChoiceRow extends StatelessWidget {
 
   final String name;
   final ServerProtocol protocol;
+  final String rawLink;
   final String? transport;
   final String? countryCode;
   final int? pingMilliseconds;
@@ -309,7 +311,11 @@ class ServerChoiceRow extends StatelessWidget {
         else
           ChoiceTwoLines(
             title: name,
-            subtitle: ProtocolLine(protocol: protocol, transport: transport),
+            subtitle: ProtocolLine(
+              protocol: protocol,
+              rawLink: rawLink,
+              transport: transport,
+            ),
           ),
         PingBadge(milliseconds: pingMilliseconds),
         MenuSlot(items: menuItems),
