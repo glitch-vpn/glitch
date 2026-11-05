@@ -36,8 +36,8 @@ The person, 2026-11-05:
   the DNS used and the group it comes from, and the resulting rules grouped by outcome (Block, Direct,
   Proxy) with the group each comes from, ending with the Catch All outcome. The person, 2026-11-05,
   after the first drawing put a «For server» selector over the screen.
-- **Provider rules stay editable**, and the group says its changes are reset when the subscription
-  updates.
+- **Provider rules and DNS stay editable**, and the group says its changes are reset when the
+  subscription updates.
 - **DNS joins Routing.** The DNS tab and the phone's DNS screen go. Each group's DNS (servers through
   and bypassing the VPN, domain strategy; records only in the default group) is a section of the
   group, and follows the group's order and where it applies: the first group that applies and sets it

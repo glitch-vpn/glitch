@@ -4,7 +4,7 @@ Domain: vpn, data
 Kind: idea
 Weight: gets in the way
 Found: 2026-11-05, the person, on the line «The first group that applies wins» under the routing groups
-Related: B-0341, B-0331, B-0320
+Related: B-0341, B-0331, B-0320, B-0246
 
 ## What happens
 
@@ -28,3 +28,5 @@ and give each such inbound the tiers above that group followed by the process ou
 on xray, `IN-NAME` sub-rules on mihomo. Between two process rules for the same app the app picks the first
 group's, as it does for Android's `app:` rules. xray's own `process` matcher does not help on the bridge:
 the engine sees tun2socks, not the app.
+
+Built on B-0246's single sing-tun layer, after its spike.

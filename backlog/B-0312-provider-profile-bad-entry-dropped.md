@@ -31,3 +31,5 @@ Base: oss at 3a0677f4
 The person: a profile is never refused whole for a bad geo address. The rules reading that file fall
 back to the default geo database rather than being dropped (a category the default lacks is then a bad
 entry of its own). The published pages are rewritten at the pre-release, not now.
+A dropped `proxy` or `reject` exception may leave a broader `direct` matching more: the person accepts it
+as the provider's mistake (2026-11-05).

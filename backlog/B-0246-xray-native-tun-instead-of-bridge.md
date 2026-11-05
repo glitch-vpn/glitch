@@ -1,4 +1,4 @@
-# B-0246: xray's own TUN inbound could replace the tun2socks bridge for xray
+# B-0246: One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 
 Domain: vpn
 Kind: idea
@@ -40,3 +40,14 @@ own binding, so the spike checks it beside the bridge mihomo keeps, in one proce
 2026-10-28, the person: on Android mihomo left the bridge because fake-ip stopped resolving addresses
 through it; the `packages.xml` block the core's comment (`engine_mihomo_bridge_multi.go`) gives was not
 the main reason. The comment is corrected in the core.
+
+## Decision, 2026-11-05
+
+The person: one TUN layer for both engines. xray's own TUN inbound is not that layer — it binds Wintun
+through `golang.zx2c4.com/wintun`, so beside mihomo's sing-tun the binary would still hold two Wintun
+bindings, the conflict above. Instead sing-tun (the `glitch-vpn/sing-tun` fork mihomo already runs on)
+holds the TUN for both: mihomo natively, xray fed by the core from sing-tun's stack into its dispatcher
+where tun2socks feeds it today. The tun2socks fork and its Wintun binding go; both engines share one
+sing-tun version by construction. sing-tun's process lookup by connection is the base B-0342 builds on.
+Start with a spike that covers the list in *What should happen*; B-0342 follows on it. Dropping the awg
+engine (being measured, 2026-11-05) removes amneziawg-go's Wintun binding as well.
