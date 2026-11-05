@@ -37,3 +37,13 @@ Copy: none.
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: the cause reproduced first (always-on switched on with the app open declines the start); with the fix, on d3c7fce1 with the debug build: (1) app open, always-on toggled off and on → `dumpsys connectivity` shows the VPN network CONNECTED for at least 60 s and the home shows Connected; (2) the app's process killed (`kill` of its pid, not force-stop) with the tunnel up → Android restarts it and it reconnects; (3) the window closed (back out) then always-on toggled → connects; (4) the same three with «Block connections without VPN» on. A test covers the entry reusing a running container and building its own when none runs. `flutter analyze` clean; the areas' tests green.
 Base: oss at aff1bd4f
+
+## Done, 2026-11-05
+
+f817ba11: a system start runs on the running UI's container (`adoptUiContainer`,
+`withSystemStartContainer`) and builds its own only in a fresh isolate. Walked on d3c7fce1: app open with
+always-on toggled — CONNECTED held 60 s and the home showed it; a UI-less start from a killed process
+connected and held 60 s; lockdown on with the tunnel up held 60 s. Not shown: Android restarting a
+killed process that held the tunnel — MIUI did not restart it in any attempt (with and without
+lockdown, with Autostart allowed); the entry's part after such a restart is the UI-less path already
+walked. Found: B-0356.

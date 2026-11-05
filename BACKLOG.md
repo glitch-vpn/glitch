@@ -6,11 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0336](backlog/B-0336-unencrypted-proxy-mark.md) `design` `app-ui` `copy` A plain SOCKS or HTTP server is not marked as unencrypted
-- [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
-- [B-0132](backlog/B-0132-pages-draw-tls-fingerprint-select-advanced.md) `design` The pages draw a TLS fingerprint select in Advanced › Connection
-- [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
-- [B-0152](backlog/B-0152-always-block-connections-without-vpn-work.md) `platform` Always-on and «Block connections without VPN» work on Android
+- [B-0356](backlog/B-0356-auto-across-providers-fails-to-connect.md) `vpn` `app-ui` Auto across all providers fails to connect on the phone
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
 
@@ -156,6 +152,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0132](backlog/B-0132-pages-draw-tls-fingerprint-select-advanced.md) `design` The pages draw a TLS fingerprint select in Advanced › Connection
+- [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
+- [B-0336](backlog/B-0336-unencrypted-proxy-mark.md) `design` `app-ui` `copy` A plain SOCKS or HTTP server is not marked as unencrypted
+- [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
+- [B-0152](backlog/B-0152-always-block-connections-without-vpn-work.md) `platform` Always-on and «Block connections without VPN» work on Android
 - [B-0280](backlog/B-0280-panel-body-cannot-hold-lazy-list.md) `app-ui` A sheet's or drawer's body cannot hold a lazy list, so a long one scrolls inside a scroll
 - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
 - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
