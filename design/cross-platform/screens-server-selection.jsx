@@ -29,11 +29,12 @@ const SELECT_BUTTON_WIDTH = 361;
 
 // drawer: the F12 drawer at DRAWER_BOX, above the status bar. The body narrows to the 308 the scrim
 // leaves (SIMPLE_SCRIM: 900 − rail 56 − panel 536), as SimpleHome does, and drops the select button,
-// which that column cannot hold; the stack hangs from the top, so nothing above it moves.
-function SimpleServerHome({ state = 'disconnected', drawer }) {
+// which that column cannot hold; the stack hangs from the top, so nothing above it moves. unread: the
+// header's bell carries its dot (K1, K30).
+function SimpleServerHome({ state = 'disconnected', drawer, unread = false }) {
   return (
     <div style={FILL}>
-      <WinHeader />
+      <WinHeader unread={unread} />
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Rail active="home" mode="simple" />
         <div
@@ -88,10 +89,10 @@ const hovering = (group, rowName) => ({ ...group, rows: group.rows.map((r) => (r
 
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
-function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, leftOut = null, autoSelected = false }) {
+function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false }) {
   return (
     <div style={FILL}>
-      <WinHeader />
+      <WinHeader unread={unread} />
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Rail active="home" />
         <div style={{ marginLeft: 8, flex: 1, minWidth: 0, display: 'flex' }}>
@@ -130,11 +131,11 @@ const MOBILE_COLUMN = { width: 370 };
 
 // subscription: false is a server of the user's own, which has no subscription and no status bar.
 // sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen).
-function MobileServerHome({ state = 'disconnected', subscription = true, sheet }) {
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false }) {
   const selection = subscription ? SELECTION[state] : { ...SELECTION[state], ...OWN_SERVER };
   return (
     <div style={FILL}>
-      <MobileHeader />
+      <MobileHeader unread={unread} />
       <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
           <ConnectBtn state={state} />

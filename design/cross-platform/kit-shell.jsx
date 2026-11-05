@@ -53,13 +53,43 @@ function WindowControl({ icon }) {
   );
 }
 
+// The headers' notifications button, an F1 ghost icon-btn that opens the notification centre (K30). With
+// an unread announcement it carries the F8 bell's dot: 8, accent-pink, ringed 2 in the header's surface, at
+// the glyph's top right corner. The app's bell does not sway: its window stays open for hours, and a
+// looping motion in the header would pull the eye off the screen for as long.
+const BELL_DOT_INSET = 'calc((var(--icon-btn) - 16px) / 2 - 2px)';
+
+function HeaderBell({ unread = false, state = 'calm' }) {
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+      <IconBtn icon="notifications" state={state} />
+      {unread && (
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: BELL_DOT_INSET,
+            right: BELL_DOT_INSET,
+            width: 8,
+            height: 8,
+            borderRadius: 999,
+            background: 'var(--accent-pink)',
+            boxShadow: '0 0 0 2px var(--surface)',
+            opacity: state === 'disabled' ? 0.4 : 1,
+          }}
+        />
+      )}
+    </span>
+  );
+}
+
 // The bar is 40 (--win-header), on the desktop's 32 grid: the app's add and notifications are ghost
 // icon-btns 28, 8 apart; the window controls are 48 × 40 cells. Figma strokes sit inside the frame, so
 // the 1px rules here and on the status bar are inset shadows: a CSS border would add a pixel to the bar.
 // The header is the desktop's only, so it opens the desktop scope of the page's tokens.
 // blocked: a dialog is open below — the bar stays outside its scrim, add and notifications are
-// disabled, the window controls stay live.
-function WinHeader({ blocked = false }) {
+// disabled, the window controls stay live. unread: an announcement in the notification centre not read yet.
+function WinHeader({ blocked = false, unread = false }) {
   const appButton = blocked ? 'disabled' : 'calm';
   return (
     <div data-platform="desktop" style={{ width: '100%', flexShrink: 0, background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)' }}>
@@ -78,7 +108,7 @@ function WinHeader({ blocked = false }) {
           <LogoText />
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
             <IconBtn icon="add" state={appButton} />
-            <IconBtn icon="notifications" state={appButton} />
+            <HeaderBell unread={unread} state={appButton} />
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
@@ -127,7 +157,7 @@ function IosStatusBar() {
 // the hit areas meet and never overlap.
 const PHONE_ACTION_GAP = 16;
 
-function MobileHeader() {
+function MobileHeader({ unread = false }) {
   return (
     <div style={{ height: 100, width: '100%', display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       <IosStatusBar />
@@ -146,7 +176,7 @@ function MobileHeader() {
         <div style={{ display: 'flex', alignItems: 'center', gap: PHONE_ACTION_GAP }}>
           <IconBtn icon="add" />
           <IconBtn icon="qr_scan" />
-          <IconBtn icon="notifications" />
+          <HeaderBell unread={unread} />
         </div>
       </div>
     </div>
@@ -698,9 +728,15 @@ XP.specs.K1 = () => (
     <Specimen caption="win-header · blocked — под открытым диалогом F13">
       <Stage width={900}><WinHeader blocked /></Stage>
     </Specimen>
+    <Specimen caption="win-header · непрочитанное объявление — точка на колокольчике (K30)">
+      <Stage width={900}><WinHeader unread /></Stage>
+    </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="top-bar-with-platform-header · mobile — 390 × 100">
         <Stage width={390}><MobileHeader /></Stage>
+      </Specimen>
+      <Specimen caption="mobile · непрочитанное объявление (K30)">
+        <Stage width={390}><MobileHeader unread /></Stage>
       </Specimen>
       <Specimen caption="Logo Text — бокс 40">
         <LogoText />
@@ -714,6 +750,7 @@ XP.specs.K1 = () => (
           items: [
             'win-header 40, одна и та же в simple и advanced: фон surface, нижняя граница border, верхние углы 16 — по рамке окна. Десктоп стоит на сетке 32: шапка 40, контролы 32.',
             'Слева Logo Text, справа add и notifications через 8 — ghost icon-btn F1 (UI-kit) 28: без заливки и кольца, заливка только на hover и нажатии.',
+            'notifications открывает центр уведомлений (K30). Есть непрочитанное объявление — на колокольчике точка F8: 8, accent-pink, обводка 2 цвета шапки (surface), у правого верхнего угла глифа. Покачивания F11 в приложении нет: окно открыто часами, и петля в шапке весь этот срок тянула бы взгляд.',
             'Свернуть и закрыть — две ячейки 48 × 40 с иконками remove и close 16, отделены от top-bar отступом 48. Они есть только на десктопе.',
             'Иконки — шрифт приложения GlitchIcons (UI-kit S2): размер — длинная сторона рисунка, поэтому иконка 16 и правда 16.',
           ],

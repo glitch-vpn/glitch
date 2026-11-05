@@ -308,6 +308,14 @@ UIKIT.cards.F8 = () => (
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>успех accent-green · внимание accent-yellow · ошибка danger · с действием 5s, без — 3s</span>
     </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+      <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox-карточка приложения · во всю колонку центра: телефон 358, дровер 504 (K30)</span>
+      <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
+        <InboxCard title="Glitch VPN" unread time="2 h ago" width={358} body={['Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: ', { link: 'glitchvpn.net/status', live: true }, '. Partner offer: ', { link: 'vpn-deals.example/glitch', live: false }]} />
+        <InboxCard title="SecureNet VPN" time="3 days ago" width={358} body="New servers in Istanbul and Warsaw are in the list." />
+      </div>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>непрочитано · прочитано · живая ссылка accent-blue с подчёркиванием, прочая — текст · без cta</span>
+    </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '16px 24px', borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Push-тост</span>
@@ -326,6 +334,7 @@ UIKIT.cards.F8 = () => (
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Радиус 12, padding 12. Контент отделён от футера линией surface3.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Непрочитанная: surface2 + border и точка 8 в кольце 12 (accent-pink 50%). Прочитанная: surface + surface3, слот точки 16 остаётся — строка не прыгает.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Футер: время code-s muted-fg, справа cta — F1 secondary compact.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>В приложении — та же карточка (реплика InboxCard) во всю колонку центра уведомлений (K30): × — dense ghost icon-btn 24 с глифом 12 muted-fg, как у тоста приложения; ссылка в тексте — размером текста, accent-blue, подчёркнута 1px с отступом 3, как ссылка F1; футер держит строку compact-кнопки и без cta.</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Колокольчик и бейдж</span>

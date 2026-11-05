@@ -1608,6 +1608,68 @@ function Toast({ title, action, tone = 'warning', progress = 60, width }) {
   );
 }
 
+// UI-kit F8 — the inbox card, as the app's notification centre draws it: radius 12, padding 12, gap 8,
+// across its container's column (the phone's sheet 358, the desktop's drawer 504). The head: the title in
+// label 14/20 on one line with an ellipsis, then the 16 dot slot and the × — a dense ghost icon-btn 24 with
+// a 12 glyph in muted-fg, as the app toast's — 8 apart on one centre line. The body in body 14/20
+// strong-muted wraps in full and is never cut or scrolled inside; a surface3 line under it. The footer: the
+// time in code-s muted-fg, an action at the right as an F1 secondary compact; the footer keeps the compact
+// button's line with or without one. Unread: surface2 and a border ring, the accent-pink 8 dot in its 12
+// ring at 50 %; read: surface and a surface3 ring, the dot's slot kept, so the head does not move. `body`
+// is a string or a list of parts, each a string or { link, live }: a live link is the body's own size in
+// accent-blue, underlined 1 px at offset 3 (the F1 link's look), and opens the browser; a link that is not
+// live is the body's plain text.
+const INBOX_LINK = { color: 'var(--accent-blue)', textDecoration: 'underline', textDecorationThickness: 1, textUnderlineOffset: 3 };
+
+function InboxText({ body }) {
+  const parts = Array.isArray(body) ? body : [body];
+  return (
+    <span style={{ ...T.body, color: 'var(--strong-muted)', overflowWrap: 'break-word', minWidth: 0 }}>
+      {parts.map((part, i) => {
+        if (typeof part === 'string') return <React.Fragment key={i}>{part}</React.Fragment>;
+        return part.live ? <span key={i} style={INBOX_LINK}>{part.link}</span> : <React.Fragment key={i}>{part.link}</React.Fragment>;
+      })}
+    </span>
+  );
+}
+
+function InboxCard({ title, body, time, action, unread = false, width = '100%', style }) {
+  return (
+    <div
+      style={{
+        width,
+        boxSizing: 'border-box',
+        borderRadius: 12,
+        padding: 12,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        background: unread ? 'var(--surface2)' : 'var(--surface)',
+        boxShadow: ring(unread ? 'var(--border)' : 'var(--surface3)'),
+        color: 'var(--fg)',
+        flexShrink: 0,
+        ...style,
+      }}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8, boxShadow: 'inset 0 -1px 0 0 var(--surface3)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+          <span aria-hidden="true" style={{ position: 'relative', width: 16, height: 16, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {unread && <span style={{ position: 'absolute', width: 12, height: 12, borderRadius: 999, background: 'var(--accent-pink)', opacity: 0.5 }} />}
+            {unread && <span style={{ position: 'relative', width: 8, height: 8, borderRadius: 999, background: 'var(--accent-pink)' }} />}
+          </span>
+          <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)' }} />
+        </div>
+        {body && <InboxText body={body} />}
+      </div>
+      <div style={{ minHeight: 'var(--control-compact)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{time}</span>
+        {action && <BtnSecondary label={action} size="compact" style={{ flexShrink: 0 }} />}
+      </div>
+    </div>
+  );
+}
+
 // A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge.
 function SummaryRow({ label, children }) {
   return (
@@ -1654,5 +1716,6 @@ Object.assign(window, {
   RightDrawer,
   Dialog,
   Toast,
+  InboxCard,
   FOCUS_OUTLINE,
 });

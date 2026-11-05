@@ -152,8 +152,11 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // scrolls to the end, where all of CONNECTION and ABOUT stand above the nav. sheet: the F6 sheet at
 // MOBILE_OVERLAY_BOX; toast: an F8 toast where the phone's toast layer puts it (MOBILE_TOAST_BOX);
 // updates: the route updates download by, the Advanced mode's last row of CONNECTION (K15).
-function MobileSettings({ scrollTo = null, sheet, toast, updates }) {
-  const scroller = useScrollToEnd(Boolean(scrollTo));
+// `scrollTo` shows the page at its end (ABOUT); `section` instead starts it at that section.
+function MobileSettings({ scrollTo = null, section = null, sheet, toast, updates }) {
+  const toEnd = useScrollToEnd(Boolean(scrollTo));
+  const toSection = useScrollToSection(section);
+  const scroller = section ? toSection : toEnd;
   return (
     <div style={FILL}>
       <MobileHeader />
@@ -164,6 +167,7 @@ function MobileSettings({ scrollTo = null, sheet, toast, updates }) {
             <Section title="Interface">
               <InterfaceGroup mode={updates ? 'advanced' : 'standard'} />
             </Section>
+            <PhoneAnnouncementSwitches />
             <PhoneConnection updates={updates} />
             <Section title="About">
               <SupportRow form="phone" />
@@ -216,22 +220,30 @@ const PhoneAdvanced = ({ scrolled = false, sheet, dialog, ...routing }) => (
   </MobileScreen>
 );
 
+// The General tab: its rows (K14), then 24 under them the providers' notification switches (K30).
+const GeneralTab = ({ advanced = false }) => (
+  <Sections>
+    <GeneralRows advanced={advanced} />
+    <AnnouncementSwitches />
+  </Sections>
+);
+
 Object.assign(XP.screens, {
   NS8: () => (
     <SettingsWindow tab="general" drawer={<LanguageDrawer />}>
-      <SettingsPage><GeneralRows /></SettingsPage>
+      <SettingsPage><GeneralTab /></SettingsPage>
     </SettingsWindow>
   ),
   NP18: () => (
     <SettingsWindow advanced tab="general" drawer={<LanguageDrawer />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralRows advanced /></SettingsPage>
+      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralTab advanced /></SettingsPage>
     </SettingsWindow>
   ),
   NM27: () => <MobileSettings sheet={<LanguageSheet />} />,
   NS1: () => (
     <SettingsWindow tab="general">
       <SettingsPage>
-        <GeneralRows />
+        <GeneralTab />
       </SettingsPage>
     </SettingsWindow>
   ),
@@ -279,7 +291,7 @@ Object.assign(XP.screens, {
   NP1: () => (
     <SettingsWindow advanced tab="general">
       <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}>
-        <GeneralRows advanced />
+        <GeneralTab advanced />
       </SettingsPage>
     </SettingsWindow>
   ),
