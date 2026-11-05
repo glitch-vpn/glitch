@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_expandable_card.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/dns_card_body.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -43,7 +44,25 @@ void main() {
       tester,
       framed(_dnsCard()),
       overrides: [
-        routingControllerProvider.overrideWith(StaticRoutingController.new),
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(
+            RoutingState(
+              groups: [
+                RoutingGroupView(
+                  group: RuleGroup(
+                    droppedEntryCount: 0,
+                    appliesToAllServers: false,
+                    position: 0,
+                    id: 1,
+                    isDefault: true,
+                    enabled: true,
+                  ),
+                  rules: const [],
+                ),
+              ],
+            ),
+          ),
+        ),
         preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
       ],
       // Riverpod reschedules the async preferences rebuild on a ticker; muted,

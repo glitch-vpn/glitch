@@ -29,13 +29,8 @@ class AppPreferences {
     required this.fakeIp,
     required this.standardDns,
     required this.desktopAdvanced,
-    this.standardDns = StandardDns.automatic,
     this.localeCode,
     this.selection,
-    this.dnsServers,
-    this.dnsDirectServers,
-    this.dnsHosts,
-    this.domainStrategy,
     this.xrayBalancerStrategy,
     this.mihomoBalancerStrategy,
   });
@@ -51,13 +46,8 @@ class AppPreferences {
   final bool fakeIp;
   final StandardDns standardDns;
   final bool desktopAdvanced;
-  final StandardDns standardDns;
   final String? localeCode;
   final ServerSelection? selection;
-  final String? dnsServers;
-  final String? dnsDirectServers;
-  final String? dnsHosts;
-  final String? domainStrategy;
 
   final String? xrayBalancerStrategy;
   final String? mihomoBalancerStrategy;
@@ -74,14 +64,14 @@ class SettingsRepository {
   final AppDatabase _db;
 
   Stream<AppPreferences> watch() =>
-      _snapshot().watchSingle().map(_preferences).reportingReadFailures();
+      _row().watchSingle().map(_preferences).reportingReadFailures();
 
   /// A one-shot read of the same row [watch] streams, for a caller that needs
   /// the current preferences once — a connect assembling its settings — rather
   /// than a subscription. Raises the typed failure the stream reports by
   /// erroring.
   Future<AppPreferences> read() =>
-      guardedRead(() async => _preferences(await _snapshot().getSingle()));
+      guardedRead(() async => _preferences(await _row().getSingle()));
 
   Future<ServerSelection?> readSelection() =>
       guardedRead(() async => _selection(await _row().getSingle()));
@@ -158,23 +148,11 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setDisableUdp(bool disable) =>
       _write(AppSettingsCompanion(disableUdp: Value(disable)));
 
-  Future<Result<void, RepositoryFailure>> setDnsServers(String? json) =>
-      _writeDefaultGroup(RuleGroupsCompanion(dnsServers: Value(json)));
-
-  Future<Result<void, RepositoryFailure>> setDnsDirectServers(String? json) =>
-      _writeDefaultGroup(RuleGroupsCompanion(dnsDirectServers: Value(json)));
-
-  Future<Result<void, RepositoryFailure>> setDnsHosts(String? json) =>
-      _writeDefaultGroup(RuleGroupsCompanion(dnsHosts: Value(json)));
-
   Future<Result<void, RepositoryFailure>> setFakeIp(bool enabled) =>
       _write(AppSettingsCompanion(fakeIp: Value(enabled)));
 
-  Future<Result<void, RepositoryFailure>> setDomainStrategy(String? strategy) =>
-      _writeDefaultGroup(RuleGroupsCompanion(domainStrategy: Value(strategy)));
-
   /// Where Standard takes its resolvers from. Custom's addresses are the default
-  /// group's, written through [setDnsServers].
+  /// group's, written through `RuleRepository.setGroupDnsServers`.
   Future<Result<void, RepositoryFailure>> setStandardDns(StandardDns choice) =>
       _write(AppSettingsCompanion(standardDns: Value(choice)));
 
@@ -216,41 +194,7 @@ class SettingsRepository {
   SimpleSelectStatement<$AppSettingsTable, Settings> _row() =>
       _db.select(_db.appSettings)..where((s) => s.id.equals(settingsRowId));
 
-  /// The settings row with what the connect still reads of the default group:
-  /// its DNS fields.
-  Selectable<_SettingsSnapshot> _snapshot() => _db
-      .customSelect(
-        'SELECT s.*, d.dns_servers AS default_dns_servers, '
-        'd.dns_direct_servers AS default_dns_direct_servers, '
-        'd.dns_hosts AS default_dns_hosts, '
-        'd.domain_strategy AS default_domain_strategy '
-        'FROM app_settings s LEFT JOIN rule_groups d ON d.is_default = 1 '
-        'WHERE s.id = ?',
-        variables: [const Variable<int>(settingsRowId)],
-        readsFrom: {_db.appSettings, _db.ruleGroups},
-      )
-      .map(
-        (row) => _SettingsSnapshot(
-          settings: _db.appSettings.map(row.data),
-          dnsServers: row.readNullable<String>('default_dns_servers'),
-          dnsDirectServers: row.readNullable<String>(
-            'default_dns_direct_servers',
-          ),
-          dnsHosts: row.readNullable<String>('default_dns_hosts'),
-          domainStrategy: row.readNullable<String>('default_domain_strategy'),
-        ),
-      );
-
-  Future<Result<void, RepositoryFailure>> _writeDefaultGroup(
-    RuleGroupsCompanion values,
-  ) => guardedWrite(() async {
-    await (_db.update(_db.ruleGroups)
-      ..where((g) => g.isDefault.equals(true))).write(values);
-    return const Ok(null);
-  });
-
-  AppPreferences _preferences(_SettingsSnapshot snapshot) {
-    final row = snapshot.settings;
+  AppPreferences _preferences(Settings row) {
     return AppPreferences(
       themeMode: row.themeMode,
       lightPalette: row.lightPalette,
@@ -263,13 +207,8 @@ class SettingsRepository {
       fakeIp: row.fakeIp,
       standardDns: row.standardDns,
       desktopAdvanced: row.desktopAdvanced,
-      standardDns: row.standardDns,
       localeCode: row.localeCode,
       selection: _selection(row),
-      dnsServers: snapshot.dnsServers,
-      dnsDirectServers: snapshot.dnsDirectServers,
-      dnsHosts: snapshot.dnsHosts,
-      domainStrategy: snapshot.domainStrategy,
       xrayBalancerStrategy: row.xrayBalancerStrategy,
       mihomoBalancerStrategy: row.mihomoBalancerStrategy,
     );
@@ -308,22 +247,6 @@ class SettingsRepository {
   /// Not validated here: a pinned engine the build lacks is answered at connect.
   Future<Result<void, RepositoryFailure>> setEngineMode(EngineMode mode) =>
       _write(AppSettingsCompanion(engineMode: Value(mode)));
-}
-
-class _SettingsSnapshot {
-  const _SettingsSnapshot({
-    required this.settings,
-    required this.dnsServers,
-    required this.dnsDirectServers,
-    required this.dnsHosts,
-    required this.domainStrategy,
-  });
-
-  final Settings settings;
-  final String? dnsServers;
-  final String? dnsDirectServers;
-  final String? dnsHosts;
-  final String? domainStrategy;
 }
 
 /// A UUID v4 is sixteen random bytes with the version and the variant written

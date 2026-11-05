@@ -14,6 +14,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 
 import 'fake_vpn_service.dart';
@@ -146,15 +147,30 @@ class _SettlingRefresher extends SubscriptionRefresher {
     required super.rules,
     required super.nowUtc,
     required super.moveOffers,
-  }) : super(geoFetcher: _geoFetcher);
+  }) : _rules = rules,
+       super(geoFetcher: _geoFetcher);
 
   final GeoGroupFetcher? _geoFetcher;
+  final RuleRepository _rules;
 
   @override
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
     int providerId,
   ) async {
     final result = await super.refresh(providerId);
+    // The loopback server speaks http, whose profile waits for the user's tap;
+    // the suites read what a profile does once applied, so the tap is made here.
+    try {
+      for (final group in await _rules.loadGroups()) {
+        if (group.group.providerId == providerId &&
+            group.group.pendingProfile != null) {
+          await _rules.applyPendingProfile(group.group.id);
+          _geoFetcher?.scheduleProvider(providerId, allowed: (_) => true);
+        }
+      }
+    } on StoreFailure {
+      // A test that broke the store on purpose reads the refresh's own result.
+    }
     await _geoFetcher?.idle;
     return result;
   }

@@ -138,7 +138,7 @@ class _Body extends StatelessWidget {
 
     final sections = <Widget>[
       _CatchAllRow(catchAll: preferences.catchAll),
-      _OverrideRow(value: preferences.overrideProviderRules),
+      _OverrideRow(groups: state.groups),
       if (state.defaultGroup case final defaultGroup?)
         _GroupCard(
           group: defaultGroup,
@@ -248,25 +248,38 @@ class _CatchAllSelector extends StatelessWidget {
 /// Whether the user's rules merge into the active provider's group. The whole
 /// row is the tap target; the checkbox only draws the value.
 class _OverrideRow extends ConsumerWidget {
-  const _OverrideRow({required this.value});
+  const _OverrideRow({required this.groups});
 
-  final bool value;
+  final List<RoutingGroupView> groups;
+
+  /// The user's groups lead the providers' in the one ordered list.
+  bool get _userGroupsFirst => groups.isNotEmpty && !groups.first.isProvider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing.overrideGroup;
+    final value = _userGroupsFirst;
 
     return GlitchTapTarget(
       focus: GlitchSurfaceFocus.outside,
       radius: tokens.metrics.roundControl,
       onTap: () async {
         final report = repositoryFailureReporter(context);
+        final own = [
+          for (final group in groups)
+            if (!group.isProvider) group.id,
+        ];
+        final providers = [
+          for (final group in groups)
+            if (group.isProvider) group.id,
+        ];
         report(
-          await ref
-              .read(settingsRepositoryProvider)
-              .setOverrideProviderRules(!value),
+          await ref.read(ruleRepositoryProvider).reorderGroups([
+            if (value) ...providers else ...own,
+            if (value) ...own else ...providers,
+          ]),
         );
       },
       child: Row(

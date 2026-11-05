@@ -32,8 +32,27 @@ final _expandedSize = Size(ShellMode.mobile.frame.width, 1000);
 /// A delivered group carrying a full DNS block — a domain strategy and both
 /// resolver lists — so the golden captures the read-only provider group. Its
 /// rules are irrelevant to the DNS card, which reads only the DNS columns.
-final _routingState = RoutingState(
+RoutingState _routingState({required bool userDns}) => RoutingState(
   groups: [
+    RoutingGroupView(
+      group: RuleGroup(
+        droppedEntryCount: 0,
+        appliesToAllServers: false,
+        position: 0,
+        id: 1,
+        isDefault: true,
+        enabled: true,
+        domainStrategy: userDns ? 'ipifnonmatch' : null,
+        dnsServers:
+            userDns ? '["1.1.1.1", "https://dns.google/dns-query"]' : null,
+        dnsDirectServers: userDns ? '["223.5.5.5"]' : null,
+        dnsHosts:
+            userDns
+                ? '{\n  "example.com": ["168.0.1.23"],\n  "internal.work": "168.0.1.11"\n}'
+                : null,
+      ),
+      rules: const [],
+    ),
     RoutingGroupView(
       group: RuleGroup(
         droppedEntryCount: 0,
@@ -75,18 +94,13 @@ Widget _dnsCard() => Builder(
 
 List<Override> _overrides(ThemeVariant variant) => [
   routingControllerProvider.overrideWith(
-    () => StaticRoutingController(_routingState),
+    () => StaticRoutingController(_routingState(userDns: true)),
   ),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(
         themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
         lightPalette: LightPalette.neutral,
-        domainStrategy: 'ipifnonmatch',
-        dnsServers: '["1.1.1.1", "https://dns.google/dns-query"]',
-        dnsDirectServers: '["223.5.5.5"]',
-        dnsHosts:
-            '{\n  "example.com": ["168.0.1.23"],\n  "internal.work": "168.0.1.11"\n}',
       ),
     ),
   ),
@@ -94,7 +108,7 @@ List<Override> _overrides(ThemeVariant variant) => [
 
 List<Override> _emptyOverrides(ThemeVariant variant) => [
   routingControllerProvider.overrideWith(
-    () => StaticRoutingController(_routingState),
+    () => StaticRoutingController(_routingState(userDns: false)),
   ),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(

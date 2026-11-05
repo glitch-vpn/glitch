@@ -18,6 +18,8 @@ import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/db/tables.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/sources/dns_editor_text.dart';
 import '../../../i18n/translations.g.dart';
@@ -106,11 +108,16 @@ class DnsCardBody extends ConsumerWidget {
       })
         if (_carriesDnsSettings(group)) group,
     ];
+    final defaultGroup = switch (routing) {
+      AsyncValue(:final value?) => value.defaultGroup?.group,
+      _ => null,
+    };
 
     return switch (preferences) {
       AsyncValue(:final error?) => StoreFailureCard(error: error),
       AsyncValue(:final value?) => _Body(
         preferences: value,
+        defaultGroup: defaultGroup,
         providerGroups: providerGroups,
       ),
       _ => Padding(
@@ -122,9 +129,14 @@ class DnsCardBody extends ConsumerWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.preferences, required this.providerGroups});
+  const _Body({
+    required this.preferences,
+    required this.defaultGroup,
+    required this.providerGroups,
+  });
 
   final AppPreferences preferences;
+  final RuleGroup? defaultGroup;
   final List<RoutingGroupView> providerGroups;
 
   @override
@@ -133,14 +145,18 @@ class _Body extends StatelessWidget {
     final labels = context.t.settings.dns;
 
     final sections = <Widget>[
-      _AllowProvidersRow(value: preferences.allowProviderDnsSettings),
-      _UserRulesGroup(
-        fakeIp: preferences.fakeIp,
-        domainStrategy: preferences.domainStrategy,
-        dnsServers: preferences.dnsServers,
-        dnsDirectServers: preferences.dnsDirectServers,
-        dnsHosts: preferences.dnsHosts,
+      _AllowProvidersRow(
+        value: preferences.standardDns == StandardDns.provider,
       ),
+      if (defaultGroup case final group?)
+        _UserRulesGroup(
+          fakeIp: preferences.fakeIp,
+          groupId: group.id,
+          domainStrategy: group.domainStrategy,
+          dnsServers: group.dnsServers,
+          dnsDirectServers: group.dnsDirectServers,
+          dnsHosts: group.dnsHosts,
+        ),
       if (providerGroups.isNotEmpty) ...[
         MutedLabel(labels.providerRules),
         for (final group in providerGroups) _ProviderRulesGroup(group: group),
@@ -181,7 +197,9 @@ class _AllowProvidersRow extends ConsumerWidget {
         report(
           await ref
               .read(settingsRepositoryProvider)
-              .setAllowProviderDnsSettings(!value),
+              .setStandardDns(
+                value ? StandardDns.automatic : StandardDns.provider,
+              ),
         );
       },
     );
@@ -193,6 +211,7 @@ class _AllowProvidersRow extends ConsumerWidget {
 class _UserRulesGroup extends StatefulWidget {
   const _UserRulesGroup({
     required this.fakeIp,
+    required this.groupId,
     required this.domainStrategy,
     required this.dnsServers,
     required this.dnsDirectServers,
@@ -200,6 +219,7 @@ class _UserRulesGroup extends StatefulWidget {
   });
 
   final bool fakeIp;
+  final int groupId;
   final String? domainStrategy;
   final String? dnsServers;
   final String? dnsDirectServers;
@@ -240,6 +260,7 @@ class _UserRulesGroupState extends State<_UserRulesGroup> {
             Divider(height: scale, thickness: scale, color: colors.border),
             _GroupBody(
               fakeIp: widget.fakeIp,
+              groupId: widget.groupId,
               domainStrategy: widget.domainStrategy,
               dnsServers: widget.dnsServers,
               dnsDirectServers: widget.dnsDirectServers,
@@ -297,6 +318,7 @@ class _GroupHeader extends StatelessWidget {
 class _GroupBody extends StatelessWidget {
   const _GroupBody({
     required this.fakeIp,
+    required this.groupId,
     required this.domainStrategy,
     required this.dnsServers,
     required this.dnsDirectServers,
@@ -304,6 +326,7 @@ class _GroupBody extends StatelessWidget {
   });
 
   final bool fakeIp;
+  final int groupId;
   final String? domainStrategy;
   final String? dnsServers;
   final String? dnsDirectServers;
@@ -323,10 +346,11 @@ class _GroupBody extends StatelessWidget {
         children: [
           _EnableFakeIpRow(value: fakeIp),
           SizedBox(height: gap),
-          _DomainStrategySetting(value: domainStrategy),
+          _DomainStrategySetting(groupId: groupId, value: domainStrategy),
           SizedBox(height: gap),
           _DnsResolverField(
             key: ValueKey('dns-servers:$dnsServers'),
+            groupId: groupId,
             label: labels.servers.label,
             stored: dnsServers,
             target: _DnsResolverTarget.servers,
@@ -334,6 +358,7 @@ class _GroupBody extends StatelessWidget {
           SizedBox(height: gap),
           _DnsResolverField(
             key: ValueKey('dns-direct-servers:$dnsDirectServers'),
+            groupId: groupId,
             label: labels.directServers.label,
             stored: dnsDirectServers,
             target: _DnsResolverTarget.directServers,
@@ -341,6 +366,7 @@ class _GroupBody extends StatelessWidget {
           SizedBox(height: gap),
           _DnsHostsField(
             key: ValueKey('dns-hosts:$dnsHosts'),
+            groupId: groupId,
             stored: dnsHosts,
           ),
         ],
@@ -361,12 +387,14 @@ enum _DnsResolverTarget { servers, directServers }
 /// the user to fix. The stored form is a JSON array of strings.
 class _DnsResolverField extends ConsumerStatefulWidget {
   const _DnsResolverField({
+    required this.groupId,
     required this.label,
     required this.stored,
     required this.target,
     super.key,
   });
 
+  final int groupId;
   final String label;
   final String? stored;
   final _DnsResolverTarget target;
@@ -392,12 +420,18 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
     if (text == _seed) return;
 
     final report = repositoryFailureReporter(context);
-    final repository = ref.read(settingsRepositoryProvider);
+    final repository = ref.read(ruleRepositoryProvider);
     final json = encodeDnsResolvers(text);
 
     report(await switch (widget.target) {
-      _DnsResolverTarget.servers => repository.setDnsServers(json),
-      _DnsResolverTarget.directServers => repository.setDnsDirectServers(json),
+      _DnsResolverTarget.servers => repository.setGroupDnsServers(
+        widget.groupId,
+        json,
+      ),
+      _DnsResolverTarget.directServers => repository.setGroupDnsDirectServers(
+        widget.groupId,
+        json,
+      ),
     });
   }
 
@@ -451,13 +485,18 @@ class _DnsResolverFieldState extends ConsumerState<_DnsResolverField> {
 /// the border danger and shows the reason, mirroring the rule editor's
 /// invalid-blocks-write behaviour. The user's JSON is never reformatted.
 class _DnsHostsField extends ConsumerStatefulWidget {
-  const _DnsHostsField({required this.stored, super.key});
+  const _DnsHostsField({
+    required this.groupId,
+    required this.stored,
+    super.key,
+  });
 
   /// The empty-field example: a minimal hosts map, shown muted while the field
   /// is blank. A const rather than a slang key because slang reads the `{}` as
   /// interpolation; the JSON is the same in every locale regardless.
   static const placeholder = '{\n  "example.com": ["168.0.1.23"]\n}';
 
+  final int groupId;
   final String? stored;
 
   @override
@@ -490,8 +529,8 @@ class _DnsHostsFieldState extends ConsumerState<_DnsHostsField> {
     final report = repositoryFailureReporter(context);
     report(
       await ref
-          .read(settingsRepositoryProvider)
-          .setDnsHosts(text.trim().isEmpty ? null : text),
+          .read(ruleRepositoryProvider)
+          .setGroupDnsHosts(widget.groupId, text.trim().isEmpty ? null : text),
     );
   }
 
@@ -555,8 +594,9 @@ class _EnableFakeIpRow extends ConsumerWidget {
 /// The domain-strategy setting: a title, the xray-only note, the [GlitchSelect]
 /// over the three strategies, and the leak warning the two ip strategies carry.
 class _DomainStrategySetting extends ConsumerWidget {
-  const _DomainStrategySetting({required this.value});
+  const _DomainStrategySetting({required this.groupId, required this.value});
 
+  final int groupId;
   final String? value;
 
   @override
@@ -585,8 +625,11 @@ class _DomainStrategySetting extends ConsumerWidget {
             final report = repositoryFailureReporter(context);
             report(
               await ref
-                  .read(settingsRepositoryProvider)
-                  .setDomainStrategy(_domainStrategyValue(strategy)),
+                  .read(ruleRepositoryProvider)
+                  .setGroupDomainStrategy(
+                    groupId,
+                    _domainStrategyValue(strategy),
+                  ),
             );
           },
         ),

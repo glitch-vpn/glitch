@@ -18,13 +18,15 @@ areas:
     risk: high
 
   - id: vpn/routing
-    what: Routing assembly, the tiers, split-tunnel derivation and per-rule support
+    what: The routing plan (groups in force, DNS by field), the tiers, split-tunnel derivation and per-rule support
     paths:
+      - lib/data/vpn/routing_plan.dart
       - lib/data/vpn/routing_rules_service.dart
+      - test/data/vpn/routing_plan_test.dart
       - test/data/vpn/routing_rules_service_test.dart
       - test/support/routing_fixtures.dart
     tests:
-      - flutter test test/data/vpn/routing_rules_service_test.dart
+      - flutter test test/data/vpn/routing_plan_test.dart test/data/vpn/routing_rules_service_test.dart
     checks: [AF-02/split-tunnel]
     checklists: [UC-07]
     risk: high

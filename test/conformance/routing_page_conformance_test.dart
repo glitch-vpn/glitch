@@ -264,8 +264,8 @@ void main() {
   ]);
 
   group('Routing profiles', () {
-    test('a delivered profile is a named group the user can switch off, and '
-        'cannot edit', () async {
+    test('a delivered profile is a named group the user can switch off and '
+        'edit', () async {
       final id = await harness.create();
       await deliverProfile(id, _profile(name: 'Rules'));
       final group = (await groupOf(id))!;
@@ -274,25 +274,16 @@ void main() {
       expect(group.rules, isNotEmpty);
 
       final rule = group.rules.first;
-      expect(
-        failureOf(
-          await harness.rules.addRule(
-            groupId: group.group.id,
-            kind: RuleKind.domain,
-            value: 'user.example',
-            outcome: RuleOutcome.proxy,
-          ),
+      valueOf(
+        await harness.rules.addRule(
+          groupId: group.group.id,
+          kind: RuleKind.domain,
+          value: 'user.example',
+          outcome: RuleOutcome.proxy,
         ),
-        isA<RuleGroupIsManaged>(),
       );
-      expect(
-        failureOf(await harness.rules.updateRule(rule.id, value: 'other.test')),
-        isA<RuleGroupIsManaged>(),
-      );
-      expect(
-        failureOf(await harness.rules.deleteRule(rule.id)),
-        isA<RuleGroupIsManaged>(),
-      );
+      valueOf(await harness.rules.updateRule(rule.id, value: 'other.test'));
+      valueOf(await harness.rules.deleteRule(rule.id));
 
       valueOf(await harness.rules.setGroupEnabled(group.group.id, false));
       expect((await groupOf(id))!.group.enabled, isFalse);
@@ -1284,7 +1275,10 @@ void main() {
       expect(group.group.dnsDirectServers, isNull);
       expect(group.rules, isNotEmpty);
 
-      final user = await harness.settings.setDnsServers('["9.9.9.9"]');
+      final user = await harness.rules.setGroupDnsServers(
+        (await userGroup()).group.id,
+        '["9.9.9.9"]',
+      );
       expect(user, isA<Ok<void, RepositoryFailure>>());
       final assembled = _assembleOnProvider(
         engine: VpnEngine.mihomo,
@@ -1691,8 +1685,9 @@ void main() {
             directServers: ['77.88.8.8'],
           ),
         );
-        await harness.settings.setDnsServers('["9.9.9.9"]');
-        await harness.settings.setDomainStrategy('ipondemand');
+        final userId = (await userGroup()).group.id;
+        await harness.rules.setGroupDnsServers(userId, '["9.9.9.9"]');
+        await harness.rules.setGroupDomainStrategy(userId, 'ipondemand');
         final provider = (await groupOf(id))!;
         final user = await userGroup();
         final preferences = await harness.settings.read();

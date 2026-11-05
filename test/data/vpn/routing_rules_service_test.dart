@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -1310,9 +1308,6 @@ void main() {
       geoipUrl: geoipUrl,
       rules: rules,
     );
-
-    final user = ruleGroupWithRules(id: 1);
-    final provider = ruleGroupWithRules(id: 9, provider: true);
 
     AssembledRouting assemble(
       List<RuleGroupWithRules> own, {

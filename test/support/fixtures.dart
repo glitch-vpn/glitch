@@ -228,11 +228,6 @@ AppPreferences preferences({
   bool fakeIp = true,
   StandardDns standardDns = StandardDns.automatic,
   bool desktopAdvanced = false,
-  StandardDns standardDns = StandardDns.automatic,
-  String? dnsServers,
-  String? dnsDirectServers,
-  String? dnsHosts,
-  String? domainStrategy,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
@@ -245,11 +240,6 @@ AppPreferences preferences({
   fakeIp: fakeIp,
   standardDns: standardDns,
   desktopAdvanced: desktopAdvanced,
-  standardDns: standardDns,
-  dnsServers: dnsServers,
-  dnsDirectServers: dnsDirectServers,
-  dnsHosts: dnsHosts,
-  domainStrategy: domainStrategy,
 );
 
 RoutingRule routingRule(

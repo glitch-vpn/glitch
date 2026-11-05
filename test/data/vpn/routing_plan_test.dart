@@ -361,6 +361,35 @@ void main() {
       expect(_plan([unknownOrigin]).dns.servers, isEmpty);
     });
 
+    test("a linked group's resolvers are held to its link's rules", () {
+      final linked = _user(
+        id: 2,
+        isDefault: false,
+        dnsServers: _json([
+          'https+local://one.example/q',
+          'tls://9.9.9.9#DIRECT',
+          '192.168.0.1',
+        ]),
+      );
+
+      expect(_plan([linked], engine: VpnEngine.mihomo).dns.servers, [
+        'tls://9.9.9.9',
+      ]);
+    });
+
+    test('malformed DNS JSON yields empty parts, never a throw', () {
+      final broken = _user(
+        dnsServers: '{not json',
+        dnsDirectServers: '"text"',
+        dnsHosts: '[1, 2]',
+      );
+      final plan = _plan([broken]);
+
+      expect(plan.dns.servers, isEmpty);
+      expect(plan.dns.directServers, isEmpty);
+      expect(plan.dns.hosts, isEmpty);
+    });
+
     test('mode follows fakeIp and the strategy is empty on mihomo', () {
       final user = _user(domainStrategy: 'ipifnonmatch');
 

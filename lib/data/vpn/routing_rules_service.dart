@@ -360,7 +360,7 @@ class RoutingRulesService {
     Set<int> geoRuleIdsWithoutFile = const {},
   }) {
     final included = plan.groups;
-    final soleProvider = switch (scope) {
+    final onListProvider = switch (scope) {
       ProviderServers(:final providerId) =>
         included
             .where((group) => group.group.providerId == providerId)
@@ -376,7 +376,7 @@ class RoutingRulesService {
             ? _splitTunnel(
               included,
               preferences.catchAll,
-              soleProvider,
+              onListProvider,
               installedApps,
             )
             : null;
@@ -464,7 +464,7 @@ class RoutingRulesService {
   ///
   /// A provider's `on` list is a set of `app → proxy` rules the app list made.
   /// It acts only when the session's servers all come from that provider
-  /// ([soleProvider]): the tun is then a whitelist whatever the catch-all, so
+  /// ([onListProvider]): the tun is then a whitelist whatever the catch-all, so
   /// only apps some rule sends through the tunnel are in it. Anywhere else it is
   /// ignored. A whitelist that comes out empty falls back to the blacklist the
   /// other rules form, since an empty whitelist would let every app in.
@@ -478,10 +478,10 @@ class RoutingRulesService {
   ({SplitTunnelingType type, List<String> apps}) _splitTunnel(
     List<RuleGroupWithRules> groups,
     CatchAll catchAll,
-    RuleGroupWithRules? soleProvider,
+    RuleGroupWithRules? onListProvider,
     Set<String>? installedApps,
   ) {
-    final onlyListed = soleProvider?.rules.any(_isOnListRule) ?? false;
+    final onlyListed = onListProvider?.rules.any(_isOnListRule) ?? false;
 
     List<String> appsWhere(RuleOutcome meaningful, {required bool onList}) {
       final decided = <String, RuleOutcome>{};

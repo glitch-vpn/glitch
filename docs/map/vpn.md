@@ -153,9 +153,9 @@ does over the pool's links, or the available one carrying the most links when no
 all, and leaves out the links it cannot carry. A pinned engine keeps what it carries, by the same checks
 included. The links left out are not in the connect's record of ids, so they take no position. The
 picker and the table name them before any connect (`autoLeftOut`,
-`lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`. A pool of several providers hands the engine each provider's routing
-tier in turn, passes a fingerprint only when every provider names the same, and keeps the user's DNS
-(`spansProviders`): one provider's resolvers cannot stand for another's servers.
+`lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`. A pool of several providers passes a fingerprint only when every provider
+names the same, and reads only the groups that apply to all servers (*Both rule sets always reach
+the engine*).
 
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
@@ -208,8 +208,8 @@ more than one geo pair per connection; a live update of routing (a change applie
   leak, and effectively always, because the assembler sets `localNetworksDirect`, so a direct
   outbound always exists. The cost of AsIs is that xray matches a `geoip:` rule only against an
   address, so a profile whose direct list is `["geoip:ru"]` never matches a request that arrives as a
-  name — which is why a provider asks for another strategy, and why it gets one only behind the user's
-  consent (`docs/map/data.md`, *What a provider may set*). Under `ipifnonmatch` a name is resolved only
+  name — which is why a provider asks for another strategy, and why it gets one only from a group the
+  user left in force (`docs/map/data.md`, *What a provider may set*). Under `ipifnonmatch` a name is resolved only
   when some tier holds a `geoip:` or CIDR entry, and a per-app VPN app's names never are. In proxy-all a
   tier's `geoip:` or CIDR `direct` entry dials only an address it holds: a name it covers in part is
   refused rather than sent to an address outside it. On both engines a sniffed name decides the route
@@ -243,8 +243,9 @@ They are not synonyms, and this is the commonest place to get it wrong.
   `reject` is never offered for `app`: VpnService cannot express it, so the design's Block card has
   no apps.
   A provider's `per-app-proxy-mode: on` (`app → proxy` rules marked `from_app_list`, `docs/map/data.md`)
-  acts only when the session's servers all come from that provider, the limit the DNS takeover has
-  (`soleProvider`); in a pool spanning providers it is ignored. It then makes the tun a whitelist in either
+  acts only when the session's servers all come from that provider (`ProviderServers`): the whitelist is
+  that provider's own group's, whether or not the group is set to all servers, and under Auto or on
+  another provider's server it is ignored. It then makes the tun a whitelist in either
   mode, so only the apps some rule sends through the tunnel are in it; a user's `app → direct` for a listed
   app takes it out when the user's group is read first (below). In `proxy-all` a whitelist that comes out empty falls
   back to the blacklist of the other `app → direct` rules, never to an empty one, which Android reads as
@@ -310,14 +311,27 @@ rather than implying it took effect.
 
 ### Both rule sets always reach the engine
 
-One provider group is in at a time — the group of the provider whose server is connected; provider
-groups never combine with each other. The user's groups — the default one and each made from a
-routing link, newest last — and that group are all assembled on every connect, each included group a
-tier of its own. The setting the design
-calls «When rules disagree: Mine / Provider's» (`overrideProviderRules` in the settings) only chooses
-whether the user's groups, in their order, are read before the provider's or after it. The group read
-first wins for a block too: with the provider's group first, its `direct` beats a user's `block` on
-the same address. Blocks are not lifted above the order; the user orders the groups (B-0320).
+One ordered list of groups, by `position` (`docs/map/data.md`), is read by every connect. Which of them
+are in force is decided once, by `groupsInForce` in `lib/data/vpn/routing_plan.dart`, from the session's
+`ServerScope` and the `RoutingDepth` (`routingDepthOf`: Advanced when `desktopAdvanced`):
+
+- an enabled group of the user's own — the default one and each made from a routing link — always;
+- an enabled provider's group on its own provider's servers (`ProviderServers`), and in Advanced on
+  every server when the user set it to all servers (`applies_to_all_servers`);
+- under Auto across providers (`EveryProviderServers`) only the groups that apply to all servers;
+- in Standard a stored all-servers flag is ignored: a provider's group applies to its own servers only.
+
+Each group in force is a tier of its own, in order. The group read first wins for a block too: a
+provider's `direct` above a user's `block` on the same address beats it. Blocks are not lifted above
+the order; the user orders the groups. A profile that arrived over http and waits for the user's tap
+(`pending_profile`) is not read: what was applied before stays in force.
+
+`planRouting` turns the groups in force and the settings into one `RoutingPlan` — the groups, the DNS
+with the group each field came from, the rules that decide per outcome with the group each came from,
+and Catch All. `VpnService.connect` takes the groups in force and the scope, plans for the engine it
+settles on, and hands the plan to `RoutingRulesService.assemble`; the screen that explains a session
+reads the same plan. `assemble` takes the on-list of the scope's own provider only, and never one
+under Auto or on another provider's server.
 
 Where two groups' rules overlap, the group read first wins for these kinds and no others:
 
@@ -337,18 +351,22 @@ Where two groups' rules overlap, the group read first wins for these kinds and n
   group's `process → block` beats a higher group's `process → direct`. B-0342 will change
   that. A process-direct app's flows still meet every tier's `block` (see the tier rules above).
 
-Resolvers and the domain strategy are one answer for the session, and the highest included group that
-sets one wins, list by list: the user's groups in order. The default group, when included, always sets
-both — its value is the setting, and none there is the user's choice of the app's default (AsIs, the
-app's resolvers) — so no group below it overrides it; a group made from a link applies only above the
-default group or while the default group is switched off, the setting standing under it. A provider's takes over ahead of them only as the paragraph on DNS says, behind
-«Allow providers use their own settings» and with one provider in the pool. A linked group's resolvers
-are held to the link's rules again when a session reads them, as a provider's are. A group's geo
-address serves its own rules, and a group naming none reads the default group's file, else a
-provider's, never another linked group's.
+DNS in Advanced is field by field — the resolvers, the direct resolvers and the domain strategy each
+come from the first group in force that sets it, after that group's own cleaning, so a profile that sets
+only a strategy leaves the user's resolvers; none set leaves the engine's default. The cleaning keys on
+the group, not on where it applies: a provider's group (`providerId != null`) loses the `#…` fragment
+of each resolver and is held to `resolverAllowed(subscriptionOrigin, …)`, a group made from a link is
+held to the link's rules (`linkResolvers`), the default group's stand as typed, and every group's lose
+what the engine cannot read (`supportsResolver`, `domainStrategiesFor`). Records come from the default
+group only, while it is in force. Standard follows `standard_dns`: Automatic sets none, Provider takes
+the scope's provider group's resolvers, a preset its address (`standardDnsPresets`), Custom the default
+group's; the direct resolvers and the strategy come from the default group, the provider's first when
+Provider is chosen. mihomo always gets an empty strategy. A group's geo address serves its own rules,
+and a group naming none reads the default group's file, else a provider's, never another linked
+group's.
 
-Which groups are in is decided once, by `includedRuleGroups`; the assembler and the geo build both
-call it, so routing and geo cannot disagree about a group. Geo addresses belong to each rule group,
+The geo build starts from `groupsInForce`, the set the plan is made of, so routing and geo cannot
+disagree about a group. Geo addresses belong to each rule group,
 the user's and each provider's. Where two included groups name different files for the same half, the
 geo build merges the tags each group references into one `geoip.dat` and one `geosite.dat`, since the
 core takes one of each: every tag of both sets reaches the engine. A tag both files carry with
@@ -520,8 +538,10 @@ Areas: `docs/map/areas/vpn.yaml`.
   `availableEngines`, `measurePings`, `updateNotificationTexts`, `registerSystemStartHandler`; the
   one class that holds `GlitchVpnCore`.
 - `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.
-- `lib/data/vpn/routing_rules_service.dart` — `RoutingRulesService.assemble`, `includedRuleGroups`,
+- `lib/data/vpn/routing_rules_service.dart` — `RoutingRulesService.assemble`,
   `ruleSupport`, the offer set per platform (`offerableRuleKinds`).
+- `lib/data/vpn/routing_plan.dart` — `groupsInForce`, `planRouting`, `RoutingPlan`, `ServerScope`,
+  `RoutingDepth`: what a session reads and where each DNS field comes from.
 - `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.
 - `lib/data/vpn/installed_apps_source.dart` — `listInstalledApps()` for the app and process pickers.
 - `lib/data/geo/` — `geo_transport` (streamed fetch, revalidation, the cap), `geo_fetcher`,

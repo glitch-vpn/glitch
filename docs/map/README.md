@@ -8,7 +8,7 @@ them. A rule lives in exactly one of these files, or in CLAUDE.md when every ses
 
 | Domain | Paths | What it is | Start at |
 |---|---|---|---|
-| [vpn](vpn.md) | `lib/data/vpn/`, `lib/data/geo/`, `test/data/vpn/`, `test/data/geo/`; the `glitch_vpn_core` ref in `pubspec.yaml` | The wrapper over the core plugin: connect, engines, routing assembly, split tunnelling, the geo databases | `VpnService.connect` in `vpn_service.dart`; `RoutingRulesService.assemble` and `includedRuleGroups`; `engine_support.dart`; `GeoPipeline.buildAssets`; the plugin's `CLAUDE.md` in the pub cache |
+| [vpn](vpn.md) | `lib/data/vpn/`, `lib/data/geo/`, `test/data/vpn/`, `test/data/geo/`; the `glitch_vpn_core` ref in `pubspec.yaml` | The wrapper over the core plugin: connect, engines, routing assembly, split tunnelling, the geo databases | `VpnService.connect` in `vpn_service.dart`; `routing_plan.dart`; `RoutingRulesService.assemble`; `engine_support.dart`; `GeoPipeline.buildAssets`; the plugin's `CLAUDE.md` in the pub cache |
 | [data](data.md) | `lib/data/{db,sources,net,repositories}/`, `lib/data/data_providers.dart`, `lib/core/utils/untrusted_input.dart`, `drift_schemas/`, `test/data/`, `test/conformance/`, `test/fixtures/` | The encrypted database, the parsers, the subscription transport, the repositories, held to the published contract | `app_database.dart` and `database_key.dart`; `store_failure.dart`; `parseConfigBlob` in `link_parser.dart`; `subscription_refresher.dart`; `address_policy.dart`; `config_repository.dart` |
 | [app-ui](app-ui.md) | `lib/main.dart`, `lib/app/` (but the window), `lib/features/`, `lib/core/{ui,theme,layout,format}/`, `lib/gallery/`, `assets/icons_src/`, `assets/fonts/`, `test/app/`, `test/core/`, `test/features/`, `test/golden/` | The screens, the shells, the shared kit, the theme and the icon font | `glitch_app.dart`; `shell/glitch_shell.dart`; `home_shell.dart`; `core/theme/glitch_theme.dart`; `features/home/application/home_notifier.dart`; `test/support/pump_screen.dart` |
 | [copy](copy.md) | `lib/i18n/`, `slang.yaml`, `lib/core/l10n/`, `test/i18n/`, `test/core/l10n/` | Every string the product shows, in six locales, and the words failures are given | `lib/i18n/en.i18n.json`; `failure_text.dart`; `translation_parity_test.dart` |
@@ -34,7 +34,8 @@ files named.
 validate against: `docs/map/vpn.md`, *Engines are not interchangeable*.
 
 **Routing reaches the engine** — app-ui ↔ vpn ↔ data. `home_notifier.dart` loads the preferences
-and the rule groups, asks `includedRuleGroups` which are in, builds the geo folder through
+and the rule groups, builds the `ServerScope` of the selection and asks `groupsInForce` which
+groups are in, builds the geo folder through
 `GeoPipeline.buildAssets`, and calls `VpnService.connect` with routing, DNS, split tunnelling and
 `geoAssetsDir`. `VpnService.connect` keeps that signature: the caller builds geo and passes the
 folder, so `VpnService` needs no repository. When routing reaches the engine: `docs/map/vpn.md`,
