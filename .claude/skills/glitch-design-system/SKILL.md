@@ -855,8 +855,8 @@ type.
 |---|---|---|---|
 | sheet, popup 360, icon and × | 248 = 360 − 2 × 16 − icon 40 − × 40 | 24 | 48 |
 | sheet, phone 390, icon, no × | 318 = 390 − 2 × 16 − icon 40 | 32 | 64 |
-| drawer 536, × | 464 = 536 − 2 × 16 − × 40 | 48 | 96 |
-| drawer 536, ← and × | 424 | 44 | 88 |
+| drawer 536, × | 468 = 536 − 2 × 16 − × 28 − gap 8 | 48 | 96 |
+| drawer 536, ← and × | 432 | 44 | 88 |
 | dialog, popup 328 | 280 = 328 − 2 × 24 | 28 | 56 |
 | dialog, phone 358 | 310 = 358 − 2 × 24 | 32 | 64 |
 | dialog, desktop 400 | 352 = 400 − 2 × 24 | 36 | 72 |
@@ -1092,8 +1092,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 K16 exports, by the file's sections:
 
 - outbounds and shared rows: `OUTBOUND`, `RULE_OUTBOUNDS`, `APP_OUTBOUNDS`, `OutboundSelector`,
-  `OutboundChip`, `CatchAllRow`, `SectionCard` (a surface card with a 56 header and an `action` slot
-  before the chevron; no card or frame uses it), `DisclosureRow` (a desktop row that opens elsewhere or
+  `OutboundChip`, `CatchAllRow`, `DisclosureRow` (a desktop row that opens elsewhere or
   expands in place: 40, padding 0 12, radius 8, no fill or ring at rest, hover `surface2`, pressed
   `surface3`, lead icon 16 in a 24 slot, the label in row-title, the trailing glyph 12; Split tunneling
   and Geo files), `SplitTunnelingLink`, `ImportExportHeader` (the title, then Import `download` and
@@ -1218,7 +1217,7 @@ the F6 sheet without × on the phone.
   table. AS9, AP8, AM11, titled «Import routing profile» (the F12 drawer; on the phone the F6 sheet
   with `route`). It asks for one thing, a name: the label «Name» (label) and, 8 under it, the F2
   app-input, prefilled with the profile's own name when the link carries one. Under it, read-only, what
-  goes into the group: a card (`surface`, `border` ring, radius 12, padding 12) in K22's rows of 24 —
+  goes into the group: a card (`surface2` fill, no ring, radius 12, padding 12) in K22's rows of 24 —
   the label in label-s `muted-fg` at the left, the value in code-s `fg` at the right edge — Rules (the
   count), Geoip.dat and Geosite.dat (the host only), DNS through VPN and DNS bypassing VPN (the host
   only), Domain Strategy; no truncated addresses. Under the card every rule of the profile in a list:
