@@ -129,6 +129,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0348](backlog/B-0348-native-mihomo-process-direct-skips-later-blocks.md) `vpn` On native mihomo a process-direct app skips the blocks of later groups
+- [B-0347](backlog/B-0347-windows-tun-cleanup-after-adapter-gone.md) `vpn` `platform` A Windows disconnect may look up the adapter after it is gone — suspected
 - [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
 - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
 - [B-0342](backlog/B-0342-process-rules-follow-group-order.md) `vpn` `data` Process rules follow the order of the rule groups

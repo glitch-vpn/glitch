@@ -29,4 +29,6 @@ on xray, `IN-NAME` sub-rules on mihomo. Between two process rules for the same a
 group's, as it does for Android's `app:` rules. xray's own `process` matcher does not help on the bridge:
 the engine sees tun2socks, not the app.
 
-Built on B-0246's single sing-tun layer, after its spike.
+Built on B-0246's single sing-tun layer. sing-tun has no process lookup of its own (the spike): xray keeps
+the core's `procname` and needs tier-aware tags; native mihomo already reads `PROCESS-NAME` in rule order,
+so its half is to keep a process-direct app meeting every block.

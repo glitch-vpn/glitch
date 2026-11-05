@@ -51,3 +51,26 @@ where tun2socks feeds it today. The tun2socks fork and its Wintun binding go; bo
 sing-tun version by construction. sing-tun's process lookup by connection is the base B-0342 builds on.
 Start with a spike that covers the list in *What should happen*; B-0342 follows on it. Dropping the awg
 engine (being measured, 2026-11-05) removes amneziawg-go's Wintun binding as well.
+
+## Spike, 2026-11-05
+
+libglitchcore branch `spike/sing-tun-for-xray` (4706618 feeds xray from a sing-tun gVisor stack; c1c98ac
+removes the tun2socks bridge and runs mihomo's native TUN on Windows). Stack-level tests pass (TCP across
+the MTU, UDP pairing and timeout, fake-ip DNS, the process split, ICMP answered inside, nothing after the
+session ends) in all four CI compositions, with -race and the smoke suite; nothing was walked with a real
+adapter. Production code +460 / −1169.
+
+- sing-tun has no process lookup by connection: xray keeps the core's own `procname`; native mihomo uses
+  its own. The Decision above is corrected on that point.
+- With tun2socks gone, `golang.zx2c4.com/wintun` is still linked through xray-core itself but never
+  loaded; one Wintun runs. With the awg engine kept, amneziawg-go loads wintun.dll from disk beside
+  sing-tun's embedded copy — the old conflict, for awg sessions.
+- sing-tun and sing are GPL-3.0: every xray composition becomes a GPL combined work, against the core's
+  promise of GPL-free xray and awg compositions. The shipped app already links mihomo.
+- sing-tun's gVisor TCP buffers are 20 KB against tun2socks' 4 MB: throughput to measure.
+- mihomo native on Windows evaluates `PROCESS-NAME` in tier order, so a process-direct app no longer meets
+  every block unless mihomoconfig writes them blocks-first (B-0342).
+
+Waits on the person: the GPL change for xray compositions, and dropping awg or patching the fork to load
+the shipped wintun.dll.
+
