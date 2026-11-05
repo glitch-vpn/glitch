@@ -52,7 +52,11 @@ final _routing = RoutingState(
 
 /// The swatch the theme grid highlights follows the stored preference, so the
 /// rendered theme and the marked swatch agree in every golden.
-List<Override> _overrides(ThemeVariant variant, {bool advanced = false}) => [
+List<Override> _overrides(
+  ThemeVariant variant, {
+  bool advanced = false,
+  UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
+}) => [
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(
@@ -60,6 +64,8 @@ List<Override> _overrides(ThemeVariant variant, {bool advanced = false}) => [
         lightPalette: LightPalette.neutral,
         shareHwid: true,
         desktopAdvanced: advanced,
+        updateRoute: updateRoute,
+        updateProxy: 'socks5://me:pw@10.0.0.2:1080',
       ),
     ),
   ),
@@ -107,6 +113,7 @@ void main() {
     ShellMode mode,
     ThemeVariant variant, {
     bool advanced = false,
+    UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -121,6 +128,7 @@ void main() {
       overrides: _overrides(
         variant,
         advanced: advanced || mode == ShellMode.desktopAdvanced,
+        updateRoute: updateRoute,
       ),
       settle: false,
       tickersEnabled: true,
@@ -185,7 +193,59 @@ void main() {
         });
       }
 
+      if (shell.value == ShellMode.desktopAdvanced) {
+        testWidgets('settings updates drawer ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            advanced: true,
+            updateRoute: UpdateRouteChoice.proxy,
+          );
+          await tap(tester, _labels.settings.tab.connection);
+          await tap(tester, _labels.settings.updates.proxy);
+
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/settings_updates_$suffix.png'),
+          );
+        });
+      }
+
       if (shell.value == ShellMode.mobile) {
+        for (final route in UpdateRouteChoice.values) {
+          testWidgets('settings updates sheet ${route.name} ${variant.key}', (
+            tester,
+          ) async {
+            await pumpSettings(
+              tester,
+              shell.value,
+              variant.value,
+              advanced: true,
+              updateRoute: route,
+            );
+
+            final row = find.text(_labels.settings.updates.title);
+            await tester.scrollUntilVisible(
+              row,
+              200,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await pumpFrames(tester);
+            await tester.tap(row);
+            await pumpFrames(tester);
+
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                'goldens/settings_updates_sheet_${route.name}_$suffix.png',
+              ),
+            );
+          });
+        }
+
         testWidgets('settings fingerprint sheet ${variant.key}', (
           tester,
         ) async {

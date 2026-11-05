@@ -182,6 +182,15 @@ components and the containers, and this file does not repeat them.
   `app_settings.tls_fingerprint` unvalidated; «From the server» is null. The select offers the pinned engine's names,
   and under Auto only those both engines list (`tlsFingerprintChoices`), so a stored name the current engine mode does
   not list reads as «From the server». The phone opens the names in a sheet, the desktop in the select's panel.
+- «Download updates» (K15, NP15, NM17, NM18; Advanced only) is the last row of the Connection tab and of the phone's
+  CONNECTION group, its value the route in force and › at the end. A tap opens `updates_panel.dart`: a sheet on the
+  phone (with the description line) and a drawer on the desktop (the row carries the description). Two choices —
+  Directly and Through my proxy — apply at once; the proxy's F2 field holds one address
+  (`scheme://user:pass@host:port`) with the schemes as its message line, writes only an address that reads
+  (`ProxyAddress.parse`), and names one that does not after blur or submit. Choosing Directly keeps the address for
+  the next time. «Through a server» has no choice yet. The phone also has «Background downloads on Wi-Fi only» in
+  both depths, off by default, after the strategy rows; the desktop has none. `docs/map/data.md` says what each
+  does.
 - One data model under both depths: ordered rule groups and a catch-all. Standard is a projection of
   it and never rewrites what it cannot show; it says how many rules are edited in Advanced instead.
 - Standard Routing (`standard_routing_body.dart`, K16) asks what goes through the VPN — everything except,

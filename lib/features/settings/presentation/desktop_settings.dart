@@ -16,6 +16,7 @@ import 'about_tab.dart';
 import 'desktop_setting_rows.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
+import 'updates_panel.dart';
 
 enum _Tab { general, connection, routing, about }
 
@@ -236,6 +237,15 @@ class _ConnectionTab extends StatelessWidget {
           label: labels.tlsFingerprint.title,
           description: labels.tlsFingerprint.description,
           control: TlsFingerprintSelect(preferences: preferences),
+        ),
+        DesktopDescribedRow(
+          label: labels.updates.title,
+          description: labels.updates.description,
+          control: ChoiceValue(
+            value: updateRouteLabel(context.t, preferences),
+            glyph: context.tokens.icons.expand,
+          ),
+          onTap: () => showUpdatesPanel(context),
         ),
       ],
     );

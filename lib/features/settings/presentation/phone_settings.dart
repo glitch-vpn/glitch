@@ -24,6 +24,7 @@ import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
+import 'updates_panel.dart';
 
 /// K13's phone half: the settings home, one scrolling page whose sections are
 /// each one F19 block, and Routing as a screen of its own with a ← header. The
@@ -221,6 +222,24 @@ class _Home extends ConsumerWidget {
                     preferences.engineMode,
                   ))
                     _StrategyRow(engine: engine, preferences: preferences),
+                  toggle(
+                    // K15 draws this row with the glyph of Info (`mobiledata_arrows`).
+                    icon: icons.info,
+                    title: labels.backgroundWifiOnly,
+                    value: preferences.backgroundWifiOnly,
+                    write:
+                        (repository) => repository.setBackgroundWifiOnly(
+                          !preferences.backgroundWifiOnly,
+                        ),
+                  ),
+                  if (preferences.desktopAdvanced)
+                    GlitchSettingsRow(
+                      icon: icons.download,
+                      label: labels.updates.title,
+                      value: updateRouteLabel(translations, preferences),
+                      trail: GlitchRowTrail.link,
+                      onTap: () => showUpdatesPanel(context),
+                    ),
                 ],
               ),
             ],

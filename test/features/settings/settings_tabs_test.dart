@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -173,6 +174,13 @@ void main() {
   ) async {
     await pumpSettings(tester, ShellMode.mobile);
 
+    // Advanced's CONNECTION block is long enough to push the row off screen.
+    await tester.scrollUntilVisible(
+      find.text(_labels.settings.routing.title),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpFrames(tester);
     await tester.tap(find.text(_labels.settings.routing.title));
     await pumpFrames(tester);
 
