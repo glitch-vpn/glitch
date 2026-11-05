@@ -108,16 +108,14 @@ void main() {
                 SizedBox(height: 16),
                 GlitchToast(
                   type: GlitchToastType.error,
-                  message:
-                      'Servers in "Glitch VPN" are rewritten on every '
-                      'update',
+                  message: 'Servers are managed by "Glitch VPN"',
                   progress: 0.2,
                 ),
                 SizedBox(height: 16),
                 GlitchToast(
                   type: GlitchToastType.warning,
                   title: 'Deleting server',
-                  message: 'Server Amsterdam 1 will be deleted in 3 seconds',
+                  message: 'Server deleted',
                   progress: 0.8,
                   actionLabel: 'Undo',
                   onAction: _noop,

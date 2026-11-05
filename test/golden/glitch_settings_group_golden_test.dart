@@ -125,6 +125,7 @@ void main() {
                       label: 'Mode',
                       child: GlitchSegmented<int>(
                         fill: true,
+                        plate: true,
                         selected: 0,
                         onSelected: (_) {},
                         options: const [
