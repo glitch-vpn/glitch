@@ -104,6 +104,24 @@ class NamingSource {
   );
 }
 
+/// Whether a geo address a subscription's group stores may be dialled, judged as
+/// at delivery against the stored subscription address [origin], the one answer
+/// that is still known. A null [origin] is the strictest case: https, and not on
+/// the user's own network.
+bool storedGeoAddressAllowed(Uri? origin, String address) {
+  final parsed = Uri.tryParse(address.trim());
+  if (parsed == null) return false;
+  final source =
+      origin == null
+          ? NamingSource(
+            Uri(scheme: 'https', host: 'unknown.invalid'),
+            everyHopOnUsersNetwork: false,
+            anyHopHttps: true,
+          )
+          : NamingSource.direct(origin);
+  return source.allowsAddress(parsed);
+}
+
 /// Whether a DNS resolver may be used under [origin], the subscription that
 /// named it, as read from the stored address. A null [origin] is the strictest
 /// case: https, and not on the user's own network.

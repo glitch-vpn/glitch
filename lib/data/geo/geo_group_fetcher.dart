@@ -8,6 +8,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
 import '../repositories/geo_repository.dart';
 import '../repositories/rule_repository.dart';
+import '../net/address_policy.dart' show storedGeoAddressAllowed;
 import '../sources/routing_link_import.dart' show linkGeoAddressAllowed;
 import 'geo_pipeline.dart';
 
@@ -132,7 +133,7 @@ class GeoGroupFetcher {
     try {
       for (final entry in groups) {
         final group = entry.group;
-        final allowed = _allowedFor(group);
+        final allowed = _allowedFor(entry);
         for (final (url, kind) in [
           (group.geoipUrl, GeoTagKind.ip),
           (group.geositeUrl, GeoTagKind.site),
@@ -156,12 +157,12 @@ class GeoGroupFetcher {
 
   /// The rule a stored address is held to when no delivery or link is at hand to
   /// judge it by: the user's own are dialled as typed, a link's under the link's
-  /// rule, and a provider's, which passed its origin's rule when delivered, only
-  /// over `https`.
-  bool Function(String url) _allowedFor(RuleGroup group) {
+  /// rule, and a provider's under the rule of the subscription it came from.
+  bool Function(String url) _allowedFor(RuleGroupWithRules entry) {
+    final group = entry.group;
     if (group.isDefault) return (_) => true;
     if (group.providerId == null) return linkGeoAddressAllowed;
-    return (url) => Uri.tryParse(url)?.isScheme('https') ?? false;
+    return (url) => storedGeoAddressAllowed(entry.subscriptionOrigin, url);
   }
 
   Future<void> _exclusive(String url, Future<void> Function() work) async {

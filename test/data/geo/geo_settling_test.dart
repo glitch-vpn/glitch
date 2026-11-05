@@ -16,6 +16,8 @@ import 'package:glitch_vpn/data/geo/geo_transport.dart';
 
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 
+import 'package:glitch_vpn/data/sources/rule_content.dart';
+
 import '../../support/geo_dat_fixtures.dart';
 import '../../support/geo_stack.dart';
 import '../../support/results.dart';
@@ -397,5 +399,54 @@ void main() {
         expect((await source()).refusedTooLarge, isFalse);
       },
     );
+
+    group('the address of a provider', () {
+      Future<void> providerNames(Uri origin) async {
+        final providerId = await harness.create(origin);
+        valueOf(
+          await harness.rules.replaceProviderGroup(
+            providerId,
+            RuleGroupContent(
+              geoipUrl: url.toString(),
+              rules: [
+                RuleSpec(
+                  kind: RuleKind.geoip,
+                  value: 'ru',
+                  outcome: RuleOutcome.direct,
+                ),
+              ],
+            ),
+          ),
+        );
+        valueOf(
+          await harness.rules.setUserGeoUrls(geoipUrl: null, geositeUrl: null),
+        );
+      }
+
+      test(
+        'on the user network is dialled when its subscription is too',
+        () async {
+          await providerNames(server.url('/sub'));
+          serve();
+
+          start();
+          await settle();
+
+          expect(server.requests, hasLength(1));
+          expect(await heldTags(), {'ru'});
+        },
+      );
+
+      test('on the user network is not dialled for a subscription '
+          'on the internet', () async {
+        await providerNames(Uri.parse('https://sub.example.com/token'));
+        serve();
+
+        start();
+        await settle();
+
+        expect(server.requests, isEmpty);
+      });
+    });
   });
 }

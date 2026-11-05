@@ -466,7 +466,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   cuts a code no rule reads any more out of the held file in place, with no network, and reports
   `needsDownload` when a code a rule reads is not held, the address was never fetched, or a file
   refused for size is under the ceiling now; an enabled group then downloads (a provider's address
-  only over `https`, a link's under `linkGeoAddressAllowed`, the user's as typed). The start-up pass is
+  under the rule of its stored subscription address (`storedGeoAddressAllowed`), a link's under `linkGeoAddressAllowed`, the user's as typed). The start-up pass is
   what cuts a file held whole and fetches a row refused below the ceiling. `validateGeoRules` reads a listed code the held file lacks as `GeoRuleStatus.notHeld`,
   recorded on the rule like an unfetched file (unverified), not as a missing tag.
   A code still waiting at connect counts as a file without the tag: a user's `block` or `proxy` rule on it
