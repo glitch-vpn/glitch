@@ -2,10 +2,14 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import functools
+
 from common import *
 
 ANCHOR = 32
 GAP = 4
+# The item on the desktop: twice the control less 32, as MENU_ITEM_HEIGHT in design/cross-platform/system.jsx.
+DESK_MENU_ITEM = 2 * DESK_CONTROL - 32
 ITEM_LOOK = {
     'calm': '',
     'hover': 'background:var(--surface3);',
@@ -14,11 +18,12 @@ ITEM_LOOK = {
 }
 
 
-def item(icon, label, state='calm', destructive=False, checked=False):
+def item(icon, label, state='calm', destructive=False, checked=False, height=48):
+    """height: the phone's default; DESK_MENU_ITEM on the desktop."""
     color = 'var(--danger)' if destructive else 'var(--fg)'
     lead = glyph(icon, 16, color) if icon else ''
     tail = glyph('check', 16, 'var(--accent-green)') if checked else ''
-    return (f'<div style="height:48px;box-sizing:border-box;padding:0 12px;border-radius:8px;{ITEM_LOOK[state]}'
+    return (f'<div style="height:{height}px;box-sizing:border-box;padding:0 12px;border-radius:8px;{ITEM_LOOK[state]}'
             f'display:flex;align-items:center;gap:12px;color:{color};">{lead}'
             f'<span style="flex:1;min-width:0;font:500 14px/20px {TEK};color:{color};white-space:nowrap;">{label}</span>{tail}</div>')
 
@@ -64,13 +69,13 @@ def anatomy():
         (68, 68, 40, 'anchor', 'more_vert 16 в боксе 32 · пока меню открыто — muted-fg'),
         (60, 86, 100, 'отступ 4', 'под якорем, левым краем по якорю'),
         (212, 100, 168, 'panel', 'surface2 · ring 1 border · радиус 12 · padding 4 · без тени · 160–280, по содержимому'),
-        (206, 116, 248, 'item 48', 'padding 0 12 · радиус 8 · иконка 16, gap 12 · label 14/20'),
+        (206, 116, 248, 'item 48', 'телефон 48 · десктоп 32 · padding 0 12 · радиус 8 · иконка 16, gap 12 · label 14/20'),
         (206, 164, 312, 'hover', 'surface3 · pressed — border · focus — кольцо F1'),
         (206, 212, 376, 'destructive', 'всегда последний · иконка и подпись danger · открывает F13'),
     ], 488, 216, 456)
     stage = (f'<div style="position:relative;width:720px;height:456px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{frame}{marks}</div>')
-    return section('Анатомия · опции провайдера, K10 «Выбор провайдера»', stage)
+    return section('Анатомия · опции провайдера, K10 «Выбор провайдера», телефон', stage)
 
 
 def constraints():
@@ -81,7 +86,7 @@ def constraints():
                    'Нет места снизу — вверх, в 4 над якорем. Пересекло бы правый край контейнера — правым краем по якорю.']),
         ('panel', ['surface2, кольцо 1px border, радиус 12, padding 4. Без тени: тень только у нав-пилюли и тостов.',
                    'Ширина по содержимому, от 160 до 280.']),
-        ('item', ['48, padding 0 12, радиус 8. Иконка 16, gap 12, подпись label 14/20.',
+        ('item', ['48 на телефоне, 32 на десктопе. padding 0 12, радиус 8. Иконка 16, gap 12, подпись label 14/20.',
                   'hover — surface3, pressed — border, focus — кольцо F1 (2px accent-blue, offset 2).']),
         ('destructive', ['Всегда последний. Иконка и подпись danger.',
                          'Открывает диалог F13: из самого меню ничего не удаляется.']),
@@ -94,21 +99,30 @@ def constraints():
     ], key_width=88))
 
 
-def states():
+def state_row(platform, height):
+    """One menu item in each state at one platform's height, under the platform's name."""
+    at = functools.partial(item, height=height)
     specimens = [
-        ('calm', item('account_circle', 'Account')),
-        ('hover · surface3', item('account_circle', 'Account', 'hover')),
-        ('pressed · border', item('account_circle', 'Account', 'pressed')),
-        ('focus · кольцо F1', item('account_circle', 'Account', 'focus')),
-        ('destructive · danger', item('delete_forever', 'Delete', destructive=True)),
-        ('choice · текущая', item(None, 'Least ping', checked=True)),
+        ('calm', at('account_circle', 'Account')),
+        ('hover · surface3', at('account_circle', 'Account', 'hover')),
+        ('pressed · border', at('account_circle', 'Account', 'pressed')),
+        ('focus · кольцо F1', at('account_circle', 'Account', 'focus')),
+        ('destructive · danger', at('delete_forever', 'Delete', destructive=True)),
+        ('choice · текущая', at(None, 'Least ping', checked=True)),
     ]
     cells = ''.join(
         f'<div style="display:flex;flex-direction:column;gap:8px;width:176px;">'
         f'<div style="box-sizing:border-box;padding:4px;border-radius:12px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--border);">{html}</div>'
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
         for name, html in specimens)
-    return section('Пункт · состояния, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;">{cells}</div>')
+    return (f'<div style="display:flex;flex-direction:column;gap:8px;">'
+            f'<span style="font:400 12px/16px {MONO};color:var(--strong-muted);">{platform} · {height}</span>'
+            f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;">{cells}</div></div>')
+
+
+def states():
+    rows = state_row('телефон', 48) + state_row('десктоп', DESK_MENU_ITEM)
+    return section('Пункт · состояния, 1 : 1', f'<div style="display:flex;flex-direction:column;gap:24px;">{rows}</div>')
 
 
 def place_thumb(caption, up=False, end=False):
