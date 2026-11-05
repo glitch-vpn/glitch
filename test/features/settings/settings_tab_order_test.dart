@@ -112,6 +112,8 @@ void main() {
         ).overrideWith(
           () => StaticGeoSettingsController(emptyGeoSettingsState),
         ),
+        // A drift stream outlives the tree; the section it feeds is not under test.
+        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
         preferencesProvider.overrideWith(
           (ref) => Stream.value(
             preferences(desktopAdvanced: shell == ShellMode.desktopAdvanced),

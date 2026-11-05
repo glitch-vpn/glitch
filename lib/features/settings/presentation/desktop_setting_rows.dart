@@ -27,15 +27,16 @@ const describedLabelColumn = 240.0;
 /// grid is 40 tall with no gap beside the next; a taller control grows it.
 class DesktopSettingRow extends StatelessWidget {
   const DesktopSettingRow({
-    required this.icon,
     required this.label,
     required this.control,
+    this.icon,
     this.controlAlignment = Alignment.centerLeft,
     this.onTap,
     super.key,
   });
 
-  final IconData icon;
+  /// A row with no lead, such as a provider's, starts its label at the edge.
+  final IconData? icon;
   final String label;
   final Widget control;
   final AlignmentGeometry controlAlignment;
@@ -57,12 +58,13 @@ class DesktopSettingRow extends StatelessWidget {
             child: Row(
               spacing: metrics.spacing2xs,
               children: [
-                GlyphSlot(
-                  icon: icon,
-                  size: 16,
-                  box: 32,
-                  color: tokens.colors.fg,
-                ),
+                if (icon case final lead?)
+                  GlyphSlot(
+                    icon: lead,
+                    size: 16,
+                    box: 32,
+                    color: tokens.colors.fg,
+                  ),
                 Expanded(
                   child: Text(
                     label,

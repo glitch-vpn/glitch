@@ -28,6 +28,8 @@ void main() {
   tearDown(() => db.close());
 
   List<Override> overrides({EngineMode engineMode = EngineMode.auto}) => [
+    // A drift stream outlives the tree; the section it feeds is not under test.
+    subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
     preferencesProvider.overrideWith(
       (ref) => Stream.value(preferences(engineMode: engineMode)),
     ),

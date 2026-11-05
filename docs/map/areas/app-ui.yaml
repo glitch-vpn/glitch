@@ -191,6 +191,11 @@ areas:
       - lib/features/settings/presentation/phone_settings.dart
       - lib/features/settings/presentation/routing_settings_body.dart
       - lib/features/settings/presentation/updates_panel.dart
+      - lib/features/settings/presentation/announcement_switches_section.dart
+      - lib/features/settings/application/announcement_switches*
+      - test/features/settings/announcement_switches_test.dart
+      - test/golden/announcement_switches_golden_test.dart
+      - test/golden/goldens/announcement_switches_*
       - test/features/settings/balancer_strategy_setting_test.dart
       - test/features/settings/interface_scale_setting_test.dart
       - test/features/settings/setting_label_typography_test.dart
@@ -208,7 +213,7 @@ areas:
       - test/golden/goldens/settings_fingerprint_*
       - test/golden/goldens/settings_updates_*
     tests:
-      - flutter test test/golden/settings_golden_test.dart test/features/settings/updates_setting_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/interface_scale_setting_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/tls_fingerprint_setting_test.dart
+      - flutter test test/golden/settings_golden_test.dart test/golden/announcement_switches_golden_test.dart test/features/settings/announcement_switches_test.dart test/features/settings/updates_setting_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/interface_scale_setting_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/tls_fingerprint_setting_test.dart
     checks: [AF-01/shells]
     checklists: [UC-01, UC-02]
 

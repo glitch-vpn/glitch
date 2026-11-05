@@ -183,7 +183,8 @@ class SubscriptionRepository {
 
       // The same text again is the same announcement: it keeps its time and
       // what the user did with it. A different one starts unread.
-      final sameAnnouncement = announce != null && announce == existing.announce;
+      final sameAnnouncement =
+          announce != null && announce == existing.announce;
 
       await _update(
         providerId,

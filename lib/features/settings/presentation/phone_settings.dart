@@ -22,6 +22,8 @@ import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/announcement_switches.dart';
+import 'announcement_switches_section.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
 import 'updates_panel.dart';
@@ -167,6 +169,9 @@ class _Home extends ConsumerWidget {
               ),
             ],
           ),
+          // The column's spacing would still count an empty section.
+          if (ref.watch(announcementSwitchesProvider).isNotEmpty)
+            const PhoneAnnouncementSwitches(),
           GlitchSection(
             title: labels.connectionSection,
             children: [

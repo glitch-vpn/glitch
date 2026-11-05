@@ -13,6 +13,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
+import 'announcement_switches_section.dart';
 import 'desktop_setting_rows.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
@@ -194,6 +195,7 @@ class _GeneralTab extends ConsumerWidget {
           label: labels.scale.title,
           control: ScaleSlider(scale: preferences.interfaceScale),
         ),
+        const DesktopAnnouncementSwitches(),
       ],
     );
   }

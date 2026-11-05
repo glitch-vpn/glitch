@@ -57,6 +57,8 @@ List<Override> _overrides(
   bool advanced = false,
   UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
 }) => [
+  // A drift stream outlives the tree; the section it feeds is not under test.
+  subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(

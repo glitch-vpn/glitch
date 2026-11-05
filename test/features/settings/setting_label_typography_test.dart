@@ -22,6 +22,8 @@ void main() {
       const SettingsScreen(),
       mode: ShellMode.desktopAdvanced,
       overrides: [
+        // A drift stream outlives the tree; the section it feeds is not under test.
+        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
         preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
       ],
       // The screen shows its loader until the preferences stream emits.
@@ -51,6 +53,8 @@ void main() {
       const SettingsScreen(),
       mode: ShellMode.mobile,
       overrides: [
+        // A drift stream outlives the tree; the section it feeds is not under test.
+        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
         preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
       ],
       settle: false,
