@@ -1360,6 +1360,22 @@ class Translations$settings$routing$en {
 	late final Translations$settings$routing$textView$en textView = Translations$settings$routing$textView$en.internal(_root);
 	late final Translations$settings$routing$geo$en geo = Translations$settings$routing$geo$en.internal(_root);
 	late final Translations$settings$routing$viewMode$en viewMode = Translations$settings$routing$viewMode$en.internal(_root);
+	late final Translations$settings$routing$scope$en scope = Translations$settings$routing$scope$en.internal(_root);
+
+	/// en: 'Applies to'
+	String get appliesTo => 'Applies to';
+
+	/// en: 'The first group that applies wins'
+	String get orderNote => 'The first group that applies wins';
+
+	late final Translations$settings$routing$fakeIp$en fakeIp = Translations$settings$routing$fakeIp$en.internal(_root);
+	late final Translations$settings$routing$dns$en dns = Translations$settings$routing$dns$en.internal(_root);
+	late final Translations$settings$routing$domainStrategy$en domainStrategy = Translations$settings$routing$domainStrategy$en.internal(_root);
+	late final Translations$settings$routing$dnsServer$en dnsServer = Translations$settings$routing$dnsServer$en.internal(_root);
+	late final Translations$settings$routing$group$en group = Translations$settings$routing$group$en.internal(_root);
+	late final Translations$settings$routing$newGroup$en newGroup = Translations$settings$routing$newGroup$en.internal(_root);
+	late final Translations$settings$routing$profile$en profile = Translations$settings$routing$profile$en.internal(_root);
+	late final Translations$settings$routing$preview$en preview = Translations$settings$routing$preview$en.internal(_root);
 }
 
 // Path: settings.dns
@@ -1763,6 +1779,219 @@ class Translations$settings$routing$viewMode$en {
 	String get text => 'Text';
 }
 
+// Path: settings.routing.scope
+class Translations$settings$routing$scope$en {
+	Translations$settings$routing$scope$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '$provider servers'
+	String provider({required Object provider}) => '${provider} servers';
+
+	/// en: 'All servers'
+	String get all => 'All servers';
+
+	/// en: '$provider servers only'
+	String providerOnly({required Object provider}) => '${provider} servers only';
+}
+
+// Path: settings.routing.fakeIp
+class Translations$settings$routing$fakeIp$en {
+	Translations$settings$routing$fakeIp$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Enable FakeIp'
+	String get title => 'Enable FakeIp';
+
+	/// en: 'Shows domains in Routing Inspector'
+	String get description => 'Shows domains in Routing Inspector';
+}
+
+// Path: settings.routing.dns
+class Translations$settings$routing$dns$en {
+	Translations$settings$routing$dns$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'DNS'
+	String get title => 'DNS';
+}
+
+// Path: settings.routing.domainStrategy
+class Translations$settings$routing$domainStrategy$en {
+	Translations$settings$routing$domainStrategy$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Domain Strategy'
+	String get label => 'Domain Strategy';
+
+	/// en: 'Xray-Core only'
+	String get engineNote => 'Xray-Core only';
+
+	/// en: 'IpIfNonMatch and IpOnDemand can leak DNS'
+	String get warning => 'IpIfNonMatch and IpOnDemand can leak DNS';
+
+	/// en: 'AsIs'
+	String get asis => 'AsIs';
+
+	/// en: 'IpIfNonMatch'
+	String get ifNonMatch => 'IpIfNonMatch';
+
+	/// en: 'IpOnDemand'
+	String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.routing.dnsServer
+class Translations$settings$routing$dnsServer$en {
+	Translations$settings$routing$dnsServer$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'DNS server'
+	String get title => 'DNS server';
+
+	/// en: 'Automatic'
+	String get automatic => 'Automatic';
+
+	/// en: 'Provider'
+	String get provider => 'Provider';
+
+	/// en: 'Custom'
+	String get custom => 'Custom';
+
+	/// en: 'Not set by provider'
+	String get notSetByProvider => 'Not set by provider';
+}
+
+// Path: settings.routing.group
+class Translations$settings$routing$group$en {
+	Translations$settings$routing$group$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'New group'
+	String get kNew => 'New group';
+
+	/// en: 'Rename'
+	String get rename => 'Rename';
+
+	/// en: 'Export'
+	String get export => 'Export';
+
+	/// en: 'Delete'
+	String get delete => 'Delete';
+
+	/// en: 'Delete "$name"?'
+	String deleteTitle({required Object name}) => 'Delete "${name}"?';
+
+	/// en: 'Its rules are deleted with it.'
+	String get deleteBody => 'Its rules are deleted with it.';
+
+	/// en: 'Changes are reset when the subscription updates'
+	String get providerReset => 'Changes are reset when the subscription updates';
+}
+
+// Path: settings.routing.newGroup
+class Translations$settings$routing$newGroup$en {
+	Translations$settings$routing$newGroup$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Name'
+	String get name => 'Name';
+
+	/// en: 'Rules'
+	String get rules => 'Rules';
+
+	/// en: 'Empty'
+	String get empty => 'Empty';
+
+	/// en: 'Import from file'
+	String get fromFile => 'Import from file';
+
+	/// en: 'Import from link'
+	String get fromLink => 'Import from link';
+
+	/// en: 'Create'
+	String get create => 'Create';
+}
+
+// Path: settings.routing.profile
+class Translations$settings$routing$profile$en {
+	Translations$settings$routing$profile$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Routing profile not applied'
+	String get pending => 'Routing profile not applied';
+
+	/// en: 'Apply'
+	String get apply => 'Apply';
+
+	/// en: '(one) {$n entry left out} (other) {$n entries left out}'
+	String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} entry left out',
+		other: '${n} entries left out',
+	);
+}
+
+// Path: settings.routing.preview
+class Translations$settings$routing$preview$en {
+	Translations$settings$routing$preview$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'See what applies to a server'
+	String get action => 'See what applies to a server';
+
+	/// en: 'What applies'
+	String get title => 'What applies';
+
+	/// en: 'Groups'
+	String get groups => 'Groups';
+
+	/// en: 'From $group'
+	String from({required Object group}) => 'From ${group}';
+
+	/// en: 'Through the VPN'
+	String get throughVpn => 'Through the VPN';
+
+	/// en: 'Bypassing the VPN'
+	String get bypassVpn => 'Bypassing the VPN';
+
+	/// en: 'Block'
+	String get block => 'Block';
+
+	/// en: 'Direct'
+	String get direct => 'Direct';
+
+	/// en: 'Proxy'
+	String get proxy => 'Proxy';
+
+	/// en: 'Everything else'
+	String get everythingElse => 'Everything else';
+}
+
 // Path: settings.dns.allowProviders
 class Translations$settings$dns$allowProviders$en {
 	Translations$settings$dns$allowProviders$en.internal(this._root);
@@ -2119,6 +2348,51 @@ extension on Translations {
 			'settings.routing.geo.downloading' => 'downloading…',
 			'settings.routing.viewMode.table' => 'Table',
 			'settings.routing.viewMode.text' => 'Text',
+			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} servers',
+			'settings.routing.scope.all' => 'All servers',
+			'settings.routing.scope.providerOnly' => ({required Object provider}) => '${provider} servers only',
+			'settings.routing.appliesTo' => 'Applies to',
+			'settings.routing.orderNote' => 'The first group that applies wins',
+			'settings.routing.fakeIp.title' => 'Enable FakeIp',
+			'settings.routing.fakeIp.description' => 'Shows domains in Routing Inspector',
+			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.domainStrategy.label' => 'Domain Strategy',
+			'settings.routing.domainStrategy.engineNote' => 'Xray-Core only',
+			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch and IpOnDemand can leak DNS',
+			'settings.routing.domainStrategy.asis' => 'AsIs',
+			'settings.routing.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.routing.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.routing.dnsServer.title' => 'DNS server',
+			'settings.routing.dnsServer.automatic' => 'Automatic',
+			'settings.routing.dnsServer.provider' => 'Provider',
+			'settings.routing.dnsServer.custom' => 'Custom',
+			'settings.routing.dnsServer.notSetByProvider' => 'Not set by provider',
+			'settings.routing.group.kNew' => 'New group',
+			'settings.routing.group.rename' => 'Rename',
+			'settings.routing.group.export' => 'Export',
+			'settings.routing.group.delete' => 'Delete',
+			'settings.routing.group.deleteTitle' => ({required Object name}) => 'Delete "${name}"?',
+			'settings.routing.group.deleteBody' => 'Its rules are deleted with it.',
+			'settings.routing.group.providerReset' => 'Changes are reset when the subscription updates',
+			'settings.routing.newGroup.name' => 'Name',
+			'settings.routing.newGroup.rules' => 'Rules',
+			'settings.routing.newGroup.empty' => 'Empty',
+			'settings.routing.newGroup.fromFile' => 'Import from file',
+			'settings.routing.newGroup.fromLink' => 'Import from link',
+			'settings.routing.newGroup.create' => 'Create',
+			'settings.routing.profile.pending' => 'Routing profile not applied',
+			'settings.routing.profile.apply' => 'Apply',
+			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} entry left out', other: '${n} entries left out', ), 
+			'settings.routing.preview.action' => 'See what applies to a server',
+			'settings.routing.preview.title' => 'What applies',
+			'settings.routing.preview.groups' => 'Groups',
+			'settings.routing.preview.from' => ({required Object group}) => 'From ${group}',
+			'settings.routing.preview.throughVpn' => 'Through the VPN',
+			'settings.routing.preview.bypassVpn' => 'Bypassing the VPN',
+			'settings.routing.preview.block' => 'Block',
+			'settings.routing.preview.direct' => 'Direct',
+			'settings.routing.preview.proxy' => 'Proxy',
+			'settings.routing.preview.everythingElse' => 'Everything else',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Allow providers use their own settings',
 			'settings.dns.allowProviders.description' => 'Make sure provider has setup it\'s rules properly. Wrong settings can lead to DNS leaks.',

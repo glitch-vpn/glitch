@@ -368,6 +368,72 @@
       "viewMode": {
         "table": "Tabla",
         "text": "Texto"
+      },
+      "scope": {
+        "provider": "Servidores de $provider",
+        "all": "Cualquier servidor",
+        "providerOnly": "Solo servidores de $provider"
+      },
+      "appliesTo": "Se aplica a",
+      "orderNote": "Gana el primer grupo que se aplica",
+      "fakeIp": {
+        "title": "Activar FakeIp",
+        "description": "Muestra los dominios en el Inspector de enrutamiento"
+      },
+      "dns": {
+        "title": "DNS"
+      },
+      "domainStrategy": {
+        "label": "Estrategia de dominio",
+        "engineNote": "Solo Xray-Core",
+        "warning": "IpIfNonMatch e IpOnDemand pueden provocar fugas de DNS",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      },
+      "dnsServer": {
+        "title": "Servidor DNS",
+        "automatic": "Automático",
+        "provider": "Proveedor",
+        "custom": "Personalizado",
+        "notSetByProvider": "No definido por el proveedor"
+      },
+      "group": {
+        "new": "Nuevo grupo",
+        "rename": "Renombrar",
+        "export": "Exportar",
+        "delete": "Eliminar",
+        "deleteTitle": "¿Eliminar «$name»?",
+        "deleteBody": "Sus reglas se eliminan con él.",
+        "providerReset": "Los cambios se restablecen cuando se actualiza la suscripción"
+      },
+      "newGroup": {
+        "name": "Nombre",
+        "rules": "Reglas",
+        "empty": "Vacío",
+        "fromFile": "Importar desde archivo",
+        "fromLink": "Importar desde enlace",
+        "create": "Crear"
+      },
+      "profile": {
+        "pending": "Perfil de enrutamiento sin aplicar",
+        "apply": "Aplicar",
+        "leftOut": {
+          "one": "$n entrada excluida",
+          "other": "$n entradas excluidas"
+        }
+      },
+      "preview": {
+        "action": "Ver qué se aplica a un servidor",
+        "title": "Qué se aplica",
+        "groups": "Grupos",
+        "from": "De $group",
+        "throughVpn": "Por la VPN",
+        "bypassVpn": "Omite la VPN",
+        "block": "Block",
+        "direct": "Direct",
+        "proxy": "Proxy",
+        "everythingElse": "Todo lo demás"
       }
     },
     "dns": {

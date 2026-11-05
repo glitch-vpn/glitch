@@ -364,6 +364,71 @@
       "viewMode": {
         "table": "表格",
         "text": "文本"
+      },
+      "scope": {
+        "provider": "$provider 服务器",
+        "all": "所有服务器",
+        "providerOnly": "仅 $provider 服务器"
+      },
+      "appliesTo": "适用于",
+      "orderNote": "采用第一个适用的组",
+      "fakeIp": {
+        "title": "启用 FakeIp",
+        "description": "在路由检查器中显示域名"
+      },
+      "dns": {
+        "title": "DNS"
+      },
+      "domainStrategy": {
+        "label": "域名策略",
+        "engineNote": "仅限 Xray-Core",
+        "warning": "IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      },
+      "dnsServer": {
+        "title": "DNS 服务器",
+        "automatic": "自动",
+        "provider": "提供商",
+        "custom": "自定义",
+        "notSetByProvider": "提供商未设置"
+      },
+      "group": {
+        "new": "新建规则组",
+        "rename": "重命名",
+        "export": "导出",
+        "delete": "删除",
+        "deleteTitle": "删除“$name”？",
+        "deleteBody": "其规则会一并删除。",
+        "providerReset": "订阅更新时，更改会被重置"
+      },
+      "newGroup": {
+        "name": "名称",
+        "rules": "规则",
+        "empty": "空",
+        "fromFile": "从文件导入",
+        "fromLink": "从链接导入",
+        "create": "创建"
+      },
+      "profile": {
+        "pending": "路由配置未应用",
+        "apply": "应用",
+        "leftOut": {
+          "other": "已排除 $n 个条目"
+        }
+      },
+      "preview": {
+        "action": "查看适用于服务器的规则",
+        "title": "生效内容",
+        "groups": "规则组",
+        "from": "来自 $group",
+        "throughVpn": "通过 VPN",
+        "bypassVpn": "绕过 VPN",
+        "block": "Block",
+        "direct": "Direct",
+        "proxy": "Proxy",
+        "everythingElse": "其余全部"
       }
     },
     "dns": {

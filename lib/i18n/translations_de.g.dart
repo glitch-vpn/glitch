@@ -842,6 +842,17 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$textView$de textView = _Translations$settings$routing$textView$de._(_root);
 	@override late final _Translations$settings$routing$geo$de geo = _Translations$settings$routing$geo$de._(_root);
 	@override late final _Translations$settings$routing$viewMode$de viewMode = _Translations$settings$routing$viewMode$de._(_root);
+	@override late final _Translations$settings$routing$scope$de scope = _Translations$settings$routing$scope$de._(_root);
+	@override String get appliesTo => 'Gilt für';
+	@override String get orderNote => 'Die erste zutreffende Gruppe gilt';
+	@override late final _Translations$settings$routing$fakeIp$de fakeIp = _Translations$settings$routing$fakeIp$de._(_root);
+	@override late final _Translations$settings$routing$dns$de dns = _Translations$settings$routing$dns$de._(_root);
+	@override late final _Translations$settings$routing$domainStrategy$de domainStrategy = _Translations$settings$routing$domainStrategy$de._(_root);
+	@override late final _Translations$settings$routing$dnsServer$de dnsServer = _Translations$settings$routing$dnsServer$de._(_root);
+	@override late final _Translations$settings$routing$group$de group = _Translations$settings$routing$group$de._(_root);
+	@override late final _Translations$settings$routing$newGroup$de newGroup = _Translations$settings$routing$newGroup$de._(_root);
+	@override late final _Translations$settings$routing$profile$de profile = _Translations$settings$routing$profile$de._(_root);
+	@override late final _Translations$settings$routing$preview$de preview = _Translations$settings$routing$preview$de._(_root);
 }
 
 // Path: settings.dns
@@ -1093,6 +1104,133 @@ class _Translations$settings$routing$viewMode$de extends Translations$settings$r
 	// Translations
 	@override String get table => 'Tabelle';
 	@override String get text => 'Text';
+}
+
+// Path: settings.routing.scope
+class _Translations$settings$routing$scope$de extends Translations$settings$routing$scope$en {
+	_Translations$settings$routing$scope$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String provider({required Object provider}) => '${provider}-Server';
+	@override String get all => 'Alle Server';
+	@override String providerOnly({required Object provider}) => 'Nur ${provider}-Server';
+}
+
+// Path: settings.routing.fakeIp
+class _Translations$settings$routing$fakeIp$de extends Translations$settings$routing$fakeIp$en {
+	_Translations$settings$routing$fakeIp$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'FakeIp aktivieren';
+	@override String get description => 'Zeigt Domains im Routing-Inspektor';
+}
+
+// Path: settings.routing.dns
+class _Translations$settings$routing$dns$de extends Translations$settings$routing$dns$en {
+	_Translations$settings$routing$dns$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS';
+}
+
+// Path: settings.routing.domainStrategy
+class _Translations$settings$routing$domainStrategy$de extends Translations$settings$routing$domainStrategy$en {
+	_Translations$settings$routing$domainStrategy$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Domain-Strategie';
+	@override String get engineNote => 'Nur Xray-Core';
+	@override String get warning => 'IpIfNonMatch und IpOnDemand können DNS-Lecks verursachen';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.routing.dnsServer
+class _Translations$settings$routing$dnsServer$de extends Translations$settings$routing$dnsServer$en {
+	_Translations$settings$routing$dnsServer$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS-Server';
+	@override String get automatic => 'Automatisch';
+	@override String get provider => 'Anbieter';
+	@override String get custom => 'Benutzerdefiniert';
+	@override String get notSetByProvider => 'Vom Anbieter nicht festgelegt';
+}
+
+// Path: settings.routing.group
+class _Translations$settings$routing$group$de extends Translations$settings$routing$group$en {
+	_Translations$settings$routing$group$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get kNew => 'Neue Gruppe';
+	@override String get rename => 'Umbenennen';
+	@override String get export => 'Exportieren';
+	@override String get delete => 'Löschen';
+	@override String deleteTitle({required Object name}) => '„${name}“ löschen?';
+	@override String get deleteBody => 'Ihre Regeln werden mit gelöscht.';
+	@override String get providerReset => 'Änderungen werden beim Aktualisieren des Abos zurückgesetzt';
+}
+
+// Path: settings.routing.newGroup
+class _Translations$settings$routing$newGroup$de extends Translations$settings$routing$newGroup$en {
+	_Translations$settings$routing$newGroup$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Name';
+	@override String get rules => 'Regeln';
+	@override String get empty => 'Leer';
+	@override String get fromFile => 'Aus Datei importieren';
+	@override String get fromLink => 'Über Link importieren';
+	@override String get create => 'Erstellen';
+}
+
+// Path: settings.routing.profile
+class _Translations$settings$routing$profile$de extends Translations$settings$routing$profile$en {
+	_Translations$settings$routing$profile$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get pending => 'Routingprofil nicht angewendet';
+	@override String get apply => 'Anwenden';
+	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: '${n} Eintrag ausgeschlossen',
+		other: '${n} Einträge ausgeschlossen',
+	);
+}
+
+// Path: settings.routing.preview
+class _Translations$settings$routing$preview$de extends Translations$settings$routing$preview$en {
+	_Translations$settings$routing$preview$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Was für einen Server gilt';
+	@override String get title => 'Was gilt';
+	@override String get groups => 'Gruppen';
+	@override String from({required Object group}) => 'Aus ${group}';
+	@override String get throughVpn => 'Über das VPN';
+	@override String get bypassVpn => 'Am VPN vorbei';
+	@override String get block => 'Block';
+	@override String get direct => 'Direct';
+	@override String get proxy => 'Proxy';
+	@override String get everythingElse => 'Alles andere';
 }
 
 // Path: settings.dns.allowProviders
@@ -1423,6 +1561,51 @@ extension on TranslationsDe {
 			'settings.routing.geo.downloading' => 'wird heruntergeladen…',
 			'settings.routing.viewMode.table' => 'Tabelle',
 			'settings.routing.viewMode.text' => 'Text',
+			'settings.routing.scope.provider' => ({required Object provider}) => '${provider}-Server',
+			'settings.routing.scope.all' => 'Alle Server',
+			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Nur ${provider}-Server',
+			'settings.routing.appliesTo' => 'Gilt für',
+			'settings.routing.orderNote' => 'Die erste zutreffende Gruppe gilt',
+			'settings.routing.fakeIp.title' => 'FakeIp aktivieren',
+			'settings.routing.fakeIp.description' => 'Zeigt Domains im Routing-Inspektor',
+			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.domainStrategy.label' => 'Domain-Strategie',
+			'settings.routing.domainStrategy.engineNote' => 'Nur Xray-Core',
+			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch und IpOnDemand können DNS-Lecks verursachen',
+			'settings.routing.domainStrategy.asis' => 'AsIs',
+			'settings.routing.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.routing.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.routing.dnsServer.title' => 'DNS-Server',
+			'settings.routing.dnsServer.automatic' => 'Automatisch',
+			'settings.routing.dnsServer.provider' => 'Anbieter',
+			'settings.routing.dnsServer.custom' => 'Benutzerdefiniert',
+			'settings.routing.dnsServer.notSetByProvider' => 'Vom Anbieter nicht festgelegt',
+			'settings.routing.group.kNew' => 'Neue Gruppe',
+			'settings.routing.group.rename' => 'Umbenennen',
+			'settings.routing.group.export' => 'Exportieren',
+			'settings.routing.group.delete' => 'Löschen',
+			'settings.routing.group.deleteTitle' => ({required Object name}) => '„${name}“ löschen?',
+			'settings.routing.group.deleteBody' => 'Ihre Regeln werden mit gelöscht.',
+			'settings.routing.group.providerReset' => 'Änderungen werden beim Aktualisieren des Abos zurückgesetzt',
+			'settings.routing.newGroup.name' => 'Name',
+			'settings.routing.newGroup.rules' => 'Regeln',
+			'settings.routing.newGroup.empty' => 'Leer',
+			'settings.routing.newGroup.fromFile' => 'Aus Datei importieren',
+			'settings.routing.newGroup.fromLink' => 'Über Link importieren',
+			'settings.routing.newGroup.create' => 'Erstellen',
+			'settings.routing.profile.pending' => 'Routingprofil nicht angewendet',
+			'settings.routing.profile.apply' => 'Anwenden',
+			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Eintrag ausgeschlossen', other: '${n} Einträge ausgeschlossen', ), 
+			'settings.routing.preview.action' => 'Was für einen Server gilt',
+			'settings.routing.preview.title' => 'Was gilt',
+			'settings.routing.preview.groups' => 'Gruppen',
+			'settings.routing.preview.from' => ({required Object group}) => 'Aus ${group}',
+			'settings.routing.preview.throughVpn' => 'Über das VPN',
+			'settings.routing.preview.bypassVpn' => 'Am VPN vorbei',
+			'settings.routing.preview.block' => 'Block',
+			'settings.routing.preview.direct' => 'Direct',
+			'settings.routing.preview.proxy' => 'Proxy',
+			'settings.routing.preview.everythingElse' => 'Alles andere',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Anbietern erlauben, eigene Einstellungen zu verwenden',
 			'settings.dns.allowProviders.description' => 'Stelle sicher, dass der Anbieter seine Regeln richtig eingerichtet hat. Falsche Einstellungen können zu DNS-Lecks führen.',

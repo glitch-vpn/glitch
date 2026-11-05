@@ -857,6 +857,17 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$textView$ru textView = _Translations$settings$routing$textView$ru._(_root);
 	@override late final _Translations$settings$routing$geo$ru geo = _Translations$settings$routing$geo$ru._(_root);
 	@override late final _Translations$settings$routing$viewMode$ru viewMode = _Translations$settings$routing$viewMode$ru._(_root);
+	@override late final _Translations$settings$routing$scope$ru scope = _Translations$settings$routing$scope$ru._(_root);
+	@override String get appliesTo => 'Применяется к';
+	@override String get orderNote => 'Действует первая подходящая группа';
+	@override late final _Translations$settings$routing$fakeIp$ru fakeIp = _Translations$settings$routing$fakeIp$ru._(_root);
+	@override late final _Translations$settings$routing$dns$ru dns = _Translations$settings$routing$dns$ru._(_root);
+	@override late final _Translations$settings$routing$domainStrategy$ru domainStrategy = _Translations$settings$routing$domainStrategy$ru._(_root);
+	@override late final _Translations$settings$routing$dnsServer$ru dnsServer = _Translations$settings$routing$dnsServer$ru._(_root);
+	@override late final _Translations$settings$routing$group$ru group = _Translations$settings$routing$group$ru._(_root);
+	@override late final _Translations$settings$routing$newGroup$ru newGroup = _Translations$settings$routing$newGroup$ru._(_root);
+	@override late final _Translations$settings$routing$profile$ru profile = _Translations$settings$routing$profile$ru._(_root);
+	@override late final _Translations$settings$routing$preview$ru preview = _Translations$settings$routing$preview$ru._(_root);
 }
 
 // Path: settings.dns
@@ -1108,6 +1119,136 @@ class _Translations$settings$routing$viewMode$ru extends Translations$settings$r
 	// Translations
 	@override String get table => 'Таблица';
 	@override String get text => 'Текст';
+}
+
+// Path: settings.routing.scope
+class _Translations$settings$routing$scope$ru extends Translations$settings$routing$scope$en {
+	_Translations$settings$routing$scope$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String provider({required Object provider}) => 'Серверы ${provider}';
+	@override String get all => 'Все серверы';
+	@override String providerOnly({required Object provider}) => 'Только серверы ${provider}';
+}
+
+// Path: settings.routing.fakeIp
+class _Translations$settings$routing$fakeIp$ru extends Translations$settings$routing$fakeIp$en {
+	_Translations$settings$routing$fakeIp$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Включить FakeIp';
+	@override String get description => 'Показывает домены в инспекторе маршрутизации';
+}
+
+// Path: settings.routing.dns
+class _Translations$settings$routing$dns$ru extends Translations$settings$routing$dns$en {
+	_Translations$settings$routing$dns$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS';
+}
+
+// Path: settings.routing.domainStrategy
+class _Translations$settings$routing$domainStrategy$ru extends Translations$settings$routing$domainStrategy$en {
+	_Translations$settings$routing$domainStrategy$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Стратегия доменов';
+	@override String get engineNote => 'Только Xray-Core';
+	@override String get warning => 'IpIfNonMatch и IpOnDemand могут вызвать утечку DNS';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.routing.dnsServer
+class _Translations$settings$routing$dnsServer$ru extends Translations$settings$routing$dnsServer$en {
+	_Translations$settings$routing$dnsServer$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS-сервер';
+	@override String get automatic => 'Автоматически';
+	@override String get provider => 'Провайдер';
+	@override String get custom => 'Свой';
+	@override String get notSetByProvider => 'Не задан провайдером';
+}
+
+// Path: settings.routing.group
+class _Translations$settings$routing$group$ru extends Translations$settings$routing$group$en {
+	_Translations$settings$routing$group$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get kNew => 'Новая группа';
+	@override String get rename => 'Переименовать';
+	@override String get export => 'Экспорт';
+	@override String get delete => 'Удалить';
+	@override String deleteTitle({required Object name}) => 'Удалить «${name}»?';
+	@override String get deleteBody => 'Её правила удаляются вместе с ней.';
+	@override String get providerReset => 'Изменения сбрасываются при обновлении подписки';
+}
+
+// Path: settings.routing.newGroup
+class _Translations$settings$routing$newGroup$ru extends Translations$settings$routing$newGroup$en {
+	_Translations$settings$routing$newGroup$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Название';
+	@override String get rules => 'Правила';
+	@override String get empty => 'Пустая';
+	@override String get fromFile => 'Импорт из файла';
+	@override String get fromLink => 'Импорт по ссылке';
+	@override String get create => 'Создать';
+}
+
+// Path: settings.routing.profile
+class _Translations$settings$routing$profile$ru extends Translations$settings$routing$profile$en {
+	_Translations$settings$routing$profile$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get pending => 'Профиль маршрутизации не применён';
+	@override String get apply => 'Применить';
+	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Исключено ${n} записей',
+		one: 'Исключена ${n} запись',
+		few: 'Исключено ${n} записи',
+		many: 'Исключено ${n} записей',
+		other: 'Исключено ${n} записи',
+	);
+}
+
+// Path: settings.routing.preview
+class _Translations$settings$routing$preview$ru extends Translations$settings$routing$preview$en {
+	_Translations$settings$routing$preview$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Что применяется к серверу';
+	@override String get title => 'Что применяется';
+	@override String get groups => 'Группы';
+	@override String from({required Object group}) => 'Из группы ${group}';
+	@override String get throughVpn => 'Через VPN';
+	@override String get bypassVpn => 'В обход VPN';
+	@override String get block => 'Block';
+	@override String get direct => 'Direct';
+	@override String get proxy => 'Proxy';
+	@override String get everythingElse => 'Всё остальное';
 }
 
 // Path: settings.dns.allowProviders
@@ -1438,6 +1579,51 @@ extension on TranslationsRu {
 			'settings.routing.geo.downloading' => 'загрузка…',
 			'settings.routing.viewMode.table' => 'Таблица',
 			'settings.routing.viewMode.text' => 'Текст',
+			'settings.routing.scope.provider' => ({required Object provider}) => 'Серверы ${provider}',
+			'settings.routing.scope.all' => 'Все серверы',
+			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Только серверы ${provider}',
+			'settings.routing.appliesTo' => 'Применяется к',
+			'settings.routing.orderNote' => 'Действует первая подходящая группа',
+			'settings.routing.fakeIp.title' => 'Включить FakeIp',
+			'settings.routing.fakeIp.description' => 'Показывает домены в инспекторе маршрутизации',
+			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.domainStrategy.label' => 'Стратегия доменов',
+			'settings.routing.domainStrategy.engineNote' => 'Только Xray-Core',
+			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch и IpOnDemand могут вызвать утечку DNS',
+			'settings.routing.domainStrategy.asis' => 'AsIs',
+			'settings.routing.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.routing.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.routing.dnsServer.title' => 'DNS-сервер',
+			'settings.routing.dnsServer.automatic' => 'Автоматически',
+			'settings.routing.dnsServer.provider' => 'Провайдер',
+			'settings.routing.dnsServer.custom' => 'Свой',
+			'settings.routing.dnsServer.notSetByProvider' => 'Не задан провайдером',
+			'settings.routing.group.kNew' => 'Новая группа',
+			'settings.routing.group.rename' => 'Переименовать',
+			'settings.routing.group.export' => 'Экспорт',
+			'settings.routing.group.delete' => 'Удалить',
+			'settings.routing.group.deleteTitle' => ({required Object name}) => 'Удалить «${name}»?',
+			'settings.routing.group.deleteBody' => 'Её правила удаляются вместе с ней.',
+			'settings.routing.group.providerReset' => 'Изменения сбрасываются при обновлении подписки',
+			'settings.routing.newGroup.name' => 'Название',
+			'settings.routing.newGroup.rules' => 'Правила',
+			'settings.routing.newGroup.empty' => 'Пустая',
+			'settings.routing.newGroup.fromFile' => 'Импорт из файла',
+			'settings.routing.newGroup.fromLink' => 'Импорт по ссылке',
+			'settings.routing.newGroup.create' => 'Создать',
+			'settings.routing.profile.pending' => 'Профиль маршрутизации не применён',
+			'settings.routing.profile.apply' => 'Применить',
+			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Исключено ${n} записей', one: 'Исключена ${n} запись', few: 'Исключено ${n} записи', many: 'Исключено ${n} записей', other: 'Исключено ${n} записи', ), 
+			'settings.routing.preview.action' => 'Что применяется к серверу',
+			'settings.routing.preview.title' => 'Что применяется',
+			'settings.routing.preview.groups' => 'Группы',
+			'settings.routing.preview.from' => ({required Object group}) => 'Из группы ${group}',
+			'settings.routing.preview.throughVpn' => 'Через VPN',
+			'settings.routing.preview.bypassVpn' => 'В обход VPN',
+			'settings.routing.preview.block' => 'Block',
+			'settings.routing.preview.direct' => 'Direct',
+			'settings.routing.preview.proxy' => 'Proxy',
+			'settings.routing.preview.everythingElse' => 'Всё остальное',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Разрешить провайдерам использовать свои настройки',
 			'settings.dns.allowProviders.description' => 'Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS.',

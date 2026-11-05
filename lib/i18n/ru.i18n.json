@@ -380,6 +380,75 @@
       "viewMode": {
         "table": "Таблица",
         "text": "Текст"
+      },
+      "scope": {
+        "provider": "Серверы $provider",
+        "all": "Все серверы",
+        "providerOnly": "Только серверы $provider"
+      },
+      "appliesTo": "Применяется к",
+      "orderNote": "Действует первая подходящая группа",
+      "fakeIp": {
+        "title": "Включить FakeIp",
+        "description": "Показывает домены в инспекторе маршрутизации"
+      },
+      "dns": {
+        "title": "DNS"
+      },
+      "domainStrategy": {
+        "label": "Стратегия доменов",
+        "engineNote": "Только Xray-Core",
+        "warning": "IpIfNonMatch и IpOnDemand могут вызвать утечку DNS",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      },
+      "dnsServer": {
+        "title": "DNS-сервер",
+        "automatic": "Автоматически",
+        "provider": "Провайдер",
+        "custom": "Свой",
+        "notSetByProvider": "Не задан провайдером"
+      },
+      "group": {
+        "new": "Новая группа",
+        "rename": "Переименовать",
+        "export": "Экспорт",
+        "delete": "Удалить",
+        "deleteTitle": "Удалить «$name»?",
+        "deleteBody": "Её правила удаляются вместе с ней.",
+        "providerReset": "Изменения сбрасываются при обновлении подписки"
+      },
+      "newGroup": {
+        "name": "Название",
+        "rules": "Правила",
+        "empty": "Пустая",
+        "fromFile": "Импорт из файла",
+        "fromLink": "Импорт по ссылке",
+        "create": "Создать"
+      },
+      "profile": {
+        "pending": "Профиль маршрутизации не применён",
+        "apply": "Применить",
+        "leftOut": {
+          "zero": "Исключено $n записей",
+          "one": "Исключена $n запись",
+          "few": "Исключено $n записи",
+          "many": "Исключено $n записей",
+          "other": "Исключено $n записи"
+        }
+      },
+      "preview": {
+        "action": "Что применяется к серверу",
+        "title": "Что применяется",
+        "groups": "Группы",
+        "from": "Из группы $group",
+        "throughVpn": "Через VPN",
+        "bypassVpn": "В обход VPN",
+        "block": "Block",
+        "direct": "Direct",
+        "proxy": "Proxy",
+        "everythingElse": "Всё остальное"
       }
     },
     "dns": {

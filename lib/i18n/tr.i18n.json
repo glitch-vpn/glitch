@@ -364,6 +364,71 @@
       "viewMode": {
         "table": "Tablo",
         "text": "Metin"
+      },
+      "scope": {
+        "provider": "$provider sunucuları",
+        "all": "Tüm sunucular",
+        "providerOnly": "Yalnızca $provider sunucuları"
+      },
+      "appliesTo": "Uygulandığı yer",
+      "orderNote": "Uygulanabilen ilk grup geçerlidir",
+      "fakeIp": {
+        "title": "FakeIp'i etkinleştir",
+        "description": "Alan adlarını Yönlendirme Denetleyicisi'nde gösterir"
+      },
+      "dns": {
+        "title": "DNS"
+      },
+      "domainStrategy": {
+        "label": "Alan Adı Stratejisi",
+        "engineNote": "Yalnızca Xray-Core",
+        "warning": "IpIfNonMatch ve IpOnDemand DNS sızıntısına yol açabilir",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      },
+      "dnsServer": {
+        "title": "DNS sunucusu",
+        "automatic": "Otomatik",
+        "provider": "Sağlayıcı",
+        "custom": "Özel",
+        "notSetByProvider": "Sağlayıcı tarafından ayarlanmadı"
+      },
+      "group": {
+        "new": "Yeni grup",
+        "rename": "Yeniden adlandır",
+        "export": "Dışa aktar",
+        "delete": "Sil",
+        "deleteTitle": "\"$name\" silinsin mi?",
+        "deleteBody": "Kuralları da birlikte silinir.",
+        "providerReset": "Abonelik güncellendiğinde değişiklikler sıfırlanır"
+      },
+      "newGroup": {
+        "name": "Ad",
+        "rules": "Kurallar",
+        "empty": "Boş",
+        "fromFile": "Dosyadan içe aktar",
+        "fromLink": "Bağlantıdan içe aktar",
+        "create": "Oluştur"
+      },
+      "profile": {
+        "pending": "Yönlendirme profili uygulanmadı",
+        "apply": "Uygula",
+        "leftOut": {
+          "other": "$n kayıt hariç tutuldu"
+        }
+      },
+      "preview": {
+        "action": "Sunucuya uygulananları gör",
+        "title": "Neler uygulanır",
+        "groups": "Gruplar",
+        "from": "Kaynak: $group",
+        "throughVpn": "VPN üzerinden",
+        "bypassVpn": "VPN dışında",
+        "block": "Block",
+        "direct": "Direct",
+        "proxy": "Proxy",
+        "everythingElse": "Geri kalan her şey"
       }
     },
     "dns": {

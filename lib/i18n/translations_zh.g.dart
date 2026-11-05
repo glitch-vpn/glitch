@@ -837,6 +837,17 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$textView$zh textView = _Translations$settings$routing$textView$zh._(_root);
 	@override late final _Translations$settings$routing$geo$zh geo = _Translations$settings$routing$geo$zh._(_root);
 	@override late final _Translations$settings$routing$viewMode$zh viewMode = _Translations$settings$routing$viewMode$zh._(_root);
+	@override late final _Translations$settings$routing$scope$zh scope = _Translations$settings$routing$scope$zh._(_root);
+	@override String get appliesTo => '适用于';
+	@override String get orderNote => '采用第一个适用的组';
+	@override late final _Translations$settings$routing$fakeIp$zh fakeIp = _Translations$settings$routing$fakeIp$zh._(_root);
+	@override late final _Translations$settings$routing$dns$zh dns = _Translations$settings$routing$dns$zh._(_root);
+	@override late final _Translations$settings$routing$domainStrategy$zh domainStrategy = _Translations$settings$routing$domainStrategy$zh._(_root);
+	@override late final _Translations$settings$routing$dnsServer$zh dnsServer = _Translations$settings$routing$dnsServer$zh._(_root);
+	@override late final _Translations$settings$routing$group$zh group = _Translations$settings$routing$group$zh._(_root);
+	@override late final _Translations$settings$routing$newGroup$zh newGroup = _Translations$settings$routing$newGroup$zh._(_root);
+	@override late final _Translations$settings$routing$profile$zh profile = _Translations$settings$routing$profile$zh._(_root);
+	@override late final _Translations$settings$routing$preview$zh preview = _Translations$settings$routing$preview$zh._(_root);
 }
 
 // Path: settings.dns
@@ -1088,6 +1099,132 @@ class _Translations$settings$routing$viewMode$zh extends Translations$settings$r
 	// Translations
 	@override String get table => '表格';
 	@override String get text => '文本';
+}
+
+// Path: settings.routing.scope
+class _Translations$settings$routing$scope$zh extends Translations$settings$routing$scope$en {
+	_Translations$settings$routing$scope$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String provider({required Object provider}) => '${provider} 服务器';
+	@override String get all => '所有服务器';
+	@override String providerOnly({required Object provider}) => '仅 ${provider} 服务器';
+}
+
+// Path: settings.routing.fakeIp
+class _Translations$settings$routing$fakeIp$zh extends Translations$settings$routing$fakeIp$en {
+	_Translations$settings$routing$fakeIp$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '启用 FakeIp';
+	@override String get description => '在路由检查器中显示域名';
+}
+
+// Path: settings.routing.dns
+class _Translations$settings$routing$dns$zh extends Translations$settings$routing$dns$en {
+	_Translations$settings$routing$dns$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS';
+}
+
+// Path: settings.routing.domainStrategy
+class _Translations$settings$routing$domainStrategy$zh extends Translations$settings$routing$domainStrategy$en {
+	_Translations$settings$routing$domainStrategy$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => '域名策略';
+	@override String get engineNote => '仅限 Xray-Core';
+	@override String get warning => 'IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.routing.dnsServer
+class _Translations$settings$routing$dnsServer$zh extends Translations$settings$routing$dnsServer$en {
+	_Translations$settings$routing$dnsServer$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS 服务器';
+	@override String get automatic => '自动';
+	@override String get provider => '提供商';
+	@override String get custom => '自定义';
+	@override String get notSetByProvider => '提供商未设置';
+}
+
+// Path: settings.routing.group
+class _Translations$settings$routing$group$zh extends Translations$settings$routing$group$en {
+	_Translations$settings$routing$group$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get kNew => '新建规则组';
+	@override String get rename => '重命名';
+	@override String get export => '导出';
+	@override String get delete => '删除';
+	@override String deleteTitle({required Object name}) => '删除“${name}”？';
+	@override String get deleteBody => '其规则会一并删除。';
+	@override String get providerReset => '订阅更新时，更改会被重置';
+}
+
+// Path: settings.routing.newGroup
+class _Translations$settings$routing$newGroup$zh extends Translations$settings$routing$newGroup$en {
+	_Translations$settings$routing$newGroup$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => '名称';
+	@override String get rules => '规则';
+	@override String get empty => '空';
+	@override String get fromFile => '从文件导入';
+	@override String get fromLink => '从链接导入';
+	@override String get create => '创建';
+}
+
+// Path: settings.routing.profile
+class _Translations$settings$routing$profile$zh extends Translations$settings$routing$profile$en {
+	_Translations$settings$routing$profile$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get pending => '路由配置未应用';
+	@override String get apply => '应用';
+	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '已排除 ${n} 个条目',
+	);
+}
+
+// Path: settings.routing.preview
+class _Translations$settings$routing$preview$zh extends Translations$settings$routing$preview$en {
+	_Translations$settings$routing$preview$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => '查看适用于服务器的规则';
+	@override String get title => '生效内容';
+	@override String get groups => '规则组';
+	@override String from({required Object group}) => '来自 ${group}';
+	@override String get throughVpn => '通过 VPN';
+	@override String get bypassVpn => '绕过 VPN';
+	@override String get block => 'Block';
+	@override String get direct => 'Direct';
+	@override String get proxy => 'Proxy';
+	@override String get everythingElse => '其余全部';
 }
 
 // Path: settings.dns.allowProviders
@@ -1418,6 +1555,51 @@ extension on TranslationsZh {
 			'settings.routing.geo.downloading' => '下载中…',
 			'settings.routing.viewMode.table' => '表格',
 			'settings.routing.viewMode.text' => '文本',
+			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} 服务器',
+			'settings.routing.scope.all' => '所有服务器',
+			'settings.routing.scope.providerOnly' => ({required Object provider}) => '仅 ${provider} 服务器',
+			'settings.routing.appliesTo' => '适用于',
+			'settings.routing.orderNote' => '采用第一个适用的组',
+			'settings.routing.fakeIp.title' => '启用 FakeIp',
+			'settings.routing.fakeIp.description' => '在路由检查器中显示域名',
+			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.domainStrategy.label' => '域名策略',
+			'settings.routing.domainStrategy.engineNote' => '仅限 Xray-Core',
+			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露',
+			'settings.routing.domainStrategy.asis' => 'AsIs',
+			'settings.routing.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.routing.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.routing.dnsServer.title' => 'DNS 服务器',
+			'settings.routing.dnsServer.automatic' => '自动',
+			'settings.routing.dnsServer.provider' => '提供商',
+			'settings.routing.dnsServer.custom' => '自定义',
+			'settings.routing.dnsServer.notSetByProvider' => '提供商未设置',
+			'settings.routing.group.kNew' => '新建规则组',
+			'settings.routing.group.rename' => '重命名',
+			'settings.routing.group.export' => '导出',
+			'settings.routing.group.delete' => '删除',
+			'settings.routing.group.deleteTitle' => ({required Object name}) => '删除“${name}”？',
+			'settings.routing.group.deleteBody' => '其规则会一并删除。',
+			'settings.routing.group.providerReset' => '订阅更新时，更改会被重置',
+			'settings.routing.newGroup.name' => '名称',
+			'settings.routing.newGroup.rules' => '规则',
+			'settings.routing.newGroup.empty' => '空',
+			'settings.routing.newGroup.fromFile' => '从文件导入',
+			'settings.routing.newGroup.fromLink' => '从链接导入',
+			'settings.routing.newGroup.create' => '创建',
+			'settings.routing.profile.pending' => '路由配置未应用',
+			'settings.routing.profile.apply' => '应用',
+			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已排除 ${n} 个条目', ), 
+			'settings.routing.preview.action' => '查看适用于服务器的规则',
+			'settings.routing.preview.title' => '生效内容',
+			'settings.routing.preview.groups' => '规则组',
+			'settings.routing.preview.from' => ({required Object group}) => '来自 ${group}',
+			'settings.routing.preview.throughVpn' => '通过 VPN',
+			'settings.routing.preview.bypassVpn' => '绕过 VPN',
+			'settings.routing.preview.block' => 'Block',
+			'settings.routing.preview.direct' => 'Direct',
+			'settings.routing.preview.proxy' => 'Proxy',
+			'settings.routing.preview.everythingElse' => '其余全部',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => '允许提供商使用自己的设置',
 			'settings.dns.allowProviders.description' => '请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。',

@@ -368,6 +368,72 @@
       "viewMode": {
         "table": "Tabelle",
         "text": "Text"
+      },
+      "scope": {
+        "provider": "$provider-Server",
+        "all": "Alle Server",
+        "providerOnly": "Nur $provider-Server"
+      },
+      "appliesTo": "Gilt für",
+      "orderNote": "Die erste zutreffende Gruppe gilt",
+      "fakeIp": {
+        "title": "FakeIp aktivieren",
+        "description": "Zeigt Domains im Routing-Inspektor"
+      },
+      "dns": {
+        "title": "DNS"
+      },
+      "domainStrategy": {
+        "label": "Domain-Strategie",
+        "engineNote": "Nur Xray-Core",
+        "warning": "IpIfNonMatch und IpOnDemand können DNS-Lecks verursachen",
+        "asis": "AsIs",
+        "ifNonMatch": "IpIfNonMatch",
+        "onDemand": "IpOnDemand"
+      },
+      "dnsServer": {
+        "title": "DNS-Server",
+        "automatic": "Automatisch",
+        "provider": "Anbieter",
+        "custom": "Benutzerdefiniert",
+        "notSetByProvider": "Vom Anbieter nicht festgelegt"
+      },
+      "group": {
+        "new": "Neue Gruppe",
+        "rename": "Umbenennen",
+        "export": "Exportieren",
+        "delete": "Löschen",
+        "deleteTitle": "„$name“ löschen?",
+        "deleteBody": "Ihre Regeln werden mit gelöscht.",
+        "providerReset": "Änderungen werden beim Aktualisieren des Abos zurückgesetzt"
+      },
+      "newGroup": {
+        "name": "Name",
+        "rules": "Regeln",
+        "empty": "Leer",
+        "fromFile": "Aus Datei importieren",
+        "fromLink": "Über Link importieren",
+        "create": "Erstellen"
+      },
+      "profile": {
+        "pending": "Routingprofil nicht angewendet",
+        "apply": "Anwenden",
+        "leftOut": {
+          "one": "$n Eintrag ausgeschlossen",
+          "other": "$n Einträge ausgeschlossen"
+        }
+      },
+      "preview": {
+        "action": "Was für einen Server gilt",
+        "title": "Was gilt",
+        "groups": "Gruppen",
+        "from": "Aus $group",
+        "throughVpn": "Über das VPN",
+        "bypassVpn": "Am VPN vorbei",
+        "block": "Block",
+        "direct": "Direct",
+        "proxy": "Proxy",
+        "everythingElse": "Alles andere"
       }
     },
     "dns": {

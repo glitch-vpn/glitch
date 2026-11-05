@@ -837,6 +837,17 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$textView$tr textView = _Translations$settings$routing$textView$tr._(_root);
 	@override late final _Translations$settings$routing$geo$tr geo = _Translations$settings$routing$geo$tr._(_root);
 	@override late final _Translations$settings$routing$viewMode$tr viewMode = _Translations$settings$routing$viewMode$tr._(_root);
+	@override late final _Translations$settings$routing$scope$tr scope = _Translations$settings$routing$scope$tr._(_root);
+	@override String get appliesTo => 'Uygulandığı yer';
+	@override String get orderNote => 'Uygulanabilen ilk grup geçerlidir';
+	@override late final _Translations$settings$routing$fakeIp$tr fakeIp = _Translations$settings$routing$fakeIp$tr._(_root);
+	@override late final _Translations$settings$routing$dns$tr dns = _Translations$settings$routing$dns$tr._(_root);
+	@override late final _Translations$settings$routing$domainStrategy$tr domainStrategy = _Translations$settings$routing$domainStrategy$tr._(_root);
+	@override late final _Translations$settings$routing$dnsServer$tr dnsServer = _Translations$settings$routing$dnsServer$tr._(_root);
+	@override late final _Translations$settings$routing$group$tr group = _Translations$settings$routing$group$tr._(_root);
+	@override late final _Translations$settings$routing$newGroup$tr newGroup = _Translations$settings$routing$newGroup$tr._(_root);
+	@override late final _Translations$settings$routing$profile$tr profile = _Translations$settings$routing$profile$tr._(_root);
+	@override late final _Translations$settings$routing$preview$tr preview = _Translations$settings$routing$preview$tr._(_root);
 }
 
 // Path: settings.dns
@@ -1088,6 +1099,132 @@ class _Translations$settings$routing$viewMode$tr extends Translations$settings$r
 	// Translations
 	@override String get table => 'Tablo';
 	@override String get text => 'Metin';
+}
+
+// Path: settings.routing.scope
+class _Translations$settings$routing$scope$tr extends Translations$settings$routing$scope$en {
+	_Translations$settings$routing$scope$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String provider({required Object provider}) => '${provider} sunucuları';
+	@override String get all => 'Tüm sunucular';
+	@override String providerOnly({required Object provider}) => 'Yalnızca ${provider} sunucuları';
+}
+
+// Path: settings.routing.fakeIp
+class _Translations$settings$routing$fakeIp$tr extends Translations$settings$routing$fakeIp$en {
+	_Translations$settings$routing$fakeIp$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'FakeIp\'i etkinleştir';
+	@override String get description => 'Alan adlarını Yönlendirme Denetleyicisi\'nde gösterir';
+}
+
+// Path: settings.routing.dns
+class _Translations$settings$routing$dns$tr extends Translations$settings$routing$dns$en {
+	_Translations$settings$routing$dns$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS';
+}
+
+// Path: settings.routing.domainStrategy
+class _Translations$settings$routing$domainStrategy$tr extends Translations$settings$routing$domainStrategy$en {
+	_Translations$settings$routing$domainStrategy$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Alan Adı Stratejisi';
+	@override String get engineNote => 'Yalnızca Xray-Core';
+	@override String get warning => 'IpIfNonMatch ve IpOnDemand DNS sızıntısına yol açabilir';
+	@override String get asis => 'AsIs';
+	@override String get ifNonMatch => 'IpIfNonMatch';
+	@override String get onDemand => 'IpOnDemand';
+}
+
+// Path: settings.routing.dnsServer
+class _Translations$settings$routing$dnsServer$tr extends Translations$settings$routing$dnsServer$en {
+	_Translations$settings$routing$dnsServer$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'DNS sunucusu';
+	@override String get automatic => 'Otomatik';
+	@override String get provider => 'Sağlayıcı';
+	@override String get custom => 'Özel';
+	@override String get notSetByProvider => 'Sağlayıcı tarafından ayarlanmadı';
+}
+
+// Path: settings.routing.group
+class _Translations$settings$routing$group$tr extends Translations$settings$routing$group$en {
+	_Translations$settings$routing$group$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get kNew => 'Yeni grup';
+	@override String get rename => 'Yeniden adlandır';
+	@override String get export => 'Dışa aktar';
+	@override String get delete => 'Sil';
+	@override String deleteTitle({required Object name}) => '"${name}" silinsin mi?';
+	@override String get deleteBody => 'Kuralları da birlikte silinir.';
+	@override String get providerReset => 'Abonelik güncellendiğinde değişiklikler sıfırlanır';
+}
+
+// Path: settings.routing.newGroup
+class _Translations$settings$routing$newGroup$tr extends Translations$settings$routing$newGroup$en {
+	_Translations$settings$routing$newGroup$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Ad';
+	@override String get rules => 'Kurallar';
+	@override String get empty => 'Boş';
+	@override String get fromFile => 'Dosyadan içe aktar';
+	@override String get fromLink => 'Bağlantıdan içe aktar';
+	@override String get create => 'Oluştur';
+}
+
+// Path: settings.routing.profile
+class _Translations$settings$routing$profile$tr extends Translations$settings$routing$profile$en {
+	_Translations$settings$routing$profile$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pending => 'Yönlendirme profili uygulanmadı';
+	@override String get apply => 'Uygula';
+	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} kayıt hariç tutuldu',
+	);
+}
+
+// Path: settings.routing.preview
+class _Translations$settings$routing$preview$tr extends Translations$settings$routing$preview$en {
+	_Translations$settings$routing$preview$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Sunucuya uygulananları gör';
+	@override String get title => 'Neler uygulanır';
+	@override String get groups => 'Gruplar';
+	@override String from({required Object group}) => 'Kaynak: ${group}';
+	@override String get throughVpn => 'VPN üzerinden';
+	@override String get bypassVpn => 'VPN dışında';
+	@override String get block => 'Block';
+	@override String get direct => 'Direct';
+	@override String get proxy => 'Proxy';
+	@override String get everythingElse => 'Geri kalan her şey';
 }
 
 // Path: settings.dns.allowProviders
@@ -1418,6 +1555,51 @@ extension on TranslationsTr {
 			'settings.routing.geo.downloading' => 'indiriliyor…',
 			'settings.routing.viewMode.table' => 'Tablo',
 			'settings.routing.viewMode.text' => 'Metin',
+			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} sunucuları',
+			'settings.routing.scope.all' => 'Tüm sunucular',
+			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Yalnızca ${provider} sunucuları',
+			'settings.routing.appliesTo' => 'Uygulandığı yer',
+			'settings.routing.orderNote' => 'Uygulanabilen ilk grup geçerlidir',
+			'settings.routing.fakeIp.title' => 'FakeIp\'i etkinleştir',
+			'settings.routing.fakeIp.description' => 'Alan adlarını Yönlendirme Denetleyicisi\'nde gösterir',
+			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.domainStrategy.label' => 'Alan Adı Stratejisi',
+			'settings.routing.domainStrategy.engineNote' => 'Yalnızca Xray-Core',
+			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch ve IpOnDemand DNS sızıntısına yol açabilir',
+			'settings.routing.domainStrategy.asis' => 'AsIs',
+			'settings.routing.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
+			'settings.routing.domainStrategy.onDemand' => 'IpOnDemand',
+			'settings.routing.dnsServer.title' => 'DNS sunucusu',
+			'settings.routing.dnsServer.automatic' => 'Otomatik',
+			'settings.routing.dnsServer.provider' => 'Sağlayıcı',
+			'settings.routing.dnsServer.custom' => 'Özel',
+			'settings.routing.dnsServer.notSetByProvider' => 'Sağlayıcı tarafından ayarlanmadı',
+			'settings.routing.group.kNew' => 'Yeni grup',
+			'settings.routing.group.rename' => 'Yeniden adlandır',
+			'settings.routing.group.export' => 'Dışa aktar',
+			'settings.routing.group.delete' => 'Sil',
+			'settings.routing.group.deleteTitle' => ({required Object name}) => '"${name}" silinsin mi?',
+			'settings.routing.group.deleteBody' => 'Kuralları da birlikte silinir.',
+			'settings.routing.group.providerReset' => 'Abonelik güncellendiğinde değişiklikler sıfırlanır',
+			'settings.routing.newGroup.name' => 'Ad',
+			'settings.routing.newGroup.rules' => 'Kurallar',
+			'settings.routing.newGroup.empty' => 'Boş',
+			'settings.routing.newGroup.fromFile' => 'Dosyadan içe aktar',
+			'settings.routing.newGroup.fromLink' => 'Bağlantıdan içe aktar',
+			'settings.routing.newGroup.create' => 'Oluştur',
+			'settings.routing.profile.pending' => 'Yönlendirme profili uygulanmadı',
+			'settings.routing.profile.apply' => 'Uygula',
+			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kayıt hariç tutuldu', ), 
+			'settings.routing.preview.action' => 'Sunucuya uygulananları gör',
+			'settings.routing.preview.title' => 'Neler uygulanır',
+			'settings.routing.preview.groups' => 'Gruplar',
+			'settings.routing.preview.from' => ({required Object group}) => 'Kaynak: ${group}',
+			'settings.routing.preview.throughVpn' => 'VPN üzerinden',
+			'settings.routing.preview.bypassVpn' => 'VPN dışında',
+			'settings.routing.preview.block' => 'Block',
+			'settings.routing.preview.direct' => 'Direct',
+			'settings.routing.preview.proxy' => 'Proxy',
+			'settings.routing.preview.everythingElse' => 'Geri kalan her şey',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Sağlayıcıların kendi ayarlarını kullanmasına izin ver',
 			'settings.dns.allowProviders.description' => 'Sağlayıcının kurallarını doğru yapılandırdığından emin olun. Yanlış ayarlar DNS sızıntılarına yol açabilir.',
