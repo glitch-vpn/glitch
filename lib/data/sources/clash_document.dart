@@ -361,7 +361,7 @@ LinkParseResult _wireguard(Map<Object?, Object?> proxy, String? name) {
   }
   _write(ini, 'Reserved', reserved);
 
-  return parseLink('awg://${_base64Url(ini.toString())}${_tag(name)}');
+  return parseLink(awgLinkFor(ini.toString(), name: name));
 }
 
 /// The vless and trojan options; `_vmess` keeps its own copy under the JSON

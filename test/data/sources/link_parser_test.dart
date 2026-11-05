@@ -192,6 +192,28 @@ void main() {
   });
 
   group('wireguard', () {
+    test('awgLinkFor carries the config as unpadded base64url and a name', () {
+      expect(awgLinkFor('x'), 'awg://eA');
+      expect(awgLinkFor('x', name: 'A b'), 'awg://eA#A%20b');
+    });
+
+    test('a clash wireguard proxy keeps its name in the awg link', () {
+      final result = parseConfigBlob('''
+proxies:
+  - name: Amsterdam
+    type: wireguard
+    server: awg.example.com
+    port: 51820
+    ip: 10.8.0.2/32
+    private-key: aGVsbG8td29ybGQ=
+    public-key: cHVibGljLWtleQ==
+''');
+
+      final link = result.servers.single.rawLink;
+      expect(link, startsWith('awg://'));
+      expect(link, endsWith('#Amsterdam'));
+    });
+
     test('raw AmneziaWG INI gets the awg badge', () {
       final ini = File('test/fixtures/amnezia.conf').readAsStringSync();
       final server = parsedServer(ini);

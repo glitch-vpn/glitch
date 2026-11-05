@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
@@ -165,12 +164,9 @@ ConnectPool? connectPoolFor(
 /// links and reads the same config as an `awg://` link, so a pasted one goes to
 /// it in that form, named as the app names it.
 ParsedServer _asPoolLink(ParsedServer server) {
-  if (!server.rawLink.contains('[Interface]')) return server;
-  final payload = base64Url
-      .encode(utf8.encode(server.rawLink))
-      .replaceAll('=', '');
+  if (!isRawWireguardConfig(server.rawLink)) return server;
   return ParsedServer(
-    rawLink: 'awg://$payload#${Uri.encodeComponent(server.name)}',
+    rawLink: awgLinkFor(server.rawLink, name: server.name),
     protocol: server.protocol,
     name: server.name,
     host: server.host,

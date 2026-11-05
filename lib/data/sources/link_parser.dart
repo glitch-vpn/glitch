@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'flexible_base64.dart';
 import 'link_syntax.dart';
 import 'parse_failure.dart';
@@ -54,6 +56,16 @@ const unsupportedProxySchemes = {
 /// The longest link read.
 const maximumLinkLength = 64 * 1024;
 
+/// Whether [input] is a WireGuard or AmneziaWG config file rather than a link.
+bool isRawWireguardConfig(String input) => input.contains('[Interface]');
+
+/// The `awg://` link that carries [config], which the core reads in place of
+/// the raw file and which, unlike it, has somewhere to carry a [name].
+String awgLinkFor(String config, {String? name}) {
+  final payload = base64Url.encode(utf8.encode(config)).replaceAll('=', '');
+  return 'awg://$payload${name == null ? '' : '#${Uri.encodeComponent(name)}'}';
+}
+
 LinkParseResult parseLink(String input) {
   if (input.length > maximumLinkLength) {
     return LinkFailed(MalformedLink(redactEntry(input), 'too long'));
@@ -64,7 +76,7 @@ LinkParseResult parseLink(String input) {
     return const LinkFailed(UnsupportedScheme('<empty>', ''));
   }
 
-  if (trimmed.contains('[Interface]')) return _parseWireguardIni(trimmed);
+  if (isRawWireguardConfig(trimmed)) return _parseWireguardIni(trimmed);
 
   final schemeEnd = trimmed.indexOf('://');
   if (schemeEnd <= 0) {
