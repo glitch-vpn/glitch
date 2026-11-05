@@ -53,7 +53,7 @@ and run `apply.py`, never the card's file.
 - **K14** `design/cross-platform/kit-settings-interface.jsx:412` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
 - **K15** `design/cross-platform/kit-settings-connection.jsx:167` — Подключение — HWID, IPv6, UDP на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне стратегии балансировщика и фоновые загрузки только по Wi-Fi
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1282` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст
-- **K17** `design/cross-platform/kit-settings-geo.jsx:97` — Geo files — geodat: не скачан, загружен, скачивается, не скачался; раскрытая строка Geo files
+- **K17** `design/cross-platform/kit-settings-geo.jsx:104` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; раскрытая строка Geo files
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:97` — Раздельное туннелирование — тип правила, строка приложения, дровер и шторка
 - **K19** `design/cross-platform/kit-settings-dns.jsx:238` — DNS — секция группы маршрутизации: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
 - **K20** `design/cross-platform/kit-settings-about.jsx:73` — О приложении — версии, копирование и вход в диагностику Support
@@ -368,8 +368,8 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/kit-settings-geo.jsx`
 
 - `GeodatStatus` :16 — The line under the URL: what the file is doing on the left in body-s, its size on the right in code-s. — used by K16, K17, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 16 more (3 cards, 25 frames)
-- `Geodat` :45 — geodat-settings, with no card of its own: a header line — the file's name in row-title and the refresh, an F1 ghost icon-btn (reset; 28 on the desktop, 32 on… — used by K16, K17, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 16 more (3 cards, 25 frames)
-- `GeoFilesRow` :67 — Geo files (advanced and the phone): a row of the selected group's section that expands in place (⌄, ⌃ opened). — used by K16, K17, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 16 more (3 cards, 25 frames)
+- `Geodat` :48 — geodat-settings, with no card of its own: a header line — the file's name in row-title and the refresh, an F1 ghost icon-btn (reset; 28 on the desktop, 32 on… — used by K16, K17, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 16 more (3 cards, 25 frames)
+- `GeoFilesRow` :74 — Geo files (advanced and the phone): a row of the selected group's section that expands in place (⌄, ⌃ opened). — used by K16, K17, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 16 more (3 cards, 25 frames)
 
 ### `design/cross-platform/kit-settings-interface.jsx`
 

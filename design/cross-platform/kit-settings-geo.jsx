@@ -41,8 +41,11 @@ function GeodatStatus({ state, updated = '02.08.2026 14:01', size = '32 MB', don
 // loader while the file downloads; 8 under it the URL in the F2 config field across the full width,
 // wrapping over as many 20 lines as the address needs and never cut (no message line, the status takes
 // its place); then the status line. It stands in the Geo files row's opened content, on the desktop page
-// and in the phone's F19 row alike.
-function Geodat({ file = 'geoip', state = 'missing', ...status }) {
+// and in the phone's F19 row alike. `builtIn`: no address was set — the user's group with its field
+// emptied, or a provider's group whose profile names none — so the file comes from the built-in address:
+// the field is empty and shows that address as its placeholder, muted-fg, wrapped at its tokens like a
+// value.
+function Geodat({ file = 'geoip', state = 'missing', builtIn = false, ...status }) {
   const { name, url } = GEO_FILES[file];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
@@ -52,7 +55,11 @@ function Geodat({ file = 'geoip', state = 'missing', ...status }) {
           <IconBtn icon="reset" state={state === 'downloading' ? 'loading' : 'calm'} />
         </span>
       </div>
-      <Field type="config" value={url} messageLine={false} />
+      {builtIn ? (
+        <Field type="config" value="" placeholder={breakAtTokens(url)} messageLine={false} />
+      ) : (
+        <Field type="config" value={url} messageLine={false} />
+      )}
       <GeodatStatus state={state} {...status} />
     </div>
   );
@@ -104,6 +111,10 @@ XP.specs.K17 = () => (
       rows={[
         { label: 'desktop', cells: GEO_STATES.map((s) => <Stage platform="desktop" width={360} padding={16}><Geodat state={s} /></Stage>) },
         { label: 'phone', cells: GEO_STATES.map((s) => <Stage width={360} padding={12} style={SET_SURFACE}><Geodat state={s} /></Stage>) },
+        {
+          label: 'встроенный адрес · desktop',
+          cells: GEO_STATES.map((s) => <Stage platform="desktop" width={360} padding={16}><Geodat state={s} builtIn /></Stage>),
+        },
       ]}
     />
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -141,6 +152,14 @@ XP.specs.K17 = () => (
             'Не скачан — «Not downloaded yet», body-s muted-fg. Загружен — «Updated 02.08.2026 14:01» и размер «32 MB» code-s справа.',
             'Скачивается — полоса 4 (дорожка surface3, заливка accent-green), под ней «Downloading…» и «12 MB / 32 MB» code-s справа. Место полосы оставлено во всех состояниях, поэтому строка статуса не сдвигается, когда загрузка начинается или кончается.',
             'Не скачался — причина из geo.refresh.* в danger, одной строкой.',
+          ],
+        },
+        {
+          t: 'Встроенный адрес',
+          items: [
+            'Адрес не задан — пользователь очистил поле своей группы, или профиль провайдера его не назвал: файл качается со встроенного адреса. Поле тогда пустое, а встроенный адрес стоит в нём плейсхолдером — muted-fg, тем же code 14/20, с переносом по токенам, как значение. Значение в fg — адрес, который кто-то задал; плейсхолдер — запасной.',
+            'Больше ничего его не отмечает: ни подписи, ни тега — плейсхолдер и есть отметка. Строка статуса и «Обновить» работают как обычно и качают со встроенного адреса.',
+            'Ввод заменяет плейсхолдер; очищенное поле снова показывает встроенный адрес. Поле пустое — не ошибка: строки сообщения нет, кольцо strong-muted.',
           ],
         },
         {
