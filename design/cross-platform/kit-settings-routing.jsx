@@ -144,25 +144,34 @@ function RuleOutcome({ outcome, target, dim = 1 }) {
 }
 
 // The named outcome inside a control, on one line: a server by its flag and name, a group as its
-// provider's Auto, a chain's hops with arrow_forward 12 muted between them; names in body, cut with an
-// ellipsis (F7).
-function TargetLine({ target }) {
+// provider's Auto, a chain's hops with arrow_forward 12 muted between them; names in fg, cut with an
+// ellipsis (F7). `text` is the names' role, body in a control; `dense` sets it in a table's cell or a
+// record's line (K24) — vpn_lock 12 in the flag's 16 slot and the parts 4 apart.
+function TargetLine({ target, text = T.body, dense = false }) {
+  const gap = dense ? 4 : 8;
+  const name = (label) => <span style={{ ...text, color: 'var(--fg)', ...ONE_LINE }}>{label}</span>;
   if (target.kind === 'group') {
     return (
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        <Icon name="vpn_lock" size={16} />
-        <span style={{ ...T.body, color: 'var(--fg)', ...ONE_LINE }}>{groupLabel(target)}</span>
+      <span style={{ display: 'flex', alignItems: 'center', gap, minWidth: 0 }}>
+        {dense ? (
+          <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+            <Icon name="vpn_lock" size={12} />
+          </span>
+        ) : (
+          <Icon name="vpn_lock" size={16} />
+        )}
+        {name(groupLabel(target))}
       </span>
     );
   }
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, overflow: 'hidden' }}>
+    <span style={{ display: 'flex', alignItems: 'center', gap, minWidth: 0, overflow: 'hidden' }}>
       {target.hops.map((hop, i) => (
         <React.Fragment key={i}>
           {i > 0 && <Icon name="arrow_forward" size={12} color="var(--muted-fg)" />}
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap, minWidth: 0 }}>
             <Flag code={hop.flag} />
-            <span style={{ ...T.body, color: 'var(--fg)', ...ONE_LINE }}>{hop.name}</span>
+            {name(hop.name)}
           </span>
         </React.Fragment>
       ))}

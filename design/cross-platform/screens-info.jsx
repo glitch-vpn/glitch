@@ -27,7 +27,7 @@ function InfoWindow({ tab = 'logs', toolbar, details, children }) {
 }
 
 const STATS_ROW = 4;
-const TELEGRAM_ROW = 0;
+const ROUTED_ROW = 2;
 
 // ── Mobile: header 100, the scrolling body under the floating bottom nav with Info active ──
 
@@ -97,8 +97,8 @@ Object.assign(XP.screens, {
     </InfoWindow>
   ),
   IP3: () => (
-    <InfoWindow tab="inspector" toolbar={<InspectorToolbar />} details={<ConnectionDetails connection={SAMPLE_CONNECTIONS[TELEGRAM_ROW]} engine="mihomo" />}>
-      <InspectorTable selected={TELEGRAM_ROW} />
+    <InfoWindow tab="inspector" toolbar={<InspectorToolbar />} details={<ConnectionDetails connection={SAMPLE_CONNECTIONS[ROUTED_ROW]} engine="mihomo" />}>
+      <InspectorTable selected={ROUTED_ROW} />
     </InfoWindow>
   ),
 
@@ -106,5 +106,5 @@ Object.assign(XP.screens, {
   IM2: () => <PhoneLogs />,
   IM3: () => <PhoneLogs selected={STATS_ROW} sheet={<LogDetails log={SAMPLE_LOGS[STATS_ROW]} container="sheet" />} />,
   IM4: () => <PhoneInspector />,
-  IM5: () => <PhoneInspector selected={TELEGRAM_ROW} sheet={<ConnectionDetails connection={SAMPLE_CONNECTIONS[TELEGRAM_ROW]} engine="xray" container="sheet" />} />,
+  IM5: () => <PhoneInspector selected={ROUTED_ROW} sheet={<ConnectionDetails connection={SAMPLE_CONNECTIONS[ROUTED_ROW]} engine="xray" container="sheet" />} />,
 });

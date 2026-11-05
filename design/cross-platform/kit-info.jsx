@@ -401,7 +401,8 @@ const LEVEL_SAMPLES = [
 // ── K24: the Routing Inspector ──
 
 // The core's outbound tag in its K16 colour: proxy and proxy-N accent-green, direct accent-blue, block and
-// a rejected connection accent-pink.
+// a rejected connection accent-pink. A connection that took a named server, group or chain is not coloured:
+// it carries its `target`, written by NamedOutbound.
 function outcomeColor(outbound) {
   if (outbound === 'direct') return OUTBOUND.direct.accent;
   if (outbound === 'block' || outbound === 'reject' || outbound === 'rejected') return OUTBOUND.reject.accent;
@@ -428,9 +429,10 @@ function InspectorToolbar({ paused = false, query, phone = false }) {
 }
 
 // The rule is a column only while the engine reports one (Mihomo); without it host and source take its width.
+// The outbound's 128 holds a server's or a group's name after its glyph.
 const INSPECTOR_TEMPLATE = {
-  rule: '88px 32px 152px 136px 64px 72px minmax(0, 1fr)',
-  noRule: '88px 32px minmax(0, 3fr) minmax(0, 2fr) 64px 72px',
+  rule: '88px 32px 152px 136px 64px 128px minmax(0, 1fr)',
+  noRule: '88px 32px minmax(0, 3fr) minmax(0, 2fr) 64px 128px',
 };
 const INSPECTOR_GAP = 8;
 
@@ -439,9 +441,21 @@ function InspectorTableHead({ rule = true }) {
   return <TableHeadLine columns={rule ? [...columns, 'Rule'] : columns} gap={INSPECTOR_GAP} template={INSPECTOR_TEMPLATE[rule ? 'rule' : 'noRule']} />;
 }
 
+// The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16):
+// the target's name in fg with the glyph the Route to picker gives it — a server its flag, a group vpn_lock
+// and its provider's Auto, a chain its servers with arrow_forward 12 muted between — on one line, cut with
+// an ellipsis; never the proxy, direct or block colours. `text` is the role: code-s in a row, code in K25.
+function NamedOutbound({ target, text = T.codeS }) {
+  return (
+    <span style={{ display: 'flex', minWidth: 0, overflow: 'hidden' }}>
+      <TargetLine target={target} text={text} dense />
+    </span>
+  );
+}
+
 // A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in
-// strong-muted, source and inbound in fg, the outbound tag in its colour, the rule in fg.
-function InspectorRow({ time, network, host, source, inbound, outbound, rule, state = 'default', showRule = true }) {
+// strong-muted, source and inbound in fg, the outbound tag in its colour — or a named target — the rule in fg.
+function InspectorRow({ time, network, host, source, inbound, outbound, target, rule, state = 'default', showRule = true }) {
   const cell = (text, color = 'var(--fg)') => <span style={{ ...T.codeS, color, ...INFO_ONE_LINE }}>{text}</span>;
   return (
     <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: INSPECTOR_TEMPLATE[showRule ? 'rule' : 'noRule'], gap: INSPECTOR_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
@@ -450,7 +464,7 @@ function InspectorRow({ time, network, host, source, inbound, outbound, rule, st
       {cell(host, 'var(--strong-muted)')}
       {cell(source)}
       {cell(inbound)}
-      {cell(outbound, outcomeColor(outbound))}
+      {target ? <NamedOutbound target={target} /> : cell(outbound, outcomeColor(outbound))}
       {showRule && cell(rule)}
     </div>
   );
@@ -466,8 +480,9 @@ function InspectorTable({ rows = SAMPLE_CONNECTIONS, selected = null, hover = nu
   );
 }
 
-// The phone's connection: host:port in fg over the time, the network and the outbound in their colours.
-function PhoneInspectorRow({ time, network, host, outbound, state = 'default' }) {
+// The phone's connection: host:port in fg over the time, the network and the outbound in their colours, or
+// the named target, which gives way first.
+function PhoneInspectorRow({ time, network, host, outbound, target, state = 'default' }) {
   return (
     <PhoneRecord
       state={state}
@@ -476,7 +491,7 @@ function PhoneInspectorRow({ time, network, host, outbound, state = 'default' })
         <>
           <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{time}</span>
           <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{network}</span>
-          <span style={{ ...T.codeS, color: outcomeColor(outbound), whiteSpace: 'nowrap' }}>{outbound}</span>
+          {target ? <NamedOutbound target={target} /> : <span style={{ ...T.codeS, color: outcomeColor(outbound), whiteSpace: 'nowrap' }}>{outbound}</span>}
         </>
       }
     />
@@ -486,9 +501,12 @@ function PhoneInspectorRow({ time, network, host, outbound, state = 'default' })
 const SAMPLE_CONNECTIONS = [
   { time: '12:47:04.448', network: 'udp', host: 'api.telegram.org:443', source: '10.0.14.23:51314', inbound: 'tun', outbound: 'proxy-2', rule: 'GeoSite telegram' },
   { time: '12:47:04.733', network: 'udp', host: '[2a00:1450:4001:82a::200e]:443', source: '[fd12::1]:39201', inbound: 'tun', outbound: 'block', rule: 'GeoSite ads' },
+  { time: '12:47:04.766', network: 'tcp', host: 'netflix.com:443', source: '10.0.14.23:50097', inbound: 'tun', outbound: 'route', target: ROUTE_TARGETS.server, rule: 'Domain netflix.com' },
   { time: '12:47:04.810', network: 'tcp', host: 'api.openai.com:443', source: '10.0.14.23:50112', inbound: 'tun', outbound: 'proxy-2', rule: 'GeoSite openai' },
   { time: '12:47:04.892', network: 'tcp', host: '192.168.1.1:80', source: '192.168.1.42:61003', inbound: 'tun', outbound: 'direct', rule: 'GeoIP private' },
+  { time: '12:47:04.955', network: 'tcp', host: 'www.twitch.tv:443', source: '10.0.14.23:50140', inbound: 'tun', outbound: 'route', target: ROUTE_TARGETS.group, rule: 'GeoSite twitch' },
   { time: '12:47:05.018', network: 'tcp', host: 'twitter.com:443', source: '192.168.1.42:59330', inbound: 'tun', outbound: 'proxy', rule: 'GeoSite twitter' },
+  { time: '12:47:05.131', network: 'tcp', host: 'bank.example.com:443', source: '10.0.14.23:50201', inbound: 'tun', outbound: 'route', target: ROUTE_TARGETS.chain, rule: 'Domain bank.example.com' },
   { time: '12:47:05.244', network: 'tcp', host: 'registry.npmjs.org:443', source: '192.168.1.42:60477', inbound: 'tun', outbound: 'direct', rule: 'Domain npmjs.org' },
   { time: '12:47:05.390', network: 'tcp', host: 'youtube.com:443', source: '10.0.14.23:50318', inbound: 'tun', outbound: 'proxy', rule: 'GeoSite youtube' },
   { time: '12:47:05.512', network: 'udp', host: 'ya.ru:443', source: '10.0.14.23:51402', inbound: 'tun', outbound: 'direct', rule: 'GeoSite category-ru' },
@@ -582,8 +600,9 @@ function splitAddress(address) {
 
 const ENGINE_NAME = { mihomo: 'Mihomo', xray: 'Xray-Core' };
 
-// A connection: named by its host; the port, network, source, inbound, the outbound in its colour, the
-// engine, the time and the rule. Xray-Core reports no rule: the rule's line says so in body-s muted-fg.
+// A connection: named by its host; the port, network, source, inbound, the outbound in its colour or its
+// named target, the engine, the time and the rule. Xray-Core reports no rule: the rule's line says so in
+// body-s muted-fg.
 function ConnectionDetails({ connection = SAMPLE_CONNECTIONS[0], engine = 'mihomo', container, copied }) {
   const c = connection;
   const { host, port } = splitAddress(c.host);
@@ -593,7 +612,7 @@ function ConnectionDetails({ connection = SAMPLE_CONNECTIONS[0], engine = 'mihom
       <DetailField label="Network">{detailValue(c.network)}</DetailField>
       <DetailField label="Source">{detailValue(c.source)}</DetailField>
       <DetailField label="Inbound">{detailValue(c.inbound)}</DetailField>
-      <DetailField label="Outbound">{detailValue(c.outbound, outcomeColor(c.outbound))}</DetailField>
+      <DetailField label="Outbound">{c.target ? <NamedOutbound target={c.target} text={T.code} /> : detailValue(c.outbound, outcomeColor(c.outbound))}</DetailField>
       <DetailField label="Engine">{detailValue(ENGINE_NAME[engine])}</DetailField>
       <DetailField label="Time">{detailValue(c.time)}</DetailField>
       <DetailField label="Rule">{engine === 'mihomo' ? detailValue(c.rule) : <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>{`Not reported by ${ENGINE_NAME[engine]}`}</span>}</DetailField>
@@ -751,11 +770,11 @@ XP.specs.K24 = () => (
         <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar paused /></Stage>
       </Specimen>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Specimen caption="таблица 780 · Mihomo — колонка Rule; hover, выбрана">
-          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 6 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 6)} hover={2} selected={0} />)}
+        <Specimen caption="таблица 780 · Mihomo — колонка Rule; hover, выбрана; выход — сервер, группа, цепочка: имя цели в fg со знаком">
+          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 9 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 9)} hover={3} selected={0} />)}
         </Specimen>
         <Specimen caption="таблица 780 · Xray-Core — правила нет, колонки Rule нет">
-          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 6 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 6)} rule={false} />)}
+          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 9 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 9)} rule={false} />)}
         </Specimen>
       </div>
     </div>
@@ -766,10 +785,10 @@ XP.specs.K24 = () => (
           <InspectorToolbar phone />
         </Stage>
       </Specimen>
-      <Specimen caption="строка телефона — calm, hover, выбрана; выход в цвете K16">
+      <Specimen caption="строка телефона — calm, hover, выбрана; выход в цвете K16 или имя цели со знаком">
         {infoPhoneStage(
           <PhoneRecordList>
-            {SAMPLE_CONNECTIONS.slice(0, 5).map((r, i) => (
+            {SAMPLE_CONNECTIONS.slice(0, 9).map((r, i) => (
               <PhoneInspectorRow key={i} {...r} state={i === 0 ? 'selected' : i === 1 ? 'hover' : 'default'} />
             ))}
           </PhoneRecordList>,
@@ -789,7 +808,8 @@ XP.specs.K24 = () => (
         {
           t: 'Таблица',
           items: [
-            'Шапка overline: Time 88 · Net 32 · Host 152 · Source 136 · Inbound 64 · Outbound 72 · Rule — остаток; gap 8. Строка 32, padding 0 16, радиус 12, code-s одной строкой с многоточием: время и сеть muted-fg, host:port strong-muted, источник и inbound fg, выход — тег ядра (proxy, proxy-2, direct, block) в цвете K16: proxy accent-green, direct accent-blue, block и отклонённое accent-pink; правило fg.',
+            'Шапка overline: Time 88 · Net 32 · Host 152 · Source 136 · Inbound 64 · Outbound 128 · Rule — остаток; gap 8. Строка 32, padding 0 16, радиус 12, code-s одной строкой с многоточием: время и сеть muted-fg, host:port strong-muted, источник и inbound fg, выход — тег ядра (proxy, proxy-2, direct, block) в цвете K16: proxy accent-green, direct accent-blue, block и отклонённое accent-pink; правило fg.',
+            'Соединение, ушедшее на названный сервер, группу или цепочку (исход правила server, K16), пишется именем цели в fg со знаком, как в выборе Route to: сервер — флаг 16×12 и имя, группа — vpn_lock 12 и «<Провайдер> Auto», цепочка — серверы флагом и именем через arrow_forward 12 muted; части через 4, одной строкой с многоточием (F7). Не в цветах proxy, direct и block: цвет выхода говорит, куда ушёл трафик вообще, а имя — куда именно.',
             'Колонка Rule есть, только пока движок сообщает правило — Mihomo. На Xray-Core её нет, ширину делят Host и Source (3 : 2). Hover — surface, выбранная — заливка surface3 без кольца, высота не меняется.',
           ],
         },
@@ -797,7 +817,7 @@ XP.specs.K24 = () => (
           t: 'Телефон',
           items: [
             'Экран Routing Inspector — свой, с шапкой ← (K21); пауза, Clear и Share — icon-btn 32 в шапке, как у Logs. Тулбар — одна строка: поиск F2 compact во всю колонку.',
-            'Строка 48, padding 8 12, радиус 12, две строки code-s: host:port fg с многоточием, под ним время и сеть muted-fg и выход в своём цвете — слоты через 8.',
+            'Строка 48, padding 8 12, радиус 12, две строки code-s: host:port fg с многоточием, под ним время и сеть muted-fg и выход в своём цвете или имя цели со знаком, как в таблице, — слоты через 8; имя цели уступает место первым.',
           ],
         },
       ]}
@@ -816,6 +836,9 @@ XP.specs.K25 = () => (
       </Specimen>
       <Specimen caption="соединение · Xray-Core — пометка вместо правила; JSON скопирован">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails engine="xray" copied /></Stage>
+      </Specimen>
+      <Specimen caption="соединение · выход — цепочка: серверы со знаками в fg, одной строкой с многоточием">
+        <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails connection={SAMPLE_CONNECTIONS[7]} /></Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -843,7 +866,7 @@ XP.specs.K25 = () => (
         {
           t: 'Поля',
           items: [
-            'Строки 20 через 12: подпись label-s muted-fg в колонке 96, через 8 значение code 14/20 fg одной строкой. Уровень и выход — в своих цветах (K23, K16).',
+            'Строки 20 через 12: подпись label-s muted-fg в колонке 96, через 8 значение code 14/20 fg одной строкой. Уровень и выход — в своих цветах (K23, K16); названный сервер, группа или цепочка — именем в fg со знаком, как в таблице K24.',
             'Лог: Level, Component, Message. Время — имя записи в шапке, отдельным полем не повторяется. Сообщение стоит под подписью через 4 и переносится целиком, без поля ввода.',
             'Соединение: Port, Network, Source, Inbound, Outbound, Engine, Time, Rule. Правило ядро сообщает только на Mihomo; на Xray-Core на месте значения одна строка body-s muted-fg «Not reported by Xray-Core».',
           ],
