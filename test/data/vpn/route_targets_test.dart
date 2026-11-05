@@ -28,14 +28,20 @@ final _providers = [
   ),
 ];
 
-RuleGroupWithRules _groupOf(Map<RoutingRule, RouteTarget?> routes) =>
-    ruleGroupWithRules(
-      rules: routes.keys.toList(),
-      targets: {
-        for (final MapEntry(:key, :value) in routes.entries)
-          if (value != null) key.id: value,
-      },
-    );
+/// The user's own group, or the group a provider delivered when
+/// [ownerProviderId] names it.
+RuleGroupWithRules _groupOf(
+  Map<RoutingRule, RouteTarget?> routes, {
+  int? ownerProviderId,
+}) => ruleGroupWithRules(
+  provider: ownerProviderId != null,
+  providerId: ownerProviderId,
+  rules: routes.keys.toList(),
+  targets: {
+    for (final MapEntry(:key, :value) in routes.entries)
+      if (value != null) key.id: value,
+  },
+);
 
 RoutingRule _route(int id, String domain) =>
     routingRule(id, RuleKind.domain, domain, RuleOutcome.route);
@@ -158,7 +164,7 @@ void main() {
               providerId: 1,
               name: 'berlin',
             ),
-          }),
+          }, ownerProviderId: 1),
         ],
         providers: [
           ProviderWithServers(
@@ -173,14 +179,36 @@ void main() {
     });
 
     test('that no server answers to is missing', () {
-      final routes = _resolve({
-        _route(1, 'a.example'): const RouteTarget.providerName(
-          providerId: 1,
-          name: 'madrid',
-        ),
-      }, VpnEngine.xray);
+      final routes = resolveRoutes(
+        groups: [
+          _groupOf({
+            _route(1, 'a.example'): const RouteTarget.providerName(
+              providerId: 1,
+              name: 'madrid',
+            ),
+          }, ownerProviderId: 1),
+        ],
+        providers: _providers,
+        engine: VpnEngine.xray,
+      );
 
       expect(routes.faultOf(1), RouteFault.missing);
+    });
+
+    test('is looked up among the servers of its own provider only', () {
+      const named = RouteTarget.providerName(providerId: 1, name: 'berlin');
+      for (final owner in <int?>[null, 2]) {
+        final routes = resolveRoutes(
+          groups: [
+            _groupOf({_route(1, 'a.example'): named}, ownerProviderId: owner),
+          ],
+          providers: _providers,
+          engine: VpnEngine.xray,
+        );
+
+        expect(routes.faultOf(1), RouteFault.missing, reason: '$owner');
+        expect(routes.targets.isEmpty, isTrue);
+      }
     });
   });
 

@@ -142,6 +142,14 @@ ResolvedRoutes resolveRoutes({
         }
       case RuleTargetKind.group:
       case RuleTargetKind.providerName:
+        // A name a provider's profile gave is that provider's to resolve: in the
+        // user's group or another provider's it would name a server of someone
+        // else's.
+        if (target.kind == RuleTargetKind.providerName &&
+            group.group.providerId != target.providerId) {
+          faultOfRule[rule.id] = RouteFault.missing;
+          return;
+        }
         final providerId = target.providerId;
         final members =
             providerId == null
