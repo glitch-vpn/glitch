@@ -172,18 +172,6 @@ void main() {
       }
     });
 
-    testWidgets('never takes a hue for a valid value', (tester) async {
-      for (final type in [
-        GlitchFieldType.config,
-        GlitchFieldType.code,
-        GlitchFieldType.rename,
-        GlitchFieldType.appInput,
-      ]) {
-        await pump(tester, type: type, tone: GlitchFieldTone.valid);
-        expect(ring(tester), colors.strongMuted);
-      }
-    });
-
     testWidgets('on a search is a fill alone: surface2, surface3 on hover, '
         'the fg ring only while focused', (tester) async {
       await pump(tester, type: GlitchFieldType.search);

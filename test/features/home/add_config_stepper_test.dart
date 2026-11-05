@@ -173,7 +173,7 @@ void main() {
 
     await _enter(tester, _subscriptionLink);
     expect(run.flow.step, AddConfigStep.subscription);
-    expect(_field(tester).tone, GlitchFieldTone.valid);
+    expect(_field(tester).tone, GlitchFieldTone.none);
     expect(_addEnabled(tester), isTrue);
 
     await _tapAdd(tester);
@@ -234,7 +234,7 @@ void main() {
 
     await _enter(tester, _serverLink);
     expect(run.flow.step, AddConfigStep.rawConfig);
-    expect(_field(tester).tone, GlitchFieldTone.valid);
+    expect(_field(tester).tone, GlitchFieldTone.none);
 
     await _tapAdd(tester);
 

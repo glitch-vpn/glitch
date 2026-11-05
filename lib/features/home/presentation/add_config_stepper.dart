@@ -215,10 +215,6 @@ class _PasteField extends StatelessWidget {
         GlitchFieldTone.warning,
         flow.addressWarning?.localized(context.t),
       ),
-      (AddConfigStep.rawConfig || AddConfigStep.subscription, _) => (
-        GlitchFieldTone.valid,
-        null,
-      ),
       _ => (GlitchFieldTone.none, null),
     };
 

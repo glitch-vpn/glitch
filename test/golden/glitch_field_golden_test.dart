@@ -126,7 +126,7 @@ const _columns = [
       _Cell(),
       _Cell(hovered: true),
       _Cell(text: 'k7f3-9', focused: true),
-      _Cell(text: 'k7f3-92md', tone: GlitchFieldTone.valid),
+      _Cell(text: 'k7f3-92md'),
       _Cell(
         text: 'k7f3-92mx',
         tone: GlitchFieldTone.error,
@@ -147,7 +147,6 @@ const _columns = [
       _Cell(
         text:
             '[Interface]\nPrivateKey = qL9c\nAddress = 10.8.0.2/32\n[Peer]\n...',
-        tone: GlitchFieldTone.valid,
       ),
       _Cell(
         text: 'http://spellbox.io/sub/8f3ac91e',

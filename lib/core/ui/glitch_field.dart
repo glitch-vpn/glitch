@@ -17,10 +17,10 @@ import 'keyboard_focus.dart';
 enum GlitchFieldType { appInput, search, rename, code, config }
 
 /// What the caller knows about the value; the ring carries it, the words go on
-/// the message line. Only `warning` and `error` carry a hue; `valid` draws as
-/// `none` (F2). `search` has no tone at all, since finding nothing is the
-/// list's empty state.
-enum GlitchFieldTone { none, valid, warning, error }
+/// the message line. Only `warning` and `error` carry a hue, so a value that
+/// reads is `none` (F2). `search` has no tone at all, since finding nothing is
+/// the list's empty state.
+enum GlitchFieldTone { none, warning, error }
 
 /// The app's one text field (F2): five types, the tones, a compact search and
 /// a config on one line.
