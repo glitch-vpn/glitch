@@ -2014,8 +2014,8 @@ and every frame.
   compact buttons) or 24 (chips). Desktop, on its 32 grid: 32 (buttons, search, selects), 28 (segmented
   controls, icon buttons) or 24 (compact buttons, chips, an icon button in a table row).
 - **One cue per container:** a card or group is a fill or a ring, never both — fill-only, radius 12 on
-  the phone and 8 on the desktop. A list row has no ring: a hover fill, and the selected row the green
-  fill plus its ring. A desktop tab or rail item is a fill, never a ringed card.
+  the phone and 8 on the desktop. A list row has no ring: a hover fill, and the selected row the neutral
+  `surface3` fill, unchanged under the pointer; green belongs to controls, never to a row. A desktop tab or rail item is a fill, never a ringed card.
 - **Icon buttons:** ghost — no fill until hover or press, no ring, the focus ring only; every header
   action is ghost. Tonal (a plate, no ring, 32) only over content or imagery or as a single standalone
   action. A ring belongs to text buttons.
