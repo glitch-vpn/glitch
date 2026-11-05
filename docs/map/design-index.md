@@ -55,7 +55,7 @@ and run `apply.py`, never the card's file.
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1254` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст
 - **K17** `design/cross-platform/kit-settings-geo.jsx:115` — Geo files — geodat: не скачан, загружен, скачивается, не скачался; переключатель загрузки в фоне только по Wi-Fi
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:97` — Раздельное туннелирование — тип правила, строка приложения, дровер и шторка
-- **K19** `design/cross-platform/kit-settings-dns.jsx:248` — DNS — секция группы маршрутизации: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
+- **K19** `design/cross-platform/kit-settings-dns.jsx:244` — DNS — секция группы маршрутизации: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
 - **K20** `design/cross-platform/kit-settings-about.jsx:74` — О приложении — версии, копирование и вход в диагностику Support
 - **K21** `design/cross-platform/kit-settings-phone.jsx:179` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило
 - **K22** `design/cross-platform/kit-info.jsx:621` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус
@@ -147,39 +147,39 @@ and run `apply.py`, never the card's file.
 - **SM4** `design/cross-platform/screens-server-selection.jsx:206` — S Выбор сервера · Mobile · Выбор сервера
 - **SM5** `design/cross-platform/screens-server-selection.jsx:207` — S Выбор сервера · Mobile · Share своего сервера
 - **SM8** `design/cross-platform/screens-server-selection.jsx:210` — S Выбор сервера · Mobile · Auto, исключённые серверы
-- **NS1** `design/cross-platform/screens-settings.jsx:214` — N Настройки · Desktop · simple · General
-- **NS2** `design/cross-platform/screens-settings.jsx:221` — N Настройки · Desktop · simple · Routing, Standard
-- **NS3** `design/cross-platform/screens-settings.jsx:228` — N Настройки · Desktop · simple · Add rule, тип
-- **NS4** `design/cross-platform/screens-settings.jsx:235` — N Настройки · Desktop · simple · Add rule, страна
-- **NS5** `design/cross-platform/screens-settings.jsx:242` — N Настройки · Desktop · simple · Add rule, сайт
-- **NS6** `design/cross-platform/screens-settings.jsx:249` — N Настройки · Desktop · simple · Routing, Standard, DNS server
-- **NS7** `design/cross-platform/screens-settings.jsx:256` — N Настройки · Desktop · simple · About
-- **NP1** `design/cross-platform/screens-settings.jsx:262` — N Настройки · Desktop · advanced · General
-- **NP2** `design/cross-platform/screens-settings.jsx:269` — N Настройки · Desktop · advanced · Connection
-- **NP3** `design/cross-platform/screens-settings.jsx:276` — N Настройки · Desktop · advanced · Routing, группа провайдера
-- **NP6** `design/cross-platform/screens-settings.jsx:296` — N Настройки · Desktop · advanced · Routing, My rules, DNS
-- **NP8** `design/cross-platform/screens-settings.jsx:281` — N Настройки · Desktop · advanced · Routing, таблица, Geo files
-- **NP4** `design/cross-platform/screens-settings.jsx:286` — N Настройки · Desktop · advanced · Routing, текст
-- **NP5** `design/cross-platform/screens-settings.jsx:291` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование
-- **NP9** `design/cross-platform/screens-settings.jsx:301` — N Настройки · Desktop · advanced · Routing, ⋮ своей группы
-- **NP10** `design/cross-platform/screens-settings.jsx:306` — N Настройки · Desktop · advanced · Routing, удаление группы
-- **NP11** `design/cross-platform/screens-settings.jsx:311` — N Настройки · Desktop · advanced · Routing, New group
-- **NP12** `design/cross-platform/screens-settings.jsx:316` — N Настройки · Desktop · advanced · Routing, What applies
-- **NP7** `design/cross-platform/screens-settings.jsx:321` — N Настройки · Desktop · advanced · About
-- **NM1** `design/cross-platform/screens-settings.jsx:327` — N Настройки · Mobile · Интерфейс
-- **NM2** `design/cross-platform/screens-settings.jsx:328` — N Настройки · Mobile · Подключение
-- **NM3** `design/cross-platform/screens-settings.jsx:329` — N Настройки · Mobile · Routing, Standard
-- **NM4** `design/cross-platform/screens-settings.jsx:330` — N Настройки · Mobile · Add rule, тип
-- **NM5** `design/cross-platform/screens-settings.jsx:331` — N Настройки · Mobile · Add rule, приложение
-- **NM6** `design/cross-platform/screens-settings.jsx:332` — N Настройки · Mobile · Routing, Standard, DNS server
-- **NM7** `design/cross-platform/screens-settings.jsx:333` — N Настройки · Mobile · Routing, Advanced, текст
-- **NM8** `design/cross-platform/screens-settings.jsx:334` — N Настройки · Mobile · Routing, Advanced, таблица
-- **NM9** `design/cross-platform/screens-settings.jsx:335` — N Настройки · Mobile · Routing, группа провайдера
-- **NM10** `design/cross-platform/screens-settings.jsx:336` — N Настройки · Mobile · Routing, My rules, DNS
-- **NM11** `design/cross-platform/screens-settings.jsx:337` — N Настройки · Mobile · Routing, ⋮ своей группы
-- **NM12** `design/cross-platform/screens-settings.jsx:338` — N Настройки · Mobile · Routing, удаление группы
-- **NM13** `design/cross-platform/screens-settings.jsx:339` — N Настройки · Mobile · Routing, New group
-- **NM14** `design/cross-platform/screens-settings.jsx:340` — N Настройки · Mobile · Routing, What applies
+- **NS1** `design/cross-platform/screens-settings.jsx:215` — N Настройки · Desktop · simple · General
+- **NS2** `design/cross-platform/screens-settings.jsx:222` — N Настройки · Desktop · simple · Routing, Standard
+- **NS3** `design/cross-platform/screens-settings.jsx:229` — N Настройки · Desktop · simple · Add rule, тип
+- **NS4** `design/cross-platform/screens-settings.jsx:236` — N Настройки · Desktop · simple · Add rule, страна
+- **NS5** `design/cross-platform/screens-settings.jsx:243` — N Настройки · Desktop · simple · Add rule, сайт
+- **NS6** `design/cross-platform/screens-settings.jsx:250` — N Настройки · Desktop · simple · Routing, Standard, DNS server
+- **NS7** `design/cross-platform/screens-settings.jsx:257` — N Настройки · Desktop · simple · About
+- **NP1** `design/cross-platform/screens-settings.jsx:263` — N Настройки · Desktop · advanced · General
+- **NP2** `design/cross-platform/screens-settings.jsx:270` — N Настройки · Desktop · advanced · Connection
+- **NP3** `design/cross-platform/screens-settings.jsx:277` — N Настройки · Desktop · advanced · Routing, группа провайдера
+- **NP6** `design/cross-platform/screens-settings.jsx:297` — N Настройки · Desktop · advanced · Routing, My rules, DNS
+- **NP8** `design/cross-platform/screens-settings.jsx:282` — N Настройки · Desktop · advanced · Routing, таблица, Geo files
+- **NP4** `design/cross-platform/screens-settings.jsx:287` — N Настройки · Desktop · advanced · Routing, текст
+- **NP5** `design/cross-platform/screens-settings.jsx:292` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование
+- **NP9** `design/cross-platform/screens-settings.jsx:302` — N Настройки · Desktop · advanced · Routing, ⋮ своей группы
+- **NP10** `design/cross-platform/screens-settings.jsx:307` — N Настройки · Desktop · advanced · Routing, удаление группы
+- **NP11** `design/cross-platform/screens-settings.jsx:312` — N Настройки · Desktop · advanced · Routing, New group
+- **NP12** `design/cross-platform/screens-settings.jsx:317` — N Настройки · Desktop · advanced · Routing, What applies
+- **NP7** `design/cross-platform/screens-settings.jsx:322` — N Настройки · Desktop · advanced · About
+- **NM1** `design/cross-platform/screens-settings.jsx:328` — N Настройки · Mobile · Интерфейс
+- **NM2** `design/cross-platform/screens-settings.jsx:329` — N Настройки · Mobile · Подключение
+- **NM3** `design/cross-platform/screens-settings.jsx:330` — N Настройки · Mobile · Routing, Standard
+- **NM4** `design/cross-platform/screens-settings.jsx:331` — N Настройки · Mobile · Add rule, тип
+- **NM5** `design/cross-platform/screens-settings.jsx:332` — N Настройки · Mobile · Add rule, приложение
+- **NM6** `design/cross-platform/screens-settings.jsx:333` — N Настройки · Mobile · Routing, Standard, DNS server
+- **NM7** `design/cross-platform/screens-settings.jsx:334` — N Настройки · Mobile · Routing, Advanced, текст
+- **NM8** `design/cross-platform/screens-settings.jsx:335` — N Настройки · Mobile · Routing, Advanced, таблица
+- **NM9** `design/cross-platform/screens-settings.jsx:336` — N Настройки · Mobile · Routing, группа провайдера
+- **NM10** `design/cross-platform/screens-settings.jsx:337` — N Настройки · Mobile · Routing, My rules, DNS
+- **NM11** `design/cross-platform/screens-settings.jsx:338` — N Настройки · Mobile · Routing, ⋮ своей группы
+- **NM12** `design/cross-platform/screens-settings.jsx:339` — N Настройки · Mobile · Routing, удаление группы
+- **NM13** `design/cross-platform/screens-settings.jsx:340` — N Настройки · Mobile · Routing, New group
+- **NM14** `design/cross-platform/screens-settings.jsx:341` — N Настройки · Mobile · Routing, What applies
 - **IP1** `design/cross-platform/screens-info.jsx:89` — I Сведения о подключении · Desktop · advanced · Логи
 - **IP2** `design/cross-platform/screens-info.jsx:94` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта
 - **IP3** `design/cross-platform/screens-info.jsx:99` — I Сведения о подключении · Desktop · advanced · Routing Inspector, соединение открыто
@@ -323,18 +323,18 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/kit-settings-dns.jsx`
 
-- `DomainStrategyRow` :21 — dns-domain-strategy-setting on the desktop: a field row — the label in the 240 column, the strategies as the K14 segmented row at 32, 4 under it the engine n… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
-- `EngineTags` :38 — The engines' limits on a server field, as tags: 24, padding 0 8, radius 8, surface3, body-s strong-muted. — used by K16, K19, K21, NS2, NS3, NS4, NS5, NS6, NP3, NP6, NP8, NP4 and 17 more (3 cards, 26 frames)
-- `DnsServerFields` :54 — dns-server's body: an F2 field in code holding the servers, one per line, each wrapping at its tokens' edges and never cut; 4 under it the formats in body-s… — used by K16, K19, K21, NS2, NS3, NS4, NS5, NS6, NP3, NP6, NP8, NP4 and 17 more (3 cards, 26 frames)
-- `DnsServerRow` :68 — dns-server on the desktop: a field row — the label in the 240 column, its fields across the rest. — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
-- `DnsRecordRow` :99 — One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line (RemovableField); 4 under it the addresses in a second… — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
-- `DnsRecords` :114 — The records 8 apart, a 1 px border line between two, and the F1 link «Add record» with its icon. — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
-- `DnsHostsRow` :129 — dns-hosts on the desktop: a field row — the label in the 240 column, the records across the rest. — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
-- `PhoneDnsHostsRow` :138 — The phone's records: a tall F19 row, its label line carrying the list's Edit (ListEditButton). — used by K19, K21, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
-- `dnsOf` :153 — What a group's DNS section holds: a provider's DNS is shown, never edited; only the default group has records. — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
-- `DnsSectionRow` :160 — The group's DNS on the desktop: a row of the group's list beside Split tunneling and Geo files, which expands in place like Geo files (K17) — opened, its con… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
-- `PhoneDnsRows` :183 — The group's DNS on the phone: rows of the block that holds Split tunneling and Geo files. — used by K19, K21, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
-- `DnsStandard` :231 — Standard's DNS: the last section of Standard's Routing, desktop tab and phone screen alike — «DNS server», one list of choice rows: Automatic, Provider, the… — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NM3, NM4, NM5, NM6
+- `DomainStrategyRow` :20 — dns-domain-strategy-setting on the desktop: a field row — the label in the 240 column, the strategies as the K14 segmented row at 32, 4 under it the engine n… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
+- `EngineTags` :36 — The engines' limits on a server field, as tags: 24, padding 0 8, radius 8, surface3, body-s strong-muted. — used by K16, K19, K21, NS2, NS3, NS4, NS5, NS6, NP3, NP6, NP8, NP4 and 17 more (3 cards, 26 frames)
+- `DnsServerFields` :51 — dns-server's body: an F2 field in code holding the servers, one per line, each wrapping at its tokens' edges and never cut; 4 under it the formats in body-s… — used by K16, K19, K21, NS2, NS3, NS4, NS5, NS6, NP3, NP6, NP8, NP4 and 17 more (3 cards, 26 frames)
+- `DnsServerRow` :65 — dns-server on the desktop: a field row — the label in the 240 column, its fields across the rest. — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
+- `DnsRecordRow` :96 — One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line (RemovableField); 4 under it the addresses in a second… — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
+- `DnsRecords` :111 — The records 8 apart, a 1 px border line between two, and the F1 link «Add record» with its icon. — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
+- `DnsHostsRow` :126 — dns-hosts on the desktop: a field row — the label in the 240 column, the records across the rest. — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
+- `PhoneDnsHostsRow` :135 — The phone's records: a tall F19 row, its label line carrying the list's Edit (ListEditButton). — used by K19, K21, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
+- `dnsOf` :150 — What a group's DNS section holds: every group's DNS is edited — a provider's, like its rules, until the subscription next updates (K16, the line under the gr… — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
+- `DnsSectionRow` :157 — The group's DNS on the desktop: a row of the group's list beside Split tunneling and Geo files, which expands in place like Geo files (K17) — opened, its con… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
+- `PhoneDnsRows` :180 — The group's DNS on the phone: rows of the block that holds Split tunneling and Geo files. — used by K19, K21, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
+- `DnsStandard` :227 — Standard's DNS: the last section of Standard's Routing, desktop tab and phone screen alike — «DNS server», one list of choice rows: Automatic, Provider, the… — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NM3, NM4, NM5, NM6
 
 ### `design/cross-platform/kit-settings-geo.jsx`
 
@@ -604,12 +604,12 @@ and run `apply.py`, never the card's file.
 - `SettingsPage` :68 — A tab whose content is one column, scrolling inside the body with the page's 24 padding: 640 centred on simple, 792 from the left on advanced. — used by NS1, NS2, NS3, NS4, NS5, NS6, NS7, NP1, NP2, NP7, DS1, DS2 and 6 more (0 cards, 18 frames)
 - `GroupsTab` :81 — Advanced Routing: the groups column (256 between 24 paddings, a border line at its right) and the content column with the same 24, each scrolling on its own… — used by NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
 - `AdvancedRoutingTab` :97 — Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected` chosen), the selected group's head and rows, and 24 under th… — used by NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
-- `SplitTunnelingDrawer` :130 — used by NP5
-- `AboutPage` :136 — used by NS7, NP7, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
-- `MobileSettings` :150 — Settings main. — used by NM1, NM2, DM1, DM2, DM5, DM3, DM4
-- `MobileScreen` :179 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by NM3, NM4, NM5, NM6, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
-- `PhoneRouting` :200 — used by NM3, NM4, NM5, NM6
-- `PhoneAdvanced` :207 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
+- `SplitTunnelingDrawer` :131 — used by NP5
+- `AboutPage` :137 — used by NS7, NP7, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
+- `MobileSettings` :151 — Settings main. — used by NM1, NM2, DM1, DM2, DM5, DM3, DM4
+- `MobileScreen` :180 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by NM3, NM4, NM5, NM6, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
+- `PhoneRouting` :201 — used by NM3, NM4, NM5, NM6
+- `PhoneAdvanced` :208 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
 
 ### `design/cross-platform/screens-support.jsx`
 
