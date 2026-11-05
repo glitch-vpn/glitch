@@ -46,7 +46,7 @@ class AppChoiceRow extends StatelessWidget {
       RuleOutcome.direct => t.wizard.movesHere.bypass,
       RuleOutcome.proxy => t.wizard.movesHere.through,
       RuleOutcome.reject => t.wizard.movesHere.block,
-      null => null,
+      RuleOutcome.route || null => null,
     };
 
     return Semantics(

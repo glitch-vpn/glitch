@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/route_target.dart';
 import '../../../data/sources/rule_values.dart';
 
 part 'rule_draft_controller.g.dart';
@@ -19,10 +20,11 @@ class RuleDraft {
     required this.kind,
     required this.value,
     required this.outcome,
+    this.target,
     this.editingRuleId,
   });
 
-  RuleDraft.forRule(RoutingRule rule)
+  RuleDraft.forRule(RoutingRule rule, {this.target})
     : editingRuleId = rule.id,
       kind = rule.kind,
       value = rule.value,
@@ -33,6 +35,9 @@ class RuleDraft {
   final String value;
   final RuleOutcome outcome;
 
+  /// Where a `route` outcome sends traffic; null until one is chosen.
+  final RouteTarget? target;
+
   bool get isNew => editingRuleId == null;
 
   /// The app/process entity is picked from an overlay, not typed, so the field
@@ -41,6 +46,10 @@ class RuleDraft {
 
   bool get allowsReject => kind != RuleKind.app;
 
+  /// An `app` rule never reaches a tier and the core takes no `process:` in a
+  /// route, so neither names a target.
+  bool get allowsRoute => !picksEntity;
+
   /// Whether the confirm control commits: the same three checks the repository
   /// enforces in `_applicable`, so the button is dark exactly when the write
   /// would be refused — a non-empty value, no `app`→`reject`, and a matcher the
@@ -48,6 +57,9 @@ class RuleDraft {
   bool get canCommit {
     if (value.trim().isEmpty) return false;
     if (!allowsReject && outcome == RuleOutcome.reject) return false;
+    if (outcome == RuleOutcome.route && !(target?.isWellFormed ?? false)) {
+      return false;
+    }
     return isWellFormedMatcher(kind, value);
   }
 
@@ -57,13 +69,18 @@ class RuleDraft {
 
   bool get isMalformed => fault != null;
 
-  RuleDraft copyWith({RuleKind? kind, String? value, RuleOutcome? outcome}) =>
-      RuleDraft(
-        editingRuleId: editingRuleId,
-        kind: kind ?? this.kind,
-        value: value ?? this.value,
-        outcome: outcome ?? this.outcome,
-      );
+  RuleDraft copyWith({
+    RuleKind? kind,
+    String? value,
+    RuleOutcome? outcome,
+    RouteTarget? target,
+  }) => RuleDraft(
+    editingRuleId: editingRuleId,
+    kind: kind ?? this.kind,
+    value: value ?? this.value,
+    outcome: outcome ?? this.outcome,
+    target: target ?? this.target,
+  );
 }
 
 /// The single open rule draft, or null when no row is being edited. Only one
@@ -95,6 +112,9 @@ class RuleDraftController extends _$RuleDraftController {
     // package or exe.
     if (next.picksEntity) next = next.copyWith(value: '');
     if (!next.allowsReject && next.outcome == RuleOutcome.reject) {
+      next = next.copyWith(outcome: RuleOutcome.proxy);
+    }
+    if (!next.allowsRoute && next.outcome == RuleOutcome.route) {
       next = next.copyWith(outcome: RuleOutcome.proxy);
     }
     state = next;

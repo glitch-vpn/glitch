@@ -10,6 +10,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/geo/geo_rule_validation.dart';
 import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/route_target.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 
@@ -27,10 +28,13 @@ List<RuleKind> offerableKinds(Ref ref) =>
 /// and [GeoRuleStatus.unknownNoInventory] while the source behind it has not been
 /// fetched, which the row draws as calm rather than red.
 class RoutingRuleView {
-  const RoutingRuleView({required this.rule, this.geoStatus});
+  const RoutingRuleView({required this.rule, this.geoStatus, this.target});
 
   final RoutingRule rule;
   final GeoRuleStatus? geoStatus;
+
+  /// What a `route` rule names; null for every other outcome.
+  final RouteTarget? target;
 
   bool get isInvalid => geoStatus == GeoRuleStatus.tagMissing;
 }
@@ -61,6 +65,10 @@ class RoutingGroupView {
     rules: [for (final view in rules) view.rule],
     providerName: isProvider ? label : null,
     subscriptionOrigin: subscriptionOrigin,
+    targets: {
+      for (final view in rules)
+        if (view.target case final target?) view.rule.id: target,
+    },
   );
 
   int get id => group.id;
@@ -128,7 +136,11 @@ class RoutingController extends _$RoutingController {
           subscriptionOrigin: group.subscriptionOrigin,
           rules: [
             for (final rule in group.rules)
-              RoutingRuleView(rule: rule, geoStatus: recordedGeoStatus(rule)),
+              RoutingRuleView(
+                rule: rule,
+                geoStatus: recordedGeoStatus(rule),
+                target: group.targets[rule.id],
+              ),
           ],
         ),
     ],
@@ -143,18 +155,32 @@ class RoutingController extends _$RoutingController {
     required RuleKind kind,
     required String value,
     required RuleOutcome outcome,
+    RouteTarget? target,
   }) => ref
       .read(ruleRepositoryProvider)
-      .addRule(groupId: groupId, kind: kind, value: value, outcome: outcome);
+      .addRule(
+        groupId: groupId,
+        kind: kind,
+        value: value,
+        outcome: outcome,
+        target: target,
+      );
 
   Future<Result<void, RepositoryFailure>> updateRule(
     int ruleId, {
     RuleKind? kind,
     String? value,
     RuleOutcome? outcome,
+    RouteTarget? target,
   }) => ref
       .read(ruleRepositoryProvider)
-      .updateRule(ruleId, kind: kind, value: value, outcome: outcome);
+      .updateRule(
+        ruleId,
+        kind: kind,
+        value: value,
+        outcome: outcome,
+        target: target,
+      );
 
   Future<Result<void, RepositoryFailure>> setGroupEnabled(
     int groupId, {

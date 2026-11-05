@@ -11,6 +11,7 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
 import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
@@ -32,6 +33,7 @@ class SplitTunnelingRepository extends RecordingRuleRepository {
     RuleKind? kind,
     String? value,
     RuleOutcome? outcome,
+    RouteTarget? target,
   }) async {
     moved.add((ruleId, outcome));
     return const Ok(null);

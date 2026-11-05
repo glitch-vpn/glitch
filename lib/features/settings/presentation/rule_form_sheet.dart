@@ -17,12 +17,15 @@ import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/route_target.dart';
 import '../../../data/sources/rule_values.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
 import '../application/routing_notifier.dart';
 import '../application/rule_draft_controller.dart';
 import 'app_picker_panel.dart';
+import 'route_target_line.dart';
+import 'route_target_panel.dart';
 import 'routing_changes.dart';
 import 'rule_labels.dart';
 
@@ -35,6 +38,7 @@ Future<void> showRuleForm(
   WidgetRef ref, {
   required int groupId,
   RoutingRule? rule,
+  RouteTarget? target,
 }) {
   final draft = ValueNotifier<RuleDraft>(
     rule == null
@@ -43,7 +47,7 @@ Future<void> showRuleForm(
           value: '',
           outcome: RuleOutcome.proxy,
         )
-        : RuleDraft.forRule(rule),
+        : RuleDraft.forRule(rule, target: target),
   );
   final labels = context.t.settings.routing;
 
@@ -134,6 +138,9 @@ class _RuleFormBodyState extends State<_RuleFormBody> {
                 if (!next.allowsReject && next.outcome == RuleOutcome.reject) {
                   next = next.copyWith(outcome: RuleOutcome.proxy);
                 }
+                if (!next.allowsRoute && next.outcome == RuleOutcome.route) {
+                  next = next.copyWith(outcome: RuleOutcome.proxy);
+                }
                 return next;
               });
               _value.text = widget.draft.value.value;
@@ -164,26 +171,46 @@ class _RuleFormBodyState extends State<_RuleFormBody> {
         ),
         section(
           labels.form.action,
-          Align(
-            alignment: Alignment.centerLeft,
-            child: GlitchOutboundSegmented<RuleOutcome>(
-              height: 32,
-              selected: draft.outcome,
-              onSelected:
-                  (outcome) => _update((c) => c.copyWith(outcome: outcome)),
-              options: [
-                for (final outcome in [
-                  if (draft.allowsReject) RuleOutcome.reject,
-                  RuleOutcome.direct,
-                  RuleOutcome.proxy,
-                ])
-                  GlitchOutboundOption(
-                    value: outcome,
-                    label: _actionLabel(context.t, outcome),
-                    tone: outboundToneOf(outcome),
-                  ),
-              ],
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: tokens.metrics.spacingXs,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: GlitchOutboundSegmented<RuleOutcome>(
+                  height: 32,
+                  selected: draft.outcome,
+                  onSelected:
+                      (outcome) => _update((c) => c.copyWith(outcome: outcome)),
+                  options: [
+                    for (final outcome in [
+                      if (draft.allowsReject) RuleOutcome.reject,
+                      RuleOutcome.direct,
+                      RuleOutcome.proxy,
+                      if (draft.allowsRoute) RuleOutcome.route,
+                    ])
+                      GlitchOutboundOption(
+                        value: outcome,
+                        label: _actionLabel(context.t, outcome),
+                        tone: outboundToneOf(outcome),
+                      ),
+                  ],
+                ),
+              ),
+              if (draft.outcome == RuleOutcome.route)
+                RouteTargetField(
+                  target: draft.target,
+                  height: 40,
+                  onTap:
+                      () => showRouteTo(
+                        context,
+                        initial: draft.target,
+                        onChosen:
+                            (target) =>
+                                _update((c) => c.copyWith(target: target)),
+                      ),
+                ),
+            ],
           ),
         ),
       ],
@@ -197,6 +224,7 @@ String _actionLabel(Translations t, RuleOutcome outcome) {
     RuleOutcome.proxy => labels.proxy,
     RuleOutcome.direct => labels.direct,
     RuleOutcome.reject => labels.block,
+    RuleOutcome.route => t.settings.routing.ruleOutcome.route,
   };
 }
 
@@ -294,12 +322,14 @@ class _RuleFormFooter extends StatelessWidget {
               kind: current.kind,
               value: value,
               outcome: current.outcome,
+              target: current.target,
             )
             : await controller.updateRule(
               rule!.id,
               kind: current.kind,
               value: value,
               outcome: current.outcome,
+              target: current.target,
             );
     report(result);
     if (result is! Ok) return;

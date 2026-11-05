@@ -18,6 +18,7 @@ import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
 import 'package:glitch_vpn/data/geo/geo_rule_validation.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
@@ -134,6 +135,7 @@ class RecordingRuleRepository extends RuleRepository {
     required RuleKind kind,
     required String value,
     required RuleOutcome outcome,
+    RouteTarget? target,
   }) async {
     added.add((groupId, kind, value, outcome));
     return const Ok(null);
@@ -147,7 +149,9 @@ RoutingRuleView ruleView(
   RuleOutcome outcome, {
   int groupId = 1,
   GeoRuleStatus? geoStatus,
+  RouteTarget? target,
 }) => RoutingRuleView(
+  target: target,
   rule: RoutingRule(
     id: id,
     groupId: groupId,
@@ -263,6 +267,81 @@ RoutingState sampleRoutingState() => RoutingState(
       everywhere: true,
       pendingProfile: '{}',
       rules: const [],
+    ),
+  ],
+);
+
+/// The servers the route rules below name, carried by xray so no row is dimmed.
+List<ProviderWithServers> routeProviders() => [
+  ProviderWithServers(
+    provider: subscriptionProvider(42, 'Glitch VPN'),
+    servers: [
+      tlsServer(
+        101,
+        'Amsterdam',
+        42,
+      ).copyWith(countryCode: const Value('nl'), lastPingMs: const Value(87)),
+      tlsServer(
+        102,
+        'Frankfurt',
+        42,
+      ).copyWith(countryCode: const Value('de'), lastPingMs: const Value(120)),
+    ],
+  ),
+  ProviderWithServers(
+    provider: subscriptionProvider(43, 'NotAVPN'),
+    servers: [
+      tlsServer(
+        103,
+        'Warsaw',
+        43,
+      ).copyWith(countryCode: const Value('pl'), lastPingMs: const Value(210)),
+    ],
+  ),
+];
+
+/// My rules with the three ways a rule can route: to a server, down a chain, and
+/// to a server that is gone.
+RoutingState routeRoutingState() => RoutingState(
+  groups: [
+    routingGroup(
+      id: 1,
+      position: 0,
+      isDefault: true,
+      rules: [
+        ruleView(1, RuleKind.domain, '.ru', RuleOutcome.direct),
+        ruleView(
+          2,
+          RuleKind.domain,
+          'netflix.com',
+          RuleOutcome.route,
+          target: const RouteTarget.server(serverId: 101, name: 'Amsterdam'),
+        ),
+        ruleView(
+          3,
+          RuleKind.domain,
+          'work.example.com',
+          RuleOutcome.route,
+          target: const RouteTarget.chain([
+            RouteHop(serverId: 101, label: 'Amsterdam'),
+            RouteHop(serverId: 102, label: 'Frankfurt'),
+          ]),
+        ),
+        ruleView(
+          4,
+          RuleKind.domain,
+          'old.example.com',
+          RuleOutcome.route,
+          target: const RouteTarget.server(serverId: null, name: 'Oslo'),
+        ),
+        ruleView(
+          5,
+          RuleKind.domain,
+          'tv.example.com',
+          RuleOutcome.route,
+          target: const RouteTarget.group(providerId: 42, name: 'Glitch VPN'),
+        ),
+      ],
     ),
   ],
 );

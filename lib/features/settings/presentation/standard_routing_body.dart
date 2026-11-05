@@ -565,7 +565,7 @@ class _ProviderRuleLine extends StatelessWidget {
       _ => entry.value,
     };
     final accent = switch (entry.outcome) {
-      RuleOutcome.proxy => colors.accentGreen,
+      RuleOutcome.proxy || RuleOutcome.route => colors.accentGreen,
       RuleOutcome.direct => colors.accentBlue,
       RuleOutcome.reject => colors.accentPink,
     };

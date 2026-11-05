@@ -404,7 +404,7 @@ class RemoveSlot extends StatelessWidget {
 String outcomeWord(Translations t, RuleOutcome outcome) {
   final words = t.settings.routing.outcome;
   return switch (outcome) {
-    RuleOutcome.proxy => words.proxy,
+    RuleOutcome.proxy || RuleOutcome.route => words.proxy,
     RuleOutcome.direct => words.direct,
     RuleOutcome.reject => words.block,
   };

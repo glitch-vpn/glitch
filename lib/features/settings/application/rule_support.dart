@@ -8,6 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/engine_support.dart';
+import '../../../data/vpn/route_targets.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import 'routing_notifier.dart';
@@ -22,7 +23,10 @@ part 'rule_support.g.dart';
 Map<int, RuleSupportState> ruleSupport(Ref ref) {
   final groups = ref.watch(routingControllerProvider).value?.groups;
   final preferences = ref.watch(preferencesProvider).value;
-  if (groups == null || preferences == null) return const {};
+  final providers = ref.watch(configGroupsProvider).value;
+  if (groups == null || preferences == null || providers == null) {
+    return const {};
+  }
 
   final engine = engineFor(preferences.engineMode) ?? VpnEngine.xray;
   final support = <int, RuleSupportState>{};
@@ -38,6 +42,11 @@ Map<int, RuleSupportState> ruleSupport(Ref ref) {
       ),
       scope: const EveryProviderServers(),
       preferences: preferences,
+      routes: resolveRoutes(
+        groups: [group.source],
+        providers: providers,
+        engine: engine,
+      ),
     );
     for (final entry in assembled.ruleSupport) {
       support[entry.ruleId] = entry.support;

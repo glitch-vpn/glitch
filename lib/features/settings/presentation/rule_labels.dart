@@ -29,6 +29,7 @@ String ruleOutcomeLabel(Translations t, RuleOutcome outcome) {
     RuleOutcome.proxy => labels.proxy,
     RuleOutcome.direct => labels.direct,
     RuleOutcome.reject => labels.reject,
+    RuleOutcome.route => labels.route,
   };
 }
 
@@ -47,4 +48,7 @@ GlitchOutboundTone outboundToneOf(RuleOutcome outcome) => switch (outcome) {
   RuleOutcome.proxy => GlitchOutboundTone.proxy,
   RuleOutcome.direct => GlitchOutboundTone.direct,
   RuleOutcome.reject => GlitchOutboundTone.reject,
+  // The «server» segment alone takes proxy's colours: the traffic still goes
+  // through the VPN.
+  RuleOutcome.route => GlitchOutboundTone.proxy,
 };

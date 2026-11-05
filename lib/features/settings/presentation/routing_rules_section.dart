@@ -19,6 +19,7 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/route_target.dart';
 import '../../../data/sources/rule_text.dart';
 import '../../../data/sources/rule_values.dart';
 import '../../../data/vpn/routing_rules_service.dart';
@@ -28,6 +29,8 @@ import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
 import '../application/rule_view_mode_controller.dart';
 import '../application/typed_rule.dart';
+import 'route_target_line.dart';
+import 'route_target_panel.dart';
 import 'routing_changes.dart';
 import 'rule_form_sheet.dart';
 import 'rule_labels.dart';
@@ -57,14 +60,20 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
 
   RoutingGroupView get _group => widget.group;
 
-  bool _isError(RoutingRuleView view) => view.isInvalid;
+  /// A rule that names a target that is gone is an error: it blocks what it
+  /// matches.
+  bool _isError(RoutingRuleView view, Map<int, RuleSupportState> support) =>
+      view.isInvalid ||
+      support[view.rule.id] == RuleSupportState.targetMissing ||
+      (view.target?.isMissing ?? false);
 
   bool _isUnsupported(
     RoutingRuleView view,
     Map<int, RuleSupportState> support,
-  ) =>
-      (support[view.rule.id] ?? RuleSupportState.supported) !=
-      RuleSupportState.supported;
+  ) => switch (support[view.rule.id] ?? RuleSupportState.supported) {
+    RuleSupportState.supported || RuleSupportState.targetMissing => false,
+    RuleSupportState.notCarried || RuleSupportState.geoFileMissing => true,
+  };
 
   @override
   void didUpdateWidget(RoutingRulesSection old) {
@@ -140,14 +149,14 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     final appLabels =
         ref.watch(installedAppLabelsProvider).value ?? const <String, String>{};
 
-    final errors = _group.rules.where(_isError).length;
+    final errors = _group.rules.where((view) => _isError(view, support)).length;
     final unsupported =
         _group.rules.where((view) => _isUnsupported(view, support)).length;
     final shown = [
       for (final view in _group.rules)
         if (switch (_filter) {
               _Filter.all => true,
-              _Filter.errors => _isError(view),
+              _Filter.errors => _isError(view, support),
               _Filter.unsupported => _isUnsupported(view, support),
             } &&
             (_search.isEmpty ||
@@ -528,7 +537,14 @@ class _RuleRows extends ConsumerWidget {
 
   void _open(BuildContext context, WidgetRef ref, RoutingRule rule) {
     if (context.shellMode.isDesktop) return;
-    showRuleForm(context, ref, groupId: group.id, rule: rule);
+    showRuleForm(
+      context,
+      ref,
+      groupId: group.id,
+      rule: rule,
+      target:
+          rules.where((view) => view.rule.id == rule.id).firstOrNull?.target,
+    );
   }
 }
 
@@ -572,16 +588,27 @@ class RuleRow extends ConsumerWidget {
     final desktop = context.shellMode.isDesktop;
     final rule = view.rule;
     final scale = tokens.metrics.scale;
-    final dimmed = support != RuleSupportState.supported;
+    final targetGone =
+        rule.outcome == RuleOutcome.route &&
+        (support == RuleSupportState.targetMissing ||
+            (view.target?.isMissing ?? false));
+    final dimmed =
+        support != RuleSupportState.supported &&
+        support != RuleSupportState.targetMissing;
     final reason = switch ((view.isInvalid, support)) {
       (true, _) =>
         rule.kind == RuleKind.geoip
             ? t.settings.routing.invalid.geoip
             : t.settings.routing.invalid.geosite,
+      _ when targetGone => missingTargetReason(
+        t,
+        view.target ?? const RouteTarget.server(serverId: null, name: ''),
+      ),
       (_, RuleSupportState.geoFileMissing) =>
         t.settings.routing.entryLeftOut.geoMissing,
       (_, RuleSupportState.notCarried)
-          when defaultRoutingPlatform() == RoutingPlatform.android =>
+          when rule.outcome != RuleOutcome.route &&
+              defaultRoutingPlatform() == RoutingPlatform.android =>
         t.settings.routing.entryLeftOut.android,
       _ => null,
     };
@@ -607,14 +634,26 @@ class RuleRow extends ConsumerWidget {
         ),
       ),
     );
+    // A named outcome is written as its target, in `fg` with its glyph: the
+    // colour of an outbound says where traffic went at all, the name where
+    // exactly.
+    final routed = rule.outcome == RuleOutcome.route ? view.target : null;
     final outcome = Padding(
       padding: EdgeInsets.only(top: lineOffset),
-      child: Text(
-        ruleOutcomeLabel(t, rule.outcome),
-        style: tokens.typography.codeS.copyWith(
-          color: outboundToneOf(rule.outcome).accent(colors),
-        ),
-      ),
+      child:
+          routed != null
+              ? ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: (desktop ? 200 : 128) * scale,
+                ),
+                child: RouteTargetLine(target: routed),
+              )
+              : Text(
+                ruleOutcomeLabel(t, rule.outcome),
+                style: tokens.typography.codeS.copyWith(
+                  color: outboundToneOf(rule.outcome).accent(colors),
+                ),
+              ),
     );
 
     final line = Row(
@@ -675,7 +714,10 @@ class RuleRow extends ConsumerWidget {
               child: Text(
                 text,
                 style: tokens.typography.bodyS.copyWith(
-                  color: view.isInvalid ? colors.danger : colors.mutedFg,
+                  color:
+                      view.isInvalid || targetGone
+                          ? colors.danger
+                          : colors.mutedFg,
                 ),
               ),
             ),
@@ -688,7 +730,7 @@ class RuleRow extends ConsumerWidget {
       hovered: desktop ? colors.surface2 : colors.surface3,
       pressed: desktop ? colors.surface3 : colors.border,
       selected: checked,
-      ring: view.isInvalid ? colors.danger : null,
+      ring: view.isInvalid || targetGone ? colors.danger : null,
       onTap: onTap,
       decoration:
           (fill, _) => BoxDecoration(
@@ -768,6 +810,11 @@ class _RuleInputRow extends ConsumerStatefulWidget {
 class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
   late final _controller = TextEditingController(text: _seed);
   late RuleOutcome _outcome = widget.editing?.outcome ?? RuleOutcome.proxy;
+  late RouteTarget? _target =
+      widget.group.rules
+          .where((view) => view.rule.id == widget.editing?.id)
+          .firstOrNull
+          ?.target;
 
   String get _seed => switch (widget.editing) {
     null => '',
@@ -784,6 +831,11 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
   Future<void> _add() async {
     final typed = readTypedRule(_controller.text);
     if (typed == null || !typed.isValid) return;
+    // Enter does not add a route that has nowhere to go.
+    final target = _outcome == RuleOutcome.route ? _target : null;
+    if (_outcome == RuleOutcome.route && !(target?.isWellFormed ?? false)) {
+      return;
+    }
     final report = repositoryFailureReporter(context);
     final controller = ref.read(routingControllerProvider.notifier);
     final editing = widget.editing;
@@ -794,12 +846,14 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
               kind: typed.kind,
               value: typed.value,
               outcome: _outcome,
+              target: target,
             )
             : await controller.updateRule(
               editing.id,
               kind: typed.kind,
               value: typed.value,
               outcome: _outcome,
+              target: target,
             );
     report(result);
     if (result is! Ok || !mounted) return;
@@ -823,6 +877,8 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
     };
     final labels = t.settings.routing.outcome;
     final allowsReject = typed?.kind != RuleKind.app;
+    final allowsRoute =
+        typed?.kind != RuleKind.app && typed?.kind != RuleKind.process;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -864,8 +920,27 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
                   label: labels.proxy,
                   tone: GlitchOutboundTone.proxy,
                 ),
+                if (allowsRoute)
+                  GlitchOutboundOption(
+                    value: RuleOutcome.route,
+                    label: t.settings.routing.ruleOutcome.route,
+                    tone: GlitchOutboundTone.proxy,
+                  ),
               ],
             ),
+            if (_outcome == RuleOutcome.route && allowsRoute)
+              Expanded(
+                child: RouteTargetField(
+                  target: _target,
+                  height: 32,
+                  onTap:
+                      () => showRouteTo(
+                        context,
+                        initial: _target,
+                        onChosen: (target) => setState(() => _target = target),
+                      ),
+                ),
+              ),
             if (widget.editing != null) ...[
               GlitchButton.icon(
                 icon: tokens.icons.close,
@@ -925,6 +1000,18 @@ class _RulesText extends ConsumerWidget {
             seed: rulesToText(rules, outcome),
           ),
         ],
+        if (rules.any((rule) => rule.outcome == RuleOutcome.route))
+          Text(
+            t.settings.routing.namedInTable(
+              n:
+                  rules
+                      .where((rule) => rule.outcome == RuleOutcome.route)
+                      .length,
+            ),
+            style: tokens.typography.bodyS.copyWith(
+              color: tokens.colors.mutedFg,
+            ),
+          ),
       ],
     );
   }

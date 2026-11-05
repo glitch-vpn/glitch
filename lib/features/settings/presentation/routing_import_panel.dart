@@ -366,6 +366,7 @@ class _ImportRuleRow extends StatelessWidget {
     RuleOutcome.proxy => GlitchOutboundTone.proxy,
     RuleOutcome.direct => GlitchOutboundTone.direct,
     RuleOutcome.reject => GlitchOutboundTone.reject,
+    RuleOutcome.route => GlitchOutboundTone.proxy,
   };
 }
 
