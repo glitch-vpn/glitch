@@ -18,14 +18,15 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
+import '../application/profile_files.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../i18n/translations.g.dart';
 
-enum _Source { empty, link }
+enum _Source { empty, file, link }
 
-/// K16's «New group»: a name and where its rules come from — empty, or a
-/// routing link. A group made here is the user's own, placed last in the order.
+/// K16's «New group»: a name and where its rules come from — empty, a file of
+/// the routing profile, or a routing link. A group made here is the user's own, placed last in the order.
 Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
   final draft = _NewGroupDraft();
   final labels = context.t.settings.routing;
@@ -35,6 +36,7 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
   final rules = ref.read(ruleRepositoryProvider);
   final fetcher = ref.read(geoGroupFetcherProvider);
   final defaultTitle = labels.userRules;
+  final files = ref.read(profileFilesProvider);
 
   return showGlitchPanel<void>(
     context,
@@ -44,59 +46,95 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
         (panelContext) => GlitchPanelContent(
           title: labels.group.kNew,
           bodyKey: 'new-group',
-          body: _NewGroupBody(draft: draft),
-          footer: GlitchButton.secondary(
-            label: labels.newGroup.create,
-            block: true,
-            loading: draft.creating,
-            onPressed:
-                draft.canCreate
-                    ? () async {
-                      draft.creating = true;
-                      draft.notifyListeners();
-                      final Result<int, RepositoryFailure> result;
-                      if (draft.source == _Source.empty) {
-                        result = await rules.createEmptyGroup(
-                          draft.name.text,
-                          defaultGroupTitle: defaultTitle,
-                        );
-                      } else {
-                        final read = await _readLink(
-                          draft.link.text,
-                          toasts,
-                          translations,
-                        );
-                        if (read == null) {
-                          draft.creating = false;
+          body: _NewGroupBody(
+            draft: draft,
+            onPickFile: () => _pickFile(draft, files, toasts, translations),
+          ),
+          footer: _DisposesWith(
+            draft: draft,
+            child: GlitchButton.secondary(
+              label: labels.newGroup.create,
+              block: true,
+              loading: draft.creating,
+              onPressed:
+                  draft.canCreate
+                      ? () async {
+                        draft.creating = true;
+                        draft.notifyListeners();
+                        final Result<int, RepositoryFailure> result;
+                        if (draft.source == _Source.empty) {
+                          result = await rules.createEmptyGroup(
+                            draft.name.text,
+                            defaultGroupTitle: defaultTitle,
+                          );
+                        } else if (draft.source == _Source.file) {
+                          result = await rules.createGroupFromRoutingLink(
+                            draft.fileProfile!,
+                            draft.name.text,
+                            defaultGroupTitle: defaultTitle,
+                          );
+                        } else {
+                          final read = await _readLink(
+                            draft.link.text,
+                            toasts,
+                            translations,
+                          );
+                          if (read == null) {
+                            draft.creating = false;
+                            draft.notifyListeners();
+                            return;
+                          }
+                          result = await rules.createGroupFromRoutingLink(
+                            read,
+                            draft.name.text,
+                            defaultGroupTitle: defaultTitle,
+                          );
+                        }
+                        draft.creating = false;
+                        draft.notifyListeners();
+                        if (result is Err<int, RepositoryFailure> &&
+                            result.failure is RuleGroupNameTaken) {
+                          draft.nameTaken = true;
                           draft.notifyListeners();
                           return;
                         }
-                        result = await rules.createGroupFromRoutingLink(
-                          read,
-                          draft.name.text,
-                          defaultGroupTitle: defaultTitle,
-                        );
-                      }
-                      draft.creating = false;
-                      draft.notifyListeners();
-                      if (result is Err<int, RepositoryFailure> &&
-                          result.failure is RuleGroupNameTaken) {
-                        draft.nameTaken = true;
-                        draft.notifyListeners();
-                        return;
-                      }
-                      report(result);
-                      if (result is Ok) {
-                        fetcher.scheduleImportedGroups();
-                        if (panelContext.mounted) {
-                          closeGlitchPanel(panelContext);
+                        report(result);
+                        if (result is Ok) {
+                          fetcher.scheduleImportedGroups();
+                          if (panelContext.mounted) {
+                            closeGlitchPanel(panelContext);
+                          }
                         }
                       }
-                    }
-                    : null,
+                      : null,
+            ),
           ),
         ),
-  ).whenComplete(draft.dispose);
+  );
+}
+
+/// Disposes the draft with the footer, which leaves the tree after the
+/// container has finished closing: the body still reads the draft's fields
+/// while it fades out.
+class _DisposesWith extends StatefulWidget {
+  const _DisposesWith({required this.draft, required this.child});
+
+  final _NewGroupDraft draft;
+  final Widget child;
+
+  @override
+  State<_DisposesWith> createState() => _DisposesWithState();
+}
+
+class _DisposesWithState extends State<_DisposesWith> {
+  @override
+  void dispose() {
+    widget.draft.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 Future<RoutingLinkImport?> _readLink(
@@ -112,7 +150,17 @@ Future<RoutingLinkImport?> _readLink(
     );
     return null;
   }
-  final read = await readRoutingLinkOnWorker(incoming.json);
+  return _readProfile(incoming.json, toasts, translations);
+}
+
+/// Reads the profile document a link or a file carries, saying why when it is
+/// refused.
+Future<RoutingLinkImport?> _readProfile(
+  String json,
+  GlitchToastMessenger? toasts,
+  Translations translations,
+) async {
+  final read = await readRoutingLinkOnWorker(json);
   switch (read) {
     case null:
       toasts?.show(
@@ -131,6 +179,25 @@ Future<RoutingLinkImport?> _readLink(
   }
 }
 
+/// Asks for a file and reads the profile in it; a file that is no profile is
+/// said so and leaves the choice as it was.
+Future<void> _pickFile(
+  _NewGroupDraft draft,
+  ProfileFiles files,
+  GlitchToastMessenger? toasts,
+  Translations translations,
+) async {
+  final text = await files.pick();
+  if (text == null) return;
+  final read = await _readProfile(text, toasts, translations);
+  if (read == null) return;
+  draft.fileProfile = read;
+  if (draft.name.text.trim().isEmpty) {
+    draft.name.text = read.suggestedName ?? '';
+  }
+  draft.pick(_Source.file);
+}
+
 class _NewGroupDraft extends ChangeNotifier {
   _NewGroupDraft() {
     name.addListener(_changed);
@@ -140,6 +207,7 @@ class _NewGroupDraft extends ChangeNotifier {
   final name = TextEditingController();
   final link = TextEditingController();
   _Source source = _Source.empty;
+  RoutingLinkImport? fileProfile;
   bool creating = false;
   bool nameTaken = false;
   String _lastName = '';
@@ -147,7 +215,11 @@ class _NewGroupDraft extends ChangeNotifier {
   bool get canCreate =>
       name.text.trim().isNotEmpty &&
       !creating &&
-      (source == _Source.empty || link.text.trim().isNotEmpty);
+      switch (source) {
+        _Source.empty => true,
+        _Source.file => fileProfile != null,
+        _Source.link => link.text.trim().isNotEmpty,
+      };
 
   void _changed() {
     if (name.text != _lastName) {
@@ -174,9 +246,10 @@ class _NewGroupDraft extends ChangeNotifier {
 }
 
 class _NewGroupBody extends StatelessWidget {
-  const _NewGroupBody({required this.draft});
+  const _NewGroupBody({required this.draft, required this.onPickFile});
 
   final _NewGroupDraft draft;
+  final VoidCallback onPickFile;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +258,7 @@ class _NewGroupBody extends StatelessWidget {
 
     Widget choice(_Source value, String label) => GlitchSurface(
       calm: tokens.colors.surface,
-      onTap: () => draft.pick(value),
+      onTap: value == _Source.file ? onPickFile : () => draft.pick(value),
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
@@ -232,6 +305,7 @@ class _NewGroupBody extends StatelessWidget {
           style: tokens.typography.label.copyWith(color: tokens.colors.fg),
         ),
         choice(_Source.empty, labels.newGroup.empty),
+        choice(_Source.file, labels.newGroup.fromFile),
         choice(_Source.link, labels.newGroup.fromLink),
         if (draft.source == _Source.link)
           Padding(

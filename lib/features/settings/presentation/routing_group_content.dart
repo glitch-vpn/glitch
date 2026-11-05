@@ -20,6 +20,7 @@ import '../../../core/ui/inline_name_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/address_policy.dart' show storedGeoAddressAllowed;
 import '../../../i18n/translations.g.dart';
+import '../application/profile_files.dart';
 import '../application/routing_notifier.dart';
 import 'geo_settings_section.dart';
 import 'group_dns_section.dart';
@@ -68,6 +69,23 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
           .read(routingControllerProvider.notifier)
           .renameGroup(_group.id, name, defaultGroupTitle: defaultTitle),
     );
+  }
+
+  /// Writes the group out as the routing profile a provider serves.
+  Future<void> _export() async {
+    final report = repositoryFailureReporter(context);
+    final files = ref.read(profileFilesProvider);
+    final name =
+        _group.isDefault ? context.t.settings.routing.userRules : _group.label;
+    final document = await ref
+        .read(ruleRepositoryProvider)
+        .exportGroup(_group.id);
+    switch (document) {
+      case Ok(:final value):
+        await files.save(profileFileName(name ?? ''), value);
+      case Err():
+        report(document);
+    }
   }
 
   Future<void> _delete() async {
@@ -148,22 +166,28 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
                     style: tokens.typography.title.copyWith(color: colors.fg),
                   ),
         ),
-        if (group.isOwn)
-          GlitchOptionsMenu(
-            items: [
+        GlitchOptionsMenu(
+          items: [
+            if (group.isOwn)
               GlitchMenuItem(
                 icon: tokens.icons.rename,
                 label: labels.group.rename,
                 onSelected: () => setState(() => _renaming = true),
               ),
+            GlitchMenuItem(
+              icon: desktop ? tokens.icons.download : tokens.icons.share,
+              label: labels.group.export,
+              onSelected: _export,
+            ),
+            if (group.isOwn)
               GlitchMenuItem(
                 icon: tokens.icons.delete,
                 label: labels.group.delete,
                 danger: true,
                 onSelected: _delete,
               ),
-            ],
-          ),
+          ],
+        ),
       ],
     );
 

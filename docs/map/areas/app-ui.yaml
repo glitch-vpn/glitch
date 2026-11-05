@@ -115,6 +115,7 @@ areas:
     paths:
       - lib/features/settings/application/routing_notifier*
       - lib/features/settings/application/routing_import_flow.dart
+      - lib/features/settings/application/profile_files.dart
       - lib/features/settings/application/routing_reconnect.dart
       - lib/features/settings/application/selected_routing_group*
       - lib/features/settings/application/typed_rule.dart

@@ -19,7 +19,9 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch_vpn/features/settings/application/profile_files.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_settings_body.dart';
 
@@ -27,6 +29,20 @@ import 'fake_vpn_service.dart';
 import 'home_harness.dart';
 import 'geo_settings_host.dart';
 import 'routing_fixtures.dart';
+
+/// The files the user would save or pick, as a test hands them over.
+class FakeProfileFiles implements ProfileFiles {
+  FakeProfileFiles({this.picked});
+
+  final String? picked;
+  final saved = <(String, String)>[];
+
+  @override
+  Future<void> save(String name, String text) async => saved.add((name, text));
+
+  @override
+  Future<String?> pick() async => picked;
+}
 
 /// A rule repository that writes nothing and remembers what it was asked, so a
 /// test sees the call a tap made without a store whose streams would outlive
@@ -40,6 +56,8 @@ class RecordingRuleRepository extends RuleRepository {
   final added = <(int, RuleKind, String, RuleOutcome)>[];
   final updated = <(int, RuleOutcome?)>[];
   final deleted = <int>[];
+  final exported = <int>[];
+  final created = <(String, int)>[];
   final replaced = <(int, RuleOutcome, List<(RuleKind, String)>)>[];
 
   @override
@@ -73,6 +91,31 @@ class RecordingRuleRepository extends RuleRepository {
   ) async {
     replaced.add((groupId, outcome, rules));
     return const Ok(null);
+  }
+
+  @override
+  Future<Result<String, RepositoryFailure>> exportGroup(int groupId) async {
+    exported.add(groupId);
+    return Ok('{"export":$groupId}');
+  }
+
+  @override
+  Future<Result<int, RepositoryFailure>> createEmptyGroup(
+    String name, {
+    required String defaultGroupTitle,
+  }) async {
+    created.add((name, 0));
+    return const Ok(9);
+  }
+
+  @override
+  Future<Result<int, RepositoryFailure>> createGroupFromRoutingLink(
+    RoutingLinkImport link,
+    String name, {
+    required String defaultGroupTitle,
+  }) async {
+    created.add((name, link.rules.length));
+    return const Ok(9);
   }
 
   @override
@@ -236,8 +279,10 @@ List<Override> advancedRoutingOverrides({
   ThemeVariant variant = ThemeVariant.dark,
   FakeVpnService? vpn,
   ServerSelection? selection,
+  ProfileFiles? files,
 }) => [
   appVersionProvider.overrideWithValue('0.0.0'),
+  profileFilesProvider.overrideWithValue(files ?? FakeProfileFiles()),
   ruleRepositoryProvider.overrideWithValue(repository),
   vpnServiceProvider.overrideWithValue(vpn ?? FakeVpnService()),
   routingControllerProvider.overrideWith(

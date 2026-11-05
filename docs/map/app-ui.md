@@ -217,7 +217,9 @@ components and the containers, and this file does not repeat them.
   change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
   (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to the home controller in
   `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
-  (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses.
+  (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses. A group's ⋮ has Export (the
+  profile document through `profileFilesProvider`: a save dialog on the desktop, the share sheet on the phone,
+  `file_selector` and `share_plus`) and New group can read a file back in.
 - Standard DNS is one list of choices — Automatic, Provider, four resolvers, Custom; custom records exist in
   Advanced only.
 - Where an engine's limits show, and who decides them: `docs/map/vpn.md`, *`app` rules and `process`

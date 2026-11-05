@@ -30,6 +30,7 @@ void main() {
     WidgetTester tester, {
     ShellMode mode = ShellMode.desktopAdvanced,
     FakeVpnService? vpn,
+    FakeProfileFiles? files,
   }) async {
     repository = recordingRuleRepository();
     await pumpScreen(
@@ -38,7 +39,11 @@ void main() {
       mode: mode,
       size: mode == ShellMode.mobile ? const Size(390, 2600) : null,
       overrides: [
-        ...advancedRoutingOverrides(repository: repository, vpn: vpn),
+        ...advancedRoutingOverrides(
+          repository: repository,
+          vpn: vpn,
+          files: files,
+        ),
         routingReconnectProvider.overrideWithValue(() async {}),
       ],
       settle: false,
@@ -118,21 +123,6 @@ void main() {
 
     expect(find.text(labels.profile.leftOut(n: 3)), findsOneWidget);
     expect(find.text(labels.group.providerReset), findsOneWidget);
-  });
-
-  testWidgets('offers rename and delete on a group of the user\'s own alone', (
-    tester,
-  ) async {
-    await pumpPage(tester);
-
-    expect(find.byType(GlitchOptionsMenu), findsNothing);
-    await tester.tap(find.text('Work').first);
-    await pumpFrames(tester);
-    expect(find.byType(GlitchOptionsMenu), findsOneWidget);
-
-    await tester.tap(find.text('Glitch VPN').first);
-    await pumpFrames(tester);
-    expect(find.byType(GlitchOptionsMenu), findsNothing);
   });
 
   testWidgets('asks before deleting a group', (tester) async {
@@ -221,6 +211,55 @@ void main() {
     expect(groupId, 3);
     expect(outcome, RuleOutcome.direct);
     expect(rules, [(RuleKind.geosite, 'cn'), (RuleKind.domain, 'a.example')]);
+  });
+
+  testWidgets('Export saves the group as its profile', (tester) async {
+    final files = FakeProfileFiles();
+    await pumpPage(tester, files: files);
+
+    await tester.tap(find.text('Work').first);
+    await pumpFrames(tester);
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.group.export));
+    await pumpFrames(tester);
+
+    expect(repository.exported, [2]);
+    expect(files.saved, [('Work.json', '{"export":2}')]);
+  });
+
+  testWidgets('Export is in every menu, Rename and Delete in own groups\'', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await pumpFrames(tester);
+    expect(find.text(labels.group.export), findsOneWidget);
+    expect(find.text(labels.group.rename), findsNothing);
+    expect(find.text(labels.group.delete), findsNothing);
+  });
+
+  testWidgets('New group creates a group from a file the user picks', (
+    tester,
+  ) async {
+    final files = FakeProfileFiles(
+      picked: '{"name":"Office","direct":["example.org"]}',
+    );
+    await pumpPage(tester, files: files);
+
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text(labels.newGroup.fromFile));
+    await pumpFrames(tester, frames: 12);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.newGroup.create));
+    await pumpFrames(tester, frames: 12);
+
+    expect(repository.created, [('Office', 1)]);
   });
 
   testWidgets('the phone stacks the list over the selected group', (
