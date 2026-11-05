@@ -10,6 +10,8 @@ import '../db/tables.dart' show GeoTagKind;
 import '../repositories/geo_repository.dart';
 import '../repositories/rule_repository.dart';
 import '../net/address_policy.dart' show storedGeoAddressAllowed;
+import 'geo_defaults.dart';
+import 'geo_wanted_tags.dart';
 import '../sources/routing_link_import.dart' show linkGeoAddressAllowed;
 import 'geo_pipeline.dart';
 
@@ -137,6 +139,7 @@ class GeoGroupFetcher {
 
   Future<void> _settle(List<RuleGroupWithRules> groups) async {
     try {
+      final named = <String>{};
       for (final entry in groups) {
         final group = entry.group;
         final allowed = _allowedFor(entry);
@@ -144,26 +147,50 @@ class GeoGroupFetcher {
           (group.geoipUrl, GeoTagKind.ip),
           (group.geositeUrl, GeoTagKind.site),
         ]) {
-          final named = url?.trim();
-          if (named == null || named.isEmpty) continue;
-          await _exclusive(named, () async {
-            final hold = await _pipeline.settleHeld(named, kind);
-            if (hold == GeoHold.needsDownload &&
-                group.enabled &&
-                allowed(named) &&
-                !await _triedWithoutResult(named)) {
-              final refreshed = await _pipeline.refreshSource(named, kind);
-              if (refreshed case Err(failure: GeoDatUnparseable())) {
-                _unparseableAt[named] = _nowUtc();
-              }
-            }
-          });
+          final address = url?.trim();
+          if (address == null || address.isEmpty) continue;
+          named.add(address);
+          await _settleAddress(
+            address,
+            kind,
+            download: group.enabled && allowed(address),
+          );
         }
+      }
+
+      // A group naming no address reads the built-in one, which no group names.
+      final wanted = geoTagsWantedByUrl(groups);
+      for (final (address, kind) in [
+        (defaultGeoipUrl, GeoTagKind.ip),
+        (defaultGeositeUrl, GeoTagKind.site),
+      ]) {
+        if (named.contains(address) || !wanted.containsKey(address)) continue;
+        await _settleAddress(
+          address,
+          kind,
+          download: groups.any((entry) => entry.group.enabled),
+        );
       }
     } on Object {
       // A background settle reaches no caller; the files stand as they were.
     }
   }
+
+  Future<void> _settleAddress(
+    String address,
+    GeoTagKind kind, {
+    required bool download,
+  }) => _exclusive(address, () async {
+    final hold = await _pipeline.settleHeld(address, kind);
+    if (hold == GeoHold.needsDownload &&
+        download &&
+        !await _triedWithoutResult(address)) {
+      final refreshed = await _pipeline.refreshSource(address, kind);
+      if (refreshed case Err(failure: GeoDatUnparseable())) {
+        _unparseableAt[address] = _nowUtc();
+      }
+    }
+  });
 
   /// The rule a stored address is held to when no delivery or link is at hand to
   /// judge it by: the user's own are dialled as typed, a link's under the link's

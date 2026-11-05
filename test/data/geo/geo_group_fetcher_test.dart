@@ -5,7 +5,12 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/geo/geo_defaults.dart';
+import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
+import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 
 import '../../support/geo_dat_fixtures.dart';
@@ -123,4 +128,63 @@ void main() {
 
     expect((await geo.sources()).single.sha256, held);
   });
+
+  group('a group whose own address is blank', () {
+    test('reads the built-in pair, which is settled and fetched too', () async {
+      final pipeline = _RecordingPipeline();
+      final watching = GeoGroupFetcher(
+        pipeline: pipeline,
+        rules: harness.rules,
+        geo: geo,
+        nowUtc: () => harness.now,
+      );
+      valueOf(
+        await harness.rules.setUserGeoUrls(geoipUrl: null, geositeUrl: null),
+      );
+      valueOf(
+        await harness.rules.addRule(
+          groupId: await harness.rules.defaultGroupId(),
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.direct,
+        ),
+      );
+
+      final subscription = watching.watchRules();
+      addTearDown(subscription.cancel);
+      for (var round = 0; round < 5; round++) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await watching.idle;
+      }
+
+      expect(pipeline.settled, contains(defaultGeoipUrl));
+      expect(pipeline.refreshed, contains(defaultGeoipUrl));
+      expect(pipeline.settled, isNot(contains(defaultGeositeUrl)));
+    });
+  });
+}
+
+/// A pipeline that only notes which addresses it is asked about.
+class _RecordingPipeline implements GeoPipeline {
+  final List<String> settled = [];
+  final List<String> refreshed = [];
+
+  @override
+  Future<GeoHold> settleHeld(String url, GeoTagKind kind) async {
+    settled.add(url);
+    return GeoHold.needsDownload;
+  }
+
+  @override
+  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+    String url,
+    GeoTagKind kind, {
+    void Function(int received, int total)? onProgress,
+  }) async {
+    refreshed.add(url);
+    return Ok(GeoNotModified(0));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
