@@ -429,9 +429,10 @@ function InspectorToolbar({ paused = false, query, phone = false }) {
 }
 
 // The rule is a column only while the engine reports one (Mihomo); without it host and source take its width.
-// The outbound's 128 holds a server's or a group's name after its glyph.
+// The outbound's 128 holds a group's name after its glyph. The rule keeps at least 120: beside the details
+// column (780) host and source give way, down to 120 each, before it does.
 const INSPECTOR_TEMPLATE = {
-  rule: '88px 32px 152px 136px 64px 128px minmax(0, 1fr)',
+  rule: '88px 32px minmax(120px, 152px) minmax(120px, 136px) 64px 128px minmax(120px, 1fr)',
   noRule: '88px 32px minmax(0, 3fr) minmax(0, 2fr) 64px 128px',
 };
 const INSPECTOR_GAP = 8;
@@ -443,9 +444,23 @@ function InspectorTableHead({ rule = true }) {
 
 // The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16):
 // the target's name in fg with the glyph the Route to picker gives it — a server its flag, a group vpn_lock
-// and its provider's Auto, a chain its servers with arrow_forward 12 muted between — on one line, cut with
-// an ellipsis; never the proxy, direct or block colours. `text` is the role: code-s in a row, code in K25.
-function NamedOutbound({ target, text = T.codeS }) {
+// and its provider's Auto, a chain its servers with arrow_forward 12 muted between, three as «first → … →
+// exit» — on one line, cut with an ellipsis; never the proxy, direct or block colours. `text` is the role:
+// code-s in a row, code in K25. `stacked` (K25) writes a chain whole, as K16 does: a hop per line, each after
+// its number in muted-fg, so the server traffic leaves through is always read.
+function NamedOutbound({ target, text = T.codeS, stacked = false }) {
+  if (stacked && target.kind === 'chain') {
+    return (
+      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {target.hops.map((hop, i) => (
+          <span key={i} style={{ minHeight: 20, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <span style={{ ...text, color: 'var(--muted-fg)', width: 12, flexShrink: 0 }}>{i + 1}</span>
+            <TargetLine target={{ kind: 'server', hops: [hop] }} text={text} dense />
+          </span>
+        ))}
+      </span>
+    );
+  }
   return (
     <span style={{ display: 'flex', minWidth: 0, overflow: 'hidden' }}>
       <TargetLine target={target} text={text} dense />
@@ -507,6 +522,7 @@ const SAMPLE_CONNECTIONS = [
   { time: '12:47:04.955', network: 'tcp', host: 'www.twitch.tv:443', source: '10.0.14.23:50140', inbound: 'tun', outbound: 'route', target: ROUTE_TARGETS.group, rule: 'GeoSite twitch' },
   { time: '12:47:05.018', network: 'tcp', host: 'twitter.com:443', source: '192.168.1.42:59330', inbound: 'tun', outbound: 'proxy', rule: 'GeoSite twitter' },
   { time: '12:47:05.131', network: 'tcp', host: 'bank.example.com:443', source: '10.0.14.23:50201', inbound: 'tun', outbound: 'route', target: ROUTE_TARGETS.chain, rule: 'Domain bank.example.com' },
+  { time: '12:47:05.187', network: 'tcp', host: 'mail.example.org:993', source: '10.0.14.23:50233', inbound: 'tun', outbound: 'route', target: { kind: 'chain', hops: [...ROUTE_TARGETS.chain.hops, { flag: 'fi', name: 'Ragadas Helsinki 4' }] }, rule: 'Domain example.org' },
   { time: '12:47:05.244', network: 'tcp', host: 'registry.npmjs.org:443', source: '192.168.1.42:60477', inbound: 'tun', outbound: 'direct', rule: 'Domain npmjs.org' },
   { time: '12:47:05.390', network: 'tcp', host: 'youtube.com:443', source: '10.0.14.23:50318', inbound: 'tun', outbound: 'proxy', rule: 'GeoSite youtube' },
   { time: '12:47:05.512', network: 'udp', host: 'ya.ru:443', source: '10.0.14.23:51402', inbound: 'tun', outbound: 'direct', rule: 'GeoSite category-ru' },
@@ -527,7 +543,8 @@ const DETAIL_LABEL_COLUMN = 96;
 const DETAIL_VALUE = { ...T.code, color: 'var(--fg)' };
 
 // A field: the label in label-s muted-fg in a 96 column, 8, the value in code 14/20 on one line. `stacked`
-// puts the value under its label, 4 apart, wrapping freely (the log message).
+// puts the value under its label, 4 apart, wrapping freely (the log message). A value of several lines (a
+// chain's hops) keeps its label on its first line.
 function DetailField({ label, stacked = false, children }) {
   if (stacked) {
     return (
@@ -538,9 +555,9 @@ function DetailField({ label, stacked = false, children }) {
     );
   }
   return (
-    <div style={{ minHeight: 20, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-      <span style={{ ...INFO_LABEL, width: DETAIL_LABEL_COLUMN, flexShrink: 0 }}>{label}</span>
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center' }}>{children}</div>
+    <div style={{ minHeight: 20, display: 'flex', alignItems: 'flex-start', gap: 8, minWidth: 0 }}>
+      <span style={{ ...INFO_LABEL, width: DETAIL_LABEL_COLUMN, flexShrink: 0, height: 20, display: 'flex', alignItems: 'center' }}>{label}</span>
+      <div style={{ flex: 1, minWidth: 0, minHeight: 20, display: 'flex', alignItems: 'center' }}>{children}</div>
     </div>
   );
 }
@@ -612,7 +629,7 @@ function ConnectionDetails({ connection = SAMPLE_CONNECTIONS[0], engine = 'mihom
       <DetailField label="Network">{detailValue(c.network)}</DetailField>
       <DetailField label="Source">{detailValue(c.source)}</DetailField>
       <DetailField label="Inbound">{detailValue(c.inbound)}</DetailField>
-      <DetailField label="Outbound">{c.target ? <NamedOutbound target={c.target} text={T.code} /> : detailValue(c.outbound, outcomeColor(c.outbound))}</DetailField>
+      <DetailField label="Outbound">{c.target ? <NamedOutbound target={c.target} text={T.code} stacked /> : detailValue(c.outbound, outcomeColor(c.outbound))}</DetailField>
       <DetailField label="Engine">{detailValue(ENGINE_NAME[engine])}</DetailField>
       <DetailField label="Time">{detailValue(c.time)}</DetailField>
       <DetailField label="Rule">{engine === 'mihomo' ? detailValue(c.rule) : <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>{`Not reported by ${ENGINE_NAME[engine]}`}</span>}</DetailField>
@@ -771,10 +788,10 @@ XP.specs.K24 = () => (
       </Specimen>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <Specimen caption="таблица 780 · Mihomo — колонка Rule; hover, выбрана; выход — сервер, группа, цепочка: имя цели в fg со знаком">
-          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 9 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 9)} hover={3} selected={0} />)}
+          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 10 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} hover={3} selected={0} />)}
         </Specimen>
         <Specimen caption="таблица 780 · Xray-Core — правила нет, колонки Rule нет">
-          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 9 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 9)} rule={false} />)}
+          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 10 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} rule={false} />)}
         </Specimen>
       </div>
     </div>
@@ -788,7 +805,7 @@ XP.specs.K24 = () => (
       <Specimen caption="строка телефона — calm, hover, выбрана; выход в цвете K16 или имя цели со знаком">
         {infoPhoneStage(
           <PhoneRecordList>
-            {SAMPLE_CONNECTIONS.slice(0, 9).map((r, i) => (
+            {SAMPLE_CONNECTIONS.slice(0, 10).map((r, i) => (
               <PhoneInspectorRow key={i} {...r} state={i === 0 ? 'selected' : i === 1 ? 'hover' : 'default'} />
             ))}
           </PhoneRecordList>,
@@ -808,8 +825,8 @@ XP.specs.K24 = () => (
         {
           t: 'Таблица',
           items: [
-            'Шапка overline: Time 88 · Net 32 · Host 152 · Source 136 · Inbound 64 · Outbound 128 · Rule — остаток; gap 8. Строка 32, padding 0 16, радиус 12, code-s одной строкой с многоточием: время и сеть muted-fg, host:port strong-muted, источник и inbound fg, выход — тег ядра (proxy, proxy-2, direct, block) в цвете K16: proxy accent-green, direct accent-blue, block и отклонённое accent-pink; правило fg.',
-            'Соединение, ушедшее на названный сервер, группу или цепочку (исход правила server, K16), пишется именем цели в fg со знаком, как в выборе Route to: сервер — флаг 16×12 и имя, группа — vpn_lock 12 и «<Провайдер> Auto», цепочка — серверы флагом и именем через arrow_forward 12 muted; части через 4, одной строкой с многоточием (F7). Не в цветах proxy, direct и block: цвет выхода говорит, куда ушёл трафик вообще, а имя — куда именно.',
+            'Шапка overline: Time 88 · Net 32 · Host 152 · Source 136 · Inbound 64 · Outbound 128 · Rule — остаток, не меньше 120: рядом с колонкой деталей (таблица 780) Host и Source уступают ему ширину, до 120 каждая; gap 8. Строка 32, padding 0 16, радиус 12, code-s одной строкой с многоточием: время и сеть muted-fg, host:port strong-muted, источник и inbound fg, выход — тег ядра (proxy, proxy-2, direct, block) в цвете K16: proxy accent-green, direct accent-blue, block и отклонённое accent-pink; правило fg.',
+            'Соединение, ушедшее на названный сервер, группу или цепочку (исход правила server, K16), пишется именем цели в fg со знаком, как в выборе Route to: сервер — флаг 16×12 и имя, группа — vpn_lock 12 и «<Провайдер> Auto», цепочка — серверы флагом и именем через arrow_forward 12 muted, из трёх — первый → … → последний (средний в деталях K25); части через 4, одной строкой с многоточием (F7). Не в цветах proxy, direct и block: цвет выхода говорит, куда ушёл трафик вообще, а имя — куда именно.',
             'Колонка Rule есть, только пока движок сообщает правило — Mihomo. На Xray-Core её нет, ширину делят Host и Source (3 : 2). Hover — surface, выбранная — заливка surface3 без кольца, высота не меняется.',
           ],
         },
@@ -837,8 +854,8 @@ XP.specs.K25 = () => (
       <Specimen caption="соединение · Xray-Core — пометка вместо правила; JSON скопирован">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails engine="xray" copied /></Stage>
       </Specimen>
-      <Specimen caption="соединение · выход — цепочка: серверы со знаками в fg, одной строкой с многоточием">
-        <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails connection={SAMPLE_CONNECTIONS[7]} /></Stage>
+      <Specimen caption="соединение · выход — цепочка из трёх: серверы по одному в строке с номером, выходной всегда виден">
+        <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails connection={SAMPLE_CONNECTIONS[8]} /></Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -866,7 +883,7 @@ XP.specs.K25 = () => (
         {
           t: 'Поля',
           items: [
-            'Строки 20 через 12: подпись label-s muted-fg в колонке 96, через 8 значение code 14/20 fg одной строкой. Уровень и выход — в своих цветах (K23, K16); названный сервер, группа или цепочка — именем в fg со знаком, как в таблице K24.',
+            'Строки 20 через 12: подпись label-s muted-fg в колонке 96, через 8 значение code 14/20 fg одной строкой. Уровень и выход — в своих цветах (K23, K16); названный сервер, группа или цепочка — именем в fg со знаком, как в таблице K24; цепочка — целиком, как в K16: серверы по одному в строке 20, перед каждым номер muted, подпись Outbound на первой строке, — выходной сервер виден всегда.',
             'Лог: Level, Component, Message. Время — имя записи в шапке, отдельным полем не повторяется. Сообщение стоит под подписью через 4 и переносится целиком, без поля ввода.',
             'Соединение: Port, Network, Source, Inbound, Outbound, Engine, Time, Rule. Правило ядро сообщает только на Mihomo; на Xray-Core на месте значения одна строка body-s muted-fg «Not reported by Xray-Core».',
           ],

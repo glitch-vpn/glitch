@@ -147,10 +147,12 @@ function RuleOutcome({ outcome, target, dim = 1 }) {
 // The named outcome inside a control, on one line: a server by its flag and name, a group as its
 // provider's Auto, a chain's hops with arrow_forward 12 muted between them; names in fg, cut with an
 // ellipsis (F7). `text` is the names' role, body in a control; `dense` sets it in a table's cell or a
-// record's line (K24) — vpn_lock 12 in the flag's 16 slot and the parts 4 apart.
+// record's line (K24) — vpn_lock 12 in the flag's 16 slot, the parts 4 apart, and a chain of three as its
+// first and last servers with «…» in muted-fg between them.
 function TargetLine({ target, text = T.body, dense = false }) {
   const gap = dense ? 4 : 8;
   const name = (label) => <span style={{ ...text, color: 'var(--fg)', ...ONE_LINE }}>{label}</span>;
+  const hops = dense && target.hops && target.hops.length > 2 ? [target.hops[0], null, target.hops[target.hops.length - 1]] : target.hops;
   if (target.kind === 'group') {
     return (
       <span style={{ display: 'flex', alignItems: 'center', gap, minWidth: 0 }}>
@@ -167,13 +169,17 @@ function TargetLine({ target, text = T.body, dense = false }) {
   }
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap, minWidth: 0, overflow: 'hidden' }}>
-      {target.hops.map((hop, i) => (
+      {hops.map((hop, i) => (
         <React.Fragment key={i}>
           {i > 0 && <Icon name="arrow_forward" size={12} color="var(--muted-fg)" />}
-          <span style={{ display: 'flex', alignItems: 'center', gap, minWidth: 0 }}>
-            <Flag code={hop.flag} />
-            {name(hop.name)}
-          </span>
+          {hop ? (
+            <span style={{ display: 'flex', alignItems: 'center', gap, minWidth: 0 }}>
+              <Flag code={hop.flag} />
+              {name(hop.name)}
+            </span>
+          ) : (
+            <span style={{ ...text, color: 'var(--muted-fg)', flexShrink: 0 }}>…</span>
+          )}
         </React.Fragment>
       ))}
     </span>
