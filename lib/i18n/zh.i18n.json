@@ -67,10 +67,7 @@
     },
     "rename": "重命名",
     "deleteServer": {
-      "title": "正在删除服务器",
-      "countdown": {
-        "other": "服务器 $name 将在 $n 秒后删除"
-      },
+      "message": "服务器已删除",
       "undo": "撤销"
     },
     "status": {

@@ -105,12 +105,7 @@ Future<void> deleteServer(
     case Ok(value: final deleted):
       toasts?.show(
         type: GlitchToastType.success,
-        title: translations.home.deleteServer.title,
-        countdown:
-            (seconds) => translations.home.deleteServer.countdown(
-              n: seconds,
-              name: serverDisplayName(deleted),
-            ),
+        message: translations.home.deleteServer.message,
         actionLabel: translations.home.deleteServer.undo,
         onAction: () async => report(await controller.restoreServer(deleted)),
       );

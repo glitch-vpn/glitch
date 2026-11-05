@@ -580,11 +580,7 @@ class _Translations$home$deleteServer$es extends Translations$home$deleteServer$
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Eliminando servidor';
-	@override String countdown({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
-		one: 'El servidor ${name} se eliminará en ${n} segundo',
-		other: 'El servidor ${name} se eliminará en ${n} segundos',
-	);
+	@override String get message => 'Servidor eliminado';
 	@override String get undo => 'Deshacer';
 }
 
@@ -1355,8 +1351,7 @@ extension on TranslationsEs {
 			'home.confirmDelete.providerBody' => 'Sus servidores y su grupo de enrutamiento también se eliminan.',
 			'home.confirmDelete.serverTitle' => '¿Eliminar servidor?',
 			'home.rename' => 'Renombrar',
-			'home.deleteServer.title' => 'Eliminando servidor',
-			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'El servidor ${name} se eliminará en ${n} segundo', other: 'El servidor ${name} se eliminará en ${n} segundos', ), 
+			'home.deleteServer.message' => 'Servidor eliminado',
 			'home.deleteServer.undo' => 'Deshacer',
 			'home.status.notConnected' => 'No conectado',
 			'addConfig.title' => 'Añadir configuración',

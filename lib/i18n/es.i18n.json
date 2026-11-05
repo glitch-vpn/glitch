@@ -67,11 +67,7 @@
     },
     "rename": "Renombrar",
     "deleteServer": {
-      "title": "Eliminando servidor",
-      "countdown": {
-        "one": "El servidor $name se eliminará en $n segundo",
-        "other": "El servidor $name se eliminará en $n segundos"
-      },
+      "message": "Servidor eliminado",
       "undo": "Deshacer"
     },
     "status": {

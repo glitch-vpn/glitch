@@ -6,7 +6,7 @@ import '../../i18n/translations.g.dart';
 
 /// slang ships no cardinal resolver for these two languages and substitutes a
 /// tolerant fallback that prints an error line every time it resolves a plural
-/// — once a second for as long as a countdown runs.
+/// on every rebuild of a plural line.
 const _cardinalResolvers = <String, PluralResolver>{
   'tr': _turkish,
   'zh': _chinese,

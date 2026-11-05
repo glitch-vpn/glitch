@@ -589,14 +589,7 @@ class _Translations$home$deleteServer$ru extends Translations$home$deleteServer$
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Удаление сервера';
-	@override String countdown({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		zero: 'Сервер ${name} будет удалён через ${n} секунд',
-		one: 'Сервер ${name} будет удалён через ${n} секунду',
-		few: 'Сервер ${name} будет удалён через ${n} секунды',
-		many: 'Сервер ${name} будет удалён через ${n} секунд',
-		other: 'Сервер ${name} будет удалён через ${n} секунды',
-	);
+	@override String get message => 'Сервер удалён';
 	@override String get undo => 'Отмена';
 }
 
@@ -1373,8 +1366,7 @@ extension on TranslationsRu {
 			'home.confirmDelete.providerBody' => 'Его серверы и группа маршрутизации тоже удаляются.',
 			'home.confirmDelete.serverTitle' => 'Удалить сервер?',
 			'home.rename' => 'Переименовать',
-			'home.deleteServer.title' => 'Удаление сервера',
-			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Сервер ${name} будет удалён через ${n} секунд', one: 'Сервер ${name} будет удалён через ${n} секунду', few: 'Сервер ${name} будет удалён через ${n} секунды', many: 'Сервер ${name} будет удалён через ${n} секунд', other: 'Сервер ${name} будет удалён через ${n} секунды', ), 
+			'home.deleteServer.message' => 'Сервер удалён',
 			'home.deleteServer.undo' => 'Отмена',
 			'home.status.notConnected' => 'Не подключено',
 			'addConfig.title' => 'Добавление конфигурации',

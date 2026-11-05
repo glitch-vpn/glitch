@@ -464,29 +464,18 @@ void main() {
       return (db: store.db, server: server);
     }
 
-    testWidgets(
-      'takes the row at once and counts down to keeping it that way',
-      (tester) async {
-        final deleted = await deleteTheOnlyServer(tester);
+    testWidgets('takes the row at once and offers to keep it that way', (
+      tester,
+    ) async {
+      final deleted = await deleteTheOnlyServer(tester);
 
-        expect(await deleted.db.select(deleted.db.servers).get(), isEmpty);
-        expect(
-          tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-          GlitchToastType.success,
-        );
-        // One line holds the countdown; the title stays out of the toast.
-        expect(find.text(_labels.home.deleteServer.title), findsNothing);
-        expect(
-          find.text(
-            _labels.home.deleteServer.countdown(
-              n: 5,
-              name: deleted.server.name,
-            ),
-          ),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(await deleted.db.select(deleted.db.servers).get(), isEmpty);
+      expect(
+        tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+        GlitchToastType.success,
+      );
+      expect(find.text(_labels.home.deleteServer.message), findsOneWidget);
+    });
 
     testWidgets('brings the row back untouched when the undo is taken', (
       tester,

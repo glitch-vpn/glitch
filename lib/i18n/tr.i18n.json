@@ -67,10 +67,7 @@
     },
     "rename": "Yeniden adlandır",
     "deleteServer": {
-      "title": "Sunucu siliniyor",
-      "countdown": {
-        "other": "$name sunucusu $n saniye içinde silinecek"
-      },
+      "message": "Sunucu silindi",
       "undo": "Geri al"
     },
     "status": {

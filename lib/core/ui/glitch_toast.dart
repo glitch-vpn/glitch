@@ -15,10 +15,6 @@ import 'glitch_button.dart';
 /// copied says so itself (F1 «copied»).
 enum GlitchToastType { success, warning, error }
 
-/// A message that names how much of the countdown is left, so the words and the
-/// draining bar say the same thing.
-typedef GlitchToastCountdown = String Function(int secondsRemaining);
-
 /// One transient message, on one line: the text in the label role, then at the
 /// right an optional F1 secondary compact action and the dense ×, with an
 /// accent stripe eight pixels wide down its left edge and a bar along its
@@ -201,28 +197,19 @@ class GlitchToastMessenger {
 
   /// [onAction] runs only when the user taps [actionLabel]: a toast that timed
   /// out or was swiped away leaves without it.
-  ///
-  /// [countdown] replaces [message] with one that follows the seconds left.
   void show({
     required GlitchToastType type,
     String? title,
     String? message,
-    GlitchToastCountdown? countdown,
     String? actionLabel,
     VoidCallback? onAction,
     Duration? duration,
   }) {
-    assert(
-      message == null || countdown == null,
-      'a toast body is either fixed or counted down, not both',
-    );
-
     _host.add(
       _ToastMessage(
         type: type,
         title: title,
         message: message,
-        countdown: countdown,
         actionLabel: actionLabel,
         onAction: onAction,
         duration:
@@ -240,7 +227,6 @@ class _ToastMessage {
     required this.type,
     required this.title,
     required this.message,
-    required this.countdown,
     required this.actionLabel,
     required this.onAction,
     required this.duration,
@@ -249,7 +235,6 @@ class _ToastMessage {
   final GlitchToastType type;
   final String? title;
   final String? message;
-  final GlitchToastCountdown? countdown;
   final String? actionLabel;
   final VoidCallback? onAction;
   final Duration duration;
@@ -448,7 +433,6 @@ class _ToastCard extends StatefulWidget {
 class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   late final AnimationController _countdown;
   late final AnimationController _release;
-  late final ValueNotifier<int> _remaining;
   Animation<double> _settling = const AlwaysStoppedAnimation(0);
   double _swipe = 0;
   bool _leaving = false;
@@ -463,8 +447,6 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     )..addStatusListener((status) {
       if (status == AnimationStatus.completed) _dismiss();
     });
-    _remaining = ValueNotifier(_secondsLeft);
-    _countdown.addListener(() => _remaining.value = _secondsLeft);
     _release =
         AnimationController(vsync: this, duration: GlitchToast.swipeSettle)
           ..addListener(() => setState(() => _swipe = _settling.value))
@@ -494,17 +476,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   void dispose() {
     _release.dispose();
     _countdown.dispose();
-    _remaining.dispose();
     super.dispose();
-  }
-
-  /// The final tick lands on zero one frame before the toast leaves, and "in 0
-  /// seconds" is not what the user should be left reading.
-  int get _secondsLeft {
-    final left =
-        widget.message.duration.inMicroseconds * (1 - _countdown.value);
-    final seconds = (left / Duration.microsecondsPerSecond).ceil();
-    return seconds < 1 ? 1 : seconds;
   }
 
   void _dismiss() {
@@ -551,18 +523,6 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final countdown = widget.message.countdown;
-    if (countdown == null) return _card(widget.message.message);
-
-    return ValueListenableBuilder<int>(
-      valueListenable: _remaining,
-      builder: (context, remaining, _) => _card(countdown(remaining)),
-    );
-  }
-
-  /// The bar drains a frame at a time while the words follow whole seconds, so
-  /// the body is resolved outside the builder that runs per frame.
-  Widget _card(String? body) {
     final message = widget.message;
 
     return FractionalTranslation(
@@ -579,7 +539,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                 (context, _) => GlitchToast(
                   type: message.type,
                   title: message.title,
-                  message: body,
+                  message: message.message,
                   actionLabel: message.actionLabel,
                   onAction: message.onAction == null ? null : _runAction,
                   progress: 1 - _countdown.value,

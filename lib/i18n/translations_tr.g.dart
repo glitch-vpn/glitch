@@ -577,10 +577,7 @@ class _Translations$home$deleteServer$tr extends Translations$home$deleteServer$
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Sunucu siliniyor';
-	@override String countdown({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
-		other: '${name} sunucusu ${n} saniye içinde silinecek',
-	);
+	@override String get message => 'Sunucu silindi';
 	@override String get undo => 'Geri al';
 }
 
@@ -1349,8 +1346,7 @@ extension on TranslationsTr {
 			'home.confirmDelete.providerBody' => 'Sunucuları ve yönlendirme grubu da silinir.',
 			'home.confirmDelete.serverTitle' => 'Sunucu silinsin mi?',
 			'home.rename' => 'Yeniden adlandır',
-			'home.deleteServer.title' => 'Sunucu siliniyor',
-			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${name} sunucusu ${n} saniye içinde silinecek', ), 
+			'home.deleteServer.message' => 'Sunucu silindi',
 			'home.deleteServer.undo' => 'Geri al',
 			'home.status.notConnected' => 'Bağlı değil',
 			'addConfig.title' => 'Yapılandırma ekle',

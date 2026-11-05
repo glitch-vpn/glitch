@@ -577,10 +577,7 @@ class _Translations$home$deleteServer$zh extends Translations$home$deleteServer$
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '正在删除服务器';
-	@override String countdown({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '服务器 ${name} 将在 ${n} 秒后删除',
-	);
+	@override String get message => '服务器已删除';
 	@override String get undo => '撤销';
 }
 
@@ -1349,8 +1346,7 @@ extension on TranslationsZh {
 			'home.confirmDelete.providerBody' => '其服务器和路由分组也会一并删除。',
 			'home.confirmDelete.serverTitle' => '删除服务器？',
 			'home.rename' => '重命名',
-			'home.deleteServer.title' => '正在删除服务器',
-			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '服务器 ${name} 将在 ${n} 秒后删除', ), 
+			'home.deleteServer.message' => '服务器已删除',
 			'home.deleteServer.undo' => '撤销',
 			'home.status.notConnected' => '未连接',
 			'addConfig.title' => '添加配置',

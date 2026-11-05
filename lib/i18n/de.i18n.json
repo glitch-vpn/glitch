@@ -67,11 +67,7 @@
     },
     "rename": "Umbenennen",
     "deleteServer": {
-      "title": "Server wird gelöscht",
-      "countdown": {
-        "one": "Server $name wird in $n Sekunde gelöscht",
-        "other": "Server $name wird in $n Sekunden gelöscht"
-      },
+      "message": "Server gelöscht",
       "undo": "Rückgängig"
     },
     "status": {

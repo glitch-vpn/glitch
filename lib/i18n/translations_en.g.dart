@@ -943,14 +943,8 @@ class Translations$home$deleteServer$en {
 
 	// Translations
 
-	/// en: 'Deleting server'
-	String get title => 'Deleting server';
-
-	/// en: '(one) {Server $name will be deleted in $n second} (other) {Server $name will be deleted in $n seconds}'
-	String countdown({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Server ${name} will be deleted in ${n} second',
-		other: 'Server ${name} will be deleted in ${n} seconds',
-	);
+	/// en: 'Server deleted'
+	String get message => 'Server deleted';
 
 	/// en: 'Undo'
 	String get undo => 'Undo';
@@ -2142,8 +2136,7 @@ extension on Translations {
 			'home.confirmDelete.providerBody' => 'Its servers and routing group are deleted too.',
 			'home.confirmDelete.serverTitle' => 'Delete server?',
 			'home.rename' => 'Rename',
-			'home.deleteServer.title' => 'Deleting server',
-			'home.deleteServer.countdown' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Server ${name} will be deleted in ${n} second', other: 'Server ${name} will be deleted in ${n} seconds', ), 
+			'home.deleteServer.message' => 'Server deleted',
 			'home.deleteServer.undo' => 'Undo',
 			'home.status.notConnected' => 'Not connected',
 			'addConfig.title' => 'Add configuration',

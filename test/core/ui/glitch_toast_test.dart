@@ -24,7 +24,6 @@ Widget _trigger({
   GlitchToastType type = GlitchToastType.success,
   String? title,
   String? message = 'Server not selected',
-  GlitchToastCountdown? countdown,
   String? actionLabel,
   VoidCallback? onAction,
   Duration? duration,
@@ -39,11 +38,7 @@ Widget _trigger({
               toasts.show(
                 type: type,
                 title: title,
-                message:
-                    message == null || countdown != null
-                        ? null
-                        : '$message $index',
-                countdown: countdown,
+                message: message == null ? null : '$message $index',
                 actionLabel: actionLabel,
                 onAction: onAction,
                 duration: duration,
@@ -253,32 +248,6 @@ void main() {
     await tester.pump(GlitchToast.duration + const Duration(milliseconds: 500));
 
     expect(find.byType(GlitchToast), findsNothing);
-  });
-
-  testWidgets('a countdown holds its place when a toast lands on top of it', (
-    tester,
-  ) async {
-    await pumpScreen(
-      tester,
-      _trigger(
-        countdown: (seconds) => 'gone in $seconds',
-        duration: const Duration(seconds: 5),
-      ),
-    );
-    await _tapTrigger(tester);
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.text('gone in 3'), findsOneWidget);
-
-    await _tapTrigger(tester);
-    await tester.pump();
-
-    expect(find.text('gone in 3'), findsOneWidget);
-    expect(find.text('gone in 5'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 1));
-
-    expect(find.text('gone in 4'), findsOneWidget);
-    expect(find.text('gone in 3'), findsOneWidget);
   });
 
   testWidgets('the toast clears the status bar on compact', (tester) async {
@@ -532,60 +501,6 @@ void main() {
     await tester.pump(GlitchToast.actionDuration);
     await tester.pump();
     expect(find.byType(GlitchToast), findsNothing);
-  });
-
-  testWidgets('the countdown message follows the seconds left', (tester) async {
-    await pumpScreen(
-      tester,
-      _trigger(
-        title: 'Deleting server',
-        countdown: (seconds) => 'gone in $seconds',
-        actionLabel: 'Undo',
-        onAction: () {},
-      ),
-      tickersEnabled: true,
-    );
-    await _tapTrigger(tester);
-    // The ticker takes the frame after the toast is built to fix its start
-    // time, so the countdown only begins on the one after that.
-    await tester.pump();
-
-    expect(find.text('gone in 5'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('gone in 4'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 3));
-    expect(find.text('gone in 1'), findsOneWidget);
-  });
-
-  testWidgets('the countdown message is resolved once a second, not a frame', (
-    tester,
-  ) async {
-    var resolved = 0;
-    await pumpScreen(
-      tester,
-      _trigger(
-        title: 'Deleting server',
-        countdown: (seconds) {
-          resolved++;
-          return 'gone in $seconds';
-        },
-        actionLabel: 'Undo',
-        onAction: () {},
-      ),
-      tickersEnabled: true,
-    );
-    await _tapTrigger(tester);
-    await tester.pump();
-    resolved = 0;
-
-    for (var frame = 0; frame < 75; frame++) {
-      await tester.pump(const Duration(milliseconds: 16));
-    }
-
-    expect(find.text('gone in 4'), findsOneWidget);
-    expect(resolved, 1);
   });
 
   // The stripe is the only thing separating one type from another, and the
