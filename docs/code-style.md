@@ -63,6 +63,9 @@ alone, and green belongs to a control inside the row (`GlitchSurface.selected`).
 
 A control that sits on a filled group takes a plate instead of a ring: a `surface2` fill with
 no outline, so it reads against the group without a second cue (`GlitchSegmented`'s `plate:`).
+A row's own text — what the row is: a setting, a server, an app, a choice, a rule's lead cell — is
+`rowTitle` (Fira Sans); `label` is for what heads or names a block, a field or a group, and for
+buttons and badges.
 
 Where it lives: `lib/core/ui/glitch_button.dart` (the icon-btn, `surface2 → surface3 →
 border`; every type's look is `glitch_button_look.dart`), `lib/features/home/presentation/choice_rows.dart`
