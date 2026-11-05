@@ -12,9 +12,7 @@ import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/dense_remove_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 
 import '../../support/panel_host.dart' show pumpPanelHost;
@@ -95,6 +93,16 @@ Future<void> _release(WidgetTester tester, TestGesture gesture) async {
 Future<void> _swipe(WidgetTester tester, double distance) async =>
     _release(tester, await _dragBy(tester, distance));
 
+/// The toast's action.
+final _action = find.byWidgetPredicate(
+  (widget) => widget is GlitchButton && !widget.dismisses,
+);
+
+/// The toast's ×.
+final _dismiss = find.byWidgetPredicate(
+  (widget) => widget is GlitchButton && widget.dismisses,
+);
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -172,17 +180,15 @@ void main() {
     await pumpScreen(tester, _trigger());
     await _tapTrigger(tester);
 
-    expect(tester.getSize(find.byType(DenseRemoveButton)).width, 32);
-    final surface = find.descendant(
-      of: find.byType(DenseRemoveButton),
-      matching: find.byType(GlitchSurface),
-    );
-    expect(tester.getSize(surface), const Size.square(24));
-    final icon = tester.widget<Icon>(
-      find.descendant(
-        of: find.byType(DenseRemoveButton),
-        matching: find.byType(Icon),
+    expect(tester.getSize(_dismiss).width, 32);
+    expect(
+      tester.getSize(
+        find.descendant(of: _dismiss, matching: find.byType(AnimatedContainer)),
       ),
+      const Size.square(24),
+    );
+    final icon = tester.widget<Icon>(
+      find.descendant(of: _dismiss, matching: find.byType(Icon)),
     );
     expect(icon.size, GlitchTokens.of(ThemeVariant.dark).metrics.iconXs);
   });
@@ -191,7 +197,7 @@ void main() {
     await pumpScreen(tester, _trigger());
     await _tapTrigger(tester);
 
-    await tester.tap(find.byType(DenseRemoveButton));
+    await tester.tap(_dismiss);
     await tester.pump();
 
     expect(find.byType(GlitchToast), findsNothing);
@@ -347,7 +353,7 @@ void main() {
     await _tapTrigger(tester);
     await tester.pump(const Duration(seconds: 1));
 
-    final close = find.byType(DenseRemoveButton);
+    final close = _dismiss;
     await tester.tap(close, warnIfMissed: false);
     await tester.tap(close, warnIfMissed: false);
     await tester.pump();
@@ -421,20 +427,20 @@ void main() {
     );
     await _tapTrigger(tester);
 
-    final button = tester.widget<GlitchButton>(find.byType(GlitchButton));
+    final button = tester.widget<GlitchButton>(_action);
     expect(button.type, GlitchButtonType.secondary);
     expect(button.size, GlitchButtonSize.compact);
     expect(
-      tester.getTopLeft(find.byType(GlitchButton)).dx,
+      tester.getTopLeft(_action).dx,
       greaterThan(tester.getBottomRight(find.text('Rule removed')).dx),
     );
     expect(
-      tester.getCenter(find.byType(GlitchButton)).dy,
+      tester.getCenter(_action).dy,
       tester.getCenter(find.text('Rule removed')).dy,
     );
     expect(
-      tester.getTopLeft(find.byType(DenseRemoveButton)).dx,
-      greaterThan(tester.getBottomRight(find.byType(GlitchButton)).dx),
+      tester.getTopLeft(_dismiss).dx,
+      greaterThan(tester.getBottomRight(_action).dx),
     );
   });
 

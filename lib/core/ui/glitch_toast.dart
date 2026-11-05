@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
-import 'dense_remove_button.dart';
 import 'glitch_button.dart';
 
 /// F8 colour-codes a toast by its ring and its left edge, in three kinds and no
@@ -113,7 +112,8 @@ class GlitchToast extends StatelessWidget {
             onPressed: onAction,
             size: GlitchButtonSize.compact,
           ),
-        DenseRemoveButton(
+        GlitchButton.dismiss(
+          icon: tokens.icons.close,
           semanticLabel: context.t.accessibility.close,
           onPressed: onDismiss,
         ),

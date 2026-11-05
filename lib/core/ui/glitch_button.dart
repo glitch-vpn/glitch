@@ -36,6 +36,7 @@ class GlitchButton extends StatefulWidget {
     this.tonal = false,
     this.dense = false,
     this.glyphSize = iconSize,
+    this.dismisses = false,
     this.forcedState,
     super.key,
   });
@@ -155,6 +156,26 @@ class GlitchButton extends StatefulWidget {
          key: key,
        );
 
+  /// The dense icon-btn that only dismisses or removes (the toast's ×, a phone
+  /// list's Edit mode ×): a 24 control with a 12 glyph in `muted-fg`, centred in
+  /// the layout slot of a regular icon-btn so a row that holds one keeps the
+  /// width the design reserves for it.
+  const GlitchButton.dismiss({
+    required IconData icon,
+    required String semanticLabel,
+    required VoidCallback? onPressed,
+    Key? key,
+  }) : this._(
+         type: GlitchButtonType.iconButton,
+         icon: icon,
+         semanticLabel: semanticLabel,
+         onPressed: onPressed,
+         dense: true,
+         glyphSize: denseGlyphSize,
+         dismisses: true,
+         key: key,
+       );
+
   /// [external] ends the link in the arrow that says it opens the browser.
   const GlitchButton.link({
     required String label,
@@ -207,6 +228,9 @@ class GlitchButton extends StatefulWidget {
   final bool tonal;
   final bool dense;
   final double glyphSize;
+
+  /// Dense, with its glyph muted and a regular icon-btn's slot around it.
+  final bool dismisses;
 
   /// Draws this state whatever the pointer does: for the card of states in the
   /// gallery and for the goldens, which cannot hold a pointer on ten buttons at
@@ -297,6 +321,7 @@ class _GlitchButtonState extends State<GlitchButton> {
                   tonal: widget.tonal,
                   dense: widget.dense,
                   glyphSize: widget.glyphSize,
+                  muted: widget.dismisses,
                   size: widget.size,
                   block: widget.block,
                   state: state,
@@ -317,7 +342,7 @@ class _GlitchButtonState extends State<GlitchButton> {
           ),
     );
 
-    return Semantics(
+    final button = Semantics(
       button: true,
       label: widget.semanticLabel,
       enabled: widget.onPressed != null,
@@ -326,6 +351,13 @@ class _GlitchButtonState extends State<GlitchButton> {
               ? Opacity(opacity: GlitchMetrics.disabledOpacity, child: ringed)
               : ringed,
     );
+
+    return widget.dismisses
+        ? SizedBox.square(
+          dimension: tokens.metrics.iconButton,
+          child: Center(child: button),
+        )
+        : button;
   }
 }
 
@@ -374,6 +406,7 @@ class _ButtonBody extends StatelessWidget {
     required this.tonal,
     required this.dense,
     required this.glyphSize,
+    required this.muted,
     required this.size,
     required this.block,
     required this.state,
@@ -385,6 +418,9 @@ class _ButtonBody extends StatelessWidget {
   final bool tonal;
   final bool dense;
   final double glyphSize;
+
+  /// The glyph is `muted-fg` in every state.
+  final bool muted;
   final GlitchButtonSize size;
   final bool block;
   final GlitchButtonState state;
@@ -472,7 +508,7 @@ class _ButtonBody extends StatelessWidget {
         child: Align(
           widthFactor: block || _square ? null : 1,
           child: _ContentColor(
-            color: look.content,
+            color: muted ? colors.mutedFg : look.content,
             builder:
                 (contentColor) => _ContentOrLoader(
                   loading: state == GlitchButtonState.loading,

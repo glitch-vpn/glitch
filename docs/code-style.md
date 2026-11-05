@@ -499,8 +499,8 @@ class GlitchMenuRow {
 
 Where it lives: `glitch_options_menu.dart` (`GlitchMenuPanel` and `GlitchMenuRow` own their
 numbers, and `_MenuLayout` and the ring layer read them), `connection_status.dart`
-(`_Traffic` reads from `ConnectionStatus`), `dense_remove_button.dart`
-(`DenseRemoveButton.glyphSize`).
+(`_Traffic` reads from `ConnectionStatus`), `glitch_button.dart`
+(`GlitchButton.denseGlyphSize`).
 
 ### 2.6 A design number no widget owns goes on the domain value it describes
 

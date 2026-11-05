@@ -281,6 +281,72 @@ void main() {
     });
   });
 
+  group('the dismiss', () {
+    GlitchButton dismiss({VoidCallback? onPressed}) => GlitchButton.dismiss(
+      icon: icons.close,
+      semanticLabel: 'Remove',
+      onPressed: onPressed,
+    );
+
+    final dismissBox = find.descendant(
+      of: find.byType(GlitchButton),
+      matching: find.byType(AnimatedContainer),
+    );
+
+    Future<void> pumpIn(
+      WidgetTester tester, {
+      ShellMode mode = ShellMode.mobile,
+      VoidCallback? onPressed,
+    }) => pumpScreen(
+      tester,
+      Center(child: dismiss(onPressed: onPressed)),
+      mode: mode,
+      tickersEnabled: true,
+    );
+
+    testWidgets('is a 24 control in a 32 slot on the phone', (tester) async {
+      await pumpIn(tester, onPressed: () {});
+
+      expect(tester.getSize(find.byType(GlitchButton)), const Size.square(32));
+      expect(tester.getSize(dismissBox), const Size.square(24));
+    });
+
+    testWidgets('takes the desktop icon-btn as its slot on the desktop', (
+      tester,
+    ) async {
+      await pumpIn(tester, mode: ShellMode.desktopSimple, onPressed: () {});
+
+      expect(tester.getSize(find.byType(GlitchButton)), const Size.square(28));
+      expect(tester.getSize(dismissBox), const Size.square(24));
+    });
+
+    testWidgets('is ghost: no fill at rest, surface2 on hover, surface3 '
+        'pressed', (tester) async {
+      await pumpIn(tester, onPressed: () {});
+
+      expect(_decoration(tester).color, colors.surface2.withAlpha(0));
+
+      await hoverOver(tester, find.byType(GlitchButton));
+      expect(_decoration(tester).color, colors.surface2);
+
+      final gesture = await press(tester);
+      expect(_decoration(tester).color, colors.surface3);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('calls back, with a 12 glyph in muted-fg', (tester) async {
+      var taps = 0;
+      await pumpIn(tester, onPressed: () => taps++);
+
+      await tester.tap(find.byType(GlitchButton));
+      expect(taps, 1);
+      final icon = tester.widget<Icon>(find.byType(Icon));
+      expect(icon.color, colors.mutedFg);
+      expect(icon.size, GlitchTokens.of(ThemeVariant.dark).metrics.iconXs);
+    });
+  });
+
   group('the link', () {
     testWidgets('turns from accent to foreground on hover, muted on press', (
       tester,
