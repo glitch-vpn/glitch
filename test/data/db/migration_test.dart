@@ -1524,15 +1524,13 @@ void main() {
         'rules': [
           {'kind': 'domain', 'value': 'plain.example', 'outcome': 'direct'},
         ],
+        'appRules': [
+          {'kind': 'app', 'value': 'com.kept.app', 'outcome': 'direct'},
+        ],
       });
       expect(
-        [
-          for (final rule
-              in await (db.select(db.rules)
-                ..where((r) => r.groupId.equals(4))).get())
-            rule.value,
-        ],
-        ['com.kept.app'],
+        await (db.select(db.rules)..where((r) => r.groupId.equals(4))).get(),
+        isEmpty,
       );
 
       final secure =

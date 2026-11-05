@@ -36,6 +36,10 @@ extension RuleSpecReach on RuleSpec {
 /// What a provider delivers with its rules. The two dns fields are JSON as it
 /// sent them — reading them belongs to the routing layer, not to storage.
 /// [droppedEntryCount] is how many entries of the profile the app left out.
+///
+/// [appRules] is the rules of the provider's per-app list when they ride beside
+/// the profile, waiting for the user's tap; null leaves the applied ones as
+/// they are. They are no part of the profile, so [digest] leaves them out.
 class RuleGroupContent {
   const RuleGroupContent({
     required this.rules,
@@ -46,6 +50,7 @@ class RuleGroupContent {
     this.dnsServers,
     this.dnsDirectServers,
     this.droppedEntryCount = 0,
+    this.appRules,
   });
 
   final List<RuleSpec> rules;
@@ -56,6 +61,7 @@ class RuleGroupContent {
   final String? dnsServers;
   final String? dnsDirectServers;
   final int droppedEntryCount;
+  final List<RuleSpec>? appRules;
 
   /// The name alone is a label, not a setting, and a geo address only serves
   /// rules, so neither counts.
@@ -74,6 +80,19 @@ class RuleGroupContent {
     dnsServers: dnsServers,
     dnsDirectServers: dnsDirectServers,
     droppedEntryCount: droppedEntryCount,
+    appRules: appRules,
+  );
+
+  RuleGroupContent withAppRules(List<RuleSpec>? kept) => RuleGroupContent(
+    rules: rules,
+    name: name,
+    geoipUrl: geoipUrl,
+    geositeUrl: geositeUrl,
+    domainStrategy: domainStrategy,
+    dnsServers: dnsServers,
+    dnsDirectServers: dnsDirectServers,
+    droppedEntryCount: droppedEntryCount,
+    appRules: kept,
   );
 
   RuleGroupContent withDroppedEntries(int count) => RuleGroupContent(
@@ -85,12 +104,16 @@ class RuleGroupContent {
     dnsServers: dnsServers,
     dnsDirectServers: dnsDirectServers,
     droppedEntryCount: count,
+    appRules: appRules,
   );
 
-  /// The profile as it is parked and compared: the keys in a fixed order, so the
-  /// same content always encodes to the same text. The two resolver fields stay
-  /// the JSON strings they are.
-  String toCanonicalJson() => jsonEncode({
+  static Map<String, String> _specJson(RuleSpec rule) => {
+    'kind': rule.kind.name,
+    'value': rule.value,
+    'outcome': rule.outcome.name,
+  };
+
+  Map<String, Object?> get _profileFields => {
     'name': name,
     'geoipUrl': geoipUrl,
     'geositeUrl': geositeUrl,
@@ -98,20 +121,22 @@ class RuleGroupContent {
     'dnsServers': dnsServers,
     'dnsDirectServers': dnsDirectServers,
     'droppedEntryCount': droppedEntryCount,
-    'rules': [
-      for (final rule in rules)
-        {
-          'kind': rule.kind.name,
-          'value': rule.value,
-          'outcome': rule.outcome.name,
-        },
-    ],
+    'rules': [for (final rule in rules) _specJson(rule)],
+  };
+
+  /// The profile as it is parked: the keys in a fixed order, so the same content
+  /// always encodes to the same text, and `appRules` last when there are any
+  /// waiting. The two resolver fields stay the JSON strings they are.
+  String toCanonicalJson() => jsonEncode({
+    ..._profileFields,
+    if (appRules case final waiting?)
+      'appRules': [for (final rule in waiting) _specJson(rule)],
   });
 
   /// What the user approves by tapping apply, and what an update is compared
-  /// with: the digest of [toCanonicalJson].
+  /// with: the digest of the profile, without the app list beside it.
   String get digest =>
-      sha256.convert(utf8.encode(toCanonicalJson())).toString();
+      sha256.convert(utf8.encode(jsonEncode(_profileFields))).toString();
 
   /// The content [toCanonicalJson] wrote, or null for text that is not one.
   static RuleGroupContent? fromCanonicalJson(String text) {
@@ -122,15 +147,25 @@ class RuleGroupContent {
       final count = decoded['droppedEntryCount'];
       if (entries is! List || count is! int) return null;
 
-      final specs = <RuleSpec>[];
-      for (final entry in entries) {
-        if (entry is! Map<String, dynamic>) return null;
-        final kind = RuleKind.values.asNameMap()[entry['kind']];
-        final outcome = RuleOutcome.values.asNameMap()[entry['outcome']];
-        final value = entry['value'];
-        if (kind == null || outcome == null || value is! String) return null;
-        specs.add(RuleSpec(kind: kind, value: value, outcome: outcome));
+      List<RuleSpec>? specsOf(List<dynamic> listed) {
+        final specs = <RuleSpec>[];
+        for (final entry in listed) {
+          if (entry is! Map<String, dynamic>) return null;
+          final kind = RuleKind.values.asNameMap()[entry['kind']];
+          final outcome = RuleOutcome.values.asNameMap()[entry['outcome']];
+          final value = entry['value'];
+          if (kind == null || outcome == null || value is! String) return null;
+          specs.add(RuleSpec(kind: kind, value: value, outcome: outcome));
+        }
+        return specs;
       }
+
+      final specs = specsOf(entries);
+      if (specs == null) return null;
+      final waiting = decoded['appRules'];
+      if (waiting != null && waiting is! List) return null;
+      final appSpecs = waiting == null ? null : specsOf(waiting as List);
+      if (waiting != null && appSpecs == null) return null;
 
       String? optional(String key) {
         final value = decoded[key];
@@ -147,6 +182,7 @@ class RuleGroupContent {
         dnsServers: optional('dnsServers'),
         dnsDirectServers: optional('dnsDirectServers'),
         droppedEntryCount: count,
+        appRules: appSpecs,
       );
     } on FormatException {
       return null;

@@ -560,26 +560,147 @@ class RuleRepository {
         }
         if (_refusedContent(content) case final failure?) return Err(failure);
 
-        final parked = Value(content.toCanonicalJson());
-        if (existing == null) {
-          await _db
-              .into(_db.ruleGroups)
-              .insert(
-                RuleGroupsCompanion.insert(
-                  providerId: Value(providerId),
-                  position: Value(await _nextPosition()),
-                  pendingProfile: parked,
-                ),
-              );
-        } else {
-          await (_db.update(_db.ruleGroups)..where(
-            (g) => g.id.equals(existing.id),
-          )).write(RuleGroupsCompanion(pendingProfile: parked));
-        }
+        // A list parked beside an earlier profile still waits for the tap.
+        final waiting = _parkedContent(existing)?.appRules;
+        await _writeParked(
+          providerId,
+          existing,
+          waiting == null || content.appRules != null
+              ? content
+              : content.withAppRules(waiting),
+        );
         return const Ok(ProviderGroupReplacement.replaced);
       },
     ),
   );
+
+  /// Holds the rules a provider's per-app list made until the user applies
+  /// them, in the same parked JSON as its profile; what is applied stays in
+  /// force. Where no profile waits, the group's applied one is parked beside the
+  /// list, so the tap changes only the list. A list the group already applies
+  /// leaves nothing waiting, and an empty one is a removal that waits. A group
+  /// switched off takes a list but not a removal of it, as
+  /// [replaceProviderAppList] does.
+  Future<Result<ProviderGroupReplacement, RepositoryFailure>>
+  parkProviderAppList(
+    int providerId,
+    List<String> packages, {
+    required RuleOutcome outcome,
+  }) => guardedWrite(
+    () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
+      () async {
+        if (await _findProvider(providerId) == null) {
+          return Err(ProviderMissing(providerId));
+        }
+        final existing = await _findProviderGroup(providerId);
+        final listed = [
+          for (final package in packages)
+            RuleSpec(kind: RuleKind.app, value: package, outcome: outcome),
+        ];
+        if (existing?.enabled == false && listed.isNotEmpty) {
+          return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
+        }
+
+        final appliedList =
+            existing == null
+                ? const <RuleSpec>[]
+                : await _appliedRules(existing.id, fromAppList: true);
+        final parked = _parkedContent(existing);
+        if (_sameRules(appliedList, listed)) {
+          if (parked?.appRules != null) {
+            await _writeParked(
+              providerId,
+              existing,
+              parked!.withAppRules(null),
+            );
+          }
+          return const Ok(ProviderGroupReplacement.replaced);
+        }
+
+        final profile =
+            parked ??
+            (existing == null
+                ? const RuleGroupContent(rules: [])
+                : await _appliedContent(existing));
+        await _writeParked(providerId, existing, profile.withAppRules(listed));
+        return const Ok(ProviderGroupReplacement.replaced);
+      },
+    ),
+  );
+
+  RuleGroupContent? _parkedContent(RuleGroup? group) {
+    final parked = group?.pendingProfile;
+    return parked == null ? null : RuleGroupContent.fromCanonicalJson(parked);
+  }
+
+  bool _sameRules(List<RuleSpec> a, List<RuleSpec> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].kind != b[i].kind ||
+          a[i].value != b[i].value ||
+          a[i].outcome != b[i].outcome) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Future<List<RuleSpec>> _appliedRules(
+    int groupId, {
+    required bool fromAppList,
+  }) async => [
+    for (final rule
+        in await (_db.select(_db.rules)
+              ..where(
+                (r) =>
+                    r.groupId.equals(groupId) &
+                    r.fromAppList.equals(fromAppList),
+              )
+              ..orderBy([
+                (r) => OrderingTerm.asc(r.sortIndex),
+                (r) => OrderingTerm.asc(r.id),
+              ]))
+            .get())
+      RuleSpec(kind: rule.kind, value: rule.value, outcome: rule.outcome),
+  ];
+
+  /// The profile a group applies now, as parked content.
+  Future<RuleGroupContent> _appliedContent(RuleGroup group) async =>
+      RuleGroupContent(
+        rules: await _appliedRules(group.id, fromAppList: false),
+        name: group.name,
+        geoipUrl: group.geoipUrl,
+        geositeUrl: group.geositeUrl,
+        domainStrategy: group.domainStrategy,
+        dnsServers: group.dnsServers,
+        dnsDirectServers: group.dnsDirectServers,
+        droppedEntryCount: group.droppedEntryCount,
+      );
+
+  /// Writes [content] as the group's parked profile, making the group, empty and
+  /// at the end of the order, when the provider has none.
+  Future<void> _writeParked(
+    int providerId,
+    RuleGroup? existing,
+    RuleGroupContent content,
+  ) async {
+    final parked = Value(content.toCanonicalJson());
+    if (existing == null) {
+      await _db
+          .into(_db.ruleGroups)
+          .insert(
+            RuleGroupsCompanion.insert(
+              providerId: Value(providerId),
+              position: Value(await _nextPosition()),
+              pendingProfile: parked,
+            ),
+          );
+    } else {
+      await (_db.update(_db.ruleGroups)..where(
+        (g) => g.id.equals(existing.id),
+      )).write(RuleGroupsCompanion(pendingProfile: parked));
+    }
+  }
 
   /// The user's tap: writes exactly what was parked, as an https delivery
   /// would, and keeps its digest. Whether the group is switched on is not asked,
@@ -620,7 +741,7 @@ class RuleRepository {
   /// named by its entry; a geo address that fails is reported without the
   /// URL, which is key material and never rides on a failure.
   RepositoryFailure? _refusedContent(RuleGroupContent content) {
-    for (final rule in content.rules) {
+    for (final rule in [...content.rules, ...?content.appRules]) {
       if (_applicable(rule.kind, rule.value, rule.outcome) case Err()) {
         return RuleEntryInvalid(rule.value);
       }
@@ -681,8 +802,29 @@ class RuleRepository {
           ),
       ]);
     });
+    if (content.appRules case final listed?) {
+      await (_db.delete(_db.rules)..where(
+        (r) => r.groupId.equals(groupId) & r.fromAppList.equals(true),
+      )).go();
+      await _insertAppRules(groupId, listed);
+    }
     await recordGeoTagChecks(_db, groupId: groupId);
   }
+
+  Future<void> _insertAppRules(int groupId, List<RuleSpec> listed) =>
+      _db.batch((batch) {
+        batch.insertAll(_db.rules, [
+          for (final (index, rule) in listed.indexed)
+            RulesCompanion.insert(
+              groupId: groupId,
+              kind: rule.kind,
+              value: rule.value,
+              outcome: rule.outcome,
+              sortIndex: Value(_appListSortOffset + index),
+              fromAppList: const Value(true),
+            ),
+        ]);
+      });
 
   /// Every geo address still spoken for, so a caller can tell which downloads to
   /// keep.
@@ -741,20 +883,10 @@ class RuleRepository {
                 position: Value(await _nextPosition()),
               ),
             );
-        final groupId = group.id;
-        await _db.batch((batch) {
-          batch.insertAll(_db.rules, [
-            for (final (index, package) in packages.indexed)
-              RulesCompanion.insert(
-                groupId: groupId,
-                kind: RuleKind.app,
-                value: package,
-                outcome: outcome,
-                sortIndex: Value(_appListSortOffset + index),
-                fromAppList: const Value(true),
-              ),
-          ]);
-        });
+        await _insertAppRules(group.id, [
+          for (final package in packages)
+            RuleSpec(kind: RuleKind.app, value: package, outcome: outcome),
+        ]);
         return const Ok(ProviderGroupReplacement.replaced);
       },
     ),

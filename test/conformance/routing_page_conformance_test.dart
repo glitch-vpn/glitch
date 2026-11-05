@@ -1583,8 +1583,19 @@ void main() {
           false,
         );
 
-        await serve(id, _vless, headers: {...bypass, 'etag': '"v2"'});
-        expect(await listedApps(id), isEmpty);
+        await serve(
+          id,
+          _vless,
+          headers: {
+            'per-app-proxy-mode': 'bypass',
+            'per-app-proxy-list': 'com.third.app',
+            'etag': '"v2"',
+          },
+        );
+        expect(await listedApps(id), {
+          ('com.first.app', RuleOutcome.direct),
+          ('com.second.app', RuleOutcome.direct),
+        });
         expect((await harness.rowOf(id)).etag, '"v1"');
 
         await harness.rules.setGroupEnabled(
@@ -1604,7 +1615,9 @@ void main() {
           'again', () async {
         final id = await harness.create();
         await serve(id, _vless, headers: {'etag': '"v1"'});
-        await harness.db.customStatement('ALTER TABLE rules RENAME TO moved');
+        await harness.db.customStatement(
+          'ALTER TABLE rule_groups RENAME TO moved',
+        );
 
         await serve(id, _vless, headers: {...bypass, 'etag': '"v2"'});
 

@@ -469,8 +469,11 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// A profile that arrived over http waits for the user's tap, so what an http
-  /// subscription's group applied is parked and cleared: the group keeps its
-  /// switch and its position, and the rules the user's app list made stay.
+  /// subscription's group applied is parked and cleared, the rules its
+  /// provider's per-app list made among them: the group keeps its switch and
+  /// its position. The format of the parked text is `docs/map/data.md`,
+  /// *Parked profile*; it is written out here, not read from the content class,
+  /// so a later change to that class cannot change what this step wrote.
   Future<void> _parkHttpProfiles() async {
     final joined =
         await (select(ruleGroups).join([
@@ -482,19 +485,29 @@ class AppDatabase extends _$AppDatabase {
 
     for (final row in joined) {
       final group = row.readTable(ruleGroups);
-      final applied =
-          await (select(rules)
+      Future<List<RoutingRule>> appliedRules({required bool fromAppList}) =>
+          (select(rules)
                 ..where(
                   (r) =>
-                      r.groupId.equals(group.id) & r.fromAppList.equals(false),
+                      r.groupId.equals(group.id) &
+                      r.fromAppList.equals(fromAppList),
                 )
                 ..orderBy([
                   (r) => OrderingTerm.asc(r.sortIndex),
                   (r) => OrderingTerm.asc(r.id),
                 ]))
               .get();
+      Map<String, String> ruleJson(RoutingRule rule) => {
+        'kind': rule.kind.name,
+        'value': rule.value,
+        'outcome': rule.outcome.name,
+      };
+
+      final applied = await appliedRules(fromAppList: false);
+      final appList = await appliedRules(fromAppList: true);
       final carriesProfile =
           applied.isNotEmpty ||
+          appList.isNotEmpty ||
           group.domainStrategy != null ||
           group.dnsServers != null ||
           group.dnsDirectServers != null;
@@ -508,21 +521,14 @@ class AppDatabase extends _$AppDatabase {
         'dnsServers': group.dnsServers,
         'dnsDirectServers': group.dnsDirectServers,
         'droppedEntryCount': group.droppedEntryCount,
-        'rules': [
-          for (final rule in applied)
-            {
-              'kind': rule.kind.name,
-              'value': rule.value,
-              'outcome': rule.outcome.name,
-            },
-        ],
+        'rules': [for (final rule in applied) ruleJson(rule)],
+        if (appList.isNotEmpty)
+          'appRules': [for (final rule in appList) ruleJson(rule)],
       });
       // `onUpgrade` is not one transaction, and a run killed between the two
       // writes would lose the group's rules with nothing parked.
       await transaction(() async {
-        await (delete(rules)..where(
-          (r) => r.groupId.equals(group.id) & r.fromAppList.equals(false),
-        )).go();
+        await (delete(rules)..where((r) => r.groupId.equals(group.id))).go();
         await (update(ruleGroups)..where((g) => g.id.equals(group.id))).write(
           RuleGroupsCompanion(
             pendingProfile: Value(parked),

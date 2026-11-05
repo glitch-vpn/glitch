@@ -1499,6 +1499,54 @@ void main() {
       expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
     });
 
+    test(
+      'a per-app list over http waits for the tap with the profile',
+      () async {
+        final id = await create(httpUrl);
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {
+              'routing': nativeRoutingBase64,
+              'per-app-proxy-mode': 'bypass',
+              'per-app-proxy-list': 'com.first.app',
+            },
+          ),
+        ]).refresh(id);
+
+        expect(await rulesOf(id), isEmpty);
+
+        await tap(id);
+
+        expect((await rulesOf(id)).map((r) => r.value), [
+          'category-ru',
+          'ru',
+          'com.first.app',
+        ]);
+      },
+    );
+
+    test('an app list in on mode over http waits for the tap', () async {
+      final id = await create(httpUrl);
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {
+            'per-app-proxy-mode': 'on',
+            'per-app-proxy-list': 'com.first.app',
+          },
+        ),
+      ]).refresh(id);
+      expect(await rulesOf(id), isEmpty);
+
+      await tap(id);
+
+      final rule = (await rulesOf(id)).single;
+      expect((rule.value, rule.outcome), ('com.first.app', RuleOutcome.proxy));
+    });
+
     test('a 304 approves nothing that waits', () async {
       final id = await create(httpUrl);
       await refresherWith([delivering(etag: '"v1"')]).refresh(id);

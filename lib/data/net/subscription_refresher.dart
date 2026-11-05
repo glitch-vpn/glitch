@@ -296,7 +296,7 @@ class SubscriptionRefresher {
     required bool paymentRequired,
   }) async {
     final applied = await _applyRoutingCarrier(providerId, metadata, source);
-    final appList = await _applyAppList(providerId, metadata);
+    final appList = await _applyAppList(providerId, metadata, source);
     final setAside = applied.carrier == _Carrier.setAside || appList.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
@@ -388,16 +388,25 @@ class SubscriptionRefresher {
   Future<({RoutingLinkRefusal? refusal, bool setAside})> _applyAppList(
     int providerId,
     SubscriptionMetadata metadata,
+    NamingSource source,
   ) async {
     final list = providerAppListFrom(
       mode: metadata.perAppProxyMode,
       list: metadata.perAppProxyList,
     );
-    final written = await _rules.replaceProviderAppList(
-      providerId,
-      list.apps,
-      outcome: list.outcome,
-    );
+    // Waits for the tap beside the profile, on the same origin rule.
+    final written =
+        source.origin.scheme == 'https'
+            ? await _rules.replaceProviderAppList(
+              providerId,
+              list.apps,
+              outcome: list.outcome,
+            )
+            : await _rules.parkProviderAppList(
+              providerId,
+              list.apps,
+              outcome: list.outcome,
+            );
     return (
       refusal:
           list.refused.isEmpty
