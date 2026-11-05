@@ -50,7 +50,7 @@ and run `apply.py`, never the card's file.
 - **K11** `design/cross-platform/kit-servers.jsx:904` — Выбор сервера — choose-server: сводка подписки, серверы
 - **K12** `design/cross-platform/kit-servers.jsx:981` — Таблица серверов advanced — строки, группы, чип Automatic
 - **K13** `design/cross-platform/kit-settings-page.jsx:142` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
-- **K14** `design/cross-platform/kit-settings-interface.jsx:412` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
+- **K14** `design/cross-platform/kit-settings-interface.jsx:414` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
 - **K15** `design/cross-platform/kit-settings-connection.jsx:167` — Подключение — HWID, IPv6, UDP на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне стратегии балансировщика и фоновые загрузки только по Wi-Fi
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1282` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст
 - **K17** `design/cross-platform/kit-settings-geo.jsx:104` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; раскрытая строка Geo files
@@ -383,17 +383,17 @@ and run `apply.py`, never the card's file.
 - `LanguageSheet` :174 — used by NM27
 - `LanguageDrawer` :178 — used by NS8, NP18
 - `ThemePicker` :195 — theme-setting: four swatches at the control height — 40 on the phone, 32 on the desktop (--control) — radius 8, the glyph 16. — used by K14, NS1, NS8, NP1, NP18, NM1, NM27, NM2, NM17, NM18, NM19, NM20 and 7 more (1 cards, 18 frames)
-- `ScaleSlider` :238 — used by K14, NS1, NS8, NP1, NP18, NM1, NM27, NM2, NM17, NM18, NM19, NM20 and 7 more (1 cards, 18 frames)
-- `MimicRow` :291 — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
-- `ModeRow` :328 — The phone's Mode: the first row of INTERFACE. — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
-- `ThemeRow` :332 — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
-- `ScaleRow` :343 — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
-- `InterfaceGroup` :351 — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
-- `strategiesFor` :369 — used by K14, K15, K21, NS1, NS8, NP1, NP18, NM1, NM27, NM2, NM17, NM18 and 9 more (3 cards, 18 frames)
-- `balancerEngines` :373 — The strategy rows the engine setting shows: both under Auto, the pinned engine's alone otherwise. — used by K14, NS1, NS8, NP1, NP18
-- `BalancerStrategySelect` :375 — used by K14, NS1, NS8, NP1, NP18
-- `BalancerStrategyRow` :381 — The phone has no engine control, so both engines' rows stand in the CONNECTION group, the current one at its right and ⌄; opened, the strategies as F18 items… — used by K14, K15, K21, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22 and 5 more (3 cards, 14 frames)
-- `GeneralRows` :397 — The General tab's rows, desktop: Mode first in both modes; on advanced Engine, and under it the the balancer strategy rows: Xray's and Mihomo's under Auto, t… — used by K14, NS1, NS8, NP1, NP18
+- `ScaleSlider` :239 — used by K14, NS1, NS8, NP1, NP18, NM1, NM27, NM2, NM17, NM18, NM19, NM20 and 7 more (1 cards, 18 frames)
+- `MimicRow` :293 — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
+- `ModeRow` :330 — The phone's Mode: the first row of INTERFACE. — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
+- `ThemeRow` :334 — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
+- `ScaleRow` :345 — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
+- `InterfaceGroup` :353 — used by K14, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22, DM1, DM2 and 3 more (1 cards, 14 frames)
+- `strategiesFor` :371 — used by K14, K15, K21, NS1, NS8, NP1, NP18, NM1, NM27, NM2, NM17, NM18 and 9 more (3 cards, 18 frames)
+- `balancerEngines` :375 — The strategy rows the engine setting shows: both under Auto, the pinned engine's alone otherwise. — used by K14, NS1, NS8, NP1, NP18
+- `BalancerStrategySelect` :377 — used by K14, NS1, NS8, NP1, NP18
+- `BalancerStrategyRow` :383 — The phone has no engine control, so both engines' rows stand in the CONNECTION group, the current one at its right and ⌄; opened, the strategies as F18 items… — used by K14, K15, K21, NM1, NM27, NM2, NM17, NM18, NM19, NM20, NM21, NM22 and 5 more (3 cards, 14 frames)
+- `GeneralRows` :399 — The General tab's rows, desktop: Mode first in both modes; on advanced Engine, and under it the the balancer strategy rows: Xray's and Mihomo's under Auto, t… — used by K14, NS1, NS8, NP1, NP18
 
 ### `design/cross-platform/kit-settings-page.jsx`
 

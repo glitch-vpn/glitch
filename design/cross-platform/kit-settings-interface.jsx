@@ -225,7 +225,8 @@ function ThemePicker({ selected = 'dark', hover = null, spread = false }) {
 // interface-scale-setting: a 4 px track in the four accents (blue → green → yellow → pink, Figma's
 // stops), inset 12 at each end; a stop sits on it at each scale, growing 12 → 18 like the scale, bg with
 // a ring of the accent under it. The selected stop is filled accent-green at 14, its value accent-green.
-// The values sit under their stops in code 14/20.
+// The values sit under their stops in code 14/20. `focus`: the stop the keyboard is on — the F1 focus
+// ring round its point alone, round, offset 2; the value under it is not ringed.
 const SCALES = ['0.75', '1', '1.25', '1.5'];
 const SCALE_STOPS = [
   { size: 12, color: 'var(--accent-blue)' },
@@ -235,7 +236,7 @@ const SCALE_STOPS = [
 ];
 const SCALE_INSET = 12;
 
-function ScaleSlider({ selected = '1', width = CONTROL_COLUMN }) {
+function ScaleSlider({ selected = '1', focus = null, width = CONTROL_COLUMN }) {
   const at = (i) => SCALE_INSET + (i / (SCALES.length - 1)) * (width - 2 * SCALE_INSET);
   return (
     <div role="slider" aria-valuetext={selected} style={{ position: 'relative', width, height: 52, flexShrink: 0 }}>
@@ -267,6 +268,7 @@ function ScaleSlider({ selected = '1', width = CONTROL_COLUMN }) {
                 borderRadius: 999,
                 background: on ? 'var(--accent-green)' : 'var(--bg)',
                 boxShadow: ring(on ? 'var(--accent-green)' : stop.color),
+                ...(value === focus ? FOCUS_OUTLINE : null),
               }}
             />
             <span style={{ position: 'absolute', top: 32, left: at(i), transform: 'translateX(-50%)', ...T.code, color: on ? 'var(--accent-green)' : 'var(--fg)', whiteSpace: 'nowrap' }}>{value}</span>
@@ -461,6 +463,14 @@ XP.specs.K14 = () => (
           </div>
         ))}
       </Specimen>
+      <Specimen caption="interface scale · фокус клавиатуры — кольцо вокруг точки: на выбранной 1, на точке 1.5">
+        {desktopStageFor(CONTROL_COLUMN + 32, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <ScaleSlider selected="1" focus="1" />
+            <ScaleSlider selected="1" focus="1.5" />
+          </div>
+        ))}
+      </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="Balancer strategy · desktop — селект Xray открыт, селект Mihomo открыт">
@@ -526,7 +536,7 @@ XP.specs.K14 = () => (
           t: 'Тема, масштаб, Mimic',
           items: [
             'Темы: четыре образца высотой контрола — 32 на десктопе, 40 на телефоне (--control), радиус 8, глиф 16; на десктопе через 12, на телефоне делят ширину строки. В покое кольца нет: образец — свой цвет; кольцо только у выбранного, accent-green, под курсором — fg. Цвет образца — токены main-*-theme, одинаковые во всех темах; название — aria-label и подсказка.',
-            'Масштаб: трек 4 в четырёх акцентах, отступ 12 с краёв, точки 12 → 18 с кольцом своего акцента; выбранная — заливка accent-green 14, её значение accent-green. Значения code 14/20 под точками.',
+            'Масштаб: трек 4 в четырёх акцентах, отступ 12 с краёв, точки 12 → 18 с кольцом своего акцента; выбранная — заливка accent-green 14, её значение accent-green. Значения code 14/20 под точками. Фокус клавиатуры — на точке, а не на столбце точки со значением: кольцо F1 2px accent-blue с отступом 2 вокруг самой точки, круглое; значение под ней без кольца. Стрелки переносят выбор с точки на точку, фокус идёт с ним.',
             'Mimic to app (только телефон): плитки шириной 96, радиус 8, padding 8, gap 8; иконка приложения 32 — картинки app-icons из Figma (assets/images/mimic), под ней название label-s. Плитки без заливки и кольца; только выбранная — кольцо accent-green, как у выбранной темы.',
             'На телефоне темы, масштаб и Mimic — высокие строки группы INTERFACE (F19): padding 12, строка подписи 24, контрол через 12 под ней во всю ширину строки 334. Своей карточки у них нет.',
           ],

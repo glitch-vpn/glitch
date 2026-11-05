@@ -1654,4 +1654,5 @@ Object.assign(window, {
   RightDrawer,
   Dialog,
   Toast,
+  FOCUS_OUTLINE,
 });
