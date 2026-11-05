@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0350](backlog/B-0350-icmp-echo-dropped-in-tunnel.md) `vpn` An echo request inside the tunnel goes unanswered
 - [B-0349](backlog/B-0349-drop-awg-engine.md) `vpn` `platform` AmneziaWG runs on mihomo alone; the awg engine goes
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
 
