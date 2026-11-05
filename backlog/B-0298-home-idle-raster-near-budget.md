@@ -19,3 +19,14 @@ confirming first.
 Confirm the figure in profile; find what the mascot's frame costs (its layers, blur, opacity, saveLayer,
 the glitch effect) on GLES and on Vulkan where a device has it, and bring the idle frame well under
 budget, measured before and after.
+
+## Card
+Goal: The home's idle frame on the phone costs a small share of the frame budget, measured on d3c7fce1 in a profile build.
+Out of scope: changing the design.
+Domains: app-ui, platform.
+Contract: none.
+Design: the home frames as they are.
+Copy: none.
+Flows: from `dart run tool/areas.dart --files <changed>`.
+Done when: the raster time per idle frame measured before and after on d3c7fce1 (profile build, DevTools timeline or `flutter run --profile` with frame timings), the cause named with evidence, the fix keeping the goldens unchanged or the moved ones looked at.
+Base: oss at 83e42d76
