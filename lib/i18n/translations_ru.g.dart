@@ -1245,9 +1245,9 @@ class _Translations$settings$routing$preview$ru extends Translations$settings$ro
 	@override String from({required Object group}) => 'Из группы ${group}';
 	@override String get throughVpn => 'Через VPN';
 	@override String get bypassVpn => 'В обход VPN';
-	@override String get block => 'Block';
-	@override String get direct => 'Direct';
-	@override String get proxy => 'Proxy';
+	@override String get block => 'Блокировка';
+	@override String get direct => 'Напрямую';
+	@override String get proxy => 'Прокси';
 	@override String get everythingElse => 'Всё остальное';
 }
 
@@ -1620,9 +1620,9 @@ extension on TranslationsRu {
 			'settings.routing.preview.from' => ({required Object group}) => 'Из группы ${group}',
 			'settings.routing.preview.throughVpn' => 'Через VPN',
 			'settings.routing.preview.bypassVpn' => 'В обход VPN',
-			'settings.routing.preview.block' => 'Block',
-			'settings.routing.preview.direct' => 'Direct',
-			'settings.routing.preview.proxy' => 'Proxy',
+			'settings.routing.preview.block' => 'Блокировка',
+			'settings.routing.preview.direct' => 'Напрямую',
+			'settings.routing.preview.proxy' => 'Прокси',
 			'settings.routing.preview.everythingElse' => 'Всё остальное',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Разрешить провайдерам использовать свои настройки',

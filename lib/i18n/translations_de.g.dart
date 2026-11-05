@@ -1227,8 +1227,8 @@ class _Translations$settings$routing$preview$de extends Translations$settings$ro
 	@override String from({required Object group}) => 'Aus ${group}';
 	@override String get throughVpn => 'Über das VPN';
 	@override String get bypassVpn => 'Am VPN vorbei';
-	@override String get block => 'Block';
-	@override String get direct => 'Direct';
+	@override String get block => 'Blockieren';
+	@override String get direct => 'Direkt';
 	@override String get proxy => 'Proxy';
 	@override String get everythingElse => 'Alles andere';
 }
@@ -1602,8 +1602,8 @@ extension on TranslationsDe {
 			'settings.routing.preview.from' => ({required Object group}) => 'Aus ${group}',
 			'settings.routing.preview.throughVpn' => 'Über das VPN',
 			'settings.routing.preview.bypassVpn' => 'Am VPN vorbei',
-			'settings.routing.preview.block' => 'Block',
-			'settings.routing.preview.direct' => 'Direct',
+			'settings.routing.preview.block' => 'Blockieren',
+			'settings.routing.preview.direct' => 'Direkt',
 			'settings.routing.preview.proxy' => 'Proxy',
 			'settings.routing.preview.everythingElse' => 'Alles andere',
 			'settings.dns.title' => 'DNS',

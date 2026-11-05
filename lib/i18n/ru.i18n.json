@@ -445,9 +445,9 @@
         "from": "Из группы $group",
         "throughVpn": "Через VPN",
         "bypassVpn": "В обход VPN",
-        "block": "Block",
-        "direct": "Direct",
-        "proxy": "Proxy",
+        "block": "Блокировка",
+        "direct": "Напрямую",
+        "proxy": "Прокси",
         "everythingElse": "Всё остальное"
       }
     },

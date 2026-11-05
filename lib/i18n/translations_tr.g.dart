@@ -1221,8 +1221,8 @@ class _Translations$settings$routing$preview$tr extends Translations$settings$ro
 	@override String from({required Object group}) => 'Kaynak: ${group}';
 	@override String get throughVpn => 'VPN üzerinden';
 	@override String get bypassVpn => 'VPN dışında';
-	@override String get block => 'Block';
-	@override String get direct => 'Direct';
+	@override String get block => 'Engelle';
+	@override String get direct => 'Doğrudan';
 	@override String get proxy => 'Proxy';
 	@override String get everythingElse => 'Geri kalan her şey';
 }
@@ -1596,8 +1596,8 @@ extension on TranslationsTr {
 			'settings.routing.preview.from' => ({required Object group}) => 'Kaynak: ${group}',
 			'settings.routing.preview.throughVpn' => 'VPN üzerinden',
 			'settings.routing.preview.bypassVpn' => 'VPN dışında',
-			'settings.routing.preview.block' => 'Block',
-			'settings.routing.preview.direct' => 'Direct',
+			'settings.routing.preview.block' => 'Engelle',
+			'settings.routing.preview.direct' => 'Doğrudan',
 			'settings.routing.preview.proxy' => 'Proxy',
 			'settings.routing.preview.everythingElse' => 'Geri kalan her şey',
 			'settings.dns.title' => 'DNS',

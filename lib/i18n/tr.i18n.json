@@ -425,8 +425,8 @@
         "from": "Kaynak: $group",
         "throughVpn": "VPN üzerinden",
         "bypassVpn": "VPN dışında",
-        "block": "Block",
-        "direct": "Direct",
+        "block": "Engelle",
+        "direct": "Doğrudan",
         "proxy": "Proxy",
         "everythingElse": "Geri kalan her şey"
       }

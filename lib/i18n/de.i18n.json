@@ -430,8 +430,8 @@
         "from": "Aus $group",
         "throughVpn": "Über das VPN",
         "bypassVpn": "Am VPN vorbei",
-        "block": "Block",
-        "direct": "Direct",
+        "block": "Blockieren",
+        "direct": "Direkt",
         "proxy": "Proxy",
         "everythingElse": "Alles andere"
       }

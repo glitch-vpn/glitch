@@ -425,9 +425,9 @@
         "from": "来自 $group",
         "throughVpn": "通过 VPN",
         "bypassVpn": "绕过 VPN",
-        "block": "Block",
-        "direct": "Direct",
-        "proxy": "Proxy",
+        "block": "拦截",
+        "direct": "直连",
+        "proxy": "代理",
         "everythingElse": "其余全部"
       }
     },

@@ -1221,9 +1221,9 @@ class _Translations$settings$routing$preview$zh extends Translations$settings$ro
 	@override String from({required Object group}) => '来自 ${group}';
 	@override String get throughVpn => '通过 VPN';
 	@override String get bypassVpn => '绕过 VPN';
-	@override String get block => 'Block';
-	@override String get direct => 'Direct';
-	@override String get proxy => 'Proxy';
+	@override String get block => '拦截';
+	@override String get direct => '直连';
+	@override String get proxy => '代理';
 	@override String get everythingElse => '其余全部';
 }
 
@@ -1596,9 +1596,9 @@ extension on TranslationsZh {
 			'settings.routing.preview.from' => ({required Object group}) => '来自 ${group}',
 			'settings.routing.preview.throughVpn' => '通过 VPN',
 			'settings.routing.preview.bypassVpn' => '绕过 VPN',
-			'settings.routing.preview.block' => 'Block',
-			'settings.routing.preview.direct' => 'Direct',
-			'settings.routing.preview.proxy' => 'Proxy',
+			'settings.routing.preview.block' => '拦截',
+			'settings.routing.preview.direct' => '直连',
+			'settings.routing.preview.proxy' => '代理',
 			'settings.routing.preview.everythingElse' => '其余全部',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => '允许提供商使用自己的设置',
