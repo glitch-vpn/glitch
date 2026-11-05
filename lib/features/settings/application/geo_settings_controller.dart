@@ -38,6 +38,8 @@ class GeoSourceView {
     required this.bytes,
     required this.refusedTooLarge,
     required this.download,
+    this.builtIn = false,
+    this.failure,
   });
 
   final String url;
@@ -45,6 +47,14 @@ class GeoSourceView {
   final int? bytes;
   final bool refusedTooLarge;
   final GeoDownload? download;
+
+  /// The group names no address, so [url] is the built-in one the file is
+  /// fetched from: the card shows it as a placeholder, not as a value.
+  final bool builtIn;
+
+  /// Why the last refresh the user asked for failed; null before one, and once
+  /// one succeeds.
+  final GeoRefreshFailure? failure;
 }
 
 class GeoSettingsState {
@@ -70,14 +80,23 @@ class GeoSettingsController extends _$GeoSettingsController {
   }) async {
     final repository = ref.watch(geoRepositoryProvider);
     return GeoSettingsState(
-      geoip: await _resolve(repository, geoipUrl ?? defaultGeoipUrl),
-      geosite: await _resolve(repository, geositeUrl ?? defaultGeositeUrl),
+      geoip: await _resolve(repository, geoipUrl ?? defaultGeoipUrl, geoipUrl),
+      geosite: await _resolve(
+        repository,
+        geositeUrl ?? defaultGeositeUrl,
+        geositeUrl,
+      ),
     );
   }
 
-  Future<GeoSourceView> _resolve(GeoRepository repository, String url) async {
+  Future<GeoSourceView> _resolve(
+    GeoRepository repository,
+    String url,
+    String? named,
+  ) async {
     final source = await repository.sourceByUrl(url);
     return GeoSourceView(
+      builtIn: named == null,
       url: url,
       fetchedAt: source?.heldAt,
       bytes: source?.upstreamBytes,
@@ -102,6 +121,7 @@ class GeoSettingsController extends _$GeoSettingsController {
           latest,
           kind,
           GeoSourceView(
+            builtIn: target.builtIn,
             url: target.url,
             fetchedAt: target.fetchedAt,
             bytes: target.bytes,
@@ -131,21 +151,27 @@ class GeoSettingsController extends _$GeoSettingsController {
         .read(geoRepositoryProvider)
         .sourceByUrl(target.url);
 
+    final outcome = geoRefreshOutcome(result);
     final latest = state.value ?? current;
     state = AsyncData(
       _replace(
         latest,
         kind,
         GeoSourceView(
+          builtIn: target.builtIn,
           url: target.url,
           fetchedAt: source?.heldAt,
           bytes: source?.upstreamBytes,
           refusedTooLarge: source?.refusedTooLarge ?? false,
           download: null,
+          failure: switch (outcome) {
+            Err(:final failure) => failure,
+            Ok() => null,
+          },
         ),
       ),
     );
-    return geoRefreshOutcome(result);
+    return outcome;
   }
 
   /// Writes both URLs together — the one being changed and the other verbatim —

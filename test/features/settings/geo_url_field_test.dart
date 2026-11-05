@@ -16,8 +16,9 @@ import '../../support/pump_screen.dart';
 const _geoipUrl = 'https://cdn.example.com/geoip.dat';
 const _geositeUrl = 'https://cdn.example.com/geosite.dat';
 
-GeoSourceView _view(String url) => GeoSourceView(
+GeoSourceView _view(String url, {bool builtIn = false}) => GeoSourceView(
   url: url,
+  builtIn: builtIn,
   fetchedAt: null,
   bytes: null,
   refusedTooLarge: false,
@@ -36,8 +37,8 @@ class _RecordingGeoSettings extends GeoSettingsController {
     required String? geoipUrl,
     required String? geositeUrl,
   }) async => GeoSettingsState(
-    geoip: _view(geoipUrl ?? _geoipUrl),
-    geosite: _view(geositeUrl ?? _geositeUrl),
+    geoip: _view(geoipUrl ?? _geoipUrl, builtIn: geoipUrl == null),
+    geosite: _view(geositeUrl ?? _geositeUrl, builtIn: geositeUrl == null),
   );
 
   @override
@@ -58,15 +59,18 @@ final _geoipEditor = find.descendant(
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<List<(GeoTagKind, String)>> pump(WidgetTester tester) async {
+  Future<List<(GeoTagKind, String)>> pump(
+    WidgetTester tester, {
+    String? geoipUrl = _geoipUrl,
+  }) async {
     final written = <(GeoTagKind, String)>[];
     await pumpScreen(
       tester,
-      const Align(
+      Align(
         alignment: Alignment.topCenter,
         child: GeoSettingsSection(
           groupId: 1,
-          geoipUrl: _geoipUrl,
+          geoipUrl: geoipUrl,
           geositeUrl: _geositeUrl,
           editable: true,
         ),
@@ -122,5 +126,44 @@ void main() {
     await pumpFrames(tester);
 
     expect(written, isEmpty);
+  });
+
+  // B-0027: an address nobody set is the built-in one. The field stays empty
+  // and shows it as its placeholder, so it does not read as a value somebody
+  // chose, and leaving it alone writes nothing.
+  testWidgets('the built-in address is a placeholder, not a value', (
+    tester,
+  ) async {
+    final written = await pump(tester, geoipUrl: null);
+
+    expect(tester.widget<TextField>(_geoipEditor).controller!.text, isEmpty);
+    expect(find.text(_geoipUrl), findsOneWidget);
+
+    await tester.tap(find.byType(GlitchField).first);
+    await pumpFrames(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await pumpFrames(tester);
+    expect(written, isEmpty);
+
+    await tester.tap(find.byType(GlitchField).first);
+    await pumpFrames(tester);
+    await tester.enterText(_geoipEditor, 'https://new.example/a.dat');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await pumpFrames(tester);
+    expect(written, [(GeoTagKind.ip, 'https://new.example/a.dat')]);
+  });
+
+  testWidgets('clearing an address of one\'s own writes the empty value', (
+    tester,
+  ) async {
+    final written = await pump(tester);
+
+    await tester.tap(find.byType(GlitchField).first);
+    await pumpFrames(tester);
+    await tester.enterText(_geoipEditor, '');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await pumpFrames(tester);
+
+    expect(written, [(GeoTagKind.ip, '')]);
   });
 }

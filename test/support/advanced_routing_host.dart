@@ -15,6 +15,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
+import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
 import 'package:glitch_vpn/data/geo/geo_rule_validation.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
@@ -297,13 +298,48 @@ List<ProviderWithServers> sampleProviders() => [
   ),
 ];
 
-const _emptySource = GeoSourceView(
-  url: defaultGeoipUrl,
-  fetchedAt: null,
-  bytes: null,
-  refusedTooLarge: false,
-  download: null,
-);
+/// The default group's geo files in the states K17 draws: the built-in address
+/// as a placeholder with a download running, and an address of the user's own
+/// whose last refresh failed. Work's are read-only, one loaded and one not.
+GeoSettingsState _geoState(int groupId) => switch (groupId) {
+  1 => GeoSettingsState(
+    geoip: const GeoSourceView(
+      url: defaultGeoipUrl,
+      builtIn: true,
+      fetchedAt: null,
+      bytes: null,
+      refusedTooLarge: false,
+      download: GeoDownload(
+        received: 12 * 1024 * 1024,
+        total: 32 * 1024 * 1024,
+      ),
+    ),
+    geosite: const GeoSourceView(
+      url: 'https://cdn.example.com/geosite.dat',
+      fetchedAt: null,
+      bytes: null,
+      refusedTooLarge: false,
+      download: null,
+      failure: GeoRefreshUnreachable(),
+    ),
+  ),
+  _ => GeoSettingsState(
+    geoip: GeoSourceView(
+      url: defaultGeoipUrl,
+      fetchedAt: DateTime(2026, 8, 2, 14, 1),
+      bytes: 32 * 1024 * 1024,
+      refusedTooLarge: false,
+      download: null,
+    ),
+    geosite: const GeoSourceView(
+      url: defaultGeositeUrl,
+      fetchedAt: null,
+      bytes: null,
+      refusedTooLarge: false,
+      download: null,
+    ),
+  ),
+};
 
 /// Everything the Routing page reads, as plain values: the groups, the
 /// preferences, each group's geo cards and the recording repository.
@@ -328,12 +364,7 @@ List<Override> advancedRoutingOverrides({
       groupId: id,
       geoipUrl: null,
       geositeUrl: null,
-    ).overrideWith(
-      () => StaticGeoSettingsController(
-        (_, _) =>
-            const GeoSettingsState(geoip: _emptySource, geosite: _emptySource),
-      ),
-    ),
+    ).overrideWith(() => StaticGeoSettingsController((_, _) => _geoState(id))),
   configGroupsProvider.overrideWith(
     (ref) => Stream.value(providers ?? sampleProviders()),
   ),

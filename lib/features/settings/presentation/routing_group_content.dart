@@ -230,7 +230,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       groupId: group.id,
       geoipUrl: group.group.geoipUrl,
       geositeUrl: group.group.geositeUrl,
-      editable: !group.isProvider,
+      editable: group.isDefault,
     );
 
     final rows =

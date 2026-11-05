@@ -19,12 +19,15 @@ import '../../../data/geo/geo_refresh_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/geo_settings_controller.dart';
 
-/// The Geoip.dat / Geosite.dat source cards inside a routing rule group's body,
-/// each the `geodat-settings` component: where its database is fetched from, its
-/// size and when it last was, a download progress bar while a refresh runs, and
-/// a refresh in the header. The user's own group can also rewrite the address; a
-/// delivered group's addresses are read-only, but its files can still be
-/// re-fetched.
+/// K17: the two geo files of a routing group, geoip over geosite 24 apart. A
+/// geodat is its name with the refresh at the right, the address in a field
+/// that wraps over as many lines as it needs, and a status line that keeps its
+/// place while a download runs. No card holds them: the group's column already
+/// is the container.
+///
+/// A group that names no address is fetched from the built-in one, which the
+/// field shows as its placeholder; typing replaces it and clearing the field
+/// brings it back. Only the user's own default group can rewrite an address.
 class GeoSettingsSection extends ConsumerWidget {
   const GeoSettingsSection({
     required this.groupId,
@@ -39,11 +42,6 @@ class GeoSettingsSection extends ConsumerWidget {
   final String? geositeUrl;
   final bool editable;
 
-  /// The design leaves 10 between the two cards and the same inside each card,
-  /// between its rows — a gap the token set has no name for, falling between
-  /// `spacing-xs` (8) and `spacing-sm` (12).
-  static const gap = 10.0;
-
   GeoSettingsController _controller(WidgetRef ref) => ref.read(
     geoSettingsControllerProvider(
       groupId: groupId,
@@ -52,14 +50,8 @@ class GeoSettingsSection extends ConsumerWidget {
     ).notifier,
   );
 
-  Future<void> _refresh(
-    BuildContext context,
-    WidgetRef ref,
-    GeoTagKind kind,
-  ) async {
-    final report = geoRefreshFailureReporter(context);
-    report(await _controller(ref).refresh(kind));
-  }
+  Future<void> _refresh(WidgetRef ref, GeoTagKind kind) =>
+      _controller(ref).refresh(kind);
 
   Future<void> _commit(
     BuildContext context,
@@ -73,43 +65,43 @@ class GeoSettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scale = context.tokens.metrics.scale;
+    final tokens = context.tokens;
     final labels = context.t.settings.routing.geo;
-    final async = ref.watch(
-      geoSettingsControllerProvider(
-        groupId: groupId,
-        geoipUrl: geoipUrl,
-        geositeUrl: geositeUrl,
-      ),
-    );
-
-    // Before the last-fetch read lands — and if it fails — the cards still draw,
-    // from the addresses already known, as not-downloaded.
     final state =
-        async.value ??
+        ref
+            .watch(
+              geoSettingsControllerProvider(
+                groupId: groupId,
+                geoipUrl: geoipUrl,
+                geositeUrl: geositeUrl,
+              ),
+            )
+            .value ??
         GeoSettingsState(
-          geoip: _pending(geoipUrl ?? defaultGeoipUrl),
-          geosite: _pending(geositeUrl ?? defaultGeositeUrl),
+          geoip: _pending(geoipUrl ?? defaultGeoipUrl, geoipUrl == null),
+          geosite: _pending(
+            geositeUrl ?? defaultGeositeUrl,
+            geositeUrl == null,
+          ),
         );
 
     return Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingLg,
       children: [
-        _GeoSourceCard(
+        _Geodat(
           title: labels.geoip,
           view: state.geoip,
-          onRefresh: () => _refresh(context, ref, GeoTagKind.ip),
+          onRefresh: () => _refresh(ref, GeoTagKind.ip),
           onCommit:
               editable
                   ? (value) => _commit(context, ref, GeoTagKind.ip, value)
                   : null,
         ),
-        SizedBox(height: GeoSettingsSection.gap * scale),
-        _GeoSourceCard(
+        _Geodat(
           title: labels.geosite,
           view: state.geosite,
-          onRefresh: () => _refresh(context, ref, GeoTagKind.site),
+          onRefresh: () => _refresh(ref, GeoTagKind.site),
           onCommit:
               editable
                   ? (value) => _commit(context, ref, GeoTagKind.site, value)
@@ -119,8 +111,9 @@ class GeoSettingsSection extends ConsumerWidget {
     );
   }
 
-  GeoSourceView _pending(String url) => GeoSourceView(
+  GeoSourceView _pending(String url, bool builtIn) => GeoSourceView(
     url: url,
+    builtIn: builtIn,
     fetchedAt: null,
     bytes: null,
     refusedTooLarge: false,
@@ -128,8 +121,8 @@ class GeoSettingsSection extends ConsumerWidget {
   );
 }
 
-class _GeoSourceCard extends StatelessWidget {
-  const _GeoSourceCard({
+class _Geodat extends StatelessWidget {
+  const _Geodat({
     required this.title,
     required this.view,
     required this.onRefresh,
@@ -140,55 +133,57 @@ class _GeoSourceCard extends StatelessWidget {
   final GeoSourceView view;
   final VoidCallback onRefresh;
 
-  /// Null for a delivered group, whose address the user cannot rewrite.
+  /// Null where the address cannot be rewritten.
   final ValueChanged<String>? onCommit;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-    final gap = SizedBox(height: GeoSettingsSection.gap * scale);
     final download = view.download;
-    final refused = view.refusedTooLarge;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-        border: Border.all(
-          color: refused ? colors.danger : colors.border,
-          width: scale,
-        ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(tokens.metrics.spacingXs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            _Header(
-              title: title,
-              onRefresh: onRefresh,
-              downloading: download != null,
+            Expanded(
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.typography.rowTitle.copyWith(color: colors.fg),
+              ),
             ),
-            gap,
-            onCommit == null
-                ? GlitchReadOnlyField(text: view.url, singleLine: true)
-                : _UrlField(
-                  key: ValueKey(view.url),
-                  url: view.url,
-                  onCommit: onCommit!,
-                ),
-            if (download != null) ...[
-              gap,
-              GlitchProgressBar(value: _barValue(download)),
-            ],
-            gap,
-            _FooterMeta(view: view, danger: refused),
+            GlitchButton.icon(
+              icon: tokens.icons.refresh,
+              semanticLabel: context.t.accessibility.update,
+              loading: download != null,
+              onPressed: onRefresh,
+            ),
           ],
         ),
-      ),
+        SizedBox(height: tokens.metrics.spacingXs),
+        onCommit == null
+            ? GlitchReadOnlyField(text: view.url)
+            : _UrlField(
+              key: ValueKey('${view.url}:${view.builtIn}'),
+              url: view.url,
+              builtIn: view.builtIn,
+              onCommit: onCommit!,
+            ),
+        SizedBox(height: tokens.metrics.spacingXs),
+        // The bar's line is held in every state, so the status stays where it is
+        // when a download starts and ends.
+        SizedBox(
+          height: GlitchProgressBar.barHeight * tokens.metrics.scale,
+          child:
+              download == null
+                  ? null
+                  : GlitchProgressBar(value: _barValue(download)),
+        ),
+        SizedBox(height: tokens.metrics.spacing2xs),
+        _Status(view: view),
+      ],
     );
   }
 
@@ -202,116 +197,84 @@ class _GeoSourceCard extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.title,
-    required this.onRefresh,
-    required this.downloading,
-  });
-
-  final String title;
-  final VoidCallback onRefresh;
-
-  /// Turns the refresh into its loader until the file lands; a tap meanwhile
-  /// does nothing.
-  final bool downloading;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.rowTitle.copyWith(color: colors.fg),
-          ),
-        ),
-        SizedBox(width: tokens.metrics.spacingXs),
-        GlitchButton.secondaryIcon(
-          icon: tokens.icons.refresh,
-          semanticLabel: context.t.accessibility.update,
-          loading: downloading,
-          onPressed: onRefresh,
-        ),
-      ],
-    );
-  }
-}
-
-/// The card's bottom line: the state it derives from [GeoSourceView] rendered as
-/// a status on the left and a size (or download tally) on the right — the two
-/// pushed apart, so a card with no right-hand value keeps its status flush left.
-class _FooterMeta extends StatelessWidget {
-  const _FooterMeta({required this.view, required this.danger});
+/// The line under a geodat: «Not downloaded yet», «Updated» with the size at the
+/// right, «Downloading…» with its tally, or why the last refresh failed.
+class _Status extends StatelessWidget {
+  const _Status({required this.view});
 
   final GeoSourceView view;
 
-  /// The refused-for-size outcome the design's three states omit: the whole line
-  /// reads in the danger tone rather than the muted one.
-  final bool danger;
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    final t = context.t;
+    final labels = t.settings.routing.geo;
+    final units = t.notification.units;
+    final size = view.bytes;
+    final failure = view.failure;
 
-    final (leading, trailing) = _lines(context.t);
-    final style = tokens.typography.bodyS.copyWith(
-      color: danger ? colors.danger : colors.mutedFg,
-    );
+    final String leading;
+    String? trailing;
+    var danger = false;
+    if (view.download case final download?) {
+      final total = download.total;
+      leading = labels.downloading;
+      trailing =
+          total == null
+              ? formatBytes(download.received, units)
+              : '${formatBytes(download.received, units)} / ${formatBytes(total, units)}';
+    } else if (view.refusedTooLarge) {
+      danger = true;
+      leading = const GeoRefreshTooLarge().localized(t);
+      trailing = size == null ? null : formatBytes(size, units);
+    } else if (failure != null) {
+      danger = true;
+      leading = failure.localized(t);
+    } else if (view.fetchedAt == null) {
+      leading = labels.never;
+    } else {
+      leading = labels.updated(
+        date: formatTimestamp(view.fetchedAt!.toLocal()),
+      );
+      trailing = size == null ? null : formatBytes(size, units);
+    }
+
+    final tone = danger ? colors.danger : colors.mutedFg;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Flexible(
-          child: Text(leading, overflow: TextOverflow.ellipsis, style: style),
+          child: Text(
+            leading,
+            overflow: TextOverflow.ellipsis,
+            style: tokens.typography.bodyS.copyWith(color: tone),
+          ),
         ),
-        if (trailing != null) ...[
+        if (trailing case final value?) ...[
           SizedBox(width: tokens.metrics.spacingXs),
-          Text(trailing, style: style),
+          Text(value, style: tokens.typography.codeS.copyWith(color: tone)),
         ],
       ],
     );
   }
-
-  (String, String?) _lines(Translations translations) {
-    final labels = translations.settings.routing.geo;
-    final units = translations.notification.units;
-    final size = view.bytes;
-    if (view.download case final download?) {
-      final total = download.total;
-      return (
-        labels.downloading,
-        total == null
-            ? formatBytes(download.received, units)
-            : '${formatBytes(download.received, units)} / ${formatBytes(total, units)}',
-      );
-    }
-    if (danger) {
-      return (
-        const GeoRefreshTooLarge().localized(translations),
-        size == null ? null : formatBytes(size, units),
-      );
-    }
-    if (view.fetchedAt == null) return (labels.never, null);
-    return (
-      labels.updated(date: formatTimestamp(view.fetchedAt!.toLocal())),
-      size == null ? null : formatBytes(size, units),
-    );
-  }
 }
 
-/// The user group's editable address. It owns its text and commits on losing
-/// focus — the design gives the box no save control — so a value the core would
-/// refuse comes back as a toast rather than a red field.
+/// A group's own address. It owns its text and commits on losing focus — there
+/// is no save control — so a value the core would refuse comes back as a toast
+/// rather than a red field. An empty field is not an error: it is the built-in
+/// address, shown as the placeholder.
 class _UrlField extends StatefulWidget {
-  const _UrlField({required this.url, required this.onCommit, super.key});
+  const _UrlField({
+    required this.url,
+    required this.builtIn,
+    required this.onCommit,
+    super.key,
+  });
 
   final String url;
+  final bool builtIn;
   final ValueChanged<String> onCommit;
 
   @override
@@ -320,9 +283,11 @@ class _UrlField extends StatefulWidget {
 
 class _UrlFieldState extends State<_UrlField> {
   late final TextEditingController _controller = TextEditingController(
-    text: widget.url,
+    text: _shown,
   );
   late final FocusNode _focus = FocusNode()..addListener(_onFocusChange);
+
+  String get _shown => widget.builtIn ? '' : widget.url;
 
   void _onFocusChange() {
     if (!_focus.hasFocus) _commit();
@@ -330,7 +295,7 @@ class _UrlFieldState extends State<_UrlField> {
 
   void _commit() {
     final value = _controller.text.trim();
-    if (value != widget.url) widget.onCommit(value);
+    if (value != _shown) widget.onCommit(value);
   }
 
   @override
@@ -347,8 +312,8 @@ class _UrlFieldState extends State<_UrlField> {
       type: GlitchFieldType.config,
       controller: _controller,
       focusNode: _focus,
-      singleLine: true,
       messageLine: false,
+      placeholder: widget.builtIn ? widget.url : null,
       keyboardType: TextInputType.url,
       // Enter leaves the field, and leaving commits: committing here as well
       // would write the address twice.

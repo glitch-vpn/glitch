@@ -99,6 +99,32 @@ void main() {
         await expectPage(tester, 'routing_advanced_dns_$suffix');
       });
 
+      testWidgets('routing advanced geo ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          size: shell.value == ShellMode.mobile ? const Size(390, 1700) : null,
+        );
+        await tapText(tester, labels.geo.title);
+        await expectPage(tester, 'routing_advanced_geo_$suffix');
+      });
+
+      testWidgets('routing advanced geo read-only ${shell.key} '
+          '${variant.key}', (tester) async {
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          size: shell.value == ShellMode.mobile ? const Size(390, 1700) : null,
+        );
+        await tapText(tester, 'Work');
+        await tapText(tester, labels.geo.title);
+        await expectPage(tester, 'routing_advanced_georeadonly_$suffix');
+      });
+
       testWidgets('routing advanced what applies ${shell.key} ${variant.key}', (
         tester,
       ) async {
