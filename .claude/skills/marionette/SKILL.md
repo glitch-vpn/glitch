@@ -86,3 +86,12 @@ window tools on Windows (`windows-host`). Connecting is not tried through Marion
 connect raises the consent dialog. What the screen draws — an overflow stripe, a golden's twin — is a
 screenshot too; an overflow also reaches `get_logs` once Marionette is connected, but a line printed
 before the first connection is only in the `flutter run` output.
+
+## Traps in the routing screen
+
+- The rules' text editor saves when the field loses focus, and on the phone the bottom bar covers the
+  field with the keyboard up: tap a label (the section's title) to leave the field before switching back
+  to the table.
+- A label can appear twice on one screen (`proxy` is both the catch-all's segment and an outcome): tap by
+  the coordinates of the element the listing names, not by its text.
+- Routing changes apply on the next connect: disconnect and connect again before measuring a rule.
