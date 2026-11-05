@@ -200,6 +200,11 @@ void main() {
   Future<void> tap(WidgetTester tester, String text) async {
     await tester.tap(find.text(text).last);
     await pumpFrames(tester);
+    // Flags decode off the frame: give them the event loop before the capture.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await pumpFrames(tester);
   }
 
   Future<void> expectPage(WidgetTester tester, String name) =>

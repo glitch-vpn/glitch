@@ -259,7 +259,7 @@ class _AdsPresetRow extends ConsumerWidget {
           context.t.settings.routing.adsPreset,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+          style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
         ),
       ],
       trailing: GlitchRowToggle(value: projection.adsBlocked),
@@ -630,7 +630,7 @@ class _PriorityRow extends ConsumerWidget {
           t.priority,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+          style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
         ),
       ],
       trailing: GlitchSegmented<StandardPriority>(

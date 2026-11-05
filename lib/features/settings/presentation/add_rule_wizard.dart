@@ -222,7 +222,7 @@ class _TextStepState extends State<_TextStep> {
       children: [
         Text(
           site ? t.wizard.domain : t.wizard.ipRange,
-          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+          style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
         ),
         GlitchField(
           type: GlitchFieldType.appInput,
@@ -458,7 +458,7 @@ class _AppRow extends StatelessWidget {
                               app.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: tokens.typography.label.copyWith(
+                              style: tokens.typography.rowTitle.copyWith(
                                 color: colors.fg,
                               ),
                             ),

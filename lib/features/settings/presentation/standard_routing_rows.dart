@@ -141,7 +141,9 @@ class StandardValueLine extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: (name ? tokens.typography.label : tokens.typography.codeS)
+              style: (name
+                      ? tokens.typography.rowTitle
+                      : tokens.typography.codeS)
                   .copyWith(color: colors.fg),
             ),
           ),
@@ -335,7 +337,7 @@ class StandardChoiceRow extends StatelessWidget {
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.label.copyWith(
+                        style: tokens.typography.rowTitle.copyWith(
                           color: colors.fg,
                         ),
                       ),
