@@ -44,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 25;
+  static const latestSchemaVersion = 26;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -381,6 +381,11 @@ class AppDatabase extends _$AppDatabase {
           await _dropColumnOnce(m, settingsAtV24, settingsAtV24.dnsHosts);
           await _dropColumnOnce(m, settingsAtV24, settingsAtV24.domainStrategy);
           await _dropColumnOnce(m, settingsAtV24, settingsAtV24.dnsServers);
+        });
+      }
+      if (from < 26) {
+        await _step('upgrade-to-26', () async {
+          await _addColumnOnce(m, appSettings, appSettings.tlsFingerprint);
         });
       }
       if (from < 12) {

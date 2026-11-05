@@ -532,6 +532,89 @@ void main() {
     }
   });
 
+  group('the TLS fingerprint setting', () {
+    Future<String?> reachedCore(
+      Set<VpnEngine> build, {
+      required EngineMode engineMode,
+      String? stored,
+      String? providers,
+    }) async {
+      final result = await _Build(build, core: core).connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        fingerprint: providers,
+        preferences: preferences(
+          engineMode: engineMode,
+          tlsFingerprint: stored,
+        ),
+      );
+
+      expect(result, isA<Ok<void, ConnectFailure>>());
+      return verify(
+            () => core.connect(
+              engine: any(named: 'engine'),
+              config: any(named: 'config'),
+              notification: any(named: 'notification'),
+              balancerStrategy: any(named: 'balancerStrategy'),
+              fingerprint: captureAny(named: 'fingerprint'),
+              routing: any(named: 'routing'),
+              dns: any(named: 'dns'),
+              domainStrategy: any(named: 'domainStrategy'),
+              splitTunnelingType: any(named: 'splitTunnelingType'),
+              splitTunnelingApps: any(named: 'splitTunnelingApps'),
+              geoAssetsDir: any(named: 'geoAssetsDir'),
+            ),
+          ).captured.single
+          as String?;
+    }
+
+    for (final engine in [VpnEngine.xray, VpnEngine.mihomo]) {
+      test('reaches the core on ${engine.name}', () async {
+        expect(
+          await reachedCore(
+            {engine},
+            engineMode: EngineMode.auto,
+            stored: 'chrome',
+          ),
+          'chrome',
+        );
+      });
+    }
+
+    test('is left out when no choice is stored', () async {
+      expect(
+        await reachedCore({VpnEngine.xray}, engineMode: EngineMode.auto),
+        '',
+      );
+    });
+
+    test(
+      'is left out when the engine that connects does not list it',
+      () async {
+        expect(
+          await reachedCore(
+            {VpnEngine.xray},
+            engineMode: EngineMode.xray,
+            stored: 'chrome120',
+          ),
+          '',
+        );
+      },
+    );
+
+    test('yields to the provider’s own choice', () async {
+      expect(
+        await reachedCore(
+          {VpnEngine.xray},
+          engineMode: EngineMode.auto,
+          stored: 'chrome',
+          providers: 'firefox',
+        ),
+        'firefox',
+      );
+    });
+  });
+
   test('preferences route the assembled config into the core', () async {
     when(
       () => core.connect(

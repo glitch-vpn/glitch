@@ -41,6 +41,7 @@ import 'schema/schema_v21.dart';
 import 'schema/schema_v22.dart';
 import 'schema/schema_v23.dart';
 import 'schema/schema_v24.dart';
+import 'schema/schema_v25.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1630,5 +1631,40 @@ void main() {
     expect(groups.single.isDefault, isTrue);
     expect(groups.single.geoipUrl, defaultGeoipUrl);
     expect(groups.single.geositeUrl, defaultGeositeUrl);
+  });
+
+  group('v26 stores the TLS fingerprint choice', () {
+    Future<Settings> upgradedSettings({required bool killedAfterAdding}) async {
+      final schema = await verifier.schemaAt(25);
+      final old = DatabaseAtV25(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      if (killedAfterAdding) {
+        await old.customStatement(
+          'ALTER TABLE app_settings ADD COLUMN tls_fingerprint TEXT NULL',
+        );
+      }
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      return db.select(db.appSettings).getSingle();
+    }
+
+    test('leaves each server’s own fingerprint standing', () async {
+      expect(
+        (await upgradedSettings(killedAfterAdding: false)).tlsFingerprint,
+        isNull,
+      );
+    });
+
+    test(
+      'is safe to run again after a run killed once the column was added',
+      () async {
+        expect(
+          (await upgradedSettings(killedAfterAdding: true)).tlsFingerprint,
+          isNull,
+        );
+      },
+    );
   });
 }

@@ -177,6 +177,11 @@ class AppSettings extends Table {
   /// tunnel was started.
   TextColumn get connectedServerIds => text().nullable()();
 
+  /// The uTLS fingerprint that replaces each server's own at connect; null
+  /// leaves them. The name is kept as chosen: which engine lists it is settled
+  /// at connect, since the engine itself may only be settled there.
+  TextColumn get tlsFingerprint => text().nullable()();
+
   /// Mobile ignores it: the platform decides there.
   BoolColumn get desktopAdvanced =>
       boolean().withDefault(const Constant(false))();

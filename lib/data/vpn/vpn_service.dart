@@ -266,9 +266,10 @@ class VpnService {
   /// engine does not know, so one it does not accept falls back to that
   /// engine's default rather than reaching it.
   ///
-  /// [fingerprint] is the provider's own uTLS fingerprint. The core answers
-  /// `VpnStatus.error` instead of connecting when the engine does not list the
-  /// name, so one it does not list is left out and the link's own stands.
+  /// [fingerprint] is the provider's own uTLS fingerprint, which stands over
+  /// the one in [preferences]. The core answers `VpnStatus.error` instead of
+  /// connecting when the engine does not list the name, so one it does not list
+  /// is left out and the link's own stands.
   ///
   /// [preferences] switches the routing path on: without it the engine is
   /// picked automatically and nothing but the config and balancer reaches the
@@ -309,9 +310,11 @@ class VpnService {
       ),
     );
 
+    final wantedFingerprint = fingerprint ?? preferences?.tlsFingerprint;
     final acceptedFingerprint =
-        fingerprint != null && fingerprintsFor(engine).contains(fingerprint)
-            ? fingerprint
+        wantedFingerprint != null &&
+                fingerprintsFor(engine).contains(wantedFingerprint)
+            ? wantedFingerprint
             : '';
 
     await _requestNotificationPermission();

@@ -1740,6 +1740,17 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _tlsFingerprintMeta = const VerificationMeta(
+    'tlsFingerprint',
+  );
+  @override
+  late final GeneratedColumn<String> tlsFingerprint = GeneratedColumn<String>(
+    'tls_fingerprint',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _desktopAdvancedMeta = const VerificationMeta(
     'desktopAdvanced',
   );
@@ -1776,6 +1787,7 @@ class $AppSettingsTable extends AppSettings
     fakeIp,
     standardDns,
     connectedServerIds,
+    tlsFingerprint,
     desktopAdvanced,
   ];
   @override
@@ -1895,6 +1907,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('tls_fingerprint')) {
+      context.handle(
+        _tlsFingerprintMeta,
+        tlsFingerprint.isAcceptableOrUnknown(
+          data['tls_fingerprint']!,
+          _tlsFingerprintMeta,
+        ),
+      );
+    }
     if (data.containsKey('desktop_advanced')) {
       context.handle(
         _desktopAdvancedMeta,
@@ -2006,6 +2027,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}connected_server_ids'],
       ),
+      tlsFingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tls_fingerprint'],
+      ),
       desktopAdvanced:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -2075,6 +2100,11 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// tunnel was started.
   final String? connectedServerIds;
 
+  /// The uTLS fingerprint that replaces each server's own at connect; null
+  /// leaves them. The name is kept as chosen: which engine lists it is settled
+  /// at connect, since the engine itself may only be settled there.
+  final String? tlsFingerprint;
+
   /// Mobile ignores it: the platform decides there.
   final bool desktopAdvanced;
   const Settings({
@@ -2097,6 +2127,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.fakeIp,
     required this.standardDns,
     this.connectedServerIds,
+    this.tlsFingerprint,
     required this.desktopAdvanced,
   });
   @override
@@ -2159,6 +2190,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || connectedServerIds != null) {
       map['connected_server_ids'] = Variable<String>(connectedServerIds);
     }
+    if (!nullToAbsent || tlsFingerprint != null) {
+      map['tls_fingerprint'] = Variable<String>(tlsFingerprint);
+    }
     map['desktop_advanced'] = Variable<bool>(desktopAdvanced);
     return map;
   }
@@ -2202,6 +2236,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           connectedServerIds == null && nullToAbsent
               ? const Value.absent()
               : Value(connectedServerIds),
+      tlsFingerprint:
+          tlsFingerprint == null && nullToAbsent
+              ? const Value.absent()
+              : Value(tlsFingerprint),
       desktopAdvanced: Value(desktopAdvanced),
     );
   }
@@ -2251,6 +2289,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       connectedServerIds: serializer.fromJson<String?>(
         json['connectedServerIds'],
       ),
+      tlsFingerprint: serializer.fromJson<String?>(json['tlsFingerprint']),
       desktopAdvanced: serializer.fromJson<bool>(json['desktopAdvanced']),
     );
   }
@@ -2291,6 +2330,7 @@ class Settings extends DataClass implements Insertable<Settings> {
         $AppSettingsTable.$converterstandardDns.toJson(standardDns),
       ),
       'connectedServerIds': serializer.toJson<String?>(connectedServerIds),
+      'tlsFingerprint': serializer.toJson<String?>(tlsFingerprint),
       'desktopAdvanced': serializer.toJson<bool>(desktopAdvanced),
     };
   }
@@ -2315,6 +2355,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? fakeIp,
     StandardDns? standardDns,
     Value<String?> connectedServerIds = const Value.absent(),
+    Value<String?> tlsFingerprint = const Value.absent(),
     bool? desktopAdvanced,
   }) => Settings(
     id: id ?? this.id,
@@ -2351,6 +2392,8 @@ class Settings extends DataClass implements Insertable<Settings> {
         connectedServerIds.present
             ? connectedServerIds.value
             : this.connectedServerIds,
+    tlsFingerprint:
+        tlsFingerprint.present ? tlsFingerprint.value : this.tlsFingerprint,
     desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
@@ -2403,6 +2446,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.connectedServerIds.present
               ? data.connectedServerIds.value
               : this.connectedServerIds,
+      tlsFingerprint:
+          data.tlsFingerprint.present
+              ? data.tlsFingerprint.value
+              : this.tlsFingerprint,
       desktopAdvanced:
           data.desktopAdvanced.present
               ? data.desktopAdvanced.value
@@ -2432,13 +2479,14 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('fakeIp: $fakeIp, ')
           ..write('standardDns: $standardDns, ')
           ..write('connectedServerIds: $connectedServerIds, ')
+          ..write('tlsFingerprint: $tlsFingerprint, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     themeMode,
     lightPalette,
@@ -2458,8 +2506,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     fakeIp,
     standardDns,
     connectedServerIds,
+    tlsFingerprint,
     desktopAdvanced,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2483,6 +2532,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.fakeIp == this.fakeIp &&
           other.standardDns == this.standardDns &&
           other.connectedServerIds == this.connectedServerIds &&
+          other.tlsFingerprint == this.tlsFingerprint &&
           other.desktopAdvanced == this.desktopAdvanced);
 }
 
@@ -2506,6 +2556,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> fakeIp;
   final Value<StandardDns> standardDns;
   final Value<String?> connectedServerIds;
+  final Value<String?> tlsFingerprint;
   final Value<bool> desktopAdvanced;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
@@ -2527,6 +2578,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.fakeIp = const Value.absent(),
     this.standardDns = const Value.absent(),
     this.connectedServerIds = const Value.absent(),
+    this.tlsFingerprint = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
   AppSettingsCompanion.insert({
@@ -2549,6 +2601,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.fakeIp = const Value.absent(),
     this.standardDns = const Value.absent(),
     this.connectedServerIds = const Value.absent(),
+    this.tlsFingerprint = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
   static Insertable<Settings> custom({
@@ -2571,6 +2624,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? fakeIp,
     Expression<String>? standardDns,
     Expression<String>? connectedServerIds,
+    Expression<String>? tlsFingerprint,
     Expression<bool>? desktopAdvanced,
   }) {
     return RawValuesInsertable({
@@ -2598,6 +2652,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (standardDns != null) 'standard_dns': standardDns,
       if (connectedServerIds != null)
         'connected_server_ids': connectedServerIds,
+      if (tlsFingerprint != null) 'tls_fingerprint': tlsFingerprint,
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
     });
   }
@@ -2622,6 +2677,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? fakeIp,
     Value<StandardDns>? standardDns,
     Value<String?>? connectedServerIds,
+    Value<String?>? tlsFingerprint,
     Value<bool>? desktopAdvanced,
   }) {
     return AppSettingsCompanion(
@@ -2646,6 +2702,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       fakeIp: fakeIp ?? this.fakeIp,
       standardDns: standardDns ?? this.standardDns,
       connectedServerIds: connectedServerIds ?? this.connectedServerIds,
+      tlsFingerprint: tlsFingerprint ?? this.tlsFingerprint,
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
     );
   }
@@ -2726,6 +2783,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (connectedServerIds.present) {
       map['connected_server_ids'] = Variable<String>(connectedServerIds.value);
     }
+    if (tlsFingerprint.present) {
+      map['tls_fingerprint'] = Variable<String>(tlsFingerprint.value);
+    }
     if (desktopAdvanced.present) {
       map['desktop_advanced'] = Variable<bool>(desktopAdvanced.value);
     }
@@ -2754,6 +2814,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('fakeIp: $fakeIp, ')
           ..write('standardDns: $standardDns, ')
           ..write('connectedServerIds: $connectedServerIds, ')
+          ..write('tlsFingerprint: $tlsFingerprint, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
         .toString();
@@ -8093,6 +8154,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> fakeIp,
       Value<StandardDns> standardDns,
       Value<String?> connectedServerIds,
+      Value<String?> tlsFingerprint,
       Value<bool> desktopAdvanced,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
@@ -8116,6 +8178,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> fakeIp,
       Value<StandardDns> standardDns,
       Value<String?> connectedServerIds,
+      Value<String?> tlsFingerprint,
       Value<bool> desktopAdvanced,
     });
 
@@ -8258,6 +8321,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get connectedServerIds => $composableBuilder(
     column: $table.connectedServerIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tlsFingerprint => $composableBuilder(
+    column: $table.tlsFingerprint,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8407,6 +8475,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get tlsFingerprint => $composableBuilder(
+    column: $table.tlsFingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get desktopAdvanced => $composableBuilder(
     column: $table.desktopAdvanced,
     builder: (column) => ColumnOrderings(column),
@@ -8544,6 +8617,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get tlsFingerprint => $composableBuilder(
+    column: $table.tlsFingerprint,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get desktopAdvanced => $composableBuilder(
     column: $table.desktopAdvanced,
     builder: (column) => column,
@@ -8647,6 +8725,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> fakeIp = const Value.absent(),
                 Value<StandardDns> standardDns = const Value.absent(),
                 Value<String?> connectedServerIds = const Value.absent(),
+                Value<String?> tlsFingerprint = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
@@ -8668,6 +8747,7 @@ class $$AppSettingsTableTableManager
                 fakeIp: fakeIp,
                 standardDns: standardDns,
                 connectedServerIds: connectedServerIds,
+                tlsFingerprint: tlsFingerprint,
                 desktopAdvanced: desktopAdvanced,
               ),
           createCompanionCallback:
@@ -8691,6 +8771,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> fakeIp = const Value.absent(),
                 Value<StandardDns> standardDns = const Value.absent(),
                 Value<String?> connectedServerIds = const Value.absent(),
+                Value<String?> tlsFingerprint = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
@@ -8712,6 +8793,7 @@ class $$AppSettingsTableTableManager
                 fakeIp: fakeIp,
                 standardDns: standardDns,
                 connectedServerIds: connectedServerIds,
+                tlsFingerprint: tlsFingerprint,
                 desktopAdvanced: desktopAdvanced,
               ),
           withReferenceMapper:

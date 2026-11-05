@@ -33,6 +33,7 @@ class AppPreferences {
     this.selection,
     this.xrayBalancerStrategy,
     this.mihomoBalancerStrategy,
+    this.tlsFingerprint,
   });
 
   final AppThemeMode themeMode;
@@ -51,6 +52,9 @@ class AppPreferences {
 
   final String? xrayBalancerStrategy;
   final String? mihomoBalancerStrategy;
+
+  /// Null leaves each server's own fingerprint.
+  final String? tlsFingerprint;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -113,6 +117,12 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setMihomoBalancerStrategy(
     String? strategy,
   ) => _write(AppSettingsCompanion(mihomoBalancerStrategy: Value(strategy)));
+
+  /// Stored as given, with no check of the name: the engine that carries the
+  /// connect decides whether it lists it.
+  Future<Result<void, RepositoryFailure>> setTlsFingerprint(
+    String? fingerprint,
+  ) => _write(AppSettingsCompanion(tlsFingerprint: Value(fingerprint)));
 
   Future<Result<void, RepositoryFailure>> setThemeMode(AppThemeMode mode) =>
       _write(AppSettingsCompanion(themeMode: Value(mode)));
@@ -211,6 +221,7 @@ class SettingsRepository {
       selection: _selection(row),
       xrayBalancerStrategy: row.xrayBalancerStrategy,
       mihomoBalancerStrategy: row.mihomoBalancerStrategy,
+      tlsFingerprint: row.tlsFingerprint,
     );
   }
 

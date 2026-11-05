@@ -546,3 +546,22 @@ String balancerStrategyRunning(VpnEngine engine, String? stored) =>
 /// to at connect.
 List<String> fingerprintNames(VpnEngine engine) =>
     fingerprintsFor(engine).toList();
+
+/// The names the TLS fingerprint setting offers under [mode]: the pinned
+/// engine's own list, and under Auto the names both engines list, since either
+/// may carry the connect.
+List<String> tlsFingerprintChoices(EngineMode mode) {
+  final pinned = engineFor(mode);
+  if (pinned != null) return fingerprintNames(pinned);
+  final mihomo = fingerprintNames(VpnEngine.mihomo).toSet();
+  return [
+    for (final name in fingerprintNames(VpnEngine.xray))
+      if (mihomo.contains(name)) name,
+  ];
+}
+
+/// The choice of [tlsFingerprintChoices] that [stored] stands for: a name the
+/// engine does not list is not passed at connect, so the setting shows «From
+/// the server», null, instead.
+String? tlsFingerprintInForce(EngineMode mode, String? stored) =>
+    tlsFingerprintChoices(mode).contains(stored) ? stored : null;

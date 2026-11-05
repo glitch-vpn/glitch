@@ -46,6 +46,10 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   stores the name as given; the connect validates it against `fingerprintsFor(engine)` of the engine
   that carries the group, and a name that engine does not list is not passed, since the core would
   answer `VpnStatus.error` instead of connecting.
+- The user's own choice (`app_settings.tls_fingerprint`, in `AppPreferences.tlsFingerprint`) stands where a
+  provider has none: `VpnService.connect` takes `fingerprint ?? preferences.tlsFingerprint` and validates it the
+  same way, so a name the engine that connects does not list is not passed. A pool of providers that disagree has
+  no provider fingerprint, and the user's choice then applies to the whole connect.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
 - The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default) and
   `ipv4EchoUrl` / `ipv6EchoUrl` (`api.ipify.org` / `api6.ipify.org` by default), and the answer

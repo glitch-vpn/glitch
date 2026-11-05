@@ -228,6 +228,7 @@ AppPreferences preferences({
   bool fakeIp = true,
   StandardDns standardDns = StandardDns.automatic,
   bool desktopAdvanced = false,
+  String? tlsFingerprint,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
@@ -240,6 +241,7 @@ AppPreferences preferences({
   fakeIp: fakeIp,
   standardDns: standardDns,
   desktopAdvanced: desktopAdvanced,
+  tlsFingerprint: tlsFingerprint,
 );
 
 RoutingRule routingRule(
