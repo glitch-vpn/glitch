@@ -33,3 +33,17 @@ back to the default geo database rather than being dropped (a category the defau
 entry of its own). The published pages are rewritten at the pre-release, not now.
 A dropped `proxy` or `reject` exception may leave a broader `direct` matching more: the person accepts it
 as the provider's mistake (2026-11-05).
+
+## Done
+
+2363920e (schema v22, `rule_groups.dropped_entry_count`), 32e74154, 63c00819, 6e9b359d, d67bebe3. A
+provider's profile keeps its good entries; a bad one is dropped and counted with the group. A bad geo
+address is dropped alone and its rules read the default geo files. The count is not shown yet
+(B-0340/B-0341). The published pages are rewritten at the pre-release. Whole suite green (3229).
+
+## Cost
+
+- fullstack (Sonnet, the type's effort): about 275k tokens over three rounds, about 36 min.
+- domain-reviewer (Opus, xhigh): 192k tokens, 11 min; 1 blocking finding (the /0 spelling).
+- security-reviewer (Opus): 271k tokens over two rounds, 11 min; 1 critical (the /0 spelling), then
+  1 critical in kind (a cover with a hole in unrouted space).

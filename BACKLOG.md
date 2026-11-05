@@ -7,8 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
-- [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
-- [B-0322](backlog/B-0322-http-profile-not-auto-applied.md) `data` A routing profile from an http subscription applies at once
 - [B-0331](backlog/B-0331-desktop-process-direct-before-block.md) `vpn` `platform` On the desktop bridge a `process:` direct app is dialled before its tier's block
 - [B-0335](backlog/B-0335-core-control-chars-in-base64-login.md) `vpn` The core accepts control characters in a base64-decoded proxy login
 - [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
@@ -155,6 +153,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0322](backlog/B-0322-http-profile-not-auto-applied.md) `data` A routing profile from an http subscription applies at once
+- [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
 - [B-0338](backlog/B-0338-server-search-placeholder-without-count.md) `copy` The server search placeholder names no count
 - [B-0334](backlog/B-0334-split-design-files.md) `design` The design pages' largest files are too big to work in
 - [B-0317](backlog/B-0317-wireguard-socks-http-links.md) `data` `vpn` The app does not read `wireguard://`, `socks://` or `http://` links
