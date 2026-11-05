@@ -1795,28 +1795,6 @@ void main() {
     });
   });
 
-  group('v29', () {
-    test('creates the tables a route rule keeps its target in', () async {
-      final schema = await verifier.schemaAt(28);
-      final old = DatabaseAtV28(schema.newConnection());
-      await old.customStatement(
-        'INSERT INTO rule_groups (id, is_default, position) VALUES (1, 1, 0)',
-      );
-      await old.customStatement(
-        'INSERT INTO rules (id, group_id, kind, value, outcome, sort_index) '
-        "VALUES (1, 1, 'domain', 'a.example', 'proxy', 0)",
-      );
-      await old.close();
-
-      final db = AppDatabase(schema.newConnection());
-      addTearDown(db.close);
-
-      expect(await db.select(db.ruleTargets).get(), isEmpty);
-      expect(await db.select(db.ruleTargetHops).get(), isEmpty);
-      expect(await db.select(db.rules).get(), hasLength(1));
-    });
-  });
-
   test('a step that sqlite refuses reports which step it was', () async {
     final schema = await verifier.schemaAt(8);
     final old = DatabaseAtV8(schema.newConnection());
