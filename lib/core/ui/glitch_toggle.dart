@@ -2,178 +2,341 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'keyboard_focus.dart';
 
-/// The settings toggle. A thin pill track with a rounded-square handle that is
-/// taller and wider than the track, so it overhangs above and below. Off is a
-/// filled, outlined handle at the left; on slides it right and dissolves into
-/// three stacked horizontal slices — accent green on top, pink in the middle,
-/// blue at the bottom — each offset sideways by a different amount so the
-/// colours fan into a chromatic aberration. These are the accent triad, which
-/// shifts per theme for legibility, not the theme-invariant brand triad the
-/// aberration elsewhere carries.
-///
-/// Presentational only: it draws a value, it does not carry a gesture. The card
-/// it sits in owns the tap, so the whole row flips rather than just the knob.
-class GlitchToggle extends StatelessWidget {
-  const GlitchToggle({required this.value, super.key});
+/// The two edges of the toggle's knob, measured from the track's left edge.
+@immutable
+class _KnobEdges {
+  const _KnobEdges(this.left, this.right);
 
-  static const trackWidth = 46.0;
-  static const trackHeight = 16.0;
-  static const handleSize = 24.0;
+  /// The knob at rest: a circle against the off or the on end.
+  factory _KnobEdges.rest({required bool on}) =>
+      on
+          ? const _KnobEdges(
+            GlitchToggle.restOn,
+            GlitchToggle.trackWidth - GlitchToggle.inset,
+          )
+          : const _KnobEdges(
+            GlitchToggle.restOff,
+            GlitchToggle.restOff + GlitchToggle.knobSize,
+          );
 
-  final bool value;
+  /// The knob part-way to [on], [progress] along the spring from [origin].
+  ///
+  /// The trailing edge makes the whole travel. The leading edge makes it too
+  /// but stops at the track's end, so a spring that overshoots squeezes the
+  /// knob there and lets it back out. Off is the same motion mirrored.
+  factory _KnobEdges.travel({
+    required _KnobEdges origin,
+    required bool on,
+    required double progress,
+  }) {
+    if (!on) {
+      return _KnobEdges.travel(
+        origin: origin._mirrored,
+        on: true,
+        progress: progress,
+      )._mirrored;
+    }
 
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-    final trackW = trackWidth * scale;
-    final trackH = trackHeight * scale;
-    final knob = handleSize * scale;
+    final target = _KnobEdges.rest(on: true);
+    final distance = target.left - origin.left;
+    final leadingDistance = math.max(target.right - origin.right, distance);
 
-    return Material(
-      type: MaterialType.transparency,
-      // The box takes the handle's height, not the track's: the handle is taller
-      // than the track, so the thinner track pill is centred inside it and the
-      // two stay concentric — the handle overhangs the track evenly and is never
-      // clipped to the track's height.
-      child: SizedBox(
-        width: trackW,
-        height: knob,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: (knob - trackH) / 2,
-              height: trackH,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.border,
-                  borderRadius: BorderRadius.circular(trackH / 2),
-                ),
-              ),
-            ),
-            AnimatedAlign(
-              duration: GlitchMotion.stateDuration,
-              curve: GlitchMotion.stateCurve,
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              child: _Knob(on: value),
-            ),
-          ],
-        ),
-      ),
+    return _KnobEdges(
+      origin.left + distance * progress,
+      math.min(target.right, origin.right + leadingDistance * progress),
     );
+  }
+
+  final double left;
+  final double right;
+
+  double get width => right - left;
+
+  _KnobEdges get _mirrored => _KnobEdges(
+    GlitchToggle.trackWidth - right,
+    GlitchToggle.trackWidth - left,
+  );
+
+  /// The knob pressed: the edge nearer the end it would travel to, pulled out
+  /// by [stretch] of the press's full reach.
+  _KnobEdges pressed({required bool towardOn, required double stretch}) {
+    final reach = GlitchToggle.pressReach * stretch;
+    return towardOn
+        ? _KnobEdges(left, right + reach)
+        : _KnobEdges(left - reach, right);
   }
 }
 
-class _Knob extends StatelessWidget {
-  const _Knob({required this.on});
+/// The settings toggle (F3), moved as F16 draws it. No hue: off is a muted ring
+/// and a muted knob, on an fg track and a bg knob.
+///
+/// Presentational, like the checkbox: it draws a value and carries no gesture.
+/// The row it sits in owns the tap and passes [pressed], [hovered] and
+/// [focused], since the press is the row's too.
+///
+/// A press widens the knob toward the end it would travel to; a change of
+/// [value] runs the knob over on a spring, its leading edge stopping at the
+/// track's end; the colours crossfade. Under reduced motion only the colours
+/// move, and the knob crossfades between its two ends.
+class GlitchToggle extends StatefulWidget {
+  const GlitchToggle({
+    required this.value,
+    this.hovered = false,
+    this.pressed = false,
+    this.focused = false,
+    this.enabled = true,
+    super.key,
+  });
 
-  /// The handle is a rounded square, not a pill or a circle: its corner radius
-  /// is 35% of its side, matching the web redesign's `border-radius: 35%`.
-  static const _handleCornerRatio = 0.35;
+  static const trackWidth = 36.0;
+  static const trackHeight = 20.0;
+  static const knobSize = 16.0;
+  static const inset = 2.0;
 
-  /// Each on-state slice rounds only its outer corners so the three reconstruct
-  /// the same rounded-square silhouette; same ratio as the whole handle corner.
-  static const _sliceCornerRatio = 0.35;
+  /// The knob's left edge at rest off, and at rest on.
+  static const restOff = inset;
+  static const restOn = trackWidth - inset - knobSize;
 
-  /// The three slices fan horizontally by ±15% of their width around the middle
-  /// one — the web redesign's `translateX` of 125% / 110% / 95% expressed as
-  /// offsets from the centre slice. This split is the chromatic aberration.
-  static const _sliceFanRatio = 0.15;
+  /// How far a press widens the knob.
+  static const pressReach = 5.0;
 
-  final bool on;
+  static const pressDuration = Duration(milliseconds: 150);
+  static const reducedDuration = Duration(milliseconds: 150);
+
+  /// F16's curve, the same bezier as F14's drawer
+  /// (`GlitchContainerMotion.drawerCurve`).
+  static const curve = Cubic(0.32, 0.72, 0, 1);
+  static const spring = SpringDescription(
+    mass: 1,
+    stiffness: 256,
+    damping: 19.2,
+  );
+
+  final bool value;
+  final bool hovered;
+  final bool pressed;
+  final bool focused;
+  final bool enabled;
+
+  @override
+  State<GlitchToggle> createState() => _GlitchToggleState();
+}
+
+class _GlitchToggleState extends State<GlitchToggle>
+    with TickerProviderStateMixin {
+  /// 0 at rest, 1 fully pressed; the spring that lets go may dip below 0.
+  late final AnimationController _stretch = AnimationController.unbounded(
+    vsync: this,
+  );
+
+  /// 0 to 1 along the spring of a change of value, which overshoots 1.
+  late final AnimationController _travel = AnimationController.unbounded(
+    vsync: this,
+  )..addStatusListener(_onTravelStatus);
+
+  /// 0 off to 1 on: the colours, and under reduced motion the knob too.
+  late final AnimationController _colour = AnimationController(
+    vsync: this,
+    // Reduced motion shortens this crossfade to 150ms, not to nothing, which is
+    // all the default behaviour would leave of it.
+    animationBehavior: AnimationBehavior.preserve,
+    value: widget.value ? 1 : 0,
+  );
+
+  _KnobEdges? _travelOrigin;
+  bool _reduced = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    if (_reduced) _stopMotion();
+  }
+
+  @override
+  void didUpdateWidget(GlitchToggle oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.value != oldWidget.value) {
+      _changeValue(oldWidget.value);
+    } else if (widget.pressed != oldWidget.pressed) {
+      _movePress();
+    }
+  }
+
+  void _changeValue(bool previousValue) {
+    _colour.animateTo(
+      widget.value ? 1 : 0,
+      duration:
+          _reduced ? GlitchToggle.reducedDuration : GlitchMotion.stateDuration,
+      curve: _reduced ? Curves.easeOut : GlitchToggle.curve,
+    );
+    if (_reduced) return;
+
+    // The press's widening is folded into the origin, so the knob carries on
+    // from the shape it has.
+    _travelOrigin = _edges(value: previousValue);
+    _stretch.value = 0;
+    _travel.animateWith(
+      SpringSimulation(GlitchToggle.spring, 0, 1, 0, snapToEnd: true),
+    );
+  }
+
+  void _movePress() {
+    if (_reduced) return;
+
+    if (widget.pressed) {
+      _stretch.animateTo(
+        1,
+        duration: GlitchToggle.pressDuration,
+        curve: GlitchToggle.curve,
+      );
+    } else {
+      _stretch.animateWith(
+        SpringSimulation(
+          GlitchToggle.spring,
+          _stretch.value,
+          0,
+          0,
+          snapToEnd: true,
+        ),
+      );
+    }
+  }
+
+  void _onTravelStatus(AnimationStatus status) {
+    if (status.isCompleted) _travelOrigin = null;
+  }
+
+  void _stopMotion() {
+    _travel.stop();
+    _stretch.stop();
+    _stretch.value = 0;
+    _travelOrigin = null;
+  }
+
+  /// The knob's edges now: at rest, or part-way along a change of value, with
+  /// the press's widening over either toward the end a tap would send it to.
+  _KnobEdges _edges({required bool value}) {
+    final origin = _travelOrigin;
+    final base =
+        origin == null
+            ? _KnobEdges.rest(on: value)
+            : _KnobEdges.travel(
+              origin: origin,
+              on: value,
+              progress: _travel.value,
+            );
+
+    return base.pressed(towardOn: !value, stretch: _stretch.value);
+  }
+
+  @override
+  void dispose() {
+    _stretch.dispose();
+    _travel.dispose();
+    _colour.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final size = GlitchToggle.handleSize * scale;
-    final ring = Border.all(color: colors.mutedFg, width: scale);
+    final width = GlitchToggle.trackWidth * scale;
+    final height = GlitchToggle.trackHeight * scale;
+    final inset = GlitchToggle.inset * scale;
+    final offInk = widget.hovered ? colors.strongMuted : colors.mutedFg;
+    final onInk = widget.hovered ? colors.strongMuted : colors.fg;
 
-    if (!on) {
-      return Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: colors.bg,
-          borderRadius: BorderRadius.circular(size * _handleCornerRatio),
-          border: ring,
-        ),
-      );
-    }
+    Widget inks(Widget Function(Color ringInk, Color trackInk) builder) =>
+        TweenAnimationBuilder<Color?>(
+          tween: ColorTween(end: offInk),
+          duration: GlitchMotion.stateDuration,
+          curve: GlitchMotion.stateCurve,
+          builder:
+              (context, ringInk, _) => TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: onInk),
+                duration: GlitchMotion.stateDuration,
+                curve: GlitchMotion.stateCurve,
+                builder: (context, trackInk, _) => builder(ringInk!, trackInk!),
+              ),
+        );
 
-    final sliceHeight = size / 3;
-    final corner = Radius.circular(size * _sliceCornerRatio);
-    final fan = size * _sliceFanRatio;
-    final side = BorderSide(color: colors.mutedFg, width: scale);
+    final toggle = inks(
+      (ringInk, trackInk) => AnimatedBuilder(
+        animation: Listenable.merge([_stretch, _travel, _colour]),
+        builder: (context, _) {
+          final on = _colour.value.clamp(0.0, 1.0);
+          final knobColor = Color.lerp(ringInk, colors.bg, on)!;
 
-    Widget slice(
-      double top,
-      double dx,
-      Color color,
-      BorderRadius radius,
-      Border border,
-    ) {
-      return Positioned(
-        top: top,
-        left: 0,
-        child: Transform.translate(
-          offset: Offset(dx, 0),
-          child: Container(
-            width: size,
-            height: sliceHeight,
-            decoration: BoxDecoration(
-              color: color,
-              border: border,
-              borderRadius: radius,
+          Widget knobAt(_KnobEdges edges, double opacity) => Positioned(
+            left: edges.left * scale,
+            top: inset,
+            width: edges.width * scale,
+            height: GlitchToggle.knobSize * scale,
+            child: Opacity(
+              opacity: opacity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: knobColor,
+                  borderRadius: BorderRadius.circular(height),
+                ),
+              ),
             ),
-          ),
-        ),
-      );
-    }
+          );
 
-    return SizedBox(
-      width: size,
-      height: size,
-      // Painted bottom-to-top so green lands over pink over blue where the
-      // fanned slices overlap. Each band carries only the outer edges of the
-      // ring — none between adjacent bands — so the three reconstruct one square
-      // outline: bottom keeps sides + bottom, middle only the sides, top sides +
-      // top.
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          slice(
-            sliceHeight * 2,
-            -fan,
-            colors.accentBlue,
-            BorderRadius.only(bottomLeft: corner, bottomRight: corner),
-            Border(left: side, right: side, bottom: side),
-          ),
-          slice(
-            sliceHeight,
-            0,
-            colors.accentPink,
-            BorderRadius.zero,
-            Border(left: side, right: side),
-          ),
-          slice(
-            0,
-            fan,
-            colors.accentGreen,
-            BorderRadius.only(topLeft: corner, topRight: corner),
-            Border(top: side, left: side, right: side),
-          ),
-        ],
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(height),
+                    border: Border.all(color: ringInk, width: scale),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: trackInk.withValues(alpha: on),
+                    borderRadius: BorderRadius.circular(height),
+                  ),
+                ),
+              ),
+              if (_reduced) ...[
+                knobAt(_KnobEdges.rest(on: false), 1 - on),
+                knobAt(_KnobEdges.rest(on: true), on),
+              ] else
+                knobAt(_edges(value: widget.value), 1),
+            ],
+          );
+        },
+      ),
+    );
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Opacity(
+        opacity: widget.enabled ? 1 : GlitchMetrics.disabledOpacity,
+        child: GlitchFocusRing.around(
+          visible: widget.focused,
+          radius: height / 2,
+          scale: scale,
+          child: SizedBox(width: width, height: height, child: toggle),
+        ),
       ),
     );
   }
