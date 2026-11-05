@@ -18,6 +18,7 @@ import '../sources/routing_profile.dart' show encodeRoutingProfile;
 import '../sources/rule_content.dart';
 import '../sources/rule_values.dart';
 import 'repository_failure.dart';
+import 'route_target.dart';
 import 'store_failure.dart';
 
 class RuleGroupWithRules {
@@ -26,10 +27,14 @@ class RuleGroupWithRules {
     required this.rules,
     this.providerName,
     this.subscriptionOrigin,
+    this.targets = const {},
   });
 
   final RuleGroup group;
   final List<RoutingRule> rules;
+
+  /// What each `route` rule of [rules] names, by rule id.
+  final Map<int, RouteTarget> targets;
   final String? providerName;
 
   /// The address the provider's subscription is served from, which a provider's
@@ -83,15 +88,16 @@ class RuleRepository {
     required RuleKind kind,
     required String value,
     required RuleOutcome outcome,
+    RouteTarget? target,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       final present = await _present(groupId);
       if (present case Err()) return present;
 
-      final applicable = _applicable(kind, value, outcome);
+      final applicable = _applicable(kind, value, outcome, target);
       if (applicable case Err()) return applicable;
 
-      await _db
+      final ruleId = await _db
           .into(_db.rules)
           .insert(
             RulesCompanion.insert(
@@ -102,6 +108,7 @@ class RuleRepository {
               sortIndex: Value(await _nextIndex(groupId)),
             ),
           );
+      await _writeTarget(ruleId, outcome, target);
       await recordGeoTagChecks(_db, groupId: groupId);
       return const Ok(null);
     }),
@@ -112,6 +119,7 @@ class RuleRepository {
     RuleKind? kind,
     String? value,
     RuleOutcome? outcome,
+    RouteTarget? target,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       final rule = await _findRule(ruleId);
@@ -120,10 +128,16 @@ class RuleRepository {
       final present = await _present(rule.groupId);
       if (present case Err()) return present;
 
+      final finalOutcome = outcome ?? rule.outcome;
+      final keptTarget =
+          finalOutcome == RuleOutcome.route && target == null
+              ? await _storedTarget(ruleId)
+              : target;
       final applicable = _applicable(
         kind ?? rule.kind,
         value ?? rule.value,
-        outcome ?? rule.outcome,
+        finalOutcome,
+        keptTarget,
       );
       if (applicable case Err()) return applicable;
 
@@ -134,6 +148,9 @@ class RuleRepository {
           outcome: Value.absentIfNull(outcome),
         ),
       );
+      if (outcome != null || target != null) {
+        await _writeTarget(ruleId, finalOutcome, keptTarget);
+      }
       await recordGeoTagChecks(_db, groupId: rule.groupId);
       return const Ok(null);
     }),
@@ -303,7 +320,7 @@ class RuleRepository {
       }
 
       for (final (kind, value) in rules) {
-        final applicable = _applicable(kind, value, outcome);
+        final applicable = _applicable(kind, value, outcome, null);
         if (applicable case Err()) return applicable;
       }
 
@@ -784,7 +801,7 @@ class RuleRepository {
   /// URL, which is key material and never rides on a failure.
   RepositoryFailure? _refusedContent(RuleGroupContent content) {
     for (final rule in [...content.rules, ...?content.appRules]) {
-      if (_applicable(rule.kind, rule.value, rule.outcome) case Err()) {
+      if (_applicable(rule.kind, rule.value, rule.outcome, null) case Err()) {
         return RuleEntryInvalid(rule.value);
       }
     }
@@ -990,11 +1007,20 @@ class RuleRepository {
         _db.subscriptions.providerId.equalsExp(_db.ruleGroups.providerId),
       ),
       leftOuterJoin(_db.rules, _db.rules.groupId.equalsExp(_db.ruleGroups.id)),
+      leftOuterJoin(
+        _db.ruleTargets,
+        _db.ruleTargets.ruleId.equalsExp(_db.rules.id),
+      ),
+      leftOuterJoin(
+        _db.ruleTargetHops,
+        _db.ruleTargetHops.ruleId.equalsExp(_db.rules.id),
+      ),
     ])..orderBy([
     OrderingTerm.asc(_db.ruleGroups.position),
     OrderingTerm.asc(_db.ruleGroups.id),
     OrderingTerm.asc(_db.rules.sortIndex),
     OrderingTerm.asc(_db.rules.id),
+    OrderingTerm.asc(_db.ruleTargetHops.position),
   ]);
 
   List<RuleGroupWithRules> _group(List<TypedResult> rows) {
@@ -1002,6 +1028,9 @@ class RuleRepository {
     final names = <int, String?>{};
     final origins = <int, Uri?>{};
     final grouped = <int, List<RoutingRule>>{};
+    final targetRows = <int, RuleTarget>{};
+    final hopRows = <int, List<RuleTargetHop>>{};
+    final listed = <int>{};
 
     for (final row in rows) {
       final group = row.readTable(_db.ruleGroups);
@@ -1016,7 +1045,14 @@ class RuleRepository {
       }
       final rule = row.readTableOrNull(_db.rules);
       final bucket = grouped.putIfAbsent(group.id, () => []);
-      if (rule != null) bucket.add(rule);
+      if (rule == null) continue;
+      if (listed.add(rule.id)) bucket.add(rule);
+      if (row.readTableOrNull(_db.ruleTargets) case final target?) {
+        targetRows[rule.id] = target;
+      }
+      if (row.readTableOrNull(_db.ruleTargetHops) case final hop?) {
+        hopRows.putIfAbsent(rule.id, () => []).add(hop);
+      }
     }
 
     return [
@@ -1026,6 +1062,11 @@ class RuleRepository {
           providerName: names[entry.key],
           subscriptionOrigin: origins[entry.key],
           rules: grouped[entry.key] ?? const [],
+          targets: {
+            for (final rule in grouped[entry.key] ?? const <RoutingRule>[])
+              if (targetRows[rule.id] case final row?)
+                rule.id: _targetOf(row, hopRows[rule.id] ?? const []),
+          },
         ),
     ];
   }
@@ -1043,18 +1084,96 @@ class RuleRepository {
     RuleKind kind,
     String value,
     RuleOutcome outcome,
-  ) => switch (_ruleFailure(ruleFault(kind, value, outcome), value)) {
-    final failure? => Err(failure),
-    null => const Ok(null),
+    RouteTarget? target,
+  ) {
+    final fault = ruleFault(kind, value, outcome);
+    if (_ruleFailure(fault, value) case final failure?) return Err(failure);
+    if (outcome == RuleOutcome.route && !(target?.isWellFormed ?? false)) {
+      return Err(RuleEntryInvalid(value));
+    }
+    return const Ok(null);
+  }
+
+  /// Replaces what the rule names with [target] when it routes, and leaves
+  /// nothing behind when it does not.
+  Future<void> _writeTarget(
+    int ruleId,
+    RuleOutcome outcome,
+    RouteTarget? target,
+  ) async {
+    await (_db.delete(_db.ruleTargets)
+      ..where((t) => t.ruleId.equals(ruleId))).go();
+    await (_db.delete(_db.ruleTargetHops)
+      ..where((t) => t.ruleId.equals(ruleId))).go();
+    if (outcome != RuleOutcome.route || target == null) return;
+
+    await _db
+        .into(_db.ruleTargets)
+        .insert(
+          RuleTargetsCompanion.insert(
+            ruleId: Value(ruleId),
+            kind: target.kind,
+            serverId: Value(target.serverId),
+            providerId: Value(target.providerId),
+            name: Value(target.name),
+          ),
+        );
+    for (final (position, hop) in target.hops.indexed) {
+      await _db
+          .into(_db.ruleTargetHops)
+          .insert(
+            RuleTargetHopsCompanion.insert(
+              ruleId: ruleId,
+              position: position,
+              serverId: Value(hop.serverId),
+              label: Value(hop.label),
+            ),
+          );
+    }
+  }
+
+  Future<RouteTarget?> _storedTarget(int ruleId) async {
+    final row =
+        await (_db.select(_db.ruleTargets)
+          ..where((t) => t.ruleId.equals(ruleId))).getSingleOrNull();
+    if (row == null) return null;
+    final hops =
+        await (_db.select(_db.ruleTargetHops)
+              ..where((t) => t.ruleId.equals(ruleId))
+              ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+            .get();
+    return _targetOf(row, hops);
+  }
+
+  RouteTarget _targetOf(RuleTarget row, List<RuleTargetHop> hops) => switch (row
+      .kind) {
+    RuleTargetKind.server => RouteTarget.server(
+      serverId: row.serverId,
+      name: row.name,
+    ),
+    RuleTargetKind.group => RouteTarget.group(
+      providerId: row.providerId,
+      name: row.name,
+    ),
+    RuleTargetKind.providerName => RouteTarget.providerName(
+      providerId: row.providerId,
+      name: row.name,
+    ),
+    RuleTargetKind.chain => RouteTarget.chain([
+      for (final hop in hops)
+        RouteHop(serverId: hop.serverId, label: hop.label),
+    ]),
   };
 
-  RepositoryFailure? _ruleFailure(RuleFault? fault, String value) =>
-      switch (fault) {
-        null => null,
-        RuleFault.empty => const RuleValueEmpty(),
-        RuleFault.appCannotReject => const AppRuleCannotReject(),
-        RuleFault.malformed => RuleEntryInvalid(value),
-      };
+  RepositoryFailure? _ruleFailure(
+    RuleFault? fault,
+    String value,
+  ) => switch (fault) {
+    null => null,
+    RuleFault.empty => const RuleValueEmpty(),
+    RuleFault.appCannotReject => const AppRuleCannotReject(),
+    RuleFault.appCannotRoute || RuleFault.malformed => RuleEntryInvalid(value),
+  };
 
   bool _isFetchableOrAbsent(String? url) => url == null || isFetchableUrl(url);
 

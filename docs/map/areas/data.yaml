@@ -155,6 +155,7 @@ areas:
       - lib/data/repositories/config_repository.dart
       - lib/data/repositories/subscription_repository.dart
       - lib/data/repositories/rule_repository.dart
+      - lib/data/repositories/route_target.dart
       - lib/data/repositories/geo_repository.dart
       - lib/data/repositories/settings_repository.dart
       - lib/data/repositories/active_connection.dart
@@ -164,6 +165,7 @@ areas:
       - test/data/repositories/subscription_repository_test.dart
       - test/data/repositories/rule_repository_test.dart
       - test/data/repositories/rule_repository_groups_test.dart
+      - test/data/repositories/rule_route_target_test.dart
       - test/data/repositories/geo_repository_test.dart
       - test/data/repositories/settings_repository_test.dart
       - test/data/repositories/active_connection_test.dart

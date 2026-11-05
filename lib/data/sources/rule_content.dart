@@ -154,7 +154,12 @@ class RuleGroupContent {
           final kind = RuleKind.values.asNameMap()[entry['kind']];
           final outcome = RuleOutcome.values.asNameMap()[entry['outcome']];
           final value = entry['value'];
-          if (kind == null || outcome == null || value is! String) return null;
+          if (kind == null ||
+              outcome == null ||
+              outcome == RuleOutcome.route ||
+              value is! String) {
+            return null;
+          }
           specs.add(RuleSpec(kind: kind, value: value, outcome: outcome));
         }
         return specs;

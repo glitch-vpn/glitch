@@ -48,7 +48,14 @@ enum RuleKind {
   ip,
 }
 
-enum RuleOutcome { proxy, direct, reject }
+/// What a rule does with a flow. [route] sends it to the target the rule's
+/// [RuleTargets] row names.
+enum RuleOutcome { proxy, direct, reject, route }
+
+/// What a [RuleOutcome.route] rule names: one of the user's servers, a
+/// provider's group (its Auto), a chain of servers, or a server a provider's
+/// routing profile named, looked up among that provider's servers.
+enum RuleTargetKind { server, group, chain, providerName }
 
 enum GeoTagKind { site, ip }
 
@@ -350,6 +357,57 @@ class Rules extends Table {
   /// and leaves these; a response without the list removes them and leaves the
   /// profile's.
   BoolColumn get fromAppList => boolean().withDefault(const Constant(false))();
+}
+
+/// Where one [RuleOutcome.route] rule sends its traffic. The reference to a
+/// server or a provider is cleared when that row is deleted, and the row is then
+/// a missing target; [name] is what it was called, kept to say so.
+@DataClassName('RuleTarget')
+class RuleTargets extends Table {
+  IntColumn get ruleId =>
+      integer().references(Rules, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => textEnum<RuleTargetKind>()();
+
+  /// The server of a [RuleTargetKind.server] target.
+  IntColumn get serverId =>
+      integer().nullable().references(
+        Servers,
+        #id,
+        onDelete: KeyAction.setNull,
+      )();
+
+  /// The provider of a [RuleTargetKind.group] or [RuleTargetKind.providerName]
+  /// target.
+  IntColumn get providerId =>
+      integer().nullable().references(
+        Providers,
+        #id,
+        onDelete: KeyAction.setNull,
+      )();
+
+  /// The label the target had when it was chosen, or the name a profile gave.
+  TextColumn get name => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {ruleId};
+}
+
+/// The servers of a [RuleTargetKind.chain] target, entry hop first.
+@DataClassName('RuleTargetHop')
+class RuleTargetHops extends Table {
+  IntColumn get ruleId =>
+      integer().references(Rules, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+  IntColumn get serverId =>
+      integer().nullable().references(
+        Servers,
+        #id,
+        onDelete: KeyAction.setNull,
+      )();
+  TextColumn get label => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {ruleId, position};
 }
 
 @DataClassName('GeoSource')

@@ -19,7 +19,15 @@ import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
 import 'schema_versions.dart'
-    show Schema14, Schema2, Schema20, Schema24, Schema3, Schema5, Schema6;
+    show
+        Schema14,
+        Schema2,
+        Schema20,
+        Schema24,
+        Schema29,
+        Schema3,
+        Schema5,
+        Schema6;
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -35,6 +43,8 @@ const settingsRowId = 0;
     Subscriptions,
     RuleGroups,
     Rules,
+    RuleTargets,
+    RuleTargetHops,
     GeoSources,
     GeoTags,
   ],
@@ -44,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 28;
+  static const latestSchemaVersion = 29;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -203,6 +213,13 @@ class AppDatabase extends _$AppDatabase {
             'UPDATE subscriptions SET announce_received_at = last_success_at '
             'WHERE announce IS NOT NULL AND announce_received_at IS NULL',
           );
+        });
+      }
+      if (from < 29) {
+        await _step('upgrade-to-29', () async {
+          final schema = Schema29(database: this);
+          await m.createTable(schema.ruleTargets);
+          await m.createTable(schema.ruleTargetHops);
         });
       }
       if (from < 12) {

@@ -327,6 +327,20 @@ subscription, the default group or the settings.
   that is not `https` off the user's network is not dialled (`GeoGroupFetcher.scheduleImportedGroups`).
   The default group's addresses, which the user typed, stay unrestricted.
 
+### A rule that routes to a named target
+
+A rule with the outcome `route` names where its traffic goes, in two tables beside `rules`:
+`rule_targets` (one row per rule, deleted with it) holds the kind (`server`, `group`, `chain`,
+`providerName`) and the reference, and `rule_target_hops` the servers of a chain, entry hop first. The
+reference is `servers.id` for a server, `providers.id` for a provider's group (its Auto) and for a name
+a provider's routing profile gave, and each hop's `servers.id`; deleting the row nulls it, so the rule
+stays and its target reads as missing (`RouteTarget.isMissing`), with the label it had kept for the
+list. A chain is two or three servers, none twice; `app` and `process` rules take no route
+(`RuleFault.appCannotRoute`). Writing a rule's outcome away from `route` deletes its target. The text
+view and the profile parser never read or write `route`; a stored profile that carries it is refused.
+The delivered `proxy:<name>` entry of a profile is not read yet, so no `providerName` target is made
+by a parser.
+
 ### The HWID
 
 A random identifier made per install — nothing hardware-derived — sent as `x-hwid`, on by default.

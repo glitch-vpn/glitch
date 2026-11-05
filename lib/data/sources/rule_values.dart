@@ -65,7 +65,7 @@ MatcherFault? matcherFault(RuleKind kind, String value) {
 }
 
 /// Why a rule would not be stored.
-enum RuleFault { empty, appCannotReject, malformed }
+enum RuleFault { empty, appCannotReject, appCannotRoute, malformed }
 
 /// What stops a rule being stored, or null when it would be: it names
 /// something, it is a matcher the core takes, and it is not an `app` sent to
@@ -74,6 +74,12 @@ RuleFault? ruleFault(RuleKind kind, String value, RuleOutcome outcome) {
   if (value.trim().isEmpty) return RuleFault.empty;
   if (kind == RuleKind.app && outcome == RuleOutcome.reject) {
     return RuleFault.appCannotReject;
+  }
+  // The core takes no `process:` matcher in a route, and an `app:` rule never
+  // reaches a tier.
+  if ((kind == RuleKind.app || kind == RuleKind.process) &&
+      outcome == RuleOutcome.route) {
+    return RuleFault.appCannotRoute;
   }
   return isWellFormedMatcher(kind, value) ? null : RuleFault.malformed;
 }

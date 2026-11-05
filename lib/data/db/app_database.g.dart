@@ -5904,6 +5904,701 @@ class RulesCompanion extends UpdateCompanion<RoutingRule> {
   }
 }
 
+class $RuleTargetsTable extends RuleTargets
+    with TableInfo<$RuleTargetsTable, RuleTarget> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RuleTargetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ruleIdMeta = const VerificationMeta('ruleId');
+  @override
+  late final GeneratedColumn<int> ruleId = GeneratedColumn<int>(
+    'rule_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES rules (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RuleTargetKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RuleTargetKind>($RuleTargetsTable.$converterkind);
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<int> serverId = GeneratedColumn<int>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES servers (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _providerIdMeta = const VerificationMeta(
+    'providerId',
+  );
+  @override
+  late final GeneratedColumn<int> providerId = GeneratedColumn<int>(
+    'provider_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES providers (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ruleId,
+    kind,
+    serverId,
+    providerId,
+    name,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'rule_targets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RuleTarget> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('rule_id')) {
+      context.handle(
+        _ruleIdMeta,
+        ruleId.isAcceptableOrUnknown(data['rule_id']!, _ruleIdMeta),
+      );
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('provider_id')) {
+      context.handle(
+        _providerIdMeta,
+        providerId.isAcceptableOrUnknown(data['provider_id']!, _providerIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ruleId};
+  @override
+  RuleTarget map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RuleTarget(
+      ruleId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}rule_id'],
+          )!,
+      kind: $RuleTargetsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_id'],
+      ),
+      providerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}provider_id'],
+      ),
+      name:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}name'],
+          )!,
+    );
+  }
+
+  @override
+  $RuleTargetsTable createAlias(String alias) {
+    return $RuleTargetsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RuleTargetKind, String, String> $converterkind =
+      const EnumNameConverter<RuleTargetKind>(RuleTargetKind.values);
+}
+
+class RuleTarget extends DataClass implements Insertable<RuleTarget> {
+  final int ruleId;
+  final RuleTargetKind kind;
+
+  /// The server of a [RuleTargetKind.server] target.
+  final int? serverId;
+
+  /// The provider of a [RuleTargetKind.group] or [RuleTargetKind.providerName]
+  /// target.
+  final int? providerId;
+
+  /// The label the target had when it was chosen, or the name a profile gave.
+  final String name;
+  const RuleTarget({
+    required this.ruleId,
+    required this.kind,
+    this.serverId,
+    this.providerId,
+    required this.name,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['rule_id'] = Variable<int>(ruleId);
+    {
+      map['kind'] = Variable<String>(
+        $RuleTargetsTable.$converterkind.toSql(kind),
+      );
+    }
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<int>(serverId);
+    }
+    if (!nullToAbsent || providerId != null) {
+      map['provider_id'] = Variable<int>(providerId);
+    }
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  RuleTargetsCompanion toCompanion(bool nullToAbsent) {
+    return RuleTargetsCompanion(
+      ruleId: Value(ruleId),
+      kind: Value(kind),
+      serverId:
+          serverId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(serverId),
+      providerId:
+          providerId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(providerId),
+      name: Value(name),
+    );
+  }
+
+  factory RuleTarget.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RuleTarget(
+      ruleId: serializer.fromJson<int>(json['ruleId']),
+      kind: $RuleTargetsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      serverId: serializer.fromJson<int?>(json['serverId']),
+      providerId: serializer.fromJson<int?>(json['providerId']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ruleId': serializer.toJson<int>(ruleId),
+      'kind': serializer.toJson<String>(
+        $RuleTargetsTable.$converterkind.toJson(kind),
+      ),
+      'serverId': serializer.toJson<int?>(serverId),
+      'providerId': serializer.toJson<int?>(providerId),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  RuleTarget copyWith({
+    int? ruleId,
+    RuleTargetKind? kind,
+    Value<int?> serverId = const Value.absent(),
+    Value<int?> providerId = const Value.absent(),
+    String? name,
+  }) => RuleTarget(
+    ruleId: ruleId ?? this.ruleId,
+    kind: kind ?? this.kind,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    providerId: providerId.present ? providerId.value : this.providerId,
+    name: name ?? this.name,
+  );
+  RuleTarget copyWithCompanion(RuleTargetsCompanion data) {
+    return RuleTarget(
+      ruleId: data.ruleId.present ? data.ruleId.value : this.ruleId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      providerId:
+          data.providerId.present ? data.providerId.value : this.providerId,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RuleTarget(')
+          ..write('ruleId: $ruleId, ')
+          ..write('kind: $kind, ')
+          ..write('serverId: $serverId, ')
+          ..write('providerId: $providerId, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ruleId, kind, serverId, providerId, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RuleTarget &&
+          other.ruleId == this.ruleId &&
+          other.kind == this.kind &&
+          other.serverId == this.serverId &&
+          other.providerId == this.providerId &&
+          other.name == this.name);
+}
+
+class RuleTargetsCompanion extends UpdateCompanion<RuleTarget> {
+  final Value<int> ruleId;
+  final Value<RuleTargetKind> kind;
+  final Value<int?> serverId;
+  final Value<int?> providerId;
+  final Value<String> name;
+  const RuleTargetsCompanion({
+    this.ruleId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.providerId = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  RuleTargetsCompanion.insert({
+    this.ruleId = const Value.absent(),
+    required RuleTargetKind kind,
+    this.serverId = const Value.absent(),
+    this.providerId = const Value.absent(),
+    this.name = const Value.absent(),
+  }) : kind = Value(kind);
+  static Insertable<RuleTarget> custom({
+    Expression<int>? ruleId,
+    Expression<String>? kind,
+    Expression<int>? serverId,
+    Expression<int>? providerId,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (ruleId != null) 'rule_id': ruleId,
+      if (kind != null) 'kind': kind,
+      if (serverId != null) 'server_id': serverId,
+      if (providerId != null) 'provider_id': providerId,
+      if (name != null) 'name': name,
+    });
+  }
+
+  RuleTargetsCompanion copyWith({
+    Value<int>? ruleId,
+    Value<RuleTargetKind>? kind,
+    Value<int?>? serverId,
+    Value<int?>? providerId,
+    Value<String>? name,
+  }) {
+    return RuleTargetsCompanion(
+      ruleId: ruleId ?? this.ruleId,
+      kind: kind ?? this.kind,
+      serverId: serverId ?? this.serverId,
+      providerId: providerId ?? this.providerId,
+      name: name ?? this.name,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ruleId.present) {
+      map['rule_id'] = Variable<int>(ruleId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $RuleTargetsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<int>(serverId.value);
+    }
+    if (providerId.present) {
+      map['provider_id'] = Variable<int>(providerId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RuleTargetsCompanion(')
+          ..write('ruleId: $ruleId, ')
+          ..write('kind: $kind, ')
+          ..write('serverId: $serverId, ')
+          ..write('providerId: $providerId, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RuleTargetHopsTable extends RuleTargetHops
+    with TableInfo<$RuleTargetHopsTable, RuleTargetHop> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RuleTargetHopsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ruleIdMeta = const VerificationMeta('ruleId');
+  @override
+  late final GeneratedColumn<int> ruleId = GeneratedColumn<int>(
+    'rule_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES rules (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<int> serverId = GeneratedColumn<int>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES servers (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ruleId, position, serverId, label];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'rule_target_hops';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RuleTargetHop> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('rule_id')) {
+      context.handle(
+        _ruleIdMeta,
+        ruleId.isAcceptableOrUnknown(data['rule_id']!, _ruleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ruleIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ruleId, position};
+  @override
+  RuleTargetHop map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RuleTargetHop(
+      ruleId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}rule_id'],
+          )!,
+      position:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}position'],
+          )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_id'],
+      ),
+      label:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}label'],
+          )!,
+    );
+  }
+
+  @override
+  $RuleTargetHopsTable createAlias(String alias) {
+    return $RuleTargetHopsTable(attachedDatabase, alias);
+  }
+}
+
+class RuleTargetHop extends DataClass implements Insertable<RuleTargetHop> {
+  final int ruleId;
+  final int position;
+  final int? serverId;
+  final String label;
+  const RuleTargetHop({
+    required this.ruleId,
+    required this.position,
+    this.serverId,
+    required this.label,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['rule_id'] = Variable<int>(ruleId);
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<int>(serverId);
+    }
+    map['label'] = Variable<String>(label);
+    return map;
+  }
+
+  RuleTargetHopsCompanion toCompanion(bool nullToAbsent) {
+    return RuleTargetHopsCompanion(
+      ruleId: Value(ruleId),
+      position: Value(position),
+      serverId:
+          serverId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(serverId),
+      label: Value(label),
+    );
+  }
+
+  factory RuleTargetHop.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RuleTargetHop(
+      ruleId: serializer.fromJson<int>(json['ruleId']),
+      position: serializer.fromJson<int>(json['position']),
+      serverId: serializer.fromJson<int?>(json['serverId']),
+      label: serializer.fromJson<String>(json['label']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ruleId': serializer.toJson<int>(ruleId),
+      'position': serializer.toJson<int>(position),
+      'serverId': serializer.toJson<int?>(serverId),
+      'label': serializer.toJson<String>(label),
+    };
+  }
+
+  RuleTargetHop copyWith({
+    int? ruleId,
+    int? position,
+    Value<int?> serverId = const Value.absent(),
+    String? label,
+  }) => RuleTargetHop(
+    ruleId: ruleId ?? this.ruleId,
+    position: position ?? this.position,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    label: label ?? this.label,
+  );
+  RuleTargetHop copyWithCompanion(RuleTargetHopsCompanion data) {
+    return RuleTargetHop(
+      ruleId: data.ruleId.present ? data.ruleId.value : this.ruleId,
+      position: data.position.present ? data.position.value : this.position,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      label: data.label.present ? data.label.value : this.label,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RuleTargetHop(')
+          ..write('ruleId: $ruleId, ')
+          ..write('position: $position, ')
+          ..write('serverId: $serverId, ')
+          ..write('label: $label')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ruleId, position, serverId, label);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RuleTargetHop &&
+          other.ruleId == this.ruleId &&
+          other.position == this.position &&
+          other.serverId == this.serverId &&
+          other.label == this.label);
+}
+
+class RuleTargetHopsCompanion extends UpdateCompanion<RuleTargetHop> {
+  final Value<int> ruleId;
+  final Value<int> position;
+  final Value<int?> serverId;
+  final Value<String> label;
+  final Value<int> rowid;
+  const RuleTargetHopsCompanion({
+    this.ruleId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RuleTargetHopsCompanion.insert({
+    required int ruleId,
+    required int position,
+    this.serverId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : ruleId = Value(ruleId),
+       position = Value(position);
+  static Insertable<RuleTargetHop> custom({
+    Expression<int>? ruleId,
+    Expression<int>? position,
+    Expression<int>? serverId,
+    Expression<String>? label,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ruleId != null) 'rule_id': ruleId,
+      if (position != null) 'position': position,
+      if (serverId != null) 'server_id': serverId,
+      if (label != null) 'label': label,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RuleTargetHopsCompanion copyWith({
+    Value<int>? ruleId,
+    Value<int>? position,
+    Value<int?>? serverId,
+    Value<String>? label,
+    Value<int>? rowid,
+  }) {
+    return RuleTargetHopsCompanion(
+      ruleId: ruleId ?? this.ruleId,
+      position: position ?? this.position,
+      serverId: serverId ?? this.serverId,
+      label: label ?? this.label,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ruleId.present) {
+      map['rule_id'] = Variable<int>(ruleId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<int>(serverId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RuleTargetHopsCompanion(')
+          ..write('ruleId: $ruleId, ')
+          ..write('position: $position, ')
+          ..write('serverId: $serverId, ')
+          ..write('label: $label, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $GeoSourcesTable extends GeoSources
     with TableInfo<$GeoSourcesTable, GeoSource> {
   @override
@@ -7055,6 +7750,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SubscriptionsTable subscriptions = $SubscriptionsTable(this);
   late final $RuleGroupsTable ruleGroups = $RuleGroupsTable(this);
   late final $RulesTable rules = $RulesTable(this);
+  late final $RuleTargetsTable ruleTargets = $RuleTargetsTable(this);
+  late final $RuleTargetHopsTable ruleTargetHops = $RuleTargetHopsTable(this);
   late final $GeoSourcesTable geoSources = $GeoSourcesTable(this);
   late final $GeoTagsTable geoTags = $GeoTagsTable(this);
   late final Index serversProviderLink = Index(
@@ -7076,6 +7773,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     subscriptions,
     ruleGroups,
     rules,
+    ruleTargets,
+    ruleTargetHops,
     geoSources,
     geoTags,
     serversProviderLink,
@@ -7124,6 +7823,41 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('rules', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'rules',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('rule_targets', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'servers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('rule_targets', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'providers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('rule_targets', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'rules',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('rule_target_hops', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'servers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('rule_target_hops', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -7236,6 +7970,24 @@ final class $$ProvidersTableReferences
     ).filter((f) => f.providerId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_ruleGroupsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RuleTargetsTable, List<RuleTarget>>
+  _ruleTargetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.ruleTargets,
+    aliasName: 'providers__id__rule_targets__provider_id',
+  );
+
+  $$RuleTargetsTableProcessedTableManager get ruleTargetsRefs {
+    final manager = $$RuleTargetsTableTableManager(
+      $_db,
+      $_db.ruleTargets,
+    ).filter((f) => f.providerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ruleTargetsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -7393,6 +8145,31 @@ class $$ProvidersTableFilterComposer
           }) => $$RuleGroupsTableFilterComposer(
             $db: $db,
             $table: $db.ruleGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ruleTargetsRefs(
+    Expression<bool> Function($$RuleTargetsTableFilterComposer f) f,
+  ) {
+    final $$RuleTargetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargets,
+      getReferencedColumn: (t) => t.providerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetsTableFilterComposer(
+            $db: $db,
+            $table: $db.ruleTargets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7605,6 +8382,31 @@ class $$ProvidersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> ruleTargetsRefs<T extends Object>(
+    Expression<T> Function($$RuleTargetsTableAnnotationComposer a) f,
+  ) {
+    final $$RuleTargetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargets,
+      getReferencedColumn: (t) => t.providerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ruleTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProvidersTableTableManager
@@ -7625,6 +8427,7 @@ class $$ProvidersTableTableManager
             bool appSettingsRefs,
             bool subscriptionsRefs,
             bool ruleGroupsRefs,
+            bool ruleTargetsRefs,
           })
         > {
   $$ProvidersTableTableManager(_$AppDatabase db, $ProvidersTable table)
@@ -7701,6 +8504,7 @@ class $$ProvidersTableTableManager
             appSettingsRefs = false,
             subscriptionsRefs = false,
             ruleGroupsRefs = false,
+            ruleTargetsRefs = false,
           }) {
             return PrefetchHooks(
               db: db,
@@ -7709,6 +8513,7 @@ class $$ProvidersTableTableManager
                 if (appSettingsRefs) db.appSettings,
                 if (subscriptionsRefs) db.subscriptions,
                 if (ruleGroupsRefs) db.ruleGroups,
+                if (ruleTargetsRefs) db.ruleTargets,
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
@@ -7801,6 +8606,28 @@ class $$ProvidersTableTableManager
                           ),
                       typedResults: items,
                     ),
+                  if (ruleTargetsRefs)
+                    await $_getPrefetchedData<
+                      ConfigProvider,
+                      $ProvidersTable,
+                      RuleTarget
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ProvidersTableReferences
+                          ._ruleTargetsRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ProvidersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ruleTargetsRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.providerId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
                 ];
               },
             );
@@ -7826,6 +8653,7 @@ typedef $$ProvidersTableProcessedTableManager =
         bool appSettingsRefs,
         bool subscriptionsRefs,
         bool ruleGroupsRefs,
+        bool ruleTargetsRefs,
       })
     >;
 typedef $$ServersTableCreateCompanionBuilder =
@@ -7899,6 +8727,42 @@ final class $$ServersTableReferences
     ).filter((f) => f.selectedServerId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_appSettingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RuleTargetsTable, List<RuleTarget>>
+  _ruleTargetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.ruleTargets,
+    aliasName: 'servers__id__rule_targets__server_id',
+  );
+
+  $$RuleTargetsTableProcessedTableManager get ruleTargetsRefs {
+    final manager = $$RuleTargetsTableTableManager(
+      $_db,
+      $_db.ruleTargets,
+    ).filter((f) => f.serverId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ruleTargetsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RuleTargetHopsTable, List<RuleTargetHop>>
+  _ruleTargetHopsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.ruleTargetHops,
+    aliasName: 'servers__id__rule_target_hops__server_id',
+  );
+
+  $$RuleTargetHopsTableProcessedTableManager get ruleTargetHopsRefs {
+    final manager = $$RuleTargetHopsTableTableManager(
+      $_db,
+      $_db.ruleTargetHops,
+    ).filter((f) => f.serverId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ruleTargetHopsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -8024,6 +8888,56 @@ class $$ServersTableFilterComposer
           }) => $$AppSettingsTableFilterComposer(
             $db: $db,
             $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ruleTargetsRefs(
+    Expression<bool> Function($$RuleTargetsTableFilterComposer f) f,
+  ) {
+    final $$RuleTargetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargets,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetsTableFilterComposer(
+            $db: $db,
+            $table: $db.ruleTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ruleTargetHopsRefs(
+    Expression<bool> Function($$RuleTargetHopsTableFilterComposer f) f,
+  ) {
+    final $$RuleTargetHopsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargetHops,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetHopsTableFilterComposer(
+            $db: $db,
+            $table: $db.ruleTargetHops,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8243,6 +9157,56 @@ class $$ServersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> ruleTargetsRefs<T extends Object>(
+    Expression<T> Function($$RuleTargetsTableAnnotationComposer a) f,
+  ) {
+    final $$RuleTargetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargets,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ruleTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> ruleTargetHopsRefs<T extends Object>(
+    Expression<T> Function($$RuleTargetHopsTableAnnotationComposer a) f,
+  ) {
+    final $$RuleTargetHopsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargetHops,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetHopsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ruleTargetHops,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ServersTableTableManager
@@ -8258,7 +9222,12 @@ class $$ServersTableTableManager
           $$ServersTableUpdateCompanionBuilder,
           (SavedServer, $$ServersTableReferences),
           SavedServer,
-          PrefetchHooks Function({bool providerId, bool appSettingsRefs})
+          PrefetchHooks Function({
+            bool providerId,
+            bool appSettingsRefs,
+            bool ruleTargetsRefs,
+            bool ruleTargetHopsRefs,
+          })
         > {
   $$ServersTableTableManager(_$AppDatabase db, $ServersTable table)
     : super(
@@ -8352,10 +9321,16 @@ class $$ServersTableTableManager
           prefetchHooksCallback: ({
             providerId = false,
             appSettingsRefs = false,
+            ruleTargetsRefs = false,
+            ruleTargetHopsRefs = false,
           }) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (appSettingsRefs) db.appSettings],
+              explicitlyWatchedTables: [
+                if (appSettingsRefs) db.appSettings,
+                if (ruleTargetsRefs) db.ruleTargets,
+                if (ruleTargetHopsRefs) db.ruleTargetHops,
+              ],
               addJoins: <
                 T extends TableManagerState<
                   dynamic,
@@ -8412,6 +9387,50 @@ class $$ServersTableTableManager
                           ),
                       typedResults: items,
                     ),
+                  if (ruleTargetsRefs)
+                    await $_getPrefetchedData<
+                      SavedServer,
+                      $ServersTable,
+                      RuleTarget
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ServersTableReferences
+                          ._ruleTargetsRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ServersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ruleTargetsRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.serverId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                  if (ruleTargetHopsRefs)
+                    await $_getPrefetchedData<
+                      SavedServer,
+                      $ServersTable,
+                      RuleTargetHop
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ServersTableReferences
+                          ._ruleTargetHopsRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ServersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ruleTargetHopsRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.serverId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
                 ];
               },
             );
@@ -8432,7 +9451,12 @@ typedef $$ServersTableProcessedTableManager =
       $$ServersTableUpdateCompanionBuilder,
       (SavedServer, $$ServersTableReferences),
       SavedServer,
-      PrefetchHooks Function({bool providerId, bool appSettingsRefs})
+      PrefetchHooks Function({
+        bool providerId,
+        bool appSettingsRefs,
+        bool ruleTargetsRefs,
+        bool ruleTargetHopsRefs,
+      })
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -10626,6 +11650,42 @@ final class $$RulesTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$RuleTargetsTable, List<RuleTarget>>
+  _ruleTargetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.ruleTargets,
+    aliasName: 'rules__id__rule_targets__rule_id',
+  );
+
+  $$RuleTargetsTableProcessedTableManager get ruleTargetsRefs {
+    final manager = $$RuleTargetsTableTableManager(
+      $_db,
+      $_db.ruleTargets,
+    ).filter((f) => f.ruleId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ruleTargetsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RuleTargetHopsTable, List<RuleTargetHop>>
+  _ruleTargetHopsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.ruleTargetHops,
+    aliasName: 'rules__id__rule_target_hops__rule_id',
+  );
+
+  $$RuleTargetHopsTableProcessedTableManager get ruleTargetHopsRefs {
+    final manager = $$RuleTargetHopsTableTableManager(
+      $_db,
+      $_db.ruleTargetHops,
+    ).filter((f) => f.ruleId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ruleTargetHopsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$RulesTableFilterComposer extends Composer<_$AppDatabase, $RulesTable> {
@@ -10694,6 +11754,56 @@ class $$RulesTableFilterComposer extends Composer<_$AppDatabase, $RulesTable> {
           ),
     );
     return composer;
+  }
+
+  Expression<bool> ruleTargetsRefs(
+    Expression<bool> Function($$RuleTargetsTableFilterComposer f) f,
+  ) {
+    final $$RuleTargetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargets,
+      getReferencedColumn: (t) => t.ruleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetsTableFilterComposer(
+            $db: $db,
+            $table: $db.ruleTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ruleTargetHopsRefs(
+    Expression<bool> Function($$RuleTargetHopsTableFilterComposer f) f,
+  ) {
+    final $$RuleTargetHopsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargetHops,
+      getReferencedColumn: (t) => t.ruleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetHopsTableFilterComposer(
+            $db: $db,
+            $table: $db.ruleTargetHops,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -10821,6 +11931,56 @@ class $$RulesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> ruleTargetsRefs<T extends Object>(
+    Expression<T> Function($$RuleTargetsTableAnnotationComposer a) f,
+  ) {
+    final $$RuleTargetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargets,
+      getReferencedColumn: (t) => t.ruleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ruleTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> ruleTargetHopsRefs<T extends Object>(
+    Expression<T> Function($$RuleTargetHopsTableAnnotationComposer a) f,
+  ) {
+    final $$RuleTargetHopsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleTargetHops,
+      getReferencedColumn: (t) => t.ruleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleTargetHopsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ruleTargetHops,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RulesTableTableManager
@@ -10836,7 +11996,11 @@ class $$RulesTableTableManager
           $$RulesTableUpdateCompanionBuilder,
           (RoutingRule, $$RulesTableReferences),
           RoutingRule,
-          PrefetchHooks Function({bool groupId})
+          PrefetchHooks Function({
+            bool groupId,
+            bool ruleTargetsRefs,
+            bool ruleTargetHopsRefs,
+          })
         > {
   $$RulesTableTableManager(_$AppDatabase db, $RulesTable table)
     : super(
@@ -10899,10 +12063,17 @@ class $$RulesTableTableManager
                         ),
                       )
                       .toList(),
-          prefetchHooksCallback: ({groupId = false}) {
+          prefetchHooksCallback: ({
+            groupId = false,
+            ruleTargetsRefs = false,
+            ruleTargetHopsRefs = false,
+          }) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [
+                if (ruleTargetsRefs) db.ruleTargets,
+                if (ruleTargetHopsRefs) db.ruleTargetHops,
+              ],
               addJoins: <
                 T extends TableManagerState<
                   dynamic,
@@ -10934,7 +12105,50 @@ class $$RulesTableTableManager
                 return state;
               },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (ruleTargetsRefs)
+                    await $_getPrefetchedData<
+                      RoutingRule,
+                      $RulesTable,
+                      RuleTarget
+                    >(
+                      currentTable: table,
+                      referencedTable: $$RulesTableReferences
+                          ._ruleTargetsRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$RulesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ruleTargetsRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) =>
+                              referencedItems.where((e) => e.ruleId == item.id),
+                      typedResults: items,
+                    ),
+                  if (ruleTargetHopsRefs)
+                    await $_getPrefetchedData<
+                      RoutingRule,
+                      $RulesTable,
+                      RuleTargetHop
+                    >(
+                      currentTable: table,
+                      referencedTable: $$RulesTableReferences
+                          ._ruleTargetHopsRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$RulesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ruleTargetHopsRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) =>
+                              referencedItems.where((e) => e.ruleId == item.id),
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -10954,7 +12168,901 @@ typedef $$RulesTableProcessedTableManager =
       $$RulesTableUpdateCompanionBuilder,
       (RoutingRule, $$RulesTableReferences),
       RoutingRule,
-      PrefetchHooks Function({bool groupId})
+      PrefetchHooks Function({
+        bool groupId,
+        bool ruleTargetsRefs,
+        bool ruleTargetHopsRefs,
+      })
+    >;
+typedef $$RuleTargetsTableCreateCompanionBuilder =
+    RuleTargetsCompanion Function({
+      Value<int> ruleId,
+      required RuleTargetKind kind,
+      Value<int?> serverId,
+      Value<int?> providerId,
+      Value<String> name,
+    });
+typedef $$RuleTargetsTableUpdateCompanionBuilder =
+    RuleTargetsCompanion Function({
+      Value<int> ruleId,
+      Value<RuleTargetKind> kind,
+      Value<int?> serverId,
+      Value<int?> providerId,
+      Value<String> name,
+    });
+
+final class $$RuleTargetsTableReferences
+    extends BaseReferences<_$AppDatabase, $RuleTargetsTable, RuleTarget> {
+  $$RuleTargetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RulesTable _ruleIdTable(_$AppDatabase db) =>
+      db.rules.createAlias('rule_targets__rule_id__rules__id');
+
+  $$RulesTableProcessedTableManager get ruleId {
+    final $_column = $_itemColumn<int>('rule_id')!;
+
+    final manager = $$RulesTableTableManager(
+      $_db,
+      $_db.rules,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ruleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ServersTable _serverIdTable(_$AppDatabase db) =>
+      db.servers.createAlias('rule_targets__server_id__servers__id');
+
+  $$ServersTableProcessedTableManager? get serverId {
+    final $_column = $_itemColumn<int>('server_id');
+    if ($_column == null) return null;
+    final manager = $$ServersTableTableManager(
+      $_db,
+      $_db.servers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_serverIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProvidersTable _providerIdTable(_$AppDatabase db) =>
+      db.providers.createAlias('rule_targets__provider_id__providers__id');
+
+  $$ProvidersTableProcessedTableManager? get providerId {
+    final $_column = $_itemColumn<int>('provider_id');
+    if ($_column == null) return null;
+    final manager = $$ProvidersTableTableManager(
+      $_db,
+      $_db.providers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_providerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RuleTargetsTableFilterComposer
+    extends Composer<_$AppDatabase, $RuleTargetsTable> {
+  $$RuleTargetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<RuleTargetKind, RuleTargetKind, String>
+  get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RulesTableFilterComposer get ruleId {
+    final $$RulesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ruleId,
+      referencedTable: $db.rules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RulesTableFilterComposer(
+            $db: $db,
+            $table: $db.rules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServersTableFilterComposer get serverId {
+    final $$ServersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableFilterComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableFilterComposer get providerId {
+    final $$ProvidersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableFilterComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleTargetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RuleTargetsTable> {
+  $$RuleTargetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RulesTableOrderingComposer get ruleId {
+    final $$RulesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ruleId,
+      referencedTable: $db.rules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RulesTableOrderingComposer(
+            $db: $db,
+            $table: $db.rules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServersTableOrderingComposer get serverId {
+    final $$ServersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableOrderingComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableOrderingComposer get providerId {
+    final $$ProvidersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableOrderingComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleTargetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RuleTargetsTable> {
+  $$RuleTargetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<RuleTargetKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  $$RulesTableAnnotationComposer get ruleId {
+    final $$RulesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ruleId,
+      referencedTable: $db.rules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RulesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServersTableAnnotationComposer get serverId {
+    final $$ServersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableAnnotationComposer get providerId {
+    final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleTargetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RuleTargetsTable,
+          RuleTarget,
+          $$RuleTargetsTableFilterComposer,
+          $$RuleTargetsTableOrderingComposer,
+          $$RuleTargetsTableAnnotationComposer,
+          $$RuleTargetsTableCreateCompanionBuilder,
+          $$RuleTargetsTableUpdateCompanionBuilder,
+          (RuleTarget, $$RuleTargetsTableReferences),
+          RuleTarget,
+          PrefetchHooks Function({bool ruleId, bool serverId, bool providerId})
+        > {
+  $$RuleTargetsTableTableManager(_$AppDatabase db, $RuleTargetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$RuleTargetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer:
+              () => $$RuleTargetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer:
+              () =>
+                  $$RuleTargetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> ruleId = const Value.absent(),
+                Value<RuleTargetKind> kind = const Value.absent(),
+                Value<int?> serverId = const Value.absent(),
+                Value<int?> providerId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+              }) => RuleTargetsCompanion(
+                ruleId: ruleId,
+                kind: kind,
+                serverId: serverId,
+                providerId: providerId,
+                name: name,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> ruleId = const Value.absent(),
+                required RuleTargetKind kind,
+                Value<int?> serverId = const Value.absent(),
+                Value<int?> providerId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+              }) => RuleTargetsCompanion.insert(
+                ruleId: ruleId,
+                kind: kind,
+                serverId: serverId,
+                providerId: providerId,
+                name: name,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          $$RuleTargetsTableReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: ({
+            ruleId = false,
+            serverId = false,
+            providerId = false,
+          }) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                T extends TableManagerState<
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic
+                >
+              >(state) {
+                if (ruleId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.ruleId,
+                            referencedTable: $$RuleTargetsTableReferences
+                                ._ruleIdTable(db),
+                            referencedColumn:
+                                $$RuleTargetsTableReferences
+                                    ._ruleIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+                if (serverId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.serverId,
+                            referencedTable: $$RuleTargetsTableReferences
+                                ._serverIdTable(db),
+                            referencedColumn:
+                                $$RuleTargetsTableReferences
+                                    ._serverIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+                if (providerId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.providerId,
+                            referencedTable: $$RuleTargetsTableReferences
+                                ._providerIdTable(db),
+                            referencedColumn:
+                                $$RuleTargetsTableReferences
+                                    ._providerIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RuleTargetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RuleTargetsTable,
+      RuleTarget,
+      $$RuleTargetsTableFilterComposer,
+      $$RuleTargetsTableOrderingComposer,
+      $$RuleTargetsTableAnnotationComposer,
+      $$RuleTargetsTableCreateCompanionBuilder,
+      $$RuleTargetsTableUpdateCompanionBuilder,
+      (RuleTarget, $$RuleTargetsTableReferences),
+      RuleTarget,
+      PrefetchHooks Function({bool ruleId, bool serverId, bool providerId})
+    >;
+typedef $$RuleTargetHopsTableCreateCompanionBuilder =
+    RuleTargetHopsCompanion Function({
+      required int ruleId,
+      required int position,
+      Value<int?> serverId,
+      Value<String> label,
+      Value<int> rowid,
+    });
+typedef $$RuleTargetHopsTableUpdateCompanionBuilder =
+    RuleTargetHopsCompanion Function({
+      Value<int> ruleId,
+      Value<int> position,
+      Value<int?> serverId,
+      Value<String> label,
+      Value<int> rowid,
+    });
+
+final class $$RuleTargetHopsTableReferences
+    extends BaseReferences<_$AppDatabase, $RuleTargetHopsTable, RuleTargetHop> {
+  $$RuleTargetHopsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $RulesTable _ruleIdTable(_$AppDatabase db) =>
+      db.rules.createAlias('rule_target_hops__rule_id__rules__id');
+
+  $$RulesTableProcessedTableManager get ruleId {
+    final $_column = $_itemColumn<int>('rule_id')!;
+
+    final manager = $$RulesTableTableManager(
+      $_db,
+      $_db.rules,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ruleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ServersTable _serverIdTable(_$AppDatabase db) =>
+      db.servers.createAlias('rule_target_hops__server_id__servers__id');
+
+  $$ServersTableProcessedTableManager? get serverId {
+    final $_column = $_itemColumn<int>('server_id');
+    if ($_column == null) return null;
+    final manager = $$ServersTableTableManager(
+      $_db,
+      $_db.servers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_serverIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RuleTargetHopsTableFilterComposer
+    extends Composer<_$AppDatabase, $RuleTargetHopsTable> {
+  $$RuleTargetHopsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RulesTableFilterComposer get ruleId {
+    final $$RulesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ruleId,
+      referencedTable: $db.rules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RulesTableFilterComposer(
+            $db: $db,
+            $table: $db.rules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServersTableFilterComposer get serverId {
+    final $$ServersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableFilterComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleTargetHopsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RuleTargetHopsTable> {
+  $$RuleTargetHopsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RulesTableOrderingComposer get ruleId {
+    final $$RulesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ruleId,
+      referencedTable: $db.rules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RulesTableOrderingComposer(
+            $db: $db,
+            $table: $db.rules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServersTableOrderingComposer get serverId {
+    final $$ServersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableOrderingComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleTargetHopsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RuleTargetHopsTable> {
+  $$RuleTargetHopsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  $$RulesTableAnnotationComposer get ruleId {
+    final $$RulesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ruleId,
+      referencedTable: $db.rules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RulesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServersTableAnnotationComposer get serverId {
+    final $$ServersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleTargetHopsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RuleTargetHopsTable,
+          RuleTargetHop,
+          $$RuleTargetHopsTableFilterComposer,
+          $$RuleTargetHopsTableOrderingComposer,
+          $$RuleTargetHopsTableAnnotationComposer,
+          $$RuleTargetHopsTableCreateCompanionBuilder,
+          $$RuleTargetHopsTableUpdateCompanionBuilder,
+          (RuleTargetHop, $$RuleTargetHopsTableReferences),
+          RuleTargetHop,
+          PrefetchHooks Function({bool ruleId, bool serverId})
+        > {
+  $$RuleTargetHopsTableTableManager(
+    _$AppDatabase db,
+    $RuleTargetHopsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$RuleTargetHopsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer:
+              () =>
+                  $$RuleTargetHopsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer:
+              () => $$RuleTargetHopsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> ruleId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int?> serverId = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RuleTargetHopsCompanion(
+                ruleId: ruleId,
+                position: position,
+                serverId: serverId,
+                label: label,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int ruleId,
+                required int position,
+                Value<int?> serverId = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RuleTargetHopsCompanion.insert(
+                ruleId: ruleId,
+                position: position,
+                serverId: serverId,
+                label: label,
+                rowid: rowid,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          $$RuleTargetHopsTableReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: ({ruleId = false, serverId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                T extends TableManagerState<
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic
+                >
+              >(state) {
+                if (ruleId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.ruleId,
+                            referencedTable: $$RuleTargetHopsTableReferences
+                                ._ruleIdTable(db),
+                            referencedColumn:
+                                $$RuleTargetHopsTableReferences
+                                    ._ruleIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+                if (serverId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.serverId,
+                            referencedTable: $$RuleTargetHopsTableReferences
+                                ._serverIdTable(db),
+                            referencedColumn:
+                                $$RuleTargetHopsTableReferences
+                                    ._serverIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RuleTargetHopsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RuleTargetHopsTable,
+      RuleTargetHop,
+      $$RuleTargetHopsTableFilterComposer,
+      $$RuleTargetHopsTableOrderingComposer,
+      $$RuleTargetHopsTableAnnotationComposer,
+      $$RuleTargetHopsTableCreateCompanionBuilder,
+      $$RuleTargetHopsTableUpdateCompanionBuilder,
+      (RuleTargetHop, $$RuleTargetHopsTableReferences),
+      RuleTargetHop,
+      PrefetchHooks Function({bool ruleId, bool serverId})
     >;
 typedef $$GeoSourcesTableCreateCompanionBuilder =
     GeoSourcesCompanion Function({
@@ -11745,6 +13853,10 @@ class $AppDatabaseManager {
       $$RuleGroupsTableTableManager(_db, _db.ruleGroups);
   $$RulesTableTableManager get rules =>
       $$RulesTableTableManager(_db, _db.rules);
+  $$RuleTargetsTableTableManager get ruleTargets =>
+      $$RuleTargetsTableTableManager(_db, _db.ruleTargets);
+  $$RuleTargetHopsTableTableManager get ruleTargetHops =>
+      $$RuleTargetHopsTableTableManager(_db, _db.ruleTargetHops);
   $$GeoSourcesTableTableManager get geoSources =>
       $$GeoSourcesTableTableManager(_db, _db.geoSources);
   $$GeoTagsTableTableManager get geoTags =>

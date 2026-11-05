@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
@@ -289,7 +290,9 @@ RuleGroupWithRules ruleGroupWithRules({
   String? geositeUrl,
   Uri? subscriptionOrigin,
   List<RoutingRule> rules = const [],
+  Map<int, RouteTarget> targets = const {},
 }) => RuleGroupWithRules(
+  targets: targets,
   group: RuleGroup(
     droppedEntryCount: 0,
     appliesToAllServers: appliesToAllServers,

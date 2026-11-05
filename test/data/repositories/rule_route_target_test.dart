@@ -1,0 +1,196 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/route_target.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+
+void main() {
+  late AppDatabase db;
+  late RuleRepository repository;
+  late int userGroup;
+  late int provider;
+
+  setUp(() async {
+    db = AppDatabase.inMemory();
+    repository = RuleRepository(db);
+    userGroup = await repository.defaultGroupId();
+    provider = await db
+        .into(db.providers)
+        .insert(
+          ProvidersCompanion.insert(
+            name: 'Remote',
+            kind: ProviderKind.subscription,
+          ),
+        );
+  });
+
+  tearDown(() => db.close());
+
+  Future<int> insertServer(String name) => db
+      .into(db.servers)
+      .insert(
+        ServersCompanion.insert(
+          providerId: provider,
+          rawLink: 'vless://uuid@$name.example.com:443#$name',
+          protocol: ServerProtocol.vless,
+          name: name,
+          host: '$name.example.com',
+          port: 443,
+          addedAt: DateTime.utc(2026),
+        ),
+      );
+
+  Future<Result<void, RepositoryFailure>> addRoute(
+    RouteTarget? target, {
+    RuleKind kind = RuleKind.domain,
+    String value = 'a.example',
+  }) => repository.addRule(
+    groupId: userGroup,
+    kind: kind,
+    value: value,
+    outcome: RuleOutcome.route,
+    target: target,
+  );
+
+  Future<RuleGroupWithRules> userRules() async =>
+      (await repository.loadGroups()).firstWhere((g) => g.group.isDefault);
+
+  test('stores a server and reads it back with the rule', () async {
+    final server = await insertServer('Berlin');
+
+    await addRoute(RouteTarget.server(serverId: server, name: 'Berlin'));
+
+    final group = await userRules();
+    final rule = group.rules.single;
+    expect(rule.outcome, RuleOutcome.route);
+    expect(
+      group.targets[rule.id],
+      RouteTarget.server(serverId: server, name: 'Berlin'),
+    );
+  });
+
+  test('keeps a chain in the order its hops were given', () async {
+    final first = await insertServer('Berlin');
+    final second = await insertServer('Oslo');
+    final third = await insertServer('Riga');
+    final chain = RouteTarget.chain([
+      RouteHop(serverId: third, label: 'Riga'),
+      RouteHop(serverId: first, label: 'Berlin'),
+      RouteHop(serverId: second, label: 'Oslo'),
+    ]);
+
+    await addRoute(chain);
+    await repository.addRule(
+      groupId: userGroup,
+      kind: RuleKind.domain,
+      value: 'b.example',
+      outcome: RuleOutcome.proxy,
+    );
+
+    final group = await userRules();
+    expect(group.rules, hasLength(2));
+    expect(group.targets[group.rules.first.id], chain);
+    expect(group.targets, hasLength(1));
+  });
+
+  test('loses the reference, not the rule, with a deleted server', () async {
+    final kept = await insertServer('Berlin');
+    final gone = await insertServer('Oslo');
+    await addRoute(
+      RouteTarget.chain([
+        RouteHop(serverId: kept, label: 'Berlin'),
+        RouteHop(serverId: gone, label: 'Oslo'),
+      ]),
+    );
+
+    await (db.delete(db.servers)..where((s) => s.id.equals(gone))).go();
+
+    final group = await userRules();
+    final target = group.targets[group.rules.single.id]!;
+    expect(target.isMissing, isTrue);
+    expect(target.hops.last, const RouteHop(serverId: null, label: 'Oslo'));
+    expect(target.hops.first.serverId, kept);
+  });
+
+  test('loses the provider of a group with the provider', () async {
+    await addRoute(RouteTarget.group(providerId: provider, name: 'Remote'));
+
+    await (db.delete(db.providers)..where((p) => p.id.equals(provider))).go();
+
+    final group = await userRules();
+    expect(group.targets[group.rules.single.id]!.isMissing, isTrue);
+  });
+
+  test('is refused with no target or one that is not well formed', () async {
+    final only = await insertServer('Berlin');
+    for (final target in <RouteTarget?>[
+      null,
+      RouteTarget.chain([RouteHop(serverId: only, label: 'Berlin')]),
+      RouteTarget.chain([
+        RouteHop(serverId: only, label: 'Berlin'),
+        RouteHop(serverId: only, label: 'Berlin'),
+      ]),
+      const RouteTarget.server(serverId: null, name: 'Gone'),
+    ]) {
+      expect(await addRoute(target), isA<Err<void, RepositoryFailure>>());
+    }
+    expect(await db.select(db.rules).get(), isEmpty);
+  });
+
+  test('is refused for an app or a process', () async {
+    final server = await insertServer('Berlin');
+    for (final kind in [RuleKind.app, RuleKind.process]) {
+      final result = await addRoute(
+        RouteTarget.server(serverId: server, name: 'Berlin'),
+        kind: kind,
+        value: 'some.thing',
+      );
+      expect(result, isA<Err<void, RepositoryFailure>>());
+    }
+  });
+
+  test('leaves no target behind once the rule goes direct', () async {
+    final server = await insertServer('Berlin');
+    await addRoute(RouteTarget.server(serverId: server, name: 'Berlin'));
+    final ruleId = (await db.select(db.rules).get()).single.id;
+
+    await repository.updateRule(ruleId, outcome: RuleOutcome.direct);
+
+    expect(await db.select(db.ruleTargets).get(), isEmpty);
+  });
+
+  test('keeps its target when only the value changes', () async {
+    final server = await insertServer('Berlin');
+    await addRoute(RouteTarget.server(serverId: server, name: 'Berlin'));
+    final ruleId = (await db.select(db.rules).get()).single.id;
+
+    await repository.updateRule(ruleId, value: 'b.example');
+
+    final group = await userRules();
+    expect(group.rules.single.value, 'b.example');
+    expect(group.targets[ruleId]!.serverId, server);
+  });
+
+  test('moves to another target when the user picks one', () async {
+    final server = await insertServer('Berlin');
+    await addRoute(RouteTarget.server(serverId: server, name: 'Berlin'));
+    final ruleId = (await db.select(db.rules).get()).single.id;
+
+    await repository.updateRule(
+      ruleId,
+      target: RouteTarget.group(providerId: provider, name: 'Remote'),
+    );
+
+    final target = (await userRules()).targets[ruleId]!;
+    expect(target.kind, RuleTargetKind.group);
+    expect(target.providerId, provider);
+    expect(await db.select(db.ruleTargetHops).get(), isEmpty);
+  });
+}
