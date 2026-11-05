@@ -315,6 +315,7 @@ class _Translations$statusBar$es extends Translations$statusBar$en {
 	@override String get none => 'ninguna aún';
 	@override String get manageAll => 'Gestionar todo';
 	@override String more({required Object n}) => '${n} más';
+	@override String get nothingRunningLow => 'nada por agotarse';
 }
 
 // Path: duration
@@ -1463,6 +1464,7 @@ extension on TranslationsEs {
 			'statusBar.none' => 'ninguna aún',
 			'statusBar.manageAll' => 'Gestionar todo',
 			'statusBar.more' => ({required Object n}) => '${n} más',
+			'statusBar.nothingRunningLow' => 'nada por agotarse',
 			'duration.hours' => 'h',
 			'duration.minutes' => 'min',
 			'duration.seconds' => 's',

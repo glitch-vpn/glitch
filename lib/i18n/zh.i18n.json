@@ -228,7 +228,8 @@
     "subscriptions": "订阅",
     "none": "暂无",
     "manageAll": "全部管理",
-    "more": "还有 $n 个"
+    "more": "还有 $n 个",
+    "nothingRunningLow": "没有即将用尽的"
   },
   "duration": {
     "hours": "时",

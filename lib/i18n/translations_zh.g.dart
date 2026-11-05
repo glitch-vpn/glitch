@@ -313,6 +313,7 @@ class _Translations$statusBar$zh extends Translations$statusBar$en {
 	@override String get none => '暂无';
 	@override String get manageAll => '全部管理';
 	@override String more({required Object n}) => '还有 ${n} 个';
+	@override String get nothingRunningLow => '没有即将用尽的';
 }
 
 // Path: duration
@@ -1458,6 +1459,7 @@ extension on TranslationsZh {
 			'statusBar.none' => '暂无',
 			'statusBar.manageAll' => '全部管理',
 			'statusBar.more' => ({required Object n}) => '还有 ${n} 个',
+			'statusBar.nothingRunningLow' => '没有即将用尽的',
 			'duration.hours' => '时',
 			'duration.minutes' => '分',
 			'duration.seconds' => '秒',
