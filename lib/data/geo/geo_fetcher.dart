@@ -2,21 +2,26 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:typed_data';
+import 'dart:io';
 
 import '../../core/result.dart';
 import '../db/app_database.dart';
+import '../db/tables.dart' show GeoTagKind;
 import '../net/response_policy.dart';
 import '../repositories/geo_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/store_failure.dart';
 import 'geo_blob_store.dart';
+import 'geo_dat.dart' show GeoDatFailure;
 import 'geo_fetch_result.dart';
+import 'geo_reduction.dart';
 import 'geo_transport.dart';
 
 /// Fetches or refreshes one geo source, skipping the transfer when nothing
-/// changed. The revalidation ladder runs cheapest first: a published digest
-/// sidecar, then a conditional GET, then the download itself.
+/// changed, and keeps of the download only the categories the rules read. The
+/// revalidation ladder runs cheapest first: a published digest sidecar, then a
+/// conditional GET, then the download itself; it is skipped when a category a
+/// rule reads is one the held file lacks, since only the download holds it.
 class GeoFetcher {
   GeoFetcher({
     required GeoTransport transport,
@@ -33,8 +38,11 @@ class GeoFetcher {
   final GeoRepository _repository;
   final DateTime Function() _now;
 
+  /// [wanted] is every code (lower-cased) a rule reads from this address.
   Future<GeoFetchResult> fetch(
     GeoSource source, {
+    required GeoTagKind kind,
+    required Set<String> wanted,
     void Function(int received, int total)? onProgress,
   }) async {
     final url = Uri.tryParse(source.url);
@@ -42,32 +50,57 @@ class GeoFetcher {
       return GeoTransportFailed(source.id, TransportFailure.unreachable);
     }
 
-    // A sidecar is worth reading only when there is a stored digest to compare
-    // it against; a match means the file we already hold is current.
-    final stored = source.sha256;
-    if (stored != null) {
+    // Unchanged upstream means the held file is current only while it holds
+    // every category asked for, and a file refused for size has nothing held to
+    // be current.
+    final lacksWanted =
+        (await _repository.wantedButNotHeld(source.id, wanted)).isNotEmpty;
+    final revalidate =
+        !lacksWanted && !source.refusedTooLarge && await _holdsFile(source);
+
+    // A sidecar is worth reading only when there is an upstream digest to
+    // compare it against; a match means the file we hold was cut from the
+    // current one.
+    final stored = source.upstreamSha256;
+    if (revalidate && stored != null) {
       final published = await _transport.fetchDigest(_sidecar(url));
       if (published != null && published == stored) {
         return GeoNotModified(source.id);
       }
     }
 
-    final result = await _transport.fetch(
-      url,
-      etag: source.etag,
-      lastModified: source.lastModified,
-      onProgress: onProgress,
-    );
-    switch (result) {
-      case GeoHttpNotModified():
-        return GeoNotModified(source.id);
-      case GeoHttpFailed(:final failure):
-        return GeoTransportFailed(source.id, failure);
-      case GeoHttpTooLarge(:final bytes):
-        return _refuse(source.id, bytes);
-      case GeoHttpBody(:final bytes, :final etag, :final lastModified):
-        return _store(source.id, bytes, etag, lastModified);
+    final download = await _blobs.createScratch();
+    try {
+      final result = await _transport.fetch(
+        url,
+        destination: download,
+        etag: revalidate ? source.etag : null,
+        lastModified: revalidate ? source.lastModified : null,
+        onProgress: onProgress,
+      );
+      switch (result) {
+        case GeoHttpNotModified():
+          return GeoNotModified(source.id);
+        case GeoHttpFailed(:final failure):
+          return GeoTransportFailed(source.id, failure);
+        case GeoHttpTooLarge(:final bytes):
+          return _refuse(source.id, bytes);
+        case GeoHttpBody():
+          // Only a digest sidecar is read into memory, never a `.dat`.
+          return GeoTransportFailed(source.id, TransportFailure.unreachable);
+        case GeoHttpDownloaded():
+          return await _store(source.id, kind, wanted, result);
+      }
+    } finally {
+      await _blobs.discard(download);
     }
+  }
+
+  /// Whether the held file is on disk: a row that names a blob swept away has
+  /// nothing a "not modified" could stand for.
+  Future<bool> _holdsFile(GeoSource source) async {
+    final digest = source.sha256;
+    return digest != null && await (await _blobs.fileFor(digest)).exists();
   }
 
   /// `Uri.fragment` and query ride along untouched; only the path grows the
@@ -86,16 +119,40 @@ class GeoFetcher {
     };
   }
 
+  /// Cuts the download to [wanted], keeps the cut as the held file and records
+  /// it with the tag list in one write. The download is dropped by the caller
+  /// whether or not this succeeds, and a failure here leaves the file held
+  /// before and the row that names it.
   Future<GeoFetchResult> _store(
     int sourceId,
-    Uint8List bytes,
-    String? etag,
-    String? lastModified,
+    GeoTagKind kind,
+    Set<String> wanted,
+    GeoHttpDownloaded download,
   ) async {
-    final String digest;
+    final held = await _blobs.createScratch();
+    final GeoReduction reduction;
     try {
-      digest = await _blobs.write(bytes);
+      reduction = await reduceGeoFile(
+        source: download.file,
+        destination: held,
+        wanted: wanted,
+        kind: kind,
+      );
+    } on GeoDatFailure {
+      await _blobs.discard(held);
+      return GeoUnparseable(sourceId);
     } on Object {
+      await _blobs.discard(held);
+      return GeoStoreFailed(
+        sourceId,
+        const StoreUnavailable(StoreUnwritable()),
+      );
+    }
+
+    try {
+      await _blobs.adopt(held, reduction.sha256);
+    } on FileSystemException {
+      await _blobs.discard(held);
       return GeoStoreFailed(
         sourceId,
         const StoreUnavailable(StoreUnwritable()),
@@ -104,15 +161,22 @@ class GeoFetcher {
 
     final recorded = await _repository.recordFetch(
       sourceId,
-      sha256: digest,
-      bytes: bytes.length,
+      sha256: reduction.sha256,
+      bytes: reduction.bytes,
+      upstreamSha256: download.sha256,
+      upstreamBytes: download.bytes,
       at: _now(),
-      etag: etag,
-      lastModified: lastModified,
+      etag: download.etag,
+      lastModified: download.lastModified,
+      tags: reduction.tags,
     );
     return switch (recorded) {
       Err(:final failure) => GeoStoreFailed(sourceId, failure),
-      Ok() => GeoFetched(sourceId, sha256: digest, bytes: bytes.length),
+      Ok() => GeoFetched(
+        sourceId,
+        sha256: reduction.sha256,
+        bytes: reduction.bytes,
+      ),
     };
   }
 }

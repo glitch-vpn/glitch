@@ -5,9 +5,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
@@ -15,15 +17,19 @@ import 'package:glitch_vpn/data/geo/geo_transport.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:path/path.dart' as p;
 
+import '../../support/geo_dat_fixtures.dart';
 import '../../support/results.dart';
 
-/// A scripted transport: it hands back the results the test set and records what
-/// it was asked, so a test can assert both the outcome and that a rung of the
-/// revalidation ladder was skipped.
+/// A scripted transport: it writes the bytes the test set into the file it is
+/// asked to fill and records what it was asked, so a test can assert both the
+/// outcome and that a rung of the revalidation ladder was skipped.
 class _FakeGeoTransport implements GeoTransport {
-  GeoHttpResult result = const GeoHttpNotModified();
+  GeoHttpResult? result;
+  Uint8List? body;
+  String? etag;
+  String? lastModified;
   String? sidecarDigest;
 
   bool fetchCalled = false;
@@ -37,6 +43,7 @@ class _FakeGeoTransport implements GeoTransport {
   @override
   Future<GeoHttpResult> fetch(
     Uri url, {
+    required File destination,
     String? etag,
     String? lastModified,
     void Function(int received, int total)? onProgress,
@@ -45,7 +52,18 @@ class _FakeGeoTransport implements GeoTransport {
     fetchedUrl = url;
     sentEtag = etag;
     sentLastModified = lastModified;
-    return result;
+    final scripted = result;
+    if (scripted != null) return scripted;
+    final bytes = body;
+    if (bytes == null) return const GeoHttpNotModified();
+    await destination.writeAsBytes(bytes);
+    return GeoHttpDownloaded(
+      file: destination,
+      bytes: bytes.length,
+      sha256: sha256.convert(bytes).toString(),
+      etag: this.etag,
+      lastModified: this.lastModified,
+    );
   }
 
   @override
@@ -59,34 +77,6 @@ class _FakeGeoTransport implements GeoTransport {
   void close() {}
 }
 
-/// A store that returns a scripted digest and remembers what it was handed, or
-/// throws when told to, standing in for a disk that will not take the bytes.
-class _FakeGeoBlobStore implements GeoBlobStore {
-  String digest = 'f' * 64;
-  Object? throwOnWrite;
-
-  final List<Uint8List> written = [];
-
-  @override
-  Future<String> write(Uint8List bytes) async {
-    final failure = throwOnWrite;
-    if (failure != null) throw failure;
-    written.add(bytes);
-    return digest;
-  }
-
-  @override
-  Future<Uint8List?> read(String digest) async => null;
-
-  @override
-  Future<File> fileFor(String digest) async => throw UnimplementedError();
-
-  @override
-  Future<void> sweepExcept(Set<String> keep) async => swept.add(keep);
-
-  final List<Set<String>> swept = [];
-}
-
 void main() {
   const url = 'https://example.com/geoip.dat';
   final now = DateTime(2026, 8, 9);
@@ -94,14 +84,16 @@ void main() {
   late AppDatabase db;
   late GeoRepository repository;
   late _FakeGeoTransport transport;
-  late _FakeGeoBlobStore blobs;
+  late Directory cache;
+  late GeoBlobStore blobs;
   late GeoFetcher fetcher;
 
-  setUp(() {
+  setUp(() async {
     db = AppDatabase.inMemory();
     repository = GeoRepository(db);
     transport = _FakeGeoTransport();
-    blobs = _FakeGeoBlobStore();
+    cache = await Directory.systemTemp.createTemp('geo_fetcher_test');
+    blobs = GeoBlobStore(() async => cache);
     fetcher = GeoFetcher(
       transport: transport,
       blobStore: blobs,
@@ -110,12 +102,43 @@ void main() {
     );
   });
 
-  tearDown(() => db.close());
+  tearDown(() async {
+    await db.close();
+    await cache.delete(recursive: true);
+  });
 
   Future<GeoSource> ensure([String address = url]) async =>
       valueOf(await repository.ensureSource(address));
 
   Future<GeoSource> row() => db.select(db.geoSources).getSingle();
+
+  Future<GeoFetchResult> fetch(
+    GeoSource source, {
+    Set<String> wanted = const {},
+  }) => fetcher.fetch(source, kind: GeoTagKind.site, wanted: wanted);
+
+  List<String> blobNames() =>
+      Directory(
+          p.join(cache.path, 'geo', 'blobs'),
+        ).listSync().map((entry) => p.basename(entry.path)).toList()
+        ..sort();
+
+  /// A fetched source holding only `ru` of an upstream that also listed `us`.
+  Future<GeoSource> heldRu() async {
+    final upstream = datOf([
+      record('ru', entries: 2),
+      record('us', entries: 3),
+    ]);
+    transport.body = upstream;
+    transport.etag = '"v1"';
+    final source = await ensure();
+    expect(await fetch(source, wanted: {'ru'}), isA<GeoFetched>());
+    transport
+      ..body = null
+      ..etag = null
+      ..fetchCalled = false;
+    return row();
+  }
 
   group('a url the transport will not dial', () {
     test(
@@ -123,7 +146,7 @@ void main() {
       () async {
         final source = await ensure('ftp://example.com/geoip.dat');
 
-        final result = await fetcher.fetch(source);
+        final result = await fetch(source);
 
         expect(result, isA<GeoTransportFailed>());
         expect(
@@ -139,12 +162,16 @@ void main() {
 
   group('the digest sidecar shortcut', () {
     test(
-      'a published digest matching the stored one skips the download',
+      'a published digest matching the upstream one skips the download',
       () async {
-        final source = (await ensure()).copyWith(sha256: Value('a' * 64));
+        final source = (await ensure()).copyWith(
+          sha256: Value('b' * 64),
+          upstreamSha256: Value('a' * 64),
+        );
+        await _holdFile(blobs, source);
         transport.sidecarDigest = 'a' * 64;
 
-        final result = await fetcher.fetch(source);
+        final result = await fetch(source);
 
         expect(result, isA<GeoNotModified>());
         expect(result.sourceId, source.id);
@@ -153,21 +180,41 @@ void main() {
       },
     );
 
+    test('the digest of the held file is not the one compared', () async {
+      final source = (await ensure()).copyWith(
+        sha256: Value('a' * 64),
+        upstreamSha256: Value('b' * 64),
+      );
+      await _holdFile(blobs, source);
+      transport.sidecarDigest = 'a' * 64;
+
+      await fetch(source);
+
+      expect(transport.fetchCalled, isTrue);
+    });
+
     test('a published digest that differs falls through to a fetch', () async {
-      final source = (await ensure()).copyWith(sha256: Value('a' * 64));
+      final source = (await ensure()).copyWith(
+        sha256: Value('a' * 64),
+        upstreamSha256: Value('a' * 64),
+      );
+      await _holdFile(blobs, source);
       transport.sidecarDigest = 'b' * 64;
 
-      await fetcher.fetch(source);
+      await fetch(source);
 
       expect(transport.digestCalled, isTrue);
       expect(transport.fetchCalled, isTrue);
     });
 
     test('an absent sidecar falls through to a fetch', () async {
-      final source = (await ensure()).copyWith(sha256: Value('a' * 64));
-      transport.sidecarDigest = null;
+      final source = (await ensure()).copyWith(
+        sha256: Value('a' * 64),
+        upstreamSha256: Value('a' * 64),
+      );
+      await _holdFile(blobs, source);
 
-      await fetcher.fetch(source);
+      await fetch(source);
 
       expect(transport.digestCalled, isTrue);
       expect(transport.fetchCalled, isTrue);
@@ -178,7 +225,7 @@ void main() {
       () async {
         final source = await ensure();
 
-        await fetcher.fetch(source);
+        await fetch(source);
 
         expect(transport.digestCalled, isFalse);
         expect(transport.fetchCalled, isTrue);
@@ -193,51 +240,58 @@ void main() {
       final source = await ensure();
       transport.result = const GeoHttpNotModified();
 
-      final result = await fetcher.fetch(source);
+      final result = await fetch(source);
 
       expect(result, isA<GeoNotModified>());
       expect(result.sourceId, source.id);
     });
 
     test(
-      'a body is stored, recorded with its digest and validators, then reported as fetched',
+      'a body is cut to the wanted records and recorded with both digests',
       () async {
-        final source = (await ensure()).copyWith(
-          sha256: Value('a' * 64),
-          etag: Value('W/"old"'),
-          lastModified: Value('Wed, 05 Aug 2026 10:00:00 GMT'),
-        );
-        transport.sidecarDigest = null;
-        transport.result = GeoHttpBody(
-          bytes: Uint8List.fromList(const [1, 2, 3, 4]),
-          etag: '"new"',
-          lastModified: 'Thu, 06 Aug 2026 10:00:00 GMT',
-        );
-        blobs.digest = 'c' * 64;
+        final ru = record('ru', entries: 2);
+        final upstream = datOf([record('us', entries: 3), ru]);
+        transport
+          ..body = upstream
+          ..etag = '"new"'
+          ..lastModified = 'Thu, 06 Aug 2026 10:00:00 GMT';
+        final source = await ensure();
 
-        final result = await fetcher.fetch(source);
+        final result = await fetch(source, wanted: {'ru'});
 
         expect(result, isA<GeoFetched>());
         final fetched = result as GeoFetched;
-        expect(fetched.sourceId, source.id);
-        expect(fetched.sha256, 'c' * 64);
-        expect(fetched.bytes, 4);
+        expect(fetched.sha256, sha256.convert(ru).toString());
+        expect(fetched.bytes, ru.length);
 
-        // The conditional request carries the validators the source already held.
-        expect(transport.sentEtag, 'W/"old"');
-        expect(transport.sentLastModified, 'Wed, 05 Aug 2026 10:00:00 GMT');
-
-        expect(blobs.written.single, const [1, 2, 3, 4]);
-
-        // recordFetch persisted the blob's digest, the byte count and the body's
-        // own validators, and cleared any prior refusal.
         final stored = await row();
-        expect(stored.sha256, 'c' * 64);
-        expect(stored.bytes, 4);
+        expect(stored.sha256, fetched.sha256);
+        expect(stored.bytes, ru.length);
+        expect(stored.upstreamSha256, sha256.convert(upstream).toString());
+        expect(stored.upstreamBytes, upstream.length);
         expect(stored.etag, '"new"');
         expect(stored.lastModified, 'Thu, 06 Aug 2026 10:00:00 GMT');
         expect(stored.fetchedAt, now);
         expect(stored.refusedTooLarge, isFalse);
+
+        expect(await blobs.read(fetched.sha256), ru);
+        final tags = await repository.tags(source.id);
+        expect(
+          {for (final tag in tags) tag.tag: tag.held},
+          {'ru': true, 'us': false},
+        );
+      },
+    );
+
+    test(
+      'the download is dropped once cut, leaving only the held file',
+      () async {
+        transport.body = datOf([record('ru'), record('us')]);
+        final source = await ensure();
+
+        final result = await fetch(source, wanted: {'ru'});
+
+        expect(blobNames(), ['${(result as GeoFetched).sha256}.dat']);
       },
     );
 
@@ -245,18 +299,17 @@ void main() {
       'an oversized body is refused and the size that refused it is recorded',
       () async {
         final source = await ensure();
-        transport.result = const GeoHttpTooLarge(60_000_000);
+        transport.result = const GeoHttpTooLarge(160_000_000);
 
-        final result = await fetcher.fetch(source);
+        final result = await fetch(source);
 
         expect(result, isA<GeoRefusedTooLarge>());
-        expect((result as GeoRefusedTooLarge).bytes, 60_000_000);
+        expect((result as GeoRefusedTooLarge).bytes, 160_000_000);
         expect(result.sourceId, source.id);
-        expect(blobs.written, isEmpty);
 
         final stored = await row();
         expect(stored.refusedTooLarge, isTrue);
-        expect(stored.bytes, 60_000_000);
+        expect(stored.bytes, 160_000_000);
         expect(stored.sha256, isNull);
         expect(stored.fetchedAt, now);
       },
@@ -266,7 +319,7 @@ void main() {
       final source = await ensure();
       transport.result = const GeoHttpFailed(TransportFailure.timeout);
 
-      final result = await fetcher.fetch(source);
+      final result = await fetch(source);
 
       expect(result, isA<GeoTransportFailed>());
       expect((result as GeoTransportFailed).failure, TransportFailure.timeout);
@@ -274,26 +327,86 @@ void main() {
     });
   });
 
-  group('a store that will not take the bytes', () {
+  group('a category a rule reads that the held file lacks', () {
+    test('is fetched even when the upstream digest has not moved', () async {
+      final held = await heldRu();
+      transport
+        ..sidecarDigest = held.upstreamSha256
+        ..body = datOf([record('ru', entries: 2), record('us', entries: 3)]);
+
+      final result = await fetch(held, wanted: {'ru', 'us'});
+
+      expect(result, isA<GeoFetched>());
+      expect(transport.digestCalled, isFalse);
+      expect(transport.fetchCalled, isTrue);
+      expect(transport.sentEtag, isNull);
+      final tags = await repository.tags(held.id);
+      expect(tags.every((tag) => tag.held), isTrue);
+    });
+
     test(
-      'a blob write that throws is a store failure and records nothing',
+      'a category the upstream never listed does not force a download',
       () async {
-        final source = await ensure();
-        transport.result = GeoHttpBody(
-          bytes: Uint8List.fromList(const [1, 2, 3]),
-        );
-        blobs.throwOnWrite = const FileSystemException('disk full');
+        final held = await heldRu();
+        transport.sidecarDigest = held.upstreamSha256;
 
-        final result = await fetcher.fetch(source);
+        final result = await fetch(held, wanted: {'ru', 'nowhere'});
 
-        expect(result, isA<GeoStoreFailed>());
-        final failure = (result as GeoStoreFailed).failure;
-        expect(failure, isA<StoreUnavailable>());
-        expect((failure as StoreUnavailable).failure, isA<StoreUnwritable>());
-        expect(result.sourceId, source.id);
+        expect(result, isA<GeoNotModified>());
+        expect(transport.fetchCalled, isFalse);
+      },
+    );
 
-        // The bytes never reached a recorded row.
-        expect((await row()).sha256, isNull);
+    test(
+      'a file that is held and wanted keeps its conditional request',
+      () async {
+        final held = await heldRu();
+
+        await fetch(held, wanted: {'ru'});
+
+        expect(transport.sentEtag, '"v1"');
+      },
+    );
+
+    test('a blob swept from disk is fetched again, not revalidated', () async {
+      final held = await heldRu();
+      await blobs.sweepExcept(const {});
+
+      await fetch(held, wanted: {'ru'});
+
+      expect(transport.sentEtag, isNull);
+    });
+  });
+
+  group('a download that fails leaves the held file', () {
+    test('a transport failure keeps the row and the blob', () async {
+      final held = await heldRu();
+      transport.result = const GeoHttpFailed(TransportFailure.timeout);
+
+      await fetch(held, wanted: {'ru', 'us'});
+
+      final stored = await row();
+      expect(stored.sha256, held.sha256);
+      expect(await blobs.read(held.sha256!), isNotNull);
+      expect(
+        (await repository.tags(held.id)).where((t) => t.held),
+        hasLength(1),
+      );
+    });
+
+    test(
+      'a download that is not a geo list keeps the row and the blob',
+      () async {
+        final held = await heldRu();
+        transport.body = Uint8List.fromList('<html>blocked</html>'.codeUnits);
+
+        final result = await fetch(held, wanted: {'ru', 'us'});
+
+        expect(result, isA<GeoUnparseable>());
+        expect(result.sourceId, held.id);
+        expect((await row()).sha256, held.sha256);
+        expect(await blobs.read(held.sha256!), isNotNull);
+        expect(blobNames(), ['${held.sha256}.dat']);
       },
     );
 
@@ -302,11 +415,9 @@ void main() {
       () async {
         final source = await ensure();
         await db.customStatement('DELETE FROM geo_sources');
-        transport.result = GeoHttpBody(
-          bytes: Uint8List.fromList(const [1, 2, 3]),
-        );
+        transport.body = datOf([record('ru')]);
 
-        final result = await fetcher.fetch(source);
+        final result = await fetch(source, wanted: {'ru'});
 
         expect(result, isA<GeoStoreFailed>());
         final failure = (result as GeoStoreFailed).failure;
@@ -318,12 +429,38 @@ void main() {
     test('a source pruned before a refusal lands is a store failure', () async {
       final source = await ensure();
       await db.customStatement('DELETE FROM geo_sources');
-      transport.result = const GeoHttpTooLarge(60_000_000);
+      transport.result = const GeoHttpTooLarge(160_000_000);
 
-      final result = await fetcher.fetch(source);
+      final result = await fetch(source);
 
       expect(result, isA<GeoStoreFailed>());
       expect((result as GeoStoreFailed).failure, isA<GeoSourceMissing>());
     });
   });
+
+  group('a file refused for size', () {
+    test('is fetched without validators, whatever digest it carries', () async {
+      final source = (await ensure()).copyWith(
+        upstreamSha256: Value('a' * 64),
+        etag: Value('"old"'),
+        refusedTooLarge: true,
+      );
+      transport.sidecarDigest = 'a' * 64;
+      transport.body = datOf([record('ru')]);
+
+      final result = await fetch(source, wanted: {'ru'});
+
+      expect(result, isA<GeoFetched>());
+      expect(transport.digestCalled, isFalse);
+      expect(transport.sentEtag, isNull);
+      expect((await row()).refusedTooLarge, isFalse);
+    });
+  });
+}
+
+/// Puts a file on disk under the digest [source] names as held, so a row that
+/// claims a blob has the blob.
+Future<void> _holdFile(GeoBlobStore blobs, GeoSource source) async {
+  final file = await blobs.fileFor(source.sha256!);
+  await file.writeAsBytes(const [0]);
 }

@@ -865,7 +865,7 @@ final class GeoPipelineProvider
   }
 }
 
-String _$geoPipelineHash() => r'4e1a5f1689694c9fd1c2e491cf87bd4748601bdc';
+String _$geoPipelineHash() => r'e76d84390f5fb2197e70b27c445f3143f6cbc8ff';
 
 @ProviderFor(geoGroupFetcher)
 final geoGroupFetcherProvider = GeoGroupFetcherProvider._();

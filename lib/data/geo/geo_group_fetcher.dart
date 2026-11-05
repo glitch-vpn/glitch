@@ -23,6 +23,11 @@ const geoRecheckInterval = Duration(hours: 12);
 /// failure leaves the previous file standing. Nothing here
 /// throws or is awaited by the caller: [idle] settles when the fetches started
 /// so far are done.
+///
+/// [watchRules] keeps what is held in line with the rules as they change: a
+/// rule that reads a category the held file lacks, a group switched on, or an
+/// address never fetched starts a download, and a category no rule reads any
+/// more is cut out of the held file without one.
 class GeoGroupFetcher {
   GeoGroupFetcher({
     required GeoPipeline pipeline,
@@ -39,7 +44,8 @@ class GeoGroupFetcher {
   final GeoRepository _geo;
   final DateTime Function() _nowUtc;
 
-  final Set<String> _inFlight = {};
+  /// The work on each address right now; a second job on one waits its turn.
+  final Map<String, Future<void>> _running = {};
   final Set<Future<void>> _pending = {};
 
   /// Settles when every fetch started so far has finished.
@@ -77,17 +83,23 @@ class GeoGroupFetcher {
     onlyDue: onlyDue,
   );
 
+  /// Settles the held files of every group now and each time the groups or
+  /// their rules change, until the subscription is cancelled. The scheduler
+  /// holds it for as long as it runs.
+  StreamSubscription<void> watchRules() => _rules.watchGroups().listen(
+    (groups) => _track(_settle(groups)),
+    onError: (Object _) {},
+  );
+
   void _start(
     bool Function(RuleGroup group) wanted, {
     required bool Function(String url) allowed,
     required bool onlyDue,
-  }) {
+  }) => _track(_run(wanted, allowed, onlyDue));
+
+  void _track(Future<void> work) {
     late final Future<void> run;
-    run = _run(
-      wanted,
-      allowed,
-      onlyDue,
-    ).whenComplete(() => _pending.remove(run));
+    run = work.whenComplete(() => _pending.remove(run));
     _pending.add(run);
   }
 
@@ -107,16 +119,62 @@ class GeoGroupFetcher {
           final named = url?.trim();
           if (named == null || named.isEmpty || !allowed(named)) continue;
           if (onlyDue && !await _due(named)) continue;
-          if (!_inFlight.add(named)) continue;
-          try {
-            await _pipeline.refreshSource(named, kind);
-          } finally {
-            _inFlight.remove(named);
-          }
+          if (_running.containsKey(named)) continue;
+          await _exclusive(named, () => _pipeline.refreshSource(named, kind));
         }
       }
     } on Object {
       // A background fetch reaches no caller; the file stands as it was.
+    }
+  }
+
+  Future<void> _settle(List<RuleGroupWithRules> groups) async {
+    try {
+      for (final entry in groups) {
+        final group = entry.group;
+        final allowed = _allowedFor(group);
+        for (final (url, kind) in [
+          (group.geoipUrl, GeoTagKind.ip),
+          (group.geositeUrl, GeoTagKind.site),
+        ]) {
+          final named = url?.trim();
+          if (named == null || named.isEmpty) continue;
+          await _exclusive(named, () async {
+            final hold = await _pipeline.settleHeld(named, kind);
+            if (hold == GeoHold.needsDownload &&
+                group.enabled &&
+                allowed(named)) {
+              await _pipeline.refreshSource(named, kind);
+            }
+          });
+        }
+      }
+    } on Object {
+      // A background settle reaches no caller; the files stand as they were.
+    }
+  }
+
+  /// The rule a stored address is held to when no delivery or link is at hand to
+  /// judge it by: the user's own are dialled as typed, a link's under the link's
+  /// rule, and a provider's, which passed its origin's rule when delivered, only
+  /// over `https`.
+  bool Function(String url) _allowedFor(RuleGroup group) {
+    if (group.isDefault) return (_) => true;
+    if (group.providerId == null) return linkGeoAddressAllowed;
+    return (url) => Uri.tryParse(url)?.isScheme('https') ?? false;
+  }
+
+  Future<void> _exclusive(String url, Future<void> Function() work) async {
+    for (var active = _running[url]; active != null; active = _running[url]) {
+      await active;
+    }
+    final finished = Completer<void>();
+    _running[url] = finished.future;
+    try {
+      await work();
+    } finally {
+      _running.remove(url);
+      finished.complete();
     }
   }
 

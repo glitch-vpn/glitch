@@ -106,6 +106,86 @@ void main() {
       expect(row.fetchedAt, at);
     });
 
+    test('stores the file the address served beside the one held', () async {
+      final source = await ensure();
+
+      await repository.recordFetch(
+        source.id,
+        sha256: 'held',
+        bytes: 1000,
+        upstreamSha256: 'served',
+        upstreamBytes: 150_000_000,
+        at: DateTime(2026, 8, 5),
+      );
+
+      final row = await db.select(db.geoSources).getSingle();
+      expect(row.sha256, 'held');
+      expect(row.bytes, 1000);
+      expect(row.upstreamSha256, 'served');
+      expect(row.upstreamBytes, 150_000_000);
+    });
+
+    test('takes a file that was not cut as its own upstream', () async {
+      final source = await ensure();
+
+      await repository.recordFetch(
+        source.id,
+        sha256: 'whole',
+        bytes: 1000,
+        at: DateTime(2026, 8, 5),
+      );
+
+      final row = await db.select(db.geoSources).getSingle();
+      expect(row.upstreamSha256, 'whole');
+      expect(row.upstreamBytes, 1000);
+    });
+
+    test('replaces the tags in the same write, each held or not', () async {
+      final source = await ensure();
+      await repository.replaceTags(source.id, const [
+        GeoTagSpec(kind: GeoTagKind.ip, tag: 'old', entries: 1, bytes: 1),
+      ]);
+
+      await repository.recordFetch(
+        source.id,
+        sha256: 'held',
+        bytes: 10,
+        at: DateTime(2026, 8, 5),
+        tags: const [
+          GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 3, bytes: 10),
+          GeoTagSpec(
+            kind: GeoTagKind.ip,
+            tag: 'us',
+            entries: 9,
+            bytes: 90,
+            held: false,
+          ),
+        ],
+      );
+
+      final tags = await repository.tags(source.id);
+      expect(
+        {for (final tag in tags) tag.tag: tag.held},
+        {'ru': true, 'us': false},
+      );
+    });
+
+    test('leaves the tags alone when none are given', () async {
+      final source = await ensure();
+      await repository.replaceTags(source.id, const [
+        GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 1, bytes: 1),
+      ]);
+
+      await repository.recordFetch(
+        source.id,
+        sha256: 'held',
+        bytes: 10,
+        at: DateTime(2026, 8, 5),
+      );
+
+      expect(await repository.tags(source.id), hasLength(1));
+    });
+
     test('lifts a refusal a smaller file cleared', () async {
       final source = await ensure();
       await repository.markRefused(
@@ -124,6 +204,88 @@ void main() {
       expect(
         (await db.select(db.geoSources).getSingle()).refusedTooLarge,
         isFalse,
+      );
+    });
+  });
+
+  group('the held file against what the rules read', () {
+    Future<GeoSource> heldRuUs() async {
+      final source = await ensure();
+      await repository.recordFetch(
+        source.id,
+        sha256: 'held',
+        bytes: 10,
+        upstreamSha256: 'served',
+        upstreamBytes: 100,
+        at: DateTime(2026, 8, 5),
+        tags: const [
+          GeoTagSpec(kind: GeoTagKind.ip, tag: 'RU', entries: 1, bytes: 5),
+          GeoTagSpec(kind: GeoTagKind.ip, tag: 'US', entries: 1, bytes: 5),
+          GeoTagSpec(
+            kind: GeoTagKind.ip,
+            tag: 'DE',
+            entries: 1,
+            bytes: 5,
+            held: false,
+          ),
+        ],
+      );
+      return source;
+    }
+
+    test('a category listed but not held is wanted-not-held', () async {
+      final source = await heldRuUs();
+
+      expect(
+        await repository.wantedButNotHeld(source.id, {'ru', 'de', 'nowhere'}),
+        {'de'},
+      );
+    });
+
+    test('a category held that no rule reads is held-not-wanted', () async {
+      final source = await heldRuUs();
+
+      expect(await repository.heldButNotWanted(source.id, {'ru'}), {'us'});
+    });
+
+    test('shrinking records the new file and the tags it carries', () async {
+      final source = await heldRuUs();
+
+      valueOf(
+        await repository.recordShrink(
+          source.id,
+          sha256: 'smaller',
+          bytes: 5,
+          kept: {'ru'},
+        ),
+      );
+
+      final row = await db.select(db.geoSources).getSingle();
+      expect(row.sha256, 'smaller');
+      expect(row.bytes, 5);
+      expect(row.upstreamSha256, 'served');
+      expect(row.upstreamBytes, 100);
+      final tags = await repository.tags(source.id);
+      expect(
+        {for (final tag in tags) tag.tag: tag.held},
+        {'DE': false, 'RU': true, 'US': false},
+      );
+    });
+
+    test('shrinking a source that was pruned fails', () async {
+      final source = await heldRuUs();
+      await db.customStatement('DELETE FROM geo_sources');
+
+      expect(
+        failureOf(
+          await repository.recordShrink(
+            source.id,
+            sha256: 'smaller',
+            bytes: 5,
+            kept: {'ru'},
+          ),
+        ),
+        isA<GeoSourceMissing>(),
       );
     });
   });

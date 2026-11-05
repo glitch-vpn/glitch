@@ -5,14 +5,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import 'temp_suffix.dart';
 
-/// Raw `.dat` bytes named by their own SHA-256, so the same file downloaded for
-/// two providers lands on one blob. The digest is the address: writing returns
-/// it and reading takes it, and a second write of the same content is a no-op.
+/// The held `.dat` files named by their own SHA-256, so the same cut downloaded
+/// for two providers lands on one blob. The digest is the address: a finished
+/// scratch file is adopted under it and reading takes it, and adopting content
+/// already there is a no-op.
 ///
 /// Lives under [getApplicationCacheDirectory] on the app — LocalAppData on
 /// Windows, which the LocalSystem service can reach and which does not roam.
@@ -30,32 +30,59 @@ class GeoBlobStore {
   /// to record — and [write] would report success for a blob that is gone.
   final Set<String> _writing = {};
 
-  /// Stores [bytes] and returns their digest. A blob whose content is already
-  /// present is not rewritten, so two providers naming one file cost one write.
-  Future<String> write(Uint8List bytes) async {
-    final digest = sha256.convert(bytes).toString();
-    final blobs = await _ensureBlobs();
-    final target = File(p.join(blobs.path, '$digest.dat'));
-    if (await target.exists()) return digest;
+  /// Names of the scratch files a download or a cut is filling right now, which
+  /// a sweep leaves alone.
+  final Set<String> _scratch = {};
 
+  /// A new empty file in the blob folder for a stream to fill, a download or the
+  /// cut of one. It is [adopt]ed once its digest is known and [discard]ed when
+  /// the work fails; a sweep leaves it alone until then.
+  Future<File> createScratch() async {
+    final name = uniqueTempSuffix();
+    final file = File(p.join((await _ensureBlobs()).path, '$name.tmp'));
+    _scratch.add(name);
+    await file.create();
+    return file;
+  }
+
+  /// Puts the finished [scratch] file in place as the blob named [digest], the
+  /// digest of its content. A blob already there has the same content, so the
+  /// scratch file is dropped instead.
+  Future<void> adopt(File scratch, String digest) async {
+    final target = await fileFor(digest);
     _writing.add(digest);
     try {
-      // Written under a scratch name and renamed into place, so a crash
-      // mid-write never leaves a truncated blob standing under a digest it does
-      // not hash to.
-      final temp = File('${target.path}.${uniqueTempSuffix()}.tmp');
-      await temp.writeAsBytes(bytes, flush: true);
+      if (await target.exists()) {
+        await scratch.delete();
+        return;
+      }
       try {
-        await temp.rename(target.path);
+        await scratch.rename(target.path);
       } on FileSystemException {
         // A racing writer won the name; its content is this content.
-        if (await temp.exists()) await temp.delete();
+        if (await target.exists()) {
+          await scratch.delete();
+        } else {
+          rethrow;
+        }
       }
-      return digest;
     } finally {
       _writing.remove(digest);
+      _scratch.remove(_scratchName(scratch));
     }
   }
+
+  Future<void> discard(File scratch) async {
+    _scratch.remove(_scratchName(scratch));
+    try {
+      if (await scratch.exists()) await scratch.delete();
+    } on FileSystemException {
+      // Left for the next sweep.
+    }
+  }
+
+  String _scratchName(File scratch) =>
+      p.basename(scratch.path).split('.').first;
 
   Future<Uint8List?> read(String digest) async {
     final file = File(p.join((await _ensureBlobs()).path, '$digest.dat'));
@@ -82,7 +109,7 @@ class GeoBlobStore {
       // write keeps both its halves.
       final name = p.basename(entry.path);
       final digest = name.split('.').first;
-      if (spared.contains(digest)) continue;
+      if (spared.contains(digest) || _scratch.contains(digest)) continue;
 
       try {
         await entry.delete();

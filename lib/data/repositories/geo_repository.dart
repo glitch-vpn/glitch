@@ -17,12 +17,16 @@ class GeoTagSpec {
     required this.tag,
     required this.entries,
     required this.bytes,
+    this.held = true,
   });
 
   final GeoTagKind kind;
   final String tag;
   final int entries;
   final int bytes;
+
+  /// Whether the held file carries this record.
+  final bool held;
 }
 
 class GeoRepository {
@@ -46,31 +50,71 @@ class GeoRepository {
         }),
       );
 
+  /// Records a fetch: the held file ([sha256], [bytes]), the file the address
+  /// served ([upstreamSha256], [upstreamBytes], the held file's own when it was
+  /// not cut) and, when given, the tag list of that file, in one write.
   Future<Result<void, RepositoryFailure>> recordFetch(
     int sourceId, {
     required String sha256,
     required int bytes,
+    String? upstreamSha256,
+    int? upstreamBytes,
     required DateTime at,
     String? etag,
     String? lastModified,
-  }) => guardedWrite(() async {
-    if (await _findSource(sourceId) == null) {
-      return Err(GeoSourceMissing(sourceId));
-    }
+    List<GeoTagSpec>? tags,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (await _findSource(sourceId) == null) {
+        return Err(GeoSourceMissing(sourceId));
+      }
 
-    await _update(
-      sourceId,
-      GeoSourcesCompanion(
-        sha256: Value(sha256),
-        bytes: Value(bytes),
-        etag: Value(etag),
-        lastModified: Value(lastModified),
-        fetchedAt: Value(at),
-        refusedTooLarge: const Value(false),
-      ),
-    );
-    return const Ok(null);
-  });
+      await _update(
+        sourceId,
+        GeoSourcesCompanion(
+          sha256: Value(sha256),
+          bytes: Value(bytes),
+          upstreamSha256: Value(upstreamSha256 ?? sha256),
+          upstreamBytes: Value(upstreamBytes ?? bytes),
+          etag: Value(etag),
+          lastModified: Value(lastModified),
+          fetchedAt: Value(at),
+          refusedTooLarge: const Value(false),
+        ),
+      );
+      if (tags != null) await _replaceTags(sourceId, tags);
+      return const Ok(null);
+    }),
+  );
+
+  /// Records that the held file was cut down again without a download: its new
+  /// digest and size, and the tags of [kept] (lower-cased) as the only ones it
+  /// carries. The file the address served is untouched.
+  Future<Result<void, RepositoryFailure>> recordShrink(
+    int sourceId, {
+    required String sha256,
+    required int bytes,
+    required Set<String> kept,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (await _findSource(sourceId) == null) {
+        return Err(GeoSourceMissing(sourceId));
+      }
+
+      await _update(
+        sourceId,
+        GeoSourcesCompanion(sha256: Value(sha256), bytes: Value(bytes)),
+      );
+      for (final tag in await _tags(sourceId)) {
+        if (tag.held && !kept.contains(tag.tag.toLowerCase())) {
+          await (_db.update(_db.geoTags)..where(
+            (t) => t.id.equals(tag.id),
+          )).write(const GeoTagsCompanion(held: Value(false)));
+        }
+      }
+      return const Ok(null);
+    }),
+  );
 
   Future<Result<void, RepositoryFailure>> markRefused(
     int sourceId, {
@@ -97,37 +141,64 @@ class GeoRepository {
     List<GeoTagSpec> tags,
   ) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      await (_db.delete(_db.geoTags)
-        ..where((t) => t.sourceId.equals(sourceId))).go();
-
-      await _db.batch((batch) {
-        batch.insertAll(_db.geoTags, [
-          for (final tag in tags)
-            GeoTagsCompanion.insert(
-              sourceId: sourceId,
-              kind: tag.kind,
-              tag: tag.tag,
-              entries: tag.entries,
-              bytes: tag.bytes,
-            ),
-        ]);
-      });
-
-      final source = await _findSource(sourceId);
-      if (source != null) {
-        await recordGeoTagChecks(_db, sourceUrl: source.url);
-      }
+      await _replaceTags(sourceId, tags);
       return const Ok(null);
     }),
   );
 
-  Future<List<GeoTag>> tags(int sourceId) => guardedRead(
-    () =>
-        (_db.select(_db.geoTags)
-              ..where((t) => t.sourceId.equals(sourceId))
-              ..orderBy([(t) => OrderingTerm.asc(t.tag)]))
-            .get(),
-  );
+  Future<void> _replaceTags(int sourceId, List<GeoTagSpec> tags) async {
+    await (_db.delete(_db.geoTags)
+      ..where((t) => t.sourceId.equals(sourceId))).go();
+
+    await _db.batch((batch) {
+      batch.insertAll(_db.geoTags, [
+        for (final tag in tags)
+          GeoTagsCompanion.insert(
+            sourceId: sourceId,
+            kind: tag.kind,
+            tag: tag.tag,
+            entries: tag.entries,
+            bytes: tag.bytes,
+            held: Value(tag.held),
+          ),
+      ]);
+    });
+
+    final source = await _findSource(sourceId);
+    if (source != null) {
+      await recordGeoTagChecks(_db, sourceUrl: source.url);
+    }
+  }
+
+  Future<List<GeoTag>> tags(int sourceId) => guardedRead(() => _tags(sourceId));
+
+  Future<List<GeoTag>> _tags(int sourceId) =>
+      (_db.select(_db.geoTags)
+            ..where((t) => t.sourceId.equals(sourceId))
+            ..orderBy([(t) => OrderingTerm.asc(t.tag)]))
+          .get();
+
+  /// The codes of [wanted] (lower-cased) the source's file lists but the held
+  /// file lacks: what a download would add. A code the file never listed is not
+  /// one, since no download gives it.
+  Future<Set<String>> wantedButNotHeld(int sourceId, Set<String> wanted) =>
+      guardedRead(() async {
+        return {
+          for (final tag in await _tags(sourceId))
+            if (!tag.held && wanted.contains(tag.tag.toLowerCase()))
+              tag.tag.toLowerCase(),
+        };
+      });
+
+  /// The codes the held file carries that none of [wanted] (lower-cased) reads.
+  Future<Set<String>> heldButNotWanted(int sourceId, Set<String> wanted) =>
+      guardedRead(() async {
+        return {
+          for (final tag in await _tags(sourceId))
+            if (tag.held && !wanted.contains(tag.tag.toLowerCase()))
+              tag.tag.toLowerCase(),
+        };
+      });
 
   Future<bool> hasTag(int sourceId, GeoTagKind kind, String tag) => guardedRead(
     () async =>

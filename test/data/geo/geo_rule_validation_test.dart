@@ -60,6 +60,35 @@ void main() {
       expect(result[1], isNot(GeoRuleStatus.tagMissing));
     });
 
+    test('a tag the source lists and the held file lacks is not held', () {
+      final result = validateGeoRules(
+        [
+          _rule(1, RuleKind.geoip, 'ru'),
+          _rule(2, RuleKind.geoip, 'us'),
+          _rule(3, RuleKind.geoip, 'jp'),
+        ],
+        geoipTags: {'ru', 'us'},
+        geoipHeldTags: {'RU'},
+        geositeTags: null,
+      );
+
+      expect(result, {
+        1: GeoRuleStatus.ok,
+        2: GeoRuleStatus.notHeld,
+        3: GeoRuleStatus.tagMissing,
+      });
+    });
+
+    test('a held file that is the whole source holds every tag', () {
+      final result = validateGeoRules(
+        [_rule(1, RuleKind.geosite, 'cn')],
+        geoipTags: null,
+        geositeTags: {'cn'},
+      );
+
+      expect(result, {1: GeoRuleStatus.ok});
+    });
+
     test('an empty inventory is fetched-but-missing, not unknown', () {
       final result = validateGeoRules(
         [_rule(1, RuleKind.geoip, 'ru')],
@@ -168,6 +197,46 @@ void main() {
   });
 
   group('the recorded check (in-memory database)', () {
+    test('a tag the held file lacks is recorded as not yet known', () async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final geo = GeoRepository(db);
+      final rules = RuleRepository(db);
+      final groupId = await rules.defaultGroupId();
+      const address = 'https://example.test/held.dat';
+      valueOf(await rules.setUserGeoUrls(geoipUrl: address, geositeUrl: null));
+      for (final value in ['ru', 'us']) {
+        valueOf(
+          await rules.addRule(
+            groupId: groupId,
+            kind: RuleKind.geoip,
+            value: value,
+            outcome: RuleOutcome.direct,
+          ),
+        );
+      }
+      final id = valueOf(await geo.ensureSource(address)).id;
+
+      valueOf(
+        await geo.replaceTags(id, const [
+          GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 1, bytes: 6),
+          GeoTagSpec(
+            kind: GeoTagKind.ip,
+            tag: 'us',
+            entries: 1,
+            bytes: 6,
+            held: false,
+          ),
+        ]),
+      );
+
+      final verdicts = {
+        for (final rule in (await rules.loadGroups()).single.rules)
+          rule.value: rule.geoTagPresent,
+      };
+      expect(verdicts, {'ru': true, 'us': null});
+    });
+
     const url = 'https://example.test/geoip.dat';
 
     late AppDatabase db;

@@ -48,6 +48,7 @@ class GeoStack {
       ),
       blobStore: blobs,
       repository: repository,
+      rules: harness.rules,
       cacheDirectory: () async => cache,
     );
     return GeoStack._(

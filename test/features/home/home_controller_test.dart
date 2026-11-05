@@ -169,6 +169,10 @@ class _FakeGeoPipeline implements GeoPipeline {
   Future<void> pruneStale({String? keep}) async {}
 
   @override
+  Future<GeoHold> settleHeld(String url, GeoTagKind kind) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> pruneUnreferencedSources(Set<String> urlsInUse) async =>
       pruned.add(urlsInUse);
 

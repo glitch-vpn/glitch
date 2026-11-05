@@ -102,11 +102,12 @@ judged against the origin that answered each time it is dialled, so a stored add
 nothing. A failed fetch of it is tried again on the next refresh.
 
 A group's geo files are fetched in the background (`GeoGroupFetcher`, through `refreshSource`, so with the
-40 MB ceiling and the stored validators), never in the way of a refresh or a connect: when a profile
+150 MB ceiling, the stored validators and the cut to the categories the rules read:
+`docs/map/vpn.md`, *The geo databases are ours*), never in the way of a refresh or a connect: when a profile
 arrives, on every later refresh of that provider (an unchanged file costs a validator, and one behind a
 redirect too, since the validators go on every hop), when the user's own geo addresses change, and on the
 scheduler's tick for the user's group once a file is older than twelve hours. The tag verdict runs on each
-fetched inventory. Each address is judged again against the origin that answered, as at delivery, a group
+fetched inventory, and `watchRules` fetches again when a rule reads a category the held file lacks. Each address is judged again against the origin that answered, as at delivery, a group
 switched off fetches nothing, and a failed fetch keeps the file already held.
 
 No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji

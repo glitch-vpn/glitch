@@ -135,8 +135,41 @@ void main() {
     return null;
   }
 
+  var downloads = 0;
+
+  /// The transport's fetch of [url] into a fresh file beside the cache.
+  Future<GeoHttpResult> download(Uri url) => transport.fetch(
+    url,
+    destination: File(p.join(cache.path, 'download-${downloads++}')),
+  );
+
   Future<GeoSource> sourceOf(Uri url) async =>
       (await geo.sourceByUrl(url.toString()))!;
+
+  /// Has the user's own group read [values] from [url], so a fetch of it holds
+  /// them.
+  Future<void> readsFrom(Uri url, GeoTagKind kind, Set<String> values) async {
+    final user = (await harness.rules.loadGroups()).firstWhere(
+      (entry) => entry.group.isDefault,
+    );
+    final ip = kind == GeoTagKind.ip;
+    valueOf(
+      await harness.rules.setUserGeoUrls(
+        geoipUrl: ip ? url.toString() : user.group.geoipUrl,
+        geositeUrl: ip ? user.group.geositeUrl : url.toString(),
+      ),
+    );
+    for (final value in values) {
+      valueOf(
+        await harness.rules.addRule(
+          groupId: user.group.id,
+          kind: ip ? RuleKind.geoip : RuleKind.geosite,
+          value: value,
+          outcome: RuleOutcome.direct,
+        ),
+      );
+    }
+  }
 
   Future<GeoFetchResult> fetchOf(Uri url, GeoTagKind kind) async =>
       valueOf(await pipeline.refreshSource(url.toString(), kind));
@@ -300,10 +333,7 @@ void main() {
       final server = await harness.extraServer();
       server.script(ScriptedResponse.redirect(302, 'ftp://example.com/g.dat'));
 
-      expect(
-        await transport.fetch(server.url('/geoip.dat')),
-        isA<GeoHttpFailed>(),
-      );
+      expect(await download(server.url('/geoip.dat')), isA<GeoHttpFailed>());
     });
 
     test('a 303 is followed as a GET', () async {
@@ -313,8 +343,8 @@ void main() {
       target.script(file(_v2flyGeoip));
 
       expect(
-        await transport.fetch(server.url('/geoip.dat')),
-        isA<GeoHttpBody>(),
+        await download(server.url('/geoip.dat')),
+        isA<GeoHttpDownloaded>(),
       );
       expect(target.requests, hasLength(1));
       expect(target.requests.single.method, 'GET');
@@ -377,7 +407,7 @@ void main() {
       final url = server.url('/geo/geoip.dat');
       server.script(file(_v2flyGeoip));
       await fetchOf(url, GeoTagKind.ip);
-      final stored = (await sourceOf(url)).sha256!;
+      final stored = (await sourceOf(url)).upstreamSha256!;
 
       // The sidecar vouches for the stored file while the address now serves
       // other bytes: nothing downloads, nothing is compared with the bytes.
@@ -389,7 +419,7 @@ void main() {
       final sidecar = server.requests[1];
       expect(sidecar.path, '/geo/geoip.dat.sha256');
       expect(server.requests, hasLength(2));
-      expect((await sourceOf(url)).sha256, stored);
+      expect((await sourceOf(url)).upstreamSha256, stored);
     });
   });
 
@@ -405,6 +435,12 @@ void main() {
       final geositeUrl = geositeServer.url('/geosite.dat');
       geoipServer.script(file(geoip));
       geositeServer.script(file(geosite));
+      if (fetchBeforeArrival) {
+        // The first fetch holds nothing, since no rule reads the addresses yet;
+        // the profile's arrival fetches again for the categories it names.
+        geoipServer.script(file(geoip));
+        geositeServer.script(file(geosite));
+      }
 
       final id = await harness.create();
       if (fetchBeforeArrival) {
@@ -424,7 +460,9 @@ void main() {
           ],
         ),
       );
-      if (!fetchBeforeArrival) {
+      if (fetchBeforeArrival) {
+        await stack.groupFetcher.idle;
+      } else {
         await fetchOf(geoipUrl, GeoTagKind.ip);
         await fetchOf(geositeUrl, GeoTagKind.site);
       }
@@ -500,6 +538,10 @@ void main() {
         'nothing: the slice holds only the lists that exist', () async {
       final server = await harness.extraServer();
       server.script(file(_v2flyGeoip));
+      await readsFrom(server.url('/geoip.dat'), GeoTagKind.ip, {
+        'ru',
+        'whitelist',
+      });
       await fetchOf(server.url('/geoip.dat'), GeoTagKind.ip);
 
       final assets = valueOf(
@@ -607,7 +649,7 @@ void main() {
         final second = await fetchOf(url, GeoTagKind.ip);
 
         expect(second, isA<GeoFetched>());
-        expect((second as GeoFetched).bytes, _v2flyGeoip.length);
+        expect((await sourceOf(url)).upstreamBytes, _v2flyGeoip.length);
       },
     );
 
@@ -635,6 +677,7 @@ void main() {
       final server = await harness.extraServer();
       final url = server.url('/geoip.dat');
       server.script(file(_v2flyGeoip, headers: {'etag': '"g1"'}));
+      await readsFrom(url, GeoTagKind.ip, {'ru'});
       await fetchOf(url, GeoTagKind.ip);
       final id = await harness.create();
       // Each check is the sidecar probe, then the conditional request.
@@ -666,10 +709,20 @@ void main() {
         final geositeServer = await harness.extraServer();
         if (geoip != null) {
           geoipServer.script(file(geoip));
+          await readsFrom(
+            geoipServer.url('/geoip.dat'),
+            GeoTagKind.ip,
+            geoipTags,
+          );
           await fetchOf(geoipServer.url('/geoip.dat'), GeoTagKind.ip);
         }
         if (geosite != null) {
           geositeServer.script(file(geosite));
+          await readsFrom(
+            geositeServer.url('/geosite.dat'),
+            GeoTagKind.site,
+            geositeTags,
+          );
           await fetchOf(geositeServer.url('/geosite.dat'), GeoTagKind.site);
         }
         return valueOf(
@@ -747,27 +800,22 @@ void main() {
         final result = await fetchOf(server.url('/geoip.dat'), GeoTagKind.ip);
 
         expect(result, isA<GeoFetched>());
-        expect((result as GeoFetched).bytes, _v2flyGeoip.length);
+        expect(
+          (await sourceOf(server.url('/geoip.dat'))).upstreamBytes,
+          _v2flyGeoip.length,
+        );
       });
 
-      test(
-        'the client never keeps a .dat whole',
-        () async {
-          final server = await harness.extraServer();
-          server.script(file(_v2flyGeoip));
-          await fetchOf(server.url('/geoip.dat'), GeoTagKind.ip);
-          await sliced(geoip: _v2flyGeoip, geoipTags: {'ru'});
+      test('the client never keeps a .dat whole', () async {
+        await sliced(geoip: _v2flyGeoip, geoipTags: {'ru'});
 
-          final kept = [
-            for (final entry in cache.listSync(recursive: true))
-              if (entry is File) entry.lengthSync(),
-          ];
-          expect(kept.every((length) => length < _v2flyGeoip.length), isTrue);
-        },
-        skip:
-            'B-0199: the whole download is kept in the blob store and sliced '
-            'again at each connect',
-      );
+        final kept = [
+          for (final entry in cache.listSync(recursive: true))
+            if (entry is File) entry.lengthSync(),
+        ];
+        expect(kept, isNotEmpty);
+        expect(kept.every((length) => length < _v2flyGeoip.length), isTrue);
+      });
     },
   );
 
@@ -797,28 +845,28 @@ void main() {
       );
     }
 
-    test('the ceiling is 40 MB', () {
-      expect(maximumGeoBytes, 40 * 1024 * 1024);
+    test('the ceiling is 150 MB', () {
+      expect(maximumGeoBytes, 150 * 1024 * 1024);
     });
 
-    test('a file of exactly the ceiling is refused, and one byte under is '
-        'taken', () async {
+    test('a file of exactly the ceiling is taken, and one byte over is '
+        'refused', () async {
       final server = await harness.extraServer();
-      server.script(file(Uint8List(maximumGeoBytes - 1)));
       server.script(file(Uint8List(maximumGeoBytes)));
+      server.script(file(Uint8List(maximumGeoBytes + 1)));
 
-      final under = await transport.fetch(server.url());
-      final at = await transport.fetch(server.url());
+      final at = await download(server.url());
+      final over = await download(server.url());
 
-      expect(under, isA<GeoHttpBody>());
-      expect((under as GeoHttpBody).bytes, hasLength(maximumGeoBytes - 1));
-      expect(at, isA<GeoHttpTooLarge>());
+      expect(at, isA<GeoHttpDownloaded>());
+      expect((at as GeoHttpDownloaded).bytes, maximumGeoBytes);
+      expect(over, isA<GeoHttpTooLarge>());
     });
 
     test('Content-Length is checked before the body is read', () async {
       final (_, url) = await headersOnly(maximumGeoBytes + 5);
 
-      final result = await transport.fetch(url);
+      final result = await download(url);
 
       expect(result, isA<GeoHttpTooLarge>());
       expect((result as GeoHttpTooLarge).bytes, maximumGeoBytes + 5);
@@ -835,13 +883,10 @@ void main() {
         ),
       );
 
-      final result = await transport.fetch(server.url());
+      final result = await download(server.url());
 
       expect(result, isA<GeoHttpTooLarge>());
-      expect(
-        (result as GeoHttpTooLarge).bytes,
-        greaterThanOrEqualTo(maximumGeoBytes),
-      );
+      expect((result as GeoHttpTooLarge).bytes, greaterThan(maximumGeoBytes));
     });
 
     test('a chunked response is not a way around the limit', () async {
@@ -849,25 +894,25 @@ void main() {
       server.script(
         ScriptedResponse(
           status: 200,
-          body: Uint8List(maximumGeoBytes),
+          body: Uint8List(maximumGeoBytes + 1),
           chunked: true,
         ),
       );
 
-      expect(await transport.fetch(server.url()), isA<GeoHttpTooLarge>());
+      expect(await download(server.url()), isA<GeoHttpTooLarge>());
     });
 
     test('the client does not load the file, and records which file was '
         'refused and its size', () async {
-      final (_, url) = await headersOnly(maximumGeoBytes);
+      final (_, url) = await headersOnly(maximumGeoBytes + 1);
 
       final result = await fetchOf(url, GeoTagKind.ip);
 
       expect(result, isA<GeoRefusedTooLarge>());
-      expect((result as GeoRefusedTooLarge).bytes, maximumGeoBytes);
+      expect((result as GeoRefusedTooLarge).bytes, maximumGeoBytes + 1);
       final source = await sourceOf(url);
       expect(source.refusedTooLarge, isTrue);
-      expect(source.bytes, maximumGeoBytes);
+      expect(source.bytes, maximumGeoBytes + 1);
       expect(source.sha256, isNull);
       expect(blobFiles(), 0);
       expect(await geo.tags(source.id), isEmpty);
@@ -876,7 +921,7 @@ void main() {
     test(
       'the limit is per file: a pair is judged one file at a time',
       () async {
-        final (_, refusedUrl) = await headersOnly(maximumGeoBytes);
+        final (_, refusedUrl) = await headersOnly(maximumGeoBytes + 1);
         final server = await harness.extraServer();
         server.script(file(_v2flyGeosite));
 
@@ -897,7 +942,7 @@ void main() {
       server.script(
         ScriptedResponse(
           status: 200,
-          body: Uint8List(maximumGeoBytes),
+          body: Uint8List(maximumGeoBytes + 1),
           chunked: true,
         ),
       );

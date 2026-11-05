@@ -5,14 +5,40 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
+import 'package:path/path.dart' as p;
 
 const _smallCap = 4096;
 
 void main() {
   final servers = <HttpServer>[];
   final transports = <GeoTransport>[];
+  late Directory scratch;
+  var downloads = 0;
+
+  setUp(() async {
+    scratch = await Directory.systemTemp.createTemp('geo_transport_test');
+  });
+
+  /// The transport's fetch of [url] into a fresh file of the scratch folder.
+  Future<GeoHttpResult> download(
+    GeoTransport client,
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    void Function(int received, int total)? onProgress,
+  }) => client.fetch(
+    url,
+    destination: File(p.join(scratch.path, 'download-${downloads++}')),
+    etag: etag,
+    lastModified: lastModified,
+    onProgress: onProgress,
+  );
+
+  List<int> bytesOf(GeoHttpResult result) =>
+      (result as GeoHttpDownloaded).file.readAsBytesSync();
 
   Future<HttpServer> serve(
     void Function(HttpRequest request) handle, {
@@ -52,10 +78,11 @@ void main() {
       await server.close(force: true);
     }
     servers.clear();
+    await scratch.delete(recursive: true);
   });
 
-  test('the ceiling is forty megabytes and inclusive of it', () {
-    expect(maximumGeoBytes, 40 * 1024 * 1024);
+  test('the ceiling is a hundred and fifty megabytes', () {
+    expect(maximumGeoBytes, 150 * 1024 * 1024);
   });
 
   group('a conditional fetch', () {
@@ -69,7 +96,8 @@ void main() {
           ..close();
       });
 
-      final result = await transport().fetch(
+      final result = await download(
+        transport(),
         urlOf(server),
         etag: 'W/"v1"',
         lastModified: 'Wed, 21 Oct 2026 07:28:00 GMT',
@@ -93,11 +121,13 @@ void main() {
           ..close();
       });
 
-      final result = await transport().fetch(urlOf(server));
+      final result = await download(transport(), urlOf(server));
 
-      expect(result, isA<GeoHttpBody>());
-      final body = result as GeoHttpBody;
-      expect(body.bytes, [1, 2, 3, 4]);
+      expect(result, isA<GeoHttpDownloaded>());
+      final body = result as GeoHttpDownloaded;
+      expect(bytesOf(result), [1, 2, 3, 4]);
+      expect(body.bytes, 4);
+      expect(body.sha256, sha256.convert(const [1, 2, 3, 4]).toString());
       expect(body.etag, '"abc"');
       expect(body.lastModified, 'Wed, 21 Oct 2026 07:28:00 GMT');
     });
@@ -109,7 +139,7 @@ void main() {
           ..close();
       });
 
-      expect(await transport().fetch(urlOf(server)), isA<GeoHttpFailed>());
+      expect(await download(transport(), urlOf(server)), isA<GeoHttpFailed>());
     });
   });
 
@@ -130,9 +160,10 @@ void main() {
         });
 
         final watch = Stopwatch()..start();
-        final result = await transport(
-          stallTimeout: const Duration(milliseconds: 400),
-        ).fetch(urlOf(server));
+        final result = await download(
+          transport(stallTimeout: const Duration(milliseconds: 400)),
+          urlOf(server),
+        );
 
         expect(result, isA<GeoHttpFailed>());
         expect(watch.elapsed, lessThan(const Duration(seconds: 4)));
@@ -156,9 +187,10 @@ void main() {
           ..flush();
       });
 
-      final result = await transport(
-        stallTimeout: const Duration(seconds: 3),
-      ).fetch(urlOf(server));
+      final result = await download(
+        transport(stallTimeout: const Duration(seconds: 3)),
+        urlOf(server),
+      );
 
       expect(result, isA<GeoHttpTooLarge>());
       expect((result as GeoHttpTooLarge).bytes, _smallCap + 1);
@@ -171,20 +203,57 @@ void main() {
           ..close();
       });
 
-      final result = await transport().fetch(urlOf(server));
+      final result = await download(transport(), urlOf(server));
 
-      expect(result, isA<GeoHttpBody>());
-      expect((result as GeoHttpBody).bytes, hasLength(_smallCap - 1));
+      expect(result, isA<GeoHttpDownloaded>());
+      expect(bytesOf(result), hasLength(_smallCap - 1));
     });
 
-    test('a body of exactly the cap is refused', () async {
+    test('a body of exactly the cap is kept', () async {
       final server = await serve((request) {
         request.response
           ..add(List.filled(_smallCap, 0x61))
           ..close();
       });
 
-      expect(await transport().fetch(urlOf(server)), isA<GeoHttpTooLarge>());
+      final result = await download(transport(), urlOf(server));
+
+      expect(result, isA<GeoHttpDownloaded>());
+      expect(bytesOf(result), hasLength(_smallCap));
+    });
+
+    test(
+      'a body one byte past the cap is refused and leaves no file',
+      () async {
+        final server = await serve((request) {
+          request.response
+            ..headers.chunkedTransferEncoding = true
+            ..add(List.filled(_smallCap + 1, 0x61))
+            ..close();
+        });
+        final destination = File(p.join(scratch.path, 'refused'));
+
+        final result = await transport().fetch(
+          urlOf(server),
+          destination: destination,
+        );
+
+        expect(result, isA<GeoHttpTooLarge>());
+        expect(destination.existsSync(), isFalse);
+      },
+    );
+
+    test('a failed transfer leaves no file', () async {
+      final server = await serve((request) {
+        request.response
+          ..statusCode = HttpStatus.internalServerError
+          ..close();
+      });
+      final destination = File(p.join(scratch.path, 'failed'));
+
+      await transport().fetch(urlOf(server), destination: destination);
+
+      expect(destination.existsSync(), isFalse);
     });
 
     test('a chunked body with no Content-Length is aborted the moment it crosses '
@@ -210,10 +279,13 @@ void main() {
       addTearDown(() => drip?.cancel());
 
       final elapsed = Stopwatch()..start();
-      final result = await transport(
-        stallTimeout: const Duration(seconds: 5),
-        totalTimeout: const Duration(seconds: 30),
-      ).fetch(urlOf(server));
+      final result = await download(
+        transport(
+          stallTimeout: const Duration(seconds: 5),
+          totalTimeout: const Duration(seconds: 30),
+        ),
+        urlOf(server),
+      );
 
       expect(result, isA<GeoHttpTooLarge>());
       expect(
@@ -243,17 +315,17 @@ void main() {
     test('are followed for five hops', () async {
       final server = await chainOf(5);
 
-      final result = await transport().fetch(urlOf(server, '/hop/0'));
+      final result = await download(transport(), urlOf(server, '/hop/0'));
 
-      expect(result, isA<GeoHttpBody>());
-      expect((result as GeoHttpBody).bytes, [9]);
+      expect(result, isA<GeoHttpDownloaded>());
+      expect(bytesOf(result), [9]);
     });
 
     test('give up on the sixth', () async {
       final server = await chainOf(6);
 
       expect(
-        await transport().fetch(urlOf(server, '/hop/0')),
+        await download(transport(), urlOf(server, '/hop/0')),
         isA<GeoHttpFailed>(),
       );
     });
@@ -273,9 +345,9 @@ void main() {
 
       expect(urlOf(elsewhere).host, isNot(urlOf(server).host));
 
-      final result = await transport().fetch(urlOf(server));
+      final result = await download(transport(), urlOf(server));
 
-      expect((result as GeoHttpBody).bytes, [7]);
+      expect(bytesOf(result), [7]);
       expect('$result', isNot(contains(urlOf(elsewhere).host)));
     });
 
@@ -294,7 +366,7 @@ void main() {
         });
 
         expect(
-          await client.fetch(urlOf(server)),
+          await download(client, urlOf(server)),
           isA<GeoHttpFailed>(),
           reason: location,
         );
@@ -321,7 +393,8 @@ void main() {
 
       final received = <int>[];
       final totals = <int>[];
-      final result = await transport().fetch(
+      final result = await download(
+        transport(),
         urlOf(server),
         onProgress: (r, t) {
           received.add(r);
@@ -329,7 +402,7 @@ void main() {
         },
       );
 
-      expect(result, isA<GeoHttpBody>());
+      expect(result, isA<GeoHttpDownloaded>());
       expect(received, hasLength(greaterThanOrEqualTo(2)));
       expect(received.last, 30);
       for (var i = 1; i < received.length; i++) {
@@ -347,12 +420,13 @@ void main() {
       });
 
       int? seenTotal;
-      final result = await transport().fetch(
+      final result = await download(
+        transport(),
         urlOf(server),
         onProgress: (_, total) => seenTotal = total,
       );
 
-      expect(result, isA<GeoHttpBody>());
+      expect(result, isA<GeoHttpDownloaded>());
       expect(seenTotal, -1);
     });
   });
@@ -399,7 +473,7 @@ void main() {
           ..close();
       });
 
-      final result = await transport().fetch(urlOf(server));
+      final result = await download(transport(), urlOf(server));
 
       expect('$result', contains('bytes'));
       expect('$result', isNot(contains('secret')));
@@ -410,7 +484,7 @@ void main() {
       final url = urlOf(closed);
       await closed.close(force: true);
 
-      expect(await transport().fetch(url), isA<GeoHttpFailed>());
+      expect(await download(transport(), url), isA<GeoHttpFailed>());
     });
   });
 }

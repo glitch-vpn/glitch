@@ -446,10 +446,29 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - **Tags are never expanded into explicit rules app-side.** The plugin passes the tiers as one JSON
   option and the engine's own matcher resolves each tag; expanded, the whole v2fly geoip is 22.39 MB
   on every connect, with that matcher thrown away.
-- **A download is bounded and revalidated**: 40 MB at most, refused loudly above it; revalidated by
-  `.sha256`, then `ETag` or `Last-Modified`; deduplicated by address and content; stored
-  content-addressed under the cache folder. Inventory and slicing run in `Isolate.run`. A malformed
-  `.dat` clears the tags it had recorded, so validation cannot show them as present.
+- **A download is bounded, streamed and cut to what the rules read.** 150 MB at most (exactly 150 MB is
+  kept, a byte more is refused loudly), with 15 s of silence and 30 minutes in all. The body is
+  streamed into a scratch file in the blob folder and hashed as it arrives, never held in memory;
+  `reduceGeoFile` then streams it through a fixed window on a worker isolate and writes the *held
+  file*: only the records whose tag a rule reads, verbatim, in source order (`geoTagsWantedByUrl`, the
+  union per address over every stored group, a switched-off one included, so switching a group on
+  needs no download). The original is dropped. `GeoSources.sha256` and `bytes` name the held file
+ ; `upstreamSha256` and `upstreamBytes` name what the
+  address served, and the `.sha256` sidecar is compared with that digest. `GeoTags` lists *every*
+  record the upstream had, `held` marking those the file carries, so a rule is checked against the
+  whole list. Revalidation is `.sha256`, then `ETag` or `Last-Modified`, deduplicated by address and
+  content, and skipped when a code a rule reads is listed upstream but not held (the download is the
+  only way to get it) or the held blob is gone. A download that will not parse leaves the held file
+  and the row as they were (`GeoUnparseable`); the held file, the dropped download and the record go in
+  that order, the record and tags in one transaction, so a failure leaves the file held before.
+- **The held file follows the rules.** `GeoGroupFetcher.watchRules` (held by the refresh scheduler while it runs) settles
+  every group's addresses at start and on each change to the groups or rules: `GeoPipeline.settleHeld`
+  cuts a code no rule reads any more out of the held file in place, with no network, and reports
+  `needsDownload` when a code a rule reads is not held, the address was never fetched, or a file
+  refused for size is under the ceiling now; an enabled group then downloads (a provider's address
+  only over `https`, a link's under `linkGeoAddressAllowed`, the user's as typed). The start-up pass is
+  what cuts a file held whole and fetches a row refused below the ceiling. `validateGeoRules` reads a listed code the held file lacks as `GeoRuleStatus.notHeld`,
+  recorded on the rule like an unfetched file (unverified), not as a missing tag.
 - **A failure names its source, never its address**: `GeoPipelineFailure` carries the source id, since
   a provider's geo address may carry a token.
 
@@ -496,9 +515,11 @@ Areas: `docs/map/areas/vpn.yaml`.
   `ruleSupport`, the offer set per platform (`offerableRuleKinds`).
 - `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.
 - `lib/data/vpn/installed_apps_source.dart` — `listInstalledApps()` for the app and process pickers.
-- `lib/data/geo/` — `geo_transport` (fetch, revalidation, the cap), `geo_fetcher`, `geo_blob_store`,
+- `lib/data/geo/` — `geo_transport` (streamed fetch, revalidation, the cap), `geo_fetcher`,
+  `geo_reduction` (`reduceGeoFile`, the streaming cut), `geo_wanted_tags` (`geoTagsWantedByUrl`),
+  `geo_blob_store` (held files, scratch files), `chunked_sha256`,
   `geo_dat` (the `.dat` inventory, the slice, the merge of a half's slices, the `cn` entry), `geo_pipeline` (`buildAssets`,
-  `pruneStale`), `geo_rule_validation`, `geo_defaults`.
+  `settleHeld`, `pruneStale`), `geo_group_fetcher`, `geo_rule_validation`, `geo_defaults`.
 - The plugin: `pubspec.yaml`'s `glitch_vpn_core` ref; its source in the pub cache.
 
 ### Talks to

@@ -159,6 +159,7 @@ GeoPipeline geoPipeline(Ref ref) => GeoPipeline(
   fetcher: ref.watch(geoFetcherProvider),
   blobStore: ref.watch(geoBlobStoreProvider),
   repository: ref.watch(geoRepositoryProvider),
+  rules: ref.watch(ruleRepositoryProvider),
   cacheDirectory: getApplicationCacheDirectory,
 );
 

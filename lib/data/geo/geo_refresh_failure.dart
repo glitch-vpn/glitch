@@ -14,7 +14,7 @@ sealed class GeoRefreshFailure {
   const GeoRefreshFailure();
 }
 
-/// The file was at or above the size ceiling and was not stored.
+/// The file was over the size ceiling and was not stored.
 final class GeoRefreshTooLarge extends GeoRefreshFailure {
   const GeoRefreshTooLarge();
 }
@@ -43,6 +43,9 @@ Result<void, GeoRefreshFailure> geoRefreshOutcome(
     GeoFetched() || GeoNotModified() => const Ok(null),
     GeoRefusedTooLarge() => const Err(GeoRefreshTooLarge()),
     GeoTransportFailed() => const Err(GeoRefreshUnreachable()),
+    GeoUnparseable(:final sourceId) => Err(
+      GeoRefreshPipelineFailed(GeoDatUnparseable(sourceId)),
+    ),
     GeoStoreFailed(:final failure) => Err(
       GeoRefreshPipelineFailed(GeoSourceUnavailable(failure)),
     ),

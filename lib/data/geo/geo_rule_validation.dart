@@ -13,8 +13,9 @@ import '../db/tables.dart';
 /// silently does less than it reads — [tagMissing] is how the UI flags it.
 /// [unknownNoInventory] is the calm state before the file has been read: a
 /// source that has never been fetched must never show a red, so it is kept
-/// distinct from [tagMissing].
-enum GeoRuleStatus { ok, unknownNoInventory, tagMissing }
+/// distinct from [tagMissing]. [notHeld] is a tag the source lists whose records
+/// the held file was cut without: it exists, and the next download brings it.
+enum GeoRuleStatus { ok, unknownNoInventory, tagMissing, notHeld }
 
 /// Validates the `geoip:`/`geosite:` rules of a group against the tag inventory
 /// of each source, keyed by rule id. Non-geo rules are not this check's concern
@@ -25,21 +26,38 @@ enum GeoRuleStatus { ok, unknownNoInventory, tagMissing }
 /// against a false red. An empty set means the file was read and carries the
 /// tag nowhere, so it is [GeoRuleStatus.tagMissing]. Matching is
 /// case-insensitive: `geoip` files store `RU`/`CN`, rules are lower-case.
+///
+/// The tags are what the source lists. [geoipHeldTags] and [geositeHeldTags] are
+/// the ones the held file carries, null where the held file is the whole source;
+/// a listed tag outside them is [GeoRuleStatus.notHeld].
 Map<int, GeoRuleStatus> validateGeoRules(
   Iterable<RoutingRule> rules, {
   required Set<String>? geoipTags,
   required Set<String>? geositeTags,
+  Set<String>? geoipHeldTags,
+  Set<String>? geositeHeldTags,
 }) {
   final geoip = geoipTags == null ? null : _lowerCased(geoipTags);
   final geosite = geositeTags == null ? null : _lowerCased(geositeTags);
+  final geoipHeld = geoipHeldTags == null ? null : _lowerCased(geoipHeldTags);
+  final geositeHeld =
+      geositeHeldTags == null ? null : _lowerCased(geositeHeldTags);
 
   final result = <int, GeoRuleStatus>{};
   for (final rule in rules) {
     switch (rule.kind) {
       case RuleKind.geoip:
-        result[rule.id] = _status(geoip, geoRuleTag(rule.kind, rule.value));
+        result[rule.id] = _status(
+          geoip,
+          geoipHeld,
+          geoRuleTag(rule.kind, rule.value),
+        );
       case RuleKind.geosite:
-        result[rule.id] = _status(geosite, geoRuleTag(rule.kind, rule.value));
+        result[rule.id] = _status(
+          geosite,
+          geositeHeld,
+          geoRuleTag(rule.kind, rule.value),
+        );
       case RuleKind.domain ||
           RuleKind.full ||
           RuleKind.keyword ||
@@ -81,21 +99,27 @@ Future<void> recordGeoTagChecks(
         await (db.select(db.rules)
           ..where((r) => r.groupId.equals(group.id))).get();
 
+    final geoip = await _storedInventory(db, GeoTagKind.ip, group.geoipUrl);
+    final geosite = await _storedInventory(
+      db,
+      GeoTagKind.site,
+      group.geositeUrl,
+    );
     final verdicts = validateGeoRules(
       rules,
-      geoipTags: await _storedInventory(db, GeoTagKind.ip, group.geoipUrl),
-      geositeTags: await _storedInventory(
-        db,
-        GeoTagKind.site,
-        group.geositeUrl,
-      ),
+      geoipTags: geoip?.listed,
+      geositeTags: geosite?.listed,
+      geoipHeldTags: geoip?.held,
+      geositeHeldTags: geosite?.held,
     );
 
     for (final rule in rules) {
       final recorded = switch (verdicts[rule.id]) {
         GeoRuleStatus.ok => true,
         GeoRuleStatus.tagMissing => false,
-        GeoRuleStatus.unknownNoInventory || null => null,
+        GeoRuleStatus.unknownNoInventory ||
+        GeoRuleStatus.notHeld ||
+        null => null,
       };
       if (recorded == rule.geoTagPresent) continue;
 
@@ -123,9 +147,10 @@ GeoRuleStatus? recordedGeoStatus(RoutingRule rule) => switch (rule.kind) {
   RuleKind.ip => null,
 };
 
-/// The tags of [kind] stored for the source at [url], or null when the source
-/// has no row or no tags yet — the distinction the unknown state depends on.
-Future<Set<String>?> _storedInventory(
+/// The tags of [kind] stored for the source at [url], and the ones of them the
+/// held file carries, or null when the source has no row or no tags yet — the
+/// distinction the unknown state depends on.
+Future<({Set<String> listed, Set<String> held})?> _storedInventory(
   AppDatabase db,
   GeoTagKind kind,
   String? url,
@@ -141,12 +166,22 @@ Future<Set<String>?> _storedInventory(
       await (db.select(db.geoTags)..where(
         (t) => t.sourceId.equals(source.id) & t.kind.equalsValue(kind),
       )).get();
-  return tags.isEmpty ? null : {for (final tag in tags) tag.tag};
+  if (tags.isEmpty) return null;
+  return (
+    listed: {for (final tag in tags) tag.tag},
+    held: {
+      for (final tag in tags)
+        if (tag.held) tag.tag,
+    },
+  );
 }
 
-GeoRuleStatus _status(Set<String>? inventory, String tag) {
+GeoRuleStatus _status(Set<String>? inventory, Set<String>? held, String tag) {
   if (inventory == null) return GeoRuleStatus.unknownNoInventory;
-  return inventory.contains(tag) ? GeoRuleStatus.ok : GeoRuleStatus.tagMissing;
+  if (!inventory.contains(tag)) return GeoRuleStatus.tagMissing;
+  return held == null || held.contains(tag)
+      ? GeoRuleStatus.ok
+      : GeoRuleStatus.notHeld;
 }
 
 Set<String> _lowerCased(Set<String> tags) => {

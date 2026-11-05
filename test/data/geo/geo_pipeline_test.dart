@@ -31,13 +31,17 @@ class _FakeGeoFetcher implements GeoFetcher {
       (source) => GeoNotModified(source.id);
 
   final List<GeoSource> calls = [];
+  final List<Set<String>> wantedCalls = [];
 
   @override
   Future<GeoFetchResult> fetch(
     GeoSource source, {
+    required GeoTagKind kind,
+    required Set<String> wanted,
     void Function(int received, int total)? onProgress,
   }) async {
     calls.add(source);
+    wantedCalls.add(wanted);
     return onFetch(source);
   }
 }
@@ -54,13 +58,20 @@ class _FakeGeoBlobStore implements GeoBlobStore {
   }
 
   @override
-  Future<String> write(Uint8List bytes) async => seed(bytes);
-
-  @override
   Future<Uint8List?> read(String digest) async => blobs[digest];
 
   @override
   Future<File> fileFor(String digest) async => throw UnimplementedError();
+
+  @override
+  Future<File> createScratch() async => throw UnimplementedError();
+
+  @override
+  Future<void> adopt(File scratch, String digest) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> discard(File scratch) async => throw UnimplementedError();
 
   @override
   Future<void> sweepExcept(Set<String> keep) async =>
@@ -90,6 +101,7 @@ void main() {
       fetcher: fetcher,
       blobStore: blobs,
       repository: repository,
+      rules: RuleRepository(db),
       cacheDirectory: () async => cache,
     );
   });
@@ -145,75 +157,67 @@ void main() {
   }
 
   group('refreshSource', () {
-    test('a fresh body has its inventory extracted and recorded', () async {
-      final content = datOf([
-        record('cn', entries: 2),
-        record('ru', entries: 3),
-        record('us'),
+    Future<void> readsFrom(String url, RuleKind kind, String value) async {
+      final rules = RuleRepository(db);
+      final groupId = await rules.defaultGroupId();
+      valueOf(
+        await rules.setUserGeoUrls(geoipUrl: url, geositeUrl: geositeUrl),
+      );
+      valueOf(
+        await rules.addRule(
+          groupId: groupId,
+          kind: kind,
+          value: value,
+          outcome: RuleOutcome.direct,
+        ),
+      );
+    }
+
+    test('asks for the categories the rules read from that address', () async {
+      await readsFrom(geoipUrl, RuleKind.geoip, 'RU');
+      fetcher.onFetch = (s) => GeoNotModified(s.id);
+
+      await pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
+      await pipeline.refreshSource(geositeUrl, GeoTagKind.site);
+
+      expect(fetcher.wantedCalls, [
+        {'ru'},
+        <String>{},
       ]);
+    });
+
+    test('a fetched cut is passed on as it is', () async {
       final source = valueOf(await repository.ensureSource(geoipUrl));
-      final sha = blobs.seed(content);
-      fetcher.onFetch =
-          (s) => GeoFetched(s.id, sha256: sha, bytes: content.length);
+      fetcher.onFetch = (s) => GeoFetched(s.id, sha256: 'a' * 64, bytes: 7);
 
       final result = valueOf(
         await pipeline.refreshSource(geoipUrl, GeoTagKind.ip),
       );
 
       expect(result, isA<GeoFetched>());
-      final stored = await repository.tags(source.id);
-      expect(stored.map((t) => t.tag), ['cn', 'ru', 'us']);
-      expect(stored.map((t) => t.entries), [2, 3, 0]);
-      expect(stored.map((t) => t.kind), everyElement(GeoTagKind.ip));
+      expect(result.sourceId, source.id);
     });
 
-    test(
-      'a not-modified response leaves the stored tags as they are',
-      () async {
-        final source = valueOf(await repository.ensureSource(geoipUrl));
-        valueOf(
-          await repository.replaceTags(source.id, const [
-            GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 5, bytes: 9),
-          ]),
-        );
-        fetcher.onFetch = (s) => GeoNotModified(s.id);
+    test('a not-modified response is passed on', () async {
+      fetcher.onFetch = (s) => GeoNotModified(s.id);
 
-        final result = valueOf(
-          await pipeline.refreshSource(geoipUrl, GeoTagKind.ip),
-        );
+      final result = valueOf(
+        await pipeline.refreshSource(geoipUrl, GeoTagKind.ip),
+      );
 
-        expect(result, isA<GeoNotModified>());
-        final stored = await repository.tags(source.id);
-        expect(stored.map((t) => t.tag), ['ru']);
-        expect(stored.single.entries, 5);
-      },
-    );
+      expect(result, isA<GeoNotModified>());
+    });
 
-    test(
-      'a malformed fetched body clears stale tags and is unparseable',
-      () async {
-        final source = valueOf(await repository.ensureSource(geoipUrl));
-        valueOf(
-          await repository.replaceTags(source.id, const [
-            GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 5, bytes: 9),
-          ]),
-        );
-        // A truncated top-level frame: the length claims a body that is not there.
-        final corrupt = Uint8List.fromList(const [0x0A, 0x05, 0x0A]);
-        final sha = blobs.seed(corrupt);
-        fetcher.onFetch =
-            (s) => GeoFetched(s.id, sha256: sha, bytes: corrupt.length);
+    test('a download that is not a geo list is unparseable', () async {
+      final source = valueOf(await repository.ensureSource(geoipUrl));
+      fetcher.onFetch = (s) => GeoUnparseable(s.id);
 
-        final result = await pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
+      final result = await pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
 
-        final failure = failureOf(result);
-        expect(failure, isA<GeoDatUnparseable>());
-        expect((failure as GeoDatUnparseable).sourceId, source.id);
-        // The stale inventory is gone, so validateGeoRules cannot show it green
-        // against bytes that no longer parse.
-        expect(await repository.tags(source.id), isEmpty);
-      },
-    );
+      final failure = failureOf(result);
+      expect(failure, isA<GeoDatUnparseable>());
+      expect((failure as GeoDatUnparseable).sourceId, source.id);
+    });
   });
 
   group('buildAssets', () {

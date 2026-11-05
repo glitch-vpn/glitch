@@ -15,11 +15,15 @@ import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
 import '../repositories/geo_repository.dart';
 import '../repositories/repository_failure.dart';
+import '../repositories/rule_repository.dart';
 import 'geo_blob_store.dart';
 import 'geo_dat.dart';
 import 'geo_fetch_result.dart';
 import 'geo_fetcher.dart';
 import 'geo_file_tags.dart';
+import 'geo_reduction.dart';
+import 'geo_transport.dart' show maximumGeoBytes;
+import 'geo_wanted_tags.dart';
 import 'temp_suffix.dart';
 
 /// What the files of a version folder look like, in its name: raised whenever
@@ -110,6 +114,20 @@ final class GeoAssetsUnwritable extends GeoPipelineFailure {
   const GeoAssetsUnwritable();
 }
 
+/// What [GeoPipeline.settleHeld] found the held file of an address to be, against
+/// the categories the rules read from it now.
+enum GeoHold {
+  /// It carries every category asked for and nothing else.
+  current,
+
+  /// It carried categories no rule reads any more and was cut down in place.
+  shrunk,
+
+  /// It lacks a category asked for, or there is no file to read: only a
+  /// download settles this.
+  needsDownload,
+}
+
 /// Turns fetched geo sources into a versioned, sliced on-disk pair `connect`
 /// can point at. The heavy parse and slice run off the main isolate; the
 /// directory is named by its content so identical inputs reuse it and any
@@ -120,23 +138,27 @@ class GeoPipeline {
     required GeoFetcher fetcher,
     required GeoBlobStore blobStore,
     required GeoRepository repository,
+    required RuleRepository rules,
     required Future<Directory> Function() cacheDirectory,
   }) : _fetcher = fetcher,
        _blobs = blobStore,
        _repository = repository,
+       _rules = rules,
        _cacheDirectory = cacheDirectory;
 
   final GeoFetcher _fetcher;
   final GeoBlobStore _blobs;
   final GeoRepository _repository;
+  final RuleRepository _rules;
   final Future<Directory> Function() _cacheDirectory;
 
-  /// Fetches [url] and, on a fresh body, extracts its tag inventory off the main
-  /// isolate and records it. An honest fetch outcome — fetched, not-modified,
-  /// refused for size or a transport failure — is returned as `Ok`; a pipeline
-  /// cause is an `Err`. [GeoNotModified] leaves the stored tags standing.
-  /// [onProgress] reports bytes read during the transfer only; the off-isolate
-  /// parse and slice that follow carry no byte count.
+  /// Fetches [url] and, on a fresh body, cuts it to the categories the rules
+  /// read from that address and records the cut with the file's whole tag list.
+  /// An honest fetch outcome — fetched, not-modified, refused for size or a
+  /// transport failure — is returned as `Ok`; a pipeline cause is an `Err`.
+  /// [GeoNotModified] leaves the held file and its tags standing, as does a
+  /// failure. [onProgress] reports bytes read during the transfer only; the
+  /// off-isolate cut that follows carries no byte count.
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
@@ -151,37 +173,86 @@ class GeoPipeline {
         source = value;
     }
 
-    final result = await _fetcher.fetch(source, onProgress: onProgress);
-    final GeoFetched fetched;
-    switch (result) {
-      case GeoNotModified() || GeoTransportFailed() || GeoRefusedTooLarge():
-        return Ok(result);
-      case GeoStoreFailed(:final failure):
-        return Err(GeoSourceUnavailable(failure));
-      case GeoFetched():
-        fetched = result;
-    }
-
-    final bytes = await _blobs.read(fetched.sha256);
-    if (bytes == null) return Err(GeoBlobMissing(fetched.sourceId));
-
-    final List<GeoTagSpec> specs;
-    try {
-      specs = await Isolate.run(() => geoInventory(bytes, kind));
-    } on Object {
-      // The recorded digest now addresses bytes that will not parse. Clearing
-      // the inventory stops the rules showing the previous tags
-      // green against a file it can no longer read.
-      await _repository.replaceTags(fetched.sourceId, const []);
-      return Err(GeoDatUnparseable(fetched.sourceId));
-    }
-
-    final recorded = await _repository.replaceTags(fetched.sourceId, specs);
-    return switch (recorded) {
-      Err(:final failure) => Err(GeoSourceUnavailable(failure)),
-      Ok() => Ok(result),
+    final result = await _fetcher.fetch(
+      source,
+      kind: kind,
+      wanted: await _wantedFrom(url),
+      onProgress: onProgress,
+    );
+    return switch (result) {
+      GeoNotModified() ||
+      GeoTransportFailed() ||
+      GeoRefusedTooLarge() ||
+      GeoFetched() => Ok(result),
+      GeoUnparseable(:final sourceId) => Err(GeoDatUnparseable(sourceId)),
+      GeoStoreFailed(:final failure) => Err(GeoSourceUnavailable(failure)),
     };
   }
+
+  /// Brings the held file of [url] in line with what the rules read from it
+  /// without touching the network: a category no rule reads any more is cut out
+  /// of the file in place, and one it lacks is reported for a download to bring.
+  /// The file the address served is not kept, so a category once cut out comes
+  /// back only through a download.
+  Future<GeoHold> settleHeld(String url, GeoTagKind kind) async {
+    final source = await _repository.sourceByUrl(url);
+    final held = source?.sha256;
+    if (source == null || held == null) {
+      return _refusedBeyondCeiling(source)
+          ? GeoHold.current
+          : GeoHold.needsDownload;
+    }
+    if (source.refusedTooLarge && !_refusedBeyondCeiling(source)) {
+      return GeoHold.needsDownload;
+    }
+
+    final wanted = await _wantedFrom(url);
+    if ((await _repository.wantedButNotHeld(source.id, wanted)).isNotEmpty) {
+      return GeoHold.needsDownload;
+    }
+    if ((await _repository.heldButNotWanted(source.id, wanted)).isEmpty) {
+      return GeoHold.current;
+    }
+
+    final blob = await _blobs.fileFor(held);
+    if (!await blob.exists()) return GeoHold.needsDownload;
+
+    final scratch = await _blobs.createScratch();
+    try {
+      final reduction = await reduceGeoFile(
+        source: blob,
+        destination: scratch,
+        wanted: wanted,
+        kind: kind,
+      );
+      await _blobs.adopt(scratch, reduction.sha256);
+      final recorded = await _repository.recordShrink(
+        source.id,
+        sha256: reduction.sha256,
+        bytes: reduction.bytes,
+        kept: {
+          for (final tag in reduction.tags)
+            if (tag.held) tag.tag.toLowerCase(),
+        },
+      );
+      return switch (recorded) {
+        Ok() => GeoHold.shrunk,
+        Err() => GeoHold.current,
+      };
+    } on Object {
+      return GeoHold.needsDownload;
+    } finally {
+      await _blobs.discard(scratch);
+    }
+  }
+
+  bool _refusedBeyondCeiling(GeoSource? source) =>
+      source != null &&
+      source.refusedTooLarge &&
+      (source.bytes ?? 0) > maximumGeoBytes;
+
+  Future<Set<String>> _wantedFrom(String url) async =>
+      geoTagsWantedByUrl(await _rules.loadGroups())[url] ?? const {};
 
   /// Slices each supplied half to the tags it references and writes the pair to
   /// a content-versioned directory, creating it before returning so the Windows

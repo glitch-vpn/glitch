@@ -36,11 +36,21 @@ void main() {
 
   Uint8List bytesOf(String content) => Uint8List.fromList(content.codeUnits);
 
+  /// Stores [bytes] the way a download does: into a scratch file, then adopted
+  /// under the digest of its content.
+  Future<String> put(Uint8List bytes) async {
+    final digest = sha256.convert(bytes).toString();
+    final scratch = await store.createScratch();
+    await scratch.writeAsBytes(bytes);
+    await store.adopt(scratch, digest);
+    return digest;
+  }
+
   group('the address is the content', () {
     test('a written blob is addressed by the sha256 of its bytes', () async {
       final bytes = bytesOf('geoip-payload');
 
-      final digest = await store.write(bytes);
+      final digest = await put(bytes);
 
       expect(digest, sha256.convert(bytes).toString());
       expect(digest, matches(RegExp(r'^[0-9a-f]{64}$')));
@@ -48,7 +58,7 @@ void main() {
 
     test('a stored blob reads back byte for byte', () async {
       final bytes = bytesOf('geosite-payload');
-      final digest = await store.write(bytes);
+      final digest = await put(bytes);
 
       expect(await store.read(digest), bytes);
     });
@@ -58,7 +68,7 @@ void main() {
     });
 
     test('the file lives under geo/blobs, named by its digest', () async {
-      final digest = await store.write(bytesOf('x'));
+      final digest = await put(bytesOf('x'));
 
       final file = await store.fileFor(digest);
       expect(p.basename(file.path), '$digest.dat');
@@ -69,33 +79,71 @@ void main() {
 
   group('same content, one blob', () {
     test('identical bytes land on one path', () async {
-      final first = await store.write(bytesOf('same'));
-      final again = await store.write(bytesOf('same'));
+      final first = await put(bytesOf('same'));
+      final again = await put(bytesOf('same'));
 
       expect(again, first);
       expect(blobFiles(), hasLength(1));
     });
 
     test('different content is a different blob', () async {
-      await store.write(bytesOf('one'));
-      await store.write(bytesOf('two'));
+      await put(bytesOf('one'));
+      await put(bytesOf('two'));
 
       expect(blobFiles(), hasLength(2));
     });
 
     test('a present blob is not rewritten', () async {
       final bytes = bytesOf('immutable');
-      final digest = await store.write(bytes);
+      final digest = await put(bytes);
 
       // Corrupt the stored blob, then ask for the same content again. A rewrite
       // would restore the original; skipping the write leaves the sentinel.
       final file = await store.fileFor(digest);
       await file.writeAsBytes(bytesOf('sentinel'));
 
-      final again = await store.write(bytes);
+      final again = await put(bytes);
 
       expect(again, digest);
       expect(await store.read(digest), bytesOf('sentinel'));
+    });
+  });
+
+  group('a scratch file', () {
+    test('is adopted by name and leaves no scratch file behind', () async {
+      final digest = await put(bytesOf('held'));
+
+      expect(await store.read(digest), bytesOf('held'));
+      expect(blobs().listSync().map((entry) => p.basename(entry.path)), [
+        '$digest.dat',
+      ]);
+    });
+
+    test('survives a sweep while it is being filled', () async {
+      final scratch = await store.createScratch();
+      await scratch.writeAsBytes(bytesOf('half a download'));
+
+      await store.sweepExcept(const {});
+
+      expect(await scratch.exists(), isTrue);
+    });
+
+    test('is deleted by discard and then swept like any other', () async {
+      final scratch = await store.createScratch();
+
+      await store.discard(scratch);
+
+      expect(await scratch.exists(), isFalse);
+    });
+
+    test('is swept once its work is over and it was left behind', () async {
+      final scratch = await store.createScratch();
+      await scratch.writeAsBytes(bytesOf('abandoned'));
+      final restarted = GeoBlobStore(() async => root);
+
+      await restarted.sweepExcept(const {});
+
+      expect(await scratch.exists(), isFalse);
     });
   });
 }

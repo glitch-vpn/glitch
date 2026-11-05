@@ -14,9 +14,10 @@ sealed class GeoFetchResult {
   final int sourceId;
 }
 
-/// A body crossed the wire and was stored. [sha256] is the blob's address and
-/// [bytes] its length; when the digest equals the one already held the file did
-/// not change, but it was still downloaded, so this is not [GeoNotModified].
+/// A body crossed the wire and its wanted categories were stored. [sha256] is
+/// the held file's address and [bytes] its length, not the download's; when the
+/// digest equals the one already held the cut did not change, but the file was
+/// still downloaded, so this is not [GeoNotModified].
 final class GeoFetched extends GeoFetchResult {
   const GeoFetched(super.sourceId, {required this.sha256, required this.bytes});
 
@@ -33,8 +34,8 @@ final class GeoNotModified extends GeoFetchResult {
   const GeoNotModified(super.sourceId);
 }
 
-/// The file was at or above [maximumGeoBytes] and was not stored. [bytes] is the
-/// size that refused it, for telling the user which file and why.
+/// The file was over [maximumGeoBytes] and was not stored. [bytes] is the size
+/// that refused it, for telling the user which file and why.
 final class GeoRefusedTooLarge extends GeoFetchResult {
   const GeoRefusedTooLarge(super.sourceId, {required this.bytes});
 
@@ -50,6 +51,12 @@ final class GeoTransportFailed extends GeoFetchResult {
   const GeoTransportFailed(super.sourceId, this.failure);
 
   final TransportFailure failure;
+}
+
+/// The download is not a well-formed geo list, so nothing was cut from it and
+/// the file held before stands.
+final class GeoUnparseable extends GeoFetchResult {
+  const GeoUnparseable(super.sourceId);
 }
 
 /// The bytes arrived but could not be recorded — the blob would not write, or the

@@ -9,10 +9,11 @@ import 'dart:typed_data';
 
 import '../net/address_policy.dart';
 import '../net/response_policy.dart';
+import 'chunked_sha256.dart';
 
-/// The ceiling a `.dat` may not reach. "At or above" is refused, so the bound is
-/// inclusive: a file of exactly this many bytes does not load.
-const maximumGeoBytes = 40 * 1024 * 1024;
+/// The most bytes a `.dat` may have: a file of exactly this many is kept, one
+/// byte more is refused.
+const maximumGeoBytes = 150 * 1024 * 1024;
 
 /// What a geo fetch came back with, one case per outcome the transport can tell
 /// apart. No case carries the URL, and a body's [toString] carries its length
@@ -31,6 +32,28 @@ final class GeoHttpBody extends GeoHttpResult {
 
   @override
   String toString() => 'GeoHttpBody(${bytes.length} bytes)';
+}
+
+/// The body of a `.dat` was streamed into [file] and hashed on the way, so no
+/// copy of it was ever held in memory. [bytes] and [sha256] describe the file as
+/// the address served it.
+final class GeoHttpDownloaded extends GeoHttpResult {
+  const GeoHttpDownloaded({
+    required this.file,
+    required this.bytes,
+    required this.sha256,
+    this.etag,
+    this.lastModified,
+  });
+
+  final File file;
+  final int bytes;
+  final String sha256;
+  final String? etag;
+  final String? lastModified;
+
+  @override
+  String toString() => 'GeoHttpDownloaded($bytes bytes)';
 }
 
 final class GeoHttpNotModified extends GeoHttpResult {
@@ -66,7 +89,7 @@ class GeoTransport {
     required String version,
     String? platform,
     Duration stallTimeout = const Duration(seconds: 15),
-    Duration totalTimeout = const Duration(minutes: 10),
+    Duration totalTimeout = const Duration(minutes: 30),
     int maximumBytes = maximumGeoBytes,
   }) : _stallTimeout = stallTimeout,
        _totalTimeout = totalTimeout,
@@ -90,22 +113,37 @@ class GeoTransport {
   final Duration _totalTimeout;
   final int _maximumBytes;
 
-  /// Fetches the `.dat`, applying the stored validators as a conditional request
-  /// so an unchanged file comes back [GeoHttpNotModified] with no body.
+  /// Streams the `.dat` into [destination], applying the stored validators as a
+  /// conditional request so an unchanged file comes back [GeoHttpNotModified]
+  /// with no body. A refused or failed transfer leaves [destination] deleted.
   /// [onProgress] fires per chunk with the bytes read so far and the declared
   /// total, `-1` when the server omits `Content-Length`.
   Future<GeoHttpResult> fetch(
     Uri url, {
+    required File destination,
     String? etag,
     String? lastModified,
     void Function(int received, int total)? onProgress,
-  }) => _fetch(
-    url,
-    etag: etag,
-    lastModified: lastModified,
-    maximumBytes: _maximumBytes,
-    onProgress: onProgress,
-  );
+  }) async {
+    final result = await _fetch(
+      url,
+      into: destination,
+      etag: etag,
+      lastModified: lastModified,
+      maximumBytes: _maximumBytes,
+      onProgress: onProgress,
+    );
+    switch (result) {
+      case GeoHttpDownloaded():
+        break;
+      case GeoHttpBody() ||
+          GeoHttpNotModified() ||
+          GeoHttpTooLarge() ||
+          GeoHttpFailed():
+        if (await destination.exists()) await destination.delete();
+    }
+    return result;
+  }
 
   /// Reads a `<file>.sha256` sidecar, returning the lower-cased 64-hex digest it
   /// carries or null when there is none to read — a missing sidecar, a body that
@@ -118,7 +156,10 @@ class GeoTransport {
         final text = utf8.decode(bytes, allowMalformed: true).trim();
         final token = text.isEmpty ? '' : text.split(RegExp(r'\s')).first;
         return _hex64.hasMatch(token) ? token.toLowerCase() : null;
-      case GeoHttpNotModified() || GeoHttpTooLarge() || GeoHttpFailed():
+      case GeoHttpDownloaded() ||
+          GeoHttpNotModified() ||
+          GeoHttpTooLarge() ||
+          GeoHttpFailed():
         return null;
     }
   }
@@ -127,6 +168,7 @@ class GeoTransport {
 
   Future<GeoHttpResult> _fetch(
     Uri url, {
+    File? into,
     String? etag,
     String? lastModified,
     required int maximumBytes,
@@ -178,9 +220,30 @@ class GeoTransport {
         // The header is trusted to refuse before the body is dialled for; the
         // stream guard below still stands for a response that omits it or lies.
         final declared = response.contentLength;
-        if (declared >= 0 && declared >= maximumBytes) {
+        if (declared > maximumBytes) {
           await _discard(response);
           return GeoHttpTooLarge(declared);
+        }
+
+        final etagHeader = response.headers.value(HttpHeaders.etagHeader);
+        final modifiedHeader = response.headers.value(
+          HttpHeaders.lastModifiedHeader,
+        );
+        if (into != null) {
+          final (:bytes, :sha256) = await _stream(
+            response,
+            into,
+            maximumBytes,
+            total: declared,
+            onProgress: onProgress,
+          );
+          return GeoHttpDownloaded(
+            file: into,
+            bytes: bytes,
+            sha256: sha256,
+            etag: etagHeader,
+            lastModified: modifiedHeader,
+          );
         }
 
         final body = await _collect(
@@ -191,8 +254,8 @@ class GeoTransport {
         );
         return GeoHttpBody(
           bytes: body,
-          etag: response.headers.value(HttpHeaders.etagHeader),
-          lastModified: response.headers.value(HttpHeaders.lastModifiedHeader),
+          etag: etagHeader,
+          lastModified: modifiedHeader,
         );
       } on _GeoTooLarge catch (tooLarge) {
         request?.abort();
@@ -238,7 +301,7 @@ class GeoTransport {
           (chunk) {
             bytes.add(chunk);
             onProgress?.call(bytes.length, total);
-            if (bytes.length >= maximumBytes) {
+            if (bytes.length > maximumBytes) {
               fail(_GeoTooLarge(bytes.length), StackTrace.current);
             }
           },
@@ -250,6 +313,44 @@ class GeoTransport {
         );
 
     return collected.future.whenComplete(whole.cancel);
+  }
+
+  /// Writes [body] to [destination] chunk by chunk, hashing as it goes, and
+  /// stops at the first byte past [maximumBytes]. A silence of [_stallTimeout]
+  /// or a transfer past [_totalTimeout] ends it.
+  Future<({int bytes, String sha256})> _stream(
+    Stream<List<int>> body,
+    File destination,
+    int maximumBytes, {
+    int total = -1,
+    void Function(int received, int total)? onProgress,
+  }) async {
+    final hasher = ChunkedSha256();
+    final sink = destination.openWrite();
+    final deadline = DateTime.now().add(_totalTimeout);
+    var received = 0;
+
+    try {
+      await for (final chunk in body.timeout(_stallTimeout)) {
+        if (DateTime.now().isAfter(deadline)) {
+          throw TimeoutException('body', _totalTimeout);
+        }
+        received += chunk.length;
+        if (received > maximumBytes) throw _GeoTooLarge(received);
+        hasher.add(chunk);
+        sink.add(chunk);
+        onProgress?.call(received, total);
+      }
+      await sink.close();
+    } on Object {
+      try {
+        await sink.close();
+      } on Object {
+        // The caller deletes the partial file.
+      }
+      rethrow;
+    }
+    return (bytes: received, sha256: hasher.close());
   }
 
   TransportFailure _transportFailure(Object error) => switch (error) {
