@@ -1701,9 +1701,6 @@ class Translations$settings$about$en {
 	/// en: 'ver. $version'
 	String version({required Object version}) => 'ver. ${version}';
 
-	/// en: 'Copied'
-	String get copied => 'Copied';
-
 	/// en: 'Support'
 	String get support => 'Support';
 
@@ -3174,7 +3171,6 @@ extension on Translations {
 			'settings.updates.ownReset' => 'Updates now go directly',
 			'settings.backgroundWifiOnly' => 'Background downloads on Wi-Fi only',
 			'settings.about.version' => ({required Object version}) => 'ver. ${version}',
-			'settings.about.copied' => 'Copied',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
 			'routingImport.title' => 'Import routing profile',

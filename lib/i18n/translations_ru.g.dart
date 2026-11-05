@@ -1061,7 +1061,6 @@ class _Translations$settings$about$ru extends Translations$settings$about$en {
 
 	// Translations
 	@override String version({required Object version}) => 'вер. ${version}';
-	@override String get copied => 'Скопировано';
 	@override String get support => 'Поддержка';
 	@override String get collectDiagnostics => 'Собрать диагностику';
 }
@@ -2142,7 +2141,6 @@ extension on TranslationsRu {
 			'settings.updates.ownReset' => 'Теперь обновления идут напрямую',
 			'settings.backgroundWifiOnly' => 'Фоновые загрузки только по Wi-Fi',
 			'settings.about.version' => ({required Object version}) => 'вер. ${version}',
-			'settings.about.copied' => 'Скопировано',
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
 			'routingImport.title' => 'Импорт профиля маршрутизации',

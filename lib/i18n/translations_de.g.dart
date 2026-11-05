@@ -1043,7 +1043,6 @@ class _Translations$settings$about$de extends Translations$settings$about$en {
 
 	// Translations
 	@override String version({required Object version}) => 'Version ${version}';
-	@override String get copied => 'Kopiert';
 	@override String get support => 'Support';
 	@override String get collectDiagnostics => 'Diagnose sammeln';
 }
@@ -2118,7 +2117,6 @@ extension on TranslationsDe {
 			'settings.updates.ownReset' => 'Updates laufen jetzt direkt',
 			'settings.backgroundWifiOnly' => 'Hintergrund-Downloads nur im WLAN',
 			'settings.about.version' => ({required Object version}) => 'Version ${version}',
-			'settings.about.copied' => 'Kopiert',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Diagnose sammeln',
 			'routingImport.title' => 'Routingprofil importieren',

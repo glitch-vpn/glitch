@@ -20,7 +20,7 @@ class AboutTab extends ConsumerWidget {
 
   static const column = 400.0;
 
-  /// Opens the diagnostics wizard. The button is drawn disabled while null.
+  /// Opens the diagnostics wizard. The Support row is not drawn without it.
   final VoidCallback? onCollectDiagnostics;
 
   static const _appName = 'Glitch VPN';
@@ -47,7 +47,8 @@ class AboutTab extends ConsumerWidget {
                 (name: _mihomoName, version: versions?.mihomo),
               ],
             ),
-            SupportRow(onCollectDiagnostics: onCollectDiagnostics),
+            if (onCollectDiagnostics case final collect?)
+              SupportRow(onCollectDiagnostics: collect),
           ],
         ),
       ),
@@ -134,7 +135,7 @@ class _VersionRow extends StatelessWidget {
 class SupportRow extends StatelessWidget {
   const SupportRow({required this.onCollectDiagnostics, super.key});
 
-  final VoidCallback? onCollectDiagnostics;
+  final VoidCallback onCollectDiagnostics;
 
   @override
   Widget build(BuildContext context) {

@@ -1037,7 +1037,6 @@ class _Translations$settings$about$zh extends Translations$settings$about$en {
 
 	// Translations
 	@override String version({required Object version}) => '版本 ${version}';
-	@override String get copied => '已复制';
 	@override String get support => '支持';
 	@override String get collectDiagnostics => '收集诊断信息';
 }
@@ -2110,7 +2109,6 @@ extension on TranslationsZh {
 			'settings.updates.ownReset' => '更新现在直连',
 			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',
 			'settings.about.version' => ({required Object version}) => '版本 ${version}',
-			'settings.about.copied' => '已复制',
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
 			'routingImport.title' => '导入路由配置',

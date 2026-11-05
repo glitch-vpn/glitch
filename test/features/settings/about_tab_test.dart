@@ -84,10 +84,26 @@ void main() {
     expect(copied, '1.19.15');
   });
 
-  testWidgets('Support draws its row with the diagnostics button', (
+  testWidgets('Support is not drawn until diagnostics can open', (
     tester,
   ) async {
     await pumpAbout(tester, const CoreVersions());
+
+    expect(find.text(_labels.settings.about.support), findsNothing);
+  });
+
+  testWidgets('Support draws its row once diagnostics can open', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      AboutTab(onCollectDiagnostics: () {}),
+      mode: ShellMode.desktopSimple,
+      overrides: _overrides(const CoreVersions()),
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
 
     expect(find.text(_labels.settings.about.support), findsOneWidget);
     expect(
