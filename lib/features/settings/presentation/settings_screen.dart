@@ -231,7 +231,7 @@ class _CardHeader extends StatelessWidget {
           child: Text(
             title,
             overflow: TextOverflow.ellipsis,
-            style: tokens.typography.title.copyWith(color: tokens.colors.fg),
+            style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
           ),
         ),
       ],
@@ -929,7 +929,9 @@ class _LanguageHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: tokens.typography.title.copyWith(color: colors.fg),
+                      style: tokens.typography.rowTitle.copyWith(
+                        color: colors.fg,
+                      ),
                     ),
                     SizedBox(height: tokens.metrics.spacing2xs),
                     Text(
