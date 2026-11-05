@@ -87,6 +87,21 @@ class GeoRepository {
     }),
   );
 
+  /// Records that [at] a download was tried and gave nothing to keep, leaving
+  /// the held file and the validators as they were, so the address is next due
+  /// after the usual interval.
+  Future<Result<void, RepositoryFailure>> markAttempted(
+    int sourceId, {
+    required DateTime at,
+  }) => guardedWrite(() async {
+    if (await _findSource(sourceId) == null) {
+      return Err(GeoSourceMissing(sourceId));
+    }
+
+    await _update(sourceId, GeoSourcesCompanion(fetchedAt: Value(at)));
+    return const Ok(null);
+  });
+
   /// Records that the held file was cut down again without a download: its new
   /// digest and size, and the tags of [kept] (lower-cased) as the only ones it
   /// carries. The file the address served is untouched.

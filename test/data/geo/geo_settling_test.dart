@@ -400,6 +400,23 @@ void main() {
       },
     );
 
+    test('a download that is not a geo list is not dialled again before the '
+        'interval is up', () async {
+      await read('ru');
+      serve(Uint8List.fromList('<html>blocked</html>'.codeUnits));
+      start();
+      await settle();
+      expect(server.requests, hasLength(1));
+
+      await read('us');
+      await settle();
+      await watching?.cancel();
+      start();
+      await settle();
+
+      expect(server.requests, hasLength(1));
+    });
+
     group('the address of a provider', () {
       Future<void> providerNames(Uri origin) async {
         final providerId = await harness.create(origin);

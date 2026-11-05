@@ -140,7 +140,11 @@ class GeoFetcher {
       );
     } on GeoDatFailure {
       await _blobs.discard(held);
-      return GeoUnparseable(sourceId);
+      final recorded = await _repository.markAttempted(sourceId, at: _now());
+      return switch (recorded) {
+        Err(:final failure) => GeoStoreFailed(sourceId, failure),
+        Ok() => GeoUnparseable(sourceId),
+      };
     } on Object {
       await _blobs.discard(held);
       return GeoStoreFailed(

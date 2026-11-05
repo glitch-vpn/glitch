@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
 import '../repositories/geo_repository.dart';
@@ -48,6 +49,11 @@ class GeoGroupFetcher {
   /// The work on each address right now; a second job on one waits its turn.
   final Map<String, Future<void>> _running = {};
   final Set<Future<void>> _pending = {};
+
+  /// When a download of each address last gave a file that is no geo list, so a
+  /// file already held is not fetched again for the same answer until the
+  /// interval is up.
+  final Map<String, DateTime> _unparseableAt = {};
 
   /// Settles when every fetch started so far has finished.
   Future<void> get idle async {
@@ -144,8 +150,12 @@ class GeoGroupFetcher {
             final hold = await _pipeline.settleHeld(named, kind);
             if (hold == GeoHold.needsDownload &&
                 group.enabled &&
-                allowed(named)) {
-              await _pipeline.refreshSource(named, kind);
+                allowed(named) &&
+                !await _triedWithoutResult(named)) {
+              final refreshed = await _pipeline.refreshSource(named, kind);
+              if (refreshed case Err(failure: GeoDatUnparseable())) {
+                _unparseableAt[named] = _nowUtc();
+              }
             }
           });
         }
@@ -177,6 +187,22 @@ class GeoGroupFetcher {
       _running.remove(url);
       finished.complete();
     }
+  }
+
+  /// Whether the last attempt at [url] gave nothing to keep and is younger than
+  /// the interval. A file never held that has a time of fetch is such a one.
+  Future<bool> _triedWithoutResult(String url) async {
+    final unparseableAt = _unparseableAt[url];
+    if (unparseableAt != null &&
+        _nowUtc().difference(unparseableAt) < geoRecheckInterval) {
+      return true;
+    }
+    final source = await _geo.sourceByUrl(url);
+    if (source == null || source.sha256 != null) return false;
+    final attemptedAt = source.fetchedAt;
+    return attemptedAt != null &&
+        !source.refusedTooLarge &&
+        _nowUtc().difference(attemptedAt) < geoRecheckInterval;
   }
 
   Future<bool> _due(String url) async {

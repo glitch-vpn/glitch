@@ -410,6 +410,21 @@ void main() {
       },
     );
 
+    test('a download that is not a geo list is recorded as an attempt that '
+        'keeps the validators', () async {
+      final held = await heldRu();
+      await db.customStatement('UPDATE geo_sources SET fetched_at = 0');
+      transport.body = Uint8List.fromList('<html>blocked</html>'.codeUnits);
+
+      await fetch(held, wanted: {'ru', 'us'});
+
+      final stored = await row();
+      expect(stored.fetchedAt, now);
+      expect(stored.etag, held.etag);
+      expect(stored.lastModified, held.lastModified);
+      expect(stored.upstreamSha256, held.upstreamSha256);
+    });
+
     test(
       'a source pruned before the record lands is a store failure',
       () async {
