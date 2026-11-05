@@ -15,6 +15,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
 final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
@@ -51,9 +52,8 @@ class FakeVpnService extends VpnService {
   String? mihomoStrategy;
   String? fingerprint;
   AppPreferences? preferences;
-  List<RuleGroupWithRules> ownRules = const [];
-  List<RuleGroupWithRules> providerRules = const [];
-  bool spansProviders = false;
+  List<RuleGroupWithRules> groups = const [];
+  ServerScope? scope;
   String? geoAssetsDir;
   Set<int> geoRuleIdsWithoutFile = const {};
   int disconnects = 0;
@@ -95,9 +95,8 @@ class FakeVpnService extends VpnService {
     String? xrayBalancerStrategy,
     String? mihomoBalancerStrategy,
     String? fingerprint,
-    List<RuleGroupWithRules> ownRules = const [],
-    List<RuleGroupWithRules> providerRules = const [],
-    bool spansProviders = false,
+    List<RuleGroupWithRules> groups = const [],
+    ServerScope scope = const EveryProviderServers(),
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
@@ -106,9 +105,8 @@ class FakeVpnService extends VpnService {
     xrayStrategy = xrayBalancerStrategy;
     mihomoStrategy = mihomoBalancerStrategy;
     this.fingerprint = fingerprint;
-    this.ownRules = ownRules;
-    this.providerRules = providerRules;
-    this.spansProviders = spansProviders;
+    this.groups = groups;
+    this.scope = scope;
     this.preferences = preferences;
     this.geoAssetsDir = geoAssetsDir;
     this.geoRuleIdsWithoutFile = geoRuleIdsWithoutFile;

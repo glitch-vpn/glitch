@@ -29,6 +29,7 @@ class AppPreferences {
     required this.fakeIp,
     required this.standardDns,
     required this.desktopAdvanced,
+    this.standardDns = StandardDns.automatic,
     this.localeCode,
     this.selection,
     this.dnsServers,
@@ -50,6 +51,7 @@ class AppPreferences {
   final bool fakeIp;
   final StandardDns standardDns;
   final bool desktopAdvanced;
+  final StandardDns standardDns;
   final String? localeCode;
   final ServerSelection? selection;
   final String? dnsServers;
@@ -261,6 +263,7 @@ class SettingsRepository {
       fakeIp: row.fakeIp,
       standardDns: row.standardDns,
       desktopAdvanced: row.desktopAdvanced,
+      standardDns: row.standardDns,
       localeCode: row.localeCode,
       selection: _selection(row),
       dnsServers: snapshot.dnsServers,

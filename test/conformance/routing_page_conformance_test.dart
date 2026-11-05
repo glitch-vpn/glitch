@@ -35,6 +35,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/address_policy.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/routing_delivery.dart';
@@ -42,6 +43,7 @@ import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
 import 'package:glitch_vpn/data/sources/rule_values.dart';
+import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
@@ -144,6 +146,44 @@ const _localHosts = [
   '2130706433',
   '0177.0.0.1',
 ];
+
+/// Plans and assembles a session in Advanced on the servers of the provider of
+/// the first provider group in [groups], read in the order given; with none, on
+/// Auto across providers.
+AssembledRouting _assembleOnProvider({
+  required VpnEngine engine,
+  required RoutingPlatform platform,
+  List<RuleGroupWithRules> groups = const [],
+  required AppPreferences preferences,
+}) {
+  final provider = groups.where((group) => group.group.providerId != null);
+  final ServerScope scope =
+      provider.isEmpty
+          ? const EveryProviderServers()
+          : ProviderServers(provider.first.group.providerId!);
+  final ordered = [
+    for (final (index, group) in groups.indexed)
+      RuleGroupWithRules(
+        group: group.group.copyWith(position: index),
+        rules: group.rules,
+        providerName: group.providerName,
+        subscriptionOrigin: group.subscriptionOrigin,
+      ),
+  ];
+  return const RoutingRulesService().assemble(
+    engine: engine,
+    platform: platform,
+    plan: planRouting(
+      groups: ordered,
+      scope: scope,
+      depth: RoutingDepth.advanced,
+      preferences: preferences,
+      engine: engine,
+    ),
+    scope: scope,
+    preferences: preferences,
+  );
+}
 
 void main() {
   final harness = SubscriptionHarness();
@@ -273,10 +313,10 @@ void main() {
       });
 
       // The connect hands the assembler the connected provider's group alone.
-      final assembled = const RoutingRulesService().assemble(
+      final assembled = _assembleOnProvider(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: [(await groupOf(second))!],
+        groups: [(await groupOf(second))!],
         preferences: await harness.settings.read(),
       );
       expect(assembled.routing!.tiers.expand((tier) => tier.direct), [
@@ -785,7 +825,7 @@ void main() {
           expect((await groupOf(id))!.group.domainStrategy, strategy);
         }
 
-        final unset = const RoutingRulesService().assemble(
+        final unset = _assembleOnProvider(
           engine: VpnEngine.xray,
           platform: RoutingPlatform.desktop,
           preferences: await harness.settings.read(),
@@ -844,10 +884,10 @@ void main() {
       );
       expect((await groupOf(id))!.group.dnsHosts, isNull);
 
-      final assembled = const RoutingRulesService().assemble(
+      final assembled = _assembleOnProvider(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: [(await groupOf(id))!],
+        groups: [(await groupOf(id))!],
         preferences: (await harness.settings.read()),
       );
       expect(assembled.dns!.hosts, isEmpty);
@@ -906,10 +946,10 @@ void main() {
       final group = (await groupOf(id))!;
       final preferences = await harness.settings.read();
 
-      final android = const RoutingRulesService().assemble(
+      final android = _assembleOnProvider(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.android,
-        providerRules: [group],
+        groups: [group],
         preferences: preferences,
       );
       expect(android.splitTunnelingApps, ['com.example.app']);
@@ -918,10 +958,10 @@ void main() {
         isNot(contains('app:com.example.app')),
       );
 
-      final desktop = const RoutingRulesService().assemble(
+      final desktop = _assembleOnProvider(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: [group],
+        groups: [group],
         preferences: preferences,
       );
       expect(desktop.splitTunnelingApps, isEmpty);
@@ -941,10 +981,10 @@ void main() {
         _profile(direct: ['app:com.example.app', 'process:Example.exe']),
       );
       final group = (await groupOf(id))!;
-      final assembled = const RoutingRulesService().assemble(
+      final assembled = _assembleOnProvider(
         engine: engine,
         platform: platform,
-        providerRules: [group],
+        groups: [group],
         preferences: await harness.settings.read(),
       );
       return {
@@ -1038,10 +1078,10 @@ void main() {
         ),
       );
 
-      final assembled = const RoutingRulesService().assemble(
+      final assembled = _assembleOnProvider(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: [(await groupOf(id))!],
+        groups: [(await groupOf(id))!],
         preferences: await harness.settings.read(),
       );
 
@@ -1067,10 +1107,10 @@ void main() {
       );
 
       expect((await harness.settings.read()).catchAll, CatchAll.proxyAll);
-      final assembled = const RoutingRulesService().assemble(
+      final assembled = _assembleOnProvider(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.desktop,
-        providerRules: [(await groupOf(id))!],
+        groups: [(await groupOf(id))!],
         preferences: await harness.settings.read(),
       );
       expect(assembled.routing!.mode, 'proxy-all');
@@ -1246,11 +1286,10 @@ void main() {
 
       final user = await harness.settings.setDnsServers('["9.9.9.9"]');
       expect(user, isA<Ok<void, RepositoryFailure>>());
-      await harness.settings.setAllowProviderDnsSettings(true);
-      final assembled = const RoutingRulesService().assemble(
+      final assembled = _assembleOnProvider(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.desktop,
-        providerRules: [group],
+        groups: [group, await userGroup()],
         preferences: await harness.settings.read(),
       );
       expect(assembled.dns!.servers, ['9.9.9.9']);
@@ -1628,12 +1667,11 @@ void main() {
       final (id, _) = await deliverPublic(
         _profile(servers: accepted, directServers: accepted),
       );
-      await harness.settings.setAllowProviderDnsSettings(true);
 
-      final assembled = const RoutingRulesService().assemble(
+      final assembled = _assembleOnProvider(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.desktop,
-        providerRules: [(await groupOf(id))!],
+        groups: [(await groupOf(id))!],
         preferences: await harness.settings.read(),
       );
 
@@ -1641,82 +1679,59 @@ void main() {
       expect(assembled.dns!.directServers, accepted);
     });
 
-    test('your DNS and domainStrategy need the user\'s consent: one switch, '
-        'off by default, hands both over', () async {
-      expect((await harness.settings.read()).allowProviderDnsSettings, isFalse);
+    test(
+      'the group read first sets each field, a provider\'s or your own',
+      () async {
+        final id = await harness.create();
+        await deliverProfile(
+          id,
+          _profile(
+            domainStrategy: 'ipifnonmatch',
+            servers: ['1.1.1.1'],
+            directServers: ['77.88.8.8'],
+          ),
+        );
+        await harness.settings.setDnsServers('["9.9.9.9"]');
+        await harness.settings.setDomainStrategy('ipondemand');
+        final provider = (await groupOf(id))!;
+        final user = await userGroup();
+        final preferences = await harness.settings.read();
 
-      final id = await harness.create();
-      await deliverProfile(
-        id,
-        _profile(
-          domainStrategy: 'ipifnonmatch',
-          servers: ['1.1.1.1'],
-          directServers: ['77.88.8.8'],
-        ),
-      );
-      await harness.settings.setDnsServers('["9.9.9.9"]');
-      await harness.settings.setDomainStrategy('ipondemand');
-      final group = await groupOf(id);
-      var preferences = await harness.settings.read();
+        AssembledRouting assemble(List<RuleGroupWithRules> groups) =>
+            _assembleOnProvider(
+              engine: VpnEngine.xray,
+              platform: RoutingPlatform.desktop,
+              groups: groups,
+              preferences: preferences,
+            );
 
-      AssembledRouting assemble() => const RoutingRulesService().assemble(
-        engine: VpnEngine.xray,
-        platform: RoutingPlatform.desktop,
-        providerRules: [group!],
-        preferences: preferences,
-      );
+        final providerFirst = assemble([provider, user]);
+        expect(providerFirst.dns!.servers, ['1.1.1.1']);
+        expect(providerFirst.dns!.directServers, ['77.88.8.8']);
+        expect(providerFirst.domainStrategy, 'ipifnonmatch');
 
-      // Until then yours are stored and theirs are used.
-      expect((await groupOf(id))!.group.dnsServers, isNotNull);
-      expect(assemble().dns!.servers, ['9.9.9.9']);
-      expect(assemble().dns!.directServers, isEmpty);
-      expect(assemble().domainStrategy, 'ipondemand');
-
-      await harness.settings.setAllowProviderDnsSettings(true);
-      preferences = await harness.settings.read();
-      expect(assemble().dns!.servers, ['1.1.1.1']);
-      expect(assemble().dns!.directServers, ['77.88.8.8']);
-      expect(assemble().domainStrategy, 'ipifnonmatch');
-    });
-
-    test('turned on, yours take over field by field, with theirs filling in '
-        'what you left empty', () async {
-      final id = await harness.create();
-      await deliverProfile(id, _profile(servers: ['1.1.1.1']));
-      await harness.settings.setDnsDirectServers('["77.88.8.8"]');
-      await harness.settings.setDomainStrategy('ipondemand');
-      await harness.settings.setAllowProviderDnsSettings(true);
-
-      final assembled = const RoutingRulesService().assemble(
-        engine: VpnEngine.xray,
-        platform: RoutingPlatform.desktop,
-        providerRules: [(await groupOf(id))!],
-        preferences: await harness.settings.read(),
-      );
-
-      expect(assembled.dns!.servers, ['1.1.1.1']);
-      expect(assembled.dns!.directServers, ['77.88.8.8']);
-      expect(assembled.domainStrategy, 'ipondemand');
-    });
+        final userFirst = assemble([user, provider]);
+        expect(userFirst.dns!.servers, ['9.9.9.9']);
+        expect(userFirst.dns!.directServers, ['77.88.8.8']);
+        expect(userFirst.domainStrategy, 'ipondemand');
+      },
+    );
   });
 
   group('domainStrategy', () {
     test('only xray has the concept: mihomo drops the value', () async {
       final id = await harness.create();
       await deliverProfile(id, _profile(domainStrategy: 'ipifnonmatch'));
-      await harness.settings.setAllowProviderDnsSettings(true);
       final group = await groupOf(id);
       final preferences = await harness.settings.read();
 
       String strategyOn(VpnEngine engine) =>
-          const RoutingRulesService()
-              .assemble(
-                engine: engine,
-                platform: RoutingPlatform.desktop,
-                providerRules: [group!],
-                preferences: preferences,
-              )
-              .domainStrategy;
+          _assembleOnProvider(
+            engine: engine,
+            platform: RoutingPlatform.desktop,
+            groups: [group!],
+            preferences: preferences,
+          ).domainStrategy;
 
       expect(strategyOn(VpnEngine.xray), 'ipifnonmatch');
       expect(strategyOn(VpnEngine.mihomo), '');

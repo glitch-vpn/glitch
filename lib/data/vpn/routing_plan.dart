@@ -1,0 +1,423 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+
+import '../db/app_database.dart';
+import '../db/tables.dart';
+import '../net/address_policy.dart';
+import '../repositories/rule_repository.dart';
+import '../repositories/settings_repository.dart';
+import '../sources/routing_link_import.dart';
+import '../sources/rule_values.dart';
+import 'engine_support.dart';
+
+/// How much of the routing the user steers: Standard shows the user's rules and
+/// each provider's on its own servers, Advanced the ordered list with every
+/// group's reach and DNS.
+enum RoutingDepth { standard, advanced }
+
+/// The depth the stored preferences ask for, on either shell.
+RoutingDepth routingDepthOf(AppPreferences preferences) =>
+    preferences.desktopAdvanced ? RoutingDepth.advanced : RoutingDepth.standard;
+
+/// The servers a session is made of, as far as a provider's group is concerned.
+sealed class ServerScope {
+  const ServerScope();
+}
+
+/// The session's servers all come from one provider.
+final class ProviderServers extends ServerScope {
+  const ProviderServers(this.providerId);
+
+  final int providerId;
+}
+
+/// Auto across providers: servers of every provider and the user's own.
+final class EveryProviderServers extends ServerScope {
+  const EveryProviderServers();
+}
+
+/// The groups a session on [scope] reads, in the order they are read.
+///
+/// A group is in force when it is enabled. The user's own always applies. A
+/// provider's applies on its own provider's servers, and in Advanced also on
+/// every server when its owner set it to all servers; under
+/// [EveryProviderServers] that leaves the all-servers ones alone. Standard
+/// ignores a stored all-servers flag.
+List<RuleGroupWithRules> groupsInForce({
+  required List<RuleGroupWithRules> groups,
+  required ServerScope scope,
+  required RoutingDepth depth,
+}) {
+  bool applies(RuleGroup group) {
+    final providerId = group.providerId;
+    if (providerId == null) return true;
+    final everywhere =
+        depth == RoutingDepth.advanced && group.appliesToAllServers;
+    if (everywhere) return true;
+    return switch (scope) {
+      ProviderServers(providerId: final own) => own == providerId,
+      EveryProviderServers() => false,
+    };
+  }
+
+  return [
+    for (final group in groups)
+      if (group.group.enabled && applies(group.group)) group,
+  ]..sort((a, b) {
+    final byPosition = a.group.position.compareTo(b.group.position);
+    return byPosition != 0 ? byPosition : a.group.id.compareTo(b.group.id);
+  });
+}
+
+/// The DNS a session uses, and for each field the group it comes from; a field
+/// with no group is the app's or the engine's own.
+class PlannedDns {
+  const PlannedDns({
+    this.servers = const [],
+    this.serversFrom,
+    this.directServers = const [],
+    this.directServersFrom,
+    this.domainStrategy = '',
+    this.domainStrategyFrom,
+    this.hosts = const {},
+    required this.mode,
+  });
+
+  final List<String> servers;
+  final RuleGroupWithRules? serversFrom;
+  final List<String> directServers;
+  final RuleGroupWithRules? directServersFrom;
+  final String domainStrategy;
+  final RuleGroupWithRules? domainStrategyFrom;
+  final Map<String, List<String>> hosts;
+  final VpnDnsMode mode;
+}
+
+/// One rule that reaches the engine and the group it was read from.
+class PlannedRule {
+  const PlannedRule({required this.rule, required this.from});
+
+  final RoutingRule rule;
+  final RuleGroupWithRules from;
+}
+
+/// Everything a session takes from the rule groups and the settings, decided
+/// once: the connect hands it to the core and the screen that explains a
+/// session reads the same object.
+class RoutingPlan {
+  const RoutingPlan({
+    required this.groups,
+    required this.dns,
+    required this.rules,
+    required this.catchAll,
+  });
+
+  /// The groups in force, in the order the router reads them.
+  final List<RuleGroupWithRules> groups;
+  final PlannedDns dns;
+
+  /// The rules that decide, per outcome, in reading order. A matcher a higher
+  /// group already decided is not listed again.
+  final Map<RuleOutcome, List<PlannedRule>> rules;
+  final CatchAll catchAll;
+}
+
+RoutingPlan planRouting({
+  required List<RuleGroupWithRules> groups,
+  required ServerScope scope,
+  required RoutingDepth depth,
+  required AppPreferences preferences,
+  required VpnEngine engine,
+}) {
+  final inForce = groupsInForce(groups: groups, scope: scope, depth: depth);
+  final defaultGroup =
+      inForce.where((group) => group.group.isDefault).firstOrNull;
+  return RoutingPlan(
+    groups: inForce,
+    dns: switch (depth) {
+      RoutingDepth.advanced => _advancedDns(
+        engine,
+        preferences,
+        inForce,
+        defaultGroup,
+      ),
+      RoutingDepth.standard => _standardDns(
+        engine,
+        preferences,
+        scope,
+        inForce,
+        defaultGroup,
+      ),
+    },
+    rules: _mergedRules(inForce),
+    catchAll: preferences.catchAll,
+  );
+}
+
+/// The addresses Standard's presets name, which the migration to the schema
+/// that stores the choice recognises the same way.
+const standardDnsPresets = {
+  StandardDns.cloudflare: '1.1.1.1',
+  StandardDns.quad9: '9.9.9.9',
+  StandardDns.adguard: '94.140.14.14',
+  StandardDns.google: '8.8.8.8',
+};
+
+PlannedDns _advancedDns(
+  VpnEngine engine,
+  AppPreferences preferences,
+  List<RuleGroupWithRules> inForce,
+  RuleGroupWithRules? defaultGroup,
+) {
+  final servers = _firstResolvers(
+    inForce,
+    (group) => _cleanResolvers(engine, group, group.group.dnsServers),
+  );
+  final direct = _firstResolvers(
+    inForce,
+    (group) => _cleanResolvers(engine, group, group.group.dnsDirectServers),
+  );
+  final strategy = _firstStrategy(
+    inForce,
+    (group) => _cleanStrategy(engine, group.group.domainStrategy),
+  );
+  return _planned(
+    preferences,
+    defaultGroup,
+    servers: servers,
+    direct: direct,
+    strategy: strategy,
+  );
+}
+
+PlannedDns _standardDns(
+  VpnEngine engine,
+  AppPreferences preferences,
+  ServerScope scope,
+  List<RuleGroupWithRules> inForce,
+  RuleGroupWithRules? defaultGroup,
+) {
+  final providerGroup = switch (scope) {
+    ProviderServers(:final providerId) =>
+      inForce
+          .where((group) => group.group.providerId == providerId)
+          .firstOrNull,
+    EveryProviderServers() => null,
+  };
+  final choice = preferences.standardDns;
+
+  final ({List<String> value, RuleGroupWithRules? from}) servers;
+  switch (choice) {
+    case StandardDns.automatic:
+      servers = (value: const [], from: null);
+    case StandardDns.provider:
+      servers = _firstResolvers([
+        if (providerGroup != null) providerGroup,
+      ], (group) => _cleanResolvers(engine, group, group.group.dnsServers));
+    case StandardDns.custom:
+      servers = _firstResolvers([
+        if (defaultGroup != null) defaultGroup,
+      ], (group) => _cleanResolvers(engine, group, group.group.dnsServers));
+    case StandardDns.cloudflare ||
+        StandardDns.quad9 ||
+        StandardDns.adguard ||
+        StandardDns.google:
+      servers = (value: [standardDnsPresets[choice]!], from: null);
+  }
+
+  final others = [
+    if (choice == StandardDns.provider && providerGroup != null) providerGroup,
+    if (defaultGroup != null) defaultGroup,
+  ];
+  return _planned(
+    preferences,
+    defaultGroup,
+    servers: servers,
+    direct: _firstResolvers(
+      others,
+      (group) => _cleanResolvers(engine, group, group.group.dnsDirectServers),
+    ),
+    strategy: _firstStrategy(
+      others,
+      (group) => _cleanStrategy(engine, group.group.domainStrategy),
+    ),
+  );
+}
+
+PlannedDns _planned(
+  AppPreferences preferences,
+  RuleGroupWithRules? defaultGroup, {
+  required ({List<String> value, RuleGroupWithRules? from}) servers,
+  required ({List<String> value, RuleGroupWithRules? from}) direct,
+  required ({String value, RuleGroupWithRules? from}) strategy,
+}) => PlannedDns(
+  servers: servers.value,
+  serversFrom: servers.from,
+  directServers: direct.value,
+  directServersFrom: direct.from,
+  domainStrategy: strategy.value,
+  domainStrategyFrom: strategy.from,
+  hosts: defaultGroup == null ? const {} : _hosts(defaultGroup.group.dnsHosts),
+  mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
+);
+
+/// The first group of [groups] whose [read] answers something, and that answer;
+/// with none, [none] and no group.
+({List<String> value, RuleGroupWithRules? from}) _firstResolvers(
+  List<RuleGroupWithRules> groups,
+  List<String> Function(RuleGroupWithRules group) read,
+) {
+  for (final group in groups) {
+    final value = read(group);
+    if (value.isNotEmpty) return (value: value, from: group);
+  }
+  return (value: const [], from: null);
+}
+
+({String value, RuleGroupWithRules? from}) _firstStrategy(
+  List<RuleGroupWithRules> groups,
+  String Function(RuleGroupWithRules group) read,
+) {
+  for (final group in groups) {
+    final value = read(group);
+    if (value.isNotEmpty) return (value: value, from: group);
+  }
+  return (value: '', from: null);
+}
+
+/// A group's resolvers as the engine receives them. A provider's are held to
+/// the policy its subscription's origin sets and lose their `#…` fragment, in
+/// whatever the group applies to; a group made from a routing link is held to
+/// the policy its link was held to; the default group's stand as typed. An
+/// entry the engine cannot read is left out of any of them.
+List<String> _cleanResolvers(
+  VpnEngine engine,
+  RuleGroupWithRules group,
+  String? stored,
+) {
+  final entries = _stringList(stored);
+  final List<String> held;
+  if (group.group.providerId != null) {
+    held = [
+      for (final entry in entries)
+        if (_withoutFragment(entry) case final resolver
+            when resolver.isNotEmpty &&
+                resolverAllowed(group.subscriptionOrigin, resolver))
+          resolver,
+    ];
+  } else if (group.group.isDefault) {
+    held = entries;
+  } else {
+    held = linkResolvers(entries).kept;
+  }
+  return [
+    for (final resolver in held)
+      if (supportsResolver(engine, resolver)) resolver,
+  ];
+}
+
+/// A strategy the engine lists, lower-cased; anything else is no strategy.
+String _cleanStrategy(VpnEngine engine, String? stored) {
+  final value = stored?.trim().toLowerCase() ?? '';
+  return domainStrategiesFor(engine).contains(value) ? value : '';
+}
+
+/// mihomo reads a nameserver's `#…` as the interface or proxy to dial it
+/// through, `#DIRECT` among them. A provider cannot know the user's interfaces
+/// and must not move its resolver off the tunnel, so its entries lose the
+/// fragment; the user's own keep it.
+String _withoutFragment(String resolver) {
+  final at = resolver.indexOf('#');
+  return at < 0 ? resolver : resolver.substring(0, at).trimRight();
+}
+
+Map<RuleOutcome, List<PlannedRule>> _mergedRules(
+  List<RuleGroupWithRules> inForce,
+) {
+  const strength = {
+    RuleOutcome.reject: 0,
+    RuleOutcome.direct: 1,
+    RuleOutcome.proxy: 2,
+  };
+
+  // A matcher the first group naming it decides. A process is the exception
+  // until the core reads groups for it: there the strongest outcome decides.
+  final decided = <String, PlannedRule>{};
+  final order = <String>[];
+  for (final group in inForce) {
+    for (final rule in group.rules) {
+      if (rule.value.trim().isEmpty) continue;
+      final key = matcherKey(rule.kind, rule.value);
+      final held = decided[key];
+      if (held == null) {
+        order.add(key);
+        decided[key] = PlannedRule(rule: rule, from: group);
+      } else if (rule.kind == RuleKind.process &&
+          strength[rule.outcome]! < strength[held.rule.outcome]!) {
+        decided[key] = PlannedRule(rule: rule, from: group);
+      }
+    }
+  }
+
+  final byOutcome = {
+    for (final outcome in RuleOutcome.values) outcome: <PlannedRule>[],
+  };
+  for (final key in order) {
+    final planned = decided[key]!;
+    byOutcome[planned.rule.outcome]!.add(planned);
+  }
+  return byOutcome;
+}
+
+/// name → addresses, tolerant of a single-string value; a name or an address
+/// that is not a non-empty string is skipped, and a name left with none is
+/// dropped. Malformed JSON yields no hosts rather than raising.
+Map<String, List<String>> _hosts(String? json) {
+  if (json == null) return const {};
+  try {
+    final decoded = jsonDecode(json);
+    if (decoded is Map) {
+      final hosts = <String, List<String>>{};
+      decoded.forEach((key, value) {
+        if (key is! String || key.trim().isEmpty) return;
+        final addresses = _addresses(value);
+        if (addresses.isNotEmpty) hosts[key.trim()] = addresses;
+      });
+      return hosts;
+    }
+  } on FormatException catch (_) {}
+  return const {};
+}
+
+List<String> _addresses(Object? value) {
+  if (value is String) {
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? const [] : [trimmed];
+  }
+  if (value is List) {
+    return [
+      for (final entry in value)
+        if (entry is String && entry.trim().isNotEmpty) entry.trim(),
+    ];
+  }
+  return const [];
+}
+
+List<String> _stringList(String? json) {
+  if (json == null) return const [];
+  try {
+    final decoded = jsonDecode(json);
+    if (decoded is List) {
+      return [
+        for (final entry in decoded)
+          if (entry is String && entry.trim().isNotEmpty) entry.trim(),
+      ];
+    }
+  } on FormatException catch (_) {}
+  return const [];
+}

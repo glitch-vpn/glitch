@@ -15,6 +15,7 @@ import '../repositories/settings_repository.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
 import 'installed_apps_source.dart';
+import 'routing_plan.dart';
 import 'routing_rules_service.dart';
 
 sealed class ConnectFailure {
@@ -252,17 +253,17 @@ class VpnService {
   ///
   /// [preferences] switches the routing path on: without it the engine is
   /// picked automatically and nothing but the config and balancer reaches the
-  /// core. With it the pinned engine mode applies and the rule groups are
-  /// assembled into routing, DNS, split tunneling and the router strategy.
+  /// core. With it the pinned engine mode applies and [groups], the ones in
+  /// force on [scope], are planned for the engine settled on and assembled into
+  /// routing, DNS, split tunneling and the router strategy.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
     String? xrayBalancerStrategy,
     String? mihomoBalancerStrategy,
     String? fingerprint,
-    List<RuleGroupWithRules> ownRules = const [],
-    List<RuleGroupWithRules> providerRules = const [],
-    bool spansProviders = false,
+    List<RuleGroupWithRules> groups = const [],
+    ServerScope scope = const EveryProviderServers(),
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
@@ -309,18 +310,22 @@ class VpnService {
           fingerprint: acceptedFingerprint,
         );
       } else {
-        final included = includedRuleGroups(
-          ownRules: ownRules,
-          providerRules: providerRules,
+        final plan = planRouting(
+          groups: groups,
+          scope: scope,
+          depth: routingDepthOf(preferences),
           preferences: preferences,
+          engine: engine,
         );
         final need = RoutingRulesService.installedAppsNeed(
-          included,
-          preferences.catchAll,
+          plan.groups,
+          plan.catchAll,
         );
         Set<String>? installedApps;
         if (need != InstalledAppsNeed.none) {
-          final named = RoutingRulesService.packagesSentThroughTunnel(included);
+          final named = RoutingRulesService.packagesSentThroughTunnel(
+            plan.groups,
+          );
           switch (await _installedAppsSource.installedPackages(named)) {
             case Ok(:final value):
               installedApps = value;
@@ -334,9 +339,8 @@ class VpnService {
         final assembled = const RoutingRulesService().assemble(
           engine: engine,
           platform: _platform,
-          ownRules: ownRules,
-          providerRules: providerRules,
-          spansProviders: spansProviders,
+          plan: plan,
+          scope: scope,
           preferences: preferences,
           installedApps: installedApps,
           geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,

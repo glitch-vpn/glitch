@@ -12,6 +12,7 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
+import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
@@ -536,7 +537,8 @@ void main() {
       notification: testNotificationTexts,
       servers: [_server(ServerProtocol.vless)],
       preferences: preferences(engineMode: EngineMode.mihomo),
-      providerRules: [
+      scope: const ProviderServers(42),
+      groups: [
         ruleGroupWithRules(
           id: 2,
           provider: true,
@@ -607,8 +609,8 @@ void main() {
         engineMode: EngineMode.mihomo,
         catchAll: catchAll,
       ),
-      ownRules: ownRules,
-      providerRules: providerRules,
+      groups: [...ownRules, ...providerRules],
+      scope: const ProviderServers(42),
     );
 
     List<Object?> sentToCore() =>
@@ -709,6 +711,101 @@ void main() {
         ]);
       },
     );
+  });
+
+  group('the groups the engine receives', () {
+    final own = ruleGroupWithRules(
+      id: 1,
+      rules: [
+        routingRule(1, RuleKind.domain, 'own.example', RuleOutcome.proxy),
+      ],
+    );
+    RuleGroupWithRules provider(int id, int providerId, {bool all = false}) =>
+        ruleGroupWithRules(
+          id: id,
+          provider: true,
+          providerId: providerId,
+          position: id,
+          appliesToAllServers: all,
+          rules: [
+            routingRule(
+              id,
+              RuleKind.domain,
+              'p$id.example',
+              RuleOutcome.direct,
+              groupId: id,
+            ),
+          ],
+        );
+
+    Future<List<String>> directTiersFor(
+      List<RuleGroupWithRules> groups,
+      ServerScope scope,
+    ) async {
+      clearInteractions(core);
+      when(
+        () => core.connect(
+          engine: any(named: 'engine'),
+          config: any(named: 'config'),
+          notification: any(named: 'notification'),
+          balancerStrategy: any(named: 'balancerStrategy'),
+          routing: any(named: 'routing'),
+          dns: any(named: 'dns'),
+          domainStrategy: any(named: 'domainStrategy'),
+          splitTunnelingType: any(named: 'splitTunnelingType'),
+          splitTunnelingApps: any(named: 'splitTunnelingApps'),
+          geoAssetsDir: any(named: 'geoAssetsDir'),
+        ),
+      ).thenAnswer((_) async {});
+      await _Build(const {VpnEngine.mihomo}, core: core).connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        preferences: preferences(
+          engineMode: EngineMode.mihomo,
+          desktopAdvanced: true,
+        ),
+        groups: groups,
+        scope: scope,
+      );
+      final routing =
+          verify(
+                () => core.connect(
+                  engine: any(named: 'engine'),
+                  config: any(named: 'config'),
+                  notification: any(named: 'notification'),
+                  balancerStrategy: any(named: 'balancerStrategy'),
+                  routing: captureAny(named: 'routing'),
+                  dns: any(named: 'dns'),
+                  domainStrategy: any(named: 'domainStrategy'),
+                  splitTunnelingType: any(named: 'splitTunnelingType'),
+                  splitTunnelingApps: any(named: 'splitTunnelingApps'),
+                  geoAssetsDir: any(named: 'geoAssetsDir'),
+                ),
+              ).captured.single
+              as VpnRouting;
+      return [for (final tier in routing.tiers) ...tier.direct];
+    }
+
+    test("an All-servers group reaches the engine on another provider's "
+        'server', () async {
+      final groups = [own, provider(2, 10), provider(3, 20, all: true)];
+
+      expect(await directTiersFor(groups, const ProviderServers(30)), [
+        'domain:p3.example',
+      ]);
+      expect(await directTiersFor(groups, const ProviderServers(10)), [
+        'domain:p2.example',
+        'domain:p3.example',
+      ]);
+    });
+
+    test('Auto leaves own-servers groups out', () async {
+      final groups = [own, provider(2, 10), provider(3, 20, all: true)];
+
+      expect(await directTiersFor(groups, const EveryProviderServers()), [
+        'domain:p3.example',
+      ]);
+    });
   });
 
   group('the addresses traffic leaves by', () {

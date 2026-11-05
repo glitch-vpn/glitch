@@ -26,6 +26,7 @@ import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart' show EngineMode;
+import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -49,9 +50,8 @@ class _DropsWhileConnecting extends FakeVpnService {
     String? xrayBalancerStrategy,
     String? mihomoBalancerStrategy,
     String? fingerprint,
-    List<RuleGroupWithRules> ownRules = const [],
-    List<RuleGroupWithRules> providerRules = const [],
-    bool spansProviders = false,
+    List<RuleGroupWithRules> groups = const [],
+    ServerScope scope = const EveryProviderServers(),
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
@@ -64,9 +64,8 @@ class _DropsWhileConnecting extends FakeVpnService {
       xrayBalancerStrategy: xrayBalancerStrategy,
       mihomoBalancerStrategy: mihomoBalancerStrategy,
       fingerprint: fingerprint,
-      ownRules: ownRules,
-      providerRules: providerRules,
-      spansProviders: spansProviders,
+      groups: groups,
+      scope: scope,
       preferences: preferences,
       geoAssetsDir: geoAssetsDir,
       geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
@@ -127,9 +126,8 @@ class _HoldsTheMove extends FakeVpnService {
     String? xrayBalancerStrategy,
     String? mihomoBalancerStrategy,
     String? fingerprint,
-    List<RuleGroupWithRules> ownRules = const [],
-    List<RuleGroupWithRules> providerRules = const [],
-    bool spansProviders = false,
+    List<RuleGroupWithRules> groups = const [],
+    ServerScope scope = const EveryProviderServers(),
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
@@ -141,9 +139,8 @@ class _HoldsTheMove extends FakeVpnService {
       xrayBalancerStrategy: xrayBalancerStrategy,
       mihomoBalancerStrategy: mihomoBalancerStrategy,
       fingerprint: fingerprint,
-      ownRules: ownRules,
-      providerRules: providerRules,
-      spansProviders: spansProviders,
+      groups: groups,
+      scope: scope,
       preferences: preferences,
       geoAssetsDir: geoAssetsDir,
       geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
@@ -498,8 +495,77 @@ void main() {
       ]);
       expect(linked.xrayStrategy, 'random');
       expect(linked.mihomoStrategy, 'fallback');
-      expect(linked.spansProviders, isTrue);
+      expect(linked.scope, isA<EveryProviderServers>());
       expect(await settings().readConnectedServerIds(), hasLength(3));
+    });
+
+    Future<({int ownProviderId, int remoteId})> seedProviderGroups() async {
+      final servers = await db.select(db.servers).get();
+      final ownProviderId =
+          servers.firstWhere((s) => s.host == 'own.example.com').providerId;
+      final remoteId =
+          servers.firstWhere((s) => s.host == 'remote.example.com').providerId;
+      await db
+          .into(db.ruleGroups)
+          .insert(
+            RuleGroupsCompanion.insert(
+              providerId: Value(remoteId),
+              position: const Value(1),
+            ),
+          );
+      await db
+          .into(db.ruleGroups)
+          .insert(
+            RuleGroupsCompanion.insert(
+              providerId: Value(ownProviderId),
+              position: const Value(2),
+              appliesToAllServers: const Value(true),
+            ),
+          );
+      return (ownProviderId: ownProviderId, remoteId: remoteId);
+    }
+
+    test('Auto leaves own-servers groups out', () async {
+      final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
+      await seed();
+      await seedProviderGroups();
+      await settings().setDesktopAdvanced(true);
+
+      await controller().selectAllProviders();
+      expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+      expect(linked.scope, isA<EveryProviderServers>());
+      expect(
+        [for (final group in linked.groups) group.group.appliesToAllServers],
+        [false, true],
+      );
+    });
+
+    test("an All-servers group reaches the engine on another provider's "
+        'server', () async {
+      final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
+      await seed();
+      final providers = await seedProviderGroups();
+      await settings().setDesktopAdvanced(true);
+      final remote = (await db.select(db.servers).get()).firstWhere(
+        (server) => server.host == 'remote.example.com',
+      );
+
+      await controller().selectServer(remote.id);
+      expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+      expect(
+        linked.scope,
+        isA<ProviderServers>().having(
+          (scope) => scope.providerId,
+          'providerId',
+          providers.remoteId,
+        ),
+      );
+      expect(
+        [for (final group in linked.groups) group.group.providerId],
+        [null, providers.remoteId, providers.ownProviderId],
+      );
     });
 
     test('leaves out the links the only linked engine cannot carry', () async {
@@ -556,9 +622,9 @@ void main() {
     expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
 
     expect(vpn.preferences, isNotNull);
-    expect(vpn.ownRules.single.group.providerId, isNull);
-    expect(vpn.ownRules.single.group.isDefault, isTrue);
-    expect(vpn.providerRules, isEmpty);
+    expect(vpn.groups.single.group.providerId, isNull);
+    expect(vpn.groups.single.group.isDefault, isTrue);
+    expect(vpn.scope, isA<ProviderServers>());
     expect(vpn.geoAssetsDir, '');
   });
 
@@ -624,7 +690,7 @@ void main() {
     }
 
     List<String> geoValues(FakeVpnService vpn) => [
-      for (final group in vpn.ownRules)
+      for (final group in vpn.groups)
         for (final rule in group.rules)
           if (rule.kind == RuleKind.geoip) rule.value,
     ];

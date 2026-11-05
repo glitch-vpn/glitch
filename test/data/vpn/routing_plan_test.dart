@@ -1,0 +1,583 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/vpn/routing_plan.dart';
+import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+
+import '../../support/fixtures.dart';
+
+const _ownProvider = 1;
+const _glitch = 10;
+const _notAVpn = 20;
+
+String _json(List<String> entries) => jsonEncode(entries);
+
+RuleGroupWithRules _user({
+  int id = 1,
+  int position = 0,
+  bool enabled = true,
+  bool isDefault = true,
+  String? dnsServers,
+  String? dnsDirectServers,
+  String? dnsHosts,
+  String? domainStrategy,
+  List<RoutingRule> rules = const [],
+}) => ruleGroupWithRules(
+  id: id,
+  position: position,
+  enabled: enabled,
+  isDefault: isDefault,
+  dnsServers: dnsServers,
+  dnsDirectServers: dnsDirectServers,
+  dnsHosts: dnsHosts,
+  domainStrategy: domainStrategy,
+  rules: rules,
+);
+
+RuleGroupWithRules _provider({
+  required int id,
+  required int providerId,
+  int position = 0,
+  bool all = false,
+  bool enabled = true,
+  String? dnsServers,
+  String? dnsDirectServers,
+  String? domainStrategy,
+  Uri? origin,
+  List<RoutingRule> rules = const [],
+}) => ruleGroupWithRules(
+  id: id,
+  provider: true,
+  providerId: providerId,
+  position: position,
+  appliesToAllServers: all,
+  enabled: enabled,
+  dnsServers: dnsServers,
+  dnsDirectServers: dnsDirectServers,
+  domainStrategy: domainStrategy,
+  subscriptionOrigin: origin,
+  rules: rules,
+);
+
+List<int> _ids(List<RuleGroupWithRules> groups) => [
+  for (final group in groups) group.group.id,
+];
+
+RoutingPlan _plan(
+  List<RuleGroupWithRules> groups, {
+  ServerScope scope = const EveryProviderServers(),
+  RoutingDepth depth = RoutingDepth.advanced,
+  AppPreferences? preferences,
+  VpnEngine engine = VpnEngine.xray,
+}) => planRouting(
+  groups: groups,
+  scope: scope,
+  depth: depth,
+  preferences: preferences ?? _preferences(),
+  engine: engine,
+);
+
+AppPreferences _preferences({
+  StandardDns standardDns = StandardDns.automatic,
+  bool fakeIp = true,
+}) => preferences(standardDns: standardDns, fakeIp: fakeIp);
+
+/// The tiers the engine receives for [plan], through the assembler.
+List<VpnRoutingTier> _tiers(RoutingPlan plan, ServerScope scope) =>
+    const RoutingRulesService()
+        .assemble(
+          engine: VpnEngine.xray,
+          platform: RoutingPlatform.desktop,
+          plan: plan,
+          scope: scope,
+          preferences: _preferences(),
+        )
+        .routing!
+        .tiers;
+
+void main() {
+  group('groups in force', () {
+    final user = _user(id: 1, position: 0);
+    final glitch = _provider(id: 2, providerId: _glitch, position: 1);
+    final notAVpn = _provider(
+      id: 3,
+      providerId: _notAVpn,
+      position: 2,
+      all: true,
+    );
+    final groups = [notAVpn, glitch, user];
+
+    List<int> forced(ServerScope scope, {RoutingDepth? depth}) => _ids(
+      groupsInForce(
+        groups: groups,
+        scope: scope,
+        depth: depth ?? RoutingDepth.advanced,
+      ),
+    );
+
+    test(
+      'the person\'s example: own server 1,3; NotAVPN 1,3; Glitch 1,2,3',
+      () {
+        expect(forced(const ProviderServers(_ownProvider)), [1, 3]);
+        expect(forced(const ProviderServers(_notAVpn)), [1, 3]);
+        expect(forced(const ProviderServers(_glitch)), [1, 2, 3]);
+      },
+    );
+
+    test('Auto across providers takes only all-servers groups', () {
+      expect(forced(const EveryProviderServers()), [1, 3]);
+    });
+
+    test('Standard ignores a stored All servers', () {
+      expect(
+        forced(const EveryProviderServers(), depth: RoutingDepth.standard),
+        [1],
+      );
+      expect(
+        forced(const ProviderServers(_glitch), depth: RoutingDepth.standard),
+        [1, 2],
+      );
+      expect(
+        forced(const ProviderServers(_notAVpn), depth: RoutingDepth.standard),
+        [1, 3],
+      );
+    });
+
+    test('a switched-off group is not in force', () {
+      final off = _provider(id: 4, providerId: _glitch, enabled: false);
+      expect(
+        _ids(
+          groupsInForce(
+            groups: [user, off],
+            scope: const ProviderServers(_glitch),
+            depth: RoutingDepth.advanced,
+          ),
+        ),
+        [1],
+      );
+    });
+
+    test('a parked profile is not in force', () {
+      final parked = ruleGroupWithRules(
+        id: 5,
+        provider: true,
+        providerId: _glitch,
+        dnsServers: _json(['https://applied.example/dns']),
+        pendingProfile: '{"dnsServers":["https://parked.example/dns"]}',
+        rules: [
+          routingRule(1, RuleKind.domain, 'applied.example', RuleOutcome.proxy),
+        ],
+      );
+      final plan = _plan([parked], scope: const ProviderServers(_glitch));
+
+      expect(plan.dns.servers, ['https://applied.example/dns']);
+      expect(
+        [
+          for (final planned in plan.rules[RuleOutcome.proxy]!)
+            planned.rule.value,
+        ],
+        ['applied.example'],
+      );
+      expect(_tiers(plan, const ProviderServers(_glitch)).single.proxy, [
+        'domain:applied.example',
+      ]);
+    });
+
+    test('groups are read by position, not by the order they arrive in', () {
+      expect(
+        _ids(
+          groupsInForce(
+            groups: [
+              _user(id: 1, position: 2),
+              _user(id: 2, position: 0, isDefault: false),
+            ],
+            scope: const EveryProviderServers(),
+            depth: RoutingDepth.advanced,
+          ),
+        ),
+        [2, 1],
+      );
+    });
+  });
+
+  group('DNS', () {
+    test('field by field names its group', () {
+      final user = _user(
+        id: 1,
+        position: 1,
+        dnsServers: _json(['https://user.example/dns']),
+        dnsDirectServers: _json(['https://direct.user.example/dns']),
+        domainStrategy: 'asis',
+      );
+      final linked = _provider(
+        id: 2,
+        providerId: _glitch,
+        position: 0,
+        all: true,
+        domainStrategy: 'ipifnonmatch',
+        dnsServers: _json(['https://provider.example/dns']),
+      );
+      final plan = _plan([user, linked]);
+
+      expect(plan.dns.servers, ['https://provider.example/dns']);
+      expect(plan.dns.serversFrom, same(linked));
+      expect(plan.dns.directServers, ['https://direct.user.example/dns']);
+      expect(plan.dns.directServersFrom, same(user));
+      expect(plan.dns.domainStrategy, 'ipifnonmatch');
+      expect(plan.dns.domainStrategyFrom, same(linked));
+    });
+
+    test('a profile that sets only a strategy leaves the user resolvers', () {
+      final user = _user(
+        position: 1,
+        dnsServers: _json(['https://user.example/dns']),
+      );
+      final linked = _provider(
+        id: 2,
+        providerId: _glitch,
+        all: true,
+        domainStrategy: 'ipondemand',
+      );
+      final plan = _plan([user, linked]);
+
+      expect(plan.dns.servers, ['https://user.example/dns']);
+      expect(plan.dns.serversFrom, same(user));
+    });
+
+    test('none set leaves the engine\'s default and names no group', () {
+      final plan = _plan([_user()]);
+
+      expect(plan.dns.servers, isEmpty);
+      expect(plan.dns.serversFrom, isNull);
+      expect(plan.dns.directServersFrom, isNull);
+      expect(plan.dns.domainStrategy, '');
+      expect(plan.dns.domainStrategyFrom, isNull);
+    });
+
+    test('a list the engine cannot read falls through', () {
+      final first = _user(id: 1, dnsServers: _json(['dhcp://eth0']));
+      final second = _provider(
+        id: 2,
+        providerId: _glitch,
+        position: 1,
+        all: true,
+        dnsServers: _json(['https://second.example/dns']),
+      );
+
+      expect(_plan([first, second]).dns.servers, [
+        'https://second.example/dns',
+      ]);
+      expect(_plan([first, second]).dns.serversFrom, same(second));
+      // mihomo reads what xray cannot, so the first group stands there.
+      expect(
+        _plan([first, second], engine: VpnEngine.mihomo).dns.serversFrom,
+        same(first),
+      );
+    });
+
+    test('records come from the default group only', () {
+      final records = jsonEncode({
+        'a.example': ['1.2.3.4'],
+      });
+      final other = _user(
+        id: 2,
+        isDefault: false,
+        dnsHosts: jsonEncode({
+          'b.example': ['5.6.7.8'],
+        }),
+      );
+      final defaultGroup = _user(id: 1, position: 1, dnsHosts: records);
+
+      expect(_plan([other, defaultGroup]).dns.hosts, {
+        'a.example': ['1.2.3.4'],
+      });
+      expect(_plan([other]).dns.hosts, isEmpty);
+    });
+
+    test('the default group switched off drops its records', () {
+      final off = _user(
+        enabled: false,
+        dnsHosts: jsonEncode({
+          'a.example': ['1.2.3.4'],
+        }),
+      );
+
+      expect(_plan([off]).dns.hosts, isEmpty);
+    });
+
+    test('a provider resolver loses its fragment under All servers', () {
+      final linked = _provider(
+        id: 2,
+        providerId: _glitch,
+        all: true,
+        dnsServers: _json(['https://r.example/dns#DIRECT']),
+      );
+      final user = _user(
+        position: 1,
+        dnsServers: _json(['tcp://user.example#DIRECT']),
+      );
+
+      expect(
+        _plan([
+          linked,
+          user,
+        ], scope: const ProviderServers(_notAVpn)).dns.servers,
+        ['https://r.example/dns'],
+      );
+      expect(
+        _plan([user], scope: const ProviderServers(_notAVpn)).dns.servers,
+        ['tcp://user.example#DIRECT'],
+      );
+    });
+
+    test('a provider resolver is held to its subscription origin', () {
+      final linked = _provider(
+        id: 2,
+        providerId: _glitch,
+        all: true,
+        origin: Uri.parse('https://sub.example/x'),
+        dnsServers: _json([
+          'http://plain.example/dns',
+          'https://ok.example/dns',
+        ]),
+      );
+      final unknownOrigin = _provider(
+        id: 3,
+        providerId: _notAVpn,
+        all: true,
+        dnsServers: _json(['192.168.0.1']),
+      );
+
+      expect(_plan([linked]).dns.servers, ['https://ok.example/dns']);
+      expect(_plan([unknownOrigin]).dns.servers, isEmpty);
+    });
+
+    test('mode follows fakeIp and the strategy is empty on mihomo', () {
+      final user = _user(domainStrategy: 'ipifnonmatch');
+
+      expect(_plan([user]).dns.domainStrategy, 'ipifnonmatch');
+      expect(_plan([user], engine: VpnEngine.mihomo).dns.domainStrategy, '');
+      expect(_plan([user]).dns.mode, VpnDnsMode.fakeIp);
+      expect(
+        _plan([user], preferences: _preferences(fakeIp: false)).dns.mode,
+        VpnDnsMode.normal,
+      );
+    });
+  });
+
+  group('Standard DNS', () {
+    final user = _user(
+      dnsServers: _json(['tls://custom.example']),
+      dnsDirectServers: _json(['https://direct.example/dns']),
+      domainStrategy: 'ipifnonmatch',
+    );
+    final glitch = _provider(
+      id: 2,
+      providerId: _glitch,
+      position: 1,
+      dnsServers: _json(['https://provider.example/dns#DIRECT']),
+      dnsDirectServers: _json(['https://provider-direct.example/dns']),
+    );
+
+    PlannedDns standard(
+      StandardDns choice, {
+      ServerScope scope = const ProviderServers(_glitch),
+    }) =>
+        _plan(
+          [user, glitch],
+          scope: scope,
+          depth: RoutingDepth.standard,
+          preferences: _preferences(standardDns: choice),
+        ).dns;
+
+    test('each of the seven choices', () {
+      expect(standard(StandardDns.automatic).servers, isEmpty);
+      expect(standard(StandardDns.automatic).serversFrom, isNull);
+      expect(standard(StandardDns.provider).servers, [
+        'https://provider.example/dns',
+      ]);
+      expect(standard(StandardDns.provider).serversFrom, same(glitch));
+      expect(standard(StandardDns.cloudflare).servers, ['1.1.1.1']);
+      expect(standard(StandardDns.quad9).servers, ['9.9.9.9']);
+      expect(standard(StandardDns.adguard).servers, ['94.140.14.14']);
+      expect(standard(StandardDns.google).servers, ['8.8.8.8']);
+      expect(standard(StandardDns.custom).servers, ['tls://custom.example']);
+      expect(standard(StandardDns.custom).serversFrom, same(user));
+    });
+
+    test('Provider under Auto has no provider to take from', () {
+      expect(
+        standard(
+          StandardDns.provider,
+          scope: const EveryProviderServers(),
+        ).servers,
+        isEmpty,
+      );
+    });
+
+    test('direct servers and strategy come from the default group', () {
+      final dns = standard(StandardDns.cloudflare);
+
+      expect(dns.directServers, ['https://direct.example/dns']);
+      expect(dns.directServersFrom, same(user));
+      expect(dns.domainStrategy, 'ipifnonmatch');
+    });
+
+    test('Provider reads the provider\'s direct servers first', () {
+      final dns = standard(StandardDns.provider);
+
+      expect(dns.directServers, ['https://provider-direct.example/dns']);
+      expect(dns.directServersFrom, same(glitch));
+    });
+  });
+
+  group('rules', () {
+    test('a matcher a higher group decides is gone lower', () {
+      final high = _user(
+        id: 1,
+        position: 0,
+        rules: [
+          routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.direct),
+        ],
+      );
+      final low = _provider(
+        id: 2,
+        providerId: _glitch,
+        position: 1,
+        all: true,
+        rules: [
+          routingRule(2, RuleKind.domain, 'A.example.', RuleOutcome.reject),
+          routingRule(3, RuleKind.domain, 'b.example', RuleOutcome.proxy),
+        ],
+      );
+      final plan = _plan([low, high]);
+
+      expect(plan.rules[RuleOutcome.direct]!.single.from, same(high));
+      expect(plan.rules[RuleOutcome.reject], isEmpty);
+      expect(plan.rules[RuleOutcome.proxy]!.single.from, same(low));
+    });
+
+    test('process rules merge block>direct>proxy', () {
+      final high = _user(
+        id: 1,
+        position: 0,
+        rules: [routingRule(1, RuleKind.process, 'x.exe', RuleOutcome.proxy)],
+      );
+      final low = _provider(
+        id: 2,
+        providerId: _glitch,
+        position: 1,
+        all: true,
+        rules: [routingRule(2, RuleKind.process, 'x.exe', RuleOutcome.reject)],
+      );
+      final plan = _plan([high, low]);
+
+      expect(plan.rules[RuleOutcome.reject]!.single.from, same(low));
+      expect(plan.rules[RuleOutcome.proxy], isEmpty);
+    });
+
+    test('an app is decided by the first rule naming it', () {
+      final high = _user(
+        id: 1,
+        position: 0,
+        rules: [routingRule(1, RuleKind.app, 'a.b', RuleOutcome.proxy)],
+      );
+      final low = _provider(
+        id: 2,
+        providerId: _glitch,
+        position: 1,
+        all: true,
+        rules: [routingRule(2, RuleKind.app, 'a.b', RuleOutcome.reject)],
+      );
+      final plan = _plan([high, low]);
+
+      expect(plan.rules[RuleOutcome.proxy]!.single.from, same(high));
+      expect(plan.rules[RuleOutcome.reject], isEmpty);
+    });
+
+    test('the engine receives one tier per group in force, in order', () {
+      final high = _user(
+        id: 1,
+        position: 0,
+        rules: [
+          routingRule(1, RuleKind.domain, 'u.example', RuleOutcome.proxy),
+        ],
+      );
+      final low = _provider(
+        id: 2,
+        providerId: _glitch,
+        position: 1,
+        rules: [
+          routingRule(2, RuleKind.domain, 'p.example', RuleOutcome.direct),
+        ],
+      );
+      const scope = ProviderServers(_glitch);
+      final tiers = _tiers(_plan([low, high], scope: scope), scope);
+
+      expect(tiers[0].proxy, ['domain:u.example']);
+      expect(tiers[1].direct, ['domain:p.example']);
+    });
+
+    test('Catch All is the preference', () {
+      final plan = _plan([
+        _user(),
+      ], preferences: preferences(catchAll: CatchAll.directAll));
+
+      expect(plan.catchAll, CatchAll.directAll);
+    });
+  });
+
+  group('the on-list', () {
+    RuleGroupWithRules onList(int id, int providerId, {bool all = false}) =>
+        _provider(
+          id: id,
+          providerId: providerId,
+          all: all,
+          rules: [
+            routingRule(
+              id,
+              RuleKind.app,
+              'com.on.list',
+              RuleOutcome.proxy,
+            ).copyWith(fromAppList: true),
+          ],
+        );
+
+    SplitTunnelingType? splitFor(
+      List<RuleGroupWithRules> groups,
+      ServerScope scope,
+    ) {
+      final plan = _plan(groups, scope: scope);
+      return const RoutingRulesService()
+          .assemble(
+            engine: VpnEngine.xray,
+            platform: RoutingPlatform.android,
+            plan: plan,
+            scope: scope,
+            preferences: _preferences(),
+            installedApps: {'com.on.list'},
+          )
+          .splitTunnelingType;
+    }
+
+    test('acts on its own provider\'s servers only', () {
+      final glitch = onList(2, _glitch, all: true);
+
+      expect(
+        splitFor([glitch], const ProviderServers(_glitch)),
+        SplitTunnelingType.whitelist,
+      );
+      expect(splitFor([glitch], const ProviderServers(_notAVpn)), isNull);
+      expect(splitFor([glitch], const EveryProviderServers()), isNull);
+    });
+  });
+}

@@ -94,9 +94,6 @@ final class ConnectPool {
   /// core and so take no position.
   final List<PooledServer> leftOut;
 
-  /// Whether the pool's links come from more than one provider.
-  bool get spansProviders => providers.length > 1;
-
   List<int> get serverIds => [for (final pooled in servers) pooled.saved.id];
 
   /// A provider's uTLS fingerprint goes to the engine for the whole call, so a

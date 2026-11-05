@@ -28,6 +28,7 @@ import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/engine_support.dart' show EngineMode, engineFor;
+import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
@@ -711,21 +712,17 @@ class HomeController extends _$HomeController {
     }
     await active.started(pool.serverIds);
 
-    final ownRules = [
-      for (final group in ruleGroups)
-        if (group.group.providerId == null) group,
-    ];
-    final providerIds = {for (final provider in pool.providers) provider.id};
-    final providerRules = [
-      for (final group in ruleGroups)
-        if (providerIds.contains(group.group.providerId)) group,
-    ];
-
-    final geo = await _prepareGeo(
-      ownRules: ownRules,
-      providerRules: providerRules,
-      preferences: preferences,
+    final ServerScope scope =
+        selection.choosesEveryProvider
+            ? const EveryProviderServers()
+            : ProviderServers(pool.providers.first.id);
+    final inForce = groupsInForce(
+      groups: ruleGroups,
+      scope: scope,
+      depth: routingDepthOf(preferences),
     );
+
+    final geo = await _prepareGeo(groupsInForce: inForce);
 
     if (geo.refusesConnect) {
       return const Err(TunnelSetupFailed());
@@ -739,9 +736,8 @@ class HomeController extends _$HomeController {
           xrayBalancerStrategy: pool.xrayBalancerStrategy,
           mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
           fingerprint: pool.fingerprint,
-          ownRules: geo.resolve(ownRules),
-          providerRules: geo.resolve(providerRules),
-          spansProviders: pool.spansProviders,
+          groups: geo.resolve(inForce),
+          scope: scope,
           preferences: preferences,
           geoAssetsDir: geo.assets?.directory ?? '',
           geoRuleIdsWithoutFile: geo.ruleIdsWithoutFile,
@@ -755,15 +751,9 @@ class HomeController extends _$HomeController {
   /// shell, and a rule whose file is missing is left out of the session. A
   /// user's `block` or `proxy` rule without its file refuses the connect.
   Future<_GeoPreparation> _prepareGeo({
-    required List<RuleGroupWithRules> ownRules,
-    required List<RuleGroupWithRules> providerRules,
-    required AppPreferences preferences,
+    required List<RuleGroupWithRules> groupsInForce,
   }) async {
-    final included = includedRuleGroups(
-      ownRules: ownRules,
-      providerRules: providerRules,
-      preferences: preferences,
-    );
+    final included = groupsInForce;
     final inputs = resolveGeoInputs(included);
     if (inputs.geoip.isEmpty && inputs.geosite.isEmpty) {
       return _GeoPreparation(inputs: inputs, included: included);
