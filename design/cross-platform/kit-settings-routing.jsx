@@ -22,13 +22,19 @@ const APP_OUTBOUNDS = ['direct', 'proxy'];
 const NAMED_RULE_OUTBOUNDS = [...RULE_OUTBOUNDS, 'route'];
 const outcomesFor = (kind) => (kind === 'app' ? APP_OUTBOUNDS : kind === 'process' ? RULE_OUTBOUNDS : NAMED_RULE_OUTBOUNDS);
 
-function OutboundSegment({ outcome, on, first, last, height = 24 }) {
+// `focus`: the keyboard is on this segment — the F1 ring outside it, 2px accent-blue at offset 2, drawn over
+// its neighbours with its 2px gap painted bg, so the ring stands apart from a fill of the same blue: the
+// selected direct's own, or a neighbour's.
+function OutboundSegment({ outcome, on, first, last, height = 24, focus = false }) {
   const look = OUTBOUND[outcome];
   return (
     <span
       role="radio"
       aria-checked={on}
       style={{
+        position: 'relative',
+        zIndex: focus ? 1 : 0,
+        ...(focus ? { ...FOCUS_OUTLINE, boxShadow: '0 0 0 2px var(--bg)' } : null),
         height,
         boxSizing: 'border-box',
         padding: '0 8px',
@@ -50,12 +56,12 @@ function OutboundSegment({ outcome, on, first, last, height = 24 }) {
 // Unselected segments are tinted their outbound's accent-bg with fg text (Figma's binding); the selected
 // one is filled with its accent and set in bg. options: reject / direct / proxy for a rule, direct / proxy
 // for Catch All, the split-tunneling rule type and every app rule (routingRules.appCannotReject).
-// `height` 32 beside a 32 field, so the row keeps one height.
-function OutboundSelector({ options = RULE_OUTBOUNDS, selected = null, height = 24 }) {
+// `height` 32 beside a 32 field, so the row keeps one height. `focus`: the outcome the keyboard is on.
+function OutboundSelector({ options = RULE_OUTBOUNDS, selected = null, height = 24, focus = null }) {
   return (
     <div role="radiogroup" data-ctl="segmented" style={{ display: 'inline-flex', alignSelf: 'center', flexShrink: 0 }}>
       {options.map((o, i) => (
-        <OutboundSegment key={o} outcome={o} on={o === selected} first={i === 0} last={i === options.length - 1} height={height} />
+        <OutboundSegment key={o} outcome={o} on={o === selected} first={i === 0} last={i === options.length - 1} height={height} focus={o === focus} />
       ))}
     </div>
   );
@@ -1702,6 +1708,16 @@ XP.specs.K16 = () => (
         </div>
       ))}
     </Specimen>
+    <Specimen caption="outbound selector · фокус клавиатуры — кольцо F1 снаружи сегмента, поверх соседей: на выбранном direct, на выбранном proxy, на block рядом с выбранным direct; 32 рядом с полем">
+      {desktopStageFor(280, (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <OutboundSelector selected="direct" focus="direct" />
+          <OutboundSelector selected="proxy" focus="proxy" />
+          <OutboundSelector selected="direct" focus="reject" />
+          <OutboundSelector options={NAMED_RULE_OUTBOUNDS} selected="direct" focus="direct" height={32} />
+        </div>
+      ))}
+    </Specimen>
     <Specimen caption="исход — сервер, группа провайдера (его Auto), цепочка; правило провайдера proxy:Amsterdam; цели нет — блок и причина; AmneziaWG — не применяется">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <RulesTable
@@ -1754,6 +1770,7 @@ XP.specs.K16 = () => (
             'Оба режима правят одни данные: упорядоченный список групп правил (My rules — группа по умолчанию, свои группы пользователя и группа каждого провайдера), у каждой группы — её правила, Split tunneling, Geo files и DNS (K19); вне групп — Catch All и FakeIp. Standard — проекция: то, что он не может показать (keyword, regexp, full, process провайдера), не удаляется и считается одной ссылкой F1 «3 more rules in Advanced mode».',
             'Где применяется группа: группы пользователя — на всех серверах; группа провайдера — на серверах своего провайдера («Applies to: <Provider> servers», по умолчанию) или на всех («All servers» — тогда она как своя группа пользователя). Пример: 1 My rules, 2 Glitch VPN на своих, 3 NotAVPN на всех — на своём сервере пользователя в силе 1 и 3, на сервере NotAVPN 1 и 3, на сервере Glitch VPN 1, 2 и 3. При Auto across providers — только группы для всех серверов. Тоглер у каждой группы — вкл/выкл. Первая по порядку применяющаяся группа выигрывает (и для правил process тоже); DNS — первой применяющейся группы, которая его задаёт. Список групп не зависит от сервера: что в силе для сервера, показывает просмотр «See what applies to a server».',
             'Страница — секции, а не карточки: overline и строки. Между секциями 24, от заголовка до строк 12, между строками 8 на телефоне и 0 на desktop (строки 40, со второй строкой 48); основные секции не сворачиваются, сворачивается только список правил провайдера. В строке все контролы одной высоты и на одной оси.',
+            'Селектор выхода: сегменты бок о бок, 24 (32 рядом с полем 32), padding 0 8, label 14/20, ряд скруглён 8; невыбранный — подложка accent-bg своего выхода, текст fg; выбранный — заливка его accent, текст bg. Фокус клавиатуры — кольцо F1 2px accent-blue с отступом 2 снаружи сегмента, поверх соседей, зазор 2 между кольцом и сегментом закрашен bg — поэтому кольцо видно и на выбранном direct, залитом тем же accent-blue, и на сегменте рядом с ним. Стрелки переносят выбор с сегмента на сегмент, фокус идёт с ним.',
             'Правки применяются при следующем подключении: при подключении тост F8 «Applies on next connection» (внимание, accent-yellow) с «Reconnect»; × у записи — тост «Rule removed» (успех, accent-green) с «Undo», без диалога.',
           ],
         },
