@@ -371,7 +371,7 @@ List<Override> _openDropdownOverrides(ThemeVariant variant) => [
 /// frame, where the subject of each rules golden has the room it needs.
 Future<void> _scrollToRules(WidgetTester tester) async {
   await Scrollable.ensureVisible(
-    tester.element(find.text('rules').first),
+    tester.element(find.text('Rules').first),
     alignment: 0.1,
   );
   await pumpFrames(tester);
