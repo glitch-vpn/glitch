@@ -1527,6 +1527,37 @@ void main() {
       },
     );
 
+    test(
+      'an https fallback does not make an http subscription secure',
+      () async {
+        final id = await create(httpUrl);
+        await (db.update(db.subscriptions)
+          ..where((s) => s.providerId.equals(id))).write(
+          const SubscriptionsCompanion(
+            fallbackUrl: Value('https://fallback.example.com/sub'),
+          ),
+        );
+
+        await refresherWith([
+          fetchResponse(500),
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {
+              'routing': nativeRoutingBase64,
+              'per-app-proxy-mode': 'bypass',
+              'per-app-proxy-list': 'com.first.app',
+            },
+          ),
+        ]).refresh(id);
+
+        final group = await groupAfter(id);
+        expect(group.pendingProfile, isNotNull);
+        expect(group.profileSha256, isNull);
+        expect(await rulesOf(id), isEmpty);
+      },
+    );
+
     test('an app list in on mode over http waits for the tap', () async {
       final id = await create(httpUrl);
       await refresherWith([

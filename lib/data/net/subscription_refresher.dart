@@ -151,7 +151,17 @@ class SubscriptionRefresher {
         everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
         anyHopHttps: response.anyHopHttps,
       );
-      final applied = await _apply(providerId, row, response, read, source);
+      // Whether a profile waits for the tap is the stored address's word: a
+      // fallback or an autorouting address is never more secure than the
+      // subscription that named it.
+      final applied = await _apply(
+        providerId,
+        row,
+        response,
+        read,
+        source,
+        waitsForTap: Uri.parse(url).scheme != 'https',
+      );
       // Whatever the response, the group's files are revalidated on this
       // refresh's cadence, off the refresh; a group switched off fetches nothing.
       _geoFetcher?.scheduleProvider(
@@ -182,8 +192,9 @@ class SubscriptionRefresher {
     Subscription row,
     FetchResponse response,
     _Read read,
-    NamingSource source,
-  ) async {
+    NamingSource source, {
+    required bool waitsForTap,
+  }) async {
     final now = _nowUtc();
     final outcome = read.outcome;
     final parsed = read.parsed;
@@ -209,6 +220,7 @@ class SubscriptionRefresher {
             response,
             metadata,
             source,
+            waitsForTap: waitsForTap,
             paymentRequired: paymentRequired,
           ),
           (routingRefused) => RefreshOutcome(
@@ -233,6 +245,7 @@ class SubscriptionRefresher {
             response,
             metadata,
             source,
+            waitsForTap: waitsForTap,
             paymentRequired: paymentRequired,
           ),
           (routingRefused) => RefreshOutcome(
@@ -250,7 +263,12 @@ class SubscriptionRefresher {
         final attached =
             kept == null
                 ? null
-                : await _applyProfileAt(providerId, kept, source);
+                : await _applyProfileAt(
+                  providerId,
+                  kept,
+                  source,
+                  waitsForTap: waitsForTap,
+                );
 
         return _then(
           await _subscriptions.touchFetched(providerId, now),
@@ -293,10 +311,20 @@ class SubscriptionRefresher {
     FetchResponse response,
     SubscriptionMetadata metadata,
     NamingSource source, {
+    required bool waitsForTap,
     required bool paymentRequired,
   }) async {
-    final applied = await _applyRoutingCarrier(providerId, metadata, source);
-    final appList = await _applyAppList(providerId, metadata, source);
+    final applied = await _applyRoutingCarrier(
+      providerId,
+      metadata,
+      source,
+      waitsForTap: waitsForTap,
+    );
+    final appList = await _applyAppList(
+      providerId,
+      metadata,
+      waitsForTap: waitsForTap,
+    );
     final setAside = applied.carrier == _Carrier.setAside || appList.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
@@ -351,8 +379,9 @@ class SubscriptionRefresher {
   Future<_AppliedCarrier> _applyRoutingCarrier(
     int providerId,
     SubscriptionMetadata metadata,
-    NamingSource source,
-  ) async {
+    NamingSource source, {
+    required bool waitsForTap,
+  }) async {
     if (metadata.routingEnabled == false) {
       await _rules.clearProviderGroup(providerId);
       return const _AppliedCarrier(_Carrier.read);
@@ -372,10 +401,20 @@ class SubscriptionRefresher {
         if (await _switchedOff(providerId)) {
           return const _AppliedCarrier(_Carrier.setAside);
         }
-        final attached = await _attachProfile(providerId, json, source);
+        final attached = await _attachProfile(
+          providerId,
+          json,
+          source,
+          waitsForTap: waitsForTap,
+        );
         return _AppliedCarrier(attached.carrier, refusal: attached.refusal);
       case RoutingProfileAt(:final url):
-        final attached = await _applyProfileAt(providerId, url, source);
+        final attached = await _applyProfileAt(
+          providerId,
+          url,
+          source,
+          waitsForTap: waitsForTap,
+        );
         return _AppliedCarrier(
           attached.carrier,
           autoroutingUrl: _urlAllowed(url, source) ? url : null,
@@ -387,22 +426,22 @@ class SubscriptionRefresher {
   /// The first dropped entry, and whether the list is set aside for a retry.
   Future<({RoutingLinkRefusal? refusal, bool setAside})> _applyAppList(
     int providerId,
-    SubscriptionMetadata metadata,
-    NamingSource source,
-  ) async {
+    SubscriptionMetadata metadata, {
+    required bool waitsForTap,
+  }) async {
     final list = providerAppListFrom(
       mode: metadata.perAppProxyMode,
       list: metadata.perAppProxyList,
     );
     // Waits for the tap beside the profile, on the same origin rule.
     final written =
-        source.origin.scheme == 'https'
-            ? await _rules.replaceProviderAppList(
+        waitsForTap
+            ? await _rules.parkProviderAppList(
               providerId,
               list.apps,
               outcome: list.outcome,
             )
-            : await _rules.parkProviderAppList(
+            : await _rules.replaceProviderAppList(
               providerId,
               list.apps,
               outcome: list.outcome,
@@ -423,14 +462,20 @@ class SubscriptionRefresher {
   Future<_AppliedCarrier> _applyProfileAt(
     int providerId,
     String url,
-    NamingSource source,
-  ) async {
+    NamingSource source, {
+    required bool waitsForTap,
+  }) async {
     if (await _switchedOff(providerId)) {
       return const _AppliedCarrier(_Carrier.setAside);
     }
     final fetched = await _profileAt(url, source);
     if (fetched == null) return const _AppliedCarrier(_Carrier.read);
-    return _attachProfile(providerId, fetched.json, fetched.source);
+    return _attachProfile(
+      providerId,
+      fetched.json,
+      fetched.source,
+      waitsForTap: waitsForTap,
+    );
   }
 
   /// A store that cannot say reads as off: the carrier is best-effort, and
@@ -446,8 +491,9 @@ class SubscriptionRefresher {
   Future<_AppliedCarrier> _attachProfile(
     int providerId,
     String json,
-    NamingSource source,
-  ) async {
+    NamingSource source, {
+    required bool waitsForTap,
+  }) async {
     // The profile is as large as its sender cares to make it, and a header
     // carries no cap of its own.
     final read =
@@ -466,7 +512,11 @@ class SubscriptionRefresher {
           case Err(:final failure):
             return _AppliedCarrier(_Carrier.read, refusal: failure);
           case Ok(value: final content):
-            final replaced = await _deliver(providerId, content, source);
+            final replaced = await _deliver(
+              providerId,
+              content,
+              waitsForTap: waitsForTap,
+            );
             return switch (replaced) {
               Ok(value: ProviderGroupReplacement.refusedSwitchedOff) =>
                 const _AppliedCarrier(_Carrier.setAside),
@@ -480,16 +530,15 @@ class SubscriptionRefresher {
 
   /// A profile from a subscription that is not served over https waits for the
   /// user's tap unless it is the very profile they already applied, which is
-  /// applied again as an https one is. Keyed on where the subscription came
-  /// from, not on how the profile itself was fetched: an https address named by
-  /// an http response is still that response's word.
+  /// applied again as an https one is. Keyed on the stored subscription address,
+  /// not on the host that answered or how the profile was fetched: a fallback or
+  /// an https address an http response named is still that response's word.
   Future<Result<ProviderGroupReplacement, RepositoryFailure>> _deliver(
     int providerId,
-    RuleGroupContent content,
-    NamingSource source,
-  ) async {
-    final overHttps = source.origin.scheme == 'https';
-    if (overHttps ||
+    RuleGroupContent content, {
+    required bool waitsForTap,
+  }) async {
+    if (!waitsForTap ||
         content.digest == await _rules.appliedProfileDigest(providerId)) {
       return _rules.replaceProviderGroup(providerId, content);
     }

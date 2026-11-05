@@ -148,8 +148,8 @@ it). `rule_groups.applies_to_all_servers` is the user's word on where a provider
 withdrawal and no refresh writes it. Any group's rules and DNS fields are editable by the user, a provider's
 included.
 
-A profile that arrives from a subscription not served over `https` (keyed on the origin that answered, so an
-`https` `autorouting` address named by an `http` response still waits) is not applied: after the drop and
+A profile that arrives from a subscription not served over `https` (keyed on the stored subscription address, so a
+fallback or an `autorouting` address that is `https` never makes an `http` subscription's profile apply at once) is not applied: after the drop and
 dialable checks it is parked in `rule_groups.pending_profile` while what was applied stays in force. A provider's
 per-app list (`per-app-proxy-list`, in either mode) waits in the same text. `applyPendingProfile` writes exactly
 what was parked, as an `https` delivery would, and records `profile_sha256`, the digest of the last profile
