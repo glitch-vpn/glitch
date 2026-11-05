@@ -64,6 +64,21 @@ class ResolvedRoutes {
           : faultOfRule[ruleId] ?? RouteFault.missing;
 }
 
+/// The engine a session runs: one that carries the pool and the servers rules
+/// name one by one, else the pool's own, whose named servers are then marked
+/// not carried. The connect and the marks on the rules table both settle it
+/// here, so a row says what the connect will do.
+VpnEngine? sessionEngine({
+  required List<ParsedServer> pool,
+  required List<ParsedServer> named,
+  required Set<VpnEngine> available,
+  required EngineMode mode,
+}) =>
+    (named.isEmpty
+        ? null
+        : engineForServers([...pool, ...named], available, mode)) ??
+    engineForServers(pool, available, mode);
+
 /// The links of the servers the `route` rules in [groups] name one by one, a
 /// chain's hops included: the engine that runs the session has to carry them
 /// along with the pool's own.

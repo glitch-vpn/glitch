@@ -11,6 +11,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/link_parser.dart';
@@ -237,6 +238,7 @@ AppPreferences preferences({
   UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
   String? updateProxy,
   bool backgroundWifiOnly = false,
+  ServerSelection? selection,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
@@ -253,6 +255,7 @@ AppPreferences preferences({
   updateRoute: updateRoute,
   updateProxy: updateProxy,
   backgroundWifiOnly: backgroundWifiOnly,
+  selection: selection,
 );
 
 RoutingRule routingRule(

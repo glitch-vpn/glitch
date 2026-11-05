@@ -7,6 +7,8 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart'
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
+import '../../../data/repositories/active_connection.dart';
+import '../../../data/repositories/rule_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/route_targets.dart';
 import '../../../data/vpn/routing_plan.dart';
@@ -28,9 +30,61 @@ Map<int, RuleSupportState> ruleSupport(Ref ref) {
     return const {};
   }
 
-  final engine = engineFor(preferences.engineMode) ?? VpnEngine.xray;
+  final available =
+      ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
+  final every = [for (final group in groups) group.source];
+
+  // The session the selection makes: the groups in force on it share one
+  // engine and one set of the core's caps, as the connect settles them. A group
+  // not in force is judged alone on the engine the settings ask for.
+  var pool = switch (preferences.selection) {
+    final selection? => connectPoolFor(selection, providers),
+    null => null,
+  };
+  if (pool != null && preferences.selection!.choosesEveryProvider) {
+    pool = narrowToEngine(
+      pool,
+      available: available,
+      mode: preferences.engineMode,
+    );
+  }
+  final inForce =
+      pool == null
+          ? const <RuleGroupWithRules>[]
+          : groupsInForce(
+            groups: every,
+            scope:
+                preferences.selection!.choosesEveryProvider
+                    ? const EveryProviderServers()
+                    : ProviderServers(pool.providers.first.id),
+            depth: routingDepthOf(preferences),
+          );
+  final poolServers = [
+    for (final pooled in pool?.servers ?? const <PooledServer>[]) pooled.parsed,
+  ];
+  final sessionEngineChoice =
+      sessionEngine(
+        pool: poolServers,
+        named: namedServerLinks(inForce, providers),
+        available: available,
+        mode: preferences.engineMode,
+      ) ??
+      engineFor(preferences.engineMode) ??
+      VpnEngine.xray;
+  final inForceRoutes = resolveRoutes(
+    groups: inForce,
+    providers: providers,
+    engine: sessionEngineChoice,
+  );
+  final inForceIds = {for (final group in inForce) group.group.id};
+
   final support = <int, RuleSupportState>{};
   for (final group in groups) {
+    final live = inForceIds.contains(group.id);
+    final engine =
+        live
+            ? sessionEngineChoice
+            : engineFor(preferences.engineMode) ?? VpnEngine.xray;
     final assembled = const RoutingRulesService().assemble(
       engine: engine,
       platform: defaultRoutingPlatform(),
@@ -42,11 +96,14 @@ Map<int, RuleSupportState> ruleSupport(Ref ref) {
       ),
       scope: const EveryProviderServers(),
       preferences: preferences,
-      routes: resolveRoutes(
-        groups: [group.source],
-        providers: providers,
-        engine: engine,
-      ),
+      routes:
+          live
+              ? inForceRoutes
+              : resolveRoutes(
+                groups: [group.source],
+                providers: providers,
+                engine: engine,
+              ),
     );
     for (final entry in assembled.ruleSupport) {
       support[entry.ruleId] = entry.support;

@@ -327,11 +327,12 @@ class VpnService {
               ),
               providers,
             );
-    final engine =
-        (named.isEmpty
-            ? null
-            : engineForServers([...servers, ...named], available, mode)) ??
-        engineForServers(servers, available, mode);
+    final engine = sessionEngine(
+      pool: servers,
+      named: named,
+      available: available,
+      mode: mode,
+    );
     if (engine == null) {
       return Err(
         NoEngineCarriesGroup(protocols: protocols, available: available),

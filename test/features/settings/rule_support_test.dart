@@ -1,0 +1,179 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/route_target.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
+import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
+import 'package:glitch_vpn/features/settings/application/rule_support.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+
+import '../../support/advanced_routing_host.dart';
+import '../../support/fixtures.dart';
+import '../../support/routing_fixtures.dart';
+
+/// The marks on a table's rows are what a connect would make of them, so they
+/// follow the engine the connect settles on and the caps it counts across every
+/// group in force.
+void main() {
+  final carried = tlsServer(1, 'carried', 1);
+  final mihomoOnly = hysteriaServer(4, 'hysteria', providerId: 2);
+  final providers = [
+    ProviderWithServers(
+      provider: subscriptionProvider(1, 'One'),
+      servers: [carried],
+    ),
+    ProviderWithServers(
+      provider: subscriptionProvider(2, 'Two'),
+      servers: [mihomoOnly],
+    ),
+  ];
+
+  RoutingGroupView group(int id, int position, List<RoutingRuleView> rules) =>
+      routingGroup(
+        id: id,
+        position: position,
+        isDefault: id == 1,
+        label: id == 1 ? null : 'Group $id',
+        rules: rules,
+      );
+
+  RoutingRuleView route(
+    int id,
+    String domain,
+    RouteTarget target,
+    int groupId,
+  ) => ruleView(
+    id,
+    RuleKind.domain,
+    domain,
+    RuleOutcome.route,
+    groupId: groupId,
+    target: target,
+  );
+
+  Future<Map<int, RuleSupportState>> marks(
+    RoutingState state, {
+    ServerSelection? selection,
+    EngineMode mode = EngineMode.auto,
+    List<ProviderWithServers>? stored,
+  }) async {
+    final container = ProviderContainer(
+      overrides: [
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(state),
+        ),
+        configGroupsProvider.overrideWith(
+          (ref) => Stream.value(stored ?? providers),
+        ),
+        availableEnginesProvider.overrideWith(
+          (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(
+              engineMode: mode,
+              desktopAdvanced: true,
+              selection: selection,
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(ruleSupportProvider, (_, _) {});
+    await container.read(routingControllerProvider.future);
+    await container.read(configGroupsProvider.future);
+    await container.read(preferencesProvider.future);
+    await container.read(availableEnginesProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    return container.read(ruleSupportProvider);
+  }
+
+  test('a server only mihomo carries is carried when the connect would move '
+      'the session to mihomo for it', () async {
+    final support = await marks(
+      RoutingState(
+        groups: [
+          group(1, 0, [
+            route(
+              1,
+              'a.example',
+              const RouteTarget.server(serverId: 4, name: 'hysteria'),
+              1,
+            ),
+          ]),
+        ],
+      ),
+      selection: const SelectedServer(1),
+    );
+
+    expect(support[1], RuleSupportState.supported);
+  });
+
+  test('a server the pinned engine cannot carry is not carried', () async {
+    final support = await marks(
+      RoutingState(
+        groups: [
+          group(1, 0, [
+            route(
+              1,
+              'a.example',
+              const RouteTarget.server(serverId: 4, name: 'hysteria'),
+              1,
+            ),
+          ]),
+        ],
+      ),
+      selection: const SelectedServer(1),
+      mode: EngineMode.xray,
+    );
+
+    expect(support[1], RuleSupportState.notCarried);
+  });
+
+  test('the caps are counted over every group in force, as the connect '
+      'counts them', () async {
+    // Eight groups of eight chains over distinct servers: 64 servers fit the
+    // core's cap exactly, and one more server in any group does not.
+    final many = [for (var i = 0; i < 70; i++) tlsServer(100 + i, 's$i', 1)];
+    RoutingGroupView groupOf(int id, List<int> serverIds) => group(id, id, [
+      for (final serverId in serverIds)
+        route(
+          1000 + serverId,
+          'h$serverId.example',
+          RouteTarget.server(serverId: serverId, name: 's'),
+          id,
+        ),
+    ]);
+
+    final support = await marks(
+      RoutingState(
+        groups: [
+          groupOf(1, [for (var i = 0; i < 35; i++) 100 + i]),
+          groupOf(2, [for (var i = 35; i < 70; i++) 100 + i]),
+        ],
+      ),
+      selection: const SelectedServer(100),
+      stored: [
+        ProviderWithServers(
+          provider: subscriptionProvider(1, 'One'),
+          servers: many,
+        ),
+      ],
+    );
+
+    final notCarried = [
+      for (final entry in support.entries)
+        if (entry.value == RuleSupportState.notCarried) entry.key,
+    ];
+    expect(notCarried, hasLength(6), reason: '70 servers against a cap of 64');
+  });
+}
