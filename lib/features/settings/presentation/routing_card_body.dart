@@ -278,7 +278,7 @@ class _OverrideRow extends ConsumerWidget {
               children: [
                 Text(
                   labels.title,
-                  style: tokens.typography.label.copyWith(color: colors.fg),
+                  style: tokens.typography.rowTitle.copyWith(color: colors.fg),
                 ),
                 SizedBox(height: tokens.metrics.spacingXs),
                 Text(
@@ -319,7 +319,10 @@ class _TitleBlock extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: tokens.typography.label.copyWith(color: colors.fg)),
+        Text(
+          title,
+          style: tokens.typography.rowTitle.copyWith(color: colors.fg),
+        ),
         SizedBox(height: tokens.metrics.spacingXs),
         Text(
           description,
@@ -1021,7 +1024,7 @@ class _RuleRow extends StatelessWidget {
                           width: _typeWidth * tokens.metrics.scale,
                           child: Text(
                             ruleKindLabel(translations, rule.kind),
-                            style: tokens.typography.label.copyWith(
+                            style: tokens.typography.rowTitle.copyWith(
                               color: colors.fg,
                             ),
                           ),

@@ -246,7 +246,9 @@ class _AppRow extends StatelessWidget {
                     app.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.label.copyWith(color: colors.fg),
+                    style: tokens.typography.rowTitle.copyWith(
+                      color: colors.fg,
+                    ),
                   ),
                   if (app.subtitle case final subtitle?) ...[
                     SizedBox(height: tokens.metrics.spacing2xs),

@@ -245,7 +245,9 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
-                          style: tokens.typography.label.copyWith(color: tone),
+                          style: tokens.typography.rowTitle.copyWith(
+                            color: tone,
+                          ),
                         ),
                       ),
                       if (widget.checked) ...[

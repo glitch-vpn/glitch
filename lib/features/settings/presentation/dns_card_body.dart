@@ -633,7 +633,7 @@ class _CheckboxRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: tokens.typography.label.copyWith(color: colors.fg),
+                  style: tokens.typography.rowTitle.copyWith(color: colors.fg),
                 ),
                 SizedBox(height: tokens.metrics.spacingXs),
                 Text(

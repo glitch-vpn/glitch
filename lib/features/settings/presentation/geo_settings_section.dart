@@ -227,7 +227,7 @@ class _Header extends StatelessWidget {
           child: Text(
             title,
             overflow: TextOverflow.ellipsis,
-            style: tokens.typography.label.copyWith(color: colors.fg),
+            style: tokens.typography.rowTitle.copyWith(color: colors.fg),
           ),
         ),
         SizedBox(width: tokens.metrics.spacingXs),

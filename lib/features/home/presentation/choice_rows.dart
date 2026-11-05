@@ -84,7 +84,7 @@ class ChoiceTwoLines extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+            style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
           ),
           subtitle,
         ],

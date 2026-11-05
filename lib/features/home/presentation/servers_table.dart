@@ -694,7 +694,7 @@ class _ServerLine extends StatelessWidget {
                       serverDisplayName(server),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.label.copyWith(
+                      style: tokens.typography.rowTitle.copyWith(
                         color: tokens.colors.fg,
                       ),
                     ),

@@ -285,7 +285,9 @@ class _SettingRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: tokens.typography.label.copyWith(color: colors.fg),
+                      style: tokens.typography.rowTitle.copyWith(
+                        color: colors.fg,
+                      ),
                     ),
                     if (subtitle case final subtitle?) ...[
                       SizedBox(height: subtitleGap ?? tokens.metrics.spacingXs),
@@ -987,7 +989,7 @@ class _ChoiceBullet extends StatelessWidget {
         padding: EdgeInsets.all(tokens.metrics.spacingSm),
         child: Text(
           label,
-          style: tokens.typography.label.copyWith(color: colors.fg),
+          style: tokens.typography.rowTitle.copyWith(color: colors.fg),
         ),
       ),
     );
