@@ -153,7 +153,6 @@ class _RuleFormBodyState extends State<_RuleFormBody> {
               : GlitchField(
                 type: GlitchFieldType.config,
                 controller: _value,
-                singleLine: true,
                 placeholder: labels.entityHint,
                 tone:
                     reason == null

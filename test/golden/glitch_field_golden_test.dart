@@ -41,8 +41,6 @@ class _Column {
     this.cells, {
     this.placeholder,
     this.compact = false,
-    this.singleLine = false,
-    this.messageLine = true,
     required this.height,
   });
 
@@ -51,14 +49,10 @@ class _Column {
   final List<_Cell> cells;
   final String? placeholder;
   final bool compact;
-  final bool singleLine;
-  final bool messageLine;
 
   /// The frame's height: the column and its 16 margins.
   final double height;
 }
-
-const _geoUrl = 'https://cdn.example.com/geodata/releases/latest/geoip.dat';
 
 const _columns = [
   _Column(
@@ -163,22 +157,6 @@ const _columns = [
     placeholder: 'Paste config or subscription link',
     height: 540,
   ),
-  _Column(
-    'config_one_line',
-    GlitchFieldType.config,
-    [
-      _Cell(text: _geoUrl),
-      _Cell(text: _geoUrl, hovered: true),
-      _Cell(text: _geoUrl, focused: true),
-      _Cell(text: 'https://cdn.example.com/geoip.dat'),
-      _Cell(),
-      _Cell(text: _geoUrl, enabled: false),
-    ],
-    placeholder: 'Paste a geo file address',
-    height: 280,
-    singleLine: true,
-    messageLine: false,
-  ),
 ];
 
 void main() {
@@ -225,10 +203,8 @@ void main() {
                             placeholder: column.placeholder,
                             tone: cell.tone,
                             message: cell.message,
-                            messageLine: column.messageLine,
                             enabled: cell.enabled,
                             compact: column.compact,
-                            singleLine: column.singleLine,
                             onChanged: (_) {},
                             onSubmitted: (_) {},
                             onCancelled: () {},
@@ -259,11 +235,7 @@ void main() {
             await mouse.moveTo(tester.getTopLeft(target) + const Offset(8, 8));
           }
           if (cell.focused) {
-            if (column.singleLine) {
-              await tester.tap(target);
-            } else {
-              focusNodes[index].requestFocus();
-            }
+            focusNodes[index].requestFocus();
           }
         }
         // F6 draws its focused state as the keyboard reaches it; a tap above

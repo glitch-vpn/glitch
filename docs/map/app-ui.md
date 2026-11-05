@@ -116,8 +116,7 @@ components and the containers, and this file does not repeat them.
 ### Fields
 
 - A field the user types a value into or checks by eye (`GlitchField`) is multi-line and grows a line
-  at a time; it never scrolls or ellipsises its value (F2, *Width and wrap*). `singleLine` is for a value
-  that fits whole in every locale. Every such field has its message line, and a message longer than the
+  at a time; it never scrolls or ellipsises its value (F2, *Width and wrap*). Every such field has its message line, and a message longer than the
   line wraps and grows it rather than being cut. A resolver or a record that does not read is flagged
   and not stored.
 

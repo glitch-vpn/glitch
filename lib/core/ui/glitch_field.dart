@@ -22,8 +22,8 @@ enum GlitchFieldType { appInput, search, rename, code, config }
 /// the list's empty state.
 enum GlitchFieldTone { none, warning, error }
 
-/// The app's one text field (F2): five types, the tones, a compact search and
-/// a config on one line.
+/// The app's one text field (F2): five types, the tones and a compact search.
+/// A config shows its value whole, wrapping onto further lines.
 ///
 /// Hover is the field's own. The box is painted here, with the
 /// [TextField] inside stripped to nothing: Material's outline border reserves
@@ -39,7 +39,6 @@ class GlitchField extends StatefulWidget {
     this.messageLine = true,
     this.enabled = true,
     this.compact = false,
-    this.singleLine = false,
     this.minLines,
     this.autofocus = false,
     this.keyboardType,
@@ -53,16 +52,12 @@ class GlitchField extends StatefulWidget {
          'only the search has a compact size',
        ),
        assert(
-         !singleLine || type == GlitchFieldType.config,
-         'only a config has a one-line form',
-       ),
-       assert(
          type != GlitchFieldType.search || tone == GlitchFieldTone.none,
          'a search has no warning and no error',
        ),
        assert(
-         minLines == null || (type == GlitchFieldType.config && !singleLine),
-         'only a multi-line config has a minimum of lines',
+         minLines == null || type == GlitchFieldType.config,
+         'only a config has a minimum of lines',
        );
 
   static const regularHeight = 32.0;
@@ -98,11 +93,7 @@ class GlitchField extends StatefulWidget {
   /// A search at 32, for a toolbar whose controls share one height.
   final bool compact;
 
-  /// A config that stays on one line and shows what does not fit with an
-  /// ellipsis, for a field in a row of one height.
-  final bool singleLine;
-
-  /// The lines a multi-line config holds when empty, so a placeholder of that
+  /// The lines a config holds when empty, so a placeholder of that
   /// many lines shows whole. The field still grows a line at a time past it.
   final int? minLines;
   final bool autofocus;
@@ -170,10 +161,9 @@ class _GlitchFieldState extends State<GlitchField> {
     setState(() => _focused = _focus.hasFocus);
   }
 
-  /// The search's clear appears with the first character, and a one-line
-  /// config at rest draws its text itself.
+  /// The search's clear appears with the first character.
   void _onTextChange() {
-    if (_isSearch || widget.singleLine) setState(() {});
+    if (_isSearch) setState(() {});
   }
 
   void _clear() {
@@ -227,8 +217,7 @@ class _GlitchFieldState extends State<GlitchField> {
         _isSearch
             ? (widget.compact ? metrics.searchCompact : metrics.search)
             : GlitchField.regularHeight * scale;
-    final multiline =
-        widget.type == GlitchFieldType.config && !widget.singleLine;
+    final multiline = widget.type == GlitchFieldType.config;
     final clearVisible = _isSearch && widget.controller.text.isNotEmpty;
 
     final padding = switch (widget.type) {
@@ -251,7 +240,6 @@ class _GlitchFieldState extends State<GlitchField> {
       focusNode: _focus,
       style: textStyle,
       multiline: multiline,
-      resting: widget.singleLine && !_focused,
     );
     if (widget.type == GlitchFieldType.rename && widget.onCancelled != null) {
       editor = Shortcuts(
@@ -422,14 +410,9 @@ class _GlitchFieldState extends State<GlitchField> {
 /// A `config` field holding a value the user cannot change — a provider's
 /// address or rules — which F2 draws as its disabled state.
 class GlitchReadOnlyField extends StatefulWidget {
-  const GlitchReadOnlyField({
-    required this.text,
-    this.singleLine = false,
-    super.key,
-  });
+  const GlitchReadOnlyField({required this.text, super.key});
 
   final String text;
-  final bool singleLine;
 
   @override
   State<GlitchReadOnlyField> createState() => _GlitchReadOnlyFieldState();
@@ -458,30 +441,24 @@ class _GlitchReadOnlyFieldState extends State<GlitchReadOnlyField> {
       type: GlitchFieldType.config,
       controller: _controller,
       enabled: false,
-      singleLine: widget.singleLine,
       messageLine: false,
     );
   }
 }
 
-/// The text inside the box. A one-line config at rest is the editor with its
-/// text hidden and the text drawn over it, which can end in an ellipsis where a
-/// [TextField] can only scroll. The editor stays in the tree, so the focus
-/// node, Tab and a tap reach it as they reach any field.
+/// The text inside the box.
 class _Editor extends StatelessWidget {
   const _Editor({
     required this.field,
     required this.focusNode,
     required this.style,
     required this.multiline,
-    required this.resting,
   });
 
   final GlitchField field;
   final FocusNode focusNode;
   final TextStyle style;
   final bool multiline;
-  final bool resting;
 
   @override
   Widget build(BuildContext context) {
@@ -491,7 +468,6 @@ class _Editor extends StatelessWidget {
       color: colors.mutedFg,
       overflow: multiline ? null : TextOverflow.ellipsis,
     );
-    final drawsText = resting && field.controller.text.isNotEmpty;
 
     final sensitive =
         field.type != GlitchFieldType.search &&
@@ -502,7 +478,7 @@ class _Editor extends StatelessWidget {
       focusNode: focusNode,
       enabled: field.enabled,
       autofocus: field.autofocus,
-      style: drawsText ? style.copyWith(color: Colors.transparent) : style,
+      style: style,
       cursorColor: colors.accentBlue,
       cursorWidth: tokens.metrics.scale,
       cursorHeight: GlitchField.caretHeight * tokens.metrics.scale,
@@ -530,26 +506,7 @@ class _Editor extends StatelessWidget {
         hintMaxLines: multiline ? null : 1,
       ),
     );
-    if (!drawsText) return editor;
-
-    return Stack(
-      children: [
-        editor,
-        Positioned.fill(
-          child: IgnorePointer(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                field.controller.text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
+    return editor;
   }
 }
 

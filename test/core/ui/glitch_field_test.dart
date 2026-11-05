@@ -62,7 +62,6 @@ void main() {
     String? message,
     bool enabled = true,
     bool compact = false,
-    bool singleLine = false,
     bool messageLine = true,
     FocusNode? focusNode,
     ValueChanged<String>? onChanged,
@@ -87,7 +86,6 @@ void main() {
             message: message,
             enabled: enabled,
             compact: compact,
-            singleLine: singleLine,
             messageLine: messageLine,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
@@ -349,173 +347,6 @@ void main() {
       await tester.tap(find.byIcon(icons.close));
       await tester.pump();
       expect(focus.hasFocus, isTrue);
-    });
-  });
-
-  group('config on one line', () {
-    const url = 'https://cdn.example.com/geodata/releases/latest/geoip.dat';
-
-    testWidgets('draws its text with an ellipsis at rest, which a TextField '
-        'cannot do', (tester) async {
-      await pump(
-        tester,
-        type: GlitchFieldType.config,
-        singleLine: true,
-        messageLine: false,
-        text: url,
-      );
-      final text = tester.widget<Text>(
-        find.byWidgetPredicate(
-          (widget) => widget is Text && widget.data == url,
-        ),
-      );
-      expect(text.overflow, TextOverflow.ellipsis);
-      expect(text.maxLines, 1);
-    });
-
-    testWidgets('takes focus on a tap and shows the editor\'s own text', (
-      tester,
-    ) async {
-      final focus = FocusNode();
-      addTearDown(focus.dispose);
-      await pump(
-        tester,
-        type: GlitchFieldType.config,
-        singleLine: true,
-        messageLine: false,
-        text: url,
-        focusNode: focus,
-      );
-
-      await tester.tap(find.byType(GlitchField));
-      await tester.pump();
-      await tester.pump();
-      expect(focus.hasFocus, isTrue);
-      expect(ring(tester), colors.fg);
-      expect(find.text(url), findsOneWidget);
-      expect(
-        tester.widget<EditableText>(find.byType(EditableText)).style.color,
-        colors.fg,
-      );
-    });
-
-    // `autofocus` is ignored while anything in the scope has focus, so a field
-    // that waited for it would stay at rest under a second tap.
-    testWidgets('takes focus on a tap while another one-line config has it', (
-      tester,
-    ) async {
-      final first = FocusNode();
-      final second = FocusNode();
-      addTearDown(first.dispose);
-      addTearDown(second.dispose);
-      final firstText = TextEditingController(text: url);
-      final secondText = TextEditingController(text: url);
-      addTearDown(firstText.dispose);
-      addTearDown(secondText.dispose);
-      const firstKey = ValueKey('first');
-      const secondKey = ValueKey('second');
-      await pumpScreen(
-        tester,
-        Align(
-          alignment: Alignment.topCenter,
-          child: Column(
-            children: [
-              GlitchField(
-                key: firstKey,
-                type: GlitchFieldType.config,
-                controller: firstText,
-                focusNode: first,
-                singleLine: true,
-                messageLine: false,
-              ),
-              const SizedBox(height: 40),
-              GlitchField(
-                key: secondKey,
-                type: GlitchFieldType.config,
-                controller: secondText,
-                focusNode: second,
-                singleLine: true,
-                messageLine: false,
-              ),
-            ],
-          ),
-        ),
-        settle: false,
-      );
-
-      await tester.tap(find.byKey(firstKey));
-      await tester.pump();
-      expect(first.hasFocus, isTrue);
-
-      await tester.tap(find.byKey(secondKey));
-      await tester.pump();
-      await tester.pump();
-      expect(second.hasFocus, isTrue);
-      expect(first.hasFocus, isFalse);
-    });
-
-    testWidgets('is reached by Tab from the field before it', (tester) async {
-      final before = FocusNode();
-      final target = FocusNode();
-      addTearDown(before.dispose);
-      addTearDown(target.dispose);
-      final beforeText = TextEditingController(text: 'example.com');
-      final targetText = TextEditingController(text: url);
-      addTearDown(beforeText.dispose);
-      addTearDown(targetText.dispose);
-      await pumpScreen(
-        tester,
-        Align(
-          alignment: Alignment.topCenter,
-          child: Column(
-            children: [
-              GlitchField(
-                type: GlitchFieldType.appInput,
-                controller: beforeText,
-                focusNode: before,
-                messageLine: false,
-              ),
-              const SizedBox(height: 40),
-              GlitchField(
-                type: GlitchFieldType.config,
-                controller: targetText,
-                focusNode: target,
-                singleLine: true,
-                messageLine: false,
-              ),
-            ],
-          ),
-        ),
-        settle: false,
-      );
-      before.requestFocus();
-      await tester.pump();
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      await tester.pump();
-      expect(target.hasFocus, isTrue);
-    });
-
-    testWidgets('shows the placeholder at rest when empty', (tester) async {
-      await pump(
-        tester,
-        type: GlitchFieldType.config,
-        singleLine: true,
-        messageLine: false,
-      );
-      expect(find.text('Placeholder'), findsOneWidget);
-    });
-
-    testWidgets('stays 32 high however long the value', (tester) async {
-      await pump(
-        tester,
-        type: GlitchFieldType.config,
-        singleLine: true,
-        messageLine: false,
-        text: url * 3,
-      );
-      expect(fieldSize(tester).height, 32);
     });
   });
 

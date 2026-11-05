@@ -831,7 +831,6 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
         GlitchField(
           type: GlitchFieldType.config,
           controller: _controller,
-          singleLine: true,
           placeholder: t.settings.routing.entityHint,
           tone: reason == null ? GlitchFieldTone.none : GlitchFieldTone.error,
           message: reason,
