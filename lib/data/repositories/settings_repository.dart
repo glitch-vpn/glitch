@@ -336,6 +336,10 @@ class SettingsRepository {
           ..where((s) => s.id.equals(settingsRowId))).write(values);
         return const Ok(null);
       });
+
+  /// Not validated here: a pinned engine the build lacks is answered at connect.
+  Future<Result<void, RepositoryFailure>> setEngineMode(EngineMode mode) =>
+      _write(AppSettingsCompanion(engineMode: Value(mode)));
 }
 
 class _SettingsSnapshot {

@@ -84,7 +84,9 @@ class AppIcons {
   IconData get rulesAsList => GlitchIcons.gridView;
 
   IconData get language => GlitchIcons.language;
-  IconData get interfaceScale => GlitchIcons.tune;
+  IconData get interfaceScale => GlitchIcons.designServices;
+  IconData get mode => GlitchIcons.tune;
+  IconData get engine => GlitchIcons.build;
   IconData get shareHwid => GlitchIcons.personAlert;
   IconData get routing => GlitchIcons.route;
   IconData get selectApp => GlitchIcons.categorySearch;
@@ -140,6 +142,8 @@ class AppIcons {
     rulesAsText,
     language,
     interfaceScale,
+    mode,
+    engine,
     shareHwid,
     routing,
     selectApp,
