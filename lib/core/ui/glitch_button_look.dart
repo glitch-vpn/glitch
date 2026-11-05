@@ -62,12 +62,14 @@ class GlitchButtonLook {
     GlitchButtonState state, {
     required GlitchColors colors,
     required GlitchEffects effects,
+    bool tonal = false,
   }) => switch (type) {
     GlitchButtonType.primary => _primary(state, colors, effects),
     GlitchButtonType.secondary ||
     GlitchButtonType.secondaryIcon => _secondary(state, colors, effects),
     GlitchButtonType.danger => _danger(state, colors, effects),
-    GlitchButtonType.iconButton => _iconButton(state, colors),
+    GlitchButtonType.iconButton =>
+      tonal ? _tonalIconButton(state, colors) : _iconButton(state, colors),
     GlitchButtonType.link =>
       throw ArgumentError.value(type, 'type', 'a link has no box to paint'),
   };
@@ -180,13 +182,11 @@ class GlitchButtonLook {
     GlitchColors colors,
   ) => switch (state) {
     GlitchButtonState.hover => GlitchButtonLook(
-      fill: colors.surface3,
-      ring: colors.border,
+      fill: colors.surface2,
       content: colors.fg,
     ),
     GlitchButtonState.pressed => GlitchButtonLook(
-      fill: colors.border,
-      ring: colors.mutedFg,
+      fill: colors.surface3,
       content: colors.fg,
     ),
     GlitchButtonState.calm ||
@@ -194,9 +194,28 @@ class GlitchButtonLook {
     GlitchButtonState.loading ||
     GlitchButtonState.disabled ||
     GlitchButtonState.copied => GlitchButtonLook(
-      fill: colors.surface2,
-      ring: colors.border,
+      fill: colors.surface2.withAlpha(0),
       content: colors.fg,
     ),
+  };
+
+  static GlitchButtonLook _tonalIconButton(
+    GlitchButtonState state,
+    GlitchColors colors,
+  ) => switch (state) {
+    GlitchButtonState.hover => GlitchButtonLook(
+      fill: colors.surface3,
+      content: colors.fg,
+    ),
+    GlitchButtonState.pressed => GlitchButtonLook(
+      fill: colors.border,
+      content: colors.fg,
+    ),
+    GlitchButtonState.calm ||
+    GlitchButtonState.focus ||
+    GlitchButtonState.loading ||
+    GlitchButtonState.disabled ||
+    GlitchButtonState
+        .copied => GlitchButtonLook(fill: colors.surface2, content: colors.fg),
   };
 }

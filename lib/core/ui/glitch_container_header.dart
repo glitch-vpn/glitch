@@ -69,7 +69,7 @@ class GlitchContainerHeader extends StatelessWidget {
               GlyphSlot(
                 icon: icon!,
                 size: GlitchButton.iconSize,
-                box: GlitchButton.iconButtonSize,
+                box: tokens.metrics.iconButton / tokens.metrics.scale,
                 color: iconColor ?? colors.fg,
               ),
               SizedBox(width: tokens.metrics.spacingXs),

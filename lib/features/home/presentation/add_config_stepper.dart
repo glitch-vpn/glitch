@@ -380,11 +380,14 @@ class AddConfigStepperActions extends StatelessWidget {
   /// The height the actions take for [step], in the page's unscaled pixels.
   static double heightOf(AddConfigStep step) => switch (step) {
     AddConfigStep.fetching =>
-      fetchingLineHeight + 3 * actionsSpacing + GlitchButton.regularHeight,
+      fetchingLineHeight + 3 * actionsSpacing + _buttonHeight,
     AddConfigStep.fetchFailed =>
-      failureTextHeight + actionsSpacing + GlitchButton.regularHeight,
-    _ => GlitchButton.regularHeight,
+      failureTextHeight + actionsSpacing + _buttonHeight,
+    _ => _buttonHeight,
   };
+
+  static final _buttonHeight =
+      const GlitchMetrics(density: GlitchDensity.touch).control;
 
   final AddConfigFlow flow;
   final VoidCallback onSubmit;

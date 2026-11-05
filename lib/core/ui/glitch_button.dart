@@ -33,6 +33,9 @@ class GlitchButton extends StatefulWidget {
     this.loading = false,
     this.external = false,
     this.confirmsCopy = false,
+    this.tonal = false,
+    this.dense = false,
+    this.glyphSize = iconSize,
     this.forcedState,
     super.key,
   });
@@ -123,10 +126,17 @@ class GlitchButton extends StatefulWidget {
          key: key,
        );
 
+  /// Ghost by default: no fill until the pointer is on it, and no ring. [tonal]
+  /// is the plate for a control over content or one standing alone; [dense]
+  /// fits a table row or a field, with a smaller [glyphSize] where the page
+  /// draws one.
   const GlitchButton.icon({
     required IconData icon,
     required String semanticLabel,
     required VoidCallback? onPressed,
+    bool tonal = false,
+    bool dense = false,
+    double glyphSize = iconSize,
     bool loading = false,
     bool confirmsCopy = false,
     GlitchButtonState? forcedState,
@@ -136,6 +146,9 @@ class GlitchButton extends StatefulWidget {
          icon: icon,
          semanticLabel: semanticLabel,
          onPressed: onPressed,
+         tonal: tonal,
+         dense: dense,
+         glyphSize: glyphSize,
          loading: loading,
          confirmsCopy: confirmsCopy,
          forcedState: forcedState,
@@ -162,13 +175,13 @@ class GlitchButton extends StatefulWidget {
          key: key,
        );
 
-  static const regularHeight = 40.0;
-  static const compactHeight = 32.0;
-  static const iconButtonSize = 32.0;
   static const linkHeight = 24.0;
 
+  /// The glyph the page draws in a [dense] icon button.
+  static const denseGlyphSize = 12.0;
+
   static const iconSize = 16.0;
-  static const externalIconSize = 12.0;
+  static const linkIconSize = 12.0;
 
   static const ringWidth = 1.0;
   static const insetRingWidth = 2.0;
@@ -191,6 +204,9 @@ class GlitchButton extends StatefulWidget {
   final bool loading;
   final bool external;
   final bool confirmsCopy;
+  final bool tonal;
+  final bool dense;
+  final double glyphSize;
 
   /// Draws this state whatever the pointer does: for the card of states in the
   /// gallery and for the goldens, which cannot hold a pointer on ten buttons at
@@ -278,6 +294,9 @@ class _GlitchButtonState extends State<GlitchButton> {
                   type: widget.type,
                   label: widget.label,
                   icon: widget.icon,
+                  tonal: widget.tonal,
+                  dense: widget.dense,
+                  glyphSize: widget.glyphSize,
                   size: widget.size,
                   block: widget.block,
                   state: state,
@@ -352,6 +371,9 @@ class _ButtonBody extends StatelessWidget {
     required this.type,
     required this.label,
     required this.icon,
+    required this.tonal,
+    required this.dense,
+    required this.glyphSize,
     required this.size,
     required this.block,
     required this.state,
@@ -360,6 +382,9 @@ class _ButtonBody extends StatelessWidget {
   final GlitchButtonType type;
   final String? label;
   final IconData? icon;
+  final bool tonal;
+  final bool dense;
+  final double glyphSize;
   final GlitchButtonSize size;
   final bool block;
   final GlitchButtonState state;
@@ -370,16 +395,20 @@ class _ButtonBody extends StatelessWidget {
 
   bool get _compact => size == GlitchButtonSize.compact;
 
-  double get _height => switch (type) {
-    GlitchButtonType.iconButton => GlitchButton.iconButtonSize,
-    GlitchButtonType.secondaryIcon => GlitchButton.regularHeight,
-    _ => _compact ? GlitchButton.compactHeight : GlitchButton.regularHeight,
+  double _height(GlitchMetrics metrics) => switch (type) {
+    GlitchButtonType.iconButton =>
+      tonal
+          ? metrics.iconButtonTonal
+          : dense
+          ? metrics.iconButtonDense
+          : metrics.iconButton,
+    GlitchButtonType.secondaryIcon => metrics.control,
+    _ => _compact ? metrics.controlCompact : metrics.control,
   };
 
   bool get _drawsRing =>
       type == GlitchButtonType.secondary ||
-      type == GlitchButtonType.secondaryIcon ||
-      type == GlitchButtonType.iconButton;
+      type == GlitchButtonType.secondaryIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -392,22 +421,24 @@ class _ButtonBody extends StatelessWidget {
       state,
       colors: colors,
       effects: tokens.effects,
+      tonal: tonal,
     );
     final copied = state == GlitchButtonState.copied;
     final ringWidth = GlitchButton.ringWidth * scale;
     final glyph = copied ? tokens.icons.check : icon;
     final labelStyle =
         _compact ? tokens.typography.labelS : tokens.typography.label;
-    final padding = _compact ? metrics.spacingSm : metrics.spacingMd;
+    final padding = _compact ? metrics.controlPadCompact : metrics.controlPad;
+    final height = _height(metrics);
 
     return SizedBox(
       width:
           _square
-              ? _height * scale
+              ? height
               : block
               ? double.infinity
               : null,
-      height: _height * scale,
+      height: height,
       child: AnimatedContainer(
         duration: GlitchMotion.stateDuration,
         curve: GlitchMotion.stateCurve,
@@ -459,7 +490,10 @@ class _ButtonBody extends StatelessWidget {
                       if (glyph != null)
                         GlyphSlot(
                           icon: glyph,
-                          size: GlitchButton.iconSize,
+                          size:
+                              type == GlitchButtonType.iconButton
+                                  ? glyphSize
+                                  : GlitchButton.iconSize,
                           color: copied ? colors.accentGreen : contentColor,
                         ),
                       if (label case final label?)
@@ -509,13 +543,9 @@ class _LinkBody extends StatelessWidget {
           builder:
               (color) => _ContentOrLoader(
                 loading: state == GlitchButtonState.loading,
-                loader: Text(
-                  GlitchButton.loadingLinkMark,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: color,
-                    decoration: TextDecoration.underline,
-                    decorationColor: color,
-                  ),
+                loader: _LinkLabel(
+                  label: GlitchButton.loadingLinkMark,
+                  color: color,
                 ),
                 content: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -524,34 +554,54 @@ class _LinkBody extends StatelessWidget {
                     if (icon case final icon?)
                       GlyphSlot(
                         icon: icon,
-                        size: GlitchButton.iconSize,
+                        size: GlitchButton.linkIconSize,
                         color: color,
                       ),
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        // Flutter cannot offset an underline, so the design's 3px
-                        // is the font's own distance.
-                        style: tokens.typography.bodyS.copyWith(
-                          color: color,
-                          decoration: TextDecoration.underline,
-                          decorationColor: color,
-                        ),
-                      ),
-                    ),
+                    Flexible(child: _LinkLabel(label: label, color: color)),
                     if (external)
                       GlyphSlot(
                         icon: tokens.icons.externalLink,
-                        size: GlitchButton.externalIconSize,
+                        size: GlitchButton.linkIconSize,
                         color: color,
                       ),
                   ],
                 ),
               ),
         ),
+      ),
+    );
+  }
+}
+
+/// The link's text with its rule. Flutter cannot offset an underline, so the
+/// 1px rule is the bottom edge of the 16 line box, 3px under the baseline as
+/// the page draws it, and so passes under the glyphs beside the text and not
+/// through them.
+class _LinkLabel extends StatelessWidget {
+  const _LinkLabel({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: color,
+            width: GlitchButton.ringWidth * tokens.metrics.scale,
+          ),
+        ),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        style: tokens.typography.bodyS.copyWith(color: color),
       ),
     );
   }

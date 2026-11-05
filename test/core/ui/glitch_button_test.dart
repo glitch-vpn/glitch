@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_effects.dart';
 import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
@@ -13,6 +14,7 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_button_loader.dart';
+import 'package:glitch_vpn/core/ui/glyph_slot.dart';
 
 import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';
@@ -37,6 +39,19 @@ bool _buttonHasFocus(WidgetTester tester) {
           .evaluate()
           .isNotEmpty;
 }
+
+BorderSide? _linkRule(WidgetTester tester, String text) =>
+    (tester
+                .widget<DecoratedBox>(
+                  find.ancestor(
+                    of: find.text(text),
+                    matching: find.byType(DecoratedBox),
+                  ),
+                )
+                .decoration
+            as BoxDecoration)
+        .border
+        ?.bottom;
 
 void main() {
   setUpAll(loadAppFonts);
@@ -189,7 +204,7 @@ void main() {
   });
 
   group('the icon button', () {
-    testWidgets('climbs the surface ladder and rings the press', (
+    testWidgets('is ghost: no fill or ring until the pointer is on it', (
       tester,
     ) async {
       await pump(
@@ -200,18 +215,69 @@ void main() {
           onPressed: () {},
         ),
       );
+      expect(_decoration(tester).color!.a, 0);
+      expect(_decoration(tester).border, isNull);
+
+      await hoverOver(tester, find.byType(GlitchButton));
       expect(_decoration(tester).color, colors.surface2);
-      expect(_decoration(tester).border!.top.color, colors.border);
+      expect(_decoration(tester).border, isNull);
+
+      final gesture = await press(tester);
+      expect(_decoration(tester).color, colors.surface3);
+      expect(_decoration(tester).border, isNull);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('tonal is a plate that climbs surface2, surface3, border', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.icon(
+          icon: icons.close,
+          semanticLabel: 'Close',
+          tonal: true,
+          onPressed: () {},
+        ),
+      );
+      expect(_decoration(tester).color, colors.surface2);
+      expect(_decoration(tester).border, isNull);
 
       await hoverOver(tester, find.byType(GlitchButton));
       expect(_decoration(tester).color, colors.surface3);
 
       final gesture = await press(tester);
       expect(_decoration(tester).color, colors.border);
-      expect(_decoration(tester).border!.top.color, colors.mutedFg);
 
       await gesture.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('draws a dense one with a 12 glyph in the 24 box', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.icon(
+          icon: icons.close,
+          semanticLabel: 'Remove',
+          dense: true,
+          glyphSize: GlitchButton.denseGlyphSize,
+          onPressed: () {},
+        ),
+      );
+
+      final metrics = tester.element(find.byType(GlitchButton)).tokens.metrics;
+      expect(
+        tester.getSize(find.byType(GlitchButton)),
+        Size.square(metrics.iconButtonDense),
+      );
+      expect(
+        tester.widget<Icon>(find.byIcon(icons.close)).size,
+        metrics.icon(GlitchButton.denseGlyphSize),
+      );
     });
   });
 
@@ -236,6 +302,34 @@ void main() {
 
       await gesture.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('rules its text 1px and sets a leading icon 12 beside it', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.link(label: _label, icon: icons.refresh, onPressed: () {}),
+      );
+
+      expect(_linkRule(tester, _label)!.width, 1);
+      final metrics = tester.element(find.byType(GlitchButton)).tokens.metrics;
+      expect(
+        tester.widget<Icon>(find.byIcon(icons.refresh)).size,
+        metrics.icon(GlitchButton.linkIconSize),
+      );
+      final slot = find.ancestor(
+        of: find.byIcon(icons.refresh),
+        matching: find.byType(GlyphSlot),
+      );
+      expect(
+        tester.getSize(slot),
+        Size.square(GlitchButton.linkIconSize * metrics.scale),
+      );
+      expect(
+        tester.getTopLeft(find.text(_label)).dx - tester.getTopRight(slot).dx,
+        metrics.spacing2xs,
+      );
     });
 
     testWidgets('ends an external one in the arrow and an internal one in '
@@ -306,13 +400,7 @@ void main() {
         GlitchButton.link(label: _label, loading: true, onPressed: () {}),
       );
 
-      expect(
-        tester
-            .widget<Text>(find.text(GlitchButton.loadingLinkMark))
-            .style!
-            .decoration,
-        TextDecoration.underline,
-      );
+      expect(_linkRule(tester, GlitchButton.loadingLinkMark), isNotNull);
     });
 
     testWidgets('draws three bars in a square button and four in the rest', (
@@ -344,68 +432,75 @@ void main() {
   });
 
   group('the sizes', () {
-    testWidgets('are the design heights', (tester) async {
-      final keys = <Key, double>{
-        const Key('primary'): GlitchButton.regularHeight,
-        const Key('compact'): GlitchButton.compactHeight,
-        const Key('secondary-icon'): GlitchButton.regularHeight,
-        const Key('icon-btn'): GlitchButton.iconButtonSize,
-        const Key('link'): GlitchButton.linkHeight,
-      };
+    for (final (name, mode, density) in [
+      ('phone', ShellMode.mobile, GlitchDensity.touch),
+      ('desktop', ShellMode.desktopSimple, GlitchDensity.desktop),
+    ]) {
+      testWidgets('are the $name block of the metrics', (tester) async {
+        final metrics = GlitchMetrics(density: density);
+        final keys = <Key, double>{
+          const Key('primary'): metrics.control,
+          const Key('compact'): metrics.controlCompact,
+          const Key('secondary-icon'): metrics.control,
+          const Key('icon-btn'): metrics.iconButton,
+          const Key('link'): GlitchButton.linkHeight * metrics.scale,
+        };
 
-      await pumpScreen(
-        tester,
-        Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GlitchButton.primary(
-                key: const Key('primary'),
-                label: _label,
-                icon: icons.add,
-                onPressed: () {},
-              ),
-              GlitchButton.secondary(
-                key: const Key('compact'),
-                label: _label,
-                size: GlitchButtonSize.compact,
-                onPressed: () {},
-              ),
-              GlitchButton.secondaryIcon(
-                key: const Key('secondary-icon'),
-                icon: icons.scanQr,
-                semanticLabel: 'Scan',
-                onPressed: () {},
-              ),
-              GlitchButton.icon(
-                key: const Key('icon-btn'),
-                icon: icons.close,
-                semanticLabel: 'Close',
-                onPressed: () {},
-              ),
-              GlitchButton.link(
-                key: const Key('link'),
-                label: _label,
-                onPressed: () {},
-              ),
-            ],
+        await pumpScreen(
+          tester,
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GlitchButton.primary(
+                  key: const Key('primary'),
+                  label: _label,
+                  icon: icons.add,
+                  onPressed: () {},
+                ),
+                GlitchButton.secondary(
+                  key: const Key('compact'),
+                  label: _label,
+                  size: GlitchButtonSize.compact,
+                  onPressed: () {},
+                ),
+                GlitchButton.secondaryIcon(
+                  key: const Key('secondary-icon'),
+                  icon: icons.scanQr,
+                  semanticLabel: 'Scan',
+                  onPressed: () {},
+                ),
+                GlitchButton.icon(
+                  key: const Key('icon-btn'),
+                  icon: icons.close,
+                  semanticLabel: 'Close',
+                  onPressed: () {},
+                ),
+                GlitchButton.link(
+                  key: const Key('link'),
+                  label: _label,
+                  onPressed: () {},
+                ),
+              ],
+            ),
           ),
-        ),
-        size: const Size(393, 400),
-      );
+          mode: mode,
+          size: const Size(393, 400),
+        );
 
-      for (final MapEntry(:key, :value) in keys.entries) {
-        expect(tester.getSize(find.byKey(key)).height, value, reason: '$key');
-      }
-      expect(
-        tester.getSize(find.byKey(const Key('secondary-icon'))).width,
-        GlitchButton.regularHeight,
-      );
-      expect(
-        tester.getSize(find.byKey(const Key('icon-btn'))).width,
-        GlitchButton.iconButtonSize,
-      );
-    });
+        for (final MapEntry(:key, :value) in keys.entries) {
+          expect(tester.getSize(find.byKey(key)).height, value, reason: '$key');
+        }
+        expect(
+          tester.getSize(find.byKey(const Key('secondary-icon'))).width,
+          metrics.control,
+        );
+        expect(
+          tester.getSize(find.byKey(const Key('icon-btn'))).width,
+          metrics.iconButton,
+        );
+      });
+    }
 
     testWidgets('a block button takes the width it is given', (tester) async {
       await pumpScreen(
