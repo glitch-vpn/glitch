@@ -4545,8 +4545,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
   /// The place in the one ordered list of groups; the lower is read first.
   final int position;
 
-  /// The canonical JSON of a profile delivered over http, which waits for the
-  /// user to apply it; what is applied stays in force meanwhile.
+  /// The JSON of a profile, and of a per-app list, delivered over http, which
+  /// waits for the user to apply it; what is applied stays in force meanwhile,
+  /// except for a group the v25 migration parked, whose own columns and rules it
+  /// cleared. The format is `docs/map/data.md`, *Parked profile*.
   final String? pendingProfile;
 
   /// The digest of the last profile applied over https or by the user's tap.

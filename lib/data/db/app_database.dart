@@ -19,7 +19,7 @@ import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
 import 'schema_versions.dart'
-    show Schema14, Schema2, Schema20, Schema24, Schema3, Schema5;
+    show Schema14, Schema2, Schema20, Schema24, Schema3, Schema5, Schema6;
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -123,7 +123,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 5) {
         await _step('upgrade-to-5', () async {
           final schema = Schema5(database: this);
-          final settingsAtV24 = Schema24(database: this).appSettings;
+          final settingsAtV5 = schema.appSettings;
           await m.createTable(schema.subscriptions);
           await m.createTable(schema.ruleGroups);
           await m.createTable(schema.rules);
@@ -132,7 +132,7 @@ class AppDatabase extends _$AppDatabase {
           await m.createIndex(geoTagsSourceKindTag);
           await m.addColumn(servers, servers.pendingRemoval);
           await m.addColumn(appSettings, appSettings.catchAll);
-          await m.addColumn(settingsAtV24, settingsAtV24.overrideProviderRules);
+          await m.addColumn(settingsAtV5, settingsAtV5.overrideProviderRules);
           await m.addColumn(appSettings, appSettings.shareHwid);
           await m.addColumn(appSettings, appSettings.hwid);
           await m.addColumn(appSettings, appSettings.disableIpv6);
@@ -142,15 +142,15 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         await _step('upgrade-to-6', () async {
-          final settingsAtV24 = Schema24(database: this).appSettings;
-          await m.addColumn(settingsAtV24, settingsAtV24.dnsServers);
-          await m.addColumn(settingsAtV24, settingsAtV24.dnsDirectServers);
-          await m.addColumn(settingsAtV24, settingsAtV24.dnsHosts);
+          final settingsAtV6 = Schema6(database: this).appSettings;
+          await m.addColumn(settingsAtV6, settingsAtV6.dnsServers);
+          await m.addColumn(settingsAtV6, settingsAtV6.dnsDirectServers);
+          await m.addColumn(settingsAtV6, settingsAtV6.dnsHosts);
           await m.addColumn(appSettings, appSettings.fakeIp);
-          await m.addColumn(settingsAtV24, settingsAtV24.domainStrategy);
+          await m.addColumn(settingsAtV6, settingsAtV6.domainStrategy);
           await m.addColumn(
-            settingsAtV24,
-            settingsAtV24.allowProviderDnsSettings,
+            settingsAtV6,
+            settingsAtV6.allowProviderDnsSettings,
           );
         });
       }
@@ -343,14 +343,16 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, ruleGroups, ruleGroups.profileSha256);
           await _addColumnOnce(m, appSettings, appSettings.standardDns);
 
-          // Each copy is guarded by the column it reads, and the columns go in
-          // the reverse order of what reads them, so a run killed part way
-          // finds only what it still needs and copies it again.
+          // A copy runs only while the first column below to be dropped among
+          // those it reads is still there, and the columns are dropped after
+          // every copy: a run killed part way finds a column gone only once
+          // each copy that read it is done, so it repeats the copies that were
+          // not and skips the rest.
           final settingsAtV24 = Schema24(database: this).appSettings;
           if (await _hasColumn('app_settings', 'override_provider_rules')) {
-            await _numberGroupsInTodaysOrder();
+            await _numberGroupsByOverrideSwitch();
           }
-          if (await _hasColumn('app_settings', 'dns_servers')) {
+          if (await _hasColumn('app_settings', 'dns_direct_servers')) {
             await customStatement(
               'UPDATE rule_groups SET '
               'dns_servers = (SELECT dns_servers FROM app_settings), '
@@ -405,10 +407,10 @@ class AppDatabase extends _$AppDatabase {
             _step('open', () => customStatement('PRAGMA foreign_keys = ON')),
   );
 
-  /// Today's read order as positions: with the user's groups first they lead,
-  /// the default one ahead of the rest, and the providers follow by their own
-  /// order; otherwise the providers lead.
-  Future<void> _numberGroupsInTodaysOrder() => customStatement(
+  /// The read order `override_provider_rules` stood for, as positions: with the
+  /// user's groups first they lead, the default one ahead of the rest, and the
+  /// providers follow by their own order; otherwise the providers lead.
+  Future<void> _numberGroupsByOverrideSwitch() => customStatement(
     'UPDATE rule_groups SET position = ('
     'SELECT numbered.place FROM ('
     'SELECT g.id AS id, ROW_NUMBER() OVER (ORDER BY '

@@ -1682,6 +1682,37 @@ void main() {
       );
     });
 
+    test('a database a killed run left without the direct resolvers', () async {
+      final db = await upgraded(
+        overrideProviderRules: true,
+        dnsServers: '["9.9.9.9"]',
+        killedAfterAddingColumns: true,
+        seedMore: (old) async {
+          await old.customStatement(
+            'UPDATE rule_groups SET dns_servers = \'["9.9.9.9"]\', '
+            'position = id WHERE is_default = 1',
+          );
+          await old.customStatement(
+            "UPDATE app_settings SET standard_dns = 'quad9'",
+          );
+          for (final column in [
+            'override_provider_rules',
+            'allow_provider_dns_settings',
+            'dns_direct_servers',
+          ]) {
+            await old.customStatement(
+              'ALTER TABLE app_settings DROP COLUMN $column',
+            );
+          }
+        },
+      );
+
+      final defaultGroup =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.isDefault.equals(true))).getSingle();
+      expect(defaultGroup.dnsServers, '["9.9.9.9"]');
+    });
+
     test('a database a killed run left with some columns dropped', () async {
       final db = await upgraded(
         overrideProviderRules: true,
