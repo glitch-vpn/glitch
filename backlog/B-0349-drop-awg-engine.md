@@ -31,3 +31,11 @@ Copy: remove any string naming the awg engine (not the protocol «AmneziaWG», w
 Flows: an AmneziaWG connect on the phone and on Windows (elevated), with a routing rule and DNS applied
 Done when: each repository's gate; the app's whole suite; an AWG link connects on mihomo on the phone with a rule applied
 Base: libglitchcore main at b642655; plugin main at cc33528; oss at the commit that lands this card
+
+## Done
+
+libglitchcore v0.2.13 (872ae7d), plugin v0.2.13 (333d5db), app 3dbaf5e1 (schema v23 moves a stored `awg` pin to
+auto). Every WireGuard/AmneziaWG link kind runs on mihomo; the core rejects malformed AWG chains, bounds the junk
+sizes and Itime, names the peer that carries traffic. Walked on the phone: an AWG server connects on mihomo, a
+block rule applies, DNS resolves. Not walked: an elevated Windows connect. The first request after a connect is
+slow (B-0353). The pages lost the engine (design/, untracked).

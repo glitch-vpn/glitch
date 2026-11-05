@@ -64,3 +64,10 @@ The person, 2026-11-05, later: the default is any network — the phone's «Wi-F
 the user turns it on (this replaces 2026-10-29's «the default is to wait»). The toggle sits in the phone's
 CONNECTION block, which both depths show.
 
+## Data part merged, 2026-11-05
+
+oss through c06a1caa (schema v24): the cut to the rules' categories, the 150 MB streamed download with
+backpressure, settling on start and rule changes, a waiting code refusing a block or proxy rule, the watch
+path's origin check, reviewed twice. Left: the phone's «Wi-Fi only» toggle (CONNECTION, off by default) and its
+copy; a live walk on both engines with a real large file; B-0352 (the card's progress).
+

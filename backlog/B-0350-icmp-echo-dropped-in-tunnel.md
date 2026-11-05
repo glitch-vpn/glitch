@@ -27,3 +27,10 @@ carries ICMP, so nothing is sent on.
 - The tun2socks bridge (today xray, and mihomo on Windows; after B-0246 the build variant that keeps it)
   answers in `core/icmp.go`: the core sets an ICMP handler that drops (`engine.SetICMPHandler`), since the
   variant stays. With B-0246's default layer, xray's flows meet the same sing-tun drop.
+
+## Done
+
+sing-tun fork v0.4.28-glitch.2 (a declined echo is dropped in every stack), tun2socks fork v2.7.5 (ICMPv6 reaches
+the handler), core v0.2.13 (the bridge's dropper set before every start), app pin 1082c22b..3dbaf5e1. Walked on
+the phone on mihomo: 1.1.1.1, 192.0.2.1 and an IPv6 echo get no reply, no ICMP socket of the app's uid. Not
+walked: an xray session and Windows.

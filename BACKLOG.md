@@ -6,10 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0340](backlog/B-0340-app-draws-density-quiet-colour-pass.md) `app-ui` The app draws the denser rows and the quieter colour of the pages
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
-- [B-0350](backlog/B-0350-icmp-echo-dropped-in-tunnel.md) `vpn` An echo request inside the tunnel goes unanswered
-- [B-0349](backlog/B-0349-drop-awg-engine.md) `vpn` `platform` AmneziaWG runs on mihomo alone; the awg engine goes
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
 
 ## Next
@@ -161,6 +158,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0350](backlog/B-0350-icmp-echo-dropped-in-tunnel.md) `vpn` An echo request inside the tunnel goes unanswered
+- [B-0349](backlog/B-0349-drop-awg-engine.md) `vpn` `platform` AmneziaWG runs on mihomo alone; the awg engine goes
+- [B-0340](backlog/B-0340-app-draws-density-quiet-colour-pass.md) `app-ui` The app draws the denser rows and the quieter colour of the pages
 - [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
 - [B-0335](backlog/B-0335-core-control-chars-in-base64-login.md) `vpn` The core accepts control characters in a base64-decoded proxy login
 - [B-0331](backlog/B-0331-desktop-process-direct-before-block.md) `vpn` `platform` On the desktop bridge a `process:` direct app is dialled before its tier's block

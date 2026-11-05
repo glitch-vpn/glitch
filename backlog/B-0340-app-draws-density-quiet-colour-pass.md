@@ -71,3 +71,12 @@ Left for the integration pass, before the goldens:
   reading the density (§3.5);
 - then the goldens, once.
 
+## Done
+
+oss 02f3c701 (tokens) through e7e00157 (the last goldens): the theme's syntax colours and per-platform metrics;
+the shared widgets (toggler F3/F16, checkbox, radio, fields, buttons, segmented with its plate, BtnLink, rows,
+menus, toast, list edit, the dense dismiss); the F17 bottom bar; the 56 rail, 40 window header; the row-title
+face; the screens' own selection and rings; the motion started from its first painted frame. Goldens redrawn
+and read twice in both themes. Walked on the phone (bar, toggler, toast with Undo, selection, focus) and on
+Windows unelevated (advanced shell geometry); the simple desktop shell cannot be reached (B-0020). Screens
+still off the pages are B-0351; the settings tab strip is B-0122.
