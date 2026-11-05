@@ -19,7 +19,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
-import '../support/routing_card_host.dart';
+import '../support/geo_settings_host.dart';
 
 const _telegram = 'org.telegram.messenger';
 

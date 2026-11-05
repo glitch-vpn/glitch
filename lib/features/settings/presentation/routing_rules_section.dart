@@ -1,0 +1,994 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/failure_text.dart';
+import '../../../core/layout/shell_mode.dart';
+import '../../../core/result.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_checkbox.dart';
+import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/glitch_section.dart';
+import '../../../core/ui/glitch_segmented.dart';
+import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_toast.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/db/tables.dart';
+import '../../../data/sources/rule_text.dart';
+import '../../../data/sources/rule_values.dart';
+import '../../../data/vpn/routing_rules_service.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/app_picker_controller.dart';
+import '../application/routing_notifier.dart';
+import '../application/rule_support.dart';
+import '../application/rule_view_mode_controller.dart';
+import '../application/typed_rule.dart';
+import 'routing_changes.dart';
+import 'rule_form_sheet.dart';
+import 'rule_labels.dart';
+
+enum _Filter { all, errors, unsupported }
+
+/// K16's Rules: a section, not a card. On the desktop a 32 line — the overline,
+/// the search, «Table | Text» — over the filters, the table and an input row
+/// that is always open; on the phone «Add rule» over the filters and rows that
+/// open a sheet, with a long press that starts a selection.
+class RoutingRulesSection extends ConsumerStatefulWidget {
+  const RoutingRulesSection({required this.group, super.key});
+
+  final RoutingGroupView group;
+
+  @override
+  ConsumerState<RoutingRulesSection> createState() =>
+      _RoutingRulesSectionState();
+}
+
+class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
+  _Filter _filter = _Filter.all;
+  String _search = '';
+  final Set<int> _selected = {};
+  bool _selecting = false;
+  RoutingRule? _editing;
+
+  RoutingGroupView get _group => widget.group;
+
+  bool _isError(RoutingRuleView view) => view.isInvalid;
+
+  bool _isUnsupported(
+    RoutingRuleView view,
+    Map<int, RuleSupportState> support,
+  ) =>
+      (support[view.rule.id] ?? RuleSupportState.supported) !=
+      RuleSupportState.supported;
+
+  @override
+  void didUpdateWidget(RoutingRulesSection old) {
+    super.didUpdateWidget(old);
+    if (old.group.id != widget.group.id) {
+      _selected.clear();
+      _selecting = false;
+    } else {
+      final ids = {for (final view in _group.rules) view.rule.id};
+      _selected.removeWhere((id) => !ids.contains(id));
+      if (_selected.isEmpty && context.shellMode.isDesktop == false) {
+        _selecting = false;
+      }
+    }
+  }
+
+  void _toggleSelected(int id) => setState(() {
+    if (!_selected.remove(id)) _selected.add(id);
+    if (_selected.isEmpty) _selecting = false;
+  });
+
+  void _startSelecting(int id) => setState(() {
+    _selecting = true;
+    _selected.add(id);
+  });
+
+  void _cancelSelection() => setState(() {
+    _selecting = false;
+    _selected.clear();
+  });
+
+  Future<void> _setOutcome(RuleOutcome outcome) async {
+    final report = repositoryFailureReporter(context);
+    final controller = ref.read(routingControllerProvider.notifier);
+    for (final view in _group.rules) {
+      if (!_selected.contains(view.rule.id)) continue;
+      report(await controller.updateRule(view.rule.id, outcome: outcome));
+    }
+    if (mounted) announceRoutingChange(context, ref);
+  }
+
+  Future<void> _deleteSelected() async {
+    final report = repositoryFailureReporter(context);
+    final controller = ref.read(routingControllerProvider.notifier);
+    final removed = <RoutingRule>[];
+    for (final view in _group.rules) {
+      if (!_selected.contains(view.rule.id)) continue;
+      final result = await controller.deleteRule(view.rule.id);
+      report(result);
+      if (result is Ok) removed.add(view.rule);
+    }
+    if (!mounted) return;
+    _cancelSelection();
+    announceRuleRemoved(context, ref, removed);
+  }
+
+  Future<void> _deleteOne(RoutingRule rule) async {
+    final report = repositoryFailureReporter(context);
+    final result = await ref
+        .read(routingControllerProvider.notifier)
+        .deleteRule(rule.id);
+    report(result);
+    if (result is Ok && mounted) announceRuleRemoved(context, ref, [rule]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final labels = context.t.settings.routing;
+    final desktop = context.shellMode.isDesktop;
+    final mode = ref.watch(ruleViewModeControllerProvider(_group.id));
+    final support = ref.watch(ruleSupportProvider);
+    final appLabels =
+        ref.watch(installedAppLabelsProvider).value ?? const <String, String>{};
+
+    final errors = _group.rules.where(_isError).length;
+    final unsupported =
+        _group.rules.where((view) => _isUnsupported(view, support)).length;
+    final shown = [
+      for (final view in _group.rules)
+        if (switch (_filter) {
+              _Filter.all => true,
+              _Filter.errors => _isError(view),
+              _Filter.unsupported => _isUnsupported(view, support),
+            } &&
+            (_search.isEmpty ||
+                view.rule.value.toLowerCase().contains(_search.toLowerCase())))
+          view,
+    ];
+
+    final viewSwitch = GlitchSegmented<RuleViewMode>(
+      selected: mode,
+      onSelected:
+          ref.read(ruleViewModeControllerProvider(_group.id).notifier).select,
+      options: [
+        GlitchSegment(value: RuleViewMode.table, label: labels.viewMode.table),
+        GlitchSegment(value: RuleViewMode.text, label: labels.viewMode.text),
+      ],
+    );
+
+    final header =
+        desktop
+            ? Row(
+              spacing: tokens.metrics.spacingSm,
+              children: [
+                Expanded(child: GlitchSectionTitle(labels.rulesLabel)),
+                if (mode == RuleViewMode.table)
+                  SizedBox(
+                    width: 240 * tokens.metrics.scale,
+                    child: GlitchField(
+                      type: GlitchFieldType.search,
+                      controller: _searchController,
+                      compact: true,
+                      messageLine: false,
+                      placeholder: context.t.common.search,
+                      onChanged: (text) => setState(() => _search = text),
+                    ),
+                  ),
+                viewSwitch,
+              ],
+            )
+            : Row(
+              children: [
+                Expanded(child: GlitchSectionTitle(labels.rulesLabel)),
+                viewSwitch,
+              ],
+            );
+
+    final children = <Widget>[header];
+
+    if (mode == RuleViewMode.text) {
+      children.add(_RulesText(group: _group, editable: _group.isDefault));
+    } else {
+      final selecting = desktop ? _selected.isNotEmpty : _selecting;
+      if (selecting) {
+        children.add(
+          _SelectionBar(
+            count: _selected.length,
+            onCancel: desktop ? null : _cancelSelection,
+            onOutcome: _setOutcome,
+            onDelete: _deleteSelected,
+          ),
+        );
+      } else {
+        children.addAll([
+          if (!desktop)
+            GlitchButton.secondary(
+              label: labels.addRule,
+              icon: tokens.icons.add,
+              block: true,
+              onPressed: () => showRuleForm(context, ref, groupId: _group.id),
+            ),
+          _FilterChips(
+            filter: _filter,
+            errors: errors,
+            unsupported: unsupported,
+            total: _group.rules.length,
+            onSelected: (filter) => setState(() => _filter = filter),
+          ),
+        ]);
+      }
+
+      children.add(
+        _RuleRows(
+          rules: shown,
+          group: _group,
+          support: support,
+          appLabels: appLabels,
+          selected: _selected,
+          showCheckboxes: desktop || _selecting,
+          onToggle: _toggleSelected,
+          onLongPress: _startSelecting,
+          onDelete: _deleteOne,
+          onEdit: (rule) => setState(() => _editing = rule),
+        ),
+      );
+      if (desktop) {
+        children.add(
+          _RuleInputRow(
+            key: ValueKey(_editing?.id ?? -1),
+            group: _group,
+            editing: _editing,
+            onDone: () => setState(() => _editing = null),
+          ),
+        );
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingXs,
+      children: children,
+    );
+  }
+
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+}
+
+class _FilterChips extends StatelessWidget {
+  const _FilterChips({
+    required this.filter,
+    required this.errors,
+    required this.unsupported,
+    required this.total,
+    required this.onSelected,
+  });
+
+  final _Filter filter;
+  final int errors;
+  final int unsupported;
+  final int total;
+  final ValueChanged<_Filter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final labels = context.t.settings.routing.filter;
+
+    Widget chip(_Filter value, String label, int count) => _Chip(
+      label: '$label $count',
+      picked: filter == value,
+      onTap: () => onSelected(value),
+    );
+
+    return Wrap(
+      spacing: tokens.metrics.spacing2xs,
+      runSpacing: tokens.metrics.spacing2xs,
+      children: [
+        chip(_Filter.all, labels.all, total),
+        chip(_Filter.errors, labels.errors, errors),
+        chip(_Filter.unsupported, labels.unsupported, unsupported),
+      ],
+    );
+  }
+}
+
+/// A 24 chip: picked is `accent-bg-green` with its ring and label in
+/// `accent-green`, the others `strong-muted`.
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.picked, required this.onTap});
+
+  final String label;
+  final bool picked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final tone = picked ? colors.accentGreen : colors.strongMuted;
+
+    return GlitchSurface(
+      calm: picked ? colors.accentBgGreen : colors.bg,
+      hovered: picked ? colors.accentBgGreen : colors.surface,
+      pressed: picked ? colors.accentBgGreen : colors.surface2,
+      onTap: onTap,
+      decoration:
+          (fill, _) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+          ),
+      ring: tone,
+      child: SizedBox(
+        height: tokens.metrics.controlCompact,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: tokens.typography.labelS.copyWith(color: tone),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «3 selected» and the actions that apply to the checked rules, each in its
+/// outbound's accent, Delete in `danger`.
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({
+    required this.count,
+    required this.onOutcome,
+    required this.onDelete,
+    this.onCancel,
+  });
+
+  final int count;
+  final ValueChanged<RuleOutcome> onOutcome;
+  final VoidCallback onDelete;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final labels = context.t.settings.routing;
+
+    Widget action(
+      String label,
+      Color fill,
+      Color text,
+      VoidCallback onTap,
+    ) => GlitchSurface(
+      calm: fill,
+      hovered: fill,
+      pressed: fill,
+      onTap: onTap,
+      decoration:
+          (fill, _) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+          ),
+      child: SizedBox(
+        height: tokens.metrics.controlCompact,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: tokens.typography.labelS.copyWith(color: text),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingXs,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                labels.selected(count: count),
+                style: tokens.typography.label.copyWith(color: colors.fg),
+              ),
+            ),
+            if (onCancel case final cancel?)
+              GlitchButton.secondary(
+                label: context.t.common.cancel,
+                size: GlitchButtonSize.compact,
+                onPressed: cancel,
+              ),
+          ],
+        ),
+        Wrap(
+          spacing: tokens.metrics.spacing2xs,
+          runSpacing: tokens.metrics.spacing2xs,
+          children: [
+            action(
+              labels.outcome.direct,
+              colors.accentBgBlue,
+              colors.fg,
+              () => onOutcome(RuleOutcome.direct),
+            ),
+            action(
+              labels.outcome.proxy,
+              colors.accentBgGreen,
+              colors.fg,
+              () => onOutcome(RuleOutcome.proxy),
+            ),
+            action(
+              labels.outcome.block,
+              colors.accentBgPink,
+              colors.fg,
+              () => onOutcome(RuleOutcome.reject),
+            ),
+            action(
+              context.t.common.delete,
+              colors.surface2,
+              colors.danger,
+              onDelete,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _RuleRows extends ConsumerWidget {
+  const _RuleRows({
+    required this.rules,
+    required this.group,
+    required this.support,
+    required this.appLabels,
+    required this.selected,
+    required this.showCheckboxes,
+    required this.onToggle,
+    required this.onLongPress,
+    required this.onDelete,
+    required this.onEdit,
+  });
+
+  final List<RoutingRuleView> rules;
+  final RoutingGroupView group;
+  final Map<int, RuleSupportState> support;
+  final Map<String, String> appLabels;
+  final Set<int> selected;
+  final bool showCheckboxes;
+  final ValueChanged<int> onToggle;
+  final ValueChanged<int> onLongPress;
+  final ValueChanged<RoutingRule> onDelete;
+  final ValueChanged<RoutingRule> onEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+
+    if (group.rules.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
+        child: Text(
+          context.t.settings.routing.noRules,
+          style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing:
+          context.shellMode.isDesktop
+              ? tokens.metrics.spacing2xs
+              : tokens.metrics.listGap,
+      children: [
+        for (final view in rules)
+          RuleRow(
+            key: ValueKey(view.rule.id),
+            view: view,
+            displayValue:
+                view.rule.kind == RuleKind.app
+                    ? (appLabels[view.rule.value] ?? view.rule.value)
+                    : view.rule.value,
+            support: support[view.rule.id] ?? RuleSupportState.supported,
+            checked: selected.contains(view.rule.id),
+            showCheckbox: showCheckboxes,
+            onToggle: () => onToggle(view.rule.id),
+            onLongPress: () => onLongPress(view.rule.id),
+            onTap:
+                showCheckboxes
+                    ? () => onToggle(view.rule.id)
+                    : () => _open(context, ref, view.rule),
+            onDelete: () => onDelete(view.rule),
+            onEdit: () => onEdit(view.rule),
+          ),
+      ],
+    );
+  }
+
+  void _open(BuildContext context, WidgetRef ref, RoutingRule rule) {
+    if (context.shellMode.isDesktop) return;
+    showRuleForm(context, ref, groupId: group.id, rule: rule);
+  }
+}
+
+/// A rule of the table. Desktop: a 32 line on no fill, the checkbox, the type,
+/// the value and the outcome in its accent. Phone: a `surface2` row from 40 with
+/// the type in a 72 column. A rule the engine does not carry is dimmed and says
+/// why under the row; an invalid one has a `danger` ring and its reason.
+class RuleRow extends ConsumerWidget {
+  const RuleRow({
+    required this.view,
+    required this.displayValue,
+    required this.support,
+    required this.checked,
+    required this.showCheckbox,
+    required this.onToggle,
+    required this.onLongPress,
+    required this.onTap,
+    required this.onDelete,
+    required this.onEdit,
+    super.key,
+  });
+
+  static const kindColumn = 72.0;
+
+  final RoutingRuleView view;
+  final String displayValue;
+  final RuleSupportState support;
+  final bool checked;
+  final bool showCheckbox;
+  final VoidCallback onToggle;
+  final VoidCallback onLongPress;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final t = context.t;
+    final desktop = context.shellMode.isDesktop;
+    final rule = view.rule;
+    final scale = tokens.metrics.scale;
+    final dimmed = support != RuleSupportState.supported;
+    final reason = switch ((view.isInvalid, support)) {
+      (true, _) =>
+        rule.kind == RuleKind.geoip
+            ? t.settings.routing.invalid.geoip
+            : t.settings.routing.invalid.geosite,
+      (_, RuleSupportState.geoFileMissing) =>
+        t.settings.routing.entryLeftOut.geoMissing,
+      (_, RuleSupportState.notCarried)
+          when defaultRoutingPlatform() == RoutingPlatform.android =>
+        t.settings.routing.entryLeftOut.android,
+      _ => null,
+    };
+
+    final tag = SizedBox(
+      width: kindColumn * scale,
+      child:
+          desktop
+              ? _KindChip(label: ruleKindLabel(t, rule.kind), selected: checked)
+              : Text(
+                ruleKindLabel(t, rule.kind),
+                style: tokens.typography.codeS.copyWith(color: colors.mutedFg),
+              ),
+    );
+    // The desktop's 24 chip and 16 text share a centre line on the first line.
+    final lineOffset = desktop ? 4 * scale : 0.0;
+    final value = Expanded(
+      child: Padding(
+        padding: EdgeInsets.only(top: lineOffset),
+        child: Text(
+          displayValue,
+          style: tokens.typography.codeS.copyWith(color: colors.fg),
+        ),
+      ),
+    );
+    final outcome = Padding(
+      padding: EdgeInsets.only(top: lineOffset),
+      child: Text(
+        ruleOutcomeLabel(t, rule.outcome),
+        style: tokens.typography.codeS.copyWith(
+          color: outboundToneOf(rule.outcome).accent(colors),
+        ),
+      ),
+    );
+
+    final line = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: tokens.metrics.spacingXs,
+      children: [
+        if (showCheckbox)
+          Padding(
+            padding: EdgeInsets.only(top: lineOffset),
+            child: GlitchCheckbox(value: checked),
+          ),
+        tag,
+        value,
+        outcome,
+        if (desktop)
+          GlitchButton.icon(
+            icon: tokens.icons.rename,
+            semanticLabel: t.common.edit,
+            dense: true,
+            glyphSize: 12,
+            onPressed: onEdit,
+          ),
+        if (desktop)
+          GlitchButton.icon(
+            icon: tokens.icons.close,
+            semanticLabel: t.common.delete,
+            dense: true,
+            glyphSize: 12,
+            onPressed: onDelete,
+          ),
+      ],
+    );
+
+    final body = Padding(
+      padding:
+          desktop
+              ? EdgeInsets.symmetric(
+                horizontal: tokens.metrics.spacingXs,
+                vertical: tokens.metrics.spacing2xs,
+              )
+              : EdgeInsets.symmetric(
+                horizontal: tokens.metrics.spacingSm,
+                vertical: tokens.metrics.spacing2xs,
+              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: (desktop ? 24 : 32) * scale),
+            child: Align(alignment: Alignment.centerLeft, child: line),
+          ),
+          if (reason case final text?)
+            Padding(
+              padding: EdgeInsets.only(
+                left: (kindColumn + (showCheckbox ? 24 : 0)) * scale,
+                bottom: tokens.metrics.spacing2xs,
+              ),
+              child: Text(
+                text,
+                style: tokens.typography.bodyS.copyWith(
+                  color: view.isInvalid ? colors.danger : colors.mutedFg,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    final surface = GlitchSurface(
+      calm: desktop ? colors.bg : colors.surface2,
+      hovered: desktop ? colors.surface2 : colors.surface3,
+      pressed: desktop ? colors.surface3 : colors.border,
+      selected: checked,
+      ring: view.isInvalid ? colors.danger : null,
+      onTap: onTap,
+      decoration:
+          (fill, _) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(
+              desktop ? tokens.metrics.roundControl : tokens.metrics.roundCard,
+            ),
+          ),
+      child: body,
+    );
+
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onLongPress: desktop ? null : onLongPress,
+      child: Opacity(opacity: dimmed ? 0.4 : 1, child: surface),
+    );
+  }
+}
+
+class _KindChip extends StatelessWidget {
+  const _KindChip({required this.label, required this.selected});
+
+  final String label;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected ? colors.border : colors.surface3,
+          borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+        ),
+        child: SizedBox(
+          height: tokens.metrics.controlCompact,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: tokens.typography.codeS.copyWith(color: colors.fg),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The desktop's input row, always open: one code field that reads the core's
+/// prefixes, with the parse error on its own message line, under it the kind it
+/// read and the outcome. Enter adds.
+class _RuleInputRow extends ConsumerStatefulWidget {
+  const _RuleInputRow({
+    required this.group,
+    required this.editing,
+    required this.onDone,
+    super.key,
+  });
+
+  final RoutingGroupView group;
+
+  /// The rule the row stands in for, or null when it adds one.
+  final RoutingRule? editing;
+  final VoidCallback onDone;
+
+  @override
+  ConsumerState<_RuleInputRow> createState() => _RuleInputRowState();
+}
+
+class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
+  late final _controller = TextEditingController(text: _seed);
+  late RuleOutcome _outcome = widget.editing?.outcome ?? RuleOutcome.proxy;
+
+  String get _seed => switch (widget.editing) {
+    null => '',
+    RoutingRule(kind: RuleKind.domain, :final value) => value,
+    RoutingRule(:final kind, :final value) => '${kind.name}:$value',
+  };
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final typed = readTypedRule(_controller.text);
+    if (typed == null || !typed.isValid) return;
+    final report = repositoryFailureReporter(context);
+    final controller = ref.read(routingControllerProvider.notifier);
+    final editing = widget.editing;
+    final result =
+        editing == null
+            ? await controller.addRule(
+              groupId: widget.group.id,
+              kind: typed.kind,
+              value: typed.value,
+              outcome: _outcome,
+            )
+            : await controller.updateRule(
+              editing.id,
+              kind: typed.kind,
+              value: typed.value,
+              outcome: _outcome,
+            );
+    report(result);
+    if (result is! Ok || !mounted) return;
+    _controller.clear();
+    setState(() {});
+    widget.onDone();
+    announceRoutingChange(context, ref);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final t = context.t;
+    final typed = readTypedRule(_controller.text);
+    final fault = typed?.fault;
+    final reason = switch (fault) {
+      MatcherFault.comma => t.settings.routing.invalid.comma,
+      MatcherFault.regexpSpace => t.settings.routing.invalid.regexpSpace,
+      MatcherFault.other => t.settings.routing.invalid.other,
+      null => null,
+    };
+    final labels = t.settings.routing.outcome;
+    final allowsReject = typed?.kind != RuleKind.app;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacing2xs,
+      children: [
+        GlitchField(
+          type: GlitchFieldType.config,
+          controller: _controller,
+          singleLine: true,
+          placeholder: t.settings.routing.entityHint,
+          tone: reason == null ? GlitchFieldTone.none : GlitchFieldTone.error,
+          message: reason,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => _add(),
+        ),
+        Row(
+          spacing: tokens.metrics.spacingXs,
+          children: [
+            if (typed != null)
+              _KindChip(label: ruleKindLabel(t, typed.kind), selected: false),
+            if (widget.editing != null) const Spacer(),
+            GlitchOutboundSegmented<RuleOutcome>(
+              height: 32,
+              selected: _outcome,
+              onSelected: (outcome) => setState(() => _outcome = outcome),
+              options: [
+                if (allowsReject)
+                  GlitchOutboundOption(
+                    value: RuleOutcome.reject,
+                    label: labels.block,
+                    tone: GlitchOutboundTone.reject,
+                  ),
+                GlitchOutboundOption(
+                  value: RuleOutcome.direct,
+                  label: labels.direct,
+                  tone: GlitchOutboundTone.direct,
+                ),
+                GlitchOutboundOption(
+                  value: RuleOutcome.proxy,
+                  label: labels.proxy,
+                  tone: GlitchOutboundTone.proxy,
+                ),
+              ],
+            ),
+            if (widget.editing != null) ...[
+              GlitchButton.icon(
+                icon: tokens.icons.close,
+                semanticLabel: t.common.cancel,
+                dense: true,
+                onPressed: widget.onDone,
+              ),
+              GlitchButton.icon(
+                icon: tokens.icons.check,
+                semanticLabel: t.common.save,
+                dense: true,
+                onPressed: typed?.isValid ?? false ? _add : null,
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The rules as text: one box per outcome, a line per rule. The default group's
+/// boxes edit; another group's are read-only, since the store replaces the
+/// user's own rules by outcome only.
+class _RulesText extends ConsumerWidget {
+  const _RulesText({required this.group, required this.editable});
+
+  static const _order = [
+    RuleOutcome.direct,
+    RuleOutcome.proxy,
+    RuleOutcome.reject,
+  ];
+
+  final RoutingGroupView group;
+  final bool editable;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final t = context.t;
+    final rules = [for (final view in group.rules) view.rule];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        for (final outcome in _order) ...[
+          Text(
+            outcome == RuleOutcome.reject
+                ? t.settings.routing.textView.block
+                : ruleOutcomeLabel(t, outcome),
+            style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+          ),
+          editable
+              ? _OutcomeText(
+                key: ValueKey('${outcome.name}:${rulesToText(rules, outcome)}'),
+                outcome: outcome,
+                seed: rulesToText(rules, outcome),
+              )
+              : GlitchReadOnlyField(text: rulesToText(rules, outcome)),
+        ],
+      ],
+    );
+  }
+}
+
+class _OutcomeText extends ConsumerStatefulWidget {
+  const _OutcomeText({required this.outcome, required this.seed, super.key});
+
+  final RuleOutcome outcome;
+  final String seed;
+
+  @override
+  ConsumerState<_OutcomeText> createState() => _OutcomeTextState();
+}
+
+class _OutcomeTextState extends ConsumerState<_OutcomeText> {
+  late final _controller = TextEditingController(text: widget.seed);
+  late final _focus = FocusNode()..addListener(_onFocus);
+
+  void _onFocus() {
+    if (!_focus.hasFocus) _commit();
+  }
+
+  Future<void> _commit() async {
+    if (_controller.text == widget.seed) return;
+    final translations = context.t;
+    final toasts = GlitchToastMessenger.maybeOf(context);
+    final report = repositoryFailureReporter(context);
+
+    final parsed = parseRulesText(_controller.text, widget.outcome);
+    if (parsed.invalid.isNotEmpty) {
+      toasts?.show(
+        type: GlitchToastType.error,
+        message: parsed.invalid.first.localized(translations),
+      );
+      return;
+    }
+    report(
+      await ref
+          .read(routingControllerProvider.notifier)
+          .replaceUserRulesForOutcome(widget.outcome, [
+            for (final line in parsed.rules) (line.kind, line.value),
+          ]),
+    );
+    if (mounted) announceRoutingChange(context, ref);
+  }
+
+  @override
+  void dispose() {
+    _focus
+      ..removeListener(_onFocus)
+      ..dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GlitchField(
+    type: GlitchFieldType.config,
+    controller: _controller,
+    focusNode: _focus,
+    messageLine: false,
+  );
+}

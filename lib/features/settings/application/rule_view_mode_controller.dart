@@ -6,17 +6,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'rule_view_mode_controller.g.dart';
 
-/// How a rule group draws its rules: the calm list of rows, or the three
-/// outcome text boxes. Transient per group — the toggler flips it and a
-/// collapse of the group forgets it.
-enum RuleViewMode { list, text }
+/// How a rule group draws its rules: the table of rows, or the three outcome
+/// text boxes. Transient per group.
+enum RuleViewMode { table, text }
 
 @riverpod
 class RuleViewModeController extends _$RuleViewModeController {
   @override
-  RuleViewMode build(int groupId) => RuleViewMode.list;
+  RuleViewMode build(int groupId) => RuleViewMode.table;
 
-  void toggle() =>
-      state =
-          state == RuleViewMode.list ? RuleViewMode.text : RuleViewMode.list;
+  void select(RuleViewMode mode) => state = mode;
 }

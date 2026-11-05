@@ -1,0 +1,212 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
+import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+
+import '../../support/advanced_routing_host.dart';
+import '../../support/fake_vpn_service.dart';
+import '../../support/pump_screen.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  final labels = AppLocale.en.translations.settings.routing;
+  late RecordingRuleRepository repository;
+
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    ShellMode mode = ShellMode.desktopAdvanced,
+    FakeVpnService? vpn,
+  }) async {
+    repository = recordingRuleRepository();
+    await pumpScreen(
+      tester,
+      framed(advancedRoutingPage()),
+      mode: mode,
+      size: mode == ShellMode.mobile ? const Size(390, 2600) : null,
+      overrides: [
+        ...advancedRoutingOverrides(repository: repository, vpn: vpn),
+        routingReconnectProvider.overrideWithValue(() async {}),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+  }
+
+  testWidgets('lists the groups in one order, each saying where it applies', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    double top(String text) => tester.getTopLeft(find.text(text).first).dy;
+    expect(top('Work'), lessThan(top('Glitch VPN')));
+    expect(top('Glitch VPN'), lessThan(top('NotAVPN')));
+    expect(
+      find.text(labels.scope.provider(provider: 'Glitch VPN')),
+      findsOneWidget,
+    );
+    expect(find.text(labels.scope.all), findsAtLeastNWidgets(2));
+    // A group's second line says where it applies, not how many rules it has.
+    expect(find.textContaining(RegExp(r'^\d+ rules?$')), findsNothing);
+  });
+
+  testWidgets('reorders groups by dragging the handle', (tester) async {
+    await pumpPage(tester);
+
+    final handles = find.byIcon(GlitchIcons.dragIndicator);
+    expect(handles, findsNWidgets(4));
+    final gesture = await tester.startGesture(tester.getCenter(handles.first));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.up();
+    await pumpFrames(tester);
+
+    expect(repository.reordered, hasLength(1));
+    expect(repository.reordered.single.first, isNot(1));
+  });
+
+  testWidgets('a provider group applies to all servers by a tap', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Glitch VPN').first);
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.scope.all).last);
+    await pumpFrames(tester);
+
+    expect(repository.scoped, [(3, true)]);
+  });
+
+  testWidgets('applies a profile an http subscription parked, by a tap', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text('NotAVPN').first);
+    await pumpFrames(tester);
+    expect(find.text(labels.profile.pending), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(GlitchButton, labels.profile.apply));
+    await pumpFrames(tester);
+
+    expect(repository.applied, [4]);
+  });
+
+  testWidgets('says how many entries a provider left out', (tester) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Glitch VPN').first);
+    await pumpFrames(tester);
+
+    expect(find.text(labels.profile.leftOut(n: 3)), findsOneWidget);
+    expect(find.text(labels.group.providerReset), findsOneWidget);
+  });
+
+  testWidgets('offers rename and delete on a group of the user\'s own alone', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    expect(find.byType(GlitchOptionsMenu), findsNothing);
+    await tester.tap(find.text('Work').first);
+    await pumpFrames(tester);
+    expect(find.byType(GlitchOptionsMenu), findsOneWidget);
+
+    await tester.tap(find.text('Glitch VPN').first);
+    await pumpFrames(tester);
+    expect(find.byType(GlitchOptionsMenu), findsNothing);
+  });
+
+  testWidgets('asks before deleting a group', (tester) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Work').first);
+    await pumpFrames(tester);
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.group.delete));
+    await pumpFrames(tester);
+
+    expect(find.byType(GlitchDialog), findsOneWidget);
+    expect(find.text(labels.group.deleteTitle(name: 'Work')), findsOneWidget);
+    expect(find.text(labels.group.deleteBody), findsOneWidget);
+  });
+
+  testWidgets('a group\'s switch is its own tap', (tester) async {
+    await pumpPage(tester);
+
+    expect(find.byType(GlitchToggle), findsNWidgets(4));
+  });
+
+  testWidgets('adding a rule through the input row says it waits for the next '
+      'connection while a session is up', (tester) async {
+    final vpn = FakeVpnService()..emit(VpnStatus.connected);
+    await pumpPage(tester, vpn: vpn);
+
+    await tester.enterText(find.byType(EditableText).last, 'example.org');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpFrames(tester);
+
+    expect(repository.added, [
+      (1, RuleKind.domain, 'example.org', RuleOutcome.proxy),
+    ]);
+    expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
+    expect(find.text(labels.reconnect), findsOneWidget);
+    expect(find.byType(GlitchToast), findsOneWidget);
+  });
+
+  testWidgets('says nothing about the next connection while none is up', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.enterText(find.byType(EditableText).last, 'example.org');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpFrames(tester);
+
+    expect(find.text(labels.appliesOnNextConnection), findsNothing);
+  });
+
+  testWidgets('removing a rule offers Undo, and Undo puts it back', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.byIcon(GlitchIcons.close).first);
+    await pumpFrames(tester);
+
+    expect(find.text(labels.removed), findsOneWidget);
+    await tester.tap(find.text(AppLocale.en.translations.common.undo));
+    await pumpFrames(tester);
+
+    expect(repository.added, [(1, RuleKind.domain, '.ru', RuleOutcome.direct)]);
+  });
+
+  testWidgets('the phone stacks the list over the selected group', (
+    tester,
+  ) async {
+    await pumpPage(tester, mode: ShellMode.mobile);
+
+    double top(String text) => tester.getTopLeft(find.text(text).first).dy;
+    expect(top(labels.catchAll.title), lessThan(top('Work')));
+    expect(top('Work'), lessThan(top(labels.rulesLabel.toUpperCase())));
+  });
+}

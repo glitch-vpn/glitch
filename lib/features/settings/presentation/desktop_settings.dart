@@ -90,15 +90,19 @@ class _DesktopSettingsState extends State<DesktopSettings> {
           onSelected: (tab) => setState(() => _selected = tab),
         ),
         Expanded(
-          child: _TabPage(
-            key: ValueKey(selected),
-            column:
-                advanced
-                    ? DesktopSettings.advancedColumn
-                    : DesktopSettings.simpleColumn,
-            centred: !advanced,
-            child: content,
-          ),
+          child:
+              selected == _Tab.routing && advanced
+                  // Advanced routing lays out its own columns and scrolls them.
+                  ? content
+                  : _TabPage(
+                    key: ValueKey(selected),
+                    column:
+                        advanced
+                            ? DesktopSettings.advancedColumn
+                            : DesktopSettings.simpleColumn,
+                    centred: !advanced,
+                    child: content,
+                  ),
         ),
       ],
     );

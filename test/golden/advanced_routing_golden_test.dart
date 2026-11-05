@@ -1,0 +1,155 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../support/advanced_routing_host.dart';
+import '../support/pump_screen.dart';
+
+/// K16 and K21 as the Routing page draws them: the groups and the selected
+/// group's content, and the containers the page opens. Every frame runs live
+/// tickers for a bounded run of frames, as the page reads async providers
+/// Riverpod reschedules on a ticker.
+void main() {
+  setUpAll(loadAppFonts);
+
+  final labels = AppLocale.en.translations.settings.routing;
+
+  Future<void> pump(
+    WidgetTester tester,
+    ShellMode mode,
+    ThemeVariant variant, {
+    Size? size,
+    ServerSelection? selection,
+  }) async {
+    await pumpScreen(
+      tester,
+      framed(advancedRoutingPage()),
+      mode: mode,
+      variant: variant,
+      size: size ?? (mode == ShellMode.mobile ? const Size(390, 1300) : null),
+      overrides: advancedRoutingOverrides(
+        repository: recordingRuleRepository(),
+        variant: variant,
+        selection: selection,
+      ),
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester, frames: 12);
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).first);
+    await pumpFrames(tester, frames: 12);
+  }
+
+  Future<void> expectPage(WidgetTester tester, String name) =>
+      expectLater(find.byKey(frameKey), matchesGoldenFile('goldens/$name.png'));
+
+  Future<void> expectScreen(WidgetTester tester, String name) => expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
+
+  for (final shell in goldenShells.entries) {
+    for (final variant in goldenVariants.entries) {
+      final suffix = '${shell.key}_${variant.key}';
+
+      testWidgets('routing advanced group ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
+        await expectPage(tester, 'routing_advanced_group_$suffix');
+      });
+
+      testWidgets('routing advanced provider ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
+        await tapText(tester, 'Glitch VPN');
+        await expectPage(tester, 'routing_advanced_provider_$suffix');
+      });
+
+      testWidgets('routing advanced pending ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
+        await tapText(tester, 'NotAVPN');
+        await expectPage(tester, 'routing_advanced_pending_$suffix');
+      });
+
+      testWidgets('routing advanced dns ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          size: shell.value == ShellMode.mobile ? const Size(390, 1700) : null,
+        );
+        await tapText(tester, labels.dns.title);
+        await expectPage(tester, 'routing_advanced_dns_$suffix');
+      });
+
+      testWidgets('routing advanced what applies ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          selection: const SelectedAllProviders(),
+        );
+        await tapText(tester, labels.preview.action);
+        await expectScreen(tester, 'routing_advanced_whatapplies_$suffix');
+      });
+
+      testWidgets('routing advanced new group ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
+        await tapText(tester, labels.group.kNew);
+        await expectScreen(tester, 'routing_advanced_newgroup_$suffix');
+      });
+
+      testWidgets('routing advanced delete ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
+        await tapText(tester, 'Work');
+        await tester.tap(find.byType(GlitchOptionsMenu));
+        await pumpFrames(tester, frames: 12);
+        await tester.tap(find.text(labels.group.delete));
+        await pumpFrames(tester, frames: 12);
+        await expectScreen(tester, 'routing_advanced_delete_$suffix');
+      });
+
+      if (shell.value == ShellMode.mobile) {
+        testWidgets('routing advanced rule form ${variant.key}', (
+          tester,
+        ) async {
+          await pump(tester, shell.value, variant.value);
+          await tapText(tester, '.ru');
+          await expectScreen(tester, 'routing_advanced_ruleform_$suffix');
+        });
+
+        testWidgets('routing advanced selection ${variant.key}', (
+          tester,
+        ) async {
+          await pump(tester, shell.value, variant.value);
+          await tester.longPress(find.text('.ru').first);
+          await pumpFrames(tester, frames: 12);
+          await expectPage(tester, 'routing_advanced_selection_$suffix');
+        });
+      }
+    }
+  }
+}

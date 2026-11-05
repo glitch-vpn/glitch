@@ -27,8 +27,7 @@ import '../../../data/sources/routing_link_import.dart';
 import '../../../data/sources/rule_content.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_import_flow.dart';
-import 'dns_card_body.dart' show domainStrategyLabel;
-import 'routing_card_body.dart' show ruleKindLabel, ruleOutcomeLabel;
+import 'rule_labels.dart';
 
 /// Whether a routing import is being read or shown, so a second link finds the
 /// first one still open and does not replace what the user is typing into it.

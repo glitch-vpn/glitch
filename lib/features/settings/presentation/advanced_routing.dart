@@ -1,0 +1,152 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/layout/shell_mode.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_loader.dart';
+import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/keyboard_focus.dart';
+import '../../../core/ui/store_failure_card.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/repositories/settings_repository.dart';
+import '../application/routing_notifier.dart';
+import '../application/selected_routing_group.dart';
+import 'new_group_panel.dart';
+import 'routing_group_content.dart';
+import 'routing_groups_list.dart';
+import 'what_applies_panel.dart';
+
+/// K16's Advanced routing: one ordered list of groups with Catch All and FakeIp
+/// over it, and the selected group's content. The desktop draws the list in a
+/// 256 column beside the content, each scrolling by itself; the phone stacks
+/// them in the one page.
+class AdvancedRouting extends ConsumerWidget {
+  const AdvancedRouting({super.key});
+
+  /// The groups column between the page's insets.
+  static const groupsColumn = 256.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final routing = ref.watch(routingControllerProvider);
+    final preferences = ref.watch(preferencesProvider);
+
+    return Material(
+      type: MaterialType.transparency,
+      child: switch ((routing, preferences)) {
+        (AsyncValue(:final error?), _) => StoreFailureCard(error: error),
+        (_, AsyncValue(:final error?)) => StoreFailureCard(error: error),
+        (AsyncValue(value: final state?), AsyncValue(value: final prefs?)) =>
+          _Loaded(state: state, preferences: prefs),
+        _ => Padding(
+          padding: EdgeInsets.all(tokens.metrics.spacingLg),
+          child: const Center(child: GlitchLoader()),
+        ),
+      },
+    );
+  }
+}
+
+class _Loaded extends ConsumerWidget {
+  const _Loaded({required this.state, required this.preferences});
+
+  final RoutingState state;
+  final AppPreferences preferences;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final selectedId = ref.watch(selectedRoutingGroupProvider);
+    final groups = state.groups;
+    final selected =
+        groups.where((group) => group.id == selectedId).firstOrNull ??
+        state.defaultGroup ??
+        groups.firstOrNull;
+    final desktop = context.shellMode.isDesktop;
+
+    final list = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OrderedGroupsList(groups: groups, selectedId: selected?.id ?? -1),
+        SizedBox(height: tokens.metrics.spacingXs),
+        NewGroupAction(onPressed: () => showNewGroup(context, ref)),
+        SizedBox(height: tokens.metrics.spacingLg),
+        PreviewAction(onPressed: () => showWhatApplies(context)),
+      ],
+    );
+
+    final content =
+        selected == null
+            ? const SizedBox.shrink()
+            : RoutingGroupContent(group: selected);
+
+    if (!desktop) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.metrics.spacingLg,
+        children: [
+          GlitchSettingsGroup(
+            children: [UngroupedSettings(preferences: preferences)],
+          ),
+          list,
+          content,
+        ],
+      );
+    }
+
+    final column = groupsColumnWidth(tokens.metrics.scale);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: column,
+          child: GlitchRevealKeyboardFocus(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                tokens.metrics.spacingLg,
+                tokens.metrics.spacingLg,
+                tokens.metrics.spacingSm,
+                tokens.metrics.spacingLg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  UngroupedSettings(preferences: preferences),
+                  SizedBox(height: tokens.metrics.spacingSm),
+                  Divider(
+                    height: tokens.metrics.scale,
+                    thickness: tokens.metrics.scale,
+                    color: tokens.colors.border,
+                  ),
+                  SizedBox(height: tokens.metrics.spacingSm),
+                  list,
+                ],
+              ),
+            ),
+          ),
+        ),
+        VerticalDivider(
+          width: tokens.metrics.scale,
+          thickness: tokens.metrics.scale,
+          color: tokens.colors.border,
+        ),
+        Expanded(
+          child: GlitchRevealKeyboardFocus(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(tokens.metrics.spacingLg),
+              child: content,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static double groupsColumnWidth(double scale) =>
+      (AdvancedRouting.groupsColumn + 24 + 12) * scale;
+}

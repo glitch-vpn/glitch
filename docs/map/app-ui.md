@@ -206,9 +206,18 @@ components and the containers, and this file does not repeat them.
   the section's last list (`standard_dns_section.dart`), `setStandardDns` and the default group's resolvers
   for Custom. Country presets list the device's region first, then RU CN IR TR BY KZ UZ TM AE SA PK EG VN
   MM, named neutrally.
-- Advanced Routing orders groups by dragging, which is the core's tier order; it has a Table and a Text
-  view, an always-open input row that parses prefixes, multi-select with an action bar, and filters
-  for rows in error.
+- Advanced Routing is `advanced_routing.dart`: one ordered list of groups (drag the handle; on the phone a long
+  press), each saying where it applies, with Catch All and FakeIp over it and the selected group's content beside
+  it (desktop: two columns that scroll apart) or under it (phone). `routing_settings_body.dart` is where the
+  depth is chosen. A group's content holds its «Applies to» (a provider's group), the profile an http
+  subscription parked with its Apply, Split tunneling, Geo files, its DNS (`group_dns_section.dart`; records in
+  the default group only) and its Rules. Rules are a table with an input row on the desktop and a sheet
+  (`rule_form_sheet.dart`) on the phone, whose rows select after a long press; a rule the engine does not carry
+  is marked from `ruleSupportProvider`, which asks `RoutingRulesService.assemble`, never from the screen. A
+  change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
+  (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to the home controller in
+  `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
+  (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses.
 - Standard DNS is one list of choices — Automatic, Provider, four resolvers, Custom; custom records exist in
   Advanced only.
 - Where an engine's limits show, and who decides them: `docs/map/vpn.md`, *`app` rules and `process`

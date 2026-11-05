@@ -111,28 +111,39 @@ areas:
     checklists: [UC-02, UC-06]
 
   - id: app-ui/settings-routing
-    what: Routing settings — the rule groups and their editor, the text view, the app and process picker
+    what: Routing settings — the ordered groups, a group's content with its DNS, the rules table and its phone form, What applies, New group, the app and process picker
     paths:
       - lib/features/settings/application/routing_notifier*
       - lib/features/settings/application/routing_import_flow.dart
+      - lib/features/settings/application/routing_reconnect.dart
+      - lib/features/settings/application/selected_routing_group*
+      - lib/features/settings/application/typed_rule.dart
       - lib/features/settings/application/rule_*
       - lib/features/settings/application/app_picker_controller*
+      - lib/features/settings/presentation/advanced_routing.dart
+      - lib/features/settings/presentation/group_dns_section.dart
+      - lib/features/settings/presentation/new_group_panel.dart
       - lib/features/settings/presentation/routing_*
+      - lib/features/settings/presentation/rule_*
+      - lib/features/settings/presentation/split_tunneling_panel.dart
+      - lib/features/settings/presentation/what_applies_panel.dart
       - lib/features/settings/presentation/app_picker_panel.dart
       - test/features/settings/rule_draft_controller_test.dart
-      - test/features/settings/rule_editor_reason_test.dart
-      - test/features/settings/routing_card_groups_test.dart
+      - test/features/settings/advanced_routing_test.dart
+      - test/features/settings/rule_form_sheet_test.dart
       - test/features/settings/routing_import_panel_test.dart
       - test/features/settings/application/app_picker_controller_test.dart
-      - test/golden/routing_golden_test.dart
+      - test/golden/advanced_routing_golden_test.dart
       - test/golden/routing_import_golden_test.dart
       - test/golden/app_picker_golden_test.dart
+      - test/support/advanced_routing_host.dart
       - test/golden/goldens/settings_routing_*
+      - test/golden/goldens/routing_advanced_*
       - test/golden/goldens/routing_import_*
       - test/golden/goldens/app_picker_*
     tests:
-      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/rule_editor_reason_test.dart test/features/settings/routing_card_groups_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart
-      - flutter test test/golden/routing_golden_test.dart test/golden/routing_import_golden_test.dart test/golden/app_picker_golden_test.dart
+      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/advanced_routing_test.dart test/features/settings/rule_form_sheet_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart
+      - flutter test test/golden/advanced_routing_golden_test.dart test/golden/routing_import_golden_test.dart test/golden/app_picker_golden_test.dart
     checks: [AF-02/split-tunnel]
     checklists: [UC-07]
     risk: high
@@ -153,20 +164,6 @@ areas:
       - flutter test test/features/settings/standard_routing_test.dart test/features/settings/standard_routing_screen_test.dart test/features/settings/settings_tab_order_test.dart
       - flutter test test/golden/standard_routing_golden_test.dart
     checks: [AF-02/split-tunnel]
-    checklists: [UC-07]
-    risk: high
-
-  - id: app-ui/settings-dns
-    what: DNS settings — resolvers, custom hosts, fake-ip, domain strategy, the provider's DNS consent
-    paths:
-      - lib/features/settings/presentation/dns_*
-      - test/features/settings/dns_hosts_field_test.dart
-      - test/golden/dns_golden_test.dart
-      - test/golden/goldens/settings_dns_*
-    tests:
-      - flutter test test/features/settings/dns_hosts_field_test.dart
-      - flutter test test/golden/dns_golden_test.dart
-    checks: []
     checklists: [UC-07]
     risk: high
 
@@ -393,7 +390,7 @@ areas:
       - test/support/panel_host.dart
       - test/support/home_harness.dart
       - test/support/advanced_home_harness.dart
-      - test/support/routing_card_host.dart
+      - test/support/geo_settings_host.dart
       - test/support/console.dart
       - test/support/copy_button.dart
       - test/support/semantics_expectations.dart

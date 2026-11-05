@@ -18,7 +18,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
-import '../../support/routing_card_host.dart';
+import '../../support/geo_settings_host.dart';
 import '../../support/routing_fixtures.dart';
 
 RoutingRuleView _rule(int id, String value) => RoutingRuleView(
@@ -54,20 +54,31 @@ Future<void> _tab(WidgetTester tester) async {
   await pumpFrames(tester, frames: 12);
 }
 
+/// The phone's Routing screen stands under its own 56 header, outside the page's
+/// scroll.
+const _pushedScreenHeader = Rect.fromLTWH(0, 0, 390, 56);
+
 /// Presses Tab through the page the screen shows, from its end, and returns the
 /// stops that had no ring on screen and every stop reached.
 Future<({List<String> hidden, List<FocusNode> stops})> _walk(
   WidgetTester tester,
 ) async {
   final scroller = find.byType(SingleChildScrollView).first;
-  final viewport = tester.getRect(scroller);
+  // Routing's desktop columns scroll apart, so a stop is on screen when any of
+  // the page's scrollers holds it.
+  final viewports = [
+    for (final element in find.byType(SingleChildScrollView).evaluate())
+      tester.getRect(find.byWidget(element.widget)),
+  ];
   // The desktop's tab strip stands above the page, outside its scroll.
   final strips = find.byWidgetPredicate((widget) => widget is GlitchTabStrip);
   final strip =
       strips.evaluate().isEmpty ? Rect.zero : tester.getRect(strips.first);
-  bool onScreen(FocusNode node) =>
-      viewport.contains(node.rect.center) &&
-      viewport.contains(node.rect.topLeft + const Offset(1, 1));
+  bool onScreen(FocusNode node) => viewports.any(
+    (viewport) =>
+        viewport.contains(node.rect.center) &&
+        viewport.contains(node.rect.topLeft + const Offset(1, 1)),
+  );
 
   // The page rests at its end, as it does after the user read down it, and
   // focus arrives from outside it.
@@ -84,7 +95,9 @@ Future<({List<String> hidden, List<FocusNode> stops})> _walk(
     if (stops.contains(node)) break;
     stops.add(node);
     previous = node;
-    if (!onScreen(node) && !strip.contains(node.rect.center)) {
+    if (!onScreen(node) &&
+        !strip.contains(node.rect.center) &&
+        !_pushedScreenHeader.contains(node.rect.center)) {
       hidden.add('stop $press at ${node.rect}');
     }
   }

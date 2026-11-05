@@ -1,0 +1,283 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/geo/geo_defaults.dart';
+import 'package:glitch_vpn/data/geo/geo_rule_validation.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
+import 'package:glitch_vpn/features/settings/presentation/routing_settings_body.dart';
+
+import 'fake_vpn_service.dart';
+import 'home_harness.dart';
+import 'geo_settings_host.dart';
+import 'routing_fixtures.dart';
+
+/// A rule repository that writes nothing and remembers what it was asked, so a
+/// test sees the call a tap made without a store whose streams would outlive
+/// the tree.
+class RecordingRuleRepository extends RuleRepository {
+  RecordingRuleRepository(super.db);
+
+  final reordered = <List<int>>[];
+  final scoped = <(int, bool)>[];
+  final applied = <int>[];
+  final added = <(int, RuleKind, String, RuleOutcome)>[];
+  final updated = <(int, RuleOutcome?)>[];
+  final deleted = <int>[];
+
+  @override
+  Future<Result<void, RepositoryFailure>> reorderGroups(List<int> ids) async {
+    reordered.add(ids);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> setAppliesToAllServers(
+    int groupId,
+    bool everywhere,
+  ) async {
+    scoped.add((groupId, everywhere));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> applyPendingProfile(
+    int groupId,
+  ) async {
+    applied.add(groupId);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> deleteRule(int ruleId) async {
+    deleted.add(ruleId);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> addRule({
+    required int groupId,
+    required RuleKind kind,
+    required String value,
+    required RuleOutcome outcome,
+  }) async {
+    added.add((groupId, kind, value, outcome));
+    return const Ok(null);
+  }
+}
+
+RoutingRuleView ruleView(
+  int id,
+  RuleKind kind,
+  String value,
+  RuleOutcome outcome, {
+  int groupId = 1,
+  GeoRuleStatus? geoStatus,
+}) => RoutingRuleView(
+  rule: RoutingRule(
+    id: id,
+    groupId: groupId,
+    kind: kind,
+    value: value,
+    outcome: outcome,
+    sortIndex: id,
+    fromAppList: false,
+  ),
+  geoStatus: geoStatus,
+);
+
+RoutingGroupView routingGroup({
+  required int id,
+  required int position,
+  required List<RoutingRuleView> rules,
+  int? providerId,
+  String? label,
+  bool enabled = true,
+  bool isDefault = false,
+  bool everywhere = false,
+  String? pendingProfile,
+  int droppedEntries = 0,
+}) => RoutingGroupView(
+  group: RuleGroup(
+    droppedEntryCount: droppedEntries,
+    appliesToAllServers: everywhere,
+    position: position,
+    id: id,
+    providerId: providerId,
+    isDefault: isDefault,
+    enabled: enabled,
+    pendingProfile: pendingProfile,
+    name: providerId == null && !isDefault ? label : null,
+  ),
+  label: label,
+  rules: rules,
+);
+
+/// The default group, one of the user's own, a provider's on its own servers
+/// with entries left out, and a provider's on every server whose profile came
+/// over http and waits for the user.
+RoutingState sampleRoutingState() => RoutingState(
+  groups: [
+    routingGroup(
+      id: 1,
+      position: 0,
+      isDefault: true,
+      rules: [
+        ruleView(1, RuleKind.domain, '.ru', RuleOutcome.direct),
+        ruleView(2, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
+        ruleView(
+          3,
+          RuleKind.geosite,
+          'category-tr',
+          RuleOutcome.reject,
+          geoStatus: GeoRuleStatus.tagMissing,
+        ),
+        ruleView(
+          4,
+          RuleKind.geoip,
+          'ru',
+          RuleOutcome.proxy,
+          geoStatus: GeoRuleStatus.ok,
+        ),
+        ruleView(5, RuleKind.app, 'org.telegram.messenger', RuleOutcome.proxy),
+      ],
+    ),
+    routingGroup(
+      id: 2,
+      position: 1,
+      label: 'Work',
+      rules: [
+        ruleView(
+          6,
+          RuleKind.domain,
+          'corp.example.com',
+          RuleOutcome.proxy,
+          groupId: 2,
+        ),
+      ],
+    ),
+    routingGroup(
+      id: 3,
+      position: 2,
+      providerId: 42,
+      label: 'Glitch VPN',
+      droppedEntries: 3,
+      rules: [
+        ruleView(
+          7,
+          RuleKind.domain,
+          'example.com',
+          RuleOutcome.proxy,
+          groupId: 3,
+        ),
+        ruleView(
+          8,
+          RuleKind.geosite,
+          'cn',
+          RuleOutcome.direct,
+          groupId: 3,
+          geoStatus: GeoRuleStatus.ok,
+        ),
+      ],
+    ),
+    routingGroup(
+      id: 4,
+      position: 3,
+      providerId: 43,
+      label: 'NotAVPN',
+      enabled: false,
+      everywhere: true,
+      pendingProfile: '{}',
+      rules: const [],
+    ),
+  ],
+);
+
+const _emptySource = GeoSourceView(
+  url: defaultGeoipUrl,
+  fetchedAt: null,
+  bytes: null,
+  refusedTooLarge: false,
+  download: null,
+);
+
+/// Everything the Routing page reads, as plain values: the groups, the
+/// preferences, each group's geo cards and the recording repository.
+List<Override> advancedRoutingOverrides({
+  required RecordingRuleRepository repository,
+  RoutingState? state,
+  ThemeVariant variant = ThemeVariant.dark,
+  FakeVpnService? vpn,
+  ServerSelection? selection,
+}) => [
+  appVersionProvider.overrideWithValue('0.0.0'),
+  ruleRepositoryProvider.overrideWithValue(repository),
+  vpnServiceProvider.overrideWithValue(vpn ?? FakeVpnService()),
+  routingControllerProvider.overrideWith(
+    () => StaticRoutingController(state ?? sampleRoutingState()),
+  ),
+  for (final id in [1, 2, 3, 4])
+    geoSettingsControllerProvider(
+      groupId: id,
+      geoipUrl: null,
+      geositeUrl: null,
+    ).overrideWith(
+      () => StaticGeoSettingsController(
+        (_, _) =>
+            const GeoSettingsState(geoip: _emptySource, geosite: _emptySource),
+      ),
+    ),
+  configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
+  preferencesProvider.overrideWith(
+    (ref) => Stream.value(
+      AppPreferences(
+        themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
+        lightPalette: LightPalette.neutral,
+        interfaceScale: 1,
+        engineMode: EngineMode.auto,
+        catchAll: CatchAll.proxyAll,
+        shareHwid: false,
+        disableIpv6: false,
+        disableUdp: false,
+        fakeIp: true,
+        standardDns: StandardDns.automatic,
+        desktopAdvanced: true,
+        selection: selection,
+      ),
+    ),
+  ),
+];
+
+/// The page as the desktop's Routing tab and the phone's Routing screen draw
+/// it; the phone's page keeps its 16 side padding.
+Widget advancedRoutingPage() => Builder(
+  builder:
+      (context) => Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: context.shellMode.isDesktop ? 0 : 16,
+          ),
+          child: RoutingSettingsBody(onOpenMode: () {}),
+        ),
+      ),
+);
+
+RecordingRuleRepository recordingRuleRepository() =>
+    RecordingRuleRepository(inMemoryStore());

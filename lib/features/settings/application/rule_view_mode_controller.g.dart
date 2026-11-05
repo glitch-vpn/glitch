@@ -60,7 +60,7 @@ final class RuleViewModeControllerProvider
 }
 
 String _$ruleViewModeControllerHash() =>
-    r'bdca84302bdd3e2d4e0166e4cf7135027ee29edf';
+    r'601054340480e387a4a9b9920017bb8520600ab6';
 
 final class RuleViewModeControllerFamily extends $Family
     with

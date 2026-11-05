@@ -5,18 +5,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_section.dart';
-import '../../../core/ui/glitch_surface.dart';
 import '../../../data/data_providers.dart';
-import '../../../i18n/translations.g.dart';
-import 'dns_card_body.dart';
-import 'routing_card_body.dart';
+import 'advanced_routing.dart';
 import 'standard_routing_body.dart';
 
-/// What Routing holds: Standard's column, or in Advanced the routing card's
-/// body and DNS under its own caption. The desktop's Routing tab and the
-/// phone's Routing screen draw the same column.
+/// What Routing holds: Standard's column, or in Advanced the ordered groups and
+/// the selected group's content. The desktop's Routing tab and the phone's
+/// Routing screen draw the same body; this is the one place the depth is
+/// chosen.
 class RoutingSettingsBody extends ConsumerWidget {
   const RoutingSettingsBody({required this.onOpenMode, super.key});
 
@@ -25,47 +21,11 @@ class RoutingSettingsBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
     final advanced = ref.watch(
       preferencesProvider.select((value) => value.value?.desktopAdvanced),
     );
     if (advanced != true) return StandardRoutingBody(onOpenMode: onOpenMode);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingLg,
-      children: [
-        const _BodyCard(child: RoutingCardBody()),
-        GlitchSection(
-          title: context.t.settings.dns.title,
-          children: const [_BodyCard(child: DnsCardBody())],
-        ),
-      ],
-    );
-  }
-}
-
-/// The surface a body stands on: a fill and no ring.
-class _BodyCard extends StatelessWidget {
-  const _BodyCard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return GlitchSurface(
-      calm: tokens.colors.surface,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-          ),
-      child: Padding(
-        padding: EdgeInsets.all(tokens.metrics.spacingSm),
-        child: child,
-      ),
-    );
+    return const AdvancedRouting();
   }
 }

@@ -44,11 +44,24 @@ class RoutingGroupView {
     required this.group,
     required this.rules,
     this.label,
+    this.subscriptionOrigin,
   });
 
   final RuleGroup group;
   final List<RoutingRuleView> rules;
   final String? label;
+
+  /// Where the provider's subscription is served from, which its resolvers are
+  /// held to; null for a group of the user's own.
+  final Uri? subscriptionOrigin;
+
+  /// The group as the repository holds it, for the planner and the preview.
+  RuleGroupWithRules get source => RuleGroupWithRules(
+    group: group,
+    rules: [for (final view in rules) view.rule],
+    providerName: isProvider ? label : null,
+    subscriptionOrigin: subscriptionOrigin,
+  );
 
   int get id => group.id;
   bool get enabled => group.enabled;
@@ -56,6 +69,16 @@ class RoutingGroupView {
   bool get isDefault => group.isDefault;
 
   bool get isImported => !isProvider && !isDefault;
+
+  /// A group of the user's own, which they may rename and delete.
+  bool get isOwn => !isProvider && !isDefault;
+
+  bool get appliesToAllServers => group.appliesToAllServers;
+
+  /// Whether a provider's profile over http waits for the user's tap.
+  bool get hasPendingProfile => group.pendingProfile != null;
+
+  int get leftOutEntries => source.leftOutEntries;
 }
 
 /// The whole routing rule surface. "Not loaded" is the surrounding
@@ -64,9 +87,7 @@ class RoutingGroupView {
 class RoutingState {
   const RoutingState({required this.groups});
 
-  /// The user's groups first, the default one then each made from a link, in
-  /// the order they were made, delivered groups after — the order
-  /// [RuleRepository.watchGroups] already sorts them in.
+  /// One ordered list, by position: the order the router reads the groups in.
   final List<RoutingGroupView> groups;
 
   RoutingGroupView? get defaultGroup {
@@ -104,6 +125,7 @@ class RoutingController extends _$RoutingController {
         RoutingGroupView(
           group: group.group,
           label: group.label,
+          subscriptionOrigin: group.subscriptionOrigin,
           rules: [
             for (final rule in group.rules)
               RoutingRuleView(rule: rule, geoStatus: recordedGeoStatus(rule)),
