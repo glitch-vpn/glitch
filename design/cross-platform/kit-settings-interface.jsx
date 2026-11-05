@@ -1,0 +1,566 @@
+// Cross-platform app — K14, interface: the segmented control, mode and engine, the selects, language,
+// theme, scale, Mimic to app and the balancer strategies.
+
+// ── K14: interface ──
+
+// The segmented control: one row of segments in a 1 px surface3 ring, radius 8, 32 tall on the phone and
+// 28 on the desktop (--segment) — or, on a filled container (an F19 group, `plate`), a surface2 plate and
+// no ring, since a container takes one cue; each segment
+// padding 0 12 and at least `itemWidth`, its label one line in label-s, or label where the row is 40
+// tall. `code` sets config identifiers (Domain Strategy's values) in code-s. The selected segment is the
+// picked green — accent-bg-green with its label in accent-green — for every choice that is not an
+// outbound (mode, engine, domain strategy); the rest are strong-muted on the container, surface2 under
+// the pointer. A segment the build cannot offer is disabled at 0.4. options: [{ id, label, disabled }].
+// `hover` names a segment under the pointer; `fill` stretches the row and shares it equally. A numeric
+// `height` of 40 matches the segmented row to the 40 buttons of a toolbar, in label; `var(--control)` to
+// the 32 controls of a desktop toolbar.
+function Segmented({ options, selected, itemWidth = 88, hover = null, fill = false, plate = false, disabled = false, height = 'var(--segment)', code = false, style }) {
+  const text = code ? T.codeS : typeof height === 'number' && height >= 40 ? T.label : T.labelS;
+  return (
+    <div
+      role="radiogroup"
+      data-ctl="segmented"
+      style={{
+        display: fill ? 'flex' : 'inline-flex',
+        width: fill ? '100%' : undefined,
+        alignSelf: fill ? 'stretch' : 'flex-start',
+        boxSizing: 'border-box',
+        borderRadius: 8,
+        background: plate ? 'var(--surface2)' : undefined,
+        boxShadow: plate ? 'none' : ring('var(--surface3)'),
+        overflow: 'hidden',
+        flexShrink: 0,
+        maxWidth: '100%',
+        opacity: disabled ? 0.4 : 1,
+        ...style,
+      }}
+    >
+      {options.map((option) => {
+        const on = option.id === selected;
+        return (
+          <div
+            key={option.id}
+            role="radio"
+            aria-checked={on}
+            aria-disabled={option.disabled || undefined}
+            title={option.disabled ? 'Not in this build' : undefined}
+            style={{
+              height,
+              boxSizing: 'border-box',
+              padding: '0 12px',
+              minWidth: itemWidth,
+              flex: fill ? '1 1 0' : '0 0 auto',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: on ? PICKED.fill : option.id === hover ? (plate ? 'var(--surface3)' : 'var(--surface2)') : 'transparent',
+              color: on ? PICKED.text : 'var(--strong-muted)',
+              opacity: option.disabled ? 0.4 : 1,
+            }}
+          >
+            <span style={{ ...text, ...ONE_LINE }}>{option.label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const MODE_OPTIONS = [
+  { id: 'standard', label: 'Standard' },
+  { id: 'advanced', label: 'Advanced' },
+];
+
+const ENGINE_OPTIONS = [
+  { id: 'auto', label: 'AUTO' },
+  { id: 'xray', label: 'XRAY-CORE' },
+  { id: 'mihomo', label: 'MIHOMO' },
+];
+
+function ModeSegmented({ selected = 'standard', hover, plate = false }) {
+  return <Segmented options={MODE_OPTIONS} selected={selected} itemWidth={104} hover={hover} plate={plate} />;
+}
+
+// `unavailable`: engine ids the loaded binary does not link (settings.engine.unavailable on hover).
+function EngineSegmented({ selected = 'auto', unavailable = [], hover }) {
+  return <Segmented options={ENGINE_OPTIONS.map((o) => ({ ...o, disabled: unavailable.includes(o.id) }))} selected={selected} hover={hover} />;
+}
+
+const SELECT_RING = { calm: ring('var(--strong-muted)'), hover: ring('var(--fg)'), open: ring('var(--fg)'), disabled: ring('var(--strong-muted)') };
+
+// The dropdown, which the UI-kit lacks: the F2 field's box (bg, 1 px strong-muted ring, fg on hover
+// and while open; radius 8, padding 0 12) with the value in body 14/20 and keyboard_arrow_down
+// 12 in muted-fg. Its height is the control's, 40 on the phone and 32 on the desktop (--control); a rule
+// row passes 32. Open, the F18 panel hangs 4 under it
+// at its width (at least 160): surface2, border ring, radius 12, padding 4, F18 items 48 with the current
+// one checked. state: calm | hover | open | disabled. options: [label…].
+function SettingsSelect({ value, options = [], state = 'calm', width = '100%', height = 'var(--control)', up = false, style }) {
+  const open = state === 'open';
+  const panelOffset = typeof height === 'number' ? height + 4 : `calc(${height} + 4px)`;
+  return (
+    <div style={{ position: 'relative', width, flexShrink: 0, ...style }}>
+      <div
+        role="combobox"
+        data-ctl="field"
+        aria-expanded={open}
+        style={{
+          height,
+          boxSizing: 'border-box',
+          padding: '0 12px',
+          borderRadius: 8,
+          background: 'var(--bg)',
+          boxShadow: SELECT_RING[state],
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          color: 'var(--fg)',
+          opacity: state === 'disabled' ? 0.4 : 1,
+        }}
+      >
+        <span style={{ ...T.body, flex: 1, ...ONE_LINE }}>{value}</span>
+        <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={12} color="var(--muted-fg)" />
+      </div>
+      {open && (
+        <div
+          role="listbox"
+          style={{
+            position: 'absolute',
+            zIndex: 10,
+            left: 0,
+            [up ? 'bottom' : 'top']: panelOffset,
+            width: '100%',
+            minWidth: 160,
+            boxSizing: 'border-box',
+            padding: 4,
+            borderRadius: 12,
+            background: 'var(--surface2)',
+            boxShadow: ring('var(--border)'),
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {options.map((label) => (
+            <MenuItem key={label} label={label} checked={label === value} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const LANGUAGES = ['English', 'Русский', 'Deutsch', 'Español', 'Türkçe', '中文'];
+
+function LanguageDropdown({ value = 'English', state = 'calm' }) {
+  return <SettingsSelect value={value} options={LANGUAGES} state={state} />;
+}
+
+// The phone's Language row of the INTERFACE group: collapsed, the current language at its right and ⌄ — it expands in place;
+// opened, ⌄ and the list under the label line as F18 items, the current one checked — a taller row of the
+// same block.
+function LanguageRow({ value = 'English', open = false }) {
+  return (
+    <SettingsGroupRow icon="language" label="Language" value={value} trail={open ? 'expanded' : 'collapsed'}>
+      {open && (
+        <div role="listbox" style={{ display: 'flex', flexDirection: 'column' }}>
+          {LANGUAGES.map((label) => (
+            <MenuItem key={label} label={label} checked={label === value} />
+          ))}
+        </div>
+      )}
+    </SettingsGroupRow>
+  );
+}
+
+// Each swatch is the theme's own colour, the same in every theme (the main-*-theme tokens), with its
+// glyph in the opposite swatch colour so it reads on all four.
+const THEMES = [
+  { id: 'dark', name: 'Dark', swatch: 'var(--main-dark-theme)', icon: 'dark_mode', glyph: 'var(--main-light-theme)' },
+  { id: 'light-neutral', name: 'Light Neutral', swatch: 'var(--main-light-theme)', icon: 'light_mode', glyph: 'var(--main-dark-theme)' },
+  { id: 'light-rose', name: 'Light Rose', swatch: 'var(--main-rose-theme)', icon: 'light_mode', glyph: 'var(--main-dark-theme)' },
+  { id: 'light-cyan', name: 'Light Cyan', swatch: 'var(--main-cyan-theme)', icon: 'light_mode', glyph: 'var(--main-dark-theme)' },
+];
+
+// theme-setting: four swatches at the control height — 40 on the phone, 32 on the desktop (--control) —
+// radius 8, the glyph 16. The swatch is its own colour and carries no ring at rest: only the selected one
+// is ringed, accent-green, and the one under the pointer fg. The name is the swatch's accessible label and
+// its tooltip. `spread`: the phone row shares its width between them; desktop keeps gap 12.
+function ThemePicker({ selected = 'dark', hover = null, spread = false }) {
+  return (
+    <div role="radiogroup" style={{ display: 'flex', gap: 12, justifyContent: spread ? 'space-between' : 'flex-start' }}>
+      {THEMES.map((theme) => (
+        <div
+          key={theme.id}
+          role="radio"
+          aria-checked={theme.id === selected}
+          aria-label={theme.name}
+          title={theme.name}
+          style={{
+            width: 'var(--control)',
+            height: 'var(--control)',
+            boxSizing: 'border-box',
+            borderRadius: 8,
+            background: theme.swatch,
+            boxShadow: theme.id === selected ? ring('var(--accent-green)') : theme.id === hover ? ring('var(--fg)') : 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <Icon name={theme.icon} size={16} color={theme.glyph} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// interface-scale-setting: a 4 px track in the four accents (blue → green → yellow → pink, Figma's
+// stops), inset 12 at each end; a stop sits on it at each scale, growing 12 → 18 like the scale, bg with
+// a ring of the accent under it. The selected stop is filled accent-green at 14, its value accent-green.
+// The values sit under their stops in code 14/20.
+const SCALES = ['0.75', '1', '1.25', '1.5'];
+const SCALE_STOPS = [
+  { size: 12, color: 'var(--accent-blue)' },
+  { size: 14, color: 'var(--accent-green)' },
+  { size: 16, color: 'var(--accent-yellow)' },
+  { size: 18, color: 'var(--accent-pink)' },
+];
+const SCALE_INSET = 12;
+
+function ScaleSlider({ selected = '1', width = CONTROL_COLUMN }) {
+  const at = (i) => SCALE_INSET + (i / (SCALES.length - 1)) * (width - 2 * SCALE_INSET);
+  return (
+    <div role="slider" aria-valuetext={selected} style={{ position: 'relative', width, height: 52, flexShrink: 0 }}>
+      <div
+        style={{
+          position: 'absolute',
+          left: SCALE_INSET,
+          right: SCALE_INSET,
+          top: 10,
+          height: 4,
+          borderRadius: 999,
+          background: 'linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-green) 50%, var(--accent-yellow) 75%, var(--accent-pink) 100%)',
+        }}
+      />
+      {SCALES.map((value, i) => {
+        const on = value === selected;
+        const stop = SCALE_STOPS[i];
+        const size = on ? 14 : stop.size;
+        return (
+          <React.Fragment key={value}>
+            <span
+              style={{
+                position: 'absolute',
+                left: at(i) - size / 2,
+                top: 12 - size / 2,
+                width: size,
+                height: size,
+                boxSizing: 'border-box',
+                borderRadius: 999,
+                background: on ? 'var(--accent-green)' : 'var(--bg)',
+                boxShadow: ring(on ? 'var(--accent-green)' : stop.color),
+              }}
+            />
+            <span style={{ position: 'absolute', top: 32, left: at(i), transform: 'translateX(-50%)', ...T.code, color: on ? 'var(--accent-green)' : 'var(--fg)', whiteSpace: 'nowrap' }}>{value}</span>
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+// Mimic to app (phone): a taller row of the INTERFACE group — the label line with its description, the
+// tiles 12 under it. Tiles 96 wide, radius 8, padding 8, gap 8 — the launcher icon the app takes (Figma's
+// app-icons artwork, 32) over its name in label-s; the tiles are bare, and only the selected one carries a
+// cue, the accent-green ring, as the selected theme swatch does.
+const MIMIC_ART = './assets/images/mimic/';
+const MIMICS = [
+  { id: 'glitch', name: 'Glitch VPN', art: 'glitch-vpn.svg' },
+  { id: 'weather', name: 'Fast Weather', art: 'fast-weather.svg' },
+  { id: 'camera', name: 'Easy Cam', art: 'easy-cam.svg' },
+];
+
+function MimicRow({ selected = 'glitch' }) {
+  return (
+    <SettingsGroupRow icon="visibility_off" label="Mimic to app" description="Changes the app's name and icon">
+      <div role="radiogroup" style={{ display: 'flex', gap: 12 }}>
+        {MIMICS.map((app) => {
+          const on = app.id === selected;
+          return (
+            <div
+              key={app.id}
+              role="radio"
+              aria-checked={on}
+              style={{
+                width: 96,
+                boxSizing: 'border-box',
+                padding: 8,
+                borderRadius: 8,
+                background: 'transparent',
+                boxShadow: on ? ring(PICKED.ring) : 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                minWidth: 0,
+              }}
+            >
+              <img src={MIMIC_ART + app.art} alt="" width={32} height={32} style={{ display: 'block', flexShrink: 0 }} />
+              <span style={{ ...T.labelS, color: 'var(--fg)', ...ONE_LINE, maxWidth: '100%' }}>{app.name}</span>
+            </div>
+          );
+        })}
+      </div>
+    </SettingsGroupRow>
+  );
+}
+
+// The phone's Mode: the first row of INTERFACE. It sets only the depth of Routing and DNS there.
+function ModeRow({ selected = 'standard' }) {
+  return <SettingsGroupRow icon="tune" label="Mode" control={<ModeSegmented selected={selected} plate />} />;
+}
+
+function ThemeRow({ selected = 'dark' }) {
+  return (
+    <SettingsGroupRow icon="dark_mode" label="App theme">
+      <ThemePicker selected={selected} spread />
+    </SettingsGroupRow>
+  );
+}
+
+// A taller row's control spans the block's width less the row's padding 12 at each side.
+const PHONE_ROW_INNER = PHONE_COLUMN - 24;
+
+function ScaleRow({ selected = '1' }) {
+  return (
+    <SettingsGroupRow icon="design_services" label="Interface scale">
+      <ScaleSlider selected={selected} width={PHONE_ROW_INNER} />
+    </SettingsGroupRow>
+  );
+}
+
+// The phone's INTERFACE section: one F19 group of Mode, Language, App theme, Interface scale and Mimic.
+function InterfaceGroup({ mode = 'standard', language = 'English', languageOpen = false, theme = 'dark', scale = '1', mimic = 'glitch' }) {
+  return (
+    <SettingsGroup>
+      <ModeRow selected={mode} />
+      <LanguageRow value={language} open={languageOpen} />
+      <ThemeRow selected={theme} />
+      <ScaleRow selected={scale} />
+      <MimicRow selected={mimic} />
+    </SettingsGroup>
+  );
+}
+
+// One balancer strategy per engine, for the pools that engine runs. Under Auto both are set, one row per
+// engine; with an engine pinned, only that engine's row.
+const BALANCER_STRATEGIES = {
+  xray: ['Default', 'Least ping', 'Random', 'Round robin'],
+  mihomo: ['URL test', 'Fallback', 'Load balance', 'Load balance (hash)'],
+};
+const strategiesFor = (engine) => BALANCER_STRATEGIES[engine === 'mihomo' ? 'mihomo' : 'xray'];
+const BALANCER_LABELS = { xray: 'Xray balancer strategy', mihomo: 'Mihomo balancer strategy' };
+const BALANCER_DEFAULTS = { xray: 'Least ping', mihomo: 'URL test' };
+// The strategy rows the engine setting shows: both under Auto, the pinned engine's alone otherwise.
+const balancerEngines = (engine) => (engine === 'auto' ? ['xray', 'mihomo'] : [engine === 'mihomo' ? 'mihomo' : 'xray']);
+
+function BalancerStrategySelect({ engine = 'xray', value = BALANCER_DEFAULTS[engine === 'mihomo' ? 'mihomo' : 'xray'], state = 'calm' }) {
+  return <SettingsSelect value={value} options={strategiesFor(engine)} state={state} />;
+}
+
+// The phone has no engine control, so both engines' rows stand in the CONNECTION group, the current one at
+// its right and ⌄; opened, the strategies as F18 items under the label line, the current one checked.
+function BalancerStrategyRow({ engine = 'xray', value = BALANCER_DEFAULTS[engine === 'mihomo' ? 'mihomo' : 'xray'], open = false }) {
+  return (
+    <SettingsGroupRow icon="vpn_lock" label={BALANCER_LABELS[engine === 'mihomo' ? 'mihomo' : 'xray']} value={value} trail={open ? 'expanded' : 'collapsed'}>
+      {open && (
+        <div role="listbox" style={{ display: 'flex', flexDirection: 'column' }}>
+          {strategiesFor(engine).map((label) => (
+            <MenuItem key={label} label={label} checked={label === value} />
+          ))}
+        </div>
+      )}
+    </SettingsGroupRow>
+  );
+}
+
+// The General tab's rows, desktop: Mode first in both modes; on advanced Engine, and under it the
+// the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise.
+function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', languageState = 'calm', theme = 'dark', scale = '1' }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <SettingRow icon="tune" label="Mode" control={<ModeSegmented selected={mode || (advanced ? 'advanced' : 'standard')} />} />
+      {advanced && <SettingRow icon="build" label="Engine" control={<EngineSegmented selected={engine} />} />}
+      {advanced && balancerEngines(engine).map((id) => (
+        <SettingRow key={id} icon="vpn_lock" label={BALANCER_LABELS[id]} control={<BalancerStrategySelect engine={id} value={strategies[id]} />} />
+      ))}
+      <SettingRow icon="language" label="Language" control={<LanguageDropdown value={language} state={languageState} />} />
+      <SettingRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} />
+      <SettingRow icon="design_services" label="Interface scale" control={<ScaleSlider selected={scale} />} />
+    </div>
+  );
+}
+
+XP.specs.K14 = () => (
+  <Spec>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Mode — Standard / Advanced, под курсором; на заливке группы F19 — плашка surface2 без кольца">
+        {stageFor(280, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <ModeSegmented selected="standard" />
+            <ModeSegmented selected="advanced" />
+            <ModeSegmented selected="standard" hover="advanced" />
+            <div style={{ ...CARD, padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <ModeSegmented selected="standard" plate />
+              <ModeSegmented selected="standard" hover="advanced" plate />
+            </div>
+          </div>
+        ))}
+      </Specimen>
+      <Specimen caption="Engine · AUTO · XRAY-CORE · MIHOMO нет в сборке (0.4) · hover">
+        {stageFor(400, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <EngineSegmented selected="auto" />
+            <EngineSegmented selected="xray" />
+            <EngineSegmented selected="auto" unavailable={['mihomo']} hover="xray" />
+          </div>
+        ))}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="language · desktop dropdown — calm / hover / open">
+        {desktopStageFor(CONTROL_COLUMN * 2 + 56, (
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+            <div style={{ width: CONTROL_COLUMN, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <LanguageDropdown />
+              <LanguageDropdown state="hover" />
+            </div>
+            <div style={{ width: CONTROL_COLUMN }}>
+              <LanguageDropdown state="open" />
+            </div>
+          </div>
+        ), 16, 380)}
+      </Specimen>
+      <Specimen caption="language · phone — строка группы: свёрнута / раскрыта">
+        {stageFor(PHONE_COLUMN * 2 + 56, (
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+            <div style={{ width: PHONE_COLUMN }}><SettingsGroup><LanguageRow /></SettingsGroup></div>
+            <div style={{ width: PHONE_COLUMN }}><SettingsGroup><LanguageRow open /></SettingsGroup></div>
+          </div>
+        ))}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="theme picker · desktop 32 — Dark выбрана, Light Rose под курсором">
+        {desktopStageFor(CONTROL_COLUMN + 32, <ThemePicker selected="dark" hover="light-rose" />)}
+      </Specimen>
+      <Specimen caption="theme picker · телефон 40 — Light Neutral выбрана">
+        {stageFor(PHONE_COLUMN + 32, <ThemePicker selected="light-neutral" spread />)}
+      </Specimen>
+      <Specimen caption="interface scale · desktop 360 — 1 и 1.25">
+        {desktopStageFor(CONTROL_COLUMN + 32, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <ScaleSlider selected="1" />
+            <ScaleSlider selected="1.25" />
+          </div>
+        ))}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Balancer strategy · desktop — селект Xray открыт, селект Mihomo открыт">
+        {desktopStageFor(CONTROL_COLUMN * 2 + 56, (
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+            <div style={{ width: CONTROL_COLUMN }}><BalancerStrategySelect engine="xray" state="open" /></div>
+            <div style={{ width: CONTROL_COLUMN }}><BalancerStrategySelect engine="mihomo" value="URL test" state="open" /></div>
+          </div>
+        ), 16, 292)}
+      </Specimen>
+      <Specimen caption="Balancer strategy · phone — строки Xray и Mihomo группы CONNECTION: свёрнуты / Mihomo раскрыта">
+        {stageFor(PHONE_COLUMN * 2 + 56, (
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+            <div style={{ width: PHONE_COLUMN }}><SettingsGroup><BalancerStrategyRow /><BalancerStrategyRow engine="mihomo" /></SettingsGroup></div>
+            <div style={{ width: PHONE_COLUMN }}><SettingsGroup><BalancerStrategyRow engine="mihomo" open /></SettingsGroup></div>
+          </div>
+        ))}
+      </Specimen>
+    </div>
+    <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray и Mihomo balancer strategy, Language, App theme, Interface scale">
+      {desktopStageFor(DESKTOP_ADVANCED_BODY + 32, <GeneralRows advanced />, '8px 16px')}
+    </Specimen>
+    <Specimen caption="General · desktop advanced, Engine Mihomo — одна строка, Mihomo balancer strategy">
+      {desktopStageFor(DESKTOP_ADVANCED_BODY + 32, <GeneralRows advanced engine="mihomo" />, '8px 16px')}
+    </Specimen>
+    <Specimen caption="phone · INTERFACE — одна группа F19: Mode, Language, App theme, Interface scale, Mimic to app; справа Mode — Advanced">
+      <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
+        <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+          <div style={{ width: PHONE_COLUMN }}><Section title="Interface"><InterfaceGroup /></Section></div>
+          <div style={{ width: PHONE_COLUMN }}><Section title="Interface"><InterfaceGroup mode="advanced" scale="1.25" /></Section></div>
+        </div>
+      </Stage>
+    </Specimen>
+    <SpecRules
+      columns={3}
+      rules={[
+        {
+          t: 'Сегменты',
+          items: [
+            'В UI-ките сегментов нет — эта карточка их задаёт. Ряд сегментов высотой 32 на телефоне и 28 на десктопе в кольце surface3 1px, радиус 8; на залитом контейнере (группа F19: Mode, Priority на телефоне) — плашка surface2 без кольца, под курсором сегмент surface3: у контейнера один признак; сегмент padding 0 12, ширина от 88 (Mode — от 104), подпись в одну строку — label-s, в ряду высотой 40 — label. Слова и названия продуктов (Engine: AUTO, XRAY-CORE…) никогда не моно; code-s — только значения Domain Strategy, это идентификаторы конфига.',
+            'Выбранный сегмент один для всех выборов, кроме выхода (Mode, Engine, Domain Strategy): заливка accent-bg-green, подпись accent-green. Остальные strong-muted на контейнере, под курсором surface2. Выбор выхода (K16) красится цветом своего выхода.',
+            'Mode «Standard | Advanced» — первая строка General в обоих режимах desktop, там он переключает и главную. На телефоне это первая строка группы INTERFACE, и она меняет только глубину Routing и DNS. Движок, которого нет в сборке, — 0.4 и подсказка «Not in this build».',
+          ],
+        },
+        {
+          t: 'Стратегия балансировщика',
+          items: [
+            'Своя стратегия у каждого движка, для пулов, которые он ведёт: по всем провайдерам и внутри одного. Меню стратегии у строк Auto (K10–K12) нет; их подпись называет стратегию движка, на котором идёт пул: «Least ping across all providers».',
+            'Строки General на десктопе — 40 без зазора (K13); select 32, сегменты 28, темы 32. Desktop advanced: под Engine две строки, «Xray balancer strategy» и «Mihomo balancer strategy» (vpn_lock), у каждой селект 32 (высота контрола десктопа) в колонке 360; подпись называет движок. При Engine Auto стоят обе, друг под другом, на месте прежней одной; при выбранном движке — только его строка. Simple своих строк не показывает, как и Engine: действуют выбранные в advanced.',
+            'Телефон: движка нет, поэтому обе строки стоят в группе CONNECTION последними, Xray, затем Mihomo — значение справа и ⌄, раскрывается на месте пунктами F18, как Language.',
+            'Xray: Default, Least ping, Random, Round robin, по умолчанию «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash), по умолчанию «URL test» — стратегия самого движка. Текущая отмечена check accent-green.',
+          ],
+        },
+        {
+          t: 'Язык',
+          items: [
+            'Выпадающего списка в UI-ките нет: коробка поля F2 (bg, кольцо strong-muted, hover и открыт — fg), высота контрола — 40 на телефоне, 32 на десктопе, значение body 14/20, keyboard_arrow_down 12 muted.',
+            'Открытый список — панель F18 на 4 ниже, по ширине поля: surface2, кольцо border, радиус 12, padding 4, пункты F18 48, текущий отмечен галочкой accent-green.',
+            'Телефон: строка Language группы INTERFACE — значение справа, ⌄ — раскрывается на месте; раскрыта — ⌃ и те же пункты F18 под строкой подписи, в том же блоке.',
+          ],
+        },
+        {
+          t: 'Тема, масштаб, Mimic',
+          items: [
+            'Темы: четыре образца высотой контрола — 32 на десктопе, 40 на телефоне (--control), радиус 8, глиф 16; на десктопе через 12, на телефоне делят ширину строки. В покое кольца нет: образец — свой цвет; кольцо только у выбранного, accent-green, под курсором — fg. Цвет образца — токены main-*-theme, одинаковые во всех темах; название — aria-label и подсказка.',
+            'Масштаб: трек 4 в четырёх акцентах, отступ 12 с краёв, точки 12 → 18 с кольцом своего акцента; выбранная — заливка accent-green 14, её значение accent-green. Значения code 14/20 под точками.',
+            'Mimic to app (только телефон): плитки шириной 96, радиус 8, padding 8, gap 8; иконка приложения 32 — картинки app-icons из Figma (assets/images/mimic), под ней название label-s. Плитки без заливки и кольца; только выбранная — кольцо accent-green, как у выбранной темы.',
+            'На телефоне темы, масштаб и Mimic — высокие строки группы INTERFACE (F19): padding 12, строка подписи 24, контрол через 12 под ней во всю ширину строки 334. Своей карточки у них нет.',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
+Object.assign(window, {
+  Segmented,
+  ModeSegmented,
+  EngineSegmented,
+  MODE_OPTIONS,
+  ENGINE_OPTIONS,
+  SettingsSelect,
+  LANGUAGES,
+  LanguageDropdown,
+  LanguageRow,
+  THEMES,
+  ThemePicker,
+  ModeRow,
+  ThemeRow,
+  ScaleSlider,
+  ScaleRow,
+  MimicRow,
+  InterfaceGroup,
+  GeneralRows,
+  BALANCER_STRATEGIES,
+  BalancerStrategySelect,
+  BalancerStrategyRow,
+});

@@ -1,0 +1,621 @@
+// F19. Written by tool/design/cards/apply.py from f19.py: change the generator and run it,
+// never this file, which the next run overwrites.
+
+UIKIT.cards.F19 = () => (
+  <div style={{ width: 1240, borderRadius: 12, boxShadow: '0 0 0 1px var(--border)', background: 'var(--surface)', padding: 24, display: 'flex', flexDirection: 'column', gap: 24, color: 'var(--fg)', fontFamily: "'Tektur',sans-serif" }}>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Анатомия · секции INTERFACE и CONNECTION телефона, Cross-platform NM1</span>
+        <div style={{ position: 'relative', width: 760, height: 576, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', flexShrink: '0' }}>
+          <div style={{ position: 'absolute', left: 24, top: 24, width: 390, boxSizing: 'border-box', padding: 16, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
+            <span style={{ display: 'block', height: 16, font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Interface</span>
+            <div style={{ height: 12 }} />
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="tune" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Mode</span>
+                    </div>
+                    <div style={{ display: 'inline-flex', flexShrink: '0', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
+                      <div style={{ minWidth: 88, height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Standard</div>
+                      <div style={{ minWidth: 88, height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Advanced</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface2)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                    </div>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, minHeight: 24 }}>
+                    <glitch-icon name="dark_mode" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>App theme</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <div style={{ width: 48, height: 48, borderRadius: 8, background: 'var(--main-dark-theme)', boxShadow: 'inset 0 0 0 1px var(--accent-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                      <glitch-icon name="dark_mode" size="24" style={{ color: 'var(--main-light-theme)' }} />
+                    </div>
+                    <div style={{ width: 48, height: 48, borderRadius: 8, background: 'var(--main-light-theme)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                      <glitch-icon name="light_mode" size="24" style={{ color: 'var(--main-dark-theme)' }} />
+                    </div>
+                    <div style={{ width: 48, height: 48, borderRadius: 8, background: 'var(--main-rose-theme)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                      <glitch-icon name="light_mode" size="24" style={{ color: 'var(--main-dark-theme)' }} />
+                    </div>
+                    <div style={{ width: 48, height: 48, borderRadius: 8, background: 'var(--main-cyan-theme)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                      <glitch-icon name="light_mode" size="24" style={{ color: 'var(--main-dark-theme)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style={{ height: 24 }} />
+            <span style={{ display: 'block', height: 16, font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Connection</span>
+            <div style={{ height: 12 }} />
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 56, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="person_alert" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Share HWID to providers</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Lets providers enforce device limits</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--bg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ height: 56, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="phone_cancel" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Disable UDP</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Breaks QUIC, DoH and WebRTC</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <svg width="100%" height="100%" style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
+            <line x1="112" y1="48" x2="432" y2="40" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="112" cy="48" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="397" y1="72" x2="432" y2="96" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="397" cy="72" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="92" x2="432" y2="156" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="92" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="140" x2="432" y2="232" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="140" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="164" x2="432" y2="296" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="164" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="200" x2="432" y2="360" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="200" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="352" x2="432" y2="456" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="352" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+          </svg>
+          <div style={{ position: 'absolute', left: 440, top: 32, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>overline секции</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>до блока 12 · блоки через 24</span>
+          </div>
+          <div style={{ position: 'absolute', left: 440, top: 88, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>блок</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>заливка surface · без кольца · радиус 12, на десктопе 8</span>
+          </div>
+          <div style={{ position: 'absolute', left: 440, top: 148, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>строка 48</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>padding 0 12 · иконка 16 · gap 12 · row-title Fira Sans 500 14 · контрол, значение или шеврон</span>
+          </div>
+          <div style={{ position: 'absolute', left: 440, top: 224, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>hover</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>surface2 · pressed surface3 · disabled 0.4</span>
+          </div>
+          <div style={{ position: 'absolute', left: 440, top: 288, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>линия</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>1px border, от левого края на 12</span>
+          </div>
+          <div style={{ position: 'absolute', left: 440, top: 352, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>высокая строка</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>padding 12 · строка подписи 24 · контрол через 12</span>
+          </div>
+          <div style={{ position: 'absolute', left: 440, top: 448, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>строка 56</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>описание в одну строку body-s muted-fg или danger</span>
+          </div>
+        </div>
+      </div>
+      <div style={{ flex: '1', minWidth: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Ограничения</span>
+          <div style={{ display: 'grid', gridTemplateColumns: '88px minmax(0,1fr)', borderBottom: '1px solid var(--border)' }}>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>when</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Сведения группируются в секции с заголовком — overline над одним блоком, до блока 12, блоки через 24 — в попапе и на телефоне. Вкладки настроек desktop (simple и advanced) рисуют секции overline и строками в колонке вкладки, без блока (NS, NP); блоки стоят в дровере desktop, см. «desktop».</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>block</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Заливка surface без кольца и тени: один признак на контейнер — заливка или кольцо, никогда оба. Радиус 12 на телефоне и в попапе, 8 на десктопе (--round-card).</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>row</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>48, с описанием в одну строку 56; padding 0 12, gap 12. Иконка 16, подпись row-title — Fira Sans 500 14/20 (Tektur — у кнопок, вкладок и заголовков), описание body-s muted-fg под ней, через 4.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Справа одно из: контрол (тоглер F3, чекбокс, сегменты 32 — на десктопе 28, F1 compact), значение body muted-fg, шеврон 12 muted-fg у правого отступа.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>density</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>В попапе строки 40, на телефоне 48; с описанием — 48 и 56. Остальное одинаково.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>trail</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>› — переход на свой экран, ⌄ — раскрывается на месте, ⌃ — раскрыто, ↗ — открывает браузер. Шеврона влево нет.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>line</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>1px border между строками, от левого края на 12 — padding строки, до правого края.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>tall</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Крупный контрол — темы, масштаб, Mimic, раскрытый список языков — высокая строка того же блока: padding 12, строка подписи 24, контрол через 12 под ней во всю ширину строки.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>states</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>hover — surface2, pressed — surface3, только у строки, что ведёт или действует (переход, тоглер — по всей строке).</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>focus — кольцо F1 2px accent-blue внутрь строки (offset −2). disabled — 0.4, без hover.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>destructive</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Иконка и подпись danger («Выйти»). Последняя строка блока; открывает диалог F13.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>card</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Отдельная карточка — только у вещи со своим содержимым и состоянием, никогда у одной настройки.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>desktop</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>В дровере desktop — детали подписки, подтверждение ссылки, Share — те же блоки, что на телефоне: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14, AS14, SS5).</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>value</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16;</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку. Действия (ghost icon-btn через 8: показать, копировать; 32 на телефоне, 28 на десктопе) справа, по центру строки.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Строка · состояния, 1 : 1</span>
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', padding: 16, borderRadius: 8, background: 'var(--bg)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                    </div>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>calm</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface2)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                    </div>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>hover · surface2</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface3)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                    </div>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>pressed · surface3</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, outline: '2px solid var(--accent-blue)', outlineOffset: -2 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                    </div>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>focus · кольцо F1 внутрь</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, opacity: '0.4' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                    </div>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>disabled · 0.4</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="logout" size="16" style={{ color: 'var(--danger)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Выйти</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>destructive · danger</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="devices" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Мои устройства</span>
+                    </div>
+                    <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>попап · 40</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="dark_mode" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Тема</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Dark</span>
+                    </div>
+                    <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>попап · с описанием 48</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Строка-значение · детали подписки, Cross-platform AS12, AM12, 1 : 1</span>
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start', padding: 16, borderRadius: 8, background: 'var(--bg)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
+                    <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/********</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexShrink: '0' }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                      <glitch-icon name="visibility_off" size="16" style={{ color: 'var(--fg)' }} />
+                    </div>
+                    <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                      <glitch-icon name="copy" size="16" style={{ color: 'var(--fg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>адрес скрыт после хоста · показать, копировать</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
+                    <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/routing/default.json</span>
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Geoip.dat</span>
+                    <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://cdn.spellbox.io/geo/geoip.dat</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>факты · значение под подписью</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Interval</span>
+                    <div style={{ display: 'flex', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
+                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Auto</div>
+                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>1 h</div>
+                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>4 h</div>
+                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>12 h</div>
+                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>24 h</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>контрол во всю строку · через 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Виды</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
+            <div style={{ width: 195, height: 148, boxSizing: 'border-box', padding: 8, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+              <div style={{ width: 358, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
+                <span style={{ display: 'block', height: 16, font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Connection</span>
+                <div style={{ height: 12 }} />
+                <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+                  <div style={{ position: 'relative' }}>
+                    <div style={{ height: 56, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <glitch-icon name="person_alert" size="16" style={{ color: 'var(--fg)' }} />
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Share HWID to providers</span>
+                          <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Lets providers enforce device limits</span>
+                        </div>
+                        <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: '0' }}>
+                          <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--bg)' }} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                    <div style={{ height: 56, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <glitch-icon name="globe_2_question" size="16" style={{ color: 'var(--fg)' }} />
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Disable IPv6</span>
+                          <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Prevents IPv6 leaks</span>
+                        </div>
+                        <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
+                          <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ height: 24 }} />
+                <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+                  <div style={{ position: 'relative' }}>
+                    <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <glitch-icon name="route" size="16" style={{ color: 'var(--fg)' }} />
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Routing</span>
+                        </div>
+                        <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                    <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <glitch-icon name="dns" size="16" style={{ color: 'var(--fg)' }} />
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>DNS</span>
+                        </div>
+                        <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Настройки телефона · приложение</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform NM1, NM2, экраны Routing и DNS (NM3, NM6–NM8), Info (IM1)</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
+            <div style={{ width: 180, height: 148, boxSizing: 'border-box', padding: 8, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+              <div style={{ width: 328, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
+                <div style={{ position: 'relative', width: 328, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+                  <div style={{ position: 'relative' }}>
+                    <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <glitch-icon name="devices" size="16" style={{ color: 'var(--fg)' }} />
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Мои устройства</span>
+                        </div>
+                        <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                    <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <glitch-icon name="cart" size="16" style={{ color: 'var(--fg)' }} />
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Управление подпиской</span>
+                        </div>
+                        <glitch-icon name="arrow_outward" size="12" style={{ color: 'var(--muted-fg)' }} />
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                    <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <glitch-icon name="help_center" size="16" style={{ color: 'var(--fg)' }} />
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Поддержка</span>
+                        </div>
+                        <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                    <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <glitch-icon name="logout" size="16" style={{ color: 'var(--danger)' }} />
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Выйти</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Профиль и настройки · расширение</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Extension New E1, E4, D2, D3, D4</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
+            <div style={{ width: 180, height: 148, boxSizing: 'border-box', padding: 8, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+              <div style={{ width: 328, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
+                <div style={{ width: 328, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Код авторизации</span>
+                    <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                      <glitch-icon name="copy" size="16" style={{ color: 'var(--fg)' }} />
+                    </div>
+                  </div>
+                  <span style={{ font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)' }}>**** **** **** ****</span>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Не блок · своя карточка</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>код авторизации E1, сводка подписки K11, Geo files K17, группа правил K16, карточка подключения K22</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
+            <div style={{ width: 268, height: 148, boxSizing: 'border-box', padding: 8, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+              <div style={{ width: 504, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
+                <span style={{ display: 'block', height: 16, font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Subscription</span>
+                <div style={{ height: 12 }} />
+                <div style={{ position: 'relative', width: 504, boxSizing: 'border-box', borderRadius: 8, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+                  <div style={{ position: 'relative' }}>
+                    <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
+                        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/********</span>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, flexShrink: '0' }}>
+                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                          <glitch-icon name="visibility_off" size="16" style={{ color: 'var(--fg)' }} />
+                        </div>
+                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                          <glitch-icon name="copy" size="16" style={{ color: 'var(--fg)' }} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ height: 24 }} />
+                <span style={{ display: 'block', height: 16, font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Updates</span>
+                <div style={{ height: 12 }} />
+                <div style={{ position: 'relative', width: 504, boxSizing: 'border-box', borderRadius: 8, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+                  <div style={{ position: 'relative' }}>
+                    <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                      <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Interval</span>
+                        <div style={{ display: 'flex', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
+                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Auto</div>
+                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>1 h</div>
+                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>4 h</div>
+                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>12 h</div>
+                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>24 h</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Дровер desktop · приложение</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform AS12, AP10 детали подписки, AS14 подтверждение ссылки, SS5 Share</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '16px 24px', borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Группа</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Пункты одной секции делят один блок — заливку surface без кольца; overline секции стоит над ним, блоки — через 24. В попапе строки 40, на телефоне 48. Строки внутри разделены линией border от отступа строки, а не промежутком. Подпись строки — Fira Sans 500 14.</span>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Своя карточка</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Отдельная карточка — только для вещи со своим содержимым и состоянием, никогда для одной настройки. Например: код авторизации в E1, сводка подписки, Geo files с загрузкой, группа правил.</span>
+      </div>
+    </div>
+  </div>
+);

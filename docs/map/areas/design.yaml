@@ -1,7 +1,15 @@
-# ABOUT: The design domain's tracked areas: the tooling that renders and probes the pages, and the digest agents
-# ABOUT: read. The pages themselves are in design/, which git does not track, so no area holds them.
+# ABOUT: The design domain's areas: the pages themselves, the tooling that renders and probes them, and the digest
+# ABOUT: agents read.
 domain: design
 areas:
+  - id: design/pages
+    what: The Claude Design pages, their components, flows, fonts and images
+    paths:
+      - design/**
+    tests: []
+    checks: []
+    checklists: []
+
   - id: design/tooling
     what: The screenshot, probe and preview tools for the Claude Design pages
     paths:

@@ -1,0 +1,892 @@
+// Cross-platform app — the «Сведения о подключении» flow's pieces (K22–K25): the connection strip of
+// advanced and the phone's connection card, the logs, the Routing Inspector and the record's details. The
+// buttons, the search, the segmented control, the tab strip and the setting card are the replicas and K
+// cards they are named after; nothing here knows its window. The frames in screens-info.jsx compose these.
+
+const INFO_ONE_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
+const INFO_LABEL = { ...T.labelS, color: 'var(--muted-fg)' };
+const INFO_OVERLINE = { ...T.overline, color: 'var(--muted-fg)' };
+const INFO_NOTE = { ...T.bodyS, color: 'var(--muted-fg)' };
+const INFO_CODE = { ...T.codeS, color: 'var(--fg)' };
+const STRIP_LINE = 'inset 0 -1px 0 0 var(--border)';
+
+// The advanced Info page on the desktop's 32 grid: the connection strip 40, the toolbar 48 round its 32
+// controls.
+const STRIP_HEIGHT = 40;
+const TOOLBAR_HEIGHT = 48;
+const TOOLBAR_CONTROL = 32;
+
+// The phone's column: 390 less the 16 screen edges.
+const INFO_PHONE_COLUMN = 358;
+
+const NO_VALUE = <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>-</span>;
+
+// The tabs of the advanced Info page, drawn by K13's tab strip.
+const INFO_TABS = [
+  { id: 'logs', icon: 'clarify', label: 'Logs' },
+  { id: 'inspector', icon: 'category_search', label: 'Routing Inspector' },
+];
+
+// ── K22: the connection strip and the phone's connection card ──
+
+const CONNECTION_STATE = {
+  connected: { word: 'Connected', color: 'var(--accent-green)' },
+  connecting: { word: 'Connecting', color: 'var(--accent-yellow)' },
+  disconnecting: { word: 'Disconnecting', color: 'var(--accent-yellow)' },
+  disconnected: { word: 'Disconnected', color: 'var(--muted-fg)' },
+  error: { word: 'Error', color: 'var(--danger)' },
+};
+
+// connectionInfo.address.*: what a family's slot says when the core reports no address for it.
+const ADDRESS_STATES = {
+  pending: 'Not reported yet',
+  unsupported: 'Not available on this engine',
+  disabled: 'Off for this session',
+  failed: 'Could not be checked',
+};
+
+const CONNECTION_SAMPLE = {
+  provider: 'Glitch VPN',
+  server: 'Amsterdam 1',
+  country: 'Netherlands',
+  flag: 'nl',
+  transport: 'vless',
+  network: 'xhttp',
+  duration: '23m 58s',
+  ipv4: '198.51.100.43',
+  ipv6: '2001:db8:381:76cb::',
+  downloaded: '4.2 MB',
+  uploaded: '429.1 KB',
+};
+
+// An address in code-s fg, or the family's phrase in body-s muted-fg.
+function AddressValue({ value, state }) {
+  if (state) return <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>{ADDRESS_STATES[state]}</span>;
+  return <span style={{ ...INFO_CODE, ...INFO_ONE_LINE }}>{value}</span>;
+}
+
+function StatusWord({ state, style }) {
+  const look = CONNECTION_STATE[state];
+  return <span style={{ ...T.labelS, color: look.color, whiteSpace: 'nowrap', ...style }}>{look.word}</span>;
+}
+
+// A slot of the strip: its parts 8 apart (an icon 12 and its value 4 apart), on the strip's centre line.
+function StripSlot({ gap = 8, shrink = false, children }) {
+  return <div style={{ display: 'flex', alignItems: 'center', gap, flexShrink: shrink ? 1 : 0, minWidth: 0 }}>{children}</div>;
+}
+
+// advanced, under the window header across the body: 40 (the desktop's 32 grid), padding 0 24, slots 24
+// apart, a 1 px border line under it. Values are drawn only while connected; otherwise «-» in muted-fg. `selected` false writes
+// connectionInfo.notSelected in the server slot. `ipv4State` / `ipv6State` put a family's phrase in place of
+// its address.
+function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, ipv4State, ipv6State }) {
+  const c = connection;
+  const live = state === 'connected';
+  return (
+    <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
+      <StripSlot shrink>
+        {selected ? (
+          <>
+            <Flag code={c.flag} />
+            <span style={{ ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE }}>{c.server}</span>
+            <span style={{ ...T.bodyS, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{c.country}</span>
+          </>
+        ) : (
+          <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>Server not selected</span>
+        )}
+      </StripSlot>
+      <StripSlot gap={4}>
+        <Icon name="avg_time" size={12} color="var(--muted-fg)" />
+        {live ? <span style={INFO_CODE}>{c.duration}</span> : NO_VALUE}
+      </StripSlot>
+      <StripSlot shrink>
+        <span style={INFO_LABEL}>IPv4</span>
+        {live ? <AddressValue value={c.ipv4} state={ipv4State} /> : NO_VALUE}
+      </StripSlot>
+      <StripSlot shrink>
+        <span style={INFO_LABEL}>IPv6</span>
+        {live ? <AddressValue value={c.ipv6} state={ipv6State} /> : NO_VALUE}
+      </StripSlot>
+      {selected && (
+        <StripSlot>
+          <ProtocolLine transport={c.transport} network={c.network} />
+        </StripSlot>
+      )}
+      <StripSlot gap={4}>
+        <Icon name="arrow_downward" size={12} color="var(--muted-fg)" />
+        {live ? <span style={INFO_CODE}>{c.downloaded}</span> : NO_VALUE}
+      </StripSlot>
+      <StripSlot gap={4}>
+        <Icon name="arrow_upward" size={12} color="var(--muted-fg)" />
+        {live ? <span style={INFO_CODE}>{c.uploaded}</span> : NO_VALUE}
+      </StripSlot>
+      <span style={{ flex: 1 }} />
+      <StatusWord state={state} />
+    </div>
+  );
+}
+
+const SUMMARY_NAME = { ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE };
+
+// The phone's Info screen: K13's setting card with mobiledata_arrows and the status word in its colour;
+// under the header the rows, no fill. The session rows — addresses, traffic and duration — read «-» in
+// muted-fg without a connection, as the strip does. `selected` false: connectionInfo.notSelected instead of the rows.
+// `balancing` names the pool's size in place of one server and its country.
+function ConnectionSummaryCard({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, balancing, ipv4State, ipv6State }) {
+  const c = connection;
+  const live = state === 'connected';
+  return (
+    <SettingCard icon="mobiledata_arrows" title={<StatusWord state={state} style={T.label} />}>
+      {selected ? (
+        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <SummaryRow label="Provider">
+            <span style={SUMMARY_NAME}>{c.provider}</span>
+          </SummaryRow>
+          <SummaryRow label="Server Name">
+            <span style={SUMMARY_NAME}>{balancing ? `Balancing across ${balancing} servers` : c.server}</span>
+          </SummaryRow>
+          {!balancing && (
+            <SummaryRow label="Country">
+              <Flag code={c.flag} />
+              <span style={SUMMARY_NAME}>{c.country}</span>
+            </SummaryRow>
+          )}
+          <SummaryRow label="Protocol">
+            <ProtocolLine transport={c.transport} network={c.network} />
+          </SummaryRow>
+          <SummaryRow label="IPv4">{live ? <AddressValue value={c.ipv4} state={ipv4State} /> : NO_VALUE}</SummaryRow>
+          <SummaryRow label="IPv6">{live ? <AddressValue value={c.ipv6} state={ipv6State} /> : NO_VALUE}</SummaryRow>
+          <SummaryRow label="Downloaded">{live ? <span style={INFO_CODE}>{c.downloaded}</span> : NO_VALUE}</SummaryRow>
+          <SummaryRow label="Uploaded">{live ? <span style={INFO_CODE}>{c.uploaded}</span> : NO_VALUE}</SummaryRow>
+          <SummaryRow label="Duration">{live ? <span style={INFO_CODE}>{c.duration}</span> : NO_VALUE}</SummaryRow>
+        </div>
+      ) : (
+        <span style={{ ...T.body, color: 'var(--muted-fg)' }}>Server not selected</span>
+      )}
+    </SettingCard>
+  );
+}
+
+// ── Shared by K23 and K24: the toolbar strip, its stream actions, the table head and a row's look ──
+
+// advanced: one 48 strip, padding 0 24, a 1 px border line under it, every control 32 on its centre line,
+// 12 apart: the level, the search, the icon-btns in a 32 box and Clear at the desktop's control size. The phone's toolbar stacks its lines 12 apart in the same padding and line; its search has a
+// line of its own, across the column, and the stream actions go into the screen's header.
+function ToolbarStrip({ phone = false, children }) {
+  return (
+    <div
+      style={{
+        boxSizing: 'border-box',
+        padding: phone ? '12px 16px' : '0 24px',
+        height: phone ? undefined : TOOLBAR_HEIGHT,
+        display: 'flex',
+        flexDirection: phone ? 'column' : 'row',
+        alignItems: phone ? 'stretch' : 'center',
+        gap: 12,
+        boxShadow: STRIP_LINE,
+        flexShrink: 0,
+        minWidth: 0,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ToolbarLine({ children }) {
+  return <div style={{ height: TOOLBAR_CONTROL, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>{children}</div>;
+}
+
+// A ghost icon-btn takes the toolbar's control box, so every control of the line is one height.
+const TOOLBAR_ICON_BTN = { width: TOOLBAR_CONTROL, height: TOOLBAR_CONTROL };
+
+// Pause holds the stream (play_arrow resumes it), Clear empties the list — no dialog, Share hands the list
+// to the system.
+function StreamActions({ paused = false }) {
+  return (
+    <>
+      <IconBtn icon={paused ? 'play_arrow' : 'pause'} style={TOOLBAR_ICON_BTN} />
+      <BtnSecondary icon="delete_forever" label="Clear" />
+      <IconBtn icon="share" style={TOOLBAR_ICON_BTN} />
+    </>
+  );
+}
+
+// The phone's stream actions, in the screen header (ScreenHeader `actions`): three F1 icon-btns 32, 8
+// apart — pause, clear (delete_forever) and share; they do what the desktop's do.
+function PhoneStreamActions({ paused = false }) {
+  return (
+    <>
+      <IconBtn icon={paused ? 'play_arrow' : 'pause'} />
+      <IconBtn icon="delete_forever" />
+      <IconBtn icon="share" />
+    </>
+  );
+}
+
+function ToolbarSearch({ placeholder, value }) {
+  return <Field type="search" size="compact" placeholder={placeholder} value={value} state={value ? 'filled' : 'default'} style={{ flex: '1 1 0', minWidth: 0 }} />;
+}
+
+// A table's head: 24, padding 0 16 (the rows' own), overline muted-fg, a 1 px border line under it.
+function TableHeadLine({ columns, gap, template }) {
+  return (
+    <div style={{ height: 24, boxSizing: 'border-box', padding: '0 16px', display: 'grid', gridTemplateColumns: template, gap, alignItems: 'center', boxShadow: STRIP_LINE, flexShrink: 0 }}>
+      {columns.map((label) => (
+        <span key={label} style={{ ...INFO_OVERLINE, ...INFO_ONE_LINE }}>{label}</span>
+      ))}
+    </div>
+  );
+}
+
+// state: default (on bg) | hover (surface) | selected (SELECTED_ROW, no ring). The height never changes.
+const RECORD_LOOK = {
+  default: { background: 'transparent', boxShadow: 'none' },
+  hover: { background: 'var(--surface)', boxShadow: 'none' },
+  selected: { background: SELECTED_ROW, boxShadow: 'none' },
+};
+
+// A table's body: the head, 8, then the rows with no gap, the whole inset 8, so a row's 16 padding puts
+// its text on the toolbar's 24 inset and a row's fill stops short of the column's edges. The rows scroll
+// under the head; nothing scrolls sideways.
+function RecordTable({ head, children }) {
+  return (
+    <div style={{ flex: 1, minHeight: 0, minWidth: 0, boxSizing: 'border-box', padding: '8px 8px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {head}
+      <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none', display: 'flex', flexDirection: 'column' }}>{children}</div>
+    </div>
+  );
+}
+
+// The phone's list: rows with no gap, scrolling, ending in the floating navigation's room.
+function PhoneRecordList({ children, bottom = 0 }) {
+  return <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, paddingBottom: bottom }}>{children}</div>;
+}
+
+// A phone row: 48, padding 8 12, radius 12, two code-s lines.
+function PhoneRecord({ state = 'default', top, bottom }) {
+  return (
+    <div style={{ height: 48, boxSizing: 'border-box', padding: '8px 12px', borderRadius: 12, display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0, flexShrink: 0, ...RECORD_LOOK[state] }}>
+      <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>{top}</div>
+      <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>{bottom}</div>
+    </div>
+  );
+}
+
+// ── K23: logs ──
+
+// setLogsVerbosity: Off −1 (the default), Errors 0, Info 1 (with warnings), Debug 2.
+const LOG_LEVELS = [
+  { id: 'off', label: 'Off' },
+  { id: 'errors', label: 'Errors' },
+  { id: 'info', label: 'Info' },
+  { id: 'debug', label: 'Debug' },
+];
+
+const LEVEL_COLOR = {
+  error: 'var(--danger)',
+  warning: 'var(--accent-yellow)',
+  info: 'var(--accent-blue)',
+  debug: 'var(--strong-muted)',
+};
+
+// K14's segmented control, one colour: the selected level is the picked green. It stands at the toolbar's
+// control height, 32 on both platforms.
+function LogLevelSegmented({ selected = 'off', fill = false }) {
+  return <Segmented options={LOG_LEVELS} selected={selected} itemWidth={64} fill={fill} height={TOOLBAR_CONTROL} style={{ alignSelf: 'center', flex: fill ? '1 1 0' : undefined }} />;
+}
+
+// The Logs toolbar: «Log level» in label muted-fg and the level, the search, the stream actions. The phone
+// puts the level on its own line over the search, which has its line to itself; the stream actions are in
+// the screen's header (PhoneStreamActions).
+function LogsToolbar({ level = 'info', paused = false, query, phone = false }) {
+  const levelLine = (
+    <>
+      <span style={{ ...T.label, color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: 0 }}>Log level</span>
+      <LogLevelSegmented selected={level} fill={phone} />
+    </>
+  );
+  const search = <ToolbarSearch placeholder="Search logs" value={query} />;
+  if (phone) {
+    return (
+      <ToolbarStrip phone>
+        <ToolbarLine>{levelLine}</ToolbarLine>
+        <ToolbarLine>{search}</ToolbarLine>
+      </ToolbarStrip>
+    );
+  }
+  return (
+    <ToolbarStrip>
+      {levelLine}
+      {search}
+      <StreamActions paused={paused} />
+    </ToolbarStrip>
+  );
+}
+
+const LOG_TEMPLATE = '88px 56px 136px minmax(0, 1fr)';
+const LOG_GAP = 24;
+
+function LogsTableHead() {
+  return <TableHeadLine columns={['Time', 'Level', 'Component', 'Message']} gap={LOG_GAP} template={LOG_TEMPLATE} />;
+}
+
+// A log line: 32, padding 0 16, radius 12, code-s on one line each, cut with an ellipsis: the time in
+// muted-fg, the level as the core writes it in its colour, the component in strong-muted, the message in fg.
+function LogRow({ time, level, component, message, state = 'default' }) {
+  return (
+    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: LOG_TEMPLATE, gap: LOG_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
+      <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{time}</span>
+      <span style={{ ...T.codeS, color: LEVEL_COLOR[level], ...INFO_ONE_LINE }}>{level}</span>
+      <span style={{ ...T.codeS, color: 'var(--strong-muted)', ...INFO_ONE_LINE }}>{component}</span>
+      <span style={{ ...INFO_CODE, ...INFO_ONE_LINE }}>{message}</span>
+    </div>
+  );
+}
+
+const rowState = (i, selected, hover) => (i === selected ? 'selected' : i === hover ? 'hover' : 'default');
+
+function LogsTable({ rows = SAMPLE_LOGS, selected = null, hover = null }) {
+  return (
+    <RecordTable head={<LogsTableHead />}>
+      {rows.map((r, i) => (
+        <LogRow key={i} {...r} state={rowState(i, selected, hover)} />
+      ))}
+    </RecordTable>
+  );
+}
+
+// The phone's log line: the time in muted-fg and the level in its colour over the message in fg.
+function PhoneLogRow({ time, level, message, state = 'default' }) {
+  return (
+    <PhoneRecord
+      state={state}
+      top={
+        <>
+          <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{time}</span>
+          <span style={{ ...T.codeS, color: LEVEL_COLOR[level], whiteSpace: 'nowrap' }}>{level}</span>
+        </>
+      }
+      bottom={<span style={{ ...INFO_CODE, ...INFO_ONE_LINE }}>{message}</span>}
+    />
+  );
+}
+
+// At Info: info, warnings and errors.
+const SAMPLE_LOGS = [
+  { time: '12:47:04.349', level: 'info', component: 'proxy', message: 'XtlsPadding 59 1254 2' },
+  { time: '12:47:04.448', level: 'info', component: 'proxy', message: 'Xtls Unpadding new block, content 2848 padding 53 command 0' },
+  { time: '12:47:04.448', level: 'info', component: 'proxy', message: 'XtlsFilterTls found tls 1.3! 1163 TLS_AES_128_GCM_SHA256' },
+  { time: '12:47:04.607', level: 'info', component: 'proxy', message: 'CopyRawConn (maybe) readv' },
+  { time: '12:47:04.865', level: 'info', component: 'app/stats', message: 'Stats: rx=12764685032, tx=473809554, durationMs=19930836' },
+  { time: '12:47:05.949', level: 'info', component: 'app/dns', message: 'FakeDNS got answer: api2.cursor.sh [198.19.185.29]' },
+  { time: '12:47:05.956', level: 'info', component: 'proxy/socks', message: 'TCP Connect request to tcp:198.19.185.29:443' },
+  { time: '12:47:05.956', level: 'warning', component: 'app/dispatcher', message: 'sniffed domain: api2.cursor.sh' },
+  { time: '12:47:05.956', level: 'info', component: 'app/dispatcher', message: 'taking detour [proxy] for [tcp:api2.cursor.sh:443]' },
+  { time: '12:47:05.956', level: 'info', component: 'transport/internet/tcp', message: 'dialing TCP to tcp:198.51.100.61:443' },
+  { time: '12:47:06.188', level: 'error', component: 'proxy/vless/outbound', message: 'failed to process outbound traffic: tunneling request to tcp:api2.cursor.sh:443 via 198.51.100.61:443 timed out' },
+  { time: '12:47:06.204', level: 'info', component: 'app/dispatcher', message: 'taking detour [direct] for [udp:ya.ru:443]' },
+  { time: '12:47:06.311', level: 'info', component: 'proxy/freedom', message: 'connection opened to udp:ya.ru:443, local endpoint 10.0.14.23:51402' },
+  { time: '12:47:06.540', level: 'info', component: 'app/stats', message: 'Stats: rx=12764701280, tx=473812006, durationMs=19931511' },
+];
+
+// The four levels side by side for the card; debug appears only at Debug.
+const LEVEL_SAMPLES = [
+  SAMPLE_LOGS[4],
+  { time: '12:47:05.949', level: 'debug', component: 'proxy/socks', message: 'send packet to udp:1.1.1.1:53 with 32 bytes' },
+  SAMPLE_LOGS[7],
+  SAMPLE_LOGS[10],
+];
+
+// ── K24: the Routing Inspector ──
+
+// The core's outbound tag in its K16 colour: proxy and proxy-N accent-green, direct accent-blue, block and
+// a rejected connection accent-pink.
+function outcomeColor(outbound) {
+  if (outbound === 'direct') return OUTBOUND.direct.accent;
+  if (outbound === 'block' || outbound === 'reject' || outbound === 'rejected') return OUTBOUND.reject.accent;
+  return OUTBOUND.proxy.accent;
+}
+
+// The Routing Inspector's toolbar: no level — the level drives logs, not the inspector. On the phone only the
+// search, across the column; the stream actions are in the screen's header.
+function InspectorToolbar({ paused = false, query, phone = false }) {
+  const search = <ToolbarSearch placeholder="Search hosts" value={query} />;
+  if (phone) {
+    return (
+      <ToolbarStrip phone>
+        <ToolbarLine>{search}</ToolbarLine>
+      </ToolbarStrip>
+    );
+  }
+  return (
+    <ToolbarStrip>
+      {search}
+      <StreamActions paused={paused} />
+    </ToolbarStrip>
+  );
+}
+
+// The rule is a column only while the engine reports one (Mihomo); without it host and source take its width.
+const INSPECTOR_TEMPLATE = {
+  rule: '88px 32px 152px 136px 64px 72px minmax(0, 1fr)',
+  noRule: '88px 32px minmax(0, 3fr) minmax(0, 2fr) 64px 72px',
+};
+const INSPECTOR_GAP = 8;
+
+function InspectorTableHead({ rule = true }) {
+  const columns = ['Time', 'Net', 'Host', 'Source', 'Inbound', 'Outbound'];
+  return <TableHeadLine columns={rule ? [...columns, 'Rule'] : columns} gap={INSPECTOR_GAP} template={INSPECTOR_TEMPLATE[rule ? 'rule' : 'noRule']} />;
+}
+
+// A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in
+// strong-muted, source and inbound in fg, the outbound tag in its colour, the rule in fg.
+function InspectorRow({ time, network, host, source, inbound, outbound, rule, state = 'default', showRule = true }) {
+  const cell = (text, color = 'var(--fg)') => <span style={{ ...T.codeS, color, ...INFO_ONE_LINE }}>{text}</span>;
+  return (
+    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: INSPECTOR_TEMPLATE[showRule ? 'rule' : 'noRule'], gap: INSPECTOR_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
+      {cell(time, 'var(--muted-fg)')}
+      {cell(network, 'var(--muted-fg)')}
+      {cell(host, 'var(--strong-muted)')}
+      {cell(source)}
+      {cell(inbound)}
+      {cell(outbound, outcomeColor(outbound))}
+      {showRule && cell(rule)}
+    </div>
+  );
+}
+
+function InspectorTable({ rows = SAMPLE_CONNECTIONS, selected = null, hover = null, rule = true }) {
+  return (
+    <RecordTable head={<InspectorTableHead rule={rule} />}>
+      {rows.map((r, i) => (
+        <InspectorRow key={i} {...r} showRule={rule} state={rowState(i, selected, hover)} />
+      ))}
+    </RecordTable>
+  );
+}
+
+// The phone's connection: host:port in fg over the time, the network and the outbound in their colours.
+function PhoneInspectorRow({ time, network, host, outbound, state = 'default' }) {
+  return (
+    <PhoneRecord
+      state={state}
+      top={<span style={{ ...INFO_CODE, ...INFO_ONE_LINE }}>{host}</span>}
+      bottom={
+        <>
+          <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{time}</span>
+          <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{network}</span>
+          <span style={{ ...T.codeS, color: outcomeColor(outbound), whiteSpace: 'nowrap' }}>{outbound}</span>
+        </>
+      }
+    />
+  );
+}
+
+const SAMPLE_CONNECTIONS = [
+  { time: '12:47:04.448', network: 'udp', host: 'api.telegram.org:443', source: '10.0.14.23:51314', inbound: 'tun', outbound: 'proxy-2', rule: 'GeoSite telegram' },
+  { time: '12:47:04.733', network: 'udp', host: '[2a00:1450:4001:82a::200e]:443', source: '[fd12::1]:39201', inbound: 'tun', outbound: 'block', rule: 'GeoSite ads' },
+  { time: '12:47:04.810', network: 'tcp', host: 'api.openai.com:443', source: '10.0.14.23:50112', inbound: 'tun', outbound: 'proxy-2', rule: 'GeoSite openai' },
+  { time: '12:47:04.892', network: 'tcp', host: '192.168.1.1:80', source: '192.168.1.42:61003', inbound: 'tun', outbound: 'direct', rule: 'GeoIP private' },
+  { time: '12:47:05.018', network: 'tcp', host: 'twitter.com:443', source: '192.168.1.42:59330', inbound: 'tun', outbound: 'proxy', rule: 'GeoSite twitter' },
+  { time: '12:47:05.244', network: 'tcp', host: 'registry.npmjs.org:443', source: '192.168.1.42:60477', inbound: 'tun', outbound: 'direct', rule: 'Domain npmjs.org' },
+  { time: '12:47:05.390', network: 'tcp', host: 'youtube.com:443', source: '10.0.14.23:50318', inbound: 'tun', outbound: 'proxy', rule: 'GeoSite youtube' },
+  { time: '12:47:05.512', network: 'udp', host: 'ya.ru:443', source: '10.0.14.23:51402', inbound: 'tun', outbound: 'direct', rule: 'GeoSite category-ru' },
+  { time: '12:47:05.640', network: 'tcp', host: 'doubleclick.net:443', source: '10.0.14.23:50421', inbound: 'tun', outbound: 'block', rule: 'GeoSite ads' },
+  { time: '12:47:05.771', network: 'tcp', host: 'github.com:443', source: '192.168.1.42:60511', inbound: 'tun', outbound: 'proxy', rule: 'Match' },
+  { time: '12:47:05.903', network: 'tcp', host: 'cdn.discordapp.com:443', source: '10.0.14.23:50533', inbound: 'tun', outbound: 'proxy', rule: 'GeoSite discord' },
+  { time: '12:47:06.087', network: 'tcp', host: 'sberbank.ru:443', source: '10.0.14.23:50604', inbound: 'tun', outbound: 'direct', rule: 'GeoSite category-ru' },
+  { time: '12:47:06.215', network: 'udp', host: 'api.telegram.org:443', source: '10.0.14.23:51320', inbound: 'tun', outbound: 'proxy-2', rule: 'GeoSite telegram' },
+  { time: '12:47:06.402', network: 'tcp', host: '1.1.1.1:443', source: '10.0.14.23:50688', inbound: 'tun', outbound: 'proxy', rule: 'IPCIDR 1.1.1.1/32' },
+];
+
+// ── K25: the record's details ──
+
+// advanced: the inline column right of the table — 344, a 1 px border line on its left (inset), no fill,
+// no scrim; the table beside it narrows to 780 and stays live.
+const DETAILS_COLUMN = 344;
+const DETAIL_LABEL_COLUMN = 96;
+const DETAIL_VALUE = { ...T.code, color: 'var(--fg)' };
+
+// A field: the label in label-s muted-fg in a 96 column, 8, the value in code 14/20 on one line. `stacked`
+// puts the value under its label, 4 apart, wrapping freely (the log message).
+function DetailField({ label, stacked = false, children }) {
+  if (stacked) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+        <span style={{ ...INFO_LABEL, height: 20, display: 'flex', alignItems: 'center' }}>{label}</span>
+        <span style={{ ...DETAIL_VALUE, overflowWrap: 'anywhere' }}>{children}</span>
+      </div>
+    );
+  }
+  return (
+    <div style={{ minHeight: 20, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+      <span style={{ ...INFO_LABEL, width: DETAIL_LABEL_COLUMN, flexShrink: 0 }}>{label}</span>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center' }}>{children}</div>
+    </div>
+  );
+}
+
+const detailValue = (text, color = 'var(--fg)') => <span style={{ ...DETAIL_VALUE, color, ...INFO_ONE_LINE }}>{text}</span>;
+
+// The record's name: a log by its time, a connection by its host. The column's header sets it in code 14/20
+// on one line; the sheet keeps F6's title role, which wraps to two lines and is never cut.
+const columnTitle = (text) => <span style={{ ...DETAIL_VALUE, ...INFO_ONE_LINE, display: 'block' }}>{text}</span>;
+const sheetTitle = (text) => <span style={{ overflowWrap: 'anywhere' }}>{text}</span>;
+
+const copyAction = (copied, block) => <BtnSecondary size={block ? 'regular' : 'compact'} block={block} icon="copy" label="Copy JSON" copied={copied} />;
+
+// The two containers of the same fields. column (advanced): padding 16, gap 12; the header 32 — the record's
+// name and the F1 icon-btn × at the right; the fields 12 apart; «Copy JSON», an F1 secondary compact, pinned
+// at the bottom. sheet (phone): the F6 sheet without ×, the name as its title, the fields in its body and
+// «Copy JSON» a full-width F1 secondary as its footer. `copied`: the second after a copy.
+function RecordDetails({ title, container = 'column', copied = false, children }) {
+  const fields = <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>{children}</div>;
+  if (container === 'sheet') {
+    return (
+      <Sheet title={sheetTitle(title)} close={false} footer={copyAction(copied, true)}>
+        {fields}
+      </Sheet>
+    );
+  }
+  return (
+    <div style={{ width: DETAILS_COLUMN, height: '100%', flexShrink: 0, boxSizing: 'border-box', padding: 16, boxShadow: 'inset 1px 0 0 0 var(--border)', display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
+      <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>{columnTitle(title)}</div>
+        <IconBtn icon="close" />
+      </div>
+      <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'thin' }}>{fields}</div>
+      <div style={{ display: 'flex', flexShrink: 0 }}>{copyAction(copied, false)}</div>
+    </div>
+  );
+}
+
+// A log: named by its time; the level in its colour, the component, the whole message.
+function LogDetails({ log = SAMPLE_LOGS[4], container, copied }) {
+  return (
+    <RecordDetails title={log.time} container={container} copied={copied}>
+      <DetailField label="Level">{detailValue(log.level, LEVEL_COLOR[log.level])}</DetailField>
+      <DetailField label="Component">{detailValue(log.component)}</DetailField>
+      <DetailField label="Message" stacked>
+        {log.message}
+      </DetailField>
+    </RecordDetails>
+  );
+}
+
+// host:port, IPv6 in brackets, as the core writes it → the host and the port.
+function splitAddress(address) {
+  const at = address.lastIndexOf(':');
+  return { host: address.slice(0, at).replace(/^\[|\]$/g, ''), port: address.slice(at + 1) };
+}
+
+const ENGINE_NAME = { mihomo: 'Mihomo', xray: 'Xray-Core' };
+
+// A connection: named by its host; the port, network, source, inbound, the outbound in its colour, the
+// engine, the time and the rule. Xray-Core reports no rule: the rule's line says so in body-s muted-fg.
+function ConnectionDetails({ connection = SAMPLE_CONNECTIONS[0], engine = 'mihomo', container, copied }) {
+  const c = connection;
+  const { host, port } = splitAddress(c.host);
+  return (
+    <RecordDetails title={host} container={container} copied={copied}>
+      <DetailField label="Port">{detailValue(port)}</DetailField>
+      <DetailField label="Network">{detailValue(c.network)}</DetailField>
+      <DetailField label="Source">{detailValue(c.source)}</DetailField>
+      <DetailField label="Inbound">{detailValue(c.inbound)}</DetailField>
+      <DetailField label="Outbound">{detailValue(c.outbound, outcomeColor(c.outbound))}</DetailField>
+      <DetailField label="Engine">{detailValue(ENGINE_NAME[engine])}</DetailField>
+      <DetailField label="Time">{detailValue(c.time)}</DetailField>
+      <DetailField label="Rule">{engine === 'mihomo' ? detailValue(c.rule) : <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>{`Not reported by ${ENGINE_NAME[engine]}`}</span>}</DetailField>
+    </RecordDetails>
+  );
+}
+
+// ── Spec cards ──
+
+// The advanced window less the rail: 1180 − 56.
+const ADVANCED_BODY = 1124;
+// Beside the 344 details column the table keeps 1124 − 344.
+const NARROW_TABLE = ADVANCED_BODY - DETAILS_COLUMN;
+const infoPhoneStage = (child, height) => (
+  <Stage width={INFO_PHONE_COLUMN + 32} height={height} padding={16}>
+    {child}
+  </Stage>
+);
+const tableStage = (width, height, child) => (
+  <Stage platform="desktop" width={width} height={height} style={{ display: 'flex', flexDirection: 'column' }}>
+    {child}
+  </Stage>
+);
+
+XP.specs.K22 = () => (
+  <Spec>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <Specimen caption="полоса advanced — подключено, 40 · тело 1124">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip /></Stage>
+      </Specimen>
+      <Specimen caption="подключено — IPv6 ядро не сообщило: фраза connectionInfo.address.unsupported">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip ipv6State="unsupported" /></Stage>
+      </Specimen>
+      <Specimen caption="подключение идёт — значения сессии «-», статус accent-yellow">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="connecting" /></Stage>
+      </Specimen>
+      <Specimen caption="без подключения — сервер выбран">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="disconnected" /></Stage>
+      </Specimen>
+      <Specimen caption="сервер не выбран — connectionInfo.notSelected">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="disconnected" selected={false} /></Stage>
+      </Specimen>
+      <Specimen caption="статус — label-s в цвете состояния, connectionInfo.state">
+        <Stage platform="desktop" width={ADVANCED_BODY} padding="12px 24px" style={{ display: 'flex', gap: 24 }}>
+          {Object.keys(CONNECTION_STATE).map((s) => (
+            <StatusWord key={s} state={s} />
+          ))}
+        </Stage>
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="карточка телефона — подключено, 358">{infoPhoneStage(<ConnectionSummaryCard />)}</Specimen>
+      <Specimen caption="подключено — пул балансировщика, IPv6 не сообщён">{infoPhoneStage(<ConnectionSummaryCard balancing={4} ipv6State="pending" />)}</Specimen>
+      <Specimen caption="без подключения — значения сессии «-»">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" />)}</Specimen>
+      <Specimen caption="сервер не выбран">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" selected={false} />)}</Specimen>
+    </div>
+    <SpecRules
+      columns={3}
+      rules={[
+        {
+          t: 'Полоса advanced',
+          items: [
+            'Под шапкой окна во всю ширину тела 1124 (1180 − rail 56): высота 40 — сетка 32 десктопа, padding 0 24, слоты через 24 на одной оси, линия border 1px снизу. Вертикальных линий и знаков-разделителей между слотами нет.',
+            'Слоты: флаг 16×12, имя сервера body-s fg и страна body-s muted-fg через 8; avg_time 12 и время сессии code-s; «IPv4» и «IPv6» — каждый свой слот, подпись label-s muted-fg через 8 перед значением code-s; протокол K8 «vless xhttp»; arrow_downward 12 и скачано; arrow_upward 12 и отдано (иконка и значение через 4). У правого края — статус label-s в цвете состояния.',
+            'Значения сессии — только при подключении, иначе «-» в muted-fg, как в K5. Без выбранного сервера в слоте сервера «Server not selected» body-s muted-fg, а слота протокола нет. Длинное имя сервера и адрес уступают место первыми — одна строка с многоточием.',
+          ],
+        },
+        {
+          t: 'Адреса и статус',
+          items: [
+            'Каждое семейство ядро сообщает отдельно (onExternalIpChanged). Пока адреса нет, на месте значения фраза connectionInfo.address body-s muted-fg: «Not reported yet», «Not available on this engine», «Off for this session», «Could not be checked»; подпись IPv4 / IPv6 говорит, чья это фраза.',
+            'Статус — connectionInfo.state: Connected accent-green, Connecting и Disconnecting accent-yellow, Error danger, Disconnected muted-fg.',
+          ],
+        },
+        {
+          t: 'Карточка телефона',
+          items: [
+            'Экран Info — карточка подключения K13 (заливка surface без кольца, радиус 12, padding 12): шапка 32 с mobiledata_arrows и словом статуса label в его цвете. Она не сворачивается — это основное содержимое экрана.',
+            'Под шапкой через 8 строки 24 без заливки и зебры: подпись label-s muted-fg слева, значение у правого края — имена body-s fg, страна с флагом, протокол K8, адреса, трафик и время code-s. Provider, Server Name, Country, Protocol, IPv4, IPv6, Downloaded, Uploaded, Duration — всегда; без подключения значения сессии «-» в muted-fg, как в полосе и K5.',
+            'Пул балансировщика — «Balancing across 4 servers» (connectionInfo.live.balancing) вместо имени сервера, без страны. Без выбранного сервера — «Server not selected» body muted-fg.',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
+XP.specs.K23 = () => (
+  <Spec>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <Specimen caption="тулбар логов advanced — 48, контролы 32, уровень Info, пауза, Clear, Share">
+        <Stage platform="desktop" width={ADVANCED_BODY}><LogsToolbar /></Stage>
+      </Specimen>
+      <Specimen caption="тулбар — уровень Off (по умолчанию), поиск заполнен, поток на паузе">
+        <Stage platform="desktop" width={ADVANCED_BODY}><LogsToolbar level="off" paused query="api2.cursor" /></Stage>
+      </Specimen>
+      <Specimen caption="таблица — строка calm, hover, выбрана; четыре уровня в своих цветах">
+        {tableStage(ADVANCED_BODY, 8 + 24 + 8 + 32 * 6 + 8, <LogsTable rows={[SAMPLE_LOGS[1], SAMPLE_LOGS[2], ...LEVEL_SAMPLES]} hover={1} selected={2} />)}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="телефон — шапка с паузой, Clear и Share; тулбар в две строки, поиск на своей строке, 358">
+        <Stage width={INFO_PHONE_COLUMN + 32}>
+          <ScreenHeader title="Logs" actions={<PhoneStreamActions />} />
+          <LogsToolbar phone />
+        </Stage>
+      </Specimen>
+      <Specimen caption="строка телефона — calm, hover, выбрана, уровни">
+        {infoPhoneStage(
+          <PhoneRecordList>
+            <PhoneLogRow {...SAMPLE_LOGS[1]} />
+            <PhoneLogRow {...SAMPLE_LOGS[2]} state="hover" />
+            {LEVEL_SAMPLES.map((r, i) => (
+              <PhoneLogRow key={i} {...r} state={i === 3 ? 'selected' : 'default'} />
+            ))}
+          </PhoneRecordList>,
+        )}
+      </Specimen>
+    </div>
+    <SpecRules
+      columns={3}
+      rules={[
+        {
+          t: 'Уровень и тулбар',
+          items: [
+            'Тулбар — одна полоса 48, padding 0 24, линия border снизу; все контролы 32 на одной оси через 12: «Log level» label muted-fg и Segmented K14 «Off | Errors | Info | Debug» высотой 32, поиск F2 compact «Search logs» во всю оставшуюся ширину, ghost icon-btn пауза в боксе 32, F1 secondary 32 «Clear» с delete_forever, ghost icon-btn share в боксе 32.',
+            'Уровни — setLogsVerbosity: Off −1 (по умолчанию: логов нет), Errors 0, Info 1 (с предупреждениями), Debug 2. Выбранный — зелёный K14, у вариантов своих цветов нет. Отдельного выключателя логов нет — его роль у Off.',
+            'Пауза держит поток, иконка сменяется на play_arrow; Clear очищает список без диалога; Share отдаёт список системе. Поиск сужает строки по компоненту и сообщению; ошибок и предупреждений у поиска нет.',
+          ],
+        },
+        {
+          t: 'Таблица',
+          items: [
+            'Шапка 24, overline muted-fg, линия border снизу: Time 88 · Level 56 · Component 136 · Message — остаток; gap 24, padding 0 16 как у строк. Таблица отступает 8 от краёв: текст строк стоит на отступе 24 тулбара, а заливка строки не упирается в край.',
+            'Строка 32, padding 0 16, радиус 12, code-s, каждое значение одной строкой с многоточием: время muted-fg, уровень как пишет ядро, в нижнем регистре и в своём цвете — error danger, warning accent-yellow, info accent-blue, debug strong-muted; компонент strong-muted, сообщение fg.',
+            'Строки друг под другом без зазора на bg, без зебры; hover — surface; выбранная — заливка surface3 без кольца, под курсором не меняется, высота не меняется. Список прокручивается под шапкой, вбок ничего не едет.',
+          ],
+        },
+        {
+          t: 'Телефон',
+          items: [
+            'Экран Logs — свой, с шапкой ← (K21); пауза, Clear (delete_forever) и Share — icon-btn 32 через 8 у правого края шапки. Тулбар в две строки через 12: «Log level» и уровень во всю оставшуюся ширину; под ними поиск F2 compact на своей строке во всю колонку (F2, «Ширина и перенос»: рядом с полем не больше одной icon-btn). Линия border под тулбаром, список прокручивается под ним.',
+            'Строка 48, padding 8 12, радиус 12, две строки code-s: время muted-fg и уровень в своём цвете через 8, под ними сообщение fg одной строкой с многоточием. Компонент и сообщение целиком — в шторке деталей (K25).',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
+XP.specs.K24 = () => (
+  <Spec>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <Specimen caption="тулбар Routing Inspector advanced — без уровня логов, поток на паузе">
+        <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar paused /></Stage>
+      </Specimen>
+      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="таблица 780 · Mihomo — колонка Rule; hover, выбрана">
+          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 6 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 6)} hover={2} selected={0} />)}
+        </Specimen>
+        <Specimen caption="таблица 780 · Xray-Core — правила нет, колонки Rule нет">
+          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 6 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 6)} rule={false} />)}
+        </Specimen>
+      </div>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="телефон — шапка с паузой, Clear и Share; поиск на своей строке, 358">
+        <Stage width={INFO_PHONE_COLUMN + 32}>
+          <ScreenHeader title="Routing Inspector" actions={<PhoneStreamActions />} />
+          <InspectorToolbar phone />
+        </Stage>
+      </Specimen>
+      <Specimen caption="строка телефона — calm, hover, выбрана; выход в цвете K16">
+        {infoPhoneStage(
+          <PhoneRecordList>
+            {SAMPLE_CONNECTIONS.slice(0, 5).map((r, i) => (
+              <PhoneInspectorRow key={i} {...r} state={i === 0 ? 'selected' : i === 1 ? 'hover' : 'default'} />
+            ))}
+          </PhoneRecordList>,
+        )}
+      </Specimen>
+    </div>
+    <SpecRules
+      columns={3}
+      rules={[
+        {
+          t: 'Инспектор',
+          items: [
+            'Вкладка или экран Routing Inspector включает инспектор ядра (setConnectionInspector), уход с них выключает: оставить его работать в фоне нельзя, поэтому предупреждения о памяти нет.',
+            'Тулбар — та же полоса 48, что у логов, без уровня: уровень управляет логами, а не инспектором. Поиск F2 compact «Search hosts», пауза, Clear, Share.',
+          ],
+        },
+        {
+          t: 'Таблица',
+          items: [
+            'Шапка overline: Time 88 · Net 32 · Host 152 · Source 136 · Inbound 64 · Outbound 72 · Rule — остаток; gap 8. Строка 32, padding 0 16, радиус 12, code-s одной строкой с многоточием: время и сеть muted-fg, host:port strong-muted, источник и inbound fg, выход — тег ядра (proxy, proxy-2, direct, block) в цвете K16: proxy accent-green, direct accent-blue, block и отклонённое accent-pink; правило fg.',
+            'Колонка Rule есть, только пока движок сообщает правило — Mihomo. На Xray-Core её нет, ширину делят Host и Source (3 : 2). Hover — surface, выбранная — заливка surface3 без кольца, высота не меняется.',
+          ],
+        },
+        {
+          t: 'Телефон',
+          items: [
+            'Экран Routing Inspector — свой, с шапкой ← (K21); пауза, Clear и Share — icon-btn 32 в шапке, как у Logs. Тулбар — одна строка: поиск F2 compact во всю колонку.',
+            'Строка 48, padding 8 12, радиус 12, две строки code-s: host:port fg с многоточием, под ним время и сеть muted-fg и выход в своём цвете — слоты через 8.',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
+XP.specs.K25 = () => (
+  <Spec>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="колонка advanced — запись лога, 344">
+        <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><LogDetails /></Stage>
+      </Specimen>
+      <Specimen caption="соединение · Mihomo — правило">
+        <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails /></Stage>
+      </Specimen>
+      <Specimen caption="соединение · Xray-Core — пометка вместо правила; JSON скопирован">
+        <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails engine="xray" copied /></Stage>
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="шторка телефона F6 без × — запись лога">
+        <Stage width={390} height={480}><LogDetails log={SAMPLE_LOGS[10]} container="sheet" /></Stage>
+      </Specimen>
+      <Specimen caption="шторка телефона — соединение · Xray-Core">
+        <Stage width={390} height={480}><ConnectionDetails container="sheet" engine="xray" /></Stage>
+      </Specimen>
+      <Specimen caption="шторка — хост IPv6: заголовок в роли title F6, без многоточия">
+        <Stage width={390} height={480}><ConnectionDetails connection={SAMPLE_CONNECTIONS[1]} container="sheet" engine="xray" /></Stage>
+      </Specimen>
+    </div>
+    <SpecRules
+      columns={3}
+      rules={[
+        {
+          t: 'Колонка advanced',
+          items: [
+            'Клик по строке выделяет её и открывает справа колонку 344 — inline-панель advanced, как колонка деталей K5, а не дровер: линия border 1px слева, без заливки, скрима и тени. Таблица сужается до 780 и остаётся живой: клик по другой строке меняет содержимое колонки.',
+            'Padding 16, gap 12. Шапка 32: имя записи code 14/20 fg с многоточием — у лога время, у соединения хост — и icon-btn × справа; × и Esc закрывают колонку.',
+            'Внизу закреплена F1 secondary compact «Copy JSON» с copy: после копирования иконка на 1s сменяется check accent-green, подпись остаётся (F1 «скопировано»), тоста нет.',
+          ],
+        },
+        {
+          t: 'Поля',
+          items: [
+            'Строки 20 через 12: подпись label-s muted-fg в колонке 96, через 8 значение code 14/20 fg одной строкой. Уровень и выход — в своих цветах (K23, K16).',
+            'Лог: Level, Component, Message. Время — имя записи в шапке, отдельным полем не повторяется. Сообщение стоит под подписью через 4 и переносится целиком, без поля ввода.',
+            'Соединение: Port, Network, Source, Inbound, Outbound, Engine, Time, Rule. Правило ядро сообщает только на Mihomo; на Xray-Core на месте значения одна строка body-s muted-fg «Not reported by Xray-Core».',
+          ],
+        },
+        {
+          t: 'Телефон',
+          items: [
+            'Те же поля в шторке F6 без × (свайп, «назад», скрим): заголовок — имя записи в роли title F6, переносится до 2 строк по 32 символа и не обрезается; по контенту до 80 % (675).',
+            '«Copy JSON» — футер шторки, F1 secondary во всю ширину, то же «скопировано».',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
+Object.assign(window, {
+  INFO_TABS,
+  ConnectionStrip,
+  ConnectionSummaryCard,
+  CONNECTION_SAMPLE,
+  ADDRESS_STATES,
+  LogLevelSegmented,
+  LOG_LEVELS,
+  LogsToolbar,
+  PhoneStreamActions,
+  LogsTableHead,
+  LogRow,
+  LogsTable,
+  PhoneLogRow,
+  SAMPLE_LOGS,
+  LEVEL_COLOR,
+  InspectorToolbar,
+  InspectorTableHead,
+  InspectorRow,
+  InspectorTable,
+  PhoneInspectorRow,
+  SAMPLE_CONNECTIONS,
+  outcomeColor,
+  RecordDetails,
+  DetailField,
+  LogDetails,
+  ConnectionDetails,
+  DETAILS_COLUMN,
+  PhoneRecordList,
+});

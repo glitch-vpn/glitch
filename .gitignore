@@ -55,8 +55,9 @@ app.*.map.json
 # This machine's facts; each machine keeps its own.
 CLAUDE.local.md
 
-# The Claude Design project's working copy; the project itself is the record.
-/design/
+# The design's rendered promo media: large binaries kept beside the pages, not in history.
+/design/*.mp4
+/design/*.wav
 
 # Backlog cards kept out of the public tree: security defects until fixed, and what the person keeps private.
 backlog/private/

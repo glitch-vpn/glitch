@@ -1,0 +1,122 @@
+# Glitch Extension — Claude Design project
+
+A full copy of the Claude Design project "Glitch Extension", file for file. This README is not part
+of the project. Compared with the project as it was downloaded:
+
+| File | Change |
+|---|---|
+| `UI-kit - Design System.dc.html` | Figma colour tokens; component colours from Figma; F1 `secondary-icon`, F2 `config`; intro covers both products |
+| `Extension New.dc.html` | Figma colour tokens; mascot and components recoloured from Figma |
+| `Cross-platform app.dc.html` | rebuilt page |
+| `cross-platform/` | new folder the page loads |
+| `ui-kit/` | new folder: the UI-kit page's F cards, one file each |
+| `glitch-art.js` | instances re-read their colour token when a `data-theme` changes |
+| `glitch-icons.js`, `assets/fonts/glitch-icons/` | new: `<glitch-icon>` on the app's own icon font |
+
+## One system
+
+- **"UI-kit - Design System" is the design system for the extension and the app.** It owns
+  component structure, sizes, typography and icons. These pages are the source of truth; Figma is
+  no longer updated.
+- **Colours** use the `GlitchTheme` token names and values taken from Figma (`--surface2`,
+  `--accent-green`, `--brand-blue`…, four themes). All three pages share one token block. The
+  light themes' `--overlay` deliberately dims, unlike Figma's white veil.
+- **Product pages hold only what is unique to their platform.** "Extension New" has the extension's
+  screens. "Cross-platform app" has the app's own components (K1–K29) and its screens. A component
+  the UI-kit already has is used there, not redrawn.
+- **One geometry scale on every page** (UI-kit S2 «Геометрия»):
+  - spacing 4/8/12/16/24/32/48;
+  - radius 4/8/12/16/24/full, by element class;
+  - control heights 24/32/40/48/56;
+  - icons 12/16/24/32;
+  - fixed widths in multiples of 4.
+- **One type scale** (UI-kit S2), shared by both products:
+  - display 20/28 (500), headline 20/28 and title 16/24, all Tektur;
+  - label 14/20 and label-s 12/16, Tektur 500;
+  - overline 12/16, caps;
+  - body 14/20 and body-s 12/16, Fira Sans;
+  - code 14/20 and code-s 12/16, JetBrains Mono;
+  - micro 10/12, for badges.
+
+  The only exception is code-l 20/28, used by the segmented code field (F15). A field sets its
+  placeholder and its value in one style.
+- **A field never reports status inside itself** (F2). The ring is neutral: strong-muted at rest
+  and for a checked value, fg on hover; focused is the fg ring plus the 2px accent-blue focus
+  outline. Only a warning (yellow) and an error (red) give it a hue. The words go on a line under
+  the field. That line is
+  always reserved, so a message appearing never moves the content below.
+- **No separator glyphs in product UI** (UI-kit S2 «Разделители»): no «•», «·», «|» or « — »
+  between data; different data take different slots, parts of one value differ by colour or
+  weight, and a phrase is written in words.
+- **Motion has its own cards.** F11 covers notifications, F14 containers, F16 the toggler (the knob
+  stretches into a pill and settles on a spring) and F17 the bottom navigation (the active pill
+  flows to the new tab).
+- **Icons** are the app's own font, GlitchIcons: `<glitch-icon name size>` from `glitch-icons.js`.
+  `size` is the artwork's longest side. A name the font lacks falls back to Material Symbols and
+  is marked `data-missing`, a vector still to draw.
+- **Containers are one system.** The sheet (F6) is used in the extension popup and on the phone.
+  The drawer (F12, 536 wide) is used on the desktop app in both modes. The dialog (F13) is for
+  destructive actions only. Their motion is in F14. Scrims are a flat `--overlay` with no blur;
+  in the light themes it dims, as in dark. Each card follows the same format: anatomy with
+  callouts, constraints, and kinds with screen ids.
+- **The mascot is one component everywhere.** It is built from `dog.svg` and the `vr_headset` visor
+  as CSS masks in Figma colours, with `<glitch-art art="dog">` when connected. The logo is
+  `<glitch-art art="logo">`.
+- **Animation follows the "Glitch: пауза / live" pill** that `glitch-art.js` mounts in the corner.
+  On "Cross-platform app" it also freezes the CSS loaders (`html.xp-paused`).
+
+## UI-kit
+
+- **The page** (`UI-kit - Design System.dc.html`) holds the token block and keyframes, the sections S1–S3,
+  and the list of F cards (`kit`: each card's id and label) in `renderVals()`.
+- **The cards** are React components in `ui-kit/*.jsx`, one per card, each registered as
+  `UIKIT.cards.F<n>` and drawn whole — its box, specimens and rules. `base.jsx` holds the registry and
+  `UiKitCard`, which the page renders through `<x-import>`; `grid.jsx` draws the cells of the state-grid
+  cards F1–F5 and F7. F6 and F12–F20 are written by `tool/design/cards/apply.py` in the app repository:
+  change the generator there, not the file.
+
+## Cross-platform app
+
+### How the page is built
+
+- **The page** (`Cross-platform app.dc.html`) holds the document: table of contents, section
+  notes, the list of component cards (`kit`) and of flows (`flows`, each with its steps and one row
+  of frames per platform). All of it lives in `renderVals()`, and the theme is the `theme` prop in
+  Tweaks.
+- **The visuals** are React components in `cross-platform/*.jsx`, loaded in this order:
+  - `base.jsx`: icon glyph, app text styles, spec-card helpers, the card and frame registry.
+  - `system.jsx`: the UI-kit components the app screens use. They are F1 buttons and loader, F2
+    `config`, `search`, `rename` and `app-input` fields, F4 connect-btn, F5 bottom navigation, select-server-btn and
+    the content warning, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, F19 settings group
+    (`SettingsGroup`, `SettingsGroupRow` and `SettingsGroupValueRow`), F20 camera view (`CameraView`), F1 link and F3
+    toggler and checkbox, and the K8 ping that select-server-btn shows. They mirror the UI-kit page, so a change to one goes into the other.
+  - `kit-shell.jsx`: window header, rail, empty state, status bar, advanced table (K1–K5).
+  - `kit-controls.jsx`: supported formats and the add-config stepper (K6–K7).
+  - `kit-servers.jsx`: ping and protocol, the status under the mascot, the provider and server lists and
+    the advanced servers table (K8–K12): the rows the server-selection screens are built from; and Share
+    for a server of the user's own (K29).
+  - `kit-settings-*.jsx`: the settings page and its tabs, one file per card: `-page` (K13), `-interface`
+    (K14), `-connection` (K15), `-routing` with its rules table (K16), `-geo` (K17), `-split-tunneling`
+    (K18), `-dns`, a routing group's DNS section (K19), `-about` (K20) and `-phone`, the phone's Routing screen (K21); what
+    several of them share is in `kit-settings-shared.jsx`, loaded first.
+  - `kit-info.jsx`: connection info — the connection strip and the phone's connection card, the logs,
+    the Routing Inspector and a record's details (K22–K25).
+  - `kit-support.jsx`: diagnostics for a provider's support — the provider and the check addresses, the
+    run's server rows, the result with Save and Share (K26–K28).
+  - `screens-add-config.jsx`, `screens-add-config-more.jsx`, `screens-server-selection.jsx`, `screens-settings.jsx`,
+    `screens-info.jsx`, `screens-support.jsx`: the frames of each flow. The prefixes are A, S, N, I
+    and D, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is
+    Settings on the phone.
+- **Card and frame registry.** A component card is `XP.specs.K<n> = () => …`, and a frame is
+  `XP.screens.<id> = () => …`. The page renders them through `<x-import>` of `XpSpec` / `XpScreen`
+  by id. Files publish their components on `window`.
+- **iOS status-bar art** (`cross-platform/art/`) is single-colour SVG, used as a CSS mask and painted
+  with theme tokens.
+
+### Adding the next flow
+
+1. Add its frames to `flows` in `renderVals()`.
+2. Add one `screens-<flow>.jsx` and append it to every `from="…"` list on the page.
+3. For each component on those screens, check the UI-kit first. If it is there, use its
+   `system.jsx` replica. If only a variant is missing, add the variant to the UI-kit card and the
+   replica together. Only a component unique to the app becomes a K card.

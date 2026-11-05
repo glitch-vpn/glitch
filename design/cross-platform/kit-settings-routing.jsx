@@ -1,0 +1,1574 @@
+// Cross-platform app — K16, routing: outbounds and the shared rows, Standard with its list sections and
+// the Add rule wizard, Advanced with the ordered groups, and the rules table and its text view.
+
+// ── K16: routing ──
+
+// Each outbound's colours (rule-out, 1:2233): its accent fills the selected segment, its accent-bg tints
+// it otherwise; the table writes the outcome in the accent.
+const OUTBOUND = {
+  proxy: { accent: 'var(--accent-green)', tint: 'var(--accent-bg-green)' },
+  direct: { accent: 'var(--accent-blue)', tint: 'var(--accent-bg-blue)' },
+  reject: { accent: 'var(--accent-pink)', tint: 'var(--accent-bg-pink)' },
+};
+
+const RULE_OUTBOUNDS = ['reject', 'direct', 'proxy'];
+const APP_OUTBOUNDS = ['direct', 'proxy'];
+
+function OutboundSegment({ outcome, on, first, last, height = 24 }) {
+  const look = OUTBOUND[outcome];
+  return (
+    <span
+      role="radio"
+      aria-checked={on}
+      style={{
+        height,
+        boxSizing: 'border-box',
+        padding: '0 8px',
+        display: 'flex',
+        alignItems: 'center',
+        background: on ? look.accent : look.tint,
+        color: on ? 'var(--bg)' : 'var(--fg)',
+        borderRadius: `${first ? 8 : 0}px ${last ? 8 : 0}px ${last ? 8 : 0}px ${first ? 8 : 0}px`,
+        ...T.label,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {outcome}
+    </span>
+  );
+}
+
+// rule-out-selector: the outbounds side by side, 24 tall, padding 0 8, label 14/20, the row rounded 8.
+// Unselected segments are tinted their outbound's accent-bg with fg text (Figma's binding); the selected
+// one is filled with its accent and set in bg. options: reject / direct / proxy for a rule, direct / proxy
+// for Catch All, the split-tunneling rule type and every app rule (routingRules.appCannotReject).
+// `height` 32 beside a 32 field, so the row keeps one height.
+function OutboundSelector({ options = RULE_OUTBOUNDS, selected = null, height = 24 }) {
+  return (
+    <div role="radiogroup" data-ctl="segmented" style={{ display: 'inline-flex', alignSelf: 'center', flexShrink: 0 }}>
+      {options.map((o, i) => (
+        <OutboundSegment key={o} outcome={o} on={o === selected} first={i === 0} last={i === options.length - 1} height={height} />
+      ))}
+    </div>
+  );
+}
+
+// A rule's outbound on its own: one unselected segment, rounded 8 (the phone's rule card).
+function OutboundChip({ outcome }) {
+  return <OutboundSegment outcome={outcome} on={false} first last />;
+}
+
+const CATCH_ALL = 'Catch All';
+
+// Catch All over Advanced Routing's columns: 40, the label, the selector at the column's edge. The phone
+// draws it as a row of the block over the groups (UngroupedSettings).
+function CatchAllRow({ selected = 'proxy' }) {
+  return (
+    <div style={{ height: 40, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+      <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{CATCH_ALL}</span>
+      <OutboundSelector options={APP_OUTBOUNDS} selected={selected} />
+    </div>
+  );
+}
+
+// The F19 trailing glyph of a desktop row: 12 in muted-fg, ending on the row's padding.
+const DISCLOSURE_GLYPH = { link: 'arrow_forward_ios', collapsed: 'keyboard_arrow_down', expanded: 'keyboard_arrow_up' };
+
+// A desktop row that opens elsewhere or expands in place (Split tunneling, Geo files): 40 (LIST_ROW),
+// padding 0 12, radius 8, no fill or ring at rest — hover surface2, pressed surface3; the lead icon 16
+// in a 24 slot, the label in row-title, the trailing glyph. The rows of one section stand with no gap.
+// kind: link | collapsed | expanded. The phone draws the same entry as an F19 group row.
+function DisclosureRow({ icon, title, kind = 'link', state = 'calm' }) {
+  return (
+    <div style={{ height: LIST_ROW, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexShrink: 0, background: ROW_TINT[state] || 'transparent' }}>
+      <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <Icon name={icon} size={16} color="var(--fg)" />
+      </span>
+      <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{title}</span>
+      <Icon name={DISCLOSURE_GLYPH[kind]} size={12} color="var(--muted-fg)" />
+    </div>
+  );
+}
+
+const SPLIT_TUNNELING = { icon: 'category_search', title: 'Split tunneling' };
+
+// Split tunneling opens its drawer (desktop) or sheet (phone): a row of the group's section. `phone`: an
+// F19 group row, for the block that holds it.
+function SplitTunnelingLink({ phone = false, state }) {
+  if (phone) return <SettingsGroupRow icon={SPLIT_TUNNELING.icon} label={SPLIT_TUNNELING.title} trail="link" state={state} />;
+  return <DisclosureRow icon={SPLIT_TUNNELING.icon} title={SPLIT_TUNNELING.title} state={state} />;
+}
+
+// ── Shared small pieces ──
+
+// A section of a settings page: the overline title (and an optional control on its line), 12, then the
+// rows `gap` apart (8; a desktop list passes LIST_GAP, 0). Sections stand 24 apart; nothing inside them
+// is a further card.
+function Section({ title, trailing, gap = 8, children, style }) {
+  return (
+    <section data-section={title} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, ...style }}>
+      <div style={{ minHeight: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+        <SectionOverline style={{ flex: 1, minWidth: 0 }}>{title}</SectionOverline>
+        {trailing}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap, minWidth: 0 }}>{children}</div>
+    </section>
+  );
+}
+
+// A page of sections, 24 apart.
+function Sections({ children, style }) {
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0, ...style }}>{children}</div>;
+}
+
+// A chip: the compact control's height — 32 on the phone, 24 on the desktop (--control-compact) — padding
+// 0 12 (desktop 0 8), radius 8, the border ring, the label in label-s (the F1 compact secondary's look).
+// `count` follows in code-s. Selected is the picked green; `tone` colours the label (the action bar's
+// outbounds, Delete).
+function Chip({ label, count, selected = false, tone }) {
+  const color = selected ? PICKED.text : tone || 'var(--fg)';
+  return (
+    <span
+      role="button"
+      data-ctl="chip"
+      aria-pressed={selected || undefined}
+      style={{
+        height: 'var(--control-compact)',
+        boxSizing: 'border-box',
+        padding: '0 var(--control-pad-compact)',
+        borderRadius: 8,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 8,
+        flexShrink: 0,
+        background: selected ? PICKED.fill : 'transparent',
+        boxShadow: ring(selected ? PICKED.ring : 'var(--border)'),
+        color,
+      }}
+    >
+      <span style={{ ...T.labelS, whiteSpace: 'nowrap' }}>{label}</span>
+      {count != null && <span style={{ ...T.codeS, color: selected ? PICKED.text : 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{count}</span>}
+    </span>
+  );
+}
+
+// One choice of a set, as a row: 48 on the phone and 40 on the desktop (LIST_ROW), padding 0 12, radius
+// 12, no ring — a list row has a hover fill only; the F3 radio first, then an optional 24 lead (an icon, a
+// flag), the label in the row-title role. The radio is what says the row is a choice to tap, since the row
+// has no ring. The radio alone says which is picked: the selected row keeps the row's look, with no
+// green fill, ring or label, so a choice does not shout louder than the setting it belongs to. A choice
+// that cannot be taken is 0.4 and says why in body-s muted at its end.
+function ChoiceRow({ label, lead, selected = false, disabled = false, hint }) {
+  return (
+    <div
+      role="radio"
+      aria-checked={selected}
+      aria-disabled={disabled || undefined}
+      style={{
+        height: LIST_ROW,
+        boxSizing: 'border-box',
+        padding: '0 12px',
+        borderRadius: 12,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        minWidth: 0,
+        flexShrink: 0,
+        background: 'transparent',
+      }}
+    >
+      <Radio on={selected} state={disabled ? 'disabled' : 'calm'} />
+      {lead && <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: disabled ? 0.4 : 1 }}>{lead}</span>}
+      <span style={{ ...SET_LABEL, color: 'var(--fg)', opacity: disabled ? 0.4 : 1, flex: 1, ...ONE_LINE }}>{label}</span>
+      {hint && <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap' }}>{hint}</span>}
+    </div>
+  );
+}
+
+// options: [{ id, label, lead, disabled, hint }]. Rows 8 apart on the phone, 0 on the desktop.
+function ChoiceList({ options, selected }) {
+  return (
+    <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
+      {options.map((o) => (
+        <ChoiceRow key={o.id} label={o.label} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
+      ))}
+    </div>
+  );
+}
+
+// A country's mark, 24 × 16: its flag, or with no flag in assets/images/flags its ISO code in micro on a
+// surface3 plate of the same size.
+function CountryMark({ flag, code }) {
+  if (flag) return <Flag code={flag} width={24} />;
+  return (
+    <span style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <span style={{ ...T.micro, color: 'var(--fg)' }}>{code}</span>
+    </span>
+  );
+}
+
+// ── Routing · Standard ──
+
+const ROUTING_MODES = [
+  { id: 'proxy', label: 'All through VPN' },
+  { id: 'direct', label: 'Selected only' },
+];
+
+// Each mode keeps its own list: proxy-all lists what bypasses the VPN, direct-all what goes through it.
+const LIST_TITLE = { proxy: 'Bypass VPN', direct: 'Through VPN' };
+
+// The four kinds Standard adds, each with its 24 mark and its tag. The user never picks a matcher.
+const ENTRY_KIND = {
+  site: { icon: 'public', tag: 'Site' },
+  app: { icon: 'grid_view', tag: 'App' },
+  country: { icon: 'language', tag: 'Country' },
+  ip: { icon: 'lan', tag: 'IP address' },
+};
+
+const APP_DISC = { width: 24, height: 24, borderRadius: 999, background: 'var(--surface3)', boxShadow: ring('var(--border)'), flexShrink: 0 };
+
+function EntryMark({ kind, flag, code }) {
+  if (kind === 'country') return <CountryMark flag={flag} code={code} />;
+  if (kind === 'app') return <span style={APP_DISC} />;
+  return <Icon name={ENTRY_KIND[kind].icon} size={16} color="var(--fg)" />;
+}
+
+// An entry's status line. downloading: «Downloading…» with a 4 bar and the size; ipOnly: the geo file has
+// no category for the country, so only its addresses match; unsupported: the entry is left out of the
+// connection, `reason` saying why (RULE_LEFT_OUT); overrides: a provider's rule disagrees and the priority lets this one win.
+function EntryStatus({ status, reason, done = 12, total = 32 }) {
+  if (status === 'downloading') {
+    return (
+      <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap' }}>Downloading…</span>
+        <span style={{ flex: 1, minWidth: 24, maxWidth: 160, height: 4, borderRadius: 999, background: 'var(--surface3)', overflow: 'hidden' }}>
+          <span style={{ display: 'block', width: `${(done / total) * 100}%`, height: '100%', borderRadius: 999, background: 'var(--accent-green)' }} />
+        </span>
+        <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{`${done} / ${total} MB`}</span>
+      </div>
+    );
+  }
+  const line = {
+    ipOnly: { text: 'IP only', style: SET_WARNING },
+    unsupported: { text: reason, style: SET_DESCRIPTION },
+    overrides: { text: 'Overrides Glitch VPN rule', style: SET_WARNING },
+  }[status];
+  return <span style={{ ...line.style, ...ONE_LINE }}>{line.text}</span>;
+}
+
+// The row every Standard list is made of: a list row, 40 on the desktop and 48 on the phone, 8 taller
+// with a second line (LIST_ROW, LIST_ROW_TALL); padding 0 8 0 12, radius 8, gap 12; no fill or ring at
+// rest, hover surface2, pressed surface3. A 24 lead column, the content, the trailing control; everything
+// sits on the row's centre line. `dim` takes the lead and the first line to 0.4 (an entry left out of the
+// connection). `grouped`: the phone's row of an F19 group — padding 0 12, square; the block draws the fill
+// and the lines.
+const GROUPED_ROW = { padding: '0 12px', borderRadius: 0 };
+const ROW_TINT = { hover: 'var(--surface2)', pressed: 'var(--surface3)' };
+
+function ListRow({ lead, tall = false, grouped = false, state = 'calm', trailing, children, style }) {
+  return (
+    <div style={{ height: tall ? LIST_ROW_TALL : LIST_ROW, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 8, background: ROW_TINT[state] || 'transparent', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...(grouped ? GROUPED_ROW : null), ...style }}>
+      {lead !== undefined && <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{lead}</span>}
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>{children}</div>
+      {trailing}
+    </div>
+  );
+}
+
+// The value and its tag on one line: the value in code-s (or the label role for a name), the tag in body-s
+// muted after it.
+function ValueLine({ value, tag, name = false, dim = 1 }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0, opacity: dim }}>
+      <span style={{ ...(name ? SET_LABEL : { ...T.codeS, color: 'var(--fg)' }), ...ONE_LINE }}>{value}</span>
+      {tag && <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap', flexShrink: 0 }}>{tag}</span>}
+    </div>
+  );
+}
+
+// × 12 in the 32 trailing slot: removes, with an undo toast and no dialog. In an F19 row the slot reaches
+// into the row's padding, so the glyph ends on the padding like the group's other trailing glyphs.
+function RemoveSlot({ grouped = false }) {
+  return (
+    <span aria-label="Remove" style={{ width: 32, height: 32, marginRight: grouped ? -10 : 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <Icon name="close" size={12} color="var(--muted-fg)" />
+    </span>
+  );
+}
+
+function EntryRow({ kind, value, flag, code, status, grouped = false, state, ...progress }) {
+  const dim = status === 'unsupported' ? 0.4 : 1;
+  return (
+    <ListRow tall={Boolean(status)} grouped={grouped} state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} flag={flag} code={code} /></span>} trailing={<RemoveSlot grouped={grouped} />}>
+      <ValueLine value={value} tag={ENTRY_KIND[kind].tag} dim={dim} />
+      {status && <EntryStatus status={status} {...progress} />}
+    </ListRow>
+  );
+}
+
+const EMPTY_LIST = 'No rules';
+
+// The desktop's entries are list rows with no gap between them; the phone's (`grouped`) one F19 block.
+function DesktopRows({ children }) {
+  return <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>{children}</div>;
+}
+
+function EntryRows({ entries, grouped = false }) {
+  if (!entries.length) return <span style={{ ...SET_DESCRIPTION, height: 16 }}>{EMPTY_LIST}</span>;
+  const rows = entries.map((e) => <EntryRow key={`${e.kind}:${e.value}`} {...e} grouped={grouped} />);
+  return grouped ? <SettingsGroup>{rows}</SettingsGroup> : <DesktopRows>{rows}</DesktopRows>;
+}
+
+// The rules a mode cannot show stay untouched; one F1 link to the Mode setting counts them.
+function MoreRulesLine({ count = 3 }) {
+  return <BtnLink label={`${count} more rules in Advanced mode`} style={{ alignSelf: 'flex-start' }} />;
+}
+
+const ADS_PRESET = 'Ads and trackers';
+
+function PresetRow({ on = true, grouped = false }) {
+  return (
+    <ListRow grouped={grouped} lead={<Icon name="block" size={16} color="var(--fg)" />} trailing={<Toggle on={on} />}>
+      <span style={{ ...SET_LABEL, ...ONE_LINE }}>{ADS_PRESET}</span>
+    </ListRow>
+  );
+}
+
+// A provider's rule, read-only: 32 tall on the provider row's columns — the mark, the value and its tag,
+// the outcome in its outbound's accent at the end.
+function ProviderRuleLine({ kind, value, outcome, flag, code }) {
+  return (
+    <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+      <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <EntryMark kind={kind} flag={flag} code={code} />
+      </span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <ValueLine value={value} tag={ENTRY_KIND[kind].tag} />
+      </div>
+      <span style={{ ...T.bodyS, color: OUTBOUND[outcome].accent, whiteSpace: 'nowrap' }}>{OUTCOME_TAG[outcome]}</span>
+    </div>
+  );
+}
+
+// A provider's group, a thing with its own content: a surface block (one cue, the fill), radius 12 on the
+// phone and 8 on the desktop; its head is a list row (the chevron › or ⌄ in the lead column, the name and
+// where it applies, the toggle); opened, its rules follow inside the same block, read-only, padding 0 8 8
+// 12. In Standard a provider's group applies on its provider's servers alone, so the tag is the same for
+// every group (a draft string).
+const OWN_SERVERS = 'Its servers only';
+
+function ProviderRuleGroup({ name, on, open = false, rules = [] }) {
+  return (
+    <div title={name} style={{ borderRadius: 'var(--round-card)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', minWidth: 0, flexShrink: 0 }}>
+      <ListRow lead={<Icon name={open ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={12} color="var(--fg)" />} trailing={<Toggle on={on} />}>
+        <ValueLine value={name} tag={OWN_SERVERS} name />
+      </ListRow>
+      {open && rules.length > 0 && (
+        <div style={{ padding: '0 8px 8px 12px', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          {rules.map((r) => (
+            <ProviderRuleLine key={r.value} {...r} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const PRIORITY_OPTIONS = [
+  { id: 'mine', label: 'My rules' },
+  { id: 'provider', label: 'Provider rules' },
+];
+
+// «Priority»: the position of My rules in the group order, first or last. On the phone's F19 block the
+// segmented row is a plate with no ring.
+function PriorityRow({ selected = 'mine', grouped = false }) {
+  return (
+    <ListRow grouped={grouped} trailing={<Segmented options={PRIORITY_OPTIONS} selected={selected} itemWidth={96} plate={grouped} style={{ alignSelf: 'center' }} />}>
+      <span style={{ ...SET_LABEL, ...ONE_LINE }}>Priority</span>
+    </ListRow>
+  );
+}
+
+const STANDARD_ENTRIES = [
+  { kind: 'site', value: 'sberbank.ru' },
+  { kind: 'app', value: 'Telegram' },
+  { kind: 'country', value: 'Russia', code: 'RU', status: 'downloading' },
+  { kind: 'site', value: 'youtube.com', status: 'overrides' },
+  { kind: 'ip', value: '10.0.0.0/8' },
+];
+
+const BLOCK_ENTRIES = [{ kind: 'site', value: 'doubleclick.net' }];
+
+const STANDARD_PROVIDERS = [
+  {
+    id: 'glitch',
+    name: 'Glitch VPN',
+    on: true,
+    rules: [
+      { kind: 'site', value: 'youtube.com', outcome: 'proxy' },
+      { kind: 'country', value: 'Russia', code: 'RU', outcome: 'direct' },
+      { kind: 'ip', value: '192.168.0.0/16', outcome: 'direct' },
+    ],
+  },
+  { id: 'mug', name: 'Mug VPN', on: false, rules: [] },
+];
+
+// The toolbar over Standard's lists. Desktop: one row of 32 — «Add rule» at the left, the routing mode at
+// the column's right edge, the segmented row raised to the button's 32 (--control). Phone: «Add rule»
+// across the column, the routing mode under it at full width.
+function RoutingToolbar({ form = 'desktop', mode = 'proxy' }) {
+  if (form === 'phone') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+        <BtnSecondary label="Add rule" icon="add" block />
+        <Segmented options={ROUTING_MODES} selected={mode} fill itemWidth={0} />
+      </div>
+    );
+  }
+  return (
+    <div style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+      <BtnSecondary label="Add rule" icon="add" />
+      <span style={{ flex: 1 }} />
+      <Segmented options={ROUTING_MODES} selected={mode} itemWidth={128} height="var(--control)" style={{ alignSelf: 'center' }} />
+    </div>
+  );
+}
+
+// Block's rows: the preset first, then the entries. The phone puts them in one F19 block.
+function BlockRows({ ads = true, block = BLOCK_ENTRIES, grouped = false }) {
+  const rows = [<PresetRow key="preset" on={ads} grouped={grouped} />, ...block.map((e) => <EntryRow key={e.value} {...e} grouped={grouped} />)];
+  return grouped ? <SettingsGroup>{rows}</SettingsGroup> : <DesktopRows>{rows}</DesktopRows>;
+}
+
+// Routing in Standard, desktop tab and phone screen alike: the toolbar, the mode's list, Block (the preset
+// first), Provider rules (a row per provider, then Priority), the «more rules» line, and last the DNS
+// server (K19's DnsStandard) — Standard has no Connection tab and no DNS of its own. On the phone each list
+// is one F19 block and Priority a block of its own under the providers' groups, which keep their own
+// surface: a group is a thing with its own content. A provider's group applies on its provider's servers
+// alone and the user's rules on all servers; a stored «All servers» is not shown here. `dns`: DnsStandard's
+// props.
+function StandardRouting({ form = 'desktop', mode = 'proxy', entries = STANDARD_ENTRIES, block = BLOCK_ENTRIES, ads = true, providers = STANDARD_PROVIDERS, openProvider = 'glitch', priority = 'mine', more = 3, dns = {} }) {
+  const grouped = form === 'phone';
+  return (
+    <Sections>
+      <RoutingToolbar form={form} mode={mode} />
+      <Section title={LIST_TITLE[mode]}>
+        <EntryRows entries={entries} grouped={grouped} />
+      </Section>
+      <Section title="Block">
+        <BlockRows ads={ads} block={block} grouped={grouped} />
+      </Section>
+      <Section title="Provider rules">
+        {providers.map((p) => (
+          <ProviderRuleGroup key={p.id} {...p} open={openProvider === p.id} />
+        ))}
+        {grouped ? (
+          <SettingsGroup>
+            <PriorityRow selected={priority} grouped />
+          </SettingsGroup>
+        ) : (
+          <PriorityRow selected={priority} />
+        )}
+      </Section>
+      {more > 0 && <MoreRulesLine count={more} />}
+      <DnsStandard {...dns} />
+    </Sections>
+  );
+}
+
+// ── The «Add rule» wizard: the F12 drawer on desktop, the F6 sheet on the phone ──
+
+const WIZARD_TYPES = [
+  { id: 'site', label: 'Site' },
+  { id: 'app', label: 'App' },
+  { id: 'country', label: 'Country' },
+  { id: 'ip', label: 'IP address' },
+];
+
+// The step indicator: one 4 segment per step, gap 8, sharing the width; the steps reached in accent-green,
+// the rest surface3.
+function StepSegments({ step = 1, steps = 2 }) {
+  return (
+    <div aria-label={`Step ${step} of ${steps}`} style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+      {Array.from({ length: steps }, (_, i) => (
+        <span key={i} style={{ flex: '1 1 0', height: 4, borderRadius: 999, background: i < step ? 'var(--accent-green)' : 'var(--surface3)' }} />
+      ))}
+    </div>
+  );
+}
+
+// Step 1: the four kinds as choice rows with their marks; a tap goes to step 2.
+function WizardTypeStep() {
+  return <ChoiceList options={WIZARD_TYPES.map((t) => ({ ...t, lead: <Icon name={ENTRY_KIND[t.id].icon} size={16} color="var(--fg)" /> }))} selected={null} />;
+}
+
+// Site and IP address: the label over the F2 app-input; validation speaks in its message line.
+const TEXT_STEP = {
+  site: { label: 'Domain', placeholder: 'example.com' },
+  ip: { label: 'IP address or range', placeholder: '192.168.0.0/16' },
+};
+
+function WizardTextStep({ type = 'site', value = '', state = 'default', message = '' }) {
+  const { label, placeholder } = TEXT_STEP[type];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+      <span style={SET_LABEL}>{label}</span>
+      <Field type="app-input" state={state} value={value} placeholder={placeholder} message={message} />
+    </div>
+  );
+}
+
+// The device's region first, then the countries that block most.
+const COUNTRIES = [
+  { name: 'Germany', flag: 'de' },
+  { name: 'Russia', code: 'RU' },
+  { name: 'China', code: 'CN' },
+  { name: 'Iran', code: 'IR' },
+  { name: 'Turkey', flag: 'tr' },
+  { name: 'Belarus', code: 'BY' },
+  { name: 'Kazakhstan', code: 'KZ' },
+  { name: 'Uzbekistan', code: 'UZ' },
+  { name: 'Turkmenistan', code: 'TM' },
+  { name: 'UAE', code: 'AE' },
+  { name: 'Saudi Arabia', code: 'SA' },
+  { name: 'Pakistan', code: 'PK' },
+  { name: 'Egypt', code: 'EG' },
+  { name: 'Vietnam', code: 'VN' },
+  { name: 'Myanmar', code: 'MM' },
+];
+
+// Country: the F2 search over the countries as choice rows, each with its mark; one is picked.
+function WizardCountryStep({ picked = null, countries = COUNTRIES }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+      <Field type="search" placeholder="Search" />
+      <ChoiceList options={countries.map((c) => ({ id: c.name, label: c.name, lead: <CountryMark flag={c.flag} code={c.code} /> }))} selected={picked} />
+    </div>
+  );
+}
+
+const APP_BLOCK_NOTE = "Apps can't be blocked";
+
+// The action and the button, pinned under step 2. The segmented row offers the main list's action (its
+// default) and Block; an app cannot be blocked (VpnService), so for App Block is disabled and says so in
+// the line under it. «Add» stays disabled until there is a valid value; with apps it counts them.
+function WizardFooter({ mode = 'proxy', type = 'site', action = 'list', count = 0, valid = true }) {
+  const app = type === 'app';
+  const options = [
+    { id: 'list', label: LIST_TITLE[mode] },
+    { id: 'block', label: 'Block', disabled: app },
+  ];
+  return (
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <Segmented options={options} selected={action} fill itemWidth={0} />
+        {app && <span style={{ ...SET_DESCRIPTION, height: 16 }}>{APP_BLOCK_NOTE}</span>}
+      </div>
+      <BtnSecondary label={app && count > 0 ? `Add ${count}` : 'Add'} icon="add" state={valid ? 'calm' : 'disabled'} block />
+    </div>
+  );
+}
+
+const WIZARD_SHEET_MAX = 675;
+
+// The wizard in its container. step: type | site | app | country | ip. On step 2 ← goes back; the phone's
+// sheet has no ×. `value` and `state` fill a text step, `picked` the country list, `apps` the picker.
+function AddRuleWizard({ container = 'drawer', step = 'type', mode = 'proxy', value, state, picked, apps, action = 'list' }) {
+  const second = step !== 'type';
+  const platform = container === 'drawer' ? 'windows' : 'android';
+  const count = (apps || []).filter((a) => a.checked).length;
+  const valid = step === 'app' ? count > 0 : step === 'country' ? Boolean(picked) : state === 'filled';
+  let content = <WizardTypeStep />;
+  if (step === 'site' || step === 'ip') content = <WizardTextStep type={step} value={value} state={state} />;
+  if (step === 'country') content = <WizardCountryStep picked={picked} />;
+  if (step === 'app') content = <SplitTunnelingBody platform={platform} ruleType={null} apps={apps} />;
+  const footer = second ? <WizardFooter mode={mode} type={step} action={action} count={count} valid={valid} /> : null;
+  if (container === 'sheet') {
+    return (
+      <Sheet title="Add rule" back={second} close={false} maxHeight={WIZARD_SHEET_MAX} footer={footer}>
+        <StepSegments step={second ? 2 : 1} />
+        {content}
+      </Sheet>
+    );
+  }
+  return (
+    <RightDrawer title="Add rule" back={second} footer={footer}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <StepSegments step={second ? 2 : 1} />
+        {content}
+      </div>
+    </RightDrawer>
+  );
+}
+
+// While connected, every change raises the warning; disconnected, nothing is shown. A removed rule is a
+// success with Undo, and so is a row a phone list's Edit mode removes (a check address, a DNS record):
+// `title` names what went. Both carry an action, so both hide after 5s.
+const ReconnectToast = () => <Toast tone="warning" title="Applies on next connection" action="Reconnect" />;
+const UndoToast = ({ title = 'Rule removed', width }) => <Toast tone="success" title={title} action="Undo" progress={30} width={width} />;
+
+// ── Routing · Advanced ──
+
+// The groups as one ordered list, the core's tier order. `own` 'default' is My rules, the default group:
+// it holds the DNS records and is neither renamed nor deleted. `own` true is a group the user made. Any
+// other is a provider's group: it applies on its provider's servers, or with `everywhere` on all of them,
+// as a group of the user's own does. `dns` is what the group sets; a group that sets none has no `dns`.
+const ROUTING_GROUPS = [
+  { id: 'mine', name: 'My rules', own: 'default', on: true, dns: { servers: 'https://cloudflare-dns.com/dns-query\n1.1.1.1', direct: '1.1.1.1' } },
+  { id: 'glitch-vpn-rules', provider: 'Glitch VPN', on: true, dns: { servers: '10.8.0.1', direct: '77.88.8.8' } },
+  { id: 'not-a-vpn-rules', provider: 'NotAVPN', everywhere: true, on: true, dns: { servers: '9.9.9.9', direct: '77.88.8.8' } },
+  { id: 'work', name: 'Work', own: true, on: true },
+  { id: 'anonch-vpn-rules', provider: 'Anonch VPN', on: false },
+  { id: 'surfshark-rules', provider: 'Surfshark', on: false },
+];
+
+const groupById = (id) => ROUTING_GROUPS.find((g) => g.id === id);
+const groupName = (group) => group.name || group.id;
+const appliesEverywhere = (group) => Boolean(group.own || group.everywhere);
+const groupApplies = (group, server) => appliesEverywhere(group) || (!server.auto && group.provider === server.provider);
+
+const ALL_SERVERS = 'All servers';
+const providerServers = (provider) => `${provider} servers`;
+
+// A group's second line: where it applies.
+const groupScope = (group) => (appliesEverywhere(group) ? ALL_SERVERS : providerServers(group.provider));
+
+// The groups column: 256 of list between the page's 24 paddings, a border line at its right; the content
+// column takes the rest with the same 24.
+const ORDERED_GROUPS_COLUMN = 256;
+const ROUTING_RIGHT_ADVANCED = DESKTOP_ADVANCED_BODY + 32 - (ORDERED_GROUPS_COLUMN + 48) - 48;
+
+const FAKE_IP = { label: 'Enable FakeIp', description: 'Shows domains in Routing Inspector' };
+
+// The settings that belong to no group, at the top of the groups column over a divider. Desktop: rows of
+// the column's 256, padding 0 12 so their controls end where the groups' toggles do — Catch All 40 with
+// direct | proxy, FakeIp with its description under the label (it wraps, never cut) and the checkbox.
+// Phone: one F19 block — Catch All 48, FakeIp 56.
+function UngroupedSettings({ phone = false }) {
+  if (phone) {
+    return (
+      <SettingsGroup>
+        <SettingsGroupRow label={CATCH_ALL} control={<OutboundSelector options={APP_OUTBOUNDS} selected="proxy" />} />
+        <SettingsGroupRow label={FAKE_IP.label} description={FAKE_IP.description} control={<Checkbox on />} />
+      </SettingsGroup>
+    );
+  }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div style={{ height: LIST_ROW, boxSizing: 'border-box', padding: '0 12px', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{CATCH_ALL}</span>
+        <OutboundSelector options={APP_OUTBOUNDS} selected="proxy" />
+      </div>
+      <div style={{ minHeight: LIST_ROW, boxSizing: 'border-box', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <span style={{ ...SET_LABEL, ...ONE_LINE }}>{FAKE_IP.label}</span>
+          <span style={SET_DESCRIPTION}>{FAKE_IP.description}</span>
+        </div>
+        <Checkbox on />
+      </div>
+    </div>
+  );
+}
+
+// A group row: 48 (a list row with its second line), padding 0 12 0 4, radius 12 — the drag handle
+// (drag_indicator 16 muted in 24), the order number in code-s muted, the name in body over where the
+// group applies, the toggle. Under the pointer surface; selected SELECTED_ROW, no ring.
+function OrderedGroupRow({ order, name, sub, on, selected = false, hover = false }) {
+  return (
+    <div role="tab" aria-selected={selected} title={name} style={{ height: 48, boxSizing: 'border-box', padding: '0 12px 0 4px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexShrink: 0, background: selected ? SELECTED_ROW : hover ? 'var(--surface)' : 'transparent' }}>
+      <span aria-label="Drag to reorder" style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, cursor: 'grab' }}>
+        <Icon name="drag_indicator" size={16} color="var(--muted-fg)" />
+      </span>
+      <span style={{ ...T.codeS, color: 'var(--muted-fg)', width: 12, textAlign: 'right', flexShrink: 0 }}>{order}</span>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <span style={{ ...T.body, color: 'var(--fg)', ...ONE_LINE }}>{name}</span>
+        {sub && <span style={{ ...SET_DESCRIPTION, ...ONE_LINE }}>{sub}</span>}
+      </div>
+      <Toggle on={on} />
+    </div>
+  );
+}
+
+// Under the list, one line on how the order works (a draft string).
+const ORDER_NOTE = 'The first group that applies wins';
+
+const PREVIEW = { icon: 'visibility', label: 'See what applies to a server' };
+
+// The way into the preview of one server's routing: not a setting, so it does not look like a row or a
+// button of the list — the whole column's width, the control's height, radius 8, a 1 px dashed
+// strong-muted border and no fill, the visibility icon 16 and the label in label-s, centred. It stands at
+// the column's foot, 24 under the order note, out of the settings' way (a draft string).
+function PreviewAction({ state = 'calm' }) {
+  return (
+    <div role="button" style={{ height: 'var(--control)', boxSizing: 'border-box', borderRadius: 8, border: '1px dashed var(--strong-muted)', background: state === 'hover' ? 'var(--surface)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--fg)', minWidth: 0, flexShrink: 0 }}>
+      <Icon name={PREVIEW.icon} size={16} />
+      <span style={{ ...T.labelS, ...ONE_LINE }}>{PREVIEW.label}</span>
+    </div>
+  );
+}
+
+// The groups column: the settings that belong to no group, a 1 px border divider 12 above and under it,
+// then every group in one ordered list — the user's and the providers' together, each saying where it
+// applies — then 8 under it «New group» (F1 secondary, 32 on the desktop, across the column on the phone),
+// which opens the New group drawer or sheet, 8 under that the order note, and 24 under it the preview
+// action. The phone draws the settings as a block of their own over the list (`top` false).
+function OrderedGroupsList({ groups = ROUTING_GROUPS, selected = 'mine', hover = null, phone = false, top = !phone }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
+      {top && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 12, minWidth: 0 }}>
+          <UngroupedSettings />
+          <div style={{ height: 1, background: 'var(--border)', flexShrink: 0 }} />
+        </div>
+      )}
+      {groups.map((g, i) => (
+        <OrderedGroupRow key={g.id} order={i + 1} name={groupName(g)} sub={groupScope(g)} on={g.on} selected={selected === g.id} hover={hover === g.id} />
+      ))}
+      <div style={{ paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+        <BtnSecondary label="New group" icon="add" block={phone} style={phone ? undefined : { alignSelf: 'flex-start' }} />
+        <span style={{ ...SET_DESCRIPTION, padding: phone ? 0 : '0 12px' }}>{ORDER_NOTE}</span>
+      </div>
+      <div style={{ paddingTop: 24, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <PreviewAction />
+      </div>
+    </div>
+  );
+}
+
+// The ⋮ of the selected group: a group of the user's own is renamed, exported and deleted; the default
+// group and a provider's are only exported. Delete opens the F13 confirmation.
+const GROUP_MENUS = {
+  own: [
+    { icon: 'pencil', label: 'Rename' },
+    { icon: 'upload', label: 'Export' },
+    { icon: 'delete_forever', label: 'Delete', danger: true },
+  ],
+  fixed: [{ icon: 'upload', label: 'Export' }],
+};
+
+const groupMenu = (group) => (group.own === true ? GROUP_MENUS.own : GROUP_MENUS.fixed);
+
+// A provider's group is the subscription's: its rules stay editable, and the next update of the
+// subscription puts them back (a draft string).
+const PROVIDER_RESET = 'Changes are reset when the subscription updates';
+
+// A routing profile that came on a subscription over http is not applied until the user says so: the
+// status in body-s accent-yellow, the app's warning tone for http, as text alone — the column gets no ring
+// — and 8 under it the F1 secondary «Apply», which applies it; then both are gone. The entries the
+// provider's profile left out are counted in one body-s muted line: alone when nothing waits, 8 under Apply
+// when both (draft strings).
+const PROFILE_PENDING = 'Routing profile not applied';
+const leftOut = (n) => `${n} ${n === 1 ? 'entry' : 'entries'} left out`;
+
+function ProviderProfileState({ pending = false, omitted = 0 }) {
+  if (!pending && !omitted) return null;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', minWidth: 0 }}>
+      {pending && <span style={SET_WARNING}>{PROFILE_PENDING}</span>}
+      {pending && <BtnSecondary label="Apply" />}
+      {omitted > 0 && <span style={SET_DESCRIPTION}>{leftOut(omitted)}</span>}
+    </div>
+  );
+}
+
+// The selected group's header: its name in the title role and its ⋮ (F18) at the column's edge, the menu
+// right-aligned under it; a provider's group carries the reset line under it in body-s muted, and 8 under
+// that its profile's state (`profile`: { pending, omitted }). `menu` opens the ⋮, with an item's state
+// ({ Delete: 'hover' }).
+function RoutingGroupHeader({ group, menu = null, profile = {} }) {
+  const items = groupMenu(group).map((item) => ({ ...item, state: (menu && menu[item.label]) || 'calm' }));
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+      <div style={{ minHeight: 'var(--control)', display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <span style={{ ...SET_TITLE, flex: 1, ...ONE_LINE }}>{groupName(group)}</span>
+        <Menu items={items} open={Boolean(menu)} anchor={{ end: true }} />
+      </div>
+      {group.provider && <span style={SET_DESCRIPTION}>{PROVIDER_RESET}</span>}
+      {group.provider && (
+        <div style={{ paddingTop: 4, minWidth: 0 }}>
+          <ProviderProfileState {...profile} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+const APPLIES_TO = 'Applies to';
+
+// A provider's group says where it applies: its provider's servers (the default) or all servers, where it
+// acts as a group of the user's own. Desktop: a 40 row, the label and the segments (28) at the column's
+// edge. Phone: an F19 block of one tall row, the segments a surface2 plate across it.
+function AppliesToRow({ group, phone = false }) {
+  const options = [
+    { id: 'provider', label: providerServers(group.provider) },
+    { id: 'all', label: ALL_SERVERS },
+  ];
+  const selected = group.everywhere ? 'all' : 'provider';
+  if (phone) {
+    return (
+      <SettingsGroup>
+        <SettingsGroupRow label={APPLIES_TO}>
+          <Segmented options={options} selected={selected} fill plate itemWidth={0} />
+        </SettingsGroupRow>
+      </SettingsGroup>
+    );
+  }
+  return (
+    <div style={{ height: LIST_ROW, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+      <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{APPLIES_TO}</span>
+      <Segmented options={options} selected={selected} itemWidth={144} style={{ alignSelf: 'center' }} />
+    </div>
+  );
+}
+
+// The confirmation Delete opens (F13): the title names the group, the body says its rules go with it
+// (draft strings).
+function DeleteGroupDialog({ group = groupById('work'), desktop = false }) {
+  return <Dialog icon="delete_forever" title={`Delete "${groupName(group)}"?`} body="Its rules are deleted with it." verb="Delete" desktop={desktop} />;
+}
+
+// What a new group starts from: nothing, or rules imported from a file or a link.
+const NEW_GROUP_SOURCES = [
+  { id: 'empty', label: 'Empty' },
+  { id: 'file', label: 'Import from file' },
+  { id: 'link', label: 'Import from link' },
+];
+
+// The New group form, the F12 drawer's body on the desktop and the F6 sheet's on the phone: «Name» over the
+// F2 app-input, then the source as choice rows; Import from link opens the app-input for the address 4
+// under its row, Import from file picks the file on Create. Footer: the F1 secondary «Create» across the
+// width, disabled until the group has a name (draft strings).
+function NewGroupForm({ name = '', source = 'empty', link = '', nameState = 'focused' }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+        <span style={SET_LABEL}>Name</span>
+        <Field type="app-input" state={nameState} value={name} placeholder="Group name" />
+      </div>
+      <Section title="Rules">
+        <ChoiceList options={NEW_GROUP_SOURCES} selected={source} />
+        {source === 'link' && (
+          <div style={{ paddingTop: 4, minWidth: 0 }}>
+            <Field type="app-input" state={link ? 'filled' : 'default'} value={link} placeholder="https://" />
+          </div>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+function NewGroupFooter({ valid = false }) {
+  return <BtnSecondary label="Create" state={valid ? 'calm' : 'disabled'} block />;
+}
+
+function NewGroup({ container = 'drawer', ...form }) {
+  const footer = <NewGroupFooter valid={Boolean(form.name)} />;
+  if (container === 'sheet') {
+    return (
+      <Sheet title="New group" close={false} footer={footer}>
+        <NewGroupForm {...form} />
+      </Sheet>
+    );
+  }
+  return (
+    <RightDrawer title="New group" footer={footer}>
+      <NewGroupForm {...form} />
+    </RightDrawer>
+  );
+}
+
+// ── What applies to a server: a read-only preview ──
+
+// The servers the preview is opened for: the one selected on Home by default, picked again the way Home
+// picks one (provider, then server), or Auto across providers. A server names its provider; Auto names
+// none, so with it only the groups that apply to every server are in.
+// `flag` is the artwork's path, as the select-server-btn takes it (the folder is kit-servers.jsx's FLAG_DIR).
+const ROUTING_SERVERS = {
+  glitch: { title: 'Amsterdam 1', flag: './assets/images/flags/nl.png', provider: 'Glitch VPN', ping: 42 },
+  auto: { title: 'Auto', auto: true, balancing: true, provider: 'All providers', ping: 58 },
+};
+
+// The group whose DNS a connection to `server` uses: the first in order that is on, applies to it and sets
+// DNS.
+const dnsSource = (server, groups = ROUTING_GROUPS) => groups.find((g) => g.on && g.dns && groupApplies(g, server));
+
+// The rules a connection to Amsterdam 1 ends up with, after the groups' order has settled every match: a
+// rule an earlier group already decides is gone. `group` is the group it comes from.
+const APPLIED_RULES = [
+  { type: 'process', value: 'steam.exe', outcome: 'reject', group: 'mine' },
+  { type: 'geosite', value: 'category-ads-all', outcome: 'reject', group: 'glitch-vpn-rules' },
+  { type: 'keyword', value: 'tracker', outcome: 'reject', group: 'not-a-vpn-rules' },
+  { type: 'geosite', value: 'category-ru', outcome: 'direct', group: 'mine' },
+  { type: 'ip/cidr', value: '192.168.0.0/16', outcome: 'direct', group: 'mine' },
+  { type: 'domain', value: 'sberbank.ru', outcome: 'direct', group: 'glitch-vpn-rules' },
+  { type: 'process', value: 'slack.exe', outcome: 'direct', group: 'work' },
+  { type: 'ip/cidr', value: '10.20.0.0/16', outcome: 'direct', group: 'work' },
+  { type: 'domain', value: 'youtube.com', outcome: 'proxy', group: 'mine' },
+  { type: 'process', value: 'telegram.exe', outcome: 'proxy', group: 'glitch-vpn-rules' },
+  { type: 'domain', value: 'openai.com', outcome: 'proxy', group: 'not-a-vpn-rules' },
+];
+
+const OUTCOME_SECTIONS = [
+  { outcome: 'reject', title: 'Block' },
+  { outcome: 'direct', title: 'Direct' },
+  { outcome: 'proxy', title: 'Proxy' },
+];
+
+// An outcome's word in its outbound's accent, as a rule's outcome is written.
+const OutcomeWord = ({ outcome }) => <span style={{ ...T.codeS, color: OUTBOUND[outcome].accent, whiteSpace: 'nowrap' }}>{OUTCOME_SECTIONS.find((s) => s.outcome === outcome).title}</span>;
+
+// One applied rule, read-only: the parsed type as the input row's chip in a 96 column, the value in
+// code-s (wrapping at its tokens, never cut), and at the end the group it comes from in body-s muted.
+// Rows 32 with no gap, the chip, value and group on the first line's centre.
+function AppliedRuleRow({ type, value, group }) {
+  return (
+    <div style={{ minHeight: 32, boxSizing: 'border-box', padding: '4px 0', display: 'grid', gridTemplateColumns: '96px minmax(0, 1fr) auto', columnGap: 12, alignItems: 'start' }}>
+      <KindChip kind={type} />
+      <span style={{ ...RULE_VALUE, paddingTop: 4 }}>{breakAtTokens(value)}</span>
+      <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap', paddingTop: 4 }}>{groupName(groupById(group))}</span>
+    </div>
+  );
+}
+
+// A section's count after its overline, in code-s muted.
+const SectionCount = ({ n }) => <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{n}</span>;
+
+// The preview's body, the F12 drawer's on the desktop and the F6 sheet's on the phone. At the top the
+// server, as Home shows it (select-server-btn, its fill one step up on the container): tapping it picks a
+// provider, then a server, Auto across providers among them. Below, read-only sections 24 apart: GROUPS —
+// the groups in force for that server, in order, each its number, name and where it applies; DNS — the
+// servers and Domain Strategy in use and, on the overline's line, the group they come from; then BLOCK,
+// DIRECT and PROXY, each with its count, the rules in it; last the Catch All line, «Everything else» and
+// its outcome (draft strings).
+function ServerPreview({ server = ROUTING_SERVERS.glitch, phone = false, rules = APPLIED_RULES, catchAll = 'proxy' }) {
+  const groups = ROUTING_GROUPS.filter((g) => g.on && groupApplies(g, server));
+  const source = dnsSource(server);
+  const dnsRows = [
+    ['Through the VPN', source.dns.servers],
+    ['Bypassing the VPN', source.dns.direct],
+    ['Domain Strategy', 'AsIs'],
+  ];
+  return (
+    <Sections>
+      <SelectServerBtn variant={phone ? 'mobile' : 'desktop'} title={server.title} flag={server.flag} balancing={server.balancing} provider={server.provider} ping={server.ping} style={{ background: 'var(--surface2)' }} />
+      <Section title="Groups" gap={0}>
+        {groups.map((g, i) => (
+          <div key={g.id} style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <span style={{ ...T.codeS, color: 'var(--muted-fg)', width: 12, textAlign: 'right', flexShrink: 0 }}>{i + 1}</span>
+            <span style={{ ...T.body, color: 'var(--fg)', ...ONE_LINE, flexShrink: 0 }}>{groupName(g)}</span>
+            <span style={{ ...SET_DESCRIPTION, ...ONE_LINE }}>{groupScope(g)}</span>
+          </div>
+        ))}
+      </Section>
+      <Section title="DNS" trailing={<span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap' }}>{`From ${groupName(source)}`}</span>} gap={0}>
+        {dnsRows.map(([label, value]) => (
+          <div key={label} style={{ minHeight: 32, boxSizing: 'border-box', padding: '6px 0', display: 'grid', gridTemplateColumns: `${phone ? 128 : 160}px minmax(0, 1fr)`, columnGap: 12, alignItems: 'start' }}>
+            <span style={SET_DESCRIPTION}>{label}</span>
+            <span style={{ ...RULE_VALUE }}>{breakAtTokens(value)}</span>
+          </div>
+        ))}
+      </Section>
+      {OUTCOME_SECTIONS.map((s) => {
+        const list = rules.filter((r) => r.outcome === s.outcome);
+        return (
+          <Section key={s.outcome} title={s.title} trailing={<SectionCount n={list.length} />} gap={0}>
+            {list.map((r) => (
+              <AppliedRuleRow key={r.value} {...r} />
+            ))}
+          </Section>
+        );
+      })}
+      <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <span style={{ ...SET_LABEL, flex: 1 }}>Everything else</span>
+        <Icon name="arrow_forward" size={16} color="var(--muted-fg)" />
+        <OutcomeWord outcome={catchAll} />
+      </div>
+    </Sections>
+  );
+}
+
+const PREVIEW_TITLE = 'What applies';
+
+function ServerPreviewContainer({ container = 'drawer', server }) {
+  if (container === 'sheet') {
+    return (
+      <Sheet title={PREVIEW_TITLE}>
+        <ServerPreview server={server} phone />
+      </Sheet>
+    );
+  }
+  return (
+    <RightDrawer title={PREVIEW_TITLE}>
+      <ServerPreview server={server} />
+    </RightDrawer>
+  );
+}
+
+// ── The rules table ──
+
+const RULE_COLUMNS = '16px 112px minmax(0, 1fr) 176px 56px';
+const RULE_GAP = 16;
+const RULE_GRID = { display: 'grid', gridTemplateColumns: RULE_COLUMNS, gap: RULE_GAP, alignItems: 'center' };
+
+function RulesTableHead() {
+  return (
+    <div style={{ ...RULE_GRID, height: 32, padding: '0 8px', boxShadow: 'inset 0 -1px 0 0 var(--border)' }}>
+      {['', 'type', 'value', 'rule', 'actions'].map((h, i) => (
+        <span key={i} style={{ ...SET_OVERLINE, textAlign: i === 4 ? 'right' : 'left' }}>{h}</span>
+      ))}
+    </div>
+  );
+}
+
+function RuleActions() {
+  return (
+    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', margin: '-4px 0' }}>
+      <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="delete_forever" size={16} color="var(--danger)" />
+      </span>
+      <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="pencil" size={16} color="var(--fg)" />
+      </span>
+    </div>
+  );
+}
+
+// Why a rule is left out of the connection (the app's RuleSupportState): the platform has no equivalent
+// (notCarried) — a `process:` rule on Android — or its geo file is missing (geoFileMissing). Drafts.
+const RULE_LEFT_OUT = { android: 'Not supported on Android', geoFile: 'Geo file missing' };
+
+// A rule: 32 tall, padding 8, radius 8, a list row of the Rules section — no fill or ring at rest, surface2
+// under the pointer; rows 4 apart, so two checked rows stay two fills. The F3 checkbox, type and
+// value in code-s fg, the outcome in its outbound's accent. The value is never cut: it wraps at its
+// tokens' edges and the row grows by 16 lines, every other cell staying on the first line. A checked row
+// is SELECTED_ROW with no ring, under the pointer too. `message` marks it invalid: a danger ring, and the reason under the row in body-s
+// danger, F2's reserved line, written to the budget of the row's width past the checkbox and never cut.
+// `unsupported`, the reason a rule is left out (RULE_LEFT_OUT), dims the row to 0.4 and says it under the row
+// in muted-fg.
+function RuleRow({ type, value, outcome, state = 'default', message, checked = false, unsupported = null }) {
+  const row = (
+    <div
+      style={{
+        ...RULE_GRID,
+        alignItems: 'start',
+        minHeight: 32,
+        boxSizing: 'border-box',
+        padding: 8,
+        borderRadius: 8,
+        background: checked ? SELECTED_ROW : ROW_TINT[state] || 'transparent',
+        boxShadow: message ? ring('var(--danger)') : 'none',
+      }}
+    >
+      <Checkbox on={checked} />
+      <span style={{ ...RULE_CELL, opacity: unsupported ? 0.4 : 1 }}>{type}</span>
+      <span style={{ ...RULE_VALUE, opacity: unsupported ? 0.4 : 1 }}>{breakAtTokens(value)}</span>
+      <span style={{ ...RULE_CELL, color: OUTBOUND[outcome].accent, opacity: unsupported ? 0.4 : 1 }}>{outcome}</span>
+      <RuleActions />
+    </div>
+  );
+  const note = message || unsupported;
+  if (!note) return row;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {row}
+      <span style={{ ...(message ? SET_DANGER : SET_DESCRIPTION), minHeight: 16, padding: '0 8px 0 40px' }}>{note}</span>
+    </div>
+  );
+}
+
+// A value long enough to wrap in the value column, on the desktop and on the phone.
+const LONG_RULE = { type: 'domain', value: 'origin-collector.telemetry.example-analytics.com', outcome: 'reject' };
+
+const SAMPLE_RULES = [
+  { type: 'domain', value: 'youtube.com', outcome: 'proxy' },
+  { type: 'geosite', value: 'category-ru', outcome: 'direct' },
+  { type: 'app', value: 'Telegram', outcome: 'direct' },
+  { type: 'ip/cidr', value: '192.168.0.0/16', outcome: 'direct' },
+  { type: 'process', value: 'steam.exe', outcome: 'reject' },
+];
+
+const INVALID_RULE = { type: 'geosite', value: 'category-tr', outcome: 'proxy', message: 'Category not found in the geosite file' };
+
+function RulesTable({ rows = SAMPLE_RULES }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+      <RulesTableHead />
+      {rows.map((r, i) => (
+        <RuleRow key={i} {...r} />
+      ))}
+    </div>
+  );
+}
+
+// The parsed type as the field reads it: 24, padding 0 8, radius 8, code-s; one cue, the surface3 fill,
+// no ring. On a selected row, which is surface3 itself (SELECTED_ROW), the chip steps up to border.
+function KindChip({ kind, onSelected = false }) {
+  return <span style={{ alignSelf: 'center', justifySelf: 'start', height: 24, boxSizing: 'border-box', padding: '0 8px', borderRadius: 8, background: onSelected ? 'var(--border)' : 'var(--surface3)', display: 'inline-flex', alignItems: 'center', ...T.codeS, color: 'var(--fg)', whiteSpace: 'nowrap' }}>{kind}</span>;
+}
+
+// A keycap: 20, padding 0 6, radius 4, the border ring, code-s; its word follows in body-s muted.
+function KeyHint({ keyName, word }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+      <span style={{ minWidth: 20, height: 20, boxSizing: 'border-box', padding: '0 6px', borderRadius: 4, boxShadow: ring('var(--border)'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center', ...T.codeS, color: 'var(--fg)' }}>{keyName}</span>
+      <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap' }}>{word}</span>
+    </span>
+  );
+}
+
+const KEY_HINTS = [
+  ['1', 'Direct'],
+  ['2', 'Proxy'],
+  ['3', 'Block'],
+  ['Enter', 'Add'],
+];
+
+// The always-open input row under the table, with no frame of its own — the field's ring is its one cue:
+// one F2 field in code that reads the core's prefixes spans the row, with its message line; under it the
+// parsed type as a chip and the outbound selector at 32, 8 apart; Enter adds. The keycaps follow under the
+// row. `edit` is the same row put in place of a rule by its pencil: × and ✓ at the end of the chip's line,
+// no keycaps.
+function RuleInputRow({ value = '', outcome = 'proxy', state = 'focused', message, edit = false }) {
+  const kind = value ? parsedKind(value) : null;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+        <Field type="config" state={state} value={value} message={message} placeholder="Add rule" />
+        <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          {kind && <KindChip kind={kind} />}
+          <OutboundSelector options={kind === 'app' ? APP_OUTBOUNDS : RULE_OUTBOUNDS} selected={outcome} height={32} />
+          <span style={{ flex: 1 }} />
+          {edit && <RenameActions />}
+        </div>
+      </div>
+      {!edit && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          {KEY_HINTS.map(([k, w]) => (
+            <KeyHint key={k} keyName={k} word={w} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const VIEW_OPTIONS = [
+  { id: 'table', label: 'Table' },
+  { id: 'text', label: 'Text' },
+];
+
+// `height`: var(--control) on the desktop's Rules toolbar, where every control is 32.
+function ViewToggle({ view = 'table', height }) {
+  return <Segmented options={VIEW_OPTIONS} selected={view} itemWidth={56} height={height} style={{ alignSelf: 'center' }} />;
+}
+
+const RULES_SEARCH_WIDTH = 240;
+
+// The search of the rules toolbar: the F2 search, compact, so every control on the line shares one height;
+// a fixed 240 that never gives way.
+function ToolbarSearch() {
+  return <Field type="search" size="compact" placeholder="Search" style={{ width: RULES_SEARCH_WIDTH, flexShrink: 0 }} />;
+}
+
+// The Rules section's head: one 32 line — the overline «Rules», the search, «Table | Text», every control
+// 32 (--control) on the line's centre; a primary section, so no chevron. In the table, 8 under it, the
+// filter chips or with a selection «3 selected» and the four actions (each in its outbound's accent,
+// Delete in danger), compact at 24, wrapping at the column's edge.
+function RulesToolbar({ view = 'table', filter = 'all', selected = 0 }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+      <div style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <SectionOverline style={{ flex: 1, minWidth: 0 }}>Rules</SectionOverline>
+        {view === 'table' && <ToolbarSearch />}
+        <ViewToggle view={view} height="var(--control)" />
+      </div>
+      {view === 'table' && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          {selected > 0 ? (
+            <>
+              <span style={{ ...SET_LABEL, whiteSpace: 'nowrap' }}>{`${selected} selected`}</span>
+              {SELECTION_ACTIONS.map((a) => (
+                <Chip key={a.label} label={a.label} tone={a.tone} />
+              ))}
+            </>
+          ) : (
+            RULE_FILTERS.map((f) => <Chip key={f.id} label={f.label} count={f.count} selected={f.id === filter} />)
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// One rule per line, `<outbound> <matcher>`; the text is also the export format.
+const TEXT_RULES = ['direct domain:sberbank.ru', 'direct geosite:category-ru', 'proxy geosite:youtube', 'block keyword:ads', 'prxy domain:ok.ru', 'direct 192.168.0.0/16', 'block process:steam.exe', 'proxy full:api.telegram.org', 'proxy domain:openai.com'];
+const TEXT_ERRORS = { 4: '"prxy" is not a rule type' };
+
+// The text view: an F2-boxed editor in code 14/20 with a 32 gutter of line numbers in muted-fg; a line
+// wraps at its tokens' edges. An erroneous line turns its number danger behind a 2 px danger mark and
+// carries its message under it in body-s danger (settings.routing.textView.*), written to the budget of
+// the text column and never cut. Cancel and Save follow; Save is disabled while any error stands.
+function RulesTextEditor({ lines = TEXT_RULES, errors = TEXT_ERRORS, state = 'focused' }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+      <div style={{ boxSizing: 'border-box', padding: '6px 12px 6px 0', borderRadius: 8, background: 'var(--bg)', boxShadow: ring(state === 'focused' ? 'var(--fg)' : 'var(--strong-muted)'), display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {lines.map((line, i) => {
+          const error = errors[i];
+          return (
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr)', columnGap: 8 }}>
+              <span style={{ ...T.code, letterSpacing: 0, textAlign: 'right', color: error ? 'var(--danger)' : 'var(--muted-fg)', boxShadow: error ? 'inset 2px 0 0 0 var(--danger)' : 'none', gridRow: error ? 'span 2' : 'auto' }}>{i + 1}</span>
+              <span style={{ ...T.code, color: 'var(--fg)', ...TOKEN_WRAP }}>
+                {breakAtTokens(line)}
+                {state === 'focused' && i === 4 && <Caret />}
+              </span>
+              {error && <span style={{ ...SET_DANGER, paddingBottom: 4 }}>{error}</span>}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+        <BtnSecondary label="Cancel" />
+        <BtnPrimary label="Save" state={Object.keys(errors).length ? 'disabled' : 'calm'} />
+      </div>
+    </div>
+  );
+}
+
+const NP3_RULES = [
+  { ...SAMPLE_RULES[0], checked: true },
+  { ...SAMPLE_RULES[1], checked: true },
+  INVALID_RULE,
+  { ...SAMPLE_RULES[3], checked: true },
+  SAMPLE_RULES[4],
+  LONG_RULE,
+];
+
+// The «Rules» section of Advanced, not a card: the rows lie on the page, as every list of the tab does.
+// The head line, then 12 under it the table and the input row at its bottom, or the text editor.
+function RulesCard({ view = 'table', rows = SAMPLE_RULES, selected = 0, input = {} }) {
+  return (
+    <section data-section="Rules" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+      <RulesToolbar view={view} selected={selected} />
+      {view === 'text' ? (
+        <RulesTextEditor />
+      ) : (
+        <>
+          <RulesTable rows={rows} />
+          <RuleInputRow {...input} />
+        </>
+      )}
+    </section>
+  );
+}
+
+// The selected group's head over its rules: its header with ⋮, a provider's Applies to, then Split
+// tunneling, Geo files and DNS as rows of one list with no gap between them. Geo files and DNS open in place
+// under their rows, with no card (`geo`, `dns`: collapsed | expanded).
+// `menu`: the ⋮ menu open, `profile` a provider's profile state (RoutingGroupHeader).
+function AdvancedGroupHead({ group = groupById('mine'), geo = 'collapsed', dns = 'collapsed', menu = null, profile }) {
+  return (
+    <>
+      <RoutingGroupHeader group={group} menu={menu} profile={profile} />
+      <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {group.provider && <AppliesToRow group={group} />}
+        <SplitTunnelingLink />
+        <GeoFilesRow kind={geo} />
+        <DnsSectionRow group={group} kind={dns} />
+      </div>
+    </>
+  );
+}
+
+XP.specs.K16 = () => (
+  <Spec>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Standard · desktop simple — колонка 640: тулбар, BYPASS VPN, BLOCK, PROVIDER RULES, ссылка">
+        {desktopStageFor(STAGE_SIMPLE, <StandardRouting />, 24)}
+      </Specimen>
+      <Specimen caption="Standard · телефон 358 — Selected only, свой список THROUGH VPN; пустой Block">
+        {stageFor(PHONE_COLUMN + 32, <StandardRouting form="phone" mode="direct" entries={[{ kind: 'site', value: 'chatgpt.com' }, { kind: 'app', value: 'Instagram' }]} block={[]} ads={false} openProvider={null} more={0} />)}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="строки записей · телефон, одна группа F19 · сайт, приложение, страна с флагом и кодом, IP; статусы">
+        {stageFor(PHONE_COLUMN + 32, (
+          <EntryRows
+            grouped
+            entries={[
+              { kind: 'site', value: 'sberbank.ru' },
+              { kind: 'app', value: 'Telegram' },
+              { kind: 'country', value: 'Turkey', flag: 'tr' },
+              { kind: 'ip', value: '10.0.0.0/8' },
+              { kind: 'country', value: 'Russia', code: 'RU', status: 'downloading' },
+              { kind: 'country', value: 'Iran', code: 'IR', status: 'ipOnly' },
+              { kind: 'country', value: 'China', code: 'CN', status: 'unsupported', reason: RULE_LEFT_OUT.geoFile },
+              { kind: 'site', value: 'youtube.com', status: 'overrides' },
+            ]}
+          />
+        ))}
+      </Specimen>
+      <Specimen caption="телефон · пустой список · пресет выключен · провайдер раскрыт / свёрнут · Priority">
+        {stageFor(PHONE_COLUMN + 32, (
+          <Sections>
+            <Section title={LIST_TITLE.proxy}>
+              <EntryRows entries={[]} grouped />
+            </Section>
+            <Section title="Block">
+              <BlockRows ads={false} block={[]} grouped />
+            </Section>
+            <Section title="Provider rules">
+              <ProviderRuleGroup {...STANDARD_PROVIDERS[0]} open />
+              <ProviderRuleGroup {...STANDARD_PROVIDERS[1]} />
+              <SettingsGroup>
+                <PriorityRow grouped />
+              </SettingsGroup>
+            </Section>
+          </Sections>
+        ))}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Add rule · шаг 1 — тип, дровер desktop: строки 40 без зазора">
+        {desktopStageFor(SET_DRAWER_BODY + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <StepSegments step={1} />
+            <WizardTypeStep />
+          </div>
+        ), 12)}
+      </Specimen>
+      <Specimen caption="шаг 2 · Site — sberbank.ru прочитан / ошибка / уже в Through VPN · IP address — пусто">
+        {desktopStageFor(SET_DRAWER_BODY + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <StepSegments step={2} />
+            <WizardTextStep type="site" value="sberbank.ru" state="filled" />
+            <WizardTextStep type="site" value="sberbank" state="error" message="Not a domain" />
+            <WizardTextStep type="site" value="youtube.com" state="warning" message={movesHere('proxy')} />
+            <WizardTextStep type="ip" />
+          </div>
+        ), 12)}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="шаг 2 · Country — поиск, регион устройства первым, Russia выбрана">
+        {stageFor(PHONE_COLUMN + 24, <WizardCountryStep picked="Russia" countries={COUNTRIES.slice(0, 6)} />, 12)}
+      </Specimen>
+      <Specimen caption="действие и кнопка — Bypass VPN по умолчанию / Through VPN / App: Block недоступен, Add 2">
+        {stageFor(PHONE_COLUMN + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <WizardFooter />
+            <WizardFooter mode="direct" action="block" />
+            <WizardFooter type="app" count={2} />
+            <WizardFooter type="site" valid={false} />
+          </div>
+        ), 12)}
+      </Specimen>
+      <Specimen caption="тост F8 — при подключении после правки / после ×">
+        {stageFor(360, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <ReconnectToast />
+            <UndoToast />
+          </div>
+        ))}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Advanced · колонка групп 256 — Catch All и FakeIp, разделитель, группы одним списком (второй строкой — где применяется), New group, строка о порядке, внизу пунктирное «See what applies to a server»">
+        {desktopStageFor(ORDERED_GROUPS_COLUMN + 48, <OrderedGroupsList selected="glitch-vpn-rules" hover="work" />, 24)}
+      </Specimen>
+      <Specimen caption="просмотр «What applies» · тело дровера 504 — сервер как на главной, группы в силе, DNS и откуда он, правила по исходу со счётом и группой, Everything else">
+        {desktopStageFor(SET_DRAWER_BODY + 24, <ServerPreview />, 12)}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Advanced · шапка выбранной группы провайдера 752 — имя и ⋮, строка о сбросе при обновлении подписки, Applies to, строки Split tunneling, Geo files и DNS">
+        {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <AdvancedGroupHead group={groupById('glitch-vpn-rules')} />
+          </div>
+        ), 24)}
+      </Specimen>
+      <Specimen caption="группа провайдера · профиль по http не применён — статус accent-yellow и Apply; под ними счёт оставленных записей / только счёт">
+        {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <RoutingGroupHeader group={groupById('glitch-vpn-rules')} profile={{ pending: true, omitted: 3 }} />
+            <RoutingGroupHeader group={groupById('glitch-vpn-rules')} profile={{ omitted: 3 }} />
+          </div>
+        ), 24)}
+      </Specimen>
+      <Specimen caption="своя группа пользователя — ⋮ открыт: Rename, Export, Delete; у группы по умолчанию и у группы провайдера — только Export">
+        {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 72 }}>
+            <AdvancedGroupHead group={groupById('work')} menu={{ Delete: 'hover' }} />
+          </div>
+        ), 24)}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="New group · тело дровера 504 — имя, источник: пусто / по ссылке; Create неактивна без имени">
+        {desktopStageFor(SET_DRAWER_BODY + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <NewGroupForm />
+            <NewGroupForm name="Work" source="link" link="https://example.com/rules/work.json" nameState="filled" />
+            <NewGroupFooter valid />
+          </div>
+        ), 12)}
+      </Specimen>
+      <Specimen caption="Delete · F13 — заголовок называет группу, тело — что её правила уходят с ней">
+        <div style={{ position: 'relative', width: 448, height: 280 }}>
+          <DeleteGroupDialog desktop />
+        </div>
+      </Specimen>
+    </div>
+    <Specimen caption="Advanced · секция Rules, таблица — фильтры, строка под курсором, ошибка, правило не применяется (нет geo-файла), строка ввода без рамки">
+      {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+        <RulesCard rows={[SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, INVALID_RULE, { type: 'geoip', value: 'cn', outcome: 'direct', unsupported: RULE_LEFT_OUT.geoFile }, LONG_RULE]} input={{ value: 'domain:ok.ru', outcome: 'direct' }} />
+      ), 24)}
+    </Specimen>
+    <Specimen caption="выбрано 3 — панель действий вместо фильтров; правка правила на месте той же строкой; строка ввода с ошибкой; Text">
+      {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <RulesToolbar selected={3} />
+            <RulesTable rows={NP3_RULES.slice(0, 2)} />
+            <RuleInputRow edit value="process:steam.exe" outcome="reject" />
+          </div>
+          <RuleInputRow value="geosite:category-tr" outcome="proxy" state="error" message={INVALID_RULE.message} />
+          <RulesCard view="text" />
+        </div>
+      ), 24)}
+    </Specimen>
+    <Specimen caption="outbound selector · правило / Catch All и app / 32 рядом с полем">
+      {stageFor(240, (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <OutboundSelector selected="reject" />
+          <OutboundSelector options={APP_OUTBOUNDS} selected="proxy" />
+          <OutboundSelector selected="direct" height={32} />
+          <div style={{ display: 'flex', gap: 8 }}>
+            {RULE_OUTBOUNDS.map((o) => <OutboundChip key={o} outcome={o} />)}
+          </div>
+        </div>
+      ))}
+    </Specimen>
+    <SpecRules
+      columns={3}
+      rules={[
+        {
+          t: 'Модель и раскладка',
+          items: [
+            'Оба режима правят одни данные: упорядоченный список групп правил (My rules — группа по умолчанию, свои группы пользователя и группа каждого провайдера), у каждой группы — её правила, Split tunneling, Geo files и DNS (K19); вне групп — Catch All и FakeIp. Standard — проекция: то, что он не может показать (keyword, regexp, full, process провайдера), не удаляется и считается одной ссылкой F1 «3 more rules in Advanced mode».',
+            'Где применяется группа: группы пользователя — на всех серверах; группа провайдера — на серверах своего провайдера («Applies to: <Provider> servers», по умолчанию) или на всех («All servers» — тогда она как своя группа пользователя). Пример: 1 My rules, 2 Glitch VPN на своих, 3 NotAVPN на всех — на своём сервере пользователя в силе 1 и 3, на сервере NotAVPN 1 и 3, на сервере Glitch VPN 1, 2 и 3. При Auto across providers — только группы для всех серверов. Тоглер у каждой группы — вкл/выкл. Первая по порядку применяющаяся группа выигрывает (и для правил process тоже); DNS — первой применяющейся группы, которая его задаёт. Список групп не зависит от сервера: что в силе для сервера, показывает просмотр «See what applies to a server».',
+            'Страница — секции, а не карточки: overline и строки. Между секциями 24, от заголовка до строк 12, между строками 8 на телефоне и 0 на desktop (строки 40, со второй строкой 48); основные секции не сворачиваются, сворачивается только список правил провайдера. В строке все контролы одной высоты и на одной оси.',
+            'Правки применяются при следующем подключении: при подключении тост F8 «Applies on next connection» (внимание, accent-yellow) с «Reconnect»; × у записи — тост «Rule removed» (успех, accent-green) с «Undo», без диалога.',
+          ],
+        },
+        {
+          t: 'Standard',
+          items: [
+            'Тулбар: на desktop одна строка 32 — F1 secondary «Add rule» слева, Routing mode «All through VPN | Selected only» у правого края колонки (сегменты подняты до 32, высоты кнопки). На телефоне «Add rule» во всю ширину, под ним через 8 сегменты во всю ширину.',
+            'Список режима — overline BYPASS VPN или THROUGH VPN; пустой — одна строка «No rules». BLOCK: первой строкой пресет «Ads and trackers» с тоглером, дальше записи. PROVIDER RULES: группа провайдера — блок surface без кольца (радиус 8 на desktop, 12 на телефоне) со строкой-шапкой (шеврон, имя, тег «Its servers only» — черновик, тоглер; раскрытая — правила только для чтения в том же блоке), затем строка «Priority: My rules | Provider rules». В Standard группа провайдера всегда применяется только к своим серверам, правила пользователя — ко всем; «Applies to» нет, сохранённое «All servers» здесь не действует.',
+            'Последняя секция — DNS SERVER (K19, DnsStandard): Standard не показывает вкладку Connection, а своей вкладки и экрана DNS нет.',
+            'Строка записи — строка списка: на desktop 40, со статусом 48, строки без зазора; padding 0 8 0 12, радиус 8; заливки и кольца в покое нет, hover surface2. Колонка 24 (public, диск приложения, флаг или код на плашке 24×16, lan), значение code-s и тег body-s muted (Site, App, Country, IP address), статус «Downloading…» с полосой, «IP only», причина, по которой запись не применяется, в muted с самой строкой в 0.4 — «Geo file missing», «Not supported on Android» (черновики), «Overrides Glitch VPN rule», × 12 в слоте 32.',
+            'Телефон: строки одного списка — один блок, группа настроек F19: строка 48, со статусом 56, padding 0 12, линии border с отступом 12 между строками; × 12 кончается на отступе строки, как шеврон. BLOCK — пресет и записи в одном блоке. В PROVIDER RULES группы провайдеров остаются своими блоками surface — у группы своё содержимое; Priority под ними — блок из одной строки, сегменты в нём — плашка surface2 без кольца.',
+          ],
+        },
+        {
+          t: 'Add rule',
+          items: [
+            'Дровер F12 на desktop, шторка F6 без × на телефоне. Заголовок «Add rule»; индикатор шагов — две полосы 4 через 8, пройденные accent-green. Строки выбора — 40 без зазора в дровере, 48 через 8 в шторке. Шаг 1 — четыре строки выбора: Site (public), App (grid_view), Country (language), IP address (lan); нажатие ведёт на шаг 2, где ← возвращает.',
+            'Шаг 2: Site — app-input «Domain» с примером example.com, проверка в строке сообщения; домен из противоположного списка — предупреждение «In Through VPN, moves here» в той же строке, Add доступна и переносит его; App — тело K18: поиск и строки с чекбоксами, можно несколько; Country — поиск и страны строками выбора с флагом или кодом, регион устройства первым, одна выбрана; IP address — app-input «IP address or range» (192.168.0.0/16).',
+            'Внизу, закреплены: сегменты «Bypass VPN | Block» (или «Through VPN | Block») — по умолчанию действие основного списка; у App Block недоступен и под ним «Apps can\'t be blocked». F1 secondary «Add» во всю ширину (с приложениями «Add 2»), неактивна до верного значения. После Add контейнер закрывается, запись — в своём списке.',
+          ],
+        },
+        {
+          t: 'Advanced',
+          items: [
+            'Колонка групп 256 между отступами 24, справа линия border. Сверху — настройки вне групп, строками колонки с padding 0 12 (контролы кончаются там же, где тоглеры групп): Catch All 40 с direct | proxy, Enable FakeIp — подпись, под ней описание (переносится, не режется), чекбокс. Через 12 разделитель border 1px, через 12 группы.',
+            'Все группы одним упорядоченным списком: ручка, номер, имя, второй строкой — где группа применяется («All servers» или «Glitch VPN servers»; счёта правил нет), тоглер. Под списком через 8 F1 secondary «New group» (+), через 8 строка body-s muted «The first group that applies wins». Через 24, внизу колонки — «See what applies to a server»: не настройка и не кнопка списка, поэтому свой вид — во всю ширину колонки, высота контрола, радиус 8, пунктир 1px strong-muted без заливки (hover surface), иконка visibility 16 и label-s по центру. Строки — черновики.',
+            'Колонка содержимого с отступом 24 прокручивается целиком и в кадре показана с начала: шапка группы — имя в роли title и ⋮ (F18, меню у правого края): у своей группы пользователя Rename, Export, Delete (danger, открывает F13), у группы по умолчанию и у группы провайдера — только Export. У группы провайдера под шапкой через 4 строка body-s muted «Changes are reset when the subscription updates» (черновик): её правила и DNS правятся, обновление подписки их возвращает; свои DNS-записи — только в группе по умолчанию. Через 8 под ней — состояние профиля провайдера: профиль, пришедший по подписке http, не применён до нажатия — строка body-s accent-yellow «Routing profile not applied» (тон предупреждения http, только текст, без кольца у колонки) и через 8 F1 secondary «Apply»; после Apply обе исчезают. Записи, которые профиль провайдера оставил за бортом, — одна строка body-s muted «3 entries left out»: одна, если ничего не ждёт, или через 8 под Apply. Строки — черновики. Импорта в группу нет: импорт — это New group из файла или по ссылке.',
+            'У группы провайдера первой строкой 40 «Applies to» — сегменты «Glitch VPN servers | All servers» (28) у края. Затем строки 40 без зазора Split tunneling ›, Geo files ⌄ и DNS ⌄ (иконка 16, row-title, глиф 12 muted-fg; hover surface2), затем секция Rules. Geo files и DNS раскрываются под своей строкой без карточки (K17, K19).',
+            'New group: дровер F12 на desktop, шторка F6 без × на телефоне, «New group»: «Name» и app-input, секция RULES — строки выбора Empty, Import from file, Import from link (по ссылке под строкой через 4 app-input адреса), внизу F1 secondary «Create» во всю ширину, неактивна без имени. Delete: F13 «Delete "Work"?», «Its rules are deleted with it.», Cancel и Delete. Все строки — черновики.',
+            'Просмотр «What applies» (дровер F12 на desktop, шторка F6 на телефоне), только чтение: сверху сервер — select-server-btn, как на главной (заливка surface2 на surface; Change на desktop, › на телефоне), выбирается как на главной — провайдер, затем сервер, Auto across providers среди вариантов; по умолчанию — сервер с главной. Ниже секции через 24: GROUPS — группы в силе по порядку (номер, имя, где применяется); DNS — серверы и Domain Strategy в силе, на строке overline «From My rules»; BLOCK, DIRECT, PROXY — со счётом на строке overline, правило — чип типа в колонке 96, значение code-s (переносится), группа body-s muted в конце; правило, которое решает более ранняя группа, не показано; последней строкой «Everything else → Proxy» — исход Catch All в цвете выхода. Строки — черновики.',
+            'Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text» поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не отдаёт.',
+            'Строки правил лежат на странице: заливки в покое нет, hover surface2, отмеченная — заливка surface3 без кольца, под курсором не меняется, чекбокс F3 как есть; радиус 8, строки через 4, чтобы две отмеченные не сливались в одну заливку. Чип типа — заливка surface3, без кольца.',
+            'Значение правила не режется (F2, «Ширина и перенос»): оно переносится на границе токена (/ . : ,), строка растёт строками по 16, чекбокс, тип, выход и действия остаются на первой строке. Ошибка под строкой — от колонки типа, бюджет по ширине строки, не обрезается.',
+            'Строка ввода всегда открыта и без своей рамки — кольцо поля и есть её признак: поле F2 в code во всю ширину строки со своей строкой сообщения (ошибка разбора — в ней), под полем чип типа и выход 32; Enter добавляет. Клавиши 1 Direct, 2 Proxy, 3 Block, Enter Add — под строкой. Правка правила — та же строка на его месте, × и ✓ в конце строки чипа.',
+            'Text — редактор с номерами строк, строка переносится на границе токена, ошибка с меткой и сообщением на всю ширину колонки текста, не обрезается; Save неактивна рядом с Cancel.',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
+Object.assign(window, {
+  RULE_LEFT_OUT,
+  OUTBOUND,
+  RULE_OUTBOUNDS,
+  APP_OUTBOUNDS,
+  OutboundSelector,
+  OutboundChip,
+  CatchAllRow,
+  DisclosureRow,
+  SplitTunnelingLink,
+  Section,
+  Sections,
+  Chip,
+  ChoiceRow,
+  ChoiceList,
+  CountryMark,
+  ROUTING_MODES,
+  LIST_TITLE,
+  ListRow,
+  BlockRows,
+  EntryRow,
+  EntryRows,
+  MoreRulesLine,
+  PresetRow,
+  ProviderRuleGroup,
+  PriorityRow,
+  STANDARD_ENTRIES,
+  STANDARD_PROVIDERS,
+  RoutingToolbar,
+  StandardRouting,
+  StepSegments,
+  WizardTypeStep,
+  WizardTextStep,
+  WizardCountryStep,
+  WizardFooter,
+  AddRuleWizard,
+  COUNTRIES,
+  ReconnectToast,
+  UndoToast,
+  ROUTING_SERVERS,
+  ROUTING_GROUPS,
+  groupById,
+  groupName,
+  ORDERED_GROUPS_COLUMN,
+  ROUTING_RIGHT_ADVANCED,
+  UngroupedSettings,
+  OrderedGroupsList,
+  PreviewAction,
+  ServerPreview,
+  ServerPreviewContainer,
+  RoutingGroupHeader,
+  ProviderProfileState,
+  AppliesToRow,
+  DeleteGroupDialog,
+  NewGroupForm,
+  NewGroupFooter,
+  NewGroup,
+  RulesTableHead,
+  RuleRow,
+  RulesTable,
+  KindChip,
+  RuleInputRow,
+  RulesToolbar,
+  ViewToggle,
+  RulesTextEditor,
+  RulesCard,
+  AdvancedGroupHead,
+  NP3_RULES,
+  LONG_RULE,
+  SAMPLE_RULES,
+  INVALID_RULE,
+});

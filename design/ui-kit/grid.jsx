@@ -1,0 +1,230 @@
+// UI-kit — the state-grid cards F1–F5 and F7: a grid of cells, one specimen each, and the rules under
+// it. A cell is a plain object — cell() with one is-flag set and the values its specimen reads — so a
+// card file only lists its cells; GridCard draws every kind. An isNode cell carries a drawn element in
+// `node`: F2's config rows, which the app page's F2 replica (`Field`) draws. A field specimen keeps its
+// value whole; only one marked `cut` (search) ellipsises.
+
+const NL = 'assets/images/flags/nl.png';
+const ab = (n) => `${n}px ${n}px 0 0 var(--accent-green),0 -${n}px 0 0 var(--accent-blue),-${n}px 0 0 0 var(--accent-pink)`;
+const cell = (o) => Object.assign({ mh: '40px', op: 1, isHead: false, isRow: false, isBtn: false, isField: false, isToggle: false, isCheck: false, isMascot: false, isCard: false, isMsg: false, isNav: false, isNode: false, hasCap: false, cap: '', text: '' }, o);
+const head = (t) => cell({ isHead: true, text: t, mh: '16px' });
+const rowc = (t) => cell({ isRow: true, text: t });
+const card = (o) => { const c = cell(Object.assign({ isCard: true, bg: 'var(--surface)', bd: 'transparent', r: '12px', mh2: '40px', w: '320px', op2: 1, hasFlag: false, hasIcon: false, ic: 'var(--fg)', ff: "'Fira Sans',sans-serif", hasSub: false, hasLead: false, hasPing: false, hasToggle: false, hasTrail: false, hasBtn: false, ts: '12', tc: 'var(--muted-fg)', fs: '14px', lh: '20px', tg: '4px', pr: '4px', mh: '40px' }, o)); c.fw = o.fw || 500; return c; };
+const fieldBase = { isField: true, h: '32px', r: '8px', bg: 'var(--bg)', ol: 'none', pr: '12px', ff: "'Fira Sans',sans-serif", fs: '14px', lh: '20px', ls: '0', tc: 'var(--muted-fg)', lead: false, caret: false, actions: false, trail: false, trailI: '', trailC: 'var(--muted-fg)', help: '', hc: 'var(--divider)', hd: 'block', fw: 'auto', cut: false };
+
+const OVERLINE = { font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' };
+const CODE_S = "400 12px/16px 'JetBrains Mono',monospace";
+const BODY_S = "400 12px/16px 'Fira Sans',sans-serif";
+const DOG = "url('assets/images/dog.svg') center / 168px auto no-repeat";
+const VISOR = "url('assets/images/vr_headset_outline.svg') center / cover no-repeat";
+const LENS = "url('assets/images/vr_headset_inner.svg') center / cover no-repeat";
+const hairline = (color) => `drop-shadow(1px 0 0 ${color}) drop-shadow(-1px 0 0 ${color}) drop-shadow(0 1px 0 ${color}) drop-shadow(0 -1px 0 ${color})`;
+const bar = (height, color, delay) => (
+  <div style={{ width: 4, height, borderRadius: 999, background: color, transformOrigin: 'bottom', animation: `gl-bar 0.9s ease-in-out ${delay}s infinite` }} />
+);
+const mascotBar = (color, delay) => <div style={{ height: 12, width: 4, background: color, animation: `gl-bar 0.5s ease-in-out ${delay}s infinite` }} />;
+
+function ButtonSpecimen({ c }) {
+  return (
+    <div style={{ height: c.h, width: c.w, padding: c.pad, borderRadius: c.r, background: c.bg, boxShadow: c.sh, outline: c.ol, outlineOffset: 2, color: c.col, display: 'flex', gap: c.gap, alignItems: 'center', justifyContent: 'center' }}>
+      {c.isLoader && (
+        <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 14 }}>
+          <div style={{ display: c.bar1, width: 4, height: 5, borderRadius: 999, background: 'var(--accent-yellow)', transformOrigin: 'bottom', animation: 'gl-bar 0.9s ease-in-out 0s infinite' }} />
+          {bar(14, 'var(--accent-pink)', 0.15)}
+          {bar(10, 'var(--accent-blue)', 0.3)}
+          {bar(7, 'var(--accent-green)', 0.45)}
+        </div>
+      )}
+      {c.hasIcon && <glitch-icon name={c.icon} size={c.isz || '16'} style={{ color: c.ic }} />}
+      {c.hasLabel && <span style={{ fontFamily: c.ff, fontWeight: c.fw, fontSize: c.fs, lineHeight: c.lh, whiteSpace: 'nowrap', textDecoration: c.td, textDecorationThickness: '1px', textUnderlineOffset: '3px' }}>{c.text}</span>}
+      {c.hasTrail && <glitch-icon name="arrow_outward" size="12" />}
+    </div>
+  );
+}
+
+function FieldSpecimen({ c }) {
+  const blink = 'gl-blink 1s step-end infinite';
+  return (
+    <>
+      <div style={{ width: c.fw, height: c.h, borderRadius: c.r, background: c.bg, boxShadow: c.sh, outline: c.ol, outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 8, padding: `0 ${c.pr} 0 12px` }}>
+        {c.lead && <glitch-icon name="search" size="16" />}
+        <span style={{ flex: 1, minWidth: 0, fontFamily: c.ff, fontSize: c.fs, lineHeight: c.lh, letterSpacing: c.ls, color: c.tc, whiteSpace: 'nowrap', ...(c.cut ? { overflow: 'hidden', textOverflow: 'ellipsis' } : null) }}>
+          {c.text}
+        </span>
+        {c.caret && <span style={{ width: 1, height: 16, background: 'var(--accent-blue)', marginLeft: -8, animation: blink }} />}
+        {c.actions && (
+          <div style={{ display: 'flex', gap: 4 }}>
+            <div style={{ width: 24, height: 24, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
+            </div>
+            <div style={{ width: 24, height: 24, borderRadius: 8, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <glitch-icon name="check" size="12" style={{ color: 'var(--accent-green)' }} />
+            </div>
+          </div>
+        )}
+        {c.trail && (
+          <div style={{ width: 24, height: 24, margin: '0 -4px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <glitch-icon name={c.trailI} size="12" style={{ color: c.trailC }} />
+          </div>
+        )}
+      </div>
+      <span style={{ display: c.hd, height: 16, font: BODY_S, color: c.hc, whiteSpace: 'nowrap' }}>{c.help}</span>
+    </>
+  );
+}
+
+function MascotSpecimen({ c }) {
+  return (
+    <div style={{ width: 224, height: 224, padding: '0 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
+      {c.notLive && (
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: hairline('var(--border)') }}>
+          <div style={{ position: 'absolute', inset: 0, background: c.dogFill, WebkitMask: DOG, mask: DOG }} />
+        </div>
+      )}
+      {c.live && (
+        <>
+          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: hairline('var(--mascot-connected-ring)') }}>
+            <div style={{ position: 'absolute', inset: 0, background: 'var(--mascot-connected-fill)', WebkitMask: DOG, mask: DOG }} />
+          </div>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+            <glitch-art art="dog" width="168" color="--mascot-connected-art" />
+          </div>
+        </>
+      )}
+      <div style={{ marginTop: 64.4, width: 168, height: 84, transform: 'translateY(10px) scale(1.2)', position: 'relative', isolation: 'isolate', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+        <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', filter: hairline(c.hair) }}>
+          <div style={{ position: 'absolute', inset: 0, background: c.frame, WebkitMask: VISOR, mask: VISOR }} />
+        </div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', zIndex: -1, pointerEvents: 'none', background: c.lens, WebkitMask: LENS, mask: LENS }} />
+        {c.notLoading && <span style={{ paddingTop: '10%', width: '100%', textAlign: 'center', textTransform: 'uppercase', font: "500 15.5px/24px 'JetBrains Mono',monospace", letterSpacing: '-0.02em', color: 'var(--strong-muted)' }}>{c.text}</span>}
+        {c.loading && (
+          <div style={{ paddingTop: '10%', width: '100%', display: 'flex', gap: 8, justifyContent: 'center' }}>
+            {mascotBar('var(--brand-gold)', 0)}
+            {mascotBar('var(--brand-pink)', 0.15)}
+            {mascotBar('var(--brand-blue)', 0.3)}
+            {mascotBar('var(--brand-green)', 0.45)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CardSpecimen({ c }) {
+  return (
+    <div style={{ borderRadius: c.r, background: c.bg, boxShadow: `inset 0 0 0 1px ${c.bd}`, padding: `8px ${c.pr} 8px 12px`, display: 'flex', alignItems: 'center', gap: 12, minHeight: c.mh2, width: c.w, opacity: c.op2 }}>
+      {c.hasFlag && <img src={c.flag} alt="" style={{ width: 24, height: 16, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }} />}
+      {c.hasIcon && (
+        <span style={{ width: 24, display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}>
+          <glitch-icon name={c.icon} size="16" style={{ color: c.ic }} />
+        </span>
+      )}
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: c.tg }}>
+        <span style={{ fontFamily: c.ff, fontWeight: c.fw, fontSize: c.fs, lineHeight: c.lh, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.text}</span>
+        {c.hasSub && (
+          <span style={{ font: BODY_S, color: 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+            {c.hasLead && <glitch-icon name="vpn_lock" size="12" style={{ color: 'var(--muted-fg)', flexShrink: 0 }} />}
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.sub}</span>
+          </span>
+        )}
+      </div>
+      {c.hasPing && (
+        <span style={{ font: CODE_S, color: c.pc, whiteSpace: 'nowrap', flexShrink: 0 }}>
+          {c.ping}
+          <span style={{ color: 'var(--muted-fg)' }}>ms</span>
+        </span>
+      )}
+      {c.hasToggle && (
+        <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: 0, marginRight: 8 }}>
+          <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--bg)' }} />
+        </div>
+      )}
+      {c.hasTrail && (
+        <span style={{ width: 32, display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}>
+          <glitch-icon name={c.trail} size={c.ts} style={{ color: c.tc }} />
+        </span>
+      )}
+      {c.hasBtn && <div style={{ height: 32, padding: '0 12px', boxSizing: 'border-box', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', flexShrink: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>{c.btn}</div>}
+    </div>
+  );
+}
+
+function NavSpecimen({ c }) {
+  return (
+    <div style={{ width: 328, borderRadius: 12, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 12 }}>
+      <div style={{ height: 48, background: 'var(--surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px' }}>
+        <glitch-art art="logo" width="100" seed="3" />
+        <div title="Защищено" style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <span style={{ width: 8, height: 8, borderRadius: 8, background: 'var(--accent-green)' }} />
+        </div>
+      </div>
+      <div style={{ height: 56, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border),0 10px 14px 0 var(--overlay-inv)', display: 'flex', gap: 12, padding: 8, alignItems: 'center', alignSelf: 'center' }}>
+        {c.tabs.map((t) => (
+          <div key={t.icon} style={{ height: 40, minWidth: 40, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center' }}>
+            <glitch-icon name={t.icon} size="24" style={{ color: t.ic }} />
+            {t.active && <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--bg)' }}>{t.label}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GridCell({ c }) {
+  return (
+    <div style={{ minHeight: c.mh, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4, opacity: c.op }}>
+      {c.isHead && <span style={OVERLINE}>{c.text}</span>}
+      {c.isRow && <span style={{ font: CODE_S }}>{c.text}</span>}
+      {c.isBtn && <ButtonSpecimen c={c} />}
+      {c.isField && <FieldSpecimen c={c} />}
+      {c.isToggle && (
+        <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: c.track, boxShadow: c.ring ? `inset 0 0 0 1px ${c.ring}` : 'none', outline: c.ol, outlineOffset: 2, display: 'flex', justifyContent: c.j }}>
+          <div style={{ width: 16, height: 16, borderRadius: 999, background: c.knob }} />
+        </div>
+      )}
+      {c.isCheck && (
+        <div style={{ width: 16, height: 16, borderRadius: 4, background: c.bg, boxShadow: `inset 0 0 0 1px ${c.ring}`, outline: c.ol, outlineOffset: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <glitch-icon name={c.icon} size="12" style={{ color: c.ic }} />
+        </div>
+      )}
+      {c.isMascot && <MascotSpecimen c={c} />}
+      {c.isCard && <CardSpecimen c={c} />}
+      {c.isMsg && (
+        <div style={{ borderRadius: 12, background: c.bg, boxShadow: `inset 0 0 0 1px ${c.col}`, padding: 12, display: 'flex', gap: 8, font: BODY_S, color: c.col }}>
+          <glitch-icon name={c.icon} size="16" />
+          {c.text}
+        </div>
+      )}
+      {c.isNav && <NavSpecimen c={c} />}
+      {c.isNode && c.node}
+      {c.hasCap && <span style={{ font: CODE_S, color: 'var(--divider)' }}>{c.cap}</span>}
+    </div>
+  );
+}
+
+// w: the card's width; cols: the grid's columns; rcols: the rules' columns; rules: [{ t, items }].
+// grids: several grids of { cols, cells } in place of one, stacked 16 apart. stage: the grids stand on the
+// app's bg, for specimens that are a surface fill with no ring (cards, groups) and would vanish on the card.
+const STAGE = { background: 'var(--bg)', padding: 16, borderRadius: 8 };
+
+function GridCard({ w, cols, cells, grids = [{ cols, cells }], rcols, rules, stage = false }) {
+  return (
+    <div style={{ width: w, borderRadius: 12, boxShadow: '0 0 0 1px var(--border)', background: 'var(--surface)', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, color: 'var(--fg)', fontFamily: "'Tektur',sans-serif" }}>
+      {grids.map((g, k) => (
+        <div key={k} style={{ display: 'grid', gridTemplateColumns: g.cols, gap: '8px 16px', alignItems: 'center', ...(stage ? STAGE : null) }}>
+          {g.cells.map((c, i) => <GridCell key={i} c={c} />)}
+        </div>
+      ))}
+      <div style={{ display: 'grid', gridTemplateColumns: rcols, gap: '16px 24px', borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+        {rules.map((r) => (
+          <div key={r.t} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <span style={OVERLINE}>{r.t}</span>
+            {r.items.map((item, i) => <span key={i} style={{ font: BODY_S, color: 'var(--strong-muted)' }}>{item}</span>)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+UIKIT.grid = { NL, ab, cell, head, rowc, card, fieldBase, GridCard };
