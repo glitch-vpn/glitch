@@ -65,7 +65,7 @@ class GeoFetcher {
     if (revalidate && stored != null) {
       final published = await _transport.fetchDigest(_sidecar(url));
       if (published != null && published == stored) {
-        return GeoNotModified(source.id);
+        return _confirmed(source.id);
       }
     }
 
@@ -80,7 +80,7 @@ class GeoFetcher {
       );
       switch (result) {
         case GeoHttpNotModified():
-          return GeoNotModified(source.id);
+          return _confirmed(source.id);
         case GeoHttpFailed(:final failure):
           return GeoTransportFailed(source.id, failure);
         case GeoHttpTooLarge(:final bytes):
@@ -106,6 +106,16 @@ class GeoFetcher {
   /// `Uri.fragment` and query ride along untouched; only the path grows the
   /// `.sha256` suffix, matching the file published beside the `.dat`.
   Uri _sidecar(Uri url) => url.replace(path: '${url.path}.sha256');
+
+  /// Records the check, so a file the upstream still serves unchanged is next
+  /// due after the usual interval rather than at every tick.
+  Future<GeoFetchResult> _confirmed(int sourceId) async {
+    final recorded = await _repository.markAttempted(sourceId, at: _now());
+    return switch (recorded) {
+      Err(:final failure) => GeoStoreFailed(sourceId, failure),
+      Ok() => GeoNotModified(sourceId),
+    };
+  }
 
   Future<GeoFetchResult> _refuse(int sourceId, int bytes) async {
     final recorded = await _repository.markRefused(

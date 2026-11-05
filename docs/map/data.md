@@ -106,7 +106,8 @@ A group's geo files are fetched in the background (`GeoGroupFetcher`, through `r
 `docs/map/vpn.md`, *The geo databases are ours*), never in the way of a refresh or a connect: when a profile
 arrives, on every later refresh of that provider (an unchanged file costs a validator, and one behind a
 redirect too, since the validators go on every hop), when the user's own geo addresses change, and on the
-scheduler's tick for the user's group once a file is older than twelve hours. The tag verdict runs on each
+scheduler's tick for the user's group once a file was last checked more than twelve hours ago, a check that
+found it unchanged (a `304` or a matching digest) included. The tag verdict runs on each
 fetched inventory, and `watchRules` fetches again when a rule reads a category the held file lacks. Each
 address is judged again against the origin that answered, as at delivery; on the watch path, which has no
 answer in hand, a provider's stored address is judged against the stored subscription address

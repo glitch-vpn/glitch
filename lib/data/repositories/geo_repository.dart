@@ -89,9 +89,10 @@ class GeoRepository {
     }),
   );
 
-  /// Records that [at] a download was tried and gave nothing to keep, leaving
-  /// the held file and the validators as they were, so the address is next due
-  /// after the usual interval.
+  /// Records that [at] the address was checked and gave nothing to keep, a
+  /// download that was no geo list or an answer that the file is unchanged,
+  /// leaving the held file and the validators as they were, so the address is
+  /// next due after the usual interval.
   Future<Result<void, RepositoryFailure>> markAttempted(
     int sourceId, {
     required DateTime at,

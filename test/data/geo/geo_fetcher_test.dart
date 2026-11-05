@@ -247,6 +247,32 @@ void main() {
     });
 
     test(
+      'a 304 stamps the check so the file is not due again at once',
+      () async {
+        final source = await ensure();
+        expect(source.fetchedAt, isNull);
+        transport.result = const GeoHttpNotModified();
+
+        await fetch(source);
+
+        expect((await repository.sourceByUrl(source.url))!.fetchedAt, now);
+      },
+    );
+
+    test('a matching digest sidecar stamps the check too', () async {
+      final source = (await ensure()).copyWith(
+        sha256: Value('b' * 64),
+        upstreamSha256: Value('a' * 64),
+      );
+      await _holdFile(blobs, source);
+      transport.sidecarDigest = 'a' * 64;
+
+      await fetch(source);
+
+      expect((await repository.sourceByUrl(source.url))!.fetchedAt, now);
+    });
+
+    test(
       'a body is cut to the wanted records and recorded with both digests',
       () async {
         final ru = record('ru', entries: 2);
