@@ -235,11 +235,14 @@ components and the containers, and this file does not repeat them.
 - The engine control dims an engine the binary does not link and makes it inert; `auto` is always
   offered. While `availableEngines()` is in flight nothing is dimmed: missing then appearing reads
   worse.
-- The split-tunnelling picker's checked set is the group's rules of that kind. A row whose rule points
-  the other way is moved, not deleted, and draws the conflict state; rule values the listing lacks are
-  folded into the list, or they become invisible and cannot be removed. While a search re-queries,
-  the rows stay rather than blanking to a spinner. The picker is a drawer on the desktop and a sheet
-  on the phone.
+- Split tunnelling (K18, `split_tunneling_panel.dart`) is one lazy list (`GlitchPanelContent.slivers`)
+  under the rule type and the search: a row is checked when the group's rule of that kind has the chosen
+  outcome. A tap is `SplitTunnelingController.toggle` — add where there is none, remove where the
+  outcomes match, move (`updateRule`) where they differ, the row drawing the conflict line — never
+  decided in the sheet. Rule values the listing lacks are folded in (`splitTunnelingRows`), or they
+  become invisible and cannot be removed. While a search re-queries, the rows stay rather than blanking
+  to a spinner. A drawer on the desktop, a sheet on the phone. `AppChoiceRow` is the row, shared with
+  the Add rule wizard's App step. The single-value `AppPickerBody` serves the rule form only.
 
 ### Tokens, never literals
 

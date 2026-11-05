@@ -121,6 +121,7 @@ areas:
       - lib/features/settings/application/typed_rule.dart
       - lib/features/settings/application/rule_*
       - lib/features/settings/application/app_picker_controller*
+      - lib/features/settings/application/split_tunneling_controller*
       - lib/features/settings/presentation/advanced_routing.dart
       - lib/features/settings/presentation/group_dns_section.dart
       - lib/features/settings/presentation/new_group_panel.dart
@@ -129,22 +130,27 @@ areas:
       - lib/features/settings/presentation/split_tunneling_panel.dart
       - lib/features/settings/presentation/what_applies_panel.dart
       - lib/features/settings/presentation/app_picker_panel.dart
+      - lib/features/settings/presentation/app_choice_row.dart
       - test/features/settings/rule_draft_controller_test.dart
       - test/features/settings/advanced_routing_test.dart
       - test/features/settings/rule_form_sheet_test.dart
       - test/features/settings/routing_import_panel_test.dart
       - test/features/settings/application/app_picker_controller_test.dart
+      - test/features/settings/split_tunneling_panel_test.dart
       - test/golden/advanced_routing_golden_test.dart
       - test/golden/routing_import_golden_test.dart
       - test/golden/app_picker_golden_test.dart
+      - test/golden/split_tunneling_golden_test.dart
       - test/support/advanced_routing_host.dart
+      - test/support/split_tunneling_host.dart
       - test/golden/goldens/settings_routing_*
       - test/golden/goldens/routing_advanced_*
       - test/golden/goldens/routing_import_*
       - test/golden/goldens/app_picker_*
+      - test/golden/goldens/split_tunneling_*
     tests:
-      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/advanced_routing_test.dart test/features/settings/rule_form_sheet_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart
-      - flutter test test/golden/advanced_routing_golden_test.dart test/golden/routing_import_golden_test.dart test/golden/app_picker_golden_test.dart
+      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/advanced_routing_test.dart test/features/settings/rule_form_sheet_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart test/features/settings/split_tunneling_panel_test.dart
+      - flutter test test/golden/advanced_routing_golden_test.dart test/golden/routing_import_golden_test.dart test/golden/app_picker_golden_test.dart test/golden/split_tunneling_golden_test.dart
     checks: [AF-02/split-tunnel]
     checklists: [UC-07]
     risk: high

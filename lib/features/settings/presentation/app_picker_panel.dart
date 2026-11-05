@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -50,7 +49,7 @@ Future<void> showAppPickerBody(
 
 /// The routing app/process picker's body: a search field over the list.
 class AppPickerBody extends ConsumerWidget {
-  const AppPickerBody({required this.onSelected, this.checked, super.key});
+  const AppPickerBody({required this.onSelected, super.key});
 
   /// The height a picker row lays out to: `spacing-xs` of padding above and
   /// below a `label` line of 20, `spacing-2xs`, a `bodyS` line of 16, and the
@@ -66,10 +65,6 @@ class AppPickerBody extends ConsumerWidget {
   static const rowGap = 10.0;
 
   final ValueChanged<PickableApp> onSelected;
-
-  /// The values already ticked, for a picker that holds a set (split tunneling);
-  /// null for a single pick, which draws no checkboxes.
-  final Set<String>? checked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,7 +88,7 @@ class AppPickerBody extends ConsumerWidget {
         // narrowing the search does not resize the container.
         SizedBox(
           height: rowHeight * visibleRows * scale,
-          child: _Body(state: state, onSelected: onSelected, checked: checked),
+          child: _Body(state: state, onSelected: onSelected),
         ),
       ],
     );
@@ -104,15 +99,10 @@ class AppPickerBody extends ConsumerWidget {
 /// unavailable, an empty note when the listing has no rows, and otherwise the
 /// scrollable rows under the design's left rail.
 class _Body extends StatelessWidget {
-  const _Body({
-    required this.state,
-    required this.onSelected,
-    required this.checked,
-  });
+  const _Body({required this.state, required this.onSelected});
 
   final AppPickerState state;
   final ValueChanged<PickableApp> onSelected;
-  final Set<String>? checked;
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +120,6 @@ class _Body extends StatelessWidget {
         apps: apps,
         icons: icons,
         onSelected: onSelected,
-        checked: checked,
       ),
     };
   }
@@ -178,13 +167,11 @@ class _AppList extends StatelessWidget {
     required this.apps,
     required this.icons,
     required this.onSelected,
-    required this.checked,
   });
 
   final List<PickableApp> apps;
   final Map<String, Uint8List> icons;
   final ValueChanged<PickableApp> onSelected;
-  final Set<String>? checked;
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +194,6 @@ class _AppList extends StatelessWidget {
               _AppRow(
                 app: app,
                 icon: icons[app.iconKey],
-                checked: checked?.contains(app.value),
                 onTap: () => onSelected(app),
               ),
           ],
@@ -218,16 +204,10 @@ class _AppList extends StatelessWidget {
 }
 
 class _AppRow extends StatelessWidget {
-  const _AppRow({
-    required this.app,
-    required this.icon,
-    required this.checked,
-    required this.onTap,
-  });
+  const _AppRow({required this.app, required this.icon, required this.onTap});
 
   final PickableApp app;
   final Uint8List? icon;
-  final bool? checked;
   final VoidCallback onTap;
 
   @override
@@ -285,10 +265,6 @@ class _AppRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (checked case final value?) ...[
-              SizedBox(width: tokens.metrics.spacingSm),
-              GlitchCheckbox(value: value),
-            ],
           ],
         ),
       ),

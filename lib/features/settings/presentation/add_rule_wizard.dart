@@ -12,21 +12,19 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_step_bars.dart';
-import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../data/db/tables.dart';
-import '../../../data/vpn/installed_apps_source.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_rule_flow.dart';
 import '../application/app_picker_controller.dart';
 import '../application/standard_routing.dart';
+import 'app_choice_row.dart';
 import 'routing_changes.dart';
 import 'standard_routing_rows.dart';
 
@@ -349,7 +347,7 @@ class _AppSlivers extends ConsumerWidget {
                 (_, _) => SizedBox(height: tokens.metrics.listGap),
             itemBuilder: (context, index) {
               final app = apps[index];
-              return _AppRow(
+              return AppChoiceRow(
                 app: app,
                 checked: flow.apps.contains(app.value),
                 movesFrom: flow.movesFrom(app.value),
@@ -378,123 +376,6 @@ class _Note extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
-      ),
-    );
-  }
-}
-
-class _AppRow extends StatelessWidget {
-  const _AppRow({
-    required this.app,
-    required this.checked,
-    required this.movesFrom,
-    required this.onTap,
-  });
-
-  final PickableApp app;
-  final bool checked;
-  final RuleOutcome? movesFrom;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metrics = tokens.metrics;
-    final t = context.t.settings.routing;
-
-    final conflict = switch (movesFrom) {
-      RuleOutcome.direct => t.wizard.movesHere.bypass,
-      RuleOutcome.proxy => t.wizard.movesHere.through,
-      RuleOutcome.reject => t.wizard.movesHere.block,
-      null => null,
-    };
-
-    return Semantics(
-      checked: checked,
-      label: app.label,
-      child: ExcludeSemantics(
-        child: GlitchSurface(
-          calm: Colors.transparent,
-          hovered: colors.surface2,
-          pressed: colors.surface3,
-          onTap: onTap,
-          decoration:
-              (fill, _) => BoxDecoration(
-                color: fill,
-                borderRadius: BorderRadius.circular(metrics.roundControl),
-              ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              metrics.spacingSm,
-              0,
-              metrics.spacingSm,
-              conflict == null ? 0 : metrics.spacingXs,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: metrics.listRowTall,
-                  child: Row(
-                    spacing: metrics.spacingSm,
-                    children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.surface3,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: colors.border,
-                            width: metrics.scale,
-                          ),
-                        ),
-                        child: SizedBox.square(dimension: 32 * metrics.scale),
-                      ),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: metrics.spacing2xs,
-                          children: [
-                            Text(
-                              app.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tokens.typography.rowTitle.copyWith(
-                                color: colors.fg,
-                              ),
-                            ),
-                            Text(
-                              app.value,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tokens.typography.codeS.copyWith(
-                                color: colors.mutedFg,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox.square(
-                        dimension: 32 * metrics.scale,
-                        child: Center(child: GlitchCheckbox(value: checked)),
-                      ),
-                    ],
-                  ),
-                ),
-                if (conflict != null)
-                  Text(
-                    conflict,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.bodyS.copyWith(
-                      color: colors.accentYellow,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
