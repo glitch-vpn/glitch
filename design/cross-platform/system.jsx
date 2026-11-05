@@ -1633,6 +1633,8 @@ function InboxText({ body }) {
   );
 }
 
+// F8's inbox card. An unread card's dot, 8 in a 12 ring of accent-pink at 50 %, pulses twice when its
+// container opens (F11: the ring scales 1 → 1.6 and fades .5 → .15 over 0.9s), then stands.
 function InboxCard({ title, body, time, action, unread = false, width = '100%', style }) {
   return (
     <div
@@ -1655,7 +1657,7 @@ function InboxCard({ title, body, time, action, unread = false, width = '100%', 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
           <span aria-hidden="true" style={{ position: 'relative', width: 16, height: 16, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            {unread && <span style={{ position: 'absolute', width: 12, height: 12, borderRadius: 999, background: 'var(--accent-pink)', opacity: 0.5 }} />}
+            {unread && <span style={{ position: 'absolute', width: 12, height: 12, borderRadius: 999, background: 'var(--accent-pink)', opacity: 0.5, animation: 'nt-pulse 0.9s ease-in-out 2' }} />}
             {unread && <span style={{ position: 'relative', width: 8, height: 8, borderRadius: 999, background: 'var(--accent-pink)' }} />}
           </span>
           <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)' }} />

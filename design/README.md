@@ -22,7 +22,7 @@ of the project. Compared with the project as it was downloaded:
   `--accent-green`, `--brand-blue`…, four themes). All three pages share one token block. The
   light themes' `--overlay` deliberately dims, unlike Figma's white veil.
 - **Product pages hold only what is unique to their platform.** "Extension New" has the extension's
-  screens. "Cross-platform app" has the app's own components (K1–K29) and its screens. A component
+  screens. "Cross-platform app" has the app's own components (K1–K30) and its screens. A component
   the UI-kit already has is used there, not redrawn.
 - **One geometry scale on every page** (UI-kit S2 «Геометрия»):
   - spacing 4/8/12/16/24/32/48;
@@ -103,9 +103,11 @@ of the project. Compared with the project as it was downloaded:
     the Routing Inspector and a record's details (K22–K25).
   - `kit-support.jsx`: diagnostics for a provider's support — the provider and the check addresses, the
     run's server rows, the result with Save and Share (K26–K28).
+  - `kit-notifications.jsx`: the notification centre — a provider's announcement as an F8 inbox card, the
+    centre in its drawer or sheet, the empty centre, and the providers' switches in Settings (K30).
   - `screens-add-config.jsx`, `screens-add-config-more.jsx`, `screens-server-selection.jsx`, `screens-settings.jsx`,
-    `screens-info.jsx`, `screens-support.jsx`: the frames of each flow. The prefixes are A, S, N, I
-    and D, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is
+    `screens-info.jsx`, `screens-support.jsx`, `screens-notifications.jsx`: the frames of each flow. The
+    prefixes are A, S, N, I, D and U, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is
     Settings on the phone.
 - **Card and frame registry.** A component card is `XP.specs.K<n> = () => …`, and a frame is
   `XP.screens.<id> = () => …`. The page renders them through `<x-import>` of `XpSpec` / `XpScreen`

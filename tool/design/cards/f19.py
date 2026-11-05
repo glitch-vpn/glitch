@@ -184,7 +184,7 @@ def kinds():
     phone = thumb(overline('Connection') + '<div style="height:12px;"></div>' + group([
         row('Share HWID to providers', 'person_alert', 'Lets providers enforce device limits', control=toggle(True)),
         row('Disable IPv6', 'globe_2_question', 'Prevents IPv6 leaks', control=toggle()),
-    ]) + '<div style="height:24px;"></div>' + group([row('Routing', 'route', trail='link'), row('DNS', 'dns', trail='link')]), height=THUMB_H)
+    ]) + '<div style="height:24px;"></div>' + group([row('Routing', 'route', trail='link')]), height=THUMB_H)
     popup = thumb(group([
         row('Мои устройства', 'devices', trail='link', popup=True),
         row('Управление подпиской', 'cart', trail='external', popup=True),
@@ -202,7 +202,7 @@ def kinds():
         value_row('Interval', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True, height=DESK_SEGMENT)),
     ], DRAWER_BODY, radius=DESK_ROUND_CARD), DRAWER_BODY, THUMB_H)
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
-            + kind(phone, 'Настройки телефона · приложение', 'Cross-platform NM1, NM2, экраны Routing и DNS (NM3, NM6–NM8), Info (IM1)', 260)
+            + kind(phone, 'Настройки телефона · приложение', 'Cross-platform NM1, NM2, экран Routing (NM3, NM6–NM8), Info (IM1)', 260)
             + kind(popup, 'Профиль и настройки · расширение', 'Extension New E1, E4, D2, D3, D4', 260)
             + kind(own, 'Не блок · своя карточка', 'код авторизации E1, сводка подписки K11, Geo files K17, группа правил K16, карточка подключения K22', 260)
             + kind(desk, 'Дровер desktop · приложение', 'Cross-platform AS12, AP10 детали подписки, AS14 подтверждение ссылки, SS5 Share', 260)

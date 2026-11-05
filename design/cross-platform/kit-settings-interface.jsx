@@ -326,7 +326,7 @@ function MimicRow({ selected = 'glitch' }) {
   );
 }
 
-// The phone's Mode: the first row of INTERFACE. It sets only the depth of Routing and DNS there.
+// The phone's Mode: the first row of INTERFACE. It sets only the depth of Routing, DNS included, there.
 function ModeRow({ selected = 'standard' }) {
   return <SettingsGroupRow icon="tune" label="Mode" control={<ModeSegmented selected={selected} plate />} />;
 }
@@ -512,7 +512,7 @@ XP.specs.K14 = () => (
           items: [
             'В UI-ките сегментов нет — эта карточка их задаёт. Ряд сегментов высотой 32 на телефоне и 28 на десктопе в кольце surface3 1px, радиус 8; на залитом контейнере (группа F19: Mode, Priority на телефоне) — плашка surface2 без кольца, под курсором сегмент surface3: у контейнера один признак; сегмент padding 0 12, ширина от 88 (Mode — от 104), подпись в одну строку — label-s, в ряду высотой 40 — label. Слова и названия продуктов (Engine: AUTO, XRAY-CORE…) никогда не моно; code-s — только значения Domain Strategy, это идентификаторы конфига.',
             'Выбранный сегмент один для всех выборов, кроме выхода (Mode, Engine, Domain Strategy): заливка accent-bg-green, подпись accent-green. Остальные strong-muted на контейнере, под курсором surface2. Выбор выхода (K16) красится цветом своего выхода.',
-            'Mode «Standard | Advanced» — первая строка General в обоих режимах desktop, там он переключает и главную. На телефоне это первая строка группы INTERFACE, и она меняет только глубину Routing и DNS. Движок, которого нет в сборке, — 0.4 и подсказка «Not in this build».',
+            'Mode «Standard | Advanced» — первая строка General в обоих режимах desktop, там он переключает и главную. На телефоне это первая строка группы INTERFACE, и она меняет только глубину Routing (DNS — его часть). Движок, которого нет в сборке, — 0.4 и подсказка «Not in this build».',
           ],
         },
         {
@@ -520,7 +520,7 @@ XP.specs.K14 = () => (
           items: [
             'Своя стратегия у каждого движка, для пулов, которые он ведёт: по всем провайдерам и внутри одного. Меню стратегии у строк Auto (K10–K12) нет; их подпись называет стратегию движка, на котором идёт пул: «Least ping across all providers».',
             'Строки General на десктопе — 40 без зазора (K13); select 32, сегменты 28, темы 32. Desktop advanced: под Engine две строки, «Xray balancer strategy» и «Mihomo balancer strategy» (vpn_lock), у каждой селект 32 (высота контрола десктопа) в колонке 360; подпись называет движок. При Engine Auto стоят обе, друг под другом, на месте прежней одной; при выбранном движке — только его строка. Simple своих строк не показывает, как и Engine: действуют выбранные в advanced.',
-            'Телефон: движка нет, поэтому обе строки стоят в группе CONNECTION последними, Xray, затем Mihomo — значение справа и ⌄, раскрывается на месте пунктами F18.',
+            'Телефон: движка нет, поэтому обе строки стоят в группе CONNECTION, Xray, затем Mihomo — под Disable UDP (в Advanced под TLS fingerprint), а за ними Background downloads on Wi-Fi only и, в Advanced, Download updates (K15); значение справа и ⌄, раскрывается на месте пунктами F18.',
             'Xray: Default, Least ping, Random, Round robin, по умолчанию «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash), по умолчанию «URL test» — стратегия самого движка. Текущая отмечена check accent-green.',
           ],
         },

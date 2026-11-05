@@ -466,23 +466,11 @@ UIKIT.cards.F19 = () => (
                       </div>
                     </div>
                   </div>
-                  <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
-                    <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                        <glitch-icon name="dns" size="16" style={{ color: 'var(--fg)' }} />
-                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>DNS</span>
-                        </div>
-                        <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Настройки телефона · приложение</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform NM1, NM2, экраны Routing и DNS (NM3, NM6–NM8), Info (IM1)</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform NM1, NM2, экран Routing (NM3, NM6–NM8), Info (IM1)</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
             <div style={{ width: 180, height: 148, boxSizing: 'border-box', padding: 8, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>

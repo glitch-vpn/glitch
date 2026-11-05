@@ -51,7 +51,8 @@ function SettingsTab({ icon, label, state = 'default', style }) {
 }
 
 // The strip at the top of the body, 40 (--tab-strip): padding 4 24 (the page's side padding) round the
-// 32 tabs, which hug their labels at the left, 4 apart, and a 1 px border line closes it. `tabs`: SETTINGS_TABS on advanced, SIMPLE_TABS on simple.
+// 32 tabs, which hug their labels at the left, 4 apart, and a 1 px border line closes it. `tabs`:
+// SETTINGS_TABS on advanced, SIMPLE_TABS on simple.
 // `hover` names a tab under the pointer.
 function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = null }) {
   return (
@@ -199,7 +200,7 @@ XP.specs.K13 = () => (
           items: [
             'settings-desktop-menu-item: высота 32, padding 0 12, радиус 8, иконка 16, gap 8, подпись label 14/20 (Tektur остаётся у вкладок).',
             'Активная — заливка surface2, иконка accent-green; кольца нет ни в одном состоянии. hover — заливка surface, иконка fg; pressed — surface3.',
-            'Полоса вкладок 40: padding 4 24 — боковой отступ страницы, вкладки делят ширину поровну, gap 8, снизу линия border 1px. На simple вкладки Connection нет.',
+            'Полоса вкладок 40: padding 4 24 — боковой отступ страницы; вкладки по ширине своих подписей, слева от отступа 24, через 4; снизу линия border 1px. На simple вкладки Connection нет.',
           ],
         },
         {
