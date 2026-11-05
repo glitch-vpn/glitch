@@ -302,8 +302,13 @@ components and the containers, and this file does not repeat them.
 - **Toasts are one layer above the app's `Navigator`**, not an overlay entry: `GlitchToastLayer` wraps what
   `MaterialApp.builder` hands over, so a sheet, drawer or dialog pushed after a toast never covers it
   (F9). A toast is one of three kinds — success, warning, error — and a copy is no toast: the button
-  that copied says so (`confirmsCopy`, F1). `GlitchToastMessenger.maybeOf` is null where a harness
-  builds its own `MaterialApp` without the layer.
+  that copied says so (`confirmsCopy`, F1). A toast is one line (F8): 48 tall on the phone and the
+  column's width, 40 and hugging its text on the desktop, a `message` taking the line before a `title`,
+  an F1 secondary compact action and `DenseRemoveButton` after it. `GlitchToastMessenger.maybeOf` is null
+  where a harness builds its own `MaterialApp` without the layer.
+- **A selected row is `surface3` with no ring** (`GlitchSurface.selected`), unchanged under the pointer;
+  green stays on controls. A card or a settings group is a fill or a ring, never both, and a row, a
+  menu item and a toast read their height from `metrics.control`.
 - **Every paste field** sets `enableIMEPersonalizedLearning: false`, `autocorrect: false` and
   `enableSuggestions: false`: it receives UUIDs and WireGuard private keys.
 - A screen handles every state the design draws and every one it implies: empty, loading and

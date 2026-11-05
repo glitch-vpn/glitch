@@ -191,6 +191,8 @@ areas:
       - lib/core/ui/inline_name_field.dart
       - lib/core/ui/retry_card.dart
       - lib/core/ui/store_failure_card.dart
+      - lib/core/ui/dense_remove_button.dart
+      - lib/core/ui/list_edit_button.dart
       - lib/core/ui/failure_reporter.dart
       - lib/core/ui/country_flag.dart
       - lib/core/ui/badges/**
@@ -205,6 +207,8 @@ areas:
       - test/core/ui/traffic_bar_test.dart
       - test/core/ui/select_server_button_test.dart
       - test/core/ui/country_flag_test.dart
+      - test/core/ui/dense_remove_button_test.dart
+      - test/core/ui/list_edit_button_test.dart
       - test/core/ui/keyboard_settle_guard_test.dart
       - test/core/ui/keyboard_focus_test.dart
       - test/core/ui/subscription_status_bar_test.dart

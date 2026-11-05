@@ -58,20 +58,12 @@ final fill = switch ((_pressed, _hovered)) {
 };
 ```
 
-A selected control starts one rung up and its accent border does not move — selection is
-carried by the border, the ladder is carried by the fill, and the two never fight:
-
-```dart
-final fill = switch ((_pressed, _hovered)) {
-  (true, _) => colors.border,
-  (_, true) => selected ? colors.border : colors.surface3,
-  _ => selected ? colors.surface3 : colors.surface2,
-};
-```
+A selected row is `surface3` in every state, with no ring and no hue: the pointer leaves it
+alone, and green belongs to a control inside the row (`GlitchSurface.selected`).
 
 Where it lives: `lib/core/ui/glitch_button.dart` (the icon-btn, `surface2 → surface3 →
 border`; every type's look is `glitch_button_look.dart`), `lib/features/home/presentation/choice_rows.dart`
-(`surface → surface2 → surface3`, with the picked variant),
+(`surface → surface2 → surface3`, with the selected variant),
 `lib/core/ui/subscription_status_bar.dart` (`surface`, the Details toggle). It is asserted, not just drawn:
 `test/core/ui/glitch_surface_test.dart`
 names the token expected at each rung.
@@ -276,9 +268,9 @@ GlitchSurface(
 
 Hover and pressed are derived from `calm` by walking the ladder. Pass `hovered:` and
 `pressed:` explicitly only where the design says otherwise, or where the calm is off the
-ladder entirely — the bottom bar's `accent-blue`. A chosen row passes `picked:` instead and
-keeps its unselected `calm`: it rests on `accent-bg-green` and mixes the tint of the rung it
-would step to into the green, with its `accent-green` ring drawn in every state.
+ladder entirely — the bottom bar's `accent-blue`. A chosen row passes `selected:` instead and
+keeps its unselected `calm`: it is `surface3` in every state, with no ring and no hue, so the
+pointer leaves it alone; green belongs to a control inside the row, never to the row.
 
 A ring is `ring:` on the surface: a 1 px stroke inside the box, painted over the content, so it
 adds no width and nothing a neighbour or a scroll view paints reaches it. A box that is not a
@@ -501,15 +493,14 @@ class GlitchMenuPanel {
   static const maxWidth = 280.0;
 }
 class GlitchMenuRow {
-  static const height = 48.0;
-  static const iconSize = 16.0;
+  static const iconSize = 16.0; // the height is metrics.menuItem
 }
 ```
 
 Where it lives: `glitch_options_menu.dart` (`GlitchMenuPanel` and `GlitchMenuRow` own their
 numbers, and `_MenuLayout` and the ring layer read them), `connection_status.dart`
-(`_Traffic` reads from `ConnectionStatus`), `glitch_toast.dart`
-(`_Dismiss` reads from `GlitchToast`).
+(`_Traffic` reads from `ConnectionStatus`), `dense_remove_button.dart`
+(`DenseRemoveButton.glyphSize`).
 
 ### 2.6 A design number no widget owns goes on the domain value it describes
 
@@ -615,7 +606,7 @@ class _Header extends StatelessWidget {
 
 Where it lives: `choice_rows.dart` (`_Rename`),
 `connection_status.dart` (`_Traffic`),
-`glitch_toast.dart` (`_Dismiss`, `_ToastLayer`, `_ToastCard`).
+`glitch_toast.dart` (`_ToastLayer`, `_ToastCard`).
 
 ### 3.3 Bind `tokens` once at the top of `build`
 
