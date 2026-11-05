@@ -10,8 +10,8 @@ from f6 import PANEL, nav_pill
 def devices_screen():
     """Extension New E3b under the scrim: back bar, three device cards, bottom nav."""
     cards = ''
-    for icon_name, current in [('extension', True), ('smartphone', False), ('send', False)]:
-        cards += (f'<div style="height:56px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px {"var(--accent-green)" if current else "var(--border)"};'
+    for icon_name in ['extension', 'smartphone', 'send']:
+        cards += (f'<div style="height:56px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);'
                   f'display:flex;align-items:center;gap:12px;padding:0 12px;">{glyph(icon_name, 16, "var(--strong-muted)")}'
                   f'<div style="flex:1;display:flex;flex-direction:column;gap:8px;">{bar("88px", 8)}{bar("152px", 6)}</div>{glyph("more_vert", 16, "var(--muted-fg)")}</div>')
     return (f'<div style="height:48px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 16px;">'
