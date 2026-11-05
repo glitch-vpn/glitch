@@ -5,8 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/baked_svg.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch/glitch_animator.dart';
 
@@ -137,9 +137,9 @@ void main() {
       return tester.element(find.byType(ConnectButton)).tokens;
     }
 
-    Finder ring() => find.descendant(
+    Finder dogs() => find.descendant(
       of: find.byKey(const ValueKey('mascot-live')),
-      matching: find.byType(ImageFiltered),
+      matching: find.byType(BakedSvg),
     );
 
     GlitchAnimator live(WidgetTester tester) =>
@@ -149,7 +149,7 @@ void main() {
       final tokens = await pumpConnected(tester, ThemeVariant.dark);
 
       expect(live(tester).baseColor, tokens.colors.fg);
-      expect(ring(), findsNothing);
+      expect(dogs(), findsNothing);
     });
 
     for (final variant in [
@@ -163,18 +163,12 @@ void main() {
         final tokens = await pumpConnected(tester, variant);
 
         expect(live(tester).baseColor, tokens.colors.accentBgGreen);
-        expect(ring(), findsOneWidget);
-        final fills = tester.widgetList<SvgPicture>(
-          find.descendant(
-            of: find.byKey(const ValueKey('mascot-live')),
-            matching: find.byType(SvgPicture),
-          ),
-        );
+        final layers = tester.widgetList<BakedSvg>(dogs());
         expect(
-          fills.map((picture) => picture.colorFilter),
-          containsAll([
-            ColorFilter.mode(tokens.colors.accentGreen, BlendMode.srcIn),
-            ColorFilter.mode(tokens.colors.accentBgGreen, BlendMode.srcIn),
+          layers.map((svg) => (svg.color, svg.grow > 0)),
+          unorderedEquals([
+            (tokens.colors.accentGreen, true),
+            (tokens.colors.accentBgGreen, false),
           ]),
         );
       });

@@ -2,14 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'baked_svg.dart';
 import 'glitch/glitch_animator.dart';
 import 'glitch/glitch_effect_state.dart';
 import 'glitch_loader.dart';
@@ -225,7 +223,6 @@ class _ConnectButtonState extends State<ConnectButton> {
       child: _OutlinedDog(
         fill: palette.mascot,
         ring: palette.mascotRing,
-        height: size.height,
         ringWidth: ConnectButton.outlineWidth * tokens.metrics.scale,
       ),
     );
@@ -251,7 +248,6 @@ class _ConnectButtonState extends State<ConnectButton> {
           _OutlinedDog(
             fill: fill,
             ring: ring,
-            height: size.height,
             ringWidth: ConnectButton.outlineWidth * tokens.metrics.scale,
           ),
         live,
@@ -266,46 +262,35 @@ class _OutlinedDog extends StatelessWidget {
   const _OutlinedDog({
     required this.fill,
     required this.ring,
-    required this.height,
     required this.ringWidth,
   });
 
   final Color fill;
   final Color? ring;
-  final double height;
   final double ringWidth;
 
   @override
   Widget build(BuildContext context) {
     final ring = this.ring;
     return Stack(
-      alignment: Alignment.center,
+      fit: StackFit.expand,
       children: [
         if (ring != null)
-          _dilated(
-            ringWidth,
-            SvgPicture.asset(
-              ConnectButton.mascotAsset,
-              height: height,
-              colorFilter: ColorFilter.mode(ring, BlendMode.srcIn),
-            ),
+          BakedSvg(
+            assetPath: ConnectButton.mascotAsset,
+            color: ring,
+            grow: ringWidth,
+            fit: BoxFit.fitHeight,
           ),
-        SvgPicture.asset(
-          ConnectButton.mascotAsset,
-          height: height,
-          colorFilter: ColorFilter.mode(fill, BlendMode.srcIn),
+        BakedSvg(
+          assetPath: ConnectButton.mascotAsset,
+          color: fill,
+          fit: BoxFit.fitHeight,
         ),
       ],
     );
   }
 }
-
-/// Figma draws the stroke outside the shape, which a dilated copy of the same
-/// silhouette reproduces without a second exported asset.
-Widget _dilated(double radius, Widget child) => ImageFiltered(
-  imageFilter: ui.ImageFilter.dilate(radiusX: radius, radiusY: radius),
-  child: child,
-);
 
 class _ConnectPalette {
   const _ConnectPalette({
@@ -365,33 +350,27 @@ class _Headset extends StatelessWidget {
       children: [
         // The lens covers the part of the dilated frame that falls inside the
         // frame's opening, leaving the stroke only where Figma draws it.
-        _dilated(
-          outline,
-          SvgPicture.asset(
-            ConnectButton.headsetOutlineAsset,
-            fit: BoxFit.fill,
-            colorFilter: ColorFilter.mode(palette.frameStroke, BlendMode.srcIn),
-          ),
+        BakedSvg(
+          assetPath: ConnectButton.headsetOutlineAsset,
+          color: palette.frameStroke,
+          grow: outline,
         ),
-        SvgPicture.asset(
-          ConnectButton.headsetCoverAsset,
-          fit: BoxFit.fill,
-          colorFilter: ColorFilter.mode(palette.lens, BlendMode.srcIn),
+        BakedSvg(
+          assetPath: ConnectButton.headsetCoverAsset,
+          color: palette.lens,
         ),
         AnimatedOpacity(
           duration: GlitchMotion.stateDuration,
           curve: GlitchMotion.stateCurve,
           opacity: overlay,
-          child: SvgPicture.asset(
-            ConnectButton.headsetCoverAsset,
-            fit: BoxFit.fill,
-            colorFilter: ColorFilter.mode(tokens.colors.fg, BlendMode.srcIn),
+          child: BakedSvg(
+            assetPath: ConnectButton.headsetCoverAsset,
+            color: tokens.colors.fg,
           ),
         ),
-        SvgPicture.asset(
-          ConnectButton.headsetOutlineAsset,
-          fit: BoxFit.fill,
-          colorFilter: ColorFilter.mode(palette.frame, BlendMode.srcIn),
+        BakedSvg(
+          assetPath: ConnectButton.headsetOutlineAsset,
+          color: palette.frame,
         ),
         Center(
           child:
