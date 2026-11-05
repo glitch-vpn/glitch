@@ -302,6 +302,7 @@ class _StrategyRowState extends ConsumerState<_StrategyRow> {
 class _RoutingScreen extends StatelessWidget {
   const _RoutingScreen({required this.onBack});
 
+  /// Leaving the screen lands on the home, where the Mode row is.
   final VoidCallback onBack;
 
   @override
@@ -341,7 +342,9 @@ class _RoutingScreen extends StatelessWidget {
             ),
           ),
         ),
-        const Expanded(child: _PageScroll(child: RoutingSettingsBody())),
+        Expanded(
+          child: _PageScroll(child: RoutingSettingsBody(onOpenMode: onBack)),
+        ),
       ],
     );
   }

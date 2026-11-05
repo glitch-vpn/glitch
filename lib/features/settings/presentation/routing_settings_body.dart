@@ -18,7 +18,10 @@ import 'standard_routing_body.dart';
 /// body and DNS under its own caption. The desktop's Routing tab and the
 /// phone's Routing screen draw the same column.
 class RoutingSettingsBody extends ConsumerWidget {
-  const RoutingSettingsBody({super.key});
+  const RoutingSettingsBody({required this.onOpenMode, super.key});
+
+  /// Shows the Mode setting, which Standard's «more rules» link points to.
+  final VoidCallback onOpenMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +29,7 @@ class RoutingSettingsBody extends ConsumerWidget {
     final advanced = ref.watch(
       preferencesProvider.select((value) => value.value?.desktopAdvanced),
     );
-    if (advanced != true) return const StandardRoutingBody();
+    if (advanced != true) return StandardRoutingBody(onOpenMode: onOpenMode);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

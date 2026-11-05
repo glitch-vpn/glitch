@@ -35,7 +35,10 @@ import 'standard_routing_rows.dart';
 /// the DNS server. Desktop tab and phone screen draw the same column; on the
 /// phone each list is one F19 block.
 class StandardRoutingBody extends ConsumerWidget {
-  const StandardRoutingBody({super.key});
+  const StandardRoutingBody({required this.onOpenMode, super.key});
+
+  /// Shows the Mode setting.
+  final VoidCallback onOpenMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,7 +46,10 @@ class StandardRoutingBody extends ConsumerWidget {
 
     return switch (standard) {
       AsyncValue(:final error?) => StoreFailureCard(error: error),
-      AsyncValue(value: final projection?) => _Standard(projection: projection),
+      AsyncValue(value: final projection?) => _Standard(
+        projection: projection,
+        onOpenMode: onOpenMode,
+      ),
       _ => Padding(
         padding: EdgeInsets.all(context.tokens.metrics.spacingLg),
         child: const Center(child: GlitchLoader()),
@@ -53,9 +59,10 @@ class StandardRoutingBody extends ConsumerWidget {
 }
 
 class _Standard extends ConsumerWidget {
-  const _Standard({required this.projection});
+  const _Standard({required this.projection, required this.onOpenMode});
 
   final StandardProjection projection;
+  final VoidCallback onOpenMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -127,10 +134,7 @@ class _Standard extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: GlitchButton.link(
               label: t.moreRules(n: projection.hiddenRuleCount),
-              onPressed:
-                  () => ref
-                      .read(settingsRepositoryProvider)
-                      .setDesktopAdvanced(true),
+              onPressed: onOpenMode,
             ),
           ),
         StandardDnsSection(projection: projection),

@@ -73,7 +73,9 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         advanced: advanced,
       ),
       _Tab.connection => _ConnectionTab(preferences: widget.preferences),
-      _Tab.routing => const RoutingSettingsBody(),
+      _Tab.routing => RoutingSettingsBody(
+        onOpenMode: () => setState(() => _selected = _Tab.general),
+      ),
       _Tab.about => const AboutTab(),
     };
 
