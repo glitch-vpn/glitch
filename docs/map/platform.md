@@ -38,8 +38,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **Whether the network carries a limit** is `MainActivity`'s channel `app.glitch.vpn/network`:
   `isMetered` answers `ConnectivityManager.isActiveNetworkMetered`, under `ACCESS_NETWORK_STATE`, which the
   manifest already declares. The data layer asks it only when the user turned «Background downloads on
-  Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, whose flag
-  follows the network beneath it; the walk of B-0315 reads it live.
+  Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, which
+  lacks `NOT_METERED` even when the Wi-Fi beneath it has it (measured on a Redmi Note 10 Pro, MIUI), so
+  the answer reads metered while connected.
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
 
