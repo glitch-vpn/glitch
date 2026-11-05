@@ -88,12 +88,10 @@ Future<void> _release(WidgetTester tester, TestGesture gesture) async {
 Future<void> _swipe(WidgetTester tester, double distance) async =>
     _release(tester, await _dragBy(tester, distance));
 
-/// The toast's action.
 final _action = find.byWidgetPredicate(
   (widget) => widget is GlitchButton && !widget.dismisses,
 );
 
-/// The toast's ×.
 final _dismiss = find.byWidgetPredicate(
   (widget) => widget is GlitchButton && widget.dismisses,
 );

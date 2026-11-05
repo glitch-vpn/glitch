@@ -16,7 +16,6 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/theme/theme_variant.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
-import '../../../core/ui/glitch_interaction.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_select.dart';
@@ -348,17 +347,7 @@ class _ToggleCard extends ConsumerWidget {
         subtitle: subtitle,
         subtitleColor: subtitleColor,
         subtitleGap: subtitleGap,
-        trailing: Builder(
-          builder: (context) {
-            final interaction = GlitchInteraction.of(context);
-            return GlitchToggle(
-              value: value,
-              hovered: interaction.hovered,
-              pressed: interaction.pressed,
-              focused: interaction.focused,
-            );
-          },
-        ),
+        trailing: GlitchRowToggle(value: value),
       ),
     );
   }

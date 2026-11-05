@@ -221,7 +221,7 @@ class _UserRulesGroupState extends State<_UserRulesGroup> {
     return GlitchSurface(
       calm: colors.surface,
       decoration:
-          (fill, surfaceState) => BoxDecoration(
+          (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           ),
@@ -680,7 +680,7 @@ class _ProviderRulesGroupState extends State<_ProviderRulesGroup> {
     return GlitchSurface(
       calm: colors.surface,
       decoration:
-          (fill, surfaceState) => BoxDecoration(
+          (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           ),

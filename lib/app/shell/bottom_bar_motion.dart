@@ -24,7 +24,6 @@ final class BottomBarGeometry {
     this.metrics = const GlitchMetrics(),
   });
 
-  /// The size of a tab's icon, before the scale.
   static const iconSize = 24.0;
 
   final List<double> labelWidths;
@@ -37,7 +36,6 @@ final class BottomBarGeometry {
   double get padding => metrics.spacingXs;
   double get gap => metrics.spacingSm;
 
-  /// The icon's side padding inside a tab.
   double get itemPadding => metrics.spacingSm;
 
   /// A tab showing only its icon: the icon between two side paddings.

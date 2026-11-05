@@ -284,7 +284,7 @@ components and the containers, and this file does not repeat them.
   `GlitchTapTarget`, never a `GestureDetector`, which Tab does not reach. A control that holds another
   focusable (a row with a ⋮ in it) is read with `ownFocusOnly`, so the row rings only while it is the
   one in focus. `GlitchToggle` and `GlitchCheckbox` draw a value and no gesture: the row that owns the tap
-  carries the ring and publishes its hover, press and focus (`GlitchInteraction`) for them to read. The tests find a ring through `test/support/focus_ring.dart`.
+  carries the ring and, for the toggle, publishes its hover, press and focus (`GlitchInteraction`) for them to read. The tests find a ring through `test/support/focus_ring.dart`.
 - Settings is one `SingleChildScrollView`, built whole: a lazy list leaves the controls past its cache
   edge unbuilt, so Tab skips them or lands on stops that draw nothing. Flutter's traversal scrolls a
   stop only when it lies past the viewport's end, so `GlitchRevealKeyboardFocus` (`keyboard_focus.dart`) scrolls the stop Tab brings

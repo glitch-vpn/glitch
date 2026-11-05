@@ -10,6 +10,7 @@ import 'package:flutter/physics.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_interaction.dart';
 import 'keyboard_focus.dart';
 
 /// The two edges of the toggle's knob, measured from the track's left edge.
@@ -328,6 +329,26 @@ class _GlitchToggleState extends State<GlitchToggle>
           child: SizedBox(width: width, height: height, child: toggle),
         ),
       ),
+    );
+  }
+}
+
+/// A [GlitchToggle] drawn with the hover, press and focus of the surface or
+/// tap target around it.
+class GlitchRowToggle extends StatelessWidget {
+  const GlitchRowToggle({required this.value, super.key});
+
+  final bool value;
+
+  @override
+  Widget build(BuildContext context) {
+    final interaction = GlitchInteraction.of(context);
+
+    return GlitchToggle(
+      value: value,
+      hovered: interaction.hovered,
+      pressed: interaction.pressed,
+      focused: interaction.focused,
     );
   }
 }

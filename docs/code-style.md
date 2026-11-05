@@ -223,7 +223,7 @@ gap before minimize and close; `test/app/shell/glitch_shell_test.dart` holds whe
   drawer, the toggler's press, the bottom bar's flow), `GlitchMotion.reducedDuration` (150 ms: under
   reduced motion every shift becomes an opacity change of this length) and `GlitchMotion.spring`
   (ζ 0.6, ω 16: the toggler's switch, the bottom bar's opening). A widget that moves on one of them
-  reads it from `GlitchMotion`; a second `Cubic(0.32, 0.72, 0, 1)`, a second `150` or a second
+  reads it from `GlitchMotion`; a second `Cubic(0.32, 0.72, 0, 1)`, a second reduced-motion `150` or a second
   `SpringDescription` is a copy that drifts. A spring is run as `SpringSimulation`, or, where a
   frame is a pure function of the time since a tap, as its closed form derived from the same
   description (`BottomBarPass.spring`).
@@ -290,28 +290,20 @@ adds no width and nothing a neighbour or a scroll view paints reaches it. A box 
 `GlitchSurfaceTarget` hands the gesture to a descendant while the fill stays on the surface
 above: a card whose header is the tap target but whose whole body lightens.
 
-**A control inside a row takes its state from the row.** The toggle and the checkbox draw their
+**A control inside a row takes its state from the row.** The toggle draws its
 own hover, press and focus but carry no gesture, so the surface or the tap target that owns the
 gesture publishes what is happening to it (`GlitchInteractionScope`), and the control reads
 `GlitchInteraction.of(context)` below it:
 
 ```dart
-// Good — a Builder under the row, so the read sees the row's scope.
-trailing: Builder(builder: (context) {
-  final interaction = GlitchInteraction.of(context);
-  return GlitchToggle(
-    value: value,
-    hovered: interaction.hovered,
-    pressed: interaction.pressed,
-    focused: interaction.focused,
-  );
-}),
+// Good — GlitchRowToggle reads the row's scope for the toggle.
+trailing: GlitchRowToggle(value: value),
 ```
 
 The nearest owner wins: a toggle in its own `GlitchTapTarget` inside a group's `GlitchSurface`
 follows the tap target. Outside any owner the read answers calm, since a control with nothing
-around it has nothing happening to it. A hand-passed `hovered: false` beside a row that is
-hovered is the defect this removes.
+around it has nothing happening to it, which makes `GlitchInteraction.of` the second read that
+answers a default (beside `GlitchToastMessenger.maybeOf`, §3.5): it is not a wiring bug.
 
 **A target has no hole.** A pointer reaches every `InkWell` on its path, so a nested control
 that must *not* drive the surface goes beside the target, not inside it. For a card whose header is the target,

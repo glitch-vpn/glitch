@@ -17,7 +17,6 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
 import '../../../core/ui/glitch_field.dart';
-import '../../../core/ui/glitch_interaction.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -428,7 +427,7 @@ class _GroupCardState extends ConsumerState<_GroupCard> {
     return GlitchSurface(
       calm: colors.surface,
       decoration:
-          (fill, surfaceState) => BoxDecoration(
+          (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           ),
@@ -542,17 +541,7 @@ class _GroupHeader extends StatelessWidget {
             focus: GlitchSurfaceFocus.outside,
             radius: tokens.metrics.roundControl,
             onTap: onToggleEnabled,
-            child: Builder(
-              builder: (context) {
-                final interaction = GlitchInteraction.of(context);
-                return GlitchToggle(
-                  value: enabled,
-                  hovered: interaction.hovered,
-                  pressed: interaction.pressed,
-                  focused: interaction.focused,
-                );
-              },
-            ),
+            child: GlitchRowToggle(value: enabled),
           ),
         ],
       ),
@@ -1128,6 +1117,10 @@ class _CircleAction extends StatelessWidget {
           (resolved, surfaceState) => BoxDecoration(
             color: resolved,
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+            border: Border.all(
+              color: surfaceStroke(colors, surfaceState),
+              width: tokens.metrics.scale,
+            ),
           ),
       child: SizedBox(
         width: _box * tokens.metrics.scale,
@@ -1161,7 +1154,7 @@ class _AddRuleRow extends StatelessWidget {
       calm: colors.surface,
       onTap: onTap,
       decoration:
-          (fill, surfaceState) => BoxDecoration(
+          (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           ),
