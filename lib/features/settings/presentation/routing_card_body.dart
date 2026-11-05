@@ -1114,13 +1114,9 @@ class _CircleAction extends StatelessWidget {
       enabled: enabled,
       onTap: onTap,
       decoration:
-          (resolved, surfaceState) => BoxDecoration(
+          (resolved, _) => BoxDecoration(
             color: resolved,
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-            border: Border.all(
-              color: surfaceStroke(colors, surfaceState),
-              width: tokens.metrics.scale,
-            ),
           ),
       child: SizedBox(
         width: _box * tokens.metrics.scale,

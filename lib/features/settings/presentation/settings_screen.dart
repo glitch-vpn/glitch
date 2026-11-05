@@ -25,7 +25,6 @@ import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
-import '../../../core/ui/surface_stroke.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -191,7 +190,6 @@ class _SurfaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
 
     return GlitchSurface(
       calm: colors.surface,
@@ -200,10 +198,6 @@ class _SurfaceCard extends StatelessWidget {
           (fill, state) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-            border: Border.all(
-              color: surfaceStroke(colors, state),
-              width: scale,
-            ),
           ),
       child: Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingSm),
@@ -631,15 +625,13 @@ class _ThemeSwatch extends StatelessWidget {
           (fillColor, state) => BoxDecoration(
             color: fillColor,
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-            border: Border.all(
-              color:
-                  selected
-                      ? colors.accentGreen
-                      : state == GlitchSurfaceState.hovered
-                      ? colors.fg
-                      : surfaceStroke(colors, state),
-              width: scale,
-            ),
+            border:
+                selected || state == GlitchSurfaceState.hovered
+                    ? Border.all(
+                      color: selected ? colors.accentGreen : colors.fg,
+                      width: scale,
+                    )
+                    : null,
           ),
       child: SizedBox(
         width: size * scale,
