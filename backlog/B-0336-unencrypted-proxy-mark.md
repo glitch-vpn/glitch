@@ -39,3 +39,14 @@ takes no mark, so the app tells the schemes apart instead of printing `http` for
 task: K5's details and the K4 bar's Details write the protocol by hand and do not draw the mark; F2's
 card should name K17's wrapping placeholder as an exception to «a placeholder fits the field's width»;
 the word «unencrypted» needs its six locales; contrast is B-0355.
+
+## Card, the app
+Goal: A plain SOCKS or HTTP server carries the «unencrypted» mark wherever a server is shown (K8 `ProtocolLine`: list row, table row with the glyph and a tooltip, K22 summary, F19 server row, K5 details and the K4 bar's Details), and an `https://` proxy reads `https` with no mark.
+Out of scope: the contrast of warning words (B-0355).
+Domains: app-ui (`ProtocolLine` and its users), data only to tell http from https proxies if the parsed server does not already.
+Contract: none.
+Design: K8, K11, K12, SS4, SM4, SP1, K5; the pages win.
+Copy: merged (`serverSelection.unencrypted`).
+Flows: from `dart run tool/areas.dart --files <changed>`.
+Done when: drawn where the frames show it, goldens moved looked at; a test per scheme; analyze clean; areas' tests green.
+Base: oss at f6c47334

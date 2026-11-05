@@ -33,3 +33,14 @@ status.
 
 The plugin's fix, B-0089, replaces the workaround in the notes: the app reads the fixed call and draws
 an engine the build lacks with no version.
+
+## Card
+Goal: The About tab shows the app's version and the core's and engines' versions (K20, NS7, NP7), copyable, with the entry to Support diagnostics.
+Out of scope: the diagnostics flow itself (M8); update checks (B-0149).
+Domains: app-ui (the About tab's body), vpn only to read `CoreVersions` from the plugin.
+Contract: none.
+Design: K20, NS7, NP7; the pages win.
+Copy: merged (`settings.about.*`). The widget draws an absent version's dash; delete `about.versionUnknown` if nothing else reads it.
+Flows: from `dart run tool/areas.dart --files <changed>`.
+Done when: drawn on each shell and the phone, goldens in four themes looked at; a test with versions missing; analyze clean; areas' tests green.
+Base: oss at f6c47334
