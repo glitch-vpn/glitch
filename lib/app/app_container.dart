@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../data/data_providers.dart';
+import '../features/home/application/home_notifier.dart';
+import '../features/settings/application/routing_reconnect.dart';
 
 /// The composition root: the one place the overrides every entry point needs
 /// are listed, shared by the UI and by the isolate Android starts for a
@@ -13,7 +15,14 @@ import '../data/data_providers.dart';
 Future<ProviderContainer> appContainer() async {
   final info = await PackageInfo.fromPlatform();
   return ProviderContainer(
-    overrides: [appVersionProvider.overrideWithValue(info.version)],
+    overrides: [
+      appVersionProvider.overrideWithValue(info.version),
+      routingReconnectProvider.overrideWith(
+        (ref) => () async {
+          await ref.read(homeControllerProvider.notifier).reconnect();
+        },
+      ),
+    ],
   );
 }
 

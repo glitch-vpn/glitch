@@ -413,6 +413,10 @@ class HomeController extends _$HomeController {
     }
   }
 
+  /// Drops the running session and starts one on the current selection, for a
+  /// change that only a new session picks up.
+  Future<Result<void, ConnectFailure>> reconnect() => _reconnect();
+
   Future<AddConfigOutcome> addConfigs(String blob) async {
     final result = await ref.read(configRepositoryProvider).addConfigs(blob);
     return AddConfigOutcome(
