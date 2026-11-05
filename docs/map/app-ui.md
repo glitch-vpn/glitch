@@ -458,8 +458,10 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/main.dart` — the root: database, overrides, `runApp`. `lib/app/glitch_app.dart` — `MaterialApp`,
   theme and locale.
 - `lib/app/home_shell.dart`, `lib/app/shell/` — the shell: `glitch_shell`, `glitch_top_bar`,
-  `side_rail`, `bottom_bar`, `shell_controller`, `shell_destination`,
-  `shell_mode_provider`. `lib/app/window_sizer.dart` — holds the window to the shell's frame.
+  `side_rail`, `bottom_bar` (F17: one indicator drawn by the bar, the tabs' `bg` copy clipped to it, so an
+  icon inverts exactly under it; a tap's motion is `bottom_bar_motion`, a pure function of the seconds
+  since the tap that a new tap restarts from the frame the old one had reached), `shell_controller`,
+  `shell_destination`, `shell_mode_provider`. `lib/app/window_sizer.dart` — holds the window to the shell's frame.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.

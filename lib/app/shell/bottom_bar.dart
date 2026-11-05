@@ -3,15 +3,22 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
+import '../../core/theme/glitch_colors.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_surface.dart';
 import '../../core/ui/glyph_slot.dart';
 import '../../core/ui/selectable_button_semantics.dart';
 import '../../i18n/translations.g.dart';
+import 'bottom_bar_motion.dart';
 import 'shell_destination.dart';
 
-class GlitchBottomBar extends StatelessWidget {
+/// F17: the floating bottom navigation. The accent indicator is one shape the
+/// bar draws itself; the tabs are an icon row beneath it and a copy of that row
+/// in `bg` above it, clipped to the indicator, so an icon changes colour
+/// exactly where the indicator passes.
+class GlitchBottomBar extends StatefulWidget {
   const GlitchBottomBar({
     required this.destinations,
     required this.selected,
@@ -19,76 +26,199 @@ class GlitchBottomBar extends StatelessWidget {
     super.key,
   });
 
-  static const pillHeight = 56.0;
-  static const pillPadding = 8.0;
-
   /// The bar floats over the body, so a scrolling body has to end this far
   /// above the bottom: the pill plus its `spacing-xl` margin above and below.
   static const clearance = 120.0;
 
-  static const itemHeight = 40.0;
-  static const itemGap = 12.0;
-  static const itemHorizontalPadding = 12.0;
-  static const itemIconGap = 6.0;
   static const iconSize = 24.0;
+
+  static const itemHorizontalPadding = 12.0;
 
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
 
   @override
+  State<GlitchBottomBar> createState() => _GlitchBottomBarState();
+}
+
+class _GlitchBottomBarState extends State<GlitchBottomBar>
+    with SingleTickerProviderStateMixin {
+  late final Ticker _ticker;
+
+  BottomBarPass? _pass;
+  double _seconds = 0;
+
+  int get _selectedIndex => widget.destinations.indexOf(widget.selected);
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick);
+  }
+
+  @override
+  void didUpdateWidget(GlitchBottomBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected == oldWidget.selected) return;
+
+    final geometry = _geometry(context);
+    final from = _frame(
+      geometry,
+      oldWidget.destinations.indexOf(oldWidget.selected),
+    );
+    _pass = BottomBarPass(
+      geometry: geometry,
+      from: from,
+      source: oldWidget.destinations.indexOf(oldWidget.selected),
+      target: _selectedIndex,
+      reducedMotion: MediaQuery.disableAnimationsOf(context),
+    );
+    _seconds = 0;
+    if (_ticker.isActive) _ticker.stop();
+    _ticker.start();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  void _tick(Duration elapsed) {
+    final pass = _pass;
+    if (pass == null) return;
+    final seconds = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    if (seconds >= pass.duration) {
+      _ticker.stop();
+      setState(() => _pass = null);
+      return;
+    }
+    setState(() => _seconds = seconds);
+  }
+
+  BottomBarGeometry _geometry(BuildContext context) {
+    final tokens = context.tokens;
+    final labels = [
+      for (final destination in widget.destinations)
+        (TextPainter(
+          text: TextSpan(
+            text: destination.label(context.t),
+            style: tokens.typography.labelS,
+          ),
+          textDirection: Directionality.of(context),
+          maxLines: 1,
+        )..layout()).width,
+    ];
+    return BottomBarGeometry(labelWidths: labels, scale: tokens.metrics.scale);
+  }
+
+  BottomBarFrame _frame(BottomBarGeometry geometry, int tab) =>
+      _pass?.at(_seconds) ?? BottomBarFrame.rest(geometry, tab);
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
+    final geometry = _pass?.geometry ?? _geometry(context);
+    final frame = _frame(geometry, _selectedIndex);
+    final lefts = geometry.lefts(frame.widths);
 
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: tokens.metrics.spacingMd,
         vertical: tokens.metrics.spacingXl,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            height: pillHeight * scale,
-            padding: EdgeInsets.all(pillPadding * scale),
-            decoration: BoxDecoration(
-              color: colors.bg,
-              borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
-              border: Border.all(color: colors.border, width: scale),
-              boxShadow: [tokens.effects.navigationPill],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final destination in destinations) ...[
-                  if (destination != destinations.first)
-                    SizedBox(width: itemGap * scale),
-                  _BottomBarItem(
-                    destination: destination,
-                    selected: destination == selected,
-                    onTap: () => onSelected(destination),
+      child: Center(
+        child: SizedBox(
+          width: geometry.barWidth(frame.widths),
+          height: geometry.barHeight,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.bg,
+                    borderRadius: BorderRadius.circular(
+                      tokens.metrics.roundPill,
+                    ),
+                    border: Border.all(color: colors.border, width: scale),
+                    boxShadow: [tokens.effects.navigationPill],
                   ),
-                ],
-              ],
-            ),
+                ),
+              ),
+              Positioned(
+                left: geometry.padding,
+                top: (geometry.barHeight - geometry.itemHeight) / 2,
+                child: Row(
+                  children: [
+                    for (
+                      var tab = 0;
+                      tab < widget.destinations.length;
+                      tab++
+                    ) ...[
+                      if (tab > 0) SizedBox(width: geometry.gap),
+                      _BottomBarItem(
+                        destination: widget.destinations[tab],
+                        selected: widget.destinations[tab] == widget.selected,
+                        width: frame.widths[tab],
+                        height: geometry.itemHeight,
+                        onTap:
+                            () => widget.onSelected(widget.destinations[tab]),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: BottomBarIndicatorPainter(
+                      frame: frame,
+                      lefts: lefts,
+                      geometry: geometry,
+                      colors: colors,
+                      icons: [
+                        for (final destination in widget.destinations)
+                          destination.icon(tokens.icons),
+                      ],
+                      labels: [
+                        for (final destination in widget.destinations)
+                          destination.label(context.t),
+                      ],
+                      labelStyle: tokens.typography.labelS,
+                      glyphSize: tokens.metrics.icon(GlitchBottomBar.iconSize),
+                      textDirection: Directionality.of(context),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
+/// One tab's touch target and its icon in `fg`. The selected tab's fill never
+/// moves — the indicator is where you are, and the design draws no interactive
+/// state on it; the others climb the surface ladder under the pointer, beneath
+/// the indicator that travels over them.
 class _BottomBarItem extends StatelessWidget {
   const _BottomBarItem({
     required this.destination,
     required this.selected,
+    required this.width,
+    required this.height,
     required this.onTap,
   });
 
   final ShellDestination destination;
   final bool selected;
+  final double width;
+  final double height;
   final VoidCallback onTap;
 
   @override
@@ -96,21 +226,16 @@ class _BottomBarItem extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-
-    // The accent pill is where you are, so it holds through hover and press:
-    // the design draws no interactive state for this bar at all, and walking
-    // the selected destination down the surface ladder reads as deselection.
-    final calm = selected ? colors.accentBlue : colors.bg;
-    final content = selected ? colors.bg : colors.fg;
+    final clear = colors.bg.withValues(alpha: 0);
 
     return SelectableButtonSemantics(
       label: destination.label(context.t),
       selected: selected,
       child: GlitchSurface(
-        calm: calm,
-        hovered: selected ? calm : null,
-        pressed: selected ? calm : null,
-        // The pill is accent blue when selected, so the ring stands off it.
+        calm: clear,
+        hovered: selected ? clear : colors.surface,
+        pressed: selected ? clear : colors.surface2,
+        // The indicator is accent blue, so the ring stands off it.
         focus: GlitchSurfaceFocus.outside,
         onTap: onTap,
         decoration:
@@ -119,31 +244,152 @@ class _BottomBarItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
             ),
         child: SizedBox(
-          height: GlitchBottomBar.itemHeight * scale,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: GlitchBottomBar.itemHorizontalPadding * scale,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GlyphSlot(
-                  icon: destination.icon(tokens.icons),
-                  size: GlitchBottomBar.iconSize,
-                  color: content,
-                ),
-                if (selected) ...[
-                  SizedBox(width: GlitchBottomBar.itemIconGap * scale),
-                  Text(
-                    destination.label(context.t),
-                    style: tokens.typography.labelS.copyWith(color: content),
-                  ),
-                ],
-              ],
+          width: width,
+          height: height,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: GlitchBottomBar.itemHorizontalPadding * scale,
+              ),
+              child: GlyphSlot(
+                icon: destination.icon(tokens.icons),
+                size: GlitchBottomBar.iconSize,
+                color: colors.fg,
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// The indicator, then the tabs again in `bg` inside it: each pill is filled
+/// `accent-blue` and the icons and labels are redrawn over it, clipped to the
+/// pill and to their own tab.
+class BottomBarIndicatorPainter extends CustomPainter {
+  const BottomBarIndicatorPainter({
+    required this.frame,
+    required this.lefts,
+    required this.geometry,
+    required this.colors,
+    required this.icons,
+    required this.labels,
+    required this.labelStyle,
+    required this.glyphSize,
+    required this.textDirection,
+  });
+
+  final BottomBarFrame frame;
+  final List<double> lefts;
+  final BottomBarGeometry geometry;
+  final GlitchColors colors;
+  final List<IconData> icons;
+  final List<String> labels;
+  final TextStyle labelStyle;
+  final double glyphSize;
+  final TextDirection textDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centerY = size.height / 2;
+    final bounds = Offset.zero & size;
+
+    for (final pill in frame.pills) {
+      if (pill.opacity <= 0) continue;
+      final shape = RRect.fromLTRBR(
+        pill.left,
+        centerY - pill.height / 2,
+        pill.right,
+        centerY + pill.height / 2,
+        Radius.circular(pill.height / 2),
+      );
+
+      if (pill.opacity < 1) {
+        canvas.saveLayer(
+          bounds,
+          Paint()..color = Color.fromRGBO(0, 0, 0, pill.opacity),
+        );
+      }
+      canvas.drawRRect(shape, Paint()..color = colors.accentBlue);
+      canvas.save();
+      canvas.clipRRect(shape);
+      for (var tab = 0; tab < icons.length; tab++) {
+        _paintTab(canvas, tab, centerY);
+      }
+      canvas.restore();
+      if (pill.opacity < 1) canvas.restore();
+    }
+  }
+
+  void _paintTab(Canvas canvas, int tab, double centerY) {
+    final scale = geometry.scale;
+    final left = lefts[tab];
+    final width = frame.widths[tab];
+    final inset = GlitchBottomBar.itemHorizontalPadding * scale;
+    final slot = GlitchBottomBar.iconSize * scale;
+
+    canvas.save();
+    canvas.clipRRect(
+      RRect.fromLTRBR(
+        left,
+        centerY - geometry.itemHeight / 2,
+        left + width,
+        centerY + geometry.itemHeight / 2,
+        Radius.circular(geometry.itemHeight / 2),
+      ),
+    );
+
+    final icon = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(icons[tab].codePoint),
+        style: TextStyle(
+          inherit: false,
+          color: colors.bg,
+          fontSize: glyphSize,
+          fontFamily: icons[tab].fontFamily,
+          package: icons[tab].fontPackage,
+          height: 1,
+          leadingDistribution: TextLeadingDistribution.even,
+        ),
+      ),
+      textDirection: textDirection,
+    )..layout();
+    icon.paint(
+      canvas,
+      Offset(
+        left + inset + slot / 2 - icon.width / 2,
+        centerY - icon.height / 2,
+      ),
+    );
+
+    final opacity = frame.labelOpacities[tab];
+    if (opacity > 0) {
+      final label = TextPainter(
+        text: TextSpan(
+          text: labels[tab],
+          style: labelStyle.copyWith(
+            color: colors.bg.withValues(alpha: opacity),
+          ),
+        ),
+        textDirection: textDirection,
+        maxLines: 1,
+      )..layout();
+      label.paint(
+        canvas,
+        Offset(
+          left + inset + slot + geometry.iconLabelGap,
+          centerY - label.height / 2,
+        ),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(BottomBarIndicatorPainter oldDelegate) =>
+      oldDelegate.frame != frame ||
+      oldDelegate.colors != colors ||
+      oldDelegate.labels != labels;
 }
