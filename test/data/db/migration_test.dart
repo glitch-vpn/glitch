@@ -1259,9 +1259,7 @@ void main() {
 
   group('v24 keeps the file a geo source held as its own upstream', () {
     GeneratedDatabase oldAt(int version, QueryExecutor connection) =>
-        version == 22
-            ? DatabaseAtV22(connection)
-            : DatabaseAtV23(connection);
+        version == 22 ? DatabaseAtV22(connection) : DatabaseAtV23(connection);
 
     Future<void> seed(GeneratedDatabase old) async {
       await old.customStatement(
@@ -1279,52 +1277,58 @@ void main() {
     }
 
     for (final from in [22, 23]) {
-    test('from v$from copies the digest and size and holds every tag', () async {
-      final schema = await verifier.schemaAt(from);
-      final old = oldAt(from, schema.newConnection());
-      await seed(old);
-      await old.close();
+      test(
+        'from v$from copies the digest and size and holds every tag',
+        () async {
+          final schema = await verifier.schemaAt(from);
+          final old = oldAt(from, schema.newConnection());
+          await seed(old);
+          await old.close();
 
-      final db = AppDatabase(schema.newConnection());
-      addTearDown(db.close);
+          final db = AppDatabase(schema.newConnection());
+          addTearDown(db.close);
 
-      final sources = await db.select(db.geoSources).get();
-      final stored = sources.firstWhere((source) => source.id == 1);
-      expect(stored.sha256, 'abc');
-      expect(stored.upstreamSha256, 'abc');
-      expect(stored.upstreamBytes, 42);
-      final refused = sources.firstWhere((source) => source.id == 2);
-      expect(refused.upstreamSha256, isNull);
-      expect(refused.upstreamBytes, 50000000);
-      expect(refused.bytes, isNull);
-      expect((await db.select(db.geoTags).getSingle()).held, isTrue);
-    });
-
-    test('from v$from opens a database a killed run left with the columns added', () async {
-      final schema = await verifier.schemaAt(from);
-      final old = oldAt(from, schema.newConnection());
-      await seed(old);
-      await old.customStatement(
-        'ALTER TABLE geo_sources ADD COLUMN upstream_sha256 TEXT NULL',
+          final sources = await db.select(db.geoSources).get();
+          final stored = sources.firstWhere((source) => source.id == 1);
+          expect(stored.sha256, 'abc');
+          expect(stored.upstreamSha256, 'abc');
+          expect(stored.upstreamBytes, 42);
+          final refused = sources.firstWhere((source) => source.id == 2);
+          expect(refused.upstreamSha256, isNull);
+          expect(refused.upstreamBytes, 50000000);
+          expect(refused.bytes, isNull);
+          expect((await db.select(db.geoTags).getSingle()).held, isTrue);
+        },
       );
-      await old.customStatement(
-        'ALTER TABLE geo_sources ADD COLUMN upstream_bytes INTEGER NULL',
-      );
-      await old.customStatement(
-        'ALTER TABLE geo_tags ADD COLUMN held INTEGER NOT NULL DEFAULT 1 '
-        'CHECK (held IN (0, 1))',
-      );
-      await old.close();
 
-      final db = AppDatabase(schema.newConnection());
-      addTearDown(db.close);
+      test(
+        'from v$from opens a database a killed run left with the columns added',
+        () async {
+          final schema = await verifier.schemaAt(from);
+          final old = oldAt(from, schema.newConnection());
+          await seed(old);
+          await old.customStatement(
+            'ALTER TABLE geo_sources ADD COLUMN upstream_sha256 TEXT NULL',
+          );
+          await old.customStatement(
+            'ALTER TABLE geo_sources ADD COLUMN upstream_bytes INTEGER NULL',
+          );
+          await old.customStatement(
+            'ALTER TABLE geo_tags ADD COLUMN held INTEGER NOT NULL DEFAULT 1 '
+            'CHECK (held IN (0, 1))',
+          );
+          await old.close();
 
-      final stored =
-          await (db.select(db.geoSources)
-            ..where((source) => source.id.equals(1))).getSingle();
-      expect(stored.upstreamSha256, 'abc');
-      expect((await db.select(db.geoTags).getSingle()).held, isTrue);
-    });
+          final db = AppDatabase(schema.newConnection());
+          addTearDown(db.close);
+
+          final stored =
+              await (db.select(db.geoSources)
+                ..where((source) => source.id.equals(1))).getSingle();
+          expect(stored.upstreamSha256, 'abc');
+          expect((await db.select(db.geoTags).getSingle()).held, isTrue);
+        },
+      );
     }
   });
 
