@@ -223,6 +223,25 @@ List<RuleGroupWithRules> resolveGeoRules(
   ];
 }
 
+/// The `route` rules of [before] that [after], the same groups run through
+/// [resolveGeoRules], no longer holds. A route names where traffic goes, so one
+/// whose geo matcher has no code to resolve to must refuse the connect: left
+/// out, its site would fall to the catch-all, which is direct under direct-all.
+List<RoutingRule> unresolvedRouteRules(
+  List<RuleGroupWithRules> before,
+  List<RuleGroupWithRules> after,
+) {
+  final kept = {
+    for (final group in after)
+      for (final rule in group.rules) rule.id,
+  };
+  return [
+    for (final group in before)
+      for (final rule in group.rules)
+        if (rule.outcome == RuleOutcome.route && !kept.contains(rule.id)) rule,
+  ];
+}
+
 /// The ids of the `geoip:` and `geosite:` rules of [included] whose group's file
 /// is not there to resolve against, because the build failed or skipped it.
 /// [resolveGeoRules] leaves these out, and the session's `ruleSupport` lists

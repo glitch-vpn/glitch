@@ -7,6 +7,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
+import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
@@ -1455,6 +1456,51 @@ void main() {
         expect(tier.block, ['geosite:gaaaaaaaaaaaa_google@ads']);
       });
     }
+
+    group('a route rule left out of the groups', () {
+      const target = RouteTarget.server(serverId: 1, name: 'one');
+      final routed = ruleGroupWithRules(
+        rules: [
+          routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.route),
+          routingRule(2, RuleKind.geoip, 'de', RuleOutcome.route),
+          routingRule(3, RuleKind.geosite, 'missing', RuleOutcome.proxy),
+          routingRule(4, RuleKind.domain, 'a.example', RuleOutcome.route),
+        ],
+        targets: {1: target, 2: target, 4: target},
+      );
+
+      List<RuleGroupWithRules> resolve(Set<String> geoipTags) =>
+          resolveGeoRules(
+            [routed],
+            inputs: resolveGeoInputs([routed]),
+            geoipFiles: [GeoFileSlice(namespace: nsA, tags: geoipTags)],
+            geositeFiles: [GeoFileSlice(namespace: nsA, tags: const {})],
+          );
+
+      test('is named, so the connect can refuse rather than let it fall to '
+          'the catch-all', () {
+        final dropped = unresolvedRouteRules([
+          routed,
+        ], resolve({'gaaaaaaaaaaaa_ru'}));
+
+        expect([for (final rule in dropped) rule.id], [2]);
+      });
+
+      test('is none when every route rule resolved', () {
+        expect(
+          unresolvedRouteRules([
+            routed,
+          ], resolve({'gaaaaaaaaaaaa_ru', 'gaaaaaaaaaaaa_de'})),
+          isEmpty,
+        );
+      });
+
+      test('is not a block or proxy rule with the same gap', () {
+        final dropped = unresolvedRouteRules([routed], resolve(const {}));
+
+        expect([for (final rule in dropped) rule.id], [1, 2]);
+      });
+    });
 
     test('with no tags built every geo rule goes and the rest stays', () {
       final kept = resolveGeoRules(

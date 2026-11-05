@@ -732,6 +732,12 @@ class HomeController extends _$HomeController {
       return const Err(TunnelSetupFailed());
     }
 
+    final resolved = geo.resolve(inForce);
+    final unresolved = unresolvedRouteRules(inForce, resolved);
+    if (unresolved.isNotEmpty) {
+      return Err(RouteRuleUnresolved(unresolved.first.value));
+    }
+
     return ref
         .read(vpnServiceProvider)
         .connect(
@@ -740,7 +746,7 @@ class HomeController extends _$HomeController {
           xrayBalancerStrategy: pool.xrayBalancerStrategy,
           mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
           fingerprint: pool.fingerprint,
-          groups: geo.resolve(inForce),
+          groups: resolved,
           scope: scope,
           preferences: preferences,
           geoAssetsDir: geo.assets?.directory ?? '',

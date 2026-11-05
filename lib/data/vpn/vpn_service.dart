@@ -65,6 +65,15 @@ final class RouteTargetsNotInBuild extends ConnectFailure {
   const RouteTargetsNotInBuild();
 }
 
+/// A rule that routes to a named target matches a geo code the session has no
+/// file for. Starting without it would send what it matches to the catch-all.
+final class RouteRuleUnresolved extends ConnectFailure {
+  const RouteRuleUnresolved(this.value);
+
+  /// What the rule matches.
+  final String value;
+}
+
 final class EngineStartFailed extends ConnectFailure {
   const EngineStartFailed(this.engine);
 
