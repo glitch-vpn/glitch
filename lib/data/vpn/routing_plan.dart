@@ -152,6 +152,7 @@ RoutingPlan planRouting({
         scope,
         inForce,
         defaultGroup,
+        groups.where((group) => group.group.isDefault).firstOrNull,
       ),
     },
     rules: _mergedRules(inForce),
@@ -201,6 +202,9 @@ PlannedDns _standardDns(
   ServerScope scope,
   List<RuleGroupWithRules> inForce,
   RuleGroupWithRules? defaultGroup,
+  // Custom is the user's own text, so it is read whether or not the default
+  // group's rules are switched on.
+  RuleGroupWithRules? customDnsGroup,
 ) {
   final providerGroup = switch (scope) {
     ProviderServers(:final providerId) =>
@@ -221,7 +225,7 @@ PlannedDns _standardDns(
       ], (group) => _cleanResolvers(engine, group, group.group.dnsServers));
     case StandardDns.custom:
       servers = _firstResolvers([
-        if (defaultGroup != null) defaultGroup,
+        if (customDnsGroup != null) customDnsGroup,
       ], (group) => _cleanResolvers(engine, group, group.group.dnsServers));
     case StandardDns.cloudflare ||
         StandardDns.quad9 ||

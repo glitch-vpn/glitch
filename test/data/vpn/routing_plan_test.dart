@@ -443,6 +443,24 @@ void main() {
       expect(standard(StandardDns.custom).serversFrom, same(user));
     });
 
+    test('Custom reads the default group whether or not it is switched on', () {
+      final off = _user(
+        enabled: false,
+        dnsServers: _json(['tls://custom.example']),
+      );
+
+      final dns =
+          _plan(
+            [off, glitch],
+            scope: const ProviderServers(_glitch),
+            depth: RoutingDepth.standard,
+            preferences: _preferences(standardDns: StandardDns.custom),
+          ).dns;
+
+      expect(dns.servers, ['tls://custom.example']);
+      expect(dns.serversFrom, same(off));
+    });
+
     test('Provider under Auto has no provider to take from', () {
       expect(
         standard(
