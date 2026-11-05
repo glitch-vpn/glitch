@@ -13,12 +13,16 @@ import 'glitch_container_header.dart';
 class GlitchDrawer extends StatefulWidget {
   const GlitchDrawer({
     required this.title,
-    required this.body,
+    this.body,
+    this.slivers,
     this.onBack,
     this.footer,
     this.focusesField = true,
     super.key,
-  });
+  }) : assert(
+         (body == null) != (slivers == null),
+         'A drawer takes a body or slivers, not both',
+       );
 
   /// The panel is fixed and never grows with the window.
   static const width = 536.0;
@@ -26,7 +30,11 @@ class GlitchDrawer extends StatefulWidget {
   static const scrollbarThickness = 4.0;
 
   final String title;
-  final Widget body;
+  final Widget? body;
+
+  /// A body that builds lazily, such as a long list: the slivers scroll as the
+  /// panel's one scroll, in place of [body].
+  final List<Widget>? slivers;
 
   /// Content that replaced the first puts a back arrow before the title; the
   /// drawer has no Cancel button.
@@ -105,9 +113,11 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                           ),
                           child: Scrollbar(
                             controller: _scroll,
-                            child: SingleChildScrollView(
+                            child: CustomScrollView(
                               controller: _scroll,
-                              child: widget.body,
+                              slivers:
+                                  widget.slivers ??
+                                  [SliverToBoxAdapter(child: widget.body)],
                             ),
                           ),
                         ),

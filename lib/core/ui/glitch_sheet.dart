@@ -47,7 +47,8 @@ class GlitchSheetDragScope extends InheritedWidget {
 class GlitchSheet extends StatelessWidget {
   const GlitchSheet({
     required this.title,
-    required this.body,
+    this.body,
+    this.slivers,
     this.icon,
     this.iconColor,
     this.onBack,
@@ -56,7 +57,10 @@ class GlitchSheet extends StatelessWidget {
     this.bodyKey,
     this.focusesField = true,
     super.key,
-  });
+  }) : assert(
+         (body == null) != (slivers == null),
+         'A sheet takes a body or slivers, not both',
+       );
 
   static const handleWidth = 48.0;
   static const handleHeight = 4.0;
@@ -65,7 +69,11 @@ class GlitchSheet extends StatelessWidget {
   static const fadeHeight = 36.0;
 
   final String title;
-  final Widget body;
+  final Widget? body;
+
+  /// A body that builds lazily, such as a long list: the slivers scroll as the
+  /// panel's one scroll, in place of [body].
+  final List<Widget>? slivers;
   final IconData? icon;
   final Color? iconColor;
 
@@ -171,7 +179,10 @@ class GlitchSheet extends StatelessWidget {
                       padding: EdgeInsets.symmetric(
                         horizontal: metrics.spacingMd,
                       ),
-                      child: _FadingBody(bodyKey: bodyKey, child: body),
+                      child: _FadingBody(
+                        bodyKey: bodyKey,
+                        slivers: slivers ?? [SliverToBoxAdapter(child: body)],
+                      ),
                     ),
                   ),
                 ),
@@ -203,9 +214,9 @@ class GlitchSheet extends StatelessWidget {
 /// The body, scrolling inside the panel, with a fade into `surface` over its
 /// bottom edge while more content lies below.
 class _FadingBody extends StatefulWidget {
-  const _FadingBody({required this.child, required this.bodyKey});
+  const _FadingBody({required this.slivers, required this.bodyKey});
 
-  final Widget child;
+  final List<Widget> slivers;
   final Object? bodyKey;
 
   @override
@@ -256,19 +267,19 @@ class _FadingBodyState extends State<_FadingBody> {
             onNotification: (notification) => _track(notification.metrics),
             child: _eased(
               reduced: reduced,
-              child: SingleChildScrollView(
-                child: AnimatedSwitcher(
-                  duration: fadeDuration,
-                  switchInCurve: Curves.easeOut,
-                  layoutBuilder:
-                      (current, previous) => Stack(
-                        alignment: Alignment.topCenter,
-                        children: [...previous, if (current != null) current],
-                      ),
-                  child: KeyedSubtree(
-                    key: ValueKey(widget.bodyKey),
-                    child: widget.child,
-                  ),
+              child: AnimatedSwitcher(
+                duration: fadeDuration,
+                switchInCurve: Curves.easeOut,
+                layoutBuilder:
+                    (current, previous) => Stack(
+                      alignment: Alignment.topCenter,
+                      children: [...previous, if (current != null) current],
+                    ),
+                child: CustomScrollView(
+                  key: ValueKey(widget.bodyKey),
+                  primary: false,
+                  shrinkWrap: true,
+                  slivers: widget.slivers,
                 ),
               ),
             ),

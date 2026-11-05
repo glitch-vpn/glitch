@@ -96,6 +96,38 @@ GlitchPanelContent _guardedContent(BuildContext context) =>
       body: PopScope(canPop: false, child: Text(_bodyText)),
     );
 
+const _rowCount = 1000;
+const _rowHeight = 48.0;
+
+/// A body of [_rowCount] rows that build only when scrolled near.
+GlitchPanelContent _lazyContent(BuildContext context) =>
+    GlitchPanelContent.slivers(
+      title: _title,
+      slivers: [
+        const SliverToBoxAdapter(child: Text(_bodyText)),
+        SliverList.builder(
+          itemCount: _rowCount,
+          itemBuilder:
+              (_, index) => SizedBox(
+                height: _rowHeight,
+                child: Text('Row $index', key: ValueKey('row-$index')),
+              ),
+        ),
+      ],
+    );
+
+/// What a lazy body must show: a fraction of the rows built, and one scroll.
+void _expectOneLazyScroll(WidgetTester tester) {
+  final built = find.byWidgetPredicate(
+    (widget) => widget.key.toString().startsWith("[<'row-"),
+  );
+  expect(built, findsWidgets);
+  expect(built.evaluate().length, lessThan(_rowCount ~/ 10));
+  expect(find.text('Row 0'), findsOneWidget);
+  expect(find.text('Row 999'), findsNothing);
+  expect(find.byType(Scrollable), findsOneWidget);
+}
+
 /// The goldens see a container at rest. These pin what a picture cannot: each
 /// way of closing it, what a held close does to a swipe, its entrance and exit
 /// timing and the order Tab walks.
@@ -698,6 +730,39 @@ void main() {
 
       expect(find.byType(GlitchSheet), findsOneWidget);
       expect(find.byType(GlitchDrawer), findsNothing);
+    });
+  });
+
+  group('a lazy body', () {
+    testWidgets('builds the visible rows in one scroll on a sheet', (
+      tester,
+    ) async {
+      await _pumpHome(tester);
+      await _openSheet(tester, builder: _lazyContent);
+
+      _expectOneLazyScroll(tester);
+
+      final position =
+          tester.state<ScrollableState>(find.byType(Scrollable)).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(find.text('Row 0'), findsNothing);
+      expect(find.text('Row 999'), findsOneWidget);
+    });
+
+    testWidgets('builds the visible rows in one scroll on a drawer', (
+      tester,
+    ) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _openDrawer(tester, builder: _lazyContent);
+
+      _expectOneLazyScroll(tester);
+
+      final position =
+          tester.state<ScrollableState>(find.byType(Scrollable)).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(find.text('Row 999'), findsOneWidget);
     });
   });
 

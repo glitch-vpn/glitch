@@ -155,7 +155,7 @@ Future<void> showAddConfigPanel(
         title: content.title,
         icon: content.icon,
         bodyKey: content.bodyKey,
-        body: content.body,
+        body: content.body!,
         // The footer outlives the body's crossfade between steps, so the flow
         // is held there.
         footer: AddConfigExitGuard(flow: flow, child: content.footer!),

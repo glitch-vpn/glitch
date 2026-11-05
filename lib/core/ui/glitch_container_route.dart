@@ -22,17 +22,33 @@ import 'keyboard_settle_guard.dart';
 class GlitchPanelContent {
   const GlitchPanelContent({
     required this.title,
-    required this.body,
+    required Widget this.body,
     this.icon,
     this.iconColor,
     this.onBack,
     this.footer,
     this.bodyKey,
     this.focusesField = true,
-  });
+  }) : slivers = null;
+
+  /// A panel whose body builds lazily, such as a long list: [slivers] scroll
+  /// as the container's one scroll, so only the rows in view are built.
+  const GlitchPanelContent.slivers({
+    required this.title,
+    required List<Widget> this.slivers,
+    this.icon,
+    this.iconColor,
+    this.onBack,
+    this.footer,
+    this.bodyKey,
+    this.focusesField = true,
+  }) : body = null;
 
   final String title;
-  final Widget body;
+
+  /// Exactly one of [body] and [slivers] is set.
+  final Widget? body;
+  final List<Widget>? slivers;
 
   /// A sheet's own glyph; a drawer has none.
   final IconData? icon;
@@ -423,6 +439,7 @@ class _SheetPageState extends State<_SheetPage>
                     (content) => GlitchSheet(
                       title: content.title,
                       body: content.body,
+                      slivers: content.slivers,
                       icon: content.icon,
                       iconColor: content.iconColor,
                       onBack: content.onBack,
@@ -588,6 +605,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                           (content) => GlitchDrawer(
                             title: content.title,
                             body: content.body,
+                            slivers: content.slivers,
                             onBack: content.onBack,
                             footer: content.footer,
                             focusesField: content.focusesField,
