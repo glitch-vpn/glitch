@@ -33,7 +33,6 @@ void main() {
     return (decoration.border! as Border).top.color;
   }
 
-  /// The fill of the box, read off the animated box's target.
   Color? fill(WidgetTester tester) =>
       (tester
                   .widget<AnimatedContainer>(

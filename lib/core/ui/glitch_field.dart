@@ -17,9 +17,8 @@ import 'keyboard_focus.dart';
 enum GlitchFieldType { appInput, search, rename, code, config }
 
 /// What the caller knows about the value; the ring carries it, the words go on
-/// the message line. Only `warning` and `error` carry a hue: `valid` draws as
-/// `none`, since a coloured ring for a good value is loud and unreadable to a
-/// colour-blind eye. `search` has no tone at all, since finding nothing is the
+/// the message line. Only `warning` and `error` carry a hue; `valid` draws as
+/// `none` (F2). `search` has no tone at all, since finding nothing is the
 /// list's empty state.
 enum GlitchFieldTone { none, valid, warning, error }
 
@@ -182,13 +181,11 @@ class _GlitchFieldState extends State<GlitchField> {
     widget.onChanged?.call('');
   }
 
-  /// The tone owns the ring; without one the ring follows the interaction:
-  /// `fg` under the pointer and while focused, `strong-muted` otherwise. A
-  /// search has no ring at rest, its fill carries hover, and takes the focus
-  /// ring only (`SEARCH_LOOK`).
-  Color? _ringColor(GlitchTokens tokens) {
+  /// The tone owns the ring. A search takes the focus ring only; its fill
+  /// carries hover (`SEARCH_LOOK`).
+  Color _ringColor(GlitchTokens tokens) {
     final colors = tokens.colors;
-    if (_isSearch) return _focused ? colors.fg : null;
+    if (_isSearch) return _focused ? colors.fg : Colors.transparent;
     final interactive =
         _focused || (_hovered && widget.enabled)
             ? colors.fg
@@ -339,7 +336,7 @@ class _GlitchFieldState extends State<GlitchField> {
 
     // Hover is read off a MouseRegion rather than an InkWell: the field has
     // no tap target of its own, the TextField owns the pointer, and hover moves
-    // the ring rather than a fill (`docs/code-style.md` §1.4).
+    // the ring, or a search's fill (`docs/code-style.md` §1.4).
     final field = TextFieldTapRegion(
       key: _boxKey,
       child: GlitchKeyboardFocus(
@@ -366,10 +363,7 @@ class _GlitchFieldState extends State<GlitchField> {
                       ),
                       foregroundDecoration: BoxDecoration(
                         borderRadius: radius,
-                        border: Border.all(
-                          color: ringColor ?? Colors.transparent,
-                          width: scale,
-                        ),
+                        border: Border.all(color: ringColor, width: scale),
                       ),
                       child: box,
                     ),
