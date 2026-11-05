@@ -10,9 +10,10 @@ areas:
       - lib/app/app_container.dart
       - test/app/app_container_test.dart
       - test/data/vpn/vpn_service_test.dart
+      - test/data/vpn/tls_fingerprint_choices_test.dart
       - test/support/fake_vpn_service.dart
     tests:
-      - flutter test test/data/vpn/vpn_service_test.dart test/app/app_container_test.dart
+      - flutter test test/data/vpn/vpn_service_test.dart test/data/vpn/tls_fingerprint_choices_test.dart test/app/app_container_test.dart
     checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-02/disconnect, AF-02/reattach]
     checklists: [UC-03, UC-07]
     risk: high
