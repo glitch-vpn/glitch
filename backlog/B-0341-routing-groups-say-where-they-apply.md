@@ -30,15 +30,19 @@ The person, 2026-11-05:
   and 3. With Auto across providers only groups that apply to all servers are in.
 - **Second line.** A group's second line says where it applies (the provider's servers, or all
   servers) instead of a rule count.
-- **Seen from a server.** Routing shows its result for one server: «For server: <selected server ▾>»,
-  defaulting to the server selected on Home, with Auto across providers as an entry. Groups that do not
-  apply to it are dimmed with their reason. A group whose DNS is not the one used names the group
-  whose DNS is, as a link; no abstract «overridden».
+- **What applies to a server.** Not a setting and not a filter over the list: a distinct action under the
+  groups, «See what applies to a server» (draft), opens a drawer (a sheet on the phone) that picks a
+  server as Home does (Auto across providers included) and lists, read-only, the groups used in order,
+  the DNS used and the group it comes from, and the resulting rules grouped by outcome (Block, Direct,
+  Proxy) with the group each comes from, ending with the Catch All outcome. The person, 2026-11-05,
+  after the first drawing put a «For server» selector over the screen.
+- **Provider rules stay editable**, and the group says its changes are reset when the subscription
+  updates.
 - **DNS joins Routing.** The DNS tab and the phone's DNS screen go. Each group's DNS (servers through
   and bypassing the VPN, domain strategy; records only in the default group) is a section of the
   group, and follows the group's order and where it applies: the first group that applies and sets it
-  wins. Settings that belong to no group — Catch All, FakeIp — sit above the groups, not in a group's
-  column.
+  wins. Settings that belong to no group — Catch All, FakeIp — sit at the top of the groups column, not in a
+  group's column.
 - **Standard.** Every provider group applies to its own servers only and the user's rules to all; the
   DNS server choice moves into Standard's Routing, since Standard shows no Connection tab.
 - **Own groups.** New group (empty, or imported from a file or link) under the list; a group of the

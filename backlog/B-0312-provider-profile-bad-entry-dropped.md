@@ -25,3 +25,9 @@ Copy: none
 Flows: from `dart run tool/areas.dart --files <changed>`
 Done when: tests for a profile with one bad rule, one bad geo address and one bad resolver each keep the rest; areas' tests, `flutter analyze` clean; docs/map/data.md says the new rule
 Base: oss at 3a0677f4
+
+## Decisions, 2026-11-05
+
+The person: a profile is never refused whole for a bad geo address. The rules reading that file fall
+back to the default geo database rather than being dropped (a category the default lacks is then a bad
+entry of its own). The published pages are rewritten at the pre-release, not now.
