@@ -869,12 +869,10 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	// Translations
 	@override String get title => 'Маршрутизация';
 	@override late final _Translations$settings$routing$catchAll$ru catchAll = _Translations$settings$routing$catchAll$ru._(_root);
-	@override late final _Translations$settings$routing$overrideGroup$ru overrideGroup = _Translations$settings$routing$overrideGroup$ru._(_root);
 	@override String get userRules => 'Мои правила';
 	@override String get providerRules => 'Правила провайдеров';
 	@override String get rulesLabel => 'Правила';
 	@override String get noRules => 'Нет правил';
-	@override String get deleteGroupTitle => 'Удалить группу правил?';
 	@override String get addRule => 'Добавить правило';
 	@override late final _Translations$settings$routing$invalid$ru invalid = _Translations$settings$routing$invalid$ru._(_root);
 	@override late final _Translations$settings$routing$ruleKind$ru ruleKind = _Translations$settings$routing$ruleKind$ru._(_root);
@@ -939,20 +937,8 @@ class _Translations$settings$dns$ru extends Translations$settings$dns$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'DNS';
-	@override late final _Translations$settings$dns$allowProviders$ru allowProviders = _Translations$settings$dns$allowProviders$ru._(_root);
-	@override String get userRules => 'Правила пользователя';
-	@override late final _Translations$settings$dns$fakeIp$ru fakeIp = _Translations$settings$dns$fakeIp$ru._(_root);
-	@override late final _Translations$settings$dns$domainStrategy$ru domainStrategy = _Translations$settings$dns$domainStrategy$ru._(_root);
-	@override late final _Translations$settings$dns$servers$ru servers = _Translations$settings$dns$servers$ru._(_root);
-	@override late final _Translations$settings$dns$directServers$ru directServers = _Translations$settings$dns$directServers$ru._(_root);
-	@override late final _Translations$settings$dns$hosts$ru hosts = _Translations$settings$dns$hosts$ru._(_root);
 	@override String get serverPlaceholder => '1.1.1.1';
 	@override String get serverFormats => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://';
-	@override String get dotNote => 'DoT (tls://) — работает только с движком mihomo';
-	@override String get providerRules => 'Правила провайдеров';
-	@override String get providerRule => 'Правило провайдера';
-	@override String get notSet => 'Не задано';
 }
 
 // Path: settings.disableIpv6
@@ -1182,18 +1168,6 @@ class _Translations$settings$routing$catchAll$ru extends Translations$settings$r
 	// Translations
 	@override String get title => 'По умолчанию';
 	@override String get description => 'Куда идёт трафик, если ни одно правило не подошло';
-}
-
-// Path: settings.routing.overrideGroup
-class _Translations$settings$routing$overrideGroup$ru extends Translations$settings$routing$overrideGroup$en {
-	_Translations$settings$routing$overrideGroup$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Отдавать приоритет моим правилам';
-	@override String get description => 'Оба набора правил применяются всегда. Это решает, чьи побеждают в конфликте.';
-	@override String get exception => 'Исключение: приоритет не действует для правил провайдера по процессам.';
 }
 
 // Path: settings.routing.invalid
@@ -1563,74 +1537,6 @@ class _Translations$settings$routing$filter$ru extends Translations$settings$rou
 	@override String get unsupported => 'Не поддерживаются';
 }
 
-// Path: settings.dns.allowProviders
-class _Translations$settings$dns$allowProviders$ru extends Translations$settings$dns$allowProviders$en {
-	_Translations$settings$dns$allowProviders$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Разрешить провайдерам использовать свои настройки';
-	@override String get description => 'Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS.';
-}
-
-// Path: settings.dns.fakeIp
-class _Translations$settings$dns$fakeIp$ru extends Translations$settings$dns$fakeIp$en {
-	_Translations$settings$dns$fakeIp$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Включить FakeIp';
-	@override String get description => 'Когда отключено — инспектор маршрутизации не сможет показывать домены';
-}
-
-// Path: settings.dns.domainStrategy
-class _Translations$settings$dns$domainStrategy$ru extends Translations$settings$dns$domainStrategy$en {
-	_Translations$settings$dns$domainStrategy$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'Стратегия доменов';
-	@override String get engineNote => 'Только для движка Xray-Core';
-	@override String get warning => 'IpIfNonMatch и IpOnDemand могут привести к утечкам DNS';
-	@override String get asis => 'AsIs';
-	@override String get ifNonMatch => 'IpIfNonMatch';
-	@override String get onDemand => 'IpOnDemand';
-}
-
-// Path: settings.dns.servers
-class _Translations$settings$dns$servers$ru extends Translations$settings$dns$servers$en {
-	_Translations$settings$dns$servers$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'DNS для трафика через VPN';
-}
-
-// Path: settings.dns.directServers
-class _Translations$settings$dns$directServers$ru extends Translations$settings$dns$directServers$en {
-	_Translations$settings$dns$directServers$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'DNS для трафика в обход VPN';
-}
-
-// Path: settings.dns.hosts
-class _Translations$settings$dns$hosts$ru extends Translations$settings$dns$hosts$en {
-	_Translations$settings$dns$hosts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'Свои DNS-записи';
-	@override String get invalid => 'Свои DNS-записи должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами';
-}
-
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$ru extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1918,14 +1824,10 @@ extension on TranslationsRu {
 			'settings.routing.title' => 'Маршрутизация',
 			'settings.routing.catchAll.title' => 'По умолчанию',
 			'settings.routing.catchAll.description' => 'Куда идёт трафик, если ни одно правило не подошло',
-			'settings.routing.overrideGroup.title' => 'Отдавать приоритет моим правилам',
-			'settings.routing.overrideGroup.description' => 'Оба набора правил применяются всегда. Это решает, чьи побеждают в конфликте.',
-			'settings.routing.overrideGroup.exception' => 'Исключение: приоритет не действует для правил провайдера по процессам.',
 			'settings.routing.userRules' => 'Мои правила',
 			'settings.routing.providerRules' => 'Правила провайдеров',
 			'settings.routing.rulesLabel' => 'Правила',
 			'settings.routing.noRules' => 'Нет правил',
-			'settings.routing.deleteGroupTitle' => 'Удалить группу правил?',
 			'settings.routing.addRule' => 'Добавить правило',
 			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
 			'settings.routing.invalid.geoip' => 'Страна не найдена в файле geoip',
@@ -2089,28 +1991,8 @@ extension on TranslationsRu {
 			'settings.routing.filter.all' => 'Все',
 			'settings.routing.filter.errors' => 'Ошибки',
 			'settings.routing.filter.unsupported' => 'Не поддерживаются',
-			'settings.dns.title' => 'DNS',
-			'settings.dns.allowProviders.title' => 'Разрешить провайдерам использовать свои настройки',
-			'settings.dns.allowProviders.description' => 'Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS.',
-			'settings.dns.userRules' => 'Правила пользователя',
-			'settings.dns.fakeIp.title' => 'Включить FakeIp',
-			'settings.dns.fakeIp.description' => 'Когда отключено — инспектор маршрутизации не сможет показывать домены',
-			'settings.dns.domainStrategy.label' => 'Стратегия доменов',
-			'settings.dns.domainStrategy.engineNote' => 'Только для движка Xray-Core',
-			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch и IpOnDemand могут привести к утечкам DNS',
-			'settings.dns.domainStrategy.asis' => 'AsIs',
-			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
-			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS для трафика через VPN',
-			'settings.dns.directServers.label' => 'DNS для трафика в обход VPN',
-			'settings.dns.hosts.label' => 'Свои DNS-записи',
-			'settings.dns.hosts.invalid' => 'Свои DNS-записи должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
-			'settings.dns.dotNote' => 'DoT (tls://) — работает только с движком mihomo',
-			'settings.dns.providerRules' => 'Правила провайдеров',
-			'settings.dns.providerRule' => 'Правило провайдера',
-			'settings.dns.notSet' => 'Не задано',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',

@@ -318,16 +318,10 @@
         "title": "Standardregel",
         "description": "Wohin der Verkehr geht, wenn keine Regel passt"
       },
-      "overrideGroup": {
-        "title": "Meinen Regeln Vorrang geben",
-        "description": "Beide Regelsätze gelten immer. Dies entscheidet, welcher einen Konflikt gewinnt.",
-        "exception": "Ausnahme: Der Vorrang gilt nicht für Prozessregeln eines Anbieters."
-      },
       "userRules": "Meine Regeln",
       "providerRules": "Anbieterregeln",
       "rulesLabel": "Regeln",
       "noRules": "Keine Regeln",
-      "deleteGroupTitle": "Regelgruppe löschen?",
       "addRule": "Regel hinzufügen",
       "invalid": {
         "geosite": "Kategorie nicht in der geosite-Datei gefunden",
@@ -562,40 +556,8 @@
       }
     },
     "dns": {
-      "title": "DNS",
-      "allowProviders": {
-        "title": "Anbietern erlauben, eigene Einstellungen zu verwenden",
-        "description": "Stelle sicher, dass der Anbieter seine Regeln richtig eingerichtet hat. Falsche Einstellungen können zu DNS-Lecks führen."
-      },
-      "userRules": "Benutzerregeln",
-      "fakeIp": {
-        "title": "FakeIp aktivieren",
-        "description": "Wenn deaktiviert, kann der Routing-Inspektor keine Domains anzeigen"
-      },
-      "domainStrategy": {
-        "label": "Domain-Strategie",
-        "engineNote": "Nur Xray-Core-Engine",
-        "warning": "IpIfNonMatch und IpOnDemand können zu DNS-Lecks führen",
-        "asis": "AsIs",
-        "ifNonMatch": "IpIfNonMatch",
-        "onDemand": "IpOnDemand"
-      },
-      "servers": {
-        "label": "DNS für Datenverkehr über das VPN"
-      },
-      "directServers": {
-        "label": "DNS für Datenverkehr am VPN vorbei"
-      },
-      "hosts": {
-        "label": "Eigene DNS-Einträge",
-        "invalid": "Eigene DNS-Einträge müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet"
-      },
       "serverPlaceholder": "1.1.1.1",
-      "serverFormats": "Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://",
-      "dotNote": "DoT (tls://) - funktioniert nur mit der mihomo-Engine",
-      "providerRules": "Anbieterregeln",
-      "providerRule": "Anbieterregel",
-      "notSet": "Nicht festgelegt"
+      "serverFormats": "Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://"
     },
     "disableIpv6": {
       "title": "IPv6 deaktivieren",

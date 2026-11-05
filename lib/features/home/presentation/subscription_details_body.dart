@@ -196,7 +196,7 @@ class _SubscriptionDetailsBodyState
           ],
         ),
         DetailsSection(
-          title: translations.settings.dns.title,
+          title: translations.settings.routing.dns.title,
           rows: [
             GlitchSettingsValueRow(
               label: labels.row.throughVpn,

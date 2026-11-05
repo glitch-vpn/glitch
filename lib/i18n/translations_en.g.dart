@@ -1392,7 +1392,6 @@ class Translations$settings$routing$en {
 	String get title => 'Routing';
 
 	late final Translations$settings$routing$catchAll$en catchAll = Translations$settings$routing$catchAll$en.internal(_root);
-	late final Translations$settings$routing$overrideGroup$en overrideGroup = Translations$settings$routing$overrideGroup$en.internal(_root);
 
 	/// en: 'My rules'
 	String get userRules => 'My rules';
@@ -1405,9 +1404,6 @@ class Translations$settings$routing$en {
 
 	/// en: 'No rules'
 	String get noRules => 'No rules';
-
-	/// en: 'Delete rule group?'
-	String get deleteGroupTitle => 'Delete rule group?';
 
 	/// en: 'Add rule'
 	String get addRule => 'Add rule';
@@ -1507,37 +1503,11 @@ class Translations$settings$dns$en {
 
 	// Translations
 
-	/// en: 'DNS'
-	String get title => 'DNS';
-
-	late final Translations$settings$dns$allowProviders$en allowProviders = Translations$settings$dns$allowProviders$en.internal(_root);
-
-	/// en: 'User's rules'
-	String get userRules => 'User\'s rules';
-
-	late final Translations$settings$dns$fakeIp$en fakeIp = Translations$settings$dns$fakeIp$en.internal(_root);
-	late final Translations$settings$dns$domainStrategy$en domainStrategy = Translations$settings$dns$domainStrategy$en.internal(_root);
-	late final Translations$settings$dns$servers$en servers = Translations$settings$dns$servers$en.internal(_root);
-	late final Translations$settings$dns$directServers$en directServers = Translations$settings$dns$directServers$en.internal(_root);
-	late final Translations$settings$dns$hosts$en hosts = Translations$settings$dns$hosts$en.internal(_root);
-
 	/// en: '1.1.1.1'
 	String get serverPlaceholder => '1.1.1.1';
 
 	/// en: 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://'
 	String get serverFormats => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://';
-
-	/// en: 'DoT (tls://) - works only with mihomo engine'
-	String get dotNote => 'DoT (tls://) - works only with mihomo engine';
-
-	/// en: 'Providers rules'
-	String get providerRules => 'Providers rules';
-
-	/// en: 'Provider Rule'
-	String get providerRule => 'Provider Rule';
-
-	/// en: 'Not set'
-	String get notSet => 'Not set';
 }
 
 // Path: settings.disableIpv6
@@ -1886,24 +1856,6 @@ class Translations$settings$routing$catchAll$en {
 
 	/// en: 'Where traffic goes when no rule matches it'
 	String get description => 'Where traffic goes when no rule matches it';
-}
-
-// Path: settings.routing.overrideGroup
-class Translations$settings$routing$overrideGroup$en {
-	Translations$settings$routing$overrideGroup$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Give my rules priority'
-	String get title => 'Give my rules priority';
-
-	/// en: 'Both sets of rules always apply. This decides which of them wins a conflict.'
-	String get description => 'Both sets of rules always apply. This decides which of them wins a conflict.';
-
-	/// en: 'Exception: priority does not apply to a provider's process rules.'
-	String get exception => 'Exception: priority does not apply to a provider\'s process rules.';
 }
 
 // Path: settings.routing.invalid
@@ -2519,102 +2471,6 @@ class Translations$settings$routing$filter$en {
 	String get unsupported => 'Unsupported';
 }
 
-// Path: settings.dns.allowProviders
-class Translations$settings$dns$allowProviders$en {
-	Translations$settings$dns$allowProviders$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Allow providers use their own settings'
-	String get title => 'Allow providers use their own settings';
-
-	/// en: 'Make sure provider has setup it's rules properly. Wrong settings can lead to DNS leaks.'
-	String get description => 'Make sure provider has setup it\'s rules properly. Wrong settings can lead to DNS leaks.';
-}
-
-// Path: settings.dns.fakeIp
-class Translations$settings$dns$fakeIp$en {
-	Translations$settings$dns$fakeIp$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Enable FakeIp'
-	String get title => 'Enable FakeIp';
-
-	/// en: 'When disabled - Routing Inspector couldn't show domains'
-	String get description => 'When disabled - Routing Inspector couldn\'t show domains';
-}
-
-// Path: settings.dns.domainStrategy
-class Translations$settings$dns$domainStrategy$en {
-	Translations$settings$dns$domainStrategy$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Domain Strategy'
-	String get label => 'Domain Strategy';
-
-	/// en: 'Xray-Core engine only'
-	String get engineNote => 'Xray-Core engine only';
-
-	/// en: 'IpIfNonMatch and IpOnDemand may lead to DNS leaks'
-	String get warning => 'IpIfNonMatch and IpOnDemand may lead to DNS leaks';
-
-	/// en: 'AsIs'
-	String get asis => 'AsIs';
-
-	/// en: 'IpIfNonMatch'
-	String get ifNonMatch => 'IpIfNonMatch';
-
-	/// en: 'IpOnDemand'
-	String get onDemand => 'IpOnDemand';
-}
-
-// Path: settings.dns.servers
-class Translations$settings$dns$servers$en {
-	Translations$settings$dns$servers$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'DNS for traffic through the VPN'
-	String get label => 'DNS for traffic through the VPN';
-}
-
-// Path: settings.dns.directServers
-class Translations$settings$dns$directServers$en {
-	Translations$settings$dns$directServers$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'DNS for traffic bypassing the VPN'
-	String get label => 'DNS for traffic bypassing the VPN';
-}
-
-// Path: settings.dns.hosts
-class Translations$settings$dns$hosts$en {
-	Translations$settings$dns$hosts$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Custom DNS records'
-	String get label => 'Custom DNS records';
-
-	/// en: 'Custom DNS records must be a valid JSON object mapping each domain to one or more IP addresses'
-	String get invalid => 'Custom DNS records must be a valid JSON object mapping each domain to one or more IP addresses';
-}
-
 // Path: settings.routing.dns.hosts
 class Translations$settings$routing$dns$hosts$en {
 	Translations$settings$routing$dns$hosts$en.internal(this._root);
@@ -2948,14 +2804,10 @@ extension on Translations {
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Catch All',
 			'settings.routing.catchAll.description' => 'Where traffic goes when no rule matches it',
-			'settings.routing.overrideGroup.title' => 'Give my rules priority',
-			'settings.routing.overrideGroup.description' => 'Both sets of rules always apply. This decides which of them wins a conflict.',
-			'settings.routing.overrideGroup.exception' => 'Exception: priority does not apply to a provider\'s process rules.',
 			'settings.routing.userRules' => 'My rules',
 			'settings.routing.providerRules' => 'Provider rules',
 			'settings.routing.rulesLabel' => 'Rules',
 			'settings.routing.noRules' => 'No rules',
-			'settings.routing.deleteGroupTitle' => 'Delete rule group?',
 			'settings.routing.addRule' => 'Add rule',
 			'settings.routing.invalid.geosite' => 'Category not found in the geosite file',
 			'settings.routing.invalid.geoip' => 'Country not found in the geoip file',
@@ -3119,28 +2971,8 @@ extension on Translations {
 			'settings.routing.filter.all' => 'All',
 			'settings.routing.filter.errors' => 'Errors',
 			'settings.routing.filter.unsupported' => 'Unsupported',
-			'settings.dns.title' => 'DNS',
-			'settings.dns.allowProviders.title' => 'Allow providers use their own settings',
-			'settings.dns.allowProviders.description' => 'Make sure provider has setup it\'s rules properly. Wrong settings can lead to DNS leaks.',
-			'settings.dns.userRules' => 'User\'s rules',
-			'settings.dns.fakeIp.title' => 'Enable FakeIp',
-			'settings.dns.fakeIp.description' => 'When disabled - Routing Inspector couldn\'t show domains',
-			'settings.dns.domainStrategy.label' => 'Domain Strategy',
-			'settings.dns.domainStrategy.engineNote' => 'Xray-Core engine only',
-			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch and IpOnDemand may lead to DNS leaks',
-			'settings.dns.domainStrategy.asis' => 'AsIs',
-			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
-			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS for traffic through the VPN',
-			'settings.dns.directServers.label' => 'DNS for traffic bypassing the VPN',
-			'settings.dns.hosts.label' => 'Custom DNS records',
-			'settings.dns.hosts.invalid' => 'Custom DNS records must be a valid JSON object mapping each domain to one or more IP addresses',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://',
-			'settings.dns.dotNote' => 'DoT (tls://) - works only with mihomo engine',
-			'settings.dns.providerRules' => 'Providers rules',
-			'settings.dns.providerRule' => 'Provider Rule',
-			'settings.dns.notSet' => 'Not set',
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
 			'settings.disableUdp.title' => 'Disable UDP',

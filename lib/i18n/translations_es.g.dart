@@ -857,12 +857,10 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 	// Translations
 	@override String get title => 'Enrutamiento';
 	@override late final _Translations$settings$routing$catchAll$es catchAll = _Translations$settings$routing$catchAll$es._(_root);
-	@override late final _Translations$settings$routing$overrideGroup$es overrideGroup = _Translations$settings$routing$overrideGroup$es._(_root);
 	@override String get userRules => 'Mis reglas';
 	@override String get providerRules => 'Reglas de proveedores';
 	@override String get rulesLabel => 'Reglas';
 	@override String get noRules => 'Sin reglas';
-	@override String get deleteGroupTitle => '¿Eliminar grupo de reglas?';
 	@override String get addRule => 'Añadir regla';
 	@override late final _Translations$settings$routing$invalid$es invalid = _Translations$settings$routing$invalid$es._(_root);
 	@override late final _Translations$settings$routing$ruleKind$es ruleKind = _Translations$settings$routing$ruleKind$es._(_root);
@@ -921,20 +919,8 @@ class _Translations$settings$dns$es extends Translations$settings$dns$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'DNS';
-	@override late final _Translations$settings$dns$allowProviders$es allowProviders = _Translations$settings$dns$allowProviders$es._(_root);
-	@override String get userRules => 'Reglas del usuario';
-	@override late final _Translations$settings$dns$fakeIp$es fakeIp = _Translations$settings$dns$fakeIp$es._(_root);
-	@override late final _Translations$settings$dns$domainStrategy$es domainStrategy = _Translations$settings$dns$domainStrategy$es._(_root);
-	@override late final _Translations$settings$dns$servers$es servers = _Translations$settings$dns$servers$es._(_root);
-	@override late final _Translations$settings$dns$directServers$es directServers = _Translations$settings$dns$directServers$es._(_root);
-	@override late final _Translations$settings$dns$hosts$es hosts = _Translations$settings$dns$hosts$es._(_root);
 	@override String get serverPlaceholder => '1.1.1.1';
 	@override String get serverFormats => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://';
-	@override String get dotNote => 'DoT (tls://) - solo funciona con el motor mihomo';
-	@override String get providerRules => 'Reglas de proveedores';
-	@override String get providerRule => 'Regla del proveedor';
-	@override String get notSet => 'Sin definir';
 }
 
 // Path: settings.disableIpv6
@@ -1161,18 +1147,6 @@ class _Translations$settings$routing$catchAll$es extends Translations$settings$r
 	// Translations
 	@override String get title => 'Por defecto';
 	@override String get description => 'A dónde va el tráfico cuando ninguna regla coincide';
-}
-
-// Path: settings.routing.overrideGroup
-class _Translations$settings$routing$overrideGroup$es extends Translations$settings$routing$overrideGroup$en {
-	_Translations$settings$routing$overrideGroup$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Dar prioridad a mis reglas';
-	@override String get description => 'Ambos conjuntos de reglas se aplican siempre. Esto decide cuál gana un conflicto.';
-	@override String get exception => 'Excepción: la prioridad no se aplica a las reglas de proceso de un proveedor.';
 }
 
 // Path: settings.routing.invalid
@@ -1539,74 +1513,6 @@ class _Translations$settings$routing$filter$es extends Translations$settings$rou
 	@override String get unsupported => 'No compatibles';
 }
 
-// Path: settings.dns.allowProviders
-class _Translations$settings$dns$allowProviders$es extends Translations$settings$dns$allowProviders$en {
-	_Translations$settings$dns$allowProviders$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Permitir que los proveedores usen su propia configuración';
-	@override String get description => 'Asegúrate de que el proveedor haya configurado bien sus reglas. Una configuración incorrecta puede provocar fugas de DNS.';
-}
-
-// Path: settings.dns.fakeIp
-class _Translations$settings$dns$fakeIp$es extends Translations$settings$dns$fakeIp$en {
-	_Translations$settings$dns$fakeIp$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Activar FakeIp';
-	@override String get description => 'Cuando está desactivado, el Inspector de enrutamiento no puede mostrar los dominios';
-}
-
-// Path: settings.dns.domainStrategy
-class _Translations$settings$dns$domainStrategy$es extends Translations$settings$dns$domainStrategy$en {
-	_Translations$settings$dns$domainStrategy$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'Estrategia de dominio';
-	@override String get engineNote => 'Solo para el motor Xray-Core';
-	@override String get warning => 'IpIfNonMatch e IpOnDemand pueden provocar fugas de DNS';
-	@override String get asis => 'AsIs';
-	@override String get ifNonMatch => 'IpIfNonMatch';
-	@override String get onDemand => 'IpOnDemand';
-}
-
-// Path: settings.dns.servers
-class _Translations$settings$dns$servers$es extends Translations$settings$dns$servers$en {
-	_Translations$settings$dns$servers$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'DNS para el tráfico a través de la VPN';
-}
-
-// Path: settings.dns.directServers
-class _Translations$settings$dns$directServers$es extends Translations$settings$dns$directServers$en {
-	_Translations$settings$dns$directServers$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'DNS para el tráfico que omite la VPN';
-}
-
-// Path: settings.dns.hosts
-class _Translations$settings$dns$hosts$es extends Translations$settings$dns$hosts$en {
-	_Translations$settings$dns$hosts$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'Registros DNS personalizados';
-	@override String get invalid => 'Los registros DNS personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP';
-}
-
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$es extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1894,14 +1800,10 @@ extension on TranslationsEs {
 			'settings.routing.title' => 'Enrutamiento',
 			'settings.routing.catchAll.title' => 'Por defecto',
 			'settings.routing.catchAll.description' => 'A dónde va el tráfico cuando ninguna regla coincide',
-			'settings.routing.overrideGroup.title' => 'Dar prioridad a mis reglas',
-			'settings.routing.overrideGroup.description' => 'Ambos conjuntos de reglas se aplican siempre. Esto decide cuál gana un conflicto.',
-			'settings.routing.overrideGroup.exception' => 'Excepción: la prioridad no se aplica a las reglas de proceso de un proveedor.',
 			'settings.routing.userRules' => 'Mis reglas',
 			'settings.routing.providerRules' => 'Reglas de proveedores',
 			'settings.routing.rulesLabel' => 'Reglas',
 			'settings.routing.noRules' => 'Sin reglas',
-			'settings.routing.deleteGroupTitle' => '¿Eliminar grupo de reglas?',
 			'settings.routing.addRule' => 'Añadir regla',
 			'settings.routing.invalid.geosite' => 'Categoría no encontrada en el archivo geosite',
 			'settings.routing.invalid.geoip' => 'País no encontrado en el archivo geoip',
@@ -2065,28 +1967,8 @@ extension on TranslationsEs {
 			'settings.routing.filter.all' => 'Todas',
 			'settings.routing.filter.errors' => 'Errores',
 			'settings.routing.filter.unsupported' => 'No compatibles',
-			'settings.dns.title' => 'DNS',
-			'settings.dns.allowProviders.title' => 'Permitir que los proveedores usen su propia configuración',
-			'settings.dns.allowProviders.description' => 'Asegúrate de que el proveedor haya configurado bien sus reglas. Una configuración incorrecta puede provocar fugas de DNS.',
-			'settings.dns.userRules' => 'Reglas del usuario',
-			'settings.dns.fakeIp.title' => 'Activar FakeIp',
-			'settings.dns.fakeIp.description' => 'Cuando está desactivado, el Inspector de enrutamiento no puede mostrar los dominios',
-			'settings.dns.domainStrategy.label' => 'Estrategia de dominio',
-			'settings.dns.domainStrategy.engineNote' => 'Solo para el motor Xray-Core',
-			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch e IpOnDemand pueden provocar fugas de DNS',
-			'settings.dns.domainStrategy.asis' => 'AsIs',
-			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
-			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'DNS para el tráfico a través de la VPN',
-			'settings.dns.directServers.label' => 'DNS para el tráfico que omite la VPN',
-			'settings.dns.hosts.label' => 'Registros DNS personalizados',
-			'settings.dns.hosts.invalid' => 'Los registros DNS personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',
-			'settings.dns.dotNote' => 'DoT (tls://) - solo funciona con el motor mihomo',
-			'settings.dns.providerRules' => 'Reglas de proveedores',
-			'settings.dns.providerRule' => 'Regla del proveedor',
-			'settings.dns.notSet' => 'Sin definir',
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableIpv6.description' => 'Evita fugas de IPv6',
 			'settings.disableUdp.title' => 'Desactivar UDP',

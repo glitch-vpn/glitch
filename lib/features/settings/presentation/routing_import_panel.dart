@@ -428,7 +428,7 @@ class _ProfileSummary extends StatelessWidget {
         (labels.dnsBypassVpn, hosts),
       if (link.domainStrategy case final strategy?)
         (
-          translations.settings.dns.domainStrategy.label,
+          translations.settings.routing.domainStrategy.label,
           domainStrategyLabel(translations, strategy),
         ),
     ];

@@ -315,16 +315,10 @@
         "title": "默认去向",
         "description": "没有任何规则匹配时流量的去向"
       },
-      "overrideGroup": {
-        "title": "优先使用我的规则",
-        "description": "两套规则始终都会生效。此项决定冲突时谁优先。",
-        "exception": "例外：优先级不适用于提供者的进程规则。"
-      },
       "userRules": "我的规则",
       "providerRules": "提供者规则",
       "rulesLabel": "规则",
       "noRules": "无规则",
-      "deleteGroupTitle": "删除规则组？",
       "addRule": "添加规则",
       "invalid": {
         "geosite": "在 geosite 文件中未找到该类别",
@@ -556,40 +550,8 @@
       }
     },
     "dns": {
-      "title": "DNS",
-      "allowProviders": {
-        "title": "允许提供商使用自己的设置",
-        "description": "请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。"
-      },
-      "userRules": "用户规则",
-      "fakeIp": {
-        "title": "启用 FakeIp",
-        "description": "禁用后，路由检查器将无法显示域名"
-      },
-      "domainStrategy": {
-        "label": "域名策略",
-        "engineNote": "仅限 Xray-Core 引擎",
-        "warning": "IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露",
-        "asis": "AsIs",
-        "ifNonMatch": "IpIfNonMatch",
-        "onDemand": "IpOnDemand"
-      },
-      "servers": {
-        "label": "通过 VPN 的流量的 DNS"
-      },
-      "directServers": {
-        "label": "绕过 VPN 的流量的 DNS"
-      },
-      "hosts": {
-        "label": "自定义 DNS 记录",
-        "invalid": "自定义 DNS 记录必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址"
-      },
       "serverPlaceholder": "1.1.1.1",
-      "serverFormats": "支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://",
-      "dotNote": "DoT (tls://) - 仅适用于 mihomo 引擎",
-      "providerRules": "提供者规则",
-      "providerRule": "提供者规则",
-      "notSet": "未设置"
+      "serverFormats": "支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://"
     },
     "disableIpv6": {
       "title": "禁用 IPv6",

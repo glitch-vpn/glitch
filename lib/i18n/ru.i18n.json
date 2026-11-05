@@ -327,16 +327,10 @@
         "title": "По умолчанию",
         "description": "Куда идёт трафик, если ни одно правило не подошло"
       },
-      "overrideGroup": {
-        "title": "Отдавать приоритет моим правилам",
-        "description": "Оба набора правил применяются всегда. Это решает, чьи побеждают в конфликте.",
-        "exception": "Исключение: приоритет не действует для правил провайдера по процессам."
-      },
       "userRules": "Мои правила",
       "providerRules": "Правила провайдеров",
       "rulesLabel": "Правила",
       "noRules": "Нет правил",
-      "deleteGroupTitle": "Удалить группу правил?",
       "addRule": "Добавить правило",
       "invalid": {
         "geosite": "Категория не найдена в файле geosite",
@@ -580,40 +574,8 @@
       }
     },
     "dns": {
-      "title": "DNS",
-      "allowProviders": {
-        "title": "Разрешить провайдерам использовать свои настройки",
-        "description": "Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS."
-      },
-      "userRules": "Правила пользователя",
-      "fakeIp": {
-        "title": "Включить FakeIp",
-        "description": "Когда отключено — инспектор маршрутизации не сможет показывать домены"
-      },
-      "domainStrategy": {
-        "label": "Стратегия доменов",
-        "engineNote": "Только для движка Xray-Core",
-        "warning": "IpIfNonMatch и IpOnDemand могут привести к утечкам DNS",
-        "asis": "AsIs",
-        "ifNonMatch": "IpIfNonMatch",
-        "onDemand": "IpOnDemand"
-      },
-      "servers": {
-        "label": "DNS для трафика через VPN"
-      },
-      "directServers": {
-        "label": "DNS для трафика в обход VPN"
-      },
-      "hosts": {
-        "label": "Свои DNS-записи",
-        "invalid": "Свои DNS-записи должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами"
-      },
       "serverPlaceholder": "1.1.1.1",
-      "serverFormats": "Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://",
-      "dotNote": "DoT (tls://) — работает только с движком mihomo",
-      "providerRules": "Правила провайдеров",
-      "providerRule": "Правило провайдера",
-      "notSet": "Не задано"
+      "serverFormats": "Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://"
     },
     "disableIpv6": {
       "title": "Отключить IPv6",

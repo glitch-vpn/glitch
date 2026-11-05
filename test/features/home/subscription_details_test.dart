@@ -146,7 +146,7 @@ void main() {
         _words.section.subscription,
         _words.section.updates,
         _words.section.routingProfile,
-        _labels.settings.dns.title,
+        _labels.settings.routing.dns.title,
         _words.section.connection,
       ]) {
         expect(find.text(title.toUpperCase()), findsOneWidget, reason: title);

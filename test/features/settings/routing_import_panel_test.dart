@@ -121,7 +121,7 @@ void main() {
         expect(find.text(_labels.dnsBypassVpn), findsOneWidget);
         expect(find.text('77.88.8.8'), findsOneWidget);
         expect(
-          find.text(translations.settings.dns.domainStrategy.ifNonMatch),
+          find.text(translations.settings.routing.domainStrategy.ifNonMatch),
           findsOneWidget,
         );
         expect(find.textContaining('secret'), findsNothing);

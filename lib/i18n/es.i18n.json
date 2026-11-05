@@ -318,16 +318,10 @@
         "title": "Por defecto",
         "description": "A dónde va el tráfico cuando ninguna regla coincide"
       },
-      "overrideGroup": {
-        "title": "Dar prioridad a mis reglas",
-        "description": "Ambos conjuntos de reglas se aplican siempre. Esto decide cuál gana un conflicto.",
-        "exception": "Excepción: la prioridad no se aplica a las reglas de proceso de un proveedor."
-      },
       "userRules": "Mis reglas",
       "providerRules": "Reglas de proveedores",
       "rulesLabel": "Reglas",
       "noRules": "Sin reglas",
-      "deleteGroupTitle": "¿Eliminar grupo de reglas?",
       "addRule": "Añadir regla",
       "invalid": {
         "geosite": "Categoría no encontrada en el archivo geosite",
@@ -562,40 +556,8 @@
       }
     },
     "dns": {
-      "title": "DNS",
-      "allowProviders": {
-        "title": "Permitir que los proveedores usen su propia configuración",
-        "description": "Asegúrate de que el proveedor haya configurado bien sus reglas. Una configuración incorrecta puede provocar fugas de DNS."
-      },
-      "userRules": "Reglas del usuario",
-      "fakeIp": {
-        "title": "Activar FakeIp",
-        "description": "Cuando está desactivado, el Inspector de enrutamiento no puede mostrar los dominios"
-      },
-      "domainStrategy": {
-        "label": "Estrategia de dominio",
-        "engineNote": "Solo para el motor Xray-Core",
-        "warning": "IpIfNonMatch e IpOnDemand pueden provocar fugas de DNS",
-        "asis": "AsIs",
-        "ifNonMatch": "IpIfNonMatch",
-        "onDemand": "IpOnDemand"
-      },
-      "servers": {
-        "label": "DNS para el tráfico a través de la VPN"
-      },
-      "directServers": {
-        "label": "DNS para el tráfico que omite la VPN"
-      },
-      "hosts": {
-        "label": "Registros DNS personalizados",
-        "invalid": "Los registros DNS personalizados deben ser un objeto JSON válido que asigne cada dominio a una o más direcciones IP"
-      },
       "serverPlaceholder": "1.1.1.1",
-      "serverFormats": "Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://",
-      "dotNote": "DoT (tls://) - solo funciona con el motor mihomo",
-      "providerRules": "Reglas de proveedores",
-      "providerRule": "Regla del proveedor",
-      "notSet": "Sin definir"
+      "serverFormats": "Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://"
     },
     "disableIpv6": {
       "title": "Desactivar IPv6",

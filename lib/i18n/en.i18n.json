@@ -318,16 +318,10 @@
         "title": "Catch All",
         "description": "Where traffic goes when no rule matches it"
       },
-      "overrideGroup": {
-        "title": "Give my rules priority",
-        "description": "Both sets of rules always apply. This decides which of them wins a conflict.",
-        "exception": "Exception: priority does not apply to a provider's process rules."
-      },
       "userRules": "My rules",
       "providerRules": "Provider rules",
       "rulesLabel": "Rules",
       "noRules": "No rules",
-      "deleteGroupTitle": "Delete rule group?",
       "addRule": "Add rule",
       "invalid": {
         "geosite": "Category not found in the geosite file",
@@ -562,40 +556,8 @@
       }
     },
     "dns": {
-      "title": "DNS",
-      "allowProviders": {
-        "title": "Allow providers use their own settings",
-        "description": "Make sure provider has setup it's rules properly. Wrong settings can lead to DNS leaks."
-      },
-      "userRules": "User's rules",
-      "fakeIp": {
-        "title": "Enable FakeIp",
-        "description": "When disabled - Routing Inspector couldn't show domains"
-      },
-      "domainStrategy": {
-        "label": "Domain Strategy",
-        "engineNote": "Xray-Core engine only",
-        "warning": "IpIfNonMatch and IpOnDemand may lead to DNS leaks",
-        "asis": "AsIs",
-        "ifNonMatch": "IpIfNonMatch",
-        "onDemand": "IpOnDemand"
-      },
-      "servers": {
-        "label": "DNS for traffic through the VPN"
-      },
-      "directServers": {
-        "label": "DNS for traffic bypassing the VPN"
-      },
-      "hosts": {
-        "label": "Custom DNS records",
-        "invalid": "Custom DNS records must be a valid JSON object mapping each domain to one or more IP addresses"
-      },
       "serverPlaceholder": "1.1.1.1",
-      "serverFormats": "Supported formats: ip (port optional), https://, quic://, tls://, tcp://",
-      "dotNote": "DoT (tls://) - works only with mihomo engine",
-      "providerRules": "Providers rules",
-      "providerRule": "Provider Rule",
-      "notSet": "Not set"
+      "serverFormats": "Supported formats: ip (port optional), https://, quic://, tls://, tcp://"
     },
     "disableIpv6": {
       "title": "Disable IPv6",

@@ -853,12 +853,10 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	// Translations
 	@override String get title => '路由';
 	@override late final _Translations$settings$routing$catchAll$zh catchAll = _Translations$settings$routing$catchAll$zh._(_root);
-	@override late final _Translations$settings$routing$overrideGroup$zh overrideGroup = _Translations$settings$routing$overrideGroup$zh._(_root);
 	@override String get userRules => '我的规则';
 	@override String get providerRules => '提供者规则';
 	@override String get rulesLabel => '规则';
 	@override String get noRules => '无规则';
-	@override String get deleteGroupTitle => '删除规则组？';
 	@override String get addRule => '添加规则';
 	@override late final _Translations$settings$routing$invalid$zh invalid = _Translations$settings$routing$invalid$zh._(_root);
 	@override late final _Translations$settings$routing$ruleKind$zh ruleKind = _Translations$settings$routing$ruleKind$zh._(_root);
@@ -915,20 +913,8 @@ class _Translations$settings$dns$zh extends Translations$settings$dns$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'DNS';
-	@override late final _Translations$settings$dns$allowProviders$zh allowProviders = _Translations$settings$dns$allowProviders$zh._(_root);
-	@override String get userRules => '用户规则';
-	@override late final _Translations$settings$dns$fakeIp$zh fakeIp = _Translations$settings$dns$fakeIp$zh._(_root);
-	@override late final _Translations$settings$dns$domainStrategy$zh domainStrategy = _Translations$settings$dns$domainStrategy$zh._(_root);
-	@override late final _Translations$settings$dns$servers$zh servers = _Translations$settings$dns$servers$zh._(_root);
-	@override late final _Translations$settings$dns$directServers$zh directServers = _Translations$settings$dns$directServers$zh._(_root);
-	@override late final _Translations$settings$dns$hosts$zh hosts = _Translations$settings$dns$hosts$zh._(_root);
 	@override String get serverPlaceholder => '1.1.1.1';
 	@override String get serverFormats => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://';
-	@override String get dotNote => 'DoT (tls://) - 仅适用于 mihomo 引擎';
-	@override String get providerRules => '提供者规则';
-	@override String get providerRule => '提供者规则';
-	@override String get notSet => '未设置';
 }
 
 // Path: settings.disableIpv6
@@ -1154,18 +1140,6 @@ class _Translations$settings$routing$catchAll$zh extends Translations$settings$r
 	// Translations
 	@override String get title => '默认去向';
 	@override String get description => '没有任何规则匹配时流量的去向';
-}
-
-// Path: settings.routing.overrideGroup
-class _Translations$settings$routing$overrideGroup$zh extends Translations$settings$routing$overrideGroup$en {
-	_Translations$settings$routing$overrideGroup$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '优先使用我的规则';
-	@override String get description => '两套规则始终都会生效。此项决定冲突时谁优先。';
-	@override String get exception => '例外：优先级不适用于提供者的进程规则。';
 }
 
 // Path: settings.routing.invalid
@@ -1531,74 +1505,6 @@ class _Translations$settings$routing$filter$zh extends Translations$settings$rou
 	@override String get unsupported => '不支持';
 }
 
-// Path: settings.dns.allowProviders
-class _Translations$settings$dns$allowProviders$zh extends Translations$settings$dns$allowProviders$en {
-	_Translations$settings$dns$allowProviders$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '允许提供商使用自己的设置';
-	@override String get description => '请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。';
-}
-
-// Path: settings.dns.fakeIp
-class _Translations$settings$dns$fakeIp$zh extends Translations$settings$dns$fakeIp$en {
-	_Translations$settings$dns$fakeIp$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '启用 FakeIp';
-	@override String get description => '禁用后，路由检查器将无法显示域名';
-}
-
-// Path: settings.dns.domainStrategy
-class _Translations$settings$dns$domainStrategy$zh extends Translations$settings$dns$domainStrategy$en {
-	_Translations$settings$dns$domainStrategy$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => '域名策略';
-	@override String get engineNote => '仅限 Xray-Core 引擎';
-	@override String get warning => 'IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露';
-	@override String get asis => 'AsIs';
-	@override String get ifNonMatch => 'IpIfNonMatch';
-	@override String get onDemand => 'IpOnDemand';
-}
-
-// Path: settings.dns.servers
-class _Translations$settings$dns$servers$zh extends Translations$settings$dns$servers$en {
-	_Translations$settings$dns$servers$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => '通过 VPN 的流量的 DNS';
-}
-
-// Path: settings.dns.directServers
-class _Translations$settings$dns$directServers$zh extends Translations$settings$dns$directServers$en {
-	_Translations$settings$dns$directServers$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => '绕过 VPN 的流量的 DNS';
-}
-
-// Path: settings.dns.hosts
-class _Translations$settings$dns$hosts$zh extends Translations$settings$dns$hosts$en {
-	_Translations$settings$dns$hosts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => '自定义 DNS 记录';
-	@override String get invalid => '自定义 DNS 记录必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址';
-}
-
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$zh extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1886,14 +1792,10 @@ extension on TranslationsZh {
 			'settings.routing.title' => '路由',
 			'settings.routing.catchAll.title' => '默认去向',
 			'settings.routing.catchAll.description' => '没有任何规则匹配时流量的去向',
-			'settings.routing.overrideGroup.title' => '优先使用我的规则',
-			'settings.routing.overrideGroup.description' => '两套规则始终都会生效。此项决定冲突时谁优先。',
-			'settings.routing.overrideGroup.exception' => '例外：优先级不适用于提供者的进程规则。',
 			'settings.routing.userRules' => '我的规则',
 			'settings.routing.providerRules' => '提供者规则',
 			'settings.routing.rulesLabel' => '规则',
 			'settings.routing.noRules' => '无规则',
-			'settings.routing.deleteGroupTitle' => '删除规则组？',
 			'settings.routing.addRule' => '添加规则',
 			'settings.routing.invalid.geosite' => '在 geosite 文件中未找到该类别',
 			'settings.routing.invalid.geoip' => '在 geoip 文件中未找到该国家/地区',
@@ -2057,28 +1959,8 @@ extension on TranslationsZh {
 			'settings.routing.filter.all' => '全部',
 			'settings.routing.filter.errors' => '错误',
 			'settings.routing.filter.unsupported' => '不支持',
-			'settings.dns.title' => 'DNS',
-			'settings.dns.allowProviders.title' => '允许提供商使用自己的设置',
-			'settings.dns.allowProviders.description' => '请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。',
-			'settings.dns.userRules' => '用户规则',
-			'settings.dns.fakeIp.title' => '启用 FakeIp',
-			'settings.dns.fakeIp.description' => '禁用后，路由检查器将无法显示域名',
-			'settings.dns.domainStrategy.label' => '域名策略',
-			'settings.dns.domainStrategy.engineNote' => '仅限 Xray-Core 引擎',
-			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露',
-			'settings.dns.domainStrategy.asis' => 'AsIs',
-			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
-			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => '通过 VPN 的流量的 DNS',
-			'settings.dns.directServers.label' => '绕过 VPN 的流量的 DNS',
-			'settings.dns.hosts.label' => '自定义 DNS 记录',
-			'settings.dns.hosts.invalid' => '自定义 DNS 记录必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
-			'settings.dns.dotNote' => 'DoT (tls://) - 仅适用于 mihomo 引擎',
-			'settings.dns.providerRules' => '提供者规则',
-			'settings.dns.providerRule' => '提供者规则',
-			'settings.dns.notSet' => '未设置',
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableIpv6.description' => '防止 IPv6 泄露',
 			'settings.disableUdp.title' => '禁用 UDP',

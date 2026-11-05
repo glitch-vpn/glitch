@@ -853,12 +853,10 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	// Translations
 	@override String get title => 'Yönlendirme';
 	@override late final _Translations$settings$routing$catchAll$tr catchAll = _Translations$settings$routing$catchAll$tr._(_root);
-	@override late final _Translations$settings$routing$overrideGroup$tr overrideGroup = _Translations$settings$routing$overrideGroup$tr._(_root);
 	@override String get userRules => 'Kurallarım';
 	@override String get providerRules => 'Sağlayıcı kuralları';
 	@override String get rulesLabel => 'Kurallar';
 	@override String get noRules => 'Kural yok';
-	@override String get deleteGroupTitle => 'Kural grubu silinsin mi?';
 	@override String get addRule => 'Kural ekle';
 	@override late final _Translations$settings$routing$invalid$tr invalid = _Translations$settings$routing$invalid$tr._(_root);
 	@override late final _Translations$settings$routing$ruleKind$tr ruleKind = _Translations$settings$routing$ruleKind$tr._(_root);
@@ -915,20 +913,8 @@ class _Translations$settings$dns$tr extends Translations$settings$dns$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'DNS';
-	@override late final _Translations$settings$dns$allowProviders$tr allowProviders = _Translations$settings$dns$allowProviders$tr._(_root);
-	@override String get userRules => 'Kullanıcı kuralları';
-	@override late final _Translations$settings$dns$fakeIp$tr fakeIp = _Translations$settings$dns$fakeIp$tr._(_root);
-	@override late final _Translations$settings$dns$domainStrategy$tr domainStrategy = _Translations$settings$dns$domainStrategy$tr._(_root);
-	@override late final _Translations$settings$dns$servers$tr servers = _Translations$settings$dns$servers$tr._(_root);
-	@override late final _Translations$settings$dns$directServers$tr directServers = _Translations$settings$dns$directServers$tr._(_root);
-	@override late final _Translations$settings$dns$hosts$tr hosts = _Translations$settings$dns$hosts$tr._(_root);
 	@override String get serverPlaceholder => '1.1.1.1';
 	@override String get serverFormats => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://';
-	@override String get dotNote => 'DoT (tls://) - yalnızca mihomo motoruyla çalışır';
-	@override String get providerRules => 'Sağlayıcı kuralları';
-	@override String get providerRule => 'Sağlayıcı kuralı';
-	@override String get notSet => 'Ayarlanmadı';
 }
 
 // Path: settings.disableIpv6
@@ -1154,18 +1140,6 @@ class _Translations$settings$routing$catchAll$tr extends Translations$settings$r
 	// Translations
 	@override String get title => 'Varsayılan yönlendirme';
 	@override String get description => 'Hiçbir kural eşleşmediğinde trafiğin nereye gideceği';
-}
-
-// Path: settings.routing.overrideGroup
-class _Translations$settings$routing$overrideGroup$tr extends Translations$settings$routing$overrideGroup$en {
-	_Translations$settings$routing$overrideGroup$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Kurallarıma öncelik ver';
-	@override String get description => 'Her iki kural kümesi de her zaman uygulanır. Bu, çakışmada hangisinin kazanacağını belirler.';
-	@override String get exception => 'İstisna: öncelik, bir sağlayıcının süreç kuralları için geçerli değildir.';
 }
 
 // Path: settings.routing.invalid
@@ -1531,74 +1505,6 @@ class _Translations$settings$routing$filter$tr extends Translations$settings$rou
 	@override String get unsupported => 'Desteklenmeyen';
 }
 
-// Path: settings.dns.allowProviders
-class _Translations$settings$dns$allowProviders$tr extends Translations$settings$dns$allowProviders$en {
-	_Translations$settings$dns$allowProviders$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Sağlayıcıların kendi ayarlarını kullanmasına izin ver';
-	@override String get description => 'Sağlayıcının kurallarını doğru yapılandırdığından emin olun. Yanlış ayarlar DNS sızıntılarına yol açabilir.';
-}
-
-// Path: settings.dns.fakeIp
-class _Translations$settings$dns$fakeIp$tr extends Translations$settings$dns$fakeIp$en {
-	_Translations$settings$dns$fakeIp$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'FakeIp\'i etkinleştir';
-	@override String get description => 'Devre dışı bırakıldığında Yönlendirme Denetleyicisi alan adlarını gösteremez';
-}
-
-// Path: settings.dns.domainStrategy
-class _Translations$settings$dns$domainStrategy$tr extends Translations$settings$dns$domainStrategy$en {
-	_Translations$settings$dns$domainStrategy$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'Alan Adı Stratejisi';
-	@override String get engineNote => 'Yalnızca Xray-Core motoru';
-	@override String get warning => 'IpIfNonMatch ve IpOnDemand DNS sızıntılarına yol açabilir';
-	@override String get asis => 'AsIs';
-	@override String get ifNonMatch => 'IpIfNonMatch';
-	@override String get onDemand => 'IpOnDemand';
-}
-
-// Path: settings.dns.servers
-class _Translations$settings$dns$servers$tr extends Translations$settings$dns$servers$en {
-	_Translations$settings$dns$servers$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'VPN üzerinden geçen trafik için DNS';
-}
-
-// Path: settings.dns.directServers
-class _Translations$settings$dns$directServers$tr extends Translations$settings$dns$directServers$en {
-	_Translations$settings$dns$directServers$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'VPN\'i atlayan trafik için DNS';
-}
-
-// Path: settings.dns.hosts
-class _Translations$settings$dns$hosts$tr extends Translations$settings$dns$hosts$en {
-	_Translations$settings$dns$hosts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'Özel DNS kayıtları';
-	@override String get invalid => 'Özel DNS kayıtları, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır';
-}
-
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$tr extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1886,14 +1792,10 @@ extension on TranslationsTr {
 			'settings.routing.title' => 'Yönlendirme',
 			'settings.routing.catchAll.title' => 'Varsayılan yönlendirme',
 			'settings.routing.catchAll.description' => 'Hiçbir kural eşleşmediğinde trafiğin nereye gideceği',
-			'settings.routing.overrideGroup.title' => 'Kurallarıma öncelik ver',
-			'settings.routing.overrideGroup.description' => 'Her iki kural kümesi de her zaman uygulanır. Bu, çakışmada hangisinin kazanacağını belirler.',
-			'settings.routing.overrideGroup.exception' => 'İstisna: öncelik, bir sağlayıcının süreç kuralları için geçerli değildir.',
 			'settings.routing.userRules' => 'Kurallarım',
 			'settings.routing.providerRules' => 'Sağlayıcı kuralları',
 			'settings.routing.rulesLabel' => 'Kurallar',
 			'settings.routing.noRules' => 'Kural yok',
-			'settings.routing.deleteGroupTitle' => 'Kural grubu silinsin mi?',
 			'settings.routing.addRule' => 'Kural ekle',
 			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
 			'settings.routing.invalid.geoip' => 'Ülke geoip dosyasında bulunamadı',
@@ -2057,28 +1959,8 @@ extension on TranslationsTr {
 			'settings.routing.filter.all' => 'Tümü',
 			'settings.routing.filter.errors' => 'Hatalar',
 			'settings.routing.filter.unsupported' => 'Desteklenmeyen',
-			'settings.dns.title' => 'DNS',
-			'settings.dns.allowProviders.title' => 'Sağlayıcıların kendi ayarlarını kullanmasına izin ver',
-			'settings.dns.allowProviders.description' => 'Sağlayıcının kurallarını doğru yapılandırdığından emin olun. Yanlış ayarlar DNS sızıntılarına yol açabilir.',
-			'settings.dns.userRules' => 'Kullanıcı kuralları',
-			'settings.dns.fakeIp.title' => 'FakeIp\'i etkinleştir',
-			'settings.dns.fakeIp.description' => 'Devre dışı bırakıldığında Yönlendirme Denetleyicisi alan adlarını gösteremez',
-			'settings.dns.domainStrategy.label' => 'Alan Adı Stratejisi',
-			'settings.dns.domainStrategy.engineNote' => 'Yalnızca Xray-Core motoru',
-			'settings.dns.domainStrategy.warning' => 'IpIfNonMatch ve IpOnDemand DNS sızıntılarına yol açabilir',
-			'settings.dns.domainStrategy.asis' => 'AsIs',
-			'settings.dns.domainStrategy.ifNonMatch' => 'IpIfNonMatch',
-			'settings.dns.domainStrategy.onDemand' => 'IpOnDemand',
-			'settings.dns.servers.label' => 'VPN üzerinden geçen trafik için DNS',
-			'settings.dns.directServers.label' => 'VPN\'i atlayan trafik için DNS',
-			'settings.dns.hosts.label' => 'Özel DNS kayıtları',
-			'settings.dns.hosts.invalid' => 'Özel DNS kayıtları, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://',
-			'settings.dns.dotNote' => 'DoT (tls://) - yalnızca mihomo motoruyla çalışır',
-			'settings.dns.providerRules' => 'Sağlayıcı kuralları',
-			'settings.dns.providerRule' => 'Sağlayıcı kuralı',
-			'settings.dns.notSet' => 'Ayarlanmadı',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
