@@ -1,0 +1,18 @@
+# B-0355: Warning words in `accent-yellow` are hard to read in the light themes
+
+Domain: design, app-ui
+Kind: defect
+Weight: gets in the way
+Found: 2026-11-05, the B-0336 design pass (`design/cross-platform/kit-servers.jsx`, `UnencryptedMark`)
+Related: B-0336, B-0301
+
+## What happens
+
+A warning written as words in `accent-yellow` at body-s — the new «unencrypted» mark (K8), F2's «insecure
+http link» and K11's http warning — reads at about 1.8:1 on light-neutral `bg`, below the 4.5:1 the
+system asks of text.
+
+## What should happen
+
+The pages give warning text a shade that holds 4.5:1 in the light themes (a token, in four themes), and
+the app follows through `tokens-sync`.

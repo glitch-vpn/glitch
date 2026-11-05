@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0336](backlog/B-0336-unencrypted-proxy-mark.md) `design` `app-ui` `copy` A plain SOCKS or HTTP server is not marked as unencrypted
-- [B-0280](backlog/B-0280-panel-body-cannot-hold-lazy-list.md) `app-ui` A sheet's or drawer's body cannot hold a lazy list, so a long one scrolls inside a scroll
 - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
 - [B-0132](backlog/B-0132-pages-draw-tls-fingerprint-select-advanced.md) `design` The pages draw a TLS fingerprint select in Advanced › Connection
 - [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
@@ -127,6 +126,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0355](backlog/B-0355-warning-text-contrast-light-themes.md) `design` `app-ui` Warning words in `accent-yellow` are hard to read in the light themes
 - [B-0353](backlog/B-0353-awg-first-request-slow.md) `vpn` The first HTTPS request after an AmneziaWG connect takes 5–8 s
 - [B-0352](backlog/B-0352-geo-card-misses-background-download.md) `app-ui` `data` The geo card shows «downloading 0 B» while a background download runs
 - [B-0351](backlog/B-0351-screens-off-design-goldens-show.md) `app-ui` `design` Screens the B-0340 goldens show off the pages
@@ -156,6 +156,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0280](backlog/B-0280-panel-body-cannot-hold-lazy-list.md) `app-ui` A sheet's or drawer's body cannot hold a lazy list, so a long one scrolls inside a scroll
 - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
 - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
 - [B-0354](backlog/B-0354-language-selection-container.md) `design` Choose the language in a sheet or drawer

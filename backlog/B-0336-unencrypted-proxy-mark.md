@@ -29,3 +29,13 @@ Copy: none (English placeholders only).
 Flows: none.
 Done when: the frames render from disk and are checked against the «Review rules»; the index regenerated and committed; a list of the new or changed frame ids.
 Base: oss at a4f07317
+
+## Drawn, 2026-11-05
+
+1a6b0051 (K8 `UnencryptedMark` in `ProtocolLine`; K11, K12 specimens; SS4, SM4, SP1 through the shared
+samples; the table shows the glyph with the word in its tooltip) and 37e8113d (K17's built-in address as
+a placeholder, B-0027). Decided by the coordinator: an `https://` proxy is encrypted, reads `https` and
+takes no mark, so the app tells the schemes apart instead of printing `http` for both. Left for the UI
+task: K5's details and the K4 bar's Details write the protocol by hand and do not draw the mark; F2's
+card should name K17's wrapping placeholder as an exception to «a placeholder fits the field's width»;
+the word «unencrypted» needs its six locales; contrast is B-0355.
