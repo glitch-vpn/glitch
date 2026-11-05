@@ -12,6 +12,7 @@ import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
+import 'about_tab.dart';
 import 'desktop_setting_rows.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
@@ -73,7 +74,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       ),
       _Tab.connection => _ConnectionTab(preferences: widget.preferences),
       _Tab.routing => const RoutingSettingsBody(),
-      _Tab.about => const SizedBox.shrink(),
+      _Tab.about => const AboutTab(),
     };
 
     return Column(

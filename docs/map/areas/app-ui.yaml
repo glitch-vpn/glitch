@@ -188,6 +188,18 @@ areas:
     checks: [AF-01/shells]
     checklists: [UC-01, UC-02]
 
+  - id: app-ui/settings-about
+    what: The About tab — the app's and the engines' versions with copying, and the Support row
+    paths:
+      - lib/features/settings/presentation/about_tab.dart
+      - test/features/settings/about_tab_test.dart
+      - test/golden/about_golden_test.dart
+      - test/golden/goldens/about_*
+    tests:
+      - flutter test test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: [UC-01]
+
   - id: app-ui/kit
     what: The shared kit — surface, glyph slot, buttons, toggles, selects, menus, settings groups, segmented controls, cards, toasts, badges — shared ground
     paths:
