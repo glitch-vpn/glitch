@@ -32,6 +32,7 @@ AssembledRouting _assemble({
   required AppPreferences preferences,
   Set<String>? installedApps,
   Set<int> geoRuleIdsWithoutFile = const {},
+  ServerScope? scopeOverride,
 }) {
   final ordered = [
     if (userGroupsFirst) ...ownRules,
@@ -51,9 +52,10 @@ AssembledRouting _assemble({
       ),
   ];
   final ServerScope scope =
-      spansProviders || providerRules.length != 1
+      scopeOverride ??
+      (spansProviders || providerRules.length != 1
           ? const EveryProviderServers()
-          : ProviderServers(providerRules.single.group.providerId!);
+          : ProviderServers(providerRules.single.group.providerId!));
   final plan = planRouting(
     groups: groups,
     scope: scope,
@@ -792,6 +794,38 @@ void main() {
 
           expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
           expect(assembled.splitTunnelingApps, ['com.a.one', 'com.c.three']);
+        });
+
+        test("is the scope provider's own, not another provider's", () {
+          RuleGroupWithRules listOf(int id, int providerId, String app) =>
+              ruleGroupWithRules(
+                id: id,
+                provider: true,
+                providerId: providerId,
+                rules: [
+                  routingRule(
+                    id * 10,
+                    RuleKind.app,
+                    app,
+                    RuleOutcome.proxy,
+                    fromAppList: true,
+                  ),
+                ],
+              );
+          final mine = listOf(8, 100, 'com.a.one');
+          final other = listOf(9, 200, 'com.b.two');
+
+          final assembled = _assemble(
+            engine: VpnEngine.mihomo,
+            platform: RoutingPlatform.android,
+            providerRules: [other, mine],
+            scopeOverride: const ProviderServers(100),
+            preferences: preferences(),
+            installedApps: {'com.a.one', 'com.b.two'},
+          );
+
+          expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
+          expect(assembled.splitTunnelingApps, ['com.a.one']);
         });
 
         test('is ignored in a pool that spans providers', () {

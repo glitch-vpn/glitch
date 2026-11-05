@@ -493,7 +493,10 @@ class RoutingRulesService {
               _ownPackageIds.contains(value)) {
             continue;
           }
-          if (!onList && _isOnListRule(rule)) continue;
+          if (_isOnListRule(rule) &&
+              (!onList || group.group.id != onListProvider?.group.id)) {
+            continue;
+          }
           decided.putIfAbsent(value, () => rule.outcome);
         }
       }
