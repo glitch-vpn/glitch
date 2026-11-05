@@ -107,8 +107,13 @@ A group's geo files are fetched in the background (`GeoGroupFetcher`, through `r
 arrives, on every later refresh of that provider (an unchanged file costs a validator, and one behind a
 redirect too, since the validators go on every hop), when the user's own geo addresses change, and on the
 scheduler's tick for the user's group once a file is older than twelve hours. The tag verdict runs on each
-fetched inventory, and `watchRules` fetches again when a rule reads a category the held file lacks. Each address is judged again against the origin that answered, as at delivery, a group
-switched off fetches nothing, and a failed fetch keeps the file already held.
+fetched inventory, and `watchRules` fetches again when a rule reads a category the held file lacks. Each
+address is judged again against the origin that answered, as at delivery; on the watch path, which has no
+answer in hand, a provider's stored address is judged against the stored subscription address
+(`storedGeoAddressAllowed`), as `docs/map/vpn.md` says. A group switched off fetches nothing, and a failed
+fetch keeps the file already held. A geo code longer than 93 characters is refused where a rule or profile
+names it (`maximumGeoCodeLength`), and a rule stored before that is never waited on. A source refused for size
+by the schema step keeps the digest of the file held before it as its upstream digest.
 
 No provider icon exists. Provider and server names carry emoji instead. Happ percent-encodes emoji
 in a server name but takes them literally in a subscription header: read both. A flag emoji in a
