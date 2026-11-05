@@ -38,6 +38,15 @@ class RuleGroupWithRules {
 
   /// Null for the user's own group.
   String? get label => group.name ?? providerName;
+
+  /// How many entries of the provider's profile the app leaves out: the parked
+  /// profile's count while one waits for the user, else the applied one's.
+  int get leftOutEntries {
+    final parked = group.pendingProfile;
+    if (parked == null) return group.droppedEntryCount;
+    return RuleGroupContent.fromCanonicalJson(parked)?.droppedEntryCount ??
+        group.droppedEntryCount;
+  }
 }
 
 /// Where the rules made from a provider's app list start in the group's order,
@@ -75,8 +84,8 @@ class RuleRepository {
     required RuleOutcome outcome,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final editable = await _editable(groupId);
-      if (editable case Err()) return editable;
+      final present = await _present(groupId);
+      if (present case Err()) return present;
 
       final applicable = _applicable(kind, value, outcome);
       if (applicable case Err()) return applicable;
@@ -107,8 +116,8 @@ class RuleRepository {
       final rule = await _findRule(ruleId);
       if (rule == null) return Err(RuleMissing(ruleId));
 
-      final editable = await _editable(rule.groupId);
-      if (editable case Err()) return editable;
+      final present = await _present(rule.groupId);
+      if (present case Err()) return present;
 
       final applicable = _applicable(
         kind ?? rule.kind,
@@ -135,8 +144,8 @@ class RuleRepository {
           final rule = await _findRule(ruleId);
           if (rule == null) return Err(RuleMissing(ruleId));
 
-          final editable = await _editable(rule.groupId);
-          if (editable case Err()) return editable;
+          final present = await _present(rule.groupId);
+          if (present case Err()) return present;
 
           await (_db.delete(_db.rules)..where((r) => r.id.equals(ruleId))).go();
           return const Ok(null);
@@ -156,6 +165,101 @@ class RuleRepository {
     await (_db.update(_db.ruleGroups)..where(
       (g) => g.id.equals(groupId),
     )).write(RuleGroupsCompanion(enabled: Value(enabled)));
+    return const Ok(null);
+  });
+
+  /// Only a provider's group has a scope to widen: the user's own already act
+  /// on every server. No response writes this; only the user does.
+  Future<Result<void, RepositoryFailure>> setAppliesToAllServers(
+    int groupId,
+    bool everywhere,
+  ) => guardedWrite(() async {
+    final group = await _findGroup(groupId);
+    if (group == null) return Err(RuleGroupMissing(groupId));
+    if (group.providerId == null)
+      return const Err(RuleGroupAppliesEverywhere());
+
+    await (_db.update(_db.ruleGroups)..where(
+      (g) => g.id.equals(groupId),
+    )).write(RuleGroupsCompanion(appliesToAllServers: Value(everywhere)));
+    return const Ok(null);
+  });
+
+  /// Numbers the groups in the order given, from zero; a group the list leaves
+  /// out follows it in the order it had, and an id that names no group is
+  /// ignored, so a list read before a group arrived cannot lose it.
+  Future<Result<void, RepositoryFailure>> reorderGroups(List<int> ids) =>
+      guardedWrite(
+        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+          final groups =
+              await (_db.select(_db.ruleGroups)..orderBy([
+                (g) => OrderingTerm.asc(g.position),
+                (g) => OrderingTerm.asc(g.id),
+              ])).get();
+          final known = {for (final group in groups) group.id};
+          final listed = [
+            for (final id in ids)
+              if (known.contains(id)) id,
+          ];
+          final rest = [
+            for (final group in groups)
+              if (!listed.contains(group.id)) group.id,
+          ];
+          for (final (place, id) in [...listed, ...rest].indexed) {
+            await (_db.update(_db.ruleGroups)..where(
+              (g) => g.id.equals(id),
+            )).write(RuleGroupsCompanion(position: Value(place)));
+          }
+          return const Ok(null);
+        }),
+      );
+
+  Future<Result<void, RepositoryFailure>> setGroupDnsServers(
+    int groupId,
+    String? json,
+  ) => _writeGroupDns(groupId, RuleGroupsCompanion(dnsServers: Value(json)));
+
+  Future<Result<void, RepositoryFailure>> setGroupDnsDirectServers(
+    int groupId,
+    String? json,
+  ) => _writeGroupDns(
+    groupId,
+    RuleGroupsCompanion(dnsDirectServers: Value(json)),
+  );
+
+  Future<Result<void, RepositoryFailure>> setGroupDomainStrategy(
+    int groupId,
+    String? strategy,
+  ) => _writeGroupDns(
+    groupId,
+    RuleGroupsCompanion(domainStrategy: Value(strategy)),
+  );
+
+  /// Records are the user's own and never come with a profile, so only the
+  /// default group holds them.
+  Future<Result<void, RepositoryFailure>> setGroupDnsHosts(
+    int groupId,
+    String? json,
+  ) => guardedWrite(() async {
+    final group = await _findGroup(groupId);
+    if (group == null) return Err(RuleGroupMissing(groupId));
+    if (!group.isDefault) return const Err(RecordsOnlyInDefaultGroup());
+
+    await (_db.update(_db.ruleGroups)..where(
+      (g) => g.id.equals(groupId),
+    )).write(RuleGroupsCompanion(dnsHosts: Value(json)));
+    return const Ok(null);
+  });
+
+  Future<Result<void, RepositoryFailure>> _writeGroupDns(
+    int groupId,
+    RuleGroupsCompanion values,
+  ) => guardedWrite(() async {
+    if (await _findGroup(groupId) == null) {
+      return Err(RuleGroupMissing(groupId));
+    }
+    await (_db.update(_db.ruleGroups)
+      ..where((g) => g.id.equals(groupId))).write(values);
     return const Ok(null);
   });
 
@@ -183,9 +287,8 @@ class RuleRepository {
   });
 
   /// Replaces the user group's rules of one [outcome] with the given ones, in
-  /// order — the write the text view commits. Only the user's own group is
-  /// touched: [_editable] refuses a provider group, so the read-only text view
-  /// of a delivered group can never reach here. Each rule is re-validated the
+  /// order — the write the text view commits. Only the default group is
+  /// touched. Each rule is re-validated the
   /// way [addRule] validates one, so a malformed matcher or an `app`→`reject`
   /// takes the whole batch down rather than landing a broken set.
   Future<Result<void, RepositoryFailure>> replaceUserRulesForOutcome(
@@ -199,9 +302,6 @@ class RuleRepository {
       // The default group is seeded at first launch and never deleted, so this
       // guard is unreachable and the id 0 never surfaces.
       if (group == null) return const Err(RuleGroupMissing(0));
-
-      final editable = await _editable(group.id);
-      if (editable case Err()) return editable;
 
       for (final (kind, value) in rules) {
         final applicable = _applicable(kind, value, outcome);
@@ -269,6 +369,7 @@ class RuleRepository {
           .insertReturning(
             RuleGroupsCompanion.insert(
               name: Value(label),
+              position: Value(await _nextPosition()),
               geoipUrl: Value(link.geoipUrl),
               geositeUrl: Value(link.geositeUrl),
               domainStrategy: Value(strategy),
@@ -418,77 +519,169 @@ class RuleRepository {
   /// enabled switch is left alone because it is the user's rather than the
   /// provider's. The switch is read in the same transaction as the write, so a
   /// group switched off while its profile was being fetched still refuses it.
+  /// What was parked for the user's tap is superseded, and the digest of what
+  /// landed is kept to compare the next delivery with.
   Future<Result<ProviderGroupReplacement, RepositoryFailure>>
   replaceProviderGroup(
     int providerId,
     RuleGroupContent content,
   ) => guardedWrite(
-    () => _db.transaction<
-      Result<ProviderGroupReplacement, RepositoryFailure>
-    >(() async {
-      if (await _findProvider(providerId) == null) {
-        return Err(ProviderMissing(providerId));
-      }
-      final existing = await _findProviderGroup(providerId);
-      if (existing?.enabled == false) {
-        return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
-      }
-
-      // The caller has already left out what the app will not apply, so a rule
-      // that is refused here is a caller's mistake and refuses the write whole,
-      // named by its entry; a geo address that fails is reported without the
-      // URL, which is key material and never rides on a failure.
-      for (final rule in content.rules) {
-        if (_applicable(rule.kind, rule.value, rule.outcome) case Err()) {
-          return Err(RuleEntryInvalid(rule.value));
+    () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
+      () async {
+        if (await _findProvider(providerId) == null) {
+          return Err(ProviderMissing(providerId));
         }
-      }
-      for (final url in [content.geoipUrl, content.geositeUrl]) {
-        if (!_isFetchableOrAbsent(url)) {
-          return const Err(UrlSchemeUnsupported());
+        final existing = await _findProviderGroup(providerId);
+        if (existing?.enabled == false) {
+          return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
         }
-      }
+        if (_refusedContent(content) case final failure?) return Err(failure);
 
-      final values = RuleGroupsCompanion(
-        providerId: Value(providerId),
-        name: Value(_clampedName(content.name)),
-        geoipUrl: Value(content.geoipUrl),
-        geositeUrl: Value(content.geositeUrl),
-        domainStrategy: Value(content.domainStrategy),
-        dnsServers: Value(content.dnsServers),
-        dnsDirectServers: Value(content.dnsDirectServers),
-        droppedEntryCount: Value(content.droppedEntryCount),
+        await _writeContent(providerId, existing, content);
+        return const Ok(ProviderGroupReplacement.replaced);
+      },
+    ),
+  );
+
+  /// Holds a profile that arrived over http until the user applies it; what is
+  /// applied stays in force meanwhile. The group is made, empty, when the
+  /// provider has none yet. A group switched off takes nothing.
+  Future<Result<ProviderGroupReplacement, RepositoryFailure>>
+  parkProviderProfile(int providerId, RuleGroupContent content) => guardedWrite(
+    () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
+      () async {
+        if (await _findProvider(providerId) == null) {
+          return Err(ProviderMissing(providerId));
+        }
+        final existing = await _findProviderGroup(providerId);
+        if (existing?.enabled == false) {
+          return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
+        }
+        if (_refusedContent(content) case final failure?) return Err(failure);
+
+        final parked = Value(content.toCanonicalJson());
+        if (existing == null) {
+          await _db
+              .into(_db.ruleGroups)
+              .insert(
+                RuleGroupsCompanion.insert(
+                  providerId: Value(providerId),
+                  position: Value(await _nextPosition()),
+                  pendingProfile: parked,
+                ),
+              );
+        } else {
+          await (_db.update(_db.ruleGroups)..where(
+            (g) => g.id.equals(existing.id),
+          )).write(RuleGroupsCompanion(pendingProfile: parked));
+        }
+        return const Ok(ProviderGroupReplacement.replaced);
+      },
+    ),
+  );
+
+  /// The user's tap: writes exactly what was parked, as an https delivery
+  /// would, and keeps its digest. Whether the group is switched on is not asked,
+  /// since the tap is the user's own act.
+  Future<Result<void, RepositoryFailure>> applyPendingProfile(int groupId) =>
+      guardedWrite(
+        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+          final group = await _findGroup(groupId);
+          final providerId = group?.providerId;
+          final parked = group?.pendingProfile;
+          if (group == null || providerId == null || parked == null) {
+            return Err(RuleGroupMissing(groupId));
+          }
+
+          final content = RuleGroupContent.fromCanonicalJson(parked);
+          if (content == null) {
+            await (_db.update(_db.ruleGroups)..where(
+              (g) => g.id.equals(groupId),
+            )).write(const RuleGroupsCompanion(pendingProfile: Value(null)));
+            return Err(RuleGroupMissing(groupId));
+          }
+          if (_refusedContent(content) case final failure?) {
+            return Err(failure);
+          }
+
+          await _writeContent(providerId, group, content);
+          return const Ok(null);
+        }),
       );
 
-      final int groupId;
-      if (existing == null) {
-        groupId = (await _db.into(_db.ruleGroups).insertReturning(values)).id;
-      } else {
-        groupId = existing.id;
-        await (_db.update(_db.ruleGroups)
-          ..where((g) => g.id.equals(groupId))).write(values);
-        await (_db.delete(_db.rules)..where(
-          (r) => r.groupId.equals(groupId) & r.fromAppList.equals(false),
-        )).go();
-      }
-
-      await _db.batch((batch) {
-        batch.insertAll(_db.rules, [
-          for (final (index, rule) in content.rules.indexed)
-            RulesCompanion.insert(
-              groupId: groupId,
-              kind: rule.kind,
-              value: rule.value.trim(),
-              outcome: rule.outcome,
-              sortIndex: Value(index),
-            ),
-        ]);
-      });
-      await recordGeoTagChecks(_db, groupId: groupId);
-
-      return const Ok(ProviderGroupReplacement.replaced);
-    }),
+  /// The digest of the profile last applied over https or by the tap.
+  Future<String?> appliedProfileDigest(int providerId) => guardedRead(
+    () async => (await _findProviderGroup(providerId))?.profileSha256,
   );
+
+  /// The caller has already left out what the app will not apply, so a rule
+  /// that is refused here is a caller's mistake and refuses the write whole,
+  /// named by its entry; a geo address that fails is reported without the
+  /// URL, which is key material and never rides on a failure.
+  RepositoryFailure? _refusedContent(RuleGroupContent content) {
+    for (final rule in content.rules) {
+      if (_applicable(rule.kind, rule.value, rule.outcome) case Err()) {
+        return RuleEntryInvalid(rule.value);
+      }
+    }
+    for (final url in [content.geoipUrl, content.geositeUrl]) {
+      if (!_isFetchableOrAbsent(url)) return const UrlSchemeUnsupported();
+    }
+    return null;
+  }
+
+  /// Writes [content] into the provider's group, made at the end of the order
+  /// when there is none, and leaves the user's own columns — the switch, where
+  /// the group applies — as they are. The rules an app list made stay.
+  Future<void> _writeContent(
+    int providerId,
+    RuleGroup? existing,
+    RuleGroupContent content,
+  ) async {
+    final values = RuleGroupsCompanion(
+      providerId: Value(providerId),
+      name: Value(_clampedName(content.name)),
+      geoipUrl: Value(content.geoipUrl),
+      geositeUrl: Value(content.geositeUrl),
+      domainStrategy: Value(content.domainStrategy),
+      dnsServers: Value(content.dnsServers),
+      dnsDirectServers: Value(content.dnsDirectServers),
+      droppedEntryCount: Value(content.droppedEntryCount),
+      pendingProfile: const Value(null),
+      profileSha256: Value(content.digest),
+    );
+
+    final int groupId;
+    if (existing == null) {
+      groupId =
+          (await _db
+              .into(_db.ruleGroups)
+              .insertReturning(
+                values.copyWith(position: Value(await _nextPosition())),
+              )).id;
+    } else {
+      groupId = existing.id;
+      await (_db.update(_db.ruleGroups)
+        ..where((g) => g.id.equals(groupId))).write(values);
+      await (_db.delete(_db.rules)..where(
+        (r) => r.groupId.equals(groupId) & r.fromAppList.equals(false),
+      )).go();
+    }
+
+    await _db.batch((batch) {
+      batch.insertAll(_db.rules, [
+        for (final (index, rule) in content.rules.indexed)
+          RulesCompanion.insert(
+            groupId: groupId,
+            kind: rule.kind,
+            value: rule.value.trim(),
+            outcome: rule.outcome,
+            sortIndex: Value(index),
+          ),
+      ]);
+    });
+    await recordGeoTagChecks(_db, groupId: groupId);
+  }
 
   /// Every geo address still spoken for, so a caller can tell which downloads to
   /// keep.
@@ -542,7 +735,10 @@ class RuleRepository {
         group ??= await _db
             .into(_db.ruleGroups)
             .insertReturning(
-              RuleGroupsCompanion.insert(providerId: Value(providerId)),
+              RuleGroupsCompanion.insert(
+                providerId: Value(providerId),
+                position: Value(await _nextPosition()),
+              ),
             );
         final groupId = group.id;
         await _db.batch((batch) {
@@ -572,7 +768,8 @@ class RuleRepository {
   /// Takes back everything a provider delivered — its rules and the geo, DNS and
   /// strategy that rode with them — and keeps the row.
   ///
-  /// The row is what holds [RuleGroups.enabled], and that switch is the user's:
+  /// The row is what holds [RuleGroups.enabled], and that switch is the user's,
+  /// as is where the group applies:
   /// deleting the row would drop their refusal, and the next delivery would
   /// insert a group enabled by default and quietly reinstate rules they had
   /// turned off.
@@ -594,13 +791,15 @@ class RuleRepository {
             dnsDirectServers: Value(null),
             dnsHosts: Value(null),
             droppedEntryCount: Value(0),
+            pendingProfile: Value(null),
+            profileSha256: Value(null),
           ),
         );
         return const Ok(null);
       });
 
-  /// sqlite orders NULL first, which is what puts the user's own group ahead of
-  /// the groups that came with a provider.
+  /// The groups come in the user's order, one list for the user's own and the
+  /// providers'.
   JoinedSelectStatement<HasResultSet, dynamic> _joined() => _db
     .select(_db.ruleGroups)
     .join([
@@ -614,7 +813,7 @@ class RuleRepository {
       ),
       leftOuterJoin(_db.rules, _db.rules.groupId.equalsExp(_db.ruleGroups.id)),
     ])..orderBy([
-    OrderingTerm.asc(_db.ruleGroups.providerId),
+    OrderingTerm.asc(_db.ruleGroups.position),
     OrderingTerm.asc(_db.ruleGroups.id),
     OrderingTerm.asc(_db.rules.sortIndex),
     OrderingTerm.asc(_db.rules.id),
@@ -653,12 +852,11 @@ class RuleRepository {
     ];
   }
 
-  Future<Result<void, RepositoryFailure>> _editable(int groupId) async {
-    final group = await _findGroup(groupId);
-    if (group == null) return Err(RuleGroupMissing(groupId));
-    if (group.providerId case final providerId?) {
-      return Err(RuleGroupIsManaged(await _providerName(providerId)));
-    }
+  /// A provider's rules are the user's to edit like any group's; the next
+  /// update puts the provider's back.
+  Future<Result<void, RepositoryFailure>> _present(int groupId) async {
+    if (await _findGroup(groupId) == null)
+      return Err(RuleGroupMissing(groupId));
     return const Ok(null);
   }
 
@@ -687,6 +885,15 @@ class RuleRepository {
       name == null
           ? null
           : clampedForDisplay(name, maximum: Providers.nameLimit);
+
+  Future<int> _nextPosition() async {
+    final groups = await _db.select(_db.ruleGroups).get();
+    return groups.fold<int>(
+          -1,
+          (max, g) => g.position > max ? g.position : max,
+        ) +
+        1;
+  }
 
   Future<int> _nextIndex(int groupId) async {
     final rules =

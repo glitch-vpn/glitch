@@ -2,6 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 import '../db/tables.dart';
 import 'rule_values.dart';
 
@@ -82,4 +86,70 @@ class RuleGroupContent {
     dnsDirectServers: dnsDirectServers,
     droppedEntryCount: count,
   );
+
+  /// The profile as it is parked and compared: the keys in a fixed order, so the
+  /// same content always encodes to the same text. The two resolver fields stay
+  /// the JSON strings they are.
+  String toCanonicalJson() => jsonEncode({
+    'name': name,
+    'geoipUrl': geoipUrl,
+    'geositeUrl': geositeUrl,
+    'domainStrategy': domainStrategy,
+    'dnsServers': dnsServers,
+    'dnsDirectServers': dnsDirectServers,
+    'droppedEntryCount': droppedEntryCount,
+    'rules': [
+      for (final rule in rules)
+        {
+          'kind': rule.kind.name,
+          'value': rule.value,
+          'outcome': rule.outcome.name,
+        },
+    ],
+  });
+
+  /// What the user approves by tapping apply, and what an update is compared
+  /// with: the digest of [toCanonicalJson].
+  String get digest =>
+      sha256.convert(utf8.encode(toCanonicalJson())).toString();
+
+  /// The content [toCanonicalJson] wrote, or null for text that is not one.
+  static RuleGroupContent? fromCanonicalJson(String text) {
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic>) return null;
+      final entries = decoded['rules'];
+      final count = decoded['droppedEntryCount'];
+      if (entries is! List || count is! int) return null;
+
+      final specs = <RuleSpec>[];
+      for (final entry in entries) {
+        if (entry is! Map<String, dynamic>) return null;
+        final kind = RuleKind.values.asNameMap()[entry['kind']];
+        final outcome = RuleOutcome.values.asNameMap()[entry['outcome']];
+        final value = entry['value'];
+        if (kind == null || outcome == null || value is! String) return null;
+        specs.add(RuleSpec(kind: kind, value: value, outcome: outcome));
+      }
+
+      String? optional(String key) {
+        final value = decoded[key];
+        if (value != null && value is! String) throw const FormatException();
+        return value as String?;
+      }
+
+      return RuleGroupContent(
+        rules: specs,
+        name: optional('name'),
+        geoipUrl: optional('geoipUrl'),
+        geositeUrl: optional('geositeUrl'),
+        domainStrategy: optional('domainStrategy'),
+        dnsServers: optional('dnsServers'),
+        dnsDirectServers: optional('dnsDirectServers'),
+        droppedEntryCount: count,
+      );
+    } on FormatException {
+      return null;
+    }
+  }
 }

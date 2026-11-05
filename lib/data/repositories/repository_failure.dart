@@ -127,6 +127,17 @@ final class RuleGroupIsManaged extends RepositoryFailure {
   final String name;
 }
 
+/// A group of the user's own already acts on every server, so there is nothing
+/// for the switch to say.
+final class RuleGroupAppliesEverywhere extends RepositoryFailure {
+  const RuleGroupAppliesEverywhere();
+}
+
+/// Records are the user's own, so only the default group holds them.
+final class RecordsOnlyInDefaultGroup extends RepositoryFailure {
+  const RecordsOnlyInDefaultGroup();
+}
+
 final class RuleMissing extends RepositoryFailure {
   const RuleMissing(this.id);
 

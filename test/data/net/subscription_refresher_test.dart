@@ -127,6 +127,9 @@ void main() {
   Future<void> switchGroup(int providerId, {required bool on}) async =>
       valueOf(await rules.setGroupEnabled((await groupOf(providerId))!.id, on));
 
+  Future<void> applyWaiting(int providerId) async =>
+      valueOf(await rules.applyPendingProfile((await groupOf(providerId))!.id));
+
   List<String> dialed() => [for (final c in transport.calls) '${c.url}'];
 
   group('a refresh at relaunch', () {
@@ -1409,6 +1412,152 @@ void main() {
     });
   });
 
+  group('a routing profile over http', () {
+    const httpUrl = 'http://panel.example.com/sub';
+
+    Future<RuleGroup> groupAfter(int id) async => (await groupOf(id))!;
+
+    Future<void> tap(int id) async =>
+        valueOf(await rules.applyPendingProfile((await groupAfter(id)).id));
+
+    FetchResponse delivering({String? etag}) => fetchResponse(
+      200,
+      body: oneServerLink,
+      etag: etag,
+      headers: {'routing': nativeRoutingBase64},
+    );
+
+    test('a profile over http waits for the tap', () async {
+      final id = await create(httpUrl);
+
+      await refresherWith([delivering()]).refresh(id);
+
+      final group = await groupAfter(id);
+      expect(group.pendingProfile, isNotNull);
+      expect(group.name, isNull);
+      expect(await rulesOf(id), isEmpty);
+
+      await tap(id);
+
+      expect((await groupAfter(id)).name, 'example-rules');
+      expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
+    });
+
+    test('an http origin with an https autorouting waits', () async {
+      final id = await create(httpUrl);
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: _autorouting),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]).refresh(id);
+
+      expect(dialed(), [httpUrl, 'https://p.example/r']);
+      expect((await groupAfter(id)).pendingProfile, isNotNull);
+      expect(await rulesOf(id), isEmpty);
+    });
+
+    test('the same profile after the tap applies without asking', () async {
+      final id = await create(httpUrl);
+      await refresherWith([delivering()]).refresh(id);
+      await tap(id);
+      valueOf(
+        await rules.addRule(
+          groupId: (await groupAfter(id)).id,
+          kind: RuleKind.domain,
+          value: 'edited.example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      );
+
+      await refresherWith([delivering()]).refresh(id);
+
+      final group = await groupAfter(id);
+      expect(group.pendingProfile, isNull);
+      expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
+    });
+
+    test('a changed profile waits and what is applied stays', () async {
+      final id = await create(httpUrl);
+      await refresherWith([delivering()]).refresh(id);
+      await tap(id);
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {
+            'routing': routingProfile(
+              '{"name": "changed-rules", "proxy": ["changed.example.com"]}',
+            ),
+          },
+        ),
+      ]).refresh(id);
+
+      final group = await groupAfter(id);
+      expect(group.name, 'example-rules');
+      expect(group.pendingProfile, isNotNull);
+      expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
+    });
+
+    test('a 304 approves nothing that waits', () async {
+      final id = await create(httpUrl);
+      await refresherWith([delivering(etag: '"v1"')]).refresh(id);
+      final parked = (await groupAfter(id)).pendingProfile;
+
+      await refresherWith([fetchResponse(304)]).refresh(id);
+
+      final group = await groupAfter(id);
+      expect(group.pendingProfile, parked);
+      expect(group.profileSha256, isNull);
+      expect(await rulesOf(id), isEmpty);
+    });
+
+    test('https applies at once', () async {
+      final id = await create();
+
+      await refresherWith([delivering()]).refresh(id);
+
+      final group = await groupAfter(id);
+      expect(group.pendingProfile, isNull);
+      expect(group.profileSha256, isNotNull);
+      expect((await rulesOf(id)).map((r) => r.value), ['category-ru', 'ru']);
+    });
+
+    test('no refresh path writes applies_to_all_servers', () async {
+      final deliveries = <List<FetchResponse>>[
+        [delivering()],
+        [
+          fetchResponse(200, body: oneServerLink, headers: _autorouting),
+          fetchResponse(200, body: nativeRoutingBase64),
+        ],
+        [
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            headers: {'routing': nativeRoutingBase64, 'routing-enable': '0'},
+          ),
+        ],
+        [fetchResponse(304)],
+      ];
+
+      for (final url in [_url, httpUrl]) {
+        final id = await create(url);
+        await seed(id);
+        final groupId = (await groupAfter(id)).id;
+        valueOf(await rules.setAppliesToAllServers(groupId, true));
+
+        for (final responses in deliveries) {
+          await refresherWith(responses).refresh(id);
+          expect(
+            (await groupAfter(id)).appliesToAllServers,
+            isTrue,
+            reason: '$url, ${responses.length} responses',
+          );
+        }
+      }
+    });
+  });
+
   group('a subscription that answers 304 Not Modified', () {
     final changedProfile = routingProfile(
       '{"name": "changed-rules", "proxy": ["changed.example.com"]}',
@@ -1627,6 +1776,7 @@ void main() {
 
       await refresher.refresh(id);
 
+      await applyWaiting(id);
       expect((await groupOf(id))!.name, 'example-rules');
     });
 
@@ -1720,6 +1870,7 @@ void main() {
         fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
       ]).refresh(id);
 
+      await applyWaiting(id);
       expect((await groupOf(id))!.dnsServers, '["10.0.0.53"]');
     });
 
@@ -1741,6 +1892,7 @@ void main() {
           ),
         ]).refresh(id);
 
+        await applyWaiting(id);
         expect((await groupOf(id))!.dnsServers, '["1.1.1.1"]');
       },
     );
@@ -1918,6 +2070,7 @@ void main() {
 
       await refresher.refresh(id);
 
+      await applyWaiting(id);
       expect((await groupOf(id))!.name, 'example-rules');
     });
 

@@ -457,10 +457,7 @@ class SubscriptionRefresher {
           case Err(:final failure):
             return _AppliedCarrier(_Carrier.read, refusal: failure);
           case Ok(value: final content):
-            final replaced = await _rules.replaceProviderGroup(
-              providerId,
-              content,
-            );
+            final replaced = await _deliver(providerId, content, source);
             return switch (replaced) {
               Ok(value: ProviderGroupReplacement.refusedSwitchedOff) =>
                 const _AppliedCarrier(_Carrier.setAside),
@@ -470,6 +467,24 @@ class SubscriptionRefresher {
             };
         }
     }
+  }
+
+  /// A profile from a subscription that is not served over https waits for the
+  /// user's tap unless it is the very profile they already applied, which is
+  /// applied again as an https one is. Keyed on where the subscription came
+  /// from, not on how the profile itself was fetched: an https address named by
+  /// an http response is still that response's word.
+  Future<Result<ProviderGroupReplacement, RepositoryFailure>> _deliver(
+    int providerId,
+    RuleGroupContent content,
+    NamingSource source,
+  ) async {
+    final overHttps = source.origin.scheme == 'https';
+    if (overHttps ||
+        content.digest == await _rules.appliedProfileDigest(providerId)) {
+      return _rules.replaceProviderGroup(providerId, content);
+    }
+    return _rules.parkProviderProfile(providerId, content);
   }
 
   /// The profile with what it may not name taken out, each counted among the
