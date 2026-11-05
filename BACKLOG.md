@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
-- [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
 
 ## Next
 
@@ -24,6 +23,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
   - B-0197 private
   - B-0343 private
+  - B-0346 private
   - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0306 private
@@ -154,6 +154,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
 - [B-0335](backlog/B-0335-core-control-chars-in-base64-login.md) `vpn` The core accepts control characters in a base64-decoded proxy login
 - [B-0331](backlog/B-0331-desktop-process-direct-before-block.md) `vpn` `platform` On the desktop bridge a `process:` direct app is dialled before its tier's block
 - [B-0322](backlog/B-0322-http-profile-not-auto-applied.md) `data` A routing profile from an http subscription applies at once

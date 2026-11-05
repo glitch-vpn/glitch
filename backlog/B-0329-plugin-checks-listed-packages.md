@@ -28,3 +28,17 @@ Copy: none
 Flows: from `dart run tool/areas.dart --files <changed>`; the coordinator connects with an app rule on the phone
 Done when: the plugin's gate passes with a test for the method; the app's areas' tests pass and `flutter analyze` is clean against the new ref
 Base: glitch_vpn_core_plugin main at 32e968b; oss at the merge of the core release
+
+## Done
+
+Plugin v0.2.11 (b1f4181, feature 4e113cd); app 3db93e31 with the pin 1082c22b. A connect with an app rule
+asks `appsInstalled` about the packages its rules send through the tunnel and nothing else. Walked on the
+phone: every connect made one `appsInstalled` call (two names up, one installed back) and no
+`appsListing` (the base build's returned 26,860 bytes, about 359 packages); a package that is not
+installed does not break the connect; the first connect is about 0.85 s faster (0.98 s against 1.83 s).
+
+## Cost
+
+- domain-dev (Sonnet): 90k tokens over three rounds, 11 min; reviewed with the core (1 warning, the crash).
+- fullstack (Sonnet): 83k tokens, 3 min.
+- qa (Opus, medium): 207k tokens, 20 min.

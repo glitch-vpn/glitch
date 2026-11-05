@@ -44,7 +44,8 @@ named ones before walking Setup: one that needs another's work says so.
   stay on adb, screenshots and the window tools.
 - Build from the merged commit, and check the build holds it: the binary's time is later than the
   commit's, and `dart run build_runner build --delete-conflicting-outputs` and `dart run slang` leave
-  the tree unchanged.
+  the tree's content unchanged: slang rewrites its date line and build_runner may write LF line endings,
+  so compare with `git diff --ignore-cr-at-eol` and restore those files.
 - A connection a flow makes goes through a server the person has added for testing; a flow never
   adds a real subscription of its own, and never prints a config link, a key or a subscription address
   into its report.
@@ -136,7 +137,7 @@ on leaving.
 **Setup**
 
 1. `adb devices -l`; with more than one device, every command names `-s <serial>`.
-2. `flutter build apk --debug`, then `adb install -r build\app\outputs\flutter-apk\app-debug.apk`.
+2. `flutter build apk --debug -t tool/qa/main_marionette.dart`, then `adb install -r build\app\outputs\flutter-apk\app-debug.apk`.
 3. Start the app; keep `adb logcat` for its process running into a file.
 
 **Ready when** the app's main screen is drawn.
