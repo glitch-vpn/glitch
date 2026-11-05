@@ -387,47 +387,6 @@ bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
       _ => false,
     };
 
-/// Whether a WireGuard link, an `awg://` link or an INI sets reserved bytes
-/// other than zeros, which the awg engine refuses and mihomo carries
-/// (`awgconfig.ErrReservedBytes`).
-bool wireguardSetsReservedBytes(String rawLink) {
-  final link = trimLikeGo(rawLink);
-  final lower = link.toLowerCase();
-  if (lower.startsWith('wireguard://') || lower.startsWith('wg://')) {
-    final query = switch (splitShareLink(link)) {
-      ShareLinkCut(:final parts) => _wireguardQuery(parts.rawQuery),
-      ShareLinkRefused() => null,
-    };
-    return _isNonZero(query?['reserved'] ?? '');
-  }
-
-  var ini = link;
-  if (lower.startsWith('awg://')) {
-    final payload = link.substring('awg://'.length).split('#').first;
-    final bytes = decodeShareBase64(trimLikeGo(payload));
-    if (bytes == null) return false;
-    ini = utf8.decode(bytes, allowMalformed: true);
-  }
-  var isPeer = false;
-  for (final raw in ini.split('\n')) {
-    final line = raw.trim();
-    if (line.startsWith('[')) isPeer = line.toLowerCase().contains('peer');
-    final equals = line.indexOf('=');
-    if (!isPeer || equals <= 0) continue;
-    if (line.substring(0, equals).trim().toLowerCase() == 'reserved' &&
-        _isNonZero(line.substring(equals + 1).trim())) {
-      return true;
-    }
-  }
-  return false;
-}
-
-bool _isNonZero(String value) {
-  if (value.isEmpty) return false;
-  final bytes = parseReservedBytes(value);
-  return bytes == null || bytes.any((byte) => byte != 0);
-}
-
 /// WireGuard's three reserved header bytes, written as `a,b,c` or as the base64
 /// of the three bytes; null when they are neither.
 List<int>? parseReservedBytes(String value) {

@@ -170,8 +170,8 @@ ConnectPool? connectPoolFor(
 /// Under [EngineMode.auto] that is the engine [engineForServers] picks over every
 /// protocol in the pool, xray counted only when it carries every link. When no
 /// engine carries them all, the available one carrying the most links, mihomo
-/// before xray before awg. A pinned engine keeps what it carries; one this
-/// build does not link leaves the pool whole for the connect to refuse.
+/// before xray. A pinned engine keeps what it carries; one this build does not
+/// link leaves the pool whole for the connect to refuse.
 ///
 /// Null when nothing is left. [available] is empty when the build's engines are
 /// unknown, which means every engine is a candidate.
@@ -241,7 +241,7 @@ VpnEngine? poolEngine(
   final candidates = candidateEngines(available);
   VpnEngine? best;
   var bestCount = 0;
-  for (final engine in [VpnEngine.mihomo, VpnEngine.xray, VpnEngine.awg]) {
+  for (final engine in [VpnEngine.mihomo, VpnEngine.xray]) {
     if (!candidates.contains(engine)) continue;
     final count =
         parsed.where((server) => engineCarries(engine, server)).length;
@@ -314,8 +314,8 @@ bool _matches(VpnServerInfo live, SavedServer server) {
       live.protocol == _reportedLabelOf(server.protocol);
 }
 
-/// The core names the engine that carries the link, not the scheme it was
-/// written with, and plain WireGuard is carried by awg. Comparing labels
+/// The core names the protocol it carries the link as, not the scheme it was
+/// written with, and reports plain WireGuard as AmneziaWG. Comparing labels
 /// directly would never match a `[Interface]` paste against the live pool.
 String _reportedLabelOf(ServerProtocol protocol) =>
     protocol == ServerProtocol.wireguard

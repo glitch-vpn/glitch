@@ -517,7 +517,6 @@ class _Translations$connectionInfo$address$zh extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => '尚未获取';
-	@override String get unsupported => '此内核不支持';
 	@override String get disabled => '本次会话已关闭';
 	@override String get failed => '无法获取';
 }
@@ -1323,7 +1322,6 @@ extension on TranslationsZh {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => '尚未获取',
-			'connectionInfo.address.unsupported' => '此内核不支持',
 			'connectionInfo.address.disabled' => '本次会话已关闭',
 			'connectionInfo.address.failed' => '无法获取',
 			'connectionInfo.downloaded' => '已下载',

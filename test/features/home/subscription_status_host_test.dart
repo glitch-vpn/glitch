@@ -315,13 +315,13 @@ void main() {
     ) async {
       final vpn = await openDetails(tester);
 
-      vpn.emitExternalIp(ipv4Error: 'unsupported', ipv6Error: 'unsupported');
+      vpn.emitExternalIp(ipv4Error: 'disabled', ipv6Error: 'disabled');
       await pumpFrames(tester);
 
       expect(find.text('A.example.com'), findsNothing);
       expect(find.text(savedServer(1, 'A').host), findsNothing);
       expect(
-        find.text(_labels.connectionInfo.address.unsupported),
+        find.text(_labels.connectionInfo.address.disabled),
         findsNWidgets(2),
       );
     });

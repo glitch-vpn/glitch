@@ -402,7 +402,7 @@ A selection (`ServerSelection`) is one of three, stored in `app_settings` and ne
 server (`selected_server_id`), one provider's balancer (`selected_balancer_provider_id`), or Auto across
 every provider (`selected_all_providers`, a flag, since it names no row and both id columns are foreign
 keys). The last pools every group's servers, the user's own included. The balancer strategy is one
-per engine for the app, `app_settings.balancer_strategy` (xray's, and AmneziaWG's) and
+per engine for the app, `app_settings.balancer_strategy` (xray's) and
 `mihomo_balancer_strategy` (null is the engine's own): every Auto, one provider's or the pool's,
 connects under the one of the engine it starts, and a pinned server under none. The schema-18 step adds
 mihomo's; the first column keeps its SQL name. The schema-15 step collapsed the former
@@ -419,14 +419,17 @@ that record and reads it back from the store at launch, once the core has replay
 tunnel is up; a refresh or a delete waits for that (`restored`), since asked earlier it would find
 no tunnel and drop the live row. The delete guard
 carries a row if its id is in the record or the core's reported pool names its host (without regard
-to case), port and protocol, folding `wireguard` into `awg`: the core names the engine carrying a
-link, not the scheme it was written with. The record names the rows handed over only, so a row a
+to case), port and protocol, folding `wireguard` into `awg`: the core names the protocol it carries a
+link as, not the scheme it was written with. The record names the rows handed over only, so a row a
 refresh added afterwards is not in the tunnel.
 
 ### The encrypted database
 
 - Drift owns the schema, the migrations and the queries. Every schema change bumps `schemaVersion`
   and ships a migration and a migration test; the SQL of an existing migration never changes.
+- **A stored enum value the code no longer names is migrated, not read.** `EnumNameConverter` throws on a
+  name it does not know, so removing a value of `EngineMode` takes a step that rewrites the stored one:
+  schema 23 sets `app_settings.engine_mode = 'auto'` where it was `'awg'`, which `EngineMode` does not name.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

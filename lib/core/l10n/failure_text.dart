@@ -181,7 +181,6 @@ extension ExternalAddressText on ExternalAddress {
   String localized(Translations t) => switch (this) {
     ExternalAddressReported(:final value) => value,
     ExternalAddressPending() => t.connectionInfo.address.pending,
-    ExternalAddressUnsupported() => t.connectionInfo.address.unsupported,
     ExternalAddressDisabled() => t.connectionInfo.address.disabled,
     ExternalAddressFailed() => t.connectionInfo.address.failed,
   };

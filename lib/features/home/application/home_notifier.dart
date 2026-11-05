@@ -727,9 +727,7 @@ class HomeController extends _$HomeController {
       preferences: preferences,
     );
 
-    // awg is L3 and takes no routing rule, so a geo build it cannot use
-    // refuses nothing.
-    if (geo.refusesConnect && preferences.engineMode != EngineMode.awg) {
+    if (geo.refusesConnect) {
       return const Err(TunnelSetupFailed());
     }
 

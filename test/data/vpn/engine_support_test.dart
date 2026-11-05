@@ -12,7 +12,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import '../../support/fixtures.dart';
 import '../../support/vmess_json_link.dart';
 
-const _all = {VpnEngine.xray, VpnEngine.mihomo, VpnEngine.awg};
+const _all = {VpnEngine.xray, VpnEngine.mihomo};
 
 void main() {
   group('resolver support', () {
@@ -54,10 +54,6 @@ void main() {
       expect(supportsResolver(VpnEngine.xray, 'h3://1.1.1.1'), isFalse);
       expect(supportsResolver(VpnEngine.xray, 'udp://1.1.1.1'), isFalse);
     });
-
-    test('awg is never filtered', () {
-      expect(supportsResolver(VpnEngine.awg, 'h3://1.1.1.1'), isTrue);
-    });
   });
 
   group('protocol support', () {
@@ -83,16 +79,9 @@ void main() {
       );
     });
 
-    test('awg carries only WireGuard-family configs', () {
-      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.amneziaWg), isTrue);
-      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.wireguard), isTrue);
-      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.vless), isFalse);
-    });
-
     test('tuic is carried by mihomo alone', () {
       expect(supportsProtocol(VpnEngine.mihomo, ServerProtocol.tuic), isTrue);
       expect(supportsProtocol(VpnEngine.xray, ServerProtocol.tuic), isFalse);
-      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.tuic), isFalse);
       expect(
         selectEngine(
           protocols: const [ServerProtocol.vless, ServerProtocol.tuic],
@@ -105,7 +94,6 @@ void main() {
     test('anytls is carried by mihomo alone', () {
       expect(supportsProtocol(VpnEngine.mihomo, ServerProtocol.anytls), isTrue);
       expect(supportsProtocol(VpnEngine.xray, ServerProtocol.anytls), isFalse);
-      expect(supportsProtocol(VpnEngine.awg, ServerProtocol.anytls), isFalse);
       expect(
         selectEngine(
           protocols: const [ServerProtocol.trojan, ServerProtocol.anytls],
@@ -147,7 +135,7 @@ void main() {
       );
     });
 
-    test('never picks awg, even for an awg-only group', () {
+    test('picks mihomo for an AmneziaWG-only group', () {
       expect(
         selectEngine(
           protocols: const [ServerProtocol.amneziaWg],
@@ -177,24 +165,11 @@ void main() {
       );
     });
 
-    test(
-      'uses a linked engine that covers the group when mihomo is absent',
-      () {
-        expect(
-          selectEngine(
-            protocols: const [ServerProtocol.amneziaWg],
-            available: const {VpnEngine.xray, VpnEngine.awg},
-          ),
-          VpnEngine.awg,
-        );
-      },
-    );
-
     test('returns null when no linked engine covers the group', () {
       expect(
         selectEngine(
           protocols: const [ServerProtocol.hysteria2],
-          available: const {VpnEngine.xray, VpnEngine.awg},
+          available: const {VpnEngine.xray},
         ),
         isNull,
       );
@@ -213,7 +188,6 @@ void main() {
     test('each pinned mode names its engine', () {
       expect(engineFor(EngineMode.xray), VpnEngine.xray);
       expect(engineFor(EngineMode.mihomo), VpnEngine.mihomo);
-      expect(engineFor(EngineMode.awg), VpnEngine.awg);
     });
 
     test('every engine is named by one mode', () {
@@ -230,9 +204,9 @@ void main() {
         selectEngine(
           protocols: const [ServerProtocol.vless, ServerProtocol.amneziaWg],
           available: _all,
-          mode: EngineMode.awg,
+          mode: EngineMode.xray,
         ),
-        VpnEngine.awg,
+        VpnEngine.xray,
       );
     });
 
@@ -834,7 +808,6 @@ void main() {
       expect(xrayCarries(socks), isTrue);
       expect(mihomoCarries(socks), isTrue);
       expect(mihomoCarries(http), isFalse);
-      expect(engineCarries(VpnEngine.awg, socks), isFalse);
     });
 
     test('xray refuses an https proxy whose pin is not a SHA-256 hash', () {
@@ -891,31 +864,14 @@ void main() {
         VpnEngine.mihomo,
       );
     });
-
-    test('a WireGuard link with reserved bytes is not carried by awg', () {
-      final reserved = parsedServer(wireguardLink(query: '&reserved=1,2,3'));
-      final zeros = parsedServer(wireguardLink(query: '&reserved=0,0,0'));
-
-      expect(engineCarries(VpnEngine.awg, reserved), isFalse);
-      expect(engineCarries(VpnEngine.mihomo, reserved), isTrue);
-      expect(engineCarries(VpnEngine.awg, zeros), isTrue);
-      expect(
-        engineCarries(VpnEngine.awg, parsedServer(wireguardLink(query: ''))),
-        isTrue,
-      );
-    });
   });
 
   group('the strategy setting', () {
-    test('lists the strategies of each engine, awg taking xray’s', () {
+    test('lists the strategies of each engine', () {
       expect(balancerStrategyChoices(VpnEngine.xray), [
         null,
         ...balancerStrategiesFor(VpnEngine.xray),
       ]);
-      expect(
-        balancerStrategyChoices(VpnEngine.awg),
-        balancerStrategyChoices(VpnEngine.xray),
-      );
       expect(
         balancerStrategyChoices(VpnEngine.mihomo),
         balancerStrategiesFor(VpnEngine.mihomo),
@@ -928,16 +884,18 @@ void main() {
         VpnEngine.mihomo,
       ]);
       expect(strategyEnginesShown(EngineMode.mihomo), [VpnEngine.mihomo]);
-      expect(strategyEnginesShown(EngineMode.awg), [VpnEngine.xray]);
+      expect(strategyEnginesShown(EngineMode.xray), [VpnEngine.xray]);
     });
 
-    test('reads the stored choice of the engine that balances', () {
-      for (final engine in [VpnEngine.xray, VpnEngine.awg]) {
-        expect(
-          storedBalancerStrategy(engine, xray: 'random', mihomo: 'fallback'),
-          'random',
-        );
-      }
+    test('reads each engine’s own stored choice', () {
+      expect(
+        storedBalancerStrategy(
+          VpnEngine.xray,
+          xray: 'random',
+          mihomo: 'fallback',
+        ),
+        'random',
+      );
       expect(
         storedBalancerStrategy(
           VpnEngine.mihomo,

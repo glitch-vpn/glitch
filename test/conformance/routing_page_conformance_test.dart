@@ -1701,8 +1701,7 @@ void main() {
   });
 
   group('domainStrategy', () {
-    test('only xray has the concept: mihomo and the awg engine drop the '
-        'value', () async {
+    test('only xray has the concept: mihomo drops the value', () async {
       final id = await harness.create();
       await deliverProfile(id, _profile(domainStrategy: 'ipifnonmatch'));
       await harness.settings.setAllowProviderDnsSettings(true);
@@ -1721,7 +1720,6 @@ void main() {
 
       expect(strategyOn(VpnEngine.xray), 'ipifnonmatch');
       expect(strategyOn(VpnEngine.mihomo), '');
-      expect(strategyOn(VpnEngine.awg), '');
     });
   });
 

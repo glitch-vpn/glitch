@@ -97,12 +97,6 @@ final class ExternalAddressPending extends ExternalAddress {
   const ExternalAddressPending();
 }
 
-/// The engine and platform offer no in-tunnel HTTP path at all — awg on
-/// Android — so no later report is coming for this session.
-final class ExternalAddressUnsupported extends ExternalAddress {
-  const ExternalAddressUnsupported();
-}
-
 final class ExternalAddressDisabled extends ExternalAddress {
   const ExternalAddressDisabled();
 }
@@ -130,14 +124,13 @@ class ExternalAddresses {
   final ExternalAddress ipv6;
 }
 
-/// `disabled` and `unsupported` are the core's own constants, and a missing
-/// address always arrives with one of them or with the fetch failure text.
+/// `disabled` is the core's own constant, and a missing address always arrives
+/// with it or with the fetch failure text.
 ExternalAddress _addressOf(String? value, String? error) => switch ((
   value,
   error,
 )) {
   (final String address, _) => ExternalAddressReported(address),
-  (_, 'unsupported') => const ExternalAddressUnsupported(),
   (_, 'disabled') => const ExternalAddressDisabled(),
   (_, final String _) => const ExternalAddressFailed(),
   _ => const ExternalAddressPending(),
@@ -247,8 +240,8 @@ class VpnService {
   /// balances across them, so the engine has to accept every protocol present.
   ///
   /// [xrayBalancerStrategy] and [mihomoBalancerStrategy] are the choice of each
-  /// engine, and the engine the connect starts runs its own (AmneziaWG runs
-  /// xray's). The core reports a different set per engine and answers
+  /// engine, and the engine the connect starts runs its own. The core reports a
+  /// different set per engine and answers
   /// `VpnStatus.error` instead of connecting when it is handed a name the
   /// engine does not know, so one it does not accept falls back to that
   /// engine's default rather than reaching it.
@@ -408,8 +401,6 @@ ConnectFailure _connectFailureOf(String code, VpnEngine engine) =>
     switch (code) {
       'DENIED' => const VpnPermissionDenied(),
       'NOTIFICATIONS_DENIED' => const NotificationPermissionDenied(),
-      'XRAY_START_FAILED' ||
-      'MIHOMO_START_FAILED' ||
-      'AWG_START_FAILED' => EngineStartFailed(engine),
+      'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
       _ => const TunnelSetupFailed(),
     };

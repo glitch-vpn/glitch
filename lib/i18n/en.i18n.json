@@ -32,7 +32,6 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Not reported yet",
-      "unsupported": "Not available on this engine",
       "disabled": "Off for this session",
       "failed": "Could not be checked"
     },

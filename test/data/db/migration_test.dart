@@ -34,6 +34,7 @@ import 'schema/schema_v18.dart';
 import 'schema/schema_v19.dart';
 import 'schema/schema_v20.dart';
 import 'schema/schema_v21.dart';
+import 'schema/schema_v22.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1226,6 +1227,31 @@ void main() {
       addTearDown(db.close);
 
       expect((await db.select(db.ruleGroups).getSingle()).droppedEntryCount, 0);
+    });
+  });
+
+  group('v23 retires the awg engine pin', () {
+    Future<String> engineModeAfterUpgrade(String stored) async {
+      final schema = await verifier.schemaAt(22);
+      final old = DatabaseAtV22(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings (id, engine_mode) VALUES (1, ?)',
+        [stored],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      return (await db.select(db.appSettings).getSingle()).engineMode.name;
+    }
+
+    test('reads a stored awg pin as auto', () async {
+      expect(await engineModeAfterUpgrade('awg'), 'auto');
+    });
+
+    test('keeps a pin to an engine that remains', () async {
+      expect(await engineModeAfterUpgrade('mihomo'), 'mihomo');
     });
   });
 

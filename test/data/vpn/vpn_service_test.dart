@@ -153,7 +153,7 @@ void main() {
   });
 
   test('a build without mihomo cannot carry a mixed group', () async {
-    final service = _Build(const {VpnEngine.xray, VpnEngine.awg}, core: core);
+    final service = _Build(const {VpnEngine.xray}, core: core);
 
     final failure = failureOf(
       await service.connect(
@@ -172,15 +172,12 @@ void main() {
             ServerProtocol.vless,
             ServerProtocol.amneziaWg,
           })
-          .having((f) => f.available, 'available', {
-            VpnEngine.xray,
-            VpnEngine.awg,
-          }),
+          .having((f) => f.available, 'available', {VpnEngine.xray}),
     );
   });
 
   test('a build without mihomo cannot carry hysteria2 at all', () async {
-    final service = _Build(const {VpnEngine.xray, VpnEngine.awg}, core: core);
+    final service = _Build(const {VpnEngine.xray}, core: core);
 
     expect(
       failureOf(
@@ -270,13 +267,6 @@ void main() {
       expect(
         await strategyOn(const {VpnEngine.mihomo}, pair, EngineMode.mihomo),
         'fallback',
-      );
-    });
-
-    test('xray’s on AmneziaWG', () async {
-      expect(
-        await strategyOn(const {VpnEngine.awg}, pair, EngineMode.awg),
-        'random',
       );
     });
   });
@@ -758,11 +748,7 @@ void main() {
       );
     });
 
-    test('tell the three reasons for an absent one apart', () {
-      expect(
-        read(ipv4Error: 'unsupported', ipv6Error: 'unsupported').ipv4,
-        isA<ExternalAddressUnsupported>(),
-      );
+    test('tell the reasons for an absent one apart', () {
       expect(
         read(ipv4: '203.0.113.7', ipv6Error: 'disabled').ipv6,
         isA<ExternalAddressDisabled>(),

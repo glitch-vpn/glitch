@@ -19,7 +19,7 @@ const _failures = <ConnectFailure>[
   NothingSelected(),
   NoEngineCarriesGroup(
     protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
-    available: {VpnEngine.xray, VpnEngine.awg},
+    available: {VpnEngine.xray},
   ),
   VpnPermissionDenied(),
   NotificationPermissionDenied(),
@@ -29,7 +29,6 @@ const _failures = <ConnectFailure>[
 
 const _addresses = <ExternalAddress>[
   ExternalAddressPending(),
-  ExternalAddressUnsupported(),
   ExternalAddressDisabled(),
   ExternalAddressFailed(),
 ];
@@ -124,7 +123,7 @@ void main() {
       final translations = await locale.build();
       final message = const NoEngineCarriesGroup(
         protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
-        available: {VpnEngine.xray, VpnEngine.awg},
+        available: {VpnEngine.xray},
       ).localized(translations);
 
       expect(
@@ -143,7 +142,7 @@ void main() {
       final translations = await locale.build();
       final message = const NoEngineCarriesGroup(
         protocols: {ServerProtocol.hysteria2},
-        available: {VpnEngine.xray, VpnEngine.awg},
+        available: {VpnEngine.xray},
       ).localized(translations);
 
       expect(
@@ -151,7 +150,6 @@ void main() {
         contains(VpnEngine.xray.name),
         reason: '${locale.languageCode} hides which engines are present',
       );
-      expect(message, contains(VpnEngine.awg.name));
       expect(message, isNot(contains(VpnEngine.mihomo.name)));
     }
   });

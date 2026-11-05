@@ -520,7 +520,6 @@ class _Translations$connectionInfo$address$es extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Aún sin informar';
-	@override String get unsupported => 'No disponible en este motor';
 	@override String get disabled => 'Desactivado en esta sesión';
 	@override String get failed => 'No se pudo determinar';
 }
@@ -1328,7 +1327,6 @@ extension on TranslationsEs {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Aún sin informar',
-			'connectionInfo.address.unsupported' => 'No disponible en este motor',
 			'connectionInfo.address.disabled' => 'Desactivado en esta sesión',
 			'connectionInfo.address.failed' => 'No se pudo determinar',
 			'connectionInfo.downloaded' => 'Descargado',

@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 22;
+  static const latestSchemaVersion = 23;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -292,6 +292,15 @@ class AppDatabase extends _$AppDatabase {
       if (from < 22) {
         await _step('upgrade-to-22', () async {
           await _addColumnOnce(m, ruleGroups, ruleGroups.droppedEntryCount);
+        });
+      }
+      if (from < 23) {
+        await _step('upgrade-to-23', () async {
+          // EnumNameConverter throws on a name EngineMode does not have.
+          await customStatement(
+            "UPDATE app_settings SET engine_mode = 'auto' "
+            "WHERE engine_mode = 'awg'",
+          );
         });
       }
       if (from < 12) {

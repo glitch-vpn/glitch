@@ -228,9 +228,9 @@ void main() {
       expect(live, isA<LiveUnsavedServer>().having((l) => l.name, 'name', 'C'));
     });
 
-    /// The core names the engine carrying the link, so a WireGuard paste is
-    /// reported as awg and comparing the labels directly would never match.
-    test('matches a wireguard row against the awg the core names', () {
+    /// The core names the protocol it carries the link as, so a WireGuard paste
+    /// is reported as awg and comparing the labels directly would never match.
+    test('matches a wireguard row against the awg protocol the core names', () {
       final row = savedServer(
         3,
         'W',

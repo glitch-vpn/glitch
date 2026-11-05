@@ -384,8 +384,6 @@ class RoutingRulesService {
     // The geo rules left out of the groups above for want of their file.
     Set<int> geoRuleIdsWithoutFile = const {},
   }) {
-    final isAwg = engine == VpnEngine.awg;
-
     final included = includedRuleGroups(
       ownRules: ownRules,
       providerRules: providerRules,
@@ -410,7 +408,7 @@ class RoutingRulesService {
 
     // Split tunneling is VpnService.Builder, which exists only on Android; on
     // desktop an `app:` intention is a `process:` rule resolved upstream. It is
-    // engine-agnostic though — awg included — so it is not gated on the engine.
+    // engine-agnostic though, so it is not gated on the engine.
     final split =
         platform == RoutingPlatform.android
             ? _splitTunnel(
@@ -428,38 +426,28 @@ class RoutingRulesService {
         split.type == SplitTunnelingType.whitelist &&
         split.apps.isNotEmpty;
 
-    // awg is L3: it ignores tiers and reads only `disableIPv6` off the routing,
-    // so the other switches that ride VpnRouting are not expressed there.
-    final routing =
-        isAwg
-            ? VpnRouting(disableIPv6: preferences.disableIpv6)
-            : VpnRouting(
-              mode: _modeFor(
-                tunHoldsListedAppsOnly
-                    ? CatchAll.proxyAll
-                    : preferences.catchAll,
-              ),
-              tiers: [
-                for (final group in included)
-                  if (_bucket(group.rules) case final tier?) tier,
-              ],
-              localNetworksDirect: true,
-              disableIPv6: preferences.disableIpv6,
-              disableUDP: preferences.disableUdp,
-            );
+    final routing = VpnRouting(
+      mode: _modeFor(
+        tunHoldsListedAppsOnly ? CatchAll.proxyAll : preferences.catchAll,
+      ),
+      tiers: [
+        for (final group in included)
+          if (_bucket(group.rules) case final tier?) tier,
+      ],
+      localNetworksDirect: true,
+      disableIPv6: preferences.disableIpv6,
+      disableUDP: preferences.disableUdp,
+    );
 
     final ownGroups = [
       for (final group in included)
         if (group.group.providerId == null) group,
     ];
-    final domainStrategy =
-        isAwg
-            ? ''
-            : _domainStrategy(
-              engine,
-              _ownDomainStrategy(ownGroups, preferences.domainStrategy),
-              providerGroup?.group.domainStrategy,
-            );
+    final domainStrategy = _domainStrategy(
+      engine,
+      _ownDomainStrategy(ownGroups, preferences.domainStrategy),
+      providerGroup?.group.domainStrategy,
+    );
 
     return AssembledRouting(
       routing: routing,
@@ -479,13 +467,7 @@ class RoutingRulesService {
                       : RuleSupportState.notCarried,
             ),
         for (final ruleId in geoRuleIdsWithoutFile)
-          RuleSupport(
-            ruleId: ruleId,
-            support:
-                isAwg
-                    ? RuleSupportState.notCarried
-                    : RuleSupportState.geoFileMissing,
-          ),
+          RuleSupport(ruleId: ruleId, support: RuleSupportState.geoFileMissing),
       ],
     );
   }
@@ -672,7 +654,6 @@ class RoutingRulesService {
       switch (kind) {
         RuleKind.app => platform == RoutingPlatform.android,
         RuleKind.process => switch (engine) {
-          VpnEngine.awg => false,
           VpnEngine.xray => platform == RoutingPlatform.desktop,
           VpnEngine.mihomo => platform == RoutingPlatform.desktop,
         },
@@ -682,7 +663,7 @@ class RoutingRulesService {
         RuleKind.full ||
         RuleKind.keyword ||
         RuleKind.regexp ||
-        RuleKind.ip => engine != VpnEngine.awg,
+        RuleKind.ip => true,
       };
 
   /// Resolvers fall to the provider only when [providerGroup] is non-null

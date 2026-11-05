@@ -517,7 +517,6 @@ class _Translations$connectionInfo$address$tr extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Henüz bildirilmedi';
-	@override String get unsupported => 'Bu motorda kullanılamıyor';
 	@override String get disabled => 'Bu oturum için kapalı';
 	@override String get failed => 'Belirlenemedi';
 }
@@ -1323,7 +1322,6 @@ extension on TranslationsTr {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Henüz bildirilmedi',
-			'connectionInfo.address.unsupported' => 'Bu motorda kullanılamıyor',
 			'connectionInfo.address.disabled' => 'Bu oturum için kapalı',
 			'connectionInfo.address.failed' => 'Belirlenemedi',
 			'connectionInfo.downloaded' => 'İndirilen',

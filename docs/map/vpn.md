@@ -68,15 +68,15 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   reads the stored language and the last selection from the app's own store and connects
   (`lib/app/system_start.dart`); returning with no engine running declines the start.
 - `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
-  `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`, `PROXY_NOT_SUPPORTED`,
-  `NO_TUNNEL_ADDRESS`, `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
+  `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
+  `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
   `NOTIFICATIONS_DENIED`) and the engine start codes. The service maps `DENIED`, `NOTIFICATIONS_DENIED`
   and the engine start codes, and the rest read as a tunnel that never came up.
 - `setConnectionInspector(true)` is opt-in, drives the Routing Inspector alone, and is turned off on
   leaving that screen.
 - `setLogsVerbosity(level)`: `-1` off (the default), `0` errors, `1` info and warnings, `2` all — the
   OFF / ERRORS / INFO / DEBUG control.
-- `getCoreVersions()` never throws: a field of `CoreVersions` (`xrayCore`, `amneziawg`, `mihomo`) is
+- `getCoreVersions()` never throws: a field of `CoreVersions` (`xrayCore`, `mihomo`) is
   null for an engine not in the build or one with no version stamped, and a failed read is all null.
 
 ### Engines are not interchangeable
@@ -84,20 +84,19 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
 `availableEngines()` reports what the loaded binary links; never assume an engine exists. A solo
 build ships mihomo alone.
 
-| Capability | xray | mihomo | awg |
-|---|---|---|---|
-| Routing rules (`VpnRouting`) | yes | yes | **ignored entirely** |
-| DNS config (`VpnDns`) | yes | yes | first plain server only, verbatim |
-| `VpnDns.hosts` / `directServers` | yes | `hosts` ignores prefixed keys | **ignored** |
-| `domainStrategy` | `domainStrategiesFor(engine)` | **no equivalent** | **no equivalent** |
-| `process:` matcher | desktop only (tun2socks dialer) | Windows and Linux; **not Android**, where the core does not match a flow by its app | no |
-| Proxy mode (`proxyPort`) | yes | yes | **rejected** |
-| Balancer strategies | `balancerStrategiesFor(engine)` | the same | the same |
-| uTLS fingerprints | `fingerprintsFor(engine)` | the same | empty |
-| `mux` / `xudp` | yes | no | no |
+| Capability | xray | mihomo |
+|---|---|---|
+| Routing rules (`VpnRouting`) | yes | yes |
+| DNS config (`VpnDns`) | yes | yes |
+| `VpnDns.hosts` / `directServers` | yes | `hosts` ignores prefixed keys |
+| `domainStrategy` | `domainStrategiesFor(engine)` | **no equivalent** |
+| `process:` matcher | desktop only (tun2socks dialer) | Windows and Linux; **not Android**, where the core does not match a flow by its app |
+| Proxy mode (`proxyPort`) | yes | yes |
+| Balancer strategies | `balancerStrategiesFor(engine)` | the same |
+| uTLS fingerprints | `fingerprintsFor(engine)` | the same |
+| `mux` / `xudp` | yes | no |
 
-Each engine keeps its own strategy for its Autos: xray's (`app_settings.balancer_strategy`, which
-AmneziaWG balances on too, `strategyEngineOf`) and mihomo's (`mihomo_balancer_strategy`). The settings
+Each engine keeps its own strategy for its Autos: xray's (`app_settings.balancer_strategy`) and mihomo's (`mihomo_balancer_strategy`). The settings
 list `balancerStrategyChoices(engine)`, one row per engine in `strategyEnginesShown(engineMode)`: both
 under Auto, the pinned engine's alone. `connect()` takes both and runs the one of the engine it
 starts. An Auto row's caption names the strategy of the engine its pool runs on, as far as it is known
@@ -112,14 +111,11 @@ passing them: `connect()` emits `VpnStatus.error` instead of connecting when one
 
 A group runs on one engine, and `auto` picks the engine that accepts every link in it, so no link is
 ever dropped. xray takes `vless://`, `vmess://`, `ss://`, `trojan://` and the socks and http proxies
-(`socks://`, `socks5://`, `socks5h://`, `http://`, `https://`); awg takes `awg://`, `wireguard://` / `wg://`
-and raw `[Interface]`, but not a link with non-zero `reserved` bytes; mihomo takes all of them but the http
-proxies, `hysteria2://` / `hy2://`, `tuic://` and `anytls://` included, and runs AmneziaWG through its
-WireGuard outbound. An http proxy carries no UDP, which mihomo would send direct where xray drops it, so
+(`socks://`, `socks5://`, `socks5h://`, `http://`, `https://`); mihomo takes all of them but the http
+proxies, `hysteria2://` / `hy2://`, `tuic://` and `anytls://` included, and runs AmneziaWG and WireGuard
+(`awg://`, `wireguard://` / `wg://`, raw `[Interface]`) through its WireGuard outbound. An http proxy carries no UDP, which mihomo would send direct where xray drops it, so
 mihomo refuses it. A group of vless, vmess, ss, trojan, socks and http alone runs on xray with `leastping`; any other
-mix runs on mihomo with `url-test`, mihomo's least-ping, since it has no `leastping`. `auto` never
-picks awg: awg ignores routing and DNS, and mihomo carries the same links with both intact. awg runs
-only when the user pins it. The choice is then intersected with `availableEngines()`, and mihomo is the
+mix runs on mihomo with `url-test`, mihomo's least-ping, since it has no `leastping`. The choice is then intersected with `availableEngines()`, and mihomo is the
 fallback, since a solo build carries nothing else. The balancer hands the whole group to one
 `connect()`, links newline-separated.
 
@@ -191,14 +187,12 @@ more than one geo pair per connection; a live update of routing (a change applie
   (`engine_support.dart`) lists each engine's schemes: mihomo's are `parseNameServer`'s, so it refuses
   `h3://`, `https+local://`, `tcp+local://` and `quic+local://` and would fail the whole connect; xray
   reads plain, `https`, `h2c`, `tcp` and `quic` with their `+local` forms, and `h3://` and `udp://`
-  never resolve there; awg is not filtered. The assembler filters the user's, a linked group's and a
+  never resolve there. The assembler filters the user's, a linked group's and a
   provider's lists alike. A provider list left empty by it falls to the user's own, as an empty one
   does; a list left empty at the end is sent empty, and the engine's default resolver applies. Nothing
   leaks either way: that is the state of a user who set no resolver, and the app never swaps an
   encrypted resolver for a plaintext one.
   The drop is silent: no refused entry is shown.
-- **awg's ladder.** awg reads the first plain `servers` entry, then the WireGuard config's `DNS=`,
-  then the scalar `dnsAddress`, 1.1.1.1.
 - **`domainStrategy` is the user's**, default AsIs, xray's alone. Under fake-ip, `ipifnonmatch` and
   `ipondemand` resolve the xray router's domains out of the direct outbound in the clear — a DNS
   leak, and effectively always, because the assembler sets `localNetworksDirect`, so a direct
@@ -211,7 +205,7 @@ more than one geo pair per connection; a live update of routing (a change applie
   refused rather than sent to an address outside it. On both engines a sniffed name decides the route
   while the dial keeps the address, so a client whose SNI or Host names another site meets that site's
   rules — a known limit, as in every client that sniffs route-only. The stored value is the xray router's own
-  name, and AsIs is stored as unset. `auto` may resolve to xray, so it offers xray's list; mihomo and awg offer none, which locks
+  name, and AsIs is stored as unset. `auto` may resolve to xray, so it offers xray's list; mihomo offers none, which locks
   the control.
 - **fake-ip is the user's toggle, on by default.** Off, the Routing Inspector shows addresses rather
   than names, since fake-ip is what recovers the name. mihomo is already AsIs-equivalent
@@ -222,8 +216,8 @@ more than one geo pair per connection; a live update of routing (a change applie
 They are not synonyms, and this is the commonest place to get it wrong.
 
 - **`app` on Android is native split tunnelling**, not the routing engine: the rule becomes
-  `splitTunnelingApps` plus `splitTunnelingType`, applied by `VpnService.Builder`, so it works on all
-  three engines, awg included. The list type follows the routing mode:
+  `splitTunnelingApps` plus `splitTunnelingType`, applied by `VpnService.Builder`, so it works on both
+  engines. The list type follows the routing mode:
 
   | Routing mode | VpnService | Rules that carry meaning |
   |---|---|---|
@@ -264,8 +258,7 @@ each rule goes and reports, per rule, a `RuleSupportState` in `ruleSupport`: `su
 `notCarried` (the engine or platform has no equivalent) or `geoFileMissing` (a geo rule left out
 of the session because its file could not be built; the rule is no longer among the groups
 `assemble` reads, so `connect` passes the ids as `geoRuleIdsWithoutFile`, those of the enabled
-groups only, and on awg they read `notCarried`); the offer set per platform is `offerableRuleKinds`. A rule the engine ignores — any
-tier rule on an awg server, a `process:` rule on Android — keeps its traffic in the tunnel: it
+groups only); the offer set per platform is `offerableRuleKinds`. A rule the engine ignores — a `process:` rule on Android — keeps its traffic in the tunnel: it
 over-tunnels rather than leaks, and the design shows the limit on the affected row. A screen shows
 what it is told and never decides support, or branches on engine or platform, itself.
 
@@ -367,13 +360,6 @@ parentheses do not pair, counting escaped ones (`parenthesesPair` in libglitchco
 refused as it is entered and a provider's profile carrying one has that entry left out and counted; a `{2,5}` quantifier
 in a regexp is taken. Session assembly leaves out a stored rule that fails the same check.
 
-### awg reads one routing switch
-
-awg ignores tiers, mode and DNS hosts, but on Android `VpnRouting.disableIPv6` decides whether IPv6 is
-tunnelled for every engine, and awg reads that switch and nothing else from `routing`. The assembler
-therefore passes `VpnRouting(disableIPv6: …)` for awg too. An awg config with only IPv6 addresses
-and IPv6 off is refused with `NO_TUNNEL_ADDRESS`.
-
 ### The geo databases are ours, not the core's
 
 The plugin has no downloader and bundles nothing. `connect(geoAssetsDir:)` takes an absolute path to
@@ -408,8 +394,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   `block` rule must not run silently gone, and a `proxy` rule gone would let its traffic reach a later
   `direct` tier or the direct catch-all and leave the tunnel. Any other geo rule in that state, a
   user's `direct` rule or a provider's, is left out of the session, and `geoRuleIdsWithoutFile` names
-  it for `ruleSupport` (`geoFileMissing`); the shell is warned. An awg session takes no routing rule,
-  so the refusal does not apply to it.
+  it for `ruleSupport` (`geoFileMissing`); the shell is warned.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
   each file's records are renamed into a namespace of their own, `g<32 hex>_<TAG>`: the first 32 hex
   digits of the source's SHA-256 (`geoNamespaceOf`), written upper-case in the file. The name comes

@@ -372,8 +372,7 @@ class _BalancerStrategy extends ConsumerWidget {
     final repository = ref.read(settingsRepositoryProvider);
     report(await switch (engine) {
       VpnEngine.mihomo => repository.setMihomoBalancerStrategy(strategy),
-      VpnEngine.xray ||
-      VpnEngine.awg => repository.setXrayBalancerStrategy(strategy),
+      VpnEngine.xray => repository.setXrayBalancerStrategy(strategy),
     });
   }
 
@@ -392,7 +391,7 @@ class _BalancerStrategy extends ConsumerWidget {
     );
     final title = switch (engine) {
       VpnEngine.mihomo => translations.balancer.mihomoTitle,
-      VpnEngine.xray || VpnEngine.awg => translations.balancer.xrayTitle,
+      VpnEngine.xray => translations.balancer.xrayTitle,
     };
     final options = [
       for (final strategy in balancerStrategyChoices(engine))

@@ -32,7 +32,6 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Henüz bildirilmedi",
-      "unsupported": "Bu motorda kullanılamıyor",
       "disabled": "Bu oturum için kapalı",
       "failed": "Belirlenemedi"
     },

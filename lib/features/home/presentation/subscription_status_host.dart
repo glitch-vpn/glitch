@@ -144,7 +144,6 @@ class _Details extends ConsumerWidget {
       ExternalAddressReported(:final value) =>
         () => Clipboard.setData(ClipboardData(text: value)),
       ExternalAddressPending() ||
-      ExternalAddressUnsupported() ||
       ExternalAddressDisabled() ||
       ExternalAddressFailed() ||
       null => null,

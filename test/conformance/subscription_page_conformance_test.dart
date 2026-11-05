@@ -68,7 +68,7 @@ final _awgLink = _awgLinkOf(_wireguardConf(obfuscation: 'Jc = 4'), 'AWG');
 const _providerProfile =
     '{"name": "provider-rules", "direct": ["geosite:category-ru"]}';
 
-const _everyEngine = {VpnEngine.xray, VpnEngine.mihomo, VpnEngine.awg};
+const _everyEngine = {VpnEngine.xray, VpnEngine.mihomo};
 
 void main() {
   final harness = SubscriptionHarness();
@@ -139,8 +139,8 @@ void main() {
         ServerProtocol.hysteria2: {VpnEngine.mihomo},
         ServerProtocol.tuic: {VpnEngine.mihomo},
         ServerProtocol.anytls: {VpnEngine.mihomo},
-        ServerProtocol.amneziaWg: {VpnEngine.awg, VpnEngine.mihomo},
-        ServerProtocol.wireguard: {VpnEngine.awg, VpnEngine.mihomo},
+        ServerProtocol.amneziaWg: {VpnEngine.mihomo},
+        ServerProtocol.wireguard: {VpnEngine.mihomo},
         ServerProtocol.socks: {VpnEngine.xray, VpnEngine.mihomo},
         ServerProtocol.http: {VpnEngine.xray},
       };
@@ -224,7 +224,7 @@ void main() {
     });
   });
 
-  group('The awg engine is chosen only if the user asks for it', () {
+  group('WireGuard and AmneziaWG run on mihomo', () {
     const wireguardOnly = {ServerProtocol.wireguard, ServerProtocol.amneziaWg};
 
     test('the client picks mihomo for WireGuard and AmneziaWG', () {
@@ -233,44 +233,27 @@ void main() {
         VpnEngine.mihomo,
       );
     });
+  });
 
-    test(
-      'the user can pin the awg engine in settings',
-      () async {
-        await (harness.settings as dynamic).setEngineMode(EngineMode.awg);
-
-        expect((await harness.settings.read()).engineMode, EngineMode.awg);
-      },
-      skip: 'B-0059: nothing writes the engine mode, so it cannot be pinned',
-    );
-
-    test('a pinned awg engine runs a WireGuard and AmneziaWG group', () {
-      expect(
-        selectEngine(
-          protocols: wireguardOnly,
-          available: _everyEngine,
-          mode: EngineMode.awg,
-        ),
-        VpnEngine.awg,
-      );
-    });
-
+  group('The engine switch belongs to the user', () {
     test('nothing a subscription sends changes the engine switch', () async {
       final id = await harness.create();
       await serve(
         id,
         _wireguardConf(),
-        headers: const {'engine': 'awg', 'engine-mode': 'awg'},
+        headers: const {'engine': 'xray', 'engine-mode': 'xray'},
       );
 
       expect((await harness.settings.read()).engineMode, EngineMode.auto);
     });
 
-    test('nothing a subscription sends turns a pinned awg off', () async {
+    test('nothing a subscription sends turns a pinned engine off', () async {
       // No setter writes the engine mode, so the row is written directly.
       await harness.db
           .update(harness.db.appSettings)
-          .write(const AppSettingsCompanion(engineMode: Value(EngineMode.awg)));
+          .write(
+            const AppSettingsCompanion(engineMode: Value(EngineMode.xray)),
+          );
       final id = await harness.create();
       await serve(
         id,
@@ -278,7 +261,7 @@ void main() {
         headers: const {'engine': 'auto', 'engine-mode': 'mihomo'},
       );
 
-      expect((await harness.settings.read()).engineMode, EngineMode.awg);
+      expect((await harness.settings.read()).engineMode, EngineMode.xray);
     });
   });
 

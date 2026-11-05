@@ -9,11 +9,10 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import '../sources/flexible_base64.dart';
 import '../sources/link_syntax.dart';
 import '../sources/parsed_server.dart';
-import '../sources/share_link_server.dart'
-    show httpProxyPinIsReadable, wireguardSetsReservedBytes;
+import '../sources/share_link_server.dart' show httpProxyPinIsReadable;
 import '../sources/vmess_link.dart';
 
-enum EngineMode { auto, xray, mihomo, awg }
+enum EngineMode { auto, xray, mihomo }
 
 /// Mirrors the core's link matchers in `internal/pinger/xray.go`,
 /// `internal/pinger/pinger.go` and `internal/mihomoconfig/mihomoconfig.go`. A
@@ -28,7 +27,6 @@ const _supportedProtocols = <VpnEngine, Set<ServerProtocol>>{
     ServerProtocol.socks,
     ServerProtocol.http,
   },
-  VpnEngine.awg: {ServerProtocol.wireguard, ServerProtocol.amneziaWg},
   VpnEngine.mihomo: {
     ServerProtocol.vless,
     ServerProtocol.shadowsocks,
@@ -85,8 +83,6 @@ const _supportedResolverSchemes = <VpnEngine, Set<String>>{
 /// the whole connect on mihomo and never resolves on xray, so the session
 /// leaves it out.
 bool supportsResolver(VpnEngine engine, String resolver) {
-  // awg ignores a resolver it cannot dial rather than failing.
-  if (engine == VpnEngine.awg) return true;
   final schemes = _supportedResolverSchemes[engine]!;
   final separator = resolver.indexOf('://');
   if (separator < 0) return true;
@@ -103,12 +99,8 @@ VpnEngine? engineFor(EngineMode mode) => switch (mode) {
   EngineMode.auto => null,
   EngineMode.xray => VpnEngine.xray,
   EngineMode.mihomo => VpnEngine.mihomo,
-  EngineMode.awg => VpnEngine.awg,
 };
 
-/// [EngineMode.auto] never resolves to awg even for an all-WireGuard group:
-/// awg is L3 and ignores routing and DNS entirely, while mihomo carries the
-/// same links with both intact.
 VpnEngine? selectEngine({
   required Iterable<ServerProtocol> protocols,
   required Set<VpnEngine> available,
@@ -496,9 +488,6 @@ bool mihomoCarries(ParsedServer server) {
 bool engineCarries(VpnEngine engine, ParsedServer server) => switch (engine) {
   VpnEngine.xray => xrayCarries(server),
   VpnEngine.mihomo => mihomoCarries(server),
-  VpnEngine.awg =>
-    supportsProtocol(engine, server.protocol) &&
-        !wireguardSetsReservedBytes(server.rawLink),
 };
 
 bool engineCarriesAll(VpnEngine engine, Iterable<ParsedServer> servers) =>
@@ -507,30 +496,22 @@ bool engineCarriesAll(VpnEngine engine, Iterable<ParsedServer> servers) =>
 /// mihomo has no `leastping`; `url-test` is its least-ping equivalent.
 String balancerStrategyFor(VpnEngine engine) => switch (engine) {
   VpnEngine.xray => 'leastping',
-  VpnEngine.awg => 'leastping',
   VpnEngine.mihomo => 'url-test',
-};
-
-/// The engine whose strategy list and stored choice [engine] balances on:
-/// AmneziaWG balances on xray's.
-VpnEngine strategyEngineOf(VpnEngine engine) => switch (engine) {
-  VpnEngine.mihomo => VpnEngine.mihomo,
-  VpnEngine.xray || VpnEngine.awg => VpnEngine.xray,
 };
 
 String? storedBalancerStrategy(
   VpnEngine engine, {
   required String? xray,
   required String? mihomo,
-}) => switch (strategyEngineOf(engine)) {
+}) => switch (engine) {
   VpnEngine.mihomo => mihomo,
-  VpnEngine.xray || VpnEngine.awg => xray,
+  VpnEngine.xray => xray,
 };
 
 /// The engine whose strategies a setting under [mode] lists first: the pinned
 /// one, xray's under Auto.
 VpnEngine strategyEngineFor(EngineMode mode) =>
-    strategyEngineOf(engineFor(mode) ?? VpnEngine.xray);
+    engineFor(mode) ?? VpnEngine.xray;
 
 /// The engines whose strategy rows the setting shows under [mode]: both under
 /// Auto, the pinned engine's alone otherwise.
@@ -542,8 +523,10 @@ List<VpnEngine> strategyEnginesShown(EngineMode mode) => switch (mode) {
 /// What the strategy setting of [engine] offers: null is the engine's own,
 /// offered wherever the engine has a default that is not one of its names.
 List<String?> balancerStrategyChoices(VpnEngine engine) {
-  final owner = strategyEngineOf(engine);
-  return [if (owner != VpnEngine.mihomo) null, ...balancerStrategiesFor(owner)];
+  return [
+    if (engine != VpnEngine.mihomo) null,
+    ...balancerStrategiesFor(engine),
+  ];
 }
 
 /// The choice of [balancerStrategyChoices] that [stored] stands for: a stored
@@ -560,6 +543,6 @@ String balancerStrategyRunning(VpnEngine engine, String? stored) =>
     balancerStrategyInForce(engine, stored) ?? balancerStrategyFor(engine);
 
 /// The uTLS fingerprints [engine] lists, which a provider's own choice is held
-/// to at connect. AmneziaWG lists none.
+/// to at connect.
 List<String> fingerprintNames(VpnEngine engine) =>
     fingerprintsFor(engine).toList();

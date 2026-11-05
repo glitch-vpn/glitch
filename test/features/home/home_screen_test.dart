@@ -198,7 +198,7 @@ void main() {
       const Err(
         NoEngineCarriesGroup(
           protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
-          available: {VpnEngine.xray, VpnEngine.awg},
+          available: {VpnEngine.xray},
         ),
       ),
     );
@@ -209,7 +209,7 @@ void main() {
           protocols:
               '${ServerProtocol.vless.label}, '
               '${ServerProtocol.amneziaWg.label}',
-          engines: '${VpnEngine.xray.name}, ${VpnEngine.awg.name}',
+          engines: VpnEngine.xray.name,
         ),
       ),
       findsOneWidget,

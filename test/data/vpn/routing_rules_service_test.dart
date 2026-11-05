@@ -1103,104 +1103,6 @@ void main() {
         {1: RuleSupportState.supported, 7: RuleSupportState.geoFileMissing},
       );
     });
-
-    test('on awg a rule left out for its geo file is not carried', () {
-      final assembled = _service.assemble(
-        engine: VpnEngine.awg,
-        platform: RoutingPlatform.desktop,
-        preferences: preferences(),
-        geoRuleIdsWithoutFile: {7},
-      );
-
-      expect(assembled.ruleSupport.single.support, RuleSupportState.notCarried);
-    });
-
-    test('awg: process and geo unsupported, app follows the platform', () {
-      expect(support(VpnEngine.awg, RoutingPlatform.android), {
-        1: true,
-        2: false,
-        3: false,
-      });
-      expect(support(VpnEngine.awg, RoutingPlatform.desktop), {
-        1: false,
-        2: false,
-        3: false,
-      });
-    });
-  });
-
-  group('awg pin', () {
-    test('carries only disableIPv6, which awg reads off the routing', () {
-      for (final disabled in [true, false]) {
-        final routing =
-            _service
-                .assemble(
-                  engine: VpnEngine.awg,
-                  platform: RoutingPlatform.android,
-                  providerRules: [
-                    ruleGroupWithRules(
-                      provider: true,
-                      rules: [
-                        routingRule(
-                          1,
-                          RuleKind.geoip,
-                          'ru',
-                          RuleOutcome.direct,
-                        ),
-                      ],
-                    ),
-                  ],
-                  preferences: preferences(
-                    disableIpv6: disabled,
-                    disableUdp: true,
-                  ),
-                )
-                .routing!;
-
-        expect(routing.disableIPv6, disabled);
-        expect(routing.tiers, isEmpty);
-        expect(routing.disableUDP, isFalse);
-        expect(routing.localNetworksDirect, isFalse);
-      }
-    });
-
-    test('tiers and domainStrategy fall away but the split survives', () {
-      final assembled = _service.assemble(
-        engine: VpnEngine.awg,
-        platform: RoutingPlatform.android,
-        providerRules: [
-          ruleGroupWithRules(
-            provider: true,
-            domainStrategy: 'ipifnonmatch',
-            rules: [
-              routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct),
-              routingRule(2, RuleKind.app, 'com.my.bank', RuleOutcome.direct),
-            ],
-          ),
-        ],
-        preferences: preferences(disableIpv6: true),
-      );
-
-      expect(assembled.routing!.tiers, isEmpty);
-      expect(assembled.domainStrategy, '');
-      expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
-      expect(assembled.splitTunnelingApps, ['com.my.bank']);
-    });
-
-    test(
-      'dns is still assembled — the core reduces it to one plain server',
-      () {
-        final assembled = _service.assemble(
-          engine: VpnEngine.awg,
-          platform: RoutingPlatform.android,
-          preferences: preferences(dnsServers: '["1.1.1.1"]'),
-        );
-
-        expect(assembled.dns, isNotNull);
-        expect(assembled.dns!.servers, ['1.1.1.1']);
-        expect(assembled.domainStrategy, '');
-      },
-    );
   });
 
   group('mode and kill-switches', () {
@@ -1612,7 +1514,7 @@ void main() {
         expect(dns.servers, ['77.88.8.8']);
       });
 
-      test('xray keeps what mihomo refuses, and awg keeps everything', () {
+      test('xray keeps what mihomo refuses', () {
         final servers = jsonEncode([mihomoRefused, bothRefused]);
         expect(
           dnsFrom(
@@ -1620,13 +1522,6 @@ void main() {
             preferences: preferences(dnsServers: servers),
           ).servers,
           [mihomoRefused],
-        );
-        expect(
-          dnsFrom(
-            engine: VpnEngine.awg,
-            preferences: preferences(dnsServers: servers),
-          ).servers,
-          [mihomoRefused, bothRefused],
         );
       });
     });
@@ -1704,16 +1599,6 @@ void main() {
       expect(
         strategyFrom(
           engine: VpnEngine.mihomo,
-          preferences: preferences(domainStrategy: 'ipifnonmatch'),
-        ),
-        '',
-      );
-    });
-
-    test('awg has no strategy, so it is dropped', () {
-      expect(
-        strategyFrom(
-          engine: VpnEngine.awg,
           preferences: preferences(domainStrategy: 'ipifnonmatch'),
         ),
         '',

@@ -10,7 +10,6 @@ import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/share_link_server.dart';
 import 'package:glitch_vpn/data/sources/subscription_body.dart';
 
 import '../../support/fixtures.dart';
@@ -114,32 +113,6 @@ void main() {
       final failure = parseFailureOf(wireguardLink(userInfo: 'secret'));
 
       expect(failure.entry, 'wireguard://…');
-    });
-
-    test('tell reserved bytes apart from zeros', () {
-      expect(
-        wireguardSetsReservedBytes(wireguardLink(query: '&reserved=1,2,3')),
-        isTrue,
-      );
-      expect(
-        wireguardSetsReservedBytes(wireguardLink(query: '&reserved=AQID')),
-        isTrue,
-      );
-      expect(
-        wireguardSetsReservedBytes(wireguardLink(query: '&reserved=0,0,0')),
-        isFalse,
-      );
-      expect(wireguardSetsReservedBytes(wireguardLink()), isFalse);
-      const ini =
-          '[Interface]\nPrivateKey = a\n[Peer]\nPublicKey = b\n'
-          'Endpoint = h.example.com:51820\nReserved = 1, 2, 3\n';
-      expect(wireguardSetsReservedBytes(ini), isTrue);
-      expect(
-        wireguardSetsReservedBytes(
-          'awg://${base64Url.encode(utf8.encode(ini))}',
-        ),
-        isTrue,
-      );
     });
   });
 
@@ -384,7 +357,13 @@ proxies:
     reserved: [1, 2, 3]
 ''');
 
-      expect(wireguardSetsReservedBytes(result.servers.single.rawLink), isTrue);
+      final link = result.servers.single.rawLink;
+      final ini = utf8.decode(
+        base64Url.decode(
+          base64Url.normalize(link.substring('awg://'.length).split('#').first),
+        ),
+      );
+      expect(ini, contains('Reserved = 1,2,3'));
     });
   });
 
@@ -446,14 +425,6 @@ proxies:
         expect(result.failures.single, isA<MalformedLink>());
       }
       expect(parseConfigBlob(clash('[1, 2, 3]')).servers, hasLength(1));
-    });
-
-    test('that cannot be read keep a link off awg', () {
-      const ini =
-          '[Interface]\nPrivateKey = a\n[Peer]\nPublicKey = b\n'
-          'Endpoint = h.example.com:51820\nReserved = 1, 2\n';
-
-      expect(wireguardSetsReservedBytes(ini), isTrue);
     });
   });
 
