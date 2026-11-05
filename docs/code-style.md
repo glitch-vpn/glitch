@@ -344,7 +344,7 @@ GlitchSurface(
 ```
 
 Where it lives: the rail's `_ThemeToggle` (`side_rail.dart`); both it and `_ThemeSwatch` in `settings_screen.dart` read the stroke from
-`surface_stroke.dart`. A swatch also rings green when selected and `fg` on hover (K14).
+`surface_stroke.dart`. A swatch has no ring at rest: it rings green when selected, `fg` on hover and `surfaceStroke` on press (K14).
 
 ---
 

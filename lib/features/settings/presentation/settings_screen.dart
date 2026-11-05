@@ -26,6 +26,7 @@ import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
 import '../../../core/ui/store_failure_card.dart';
+import '../../../core/ui/surface_stroke.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -177,7 +178,7 @@ class _SettingsList extends StatelessWidget {
   }
 }
 
-/// The bordered surface every setting sits on. Decorative when [onTap] is null —
+/// The surface every setting sits on. Decorative when [onTap] is null —
 /// a scale slider or a theme grid carries its own targets — and the whole tap
 /// otherwise, for a card that toggles or navigates as one.
 class _SurfaceCard extends StatelessWidget {
@@ -615,8 +616,8 @@ class _ThemeSwatch extends StatelessWidget {
 
     return GlitchSurface(
       // A swatch samples a fixed palette, so its fill never climbs the ladder;
-      // the border carries hover, press and selection instead: K14 rings the
-      // selected swatch green and the hovered one fg.
+      // the border carries hover, press and selection instead, and none at
+      // rest: K14 rings the selected swatch green and the hovered one fg.
       calm: fill,
       hovered: fill,
       pressed: fill,
@@ -626,9 +627,14 @@ class _ThemeSwatch extends StatelessWidget {
             color: fillColor,
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
             border:
-                selected || state == GlitchSurfaceState.hovered
+                selected || state != GlitchSurfaceState.calm
                     ? Border.all(
-                      color: selected ? colors.accentGreen : colors.fg,
+                      color:
+                          selected
+                              ? colors.accentGreen
+                              : state == GlitchSurfaceState.hovered
+                              ? colors.fg
+                              : surfaceStroke(colors, state),
                       width: scale,
                     )
                     : null,
