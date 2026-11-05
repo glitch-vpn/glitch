@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/layout/shell_mode.dart';
+import '../../core/theme/glitch_metrics.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch/glitch_animator.dart';
 import '../../core/ui/glitch/glitch_effect_state.dart';
@@ -32,9 +33,10 @@ class GlitchTopBar extends StatelessWidget {
   /// below.
   static const mobileHeight = 56.0;
 
-  /// K1's header, which its window controls fill as squares.
-  static const desktopHeight = 48.0;
   static const windowButtonGlyph = 16.0;
+
+  /// K1's window controls: as tall as the header.
+  static const windowControlWidth = 48.0;
 
   /// What K1 leaves between the bar's own controls and the window's.
   static const windowButtonGap = 48.0;
@@ -51,8 +53,9 @@ class GlitchTopBar extends StatelessWidget {
   final VoidCallback? onMinimize;
   final VoidCallback? onClose;
 
-  static double heightFor(ShellMode mode) =>
-      mode.isDesktop ? desktopHeight : mobileHeight;
+  /// The bar's height, already scaled: `--win-header` on the desktop.
+  static double heightFor(ShellMode mode, GlitchMetrics metrics) =>
+      mode.isDesktop ? metrics.windowHeader : mobileHeight * metrics.scale;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +95,7 @@ class GlitchTopBar extends StatelessWidget {
         ),
       ),
       child: Container(
-        height: heightFor(mode) * scale,
+        height: heightFor(mode, metrics),
         padding: EdgeInsets.only(bottom: desktop ? 0 : scale),
         child: Row(
           children: [
@@ -119,7 +122,10 @@ class GlitchTopBar extends StatelessWidget {
               ),
             ),
             for (final (index, action) in actions.indexed) ...[
-              if (index > 0) SizedBox(width: metrics.spacingSm),
+              if (index > 0)
+                SizedBox(
+                  width: desktop ? metrics.spacingXs : metrics.spacingSm,
+                ),
               action,
             ],
             if (desktop) ...[
@@ -162,7 +168,7 @@ class _DragArea extends StatelessWidget {
   };
 }
 
-/// One of the window's own controls (K1): a bare 48 square that is not an F1
+/// One of the window's own controls (K1): a bare cell that is not an F1
 /// button, so it has no fill and answers with a ripple.
 class _WindowControl extends StatelessWidget {
   const _WindowControl({required this.icon, required this.onPressed});
@@ -173,11 +179,11 @@ class _WindowControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final side = GlitchTopBar.desktopHeight * tokens.metrics.scale;
+    final metrics = tokens.metrics;
 
     return SizedBox(
-      width: side,
-      height: side,
+      width: GlitchTopBar.windowControlWidth * metrics.scale,
+      height: metrics.windowHeader,
       child: Material(
         type: MaterialType.transparency,
         child: GlitchKeyboardFocus(
@@ -187,7 +193,7 @@ class _WindowControl extends StatelessWidget {
                 child: GlitchFocusRing.inside(
                   visible: focused,
                   colors: tokens.colors,
-                  scale: tokens.metrics.scale,
+                  scale: metrics.scale,
                   child: Center(
                     child: GlyphSlot(
                       icon: icon,

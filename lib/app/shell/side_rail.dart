@@ -25,10 +25,7 @@ class GlitchSideRail extends StatelessWidget {
     super.key,
   });
 
-  static const width = 76.0;
-  static const itemHeight = 56.0;
   static const iconSize = 24.0;
-  static const themeToggleSize = 40.0;
   static const themeToggleGlyph = 24.0;
 
   final List<ShellDestination> destinations;
@@ -39,38 +36,36 @@ class GlitchSideRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
 
     return SizedBox(
-      width: width * scale,
+      width: metrics.rail,
       child: Stack(
         children: [
           Positioned.fill(
             child: ColoredBox(
               color: tokens.colors.surface,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final destination in destinations)
-                    _RailItem(
-                      destination: destination,
-                      selected: destination == selected,
-                      onTap: () => onSelected(destination),
-                    ),
-                  const Spacer(),
-                  Padding(
-                    padding: EdgeInsets.all(tokens.metrics.spacingMd),
-                    child: Align(
-                      alignment: Alignment.center,
-                      child: _ThemeToggle(onToggle: onToggleTheme),
-                    ),
-                  ),
-                ],
+              child: Padding(
+                padding: EdgeInsets.all(metrics.spacingXs),
+                child: Column(
+                  spacing: metrics.spacingXs,
+                  children: [
+                    for (final destination in destinations)
+                      _RailItem(
+                        destination: destination,
+                        selected: destination == selected,
+                        onTap: () => onSelected(destination),
+                      ),
+                    const Spacer(),
+                    _ThemeToggle(onToggle: onToggleTheme),
+                  ],
+                ),
               ),
             ),
           ),
           // Painted over the fill rather than as a `Border`, which would take
-          // a pixel from the 76 and push the icons off its centre line.
+          // a pixel from the rail's width and push the icons off its centre line.
           Positioned(
             top: 0,
             bottom: 0,
@@ -98,7 +93,9 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
+    final radius = BorderRadius.circular(metrics.roundControl);
     final color = selected ? tokens.colors.accentGreen : tokens.colors.fg;
 
     final label = destination.label(context.t);
@@ -118,16 +115,19 @@ class _RailItem extends StatelessWidget {
             ),
         child: Material(
           color: selected ? tokens.colors.surface2 : Colors.transparent,
+          borderRadius: radius,
           child: GlitchKeyboardFocus(
             builder:
                 (context, focused) => InkWell(
                   onTap: onTap,
+                  borderRadius: radius,
                   child: GlitchFocusRing.inside(
                     visible: focused,
                     colors: tokens.colors,
                     scale: scale,
-                    child: SizedBox(
-                      height: GlitchSideRail.itemHeight * scale,
+                    borderRadius: radius,
+                    child: SizedBox.square(
+                      dimension: metrics.railItem,
                       child: Center(
                         child: GlyphSlot(
                           icon: destination.icon(tokens.icons),
@@ -162,7 +162,7 @@ class _ThemeToggle extends StatelessWidget {
         toLight ? GlitchColors.themeSwatchDark : GlitchColors.themeSwatchLight;
     final glyphColor =
         toLight ? GlitchColors.themeSwatchLight : GlitchColors.themeSwatchDark;
-    final side = GlitchSideRail.themeToggleSize * tokens.metrics.scale;
+    final side = tokens.metrics.railItem;
 
     // A swatch shows a colour the surface ladder does not hold, so it keeps its
     // fill in every state and the stroke carries the press.

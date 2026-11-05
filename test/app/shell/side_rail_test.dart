@@ -29,14 +29,14 @@ Widget _rail(ShellMode mode) => Row(
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('the rail is 76 wide with items of 56', (tester) async {
+  testWidgets('the rail is 56 wide with 40 square items', (tester) async {
     await pumpScreen(
       tester,
       _rail(ShellMode.desktopAdvanced),
       mode: ShellMode.desktopAdvanced,
     );
 
-    expect(tester.getSize(find.byType(GlitchSideRail)).width, 76);
+    expect(tester.getSize(find.byType(GlitchSideRail)).width, 56);
     for (final destination in ShellDestination.values) {
       final item = find.ancestor(
         of: find.byIcon(
@@ -46,7 +46,7 @@ void main() {
         ),
         matching: find.byType(InkWell),
       );
-      expect(tester.getSize(item).height, 56);
+      expect(tester.getSize(item), const Size.square(40));
     }
   });
 

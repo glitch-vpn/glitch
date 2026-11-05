@@ -66,14 +66,14 @@ void main() {
     });
   }
 
-  testWidgets("the phone's top bar is K1's 56 and the desktop's 48", (
+  testWidgets("the phone's top bar is K1's 56 and the desktop's 40", (
     tester,
   ) async {
     await pumpScreen(tester, _shell());
     expect(tester.getSize(find.byType(GlitchTopBar)).height, 56);
 
     await pumpScreen(tester, _shell(), mode: ShellMode.desktopSimple);
-    expect(tester.getSize(find.byType(GlitchTopBar)).height, 48);
+    expect(tester.getSize(find.byType(GlitchTopBar)).height, 40);
   });
 
   testWidgets('the top bar still clears the status bar', (tester) async {

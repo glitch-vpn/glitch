@@ -47,8 +47,8 @@ components and the containers, and this file does not repeat them.
 | Shell | Frame | Navigation | Selection and add flows |
 |---|---|---|---|
 | Mobile | 390×844 | the 120 bottom `app-bar` | a sheet |
-| Desktop, simple | 900×730 | the 76 left rail | a drawer |
-| Desktop, advanced | 1180×730 | the 76 left rail | the same drawer, beside inline tables and detail panels |
+| Desktop, simple | 900×730 | the 56 left rail | a drawer |
+| Desktop, advanced | 1180×730 | the 56 left rail | the same drawer, beside inline tables and detail panels |
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep

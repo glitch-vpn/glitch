@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/app/shell/side_rail.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
@@ -108,7 +107,7 @@ void main() {
         expect(find.byType(GlitchDrawer), findsOneWidget);
       });
 
-      testWidgets('dims from the drawn edge of the rail, not its layout box', (
+      testWidgets('dims from the rail edge, with no strip beside it', (
         tester,
       ) async {
         await pumpScreen(tester, _shell(log: []), mode: mode);
@@ -117,9 +116,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // The rail is drawn 76 wide and lays out wider, for the chevron on its
-        // edge; the scrim belongs to what the drawn rail leaves.
-        const edge = 76.0;
+        // The scrim belongs to what the rail, 56 wide, leaves.
+        const edge = 56.0;
         await tester.tapAt(const Offset(edge - 1, 600));
         await tester.pumpAndSettle();
         expect(find.byType(GlitchDrawer), findsOneWidget);
@@ -157,24 +155,6 @@ void main() {
 
         expect(find.byType(GlitchDrawer), findsNothing);
       });
-
-      testWidgets('dims from the rail edge, with no strip beside it', (
-        tester,
-      ) async {
-        await pumpScreen(tester, _shell(log: []), mode: mode);
-        unawaited(
-          showGlitchDrawer<void>(_bodyContext(tester), builder: _content),
-        );
-        await tester.pumpAndSettle();
-
-        await tester.tapAt(const Offset(GlitchSideRail.width - 4, 600));
-        await tester.pumpAndSettle();
-        expect(find.byType(GlitchDrawer), findsOneWidget);
-
-        await tester.tapAt(const Offset(GlitchSideRail.width + 4, 600));
-        await tester.pumpAndSettle();
-        expect(find.byType(GlitchDrawer), findsNothing);
-      });
     });
   }
 
@@ -198,10 +178,7 @@ void main() {
 
       final dialog = tester.getRect(find.text('Remove device?'));
       expect(dialog.center.dx, closeTo(450, 200));
-      expect(
-        tester.getRect(find.byType(GlitchTopBar)).bottom,
-        GlitchTopBar.desktopHeight,
-      );
+      expect(tester.getRect(find.byType(GlitchTopBar)).bottom, 40);
     });
 
     testWidgets('holds the top bar\'s actions and leaves the window live', (

@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app/shell/bottom_bar.dart';
 import '../app/shell/glitch_shell.dart';
-import '../app/shell/glitch_top_bar.dart';
 import '../app/shell/shell_destination.dart';
-import '../app/shell/side_rail.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
@@ -122,8 +120,8 @@ class _FakeScreenBody extends StatelessWidget {
         Positioned.fill(child: shell),
         if (desktop)
           Positioned(
-            left: GlitchSideRail.width * scale,
-            top: GlitchTopBar.desktopHeight * scale,
+            left: tokens.metrics.rail,
+            top: tokens.metrics.windowHeader,
             right: 0,
             bottom: 0,
             child: ColoredBox(
