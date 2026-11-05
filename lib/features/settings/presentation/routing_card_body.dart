@@ -426,15 +426,11 @@ class _GroupCardState extends ConsumerState<_GroupCard> {
     final group = widget.group;
 
     return GlitchSurface(
-      calm: colors.bg,
+      calm: colors.surface,
       decoration:
           (fill, surfaceState) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-            border: Border.all(
-              color: surfaceStroke(colors, surfaceState),
-              width: scale,
-            ),
           ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -814,10 +810,6 @@ class _RuleTextSectionState extends State<_RuleTextSection> {
           (fill, state) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-            border: Border.all(
-              color: surfaceStroke(colors, state),
-              width: scale,
-            ),
           ),
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -1136,10 +1128,6 @@ class _CircleAction extends StatelessWidget {
           (resolved, surfaceState) => BoxDecoration(
             color: resolved,
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-            border: Border.all(
-              color: surfaceStroke(colors, surfaceState),
-              width: tokens.metrics.scale,
-            ),
           ),
       child: SizedBox(
         width: _box * tokens.metrics.scale,
@@ -1176,10 +1164,6 @@ class _AddRuleRow extends StatelessWidget {
           (fill, surfaceState) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-            border: Border.all(
-              color: surfaceStroke(colors, surfaceState),
-              width: tokens.metrics.scale,
-            ),
           ),
       child: Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingSm),

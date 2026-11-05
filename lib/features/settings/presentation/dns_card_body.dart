@@ -16,7 +16,6 @@ import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/surface_stroke.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -220,15 +219,11 @@ class _UserRulesGroupState extends State<_UserRulesGroup> {
     final scale = tokens.metrics.scale;
 
     return GlitchSurface(
-      calm: colors.bg,
+      calm: colors.surface,
       decoration:
           (fill, surfaceState) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-            border: Border.all(
-              color: surfaceStroke(colors, surfaceState),
-              width: scale,
-            ),
           ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -683,15 +678,11 @@ class _ProviderRulesGroupState extends State<_ProviderRulesGroup> {
     final title = group.label ?? context.t.settings.dns.providerRule;
 
     return GlitchSurface(
-      calm: colors.bg,
+      calm: colors.surface,
       decoration:
           (fill, surfaceState) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-            border: Border.all(
-              color: surfaceStroke(colors, surfaceState),
-              width: scale,
-            ),
           ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
