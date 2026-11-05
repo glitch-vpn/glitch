@@ -144,8 +144,21 @@ def emit_at(name, duration, times, render_at):
     return keyframe_rule(name, duration, [(t, render_at(t)) for t in times])
 
 
+# The F3 toggler, in its track's coordinates: the knob's edges run between the insets, and a press widens
+# the knob by a third, rounded to whole pixels.
+TOGGLE_W, TOGGLE_H, TOGGLE_KNOB, TOGGLE_INSET, TOGGLE_PRESSED = 36, 20, 16, 2, 21
+TOGGLE_START, TOGGLE_END = TOGGLE_INSET, TOGGLE_W - TOGGLE_INSET
+TOGGLE_TRAVEL = TOGGLE_END - TOGGLE_START - TOGGLE_KNOB
+
+
+def knob_clip(left, right):
+    """The knob between its edges, cut from a layer spanning the insets: a clip moves sub-pixel, where left and
+    width snap to whole pixels before a scaled drawing magnifies each step."""
+    return f'clip-path:inset(0px {num(TOGGLE_END - right)}px 0px {num(left - TOGGLE_START)}px round 999px)'
+
+
 def knob(values):
-    return f"left:{num(values['L'])}px;width:{num(values['R'] - values['L'])}px"
+    return knob_clip(values['L'], values['R'])
 
 
 def opacity(values):
@@ -154,13 +167,6 @@ def opacity(values):
 
 def finger_slide(values):
     return f"opacity:{num(values['o'])};transform:translateX({num(values['x'])}px)"
-
-
-# The F3 toggler, in its track's coordinates: the knob's edges run between the insets, and a press widens
-# the knob by a third, rounded to whole pixels.
-TOGGLE_W, TOGGLE_H, TOGGLE_KNOB, TOGGLE_INSET, TOGGLE_PRESSED = 36, 20, 16, 2, 21
-TOGGLE_START, TOGGLE_END = TOGGLE_INSET, TOGGLE_W - TOGGLE_INSET
-TOGGLE_TRAVEL = TOGGLE_END - TOGGLE_START - TOGGLE_KNOB
 
 
 def left_edge(start, *moves):

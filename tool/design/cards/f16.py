@@ -6,7 +6,7 @@ from common import *
 from f14 import TILE, tile
 from keyframes import (KNOB_OFF_RIGHT, KNOB_ON_LEFT, PRESSED_OFF_RIGHT, PRESSED_ON_LEFT, SPRING, SPRING_PEAK, SPRING_SPAN, SWITCH,
                        TOGGLE_END, TOGGLE_H, TOGGLE_INSET, TOGGLE_KNOB, TOGGLE_PRESSED, TOGGLE_START, TOGGLE_TRAVEL, TOGGLE_W,
-                       TRACK, loop, num, spring_progress)
+                       TRACK, knob_clip, loop, num, spring_progress)
 
 RING = 'box-shadow:inset 0 0 0 1px var(--muted-fg);'
 SCALE = 4
@@ -35,10 +35,10 @@ def anim(name):
     return f'animation:{loop(name)};'
 
 
-def knob(left=TOGGLE_START, width=TOGGLE_KNOB, extra='', on=''):
+def knob(left=TOGGLE_START, right=KNOB_OFF_RIGHT, extra='', on=''):
     """The off knob, muted-fg, under the on knob's bg; `on` is the style tail of the bg layer."""
-    return (f'<div style="position:absolute;left:{left}px;top:{TOGGLE_INSET}px;width:{width}px;height:{TOGGLE_KNOB}px;'
-            f'border-radius:999px;background:var(--muted-fg);{extra}">'
+    return (f'<div style="position:absolute;left:{TOGGLE_START}px;top:{TOGGLE_INSET}px;width:{TOGGLE_END - TOGGLE_START}px;'
+            f'height:{TOGGLE_KNOB}px;{knob_clip(left, right)};background:var(--muted-fg);{extra}">'
             f'<div style="position:absolute;inset:0;border-radius:999px;background:var(--bg);{on}"></div></div>')
 
 
@@ -73,7 +73,7 @@ def t_code():
 
 
 def t_reduced():
-    return toggler(knob(extra=anim('ct-t-d-off'), on='opacity:0;') + knob(KNOB_ON_LEFT, extra='opacity:0;' + anim('ct-t-d-on')),
+    return toggler(knob(extra=anim('ct-t-d-off'), on='opacity:0;') + knob(KNOB_ON_LEFT, TOGGLE_END, extra='opacity:0;' + anim('ct-t-d-on')),
                    'opacity:0;' + anim('ct-t-d-track'))
 
 
@@ -85,7 +85,7 @@ def guide(edge, right):
 
 def frame(left, right, on_share, caption):
     on = f'opacity:{num(on_share)};'
-    scene = toggler(knob(num(left), num(right - left), on=on), on, FRAME_W) + guide(left, False) + guide(right, True)
+    scene = toggler(knob(left, right, on=on), on, FRAME_W) + guide(left, False) + guide(right, True)
     return (f'<div style="display:flex;flex-direction:column;gap:8px;min-width:0;">'
             f'<div style="{TILE.replace(f"width:{TILE_W}px", f"width:{FRAME_W}px")}">{scene}</div>'
             f'<span style="font:400 12px/16px {MONO};color:var(--fg);">{caption}</span></div>')
