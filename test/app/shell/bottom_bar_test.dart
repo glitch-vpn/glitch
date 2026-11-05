@@ -74,6 +74,8 @@ void main() {
   Future<void> tap(WidgetTester tester, IconData icon) async {
     await tester.tap(find.byIcon(icon));
     await tester.pump();
+    // The pass's clock starts at its first painted frame.
+    await tester.pump();
   }
 
   Future<void> after(WidgetTester tester, int milliseconds) =>
@@ -191,6 +193,25 @@ void main() {
       expect(end.labelOpacities, [0, 0, 1]);
       expect(end.pills.single.width, end.widths[2]);
       expect(end.pills.single.height, 40);
+    });
+
+    testWidgets('starts its drop at the first frame after a slow one', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(find.byIcon(icons.settings));
+      await tester.pump();
+      final atTap = frameOf(tester).pills.single;
+
+      // The destination's first build can hold a frame for longer than the
+      // whole drop; the drop still shows its path from the start.
+      await after(tester, 400);
+      final first = frameOf(tester).pills.single;
+      expect(first.left, closeTo(atTap.left, 1));
+      expect(first.right, closeTo(atTap.right, 1));
+
+      await after(tester, 60);
+      expect(frameOf(tester).pills.single.width, lessThan(first.width));
     });
 
     testWidgets('retargets from where it is when a new tap comes', (

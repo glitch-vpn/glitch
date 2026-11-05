@@ -45,6 +45,11 @@ class _GlitchBottomBarState extends State<GlitchBottomBar>
   BottomBarPass? _pass;
   double _seconds = 0;
 
+  // A pass starts when the build that began it is drawn, but the ticker's
+  // clock starts in that build: a first frame that runs long would otherwise
+  // be spent before the drop is seen. The first tick is the pass's zero.
+  Duration? _firstTick;
+
   int get _selectedIndex => widget.destinations.indexOf(widget.selected);
 
   @override
@@ -71,6 +76,7 @@ class _GlitchBottomBarState extends State<GlitchBottomBar>
       reducedMotion: MediaQuery.disableAnimationsOf(context),
     );
     _seconds = 0;
+    _firstTick = null;
     if (_ticker.isActive) _ticker.stop();
     _ticker.start();
   }
@@ -84,7 +90,9 @@ class _GlitchBottomBarState extends State<GlitchBottomBar>
   void _tick(Duration elapsed) {
     final pass = _pass;
     if (pass == null) return;
-    final seconds = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    final origin = _firstTick ??= elapsed;
+    final seconds =
+        (elapsed - origin).inMicroseconds / Duration.microsecondsPerSecond;
     if (seconds >= pass.duration) {
       _ticker.stop();
       setState(() => _pass = null);
