@@ -691,7 +691,7 @@ class RuleRepository {
           .insert(
             RuleGroupsCompanion.insert(
               providerId: Value(providerId),
-              position: Value(await _nextPosition()),
+              position: Value(await _nextProviderGroupPosition()),
               pendingProfile: parked,
             ),
           );
@@ -780,7 +780,9 @@ class RuleRepository {
           (await _db
               .into(_db.ruleGroups)
               .insertReturning(
-                values.copyWith(position: Value(await _nextPosition())),
+                values.copyWith(
+                  position: Value(await _nextProviderGroupPosition()),
+                ),
               )).id;
     } else {
       groupId = existing.id;
@@ -881,7 +883,7 @@ class RuleRepository {
             .insertReturning(
               RuleGroupsCompanion.insert(
                 providerId: Value(providerId),
-                position: Value(await _nextPosition()),
+                position: Value(await _nextProviderGroupPosition()),
               ),
             );
         await _insertAppRules(group.id, [
@@ -1020,6 +1022,25 @@ class RuleRepository {
       name == null
           ? null
           : clampedForDisplay(name, maximum: Providers.nameLimit);
+
+  /// Where a provider's new group goes: the end of the order, except that a
+  /// default group left last stays last, which is the order Standard's choice
+  /// of the user's rules over the providers' writes. It moves one place down to
+  /// make room.
+  Future<int> _nextProviderGroupPosition() async {
+    final groups = await _db.select(_db.ruleGroups).get();
+    final end = await _nextPosition();
+    final last = groups.where((g) => g.position == end - 1).toList();
+    // A default group alone is first, not left last.
+    if (groups.length < 2 || last.length != 1 || !last.single.isDefault) {
+      return end;
+    }
+
+    await (_db.update(_db.ruleGroups)..where(
+      (g) => g.id.equals(last.single.id),
+    )).write(RuleGroupsCompanion(position: Value(end)));
+    return end - 1;
+  }
 
   Future<int> _nextPosition() async {
     final groups = await _db.select(_db.ruleGroups).get();

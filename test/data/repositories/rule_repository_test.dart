@@ -1566,6 +1566,30 @@ void main() {
       expect(await order(), [userGroup, first, own, last]);
     });
 
+    test(
+      'a new provider group joins before a default group left last',
+      () async {
+        final first = await provisionGroup(await insertProvider('A'), const []);
+        valueOf(await repository.reorderGroups([first, userGroup]));
+
+        final second = await provisionGroup(
+          await insertProvider('B'),
+          const [],
+        );
+        await repository.replaceProviderAppList(
+          await insertProvider('C'),
+          const ['a.b'],
+          outcome: RuleOutcome.direct,
+        );
+        final third = (await order()).where(
+          (id) => ![first, second, userGroup].contains(id),
+        );
+
+        expect(await order(), [first, second, ...third, userGroup]);
+        expect(third, hasLength(1));
+      },
+    );
+
     test('a group made from an app list joins at the end', () async {
       final own = valueOf(
         await _create(repository, const RoutingLinkImport(rules: []), 'Mine'),
