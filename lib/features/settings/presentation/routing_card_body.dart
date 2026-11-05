@@ -17,6 +17,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_expandable_card.dart';
 import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/glitch_interaction.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -545,7 +546,17 @@ class _GroupHeader extends StatelessWidget {
             focus: GlitchSurfaceFocus.outside,
             radius: tokens.metrics.roundControl,
             onTap: onToggleEnabled,
-            child: GlitchToggle(value: enabled),
+            child: Builder(
+              builder: (context) {
+                final interaction = GlitchInteraction.of(context);
+                return GlitchToggle(
+                  value: enabled,
+                  hovered: interaction.hovered,
+                  pressed: interaction.pressed,
+                  focused: interaction.focused,
+                );
+              },
+            ),
           ),
         ],
       ),

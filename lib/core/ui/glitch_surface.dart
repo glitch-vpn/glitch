@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_interaction.dart';
 import 'keyboard_focus.dart';
 
 enum GlitchSurfaceState { calm, hovered, pressed }
@@ -206,7 +207,7 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
     final state = _state;
     final decoration = widget.decoration(_fill(tokens.colors), state);
 
-    final painted = AnimatedContainer(
+    Widget painted({required bool focused}) => AnimatedContainer(
       duration: GlitchMotion.stateDuration,
       curve: GlitchMotion.stateCurve,
       decoration: decoration,
@@ -222,7 +223,14 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
         onHover: _setHovered,
         onHighlight: _setPressed,
         borderRadius: decoration.borderRadius,
-        child: widget.child,
+        child: GlitchInteractionScope(
+          interaction: GlitchInteraction(
+            hovered: _hovered,
+            pressed: _pressed,
+            focused: focused,
+          ),
+          child: widget.child,
+        ),
       ),
     );
 
@@ -241,7 +249,7 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
           widget.onTap == null
               // A [GlitchSurfaceTarget] below carries the gesture, or there is
               // none and the surface is decorative.
-              ? painted
+              ? painted(focused: false)
               : GlitchKeyboardFocus(
                 ownFocusOnly: true,
                 builder: (context, focused) {
@@ -253,10 +261,10 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                       colors: tokens.colors,
                       scale: scale,
                       borderRadius: decoration.borderRadius,
-                      child: painted,
+                      child: painted(focused: visible),
                     ),
                     GlitchSurfaceFocus.outside ||
-                    GlitchSurfaceFocus.none => painted,
+                    GlitchSurfaceFocus.none => painted(focused: visible),
                   };
                   final tappable = ClipPath(
                     clipper: ShapeBorderClipper(shape: _hitShape(decoration)),
