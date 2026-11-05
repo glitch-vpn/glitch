@@ -4,7 +4,7 @@ Domain: data, app-ui, copy, design
 Kind: decision
 Weight: gets in the way
 Found: 2026-10-28, the person's review of how strict the rules are against other clients
-Related: B-0216
+Related: B-0216, B-0341
 Milestone: B-0072 (M6)
 
 ## What happens

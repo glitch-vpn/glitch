@@ -4,7 +4,7 @@ Domain: app-ui
 Kind: idea
 Weight: gets in the way
 Found: 2026-11-05, the coordinator, after the person approved the density and colour rounds on the pages
-Related: B-0339, B-0333, B-0287
+Related: B-0339, B-0333, B-0287, B-0341
 
 ## What happens
 

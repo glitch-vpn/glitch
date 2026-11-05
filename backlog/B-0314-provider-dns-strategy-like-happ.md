@@ -4,7 +4,7 @@ Domain: data, vpn
 Kind: decision
 Weight: gets in the way
 Found: 2026-10-28, the person's review of how strict the rules are against other clients
-Related: B-0310, B-0309, B-0320
+Related: B-0310, B-0309, B-0320, B-0341
 Milestone: B-0067 (M1)
 
 ## What happens
