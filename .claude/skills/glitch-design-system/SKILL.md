@@ -161,7 +161,9 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   `danger`, under 7 days `accent-yellow`; traffic at 70–100 % `accent-yellow`; otherwise `muted-fg`.
 - **Outbounds** (K16 `OUTBOUND`) — proxy `accent-green` / `accent-bg-green`, direct `accent-blue` /
   `accent-bg-blue`, reject `accent-pink` / `accent-bg-pink`. Selected segment: accent fill, text `bg`;
-  unselected: accent-bg tint, text `fg`; a table writes the outcome in the accent.
+  unselected: accent-bg tint, text `fg`; a table writes the outcome in the accent. A named outcome — a
+  server, a group or a chain — is not written in an outbound's accent: its target's name is `fg` with its
+  glyph (K16, K24); the «server» segment of the selector alone takes proxy's colours.
 - **Brand versus accent.** `brand-*` does not depend on the theme: logo, mascot visor frame, mascot
   loader. `accent-*` adapts to the theme: button aberration, visor hairline, focus, statuses. The visor
   uses both (F4).
@@ -485,7 +487,10 @@ state but warning).
   - One line (config · one line) — only for a value that fits the field's width whole in all six
     locales.
   - Every field whose value is checked has its own message line; a field with no room for an error is
-    not drawn. A placeholder fits the field's width in Cyrillic.
+    not drawn. A placeholder fits the field's width in Cyrillic. The exception is a placeholder that is an
+    address itself: the built-in address of a geo file in K17, while none of one's own is set, stands in the
+    empty config field in `muted-fg`, in the same code 14/20, and wraps at its tokens like a value — the
+    field grows by lines of 20 and cuts nothing.
 - **No status inside the field:** no badge, label or status icon. The ring carries the tone, the words
   go on the line under the field.
 - **Message line** — always reserved (exception: the K7 stepper, where the line appears only with a
@@ -671,7 +676,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   Retry, «Network error».
 - **Inbox card:** radius 12, padding 12, a `surface3` line above the footer (time code-s `muted-fg`,
   cta right, an F1 secondary compact). Unread — `surface2` + `border`, an 8 dot in a 12 ring
-  (`accent-pink` 50 %), pulsing. Read — `surface` + `surface3`; the 16 dot slot stays, so the row does
+  (`accent-pink` 50 %), pulsing twice when its container opens (F11; with reduced motion, not at all). Read — `surface` + `surface3`; the 16 dot slot stays, so the row does
   not jump. The app's replica, `InboxCard({ title, body, time, action, unread, width })`, draws it across
   its container's column (the phone's sheet 358, the desktop's drawer 504) as the notification centre's
   card (K30): the title in label 14/20 on one line with an ellipsis, then the 16 dot slot and the ×, a
@@ -823,7 +828,7 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   right on the row's centre line. The
   subscription details use the same F19 blocks on the phone and in the desktop drawer: one content,
   only the container changes (Cross-platform AS10, AS12, AP10, AM12, AM14).
-- **Kinds:** phone settings (Cross-platform NM1, NM2, the Routing and DNS screens NM3, NM6–NM8, Info
+- **Kinds:** phone settings (Cross-platform NM1, NM2, the Routing screen NM3, NM6–NM8, Info
   IM1); popup profile and settings (Extension New E1, E4, D2, D3, D4); the desktop drawer — the
   subscription details, the link confirmation and Share (Cross-platform AS12, AP10, AS14, SS5): the
   same blocks as on the phone, one content, only the container changes. Not a block: a stand-alone
@@ -993,7 +998,7 @@ scale .96 → 1 from the anchor's corner), out 100ms ease-in (opacity).
 | toast out | translateY → −100%, opacity → 0, the stack shifts | 200ms | ease | timer, ×, drag |
 | stack | back toast translateY 12 → 0, scale .95 → 1 | 200ms | ease | hover on the stack |
 | bell | rotate 14° → −12° … → 0, pivot at the top | 2.4s, looping | ease-in-out | unread_count > 0 |
-| dot | ring scale 1 → 1.6, opacity .5 → .15 | 0.9s × 2 | ease-in-out | panel opened |
+| dot | ring scale 1 → 1.6, opacity .5 → .15 | 0.9s × 2 | ease-in-out | panel opened; in the app the notification centre opened (K30; `InboxCard` replica, keyframes `nt-pulse`) |
 | panel | translateX 100% → 0 and back | 200ms | `cubic-bezier(.32,.72,0,1)` | bell / ×, Esc (PANEL_MOTION_MS = 200) |
 | card × | opacity → 0, height → 0, neighbours close up | 200ms | ease-out | × |
 | banner | scrim opacity 0 → 1, card scale .96 → 1 + opacity | 200ms | ease-out | popup opened (BANNER_MOTION_MS = 200) |
@@ -1114,7 +1119,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 
 K16 exports, by the file's sections:
 
-- outbounds and shared rows: `OUTBOUND` (proxy, direct, reject and `route`, the named outcome, in proxy's
+- outbounds and shared rows: `OUTBOUND` (proxy, direct, reject and `route`, the «server» segment, in proxy's
   colours), `RULE_OUTBOUNDS`, `NAMED_RULE_OUTBOUNDS`, `APP_OUTBOUNDS`, `outcomesFor(type)`, `RULE_LEFT_OUT`,
   `OutboundSelector`, `OutboundChip`, `CatchAllRow`, `DisclosureRow` (a desktop row that opens elsewhere or
   expands in place: 40, padding 0 12, radius 8, no fill or ring at rest, hover `surface2`, pressed
@@ -1132,8 +1137,10 @@ K16 exports, by the file's sections:
   `COUNTRIES`; `ReconnectToast` (warning, Reconnect) and `UndoToast({ title, width })` (success, Undo:
   «Rule removed», or what a phone list's Edit mode removed), the two F8 app toasts, both with an
   action, so 5s, drawn with the `Toast` replica from `design/cross-platform/system.jsx`;
-- the named outcome: `ROUTE_TARGETS`, `ROUTE_MISSING`, `NAMED_RULES`, `RuleOutcome`, `TargetLine`,
-  `RouteTarget`, `ChainHop`, `ChainEditor`, `RouteTargetBody`, `RouteTargetDrawer`, `RouteTargetSheet`;
+- the named outcome: `ROUTE_TARGETS`, `ROUTE_MISSING`, `NAMED_RULES`, `RuleOutcome`, `TargetLine({ target, text,
+  dense })` (the target's name in `fg` with its glyph; `text` is the names' role, body in a control; `dense`
+  sets it in a table cell or a record's line — `vpn_lock` 12 in the flag's 16 slot, the parts 4 apart, a chain
+  of three as its first and last servers with «…» `muted-fg` between), `RouteTarget`, `ChainHop`, `ChainEditor`, `RouteTargetBody`, `RouteTargetDrawer`, `RouteTargetSheet`;
 - Advanced: `ROUTING_SERVERS`, `ROUTING_GROUPS`, `groupById`, `groupName`, `ORDERED_GROUPS_COLUMN`,
   `ROUTING_RIGHT_ADVANCED`, `UngroupedSettings`, `OrderedGroupsList`, `PreviewAction`, `ServerPreview`,
   `ServerPreviewContainer`, `RoutingGroupHeader`, `ProviderProfileState`, `AppliesToRow`,
@@ -1519,13 +1526,17 @@ Step rules:
    on, leaving it switches it off, so there is no memory warning. The toolbar has no log level:
    «Search hosts», pause, Clear, Share. The K24 table: TIME, NET, HOST, SOURCE, INBOUND, OUTBOUND, RULE;
    rows 32 in code-s; the outbound is the core's tag in its K16 colour: proxy and proxy-2
-   `accent-green`, direct `accent-blue`, block `accent-pink`. The RULE column exists only while the
-   engine reports the rule (Mihomo); on Xray-Core it is absent and HOST and SOURCE share its width. On
-   the phone a 48 row in two lines: the host with its port over the time, the network and the outbound.
+   `accent-green`, direct `accent-blue`, block `accent-pink`; a connection that took a named server, group
+   or chain — the name of the target in `fg` with its glyph, as in the Route to choice. The RULE column
+   exists only while the engine reports the rule (Mihomo); on Xray-Core it is absent and HOST and SOURCE
+   share its width. On the phone a 48 row in two lines: the host with its port over the time, the network
+   and the outbound.
 5. **Routing Inspector, connection open.** A click on a connection opens the K25 column, on the phone
    the F6 sheet: the host in the header; Port, Network, Source, Inbound, Outbound in the outbound's
-   colour, Engine, Time, Rule. The core reports the rule only on Mihomo; on Xray-Core, in place of the
-   value, one body-s `muted-fg` line «Not reported by Xray-Core». «Copy JSON» at the bottom.
+   colour or as the target's name with its glyph, Engine, Time, Rule. The frames show the connection to
+   netflix.com that went to the server Amsterdam 1 Amsterdam 2. The core reports the rule only on Mihomo; on
+   Xray-Core, in place of the value, one body-s `muted-fg` line «Not reported by Xray-Core». «Copy JSON» at
+   the bottom.
 
 K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`):
 
@@ -1579,18 +1590,25 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`
   (`setConnectionInspector`), leaving switches it off: it cannot be left running in the background,
   so there is no memory warning. The toolbar is the logs' 48 strip without the level — the level
   drives logs, not the inspector: the F2 compact search «Search hosts», pause, Clear, Share.
-- **K24 table:** overline head Time 88, Net 32, Host 152, Source 136, Inbound 64, Outbound 72, Rule the
-  rest; gap 8. Row 32, padding 0 16, radius 12, code-s on one line with an ellipsis: time and network
+- **K24 table:** overline head Time 88, Net 32, Host 152, Source 136, Inbound 64, Outbound 128, Rule the
+  rest, at least 120: beside the details column (the table at 780) Host and Source give way to it, down to
+  120 each; gap 8. Row 32, padding 0 16, radius 12, code-s on one line with an ellipsis: time and network
   `muted-fg`, host:port `strong-muted`, source and inbound `fg`, the outbound — the core's tag (proxy,
   proxy-2, direct, block) in its K16 colour: proxy `accent-green`, direct `accent-blue`, block and a
   rejected connection `accent-pink`; the rule `fg`. The Rule column exists only while the engine
   reports a rule — Mihomo. On Xray-Core it is absent, and Host and Source share its width (3 : 2).
   Hover `surface`, selected `surface3` with no ring, the height unchanged.
+- **K24 named outbound:** a connection that took a named server, group or chain (a rule's «server»
+  outcome, K16) is written as the target's name in `fg` with the glyph the Route to choice gives it — a
+  server its flag 16×12 and name, a group `vpn_lock` 12 and «<Provider> Auto», a chain its servers by flag
+  and name joined by `arrow_forward` 12 `muted-fg`, three as first → … → last (the middle one is in the K25
+  details); the parts 4 apart, on one line with an ellipsis (F7). Never in the proxy, direct or block
+  colours: the colour of an outbound says where traffic went at all, the name says where exactly.
 - **K24 phone:** the Routing Inspector screen is its own, with the ← header (K21); pause, Clear and
   Share are icon-btns 32 in the header, as in Logs. The toolbar is one line: the F2 compact search
   across the column. Row 48, padding 8 12, radius 12, two code-s lines: host:port
-  `fg` with an ellipsis, under it time and network `muted-fg` and the outbound in its colour — slots 8
-  apart.
+  `fg` with an ellipsis, under it time and network `muted-fg` and the outbound in its colour or the
+  target's name with its glyph, as in the table — slots 8 apart; the target's name gives way first.
 - **K25 advanced column:** a click on a row selects it and opens the 344 column at the right — an
   advanced inline panel, like K5's details column, not a drawer: a 1px `border` line on its left, no
   fill, scrim or shadow. The table narrows to 780 and stays live: a click on another row changes the
@@ -1599,7 +1617,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`
   column. Pinned at the bottom, the F1 secondary compact «Copy JSON» with `copy`: after a copy the icon
   turns into `check` `accent-green` for 1s, the label stays (F1 «copied»), no toast.
 - **K25 fields:** rows of 20, 12 apart: the label label-s `muted-fg` in a 96 column, 8, the value in
-  code 14/20 `fg` on one line. The level and the outbound in their colours (K23, K16). A log: Level,
+  code 14/20 `fg` on one line. The level and the outbound in their colours (K23, K16); a named server,
+  group or chain as its name in `fg` with its glyph, as in the K24 table — a chain whole, as in K16: the
+  servers one per 20 line, each after its number in `muted-fg`, the Outbound label on the first line, so
+  the server traffic leaves through is always seen. A log: Level,
   Component, Message. The time is the record's name in the header and is not repeated as a field. The
   message stands under its label, 4 apart, and wraps in full, with no input field. A connection: Port,
   Network, Source, Inbound, Outbound, Engine, Time, Rule. The core reports the rule only on Mihomo; on
@@ -1768,14 +1789,14 @@ for the copywriter.
 
 | platform | frames |
 |---|---|
-| desktop simple (rail of two, tabs General, Routing, About, the status bar below; a 640 column centred under the tabs; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard DNS server, NS7 About |
-| desktop advanced (four tabs, no status bar; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP2 Connection, NP19 TLS fingerprint, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules DNS, NP8 Routing table Geo files, NP4 Routing text, NP5 Routing Split tunneling, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP7 About |
-| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects) | NM1 Interface, NM27 Language, NM2 Connection, NM28 TLS fingerprint, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard DNS server, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules DNS, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly |
+| desktop simple (rail of two, tabs General, Routing, About, the status bar below; a 640 column centred under the tabs; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard scrolled to its last section, DNS SERVER, NS7 About |
+| desktop advanced (four tabs, no status bar; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP2 Connection, NP19 TLS fingerprint, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules with the DNS row opened, NP8 Routing table Geo files, NP4 Routing text, NP5 Routing Split tunneling, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP7 About |
+| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects) | NM1 Interface, NM27 Language, NM2 Connection, NM28 TLS fingerprint, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules with the DNS row opened, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly |
 
 K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-*.jsx`):
 
-- **K13 desktop settings page:** a tab strip of 40 — padding 4 24, the tabs share the width equally, gap 8,
-  a 1px `border` line under it; a tab is 32, padding 0 12, radius 8, icon 16, gap 8, the label in label
+- **K13 desktop settings page:** a tab strip of 40 — padding 4 24 (the page's side padding), the tabs as wide as
+  their labels, at the left of the 24 padding and 4 apart, a 1px `border` line under it; a tab is 32, padding 0 12, radius 8, icon 16, gap 8, the label in label
   14/20 (Tektur stays on tabs). Active — a `surface2` fill with the icon `accent-green`, never a ring;
   hover — `surface` fill and the icon `fg`; pressed `surface3`. Simple has General, Routing and About; advanced adds
   Connection. There is no DNS tab: DNS is part of Routing. **General rows** are 40 on the desktop's 32 grid with no gap — a row's own
@@ -1801,8 +1822,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   stand, one under the other; with an engine pinned, only its
   row. Simple has no rows of its own, as
   it has no Engine: the ones chosen in advanced apply. Phone: there is no engine control, so both rows
-  (`BalancerStrategyRow`) are the last of the CONNECTION group, Xray then Mihomo — the value at the
-  right and ⌄, opening in place with F18 items. Xray: Default, Least ping, Random,
+  (`BalancerStrategyRow`) are in the CONNECTION group, Xray then Mihomo, under Disable UDP (in Advanced
+  under TLS fingerprint) and followed by Background downloads on Wi-Fi only and, in Advanced, Download
+  updates (K15) — the value at the right and ⌄, opening in place with F18 items. Xray: Default, Least ping, Random,
   Round robin, default «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash),
   default «URL test», the engine's own strategy. The current one has `check` `accent-green`. The row
   labels are proposed on the page; the person approves the text.
@@ -1815,7 +1837,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   segment is one for every choice but an outbound (Mode, Engine, Domain Strategy): `accent-bg-green`
   fill, label `accent-green`; the others `strong-muted`, under the pointer `surface2` on a container. **Mode** «Standard | Advanced»
   is the first row of General in both desktop modes, where it also switches the home; on the phone it is the
-  first row of INTERFACE and changes only the depth of Routing. An
+  first row of INTERFACE and changes only the depth of Routing (DNS is part of it). An
   engine not in this build is 0.4 with the hint «Not in this build». **Select:** the F2 field box (`bg`,
   `strong-muted` ring, hover and open `fg`), `--control` tall — 40 on the phone, 32 on the desktop — the
   value in body 14/20, `keyboard_arrow_down` 12 `muted-fg`; opened, an F18 panel 4 below at the field's
@@ -1850,7 +1872,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   are no fingerprints: the select is 0.4 and the description reads «Not used by AmneziaWG». The provider's
   choice in the subscription details (CONNECTION, «From the settings» by default) overrides the setting for
   that provider's servers (B-0133); a name the connecting engine does not know is not passed, the server
-  takes the fingerprint from its link. **Download updates** (B-0315, DRAFT), the row after it (the K15 card calls it the fourth): described
+  takes the fingerprint from its link. **Download updates** (B-0315, DRAFT), the last row, under TLS fingerprint: described
   «Subscriptions and geo files», at the end the current value in body `muted-fg` and › 12; the whole row
   opens the F12 drawer «Download updates» with the same choices as the phone's sheet — K16 choice rows 40
   with no gap, the proxy field and the server button with «Change» under the chosen choice, indented to
@@ -1975,14 +1997,20 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   Import from link (an app-input for the address 4 under the row), at the bottom the F1 secondary «Create»
   across the width, disabled without a name. Delete — F13 `Delete "Work"?`, «Its rules are deleted with
   it.», Cancel and Delete. Strings are drafts. The «What applies» view (the F12 drawer on desktop, the F6
-  sheet on the phone), read-only: at the top the server as select-server-btn like the home's (a `surface2`
+  sheet without × on the phone — it closes by swipe, back or the scrim), read-only: at the top the server as
+  select-server-btn like the home's (a `surface2`
   fill on `surface`; Change on desktop, › on the phone), picked as on the home — provider, then server, with
   Auto across providers among the choices; by default the home's server. Under it, sections 24 apart:
   GROUPS — the groups in force in order (number, name, where it applies); DNS — the servers and Domain
-  Strategy in force, «From My rules» on the overline line; BLOCK, DIRECT, PROXY — with a count on the
+  Strategy in force, «From My rules» on the overline line; BLOCK, DIRECT, ROUTE TO, PROXY — in the order the
+  core applies them (block > direct > the routes to a server, group or chain > proxy) — with a count on the
   overline line, a rule as a type chip in a 96 column, the value in code-s (wrapping), the group in body-s
-  `muted-fg` at the end; a rule an earlier group decides is not shown; the last line «Everything else →
-  Proxy» — Catch All's outcome in the outbound's colour. Strings are drafts.
+  `muted-fg` at the end; in ROUTE TO, 4 under the value, across the value's and the group's columns,
+  `arrow_forward` 12 `muted-fg` and the target as the rules table writes it (`RuleOutcome`): a server by its
+  flag and name, a group `vpn_lock` 12 and «<Provider> Auto», a chain its servers one per 16 line with their
+  numbers — the row grows by that line and by a line per further hop; a provider's rule `proxy:<name>` is a
+  server; a rule an earlier group decides is not shown; the last line «Everything else → Proxy» — Catch
+  All's outcome in the outbound's colour. Strings are drafts.
 - **K16 Rules:** a section, not a card: a 32 line — the overline RULES, the F2 compact search at a fixed
   240, «Table | Text» raised to 32, every control 32 on the line's centre, no chevron (a primary section
   does not collapse). Under it, 8 apart, the filter chips, or with a selection «3 selected» with Direct,
@@ -2009,7 +2037,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   route to a server and Save leaves them as they are: under the editor one body-s `muted-fg` line «3 rules
   that route to a server are in Table» (draft). Outbound selectors are 24 (32 beside a 32 field), padding
   0 8, label 14/20, radius 8; an unselected segment is tinted its outbound's accent-bg with `fg` text, the
-  selected one filled with its accent and set in `bg`.
+  selected one filled with its accent and set in `bg`. **Keyboard focus** on a segment is the F1 ring, 2px
+  `accent-blue` at offset 2, outside the segment and over its neighbours, with the 2px gap between ring and
+  segment painted `bg` — so the ring shows on the selected direct, filled with the same `accent-blue`, and on
+  the segment beside it. The arrows move the selection from segment to segment, and the focus goes with it.
 - **K16 named outcome — a server, a group, a chain (B-0182):** besides reject, direct and proxy, a rule may name
   where its traffic goes: a server (a provider's or the user's own), a group — a provider's balancer, its
   Auto — or a chain of 2–3 servers, the last of which exits (B-0177). Auto across providers, groups inside a
@@ -2021,8 +2052,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   the width — the flag 16×12 and the name in body, a group `vpn_lock` 16 and «Glitch VPN Auto», a chain's
   servers joined by `arrow_forward` 12 `muted-fg`; names cut by an ellipsis (F7); at the end
   `arrow_forward_ios` 12 `muted-fg`. Empty, «Choose a server» in `muted-fg`, and Enter does not add. Key 4
-  picks server and opens the choice. **In the table** the outcome in the RULE column is `accent-green`: a
-  server — flag and name in code-s; a group — `vpn_lock` 12 and «<Provider> Auto»; a chain — the servers one
+  picks server and opens the choice. **In the table** the outcome in the RULE column is the target's name in
+  `fg` with its glyph, as everywhere a target is named (K24, What applies); proxy's colour stays only on the
+  selector's «server» segment: a server — flag and name in code-s; a group — `vpn_lock` 12 and «<Provider> Auto»; a chain — the servers one
   per 16 line, each after its number in code-s `muted-fg`, the row growing by a line per server past the
   first. A provider's own rule `proxy:<name>` names a server of that provider with that name (several with
   one name — a group) and reads as a server. **No target** — the server deleted, the provider removed it, a
@@ -2136,8 +2168,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   confirmed by the icon itself, no F8 toast: `copy` turns into `check` `accent-green` for 1s, as the F1
   «copied» state. Simple and advanced are the same; the status bar on simple is as in SS1. The Support
   row is in Flow D.
-- **K21 screens:** in CONNECTION of the settings home, HWID, IPv6 and UDP are one F19 group and, 24
-  under it, a second block: the Routing link row (icon 16, the label, › 12 `muted-fg` at the row's right
+- **K21 screens:** in CONNECTION of the settings home, the connection settings are one F19 group (K15) and,
+  24 under it, a second block: the Routing link row (icon 16, the label, › 12 `muted-fg` at the row's right
   inset, hover `surface2`) that opens a screen of its own. There is no DNS screen: DNS is part of Routing (in
   Standard the DNS SERVER section, in Advanced a group's DNS section, K19). A screen: the iOS status bar, a
   56 `surface` header — the F1 icon-btn `arrow_back_ios` and the title in the title role (Logs and
@@ -2179,8 +2211,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   ⋮ — a tap opens Edit rule. No checkboxes at rest; in the selection every row leads with the F3 checkbox,
   the checked rows `surface3` (a step above `surface2`) with no ring. The value is not cut (F2, «Width and
   wrap»): it wraps at a token's edge and the row grows by lines of 16, the tag and the outcome staying on
-  the first line. A named outcome (K16, B-0182) is at the end of the row, no wider than 128, `accent-green`:
-  the flag and the name in code-s, an ellipsis by F7; a group — `vpn_lock` 12 and «Glitch VPN Auto»; a chain —
+  the first line. A named outcome (K16, B-0182) is at the end of the row, no wider than 128, the target's
+  name in `fg` with its glyph: the flag and the name in code-s, an ellipsis by F7; a group — `vpn_lock` 12 and «Glitch VPN Auto»; a chain —
   the servers one per 16 line with a `muted-fg` number, the row growing. No target — a `danger` ring,
   `warning` 12 and the name in `danger`, under the row a body-s `danger` reason from the value's column. An
   error is a `danger` ring and the reason under the row in body-s `danger` from the value's column; the
@@ -2210,9 +2242,12 @@ are in Settings: on desktop the General tab (NS1, NP1), on the phone the setting
   the phone the F6 sheet without ×, by content up to 80 % (675). There are no other ways in. The body — F8
   inbox cards one under another, 12 apart, newest first; a card takes the container's whole column: 358 in
   the sheet, 504 in the drawer. Empty — one line «No notifications» (body `muted-fg`), no illustration; the
-  bell has no dot. Unread — `surface2` fill, `border` ring and an `accent-pink` dot as in F8; read — `surface`
-  and a `surface3` ring, the dot's slot kept. An open centre reads everything; the dots go out when it
-  closes (F10). While anything is unread the header's bell carries a dot (K1).
+  bell has no dot. Unread — `surface2` fill, `border` ring and an `accent-pink` dot 8 in a 12 ring, as in
+  F8: when the centre opens the dots pulse twice (F11: the ring scales 1 → 1.6 and fades .5 → .15 over 0.9s),
+  then stand; with reduced motion there is no pulse. Read — `surface` and a `surface3` ring, the dot's slot
+  kept. The centre reads everything it showed, on the device itself, with no delay: the dots on the cards
+  and on the bell go out when the centre closes (F10) — while it is open, what is new can be seen. While
+  anything is unread the header's bell carries a dot (K1).
 - **K30 card (`InboxCard`, `AnnouncementCard`):** one card per provider; the title is the provider's name, as in
   the K10 list, on one line with an ellipsis (F7) — it also marks the text as the provider's, the app has no
   messages of its own in the centre. The body is the announcement's text, the footer the time that text
