@@ -361,13 +361,14 @@ const PROVIDERS = [
 const SEARCH_GAP = 12;
 
 // K10 — choose-provider: search, 12, the Auto row and the providers. `selected` is the provider of the
-// current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one.
-function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null }) {
+// current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one. `auto` false leaves
+// out Auto across all providers, which a routing rule's target cannot be (K16).
+function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
       <Field type="search" placeholder="Search by name, protocol or country" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
-        {leftOut ? (
+        {!auto ? null : leftOut ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
             <AutoRow selected={selected === 'Auto'} />
             <LeftOut expanded={leftOut === 'open'} />
@@ -450,12 +451,13 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
   );
 }
 
-// K11 — choose-server, sorted by ping: the summary (none for My own servers), the search, then the Auto
-// row and the servers, LIST_GAP apart; the three blocks gap 12.
+// K11 — choose-server, sorted by ping: the summary (none for My own servers, nor where a server is picked
+// for something other than Home: `summary` null), the search, then the Auto row and the servers, LIST_GAP
+// apart; the three blocks gap 12.
 function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      {!mine && <SubscriptionSummary state={summary} />}
+      {!mine && summary && <SubscriptionSummary state={summary} />}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
         <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={mine} selected={selected === 'Auto'} />
@@ -1067,6 +1069,7 @@ Object.assign(window, {
   PICKED,
   SELECTED_ROW,
   Flag,
+  FLAG_DIR,
   ProtocolLine,
   ConnectionStatus,
   MENUS,

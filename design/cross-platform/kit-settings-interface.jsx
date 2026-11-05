@@ -548,6 +548,7 @@ XP.specs.K14 = () => (
 
 Object.assign(window, {
   Segmented,
+  SELECT_RING,
   ModeSegmented,
   EngineSegmented,
   MODE_OPTIONS,

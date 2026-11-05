@@ -343,7 +343,8 @@ const SUBSCRIPTIONS = {
   },
 };
 
-const FINGERPRINTS = ['From the settings', 'chrome', 'firefox', 'safari', 'ios', 'android', 'edge', 'random'];
+// The setting's names (K15, TLS_FINGERPRINTS) after the default, which defers to Settings › Connection.
+const FINGERPRINTS = ['From the settings', ...tlsFingerprintsFor('auto')];
 
 // How often the subscription is fetched again. Auto is the interval the provider sets.
 const REFRESH_INTERVALS = [

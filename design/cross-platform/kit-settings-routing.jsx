@@ -9,10 +9,18 @@ const OUTBOUND = {
   proxy: { accent: 'var(--accent-green)', tint: 'var(--accent-bg-green)' },
   direct: { accent: 'var(--accent-blue)', tint: 'var(--accent-bg-blue)' },
   reject: { accent: 'var(--accent-pink)', tint: 'var(--accent-bg-pink)' },
+  // A named outcome — a server, a group or a chain — still goes through the VPN: proxy's colours.
+  route: { accent: 'var(--accent-green)', tint: 'var(--accent-bg-green)' },
 };
+
+// The word a segment shows where it is not the outbound's own id. Draft.
+const OUTCOME_WORD = { route: 'server' };
 
 const RULE_OUTBOUNDS = ['reject', 'direct', 'proxy'];
 const APP_OUTBOUNDS = ['direct', 'proxy'];
+// A rule that matches traffic may name its server, group or chain; an `app:` or `process:` rule may not.
+const NAMED_RULE_OUTBOUNDS = [...RULE_OUTBOUNDS, 'route'];
+const outcomesFor = (kind) => (kind === 'app' ? APP_OUTBOUNDS : kind === 'process' ? RULE_OUTBOUNDS : NAMED_RULE_OUTBOUNDS);
 
 function OutboundSegment({ outcome, on, first, last, height = 24 }) {
   const look = OUTBOUND[outcome];
@@ -33,7 +41,7 @@ function OutboundSegment({ outcome, on, first, last, height = 24 }) {
         whiteSpace: 'nowrap',
       }}
     >
-      {outcome}
+      {OUTCOME_WORD[outcome] || outcome}
     </span>
   );
 }
@@ -56,6 +64,226 @@ function OutboundSelector({ options = RULE_OUTBOUNDS, selected = null, height = 
 // A rule's outbound on its own: one unselected segment, rounded 8 (the phone's rule card).
 function OutboundChip({ outcome }) {
   return <OutboundSegment outcome={outcome} on={false} first last />;
+}
+
+// ── Named outcomes: a server, a group, a chain (B-0182) ──
+
+// What a rule's named outcome may be (B-0177): a server — a provider's or the user's own; a group — a
+// provider's balancer, its Auto; a chain of 2 to 3 servers, the last of which exits. A provider's own rule
+// `proxy:<name>` names a server of that provider and reads as a server. A target that is gone blocks what
+// the rule matches, and the rule says so (`missing`).
+const ROUTE_TARGETS = {
+  server: { kind: 'server', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', ping: 87 }] },
+  group: { kind: 'group', provider: 'Glitch VPN' },
+  chain: { kind: 'chain', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', ping: 87 }, { flag: 'de', name: 'Sindre Germany', provider: 'SecureNet VPN', ping: 320 }] },
+  missing: { kind: 'server', hops: [{ name: 'Ragadas Helsinki 4', missing: true }] },
+  chainMissing: { kind: 'chain', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2' }, { name: 'Abred New York', missing: true }] },
+};
+// The reason under a rule whose target is gone: it blocks until the target returns or the rule changes.
+// Drafts.
+const ROUTE_MISSING = { server: 'Server not found, traffic blocked', chain: 'Chain server not found, traffic blocked' };
+const CHAIN_MAX = 3;
+const groupLabel = (target) => `${target.provider} Auto`;
+
+// One hop or server as a rule writes it: the flag 16 × 12 and the name in code-s, one line with an
+// ellipsis (F7); a server that is gone takes warning 12 in the flag's place and danger.
+function TargetName({ hop }) {
+  return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, height: 16 }}>
+      {hop.missing ? (
+        <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+          <Icon name="warning" size={12} color="var(--danger)" />
+        </span>
+      ) : (
+        <Flag code={hop.flag} />
+      )}
+      <span style={{ ...T.codeS, color: hop.missing ? 'var(--danger)' : OUTBOUND.route.accent, ...ONE_LINE }}>{hop.name}</span>
+    </span>
+  );
+}
+
+// A rule's outcome, as the table and the phone's row write it: an outbound's word in its accent; a named
+// outcome in proxy's accent — a server by its flag and name, a group as its provider's Auto after vpn_lock
+// 12, a chain as its hops one per 16 line, each after its number in code-s muted, so the row grows by a
+// line per hop past the first.
+function RuleOutcome({ outcome, target, dim = 1 }) {
+  if (outcome !== 'route') return <span style={{ ...RULE_CELL, color: OUTBOUND[outcome].accent, opacity: dim }}>{outcome}</span>;
+  if (target.kind === 'group') {
+    return (
+      <span style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, height: 16, opacity: dim }}>
+        <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+          <Icon name="vpn_lock" size={12} color={OUTBOUND.route.accent} />
+        </span>
+        <span style={{ ...T.codeS, color: OUTBOUND.route.accent, ...ONE_LINE }}>{groupLabel(target)}</span>
+      </span>
+    );
+  }
+  if (target.kind === 'chain') {
+    return (
+      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, opacity: dim }}>
+        {target.hops.map((hop, i) => (
+          <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+            <span style={{ ...T.codeS, color: 'var(--muted-fg)', width: 8, flexShrink: 0 }}>{i + 1}</span>
+            <TargetName hop={hop} />
+          </span>
+        ))}
+      </span>
+    );
+  }
+  return (
+    <span style={{ display: 'flex', minWidth: 0, opacity: dim }}>
+      <TargetName hop={target.hops[0]} />
+    </span>
+  );
+}
+
+// The named outcome inside a control, on one line: a server by its flag and name, a group as its
+// provider's Auto, a chain's hops with arrow_forward 12 muted between them; names in body, cut with an
+// ellipsis (F7).
+function TargetLine({ target }) {
+  if (target.kind === 'group') {
+    return (
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <Icon name="vpn_lock" size={16} />
+        <span style={{ ...T.body, color: 'var(--fg)', ...ONE_LINE }}>{groupLabel(target)}</span>
+      </span>
+    );
+  }
+  return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, overflow: 'hidden' }}>
+      {target.hops.map((hop, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && <Icon name="arrow_forward" size={12} color="var(--muted-fg)" />}
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <Flag code={hop.flag} />
+            <span style={{ ...T.body, color: 'var(--fg)', ...ONE_LINE }}>{hop.name}</span>
+          </span>
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
+// The rule's target, once its outcome is «server»: the K14 select's box (bg, the strong-muted ring, fg under
+// the pointer), the control's height — 32 on the desktop, 40 on the phone — the target on one line and
+// arrow_forward_ios 12 muted: it opens the picker (Route to), in a drawer on the desktop and in place of the
+// rule's sheet on the phone. Empty, «Choose a server» in muted-fg, and the rule cannot be added yet.
+function RouteTarget({ target = null, state = 'calm', style }) {
+  return (
+    <div
+      role="button"
+      data-ctl="field"
+      style={{
+        height: 'var(--control)',
+        boxSizing: 'border-box',
+        padding: '0 12px',
+        borderRadius: 8,
+        background: 'var(--bg)',
+        boxShadow: SELECT_RING[state] || SELECT_RING.calm,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        minWidth: 0,
+        ...style,
+      }}
+    >
+      <span style={{ flex: 1, minWidth: 0, display: 'flex' }}>
+        {target ? <TargetLine target={target} /> : <span style={{ ...T.body, color: 'var(--muted-fg)', ...ONE_LINE }}>Choose a server</span>}
+      </span>
+      <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
+    </div>
+  );
+}
+
+// One hop of a chain: its number in code-s muted in a 12 column, the server as the home's select-server-btn
+// on a surface2 plate (Change on the desktop, › on the phone; a tap picks it as Home picks one, servers only,
+// a server already in the chain at 0.4), and × — an F1 ghost icon-btn — that removes it, disabled while the
+// chain holds only its two. An empty hop is the same plate with «Choose a server» in muted-fg.
+function ChainHop({ index, hop, removable = true, phone = false }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+      <span style={{ ...T.codeS, color: 'var(--muted-fg)', width: 12, textAlign: 'right', flexShrink: 0 }}>{index}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {hop ? (
+          <SelectServerBtn variant={phone ? 'mobile' : 'desktop'} title={hop.name} flag={`${FLAG_DIR}${hop.flag}.png`} provider={hop.provider} ping={hop.ping} style={{ background: 'var(--surface2)' }} />
+        ) : (
+          <div style={{ height: 56, boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--round-card)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ ...T.body, color: 'var(--muted-fg)', flex: 1 }}>Choose a server</span>
+            {phone ? (
+              <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
+              </span>
+            ) : (
+              <BtnSecondary label="Choose" />
+            )}
+          </div>
+        )}
+      </div>
+      <IconBtn icon="close" state={removable ? 'calm' : 'disabled'} />
+    </div>
+  );
+}
+
+// The chain: its hops 8 apart, in the order traffic takes them; under them, while it holds fewer than three,
+// the F1 link «Add server»; then one body-s muted line saying which server exits. Drafts.
+function ChainEditor({ hops = ROUTE_TARGETS.chain.hops, phone = false }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+        {hops.map((hop, i) => (
+          <ChainHop key={i} index={i + 1} hop={hop} removable={hops.length > 2} phone={phone} />
+        ))}
+      </div>
+      {hops.length < CHAIN_MAX && <BtnLink label="Add server" icon="add" style={{ alignSelf: 'flex-start', marginLeft: 20 }} />}
+      <span style={{ ...SET_DESCRIPTION, paddingLeft: 20 }}>Traffic leaves through the last server</span>
+    </div>
+  );
+}
+
+const TARGET_TABS = [
+  { id: 'server', label: 'Server' },
+  { id: 'chain', label: 'Chain' },
+];
+const ROUTE_TO = 'Route to';
+
+// The picker's body. `tab` server: the K14 segments «Server | Chain» across the width, 12 under them the
+// home's choose-provider (K10) without Auto across all providers, which a route cannot name; a provider
+// leads on to its servers (`provider`), where its Auto is the group and each server a server, as Home's
+// second step, with no subscription summary. `tab` chain: the segments and the chain.
+function RouteTargetBody({ tab = 'server', provider = null, picked = null, hops, phone = false }) {
+  if (tab === 'server' && provider) {
+    return <ServerList provider={provider} summary={null} selected={picked} />;
+  }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+      <Segmented options={TARGET_TABS} selected={tab} fill />
+      {tab === 'chain' ? <ChainEditor hops={hops} phone={phone} /> : <ProviderList auto={false} selected={picked} />}
+    </div>
+  );
+}
+
+// A chain is confirmed by Done (F1 secondary across the footer, disabled until two hops are set); a server or
+// a group is taken on the tap that picks it, and the container goes back to the rule.
+const chainFooter = (hops = ROUTE_TARGETS.chain.hops) => <BtnSecondary label="Done" block state={hops.filter(Boolean).length >= 2 ? 'calm' : 'disabled'} />;
+
+// The F12 drawer on the desktop, opened from the rule's target (the input row, or a rule in its edit); a
+// provider's servers replace the providers under ← and the provider's name.
+function RouteTargetDrawer({ tab = 'server', provider = null, picked = null, hops }) {
+  return (
+    <RightDrawer title={provider || ROUTE_TO} back={Boolean(provider)} footer={tab === 'chain' ? chainFooter(hops) : null}>
+      <RouteTargetBody tab={tab} provider={provider} picked={picked} hops={hops} />
+    </RightDrawer>
+  );
+}
+
+// The phone: the picker replaces the rule's sheet content under ←, which goes back to the rule (F6, a step
+// deeper); a provider's servers replace the providers the same way.
+function RouteTargetSheet({ tab = 'server', provider = null, picked = null, hops }) {
+  return (
+    <Sheet title={provider || ROUTE_TO} back close={false} maxHeight={PHONE_SHEET_MAX} footer={tab === 'chain' ? chainFooter(hops) : null}>
+      <RouteTargetBody tab={tab} provider={provider} picked={picked} hops={hops} phone />
+    </Sheet>
+  );
 }
 
 const CATCH_ALL = 'Catch All';
@@ -1035,7 +1263,8 @@ function RuleActions() {
 
 // Why a rule is left out of the connection (the app's RuleSupportState): the platform has no equivalent
 // (notCarried) — a `process:` rule on Android — or its geo file is missing (geoFileMissing). Drafts.
-const RULE_LEFT_OUT = { android: 'Not supported on Android', geoFile: 'Geo file missing' };
+// With AmneziaWG pinned no rule reaches the engine, a named outcome among them (awg).
+const RULE_LEFT_OUT = { android: 'Not supported on Android', geoFile: 'Geo file missing', awg: 'Not supported by AmneziaWG' };
 
 // A rule: 32 tall, padding 8, radius 8, a list row of the Rules section — no fill or ring at rest, surface2
 // under the pointer; rows 4 apart, so two checked rows stay two fills. The F3 checkbox, type and
@@ -1044,8 +1273,9 @@ const RULE_LEFT_OUT = { android: 'Not supported on Android', geoFile: 'Geo file 
 // is SELECTED_ROW with no ring, under the pointer too. `message` marks it invalid: a danger ring, and the reason under the row in body-s
 // danger, F2's reserved line, written to the budget of the row's width past the checkbox and never cut.
 // `unsupported`, the reason a rule is left out (RULE_LEFT_OUT), dims the row to 0.4 and says it under the row
-// in muted-fg.
-function RuleRow({ type, value, outcome, state = 'default', message, checked = false, unsupported = null }) {
+// in muted-fg. A named outcome (`outcome` route, its `target`) is written by RuleOutcome; a target that is
+// gone comes with its ROUTE_MISSING `message`.
+function RuleRow({ type, value, outcome, target, state = 'default', message, checked = false, unsupported = null }) {
   const row = (
     <div
       style={{
@@ -1062,7 +1292,9 @@ function RuleRow({ type, value, outcome, state = 'default', message, checked = f
       <Checkbox on={checked} />
       <span style={{ ...RULE_CELL, opacity: unsupported ? 0.4 : 1 }}>{type}</span>
       <span style={{ ...RULE_VALUE, opacity: unsupported ? 0.4 : 1 }}>{breakAtTokens(value)}</span>
-      <span style={{ ...RULE_CELL, color: OUTBOUND[outcome].accent, opacity: unsupported ? 0.4 : 1 }}>{outcome}</span>
+      <span style={{ minWidth: 0, display: 'flex' }}>
+        <RuleOutcome outcome={outcome} target={target} dim={unsupported ? 0.4 : 1} />
+      </span>
       <RuleActions />
     </div>
   );
@@ -1088,6 +1320,18 @@ const SAMPLE_RULES = [
 ];
 
 const INVALID_RULE = { type: 'geosite', value: 'category-tr', outcome: 'proxy', message: 'Category not found in the geosite file' };
+
+// Rules whose outcome names a server, a provider's group or a chain, among ordinary ones; two targets are
+// gone, so their rules block and say so.
+const NAMED_RULES = [
+  { type: 'domain', value: 'netflix.com', outcome: 'route', target: ROUTE_TARGETS.server },
+  { type: 'geosite', value: 'openai', outcome: 'route', target: ROUTE_TARGETS.group },
+  { type: 'domain', value: 'bank.example.com', outcome: 'route', target: ROUTE_TARGETS.chain },
+  SAMPLE_RULES[0],
+  { type: 'domain', value: 'claude.ai', outcome: 'route', target: ROUTE_TARGETS.missing, message: ROUTE_MISSING.server },
+  { type: 'ip/cidr', value: '203.0.113.0/24', outcome: 'route', target: ROUTE_TARGETS.chainMissing, message: ROUTE_MISSING.chain },
+  SAMPLE_RULES[4],
+];
 
 function RulesTable({ rows = SAMPLE_RULES }) {
   return (
@@ -1120,6 +1364,7 @@ const KEY_HINTS = [
   ['1', 'Direct'],
   ['2', 'Proxy'],
   ['3', 'Block'],
+  ['4', 'Server'],
   ['Enter', 'Add'],
 ];
 
@@ -1127,8 +1372,9 @@ const KEY_HINTS = [
 // one F2 field in code that reads the core's prefixes spans the row, with its message line; under it the
 // parsed type as a chip and the outbound selector at 32, 8 apart; Enter adds. The keycaps follow under the
 // row. `edit` is the same row put in place of a rule by its pencil: × and ✓ at the end of the chip's line,
-// no keycaps.
-function RuleInputRow({ value = '', outcome = 'proxy', state = 'focused', message, edit = false }) {
+// no keycaps. With «server» picked (`outcome` route) the rule's target (RouteTarget) takes the rest of the
+// chip's line, `target` its choice; key 4 picks «server» and opens the picker.
+function RuleInputRow({ value = '', outcome = 'proxy', target = null, state = 'focused', message, edit = false }) {
   const kind = value ? parsedKind(value) : null;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
@@ -1136,8 +1382,8 @@ function RuleInputRow({ value = '', outcome = 'proxy', state = 'focused', messag
         <Field type="config" state={state} value={value} message={message} placeholder="Add rule" />
         <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           {kind && <KindChip kind={kind} />}
-          <OutboundSelector options={kind === 'app' ? APP_OUTBOUNDS : RULE_OUTBOUNDS} selected={outcome} height={32} />
-          <span style={{ flex: 1 }} />
+          <OutboundSelector options={outcomesFor(kind)} selected={outcome} height={32} />
+          {outcome === 'route' ? <RouteTarget target={target} style={{ flex: 1 }} /> : <span style={{ flex: 1 }} />}
           {edit && <RenameActions />}
         </div>
       </div>
@@ -1207,8 +1453,12 @@ const TEXT_ERRORS = { 4: '"prxy" is not a rule type' };
 // The text view: an F2-boxed editor in code 14/20 with a 32 gutter of line numbers in muted-fg; a line
 // wraps at its tokens' edges. An erroneous line turns its number danger behind a 2 px danger mark and
 // carries its message under it in body-s danger (settings.routing.textView.*), written to the budget of
-// the text column and never cut. Cancel and Save follow; Save is disabled while any error stands.
-function RulesTextEditor({ lines = TEXT_RULES, errors = TEXT_ERRORS, state = 'focused' }) {
+// the text column and never cut. Cancel and Save follow; Save is disabled while any error stands. Rules with
+// a named outcome have no line of text and Save leaves them as they are: `named`, their count, is one body-s
+// muted line under the editor (a draft).
+const namedInTable = (n) => `${n} ${n === 1 ? 'rule that routes to a server is' : 'rules that route to a server are'} in Table`;
+
+function RulesTextEditor({ lines = TEXT_RULES, errors = TEXT_ERRORS, state = 'focused', named = 0 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <div style={{ boxSizing: 'border-box', padding: '6px 12px 6px 0', borderRadius: 8, background: 'var(--bg)', boxShadow: ring(state === 'focused' ? 'var(--fg)' : 'var(--strong-muted)'), display: 'flex', flexDirection: 'column', minWidth: 0 }}>
@@ -1226,6 +1476,7 @@ function RulesTextEditor({ lines = TEXT_RULES, errors = TEXT_ERRORS, state = 'fo
           );
         })}
       </div>
+      {named > 0 && <span style={SET_DESCRIPTION}>{namedInTable(named)}</span>}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
         <BtnSecondary label="Cancel" />
         <BtnPrimary label="Save" state={Object.keys(errors).length ? 'disabled' : 'calm'} />
@@ -1437,18 +1688,63 @@ XP.specs.K16 = () => (
         </div>
       ), 24)}
     </Specimen>
-    <Specimen caption="outbound selector · правило / Catch All и app / 32 рядом с полем">
-      {stageFor(240, (
+    <Specimen caption="outbound selector · правило — с server / process — без server / Catch All и app / 32 рядом с полем">
+      {stageFor(280, (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <OutboundSelector selected="reject" />
+          <OutboundSelector options={NAMED_RULE_OUTBOUNDS} selected="reject" />
+          <OutboundSelector options={NAMED_RULE_OUTBOUNDS} selected="route" />
+          <OutboundSelector selected="proxy" />
           <OutboundSelector options={APP_OUTBOUNDS} selected="proxy" />
-          <OutboundSelector selected="direct" height={32} />
+          <OutboundSelector options={NAMED_RULE_OUTBOUNDS} selected="direct" height={32} />
           <div style={{ display: 'flex', gap: 8 }}>
             {RULE_OUTBOUNDS.map((o) => <OutboundChip key={o} outcome={o} />)}
           </div>
         </div>
       ))}
     </Specimen>
+    <Specimen caption="исход — сервер, группа провайдера (его Auto), цепочка; правило провайдера proxy:Amsterdam; цели нет — блок и причина; AmneziaWG — не применяется">
+      {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+        <RulesTable
+          rows={[
+            ...NAMED_RULES.slice(0, 3),
+            { type: 'domain', value: 'sberbank.ru', outcome: 'route', target: { kind: 'server', hops: [{ flag: 'nl', name: 'Amsterdam' }] } },
+            NAMED_RULES[4],
+            NAMED_RULES[5],
+            { ...NAMED_RULES[0], unsupported: RULE_LEFT_OUT.awg },
+          ]}
+        />
+      ), 24)}
+    </Specimen>
+    <Specimen caption="строка ввода · server — цель не выбрана (Enter не добавляет) / группа / цепочка; правка правила с сервером; Text — правила с сервером в Text не попадают">
+      {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <RuleInputRow value="domain:twitch.tv" outcome="route" state="filled" />
+          <RuleInputRow value="geosite:openai" outcome="route" target={ROUTE_TARGETS.group} state="filled" />
+          <RuleInputRow value="domain:bank.example.com" outcome="route" target={ROUTE_TARGETS.chain} state="filled" />
+          <RuleInputRow edit value="netflix.com" outcome="route" target={ROUTE_TARGETS.server} state="filled" />
+          <RulesTextEditor lines={TEXT_RULES.filter((line) => !line.startsWith('prxy'))} errors={{}} state="calm" named={3} />
+        </div>
+      ), 24)}
+    </Specimen>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Route to · тело дровера 504 — Server: провайдеры без Auto across providers; серверы провайдера: его Auto — группа">
+        {desktopStageFor(SET_DRAWER_BODY + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <RouteTargetBody picked="Glitch VPN" />
+            <RouteTargetBody provider="Glitch VPN" picked="Auto" />
+          </div>
+        ), 12)}
+      </Specimen>
+      <Specimen caption="Chain · пусто (второй сервер не выбран, × недоступен, Done неактивна) / три сервера — предел, Add server нет">
+        {desktopStageFor(SET_DRAWER_BODY + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <RouteTargetBody tab="chain" hops={[ROUTE_TARGETS.chain.hops[0], null]} />
+            <BtnSecondary label="Done" block state="disabled" />
+            <ChainEditor hops={[...ROUTE_TARGETS.chain.hops, { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Glitch VPN', ping: 720 }]} />
+          </div>
+        ), 12)}
+      </Specimen>
+    </div>
     <SpecRules
       columns={3}
       rules={[
@@ -1491,8 +1787,20 @@ XP.specs.K16 = () => (
             'Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text» поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не отдаёт.',
             'Строки правил лежат на странице: заливки в покое нет, hover surface2, отмеченная — заливка surface3 без кольца, под курсором не меняется, чекбокс F3 как есть; радиус 8, строки через 4, чтобы две отмеченные не сливались в одну заливку. Чип типа — заливка surface3, без кольца.',
             'Значение правила не режется (F2, «Ширина и перенос»): оно переносится на границе токена (/ . : ,), строка растёт строками по 16, чекбокс, тип, выход и действия остаются на первой строке. Ошибка под строкой — от колонки типа, бюджет по ширине строки, не обрезается.',
-            'Строка ввода всегда открыта и без своей рамки — кольцо поля и есть её признак: поле F2 в code во всю ширину строки со своей строкой сообщения (ошибка разбора — в ней), под полем чип типа и выход 32; Enter добавляет. Клавиши 1 Direct, 2 Proxy, 3 Block, Enter Add — под строкой. Правка правила — та же строка на его месте, × и ✓ в конце строки чипа.',
+            'Строка ввода всегда открыта и без своей рамки — кольцо поля и есть её признак: поле F2 в code во всю ширину строки со своей строкой сообщения (ошибка разбора — в ней), под полем чип типа и выход 32 (с «server» — и цель); Enter добавляет. Клавиши 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add — под строкой. Правка правила — та же строка на его месте, × и ✓ в конце строки чипа.',
             'Text — редактор с номерами строк, строка переносится на границе токена, ошибка с меткой и сообщением на всю ширину колонки текста, не обрезается; Save неактивна рядом с Cancel.',
+          ],
+        },
+        {
+          t: 'Исход — сервер, группа, цепочка (B-0182)',
+          items: [
+            'Кроме reject, direct и proxy правило может назвать, куда идёт его трафик: сервер (провайдера или свой), группу — балансировщик провайдера, его Auto, — или цепочку из 2–3 серверов, где последний выпускает трафик (B-0177). Auto across providers, группы в цепочке и сервер дважды — нельзя. Правила app: и process: такого исхода не берут: у app — direct | proxy, у process — reject | direct | proxy. Только в Advanced: Standard такие правила не показывает и считает в «N more rules in Advanced mode».',
+            'Выход: четвёртый сегмент «server» (ЧЕРНОВИК) в цветах proxy — трафик всё равно идёт через VPN. Выбран — справа в той же строке 32 цель: коробка селекта K14 (bg, кольцо strong-muted, fg под курсором) во всю оставшуюся ширину: флаг 16×12 и имя body, у группы vpn_lock 16 и «Glitch VPN Auto», у цепочки серверы через arrow_forward 12 muted; имена режутся многоточием (F7); в конце arrow_forward_ios 12 muted. Пустая — «Choose a server» в muted, Enter не добавляет. Клавиша 4 выбирает server и открывает выбор.',
+            'В таблице исход в колонке RULE в accent-green: сервер — флаг и имя code-s; группа — vpn_lock 12 и «<Провайдер> Auto»; цепочка — серверы по одному в строке 16, перед каждым номер code-s muted, строка правила растёт на строку за каждый следующий сервер. Правило провайдера proxy:<имя> — сервер этого провайдера с таким именем (несколько с одним именем — группа), пишется как сервер.',
+            'Цели нет — сервер удалён, провайдер его убрал, у цепочки пропал сервер, у сервера сменились ключ или адрес: правило блокирует то, что совпало, — не proxy и не direct, цепочка не укорачивается. Строка — кольцо danger, на месте флага пропавшего сервера warning 12, имя в danger, под строкой причина body-s danger: «Server not found, traffic blocked», «Chain server not found, traffic blocked» (черновики); считается в Errors. Движок сессии не может собрать цель (Xray-Core сцепляет только vless, vmess, ss, trojan) — так же. При закреплённом AmneziaWG правила не применяются: строка 0.4 и «Not supported by AmneziaWG».',
+            'Route to (ЧЕРНОВИК): нажатие на цель открывает выбор — дровер F12 на desktop поверх Routing, на телефоне содержимое шторки правила с ← (шаг глубже, F6). Сверху сегменты K14 «Server | Chain» во всю ширину. Server — выбор с главной (K10) без Auto across providers: провайдер ведёт к своим серверам (K11, ← и имя провайдера, без сводки подписки), его Auto — группа; выбор строки сразу возвращает к правилу.',
+            'Chain: серверы по порядку через 8 — номер code-s muted в колонке 12, сервер кнопкой главной select-server-btn на плашке surface2 (Change на desktop, › на телефоне; выбирается как на главной, только серверы, уже взятый — 0.4), × — ghost icon-btn, недоступна, пока серверов два; пустой — та же плашка с «Choose a server». Под ними, пока серверов меньше трёх, F1 link «Add server» (add), строка body-s muted «Traffic leaves through the last server». Футер — F1 secondary «Done» во всю ширину, неактивна, пока не выбраны два сервера. Строки — черновики.',
+            'Text не показывает правил с сервером и Save их не трогает: под редактором строка body-s muted «3 rules that route to a server are in Table» (черновик).',
           ],
         },
       ]}
@@ -1504,6 +1812,19 @@ Object.assign(window, {
   RULE_LEFT_OUT,
   OUTBOUND,
   RULE_OUTBOUNDS,
+  NAMED_RULE_OUTBOUNDS,
+  outcomesFor,
+  ROUTE_TARGETS,
+  ROUTE_MISSING,
+  NAMED_RULES,
+  RuleOutcome,
+  TargetLine,
+  RouteTarget,
+  ChainHop,
+  ChainEditor,
+  RouteTargetBody,
+  RouteTargetDrawer,
+  RouteTargetSheet,
   APP_OUTBOUNDS,
   OutboundSelector,
   OutboundChip,

@@ -11,14 +11,70 @@ const CONNECTION_SETTINGS = {
 
 const CONNECTION_DEFAULTS = { hwid: true, ipv6: false, udp: false };
 
-// The Connection tab (advanced only): three described rows, each ending in its toggle, then the row of how
+// ── K15: TLS fingerprint ──
+
+// The uTLS fingerprints each engine lists (the core plugin's fingerprintsFor); AmneziaWG has none. Under
+// Engine Auto the select offers the names both engines list, so a choice holds whichever engine connects.
+// The subscription details and a server's link confirmation offer the same names after «From the settings»
+// (screens-add-config-more.jsx).
+const TLS_FINGERPRINTS = {
+  xray: ['chrome', 'firefox', 'safari', 'ios', 'android', 'edge', '360', 'qq', 'random', 'randomized', 'randomizednoalpn', 'unsafe'],
+  mihomo: ['chrome', 'firefox', 'safari', 'ios', 'android', 'edge', '360', 'qq', 'random', 'randomized', 'chrome120', 'firefox120', 'safari16'],
+};
+const tlsFingerprintsFor = (engine) => {
+  if (engine === 'awg') return [];
+  if (engine === 'xray' || engine === 'mihomo') return TLS_FINGERPRINTS[engine];
+  return TLS_FINGERPRINTS.xray.filter((name) => TLS_FINGERPRINTS.mihomo.includes(name));
+};
+// The default: every server keeps the fingerprint its own link sets. Strings are drafts.
+const FROM_SERVER = 'From the server';
+const TLS_FINGERPRINT = { icon: 'shield_lock', label: 'TLS fingerprint', description: 'Replaces the one each server sets', awg: 'Not used by AmneziaWG' };
+const fingerprintOptions = (engine) => [FROM_SERVER, ...tlsFingerprintsFor(engine)];
+
+// Desktop: a described row of the Connection tab ending in the K14 select, 200 wide at the control's 32.
+// Opened, the F18 panel hangs under it at its width, the current item checked. With AmneziaWG pinned the
+// select is disabled and the description says why.
+const FINGERPRINT_SELECT_WIDTH = 200;
+
+function FingerprintDesktopRow({ value = FROM_SERVER, state = 'calm', engine = 'auto' }) {
+  const awg = engine === 'awg';
+  return (
+    <DescribedRow
+      label={TLS_FINGERPRINT.label}
+      description={awg ? TLS_FINGERPRINT.awg : TLS_FINGERPRINT.description}
+      control={<SettingsSelect value={value} options={fingerprintOptions(engine)} state={awg ? 'disabled' : state} width={FINGERPRINT_SELECT_WIDTH} />}
+    />
+  );
+}
+
+// The phone: a row of the CONNECTION group, the current value at its right and ›; it opens the F6 sheet
+// of the names, as Language does — the list is too long to open in place.
+function FingerprintRow({ value = FROM_SERVER, state }) {
+  return <SettingsGroupRow icon={TLS_FINGERPRINT.icon} label={TLS_FINGERPRINT.label} value={value} trail="link" state={state} />;
+}
+
+function FingerprintChoices({ value = FROM_SERVER, engine = 'auto' }) {
+  return (
+    <div role="menu" aria-label={TLS_FINGERPRINT.label} style={{ display: 'flex', flexDirection: 'column' }}>
+      {fingerprintOptions(engine).map((label) => <MenuItem key={label} label={label} checked={label === value} />)}
+    </div>
+  );
+}
+
+function FingerprintSheet({ value = FROM_SERVER }) {
+  return <Sheet title={TLS_FINGERPRINT.label} icon={TLS_FINGERPRINT.icon} close={false} maxHeight={PHONE_SHEET_MAX}><FingerprintChoices value={value} /></Sheet>;
+}
+
+// The Connection tab (advanced only): three described rows, each ending in its toggle, the TLS fingerprint
+// (`fingerprint`: its value, the select's state, the engine whose names it offers), then the row of how
 // updates download (`updates`, the route), which opens its drawer.
-function ConnectionRows({ values = CONNECTION_DEFAULTS, updates = 'direct' }) {
+function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, updates = 'direct' }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
         <DescribedRow key={id} label={s.label} description={s.description} danger={s.danger} control={<Toggle on={values[id]} />} />
       ))}
+      <FingerprintDesktopRow {...fingerprint} />
       <UpdatesDesktopRow route={updates} />
     </div>
   );
@@ -146,16 +202,17 @@ function WifiOnlyRow({ on = false }) {
   return <SettingsGroupRow icon={BACKGROUND_WIFI_ONLY.icon} label={BACKGROUND_WIFI_ONLY.label} control={<Toggle on={on} />} />;
 }
 
-// The phone's CONNECTION section: one F19 group of HWID, IPv6 and UDP, then the Xray and Mihomo balancer
-// strategies (K14), which the phone, with no engine control, keeps here; then the background-download
-// switch, in both depths; in Advanced, last, the row of how updates download (`updates`: the route, or
-// null in Standard).
-function ConnectionGroup({ values = CONNECTION_DEFAULTS, wifiOnly = false, updates = null }) {
+// The phone's CONNECTION section: one F19 group of HWID, IPv6 and UDP, in Advanced the TLS fingerprint,
+// then the Xray and Mihomo balancer strategies (K14), which the phone, with no engine control, keeps here;
+// then the background-download switch, in both depths; in Advanced, last, the row of how updates download
+// (`updates`: the route, or null in Standard, which also leaves the fingerprint out).
+function ConnectionGroup({ values = CONNECTION_DEFAULTS, wifiOnly = false, updates = null, fingerprint = FROM_SERVER }) {
   return (
     <SettingsGroup>
       {Object.keys(CONNECTION_SETTINGS).map((id) => (
         <ConnectionRow key={id} id={id} on={values[id]} />
       ))}
+      {updates && <FingerprintRow value={fingerprint} />}
       <BalancerStrategyRow engine="xray" />
       <BalancerStrategyRow engine="mihomo" />
       <WifiOnlyRow on={wifiOnly} />
@@ -181,11 +238,36 @@ XP.specs.K15 = () => (
         />
       </Stage>
     </Specimen>
-    <Specimen caption="Connection · desktop advanced — значения по умолчанию: HWID вкл, IPv6 выкл, UDP выкл, Download updates — Directly">
+    <Specimen caption="Connection · desktop advanced — значения по умолчанию: HWID вкл, IPv6 выкл, UDP выкл, TLS fingerprint — From the server, Download updates — Directly">
       <Stage platform="desktop" width={DESKTOP_ADVANCED_BODY + 32} padding="4px 16px">
         <ConnectionRows />
       </Stage>
     </Specimen>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="TLS fingerprint · desktop — селект открыт (Engine Auto: имена, общие для обоих движков) / Engine Xray-Core: выбран chrome / Engine AmneziaWG: недоступен">
+        <Stage platform="desktop" width={DESKTOP_ADVANCED_BODY + 32} padding="4px 16px">
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <FingerprintDesktopRow state="open" />
+            <div style={{ height: 368 }} />
+            <FingerprintDesktopRow value="chrome" engine="xray" />
+            <FingerprintDesktopRow engine="awg" />
+          </div>
+        </Stage>
+      </Specimen>
+      <Specimen caption="TLS fingerprint · телефон, Advanced — строка CONNECTION со значением и › / под курсором; шторка F6 без × — имена пунктами F18 48, текущий отмечен">
+        <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+          <Stage width={PHONE_COLUMN + 32} padding={16}>
+            <SettingsGroup>
+              <FingerprintRow />
+              <FingerprintRow value="chrome" state="hover" />
+            </SettingsGroup>
+          </Stage>
+          <Stage width={390} padding={0} style={{ position: 'relative', height: 720, overflow: 'hidden' }}>
+            <FingerprintSheet value="chrome" />
+          </Stage>
+        </div>
+      </Specimen>
+    </div>
     <Specimen caption="CONNECTION · phone — те же настройки одной группой F19 (переходы Routing и DNS — следующий блок, K21)">
       <Stage width={PHONE_COLUMN + 32} padding={16}>
         <Section title="Connection">
@@ -243,6 +325,8 @@ XP.specs.K15 = () => (
             'Вкладка Connection — только advanced. Три строки с описанием (K13): подпись 240, описание body-s muted-fg, тоглер F3 в конце.',
             'Описание — одна короткая строка: HWID «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks». У Disable UDP описания нет, только строка в danger — «Breaks QUIC, DoH and WebRTC».',
             'По умолчанию HWID включён, IPv6 и UDP не отключены.',
+            'Под Disable UDP — «TLS fingerprint» (B-0132, ЧЕРНОВИК): строка с описанием «Replaces the one each server sets» и в конце селект K14 200 × 32. По умолчанию «From the server» — каждый сервер берёт отпечаток из своей ссылки; дальше — имена uTLS движка (fingerprintsFor): при Engine Auto — общие для Xray-Core и Mihomo (chrome, firefox, safari, ios, android, edge, 360, qq, random, randomized), чтобы выбор держался на любом движке; при закреплённом движке — его список (у Xray ещё randomizednoalpn, unsafe; у Mihomo chrome120, firefox120, safari16). Открыт — панель F18 под полем по его ширине, пункты 32, текущий с check accent-green. При Engine AmneziaWG отпечатков нет: селект 0.4, описание «Not used by AmneziaWG».',
+            'Выбор провайдера в деталях подписки (CONNECTION, «From the settings» по умолчанию) перекрывает настройку для серверов этого провайдера (B-0133). Имя, которого движок подключения не знает, не передаётся: сервер берёт отпечаток из ссылки. В simple вкладки Connection нет — отпечаток из ссылки или от провайдера.',
             'Четвёртая строка — «Download updates» с описанием «Subscriptions and geo files» и в конце текущим значением body muted и › 12 (B-0315, ЧЕРНОВИК): вся строка открывает дровер F12 «Download updates» с теми же вариантами, что шторка телефона, — строки выбора 40 без зазора, поле прокси и кнопка сервера с «Change» под выбранным вариантом с отступом до подписи; строки описания в дровере нет — она на строке. «Change» заменяет содержимое дровера выбором провайдера с ← (SS3, SS4).',
           ],
         },
@@ -251,6 +335,7 @@ XP.specs.K15 = () => (
           items: [
             'Секция CONNECTION — один блок, группа настроек F19: Share HWID to providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; последними — Xray balancer strategy и Mihomo balancer strategy (K14), строки 48 со значением и ⌄. Переходы Routing и DNS — следующий блок через 24 (K21).',
             'Телефон: после стратегий балансировщика строка 48 блока CONNECTION «Background downloads on Wi-Fi only» (ЧЕРНОВИК, B-0324) — общая настройка приложения, в обеих глубинах: по умолчанию выключена — фоновое обновление geo-файлов идёт в любой сети; включена — ждёт Wi-Fi (сеть без лимита). Загрузка, начатая пользователем (Обновить, новое правило), идёт в любой сети всегда. Иконка mobiledata_arrows, тоглер F3; нажатие на всю строку переключает. Своей вкладки General на телефоне нет — главная настроек и есть общие настройки, а INTERFACE — только вид; поэтому строка стоит рядом с Download updates, второй настройкой загрузок. На desktop переключателя нет: desktop всегда считается сетью без лимита и качает в фоне в любой сети.',
+            'Телефон, только Advanced: под Disable UDP строка 48 «TLS fingerprint» (иконка shield_lock), справа значение и › 12; нажатие поднимает шторку F6 без × «TLS fingerprint», как Language: «From the server» и имена пунктами F18 48, текущий с check accent-green; выбор применяется и закрывает шторку. Движка на телефоне не выбрать — список как при Engine Auto. В Standard строки нет.',
             'Иконки: person_alert, globe_2_question, phone_cancel. Тоглер и чекбокс — реплики F3 в system.jsx; переключение — по всей строке, у неё hover и pressed F19.',
           ],
         },
@@ -272,6 +357,13 @@ XP.specs.K15 = () => (
 Object.assign(window, {
   CONNECTION_SETTINGS,
   CONNECTION_DEFAULTS,
+  TLS_FINGERPRINTS,
+  FROM_SERVER,
+  tlsFingerprintsFor,
+  FingerprintDesktopRow,
+  FingerprintRow,
+  FingerprintChoices,
+  FingerprintSheet,
   ConnectionRows,
   ConnectionRow,
   ConnectionGroup,

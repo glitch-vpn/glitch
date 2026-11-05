@@ -77,12 +77,14 @@ function SettingsPage({ column = SIMPLE_COLUMN, center = true, padding = 'var(--
 }
 
 // Advanced Routing: the groups column (256 between 24 paddings, a border line at its right) and the
-// content column with the same 24, each scrolling on its own from its top.
-function GroupsTab({ groups, children }) {
+// content column with the same 24, each scrolling on its own from its top — or the content at its end,
+// `scrolled` px short of it, where the step is the rules.
+function GroupsTab({ groups, scrolled = null, children }) {
+  const scroller = useScrollToEnd(scrolled !== null, scrolled || 0);
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
       <div style={{ width: ORDERED_GROUPS_COLUMN + 48, flexShrink: 0, boxSizing: 'border-box', padding: 'var(--spacing-lg)', boxShadow: TABLE_RULE, ...PAGE_SCROLL }}>{groups}</div>
-      <div style={{ flex: 1, minWidth: 0, ...PAGE_SCROLL }}>
+      <div ref={scroller} style={{ flex: 1, minWidth: 0, ...PAGE_SCROLL }}>
         <div style={{ boxSizing: 'border-box', padding: 'var(--spacing-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>{children}</div>
       </div>
     </div>
@@ -94,9 +96,9 @@ const TABLE_RULES = [SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, IN
 // Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected`
 // chosen), the selected group's head and rows, and 24 under them its Rules section. `geo` and `dns` are
 // their rows' states, `menu` the group's ⋮, `profile` a provider's profile state.
-function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, input, geo, dns, selected = 'mine', menu = null, profile }) {
+function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, input, geo, dns, selected = 'mine', menu = null, profile, scrolled = null }) {
   return (
-    <GroupsTab groups={<OrderedGroupsList selected={selected} />}>
+    <GroupsTab groups={<OrderedGroupsList selected={selected} />} scrolled={scrolled}>
       <AdvancedGroupHead group={groupById(selected)} geo={geo} dns={dns} menu={menu} profile={profile} />
       <div style={{ marginTop: 'var(--spacing-sm)' }}>
         <RulesCard view={view} rows={rows} selected={picked} input={input} />
@@ -127,6 +129,9 @@ const WORK_RULES = [
   { type: 'ip/cidr', value: '10.20.0.0/16', outcome: 'direct' },
   { type: 'process', value: 'slack.exe', outcome: 'direct' },
 ];
+
+const NAMED_INPUT = { value: 'domain:twitch.tv', outcome: 'route', target: ROUTE_TARGETS.server, state: 'filled' };
+const PHONE_NAMED_RULES = NAMED_RULES.filter((r) => r.type !== 'process').slice(0, 5);
 
 // Split tunneling on Windows: the rule type is direct, and Telegram sits in Through VPN, the opposite list.
 const DRAWER_APPS = [WINDOWS_APPS[0], { ...WINDOWS_APPS[1], conflict: 'proxy' }, WINDOWS_APPS[2], WINDOWS_APPS[3]];
@@ -323,6 +328,13 @@ Object.assign(XP.screens, {
       </SettingsPage>
     </SettingsWindow>
   ),
+  NP19: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+        <ConnectionRows fingerprint={{ value: 'chrome', state: 'open' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
   NP3: () => (
     <SettingsWindow advanced tab="routing">
       <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} dns="expanded" />
@@ -378,6 +390,26 @@ Object.assign(XP.screens, {
       <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} profile={{ omitted: 3 }} />
     </SettingsWindow>
   ),
+  NP20: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab rows={NAMED_RULES} input={NAMED_INPUT} scrolled={0} />
+    </SettingsWindow>
+  ),
+  NP21: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer picked="Glitch VPN" />}>
+      <AdvancedRoutingTab rows={NAMED_RULES} input={NAMED_INPUT} scrolled={0} />
+    </SettingsWindow>
+  ),
+  NP22: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer provider="Glitch VPN" picked="Amsterdam 1 Amsterdam 2" />}>
+      <AdvancedRoutingTab rows={NAMED_RULES} input={NAMED_INPUT} scrolled={0} />
+    </SettingsWindow>
+  ),
+  NP23: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer tab="chain" />}>
+      <AdvancedRoutingTab rows={NAMED_RULES} input={{ ...NAMED_INPUT, target: ROUTE_TARGETS.chain }} scrolled={0} />
+    </SettingsWindow>
+  ),
   NP7: () => (
     <SettingsWindow advanced tab="about">
       <AboutPage />
@@ -404,6 +436,11 @@ Object.assign(XP.screens, {
   NM24: () => <PhoneAdvanced sheet={<RuleSheet />} />,
   NM25: () => <PhoneAdvanced sheet={<RuleSheet type="geosite" value="category-ru" outcome="direct" />} />,
   NM26: () => <PhoneAdvanced sheet={<RuleSheet edit type="domain" value="youtube.com" outcome="proxy" />} />,
+  NM29: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} />,
+  NM30: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RuleSheet type="domain" value="twitch.tv" outcome="route" target={ROUTE_TARGETS.server} />} />,
+  NM31: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet picked="Glitch VPN" />} />,
+  NM32: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet tab="chain" />} />,
+  NM28: () => <MobileSettings scrollTo="connection" updates="direct" sheet={<FingerprintSheet value="chrome" />} />,
   NM17: () => <MobileSettings scrollTo="connection" updates="direct" sheet={<UpdatesSheet />} />,
   NM18: () => <MobileSettings scrollTo="connection" updates="proxy" sheet={<UpdatesSheet route="proxy" />} />,
   NM19: () => <MobileSettings scrollTo="connection" updates="server" sheet={<UpdatesSheet route="server" />} />,

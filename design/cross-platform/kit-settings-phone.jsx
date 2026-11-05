@@ -51,7 +51,11 @@ const MOBILE_RULE_TYPE = 72;
 // `message`: the danger ring and the reason under the row in body-s danger, from the value's column, written
 // to that column's budget and never cut. `unsupported`: the reason the rule is left out (RULE_LEFT_OUT) — the
 // row's content at 0.4 and the reason under it in body-s muted-fg.
-function PhoneRuleRow({ type, value, outcome, message, unsupported = null, checked = false, selecting = false }) {
+// A named outcome (route, its `target`) is written by RuleOutcome, at most 128 wide, a name cut with an
+// ellipsis; a chain's hops stand one per 16 line.
+const MOBILE_RULE_TARGET = 128;
+
+function PhoneRuleRow({ type, value, outcome, target, message, unsupported = null, checked = false, selecting = false }) {
   const firstLine = { marginTop: 8, flexShrink: 0 };
   const dim = unsupported ? 0.4 : 1;
   const row = (
@@ -74,7 +78,13 @@ function PhoneRuleRow({ type, value, outcome, message, unsupported = null, check
         <KindChip kind={type} onSelected={checked} />
       </span>
       <span style={{ ...RULE_VALUE, flex: 1, marginTop: 8, marginBottom: 8, opacity: dim }}>{breakAtTokens(value)}</span>
-      <span style={{ ...T.codeS, color: OUTBOUND[outcome].accent, whiteSpace: 'nowrap', opacity: dim, ...firstLine }}>{outcome}</span>
+      {outcome === 'route' ? (
+        <span style={{ maxWidth: MOBILE_RULE_TARGET, minWidth: 0, display: 'flex', marginBottom: 8, ...firstLine }}>
+          <RuleOutcome outcome={outcome} target={target} dim={dim} />
+        </span>
+      ) : (
+        <span style={{ ...T.codeS, color: OUTBOUND[outcome].accent, whiteSpace: 'nowrap', opacity: dim, ...firstLine }}>{outcome}</span>
+      )}
     </div>
   );
   const note = message || unsupported;
@@ -133,8 +143,10 @@ function RuleFormField({ label, children }) {
 }
 
 // The rule's form, the F6 sheet's body: Type (the dropdown, 40), Value (the F2 field in code with its message
-// line, never cut) and Action (the rule-out-selector at 32; an app rule has no Block), 24 apart.
-function RuleForm({ type = 'domain', value = '', outcome = 'proxy', valueState, message }) {
+// line, never cut) and Action (the rule-out-selector at 32; an app rule has no Block and no server), 24
+// apart. With «server» picked (`outcome` route) the rule's target (RouteTarget, 40) stands 8 under the
+// selector across the column, `target` its choice: a tap replaces the sheet's content with the picker.
+function RuleForm({ type = 'domain', value = '', outcome = 'proxy', target = null, valueState, message }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
       <RuleFormField label="Type">
@@ -145,8 +157,9 @@ function RuleForm({ type = 'domain', value = '', outcome = 'proxy', valueState, 
       </RuleFormField>
       <RuleFormField label="Action">
         <div style={{ display: 'flex' }}>
-          <OutboundSelector options={type === 'app' ? APP_OUTBOUNDS : RULE_OUTBOUNDS} selected={outcome} height={32} />
+          <OutboundSelector options={outcomesFor(type)} selected={outcome} height={32} />
         </div>
+        {outcome === 'route' && <RouteTarget target={target} />}
       </RuleFormField>
     </div>
   );
@@ -156,7 +169,7 @@ function RuleForm({ type = 'domain', value = '', outcome = 'proxy', valueState, 
 // disabled until the value is there. Edit (`edit`): «Delete» (F1 danger) and «Save», side by side; Delete
 // removes the rule with an undo toast and no dialog, as the table's Delete does.
 function RuleSheet({ edit = false, ...rule }) {
-  const valid = Boolean(rule.value) && !rule.message;
+  const valid = Boolean(rule.value) && !rule.message && (rule.outcome !== 'route' || Boolean(rule.target));
   const footer = edit ? (
     <>
       <BtnDanger label="Delete" style={{ flex: 1 }} />
@@ -271,7 +284,26 @@ XP.specs.K21 = () => (
       <Specimen caption="шторка Add rule — пусто / заполнено; Edit rule — Delete и Save">
         <div style={{ display: 'flex', gap: 16 }}>
           {[<RuleSheet />, <RuleSheet type="geosite" value="category-ru" outcome="direct" />, <RuleSheet edit type="domain" value="youtube.com" outcome="proxy" />].map((sheet, i) => (
-            <Stage key={i} width={390} padding={0} style={{ position: 'relative', height: 470, overflow: 'hidden' }}>{sheet}</Stage>
+            <Stage key={i} width={390} padding={0} style={{ position: 'relative', height: 560, overflow: 'hidden' }}>{sheet}</Stage>
+          ))}
+        </div>
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="rule · исход — сервер / группа / цепочка / цели нет / AmneziaWG; имя режется в 128">
+        {phoneStage(
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {NAMED_RULES.slice(0, 3).map((r, i) => <PhoneRuleRow key={i} {...r} />)}
+            <PhoneRuleRow {...NAMED_RULES[4]} />
+            <PhoneRuleRow {...NAMED_RULES[5]} />
+            <PhoneRuleRow {...NAMED_RULES[0]} unsupported={RULE_LEFT_OUT.awg} />
+          </div>,
+        )}
+      </Specimen>
+      <Specimen caption="шторка Add rule · server, цель не выбрана — Add неактивна / Edit rule с группой; Route to — серверы провайдера с ←, его Auto — группа">
+        <div style={{ display: 'flex', gap: 16 }}>
+          {[<RuleSheet type="domain" value="twitch.tv" outcome="route" />, <RuleSheet edit type="geosite" value="openai" outcome="route" target={ROUTE_TARGETS.group} />, <RouteTargetSheet provider="Glitch VPN" picked="Auto" />].map((sheet, i) => (
+            <Stage key={i} width={390} padding={0} style={{ position: 'relative', height: 560, overflow: 'hidden' }}>{sheet}</Stage>
           ))}
         </div>
       </Specimen>
@@ -293,7 +325,7 @@ XP.specs.K21 = () => (
             'Колонки desktop одна под другой: настройки вне групп — блок F19: Catch All 48, Enable FakeIp 56; все группы по порядку (ручка, номер, где применяется, тоглер; долгое нажатие перетаскивает), под ними F1 secondary «New group» во всю ширину (шторка F6), строка «The first group that applies wins» и через 24 пунктирное действие «See what applies to a server» (шторка F6 просмотра, K16) — все строки черновики.',
             'Секция выбранной группы: шапка — имя в роли title и ⋮ (F18: своя группа — Rename, Export, Delete; по умолчанию и провайдера — Export), у группы провайдера под шапкой строка body-s muted «Changes are reset when the subscription updates» и через 8 состояние профиля (K16: «Routing profile not applied» и Apply, «3 entries left out»); у группы провайдера блок F19 «Applies to» — сегменты плашкой во всю ширину; затем один блок F19: Split tunneling › (шторка F6), Geo files ⌄, DNS ⌄ (K19: раскрытый — строки блока); затем секция RULES с «Table | Text» на строке overline.',
             'Table: под overline F1 secondary «Add rule» во всю ширину, под ним через 12 чипы фильтров (All, Errors, Unsupported со счётчиками); строки через 8; строки ввода нет. Долгое нажатие на любое правило включает выбор: это правило отмечено, у всех строк чекбоксы, вместо Add rule и фильтров — «2 selected» и F1 secondary compact «Cancel» одной строкой, под ней Direct, Proxy, Block, Delete с переносом по краю колонки; Cancel или снятая последняя отметка выходят из выбора, чекбоксы прячутся. Text — тот же редактор, что на desktop.',
-            'Добавление и правка — шторка F6 без ×: «Add rule» открывает пустую «Add rule», нажатие на правило — «Edit rule» с его значениями. Форма через 24: Type — выпадающий список 40 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process на Android не предлагается), Value — поле F2 в code со строкой сообщения (ошибка разбора — в danger), Action — выход 32 (reject, direct, proxy; у app без reject). Футер: Add — F1 secondary во всю ширину, неактивна без значения; в Edit rule — Delete (F1 danger) и Save рядом; Delete удаляет с тостом Undo, без диалога. Строки — ЧЕРНОВИКИ.',
+            'Добавление и правка — шторка F6 без ×: «Add rule» открывает пустую «Add rule», нажатие на правило — «Edit rule» с его значениями. Форма через 24: Type — выпадающий список 40 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process на Android не предлагается), Value — поле F2 в code со строкой сообщения (ошибка разбора — в danger), Action — выход 32 (reject, direct, proxy, server; у app — direct и proxy, у process — без server); с server через 8 под выходом цель 40 во всю колонку — коробка селекта с флагом и именем сервера, «Glitch VPN Auto» группы или серверами цепочки и ›; нажатие заменяет содержимое шторки выбором Route to с ← (K16), Add и Save неактивны, пока цели нет. Футер: Add — F1 secondary во всю ширину, неактивна без значения; в Edit rule — Delete (F1 danger) и Save рядом; Delete удаляет с тостом Undo, без диалога. Строки — ЧЕРНОВИКИ.',
             'Группы остаются своими строками; Split tunneling, Geo files и DNS — строки блока F19; правила в RULES — редактор со своим выбором и ошибками, как таблица desktop, а не группа настроек. Delete — диалог F13, New group — шторка F6 без × (K16).',
             'Geo files раскрыта — высокая строка с ⌃, в ней две geodat K17 через 24 без своих карточек. Карточек в карточках нет.',
           ],
@@ -303,6 +335,7 @@ XP.specs.K21 = () => (
           items: [
             'Строка правила: от 40, padding 4 12, радиус 12, surface2, gap 8 — тег типа в колонке 72, значение code-s, выход code-s в своём accent в конце; ⋮ нет — нажатие открывает Edit rule. Чекбоксов в покое нет; в выборе у всех строк слева чекбокс F3, отмеченные — заливка surface3, на ступень выше surface2, без кольца.',
             'Значение не режется (F2, «Ширина и перенос»): переносится на границе токена, строка растёт строками по 16; тег и выход остаются на первой строке.',
+            'Исход с сервером (K16, B-0182) в конце строки, не шире 128, accent-green: флаг и имя code-s, многоточие по F7; группа — vpn_lock 12 и «Glitch VPN Auto»; цепочка — серверы по одному в строке 16 с номером muted, строка растёт. Цели нет — кольцо danger, warning 12 и имя в danger, под строкой причина body-s danger от колонки значения.',
             'Ошибка — кольцо danger, причина под строкой body-s danger от колонки значения; бюджет — по ширине этой колонки, ошибка не обрезается.',
             'Правило, которое не попадает в подключение (Unsupported), — содержимое строки 0.4, под строкой от колонки значения причина body-s muted: «Not supported on Android» у process-правила провайдера, «Geo file missing» у geo-правила без файла (черновики).',
           ],
