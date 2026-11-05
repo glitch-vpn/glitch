@@ -145,11 +145,11 @@ void main() {
 
     expect(
       tester.getSize(find.byType(OverflowBox).first),
-      const Size(GlitchBottomBar.iconSize, GlitchBottomBar.iconSize),
+      const Size(BottomBarGeometry.iconSize, BottomBarGeometry.iconSize),
     );
     expect(
       tester.getSize(find.byIcon(icons.home)).width,
-      metrics.icon(GlitchBottomBar.iconSize),
+      metrics.icon(BottomBarGeometry.iconSize),
     );
   });
 

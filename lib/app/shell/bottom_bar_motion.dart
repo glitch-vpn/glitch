@@ -7,38 +7,52 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/animation.dart';
 
+import '../../core/theme/glitch_metrics.dart';
 import '../../core/theme/glitch_motion.dart';
 
 // F17's motion, from `tool/design/cards/keyframes.py` (`NavLoop`): the numbers
 // there are the source of the ones here.
 
-/// The bar's measures for one scale: everything a tap's motion is computed
-/// from. All lengths are in logical pixels, [scale] already applied, except
-/// [labelWidths], which the caller measures at that scale.
+/// The bar's measures for one set of [metrics]: everything a tap's motion is
+/// computed from, read off F5's spacing scale and the touch control height so
+/// that no number of the bar is its own. All lengths are in logical pixels,
+/// the scale already applied, except [labelWidths], which the caller measures
+/// at that scale.
 final class BottomBarGeometry {
-  const BottomBarGeometry({required this.labelWidths, this.scale = 1});
+  const BottomBarGeometry({
+    required this.labelWidths,
+    this.metrics = const GlitchMetrics(),
+  });
+
+  /// The size of a tab's icon, before the scale.
+  static const iconSize = 24.0;
 
   final List<double> labelWidths;
-  final double scale;
+  final GlitchMetrics metrics;
+
+  double get scale => metrics.scale;
 
   int get count => labelWidths.length;
 
-  double get padding => 8 * scale;
-  double get gap => 12 * scale;
+  double get padding => metrics.spacingXs;
+  double get gap => metrics.spacingSm;
 
-  /// A tab showing only its icon: the 24 icon between two 12 paddings.
-  double get iconItemWidth => 48 * scale;
-  double get itemHeight => 40 * scale;
-  double get iconLabelGap => 8 * scale;
-  double get barHeight => 56 * scale;
+  /// The icon's side padding inside a tab.
+  double get itemPadding => metrics.spacingSm;
+
+  /// A tab showing only its icon: the icon between two side paddings.
+  double get iconItemWidth => iconSize * scale + 2 * itemPadding;
+  double get itemHeight => metrics.control;
+  double get iconLabelGap => metrics.spacingXs;
+  double get barHeight => itemHeight + 2 * padding;
 
   /// The indicator closed on an icon, `circle` wide inside an icon item.
-  double get circle => 40 * scale;
+  double get circle => itemHeight;
   double get circleInset => (iconItemWidth - circle) / 2;
 
   /// The drop thins by [neckDepth] over a stretch of [neckStretch].
-  double get neckDepth => 8 * scale;
-  double get neckStretch => 40 * scale;
+  double get neckDepth => metrics.spacingXs;
+  double get neckStretch => itemHeight;
 
   double activeWidth(int tab) =>
       iconItemWidth + iconLabelGap + labelWidths[tab];

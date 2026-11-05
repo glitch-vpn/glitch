@@ -30,10 +30,6 @@ class GlitchBottomBar extends StatefulWidget {
   /// above the bottom: the pill plus its `spacing-xl` margin above and below.
   static const clearance = 120.0;
 
-  static const iconSize = 24.0;
-
-  static const itemHorizontalPadding = 12.0;
-
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
@@ -110,7 +106,7 @@ class _GlitchBottomBarState extends State<GlitchBottomBar>
           maxLines: 1,
         )..layout()).width,
     ];
-    return BottomBarGeometry(labelWidths: labels, scale: tokens.metrics.scale);
+    return BottomBarGeometry(labelWidths: labels, metrics: tokens.metrics);
   }
 
   BottomBarFrame _frame(BottomBarGeometry geometry, int tab) =>
@@ -188,7 +184,9 @@ class _GlitchBottomBarState extends State<GlitchBottomBar>
                           destination.label(context.t),
                       ],
                       labelStyle: tokens.typography.labelS,
-                      glyphSize: tokens.metrics.icon(GlitchBottomBar.iconSize),
+                      glyphSize: tokens.metrics.icon(
+                        BottomBarGeometry.iconSize,
+                      ),
                       textDirection: Directionality.of(context),
                     ),
                   ),
@@ -225,7 +223,6 @@ class _BottomBarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
     final clear = colors.bg.withValues(alpha: 0);
 
     return SelectableButtonSemantics(
@@ -249,12 +246,10 @@ class _BottomBarItem extends StatelessWidget {
           child: Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: EdgeInsets.only(
-                left: GlitchBottomBar.itemHorizontalPadding * scale,
-              ),
+              padding: EdgeInsets.only(left: tokens.metrics.spacingSm),
               child: GlyphSlot(
                 icon: destination.icon(tokens.icons),
-                size: GlitchBottomBar.iconSize,
+                size: BottomBarGeometry.iconSize,
                 color: colors.fg,
               ),
             ),
@@ -327,8 +322,8 @@ class BottomBarIndicatorPainter extends CustomPainter {
     final scale = geometry.scale;
     final left = lefts[tab];
     final width = frame.widths[tab];
-    final inset = GlitchBottomBar.itemHorizontalPadding * scale;
-    final slot = GlitchBottomBar.iconSize * scale;
+    final inset = geometry.itemPadding;
+    final slot = BottomBarGeometry.iconSize * scale;
 
     canvas.save();
     canvas.clipRRect(
