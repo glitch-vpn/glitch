@@ -24,6 +24,7 @@ Future<void> main() async {
   await showDesktopWindow(ShellMode.desktopBeforeSettings);
 
   final container = await appContainer();
+  adoptUiContainer(container);
   unawaited(_registerSystemStart(container));
 
   runApp(

@@ -64,9 +64,10 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   tunnel runs goes through `updateNotification(texts:)`.
 - `GlitchVpnCore.registerSystemStartHandler(onVpnSystemStart)` runs at every launch once `initialize()`
   has answered (`lib/main.dart`). Android calls the handler when it starts the tunnel with no app
-  session — always-on, or a restart after the process died — in a fresh isolate when no UI is up. It
-  reads the stored language and the last selection from the app's own store and connects
-  (`lib/app/system_start.dart`); returning with no engine running declines the start.
+  session — always-on, or a restart after the process died — on the running UI's container when the
+  isolate has one (`adoptUiContainer`, so the home shows the connection and the database opens once),
+  and on a container of its own in a fresh isolate when no UI is up. It reads the stored language and
+  the last selection from the app's own store and connects (`lib/app/system_start.dart`); returning with no engine running declines the start.
 - `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,

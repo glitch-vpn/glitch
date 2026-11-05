@@ -16,3 +16,27 @@ Future<ProviderContainer> appContainer() async {
     overrides: [appVersionProvider.overrideWithValue(info.version)],
   );
 }
+
+ProviderContainer? _uiContainer;
+
+/// Records the container the running UI owns, so a system start arriving in the
+/// same isolate works on it instead of opening the database a second time.
+/// Passing null forgets it.
+void adoptUiContainer(ProviderContainer? container) {
+  _uiContainer = container;
+}
+
+/// Runs [body] on the running UI's container when this isolate has one, and on
+/// a container of its own, disposed afterwards, in a fresh isolate.
+Future<T> withSystemStartContainer<T>(
+  Future<T> Function(ProviderContainer container) body,
+) async {
+  final running = _uiContainer;
+  if (running != null) return body(running);
+  final own = await appContainer();
+  try {
+    return await body(own);
+  } finally {
+    own.dispose();
+  }
+}

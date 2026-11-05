@@ -11,19 +11,17 @@ import 'app_container.dart';
 
 /// Android calls this when it starts the tunnel with no app session behind it:
 /// always-on, or a restart after the process died with the tunnel up. It runs
-/// in the UI's isolate when one is up and otherwise in a fresh one that holds
-/// none of the UI's state, so it builds its own container and connects the
-/// last selection. Returning with no engine running declines the start.
+/// in the UI's isolate when one is up, on the UI's own container so the home
+/// shows the connection, and otherwise in a fresh one that holds none of the
+/// UI's state, on a container of its own. It connects the last selection.
+/// Returning with no engine running declines the start.
 @pragma('vm:entry-point')
-Future<void> onVpnSystemStart(VpnSystemStart start) async {
-  final container = await appContainer();
-  try {
+Future<void> onVpnSystemStart(VpnSystemStart start) {
+  return withSystemStartContainer((container) async {
     final preferences = await container.read(settingsRepositoryProvider).read();
     await applyStoredLocale(preferences.localeCode);
     await container
         .read(homeControllerProvider.notifier)
         .connectStoredSelection();
-  } finally {
-    container.dispose();
-  }
+  });
 }
