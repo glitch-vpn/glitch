@@ -55,7 +55,7 @@ and run `apply.py`, never the card's file.
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1254` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст
 - **K17** `design/cross-platform/kit-settings-geo.jsx:115` — Geo files — geodat: не скачан, загружен, скачивается, не скачался; переключатель загрузки в фоне только по Wi-Fi
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:97` — Раздельное туннелирование — тип правила, строка приложения, дровер и шторка
-- **K19** `design/cross-platform/kit-settings-dns.jsx:244` — DNS — секция группы маршрутизации: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
+- **K19** `design/cross-platform/kit-settings-dns.jsx:238` — DNS — секция группы маршрутизации: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
 - **K20** `design/cross-platform/kit-settings-about.jsx:74` — О приложении — версии, копирование и вход в диагностику Support
 - **K21** `design/cross-platform/kit-settings-phone.jsx:179` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило
 - **K22** `design/cross-platform/kit-info.jsx:621` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус
@@ -327,14 +327,14 @@ and run `apply.py`, never the card's file.
 - `EngineTags` :36 — The engines' limits on a server field, as tags: 24, padding 0 8, radius 8, surface3, body-s strong-muted. — used by K16, K19, K21, NS2, NS3, NS4, NS5, NS6, NP3, NP6, NP8, NP4 and 17 more (3 cards, 26 frames)
 - `DnsServerFields` :51 — dns-server's body: an F2 field in code holding the servers, one per line, each wrapping at its tokens' edges and never cut; 4 under it the formats in body-s… — used by K16, K19, K21, NS2, NS3, NS4, NS5, NS6, NP3, NP6, NP8, NP4 and 17 more (3 cards, 26 frames)
 - `DnsServerRow` :65 — dns-server on the desktop: a field row — the label in the 240 column, its fields across the rest. — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
-- `DnsRecordRow` :96 — One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line (RemovableField); 4 under it the addresses in a second… — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
-- `DnsRecords` :111 — The records 8 apart, a 1 px border line between two, and the F1 link «Add record» with its icon. — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
-- `DnsHostsRow` :126 — dns-hosts on the desktop: a field row — the label in the 240 column, the records across the rest. — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
-- `PhoneDnsHostsRow` :135 — The phone's records: a tall F19 row, its label line carrying the list's Edit (ListEditButton). — used by K19, K21, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
-- `dnsOf` :150 — What a group's DNS section holds: every group's DNS is edited — a provider's, like its rules, until the subscription next updates (K16, the line under the gr… — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
-- `DnsSectionRow` :157 — The group's DNS on the desktop: a row of the group's list beside Split tunneling and Geo files, which expands in place like Geo files (K17) — opened, its con… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
-- `PhoneDnsRows` :180 — The group's DNS on the phone: rows of the block that holds Split tunneling and Geo files. — used by K19, K21, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
-- `DnsStandard` :227 — Standard's DNS: the last section of Standard's Routing, desktop tab and phone screen alike — «DNS server», one list of choice rows: Automatic, Provider, the… — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NM3, NM4, NM5, NM6
+- `DnsRecordRow` :94 — One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line (RemovableField); 4 under it the addresses in a second… — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
+- `DnsRecords` :108 — The records 8 apart, a 1 px border line between two, and the F1 link «Add record» with its icon. — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
+- `DnsHostsRow` :123 — dns-hosts on the desktop: a field row — the label in the 240 column, the records across the rest. — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
+- `PhoneDnsHostsRow` :132 — The phone's records: a tall F19 row, its label line carrying the list's Edit (ListEditButton). — used by K19, K21, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
+- `dnsOf` :147 — What a group's DNS section holds: every group's DNS is edited — a provider's, like its rules, until the subscription next updates (K16, the line under the gr… — used by K16, K19, K21, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12 and 8 more (3 cards, 17 frames)
+- `DnsSectionRow` :154 — The group's DNS on the desktop: a row of the group's list beside Split tunneling and Geo files, which expands in place like Geo files (K17) — opened, its con… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12
+- `PhoneDnsRows` :177 — The group's DNS on the phone: rows of the block that holds Split tunneling and Geo files. — used by K19, K21, NM7, NM8, NM9, NM10, NM11, NM12, NM13, NM14
+- `DnsStandard` :224 — Standard's DNS: the last section of Standard's Routing, desktop tab and phone screen alike — «DNS server», one list of choice rows: Automatic, Provider, the… — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NM3, NM4, NM5, NM6
 
 ### `design/cross-platform/kit-settings-geo.jsx`
 

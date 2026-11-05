@@ -34,5 +34,7 @@ then the screens, then one golden pass.
 
 ## Notes
 
-Waits on the person's remaining density decisions (listed on the comparison artifact) so the goldens are
-redrawn once. The config editor itself, folding included, is B-0339.
+The person, 2026-11-05: the density stays as drawn — rows and controls as the pages have them, a
+field's message line always reserved (K19's records included), the phone's provider rows flush, the
+phone's screen title `display` 20/28, the config editor from 3 lines, no line numbers or highlighting
+in the other multi-line fields, and no keyboard-up frame. The config editor itself, folding included, is B-0339.
