@@ -100,6 +100,30 @@ void main() {
     expect(state.geoip.download, isNull);
   });
 
+  test('a source cut down to nothing reports the size of the file at its '
+      'address', () async {
+    const url = 'https://example.com/geoip.dat';
+    final source = valueOf(await geo.ensureSource(url));
+    await geo.recordFetch(
+      source.id,
+      sha256: 'sha',
+      bytes: 0,
+      upstreamSha256: 'served',
+      upstreamBytes: 5000,
+      at: DateTime.utc(2026),
+    );
+
+    final state = await makeContainer(db).read(
+      geoSettingsControllerProvider(
+        groupId: 1,
+        geoipUrl: url,
+        geositeUrl: null,
+      ).future,
+    );
+
+    expect(state.geoip.bytes, 5000);
+  });
+
   test('a fetched source reports when it was last fetched', () async {
     const url = 'https://example.com/geoip.dat';
     final at = DateTime.utc(2026, 8, 2, 14, 1);

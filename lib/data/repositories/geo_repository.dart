@@ -147,7 +147,7 @@ class GeoRepository {
     await _update(
       sourceId,
       GeoSourcesCompanion(
-        bytes: Value(bytes),
+        upstreamBytes: Value(bytes),
         fetchedAt: Value(at),
         refusedTooLarge: const Value(true),
       ),

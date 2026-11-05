@@ -912,7 +912,7 @@ void main() {
       expect((result as GeoRefusedTooLarge).bytes, maximumGeoBytes + 1);
       final source = await sourceOf(url);
       expect(source.refusedTooLarge, isTrue);
-      expect(source.bytes, maximumGeoBytes + 1);
+      expect(source.upstreamBytes, maximumGeoBytes + 1);
       expect(source.sha256, isNull);
       expect(blobFiles(), 0);
       expect(await geo.tags(source.id), isEmpty);

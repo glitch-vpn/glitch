@@ -338,7 +338,8 @@ void main() {
 
     final row = await db.select(db.geoSources).getSingle();
     expect(row.refusedTooLarge, isTrue);
-    expect(row.bytes, 60_000_000);
+    expect(row.upstreamBytes, 60_000_000);
+    expect(row.bytes, isNull);
     expect(row.fetchedAt, at);
   });
 

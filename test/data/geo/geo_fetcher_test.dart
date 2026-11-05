@@ -309,7 +309,8 @@ void main() {
 
         final stored = await row();
         expect(stored.refusedTooLarge, isTrue);
-        expect(stored.bytes, 160_000_000);
+        expect(stored.bytes, isNull);
+        expect(stored.upstreamBytes, 160_000_000);
         expect(stored.sha256, isNull);
         expect(stored.fetchedAt, now);
       },

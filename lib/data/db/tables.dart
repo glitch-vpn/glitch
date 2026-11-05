@@ -301,13 +301,14 @@ class GeoSources extends Table {
   TextColumn get url => text().unique()();
 
   /// The digest and size of the file held on disk: the upstream file cut down
-  /// to the categories the rules use. Null until a fetch lands. `sha256` names
-  /// the blob and the namespace of its tags.
+  /// to the categories the rules use, which may be nothing. Null until a fetch
+  /// lands. `sha256` names the blob and the namespace of its tags.
   TextColumn get sha256 => text().nullable()();
   IntColumn get bytes => integer().nullable()();
 
   /// The digest and size of the file the address served, which the held file
   /// was cut from. The published `.sha256` sidecar is checked against this one.
+  /// For a file refused for size, the size that refused it.
   TextColumn get upstreamSha256 => text().nullable()();
   IntColumn get upstreamBytes => integer().nullable()();
   TextColumn get etag => text().nullable()();

@@ -309,11 +309,18 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, geoSources, geoSources.upstreamBytes);
           await _addColumnOnce(m, geoTags, geoTags.held);
           // A file stored before the cut is whole, so it is its own upstream and
-          // every one of its tags is held.
+          // every one of its tags is held. A refusal wrote the size that
+          // refused it where the held file's goes, so that size moves to the
+          // upstream and the held size is left unknown.
           await customStatement(
             'UPDATE geo_sources SET upstream_sha256 = sha256, '
-            'upstream_bytes = bytes WHERE sha256 IS NOT NULL '
-            'AND upstream_sha256 IS NULL',
+            'upstream_bytes = bytes WHERE refused_too_large = 0 '
+            'AND sha256 IS NOT NULL AND upstream_sha256 IS NULL',
+          );
+          await customStatement(
+            'UPDATE geo_sources SET upstream_sha256 = sha256, '
+            'upstream_bytes = bytes, bytes = NULL '
+            'WHERE refused_too_large = 1 AND upstream_bytes IS NULL',
           );
         });
       }

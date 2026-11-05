@@ -288,7 +288,7 @@ class GeoPipeline {
   bool _refusedBeyondCeiling(GeoSource? source) =>
       source != null &&
       source.refusedTooLarge &&
-      (source.bytes ?? 0) > maximumGeoBytes;
+      (source.upstreamBytes ?? 0) > maximumGeoBytes;
 
   Future<Set<String>> _wantedFrom(String url) async =>
       geoTagsWantedByUrl(await _rules.loadGroups())[url] ?? const {};

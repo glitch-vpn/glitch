@@ -80,7 +80,7 @@ class GeoSettingsController extends _$GeoSettingsController {
     return GeoSourceView(
       url: url,
       fetchedAt: source?.fetchedAt,
-      bytes: source?.bytes,
+      bytes: source?.upstreamBytes,
       refusedTooLarge: source?.refusedTooLarge ?? false,
       download: null,
     );
@@ -139,7 +139,7 @@ class GeoSettingsController extends _$GeoSettingsController {
         GeoSourceView(
           url: target.url,
           fetchedAt: source?.fetchedAt,
-          bytes: source?.bytes,
+          bytes: source?.upstreamBytes,
           refusedTooLarge: source?.refusedTooLarge ?? false,
           download: null,
         ),

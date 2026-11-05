@@ -1295,7 +1295,8 @@ void main() {
       expect(stored.upstreamBytes, 42);
       final refused = sources.firstWhere((source) => source.id == 2);
       expect(refused.upstreamSha256, isNull);
-      expect(refused.upstreamBytes, isNull);
+      expect(refused.upstreamBytes, 50000000);
+      expect(refused.bytes, isNull);
       expect((await db.select(db.geoTags).getSingle()).held, isTrue);
     });
 
