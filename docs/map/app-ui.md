@@ -110,7 +110,8 @@ components and the containers, and this file does not repeat them.
 - A screen opens a container through `lib/core/ui/glitch_container_route.dart`, never `showDialog`,
   `showModalBottomSheet` or its own scrim. `showGlitchPanel(context, mode: context.shellMode, builder:)`
   takes one `GlitchPanelContent` and shows it as the phone's F6 sheet or the desktop's F12 drawer, so a
-  caller never branches on the shell; `showGlitchDialog` is F13, for the destructive alone, and resolves
+  caller never branches on the shell; a long list is a `GlitchPanelContent.slivers`, which scrolls as the
+  panel's one scroll and builds only the rows in view; `showGlitchDialog` is F13, for the destructive alone, and resolves
   true only when the verb was chosen. The panel widgets (`GlitchSheet`, `GlitchDrawer`, `GlitchDialog`)
   hold the anatomy; the route holds the scrim, the size limits and F14's motion.
 - Share (K29) is the F18 menu item of a server of the user's own, and of none a provider gave. The picker
