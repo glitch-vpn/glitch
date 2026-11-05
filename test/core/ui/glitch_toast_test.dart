@@ -412,6 +412,27 @@ void main() {
   });
 
   for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    testWidgets('the action and the × sit at the right edge on ${mode.name}', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        _trigger(message: 'Short', actionLabel: 'Undo', onAction: () {}),
+        mode: mode,
+      );
+      await _tapTrigger(tester);
+
+      final toast = tester.getRect(find.byType(GlitchToast));
+      final dismiss = tester.getRect(_dismiss);
+      // Only the row's end padding and the ring lie between the × and the edge.
+      expect(toast.right - dismiss.right, lessThanOrEqualTo(8));
+      expect(tester.getRect(_action).right, lessThan(dismiss.left));
+      expect(
+        tester.getRect(find.text('Short 0')).right,
+        lessThan(tester.getRect(_action).left),
+      );
+    });
+
     testWidgets('a toast stays above a container opened after it on '
         '${mode.name}', (tester) async {
       var undone = 0;

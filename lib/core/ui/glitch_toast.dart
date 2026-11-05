@@ -89,19 +89,18 @@ class GlitchToast extends StatelessWidget {
       GlitchToastType.error => colors.danger,
     };
 
-    final line = Row(
-      mainAxisSize: desktop ? MainAxisSize.min : MainAxisSize.max,
+    final text = Text(
+      message ?? title!,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.label.copyWith(color: colors.fg),
+    );
+
+    final row = Row(
       spacing: metrics.spacingXs,
       children: [
-        Flexible(
-          child: Text(
-            message ?? title!,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.label.copyWith(color: colors.fg),
-          ),
-        ),
+        Expanded(child: text),
         if (actionLabel case final label?)
           GlitchButton.secondary(
             label: label,
@@ -115,6 +114,25 @@ class GlitchToast extends StatelessWidget {
         ),
       ],
     );
+
+    final insetStart = metrics.spacingSm - scale;
+    final insetEnd = metrics.spacingXs - scale;
+    // The text takes what is left and pushes the action and the × to the right
+    // edge. The phone's row fills its column; the desktop's is as wide as its
+    // text but never under [minWidth], which `IntrinsicWidth` allows for a row
+    // whose text is flexible.
+    final line =
+        desktop
+            ? ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth:
+                    (minWidth - accentWidth - 1) * scale -
+                    insetStart -
+                    insetEnd,
+              ),
+              child: IntrinsicWidth(child: row),
+            )
+            : row;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -149,8 +167,8 @@ class GlitchToast extends StatelessWidget {
                     children: [
                       Padding(
                         padding: EdgeInsetsDirectional.only(
-                          start: metrics.spacingSm - scale,
-                          end: metrics.spacingXs - scale,
+                          start: insetStart,
+                          end: insetEnd,
                         ),
                         child: Align(
                           widthFactor: desktop ? 1 : null,
