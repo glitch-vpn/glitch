@@ -9,7 +9,8 @@ const OUTBOUND = {
   proxy: { accent: 'var(--accent-green)', tint: 'var(--accent-bg-green)' },
   direct: { accent: 'var(--accent-blue)', tint: 'var(--accent-bg-blue)' },
   reject: { accent: 'var(--accent-pink)', tint: 'var(--accent-bg-pink)' },
-  // A named outcome — a server, a group or a chain — still goes through the VPN: proxy's colours.
+  // The «server» segment: a named outcome still goes through the VPN, so the selector gives it proxy's
+  // colours. The target itself is written in fg with its glyph (TargetName, TargetLine).
   route: { accent: 'var(--accent-green)', tint: 'var(--accent-bg-green)' },
 };
 
@@ -91,7 +92,7 @@ const ROUTE_MISSING = { server: 'Server not found, traffic blocked', chain: 'Cha
 const CHAIN_MAX = 3;
 const groupLabel = (target) => `${target.provider} Auto`;
 
-// One hop or server as a rule writes it: the flag 16 × 12 and the name in code-s, one line with an
+// One hop or server as a rule writes it: the flag 16 × 12 and the name in code-s fg, one line with an
 // ellipsis (F7); a server that is gone takes warning 12 in the flag's place and danger.
 function TargetName({ hop }) {
   return (
@@ -103,24 +104,24 @@ function TargetName({ hop }) {
       ) : (
         <Flag code={hop.flag} />
       )}
-      <span style={{ ...T.codeS, color: hop.missing ? 'var(--danger)' : OUTBOUND.route.accent, ...ONE_LINE }}>{hop.name}</span>
+      <span style={{ ...T.codeS, color: hop.missing ? 'var(--danger)' : 'var(--fg)', ...ONE_LINE }}>{hop.name}</span>
     </span>
   );
 }
 
 // A rule's outcome, as the table and the phone's row write it: an outbound's word in its accent; a named
-// outcome in proxy's accent — a server by its flag and name, a group as its provider's Auto after vpn_lock
-// 12, a chain as its hops one per 16 line, each after its number in code-s muted, so the row grows by a
-// line per hop past the first.
+// outcome in fg with its glyph, as everywhere a target is named — a server by its flag and name, a group as
+// its provider's Auto after vpn_lock 12, a chain as its hops one per 16 line, each after its number in
+// code-s muted, so the row grows by a line per hop past the first.
 function RuleOutcome({ outcome, target, dim = 1 }) {
   if (outcome !== 'route') return <span style={{ ...RULE_CELL, color: OUTBOUND[outcome].accent, opacity: dim }}>{outcome}</span>;
   if (target.kind === 'group') {
     return (
       <span style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, height: 16, opacity: dim }}>
         <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-          <Icon name="vpn_lock" size={12} color={OUTBOUND.route.accent} />
+          <Icon name="vpn_lock" size={12} color="var(--fg)" />
         </span>
-        <span style={{ ...T.codeS, color: OUTBOUND.route.accent, ...ONE_LINE }}>{groupLabel(target)}</span>
+        <span style={{ ...T.codeS, color: 'var(--fg)', ...ONE_LINE }}>{groupLabel(target)}</span>
       </span>
     );
   }
@@ -1841,7 +1842,7 @@ XP.specs.K16 = () => (
           items: [
             'Кроме reject, direct и proxy правило может назвать, куда идёт его трафик: сервер (провайдера или свой), группу — балансировщик провайдера, его Auto, — или цепочку из 2–3 серверов, где последний выпускает трафик (B-0177). Auto across providers, группы в цепочке и сервер дважды — нельзя. Правила app: и process: такого исхода не берут: у app — direct | proxy, у process — reject | direct | proxy. Только в Advanced: Standard такие правила не показывает и считает в «N more rules in Advanced mode».',
             'Выход: четвёртый сегмент «server» (ЧЕРНОВИК) в цветах proxy — трафик всё равно идёт через VPN. Выбран — справа в той же строке 32 цель: коробка селекта K14 (bg, кольцо strong-muted, fg под курсором) во всю оставшуюся ширину: флаг 16×12 и имя body, у группы vpn_lock 16 и «Glitch VPN Auto», у цепочки серверы через arrow_forward 12 muted; имена режутся многоточием (F7); в конце arrow_forward_ios 12 muted. Пустая — «Choose a server» в muted, Enter не добавляет. Клавиша 4 выбирает server и открывает выбор.',
-            'В таблице исход в колонке RULE в accent-green: сервер — флаг и имя code-s; группа — vpn_lock 12 и «<Провайдер> Auto»; цепочка — серверы по одному в строке 16, перед каждым номер code-s muted, строка правила растёт на строку за каждый следующий сервер. Правило провайдера proxy:<имя> — сервер этого провайдера с таким именем (несколько с одним именем — группа), пишется как сервер.',
+            'В таблице исход в колонке RULE — имя цели в fg со знаком, как везде, где цель названа (K24, What applies); цвет proxy остаётся только у сегмента «server» селектора: сервер — флаг и имя code-s; группа — vpn_lock 12 и «<Провайдер> Auto»; цепочка — серверы по одному в строке 16, перед каждым номер code-s muted, строка правила растёт на строку за каждый следующий сервер. Правило провайдера proxy:<имя> — сервер этого провайдера с таким именем (несколько с одним именем — группа), пишется как сервер.',
             'Цели нет — сервер удалён, провайдер его убрал, у цепочки пропал сервер, у сервера сменились ключ или адрес: правило блокирует то, что совпало, — не proxy и не direct, цепочка не укорачивается. Строка — кольцо danger, на месте флага пропавшего сервера warning 12, имя в danger, под строкой причина body-s danger: «Server not found, traffic blocked», «Chain server not found, traffic blocked» (черновики); считается в Errors. Движок сессии не может собрать цель (Xray-Core сцепляет только vless, vmess, ss, trojan) — так же. При закреплённом AmneziaWG правила не применяются: строка 0.4 и «Not supported by AmneziaWG».',
             'Route to (ЧЕРНОВИК): нажатие на цель открывает выбор — дровер F12 на desktop поверх Routing, на телефоне содержимое шторки правила с ← (шаг глубже, F6). Сверху сегменты K14 «Server | Chain» во всю ширину. Server — выбор с главной (K10) без Auto across providers: провайдер ведёт к своим серверам (K11, ← и имя провайдера, без сводки подписки), его Auto — группа; выбор строки сразу возвращает к правилу.',
             'Chain: серверы по порядку через 8 — номер code-s muted в колонке 12, сервер кнопкой главной select-server-btn на плашке surface2 (Change на desktop, › на телефоне; выбирается как на главной, только серверы, уже взятый — 0.4), × — ghost icon-btn, недоступна, пока серверов два; пустой — та же плашка с «Choose a server». Под ними, пока серверов меньше трёх, F1 link «Add server» (add), строка body-s muted «Traffic leaves through the last server». Футер — F1 secondary «Done» во всю ширину, неактивна, пока не выбраны два сервера. Строки — черновики.',
