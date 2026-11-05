@@ -132,6 +132,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0352](backlog/B-0352-geo-card-misses-background-download.md) `app-ui` `data` The geo card shows «downloading 0 B» while a background download runs
 - [B-0351](backlog/B-0351-screens-off-design-goldens-show.md) `app-ui` `design` Screens the B-0340 goldens show off the pages
 - [B-0348](backlog/B-0348-native-mihomo-process-direct-skips-later-blocks.md) `vpn` On native mihomo a process-direct app skips the blocks of later groups
 - [B-0347](backlog/B-0347-windows-tun-cleanup-after-adapter-gone.md) `vpn` `platform` A Windows disconnect may look up the adapter after it is gone — suspected
