@@ -1218,6 +1218,75 @@ void main() {
       );
     });
 
+    group('a whitelisted tun proxies what enters it', () {
+      AssembledRouting assembleListedApp({
+        required VpnEngine engine,
+        required Set<String> installedApps,
+        List<RoutingRule> rules = const [],
+        RoutingPlatform platform = RoutingPlatform.android,
+      }) => _service.assemble(
+        engine: engine,
+        platform: platform,
+        ownRules: [
+          ruleGroupWithRules(
+            rules: [
+              routingRule(1, RuleKind.app, 'com.listed', RuleOutcome.proxy),
+              ...rules,
+            ],
+          ),
+        ],
+        preferences: preferences(catchAll: CatchAll.directAll),
+        installedApps: installedApps,
+      );
+
+      for (final engine in [VpnEngine.xray, VpnEngine.mihomo]) {
+        test('direct-all with a whitelist routes to the server on $engine', () {
+          final assembled = assembleListedApp(
+            engine: engine,
+            installedApps: {'com.listed'},
+          );
+
+          expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
+          expect(assembled.routing!.mode, 'proxy-all');
+        });
+      }
+
+      test("the user's other rules still apply to the listed app", () {
+        final assembled = assembleListedApp(
+          engine: VpnEngine.mihomo,
+          installedApps: {'com.listed'},
+          rules: [
+            routingRule(2, RuleKind.domain, 'bank.example', RuleOutcome.direct),
+            routingRule(3, RuleKind.domain, 'ads.example', RuleOutcome.reject),
+          ],
+        );
+
+        final tier = assembled.routing!.tiers.single;
+        expect(tier.direct, ['domain:bank.example']);
+        expect(tier.block, ['domain:ads.example']);
+      });
+
+      test('no installed app left keeps direct-all for every app', () {
+        final assembled = assembleListedApp(
+          engine: VpnEngine.xray,
+          installedApps: {},
+        );
+
+        expect(assembled.splitTunnelingType, isNull);
+        expect(assembled.routing!.mode, 'direct-all');
+      });
+
+      test('desktop keeps the mode: its apps are process rules', () {
+        final assembled = assembleListedApp(
+          engine: VpnEngine.xray,
+          installedApps: {'com.listed'},
+          platform: RoutingPlatform.desktop,
+        );
+
+        expect(assembled.routing!.mode, 'direct-all');
+      });
+    });
+
     test('kill-switches ride VpnRouting', () {
       final routing =
           _service

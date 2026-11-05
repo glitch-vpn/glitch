@@ -421,13 +421,24 @@ class RoutingRulesService {
             )
             : null;
 
+    // Only listed apps enter a whitelisted tun, so a `direct-all` catch-all
+    // would send them out direct; the tiers are still read first.
+    final tunHoldsListedAppsOnly =
+        split != null &&
+        split.type == SplitTunnelingType.whitelist &&
+        split.apps.isNotEmpty;
+
     // awg is L3: it ignores tiers and reads only `disableIPv6` off the routing,
     // so the other switches that ride VpnRouting are not expressed there.
     final routing =
         isAwg
             ? VpnRouting(disableIPv6: preferences.disableIpv6)
             : VpnRouting(
-              mode: _modeFor(preferences.catchAll),
+              mode: _modeFor(
+                tunHoldsListedAppsOnly
+                    ? CatchAll.proxyAll
+                    : preferences.catchAll,
+              ),
               tiers: [
                 for (final group in included)
                   if (_bucket(group.rules) case final tier?) tier,

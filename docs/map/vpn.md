@@ -231,6 +231,11 @@ They are not synonyms, and this is the commonest place to get it wrong.
   | `direct-all` | whitelist, `addAllowedApplication` | `app → proxy` |
 
   The opposite rule in each mode is a no-op by definition, so a mixed list expresses correctly.
+  When the tun is a whitelist that holds an app, every flow that reaches the engine belongs to a listed
+  app, so the engine's catch-all is `proxy-all` whatever the setting: `direct-all` there would send
+  the listed app out direct. The tiers are still read first, so the user's `direct` and `block`
+  rules apply to that app. A `direct-all` session whose whitelist came out empty sends no
+  split-tunnel type and keeps `direct-all` for every app.
   `reject` is never offered for `app`: VpnService cannot express it, so the design's Block card has
   no apps.
   A provider's `per-app-proxy-mode: on` (`app → proxy` rules marked `from_app_list`, `docs/map/data.md`)
