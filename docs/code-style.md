@@ -181,8 +181,10 @@ InkWell(
 ```
 
 A text field is an exception: it has no tap target of its own, the `TextField` owns the
-pointer, and its hover moves the ring rather than a fill, so `GlitchField` reads hover off a
-`MouseRegion`. An `InkWell` there would be a second tap target over the editor.
+pointer, so `GlitchField` reads hover off a `MouseRegion`. An `InkWell` there would be a
+second tap target over the editor. What hover moves is the field's own: the ring of every
+field but search, whose hover is its fill (`surface2` to `surface3`, F2 `SEARCH_LOOK`) and
+never a ring.
 
 `GestureDetector` stays for gestures Material has no opinion about — the toast's horizontal
 swipe (`glitch_toast.dart`), the containers' scrim tap and the sheet's swipe (`glitch_container_route.dart`), the
@@ -217,6 +219,14 @@ gap before minimize and close; `test/app/shell/glitch_shell_test.dart` holds whe
 - **200 ms, `Curves.ease`** — a state change: fill, shadow, ring, overlay opacity (F1, F3's hover).
   `GlitchMotion.stateDuration` and `GlitchMotion.stateCurve` in `lib/core/theme/glitch_motion.dart`.
 - **180 ms, `Curves.easeOut`** — a layout change: a card opening, a chevron rotating.
+- **The motion F14 to F17 share** — `GlitchMotion.sharedCurve` (`cubic-bezier(.32,.72,0,1)`: the
+  drawer, the toggler's press, the bottom bar's flow), `GlitchMotion.reducedDuration` (150 ms: under
+  reduced motion every shift becomes an opacity change of this length) and `GlitchMotion.spring`
+  (ζ 0.6, ω 16: the toggler's switch, the bottom bar's opening). A widget that moves on one of them
+  reads it from `GlitchMotion`; a second `Cubic(0.32, 0.72, 0, 1)`, a second `150` or a second
+  `SpringDescription` is a copy that drifts. A spring is run as `SpringSimulation`, or, where a
+  frame is a pure function of the time since a tap, as its closed form derived from the same
+  description (`BottomBarPass.spring`).
 
 Anything that paints state fills animates them; a fill that snaps between rungs reads as a
 flicker next to one that does not. A control reads the state duration and curve from
@@ -235,7 +245,7 @@ AnimatedContainer(
 )
 ```
 
-Where it lives: `glitch_motion.dart` declares the 200 ms; `glitch_surface.dart` runs the
+Where it lives: `glitch_motion.dart` declares the 200 ms, the shared curve, the reduced fade and the spring; `glitch_surface.dart` runs the
 `AnimatedContainer` under every control on it, and `glitch_button.dart`, `glitch_field.dart`,
 `glitch_toggle.dart` and `connect_button.dart` read `GlitchMotion.stateDuration` and
 `stateCurve`.
@@ -279,6 +289,29 @@ adds no width and nothing a neighbour or a scroll view paints reaches it. A box 
 
 `GlitchSurfaceTarget` hands the gesture to a descendant while the fill stays on the surface
 above: a card whose header is the tap target but whose whole body lightens.
+
+**A control inside a row takes its state from the row.** The toggle and the checkbox draw their
+own hover, press and focus but carry no gesture, so the surface or the tap target that owns the
+gesture publishes what is happening to it (`GlitchInteractionScope`), and the control reads
+`GlitchInteraction.of(context)` below it:
+
+```dart
+// Good — a Builder under the row, so the read sees the row's scope.
+trailing: Builder(builder: (context) {
+  final interaction = GlitchInteraction.of(context);
+  return GlitchToggle(
+    value: value,
+    hovered: interaction.hovered,
+    pressed: interaction.pressed,
+    focused: interaction.focused,
+  );
+}),
+```
+
+The nearest owner wins: a toggle in its own `GlitchTapTarget` inside a group's `GlitchSurface`
+follows the tap target. Outside any owner the read answers calm, since a control with nothing
+around it has nothing happening to it. A hand-passed `hovered: false` beside a row that is
+hovered is the defect this removes.
 
 **A target has no hole.** A pointer reaches every `InkWell` on its path, so a nested control
 that must *not* drive the surface goes beside the target, not inside it. For a card whose header is the target,
@@ -688,6 +721,12 @@ mounted in `glitch_app.dart`, `test/support/pump_screen.dart`, `gallery_main.dar
 answers `null` is `GlitchToastMessenger.maybeOf`, over the private scope `GlitchToastLayer` mounts through
 `MaterialApp.builder`: a failure report must never throw on its way to the user, and callers write `toasts?.show`.
 
+**Density is read off the tokens, not off the scope.** A `core/ui` widget that differs between
+the touch and the desktop block of the pages reads `tokens.metrics.density` (or a metric that
+already folds it in: `control`, `iconButton`) and never `context.shellMode`, which only a
+screen or a feature may read. The toast's `metrics.density == GlitchDensity.desktop` is the
+shape of it; a widget outside the shell's own two modes has no business knowing them.
+
 ### 3.6 A widget takes a platform action as a callback; it does not import a plugin
 
 The rule is `docs/map/platform.md`, *Pickers and plugins*; this is how the code carries it.
@@ -749,6 +788,18 @@ driver. `lib/core/ui/selectable_button_semantics.dart` holds the wrapper; a four
 child's own semantics, so a trigger that acts on a tap, such as a ⋮, passes `onTap` for a screen
 reader to activate it. Tests read the
 result through `expectSelectableButton` in `test/support/semantics_expectations.dart`.
+
+### 3.9 A motion no controller expresses is a hand-driven `Ticker`, and its painter redraws the glyphs
+
+The bottom bar's indicator stretches, thins and opens on a spring, and the tabs' icons and
+labels change colour exactly where the indicator is: no tween of widgets does that. The bar
+owns one `Ticker`, keeps the seconds since the tap, and asks a pure function of those seconds
+(`BottomBarPass.at`) for the whole frame. A `CustomPainter` draws the pill and then redraws each
+tab's icon and label in `bg` clipped to it, over the real icons in `fg`, so the boundary falls
+on the indicator at every instant. A new tap starts a pass from the frame the last one had
+reached. Such a ticker stops when the pass is over, honours reduced motion by a pass of its own,
+and takes every measure from `GlitchMetrics` (`BottomBarGeometry`); the painter is the one place
+a glyph is drawn by hand, and it takes its size from `GlitchMetrics.icon`.
 
 ## 4. Results, state and policy across layers
 

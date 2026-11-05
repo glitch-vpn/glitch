@@ -284,7 +284,7 @@ components and the containers, and this file does not repeat them.
   `GlitchTapTarget`, never a `GestureDetector`, which Tab does not reach. A control that holds another
   focusable (a row with a ⋮ in it) is read with `ownFocusOnly`, so the row rings only while it is the
   one in focus. `GlitchToggle` and `GlitchCheckbox` draw a value and no gesture: the row that owns the tap
-  carries the ring. The tests find a ring through `test/support/focus_ring.dart`.
+  carries the ring and publishes its hover, press and focus (`GlitchInteraction`) for them to read. The tests find a ring through `test/support/focus_ring.dart`.
 - Settings is one `SingleChildScrollView`, built whole: a lazy list leaves the controls past its cache
   edge unbuilt, so Tab skips them or lands on stops that draw nothing. Flutter's traversal scrolls a
   stop only when it lies past the viewport's end, so `GlitchRevealKeyboardFocus` (`keyboard_focus.dart`) scrolls the stop Tab brings
@@ -396,8 +396,8 @@ components and the containers, and this file does not repeat them.
   left (`servers_table.dart`), the mascot and K5's details on the right (`advanced_details.dart`). The
   table is the picker, so advanced opens none of its own. A group's header folds it, and the fold is
   `providers.folded`, the user's own state on the group's row, so it outlasts a restart and goes with
-  the group (B-0050). The group the selection sits in is the green in-use panel; «Automatic» is
-  K11's Auto for that one provider and exists only on a group of several servers. K10's Auto row and K12's Auto line pick every
+  the group (B-0050). The group the selection sits in is told by its selected «Automatic» chip alone, with no panel;
+  «Automatic» is K11's Auto for that one provider and exists only on a group of several servers. K10's Auto row and K12's Auto line pick every
   provider at once (`SelectedAllProviders`) and appear once there are two servers or more, never in a search;
   they and a provider's own Auto have no menu: the strategy is the app's one, set in Settings, and each caption names it (`autoStrategyText`). The menus are the picker's own (`server_actions.dart`). A group of own configs with no servers draws no header. The details read
   the live node (`liveNode`, `application/live_node.dart`, the one reader of it for the select-server
