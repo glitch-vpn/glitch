@@ -196,7 +196,7 @@ Needs `AF-02/connect` first.
 
 **Setup**
 
-1. AF-01's Setup.
+1. AF-01's Setup, or AF-02's Setup when walked on the phone.
 2. Add a rule naming a `geosite:` tag to the user's group: Settings › Routing expands in place; past the
    provider's group and the geo cards, the user's group has Add rule (kind `geosite`, the value, the
    outcome, the check).

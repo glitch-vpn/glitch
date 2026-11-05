@@ -35,6 +35,12 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 - Whether the tunnel is up: `adb shell dumpsys connectivity` shows «VPN CONNECTED» and the VPN network's
   `Uids:`; on MIUI the shell user reads neither `/sys/class/net/tun0/operstate` (permission denied) nor
   the tun in `ip link`.
+- Whether an app's traffic is in the tunnel: MIUI refuses `run-as <package> cat /proc/<pid>/net/tcp6`.
+  `dumpsys connectivity` lists the apps the VPN network carries under `Uids:`, and
+  `dumpsys netstats detail` shows a UID's bytes under an ident of `type=17` (the VPN) when they went
+  through it.
+- On this MIUI build the status bar shows a «VPN» badge while the tunnel is connected, and the key icon
+  while it is disconnected.
 - Which plugin methods a connect calls: turn on `ext.flutter.profilePlatformChannels` on the running
   debug app (Marionette's VM service) and read each method call's bytes in logcat.
 - `adb logcat --pid=$(adb shell pidof app.glitch.vpn.debug)` follows the app alone. `debugPrint`
