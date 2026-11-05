@@ -10,6 +10,7 @@ import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch/glitch_animator.dart';
 import '../../core/ui/glitch/glitch_effect_state.dart';
 import '../../core/ui/glitch_button.dart';
+import '../../core/ui/glitch_inbox_card.dart';
 import '../../core/ui/glyph_slot.dart';
 import '../../core/ui/keyboard_focus.dart';
 import '../../i18n/translations.g.dart';
@@ -51,8 +52,6 @@ class GlitchTopBar extends StatelessWidget {
   final VoidCallback? onScanQr;
   final VoidCallback? onNotifications;
 
-  /// An announcement in the notification centre not read yet: the bell carries
-  /// K1's dot.
   final bool unreadNotifications;
   final VoidCallback? onDragWindow;
   final VoidCallback? onMinimize;
@@ -152,13 +151,10 @@ class GlitchTopBar extends StatelessWidget {
 
 /// K1's bell: a ghost icon button, with an 8 `accent-pink` dot ringed 2 in the
 /// header's `surface` at the glyph's top right corner while something is unread.
-/// The bell does not sway: its window stays open for hours.
 class _Bell extends StatelessWidget {
   const _Bell({required this.unread, required this.onPressed});
 
-  static const _dotSize = 8.0;
   static const _ringWidth = 2.0;
-  static const _glyph = 16.0;
 
   final bool unread;
   final VoidCallback? onPressed;
@@ -169,7 +165,8 @@ class _Bell extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final inset =
-        (metrics.iconButton - _glyph * scale) / 2 - _ringWidth * scale;
+        (metrics.iconButton - GlitchButton.iconSize * scale) / 2 -
+        2 * _ringWidth * scale;
 
     return Stack(
       children: [
@@ -186,17 +183,18 @@ class _Bell extends StatelessWidget {
               child: Opacity(
                 opacity: onPressed == null ? GlitchMetrics.disabledOpacity : 1,
                 child: Container(
-                  width: _dotSize * scale,
-                  height: _dotSize * scale,
+                  padding: EdgeInsets.all(_ringWidth * scale),
                   decoration: BoxDecoration(
-                    color: tokens.colors.accentPink,
+                    color: tokens.colors.surface,
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: tokens.colors.surface,
-                        spreadRadius: _ringWidth * scale,
-                      ),
-                    ],
+                  ),
+                  child: Container(
+                    width: GlitchInboxCard.dotSize * scale,
+                    height: GlitchInboxCard.dotSize * scale,
+                    decoration: BoxDecoration(
+                      color: tokens.colors.accentPink,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
               ),

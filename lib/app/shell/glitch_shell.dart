@@ -47,8 +47,6 @@ class GlitchShell extends StatelessWidget {
   final VoidCallback? onAdd;
   final VoidCallback? onScanQr;
 
-  /// The bell opens the notification centre; [unreadNotifications] lights its
-  /// dot.
   final VoidCallback? onNotifications;
   final bool unreadNotifications;
 

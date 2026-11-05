@@ -58,6 +58,8 @@ void main() {
             variant.value,
             advanced: shell.value == ShellMode.desktopAdvanced,
           ),
+          // The screen shows its loader until the preferences stream emits, and that
+          // stream rebuilds on a ticker: frames are pumped by hand instead.
           settle: false,
           tickersEnabled: true,
         );

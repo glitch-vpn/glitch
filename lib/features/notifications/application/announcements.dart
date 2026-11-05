@@ -119,7 +119,6 @@ int _newestFirst(DateTime? a, DateTime? b) => switch ((a, b)) {
 bool hasUnreadAnnouncement(Ref ref) =>
     ref.watch(announcementsProvider).any((announcement) => announcement.unread);
 
-/// The moment the cards' times are counted from. The widgets read no clock, and
-/// a test overrides this one.
+/// The moment the cards' times are counted from; a test overrides it.
 @riverpod
 DateTime announcementMoment(Ref ref) => DateTime.now();

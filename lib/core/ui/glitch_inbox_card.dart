@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'glitch_surface.dart';
 
 /// One run of an inbox card's text: plain, or a link that opens when [onOpen] is
 /// given. A link that is not live is a plain run.
@@ -58,15 +59,11 @@ class GlitchInboxCard extends StatelessWidget {
         color: unread ? colors.surface2 : colors.surface,
         borderRadius: radius,
       ),
-      // The ring is the design's inset shadow: it takes no room from the
-      // padding, so it is drawn over the card.
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(
-            color: unread ? colors.border : colors.surface3,
-            width: scale,
-          ),
+        decoration: surfaceRing(
+          unread ? colors.border : colors.surface3,
+          radius,
+          scale,
         ),
         position: DecorationPosition.foreground,
         child: Padding(
@@ -233,8 +230,9 @@ class _UnreadDotState extends State<_UnreadDot>
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.tokens.colors;
-    final scale = context.tokens.metrics.scale;
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final scale = tokens.metrics.scale;
     final ring = GlitchInboxCard.pulseRingSize * scale;
 
     return Center(

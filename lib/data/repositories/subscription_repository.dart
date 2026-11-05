@@ -63,7 +63,6 @@ class SubscriptionWithProvider {
   final String? announce;
   final bool announceEnabled;
 
-  /// When [announce] first arrived, and what the user has done with it.
   final DateTime? announceReceivedAt;
   final AnnouncementReading announceReading;
 
@@ -310,7 +309,6 @@ class SubscriptionRepository {
     return const Ok(null);
   });
 
-  /// Marks the announcements the centre showed as read.
   Future<Result<void, RepositoryFailure>> markAnnouncementsRead(
     Iterable<int> providerIds,
   ) => guardedWrite(() async {
