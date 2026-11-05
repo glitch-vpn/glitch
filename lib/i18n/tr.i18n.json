@@ -638,7 +638,6 @@
     "backgroundWifiOnly": "Arka plan indirmeleri yalnızca Wi-Fi'de",
     "about": {
       "version": "sürüm $version",
-      "versionUnknown": "sürüm —",
       "copied": "Kopyalandı",
       "support": "Destek",
       "collectDiagnostics": "Tanılama topla"

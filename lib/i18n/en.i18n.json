@@ -644,7 +644,6 @@
     "backgroundWifiOnly": "Background downloads on Wi-Fi only",
     "about": {
       "version": "ver. $version",
-      "versionUnknown": "ver. —",
       "copied": "Copied",
       "support": "Support",
       "collectDiagnostics": "Collect diagnostics"

@@ -638,7 +638,6 @@
     "backgroundWifiOnly": "仅在 Wi-Fi 下后台下载",
     "about": {
       "version": "版本 $version",
-      "versionUnknown": "版本 —",
       "copied": "已复制",
       "support": "支持",
       "collectDiagnostics": "收集诊断信息"

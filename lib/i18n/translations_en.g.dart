@@ -1701,9 +1701,6 @@ class Translations$settings$about$en {
 	/// en: 'ver. $version'
 	String version({required Object version}) => 'ver. ${version}';
 
-	/// en: 'ver. —'
-	String get versionUnknown => 'ver. —';
-
 	/// en: 'Copied'
 	String get copied => 'Copied';
 
@@ -3177,7 +3174,6 @@ extension on Translations {
 			'settings.updates.ownReset' => 'Updates now go directly',
 			'settings.backgroundWifiOnly' => 'Background downloads on Wi-Fi only',
 			'settings.about.version' => ({required Object version}) => 'ver. ${version}',
-			'settings.about.versionUnknown' => 'ver. —',
 			'settings.about.copied' => 'Copied',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
@@ -3246,8 +3242,6 @@ extension on Translations {
 			'subscriptionMove.move' => 'Move',
 			'subscriptionMove.keep' => 'Keep current address',
 			'subscriptionMove.refused' => 'Can\'t move to a local address',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.insecureOffer' => 'offered over an insecure http link',
 			_ => null,
 		};

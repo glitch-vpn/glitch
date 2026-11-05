@@ -662,7 +662,6 @@
     "backgroundWifiOnly": "Фоновые загрузки только по Wi-Fi",
     "about": {
       "version": "вер. $version",
-      "versionUnknown": "вер. —",
       "copied": "Скопировано",
       "support": "Поддержка",
       "collectDiagnostics": "Собрать диагностику"

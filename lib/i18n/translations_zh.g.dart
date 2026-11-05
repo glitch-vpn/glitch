@@ -1037,7 +1037,6 @@ class _Translations$settings$about$zh extends Translations$settings$about$en {
 
 	// Translations
 	@override String version({required Object version}) => '版本 ${version}';
-	@override String get versionUnknown => '版本 —';
 	@override String get copied => '已复制';
 	@override String get support => '支持';
 	@override String get collectDiagnostics => '收集诊断信息';
@@ -2111,7 +2110,6 @@ extension on TranslationsZh {
 			'settings.updates.ownReset' => '更新现在直连',
 			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',
 			'settings.about.version' => ({required Object version}) => '版本 ${version}',
-			'settings.about.versionUnknown' => '版本 —',
 			'settings.about.copied' => '已复制',
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
@@ -2180,8 +2178,6 @@ extension on TranslationsZh {
 			'subscriptionMove.move' => '迁移',
 			'subscriptionMove.keep' => '保留当前地址',
 			'subscriptionMove.refused' => '无法迁移到本地地址',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.insecureOffer' => '通过不安全的 http 链接提供',
 			_ => null,
 		};

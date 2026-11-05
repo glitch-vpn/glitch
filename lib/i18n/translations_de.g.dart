@@ -1043,7 +1043,6 @@ class _Translations$settings$about$de extends Translations$settings$about$en {
 
 	// Translations
 	@override String version({required Object version}) => 'Version ${version}';
-	@override String get versionUnknown => 'Version —';
 	@override String get copied => 'Kopiert';
 	@override String get support => 'Support';
 	@override String get collectDiagnostics => 'Diagnose sammeln';
@@ -2119,7 +2118,6 @@ extension on TranslationsDe {
 			'settings.updates.ownReset' => 'Updates laufen jetzt direkt',
 			'settings.backgroundWifiOnly' => 'Hintergrund-Downloads nur im WLAN',
 			'settings.about.version' => ({required Object version}) => 'Version ${version}',
-			'settings.about.versionUnknown' => 'Version —',
 			'settings.about.copied' => 'Kopiert',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Diagnose sammeln',
@@ -2188,8 +2186,6 @@ extension on TranslationsDe {
 			'subscriptionMove.move' => 'Verschieben',
 			'subscriptionMove.keep' => 'Aktuelle Adresse behalten',
 			'subscriptionMove.refused' => 'Verschieben auf eine lokale Adresse nicht möglich',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.insecureOffer' => 'über einen unsicheren http-Link angeboten',
 			_ => null,
 		};

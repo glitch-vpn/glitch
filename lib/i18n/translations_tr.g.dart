@@ -1037,7 +1037,6 @@ class _Translations$settings$about$tr extends Translations$settings$about$en {
 
 	// Translations
 	@override String version({required Object version}) => 'sürüm ${version}';
-	@override String get versionUnknown => 'sürüm —';
 	@override String get copied => 'Kopyalandı';
 	@override String get support => 'Destek';
 	@override String get collectDiagnostics => 'Tanılama topla';
@@ -2111,7 +2110,6 @@ extension on TranslationsTr {
 			'settings.updates.ownReset' => 'Güncellemeler artık doğrudan gidiyor',
 			'settings.backgroundWifiOnly' => 'Arka plan indirmeleri yalnızca Wi-Fi\'de',
 			'settings.about.version' => ({required Object version}) => 'sürüm ${version}',
-			'settings.about.versionUnknown' => 'sürüm —',
 			'settings.about.copied' => 'Kopyalandı',
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
@@ -2180,8 +2178,6 @@ extension on TranslationsTr {
 			'subscriptionMove.move' => 'Taşı',
 			'subscriptionMove.keep' => 'Mevcut adresi koru',
 			'subscriptionMove.refused' => 'Yerel adrese taşınamaz',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.insecureOffer' => 'güvensiz bir http bağlantısı üzerinden sunuldu',
 			_ => null,
 		};
