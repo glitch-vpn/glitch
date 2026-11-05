@@ -284,6 +284,7 @@ RuleGroupWithRules ruleGroupWithRules({
   List<RoutingRule> rules = const [],
 }) => RuleGroupWithRules(
   group: RuleGroup(
+    droppedEntryCount: 0,
     id: id,
     providerId: provider ? 42 : null,
     isDefault: isDefault ?? !provider,

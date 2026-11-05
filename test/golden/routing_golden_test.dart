@@ -104,6 +104,7 @@ RoutingGroupView _group({
   bool imported = false,
 }) => RoutingGroupView(
   group: RuleGroup(
+    droppedEntryCount: 0,
     id: id,
     providerId: providerId,
     isDefault: providerId == null && !imported,

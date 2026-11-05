@@ -265,6 +265,11 @@ class RuleGroups extends Table {
   TextColumn get dnsServers => text().nullable()();
   TextColumn get dnsDirectServers => text().nullable()();
   TextColumn get dnsHosts => text().nullable()();
+
+  /// How many entries of the profile a provider delivered were left out because
+  /// the app would not apply them; zero on every group of the user's own.
+  IntColumn get droppedEntryCount =>
+      integer().withDefault(const Constant(0))();
 }
 
 @DataClassName('RoutingRule')

@@ -33,6 +33,7 @@ import 'schema/schema_v17.dart';
 import 'schema/schema_v18.dart';
 import 'schema/schema_v19.dart';
 import 'schema/schema_v20.dart';
+import 'schema/schema_v21.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1187,6 +1188,45 @@ void main() {
         expect(await db.select(db.subscriptions).get(), isEmpty);
       },
     );
+  });
+
+  group('v22 counts the entries a profile left out', () {
+    test('gives every stored group a count of zero', () async {
+      final schema = await verifier.schemaAt(21);
+      final old = DatabaseAtV21(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+      );
+      await old.customStatement(
+        "INSERT INTO rule_groups (id, provider_id, name) VALUES (1, 1, 'rules')",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final group = await db.select(db.ruleGroups).getSingle();
+      expect(group.name, 'rules');
+      expect(group.droppedEntryCount, 0);
+    });
+
+    test('opens a database a killed run left with the column added', () async {
+      final schema = await verifier.schemaAt(21);
+      final old = DatabaseAtV21(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO rule_groups (id, name) VALUES (1, 'rules')",
+      );
+      await old.customStatement(
+        'ALTER TABLE rule_groups ADD COLUMN dropped_entry_count INTEGER NOT NULL '
+        'DEFAULT 0',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      expect((await db.select(db.ruleGroups).getSingle()).droppedEntryCount, 0);
+    });
   });
 
   test('a step that sqlite refuses reports which step it was', () async {

@@ -31,6 +31,7 @@ RoutingGroupView _group(
   bool enabled = true,
 }) => RoutingGroupView(
   group: RuleGroup(
+    droppedEntryCount: 0,
     id: id,
     providerId: providerId,
     isDefault: isDefault,

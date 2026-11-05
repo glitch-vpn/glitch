@@ -34,7 +34,12 @@ RoutingRuleView _rule(int id, String value) => RoutingRuleView(
 final _routing = RoutingState(
   groups: [
     RoutingGroupView(
-      group: RuleGroup(id: 1, isDefault: true, enabled: true),
+      group: RuleGroup(
+        id: 1,
+        isDefault: true,
+        enabled: true,
+        droppedEntryCount: 0,
+      ),
       rules: [_rule(1, '.ru'), _rule(2, '.com'), _rule(3, '.org')],
     ),
   ],
