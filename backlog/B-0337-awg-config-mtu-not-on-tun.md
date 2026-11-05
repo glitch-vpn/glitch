@@ -33,3 +33,7 @@ not where a config's MTU goes.
 Not yet known whether the awg engine runs over the tun directly (then 1420 is wrong for this server) or
 behind a userspace stack that clamps. A large-packet test (`ping -s 1300 -M do` through the tunnel)
 tells them apart.
+
+2026-11-05, the awg-against-mihomo measurement on d3c7fce1: a config asking for MTU 1280 registered the
+tunnel with 1420 on both awg and mihomo. Many awg connections stalled about 4.2 s (TCP retransmit
+timeouts); not proven to come from the MTU.
