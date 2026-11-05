@@ -224,6 +224,18 @@ areas:
     checks: [AF-01/shells]
     checklists: [UC-01]
 
+  - id: app-ui/notification-centre
+    what: The notification centre — a provider's announcement in an inbox card, opened from the header's bell, with its unread dot
+    paths:
+      - lib/features/notifications/**
+      - test/features/notifications/**
+      - test/golden/notification_centre_golden_test.dart
+      - test/golden/goldens/notification_centre_*
+    tests:
+      - flutter test test/features/notifications test/golden/notification_centre_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: [UC-02]
+
   - id: app-ui/kit
     what: The shared kit — surface, glyph slot, buttons, toggles, selects, menus, settings groups, segmented controls, cards, toasts, badges — shared ground
     paths:

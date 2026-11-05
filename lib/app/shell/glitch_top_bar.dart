@@ -23,6 +23,7 @@ class GlitchTopBar extends StatelessWidget {
     this.onAdd,
     this.onScanQr,
     this.onNotifications,
+    this.unreadNotifications = false,
     this.onDragWindow,
     this.onMinimize,
     this.onClose,
@@ -49,6 +50,10 @@ class GlitchTopBar extends StatelessWidget {
   final VoidCallback? onAdd;
   final VoidCallback? onScanQr;
   final VoidCallback? onNotifications;
+
+  /// An announcement in the notification centre not read yet: the bell carries
+  /// K1's dot.
+  final bool unreadNotifications;
   final VoidCallback? onDragWindow;
   final VoidCallback? onMinimize;
   final VoidCallback? onClose;
@@ -77,11 +82,7 @@ class GlitchTopBar extends StatelessWidget {
           semanticLabel: context.t.accessibility.scanQr,
           onPressed: onScanQr,
         ),
-      GlitchButton.icon(
-        icon: tokens.icons.notifications,
-        semanticLabel: context.t.accessibility.notifications,
-        onPressed: onNotifications,
-      ),
+      _Bell(unread: unreadNotifications, onPressed: onNotifications),
     ];
 
     // A `DecoratedBox` paints the rule without insetting the row: the window's
@@ -145,6 +146,63 @@ class GlitchTopBar extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// K1's bell: a ghost icon button, with an 8 `accent-pink` dot ringed 2 in the
+/// header's `surface` at the glyph's top right corner while something is unread.
+/// The bell does not sway: its window stays open for hours.
+class _Bell extends StatelessWidget {
+  const _Bell({required this.unread, required this.onPressed});
+
+  static const _dotSize = 8.0;
+  static const _ringWidth = 2.0;
+  static const _glyph = 16.0;
+
+  final bool unread;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
+    final inset =
+        (metrics.iconButton - _glyph * scale) / 2 - _ringWidth * scale;
+
+    return Stack(
+      children: [
+        GlitchButton.icon(
+          icon: tokens.icons.notifications,
+          semanticLabel: context.t.accessibility.notifications,
+          onPressed: onPressed,
+        ),
+        if (unread)
+          Positioned(
+            top: inset,
+            right: inset,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: onPressed == null ? GlitchMetrics.disabledOpacity : 1,
+                child: Container(
+                  width: _dotSize * scale,
+                  height: _dotSize * scale,
+                  decoration: BoxDecoration(
+                    color: tokens.colors.accentPink,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: tokens.colors.surface,
+                        spreadRadius: _ringWidth * scale,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

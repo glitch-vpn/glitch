@@ -31,6 +31,7 @@ Subscription _row({
   state: state,
   hideTraffic: false,
   announceEnabled: true,
+  announceReading: AnnouncementReading.unread,
   lastFetchAt: lastFetchAt,
   lastSuccessAt: everSucceeded ? lastFetchAt : null,
   updateIntervalHours: updateIntervalHours,

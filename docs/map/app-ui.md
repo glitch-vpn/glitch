@@ -464,6 +464,19 @@ components and the containers, and this file does not repeat them.
   the short note, K11's summary dates the expiry in full, always muted, and the refill short, and K10 counts days. A
   refill is always dated, never counted.
 
+### The notification centre
+
+A provider's announcement has one place, K30's centre, opened by the header's bell
+(`showNotificationCentre`: the F12 drawer on the desktop, the F6 sheet on the phone); there is no toast, banner
+or system notification. `announcementsProvider` lists the announcements of the providers the user has not
+switched off whose card they have not removed, newest first; a link in a text is live only where
+`SubscriptionWithProvider.announceLinkOpens` says so, and the card draws any other as plain text. The dots
+stay on the cards while the centre is open and the bell's dot (`hasUnreadAnnouncementProvider`, drawn by the
+top bar) goes out when it closes, which writes `read` for what it showed; × writes `dismissed`. A
+Settings switch per provider with a subscription is in General's Notifications section on the desktop and in
+a block after INTERFACE on the phone, and writes `announceEnabled`. The cards' times are counted from
+`announcementMomentProvider`, which a test overrides.
+
 ### Connection info, logs and the inspector
 
 The Routing Inspector holds the core's inspector only while it is open (`docs/map/vpn.md`, *Reattach,
@@ -505,6 +518,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
+- `lib/features/notifications/` — the notification centre; `lib/core/ui/glitch_inbox_card.dart` is F8's inbox card.
 - `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls and
   the balancer strategy rows, one per engine (phone and advanced desktop; the simple desktop draws none).
 - `lib/core/ui/` — the kit: `glitch_surface`, `glitch_tap_target`, `glyph_slot`, `glitch_button`, `glitch_toggle`,

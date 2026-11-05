@@ -128,6 +128,8 @@ SubscriptionWithProvider subscriptionWithProvider({
   DateTime? expiresAt,
   DateTime? refillAt,
   String? announce,
+  DateTime? announceReceivedAt,
+  AnnouncementReading announceReading = AnnouncementReading.unread,
   bool announceEnabled = true,
 }) => SubscriptionWithProvider(
   providerId: providerId,
@@ -139,6 +141,8 @@ SubscriptionWithProvider subscriptionWithProvider({
   subscriptionHost: subscriptionHost,
   subscriptionPort: subscriptionPort,
   announce: announce,
+  announceReceivedAt: announceReceivedAt,
+  announceReading: announceReading,
   announceEnabled: announceEnabled,
   lastSuccessAt: lastSuccessAt,
   updateIntervalHours: updateIntervalHours,

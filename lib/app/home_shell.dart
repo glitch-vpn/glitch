@@ -16,6 +16,8 @@ import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/subscription_status_host.dart';
+import '../features/notifications/application/announcements.dart';
+import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
@@ -72,6 +74,8 @@ class HomeShell extends ConsumerWidget {
         },
         onAdd: () => showAddConfig(context, ref),
         onScanQr: () => showAddConfig(context, ref, scan: true),
+        onNotifications: () => showNotificationCentre(context, ref),
+        unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
         onDragWindow: desktop ? startWindowDrag : null,
         onMinimize: desktop ? minimizeWindow : null,
         onClose: desktop ? closeWindow : null,

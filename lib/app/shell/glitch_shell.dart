@@ -23,6 +23,8 @@ class GlitchShell extends StatelessWidget {
     this.statusBarHeight = 0,
     this.onAdd,
     this.onScanQr,
+    this.onNotifications,
+    this.unreadNotifications = false,
     this.onDragWindow,
     this.onMinimize,
     this.onClose,
@@ -44,6 +46,11 @@ class GlitchShell extends StatelessWidget {
   final double statusBarHeight;
   final VoidCallback? onAdd;
   final VoidCallback? onScanQr;
+
+  /// The bell opens the notification centre; [unreadNotifications] lights its
+  /// dot.
+  final VoidCallback? onNotifications;
+  final bool unreadNotifications;
 
   /// The window's own: given on the desktop shells, which draw no system frame.
   final VoidCallback? onDragWindow;
@@ -75,6 +82,8 @@ class GlitchShell extends StatelessWidget {
               mode: mode,
               onAdd: onAdd,
               onScanQr: onScanQr,
+              onNotifications: onNotifications,
+              unreadNotifications: unreadNotifications,
               onDragWindow: onDragWindow,
               onMinimize: onMinimize,
               onClose: onClose,
@@ -193,6 +202,8 @@ class _TopBar extends StatelessWidget {
     required this.mode,
     required this.onAdd,
     required this.onScanQr,
+    required this.onNotifications,
+    required this.unreadNotifications,
     required this.onDragWindow,
     required this.onMinimize,
     required this.onClose,
@@ -201,6 +212,8 @@ class _TopBar extends StatelessWidget {
   final ShellMode mode;
   final VoidCallback? onAdd;
   final VoidCallback? onScanQr;
+  final VoidCallback? onNotifications;
+  final bool unreadNotifications;
   final VoidCallback? onDragWindow;
   final VoidCallback? onMinimize;
   final VoidCallback? onClose;
@@ -214,6 +227,8 @@ class _TopBar extends StatelessWidget {
             mode: mode,
             onAdd: held ? null : onAdd,
             onScanQr: held ? null : onScanQr,
+            onNotifications: held ? null : onNotifications,
+            unreadNotifications: unreadNotifications,
             onDragWindow: onDragWindow,
             onMinimize: onMinimize,
             onClose: onClose,

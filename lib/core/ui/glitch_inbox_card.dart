@@ -1,0 +1,277 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+
+import '../theme/glitch_tokens.dart';
+import 'glitch_button.dart';
+
+/// One run of an inbox card's text: plain, or a link that opens when [onOpen] is
+/// given. A link that is not live is a plain run.
+class InboxTextPart {
+  const InboxTextPart(this.text, {this.onOpen});
+
+  final String text;
+  final VoidCallback? onOpen;
+}
+
+/// F8's inbox card as the notification centre draws it (K30). The title is one
+/// line, then the unread dot's 16 slot and the dismiss ×; the body wraps in full
+/// above a `surface3` line; the footer keeps the compact button's height with or
+/// without an action. An unread card is `surface2` with a `border` ring and a
+/// dot that pulses twice when the card first appears; a read one is `surface`
+/// with a `surface3` ring and keeps the dot's slot.
+class GlitchInboxCard extends StatelessWidget {
+  const GlitchInboxCard({
+    required this.title,
+    required this.body,
+    required this.time,
+    required this.unread,
+    required this.dismissLabel,
+    required this.onDismiss,
+    super.key,
+  });
+
+  static const dotSlot = 16.0;
+  static const dotSize = 8.0;
+  static const pulseRingSize = 12.0;
+
+  final String title;
+  final List<InboxTextPart> body;
+  final String time;
+  final bool unread;
+  final String dismissLabel;
+  final VoidCallback? onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final colors = tokens.colors;
+    final scale = metrics.scale;
+    final radius = BorderRadius.circular(metrics.roundCard);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: unread ? colors.surface2 : colors.surface,
+        borderRadius: radius,
+      ),
+      // The ring is the design's inset shadow: it takes no room from the
+      // padding, so it is drawn over the card.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(
+            color: unread ? colors.border : colors.surface3,
+            width: scale,
+          ),
+        ),
+        position: DecorationPosition.foreground,
+        child: Padding(
+          padding: EdgeInsets.all(metrics.spacingSm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: metrics.spacingXs,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: colors.surface3, width: scale),
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: metrics.spacingXs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: metrics.spacingXs,
+                    children: [
+                      Row(
+                        spacing: metrics.spacingXs,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tokens.typography.label.copyWith(
+                                color: colors.fg,
+                              ),
+                            ),
+                          ),
+                          SizedBox.square(
+                            dimension: dotSlot * scale,
+                            child: unread ? const _UnreadDot() : null,
+                          ),
+                          GlitchButton.dismiss(
+                            icon: tokens.icons.close,
+                            semanticLabel: dismissLabel,
+                            onPressed: onDismiss,
+                          ),
+                        ],
+                      ),
+                      _InboxText(parts: body),
+                    ],
+                  ),
+                ),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: metrics.controlCompact),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    time,
+                    style: tokens.typography.codeS.copyWith(
+                      color: colors.mutedFg,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The body's runs in `body` `strong-muted`; a live link is the body's own size
+/// in `accent-blue`, underlined.
+class _InboxText extends StatefulWidget {
+  const _InboxText({required this.parts});
+
+  final List<InboxTextPart> parts;
+
+  @override
+  State<_InboxText> createState() => _InboxTextState();
+}
+
+class _InboxTextState extends State<_InboxText> {
+  final _recognizers = <TapGestureRecognizer>[];
+
+  @override
+  void dispose() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final base = tokens.typography.body.copyWith(color: colors.strongMuted);
+
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+
+    final spans = <InlineSpan>[];
+    for (final part in widget.parts) {
+      final open = part.onOpen;
+      if (open == null) {
+        spans.add(TextSpan(text: part.text));
+        continue;
+      }
+      final recognizer = TapGestureRecognizer()..onTap = open;
+      _recognizers.add(recognizer);
+      spans.add(
+        TextSpan(
+          text: part.text,
+          style: base.copyWith(
+            color: colors.accentBlue,
+            decoration: TextDecoration.underline,
+            decorationColor: colors.accentBlue,
+          ),
+          recognizer: recognizer,
+        ),
+      );
+    }
+
+    return Text.rich(TextSpan(style: base, children: spans));
+  }
+}
+
+/// The unread dot: 8 in `accent-pink`, in a ring of 12 that scales 1 → 1.6 and
+/// fades .5 → .15 over 0.9s, twice, then stands (F11). With reduced motion the
+/// ring stays.
+class _UnreadDot extends StatefulWidget {
+  const _UnreadDot();
+
+  @override
+  State<_UnreadDot> createState() => _UnreadDotState();
+}
+
+class _UnreadDotState extends State<_UnreadDot>
+    with SingleTickerProviderStateMixin {
+  static const _pulse = Duration(milliseconds: 900);
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _pulse,
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      _controller.repeat(count: 2);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tokens.colors;
+    final scale = context.tokens.metrics.scale;
+    final ring = GlitchInboxCard.pulseRingSize * scale;
+
+    return Center(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              // 0 → .5 of the cycle grows and fades, .5 → 1 returns.
+              final peak = 1 - (_controller.value * 2 - 1).abs();
+              return Opacity(
+                opacity: 0.5 - 0.35 * peak,
+                child: Transform.scale(
+                  scale: 1 + 0.6 * peak,
+                  child: Container(
+                    width: ring,
+                    height: ring,
+                    decoration: BoxDecoration(
+                      color: colors.accentPink,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          Container(
+            width: GlitchInboxCard.dotSize * scale,
+            height: GlitchInboxCard.dotSize * scale,
+            decoration: BoxDecoration(
+              color: colors.accentPink,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
