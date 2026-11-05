@@ -111,15 +111,14 @@ class NamingSource {
 bool storedGeoAddressAllowed(Uri? origin, String address) {
   final parsed = Uri.tryParse(address.trim());
   if (parsed == null) return false;
-  final source =
-      origin == null
-          ? NamingSource(
-            Uri(scheme: 'https', host: 'unknown.invalid'),
-            everyHopOnUsersNetwork: false,
-            anyHopHttps: true,
-          )
-          : NamingSource.direct(origin);
-  return source.allowsAddress(parsed);
+  return _schemeAllowed(
+        parsed.scheme,
+        heldToHttps: origin == null || origin.scheme == 'https',
+      ) &&
+      _hostAllowed(
+        parsed.host,
+        onUsersNetwork: origin != null && isLocalHost(origin.host),
+      );
 }
 
 /// Whether a DNS resolver may be used under [origin], the subscription that

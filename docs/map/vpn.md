@@ -459,8 +459,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   whole list. Revalidation is `.sha256`, then `ETag` or `Last-Modified`, deduplicated by address and
   content, and skipped when a code a rule reads is listed upstream but not held (the download is the
   only way to get it) or the held blob is gone. A download that will not parse leaves the held file
-  and the row as they were (`GeoUnparseable`), and records the attempt so the address is due again
-  after the usual interval. The cut is put in place as a blob first, then the record and the tags are
+  and the row as they were (`GeoUnparseable`), and records the attempt (`fetchedAt`, which the
+  settings card also shows as the last check) so the address is due again after the usual interval. The cut is put in place as a blob first, then the record and the tags are
   written in one transaction, then the download is dropped; the blob is spared by the sweep until the
   record is written, and a failure leaves the file held before. Jobs on one address, a manual refresh
   included, run one at a time in `GeoPipeline`, and a local shrink applies only while the row still

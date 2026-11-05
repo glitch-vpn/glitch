@@ -343,9 +343,15 @@ class GeoTransport {
         await file.writeFrom(chunk);
         onProgress?.call(received, total);
       }
-    } finally {
-      await file.close();
+    } on Object {
+      try {
+        await file.close();
+      } on Object {
+        // The failure that ended the transfer is the one to report.
+      }
+      rethrow;
     }
+    await file.close();
     return (bytes: received, sha256: hasher.close());
   }
 

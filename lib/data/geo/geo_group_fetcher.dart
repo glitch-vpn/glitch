@@ -7,13 +7,13 @@ import 'dart:async';
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
+import '../net/address_policy.dart' show storedGeoAddressAllowed;
 import '../repositories/geo_repository.dart';
 import '../repositories/rule_repository.dart';
-import '../net/address_policy.dart' show storedGeoAddressAllowed;
-import 'geo_defaults.dart';
-import 'geo_wanted_tags.dart';
 import '../sources/routing_link_import.dart' show linkGeoAddressAllowed;
+import 'geo_defaults.dart';
 import 'geo_pipeline.dart';
+import 'geo_wanted_tags.dart';
 
 /// How long a fetched file stands before the scheduler's tick revalidates it.
 const geoRecheckInterval = Duration(hours: 12);
@@ -173,7 +173,10 @@ class GeoGroupFetcher {
         await _settleAddress(
           address,
           kind,
-          download: groups.any((entry) => entry.group.enabled),
+          download: geoTagsWantedByUrl([
+            for (final entry in groups)
+              if (entry.group.enabled) entry,
+          ]).containsKey(address),
         );
       }
     } on Object {

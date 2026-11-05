@@ -87,9 +87,6 @@ GeoReduction _reduce(
         throw GeoDatFailure('field runs past end', start);
       }
       final end = window.position + length;
-      if (end > window.length) {
-        throw GeoDatFailure('field runs past end', start);
-      }
 
       final (:tag, :entries) = _scanBody(window, end);
       final isKept = isGeoCodeTag(tag) && wanted.contains(tag.toLowerCase());
