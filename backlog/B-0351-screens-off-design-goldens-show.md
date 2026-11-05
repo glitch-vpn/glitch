@@ -31,6 +31,11 @@ Each spot draws differently from the pages; the shared widgets are right, the sc
   `ams1.exampl|e.net`, `se|curity` in `share_server_*`; geo URLs and rule values end in an ellipsis in
   `settings_routing_*`.
 
+- On the routing and DNS screens the geo refresh (`geo_settings_section.dart:234`) and the rules view
+  toggle (`_ViewModeToggle`, `routing_card_body.dart:647`) are ringed secondary icons: K17 draws a ghost
+  refresh, K16 a «Table | Text» segmented; rule rows and geo cards are `surface` on `surface` with a ring
+  where K16 draws a `surface2` fill (most of it is the old structure B-0341 replaces).
+
 ## What should happen
 
 Each drawn as its frame draws it; the token-wrap helper is B-0333's.
