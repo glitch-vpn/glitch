@@ -115,7 +115,7 @@ ever dropped. xray takes `vless://`, `vmess://`, `ss://`, `trojan://` and the so
 (`socks://`, `socks5://`, `socks5h://`, `http://`, `https://`); mihomo takes all of them but the http
 proxies, `hysteria2://` / `hy2://`, `tuic://` and `anytls://` included, and runs AmneziaWG and WireGuard
 (`awg://`, `wireguard://` / `wg://`, raw `[Interface]`) through its WireGuard outbound. An http proxy carries no UDP, which mihomo would send direct where xray drops it, so
-mihomo refuses it. A group of vless, vmess, ss, trojan, socks and http alone runs on xray with `leastping`; any other
+mihomo refuses it. The core refuses a raw `[Interface]` config that shares a pool, so `connectPoolFor` hands a pasted one over as an `awg://` link. A group of vless, vmess, ss, trojan, socks and http alone runs on xray with `leastping`; any other
 mix runs on mihomo with `url-test`, mihomo's least-ping, since it has no `leastping`. The choice is then intersected with `availableEngines()`, and mihomo is the
 fallback, since a solo build carries nothing else. The balancer hands the whole group to one
 `connect()`, links newline-separated.

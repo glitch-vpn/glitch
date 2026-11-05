@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
@@ -145,7 +146,7 @@ ConnectPool? connectPoolFor(
     final before = servers.length;
     for (final saved in group.servers) {
       if (parseLink(saved.rawLink) case LinkParsed(:final server)) {
-        servers.add(PooledServer(saved: saved, parsed: server));
+        servers.add(PooledServer(saved: saved, parsed: _asPoolLink(server)));
       }
     }
     if (servers.length > before) providers.add(group.provider);
@@ -157,6 +158,25 @@ ConnectPool? connectPoolFor(
     servers: servers,
     xrayBalancerStrategy: balances ? xrayBalancerStrategy : null,
     mihomoBalancerStrategy: balances ? mihomoBalancerStrategy : null,
+  );
+}
+
+/// The core refuses a raw `[Interface]` config that shares a pool with other
+/// links and reads the same config as an `awg://` link, so a pasted one goes to
+/// it in that form, named as the app names it.
+ParsedServer _asPoolLink(ParsedServer server) {
+  if (!server.rawLink.contains('[Interface]')) return server;
+  final payload = base64Url
+      .encode(utf8.encode(server.rawLink))
+      .replaceAll('=', '');
+  return ParsedServer(
+    rawLink: 'awg://$payload#${Uri.encodeComponent(server.name)}',
+    protocol: server.protocol,
+    name: server.name,
+    host: server.host,
+    port: server.port,
+    transport: server.transport,
+    countryCode: server.countryCode,
   );
 }
 

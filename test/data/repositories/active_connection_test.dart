@@ -11,6 +11,7 @@ import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -724,6 +725,35 @@ void main() {
       expect(pool.providers.map((provider) => provider.id), [1, 2]);
       expect(pool.xrayBalancerStrategy, 'random');
       expect(pool.mihomoBalancerStrategy, 'fallback');
+    });
+
+    test('hands a pasted [Interface] config over as an awg:// link', () {
+      // The core refuses a raw INI that shares a pool with other links.
+      const ini =
+          '[Interface]\nPrivateKey = AAAA\nAddress = 10.0.0.2/32\n\n'
+          '[Peer]\nPublicKey = BBBB\nAllowedIPs = 0.0.0.0/0\n'
+          'Endpoint = wg.example.com:51820\n';
+      final pasted = savedServer(
+        4,
+        'pasted',
+        protocol: ServerProtocol.wireguard,
+      ).copyWith(rawLink: ini, host: 'wg.example.com', port: 51820);
+
+      final pool =
+          connectPoolFor(const SelectedAllProviders(), [
+            ProviderWithServers(
+              provider: manualProvider,
+              servers: [plain, pasted],
+            ),
+          ])!;
+
+      final handed = pool.servers.map((pooled) => pooled.parsed.rawLink);
+      expect(handed.every((link) => !link.contains('[Interface]')), isTrue);
+      final reparsed = parseLink(handed.last);
+      expect(reparsed, isA<LinkParsed>());
+      expect((reparsed as LinkParsed).server.host, 'wg.example.com');
+      expect(reparsed.server.port, 51820);
+      expect(pool.servers.last.saved.rawLink, ini);
     });
 
     test('is nothing when no provider holds a server', () {
