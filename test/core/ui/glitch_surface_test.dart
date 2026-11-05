@@ -21,7 +21,7 @@ void main() {
     Color? calm,
     Color? hovered,
     Color? pressed,
-    bool picked = false,
+    bool selected = false,
   }) => pumpScreen(
     tester,
     Center(
@@ -30,7 +30,7 @@ void main() {
         onTap: onTap,
         hovered: hovered,
         pressed: pressed,
-        picked: picked,
+        selected: selected,
         decoration: (fill, state) => BoxDecoration(color: fill),
         child: const SizedBox(width: 120, height: 60, child: Text('label')),
       ),
@@ -80,41 +80,26 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets(
-    'a picked surface mixes the rung it would step to into its green',
-    (tester) async {
-      await pump(tester, onTap: () {}, picked: true);
-      expect(fillOf(tester), colors.accentBgGreen);
+  testWidgets('a selected surface is surface3 and the pointer leaves it', (
+    tester,
+  ) async {
+    await pump(tester, onTap: () {}, selected: true);
+    expect(fillOf(tester), colors.surface3);
 
-      await hoverOver(tester, find.byType(GlitchSurface));
-      expect(
-        fillOf(tester),
-        Color.lerp(
-          colors.accentBgGreen,
-          colors.surface3,
-          GlitchSurface.pickedTintMix,
-        ),
-      );
+    await hoverOver(tester, find.byType(GlitchSurface));
+    expect(fillOf(tester), colors.surface3);
 
-      final press = await tester.startGesture(
-        tester.getCenter(find.byType(GlitchSurface)),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        fillOf(tester),
-        Color.lerp(
-          colors.accentBgGreen,
-          colors.border,
-          GlitchSurface.pickedTintMix,
-        ),
-      );
+    final press = await tester.startGesture(
+      tester.getCenter(find.byType(GlitchSurface)),
+    );
+    await tester.pumpAndSettle();
+    expect(fillOf(tester), colors.surface3);
 
-      await press.up();
-      await tester.pumpAndSettle();
-    },
-  );
+    await press.up();
+    await tester.pumpAndSettle();
+  });
 
-  /// `accent-bg-yellow` is a selected row's calm and sits on no rung, so the
+  /// `accent-bg-yellow` is off the ladder and sits on no rung, so the
   /// ladder has nothing to count from. Without the rungs the surface would paint
   /// one colour in every state and nothing would fail.
   testWidgets('a calm off the ladder without rungs is refused', (tester) async {

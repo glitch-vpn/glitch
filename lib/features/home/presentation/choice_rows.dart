@@ -44,16 +44,13 @@ class ChoiceRow extends StatelessWidget {
 
     return GlitchSurface(
       calm: colors.surface,
-      picked: selected,
+      selected: selected,
       onTap: onTap,
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(metrics.roundCard),
-            border: Border.all(
-              color: selected ? colors.accentGreen : colors.border,
-              width: metrics.scale,
-            ),
+            border: Border.all(color: colors.border, width: metrics.scale),
           ),
       child: SizedBox(
         height: height * metrics.scale,

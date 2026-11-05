@@ -474,7 +474,8 @@ void main() {
           tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
           GlitchToastType.success,
         );
-        expect(find.text(_labels.home.deleteServer.title), findsOneWidget);
+        // One line holds the countdown; the title stays out of the toast.
+        expect(find.text(_labels.home.deleteServer.title), findsNothing);
         expect(
           find.text(
             _labels.home.deleteServer.countdown(

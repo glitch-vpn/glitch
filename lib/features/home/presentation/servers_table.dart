@@ -808,8 +808,7 @@ class _TableLine extends StatelessWidget {
       calm: ground,
       hovered: colors.surface,
       pressed: colors.surface2,
-      picked: selected,
-      ring: selected ? colors.accentGreen : null,
+      selected: selected,
       onTap: onTap,
       decoration:
           (fill, _) => BoxDecoration(

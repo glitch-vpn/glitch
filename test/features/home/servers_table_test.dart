@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
@@ -22,7 +21,6 @@ import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
-import '../../support/captured_pixels.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 import '../../support/subscription_details_fixture.dart';
@@ -84,10 +82,9 @@ void main() {
       );
     });
 
-    // The goldens show the ring to an eye; this holds each side, the one the
-    // next line paints over included, to the exact pixel.
-    testWidgets('draws the ring of the selected line on all four sides, '
-        'the next line notwithstanding', (tester) async {
+    testWidgets('fills the selected line with surface3 and draws no ring', (
+      tester,
+    ) async {
       final store = await storeWithGroups(names: ['Alpha', 'Bravo']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
       await tester.tap(find.text('Alpha'));
@@ -97,31 +94,15 @@ void main() {
         of: find.text('Alpha'),
         matching: find.byType(GlitchSurface),
       );
-      final rect = tester.getRect(line);
-      final boundary =
-          find
-              .descendant(
-                of: find.byType(MaterialApp),
-                matching: find.byType(RepaintBoundary),
-              )
-              .first;
-      final origin = tester.getTopLeft(boundary);
-      final pixels = await capturePixels(
-        tester,
-        tester.renderObject<RenderRepaintBoundary>(boundary),
+      final colors = tester.element(find.byType(AdvancedHome)).tokens.colors;
+      final fill = tester.widget<AnimatedContainer>(
+        find
+            .descendant(of: line, matching: find.byType(AnimatedContainer))
+            .first,
       );
 
-      Color pixel(double x, double y) =>
-          pixels.at((x - origin.dx).floor(), (y - origin.dy).floor());
-
-      final green =
-          tester.element(find.byType(AdvancedHome)).tokens.colors.accentGreen;
-      final middleX = rect.center.dx;
-      final middleY = rect.center.dy;
-      expect(pixel(middleX, rect.top + 0.5), green, reason: 'top');
-      expect(pixel(middleX, rect.bottom - 0.5), green, reason: 'bottom');
-      expect(pixel(rect.left + 0.5, middleY), green, reason: 'left');
-      expect(pixel(rect.right - 0.5, middleY), green, reason: 'right');
+      expect((fill.decoration! as BoxDecoration).color, colors.surface3);
+      expect(fill.foregroundDecoration, isNull);
     });
 
     testWidgets('picks the balancer of a group by its chip', (tester) async {
