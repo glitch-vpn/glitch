@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -52,82 +53,100 @@ Future<void> _tab(WidgetTester tester) async {
   await pumpFrames(tester, frames: 12);
 }
 
+/// Presses Tab through the page the screen shows, from its end, and returns the
+/// stops that had no ring on screen and every stop reached.
+Future<({List<String> hidden, List<FocusNode> stops})> _walk(
+  WidgetTester tester,
+) async {
+  final scroller = find.byType(SingleChildScrollView).first;
+  final viewport = tester.getRect(scroller);
+  // The desktop's tab strip stands above the page, outside its scroll.
+  final strips = find.byWidgetPredicate((widget) => widget is GlitchTabStrip);
+  final strip =
+      strips.evaluate().isEmpty ? Rect.zero : tester.getRect(strips.first);
+  bool onScreen(FocusNode node) =>
+      viewport.contains(node.rect.center) &&
+      viewport.contains(node.rect.topLeft + const Offset(1, 1));
+
+  // The page rests at its end, as it does after the user read down it, and
+  // focus arrives from outside it.
+  await tester.drag(scroller, const Offset(0, -5000));
+  await pumpFrames(tester);
+
+  final stops = <FocusNode>[];
+  final hidden = <String>[];
+  FocusNode? previous;
+  for (var press = 0; press < 80; press++) {
+    await _tab(tester);
+    final node = FocusManager.instance.primaryFocus!;
+    if (node == previous) break;
+    if (stops.contains(node)) break;
+    stops.add(node);
+    previous = node;
+    if (!onScreen(node) && !strip.contains(node.rect.center)) {
+      hidden.add('stop $press at ${node.rect}');
+    }
+  }
+  return (hidden: hidden, stops: stops);
+}
+
 // A golden shows the screen at rest. Whether Tab reaches every control with
 // its ring on screen is a property of the focus order, which a picture misses.
 void main() {
   setUpAll(loadAppFonts);
 
+  Future<void> pump(WidgetTester tester, ShellMode shell) async {
+    await pumpScreen(
+      tester,
+      const SettingsScreen(),
+      mode: shell,
+      overrides: [
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(_routing),
+        ),
+        geoSettingsControllerProvider(
+          groupId: 1,
+          geoipUrl: null,
+          geositeUrl: null,
+        ).overrideWith(
+          () => StaticGeoSettingsController(emptyGeoSettingsState),
+        ),
+        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+      ],
+      // The screen shows its loader until the preferences stream emits, and
+      // the Tab presses scroll the page on live tickers.
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+  }
+
   for (final shell in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
-    testWidgets('Tab reaches every control of Settings on ${shell.name}', (
+    testWidgets('Tab reaches every control of the ${shell.name} home', (
       tester,
     ) async {
-      await pumpScreen(
-        tester,
-        const SettingsScreen(),
-        mode: shell,
-        overrides: [
-          routingControllerProvider.overrideWith(
-            () => StaticRoutingController(_routing),
-          ),
-          geoSettingsControllerProvider(
-            groupId: 1,
-            geoipUrl: null,
-            geositeUrl: null,
-          ).overrideWith(
-            () => StaticGeoSettingsController(emptyGeoSettingsState),
-          ),
-          preferencesProvider.overrideWith(
-            (ref) => Stream.value(preferences()),
-          ),
-        ],
-        // The screen shows its loader until the preferences stream emits, and
-        // the Tab presses scroll the list on live tickers.
-        settle: false,
-        tickersEnabled: true,
-      );
-      await pumpFrames(tester);
+      await pump(tester, shell);
+
+      final walk = await _walk(tester);
+
+      expect(walk.hidden, isEmpty, reason: 'stops with no ring on screen');
+      expect(walk.stops.length, greaterThanOrEqualTo(8));
+    });
+
+    testWidgets('Tab reaches every control of Routing on ${shell.name}', (
+      tester,
+    ) async {
+      await pump(tester, shell);
 
       final labels = tester.element(find.byType(SettingsScreen)).t.settings;
-      for (final title in [labels.routing.title, labels.dns.title]) {
-        await tester.ensureVisible(find.text(title));
-        await tester.tap(find.text(title));
-        await pumpFrames(tester);
-      }
-
-      final scroller = find.byType(SingleChildScrollView).first;
-      final viewport = tester.getRect(scroller);
-      bool onScreen(FocusNode node) =>
-          viewport.contains(node.rect.center) &&
-          viewport.contains(node.rect.topLeft + const Offset(1, 1));
-
-      // The list rests at its end, as it does after the user read down it,
-      // and focus arrives from outside it.
-      await tester.drag(scroller, const Offset(0, -5000));
+      await tester.tap(find.text(labels.routing.title));
       await pumpFrames(tester);
 
-      final stops = <FocusNode>[];
-      final hidden = <String>[];
-      FocusNode? previous;
-      var editableStops = 0;
-      for (var press = 0; press < 80; press++) {
-        await _tab(tester);
-        final node = FocusManager.instance.primaryFocus!;
-        if (node == previous) break;
-        if (stops.contains(node)) break;
-        stops.add(node);
-        previous = node;
-        if (!onScreen(node)) hidden.add('stop $press at ${node.rect}');
-        if (node.context?.findAncestorWidgetOfExactType<EditableText>() !=
-            null) {
-          editableStops++;
-        }
-      }
+      final walk = await _walk(tester);
 
-      expect(hidden, isEmpty, reason: 'stops with no ring on screen');
-      // Language through the last toggle: the two geo addresses and the three
-      // DNS fields are among them.
-      expect(stops.length, greaterThanOrEqualTo(40));
-      expect(editableStops, greaterThanOrEqualTo(5));
+      expect(walk.hidden, isEmpty, reason: 'stops with no ring on screen');
+      // The routing groups' rules, the geo addresses and the DNS fields.
+      expect(walk.stops.length, greaterThanOrEqualTo(20));
     });
   }
 }

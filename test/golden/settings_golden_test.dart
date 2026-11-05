@@ -2,56 +2,161 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
+import '../support/routing_card_host.dart';
+import '../support/routing_fixtures.dart';
+
+RoutingRuleView _rule(int id, String value) => RoutingRuleView(
+  rule: RoutingRule(
+    id: id,
+    groupId: 1,
+    kind: RuleKind.domain,
+    value: value,
+    outcome: RuleOutcome.proxy,
+    sortIndex: id,
+    fromAppList: false,
+  ),
+);
+
+final _routing = RoutingState(
+  groups: [
+    RoutingGroupView(
+      group: RuleGroup(
+        id: 1,
+        isDefault: true,
+        enabled: true,
+        droppedEntryCount: 0,
+        appliesToAllServers: false,
+        position: 0,
+      ),
+      rules: [_rule(1, '.ru'), _rule(2, '.com'), _rule(3, '.org')],
+    ),
+  ],
+);
 
 /// The swatch the theme grid highlights follows the stored preference, so the
 /// rendered theme and the marked swatch agree in every golden.
-List<Override> _overrides(ThemeVariant variant) => [
+List<Override> _overrides(ThemeVariant variant, {bool advanced = false}) => [
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(
         themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
         lightPalette: LightPalette.neutral,
         shareHwid: true,
+        desktopAdvanced: advanced,
       ),
     ),
   ),
+  routingControllerProvider.overrideWith(
+    () => StaticRoutingController(_routing),
+  ),
+  geoSettingsControllerProvider(
+    groupId: 1,
+    geoipUrl: null,
+    geositeUrl: null,
+  ).overrideWith(() => StaticGeoSettingsController(emptyGeoSettingsState)),
+  availableEnginesProvider.overrideWith(
+    (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+  ),
 ];
+
+final _labels = AppLocale.en.buildSync();
 
 void main() {
   setUpAll(loadAppFonts);
 
+  Future<void> pumpSettings(
+    WidgetTester tester,
+    ShellMode mode,
+    ThemeVariant variant,
+  ) async {
+    // The screen reads an async preferences stream, and Riverpod reschedules
+    // that rebuild on a ticker a muted `TickerMode` would freeze — so these
+    // goldens run their tickers live and pump a fixed number of frames rather
+    // than settling. The loaded screen holds no indefinite animation, so the
+    // captured frame is stable.
+    await pumpScreen(
+      tester,
+      framed(const SettingsScreen()),
+      mode: mode,
+      variant: variant,
+      overrides: _overrides(
+        variant,
+        advanced: mode == ShellMode.desktopAdvanced,
+      ),
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+  }
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text));
+    await pumpFrames(tester);
+  }
+
+  Future<void> expectFrame(WidgetTester tester, String name) =>
+      expectLater(find.byKey(frameKey), matchesGoldenFile('goldens/$name.png'));
+
   for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
+      final suffix = '${shell.key}_${variant.key}';
+
       testWidgets('settings ${shell.key} ${variant.key}', (tester) async {
-        // The screen reads an async preferences stream, and Riverpod reschedules
-        // that rebuild on a ticker a muted `TickerMode` would freeze — so this
-        // golden runs its tickers live and pumps a fixed number of frames rather
-        // than settling. The loaded screen holds no indefinite animation, so the
-        // captured frame is stable.
-        await pumpScreen(
-          tester,
-          framed(const SettingsScreen()),
-          mode: shell.value,
-          variant: variant.value,
-          overrides: _overrides(variant.value),
-          settle: false,
-          tickersEnabled: true,
-        );
-        await pumpFrames(tester);
+        await pumpSettings(tester, shell.value, variant.value);
+
+        await expectFrame(tester, 'settings_$suffix');
+      });
+
+      testWidgets('settings language ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pumpSettings(tester, shell.value, variant.value);
+
+        await tap(tester, _labels.settings.language.title);
 
         await expectLater(
-          find.byKey(frameKey),
-          matchesGoldenFile('goldens/settings_${shell.key}_${variant.key}.png'),
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/settings_language_$suffix.png'),
         );
       });
+
+      if (shell.value == ShellMode.desktopAdvanced) {
+        testWidgets('settings connection ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(tester, shell.value, variant.value);
+
+          await tap(tester, _labels.settings.tab.connection);
+
+          await expectFrame(tester, 'settings_connection_$suffix');
+        });
+      }
+
+      if (shell.value == ShellMode.mobile) {
+        testWidgets('settings routing screen ${variant.key}', (tester) async {
+          await pumpSettings(tester, shell.value, variant.value);
+
+          await tap(tester, _labels.settings.routing.title);
+
+          await expectFrame(tester, 'settings_routing_screen_$suffix');
+        });
+      }
     }
   }
 }

@@ -164,6 +164,12 @@ components and the containers, and this file does not repeat them.
 
 ### Settings in two depths
 
+- The page is K13: on the desktop a `GlitchTabStrip` over one column — General, Connection (advanced only),
+  Routing, About; DNS is part of Routing, not a tab — and on the phone a home of F19 blocks with Routing as a
+  screen of its own, drawn in place under the bottom navigation with its own ← header (`PhoneSettings`). Mode writes
+  `desktopAdvanced`, which moves the desktop shell and sets the phone's depth; leaving Advanced also writes the engine
+  back to Auto, since Standard is always Auto and has no engine control. The engine control (advanced desktop only)
+  writes `engineMode` unvalidated.
 - One data model under both depths: ordered rule groups and a catch-all. Standard is a projection of
   it and never rewrites what it cannot show; it says how many rules are edited in Advanced instead.
 - Standard Routing asks what goes through the VPN — everything except, or only what the user chooses —

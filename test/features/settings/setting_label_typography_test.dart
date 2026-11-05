@@ -38,14 +38,29 @@ void main() {
       labels.language.title,
       labels.theme.title,
       labels.scale.title,
-      labels.routing.title,
-      labels.dns.title,
     ]) {
       final style = tester.widget<Text>(find.text(label)).style!;
       expect(style.fontFamily, typography.rowTitle.fontFamily, reason: label);
       expect(style.fontSize, typography.rowTitle.fontSize, reason: label);
     }
-    final title = tester.widget<Text>(find.text(labels.title)).style!;
-    expect(title.fontFamily, typography.display.fontFamily);
+  });
+
+  testWidgets('the phone’s page title is the display role', (tester) async {
+    await pumpScreen(
+      tester,
+      const SettingsScreen(),
+      mode: ShellMode.mobile,
+      overrides: [
+        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+
+    final context = tester.element(find.byType(SettingsScreen));
+    final title =
+        tester.widget<Text>(find.text(context.t.settings.title)).style!;
+    expect(title.fontFamily, context.tokens.typography.display.fontFamily);
   });
 }

@@ -1,0 +1,330 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+
+import '../../../app/shell/bottom_bar.dart';
+import '../../../core/l10n/balancer_text.dart';
+import '../../../core/result.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_choice_item.dart';
+import '../../../core/ui/glitch_section.dart';
+import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/glitch_toggle.dart';
+import '../../../core/ui/keyboard_focus.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/settings_repository.dart';
+import '../../../data/vpn/engine_support.dart';
+import '../../../i18n/translations.g.dart';
+import 'routing_settings_body.dart';
+import 'settings_controls.dart';
+
+/// K13's phone half: the settings home, one scrolling page whose sections are
+/// each one F19 block, and Routing as a screen of its own with a ← header. The
+/// bottom navigation stays under both.
+class PhoneSettings extends StatefulWidget {
+  const PhoneSettings({required this.preferences, super.key});
+
+  final AppPreferences preferences;
+
+  @override
+  State<PhoneSettings> createState() => _PhoneSettingsState();
+}
+
+class _PhoneSettingsState extends State<PhoneSettings> {
+  bool _routingOpen = false;
+
+  void _setRoutingOpen(bool open) => setState(() => _routingOpen = open);
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_routingOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _setRoutingOpen(false);
+      },
+      child:
+          _routingOpen
+              ? _RoutingScreen(onBack: () => _setRoutingOpen(false))
+              : _Home(
+                preferences: widget.preferences,
+                onOpenRouting: () => _setRoutingOpen(true),
+              ),
+    );
+  }
+}
+
+/// A page's scroll, with the floating navigation's room under its last section.
+class _PageScroll extends StatelessWidget {
+  const _PageScroll({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+
+    return GlitchRevealKeyboardFocus(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          metrics.spacingMd,
+          metrics.spacingMd,
+          metrics.spacingMd,
+          GlitchBottomBar.clearance * metrics.scale,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _Home extends ConsumerWidget {
+  const _Home({required this.preferences, required this.onOpenRouting});
+
+  final AppPreferences preferences;
+  final VoidCallback onOpenRouting;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final labels = translations.settings;
+    final icons = tokens.icons;
+    final locale = TranslationProvider.of(context).locale;
+
+    Widget toggle({
+      required IconData icon,
+      required String title,
+      required bool value,
+      required Future<Result<void, RepositoryFailure>> Function(
+        SettingsRepository,
+      )
+      write,
+      String? description,
+      Color? descriptionColor,
+    }) => GlitchSettingsRow(
+      icon: icon,
+      label: title,
+      description: description,
+      descriptionColor: descriptionColor,
+      control: GlitchRowToggle(value: value),
+      onTap: () async {
+        final report = repositoryFailureReporter(context);
+        report(await write(ref.read(settingsRepositoryProvider)));
+      },
+    );
+
+    return _PageScroll(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.metrics.spacingLg,
+        children: [
+          Text(
+            labels.title,
+            style: tokens.typography.display.copyWith(color: tokens.colors.fg),
+          ),
+          GlitchSection(
+            title: labels.interfaceSection,
+            children: [
+              GlitchSettingsGroup(
+                children: [
+                  GlitchSettingsRow(
+                    icon: icons.mode,
+                    label: labels.mode.title,
+                    control: ModeControl(
+                      advanced: preferences.desktopAdvanced,
+                      plate: true,
+                    ),
+                  ),
+                  GlitchSettingsRow(
+                    icon: icons.language,
+                    label: labels.language.title,
+                    value: endonym(translations, locale),
+                    trail: GlitchRowTrail.link,
+                    onTap: () => showLanguagePanel(context, ref),
+                  ),
+                  GlitchSettingsRow(
+                    icon: icons.themeDark,
+                    label: labels.theme.title,
+                    child: ThemePicker(
+                      selected: preferences.themeVariant,
+                      spread: true,
+                    ),
+                  ),
+                  GlitchSettingsRow(
+                    icon: icons.interfaceScale,
+                    label: labels.scale.title,
+                    child: ScaleSlider(scale: preferences.interfaceScale),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GlitchSection(
+            title: labels.connectionSection,
+            children: [
+              GlitchSettingsGroup(
+                children: [
+                  toggle(
+                    icon: icons.shareHwid,
+                    title: labels.hwid.title,
+                    description: labels.hwid.description,
+                    value: preferences.shareHwid,
+                    write:
+                        (repository) =>
+                            repository.setShareHwid(!preferences.shareHwid),
+                  ),
+                  toggle(
+                    icon: icons.disableIpv6,
+                    title: labels.disableIpv6.title,
+                    description: labels.disableIpv6.description,
+                    value: preferences.disableIpv6,
+                    write:
+                        (repository) =>
+                            repository.setDisableIpv6(!preferences.disableIpv6),
+                  ),
+                  toggle(
+                    icon: icons.disableUdp,
+                    title: labels.disableUdp.title,
+                    description: labels.disableUdp.warning,
+                    descriptionColor: tokens.colors.danger,
+                    value: preferences.disableUdp,
+                    write:
+                        (repository) =>
+                            repository.setDisableUdp(!preferences.disableUdp),
+                  ),
+                  for (final engine in strategyEnginesShown(
+                    preferences.engineMode,
+                  ))
+                    _StrategyRow(engine: engine, preferences: preferences),
+                ],
+              ),
+            ],
+          ),
+          GlitchSettingsGroup(
+            children: [
+              GlitchSettingsRow(
+                icon: icons.routing,
+                label: labels.routing.title,
+                trail: GlitchRowTrail.link,
+                onTap: onOpenRouting,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// K14's balancer strategy of one engine: the value at the right and ⌄,
+/// opening in place under the label as F18 items with the current one checked.
+class _StrategyRow extends ConsumerStatefulWidget {
+  const _StrategyRow({required this.engine, required this.preferences});
+
+  final VpnEngine engine;
+  final AppPreferences preferences;
+
+  @override
+  ConsumerState<_StrategyRow> createState() => _StrategyRowState();
+}
+
+class _StrategyRowState extends ConsumerState<_StrategyRow> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final translations = context.t;
+    final icons = context.tokens.icons;
+    final current = currentBalancerStrategy(widget.engine, widget.preferences);
+
+    return GlitchSettingsRow(
+      icon: icons.vpnLock,
+      label: balancerTitle(widget.engine, translations),
+      value: balancerStrategyText(current, translations),
+      trail: _open ? GlitchRowTrail.expanded : GlitchRowTrail.collapsed,
+      onTap: () => setState(() => _open = !_open),
+      child:
+          _open
+              ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final option in balancerStrategyOptions(
+                    widget.engine,
+                    translations,
+                  ))
+                    GlitchChoiceItem(
+                      label: option.label,
+                      checked: option.value == current,
+                      onTap: () async {
+                        await chooseBalancerStrategy(
+                          context,
+                          ref,
+                          widget.engine,
+                          option.value,
+                        );
+                        if (mounted) setState(() => _open = false);
+                      },
+                    ),
+                ],
+              )
+              : null,
+    );
+  }
+}
+
+/// K21's pushed screen: a 56 `surface` header with ← and the title, over a
+/// body that scrolls.
+class _RoutingScreen extends StatelessWidget {
+  const _RoutingScreen({required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ColoredBox(
+          color: tokens.colors.surface,
+          child: SizedBox(
+            height: 56 * metrics.scale,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+              child: Row(
+                spacing: metrics.spacingXs,
+                children: [
+                  GlitchButton.icon(
+                    icon: tokens.icons.collapse,
+                    semanticLabel: context.t.accessibility.back,
+                    onPressed: onBack,
+                  ),
+                  Expanded(
+                    child: Text(
+                      context.t.settings.routing.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tokens.typography.title.copyWith(
+                        color: tokens.colors.fg,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const Expanded(child: _PageScroll(child: RoutingSettingsBody())),
+      ],
+    );
+  }
+}

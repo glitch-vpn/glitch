@@ -9,7 +9,6 @@ import 'package:glitch_vpn/core/ui/glitch_expandable_card.dart';
 import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch_vpn/features/settings/application/rule_draft_controller.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_card_body.dart';
-import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 /// Seeds the inline editor so a test sees a rule expanded into its edit state —
@@ -56,9 +55,11 @@ class StaticGeoSettingsController extends GeoSettingsController {
   }) async => _stateOf(geoipUrl, geositeUrl);
 }
 
-/// The Routing card as it sits in the settings screen — seeded open, in the
-/// same padding and rail-width column [SettingsScreen] frames it in — so a test
-/// sees the expanded card and its body rather than a bare widget.
+/// The column the Routing card bodies' goldens are drawn in.
+const _cardColumnWidth = 520.0;
+
+/// The Routing card as the routing goldens frame it — seeded open, in a fixed
+/// column — so a test sees the expanded card and its body rather than a bare widget.
 Widget routingCard() => Builder(
   builder: (context) {
     final tokens = context.tokens;
@@ -77,7 +78,7 @@ Widget routingCard() => Builder(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth:
-              (SettingsScreen.maxContentWidth + tokens.metrics.spacingMd * 2) *
+              (_cardColumnWidth + tokens.metrics.spacingMd * 2) *
               tokens.metrics.scale,
         ),
         child: scroller,
