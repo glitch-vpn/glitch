@@ -22,6 +22,8 @@ final _state = RoutingState(
     RoutingGroupView(
       group: const RuleGroup(
         droppedEntryCount: 0,
+        appliesToAllServers: false,
+        position: 0,
         id: 1,
         providerId: null,
         isDefault: true,

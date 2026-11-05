@@ -39,6 +39,8 @@ final _routing = RoutingState(
         isDefault: true,
         enabled: true,
         droppedEntryCount: 0,
+        appliesToAllServers: false,
+        position: 0,
       ),
       rules: [_rule(1, '.ru'), _rule(2, '.com'), _rule(3, '.org')],
     ),

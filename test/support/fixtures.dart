@@ -285,6 +285,8 @@ RuleGroupWithRules ruleGroupWithRules({
 }) => RuleGroupWithRules(
   group: RuleGroup(
     droppedEntryCount: 0,
+    appliesToAllServers: false,
+    position: 0,
     id: id,
     providerId: provider ? 42 : null,
     isDefault: isDefault ?? !provider,

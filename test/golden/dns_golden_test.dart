@@ -37,6 +37,8 @@ final _routingState = RoutingState(
     RoutingGroupView(
       group: RuleGroup(
         droppedEntryCount: 0,
+        appliesToAllServers: false,
+        position: 0,
         id: 2,
         providerId: 42,
         isDefault: false,

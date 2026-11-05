@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -18,7 +19,7 @@ import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
 import 'schema_versions.dart'
-    show Schema14, Schema2, Schema20, Schema3, Schema5;
+    show Schema14, Schema2, Schema20, Schema24, Schema3, Schema5;
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -43,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 24;
+  static const latestSchemaVersion = 25;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -122,6 +123,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 5) {
         await _step('upgrade-to-5', () async {
           final schema = Schema5(database: this);
+          final settingsAtV24 = Schema24(database: this).appSettings;
           await m.createTable(schema.subscriptions);
           await m.createTable(schema.ruleGroups);
           await m.createTable(schema.rules);
@@ -130,7 +132,7 @@ class AppDatabase extends _$AppDatabase {
           await m.createIndex(geoTagsSourceKindTag);
           await m.addColumn(servers, servers.pendingRemoval);
           await m.addColumn(appSettings, appSettings.catchAll);
-          await m.addColumn(appSettings, appSettings.overrideProviderRules);
+          await m.addColumn(settingsAtV24, settingsAtV24.overrideProviderRules);
           await m.addColumn(appSettings, appSettings.shareHwid);
           await m.addColumn(appSettings, appSettings.hwid);
           await m.addColumn(appSettings, appSettings.disableIpv6);
@@ -140,12 +142,16 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         await _step('upgrade-to-6', () async {
-          await m.addColumn(appSettings, appSettings.dnsServers);
-          await m.addColumn(appSettings, appSettings.dnsDirectServers);
-          await m.addColumn(appSettings, appSettings.dnsHosts);
+          final settingsAtV24 = Schema24(database: this).appSettings;
+          await m.addColumn(settingsAtV24, settingsAtV24.dnsServers);
+          await m.addColumn(settingsAtV24, settingsAtV24.dnsDirectServers);
+          await m.addColumn(settingsAtV24, settingsAtV24.dnsHosts);
           await m.addColumn(appSettings, appSettings.fakeIp);
-          await m.addColumn(appSettings, appSettings.domainStrategy);
-          await m.addColumn(appSettings, appSettings.allowProviderDnsSettings);
+          await m.addColumn(settingsAtV24, settingsAtV24.domainStrategy);
+          await m.addColumn(
+            settingsAtV24,
+            settingsAtV24.allowProviderDnsSettings,
+          );
         });
       }
       if (from < 7) {
@@ -329,17 +335,193 @@ class AppDatabase extends _$AppDatabase {
           );
         });
       }
+      if (from < 25) {
+        await _step('upgrade-to-25', () async {
+          await _addColumnOnce(m, ruleGroups, ruleGroups.appliesToAllServers);
+          await _addColumnOnce(m, ruleGroups, ruleGroups.position);
+          await _addColumnOnce(m, ruleGroups, ruleGroups.pendingProfile);
+          await _addColumnOnce(m, ruleGroups, ruleGroups.profileSha256);
+          await _addColumnOnce(m, appSettings, appSettings.standardDns);
+
+          // Each copy is guarded by the column it reads, and the columns go in
+          // the reverse order of what reads them, so a run killed part way
+          // finds only what it still needs and copies it again.
+          final settingsAtV24 = Schema24(database: this).appSettings;
+          if (await _hasColumn('app_settings', 'override_provider_rules')) {
+            await _numberGroupsInTodaysOrder();
+          }
+          if (await _hasColumn('app_settings', 'dns_servers')) {
+            await customStatement(
+              'UPDATE rule_groups SET '
+              'dns_servers = (SELECT dns_servers FROM app_settings), '
+              'dns_direct_servers = (SELECT dns_direct_servers FROM app_settings), '
+              'dns_hosts = (SELECT dns_hosts FROM app_settings), '
+              'domain_strategy = (SELECT domain_strategy FROM app_settings) '
+              'WHERE is_default = 1',
+            );
+          }
+          if (await _hasColumn('app_settings', 'allow_provider_dns_settings')) {
+            await _chooseStandardDns();
+          }
+          await _dropColumnOnce(
+            m,
+            settingsAtV24,
+            settingsAtV24.overrideProviderRules,
+          );
+          await _dropColumnOnce(
+            m,
+            settingsAtV24,
+            settingsAtV24.allowProviderDnsSettings,
+          );
+          await _dropColumnOnce(
+            m,
+            settingsAtV24,
+            settingsAtV24.dnsDirectServers,
+          );
+          await _dropColumnOnce(m, settingsAtV24, settingsAtV24.dnsHosts);
+          await _dropColumnOnce(m, settingsAtV24, settingsAtV24.domainStrategy);
+          await _dropColumnOnce(m, settingsAtV24, settingsAtV24.dnsServers);
+        });
+      }
       if (from < 12) {
         // The marks a v11 database showed were worked out on every draw, so
         // they are recorded rather than left to the next edit. This reads the
         // tables as the latest schema has them, so it runs after the last step.
         await _step('record-geo-tag-checks', () => recordGeoTagChecks(this));
       }
+      if (from < 25) {
+        // Reads `rule_groups` as the latest schema has it, so it runs after
+        // the last step.
+        await _step('park-http-profiles', _parkHttpProfiles);
+      }
     },
     beforeOpen:
         (details) =>
             _step('open', () => customStatement('PRAGMA foreign_keys = ON')),
   );
+
+  /// Today's read order as positions: with the user's groups first they lead,
+  /// the default one ahead of the rest, and the providers follow by their own
+  /// order; otherwise the providers lead.
+  Future<void> _numberGroupsInTodaysOrder() => customStatement(
+    'UPDATE rule_groups SET position = ('
+    'SELECT numbered.place FROM ('
+    'SELECT g.id AS id, ROW_NUMBER() OVER (ORDER BY '
+    'CASE WHEN g.provider_id IS NULL THEN '
+    '(SELECT override_provider_rules FROM app_settings) * -1 + 1 '
+    'ELSE (SELECT override_provider_rules FROM app_settings) END, '
+    'g.is_default DESC, COALESCE(p.sort_index, 0), g.id) - 1 AS place '
+    'FROM rule_groups g LEFT JOIN providers p ON p.id = g.provider_id'
+    ') AS numbered WHERE numbered.id = rule_groups.id)',
+  );
+
+  static const _standardPresets = {
+    '1.1.1.1': StandardDns.cloudflare,
+    '9.9.9.9': StandardDns.quad9,
+    '94.140.14.14': StandardDns.adguard,
+    '8.8.8.8': StandardDns.google,
+  };
+
+  /// What Standard shows for the resolvers a database already holds: a consent
+  /// to the provider's own, else the preset the one address is, else Custom.
+  Future<void> _chooseStandardDns() async {
+    final row =
+        await customSelect(
+          'SELECT allow_provider_dns_settings AS allowed, '
+          'dns_servers AS servers FROM app_settings',
+        ).getSingleOrNull();
+    if (row == null) return;
+
+    final StandardDns choice;
+    if (row.read<bool>('allowed')) {
+      choice = StandardDns.provider;
+    } else {
+      final stored = row.readNullable<String>('servers');
+      final addresses = _decodedAddresses(stored);
+      if (addresses.isEmpty) {
+        choice = StandardDns.automatic;
+      } else if (addresses.length == 1 &&
+          _standardPresets.containsKey(addresses.single)) {
+        choice = _standardPresets[addresses.single]!;
+      } else {
+        choice = StandardDns.custom;
+      }
+    }
+    await customStatement('UPDATE app_settings SET standard_dns = ?', [
+      choice.name,
+    ]);
+  }
+
+  List<String> _decodedAddresses(String? stored) {
+    if (stored == null) return const [];
+    try {
+      final decoded = jsonDecode(stored);
+      if (decoded is List) return [for (final item in decoded) '$item'.trim()];
+    } on FormatException {
+      return const [];
+    }
+    return const [];
+  }
+
+  /// A profile that arrived over http waits for the user's tap, so what an http
+  /// subscription's group applied is parked and cleared: the group keeps its
+  /// switch and its position, and the rules the user's app list made stay.
+  Future<void> _parkHttpProfiles() async {
+    final joined =
+        await (select(ruleGroups).join([
+          innerJoin(
+            subscriptions,
+            subscriptions.providerId.equalsExp(ruleGroups.providerId),
+          ),
+        ])..where(subscriptions.url.like('http://%'))).get();
+
+    for (final row in joined) {
+      final group = row.readTable(ruleGroups);
+      final applied =
+          await (select(rules)..where(
+            (r) => r.groupId.equals(group.id) & r.fromAppList.equals(false),
+          )).get();
+      final carriesProfile =
+          applied.isNotEmpty ||
+          group.domainStrategy != null ||
+          group.dnsServers != null ||
+          group.dnsDirectServers != null;
+      if (!carriesProfile) continue;
+
+      final parked = jsonEncode({
+        'name': group.name,
+        'geoipUrl': group.geoipUrl,
+        'geositeUrl': group.geositeUrl,
+        'domainStrategy': group.domainStrategy,
+        'dnsServers': group.dnsServers,
+        'dnsDirectServers': group.dnsDirectServers,
+        'droppedEntryCount': group.droppedEntryCount,
+        'rules': [
+          for (final rule in applied)
+            {
+              'kind': rule.kind.name,
+              'value': rule.value,
+              'outcome': rule.outcome.name,
+            },
+        ],
+      });
+      await (delete(rules)..where(
+        (r) => r.groupId.equals(group.id) & r.fromAppList.equals(false),
+      )).go();
+      await (update(ruleGroups)..where((g) => g.id.equals(group.id))).write(
+        RuleGroupsCompanion(
+          pendingProfile: Value(parked),
+          name: const Value(null),
+          geoipUrl: const Value(null),
+          geositeUrl: const Value(null),
+          domainStrategy: const Value(null),
+          dnsServers: const Value(null),
+          dnsDirectServers: const Value(null),
+          droppedEntryCount: const Value(0),
+        ),
+      );
+    }
+  }
 
   Future<bool> _hasColumn(String table, String column) async {
     final rows =

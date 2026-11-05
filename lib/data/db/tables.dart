@@ -49,6 +49,18 @@ enum GeoTagKind { site, ip }
 
 enum CatchAll { proxyAll, directAll }
 
+/// Where Standard takes its resolvers from. Custom's addresses stay in the
+/// default group's `dns_servers`.
+enum StandardDns {
+  automatic,
+  provider,
+  cloudflare,
+  quad9,
+  adguard,
+  google,
+  custom,
+}
+
 @DataClassName('ConfigProvider')
 class Providers extends Table {
   static const nameLimit = 128;
@@ -145,8 +157,6 @@ class AppSettings extends Table {
 
   TextColumn get catchAll =>
       textEnum<CatchAll>().withDefault(const Constant('proxyAll'))();
-  BoolColumn get overrideProviderRules =>
-      boolean().withDefault(const Constant(false))();
   BoolColumn get shareHwid => boolean().withDefault(const Constant(true))();
 
   /// Null means "not minted yet", not "sharing is off" — [shareHwid] is the
@@ -156,13 +166,11 @@ class AppSettings extends Table {
   TextColumn get hwid => text().nullable()();
   BoolColumn get disableIpv6 => boolean().withDefault(const Constant(false))();
   BoolColumn get disableUdp => boolean().withDefault(const Constant(false))();
-  TextColumn get dnsServers => text().nullable()();
-  TextColumn get dnsDirectServers => text().nullable()();
-  TextColumn get dnsHosts => text().nullable()();
   BoolColumn get fakeIp => boolean().withDefault(const Constant(true))();
-  TextColumn get domainStrategy => text().nullable()();
-  BoolColumn get allowProviderDnsSettings =>
-      boolean().withDefault(const Constant(false))();
+
+  /// Standard's choice of resolvers; the groups' own DNS fields are Advanced's.
+  TextColumn get standardDns =>
+      textEnum<StandardDns>().withDefault(const Constant('automatic'))();
 
   /// A JSON list of the server ids the connect handed the core, in the order it
   /// handed them: the core names its pick by position in that list. Null when no
@@ -269,6 +277,21 @@ class RuleGroups extends Table {
   /// How many entries of the profile a provider delivered were left out because
   /// the app would not apply them; zero on every group of the user's own.
   IntColumn get droppedEntryCount => integer().withDefault(const Constant(0))();
+
+  /// A provider's group acts on every server, as a group of the user's own
+  /// does. Only the user writes it; no response does.
+  BoolColumn get appliesToAllServers =>
+      boolean().withDefault(const Constant(false))();
+
+  /// The place in the one ordered list of groups; the lower is read first.
+  IntColumn get position => integer().withDefault(const Constant(0))();
+
+  /// The canonical JSON of a profile delivered over http, which waits for the
+  /// user to apply it; what is applied stays in force meanwhile.
+  TextColumn get pendingProfile => text().nullable()();
+
+  /// The digest of the last profile applied over https or by the user's tap.
+  TextColumn get profileSha256 => text().nullable()();
 }
 
 @DataClassName('RoutingRule')

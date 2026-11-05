@@ -74,14 +74,14 @@ class SettingsRepository {
   final AppDatabase _db;
 
   Stream<AppPreferences> watch() =>
-      _row().watchSingle().map(_preferences).reportingReadFailures();
+      _snapshot().watchSingle().map(_preferences).reportingReadFailures();
 
   /// A one-shot read of the same row [watch] streams, for a caller that needs
   /// the current preferences once — a connect assembling its settings — rather
   /// than a subscription. Raises the typed failure the stream reports by
   /// erroring.
   Future<AppPreferences> read() =>
-      guardedRead(() async => _preferences(await _row().getSingle()));
+      guardedRead(() async => _preferences(await _snapshot().getSingle()));
 
   Future<ServerSelection?> readSelection() =>
       guardedRead(() async => _selection(await _row().getSingle()));
@@ -149,9 +149,22 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setCatchAll(CatchAll catchAll) =>
       _write(AppSettingsCompanion(catchAll: Value(catchAll)));
 
+  /// Puts the user's groups ahead of the providers' or behind them, keeping the
+  /// order inside each side.
   Future<Result<void, RepositoryFailure>> setOverrideProviderRules(
     bool override,
-  ) => _write(AppSettingsCompanion(overrideProviderRules: Value(override)));
+  ) => guardedWrite(() async {
+    await _db.customStatement(
+      'UPDATE rule_groups SET position = ('
+      'SELECT numbered.place FROM ('
+      'SELECT id, ROW_NUMBER() OVER (ORDER BY '
+      'CASE WHEN provider_id IS NULL THEN ? ELSE ? END, position, id) - 1 '
+      'AS place FROM rule_groups) AS numbered '
+      'WHERE numbered.id = rule_groups.id)',
+      [override ? 0 : 1, override ? 1 : 0],
+    );
+    return const Ok(null);
+  });
 
   Future<Result<void, RepositoryFailure>> setShareHwid(bool share) =>
       _write(AppSettingsCompanion(shareHwid: Value(share)));
@@ -163,23 +176,35 @@ class SettingsRepository {
       _write(AppSettingsCompanion(disableUdp: Value(disable)));
 
   Future<Result<void, RepositoryFailure>> setDnsServers(String? json) =>
-      _write(AppSettingsCompanion(dnsServers: Value(json)));
+      _writeDefaultGroup(RuleGroupsCompanion(dnsServers: Value(json)));
 
   Future<Result<void, RepositoryFailure>> setDnsDirectServers(String? json) =>
-      _write(AppSettingsCompanion(dnsDirectServers: Value(json)));
+      _writeDefaultGroup(RuleGroupsCompanion(dnsDirectServers: Value(json)));
 
   Future<Result<void, RepositoryFailure>> setDnsHosts(String? json) =>
-      _write(AppSettingsCompanion(dnsHosts: Value(json)));
+      _writeDefaultGroup(RuleGroupsCompanion(dnsHosts: Value(json)));
 
   Future<Result<void, RepositoryFailure>> setFakeIp(bool enabled) =>
       _write(AppSettingsCompanion(fakeIp: Value(enabled)));
 
   Future<Result<void, RepositoryFailure>> setDomainStrategy(String? strategy) =>
-      _write(AppSettingsCompanion(domainStrategy: Value(strategy)));
+      _writeDefaultGroup(RuleGroupsCompanion(domainStrategy: Value(strategy)));
 
   Future<Result<void, RepositoryFailure>> setAllowProviderDnsSettings(
     bool allow,
-  ) => _write(AppSettingsCompanion(allowProviderDnsSettings: Value(allow)));
+  ) => guardedWrite(() async {
+    final row = await _row().getSingle();
+    final next =
+        allow
+            ? StandardDns.provider
+            : row.standardDns == StandardDns.provider
+            ? StandardDns.automatic
+            : row.standardDns;
+    await (_db.update(_db.appSettings)..where(
+      (s) => s.id.equals(settingsRowId),
+    )).write(AppSettingsCompanion(standardDns: Value(next)));
+    return const Ok(null);
+  });
 
   /// Raises rather than answering with a [Result]: the identifier is always
   /// there to be read, and minting it is what the first read does with a column
@@ -219,28 +244,68 @@ class SettingsRepository {
   SimpleSelectStatement<$AppSettingsTable, Settings> _row() =>
       _db.select(_db.appSettings)..where((s) => s.id.equals(settingsRowId));
 
-  AppPreferences _preferences(Settings row) => AppPreferences(
-    themeMode: row.themeMode,
-    lightPalette: row.lightPalette,
-    interfaceScale: row.interfaceScale,
-    engineMode: row.engineMode,
-    catchAll: row.catchAll,
-    overrideProviderRules: row.overrideProviderRules,
-    shareHwid: row.shareHwid,
-    disableIpv6: row.disableIpv6,
-    disableUdp: row.disableUdp,
-    fakeIp: row.fakeIp,
-    allowProviderDnsSettings: row.allowProviderDnsSettings,
-    desktopAdvanced: row.desktopAdvanced,
-    localeCode: row.localeCode,
-    selection: _selection(row),
-    dnsServers: row.dnsServers,
-    dnsDirectServers: row.dnsDirectServers,
-    dnsHosts: row.dnsHosts,
-    domainStrategy: row.domainStrategy,
-    xrayBalancerStrategy: row.xrayBalancerStrategy,
-    mihomoBalancerStrategy: row.mihomoBalancerStrategy,
-  );
+  /// The settings row with what the connect still reads of the default group:
+  /// its DNS fields, and whether the user's groups are read ahead of the
+  /// providers'.
+  Selectable<_SettingsSnapshot> _snapshot() => _db
+      .customSelect(
+        'SELECT s.*, d.dns_servers AS default_dns_servers, '
+        'd.dns_direct_servers AS default_dns_direct_servers, '
+        'd.dns_hosts AS default_dns_hosts, '
+        'd.domain_strategy AS default_domain_strategy, '
+        'COALESCE(d.position < (SELECT MIN(position) FROM rule_groups '
+        'WHERE provider_id IS NOT NULL), 0) AS user_groups_first '
+        'FROM app_settings s LEFT JOIN rule_groups d ON d.is_default = 1 '
+        'WHERE s.id = ?',
+        variables: [const Variable<int>(settingsRowId)],
+        readsFrom: {_db.appSettings, _db.ruleGroups},
+      )
+      .map(
+        (row) => _SettingsSnapshot(
+          settings: _db.appSettings.map(row.data),
+          dnsServers: row.readNullable<String>('default_dns_servers'),
+          dnsDirectServers: row.readNullable<String>(
+            'default_dns_direct_servers',
+          ),
+          dnsHosts: row.readNullable<String>('default_dns_hosts'),
+          domainStrategy: row.readNullable<String>('default_domain_strategy'),
+          userGroupsFirst: row.read<bool>('user_groups_first'),
+        ),
+      );
+
+  Future<Result<void, RepositoryFailure>> _writeDefaultGroup(
+    RuleGroupsCompanion values,
+  ) => guardedWrite(() async {
+    await (_db.update(_db.ruleGroups)
+      ..where((g) => g.isDefault.equals(true))).write(values);
+    return const Ok(null);
+  });
+
+  AppPreferences _preferences(_SettingsSnapshot snapshot) {
+    final row = snapshot.settings;
+    return AppPreferences(
+      themeMode: row.themeMode,
+      lightPalette: row.lightPalette,
+      interfaceScale: row.interfaceScale,
+      engineMode: row.engineMode,
+      catchAll: row.catchAll,
+      overrideProviderRules: snapshot.userGroupsFirst,
+      shareHwid: row.shareHwid,
+      disableIpv6: row.disableIpv6,
+      disableUdp: row.disableUdp,
+      fakeIp: row.fakeIp,
+      allowProviderDnsSettings: row.standardDns == StandardDns.provider,
+      desktopAdvanced: row.desktopAdvanced,
+      localeCode: row.localeCode,
+      selection: _selection(row),
+      dnsServers: snapshot.dnsServers,
+      dnsDirectServers: snapshot.dnsDirectServers,
+      dnsHosts: snapshot.dnsHosts,
+      domainStrategy: snapshot.domainStrategy,
+      xrayBalancerStrategy: row.xrayBalancerStrategy,
+      mihomoBalancerStrategy: row.mihomoBalancerStrategy,
+    );
+  }
 
   /// A value that is not a list of integers reads as no record: it names no
   /// row, and the next connect writes a fresh one.
@@ -271,6 +336,24 @@ class SettingsRepository {
           ..where((s) => s.id.equals(settingsRowId))).write(values);
         return const Ok(null);
       });
+}
+
+class _SettingsSnapshot {
+  const _SettingsSnapshot({
+    required this.settings,
+    required this.dnsServers,
+    required this.dnsDirectServers,
+    required this.dnsHosts,
+    required this.domainStrategy,
+    required this.userGroupsFirst,
+  });
+
+  final Settings settings;
+  final String? dnsServers;
+  final String? dnsDirectServers;
+  final String? dnsHosts;
+  final String? domainStrategy;
+  final bool userGroupsFirst;
 }
 
 /// A UUID v4 is sixteen random bytes with the version and the variant written

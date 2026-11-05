@@ -243,6 +243,13 @@ void main() {
     });
 
     test('each one round-trips', () async {
+      // The precedence is the order of the default group against a provider's.
+      await db.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (7, 'P', 'subscription')",
+      );
+      await db.customStatement(
+        'INSERT INTO rule_groups (provider_id, position) VALUES (7, 1)',
+      );
       await repository.setCatchAll(CatchAll.directAll);
       await repository.setOverrideProviderRules(true);
       await repository.setShareHwid(false);

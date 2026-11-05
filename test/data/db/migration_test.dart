@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:drift/drift.dart' show GeneratedDatabase, QueryExecutor;
+import 'dart:convert';
+
+import 'package:drift/drift.dart'
+    show GeneratedDatabase, OrderingTerm, QueryExecutor;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -37,6 +40,7 @@ import 'schema/schema_v20.dart';
 import 'schema/schema_v21.dart';
 import 'schema/schema_v22.dart';
 import 'schema/schema_v23.dart';
+import 'schema/schema_v24.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -254,7 +258,6 @@ void main() {
       expect(settings.engineMode, EngineMode.mihomo);
       expect(settings.selectedServerId, 7);
       expect(settings.catchAll, CatchAll.proxyAll);
-      expect(settings.overrideProviderRules, isFalse);
       expect(settings.shareHwid, isTrue);
       expect(settings.hwid, isNull);
       expect(settings.disableIpv6, isFalse);
@@ -312,11 +315,6 @@ void main() {
       final settings = await db.select(db.appSettings).getSingle();
 
       expect(settings.fakeIp, isTrue);
-      expect(settings.allowProviderDnsSettings, isFalse);
-      expect(settings.dnsServers, isNull);
-      expect(settings.dnsDirectServers, isNull);
-      expect(settings.dnsHosts, isNull);
-      expect(settings.domainStrategy, isNull);
     });
   });
 
@@ -397,7 +395,7 @@ void main() {
       expect(settings.shareHwid, isFalse);
       expect(settings.disableIpv6, isTrue);
       expect(settings.fakeIp, isFalse);
-      expect(settings.allowProviderDnsSettings, isTrue);
+      expect(settings.standardDns, StandardDns.provider);
     });
 
     test('the desktop shell starts on the simple one', () async {
@@ -1336,6 +1334,266 @@ void main() {
         },
       );
     }
+  });
+
+  group('v25 puts the groups in one ordered list with their own DNS', () {
+    Future<AppDatabase> upgraded({
+      bool overrideProviderRules = false,
+      bool allowProviderDnsSettings = false,
+      String? dnsServers,
+      String? dnsDirectServers,
+      String? dnsHosts,
+      String? domainStrategy,
+      bool killedAfterAddingColumns = false,
+      Future<void> Function(GeneratedDatabase old)? seedMore,
+    }) async {
+      final schema = await verifier.schemaAt(24);
+      final old = DatabaseAtV24(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings (id, override_provider_rules, '
+        'allow_provider_dns_settings, dns_servers, dns_direct_servers, '
+        'dns_hosts, domain_strategy) VALUES (0, ?, ?, ?, ?, ?, ?)',
+        [
+          overrideProviderRules ? 1 : 0,
+          allowProviderDnsSettings ? 1 : 0,
+          dnsServers,
+          dnsDirectServers,
+          dnsHosts,
+          domainStrategy,
+        ],
+      );
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind, sort_index) VALUES "
+        "(1, 'One', 'subscription', 5), (2, 'Two', 'subscription', 3)",
+      );
+      await old.customStatement(
+        'INSERT INTO rule_groups (id, provider_id, is_default) VALUES '
+        '(1, NULL, 1), (2, NULL, 0), (3, 2, 0), (4, 1, 0)',
+      );
+      if (killedAfterAddingColumns) {
+        for (final column in [
+          'applies_to_all_servers INTEGER NOT NULL DEFAULT 0 '
+              'CHECK (applies_to_all_servers IN (0, 1))',
+          'position INTEGER NOT NULL DEFAULT 0',
+          'pending_profile TEXT NULL',
+          'profile_sha256 TEXT NULL',
+        ]) {
+          await old.customStatement(
+            'ALTER TABLE rule_groups ADD COLUMN $column',
+          );
+        }
+        await old.customStatement(
+          "ALTER TABLE app_settings ADD COLUMN standard_dns TEXT NOT NULL "
+          "DEFAULT 'automatic'",
+        );
+      }
+      await seedMore?.call(old);
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      return db;
+    }
+
+    Future<List<int>> idsByPosition(AppDatabase db) async => [
+      for (final group
+          in await (db.select(db.ruleGroups)
+            ..orderBy([(g) => OrderingTerm.asc(g.position)])).get())
+        group.id,
+    ];
+
+    group('keeps the rule order of either precedence', () {
+      test('with the user\'s groups first', () async {
+        final db = await upgraded(overrideProviderRules: true);
+
+        expect(await idsByPosition(db), [1, 2, 3, 4]);
+      });
+
+      test('with the providers\' groups first', () async {
+        final db = await upgraded();
+
+        expect(await idsByPosition(db), [3, 4, 1, 2]);
+      });
+    });
+
+    test('moves the default group\'s DNS', () async {
+      final db = await upgraded(
+        dnsServers: '["1.1.1.1","9.9.9.9"]',
+        dnsDirectServers: '["77.88.8.8"]',
+        dnsHosts: 'example.com 10.0.0.1',
+        domainStrategy: 'ipifnonmatch',
+      );
+
+      final groups = await db.select(db.ruleGroups).get();
+      final defaultGroup = groups.firstWhere((group) => group.isDefault);
+      expect(defaultGroup.dnsServers, '["1.1.1.1","9.9.9.9"]');
+      expect(defaultGroup.dnsDirectServers, '["77.88.8.8"]');
+      expect(defaultGroup.dnsHosts, 'example.com 10.0.0.1');
+      expect(defaultGroup.domainStrategy, 'ipifnonmatch');
+      for (final group in groups.where((group) => !group.isDefault)) {
+        expect(group.dnsServers, isNull);
+        expect(group.dnsDirectServers, isNull);
+        expect(group.dnsHosts, isNull);
+        expect(group.domainStrategy, isNull);
+      }
+    });
+
+    group('sets standard_dns', () {
+      Future<StandardDns> choiceFor({
+        bool consent = false,
+        String? servers,
+      }) async {
+        final db = await upgraded(
+          allowProviderDnsSettings: consent,
+          dnsServers: servers,
+        );
+        return (await db.select(db.appSettings).getSingle()).standardDns;
+      }
+
+      test('to the provider\'s where the consent was given', () async {
+        expect(
+          await choiceFor(consent: true, servers: '["1.1.1.1"]'),
+          StandardDns.provider,
+        );
+      });
+
+      test('to the preset the one stored address is', () async {
+        expect(await choiceFor(servers: '["1.1.1.1"]'), StandardDns.cloudflare);
+        expect(await choiceFor(servers: '["9.9.9.9"]'), StandardDns.quad9);
+        expect(
+          await choiceFor(servers: '["94.140.14.14"]'),
+          StandardDns.adguard,
+        );
+        expect(await choiceFor(servers: '["8.8.8.8"]'), StandardDns.google);
+      });
+
+      test('to custom for any other resolvers', () async {
+        expect(
+          await choiceFor(servers: '["1.1.1.1","8.8.8.8"]'),
+          StandardDns.custom,
+        );
+        expect(
+          await choiceFor(servers: '["tls://dns.example"]'),
+          StandardDns.custom,
+        );
+      });
+
+      test('to automatic where there are none', () async {
+        expect(await choiceFor(), StandardDns.automatic);
+      });
+    });
+
+    test('parks an http provider\'s profile', () async {
+      final db = await upgraded(
+        seedMore: (old) async {
+          await old.customStatement(
+            'INSERT INTO subscriptions (provider_id, url) VALUES '
+            "(1, 'http://panel.example/sub'), (2, 'https://panel.example/sub')",
+          );
+          await old.customStatement(
+            'UPDATE rule_groups SET name = ?, dns_servers = ?, '
+            'dropped_entry_count = 2, enabled = 0 WHERE id IN (3, 4)',
+            ['Provider', '["1.1.1.1"]'],
+          );
+          await old.customStatement(
+            'INSERT INTO rules (group_id, kind, value, outcome, from_app_list) '
+            "VALUES (3, 'domain', 'secure.example', 'proxy', 0), "
+            "(4, 'domain', 'plain.example', 'direct', 0), "
+            "(4, 'app', 'com.kept.app', 'direct', 1)",
+          );
+        },
+      );
+
+      final plain =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(4))).getSingle();
+      expect(plain.name, isNull);
+      expect(plain.dnsServers, isNull);
+      expect(plain.droppedEntryCount, 0);
+      expect(plain.enabled, isFalse);
+      expect(plain.position, isNotNull);
+      expect(jsonDecode(plain.pendingProfile!), {
+        'name': 'Provider',
+        'geoipUrl': null,
+        'geositeUrl': null,
+        'domainStrategy': null,
+        'dnsServers': '["1.1.1.1"]',
+        'dnsDirectServers': null,
+        'droppedEntryCount': 2,
+        'rules': [
+          {'kind': 'domain', 'value': 'plain.example', 'outcome': 'direct'},
+        ],
+      });
+      expect(
+        [
+          for (final rule
+              in await (db.select(db.rules)
+                ..where((r) => r.groupId.equals(4))).get())
+            rule.value,
+        ],
+        ['com.kept.app'],
+      );
+
+      final secure =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(3))).getSingle();
+      expect(secure.pendingProfile, isNull);
+      expect(secure.name, 'Provider');
+      expect(secure.dnsServers, '["1.1.1.1"]');
+      expect(
+        (await (db.select(db.rules)..where((r) => r.groupId.equals(3))).get())
+            .single
+            .value,
+        'secure.example',
+      );
+    });
+
+    test('a database that already has the columns', () async {
+      final db = await upgraded(
+        overrideProviderRules: true,
+        dnsServers: '["9.9.9.9"]',
+        killedAfterAddingColumns: true,
+      );
+
+      expect(await idsByPosition(db), [1, 2, 3, 4]);
+      expect(
+        (await db.select(db.appSettings).getSingle()).standardDns,
+        StandardDns.quad9,
+      );
+      final groups = await db.select(db.ruleGroups).get();
+      expect(
+        groups.firstWhere((group) => group.isDefault).dnsServers,
+        '["9.9.9.9"]',
+      );
+    });
+
+    test('a database a killed run left with some columns dropped', () async {
+      final db = await upgraded(
+        overrideProviderRules: true,
+        dnsServers: '["9.9.9.9"]',
+        killedAfterAddingColumns: true,
+        seedMore: (old) async {
+          await old.customStatement(
+            'UPDATE rule_groups SET dns_servers = \'["9.9.9.9"]\', '
+            'position = id WHERE is_default = 1',
+          );
+          await old.customStatement(
+            "UPDATE app_settings SET standard_dns = 'quad9'",
+          );
+          await old.customStatement(
+            'ALTER TABLE app_settings DROP COLUMN override_provider_rules',
+          );
+          await old.customStatement(
+            'ALTER TABLE app_settings DROP COLUMN allow_provider_dns_settings',
+          );
+        },
+      );
+
+      expect(
+        (await db.select(db.appSettings).getSingle()).standardDns,
+        StandardDns.quad9,
+      );
+    });
   });
 
   test('a step that sqlite refuses reports which step it was', () async {

@@ -1163,9 +1163,11 @@ void main() {
         for (final group in before) {
           expect(after, contains(group));
         }
-        final settings = await db.select(db.appSettings).get();
-        expect(settings.every((s) => s.dnsServers == null), isTrue);
-        expect(settings.every((s) => s.domainStrategy == null), isTrue);
+        final defaultGroup =
+            await (db.select(db.ruleGroups)
+              ..where((g) => g.isDefault.equals(true))).getSingle();
+        expect(defaultGroup.dnsServers, isNull);
+        expect(defaultGroup.domainStrategy, isNull);
         expect([
           for (final r
               in await (db.select(db.rules)

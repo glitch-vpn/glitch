@@ -1652,21 +1652,6 @@ class $AppSettingsTable extends AppSettings
         requiredDuringInsert: false,
         defaultValue: const Constant('proxyAll'),
       ).withConverter<CatchAll>($AppSettingsTable.$convertercatchAll);
-  static const VerificationMeta _overrideProviderRulesMeta =
-      const VerificationMeta('overrideProviderRules');
-  @override
-  late final GeneratedColumn<bool> overrideProviderRules =
-      GeneratedColumn<bool>(
-        'override_provider_rules',
-        aliasedName,
-        false,
-        type: DriftSqlType.bool,
-        requiredDuringInsert: false,
-        defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("override_provider_rules" IN (0, 1))',
-        ),
-        defaultValue: const Constant(false),
-      );
   static const VerificationMeta _shareHwidMeta = const VerificationMeta(
     'shareHwid',
   );
@@ -1721,39 +1706,6 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _dnsServersMeta = const VerificationMeta(
-    'dnsServers',
-  );
-  @override
-  late final GeneratedColumn<String> dnsServers = GeneratedColumn<String>(
-    'dns_servers',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _dnsDirectServersMeta = const VerificationMeta(
-    'dnsDirectServers',
-  );
-  @override
-  late final GeneratedColumn<String> dnsDirectServers = GeneratedColumn<String>(
-    'dns_direct_servers',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _dnsHostsMeta = const VerificationMeta(
-    'dnsHosts',
-  );
-  @override
-  late final GeneratedColumn<String> dnsHosts = GeneratedColumn<String>(
-    'dns_hosts',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _fakeIpMeta = const VerificationMeta('fakeIp');
   @override
   late final GeneratedColumn<bool> fakeIp = GeneratedColumn<bool>(
@@ -1767,32 +1719,16 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _domainStrategyMeta = const VerificationMeta(
-    'domainStrategy',
-  );
   @override
-  late final GeneratedColumn<String> domainStrategy = GeneratedColumn<String>(
-    'domain_strategy',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _allowProviderDnsSettingsMeta =
-      const VerificationMeta('allowProviderDnsSettings');
-  @override
-  late final GeneratedColumn<bool> allowProviderDnsSettings =
-      GeneratedColumn<bool>(
-        'allow_provider_dns_settings',
+  late final GeneratedColumnWithTypeConverter<StandardDns, String> standardDns =
+      GeneratedColumn<String>(
+        'standard_dns',
         aliasedName,
         false,
-        type: DriftSqlType.bool,
+        type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("allow_provider_dns_settings" IN (0, 1))',
-        ),
-        defaultValue: const Constant(false),
-      );
+        defaultValue: const Constant('automatic'),
+      ).withConverter<StandardDns>($AppSettingsTable.$converterstandardDns);
   static const VerificationMeta _connectedServerIdsMeta =
       const VerificationMeta('connectedServerIds');
   @override
@@ -1833,17 +1769,12 @@ class $AppSettingsTable extends AppSettings
     xrayBalancerStrategy,
     mihomoBalancerStrategy,
     catchAll,
-    overrideProviderRules,
     shareHwid,
     hwid,
     disableIpv6,
     disableUdp,
-    dnsServers,
-    dnsDirectServers,
-    dnsHosts,
     fakeIp,
-    domainStrategy,
-    allowProviderDnsSettings,
+    standardDns,
     connectedServerIds,
     desktopAdvanced,
   ];
@@ -1922,15 +1853,6 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
-    if (data.containsKey('override_provider_rules')) {
-      context.handle(
-        _overrideProviderRulesMeta,
-        overrideProviderRules.isAcceptableOrUnknown(
-          data['override_provider_rules']!,
-          _overrideProviderRulesMeta,
-        ),
-      );
-    }
     if (data.containsKey('share_hwid')) {
       context.handle(
         _shareHwidMeta,
@@ -1958,49 +1880,10 @@ class $AppSettingsTable extends AppSettings
         disableUdp.isAcceptableOrUnknown(data['disable_udp']!, _disableUdpMeta),
       );
     }
-    if (data.containsKey('dns_servers')) {
-      context.handle(
-        _dnsServersMeta,
-        dnsServers.isAcceptableOrUnknown(data['dns_servers']!, _dnsServersMeta),
-      );
-    }
-    if (data.containsKey('dns_direct_servers')) {
-      context.handle(
-        _dnsDirectServersMeta,
-        dnsDirectServers.isAcceptableOrUnknown(
-          data['dns_direct_servers']!,
-          _dnsDirectServersMeta,
-        ),
-      );
-    }
-    if (data.containsKey('dns_hosts')) {
-      context.handle(
-        _dnsHostsMeta,
-        dnsHosts.isAcceptableOrUnknown(data['dns_hosts']!, _dnsHostsMeta),
-      );
-    }
     if (data.containsKey('fake_ip')) {
       context.handle(
         _fakeIpMeta,
         fakeIp.isAcceptableOrUnknown(data['fake_ip']!, _fakeIpMeta),
-      );
-    }
-    if (data.containsKey('domain_strategy')) {
-      context.handle(
-        _domainStrategyMeta,
-        domainStrategy.isAcceptableOrUnknown(
-          data['domain_strategy']!,
-          _domainStrategyMeta,
-        ),
-      );
-    }
-    if (data.containsKey('allow_provider_dns_settings')) {
-      context.handle(
-        _allowProviderDnsSettingsMeta,
-        allowProviderDnsSettings.isAcceptableOrUnknown(
-          data['allow_provider_dns_settings']!,
-          _allowProviderDnsSettingsMeta,
-        ),
       );
     }
     if (data.containsKey('connected_server_ids')) {
@@ -2089,11 +1972,6 @@ class $AppSettingsTable extends AppSettings
           data['${effectivePrefix}catch_all'],
         )!,
       ),
-      overrideProviderRules:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.bool,
-            data['${effectivePrefix}override_provider_rules'],
-          )!,
       shareHwid:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -2113,32 +1991,17 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}disable_udp'],
           )!,
-      dnsServers: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dns_servers'],
-      ),
-      dnsDirectServers: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dns_direct_servers'],
-      ),
-      dnsHosts: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dns_hosts'],
-      ),
       fakeIp:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
             data['${effectivePrefix}fake_ip'],
           )!,
-      domainStrategy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}domain_strategy'],
+      standardDns: $AppSettingsTable.$converterstandardDns.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}standard_dns'],
+        )!,
       ),
-      allowProviderDnsSettings:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.bool,
-            data['${effectivePrefix}allow_provider_dns_settings'],
-          )!,
       connectedServerIds: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}connected_server_ids'],
@@ -2166,6 +2029,8 @@ class $AppSettingsTable extends AppSettings
       const EnumNameConverter<EngineMode>(EngineMode.values);
   static JsonTypeConverter2<CatchAll, String, String> $convertercatchAll =
       const EnumNameConverter<CatchAll>(CatchAll.values);
+  static JsonTypeConverter2<StandardDns, String, String> $converterstandardDns =
+      const EnumNameConverter<StandardDns>(StandardDns.values);
 }
 
 class Settings extends DataClass implements Insertable<Settings> {
@@ -2191,7 +2056,6 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// The same for an Auto that runs on mihomo; null is the engine's own.
   final String? mihomoBalancerStrategy;
   final CatchAll catchAll;
-  final bool overrideProviderRules;
   final bool shareHwid;
 
   /// Null means "not minted yet", not "sharing is off" — [shareHwid] is the
@@ -2201,12 +2065,10 @@ class Settings extends DataClass implements Insertable<Settings> {
   final String? hwid;
   final bool disableIpv6;
   final bool disableUdp;
-  final String? dnsServers;
-  final String? dnsDirectServers;
-  final String? dnsHosts;
   final bool fakeIp;
-  final String? domainStrategy;
-  final bool allowProviderDnsSettings;
+
+  /// Standard's choice of resolvers; the groups' own DNS fields are Advanced's.
+  final StandardDns standardDns;
 
   /// A JSON list of the server ids the connect handed the core, in the order it
   /// handed them: the core names its pick by position in that list. Null when no
@@ -2228,17 +2090,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.xrayBalancerStrategy,
     this.mihomoBalancerStrategy,
     required this.catchAll,
-    required this.overrideProviderRules,
     required this.shareHwid,
     this.hwid,
     required this.disableIpv6,
     required this.disableUdp,
-    this.dnsServers,
-    this.dnsDirectServers,
-    this.dnsHosts,
     required this.fakeIp,
-    this.domainStrategy,
-    required this.allowProviderDnsSettings,
+    required this.standardDns,
     this.connectedServerIds,
     required this.desktopAdvanced,
   });
@@ -2287,29 +2144,18 @@ class Settings extends DataClass implements Insertable<Settings> {
         $AppSettingsTable.$convertercatchAll.toSql(catchAll),
       );
     }
-    map['override_provider_rules'] = Variable<bool>(overrideProviderRules);
     map['share_hwid'] = Variable<bool>(shareHwid);
     if (!nullToAbsent || hwid != null) {
       map['hwid'] = Variable<String>(hwid);
     }
     map['disable_ipv6'] = Variable<bool>(disableIpv6);
     map['disable_udp'] = Variable<bool>(disableUdp);
-    if (!nullToAbsent || dnsServers != null) {
-      map['dns_servers'] = Variable<String>(dnsServers);
-    }
-    if (!nullToAbsent || dnsDirectServers != null) {
-      map['dns_direct_servers'] = Variable<String>(dnsDirectServers);
-    }
-    if (!nullToAbsent || dnsHosts != null) {
-      map['dns_hosts'] = Variable<String>(dnsHosts);
-    }
     map['fake_ip'] = Variable<bool>(fakeIp);
-    if (!nullToAbsent || domainStrategy != null) {
-      map['domain_strategy'] = Variable<String>(domainStrategy);
+    {
+      map['standard_dns'] = Variable<String>(
+        $AppSettingsTable.$converterstandardDns.toSql(standardDns),
+      );
     }
-    map['allow_provider_dns_settings'] = Variable<bool>(
-      allowProviderDnsSettings,
-    );
     if (!nullToAbsent || connectedServerIds != null) {
       map['connected_server_ids'] = Variable<String>(connectedServerIds);
     }
@@ -2346,29 +2192,12 @@ class Settings extends DataClass implements Insertable<Settings> {
               ? const Value.absent()
               : Value(mihomoBalancerStrategy),
       catchAll: Value(catchAll),
-      overrideProviderRules: Value(overrideProviderRules),
       shareHwid: Value(shareHwid),
       hwid: hwid == null && nullToAbsent ? const Value.absent() : Value(hwid),
       disableIpv6: Value(disableIpv6),
       disableUdp: Value(disableUdp),
-      dnsServers:
-          dnsServers == null && nullToAbsent
-              ? const Value.absent()
-              : Value(dnsServers),
-      dnsDirectServers:
-          dnsDirectServers == null && nullToAbsent
-              ? const Value.absent()
-              : Value(dnsDirectServers),
-      dnsHosts:
-          dnsHosts == null && nullToAbsent
-              ? const Value.absent()
-              : Value(dnsHosts),
       fakeIp: Value(fakeIp),
-      domainStrategy:
-          domainStrategy == null && nullToAbsent
-              ? const Value.absent()
-              : Value(domainStrategy),
-      allowProviderDnsSettings: Value(allowProviderDnsSettings),
+      standardDns: Value(standardDns),
       connectedServerIds:
           connectedServerIds == null && nullToAbsent
               ? const Value.absent()
@@ -2411,20 +2240,13 @@ class Settings extends DataClass implements Insertable<Settings> {
       catchAll: $AppSettingsTable.$convertercatchAll.fromJson(
         serializer.fromJson<String>(json['catchAll']),
       ),
-      overrideProviderRules: serializer.fromJson<bool>(
-        json['overrideProviderRules'],
-      ),
       shareHwid: serializer.fromJson<bool>(json['shareHwid']),
       hwid: serializer.fromJson<String?>(json['hwid']),
       disableIpv6: serializer.fromJson<bool>(json['disableIpv6']),
       disableUdp: serializer.fromJson<bool>(json['disableUdp']),
-      dnsServers: serializer.fromJson<String?>(json['dnsServers']),
-      dnsDirectServers: serializer.fromJson<String?>(json['dnsDirectServers']),
-      dnsHosts: serializer.fromJson<String?>(json['dnsHosts']),
       fakeIp: serializer.fromJson<bool>(json['fakeIp']),
-      domainStrategy: serializer.fromJson<String?>(json['domainStrategy']),
-      allowProviderDnsSettings: serializer.fromJson<bool>(
-        json['allowProviderDnsSettings'],
+      standardDns: $AppSettingsTable.$converterstandardDns.fromJson(
+        serializer.fromJson<String>(json['standardDns']),
       ),
       connectedServerIds: serializer.fromJson<String?>(
         json['connectedServerIds'],
@@ -2460,18 +2282,13 @@ class Settings extends DataClass implements Insertable<Settings> {
       'catchAll': serializer.toJson<String>(
         $AppSettingsTable.$convertercatchAll.toJson(catchAll),
       ),
-      'overrideProviderRules': serializer.toJson<bool>(overrideProviderRules),
       'shareHwid': serializer.toJson<bool>(shareHwid),
       'hwid': serializer.toJson<String?>(hwid),
       'disableIpv6': serializer.toJson<bool>(disableIpv6),
       'disableUdp': serializer.toJson<bool>(disableUdp),
-      'dnsServers': serializer.toJson<String?>(dnsServers),
-      'dnsDirectServers': serializer.toJson<String?>(dnsDirectServers),
-      'dnsHosts': serializer.toJson<String?>(dnsHosts),
       'fakeIp': serializer.toJson<bool>(fakeIp),
-      'domainStrategy': serializer.toJson<String?>(domainStrategy),
-      'allowProviderDnsSettings': serializer.toJson<bool>(
-        allowProviderDnsSettings,
+      'standardDns': serializer.toJson<String>(
+        $AppSettingsTable.$converterstandardDns.toJson(standardDns),
       ),
       'connectedServerIds': serializer.toJson<String?>(connectedServerIds),
       'desktopAdvanced': serializer.toJson<bool>(desktopAdvanced),
@@ -2491,17 +2308,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<String?> xrayBalancerStrategy = const Value.absent(),
     Value<String?> mihomoBalancerStrategy = const Value.absent(),
     CatchAll? catchAll,
-    bool? overrideProviderRules,
     bool? shareHwid,
     Value<String?> hwid = const Value.absent(),
     bool? disableIpv6,
     bool? disableUdp,
-    Value<String?> dnsServers = const Value.absent(),
-    Value<String?> dnsDirectServers = const Value.absent(),
-    Value<String?> dnsHosts = const Value.absent(),
     bool? fakeIp,
-    Value<String?> domainStrategy = const Value.absent(),
-    bool? allowProviderDnsSettings,
+    StandardDns? standardDns,
     Value<String?> connectedServerIds = const Value.absent(),
     bool? desktopAdvanced,
   }) => Settings(
@@ -2529,22 +2341,12 @@ class Settings extends DataClass implements Insertable<Settings> {
             ? mihomoBalancerStrategy.value
             : this.mihomoBalancerStrategy,
     catchAll: catchAll ?? this.catchAll,
-    overrideProviderRules: overrideProviderRules ?? this.overrideProviderRules,
     shareHwid: shareHwid ?? this.shareHwid,
     hwid: hwid.present ? hwid.value : this.hwid,
     disableIpv6: disableIpv6 ?? this.disableIpv6,
     disableUdp: disableUdp ?? this.disableUdp,
-    dnsServers: dnsServers.present ? dnsServers.value : this.dnsServers,
-    dnsDirectServers:
-        dnsDirectServers.present
-            ? dnsDirectServers.value
-            : this.dnsDirectServers,
-    dnsHosts: dnsHosts.present ? dnsHosts.value : this.dnsHosts,
     fakeIp: fakeIp ?? this.fakeIp,
-    domainStrategy:
-        domainStrategy.present ? domainStrategy.value : this.domainStrategy,
-    allowProviderDnsSettings:
-        allowProviderDnsSettings ?? this.allowProviderDnsSettings,
+    standardDns: standardDns ?? this.standardDns,
     connectedServerIds:
         connectedServerIds.present
             ? connectedServerIds.value
@@ -2588,32 +2390,15 @@ class Settings extends DataClass implements Insertable<Settings> {
               ? data.mihomoBalancerStrategy.value
               : this.mihomoBalancerStrategy,
       catchAll: data.catchAll.present ? data.catchAll.value : this.catchAll,
-      overrideProviderRules:
-          data.overrideProviderRules.present
-              ? data.overrideProviderRules.value
-              : this.overrideProviderRules,
       shareHwid: data.shareHwid.present ? data.shareHwid.value : this.shareHwid,
       hwid: data.hwid.present ? data.hwid.value : this.hwid,
       disableIpv6:
           data.disableIpv6.present ? data.disableIpv6.value : this.disableIpv6,
       disableUdp:
           data.disableUdp.present ? data.disableUdp.value : this.disableUdp,
-      dnsServers:
-          data.dnsServers.present ? data.dnsServers.value : this.dnsServers,
-      dnsDirectServers:
-          data.dnsDirectServers.present
-              ? data.dnsDirectServers.value
-              : this.dnsDirectServers,
-      dnsHosts: data.dnsHosts.present ? data.dnsHosts.value : this.dnsHosts,
       fakeIp: data.fakeIp.present ? data.fakeIp.value : this.fakeIp,
-      domainStrategy:
-          data.domainStrategy.present
-              ? data.domainStrategy.value
-              : this.domainStrategy,
-      allowProviderDnsSettings:
-          data.allowProviderDnsSettings.present
-              ? data.allowProviderDnsSettings.value
-              : this.allowProviderDnsSettings,
+      standardDns:
+          data.standardDns.present ? data.standardDns.value : this.standardDns,
       connectedServerIds:
           data.connectedServerIds.present
               ? data.connectedServerIds.value
@@ -2640,17 +2425,12 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('xrayBalancerStrategy: $xrayBalancerStrategy, ')
           ..write('mihomoBalancerStrategy: $mihomoBalancerStrategy, ')
           ..write('catchAll: $catchAll, ')
-          ..write('overrideProviderRules: $overrideProviderRules, ')
           ..write('shareHwid: $shareHwid, ')
           ..write('hwid: $hwid, ')
           ..write('disableIpv6: $disableIpv6, ')
           ..write('disableUdp: $disableUdp, ')
-          ..write('dnsServers: $dnsServers, ')
-          ..write('dnsDirectServers: $dnsDirectServers, ')
-          ..write('dnsHosts: $dnsHosts, ')
           ..write('fakeIp: $fakeIp, ')
-          ..write('domainStrategy: $domainStrategy, ')
-          ..write('allowProviderDnsSettings: $allowProviderDnsSettings, ')
+          ..write('standardDns: $standardDns, ')
           ..write('connectedServerIds: $connectedServerIds, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
@@ -2658,7 +2438,7 @@ class Settings extends DataClass implements Insertable<Settings> {
   }
 
   @override
-  int get hashCode => Object.hashAll([
+  int get hashCode => Object.hash(
     id,
     themeMode,
     lightPalette,
@@ -2671,20 +2451,15 @@ class Settings extends DataClass implements Insertable<Settings> {
     xrayBalancerStrategy,
     mihomoBalancerStrategy,
     catchAll,
-    overrideProviderRules,
     shareHwid,
     hwid,
     disableIpv6,
     disableUdp,
-    dnsServers,
-    dnsDirectServers,
-    dnsHosts,
     fakeIp,
-    domainStrategy,
-    allowProviderDnsSettings,
+    standardDns,
     connectedServerIds,
     desktopAdvanced,
-  ]);
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2701,17 +2476,12 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.xrayBalancerStrategy == this.xrayBalancerStrategy &&
           other.mihomoBalancerStrategy == this.mihomoBalancerStrategy &&
           other.catchAll == this.catchAll &&
-          other.overrideProviderRules == this.overrideProviderRules &&
           other.shareHwid == this.shareHwid &&
           other.hwid == this.hwid &&
           other.disableIpv6 == this.disableIpv6 &&
           other.disableUdp == this.disableUdp &&
-          other.dnsServers == this.dnsServers &&
-          other.dnsDirectServers == this.dnsDirectServers &&
-          other.dnsHosts == this.dnsHosts &&
           other.fakeIp == this.fakeIp &&
-          other.domainStrategy == this.domainStrategy &&
-          other.allowProviderDnsSettings == this.allowProviderDnsSettings &&
+          other.standardDns == this.standardDns &&
           other.connectedServerIds == this.connectedServerIds &&
           other.desktopAdvanced == this.desktopAdvanced);
 }
@@ -2729,17 +2499,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<String?> xrayBalancerStrategy;
   final Value<String?> mihomoBalancerStrategy;
   final Value<CatchAll> catchAll;
-  final Value<bool> overrideProviderRules;
   final Value<bool> shareHwid;
   final Value<String?> hwid;
   final Value<bool> disableIpv6;
   final Value<bool> disableUdp;
-  final Value<String?> dnsServers;
-  final Value<String?> dnsDirectServers;
-  final Value<String?> dnsHosts;
   final Value<bool> fakeIp;
-  final Value<String?> domainStrategy;
-  final Value<bool> allowProviderDnsSettings;
+  final Value<StandardDns> standardDns;
   final Value<String?> connectedServerIds;
   final Value<bool> desktopAdvanced;
   const AppSettingsCompanion({
@@ -2755,17 +2520,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.xrayBalancerStrategy = const Value.absent(),
     this.mihomoBalancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
-    this.overrideProviderRules = const Value.absent(),
     this.shareHwid = const Value.absent(),
     this.hwid = const Value.absent(),
     this.disableIpv6 = const Value.absent(),
     this.disableUdp = const Value.absent(),
-    this.dnsServers = const Value.absent(),
-    this.dnsDirectServers = const Value.absent(),
-    this.dnsHosts = const Value.absent(),
     this.fakeIp = const Value.absent(),
-    this.domainStrategy = const Value.absent(),
-    this.allowProviderDnsSettings = const Value.absent(),
+    this.standardDns = const Value.absent(),
     this.connectedServerIds = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
@@ -2782,17 +2542,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.xrayBalancerStrategy = const Value.absent(),
     this.mihomoBalancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
-    this.overrideProviderRules = const Value.absent(),
     this.shareHwid = const Value.absent(),
     this.hwid = const Value.absent(),
     this.disableIpv6 = const Value.absent(),
     this.disableUdp = const Value.absent(),
-    this.dnsServers = const Value.absent(),
-    this.dnsDirectServers = const Value.absent(),
-    this.dnsHosts = const Value.absent(),
     this.fakeIp = const Value.absent(),
-    this.domainStrategy = const Value.absent(),
-    this.allowProviderDnsSettings = const Value.absent(),
+    this.standardDns = const Value.absent(),
     this.connectedServerIds = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
@@ -2809,17 +2564,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? xrayBalancerStrategy,
     Expression<String>? mihomoBalancerStrategy,
     Expression<String>? catchAll,
-    Expression<bool>? overrideProviderRules,
     Expression<bool>? shareHwid,
     Expression<String>? hwid,
     Expression<bool>? disableIpv6,
     Expression<bool>? disableUdp,
-    Expression<String>? dnsServers,
-    Expression<String>? dnsDirectServers,
-    Expression<String>? dnsHosts,
     Expression<bool>? fakeIp,
-    Expression<String>? domainStrategy,
-    Expression<bool>? allowProviderDnsSettings,
+    Expression<String>? standardDns,
     Expression<String>? connectedServerIds,
     Expression<bool>? desktopAdvanced,
   }) {
@@ -2840,19 +2590,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (mihomoBalancerStrategy != null)
         'mihomo_balancer_strategy': mihomoBalancerStrategy,
       if (catchAll != null) 'catch_all': catchAll,
-      if (overrideProviderRules != null)
-        'override_provider_rules': overrideProviderRules,
       if (shareHwid != null) 'share_hwid': shareHwid,
       if (hwid != null) 'hwid': hwid,
       if (disableIpv6 != null) 'disable_ipv6': disableIpv6,
       if (disableUdp != null) 'disable_udp': disableUdp,
-      if (dnsServers != null) 'dns_servers': dnsServers,
-      if (dnsDirectServers != null) 'dns_direct_servers': dnsDirectServers,
-      if (dnsHosts != null) 'dns_hosts': dnsHosts,
       if (fakeIp != null) 'fake_ip': fakeIp,
-      if (domainStrategy != null) 'domain_strategy': domainStrategy,
-      if (allowProviderDnsSettings != null)
-        'allow_provider_dns_settings': allowProviderDnsSettings,
+      if (standardDns != null) 'standard_dns': standardDns,
       if (connectedServerIds != null)
         'connected_server_ids': connectedServerIds,
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
@@ -2872,17 +2615,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<String?>? xrayBalancerStrategy,
     Value<String?>? mihomoBalancerStrategy,
     Value<CatchAll>? catchAll,
-    Value<bool>? overrideProviderRules,
     Value<bool>? shareHwid,
     Value<String?>? hwid,
     Value<bool>? disableIpv6,
     Value<bool>? disableUdp,
-    Value<String?>? dnsServers,
-    Value<String?>? dnsDirectServers,
-    Value<String?>? dnsHosts,
     Value<bool>? fakeIp,
-    Value<String?>? domainStrategy,
-    Value<bool>? allowProviderDnsSettings,
+    Value<StandardDns>? standardDns,
     Value<String?>? connectedServerIds,
     Value<bool>? desktopAdvanced,
   }) {
@@ -2901,19 +2639,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       mihomoBalancerStrategy:
           mihomoBalancerStrategy ?? this.mihomoBalancerStrategy,
       catchAll: catchAll ?? this.catchAll,
-      overrideProviderRules:
-          overrideProviderRules ?? this.overrideProviderRules,
       shareHwid: shareHwid ?? this.shareHwid,
       hwid: hwid ?? this.hwid,
       disableIpv6: disableIpv6 ?? this.disableIpv6,
       disableUdp: disableUdp ?? this.disableUdp,
-      dnsServers: dnsServers ?? this.dnsServers,
-      dnsDirectServers: dnsDirectServers ?? this.dnsDirectServers,
-      dnsHosts: dnsHosts ?? this.dnsHosts,
       fakeIp: fakeIp ?? this.fakeIp,
-      domainStrategy: domainStrategy ?? this.domainStrategy,
-      allowProviderDnsSettings:
-          allowProviderDnsSettings ?? this.allowProviderDnsSettings,
+      standardDns: standardDns ?? this.standardDns,
       connectedServerIds: connectedServerIds ?? this.connectedServerIds,
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
     );
@@ -2972,11 +2703,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         $AppSettingsTable.$convertercatchAll.toSql(catchAll.value),
       );
     }
-    if (overrideProviderRules.present) {
-      map['override_provider_rules'] = Variable<bool>(
-        overrideProviderRules.value,
-      );
-    }
     if (shareHwid.present) {
       map['share_hwid'] = Variable<bool>(shareHwid.value);
     }
@@ -2989,24 +2715,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (disableUdp.present) {
       map['disable_udp'] = Variable<bool>(disableUdp.value);
     }
-    if (dnsServers.present) {
-      map['dns_servers'] = Variable<String>(dnsServers.value);
-    }
-    if (dnsDirectServers.present) {
-      map['dns_direct_servers'] = Variable<String>(dnsDirectServers.value);
-    }
-    if (dnsHosts.present) {
-      map['dns_hosts'] = Variable<String>(dnsHosts.value);
-    }
     if (fakeIp.present) {
       map['fake_ip'] = Variable<bool>(fakeIp.value);
     }
-    if (domainStrategy.present) {
-      map['domain_strategy'] = Variable<String>(domainStrategy.value);
-    }
-    if (allowProviderDnsSettings.present) {
-      map['allow_provider_dns_settings'] = Variable<bool>(
-        allowProviderDnsSettings.value,
+    if (standardDns.present) {
+      map['standard_dns'] = Variable<String>(
+        $AppSettingsTable.$converterstandardDns.toSql(standardDns.value),
       );
     }
     if (connectedServerIds.present) {
@@ -3033,17 +2747,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('xrayBalancerStrategy: $xrayBalancerStrategy, ')
           ..write('mihomoBalancerStrategy: $mihomoBalancerStrategy, ')
           ..write('catchAll: $catchAll, ')
-          ..write('overrideProviderRules: $overrideProviderRules, ')
           ..write('shareHwid: $shareHwid, ')
           ..write('hwid: $hwid, ')
           ..write('disableIpv6: $disableIpv6, ')
           ..write('disableUdp: $disableUdp, ')
-          ..write('dnsServers: $dnsServers, ')
-          ..write('dnsDirectServers: $dnsDirectServers, ')
-          ..write('dnsHosts: $dnsHosts, ')
           ..write('fakeIp: $fakeIp, ')
-          ..write('domainStrategy: $domainStrategy, ')
-          ..write('allowProviderDnsSettings: $allowProviderDnsSettings, ')
+          ..write('standardDns: $standardDns, ')
           ..write('connectedServerIds: $connectedServerIds, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
@@ -4466,6 +4175,54 @@ class $RuleGroupsTable extends RuleGroups
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _appliesToAllServersMeta =
+      const VerificationMeta('appliesToAllServers');
+  @override
+  late final GeneratedColumn<bool> appliesToAllServers = GeneratedColumn<bool>(
+    'applies_to_all_servers',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("applies_to_all_servers" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pendingProfileMeta = const VerificationMeta(
+    'pendingProfile',
+  );
+  @override
+  late final GeneratedColumn<String> pendingProfile = GeneratedColumn<String>(
+    'pending_profile',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _profileSha256Meta = const VerificationMeta(
+    'profileSha256',
+  );
+  @override
+  late final GeneratedColumn<String> profileSha256 = GeneratedColumn<String>(
+    'profile_sha256',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4480,6 +4237,10 @@ class $RuleGroupsTable extends RuleGroups
     dnsDirectServers,
     dnsHosts,
     droppedEntryCount,
+    appliesToAllServers,
+    position,
+    pendingProfile,
+    profileSha256,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4571,6 +4332,39 @@ class $RuleGroupsTable extends RuleGroups
         ),
       );
     }
+    if (data.containsKey('applies_to_all_servers')) {
+      context.handle(
+        _appliesToAllServersMeta,
+        appliesToAllServers.isAcceptableOrUnknown(
+          data['applies_to_all_servers']!,
+          _appliesToAllServersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('pending_profile')) {
+      context.handle(
+        _pendingProfileMeta,
+        pendingProfile.isAcceptableOrUnknown(
+          data['pending_profile']!,
+          _pendingProfileMeta,
+        ),
+      );
+    }
+    if (data.containsKey('profile_sha256')) {
+      context.handle(
+        _profileSha256Meta,
+        profileSha256.isAcceptableOrUnknown(
+          data['profile_sha256']!,
+          _profileSha256Meta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4632,6 +4426,24 @@ class $RuleGroupsTable extends RuleGroups
             DriftSqlType.int,
             data['${effectivePrefix}dropped_entry_count'],
           )!,
+      appliesToAllServers:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}applies_to_all_servers'],
+          )!,
+      position:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}position'],
+          )!,
+      pendingProfile: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pending_profile'],
+      ),
+      profileSha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_sha256'],
+      ),
     );
   }
 
@@ -4664,6 +4476,20 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
   /// How many entries of the profile a provider delivered were left out because
   /// the app would not apply them; zero on every group of the user's own.
   final int droppedEntryCount;
+
+  /// A provider's group acts on every server, as a group of the user's own
+  /// does. Only the user writes it; no response does.
+  final bool appliesToAllServers;
+
+  /// The place in the one ordered list of groups; the lower is read first.
+  final int position;
+
+  /// The canonical JSON of a profile delivered over http, which waits for the
+  /// user to apply it; what is applied stays in force meanwhile.
+  final String? pendingProfile;
+
+  /// The digest of the last profile applied over https or by the user's tap.
+  final String? profileSha256;
   const RuleGroup({
     required this.id,
     this.providerId,
@@ -4677,6 +4503,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     this.dnsDirectServers,
     this.dnsHosts,
     required this.droppedEntryCount,
+    required this.appliesToAllServers,
+    required this.position,
+    this.pendingProfile,
+    this.profileSha256,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4709,6 +4539,14 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       map['dns_hosts'] = Variable<String>(dnsHosts);
     }
     map['dropped_entry_count'] = Variable<int>(droppedEntryCount);
+    map['applies_to_all_servers'] = Variable<bool>(appliesToAllServers);
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || pendingProfile != null) {
+      map['pending_profile'] = Variable<String>(pendingProfile);
+    }
+    if (!nullToAbsent || profileSha256 != null) {
+      map['profile_sha256'] = Variable<String>(profileSha256);
+    }
     return map;
   }
 
@@ -4747,6 +4585,16 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
               ? const Value.absent()
               : Value(dnsHosts),
       droppedEntryCount: Value(droppedEntryCount),
+      appliesToAllServers: Value(appliesToAllServers),
+      position: Value(position),
+      pendingProfile:
+          pendingProfile == null && nullToAbsent
+              ? const Value.absent()
+              : Value(pendingProfile),
+      profileSha256:
+          profileSha256 == null && nullToAbsent
+              ? const Value.absent()
+              : Value(profileSha256),
     );
   }
 
@@ -4768,6 +4616,12 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       dnsDirectServers: serializer.fromJson<String?>(json['dnsDirectServers']),
       dnsHosts: serializer.fromJson<String?>(json['dnsHosts']),
       droppedEntryCount: serializer.fromJson<int>(json['droppedEntryCount']),
+      appliesToAllServers: serializer.fromJson<bool>(
+        json['appliesToAllServers'],
+      ),
+      position: serializer.fromJson<int>(json['position']),
+      pendingProfile: serializer.fromJson<String?>(json['pendingProfile']),
+      profileSha256: serializer.fromJson<String?>(json['profileSha256']),
     );
   }
   @override
@@ -4786,6 +4640,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       'dnsDirectServers': serializer.toJson<String?>(dnsDirectServers),
       'dnsHosts': serializer.toJson<String?>(dnsHosts),
       'droppedEntryCount': serializer.toJson<int>(droppedEntryCount),
+      'appliesToAllServers': serializer.toJson<bool>(appliesToAllServers),
+      'position': serializer.toJson<int>(position),
+      'pendingProfile': serializer.toJson<String?>(pendingProfile),
+      'profileSha256': serializer.toJson<String?>(profileSha256),
     };
   }
 
@@ -4802,6 +4660,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     Value<String?> dnsDirectServers = const Value.absent(),
     Value<String?> dnsHosts = const Value.absent(),
     int? droppedEntryCount,
+    bool? appliesToAllServers,
+    int? position,
+    Value<String?> pendingProfile = const Value.absent(),
+    Value<String?> profileSha256 = const Value.absent(),
   }) => RuleGroup(
     id: id ?? this.id,
     providerId: providerId.present ? providerId.value : this.providerId,
@@ -4819,6 +4681,12 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
             : this.dnsDirectServers,
     dnsHosts: dnsHosts.present ? dnsHosts.value : this.dnsHosts,
     droppedEntryCount: droppedEntryCount ?? this.droppedEntryCount,
+    appliesToAllServers: appliesToAllServers ?? this.appliesToAllServers,
+    position: position ?? this.position,
+    pendingProfile:
+        pendingProfile.present ? pendingProfile.value : this.pendingProfile,
+    profileSha256:
+        profileSha256.present ? profileSha256.value : this.profileSha256,
   );
   RuleGroup copyWithCompanion(RuleGroupsCompanion data) {
     return RuleGroup(
@@ -4846,6 +4714,19 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           data.droppedEntryCount.present
               ? data.droppedEntryCount.value
               : this.droppedEntryCount,
+      appliesToAllServers:
+          data.appliesToAllServers.present
+              ? data.appliesToAllServers.value
+              : this.appliesToAllServers,
+      position: data.position.present ? data.position.value : this.position,
+      pendingProfile:
+          data.pendingProfile.present
+              ? data.pendingProfile.value
+              : this.pendingProfile,
+      profileSha256:
+          data.profileSha256.present
+              ? data.profileSha256.value
+              : this.profileSha256,
     );
   }
 
@@ -4863,7 +4744,11 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           ..write('dnsServers: $dnsServers, ')
           ..write('dnsDirectServers: $dnsDirectServers, ')
           ..write('dnsHosts: $dnsHosts, ')
-          ..write('droppedEntryCount: $droppedEntryCount')
+          ..write('droppedEntryCount: $droppedEntryCount, ')
+          ..write('appliesToAllServers: $appliesToAllServers, ')
+          ..write('position: $position, ')
+          ..write('pendingProfile: $pendingProfile, ')
+          ..write('profileSha256: $profileSha256')
           ..write(')'))
         .toString();
   }
@@ -4882,6 +4767,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     dnsDirectServers,
     dnsHosts,
     droppedEntryCount,
+    appliesToAllServers,
+    position,
+    pendingProfile,
+    profileSha256,
   );
   @override
   bool operator ==(Object other) =>
@@ -4898,7 +4787,11 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           other.dnsServers == this.dnsServers &&
           other.dnsDirectServers == this.dnsDirectServers &&
           other.dnsHosts == this.dnsHosts &&
-          other.droppedEntryCount == this.droppedEntryCount);
+          other.droppedEntryCount == this.droppedEntryCount &&
+          other.appliesToAllServers == this.appliesToAllServers &&
+          other.position == this.position &&
+          other.pendingProfile == this.pendingProfile &&
+          other.profileSha256 == this.profileSha256);
 }
 
 class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
@@ -4914,6 +4807,10 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
   final Value<String?> dnsDirectServers;
   final Value<String?> dnsHosts;
   final Value<int> droppedEntryCount;
+  final Value<bool> appliesToAllServers;
+  final Value<int> position;
+  final Value<String?> pendingProfile;
+  final Value<String?> profileSha256;
   const RuleGroupsCompanion({
     this.id = const Value.absent(),
     this.providerId = const Value.absent(),
@@ -4927,6 +4824,10 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.dnsDirectServers = const Value.absent(),
     this.dnsHosts = const Value.absent(),
     this.droppedEntryCount = const Value.absent(),
+    this.appliesToAllServers = const Value.absent(),
+    this.position = const Value.absent(),
+    this.pendingProfile = const Value.absent(),
+    this.profileSha256 = const Value.absent(),
   });
   RuleGroupsCompanion.insert({
     this.id = const Value.absent(),
@@ -4941,6 +4842,10 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.dnsDirectServers = const Value.absent(),
     this.dnsHosts = const Value.absent(),
     this.droppedEntryCount = const Value.absent(),
+    this.appliesToAllServers = const Value.absent(),
+    this.position = const Value.absent(),
+    this.pendingProfile = const Value.absent(),
+    this.profileSha256 = const Value.absent(),
   });
   static Insertable<RuleGroup> custom({
     Expression<int>? id,
@@ -4955,6 +4860,10 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Expression<String>? dnsDirectServers,
     Expression<String>? dnsHosts,
     Expression<int>? droppedEntryCount,
+    Expression<bool>? appliesToAllServers,
+    Expression<int>? position,
+    Expression<String>? pendingProfile,
+    Expression<String>? profileSha256,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4969,6 +4878,11 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       if (dnsDirectServers != null) 'dns_direct_servers': dnsDirectServers,
       if (dnsHosts != null) 'dns_hosts': dnsHosts,
       if (droppedEntryCount != null) 'dropped_entry_count': droppedEntryCount,
+      if (appliesToAllServers != null)
+        'applies_to_all_servers': appliesToAllServers,
+      if (position != null) 'position': position,
+      if (pendingProfile != null) 'pending_profile': pendingProfile,
+      if (profileSha256 != null) 'profile_sha256': profileSha256,
     });
   }
 
@@ -4985,6 +4899,10 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Value<String?>? dnsDirectServers,
     Value<String?>? dnsHosts,
     Value<int>? droppedEntryCount,
+    Value<bool>? appliesToAllServers,
+    Value<int>? position,
+    Value<String?>? pendingProfile,
+    Value<String?>? profileSha256,
   }) {
     return RuleGroupsCompanion(
       id: id ?? this.id,
@@ -4999,6 +4917,10 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       dnsDirectServers: dnsDirectServers ?? this.dnsDirectServers,
       dnsHosts: dnsHosts ?? this.dnsHosts,
       droppedEntryCount: droppedEntryCount ?? this.droppedEntryCount,
+      appliesToAllServers: appliesToAllServers ?? this.appliesToAllServers,
+      position: position ?? this.position,
+      pendingProfile: pendingProfile ?? this.pendingProfile,
+      profileSha256: profileSha256 ?? this.profileSha256,
     );
   }
 
@@ -5041,6 +4963,18 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     if (droppedEntryCount.present) {
       map['dropped_entry_count'] = Variable<int>(droppedEntryCount.value);
     }
+    if (appliesToAllServers.present) {
+      map['applies_to_all_servers'] = Variable<bool>(appliesToAllServers.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (pendingProfile.present) {
+      map['pending_profile'] = Variable<String>(pendingProfile.value);
+    }
+    if (profileSha256.present) {
+      map['profile_sha256'] = Variable<String>(profileSha256.value);
+    }
     return map;
   }
 
@@ -5058,7 +4992,11 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
           ..write('dnsServers: $dnsServers, ')
           ..write('dnsDirectServers: $dnsDirectServers, ')
           ..write('dnsHosts: $dnsHosts, ')
-          ..write('droppedEntryCount: $droppedEntryCount')
+          ..write('droppedEntryCount: $droppedEntryCount, ')
+          ..write('appliesToAllServers: $appliesToAllServers, ')
+          ..write('position: $position, ')
+          ..write('pendingProfile: $pendingProfile, ')
+          ..write('profileSha256: $profileSha256')
           ..write(')'))
         .toString();
   }
@@ -8148,17 +8086,12 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String?> xrayBalancerStrategy,
       Value<String?> mihomoBalancerStrategy,
       Value<CatchAll> catchAll,
-      Value<bool> overrideProviderRules,
       Value<bool> shareHwid,
       Value<String?> hwid,
       Value<bool> disableIpv6,
       Value<bool> disableUdp,
-      Value<String?> dnsServers,
-      Value<String?> dnsDirectServers,
-      Value<String?> dnsHosts,
       Value<bool> fakeIp,
-      Value<String?> domainStrategy,
-      Value<bool> allowProviderDnsSettings,
+      Value<StandardDns> standardDns,
       Value<String?> connectedServerIds,
       Value<bool> desktopAdvanced,
     });
@@ -8176,17 +8109,12 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String?> xrayBalancerStrategy,
       Value<String?> mihomoBalancerStrategy,
       Value<CatchAll> catchAll,
-      Value<bool> overrideProviderRules,
       Value<bool> shareHwid,
       Value<String?> hwid,
       Value<bool> disableIpv6,
       Value<bool> disableUdp,
-      Value<String?> dnsServers,
-      Value<String?> dnsDirectServers,
-      Value<String?> dnsHosts,
       Value<bool> fakeIp,
-      Value<String?> domainStrategy,
-      Value<bool> allowProviderDnsSettings,
+      Value<StandardDns> standardDns,
       Value<String?> connectedServerIds,
       Value<bool> desktopAdvanced,
     });
@@ -8297,11 +8225,6 @@ class $$AppSettingsTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
-  ColumnFilters<bool> get overrideProviderRules => $composableBuilder(
-    column: $table.overrideProviderRules,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<bool> get shareHwid => $composableBuilder(
     column: $table.shareHwid,
     builder: (column) => ColumnFilters(column),
@@ -8322,34 +8245,15 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get dnsServers => $composableBuilder(
-    column: $table.dnsServers,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get dnsDirectServers => $composableBuilder(
-    column: $table.dnsDirectServers,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get dnsHosts => $composableBuilder(
-    column: $table.dnsHosts,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<bool> get fakeIp => $composableBuilder(
     column: $table.fakeIp,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get domainStrategy => $composableBuilder(
-    column: $table.domainStrategy,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get allowProviderDnsSettings => $composableBuilder(
-    column: $table.allowProviderDnsSettings,
-    builder: (column) => ColumnFilters(column),
+  ColumnWithTypeConverterFilters<StandardDns, StandardDns, String>
+  get standardDns => $composableBuilder(
+    column: $table.standardDns,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnFilters<String> get connectedServerIds => $composableBuilder(
@@ -8468,11 +8372,6 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get overrideProviderRules => $composableBuilder(
-    column: $table.overrideProviderRules,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get shareHwid => $composableBuilder(
     column: $table.shareHwid,
     builder: (column) => ColumnOrderings(column),
@@ -8493,33 +8392,13 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get dnsServers => $composableBuilder(
-    column: $table.dnsServers,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get dnsDirectServers => $composableBuilder(
-    column: $table.dnsDirectServers,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get dnsHosts => $composableBuilder(
-    column: $table.dnsHosts,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get fakeIp => $composableBuilder(
     column: $table.fakeIp,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get domainStrategy => $composableBuilder(
-    column: $table.domainStrategy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get allowProviderDnsSettings => $composableBuilder(
-    column: $table.allowProviderDnsSettings,
+  ColumnOrderings<String> get standardDns => $composableBuilder(
+    column: $table.standardDns,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8635,11 +8514,6 @@ class $$AppSettingsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<CatchAll, String> get catchAll =>
       $composableBuilder(column: $table.catchAll, builder: (column) => column);
 
-  GeneratedColumn<bool> get overrideProviderRules => $composableBuilder(
-    column: $table.overrideProviderRules,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<bool> get shareHwid =>
       $composableBuilder(column: $table.shareHwid, builder: (column) => column);
 
@@ -8656,31 +8530,14 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get dnsServers => $composableBuilder(
-    column: $table.dnsServers,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get dnsDirectServers => $composableBuilder(
-    column: $table.dnsDirectServers,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get dnsHosts =>
-      $composableBuilder(column: $table.dnsHosts, builder: (column) => column);
-
   GeneratedColumn<bool> get fakeIp =>
       $composableBuilder(column: $table.fakeIp, builder: (column) => column);
 
-  GeneratedColumn<String> get domainStrategy => $composableBuilder(
-    column: $table.domainStrategy,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<bool> get allowProviderDnsSettings => $composableBuilder(
-    column: $table.allowProviderDnsSettings,
-    builder: (column) => column,
-  );
+  GeneratedColumnWithTypeConverter<StandardDns, String> get standardDns =>
+      $composableBuilder(
+        column: $table.standardDns,
+        builder: (column) => column,
+      );
 
   GeneratedColumn<String> get connectedServerIds => $composableBuilder(
     column: $table.connectedServerIds,
@@ -8783,17 +8640,12 @@ class $$AppSettingsTableTableManager
                 Value<String?> xrayBalancerStrategy = const Value.absent(),
                 Value<String?> mihomoBalancerStrategy = const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
-                Value<bool> overrideProviderRules = const Value.absent(),
                 Value<bool> shareHwid = const Value.absent(),
                 Value<String?> hwid = const Value.absent(),
                 Value<bool> disableIpv6 = const Value.absent(),
                 Value<bool> disableUdp = const Value.absent(),
-                Value<String?> dnsServers = const Value.absent(),
-                Value<String?> dnsDirectServers = const Value.absent(),
-                Value<String?> dnsHosts = const Value.absent(),
                 Value<bool> fakeIp = const Value.absent(),
-                Value<String?> domainStrategy = const Value.absent(),
-                Value<bool> allowProviderDnsSettings = const Value.absent(),
+                Value<StandardDns> standardDns = const Value.absent(),
                 Value<String?> connectedServerIds = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion(
@@ -8809,17 +8661,12 @@ class $$AppSettingsTableTableManager
                 xrayBalancerStrategy: xrayBalancerStrategy,
                 mihomoBalancerStrategy: mihomoBalancerStrategy,
                 catchAll: catchAll,
-                overrideProviderRules: overrideProviderRules,
                 shareHwid: shareHwid,
                 hwid: hwid,
                 disableIpv6: disableIpv6,
                 disableUdp: disableUdp,
-                dnsServers: dnsServers,
-                dnsDirectServers: dnsDirectServers,
-                dnsHosts: dnsHosts,
                 fakeIp: fakeIp,
-                domainStrategy: domainStrategy,
-                allowProviderDnsSettings: allowProviderDnsSettings,
+                standardDns: standardDns,
                 connectedServerIds: connectedServerIds,
                 desktopAdvanced: desktopAdvanced,
               ),
@@ -8837,17 +8684,12 @@ class $$AppSettingsTableTableManager
                 Value<String?> xrayBalancerStrategy = const Value.absent(),
                 Value<String?> mihomoBalancerStrategy = const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
-                Value<bool> overrideProviderRules = const Value.absent(),
                 Value<bool> shareHwid = const Value.absent(),
                 Value<String?> hwid = const Value.absent(),
                 Value<bool> disableIpv6 = const Value.absent(),
                 Value<bool> disableUdp = const Value.absent(),
-                Value<String?> dnsServers = const Value.absent(),
-                Value<String?> dnsDirectServers = const Value.absent(),
-                Value<String?> dnsHosts = const Value.absent(),
                 Value<bool> fakeIp = const Value.absent(),
-                Value<String?> domainStrategy = const Value.absent(),
-                Value<bool> allowProviderDnsSettings = const Value.absent(),
+                Value<StandardDns> standardDns = const Value.absent(),
                 Value<String?> connectedServerIds = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion.insert(
@@ -8863,17 +8705,12 @@ class $$AppSettingsTableTableManager
                 xrayBalancerStrategy: xrayBalancerStrategy,
                 mihomoBalancerStrategy: mihomoBalancerStrategy,
                 catchAll: catchAll,
-                overrideProviderRules: overrideProviderRules,
                 shareHwid: shareHwid,
                 hwid: hwid,
                 disableIpv6: disableIpv6,
                 disableUdp: disableUdp,
-                dnsServers: dnsServers,
-                dnsDirectServers: dnsDirectServers,
-                dnsHosts: dnsHosts,
                 fakeIp: fakeIp,
-                domainStrategy: domainStrategy,
-                allowProviderDnsSettings: allowProviderDnsSettings,
+                standardDns: standardDns,
                 connectedServerIds: connectedServerIds,
                 desktopAdvanced: desktopAdvanced,
               ),
@@ -9632,6 +9469,10 @@ typedef $$RuleGroupsTableCreateCompanionBuilder =
       Value<String?> dnsDirectServers,
       Value<String?> dnsHosts,
       Value<int> droppedEntryCount,
+      Value<bool> appliesToAllServers,
+      Value<int> position,
+      Value<String?> pendingProfile,
+      Value<String?> profileSha256,
     });
 typedef $$RuleGroupsTableUpdateCompanionBuilder =
     RuleGroupsCompanion Function({
@@ -9647,6 +9488,10 @@ typedef $$RuleGroupsTableUpdateCompanionBuilder =
       Value<String?> dnsDirectServers,
       Value<String?> dnsHosts,
       Value<int> droppedEntryCount,
+      Value<bool> appliesToAllServers,
+      Value<int> position,
+      Value<String?> pendingProfile,
+      Value<String?> profileSha256,
     });
 
 final class $$RuleGroupsTableReferences
@@ -9751,6 +9596,26 @@ class $$RuleGroupsTableFilterComposer
 
   ColumnFilters<int> get droppedEntryCount => $composableBuilder(
     column: $table.droppedEntryCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get appliesToAllServers => $composableBuilder(
+    column: $table.appliesToAllServers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pendingProfile => $composableBuilder(
+    column: $table.pendingProfile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profileSha256 => $composableBuilder(
+    column: $table.profileSha256,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9867,6 +9732,26 @@ class $$RuleGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get appliesToAllServers => $composableBuilder(
+    column: $table.appliesToAllServers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pendingProfile => $composableBuilder(
+    column: $table.pendingProfile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get profileSha256 => $composableBuilder(
+    column: $table.profileSha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProvidersTableOrderingComposer get providerId {
     final $$ProvidersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9940,6 +9825,24 @@ class $$RuleGroupsTableAnnotationComposer
 
   GeneratedColumn<int> get droppedEntryCount => $composableBuilder(
     column: $table.droppedEntryCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get appliesToAllServers => $composableBuilder(
+    column: $table.appliesToAllServers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get pendingProfile => $composableBuilder(
+    column: $table.pendingProfile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get profileSha256 => $composableBuilder(
+    column: $table.profileSha256,
     builder: (column) => column,
   );
 
@@ -10032,6 +9935,10 @@ class $$RuleGroupsTableTableManager
                 Value<String?> dnsDirectServers = const Value.absent(),
                 Value<String?> dnsHosts = const Value.absent(),
                 Value<int> droppedEntryCount = const Value.absent(),
+                Value<bool> appliesToAllServers = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String?> pendingProfile = const Value.absent(),
+                Value<String?> profileSha256 = const Value.absent(),
               }) => RuleGroupsCompanion(
                 id: id,
                 providerId: providerId,
@@ -10045,6 +9952,10 @@ class $$RuleGroupsTableTableManager
                 dnsDirectServers: dnsDirectServers,
                 dnsHosts: dnsHosts,
                 droppedEntryCount: droppedEntryCount,
+                appliesToAllServers: appliesToAllServers,
+                position: position,
+                pendingProfile: pendingProfile,
+                profileSha256: profileSha256,
               ),
           createCompanionCallback:
               ({
@@ -10060,6 +9971,10 @@ class $$RuleGroupsTableTableManager
                 Value<String?> dnsDirectServers = const Value.absent(),
                 Value<String?> dnsHosts = const Value.absent(),
                 Value<int> droppedEntryCount = const Value.absent(),
+                Value<bool> appliesToAllServers = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String?> pendingProfile = const Value.absent(),
+                Value<String?> profileSha256 = const Value.absent(),
               }) => RuleGroupsCompanion.insert(
                 id: id,
                 providerId: providerId,
@@ -10073,6 +9988,10 @@ class $$RuleGroupsTableTableManager
                 dnsDirectServers: dnsDirectServers,
                 dnsHosts: dnsHosts,
                 droppedEntryCount: droppedEntryCount,
+                appliesToAllServers: appliesToAllServers,
+                position: position,
+                pendingProfile: pendingProfile,
+                profileSha256: profileSha256,
               ),
           withReferenceMapper:
               (p0) =>

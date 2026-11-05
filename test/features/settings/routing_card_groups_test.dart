@@ -32,6 +32,8 @@ RoutingGroupView _group(
 }) => RoutingGroupView(
   group: RuleGroup(
     droppedEntryCount: 0,
+    appliesToAllServers: false,
+    position: 0,
     id: id,
     providerId: providerId,
     isDefault: isDefault,
