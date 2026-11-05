@@ -83,6 +83,7 @@ class RefreshScheduler {
   final GeoGroupFetcher? _geoFetcher;
 
   Timer? _timer;
+  StreamSubscription<void>? _rulesWatch;
 
   /// The providers a fetch is open for, so neither a resume landing mid-sweep
   /// nor a manual tap dials one a second time.
@@ -95,6 +96,8 @@ class RefreshScheduler {
 
   void start() {
     _timer?.cancel();
+    _rulesWatch?.cancel();
+    _rulesWatch = _geoFetcher?.watchRules();
     unawaited(refreshDueNow());
     _timer = Timer.periodic(_tick, (_) => unawaited(refreshDueNow()));
   }
@@ -140,6 +143,8 @@ class RefreshScheduler {
   }
 
   void stop() {
+    _rulesWatch?.cancel();
+    _rulesWatch = null;
     _timer?.cancel();
     _timer = null;
   }
