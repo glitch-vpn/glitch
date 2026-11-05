@@ -1068,13 +1068,13 @@ void main() {
   group('Addresses you name', () {
     String geoProfile(String field, String address) => jsonEncode({
       'name': 'n',
-      'direct': ['geoip:ru'],
+      'direct': ['$field:ru'],
       field: address,
     });
 
     for (final field in ['geoip', 'geosite']) {
       test('an https subscription naming an http $field address has the '
-          'whole profile refused', () async {
+          'address refused with the rules that read it', () async {
         final (id, _) = await deliverPublic(_profile(direct: ['kept.example']));
 
         final transport = FakeSubscriptionTransport([
@@ -1097,7 +1097,7 @@ void main() {
 
       for (final host in _localHosts) {
         test('an https subscription naming $field at https://$host has the '
-            'whole profile refused', () async {
+            'address refused with the rules that read it', () async {
           final (id, _) = await deliverPublic(
             geoProfile(field, 'https://$host/$field.dat'),
           );
@@ -1107,8 +1107,8 @@ void main() {
         });
       }
 
-      test('a $field address outside http and https refuses the whole '
-          'profile', () async {
+      test('a $field address outside http and https is refused with the '
+          'rules that read it', () async {
         final (id, _) = await deliverPublic(
           geoProfile(field, 'ftp://example.com/$field.dat'),
         );
@@ -1246,7 +1246,7 @@ void main() {
   });
 
   group('Android apps cannot be rejected', () {
-    test('rejecting an app: rule is refused, not treated as direct', () async {
+    test('rejecting an app: rule is left out, not treated as direct', () async {
       expect(
         ruleFault(RuleKind.app, 'com.example.app', RuleOutcome.reject),
         RuleFault.appCannotReject,
@@ -1260,8 +1260,9 @@ void main() {
       );
 
       expect(rulesOf(await groupOf(id)), {
-        (RuleKind.domain, 'kept.example', RuleOutcome.direct),
+        (RuleKind.domain, 'other.example', RuleOutcome.direct),
       });
+      expect((await groupOf(id))!.group.droppedEntryCount, 1);
     });
 
     test('an app: rule may go direct or proxy', () async {

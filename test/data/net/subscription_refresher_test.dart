@@ -1459,7 +1459,7 @@ void main() {
         isA<RoutingLinkProfileRefused>().having(
           (r) => r.failure,
           'failure',
-          isA<RoutingRuleUnclassified>(),
+          isA<RoutingProfileEmpty>(),
         ),
       );
       expect((await groupOf(id))!.name, 'example-rules');
@@ -1630,7 +1630,7 @@ void main() {
       expect((await groupOf(id))!.name, 'example-rules');
     });
 
-    test('a local geo address refuses the whole profile', () async {
+    test('a local geo address is dropped and the rest applies', () async {
       final id = await create();
       await seed(id);
       final profile = routingProfile(
@@ -1642,10 +1642,14 @@ void main() {
         fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
       ]).refresh(id);
 
-      expect((await groupOf(id))!.name, 'seeded');
+      final group = (await groupOf(id))!;
+      expect(group.name, 'local-geo');
+      expect(group.geoipUrl, isNull);
+      expect(group.droppedEntryCount, 1);
+      expect((await rulesOf(id)).map((r) => r.value), ['example.com']);
     });
 
-    test('a cleartext geo address refuses the whole profile', () async {
+    test('a cleartext geo address is dropped and the rest applies', () async {
       final id = await create();
       await seed(id);
       final profile = routingProfile(
@@ -1657,8 +1661,10 @@ void main() {
         fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
       ]).refresh(id);
 
-      expect((await groupOf(id))!.name, 'seeded');
-      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+      final group = (await groupOf(id))!;
+      expect(group.name, 'http-geo');
+      expect(group.geoipUrl, isNull);
+      expect((await rulesOf(id)).map((r) => r.value), ['example.com']);
     });
 
     test(
@@ -1999,11 +2005,7 @@ void main() {
       isA<RoutingLinkProfileRefused>().having(
         (r) => r.failure,
         'failure',
-        isA<RoutingRuleUnclassified>().having(
-          (f) => f.entry,
-          'entry',
-          'nonsense:entry',
-        ),
+        isA<RoutingProfileEmpty>(),
       ),
     );
 
@@ -2020,10 +2022,10 @@ void main() {
     ]).refresh(id);
     expect(
       valueOf(invalidRule).routingRefused,
-      isA<RoutingLinkRuleRefused>().having(
-        (r) => r.entry,
-        'entry',
-        'com.example.app',
+      isA<RoutingLinkProfileRefused>().having(
+        (r) => r.failure,
+        'failure',
+        isA<RoutingProfileEmpty>(),
       ),
     );
 
@@ -2039,13 +2041,156 @@ void main() {
         },
       ),
     ]).refresh(id);
-    expect(
-      valueOf(badGeo).routingRefused,
-      isA<RoutingLinkGeoAddressRefused>().having(
-        (r) => r.kind,
-        'kind',
-        GeoAddressKind.geosite,
-      ),
+    expect(valueOf(badGeo).routingRefused, isNull);
+  });
+
+  group('a delivered profile with entries the app will not apply', () {
+    Future<RefreshOutcome> deliver(int id, String profile) async => valueOf(
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id),
+    );
+
+    test('keeps every good rule and counts the bad one', () async {
+      final id = await create();
+      await seed(id);
+
+      final outcome = await deliver(
+        id,
+        '{"name": "mixed", "direct": ["good.example", "regexp:(unclosed"], '
+        '"proxy": ["other.example"]}',
+      );
+
+      expect(outcome.routingRefused, isNull);
+      expect((await groupOf(id))!.droppedEntryCount, 1);
+      expect((await rulesOf(id)).map((r) => r.value), [
+        'good.example',
+        'other.example',
+      ]);
+    });
+
+    test(
+      'drops an entry the parser cannot type and one the core refuses',
+      () async {
+        final id = await create();
+
+        await deliver(
+          id,
+          '{"name": "mixed", "reject": ["app:com.example.app", "ads.example"], '
+          '"proxy": ["nonsense:entry", "other.example"]}',
+        );
+
+        expect((await groupOf(id))!.droppedEntryCount, 2);
+        expect((await rulesOf(id)).map((r) => r.value), [
+          'ads.example',
+          'other.example',
+        ]);
+      },
+    );
+
+    test('drops a bad geo address and the rules that read its file', () async {
+      final id = await create();
+
+      final outcome = await deliver(
+        id,
+        '{"name": "geo", "proxy": ["example.com", "geosite:category-ru", '
+        '"geoip:ru"], "geosite": "http://geo.example.com/geosite.dat", '
+        '"geoip": "https://geo.example.com/geoip.dat"}',
+      );
+
+      final group = (await groupOf(id))!;
+      expect(outcome.routingRefused, isNull);
+      expect(group.geositeUrl, isNull);
+      expect(group.geoipUrl, 'https://geo.example.com/geoip.dat');
+      expect(group.droppedEntryCount, 2);
+      expect((await rulesOf(id)).map((r) => r.value), ['example.com', 'ru']);
+    });
+
+    test('drops a bad resolver and keeps the rest of the list', () async {
+      final id = await create();
+
+      await deliver(
+        id,
+        '{"name": "dns", "proxy": ["example.com"], "dns": {"servers": '
+        '["https://dns.example/q", "192.168.1.1"]}}',
+      );
+
+      final group = (await groupOf(id))!;
+      expect(group.dnsServers, '["https://dns.example/q"]');
+      expect(group.droppedEntryCount, 1);
+      expect((await rulesOf(id)).map((r) => r.value), ['example.com']);
+    });
+
+    test('counts an entry of the legacy shape the same way', () async {
+      final id = await create();
+
+      await deliver(
+        id,
+        '{"Name": "legacy", "ProxySites": ["example.com", "nonsense:entry"]}',
+      );
+
+      expect((await groupOf(id))!.droppedEntryCount, 1);
+      expect((await rulesOf(id)).map((r) => r.value), ['example.com']);
+    });
+
+    test('from an autorouting address counts as from a header', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: _autorouting),
+        fetchResponse(
+          200,
+          body: routingProfile(
+            '{"name": "at", "proxy": ["example.com", "regexp:(unclosed"]}',
+          ),
+        ),
+      ]).refresh(id);
+
+      expect((await groupOf(id))!.droppedEntryCount, 1);
+      expect((await rulesOf(id)).map((r) => r.value), ['example.com']);
+    });
+
+    test('is refused when nothing is left, and the group stands', () async {
+      final id = await create();
+      await seed(id);
+
+      final outcome = await deliver(
+        id,
+        '{"name": "bad", "proxy": ["nonsense:entry", "regexp:(unclosed"]}',
+      );
+
+      expect(
+        outcome.routingRefused,
+        isA<RoutingLinkProfileRefused>().having(
+          (r) => r.failure,
+          'failure',
+          isA<RoutingProfileEmpty>(),
+        ),
+      );
+      expect((await groupOf(id))!.droppedEntryCount, 0);
+      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+    });
+
+    test(
+      'is counted afresh by the next profile and cleared by a withdrawal',
+      () async {
+        final id = await create();
+        await deliver(
+          id,
+          '{"name": "a", "proxy": ["a.example", "nonsense:x"]}',
+        );
+        expect((await groupOf(id))!.droppedEntryCount, 1);
+
+        await deliver(id, '{"name": "b", "proxy": ["b.example"]}');
+        expect((await groupOf(id))!.droppedEntryCount, 0);
+
+        await deliver(
+          id,
+          '{"name": "c", "proxy": ["c.example", "nonsense:x"]}',
+        );
+        await deliver(id, 'off');
+        expect((await groupOf(id))!.droppedEntryCount, 0);
+      },
     );
   });
 

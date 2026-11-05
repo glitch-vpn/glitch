@@ -50,11 +50,52 @@ final class RoutingRuleUnclassified extends RoutingProfileFailure {
 /// PascalCase key and none of the native shape's keys is the legacy shape.
 ///
 /// Classification only — a rule the routing core would refuse is still typed
-/// here and rejected when the rule repository stores the group, which is what
-/// keeps a delivered group taken or refused whole rather than silently thinned.
+/// here. An entry the parser cannot type refuses the profile whole, which is
+/// the rule of a routing link; a provider's profile goes through
+/// [readProviderProfile] instead.
 Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
   String json,
+) => _parse(json, tally: null);
+
+/// Reads a provider's profile, keeping every entry the app will apply and
+/// counting the others in [RuleGroupContent.droppedEntryCount]: an entry the
+/// parser cannot type, a matcher the core refuses, an `app` sent to `reject`.
+/// A profile left with nothing to apply is refused as [RoutingProfileEmpty].
+///
+/// Whole-profile faults stay refusals: text that is not JSON, a document that is
+/// not an object, a rule list that is not a list.
+Result<RuleGroupContent, RoutingProfileFailure> readProviderProfile(
+  String json,
 ) {
+  final tally = _DroppedEntries();
+  final RuleGroupContent content;
+  switch (_parse(json, tally: tally)) {
+    case Ok(:final value):
+      content = value;
+    case Err(:final failure):
+      return Err(failure);
+  }
+
+  final kept = <RuleSpec>[];
+  for (final rule in content.rules) {
+    if (ruleFault(rule.kind, rule.value, rule.outcome) == null) {
+      kept.add(rule);
+    } else {
+      tally.count++;
+    }
+  }
+  final read = content.withRules(kept).withDroppedEntries(tally.count);
+  return read.isEmpty ? const Err(RoutingProfileEmpty()) : Ok(read);
+}
+
+class _DroppedEntries {
+  int count = 0;
+}
+
+Result<RuleGroupContent, RoutingProfileFailure> _parse(
+  String json, {
+  required _DroppedEntries? tally,
+}) {
   final Object? decoded;
   try {
     decoded = jsonDecode(json);
@@ -66,9 +107,13 @@ Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
     return const Err(RoutingProfileMalformed());
   }
   final parsed =
-      _isLegacy(decoded) ? _parseLegacy(decoded) : _parseNative(decoded);
-  if (parsed case Ok(:final value) when value.isEmpty) {
-    return const Err(RoutingProfileEmpty());
+      _isLegacy(decoded)
+          ? _parseLegacy(decoded, tally)
+          : _parseNative(decoded, tally);
+  if (tally == null) {
+    if (parsed case Ok(:final value) when value.isEmpty) {
+      return const Err(RoutingProfileEmpty());
+    }
   }
   return parsed;
 }
@@ -78,6 +123,7 @@ bool _isLegacy(Map<String, Object?> map) =>
 
 Result<RuleGroupContent, RoutingProfileFailure> _parseNative(
   Map<String, Object?> map,
+  _DroppedEntries? tally,
 ) {
   final rules = <RuleSpec>[];
   for (final (key, outcome) in const [
@@ -85,7 +131,9 @@ Result<RuleGroupContent, RoutingProfileFailure> _parseNative(
     ('direct', RuleOutcome.direct),
     ('proxy', RuleOutcome.proxy),
   ]) {
-    if (_classifyInto(map[key], outcome, rules) case Err(:final failure)) {
+    if (_classifyInto(map[key], outcome, rules, tally) case Err(
+      :final failure,
+    )) {
       return Err(failure);
     }
   }
@@ -111,6 +159,7 @@ Result<RuleGroupContent, RoutingProfileFailure> _parseNative(
 
 Result<RuleGroupContent, RoutingProfileFailure> _parseLegacy(
   Map<String, Object?> map,
+  _DroppedEntries? tally,
 ) {
   final rules = <RuleSpec>[];
   for (final (keys, outcome) in const [
@@ -119,7 +168,9 @@ Result<RuleGroupContent, RoutingProfileFailure> _parseLegacy(
     (['ProxySites', 'ProxyIp'], RuleOutcome.proxy),
   ]) {
     for (final key in keys) {
-      if (_classifyInto(map[key], outcome, rules) case Err(:final failure)) {
+      if (_classifyInto(map[key], outcome, rules, tally) case Err(
+        :final failure,
+      )) {
         return Err(failure);
       }
     }
@@ -146,17 +197,23 @@ Result<void, RoutingProfileFailure> _classifyInto(
   Object? raw,
   RuleOutcome outcome,
   List<RuleSpec> into,
+  _DroppedEntries? tally,
 ) {
   if (raw == null) return const Ok(null);
   if (raw is! List) return const Err(RoutingProfileMalformed());
 
   for (final entry in raw) {
-    if (entry is! String) return const Err(RoutingProfileMalformed());
+    if (entry is! String) {
+      if (tally == null) return const Err(RoutingProfileMalformed());
+      tally.count++;
+      continue;
+    }
     switch (_classify(entry, outcome)) {
       case Ok(:final value):
         into.add(value);
       case Err(:final failure):
-        return Err(failure);
+        if (tally == null) return Err(failure);
+        tally.count++;
     }
   }
   return const Ok(null);

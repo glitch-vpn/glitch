@@ -49,7 +49,15 @@ user's own rules. A `glitchvpn://routing/add/` link belongs to no subscription: 
 addresses, resolvers and domain strategy become a group of the user's own, named by them in a drawer,
 because a link bound to a subscription could pass any page's rules off as the provider's. A profile with no rules is accepted when it carries DNS or a domain strategy, and applies those: the
 group then holds no rule. Geo addresses count only alongside rules, since no rule would read the file. A profile that carries nothing, once every resolver and any domain strategy the engine does not list are dropped, is refused and the group stands: a provider takes its group
-back by withdrawing (`off`, `routing-enable: 0`), never by an empty profile. A group delivered on a `routing` header lands
+back by withdrawing (`off`, `routing-enable: 0`), never by an empty profile. An entry of a provider's profile the app
+will not apply is left out and the rest applies: one the parser cannot type, a matcher the core refuses, an `app` sent to
+`reject`, a resolver or domain strategy it may not name, and a geo address it may not dial together with the rules that read
+its file (a tag names a record *in that file*, so a rule left behind would match another database). This holds for a
+`routing` header and an `autorouting` profile alike, in either shape. How many were left out is
+`rule_groups.dropped_entry_count`, written with the group and zero on a withdrawal and on a group of the user's own, for the
+interface to show; `readProviderProfile` counts what the parser and the matcher check leave out on the worker that reads
+the profile, and `_dialableContent` adds the addresses, resolvers and strategy, so nothing is read again on the interface's
+side. A structural fault (not JSON, not an object, a rule list that is not a list) refuses the profile whole. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the
 precedence setting and switching the group off by hand. A group switched off dials nothing at its
 `autorouting` address and takes no profile, one switched off mid-fetch included; a withdrawal still
@@ -247,7 +255,8 @@ subscription, the default group or the settings.
   provider's: a geo address is `https` and off the user's network, a resolver is known to be public
   and, as under an `https` subscription, is not cleartext dialled outside the tunnel, and none of it
   is judged against an origin. A rule the core refuses (`ruleFault`, shared with the repository),
-  a geo address that fails, or a profile that is not one or carries nothing refuses the whole profile, named by
+  a geo address that fails, or a profile that is not one or carries nothing refuses the whole profile (a link, unlike a
+  provider's profile, is one payload the user is about to accept, so a partial one would mislead), named by
   the rule or by which geo address, never by the address. A resolver loses its `#…` fragment and a local or
   unreadable one is dropped; a domain strategy the engine does not list is dropped. Each is named on the
   import with the list it came from. `GlobalProxy` and `dns.hosts` are ignored, as for a provider.
@@ -372,8 +381,8 @@ depth to read, so a line indented past `clashMaxIndentation` refuses the documen
 
 A rule matcher is held to what the core refuses and no more (`isWellFormedMatcher`,
 `lib/data/sources/rule_values.dart`; the list is in `docs/map/vpn.md`, *What the core refuses in a
-matcher*): a user's rule is refused as it is entered and a provider's profile carrying one is refused
-whole, the entry named (`RuleEntryInvalid`), while a `{2,5}` quantifier is taken.
+matcher*): a user's rule is refused as it is entered and a provider's profile carrying one is left out of
+the group and counted (a routing link carrying one is refused whole, the entry named, `RuleEntryInvalid`), while a `{2,5}` quantifier is taken.
 
 A selection (`ServerSelection`) is one of three, stored in `app_settings` and never two at once: a
 server (`selected_server_id`), one provider's balancer (`selected_balancer_provider_id`), or Auto across

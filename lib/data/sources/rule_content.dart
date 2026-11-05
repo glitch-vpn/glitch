@@ -33,6 +33,7 @@ extension RuleSpecReach on RuleSpec {
 
 /// What a provider delivers with its rules. The two dns fields are JSON as it
 /// sent them — reading them belongs to the routing layer, not to storage.
+/// [droppedEntryCount] is how many entries of the profile the app left out.
 class RuleGroupContent {
   const RuleGroupContent({
     required this.rules,
@@ -42,6 +43,7 @@ class RuleGroupContent {
     this.domainStrategy,
     this.dnsServers,
     this.dnsDirectServers,
+    this.droppedEntryCount = 0,
   });
 
   final List<RuleSpec> rules;
@@ -51,6 +53,7 @@ class RuleGroupContent {
   final String? domainStrategy;
   final String? dnsServers;
   final String? dnsDirectServers;
+  final int droppedEntryCount;
 
   /// The name alone is a label, not a setting, and a geo address only serves
   /// rules, so neither counts.
@@ -60,6 +63,17 @@ class RuleGroupContent {
       dnsServers == null &&
       dnsDirectServers == null;
 
+  RuleGroupContent withRules(List<RuleSpec> kept) => RuleGroupContent(
+    rules: kept,
+    name: name,
+    geoipUrl: geoipUrl,
+    geositeUrl: geositeUrl,
+    domainStrategy: domainStrategy,
+    dnsServers: dnsServers,
+    dnsDirectServers: dnsDirectServers,
+    droppedEntryCount: droppedEntryCount,
+  );
+
   RuleGroupContent withDomainStrategy(String? strategy) => RuleGroupContent(
     rules: rules,
     name: name,
@@ -68,6 +82,7 @@ class RuleGroupContent {
     domainStrategy: strategy,
     dnsServers: dnsServers,
     dnsDirectServers: dnsDirectServers,
+    droppedEntryCount: droppedEntryCount,
   );
 
   /// Named rather than a `copyWith` because both replacements are meaningfully
@@ -84,5 +99,17 @@ class RuleGroupContent {
     domainStrategy: domainStrategy,
     dnsServers: servers,
     dnsDirectServers: directServers,
+    droppedEntryCount: droppedEntryCount,
+  );
+
+  RuleGroupContent withDroppedEntries(int count) => RuleGroupContent(
+    rules: rules,
+    name: name,
+    geoipUrl: geoipUrl,
+    geositeUrl: geositeUrl,
+    domainStrategy: domainStrategy,
+    dnsServers: dnsServers,
+    dnsDirectServers: dnsDirectServers,
+    droppedEntryCount: count,
   );
 }

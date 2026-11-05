@@ -285,7 +285,7 @@ void main() {
         final id = await deliverFromPublic(
           jsonEncode({
             'name': 'rules',
-            'direct': ['geoip:ru'],
+            'direct': ['$field:ru'],
             field: 'http://example.com/$field.dat',
           }),
         );
@@ -348,7 +348,8 @@ void main() {
       );
     });
 
-    test('a geo address that breaks one refuses the whole profile', () async {
+    test('a geo address that breaks one is dropped, and the rest of the '
+        'profile applies', () async {
       final id = await harness.create();
       await deliver(id, _profile(direct: ['kept.example']));
       await deliver(
@@ -362,8 +363,10 @@ void main() {
       );
 
       final group = (await groupOf(id))!;
-      expect(group.rules.map((rule) => rule.value), ['kept.example']);
-      expect(group.group.geoipUrl, isNull);
+      expect(group.rules.map((rule) => rule.value), ['replaced.example']);
+      expect(group.group.geoipUrl, 'https://example.com/geoip.dat');
+      expect(group.group.geositeUrl, isNull);
+      expect(group.group.droppedEntryCount, 1);
     });
 
     test('a .sha256 beside the file is revalidation, not integrity: it comes '

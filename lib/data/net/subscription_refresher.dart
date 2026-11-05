@@ -439,7 +439,14 @@ class SubscriptionRefresher {
     String json,
     NamingSource source,
   ) async {
-    switch (parseRoutingProfile(json)) {
+    // The profile is as large as its sender cares to make it, and a header
+    // carries no cap of its own.
+    final read =
+        await parseOnWorker(json, readProviderProfile) ??
+        const Err<RuleGroupContent, RoutingProfileFailure>(
+          RoutingProfileMalformed(),
+        );
+    switch (read) {
       case Err(:final failure):
         return _AppliedCarrier(
           _Carrier.read,
@@ -459,51 +466,64 @@ class SubscriptionRefresher {
                 const _AppliedCarrier(_Carrier.setAside),
               Ok(value: ProviderGroupReplacement.replaced) =>
                 const _AppliedCarrier(_Carrier.read),
-              Err(failure: RuleEntryInvalid(:final value)) => _AppliedCarrier(
-                _Carrier.read,
-                refusal: RoutingLinkRuleRefused(value),
-              ),
               Err() => const _AppliedCarrier(_Carrier.read),
             };
         }
     }
   }
 
-  /// The profile with the resolvers and domain strategy it may not name removed, or a
-  /// [RoutingLinkProfileRefused] when nothing is left, or a
-  /// [RoutingLinkGeoAddressRefused] when it names a geo address it may not: a
-  /// geo address is refused whole rather than nulled. Why the two differ is
-  /// `docs/code-style.md` §4.6.
+  /// The profile with what it may not name taken out, each counted among the
+  /// entries it left out: a geo address that is not dialable together with the
+  /// rules that read its file, a resolver, a domain strategy the engine does not
+  /// list. A [RoutingLinkProfileRefused] when nothing is left.
+  ///
+  /// A geo address goes with its rules because they name tags *in that file*: an
+  /// absent address resolves to the user's database or the built-in one, where
+  /// the same tag holds different records or none (`docs/code-style.md` §4.6).
   Result<RuleGroupContent, RoutingLinkRefusal> _dialableContent(
     RuleGroupContent content,
     NamingSource source,
   ) {
-    if (content.geoipUrl != null &&
-        (!isFetchableUrl(content.geoipUrl!) ||
-            !_urlAllowed(content.geoipUrl, source))) {
-      return const Err(RoutingLinkGeoAddressRefused(GeoAddressKind.geoip));
+    var dropped = content.droppedEntryCount;
+    var rules = content.rules;
+
+    String? dialableAddress(String? url, RuleKind readsIt) {
+      if (url == null || (isFetchableUrl(url) && _urlAllowed(url, source))) {
+        return url;
+      }
+      final kept = [
+        for (final rule in rules)
+          if (rule.kind != readsIt) rule,
+      ];
+      dropped += 1 + rules.length - kept.length;
+      rules = kept;
+      return null;
     }
-    if (content.geositeUrl != null &&
-        (!isFetchableUrl(content.geositeUrl!) ||
-            !_urlAllowed(content.geositeUrl, source))) {
-      return const Err(RoutingLinkGeoAddressRefused(GeoAddressKind.geosite));
-    }
+
+    final geoipUrl = dialableAddress(content.geoipUrl, RuleKind.geoip);
+    final geositeUrl = dialableAddress(content.geositeUrl, RuleKind.geosite);
 
     final servers = _allowedResolvers(content.dnsServers, source);
     final directServers = _allowedResolvers(content.dnsDirectServers, source);
+    dropped += servers.dropped + directServers.dropped;
+
     final strategy = content.domainStrategy;
     final listedStrategy =
         strategy != null && linkDomainStrategyAllowed(strategy)
             ? strategy
             : null;
-    if (servers == content.dnsServers &&
-        directServers == content.dnsDirectServers &&
-        listedStrategy == strategy) {
-      return Ok(content);
-    }
-    final dialable = content
-        .withResolvers(servers: servers, directServers: directServers)
-        .withDomainStrategy(listedStrategy);
+    if (strategy != null && listedStrategy == null) dropped++;
+
+    final dialable = RuleGroupContent(
+      rules: rules,
+      name: content.name,
+      geoipUrl: geoipUrl,
+      geositeUrl: geositeUrl,
+      domainStrategy: listedStrategy,
+      dnsServers: servers.encoded,
+      dnsDirectServers: directServers.encoded,
+      droppedEntryCount: dropped,
+    );
     // A profile accepted only for what it may not name carries nothing.
     if (dialable.isEmpty) {
       return const Err(RoutingLinkProfileRefused(RoutingProfileEmpty()));
@@ -511,23 +531,27 @@ class SubscriptionRefresher {
     return Ok(dialable);
   }
 
-  String? _allowedResolvers(String? encoded, NamingSource source) {
-    if (encoded == null) return null;
+  ({String? encoded, int dropped}) _allowedResolvers(
+    String? encoded,
+    NamingSource source,
+  ) {
+    if (encoded == null) return (encoded: null, dropped: 0);
 
     final Object? decoded;
     try {
       decoded = jsonDecode(encoded);
     } on FormatException {
-      return encoded;
+      return (encoded: encoded, dropped: 0);
     }
-    if (decoded is! List) return encoded;
+    if (decoded is! List) return (encoded: encoded, dropped: 0);
 
     final kept = [
       for (final entry in decoded)
         if (entry is! String || source.allowsResolver(entry)) entry,
     ];
-    if (kept.length == decoded.length) return encoded;
-    return kept.isEmpty ? null : jsonEncode(kept);
+    final dropped = decoded.length - kept.length;
+    if (dropped == 0) return (encoded: encoded, dropped: 0);
+    return (encoded: kept.isEmpty ? null : jsonEncode(kept), dropped: dropped);
   }
 
   String? _allowedFallback(String? url, NamingSource source) =>

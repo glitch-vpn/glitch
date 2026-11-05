@@ -277,9 +277,69 @@ void main() {
       expect(content.domainStrategy, 'asis');
     });
 
+    test('a routing link refuses an entry it cannot type', () {
+      expect(
+        failureOf(
+          parseRoutingProfile('{"proxy": ["a.example", "nonsense:x"]}'),
+        ),
+        isA<RoutingRuleUnclassified>(),
+      );
+    });
+
     test('a rule list that is not a list is malformed', () {
       expect(
         failureOf(parseRoutingProfile('{"name": "x", "proxy": "example.com"}')),
+        isA<RoutingProfileMalformed>(),
+      );
+    });
+  });
+
+  group('a provider\'s profile', () {
+    test('keeps the rules it can apply and counts the rest', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"reject": ["app:com.example", "ads.example"], '
+          '"direct": ["regexp:(open", "nonsense:x", ""], '
+          '"proxy": ["good.example"]}',
+        ),
+      );
+
+      expect(_specs(content), [
+        (RuleKind.domain, 'ads.example', RuleOutcome.reject),
+        (RuleKind.domain, 'good.example', RuleOutcome.proxy),
+      ]);
+      expect(content.droppedEntryCount, 4);
+    });
+
+    test('counts a rule that is not text, in either shape', () {
+      expect(
+        valueOf(
+          readProviderProfile('{"proxy": ["a.example", 7]}'),
+        ).droppedEntryCount,
+        1,
+      );
+      expect(
+        valueOf(
+          readProviderProfile('{"ProxySites": ["a.example", null]}'),
+        ).droppedEntryCount,
+        1,
+      );
+    });
+
+    test('a profile with nothing left to apply is empty', () {
+      expect(
+        failureOf(readProviderProfile('{"proxy": ["nonsense:x"]}')),
+        isA<RoutingProfileEmpty>(),
+      );
+    });
+
+    test('a profile that is not one is still malformed', () {
+      expect(
+        failureOf(readProviderProfile('[]')),
+        isA<RoutingProfileMalformed>(),
+      );
+      expect(
+        failureOf(readProviderProfile('{"proxy": "example.com"}')),
         isA<RoutingProfileMalformed>(),
       );
     });

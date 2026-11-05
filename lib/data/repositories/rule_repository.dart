@@ -434,10 +434,10 @@ class RuleRepository {
         return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
       }
 
-      // A delivered group is taken or refused whole. A refused rule is reported
-      // by which entry the app would not apply; a geo address that fails is
-      // reported without the URL, which is key material and never rides on a
-      // failure.
+      // The caller has already left out what the app will not apply, so a rule
+      // that is refused here is a caller's mistake and refuses the write whole,
+      // named by its entry; a geo address that fails is reported without the
+      // URL, which is key material and never rides on a failure.
       for (final rule in content.rules) {
         if (_applicable(rule.kind, rule.value, rule.outcome) case Err()) {
           return Err(RuleEntryInvalid(rule.value));
@@ -457,6 +457,7 @@ class RuleRepository {
         domainStrategy: Value(content.domainStrategy),
         dnsServers: Value(content.dnsServers),
         dnsDirectServers: Value(content.dnsDirectServers),
+        droppedEntryCount: Value(content.droppedEntryCount),
       );
 
       final int groupId;
@@ -592,6 +593,7 @@ class RuleRepository {
             dnsServers: Value(null),
             dnsDirectServers: Value(null),
             dnsHosts: Value(null),
+            droppedEntryCount: Value(0),
           ),
         );
         return const Ok(null);
