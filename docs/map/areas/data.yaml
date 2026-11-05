@@ -178,6 +178,7 @@ areas:
     paths:
       - lib/data/data_providers.dart
       - lib/data/server_display_name.dart
+      - lib/data/server_choice.dart
       - lib/data/data_providers.g.dart
       - test/support/results.dart
       - test/support/provider_container.dart

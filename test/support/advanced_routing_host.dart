@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -12,6 +13,7 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_rule_validation.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
@@ -26,6 +28,7 @@ import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_settings_body.dart';
 
 import 'fake_vpn_service.dart';
+import 'fixtures.dart' hide preferences;
 import 'home_harness.dart';
 import 'geo_settings_host.dart';
 import 'routing_fixtures.dart';
@@ -263,6 +266,37 @@ RoutingState sampleRoutingState() => RoutingState(
   ],
 );
 
+/// Two providers with servers, so the picker in What applies has something to
+/// choose from.
+List<ProviderWithServers> sampleProviders() => [
+  ProviderWithServers(
+    provider: subscriptionProvider(42, 'Glitch VPN'),
+    servers: [
+      savedServer(
+        101,
+        'Amsterdam',
+        countryCode: 'nl',
+      ).copyWith(lastPingMs: const Value(87)),
+      savedServer(
+        102,
+        'Frankfurt',
+        countryCode: 'de',
+      ).copyWith(lastPingMs: const Value(120)),
+    ],
+  ),
+  ProviderWithServers(
+    provider: subscriptionProvider(43, 'NotAVPN'),
+    servers: [
+      savedServer(
+        103,
+        'Warsaw',
+        countryCode: 'pl',
+        providerId: 43,
+      ).copyWith(lastPingMs: const Value(210)),
+    ],
+  ),
+];
+
 const _emptySource = GeoSourceView(
   url: defaultGeoipUrl,
   fetchedAt: null,
@@ -280,6 +314,7 @@ List<Override> advancedRoutingOverrides({
   FakeVpnService? vpn,
   ServerSelection? selection,
   ProfileFiles? files,
+  List<ProviderWithServers>? providers,
 }) => [
   appVersionProvider.overrideWithValue('0.0.0'),
   profileFilesProvider.overrideWithValue(files ?? FakeProfileFiles()),
@@ -299,7 +334,9 @@ List<Override> advancedRoutingOverrides({
             const GeoSettingsState(geoip: _emptySource, geosite: _emptySource),
       ),
     ),
-  configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
+  configGroupsProvider.overrideWith(
+    (ref) => Stream.value(providers ?? sampleProviders()),
+  ),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       AppPreferences(

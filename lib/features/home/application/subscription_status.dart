@@ -14,7 +14,7 @@ import '../../../i18n/translations.g.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import 'home_notifier.dart';
 import 'live_node.dart';
-import 'server_choice.dart';
+import '../../../data/server_choice.dart';
 
 part 'subscription_status.g.dart';
 

@@ -4,16 +4,16 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/glitch_metrics.dart';
-import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/badges/ping_badge.dart';
-import '../../../core/ui/badges/protocol_line.dart';
-import '../../../core/ui/country_flag.dart';
-import '../../../core/ui/glitch_options_menu.dart';
-import '../../../core/ui/glitch_surface.dart';
-import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/inline_name_field.dart';
-import '../../../data/sources/parsed_server.dart';
+import '../theme/glitch_metrics.dart';
+import '../theme/glitch_tokens.dart';
+import 'badges/ping_badge.dart';
+import 'badges/protocol_line.dart';
+import 'country_flag.dart';
+import 'glitch_options_menu.dart';
+import 'glitch_surface.dart';
+import 'glyph_slot.dart';
+import 'inline_name_field.dart';
+import '../../data/sources/parsed_server.dart';
 
 /// The two-line row of K10 and K11. The container it sits in is `surface`, so
 /// the pointer's tint is one rung up; the picked row is the neutral `surface3`

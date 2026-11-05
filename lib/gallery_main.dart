@@ -14,7 +14,7 @@ import 'core/ui/glitch_button.dart';
 import 'core/ui/glitch_sheet.dart';
 import 'core/ui/glitch_toast.dart';
 import 'core/ui/empty_state.dart';
-import 'features/home/presentation/choice_rows.dart';
+import 'core/ui/choice_rows.dart';
 import 'data/sources/parsed_server.dart';
 import 'gallery/fake_data.dart';
 import 'gallery/fake_screens.dart';

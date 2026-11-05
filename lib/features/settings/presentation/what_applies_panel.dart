@@ -6,18 +6,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../../../core/l10n/balancer_text.dart';
+import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_section.dart';
-import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/select_server_button.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/active_connection.dart';
+import '../../../data/server_choice.dart';
 import '../../../data/server_display_name.dart';
 import '../../../data/repositories/rule_repository.dart'
     show RuleGroupWithRules;
@@ -61,6 +65,7 @@ Future<void> showWhatApplies(BuildContext context) {
             focusesField: false,
             onBack: () => step.value = const _Preview(),
             body: _ProviderChoice(
+              current: pick.value,
               onPicked: (selection) {
                 pick.value = selection;
                 step.value = const _Preview();
@@ -76,6 +81,7 @@ Future<void> showWhatApplies(BuildContext context) {
             onBack: () => step.value = const _Providers(),
             body: _ServerChoice(
               providerId: providerId,
+              current: pick.value,
               onPicked: (selection) {
                 pick.value = selection;
                 step.value = const _Preview();
@@ -198,6 +204,7 @@ class _PreviewBody extends ConsumerWidget {
           autoPicked: resolved?.auto ?? false,
           balancing: resolved?.scope is EveryProviderServers,
           showsPing: false,
+          plate: true,
           onPressed: onChange,
         ),
         if (plan != null) ..._sections(context, plan),
@@ -387,139 +394,198 @@ class _PreviewBody extends ConsumerWidget {
   }
 }
 
-/// K10 without its search and ping: Auto across providers, then the providers.
-class _ProviderChoice extends ConsumerWidget {
-  const _ProviderChoice({required this.onPicked, required this.onOpen});
+/// K10 as the home draws it, without what the home does with a pick: the search
+/// across every server, Auto across providers, then the providers. A pick only
+/// says which server the view reads.
+class _ProviderChoice extends ConsumerStatefulWidget {
+  const _ProviderChoice({
+    required this.current,
+    required this.onPicked,
+    required this.onOpen,
+  });
 
+  final ServerSelection? current;
   final ValueChanged<ServerSelection> onPicked;
   final ValueChanged<ConfigProvider> onOpen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final providers = ref.watch(configGroupsProvider).value;
-    if (providers == null) return const Center(child: GlitchLoader());
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.listGap,
-      children: [
-        _PickRow(
-          title: context.t.serverSelection.auto.title,
-          lead: GlyphSlot(
-            icon: tokens.icons.vpnLock,
-            size: 16,
-            box: 24,
-            color: tokens.colors.fg,
-          ),
-          onTap: () => onPicked(const SelectedAllProviders()),
-        ),
-        for (final entry in providers)
-          _PickRow(
-            title: entry.provider.name,
-            trailing: tokens.icons.expand,
-            onTap: () => onOpen(entry.provider),
-          ),
-      ],
-    );
-  }
+  ConsumerState<_ProviderChoice> createState() => _ProviderChoiceState();
 }
 
-/// A provider's servers, its Auto first.
-class _ServerChoice extends ConsumerWidget {
-  const _ServerChoice({required this.providerId, required this.onPicked});
-
-  final int providerId;
-  final ValueChanged<ServerSelection> onPicked;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final providers = ref.watch(configGroupsProvider).value;
-    final entry =
-        providers?.where((p) => p.provider.id == providerId).firstOrNull;
-    if (entry == null) return const Center(child: GlitchLoader());
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.listGap,
-      children: [
-        _PickRow(
-          title: context.t.settings.routing.route.group(
-            provider: entry.provider.name,
-          ),
-          lead: GlyphSlot(
-            icon: tokens.icons.vpnLock,
-            size: 16,
-            box: 24,
-            color: tokens.colors.fg,
-          ),
-          onTap: () => onPicked(SelectedBalancer(providerId)),
-        ),
-        for (final server in entry.servers)
-          _PickRow(
-            title: serverDisplayName(server),
-            lead: CountryFlag.row(countryCode: server.countryCode),
-            onTap: () => onPicked(SelectedServer(server.id)),
-          ),
-      ],
-    );
-  }
-}
-
-class _PickRow extends StatelessWidget {
-  const _PickRow({
-    required this.title,
-    required this.onTap,
-    this.lead,
-    this.trailing,
-  });
-
-  final String title;
-  final Widget? lead;
-  final IconData? trailing;
-  final VoidCallback onTap;
+class _ProviderChoiceState extends ConsumerState<_ProviderChoice> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final colors = tokens.colors;
+    final t = context.t;
+    final providers = ref.watch(configGroupsProvider).value;
+    if (providers == null) return const Center(child: GlitchLoader());
 
-    return GlitchSurface(
-      calm: colors.surface,
-      onTap: onTap,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-          ),
-      child: SizedBox(
-        height: tokens.metrics.listRow,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingSm),
-          child: Row(
-            spacing: tokens.metrics.spacingSm,
-            children: [
-              if (lead case final lead?) lead,
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.rowTitle.copyWith(color: colors.fg),
+    final preferences = ref.watch(preferencesProvider).value;
+    final available =
+        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
+    final servers = [for (final entry in providers) ...entry.servers];
+    final current = widget.current;
+    final searching = _query.trim().isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        GlitchSearchField(
+          placeholder: t.serverSelection.search.all,
+          onChanged: (query) => setState(() => _query = query),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: tokens.metrics.listGap,
+          children: [
+            if (searching)
+              for (final server in serversByPing([
+                for (final server in servers)
+                  if (serverMatchesQuery(server, _query)) server,
+              ]))
+                _serverRow(server, current, widget.onPicked)
+            else ...[
+              if (servers.length > 1)
+                AutoChoiceRow(
+                  title: t.serverSelection.auto.title,
+                  caption: t.serverSelection.auto.strategyAllProviders(
+                    strategy: autoStrategyText(
+                      t,
+                      preferences,
+                      autoPoolEngine(
+                        servers,
+                        preferences?.engineMode ?? EngineMode.auto,
+                        available: available,
+                      ),
+                    ),
+                  ),
+                  pingMilliseconds: bestPingOf(servers),
+                  leadWidth: ChoiceRow.trailingSlot,
+                  selected: current is SelectedAllProviders,
+                  onTap: () => widget.onPicked(const SelectedAllProviders()),
                 ),
-              ),
-              if (trailing case final glyph?)
-                GlyphSlot(
-                  icon: glyph,
-                  size: 12,
-                  box: 32,
-                  color: colors.mutedFg,
+              for (final entry in providers)
+                ProviderChoiceRow(
+                  name: providerDisplayName(t, entry.provider),
+                  fact: t.serverSelection.serverCount(n: entry.servers.length),
+                  pingMilliseconds: bestPingOf(entry.servers),
+                  menuItems: const [],
+                  selected: switch (current) {
+                    SelectedBalancer(:final providerId) =>
+                      providerId == entry.provider.id,
+                    SelectedServer(:final serverId) => entry.servers.any(
+                      (server) => server.id == serverId,
+                    ),
+                    _ => false,
+                  },
+                  onOpen: () => widget.onOpen(entry.provider),
                 ),
             ],
-          ),
+          ],
         ),
-      ),
+      ],
+    );
+  }
+}
+
+Widget _serverRow(
+  SavedServer server,
+  ServerSelection? current,
+  ValueChanged<ServerSelection> onPicked,
+) => ServerChoiceRow(
+  name: serverDisplayName(server),
+  protocol: server.protocol,
+  rawLink: server.rawLink,
+  transport: server.transport,
+  countryCode: server.countryCode,
+  pingMilliseconds: server.lastPingMs,
+  selected: current is SelectedServer && current.serverId == server.id,
+  onTap: () => onPicked(SelectedServer(server.id)),
+);
+
+/// K11 as the home draws it: the search inside the provider, its Auto, then its
+/// servers by ping.
+class _ServerChoice extends ConsumerStatefulWidget {
+  const _ServerChoice({
+    required this.providerId,
+    required this.current,
+    required this.onPicked,
+  });
+
+  final int providerId;
+  final ServerSelection? current;
+  final ValueChanged<ServerSelection> onPicked;
+
+  @override
+  ConsumerState<_ServerChoice> createState() => _ServerChoiceState();
+}
+
+class _ServerChoiceState extends ConsumerState<_ServerChoice> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final t = context.t;
+    final providers = ref.watch(configGroupsProvider).value;
+    final entry =
+        providers
+            ?.where((entry) => entry.provider.id == widget.providerId)
+            .firstOrNull;
+    if (entry == null) return const Center(child: GlitchLoader());
+
+    final preferences = ref.watch(preferencesProvider).value;
+    final available =
+        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
+    final name = providerDisplayName(t, entry.provider);
+    final current = widget.current;
+    final searching = _query.trim().isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        GlitchSearchField(
+          placeholder: t.serverSelection.search.inProvider(provider: name),
+          onChanged: (query) => setState(() => _query = query),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: tokens.metrics.listGap,
+          children: [
+            if (!searching && entry.servers.length > 1)
+              AutoChoiceRow(
+                title: t.serverSelection.auto.title,
+                caption: t.serverSelection.auto.strategyInProvider(
+                  strategy: autoStrategyText(
+                    t,
+                    preferences,
+                    autoPoolEngine(
+                      entry.servers,
+                      preferences?.engineMode ?? EngineMode.auto,
+                      available: available,
+                    ),
+                  ),
+                  provider: name,
+                ),
+                pingMilliseconds: bestPingOf(entry.servers),
+                selected:
+                    current is SelectedBalancer &&
+                    current.providerId == entry.provider.id,
+                onTap:
+                    () => widget.onPicked(SelectedBalancer(entry.provider.id)),
+              ),
+            for (final server in serversByPing([
+              for (final server in entry.servers)
+                if (!searching || serverMatchesQuery(server, _query)) server,
+            ]))
+              _serverRow(server, current, widget.onPicked),
+          ],
+        ),
+      ],
     );
   }
 }

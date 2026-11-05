@@ -15,7 +15,7 @@ import '../../../core/ui/traffic_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/server_choice.dart';
+import '../../../data/server_choice.dart';
 
 /// K11's summary at the top of a provider's servers: the usage bar and its
 /// value, the status and the dates under it, four F1 buttons, and when the

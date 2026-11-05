@@ -13,7 +13,7 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
-import 'choice_rows.dart';
+import '../../../core/ui/choice_rows.dart';
 import 'table_columns.dart';
 
 /// Where a left-out line stands: in the picker's list, in the Auto row's

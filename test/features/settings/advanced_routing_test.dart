@@ -262,6 +262,35 @@ void main() {
     expect(repository.created, [('Office', 1)]);
   });
 
+  testWidgets('What applies picks a server as the home does', (tester) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text(labels.preview.action));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(
+      find.text(AppLocale.en.translations.serverSelection.change),
+    );
+    await pumpFrames(tester, frames: 12);
+
+    // Auto across providers, then the providers, with a search over all of it.
+    expect(
+      find.text(AppLocale.en.translations.serverSelection.search.all),
+      findsOneWidget,
+    );
+    expect(
+      find.text(AppLocale.en.translations.serverSelection.auto.title),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Glitch VPN').last);
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text('Frankfurt'));
+    await pumpFrames(tester, frames: 12);
+
+    // Back on the view, the picked server is the one it reads.
+    expect(find.text('Frankfurt'), findsOneWidget);
+    expect(find.text(labels.preview.groups.toUpperCase()), findsOneWidget);
+  });
+
   testWidgets('the phone stacks the list over the selected group', (
     tester,
   ) async {

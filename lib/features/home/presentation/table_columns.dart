@@ -5,7 +5,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/glitch_metrics.dart';
-import 'choice_rows.dart';
+import '../../../core/ui/choice_rows.dart';
 
 /// K12's columns, which the head and every line share. Ping, protocol and
 /// updated keep a fixed width, so a ping stays under «Ping» whatever the name;

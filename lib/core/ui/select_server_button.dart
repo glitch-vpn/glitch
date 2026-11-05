@@ -30,6 +30,7 @@ class SelectServerButton extends StatelessWidget {
     this.balancing = false,
     this.pingMilliseconds,
     this.showsPing = true,
+    this.plate = false,
     super.key,
   });
 
@@ -60,6 +61,10 @@ class SelectServerButton extends StatelessWidget {
 
   /// False while no server is chosen, since there is nothing to measure.
   final bool showsPing;
+
+  /// The button stands inside a `surface` container, as in What applies, so it
+  /// is a `surface2` plate rather than a `surface` card.
+  final bool plate;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +154,10 @@ class SelectServerButton extends StatelessWidget {
       return Material(
         type: MaterialType.transparency,
         child: DecoratedBox(
-          decoration: decoration(colors.surface, GlitchSurfaceState.calm),
+          decoration: decoration(
+            plate ? colors.surface2 : colors.surface,
+            GlitchSurfaceState.calm,
+          ),
           child: content,
         ),
       );
@@ -158,7 +166,7 @@ class SelectServerButton extends StatelessWidget {
       button: true,
       label: title,
       child: GlitchSurface(
-        calm: colors.surface,
+        calm: plate ? colors.surface2 : colors.surface,
         decoration: decoration,
         onTap: onPressed,
         child: content,

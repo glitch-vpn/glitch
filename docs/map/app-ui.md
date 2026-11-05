@@ -12,7 +12,7 @@ components and the containers, and this file does not repeat them.
 ### Names that came from outside
 
 - A server's name, a provider's name and a host that came from a link or a subscription are drawn
-  through `serverDisplayName` (`home/application/server_choice.dart`) or `displayedText`
+  through `serverDisplayName` (`data/server_display_name.dart`) or `displayedText`
   (`core/utils/untrusted_input.dart`, one cut, `maximumDisplayedText`). They drop format characters
   (category Cf, the zero-width and bidi ones) and controls, and a server's name that is nothing then
   falls back to its address (`hostAndPort`, an IPv6 host bracketed). The stored value is never
@@ -217,7 +217,7 @@ components and the containers, and this file does not repeat them.
   change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
   (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to the home controller in
   `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
-  (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses. A group's ⋮ has Export (the
+  (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the
   profile document through `profileFilesProvider`: a save dialog on the desktop, the share sheet on the phone,
   `file_selector` and `share_plus`) and New group can read a file back in.
 - Standard DNS is one list of choices — Automatic, Provider, four resolvers, Custom; custom records exist in
@@ -392,7 +392,7 @@ components and the containers, and this file does not repeat them.
 - **Choosing a server** is `showServerSelection` (`features/home/presentation/server_selection_panel.dart`):
   K10's provider list, and K11's servers swapped into the same container with ←. The home screen opens it
   and lists nothing itself. Providers are sorted by last use, servers by ping, an unmeasured one last
-  (`application/server_choice.dart`). A pick stamps its group (`ConfigRepository.markSelectionUsed`), and
+  (`data/server_choice.dart`). A pick stamps its group (`ConfigRepository.markSelectionUsed`), and
   `providersByLastUseProvider` in `home_notifier.dart` holds the order the picker reads; a stamp the store
   refuses is logged by the store-failure path and the pick goes on. The search of K10 runs across every
   provider's servers and shows the matches as K11 rows; K11's runs inside the provider.

@@ -11,6 +11,7 @@ import '../../../core/format/deadline.dart';
 import '../../../core/format/subscription_usage.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/balancer_text.dart';
+import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -18,7 +19,6 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/utils/open_url.dart';
-import '../../../core/utils/untrusted_input.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/subscription_tones.dart';
@@ -34,8 +34,8 @@ import '../../../i18n/translations.g.dart';
 import '../application/auto_left_out.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
-import '../application/server_choice.dart';
-import 'choice_rows.dart';
+import '../../../data/server_choice.dart';
+import '../../../core/ui/choice_rows.dart';
 import 'left_out_line.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
@@ -385,17 +385,6 @@ class _ProviderRow extends StatelessWidget {
     );
   }
 }
-
-/// The name a provider is shown under: the manual group's default name is the
-/// words the design draws, and a name the user chose stays theirs.
-String providerDisplayName(
-  Translations translations,
-  ConfigProvider provider,
-) =>
-    provider.kind == ProviderKind.manual &&
-            provider.name == manualProviderDefaultName
-        ? translations.serverSelection.myOwnServers
-        : displayedText(provider.name);
 
 /// K11: a provider's subscription summary, the search inside it, then Auto and
 /// the servers by ping.

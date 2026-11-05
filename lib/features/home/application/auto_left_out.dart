@@ -12,7 +12,7 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/engine_support.dart';
 import 'home_notifier.dart';
-import 'server_choice.dart';
+import '../../../data/server_choice.dart';
 
 part 'auto_left_out.g.dart';
 

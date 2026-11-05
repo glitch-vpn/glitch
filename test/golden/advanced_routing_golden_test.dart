@@ -112,6 +112,27 @@ void main() {
         await expectScreen(tester, 'routing_advanced_whatapplies_$suffix');
       });
 
+      testWidgets('routing advanced what applies choice ${shell.key} '
+          '${variant.key}', (tester) async {
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          selection: const SelectedServer(101),
+        );
+        await tapText(tester, labels.preview.action);
+        await tapText(
+          tester,
+          shell.value.isDesktop
+              ? AppLocale.en.translations.serverSelection.change
+              : 'Amsterdam',
+        );
+        await expectScreen(
+          tester,
+          'routing_advanced_whatapplies_choice_$suffix',
+        );
+      });
+
       testWidgets('routing advanced new group ${shell.key} ${variant.key}', (
         tester,
       ) async {
