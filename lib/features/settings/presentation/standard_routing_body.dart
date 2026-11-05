@@ -125,6 +125,7 @@ class _Standard extends ConsumerWidget {
                   key: ValueKey(group.group.id),
                   group: group,
                   projection: projection,
+                  onOpenMode: onOpenMode,
                 ),
               _PriorityRow(projection: projection, grouped: grouped),
             ],
@@ -442,6 +443,10 @@ class _DownloadStatus extends StatelessWidget {
   }
 }
 
+/// How many of a provider's rules an opened group lists before the link to
+/// Advanced.
+const _shownProviderRules = 10;
+
 /// A provider's group (K16, `ProviderRuleGroup`): a block of its own with its
 /// head a list row — the chevron, the name and where it applies, the toggle —
 /// and, opened, its rules read-only.
@@ -449,8 +454,11 @@ class _ProviderGroup extends ConsumerStatefulWidget {
   const _ProviderGroup({
     required this.group,
     required this.projection,
+    required this.onOpenMode,
     super.key,
   });
+
+  final VoidCallback onOpenMode;
 
   final RuleGroupWithRules group;
   final StandardProjection projection;
@@ -521,8 +529,18 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
               ),
               child: Column(
                 children: [
-                  for (final entry in entries)
+                  for (final entry in entries.take(_shownProviderRules))
                     _ProviderRuleLine(entry: entry, appLabels: appLabels),
+                  if (entries.length > _shownProviderRules)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: GlitchButton.link(
+                        label: t.settings.routing.moreRules(
+                          n: entries.length - _shownProviderRules,
+                        ),
+                        onPressed: widget.onOpenMode,
+                      ),
+                    ),
                 ],
               ),
             ),

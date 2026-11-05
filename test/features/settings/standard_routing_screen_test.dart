@@ -76,4 +76,44 @@ void main() {
 
     expect(opened, 1);
   });
+
+  testWidgets('an opened provider group lists ten rules and counts the rest', (
+    tester,
+  ) async {
+    await pumpBody(tester, providerRules: 13);
+
+    await tester.tap(find.text('Glitch VPN'));
+    await pumpFrames(tester);
+
+    expect(find.textContaining('.example'), findsNWidgets(10));
+    expect(find.text('site9.example'), findsOneWidget);
+    expect(find.text('site10.example'), findsNothing);
+    expect(find.text(labels.moreRules(n: 3)), findsOneWidget);
+  });
+
+  testWidgets('the link under an opened provider group opens Mode', (
+    tester,
+  ) async {
+    var opened = 0;
+    await pumpBody(tester, providerRules: 11, onOpenMode: () => opened++);
+
+    await tester.tap(find.text('Glitch VPN'));
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.moreRules(n: 1)).last);
+    await pumpFrames(tester);
+
+    expect(opened, 1);
+  });
+
+  testWidgets('a provider group of ten rules has no link under it', (
+    tester,
+  ) async {
+    await pumpBody(tester, providerRules: 10);
+
+    await tester.tap(find.text('Glitch VPN'));
+    await pumpFrames(tester);
+
+    expect(find.textContaining('.example'), findsNWidgets(10));
+    expect(find.textContaining('more rule'), findsOneWidget);
+  });
 }
