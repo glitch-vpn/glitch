@@ -159,6 +159,15 @@ tier in turn, passes a fingerprint only when every provider names the same, and 
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
 
+### An echo request inside the tunnel is not answered
+
+An ICMP echo request that enters the tunnel is dropped without a reply, on both engines and both TUN
+paths (the tun2socks bridge and mihomo's native TUN): no proxy protocol the app speaks carries ICMP,
+and a reply from the local stack would tell an app on the device that a local tunnel captures its
+traffic, which no real network does. A ping to an address behind the tunnel times out, as on a network
+whose firewall drops ICMP; it is not evidence of a dead server, and the app measures latency with TCP and
+`measurePings`, never with ICMP.
+
 ### What the plugin already has, and what it does not do
 
 Already there, and not to be rebuilt: the app listing on Android (`appsListing`, `appsIcon`) and its check of which given packages are
