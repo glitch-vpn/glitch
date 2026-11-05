@@ -11,9 +11,9 @@ import 'glitch_section.dart';
 import 'subscription_status_bar.dart';
 
 /// K4's advanced footer under the details column: the subscriptions' traffic
-/// and dated fact, the ones running low first, and a line for what did not
-/// fit. Each status carries its deadline in the form of `DeadlineSlot.note`,
-/// and the widget reads no clock.
+/// and dated fact, the ones running low first, then a line counting what did
+/// not fit and saying so when none is running low. Each status carries its
+/// deadline in the form of `DeadlineSlot.note`, and the widget reads no clock.
 class SubscriptionsFooter extends StatelessWidget {
   const SubscriptionsFooter({
     required this.statuses,
@@ -40,6 +40,8 @@ class SubscriptionsFooter extends StatelessWidget {
     ];
     final shown = ordered.take(maxRows).toList();
     final hidden = ordered.skip(maxRows).toList();
+    final nothingRunningLow =
+        statuses.isNotEmpty && !statuses.any((status) => status.runningLow);
 
     return Material(
       type: MaterialType.transparency,
@@ -76,10 +78,20 @@ class SubscriptionsFooter extends StatelessWidget {
                 Column(
                   children: [for (final status in shown) _Row(status: status)],
                 ),
-              if (hidden.isNotEmpty)
+              if (hidden.isNotEmpty || nothingRunningLow)
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
-                  child: _Caption(text: labels.more(n: hidden.length)),
+                  child: Row(
+                    spacing: metrics.spacing2xl,
+                    children: [
+                      if (hidden.isNotEmpty)
+                        _Caption(text: labels.more(n: hidden.length)),
+                      if (nothingRunningLow)
+                        Flexible(
+                          child: _Caption(text: labels.nothingRunningLow),
+                        ),
+                    ],
+                  ),
                 ),
             ],
           ),

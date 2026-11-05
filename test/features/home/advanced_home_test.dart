@@ -157,6 +157,7 @@ void main() {
 
       expect(find.text(statusBar.none), findsOneWidget);
       expect(find.text(statusBar.manageAll), findsNothing);
+      expect(find.text(statusBar.nothingRunningLow), findsNothing);
     });
 
     testWidgets('lists a few subscriptions with their figures and note', (
@@ -184,6 +185,7 @@ void main() {
         findsNWidgets(2),
       );
       expect(find.textContaining(' more'), findsNothing);
+      expect(find.text(statusBar.nothingRunningLow), findsNothing);
     });
 
     testWidgets('counts what does not fit', (tester) async {
@@ -197,6 +199,7 @@ void main() {
         findsNWidgets(SubscriptionsFooter.maxRows),
       );
       expect(find.text(statusBar.more(n: 4)), findsOneWidget);
+      expect(find.text(statusBar.nothingRunningLow), findsOneWidget);
     });
 
     testWidgets('lists a subscription running low first', (tester) async {
@@ -207,6 +210,7 @@ void main() {
 
       expect(find.text('Spent'), findsOneWidget);
       expect(find.text(statusBar.more(n: 3)), findsOneWidget);
+      expect(find.text(statusBar.nothingRunningLow), findsNothing);
 
       final names = tester.getTopLeft(find.text('Spent')).dy;
       expect(names, lessThan(tester.getTopLeft(find.text('Provider 2')).dy));
