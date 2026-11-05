@@ -4,6 +4,7 @@
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/time/clock.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
@@ -119,6 +120,6 @@ int _newestFirst(DateTime? a, DateTime? b) => switch ((a, b)) {
 bool hasUnreadAnnouncement(Ref ref) =>
     ref.watch(announcementsProvider).any((announcement) => announcement.unread);
 
-/// The moment the cards' times are counted from; a test overrides it.
+/// The moment the cards' times are counted from.
 @riverpod
-DateTime announcementMoment(Ref ref) => DateTime.now();
+DateTime announcementMoment(Ref ref) => ref.watch(currentMomentProvider);

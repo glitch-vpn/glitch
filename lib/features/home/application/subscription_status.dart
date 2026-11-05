@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/format/deadline.dart';
 import '../../../core/l10n/subscription_text.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/subscription_status_bar.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
@@ -62,7 +63,6 @@ SubscriptionWithProvider? statusBarSubscription(Ref ref) {
   return subscriptions[providerId];
 }
 
-/// The moment the bar's dates are counted from. The widgets read no clock, and a
-/// test overrides this one.
+/// The moment the bar's dates are counted from.
 @riverpod
-DateTime statusBarMoment(Ref ref) => DateTime.now();
+DateTime statusBarMoment(Ref ref) => ref.watch(currentMomentProvider);

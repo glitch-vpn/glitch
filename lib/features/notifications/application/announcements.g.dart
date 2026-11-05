@@ -110,20 +110,17 @@ final class HasUnreadAnnouncementProvider
 String _$hasUnreadAnnouncementHash() =>
     r'9f15b584160dcfd2834d407c3ded1385ba6964b5';
 
-/// The moment the cards' times are counted from. The widgets read no clock, and
-/// a test overrides this one.
+/// The moment the cards' times are counted from.
 
 @ProviderFor(announcementMoment)
 final announcementMomentProvider = AnnouncementMomentProvider._();
 
-/// The moment the cards' times are counted from. The widgets read no clock, and
-/// a test overrides this one.
+/// The moment the cards' times are counted from.
 
 final class AnnouncementMomentProvider
     extends $FunctionalProvider<DateTime, DateTime, DateTime>
     with $Provider<DateTime> {
-  /// The moment the cards' times are counted from. The widgets read no clock, and
-  /// a test overrides this one.
+  /// The moment the cards' times are counted from.
   AnnouncementMomentProvider._()
     : super(
         from: null,
@@ -158,4 +155,4 @@ final class AnnouncementMomentProvider
 }
 
 String _$announcementMomentHash() =>
-    r'f4a41c80b0014c9aa5a47ed43671f75717e36239';
+    r'6bacbec7e1da0bba134b08e0e8b661d23715fcd6';

@@ -70,20 +70,17 @@ final class StatusBarSubscriptionProvider
 String _$statusBarSubscriptionHash() =>
     r'0dc9f2b2ac523d7acf60eda070f80a1d0bbd34b6';
 
-/// The moment the bar's dates are counted from. The widgets read no clock, and a
-/// test overrides this one.
+/// The moment the bar's dates are counted from.
 
 @ProviderFor(statusBarMoment)
 final statusBarMomentProvider = StatusBarMomentProvider._();
 
-/// The moment the bar's dates are counted from. The widgets read no clock, and a
-/// test overrides this one.
+/// The moment the bar's dates are counted from.
 
 final class StatusBarMomentProvider
     extends $FunctionalProvider<DateTime, DateTime, DateTime>
     with $Provider<DateTime> {
-  /// The moment the bar's dates are counted from. The widgets read no clock, and a
-  /// test overrides this one.
+  /// The moment the bar's dates are counted from.
   StatusBarMomentProvider._()
     : super(
         from: null,
@@ -117,4 +114,4 @@ final class StatusBarMomentProvider
   }
 }
 
-String _$statusBarMomentHash() => r'cab073d3b671ce58cc4b83374b57e0c48f2f05b3';
+String _$statusBarMomentHash() => r'b81b61c76abcb43487f0df495c8a81f156d1bd4b';

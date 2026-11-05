@@ -349,9 +349,10 @@ areas:
     checklists: [UC-01, UC-02]
 
   - id: app-ui/format
-    what: Units, dates and the URL opener the screens use
+    what: Units, dates, the shared clock and the URL opener the screens use
     paths:
       - lib/core/format/**
+      - lib/core/time/**
       - lib/core/utils/timestamp_format.dart
       - lib/core/utils/open_url.dart
       - test/core/format/**

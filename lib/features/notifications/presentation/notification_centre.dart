@@ -7,17 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/format/announcement_age.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_inbox_card.dart';
 import '../../../core/utils/open_url.dart';
-import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/announcements.dart';
-
-/// How long a card's time reads as a distance before it reads as a date.
-const _relativeUntil = Duration(days: 7);
 
 /// Opens K30's centre from the header's bell: the F12 drawer on the desktop,
 /// the F6 sheet on the phone. What it showed is read once it closes, so the
@@ -116,20 +113,4 @@ class AnnouncementCard extends ConsumerWidget {
       },
     );
   }
-}
-
-/// A distance up to a week, a date beyond it.
-String announcementAge(
-  DateTime received,
-  DateTime now,
-  Translations translations,
-) {
-  final labels = translations.notificationCentre.time;
-  final age = now.difference(received);
-
-  if (age >= _relativeUntil) return formatDate(received);
-  if (age.inMinutes < 1) return labels.now;
-  if (age.inHours < 1) return labels.minutes(n: age.inMinutes);
-  if (age.inDays < 1) return labels.hours(n: age.inHours);
-  return labels.days(n: age.inDays);
 }
