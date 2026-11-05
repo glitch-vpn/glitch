@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
+import 'package:glitch_vpn/core/theme/glitch_motion.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 
@@ -241,7 +242,7 @@ void main() {
 
       set((value: true, hovered: false, pressed: false, focused: false));
       await tester.pump();
-      await tester.pump(GlitchToggle.reducedDuration ~/ 2);
+      await tester.pump(GlitchMotion.reducedDuration ~/ 2);
       final opacities =
           tester
               .widgetList<Opacity>(

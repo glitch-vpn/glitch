@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../layout/container_regions.dart';
 import '../layout/shell_mode.dart';
+import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_container_motion.dart';
 import 'glitch_dialog.dart';
@@ -266,13 +267,13 @@ class _SheetRoute<T> extends _PanelRoute<T> {
   @override
   Duration get transitionDuration =>
       reducedMotion
-          ? GlitchContainerMotion.reduced
+          ? GlitchMotion.reducedDuration
           : GlitchContainerMotion.sheetIn;
 
   @override
   Duration get reverseTransitionDuration =>
       reducedMotion
-          ? GlitchContainerMotion.reduced
+          ? GlitchMotion.reducedDuration
           : GlitchContainerMotion.sheetOut;
 
   @override
@@ -536,7 +537,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
   @override
   Duration get transitionDuration =>
       reducedMotion
-          ? GlitchContainerMotion.reduced
+          ? GlitchMotion.reducedDuration
           : GlitchContainerMotion.drawer;
 
   @override
@@ -550,8 +551,8 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
   ) {
     final curved = CurvedAnimation(
       parent: animation,
-      curve: GlitchContainerMotion.drawerCurve,
-      reverseCurve: GlitchContainerMotion.drawerCurve,
+      curve: GlitchMotion.sharedCurve,
+      reverseCurve: GlitchMotion.sharedCurve,
     );
     final metrics = context.tokens.metrics;
 
@@ -631,13 +632,13 @@ class _DialogRoute extends _ContainerRoute<bool> {
   @override
   Duration get transitionDuration =>
       reducedMotion
-          ? GlitchContainerMotion.reduced
+          ? GlitchMotion.reducedDuration
           : GlitchContainerMotion.dialogIn;
 
   @override
   Duration get reverseTransitionDuration =>
       reducedMotion
-          ? GlitchContainerMotion.reduced
+          ? GlitchMotion.reducedDuration
           : GlitchContainerMotion.dialogOut;
 
   @override

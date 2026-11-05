@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/animation.dart';
-
 /// F14's numbers. The scrim moves with whichever container it belongs to.
 abstract final class GlitchContainerMotion {
   static const sheetIn = Duration(milliseconds: 300);
@@ -16,10 +14,6 @@ abstract final class GlitchContainerMotion {
   static const dialogIn = Duration(milliseconds: 200);
   static const dialogOut = Duration(milliseconds: 150);
 
-  /// Every shift and scale becomes an opacity change.
-  static const reduced = Duration(milliseconds: 150);
-
-  static const drawerCurve = Cubic(0.32, 0.72, 0, 1);
   static const dialogScaleFrom = 0.96;
 
   /// A swipe leaves past this share of the panel's height, or at this speed

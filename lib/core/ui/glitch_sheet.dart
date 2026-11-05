@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_container_header.dart';
 import 'glitch_container_motion.dart';
@@ -245,7 +246,7 @@ class _FadingBodyState extends State<_FadingBody> {
     // panel is its new size.
     final reduced = MediaQuery.disableAnimationsOf(context);
     final fadeDuration =
-        reduced ? GlitchContainerMotion.reduced : GlitchContainerMotion.step;
+        reduced ? GlitchMotion.reducedDuration : GlitchContainerMotion.step;
 
     return Stack(
       children: [

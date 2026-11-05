@@ -111,16 +111,6 @@ class GlitchToggle extends StatefulWidget {
   static const pressReach = 5.0;
 
   static const pressDuration = Duration(milliseconds: 150);
-  static const reducedDuration = Duration(milliseconds: 150);
-
-  /// F16's curve, the same bezier as F14's drawer
-  /// (`GlitchContainerMotion.drawerCurve`).
-  static const curve = Cubic(0.32, 0.72, 0, 1);
-  static const spring = SpringDescription(
-    mass: 1,
-    stiffness: 256,
-    damping: 19.2,
-  );
 
   final bool value;
   final bool hovered;
@@ -178,8 +168,8 @@ class _GlitchToggleState extends State<GlitchToggle>
     _colour.animateTo(
       widget.value ? 1 : 0,
       duration:
-          _reduced ? GlitchToggle.reducedDuration : GlitchMotion.stateDuration,
-      curve: _reduced ? Curves.easeOut : GlitchToggle.curve,
+          _reduced ? GlitchMotion.reducedDuration : GlitchMotion.stateDuration,
+      curve: _reduced ? Curves.easeOut : GlitchMotion.sharedCurve,
     );
     if (_reduced) return;
 
@@ -188,7 +178,7 @@ class _GlitchToggleState extends State<GlitchToggle>
     _travelOrigin = _edges(value: previousValue);
     _stretch.value = 0;
     _travel.animateWith(
-      SpringSimulation(GlitchToggle.spring, 0, 1, 0, snapToEnd: true),
+      SpringSimulation(GlitchMotion.spring, 0, 1, 0, snapToEnd: true),
     );
   }
 
@@ -199,12 +189,12 @@ class _GlitchToggleState extends State<GlitchToggle>
       _stretch.animateTo(
         1,
         duration: GlitchToggle.pressDuration,
-        curve: GlitchToggle.curve,
+        curve: GlitchMotion.sharedCurve,
       );
     } else {
       _stretch.animateWith(
         SpringSimulation(
-          GlitchToggle.spring,
+          GlitchMotion.spring,
           _stretch.value,
           0,
           0,

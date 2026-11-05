@@ -7,7 +7,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/animation.dart';
 
-import '../../core/ui/glitch_container_motion.dart';
+import '../../core/theme/glitch_motion.dart';
 
 // F17's motion, from `tool/design/cards/keyframes.py` (`NavLoop`): the numbers
 // there are the source of the ones here.
@@ -138,16 +138,19 @@ final class BottomBarPass {
   static const openStart = 0.300, openEnd = 0.800;
   static const labelOutEnd = 0.100;
   static const labelInStart = 0.320, labelInEnd = 0.470;
-  static const reducedFade = 0.150;
+  static final reducedFade = GlitchMotion.reducedDuration.inMilliseconds / 1000;
 
-  static const ease = GlitchContainerMotion.drawerCurve;
+  static const ease = GlitchMotion.sharedCurve;
   static const easeOut = Curves.easeOut;
 
-  /// The damped spring of F16 and F17, ζ 0.6 and ω 16, as the closed form of
-  /// `SpringDescription(mass: 1, stiffness: 256, damping: 19.2)`.
+  /// [GlitchMotion.spring] as its closed form, in seconds.
   static double spring(double seconds) {
     if (seconds <= 0) return 0;
-    const zeta = 0.6, omega = 16.0;
+    const description = GlitchMotion.spring;
+    final omega = math.sqrt(description.stiffness / description.mass);
+    final zeta =
+        description.damping /
+        (2 * math.sqrt(description.mass * description.stiffness));
     final dampedOmega = omega * math.sqrt(1 - zeta * zeta);
     final decay = math.exp(-zeta * omega * seconds);
     final ratio = zeta / math.sqrt(1 - zeta * zeta);
