@@ -8,7 +8,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0340](backlog/B-0340-app-draws-density-quiet-colour-pass.md) `app-ui` The app draws the denser rows and the quieter colour of the pages
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
-- [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
 - [B-0350](backlog/B-0350-icmp-echo-dropped-in-tunnel.md) `vpn` An echo request inside the tunnel goes unanswered
 - [B-0349](backlog/B-0349-drop-awg-engine.md) `vpn` `platform` AmneziaWG runs on mihomo alone; the awg engine goes
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
@@ -16,6 +15,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## Next
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
+  - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the published pages still need correcting (pre-release)
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
   - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch

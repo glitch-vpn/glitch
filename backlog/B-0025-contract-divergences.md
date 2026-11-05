@@ -117,3 +117,16 @@ Copy: none in this card
 Flows: from `dart run tool/areas.dart --files <changed>`
 Done when: 38f, 38j, 38k (data half), 38m, 38n (data half), 38o, 38p each fixed with a failing-first test, or argued as the page's to correct; the skipped conformance test (B-0080) unskipped with the real API; areas' tests and analyze clean
 Base: oss at the commit the launch names
+
+## Audit, 2026-11-05
+
+Every data line was already fixed before this card was taken again: 38f 6bebbdf5, 38j (checked on
+arrival, schema v12), 38k (`RefreshRefusals`, named on the status line), 38l kept by design, 38m d9c390eb,
+38n 5f51b3c5 and 113857da, 38o 1d32fd24, 38p 4fb6d4d8 (the test follows the corrected page); the
+conformance suites pass (1414). Left: 38g's label — the provider group shows its profile's `name`
+(B-0026, decided) — lands with B-0341's group rows; 38h and the page corrections wait for the
+pre-release: `subscription.md`'s «Not stored» for `fallback-url` becomes «never replaces the
+subscription's address»; publish the local `routing.md` rewording (docs ad25c04); `routing.md` says an
+empty profile is refused and a provider withdraws by `off` or `routing-enable: 0`; `name` is not the
+replacement key (B-0199); `profile-update-interval`'s range is stated or left open.
+
