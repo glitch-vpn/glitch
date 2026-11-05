@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../../../data/server_display_name.dart';
 import '../../../core/format/deadline.dart';
 import '../../../core/format/subscription_usage.dart';
 import '../../../core/format/units.dart';

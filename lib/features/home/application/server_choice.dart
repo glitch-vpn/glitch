@@ -3,19 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../../core/format/subscription_usage.dart';
-import '../../../core/utils/untrusted_input.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/server_display_name.dart';
 import '../../../data/repositories/subscription_repository.dart';
-import '../../../data/sources/link_syntax.dart';
-
-/// A server's name as it is drawn; a name that is nothing once clamped is
-/// called by its address, as a link with no name is (`hostAndPort`).
-String serverDisplayName(SavedServer server) {
-  final name = displayedText(server.name);
-  return name.isEmpty
-      ? displayedText(hostAndPort(server.host, server.port))
-      : name;
-}
 
 /// The provider's best ping, the one its row draws: the lowest of the servers
 /// that were measured, or null when none was.

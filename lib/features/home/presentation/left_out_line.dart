@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../data/server_display_name.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
@@ -12,7 +13,6 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/server_choice.dart';
 import 'choice_rows.dart';
 import 'table_columns.dart';
 

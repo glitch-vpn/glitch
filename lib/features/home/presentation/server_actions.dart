@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/server_display_name.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
@@ -21,7 +22,6 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
-import '../application/server_choice.dart';
 
 /// What the menus of a provider and of a server do, shared by the picker's rows
 /// (K10, K11) and the advanced servers table (K12): each reads what it needs

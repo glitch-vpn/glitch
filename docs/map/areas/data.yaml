@@ -177,6 +177,7 @@ areas:
     what: The providers the app reads the data layer through, and the test support every domain shares — shared ground
     paths:
       - lib/data/data_providers.dart
+      - lib/data/server_display_name.dart
       - lib/data/data_providers.g.dart
       - test/support/results.dart
       - test/support/provider_container.dart

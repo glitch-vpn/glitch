@@ -15,15 +15,14 @@ import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/select_server_button.dart';
-import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/server_display_name.dart';
 import '../../../data/repositories/rule_repository.dart'
     show RuleGroupWithRules;
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_selection.dart';
-import '../../../data/sources/link_syntax.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../i18n/translations.g.dart';
@@ -145,7 +144,7 @@ _resolve(
         if (server != null) {
           return (
             scope: ProviderServers(provider.provider.id),
-            title: _serverName(server),
+            title: serverDisplayName(server),
             provider: provider.provider.name,
             flag: server.countryCode,
             auto: false,
@@ -154,13 +153,6 @@ _resolve(
       }
       return null;
   }
-}
-
-String _serverName(SavedServer server) {
-  final name = displayedText(server.name);
-  return name.isEmpty
-      ? displayedText(hostAndPort(server.host, server.port))
-      : name;
 }
 
 class _PreviewBody extends ConsumerWidget {
@@ -466,7 +458,7 @@ class _ServerChoice extends ConsumerWidget {
         ),
         for (final server in entry.servers)
           _PickRow(
-            title: _serverName(server),
+            title: serverDisplayName(server),
             lead: CountryFlag.row(countryCode: server.countryCode),
             onTap: () => onPicked(SelectedServer(server.id)),
           ),

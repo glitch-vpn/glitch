@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/server_display_name.dart';
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/format/units.dart';
 import '../../../core/layout/shell_mode.dart';

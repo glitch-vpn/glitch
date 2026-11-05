@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/server_display_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
@@ -17,7 +18,6 @@ import '../../../data/db/app_database.dart';
 import '../../../data/sources/link_label.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/link_sharer.dart';
-import '../application/server_choice.dart';
 
 /// Opens K29 in a container of its own, without ←: a drawer on the desktop, a
 /// sheet on the phone. The picker shows the same body in its own container.
