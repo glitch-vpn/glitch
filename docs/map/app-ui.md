@@ -113,6 +113,14 @@ components and the containers, and this file does not repeat them.
   features read the scope; a `core/ui` widget never does, and takes the variant it draws as a
   parameter.
 
+### Fields
+
+- A field the user types a value into or checks by eye (`GlitchField`) is multi-line and grows a line
+  at a time; it never scrolls or ellipsises its value (F2, *Width and wrap*). `singleLine` is for a value
+  that fits whole in every locale. Every such field has its message line, and a message longer than the
+  line wraps and grows it rather than being cut. A resolver or a record that does not read is flagged
+  and not stored.
+
 ### Sheets, drawers and dialogs
 
 - A screen opens a container through `lib/core/ui/glitch_container_route.dart`, never `showDialog`,

@@ -86,8 +86,8 @@ class GlitchField extends StatefulWidget {
   final String? placeholder;
   final GlitchFieldTone tone;
 
-  /// The line under the field. One line, never wraps; the copy is written to
-  /// the container's budget.
+  /// The line under the field, one line of the container's budget. A message
+  /// longer than that wraps; it is never cut.
   final String? message;
 
   /// False where the field replaces a row's text in place, or where the caller
@@ -398,12 +398,15 @@ class _GlitchFieldState extends State<GlitchField> {
                 children: [
                   field,
                   SizedBox(height: metrics.spacing2xs),
-                  SizedBox(
-                    height: GlitchField.messageHeight * scale,
+                  // One reserved line; copy written to the budget fits it, and
+                  // one that does not wraps and grows the line rather than lose
+                  // its end.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: GlitchField.messageHeight * scale,
+                    ),
                     child: Text(
                       widget.message ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: tokens.typography.bodyS.copyWith(
                         color: _messageColor(tokens),
                       ),

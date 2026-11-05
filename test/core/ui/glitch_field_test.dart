@@ -217,6 +217,32 @@ void main() {
       expect(fieldSize(tester).height, 72);
     });
 
+    testWidgets('wraps an address longer than its width and cuts nothing', (
+      tester,
+    ) async {
+      const address =
+          'https://cdn.example.invalid/releases/download/v2026.11.04/'
+          'geosite-with-a-very-long-file-name.dat';
+      await pump(
+        tester,
+        type: GlitchFieldType.config,
+        messageLine: false,
+        text: address,
+        width: 200,
+      );
+
+      expect(fieldSize(tester).height, greaterThan(52));
+      expect(
+        tester.getSize(find.byType(TextField)).width,
+        lessThanOrEqualTo(200),
+      );
+      expect(tester.widget<TextField>(find.byType(TextField)).maxLines, isNull);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        address,
+      );
+    });
+
     testWidgets('keeps the message line, so a message moves nothing', (
       tester,
     ) async {

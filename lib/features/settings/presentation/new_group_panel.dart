@@ -298,6 +298,7 @@ class _NewGroupBody extends StatelessWidget {
           type: GlitchFieldType.appInput,
           controller: draft.name,
           tone: draft.nameTaken ? GlitchFieldTone.error : GlitchFieldTone.none,
+          message: draft.nameTaken ? context.t.routingImport.nameTaken : null,
         ),
         SizedBox(height: tokens.metrics.spacingXs),
         Text(

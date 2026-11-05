@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ import '../../../data/sources/dns_editor_text.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
+import '../application/standard_routing.dart' show dnsServersRead;
 import 'routing_changes.dart';
 
 /// The domain strategies the section offers; the stored form is the xray name,
@@ -145,13 +147,20 @@ class _ResolverFieldState extends ConsumerState<_ResolverField> {
   late final _controller = TextEditingController(text: _seed);
   late final _focus = FocusNode()..addListener(_onFocus);
 
+  bool _invalid = false;
+
   String get _seed => dnsResolvers(widget.stored).join(', ');
 
   void _onFocus() {
     if (!_focus.hasFocus) _commit();
   }
 
+  /// A resolver that does not read is not stored; the text stays for the user
+  /// to fix.
   Future<void> _commit() async {
+    final reads = dnsServersRead(_controller.text);
+    if (_invalid == reads) setState(() => _invalid = !reads);
+    if (!reads) return;
     if (_controller.text == _seed) return;
     final report = repositoryFailureReporter(context);
     final repository = ref.read(ruleRepositoryProvider);
@@ -188,14 +197,18 @@ class _ResolverFieldState extends ConsumerState<_ResolverField> {
             type: GlitchFieldType.config,
             controller: _controller,
             focusNode: _focus,
-            messageLine: false,
+            minLines: 1,
             placeholder: labels.dns.serverPlaceholder,
-          ),
-          Text(
-            labels.dns.serverFormats,
-            style: tokens.typography.bodyS.copyWith(
-              color: tokens.colors.mutedFg,
-            ),
+            tone: _invalid ? GlitchFieldTone.error : GlitchFieldTone.none,
+            message:
+                _invalid
+                    ? labels.routing.invalid.dnsServer
+                    : labels.dns.serverFormats,
+            onChanged: (_) {
+              if (_invalid && dnsServersRead(_controller.text)) {
+                setState(() => _invalid = false);
+              }
+            },
           ),
           Text(
             labels.routing.dns.dotNote,
@@ -303,6 +316,25 @@ class _Record {
   final TextEditingController domain;
   final TextEditingController addresses;
 
+  /// Set once the user has left a field of the record, so a half-typed value
+  /// is not flagged while it is being typed.
+  bool judged = false;
+
+  List<String> get addressEntries => [
+    for (final line in addresses.text.split(RegExp(r'[\n,]')))
+      if (line.trim().isNotEmpty) line.trim(),
+  ];
+
+  bool get domainReads {
+    final text = domain.text.trim();
+    return text.isEmpty || !RegExp(r'[\s/]').hasMatch(text);
+  }
+
+  bool get addressesRead =>
+      addressEntries.every((entry) => InternetAddress.tryParse(entry) != null);
+
+  bool get reads => domainReads && addressesRead;
+
   void dispose() {
     domain.dispose();
     addresses.dispose();
@@ -336,17 +368,19 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
     final map = <String, List<String>>{};
     for (final record in _records) {
       final domain = record.domain.text.trim();
-      final addresses = [
-        for (final line in record.addresses.text.split(RegExp(r'[\n,]')))
-          if (line.trim().isNotEmpty) line.trim(),
-      ];
-      if (domain.isEmpty || addresses.isEmpty) continue;
+      final addresses = record.addressEntries;
+      if (domain.isEmpty || addresses.isEmpty || !record.reads) continue;
       map[domain] = addresses;
     }
     return map.isEmpty ? null : jsonEncode(map);
   }
 
   Future<void> _commit() async {
+    setState(() {
+      for (final record in _records) {
+        record.judged = true;
+      }
+    });
     final json = _json();
     if (json == widget.stored) return;
     final report = repositoryFailureReporter(context);
@@ -402,9 +436,9 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
         for (final record in _records)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: tokens.metrics.spacing2xs,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: tokens.metrics.spacingXs,
                 children: [
                   Expanded(
@@ -415,13 +449,24 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
                       child: GlitchField(
                         type: GlitchFieldType.config,
                         controller: record.domain,
-                        singleLine: true,
-                        messageLine: false,
+                        minLines: 1,
                         placeholder: 'example.com',
+                        tone:
+                            record.judged && !record.domainReads
+                                ? GlitchFieldTone.error
+                                : GlitchFieldTone.none,
+                        message:
+                            record.judged && !record.domainReads
+                                ? labels.invalid.domain
+                                : null,
                       ),
                     ),
                   ),
-                  if (desktop || _editing) removeButton(record),
+                  if (desktop || _editing)
+                    SizedBox(
+                      height: GlitchField.regularHeight * tokens.metrics.scale,
+                      child: Center(child: removeButton(record)),
+                    ),
                 ],
               ),
               Focus(
@@ -431,8 +476,16 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
                 child: GlitchField(
                   type: GlitchFieldType.config,
                   controller: record.addresses,
-                  messageLine: false,
+                  minLines: 1,
                   placeholder: '168.0.1.23',
+                  tone:
+                      record.judged && !record.addressesRead
+                          ? GlitchFieldTone.error
+                          : GlitchFieldTone.none,
+                  message:
+                      record.judged && !record.addressesRead
+                          ? labels.invalid.ipAddress
+                          : null,
                 ),
               ),
             ],
