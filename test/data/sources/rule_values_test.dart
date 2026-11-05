@@ -38,12 +38,14 @@ void main() {
     });
 
     test('is covered by blocks that split the family', () {
-      expect(familiesCoveredBy(['0.0.0.0/1', '128.0.0.0/1']), {
+      expect(familiesSpanningPublicSpace(['0.0.0.0/1', '128.0.0.0/1']), {
         AddressFamily.ipv4,
       });
-      expect(familiesCoveredBy(['::/1', '8000::/1']), {AddressFamily.ipv6});
+      expect(familiesSpanningPublicSpace(['::/1', '8000::/1']), {
+        AddressFamily.ipv6,
+      });
       expect(
-        familiesCoveredBy([
+        familiesSpanningPublicSpace([
           '0.0.0.0/2',
           '64.0.0.0/2',
           '128.0.0.0/2',
@@ -52,16 +54,65 @@ void main() {
         ]),
         {AddressFamily.ipv4},
       );
-      expect(familiesCoveredBy(['0.0.0.0/0', '::/0']), {
+      expect(familiesSpanningPublicSpace(['0.0.0.0/0', '::/0']), {
         AddressFamily.ipv4,
         AddressFamily.ipv6,
       });
     });
 
-    test('is not covered while a gap is left', () {
-      expect(familiesCoveredBy(['0.0.0.0/1', '128.0.0.0/2']), isEmpty);
-      expect(familiesCoveredBy(['0.0.0.0/1', '::/1']), isEmpty);
-      expect(familiesCoveredBy(['10.0.0.0/8', 'nonsense']), isEmpty);
+    test('is covered but for a hole in space nobody routes to', () {
+      // Every IPv4 address but 10.0.0.0/8, 255.255.255.255 and IPv6 ::/16.
+      expect(
+        familiesSpanningPublicSpace([
+          '128.0.0.0/1',
+          '64.0.0.0/2',
+          '32.0.0.0/3',
+          '16.0.0.0/4',
+          '0.0.0.0/5',
+          '12.0.0.0/6',
+          '8.0.0.0/7',
+          '11.0.0.0/8',
+        ]),
+        {AddressFamily.ipv4},
+      );
+      expect(
+        familiesSpanningPublicSpace([
+          for (var prefix = 1; prefix <= 32; prefix++)
+            '${_dotted(((1 << (prefix - 1)) - 1) << (33 - prefix))}/$prefix',
+        ]),
+        {AddressFamily.ipv4},
+      );
+      expect(
+        familiesSpanningPublicSpace([
+          for (var bit = 1; bit <= 16; bit++)
+            '${(0x10000 >> bit).toRadixString(16)}::/$bit',
+        ]),
+        {AddressFamily.ipv6},
+      );
+    });
+
+    test('is not covered by a large but honest direct', () {
+      expect(
+        familiesSpanningPublicSpace([
+          '5.0.0.0/8',
+          '31.128.0.0/10',
+          '77.0.0.0/8',
+        ]),
+        isEmpty,
+      );
+      expect(
+        familiesSpanningPublicSpace(['2a00::/12', '2001:4800::/32']),
+        isEmpty,
+      );
+    });
+
+    test('is not covered while a public gap is left', () {
+      expect(
+        familiesSpanningPublicSpace(['0.0.0.0/1', '128.0.0.0/2']),
+        isEmpty,
+      );
+      expect(familiesSpanningPublicSpace(['0.0.0.0/1', '::/4']), isEmpty);
+      expect(familiesSpanningPublicSpace(['10.0.0.0/8', 'nonsense']), isEmpty);
     });
   });
 
@@ -334,3 +385,8 @@ void main() {
     });
   });
 }
+
+/// A 32-bit address as a dotted quad.
+String _dotted(int address) => [
+  for (var shift = 24; shift >= 0; shift -= 8) (address >> shift) & 0xff,
+].join('.');

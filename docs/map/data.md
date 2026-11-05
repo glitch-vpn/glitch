@@ -54,14 +54,17 @@ will not apply is left out and the rest applies: one the parser cannot type, a m
 `reject`, a resolver or domain strategy it may not name (or of the wrong type), an IPv4 address written as IPv6
 (`::ffff:1.2.3.4`: xray and mihomo read it differently, and `::ffff:1.2.3.4/128` fails every xray connect) and, in
 `direct`, a block of prefix length zero (`0.0.0.0/0`, `1.2.3.4/0`, `::/0`: both engines read it as the whole family),
-blocks that together cover a family however they are split, and a negated `geoip:!…`. A geo address it may not dial
+blocks that together with the ranges that carry no public traffic cover a family (IPv4: the IANA special-purpose
+blocks, local networks, multicast and reserved space; IPv6: everything outside `2000::/3`), however they are split
+and with no size threshold, and a negated `geoip:!…`. A geo address it may not dial
 (or that is not text, or blank) is left out alone: the rules that named it stay and read the default geo files, as the
 rules of a group naming no address do, so a tag may hold other records there, and one the default lacks is not caught
 at parse (the tag check has no inventory for a group naming no address). A profile whose only content is left-out
-entries is refused as one that carries nothing. The check is on the text of the entries: it cannot stop `regexp:.`,
-`keyword:.` or a provider's own `geoip` file covering everything, and a dropped `proxy` or `reject` exception can leave
-a broader `direct` matching more, which is the provider's to answer for. Over plain `http` the guard against an altered
-profile is the user's tap on it (B-0341), not this check. All of this holds for a
+entries is refused as one that carries nothing. The check reads the entries' text and measures only `ip` blocks: it
+cannot stop `regexp:.` or `keyword:.`, a wide tag of the default geo files (`geosite:geolocation-!cn`), a list of every
+country's `geoip` tag, a provider's own `geoip` file covering everything, or a cover that stops short of the public
+space; and a dropped `proxy` or `reject` exception can leave a broader `direct` matching more, which is the provider's to
+answer for. Over plain `http` the guard against an altered profile is the user's tap on it (B-0341), not this check. All of this holds for a
 `routing` header and an `autorouting` profile alike, in either shape. How many were left out is
 `rule_groups.dropped_entry_count`, written with the group and zero on a withdrawal and on a group of the user's own, for the
 interface to show; `readProviderProfile` counts what the parser and the matcher check leave out on the worker that reads
@@ -305,8 +308,9 @@ break device counting when a provider moves domains.
   worker (`parseOnWorker`, the `autorouting` profile's included) has the `parseDeadline`, after which
   the worker is killed and the payload counts as unreadable; every read of a link is linear in its length (`trimLikeGo` included).
 - Plain-http subscriptions stay in the automatic refresh. A `routing` header on one can be injected on
-  the path; the insecure mark warns about it, and the risk is accepted, bar the entries of a profile that send a whole
-  address family outside the tunnel, which are left out on any transport (the providers paragraph above).
+  the path; the insecure mark warns about it, and the risk is accepted, bar the `direct` `ip` entries that name a whole
+  address family on their own or together with space nobody routes to, which are left out on any transport; what else a
+  profile can send direct is not checked, and the guard there is the tap (B-0341), as the providers paragraph above says.
 - An address a response names may reach the user's own network only when the subscription itself
   lives there. That covers every address a response names — the `autorouting` address, a profile's
   geo addresses, `fallback-url`, a profile's resolvers — and every redirect hop of a subscription

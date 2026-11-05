@@ -118,15 +118,48 @@ bool isIpv4MappedAddress(String ipMatcher) {
   return groups.take(5).every((group) => group == 0) && groups[5] == 0xffff;
 }
 
-/// The families whose every address the `ip` matchers together name, however
-/// the blocks are split: `0.0.0.0/1` and `128.0.0.0/1` cover IPv4. A matcher
-/// that is not well formed names nothing.
-Set<AddressFamily> familiesCoveredBy(Iterable<String> ipMatchers) {
+/// The ranges that carry no public traffic. For IPv4 these are the IANA
+/// special-purpose blocks, local networks and multicast included, and the
+/// broadcast address with the reserved block it sits in; for IPv6 it is
+/// everything outside the global unicast block `2000::/3`.
+const _neverPublic = {
+  AddressFamily.ipv4: [
+    '0.0.0.0/8',
+    '10.0.0.0/8',
+    '100.64.0.0/10',
+    '127.0.0.0/8',
+    '169.254.0.0/16',
+    '172.16.0.0/12',
+    '192.0.0.0/24',
+    '192.0.2.0/24',
+    '192.88.99.0/24',
+    '192.168.0.0/16',
+    '198.18.0.0/15',
+    '198.51.100.0/24',
+    '203.0.113.0/24',
+    '224.0.0.0/4',
+    '240.0.0.0/4',
+  ],
+  AddressFamily.ipv6: ['::/3', '4000::/2', '8000::/1'],
+};
+
+/// The families in which the `ip` matchers, together with the ranges that carry
+/// no public traffic, name every address however the blocks are split. A family
+/// covered but for a hole in space nobody routes to is covered: `0.0.0.0/1`,
+/// `128.0.0.0/2`, `192.0.0.0/3` and `224.0.0.0/3` spare only `10.0.0.0/8` and
+/// the other private ranges. A matcher that is not well formed names nothing,
+/// and a family with no matcher is never named.
+Set<AddressFamily> familiesSpanningPublicSpace(Iterable<String> ipMatchers) {
   final blocks = <AddressFamily, List<(BigInt, BigInt)>>{};
   for (final matcher in ipMatchers) {
     final family = addressFamilyOf(matcher);
     if (family == null) continue;
     blocks.putIfAbsent(family, () => []).add(_blockOf(matcher.trim(), family));
+  }
+  for (final MapEntry(key: family, value: list) in blocks.entries) {
+    for (final range in _neverPublic[family]!) {
+      list.add(_blockOf(range, family));
+    }
   }
 
   final covered = <AddressFamily>{};

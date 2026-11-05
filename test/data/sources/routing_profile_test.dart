@@ -370,6 +370,33 @@ void main() {
       expect(content.droppedEntryCount, 4);
     });
 
+    test('leaves out direct blocks that cover all but unrouted space', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"direct": ["128.0.0.0/1", "64.0.0.0/2", "32.0.0.0/3", '
+          '"16.0.0.0/4", "0.0.0.0/5", "12.0.0.0/6", "8.0.0.0/7", '
+          '"11.0.0.0/8", "bank.example"]}',
+        ),
+      );
+
+      expect(_specs(content), [
+        (RuleKind.domain, 'bank.example', RuleOutcome.direct),
+      ]);
+      expect(content.droppedEntryCount, 8);
+    });
+
+    test('keeps a large direct that leaves public space out', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"direct": ["5.0.0.0/8", "31.128.0.0/10", "77.0.0.0/8", '
+          '"2a00::/12"]}',
+        ),
+      );
+
+      expect(content.rules, hasLength(4));
+      expect(content.droppedEntryCount, 0);
+    });
+
     test(
       'leaves out an IPv4 address written as IPv6, whatever its outcome',
       () {

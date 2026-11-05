@@ -143,7 +143,7 @@ List<RuleSpec> _applicable(List<RuleSpec> rules, _DroppedEntries tally) {
     }
   }
 
-  final covered = familiesCoveredBy([
+  final covered = familiesSpanningPublicSpace([
     for (final rule in kept)
       if (directIp(rule)) rule.value,
   ]);
