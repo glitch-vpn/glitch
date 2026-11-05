@@ -602,7 +602,6 @@
     "tlsFingerprint": {
       "title": "TLS parmak izi",
       "description": "Her sunucunun belirlediğini değiştirir",
-      "awg": "AmneziaWG tarafından kullanılmaz",
       "fromServer": "Sunucudan"
     },
     "comingSoon": "Henüz kullanılamıyor",

@@ -986,7 +986,6 @@ class _Translations$settings$tlsFingerprint$ru extends Translations$settings$tls
 	// Translations
 	@override String get title => 'TLS-отпечаток';
 	@override String get description => 'Заменяет отпечаток сервера';
-	@override String get awg => 'Не используется AmneziaWG';
 	@override String get fromServer => 'От сервера';
 }
 
@@ -2117,7 +2116,6 @@ extension on TranslationsRu {
 			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
-			'settings.tlsFingerprint.awg' => 'Не используется AmneziaWG',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',

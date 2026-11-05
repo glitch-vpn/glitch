@@ -962,7 +962,6 @@ class _Translations$settings$tlsFingerprint$tr extends Translations$settings$tls
 	// Translations
 	@override String get title => 'TLS parmak izi';
 	@override String get description => 'Her sunucunun belirlediğini değiştirir';
-	@override String get awg => 'AmneziaWG tarafından kullanılmaz';
 	@override String get fromServer => 'Sunucudan';
 }
 
@@ -2085,7 +2084,6 @@ extension on TranslationsTr {
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			'settings.tlsFingerprint.description' => 'Her sunucunun belirlediğini değiştirir',
-			'settings.tlsFingerprint.awg' => 'AmneziaWG tarafından kullanılmaz',
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',

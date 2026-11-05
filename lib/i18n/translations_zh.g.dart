@@ -962,7 +962,6 @@ class _Translations$settings$tlsFingerprint$zh extends Translations$settings$tls
 	// Translations
 	@override String get title => 'TLS 指纹';
 	@override String get description => '替换各服务器自带的指纹';
-	@override String get awg => 'AmneziaWG 不使用';
 	@override String get fromServer => '来自服务器';
 }
 
@@ -2085,7 +2084,6 @@ extension on TranslationsZh {
 			'settings.disableUdp.warning' => '会破坏 QUIC、DoH 和 WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS 指纹',
 			'settings.tlsFingerprint.description' => '替换各服务器自带的指纹',
-			'settings.tlsFingerprint.awg' => 'AmneziaWG 不使用',
 			'settings.tlsFingerprint.fromServer' => '来自服务器',
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',

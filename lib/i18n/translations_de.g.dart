@@ -968,7 +968,6 @@ class _Translations$settings$tlsFingerprint$de extends Translations$settings$tls
 	// Translations
 	@override String get title => 'TLS-Fingerabdruck';
 	@override String get description => 'Ersetzt den, den jeder Server festlegt';
-	@override String get awg => 'Wird von AmneziaWG nicht verwendet';
 	@override String get fromServer => 'Vom Server';
 }
 
@@ -2093,7 +2092,6 @@ extension on TranslationsDe {
 			'settings.disableUdp.warning' => 'Bricht QUIC, DoH und WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
 			'settings.tlsFingerprint.description' => 'Ersetzt den, den jeder Server festlegt',
-			'settings.tlsFingerprint.awg' => 'Wird von AmneziaWG nicht verwendet',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
 			'settings.comingSoon' => 'Noch nicht verfügbar',
 			'settings.tab.general' => 'Allgemein',

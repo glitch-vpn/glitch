@@ -608,7 +608,6 @@
     "tlsFingerprint": {
       "title": "TLS-Fingerabdruck",
       "description": "Ersetzt den, den jeder Server festlegt",
-      "awg": "Wird von AmneziaWG nicht verwendet",
       "fromServer": "Vom Server"
     },
     "comingSoon": "Noch nicht verfügbar",

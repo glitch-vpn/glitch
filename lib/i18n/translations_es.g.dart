@@ -968,7 +968,6 @@ class _Translations$settings$tlsFingerprint$es extends Translations$settings$tls
 	// Translations
 	@override String get title => 'Huella TLS';
 	@override String get description => 'Sustituye la que fija cada servidor';
-	@override String get awg => 'AmneziaWG no la usa';
 	@override String get fromServer => 'Del servidor';
 }
 
@@ -2093,7 +2092,6 @@ extension on TranslationsEs {
 			'settings.disableUdp.warning' => 'Rompe QUIC, DoH y WebRTC',
 			'settings.tlsFingerprint.title' => 'Huella TLS',
 			'settings.tlsFingerprint.description' => 'Sustituye la que fija cada servidor',
-			'settings.tlsFingerprint.awg' => 'AmneziaWG no la usa',
 			'settings.tlsFingerprint.fromServer' => 'Del servidor',
 			'settings.comingSoon' => 'Aún no disponible',
 			'settings.tab.general' => 'General',

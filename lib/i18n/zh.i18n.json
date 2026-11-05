@@ -602,7 +602,6 @@
     "tlsFingerprint": {
       "title": "TLS 指纹",
       "description": "替换各服务器自带的指纹",
-      "awg": "AmneziaWG 不使用",
       "fromServer": "来自服务器"
     },
     "comingSoon": "尚不可用",

@@ -1584,9 +1584,6 @@ class Translations$settings$tlsFingerprint$en {
 	/// en: 'Replaces the one each server sets'
 	String get description => 'Replaces the one each server sets';
 
-	/// en: 'Not used by AmneziaWG'
-	String get awg => 'Not used by AmneziaWG';
-
 	/// en: 'From the server'
 	String get fromServer => 'From the server';
 }
@@ -3147,7 +3144,6 @@ extension on Translations {
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			'settings.tlsFingerprint.description' => 'Replaces the one each server sets',
-			'settings.tlsFingerprint.awg' => 'Not used by AmneziaWG',
 			'settings.tlsFingerprint.fromServer' => 'From the server',
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',

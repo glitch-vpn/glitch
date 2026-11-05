@@ -608,7 +608,6 @@
     "tlsFingerprint": {
       "title": "Huella TLS",
       "description": "Sustituye la que fija cada servidor",
-      "awg": "AmneziaWG no la usa",
       "fromServer": "Del servidor"
     },
     "comingSoon": "Aún no disponible",

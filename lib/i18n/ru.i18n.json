@@ -626,7 +626,6 @@
     "tlsFingerprint": {
       "title": "TLS-отпечаток",
       "description": "Заменяет отпечаток сервера",
-      "awg": "Не используется AmneziaWG",
       "fromServer": "От сервера"
     },
     "comingSoon": "Пока недоступно",
