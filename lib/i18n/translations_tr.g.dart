@@ -1026,6 +1026,7 @@ class _Translations$settings$updates$tr extends Translations$settings$updates$en
 	@override String get server => 'Bir sunucu üzerinden';
 	@override String providerReset({required Object provider}) => 'Güncellemeler artık ${provider} Otomatik üzerinden gidiyor';
 	@override String get ownReset => 'Güncellemeler artık doğrudan gidiyor';
+	@override String get proxyInvalid => 'Proxy adresi değil';
 }
 
 // Path: settings.about
@@ -2105,6 +2106,7 @@ extension on TranslationsTr {
 			'settings.updates.server' => 'Bir sunucu üzerinden',
 			'settings.updates.providerReset' => ({required Object provider}) => 'Güncellemeler artık ${provider} Otomatik üzerinden gidiyor',
 			'settings.updates.ownReset' => 'Güncellemeler artık doğrudan gidiyor',
+			'settings.updates.proxyInvalid' => 'Proxy adresi değil',
 			'settings.backgroundWifiOnly' => 'Arka plan indirmeleri yalnızca Wi-Fi\'de',
 			'settings.about.version' => ({required Object version}) => 'sürüm ${version}',
 			'settings.about.support' => 'Destek',

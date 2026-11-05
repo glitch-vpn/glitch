@@ -638,7 +638,8 @@
       "proxy": "A través de mi proxy",
       "server": "A través de un servidor",
       "providerReset": "Las actualizaciones ahora van por Auto de $provider",
-      "ownReset": "Las actualizaciones ahora van directamente"
+      "ownReset": "Las actualizaciones ahora van directamente",
+      "proxyInvalid": "No es una dirección de proxy"
     },
     "backgroundWifiOnly": "Descargas en segundo plano solo con Wi-Fi",
     "about": {

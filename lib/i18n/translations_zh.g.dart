@@ -1026,6 +1026,7 @@ class _Translations$settings$updates$zh extends Translations$settings$updates$en
 	@override String get server => '通过服务器';
 	@override String providerReset({required Object provider}) => '更新现在通过 ${provider} 自动选择';
 	@override String get ownReset => '更新现在直连';
+	@override String get proxyInvalid => '不是代理地址';
 }
 
 // Path: settings.about
@@ -2105,6 +2106,7 @@ extension on TranslationsZh {
 			'settings.updates.server' => '通过服务器',
 			'settings.updates.providerReset' => ({required Object provider}) => '更新现在通过 ${provider} 自动选择',
 			'settings.updates.ownReset' => '更新现在直连',
+			'settings.updates.proxyInvalid' => '不是代理地址',
 			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',
 			'settings.about.version' => ({required Object version}) => '版本 ${version}',
 			'settings.about.support' => '支持',

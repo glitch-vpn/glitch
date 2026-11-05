@@ -632,7 +632,8 @@
       "proxy": "通过我的代理",
       "server": "通过服务器",
       "providerReset": "更新现在通过 $provider 自动选择",
-      "ownReset": "更新现在直连"
+      "ownReset": "更新现在直连",
+      "proxyInvalid": "不是代理地址"
     },
     "backgroundWifiOnly": "仅在 Wi-Fi 下后台下载",
     "about": {

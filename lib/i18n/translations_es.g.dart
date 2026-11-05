@@ -1032,6 +1032,7 @@ class _Translations$settings$updates$es extends Translations$settings$updates$en
 	@override String get server => 'A través de un servidor';
 	@override String providerReset({required Object provider}) => 'Las actualizaciones ahora van por Auto de ${provider}';
 	@override String get ownReset => 'Las actualizaciones ahora van directamente';
+	@override String get proxyInvalid => 'No es una dirección de proxy';
 }
 
 // Path: settings.about
@@ -2113,6 +2114,7 @@ extension on TranslationsEs {
 			'settings.updates.server' => 'A través de un servidor',
 			'settings.updates.providerReset' => ({required Object provider}) => 'Las actualizaciones ahora van por Auto de ${provider}',
 			'settings.updates.ownReset' => 'Las actualizaciones ahora van directamente',
+			'settings.updates.proxyInvalid' => 'No es una dirección de proxy',
 			'settings.backgroundWifiOnly' => 'Descargas en segundo plano solo con Wi-Fi',
 			'settings.about.version' => ({required Object version}) => 'v. ${version}',
 			'settings.about.support' => 'Soporte',

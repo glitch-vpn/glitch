@@ -632,7 +632,8 @@
       "proxy": "Kendi proxy'm üzerinden",
       "server": "Bir sunucu üzerinden",
       "providerReset": "Güncellemeler artık $provider Otomatik üzerinden gidiyor",
-      "ownReset": "Güncellemeler artık doğrudan gidiyor"
+      "ownReset": "Güncellemeler artık doğrudan gidiyor",
+      "proxyInvalid": "Proxy adresi değil"
     },
     "backgroundWifiOnly": "Arka plan indirmeleri yalnızca Wi-Fi'de",
     "about": {

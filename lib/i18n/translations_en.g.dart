@@ -1685,6 +1685,9 @@ class Translations$settings$updates$en {
 
 	/// en: 'Updates now go directly'
 	String get ownReset => 'Updates now go directly';
+
+	/// en: 'Not a proxy address'
+	String get proxyInvalid => 'Not a proxy address';
 }
 
 // Path: settings.about
@@ -3165,6 +3168,7 @@ extension on Translations {
 			'settings.updates.server' => 'Through a server',
 			'settings.updates.providerReset' => ({required Object provider}) => 'Updates now go through ${provider} Auto',
 			'settings.updates.ownReset' => 'Updates now go directly',
+			'settings.updates.proxyInvalid' => 'Not a proxy address',
 			'settings.backgroundWifiOnly' => 'Background downloads on Wi-Fi only',
 			'settings.about.version' => ({required Object version}) => 'ver. ${version}',
 			'settings.about.support' => 'Support',
