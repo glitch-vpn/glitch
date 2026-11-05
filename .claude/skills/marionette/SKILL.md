@@ -39,6 +39,11 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   http://127.0.0.1:<port>/<token>=/` names the address. The debug process is `glitch.exe`; the
   installed `glitch_vpn.exe` and its service are not yours to stop. Stop the run by the debug
   process's id, then `git checkout windows/flutter` (the run rewrites the plugin registrants).
+  A walk that connects over TUN needs the app elevated from its start: an unelevated app relaunches
+  itself through UAC on Connect, and the new process has no `flutter run` and no Marionette behind
+  it. Where the session is unelevated, the person starts the run from an administrator shell with
+  `--vmservice-out-file=<scratchpad file>`, and the walk reads the address from that file. The
+  installed `glitch_vpn.exe` is closed first, by the person, so two apps do not hold the TUN.
 - Android: `flutter build apk --debug -t tool/qa/main_marionette.dart` (it rewrites the plugin
   registrants too: `git checkout windows/flutter` after), then `adb install -r`, then
   `adb shell am start -n app.glitch.vpn.debug/app.glitch.vpn.MainActivity` (`android-device`; never an
