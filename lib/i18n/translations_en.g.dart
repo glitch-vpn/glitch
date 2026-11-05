@@ -97,6 +97,30 @@ class Translations$common$en {
 
 	/// en: 'Cancel'
 	String get cancel => 'Cancel';
+
+	/// en: 'Add'
+	String get add => 'Add';
+
+	/// en: 'Edit'
+	String get edit => 'Edit';
+
+	/// en: 'Done'
+	String get done => 'Done';
+
+	/// en: 'Save'
+	String get save => 'Save';
+
+	/// en: 'Delete'
+	String get delete => 'Delete';
+
+	/// en: 'Undo'
+	String get undo => 'Undo';
+
+	/// en: 'Refresh'
+	String get refresh => 'Refresh';
+
+	/// en: 'Search'
+	String get search => 'Search';
 }
 
 // Path: connect
@@ -651,11 +675,11 @@ class Translations$settings$en {
 	/// en: 'Settings'
 	String get title => 'Settings';
 
-	/// en: 'INTERFACE SETTINGS'
-	String get interfaceSection => 'INTERFACE SETTINGS';
+	/// en: 'Interface'
+	String get interfaceSection => 'Interface';
 
-	/// en: 'CONNECTION SETTINGS'
-	String get connectionSection => 'CONNECTION SETTINGS';
+	/// en: 'Connection'
+	String get connectionSection => 'Connection';
 
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
@@ -668,6 +692,21 @@ class Translations$settings$en {
 
 	/// en: 'Not available yet'
 	String get comingSoon => 'Not available yet';
+
+	late final Translations$settings$tab$en tab = Translations$settings$tab$en.internal(_root);
+
+	/// en: 'About'
+	String get aboutSection => 'About';
+
+	late final Translations$settings$mode$en mode = Translations$settings$mode$en.internal(_root);
+	late final Translations$settings$engine$en engine = Translations$settings$engine$en.internal(_root);
+	late final Translations$settings$mimic$en mimic = Translations$settings$mimic$en.internal(_root);
+	late final Translations$settings$updates$en updates = Translations$settings$updates$en.internal(_root);
+
+	/// en: 'Background downloads on Wi-Fi only'
+	String get backgroundWifiOnly => 'Background downloads on Wi-Fi only';
+
+	late final Translations$settings$about$en about = Translations$settings$about$en.internal(_root);
 }
 
 // Path: routingImport
@@ -1272,6 +1311,18 @@ class Translations$settings$theme$en {
 
 	/// en: 'App theme'
 	String get title => 'App theme';
+
+	/// en: 'Dark'
+	String get dark => 'Dark';
+
+	/// en: 'Light Neutral'
+	String get lightNeutral => 'Light Neutral';
+
+	/// en: 'Light Rose'
+	String get lightRose => 'Light Rose';
+
+	/// en: 'Light Cyan'
+	String get lightCyan => 'Light Cyan';
 }
 
 // Path: settings.scale
@@ -1297,8 +1348,8 @@ class Translations$settings$hwid$en {
 	/// en: 'Share HWID to providers'
 	String get title => 'Share HWID to providers';
 
-	/// en: 'A unique identifier, generated once when the app is installed. It cannot reveal your identity on its own, but it lets a provider enforce its device limit.'
-	String get description => 'A unique identifier, generated once when the app is installed. It cannot reveal your identity on its own, but it lets a provider enforce its device limit.';
+	/// en: 'Lets providers enforce device limits'
+	String get description => 'Lets providers enforce device limits';
 }
 
 // Path: settings.routing
@@ -1318,14 +1369,14 @@ class Translations$settings$routing$en {
 	/// en: 'My rules'
 	String get userRules => 'My rules';
 
-	/// en: 'Providers rules'
-	String get providerRules => 'Providers rules';
+	/// en: 'Provider rules'
+	String get providerRules => 'Provider rules';
 
-	/// en: 'rules'
-	String get rulesLabel => 'rules';
+	/// en: 'Rules'
+	String get rulesLabel => 'Rules';
 
-	/// en: 'No rules yet'
-	String get noRules => 'No rules yet';
+	/// en: 'No rules'
+	String get noRules => 'No rules';
 
 	/// en: 'Delete rule group?'
 	String get deleteGroupTitle => 'Delete rule group?';
@@ -1336,20 +1387,10 @@ class Translations$settings$routing$en {
 	late final Translations$settings$routing$invalid$en invalid = Translations$settings$routing$invalid$en.internal(_root);
 	late final Translations$settings$routing$ruleKind$en ruleKind = Translations$settings$routing$ruleKind$en.internal(_root);
 	late final Translations$settings$routing$ruleOutcome$en ruleOutcome = Translations$settings$routing$ruleOutcome$en.internal(_root);
-
-	/// en: 'Select app'
-	String get selectApp => 'Select app';
-
-	/// en: 'Select process'
-	String get selectProcess => 'Select process';
-
 	late final Translations$settings$routing$appPicker$en appPicker = Translations$settings$routing$appPicker$en.internal(_root);
 
 	/// en: 'value'
 	String get entityHint => 'value';
-
-	/// en: 'Routing changes apply on the next connection.'
-	String get applyOnConnect => 'Routing changes apply on the next connection.';
 
 	late final Translations$settings$routing$textView$en textView = Translations$settings$routing$textView$en.internal(_root);
 	late final Translations$settings$routing$geo$en geo = Translations$settings$routing$geo$en.internal(_root);
@@ -1370,6 +1411,57 @@ class Translations$settings$routing$en {
 	late final Translations$settings$routing$newGroup$en newGroup = Translations$settings$routing$newGroup$en.internal(_root);
 	late final Translations$settings$routing$profile$en profile = Translations$settings$routing$profile$en.internal(_root);
 	late final Translations$settings$routing$preview$en preview = Translations$settings$routing$preview$en.internal(_root);
+
+	/// en: 'Choose apps'
+	String get chooseApps => 'Choose apps';
+
+	/// en: 'Choose processes'
+	String get chooseProcesses => 'Choose processes';
+
+	/// en: 'Applies on next connection'
+	String get appliesOnNextConnection => 'Applies on next connection';
+
+	/// en: 'Reconnect'
+	String get reconnect => 'Reconnect';
+
+	late final Translations$settings$routing$mode$en mode = Translations$settings$routing$mode$en.internal(_root);
+	late final Translations$settings$routing$list$en list = Translations$settings$routing$list$en.internal(_root);
+	late final Translations$settings$routing$outcome$en outcome = Translations$settings$routing$outcome$en.internal(_root);
+	late final Translations$settings$routing$entryKind$en entryKind = Translations$settings$routing$entryKind$en.internal(_root);
+	late final Translations$settings$routing$entryStatus$en entryStatus = Translations$settings$routing$entryStatus$en.internal(_root);
+	late final Translations$settings$routing$entryLeftOut$en entryLeftOut = Translations$settings$routing$entryLeftOut$en.internal(_root);
+
+	/// en: '(one) {$n more rule in Advanced mode} (other) {$n more rules in Advanced mode}'
+	String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} more rule in Advanced mode',
+		other: '${n} more rules in Advanced mode',
+	);
+
+	/// en: 'Ads and trackers'
+	String get adsPreset => 'Ads and trackers';
+
+	/// en: 'Its servers only'
+	String get ownServers => 'Its servers only';
+
+	/// en: 'Priority'
+	String get priority => 'Priority';
+
+	/// en: 'Rule removed'
+	String get removed => 'Rule removed';
+
+	/// en: 'Drag to reorder'
+	String get dragToReorder => 'Drag to reorder';
+
+	/// en: 'Split tunneling'
+	String get splitTunneling => 'Split tunneling';
+
+	late final Translations$settings$routing$wizard$en wizard = Translations$settings$routing$wizard$en.internal(_root);
+	late final Translations$settings$routing$form$en form = Translations$settings$routing$form$en.internal(_root);
+
+	/// en: '$count selected'
+	String selected({required Object count}) => '${count} selected';
+
+	late final Translations$settings$routing$filter$en filter = Translations$settings$routing$filter$en.internal(_root);
 }
 
 // Path: settings.dns
@@ -1423,6 +1515,9 @@ class Translations$settings$disableIpv6$en {
 
 	/// en: 'Disable IPv6'
 	String get title => 'Disable IPv6';
+
+	/// en: 'Prevents IPv6 leaks'
+	String get description => 'Prevents IPv6 leaks';
 }
 
 // Path: settings.disableUdp
@@ -1436,8 +1531,131 @@ class Translations$settings$disableUdp$en {
 	/// en: 'Disable UDP'
 	String get title => 'Disable UDP';
 
-	/// en: 'Will lead to trouble with QUIC, DoH and WebRTC'
-	String get warning => 'Will lead to trouble with QUIC, DoH and WebRTC';
+	/// en: 'Breaks QUIC, DoH and WebRTC'
+	String get warning => 'Breaks QUIC, DoH and WebRTC';
+}
+
+// Path: settings.tab
+class Translations$settings$tab$en {
+	Translations$settings$tab$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'General'
+	String get general => 'General';
+
+	/// en: 'Connection'
+	String get connection => 'Connection';
+
+	/// en: 'About'
+	String get about => 'About';
+}
+
+// Path: settings.mode
+class Translations$settings$mode$en {
+	Translations$settings$mode$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Mode'
+	String get title => 'Mode';
+
+	/// en: 'Standard'
+	String get standard => 'Standard';
+
+	/// en: 'Advanced'
+	String get advanced => 'Advanced';
+}
+
+// Path: settings.engine
+class Translations$settings$engine$en {
+	Translations$settings$engine$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Engine'
+	String get title => 'Engine';
+
+	/// en: 'AUTO'
+	String get auto => 'AUTO';
+
+	/// en: 'Not in this build'
+	String get unavailable => 'Not in this build';
+}
+
+// Path: settings.mimic
+class Translations$settings$mimic$en {
+	Translations$settings$mimic$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Mimic to app'
+	String get title => 'Mimic to app';
+
+	/// en: 'Changes the app's name and icon'
+	String get description => 'Changes the app\'s name and icon';
+}
+
+// Path: settings.updates
+class Translations$settings$updates$en {
+	Translations$settings$updates$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Download updates'
+	String get title => 'Download updates';
+
+	/// en: 'Subscriptions and geo files'
+	String get description => 'Subscriptions and geo files';
+
+	/// en: 'Directly'
+	String get direct => 'Directly';
+
+	/// en: 'Through my proxy'
+	String get proxy => 'Through my proxy';
+
+	/// en: 'Through a server'
+	String get server => 'Through a server';
+
+	/// en: 'Updates now go through $provider Auto'
+	String providerReset({required Object provider}) => 'Updates now go through ${provider} Auto';
+
+	/// en: 'Updates now go directly'
+	String get ownReset => 'Updates now go directly';
+}
+
+// Path: settings.about
+class Translations$settings$about$en {
+	Translations$settings$about$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'ver. $version'
+	String version({required Object version}) => 'ver. ${version}';
+
+	/// en: 'ver. —'
+	String get versionUnknown => 'ver. —';
+
+	/// en: 'Copied'
+	String get copied => 'Copied';
+
+	/// en: 'Support'
+	String get support => 'Support';
+
+	/// en: 'Collect diagnostics'
+	String get collectDiagnostics => 'Collect diagnostics';
 }
 
 // Path: routingLink.refused
@@ -1636,6 +1854,15 @@ class Translations$settings$routing$invalid$en {
 
 	/// en: 'This rule can't be applied'
 	String get other => 'This rule can\'t be applied';
+
+	/// en: 'Not a domain'
+	String get domain => 'Not a domain';
+
+	/// en: 'Not an IP address'
+	String get ipAddress => 'Not an IP address';
+
+	/// en: 'Not a DNS server address'
+	String get dnsServer => 'Not a DNS server address';
 }
 
 // Path: settings.routing.ruleKind
@@ -1748,14 +1975,20 @@ class Translations$settings$routing$geo$en {
 	/// en: 'Geosite.dat'
 	String get geosite => 'Geosite.dat';
 
-	/// en: 'updated $date'
-	String updated({required Object date}) => 'updated ${date}';
+	/// en: 'Updated $date'
+	String updated({required Object date}) => 'Updated ${date}';
 
-	/// en: 'not downloaded yet'
-	String get never => 'not downloaded yet';
+	/// en: 'Not downloaded yet'
+	String get never => 'Not downloaded yet';
 
-	/// en: 'downloading…'
-	String get downloading => 'downloading…';
+	/// en: 'Downloading…'
+	String get downloading => 'Downloading…';
+
+	/// en: 'Geo files'
+	String get title => 'Geo files';
+
+	/// en: '$done MB / $total MB'
+	String progress({required Object done, required Object total}) => '${done} MB / ${total} MB';
 }
 
 // Path: settings.routing.viewMode
@@ -1816,6 +2049,17 @@ class Translations$settings$routing$dns$en {
 
 	/// en: 'DNS'
 	String get title => 'DNS';
+
+	/// en: 'DNS for traffic through the VPN'
+	String get servers => 'DNS for traffic through the VPN';
+
+	/// en: 'DNS for traffic bypassing the VPN'
+	String get directServers => 'DNS for traffic bypassing the VPN';
+
+	/// en: 'DoT: mihomo only'
+	String get dotNote => 'DoT: mihomo only';
+
+	late final Translations$settings$routing$dns$hosts$en hosts = Translations$settings$routing$dns$hosts$en.internal(_root);
 }
 
 // Path: settings.routing.domainStrategy
@@ -1986,6 +2230,183 @@ class Translations$settings$routing$preview$en {
 	String get everythingElse => 'Everything else';
 }
 
+// Path: settings.routing.mode
+class Translations$settings$routing$mode$en {
+	Translations$settings$routing$mode$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'All through VPN'
+	String get proxy => 'All through VPN';
+
+	/// en: 'Selected only'
+	String get direct => 'Selected only';
+}
+
+// Path: settings.routing.list
+class Translations$settings$routing$list$en {
+	Translations$settings$routing$list$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Bypass VPN'
+	String get bypass => 'Bypass VPN';
+
+	/// en: 'Through VPN'
+	String get through => 'Through VPN';
+
+	/// en: 'Block'
+	String get block => 'Block';
+}
+
+// Path: settings.routing.outcome
+class Translations$settings$routing$outcome$en {
+	Translations$settings$routing$outcome$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Direct'
+	String get direct => 'Direct';
+
+	/// en: 'Proxy'
+	String get proxy => 'Proxy';
+
+	/// en: 'Block'
+	String get block => 'Block';
+}
+
+// Path: settings.routing.entryKind
+class Translations$settings$routing$entryKind$en {
+	Translations$settings$routing$entryKind$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Site'
+	String get site => 'Site';
+
+	/// en: 'App'
+	String get app => 'App';
+
+	/// en: 'Country'
+	String get country => 'Country';
+
+	/// en: 'IP address'
+	String get ip => 'IP address';
+}
+
+// Path: settings.routing.entryStatus
+class Translations$settings$routing$entryStatus$en {
+	Translations$settings$routing$entryStatus$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'IP only'
+	String get ipOnly => 'IP only';
+
+	/// en: 'Overrides $provider rule'
+	String overrides({required Object provider}) => 'Overrides ${provider} rule';
+
+	/// en: '$done / $total MB'
+	String progress({required Object done, required Object total}) => '${done} / ${total} MB';
+}
+
+// Path: settings.routing.entryLeftOut
+class Translations$settings$routing$entryLeftOut$en {
+	Translations$settings$routing$entryLeftOut$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Not supported on Android'
+	String get android => 'Not supported on Android';
+
+	/// en: 'Geo file missing'
+	String get geoMissing => 'Geo file missing';
+}
+
+// Path: settings.routing.wizard
+class Translations$settings$routing$wizard$en {
+	Translations$settings$routing$wizard$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Step $step of $steps'
+	String step({required Object step, required Object steps}) => 'Step ${step} of ${steps}';
+
+	/// en: 'Domain'
+	String get domain => 'Domain';
+
+	/// en: 'IP address or range'
+	String get ipRange => 'IP address or range';
+
+	/// en: 'Apps can't be blocked'
+	String get appsNotBlocked => 'Apps can\'t be blocked';
+
+	/// en: 'Add $count'
+	String addCount({required Object count}) => 'Add ${count}';
+
+	/// en: 'Browse…'
+	String get browse => 'Browse…';
+
+	/// en: 'Rule type'
+	String get ruleType => 'Rule type';
+
+	late final Translations$settings$routing$wizard$movesHere$en movesHere = Translations$settings$routing$wizard$movesHere$en.internal(_root);
+	late final Translations$settings$routing$wizard$country$en country = Translations$settings$routing$wizard$country$en.internal(_root);
+}
+
+// Path: settings.routing.form
+class Translations$settings$routing$form$en {
+	Translations$settings$routing$form$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Type'
+	String get type => 'Type';
+
+	/// en: 'Value'
+	String get value => 'Value';
+
+	/// en: 'Action'
+	String get action => 'Action';
+
+	/// en: 'Edit rule'
+	String get editTitle => 'Edit rule';
+}
+
+// Path: settings.routing.filter
+class Translations$settings$routing$filter$en {
+	Translations$settings$routing$filter$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'All'
+	String get all => 'All';
+
+	/// en: 'Errors'
+	String get errors => 'Errors';
+
+	/// en: 'Unsupported'
+	String get unsupported => 'Unsupported';
+}
+
 // Path: settings.dns.allowProviders
 class Translations$settings$dns$allowProviders$en {
 	Translations$settings$dns$allowProviders$en.internal(this._root);
@@ -2082,6 +2503,96 @@ class Translations$settings$dns$hosts$en {
 	String get invalid => 'Custom DNS records must be a valid JSON object mapping each domain to one or more IP addresses';
 }
 
+// Path: settings.routing.dns.hosts
+class Translations$settings$routing$dns$hosts$en {
+	Translations$settings$routing$dns$hosts$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Custom DNS records'
+	String get title => 'Custom DNS records';
+
+	/// en: 'Add record'
+	String get add => 'Add record';
+
+	/// en: 'Record removed'
+	String get removed => 'Record removed';
+}
+
+// Path: settings.routing.wizard.movesHere
+class Translations$settings$routing$wizard$movesHere$en {
+	Translations$settings$routing$wizard$movesHere$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'In Bypass VPN, moves here'
+	String get bypass => 'In Bypass VPN, moves here';
+
+	/// en: 'In Through VPN, moves here'
+	String get through => 'In Through VPN, moves here';
+
+	/// en: 'In Block, moves here'
+	String get block => 'In Block, moves here';
+}
+
+// Path: settings.routing.wizard.country
+class Translations$settings$routing$wizard$country$en {
+	Translations$settings$routing$wizard$country$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Germany'
+	String get de => 'Germany';
+
+	/// en: 'Russia'
+	String get ru => 'Russia';
+
+	/// en: 'China'
+	String get cn => 'China';
+
+	/// en: 'Iran'
+	String get ir => 'Iran';
+
+	/// en: 'Turkey'
+	String get tr => 'Turkey';
+
+	/// en: 'Belarus'
+	String get by => 'Belarus';
+
+	/// en: 'Kazakhstan'
+	String get kz => 'Kazakhstan';
+
+	/// en: 'Uzbekistan'
+	String get uz => 'Uzbekistan';
+
+	/// en: 'Turkmenistan'
+	String get tm => 'Turkmenistan';
+
+	/// en: 'UAE'
+	String get ae => 'UAE';
+
+	/// en: 'Saudi Arabia'
+	String get sa => 'Saudi Arabia';
+
+	/// en: 'Pakistan'
+	String get pk => 'Pakistan';
+
+	/// en: 'Egypt'
+	String get eg => 'Egypt';
+
+	/// en: 'Vietnam'
+	String get vn => 'Vietnam';
+
+	/// en: 'Myanmar'
+	String get mm => 'Myanmar';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -2094,6 +2605,14 @@ extension on Translations {
 			'navigation.info' => 'Info',
 			'navigation.settings' => 'Settings',
 			'common.cancel' => 'Cancel',
+			'common.add' => 'Add',
+			'common.edit' => 'Edit',
+			'common.done' => 'Done',
+			'common.save' => 'Save',
+			'common.delete' => 'Delete',
+			'common.undo' => 'Undo',
+			'common.refresh' => 'Refresh',
+			'common.search' => 'Search',
 			'connect.connect' => 'CONNECT',
 			'connect.disconnect' => 'DISCONNECT',
 			'connect.error' => 'ERROR',
@@ -2280,8 +2799,8 @@ extension on Translations {
 			'balancer.loadBalance' => 'Load balance',
 			'balancer.loadBalanceHash' => 'Load balance (hash)',
 			'settings.title' => 'Settings',
-			'settings.interfaceSection' => 'INTERFACE SETTINGS',
-			'settings.connectionSection' => 'CONNECTION SETTINGS',
+			'settings.interfaceSection' => 'Interface',
+			'settings.connectionSection' => 'Connection',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2290,9 +2809,13 @@ extension on Translations {
 			'settings.language.tr' => 'Türkçe',
 			'settings.language.zh' => '中文',
 			'settings.theme.title' => 'App theme',
+			'settings.theme.dark' => 'Dark',
+			'settings.theme.lightNeutral' => 'Light Neutral',
+			'settings.theme.lightRose' => 'Light Rose',
+			'settings.theme.lightCyan' => 'Light Cyan',
 			'settings.scale.title' => 'Interface scale',
 			'settings.hwid.title' => 'Share HWID to providers',
-			'settings.hwid.description' => 'A unique identifier, generated once when the app is installed. It cannot reveal your identity on its own, but it lets a provider enforce its device limit.',
+			'settings.hwid.description' => 'Lets providers enforce device limits',
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Catch All',
 			'settings.routing.catchAll.description' => 'Where traffic goes when no rule matches it',
@@ -2300,9 +2823,9 @@ extension on Translations {
 			'settings.routing.overrideGroup.description' => 'Both sets of rules always apply. This decides which of them wins a conflict.',
 			'settings.routing.overrideGroup.exception' => 'Exception: priority does not apply to a provider\'s process rules.',
 			'settings.routing.userRules' => 'My rules',
-			'settings.routing.providerRules' => 'Providers rules',
-			'settings.routing.rulesLabel' => 'rules',
-			'settings.routing.noRules' => 'No rules yet',
+			'settings.routing.providerRules' => 'Provider rules',
+			'settings.routing.rulesLabel' => 'Rules',
+			'settings.routing.noRules' => 'No rules',
 			'settings.routing.deleteGroupTitle' => 'Delete rule group?',
 			'settings.routing.addRule' => 'Add rule',
 			'settings.routing.invalid.geosite' => 'Category not found in the geosite file',
@@ -2310,6 +2833,9 @@ extension on Translations {
 			'settings.routing.invalid.comma' => 'Must not contain characters: ,',
 			'settings.routing.invalid.regexpSpace' => 'No space allowed next to a comma',
 			'settings.routing.invalid.other' => 'This rule can\'t be applied',
+			'settings.routing.invalid.domain' => 'Not a domain',
+			'settings.routing.invalid.ipAddress' => 'Not an IP address',
+			'settings.routing.invalid.dnsServer' => 'Not a DNS server address',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -2322,23 +2848,22 @@ extension on Translations {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.selectApp' => 'Select app',
-			'settings.routing.selectProcess' => 'Select process',
 			'settings.routing.appPicker.search' => 'Search',
 			'settings.routing.appPicker.empty' => 'No apps found',
 			'settings.routing.appPicker.unsupported' => 'Selecting apps isn\'t available on this device',
 			'settings.routing.appPicker.loadFailed' => 'The installed apps couldn\'t be loaded',
 			'settings.routing.entityHint' => 'value',
-			'settings.routing.applyOnConnect' => 'Routing changes apply on the next connection.',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" is not a rule type',
 			'settings.routing.textView.malformed' => ({required Object line}) => '"${line}" is not a valid rule',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" — an app rule cannot block traffic',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
-			'settings.routing.geo.updated' => ({required Object date}) => 'updated ${date}',
-			'settings.routing.geo.never' => 'not downloaded yet',
-			'settings.routing.geo.downloading' => 'downloading…',
+			'settings.routing.geo.updated' => ({required Object date}) => 'Updated ${date}',
+			'settings.routing.geo.never' => 'Not downloaded yet',
+			'settings.routing.geo.downloading' => 'Downloading…',
+			'settings.routing.geo.title' => 'Geo files',
+			'settings.routing.geo.progress' => ({required Object done, required Object total}) => '${done} MB / ${total} MB',
 			'settings.routing.viewMode.table' => 'Table',
 			'settings.routing.viewMode.text' => 'Text',
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} servers',
@@ -2349,6 +2874,12 @@ extension on Translations {
 			'settings.routing.fakeIp.title' => 'Enable FakeIp',
 			'settings.routing.fakeIp.description' => 'Shows domains in Routing Inspector',
 			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.dns.servers' => 'DNS for traffic through the VPN',
+			'settings.routing.dns.directServers' => 'DNS for traffic bypassing the VPN',
+			'settings.routing.dns.dotNote' => 'DoT: mihomo only',
+			'settings.routing.dns.hosts.title' => 'Custom DNS records',
+			'settings.routing.dns.hosts.add' => 'Add record',
+			'settings.routing.dns.hosts.removed' => 'Record removed',
 			'settings.routing.domainStrategy.label' => 'Domain Strategy',
 			'settings.routing.domainStrategy.engineNote' => 'Xray-Core only',
 			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch and IpOnDemand can leak DNS',
@@ -2386,6 +2917,67 @@ extension on Translations {
 			'settings.routing.preview.direct' => 'Direct',
 			'settings.routing.preview.proxy' => 'Proxy',
 			'settings.routing.preview.everythingElse' => 'Everything else',
+			'settings.routing.chooseApps' => 'Choose apps',
+			'settings.routing.chooseProcesses' => 'Choose processes',
+			'settings.routing.appliesOnNextConnection' => 'Applies on next connection',
+			'settings.routing.reconnect' => 'Reconnect',
+			'settings.routing.mode.proxy' => 'All through VPN',
+			'settings.routing.mode.direct' => 'Selected only',
+			'settings.routing.list.bypass' => 'Bypass VPN',
+			'settings.routing.list.through' => 'Through VPN',
+			'settings.routing.list.block' => 'Block',
+			'settings.routing.outcome.direct' => 'Direct',
+			'settings.routing.outcome.proxy' => 'Proxy',
+			'settings.routing.outcome.block' => 'Block',
+			'settings.routing.entryKind.site' => 'Site',
+			'settings.routing.entryKind.app' => 'App',
+			'settings.routing.entryKind.country' => 'Country',
+			'settings.routing.entryKind.ip' => 'IP address',
+			'settings.routing.entryStatus.ipOnly' => 'IP only',
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Overrides ${provider} rule',
+			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
+			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
+			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',
+			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
+			'settings.routing.adsPreset' => 'Ads and trackers',
+			'settings.routing.ownServers' => 'Its servers only',
+			'settings.routing.priority' => 'Priority',
+			'settings.routing.removed' => 'Rule removed',
+			'settings.routing.dragToReorder' => 'Drag to reorder',
+			'settings.routing.splitTunneling' => 'Split tunneling',
+			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Step ${step} of ${steps}',
+			'settings.routing.wizard.domain' => 'Domain',
+			'settings.routing.wizard.ipRange' => 'IP address or range',
+			'settings.routing.wizard.appsNotBlocked' => 'Apps can\'t be blocked',
+			'settings.routing.wizard.addCount' => ({required Object count}) => 'Add ${count}',
+			'settings.routing.wizard.browse' => 'Browse…',
+			'settings.routing.wizard.ruleType' => 'Rule type',
+			'settings.routing.wizard.movesHere.bypass' => 'In Bypass VPN, moves here',
+			'settings.routing.wizard.movesHere.through' => 'In Through VPN, moves here',
+			'settings.routing.wizard.movesHere.block' => 'In Block, moves here',
+			'settings.routing.wizard.country.de' => 'Germany',
+			'settings.routing.wizard.country.ru' => 'Russia',
+			'settings.routing.wizard.country.cn' => 'China',
+			'settings.routing.wizard.country.ir' => 'Iran',
+			'settings.routing.wizard.country.tr' => 'Turkey',
+			'settings.routing.wizard.country.by' => 'Belarus',
+			'settings.routing.wizard.country.kz' => 'Kazakhstan',
+			'settings.routing.wizard.country.uz' => 'Uzbekistan',
+			'settings.routing.wizard.country.tm' => 'Turkmenistan',
+			'settings.routing.wizard.country.ae' => 'UAE',
+			'settings.routing.wizard.country.sa' => 'Saudi Arabia',
+			'settings.routing.wizard.country.pk' => 'Pakistan',
+			'settings.routing.wizard.country.eg' => 'Egypt',
+			'settings.routing.wizard.country.vn' => 'Vietnam',
+			'settings.routing.wizard.country.mm' => 'Myanmar',
+			'settings.routing.form.type' => 'Type',
+			'settings.routing.form.value' => 'Value',
+			'settings.routing.form.action' => 'Action',
+			'settings.routing.form.editTitle' => 'Edit rule',
+			'settings.routing.selected' => ({required Object count}) => '${count} selected',
+			'settings.routing.filter.all' => 'All',
+			'settings.routing.filter.errors' => 'Errors',
+			'settings.routing.filter.unsupported' => 'Unsupported',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Allow providers use their own settings',
 			'settings.dns.allowProviders.description' => 'Make sure provider has setup it\'s rules properly. Wrong settings can lead to DNS leaks.',
@@ -2409,9 +3001,35 @@ extension on Translations {
 			'settings.dns.providerRule' => 'Provider Rule',
 			'settings.dns.notSet' => 'Not set',
 			'settings.disableIpv6.title' => 'Disable IPv6',
+			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
 			'settings.disableUdp.title' => 'Disable UDP',
-			'settings.disableUdp.warning' => 'Will lead to trouble with QUIC, DoH and WebRTC',
+			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.comingSoon' => 'Not available yet',
+			'settings.tab.general' => 'General',
+			'settings.tab.connection' => 'Connection',
+			'settings.tab.about' => 'About',
+			'settings.aboutSection' => 'About',
+			'settings.mode.title' => 'Mode',
+			'settings.mode.standard' => 'Standard',
+			'settings.mode.advanced' => 'Advanced',
+			'settings.engine.title' => 'Engine',
+			'settings.engine.auto' => 'AUTO',
+			'settings.engine.unavailable' => 'Not in this build',
+			'settings.mimic.title' => 'Mimic to app',
+			'settings.mimic.description' => 'Changes the app\'s name and icon',
+			'settings.updates.title' => 'Download updates',
+			'settings.updates.description' => 'Subscriptions and geo files',
+			'settings.updates.direct' => 'Directly',
+			'settings.updates.proxy' => 'Through my proxy',
+			'settings.updates.server' => 'Through a server',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Updates now go through ${provider} Auto',
+			'settings.updates.ownReset' => 'Updates now go directly',
+			'settings.backgroundWifiOnly' => 'Background downloads on Wi-Fi only',
+			'settings.about.version' => ({required Object version}) => 'ver. ${version}',
+			'settings.about.versionUnknown' => 'ver. —',
+			'settings.about.copied' => 'Copied',
+			'settings.about.support' => 'Support',
+			'settings.about.collectDiagnostics' => 'Collect diagnostics',
 			'routingImport.title' => 'Import routing profile',
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',

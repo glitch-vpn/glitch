@@ -88,6 +88,14 @@ class _Translations$common$zh extends Translations$common$en {
 
 	// Translations
 	@override String get cancel => '取消';
+	@override String get add => '添加';
+	@override String get edit => '编辑';
+	@override String get done => '完成';
+	@override String get save => '保存';
+	@override String get delete => '删除';
+	@override String get undo => '撤销';
+	@override String get refresh => '刷新';
+	@override String get search => '搜索';
 }
 
 // Path: connect
@@ -392,8 +400,8 @@ class _Translations$settings$zh extends Translations$settings$en {
 
 	// Translations
 	@override String get title => '设置';
-	@override String get interfaceSection => '界面设置';
-	@override String get connectionSection => '连接设置';
+	@override String get interfaceSection => '界面';
+	@override String get connectionSection => '连接';
 	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
 	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
 	@override late final _Translations$settings$scale$zh scale = _Translations$settings$scale$zh._(_root);
@@ -403,6 +411,14 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$zh disableIpv6 = _Translations$settings$disableIpv6$zh._(_root);
 	@override late final _Translations$settings$disableUdp$zh disableUdp = _Translations$settings$disableUdp$zh._(_root);
 	@override String get comingSoon => '尚不可用';
+	@override late final _Translations$settings$tab$zh tab = _Translations$settings$tab$zh._(_root);
+	@override String get aboutSection => '关于';
+	@override late final _Translations$settings$mode$zh mode = _Translations$settings$mode$zh._(_root);
+	@override late final _Translations$settings$engine$zh engine = _Translations$settings$engine$zh._(_root);
+	@override late final _Translations$settings$mimic$zh mimic = _Translations$settings$mimic$zh._(_root);
+	@override late final _Translations$settings$updates$zh updates = _Translations$settings$updates$zh._(_root);
+	@override String get backgroundWifiOnly => '仅在 Wi-Fi 下后台下载';
+	@override late final _Translations$settings$about$zh about = _Translations$settings$about$zh._(_root);
 }
 
 // Path: routingImport
@@ -784,6 +800,10 @@ class _Translations$settings$theme$zh extends Translations$settings$theme$en {
 
 	// Translations
 	@override String get title => '应用主题';
+	@override String get dark => '深色';
+	@override String get lightNeutral => '浅色中性';
+	@override String get lightRose => '浅色玫瑰';
+	@override String get lightCyan => '浅色青';
 }
 
 // Path: settings.scale
@@ -804,7 +824,7 @@ class _Translations$settings$hwid$zh extends Translations$settings$hwid$en {
 
 	// Translations
 	@override String get title => '向提供商共享 HWID';
-	@override String get description => '安装应用时生成一次的唯一标识符。它本身不会泄露你的身份，但可帮助提供商执行设备数量限制。';
+	@override String get description => '让提供商能够执行设备数量限制';
 }
 
 // Path: settings.routing
@@ -820,17 +840,14 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String get userRules => '我的规则';
 	@override String get providerRules => '提供者规则';
 	@override String get rulesLabel => '规则';
-	@override String get noRules => '暂无规则';
+	@override String get noRules => '无规则';
 	@override String get deleteGroupTitle => '删除规则组？';
 	@override String get addRule => '添加规则';
 	@override late final _Translations$settings$routing$invalid$zh invalid = _Translations$settings$routing$invalid$zh._(_root);
 	@override late final _Translations$settings$routing$ruleKind$zh ruleKind = _Translations$settings$routing$ruleKind$zh._(_root);
 	@override late final _Translations$settings$routing$ruleOutcome$zh ruleOutcome = _Translations$settings$routing$ruleOutcome$zh._(_root);
-	@override String get selectApp => '选择应用';
-	@override String get selectProcess => '选择进程';
 	@override late final _Translations$settings$routing$appPicker$zh appPicker = _Translations$settings$routing$appPicker$zh._(_root);
 	@override String get entityHint => '值';
-	@override String get applyOnConnect => '路由更改将在下次连接时生效。';
 	@override late final _Translations$settings$routing$textView$zh textView = _Translations$settings$routing$textView$zh._(_root);
 	@override late final _Translations$settings$routing$geo$zh geo = _Translations$settings$routing$geo$zh._(_root);
 	@override late final _Translations$settings$routing$viewMode$zh viewMode = _Translations$settings$routing$viewMode$zh._(_root);
@@ -845,6 +862,29 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$newGroup$zh newGroup = _Translations$settings$routing$newGroup$zh._(_root);
 	@override late final _Translations$settings$routing$profile$zh profile = _Translations$settings$routing$profile$zh._(_root);
 	@override late final _Translations$settings$routing$preview$zh preview = _Translations$settings$routing$preview$zh._(_root);
+	@override String get chooseApps => '选择应用';
+	@override String get chooseProcesses => '选择进程';
+	@override String get appliesOnNextConnection => '下次连接时生效';
+	@override String get reconnect => '重新连接';
+	@override late final _Translations$settings$routing$mode$zh mode = _Translations$settings$routing$mode$zh._(_root);
+	@override late final _Translations$settings$routing$list$zh list = _Translations$settings$routing$list$zh._(_root);
+	@override late final _Translations$settings$routing$outcome$zh outcome = _Translations$settings$routing$outcome$zh._(_root);
+	@override late final _Translations$settings$routing$entryKind$zh entryKind = _Translations$settings$routing$entryKind$zh._(_root);
+	@override late final _Translations$settings$routing$entryStatus$zh entryStatus = _Translations$settings$routing$entryStatus$zh._(_root);
+	@override late final _Translations$settings$routing$entryLeftOut$zh entryLeftOut = _Translations$settings$routing$entryLeftOut$zh._(_root);
+	@override String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '高级模式中还有 ${n} 条规则',
+	);
+	@override String get adsPreset => '广告和跟踪器';
+	@override String get ownServers => '仅其服务器';
+	@override String get priority => '优先级';
+	@override String get removed => '规则已移除';
+	@override String get dragToReorder => '拖动以重新排序';
+	@override String get splitTunneling => '分流';
+	@override late final _Translations$settings$routing$wizard$zh wizard = _Translations$settings$routing$wizard$zh._(_root);
+	@override late final _Translations$settings$routing$form$zh form = _Translations$settings$routing$form$zh._(_root);
+	@override String selected({required Object count}) => '已选 ${count} 项';
+	@override late final _Translations$settings$routing$filter$zh filter = _Translations$settings$routing$filter$zh._(_root);
 }
 
 // Path: settings.dns
@@ -878,6 +918,7 @@ class _Translations$settings$disableIpv6$zh extends Translations$settings$disabl
 
 	// Translations
 	@override String get title => '禁用 IPv6';
+	@override String get description => '防止 IPv6 泄露';
 }
 
 // Path: settings.disableUdp
@@ -888,7 +929,84 @@ class _Translations$settings$disableUdp$zh extends Translations$settings$disable
 
 	// Translations
 	@override String get title => '禁用 UDP';
-	@override String get warning => '会导致 QUIC、DoH 和 WebRTC 出现问题';
+	@override String get warning => '会破坏 QUIC、DoH 和 WebRTC';
+}
+
+// Path: settings.tab
+class _Translations$settings$tab$zh extends Translations$settings$tab$en {
+	_Translations$settings$tab$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get general => '常规';
+	@override String get connection => '连接';
+	@override String get about => '关于';
+}
+
+// Path: settings.mode
+class _Translations$settings$mode$zh extends Translations$settings$mode$en {
+	_Translations$settings$mode$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '模式';
+	@override String get standard => '标准';
+	@override String get advanced => '高级';
+}
+
+// Path: settings.engine
+class _Translations$settings$engine$zh extends Translations$settings$engine$en {
+	_Translations$settings$engine$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '引擎';
+	@override String get auto => '自动';
+	@override String get unavailable => '此版本未包含';
+}
+
+// Path: settings.mimic
+class _Translations$settings$mimic$zh extends Translations$settings$mimic$en {
+	_Translations$settings$mimic$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '伪装成其他应用';
+	@override String get description => '更改应用名称和图标';
+}
+
+// Path: settings.updates
+class _Translations$settings$updates$zh extends Translations$settings$updates$en {
+	_Translations$settings$updates$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '下载更新';
+	@override String get description => '订阅和 geo 文件';
+	@override String get direct => '直连';
+	@override String get proxy => '通过我的代理';
+	@override String get server => '通过服务器';
+	@override String providerReset({required Object provider}) => '更新现在通过 ${provider} 自动选择';
+	@override String get ownReset => '更新现在直连';
+}
+
+// Path: settings.about
+class _Translations$settings$about$zh extends Translations$settings$about$en {
+	_Translations$settings$about$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String version({required Object version}) => '版本 ${version}';
+	@override String get versionUnknown => '版本 —';
+	@override String get copied => '已复制';
+	@override String get support => '支持';
+	@override String get collectDiagnostics => '收集诊断信息';
 }
 
 // Path: routingLink.refused
@@ -1015,6 +1133,9 @@ class _Translations$settings$routing$invalid$zh extends Translations$settings$ro
 	@override String get comma => '不能包含以下字符：,';
 	@override String get regexpSpace => '逗号旁不能有空格';
 	@override String get other => '无法应用此规则';
+	@override String get domain => '不是域名';
+	@override String get ipAddress => '不是 IP 地址';
+	@override String get dnsServer => '不是 DNS 服务器地址';
 }
 
 // Path: settings.routing.ruleKind
@@ -1085,6 +1206,8 @@ class _Translations$settings$routing$geo$zh extends Translations$settings$routin
 	@override String updated({required Object date}) => '更新于 ${date}';
 	@override String get never => '尚未下载';
 	@override String get downloading => '下载中…';
+	@override String get title => 'Geo 文件';
+	@override String progress({required Object done, required Object total}) => '${done} MB / ${total} MB';
 }
 
 // Path: settings.routing.viewMode
@@ -1129,6 +1252,10 @@ class _Translations$settings$routing$dns$zh extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
+	@override String get servers => '通过 VPN 的流量的 DNS';
+	@override String get directServers => '绕过 VPN 的流量的 DNS';
+	@override String get dotNote => 'DoT：仅 mihomo';
+	@override late final _Translations$settings$routing$dns$hosts$zh hosts = _Translations$settings$routing$dns$hosts$zh._(_root);
 }
 
 // Path: settings.routing.domainStrategy
@@ -1224,6 +1351,120 @@ class _Translations$settings$routing$preview$zh extends Translations$settings$ro
 	@override String get everythingElse => '其余全部';
 }
 
+// Path: settings.routing.mode
+class _Translations$settings$routing$mode$zh extends Translations$settings$routing$mode$en {
+	_Translations$settings$routing$mode$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get proxy => '全部走 VPN';
+	@override String get direct => '仅所选';
+}
+
+// Path: settings.routing.list
+class _Translations$settings$routing$list$zh extends Translations$settings$routing$list$en {
+	_Translations$settings$routing$list$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get bypass => '绕过 VPN';
+	@override String get through => '通过 VPN';
+	@override String get block => '拦截';
+}
+
+// Path: settings.routing.outcome
+class _Translations$settings$routing$outcome$zh extends Translations$settings$routing$outcome$en {
+	_Translations$settings$routing$outcome$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get direct => '直连';
+	@override String get proxy => '代理';
+	@override String get block => '拦截';
+}
+
+// Path: settings.routing.entryKind
+class _Translations$settings$routing$entryKind$zh extends Translations$settings$routing$entryKind$en {
+	_Translations$settings$routing$entryKind$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get site => '网站';
+	@override String get app => '应用';
+	@override String get country => '国家';
+	@override String get ip => 'IP 地址';
+}
+
+// Path: settings.routing.entryStatus
+class _Translations$settings$routing$entryStatus$zh extends Translations$settings$routing$entryStatus$en {
+	_Translations$settings$routing$entryStatus$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get ipOnly => '仅 IP';
+	@override String overrides({required Object provider}) => '覆盖 ${provider} 的规则';
+	@override String progress({required Object done, required Object total}) => '${done} / ${total} MB';
+}
+
+// Path: settings.routing.entryLeftOut
+class _Translations$settings$routing$entryLeftOut$zh extends Translations$settings$routing$entryLeftOut$en {
+	_Translations$settings$routing$entryLeftOut$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get android => 'Android 不支持';
+	@override String get geoMissing => '缺少 geo 文件';
+}
+
+// Path: settings.routing.wizard
+class _Translations$settings$routing$wizard$zh extends Translations$settings$routing$wizard$en {
+	_Translations$settings$routing$wizard$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String step({required Object step, required Object steps}) => '第 ${step} 步，共 ${steps} 步';
+	@override String get domain => '域名';
+	@override String get ipRange => 'IP 地址或范围';
+	@override String get appsNotBlocked => '无法拦截应用';
+	@override String addCount({required Object count}) => '添加 ${count} 项';
+	@override String get browse => '浏览…';
+	@override String get ruleType => '规则类型';
+	@override late final _Translations$settings$routing$wizard$movesHere$zh movesHere = _Translations$settings$routing$wizard$movesHere$zh._(_root);
+	@override late final _Translations$settings$routing$wizard$country$zh country = _Translations$settings$routing$wizard$country$zh._(_root);
+}
+
+// Path: settings.routing.form
+class _Translations$settings$routing$form$zh extends Translations$settings$routing$form$en {
+	_Translations$settings$routing$form$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get type => '类型';
+	@override String get value => '值';
+	@override String get action => '操作';
+	@override String get editTitle => '编辑规则';
+}
+
+// Path: settings.routing.filter
+class _Translations$settings$routing$filter$zh extends Translations$settings$routing$filter$en {
+	_Translations$settings$routing$filter$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => '全部';
+	@override String get errors => '错误';
+	@override String get unsupported => '不支持';
+}
+
 // Path: settings.dns.allowProviders
 class _Translations$settings$dns$allowProviders$zh extends Translations$settings$dns$allowProviders$en {
 	_Translations$settings$dns$allowProviders$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1292,6 +1533,54 @@ class _Translations$settings$dns$hosts$zh extends Translations$settings$dns$host
 	@override String get invalid => '自定义 DNS 记录必须是有效的 JSON 对象，将每个域名映射到一个或多个 IP 地址';
 }
 
+// Path: settings.routing.dns.hosts
+class _Translations$settings$routing$dns$hosts$zh extends Translations$settings$routing$dns$hosts$en {
+	_Translations$settings$routing$dns$hosts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '自定义 DNS 记录';
+	@override String get add => '添加记录';
+	@override String get removed => '记录已移除';
+}
+
+// Path: settings.routing.wizard.movesHere
+class _Translations$settings$routing$wizard$movesHere$zh extends Translations$settings$routing$wizard$movesHere$en {
+	_Translations$settings$routing$wizard$movesHere$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get bypass => '已在“绕过 VPN”中，将移到此处';
+	@override String get through => '已在“通过 VPN”中，将移到此处';
+	@override String get block => '已在“拦截”中，将移到此处';
+}
+
+// Path: settings.routing.wizard.country
+class _Translations$settings$routing$wizard$country$zh extends Translations$settings$routing$wizard$country$en {
+	_Translations$settings$routing$wizard$country$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get de => '德国';
+	@override String get ru => '俄罗斯';
+	@override String get cn => '中国';
+	@override String get ir => '伊朗';
+	@override String get tr => '土耳其';
+	@override String get by => '白俄罗斯';
+	@override String get kz => '哈萨克斯坦';
+	@override String get uz => '乌兹别克斯坦';
+	@override String get tm => '土库曼斯坦';
+	@override String get ae => '阿联酋';
+	@override String get sa => '沙特阿拉伯';
+	@override String get pk => '巴基斯坦';
+	@override String get eg => '埃及';
+	@override String get vn => '越南';
+	@override String get mm => '缅甸';
+}
+
 /// The flat map containing all translations for locale <zh>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1304,6 +1593,14 @@ extension on TranslationsZh {
 			'navigation.info' => '信息',
 			'navigation.settings' => '设置',
 			'common.cancel' => '取消',
+			'common.add' => '添加',
+			'common.edit' => '编辑',
+			'common.done' => '完成',
+			'common.save' => '保存',
+			'common.delete' => '删除',
+			'common.undo' => '撤销',
+			'common.refresh' => '刷新',
+			'common.search' => '搜索',
 			'connect.connect' => '连接',
 			'connect.disconnect' => '断开',
 			'connect.error' => '错误',
@@ -1490,8 +1787,8 @@ extension on TranslationsZh {
 			'balancer.loadBalance' => '负载均衡',
 			'balancer.loadBalanceHash' => '负载均衡（哈希）',
 			'settings.title' => '设置',
-			'settings.interfaceSection' => '界面设置',
-			'settings.connectionSection' => '连接设置',
+			'settings.interfaceSection' => '界面',
+			'settings.connectionSection' => '连接',
 			'settings.language.title' => '语言',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -1500,9 +1797,13 @@ extension on TranslationsZh {
 			'settings.language.tr' => 'Türkçe',
 			'settings.language.zh' => '中文',
 			'settings.theme.title' => '应用主题',
+			'settings.theme.dark' => '深色',
+			'settings.theme.lightNeutral' => '浅色中性',
+			'settings.theme.lightRose' => '浅色玫瑰',
+			'settings.theme.lightCyan' => '浅色青',
 			'settings.scale.title' => '界面缩放',
 			'settings.hwid.title' => '向提供商共享 HWID',
-			'settings.hwid.description' => '安装应用时生成一次的唯一标识符。它本身不会泄露你的身份，但可帮助提供商执行设备数量限制。',
+			'settings.hwid.description' => '让提供商能够执行设备数量限制',
 			'settings.routing.title' => '路由',
 			'settings.routing.catchAll.title' => '默认去向',
 			'settings.routing.catchAll.description' => '没有任何规则匹配时流量的去向',
@@ -1512,7 +1813,7 @@ extension on TranslationsZh {
 			'settings.routing.userRules' => '我的规则',
 			'settings.routing.providerRules' => '提供者规则',
 			'settings.routing.rulesLabel' => '规则',
-			'settings.routing.noRules' => '暂无规则',
+			'settings.routing.noRules' => '无规则',
 			'settings.routing.deleteGroupTitle' => '删除规则组？',
 			'settings.routing.addRule' => '添加规则',
 			'settings.routing.invalid.geosite' => '在 geosite 文件中未找到该类别',
@@ -1520,6 +1821,9 @@ extension on TranslationsZh {
 			'settings.routing.invalid.comma' => '不能包含以下字符：,',
 			'settings.routing.invalid.regexpSpace' => '逗号旁不能有空格',
 			'settings.routing.invalid.other' => '无法应用此规则',
+			'settings.routing.invalid.domain' => '不是域名',
+			'settings.routing.invalid.ipAddress' => '不是 IP 地址',
+			'settings.routing.invalid.dnsServer' => '不是 DNS 服务器地址',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -1532,14 +1836,11 @@ extension on TranslationsZh {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.selectApp' => '选择应用',
-			'settings.routing.selectProcess' => '选择进程',
 			'settings.routing.appPicker.search' => '搜索',
 			'settings.routing.appPicker.empty' => '未找到应用',
 			'settings.routing.appPicker.unsupported' => '此设备不支持选择应用',
 			'settings.routing.appPicker.loadFailed' => '无法加载已安装的应用',
 			'settings.routing.entityHint' => '值',
-			'settings.routing.applyOnConnect' => '路由更改将在下次连接时生效。',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}” 不是规则类型',
 			'settings.routing.textView.malformed' => ({required Object line}) => '“${line}” 不是有效规则',
@@ -1549,6 +1850,8 @@ extension on TranslationsZh {
 			'settings.routing.geo.updated' => ({required Object date}) => '更新于 ${date}',
 			'settings.routing.geo.never' => '尚未下载',
 			'settings.routing.geo.downloading' => '下载中…',
+			'settings.routing.geo.title' => 'Geo 文件',
+			'settings.routing.geo.progress' => ({required Object done, required Object total}) => '${done} MB / ${total} MB',
 			'settings.routing.viewMode.table' => '表格',
 			'settings.routing.viewMode.text' => '文本',
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} 服务器',
@@ -1559,6 +1862,12 @@ extension on TranslationsZh {
 			'settings.routing.fakeIp.title' => '启用 FakeIp',
 			'settings.routing.fakeIp.description' => '在路由检查器中显示域名',
 			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.dns.servers' => '通过 VPN 的流量的 DNS',
+			'settings.routing.dns.directServers' => '绕过 VPN 的流量的 DNS',
+			'settings.routing.dns.dotNote' => 'DoT：仅 mihomo',
+			'settings.routing.dns.hosts.title' => '自定义 DNS 记录',
+			'settings.routing.dns.hosts.add' => '添加记录',
+			'settings.routing.dns.hosts.removed' => '记录已移除',
 			'settings.routing.domainStrategy.label' => '域名策略',
 			'settings.routing.domainStrategy.engineNote' => '仅限 Xray-Core',
 			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch 和 IpOnDemand 可能导致 DNS 泄露',
@@ -1596,6 +1905,67 @@ extension on TranslationsZh {
 			'settings.routing.preview.direct' => '直连',
 			'settings.routing.preview.proxy' => '代理',
 			'settings.routing.preview.everythingElse' => '其余全部',
+			'settings.routing.chooseApps' => '选择应用',
+			'settings.routing.chooseProcesses' => '选择进程',
+			'settings.routing.appliesOnNextConnection' => '下次连接时生效',
+			'settings.routing.reconnect' => '重新连接',
+			'settings.routing.mode.proxy' => '全部走 VPN',
+			'settings.routing.mode.direct' => '仅所选',
+			'settings.routing.list.bypass' => '绕过 VPN',
+			'settings.routing.list.through' => '通过 VPN',
+			'settings.routing.list.block' => '拦截',
+			'settings.routing.outcome.direct' => '直连',
+			'settings.routing.outcome.proxy' => '代理',
+			'settings.routing.outcome.block' => '拦截',
+			'settings.routing.entryKind.site' => '网站',
+			'settings.routing.entryKind.app' => '应用',
+			'settings.routing.entryKind.country' => '国家',
+			'settings.routing.entryKind.ip' => 'IP 地址',
+			'settings.routing.entryStatus.ipOnly' => '仅 IP',
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
+			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
+			'settings.routing.entryLeftOut.android' => 'Android 不支持',
+			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
+			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '高级模式中还有 ${n} 条规则', ), 
+			'settings.routing.adsPreset' => '广告和跟踪器',
+			'settings.routing.ownServers' => '仅其服务器',
+			'settings.routing.priority' => '优先级',
+			'settings.routing.removed' => '规则已移除',
+			'settings.routing.dragToReorder' => '拖动以重新排序',
+			'settings.routing.splitTunneling' => '分流',
+			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => '第 ${step} 步，共 ${steps} 步',
+			'settings.routing.wizard.domain' => '域名',
+			'settings.routing.wizard.ipRange' => 'IP 地址或范围',
+			'settings.routing.wizard.appsNotBlocked' => '无法拦截应用',
+			'settings.routing.wizard.addCount' => ({required Object count}) => '添加 ${count} 项',
+			'settings.routing.wizard.browse' => '浏览…',
+			'settings.routing.wizard.ruleType' => '规则类型',
+			'settings.routing.wizard.movesHere.bypass' => '已在“绕过 VPN”中，将移到此处',
+			'settings.routing.wizard.movesHere.through' => '已在“通过 VPN”中，将移到此处',
+			'settings.routing.wizard.movesHere.block' => '已在“拦截”中，将移到此处',
+			'settings.routing.wizard.country.de' => '德国',
+			'settings.routing.wizard.country.ru' => '俄罗斯',
+			'settings.routing.wizard.country.cn' => '中国',
+			'settings.routing.wizard.country.ir' => '伊朗',
+			'settings.routing.wizard.country.tr' => '土耳其',
+			'settings.routing.wizard.country.by' => '白俄罗斯',
+			'settings.routing.wizard.country.kz' => '哈萨克斯坦',
+			'settings.routing.wizard.country.uz' => '乌兹别克斯坦',
+			'settings.routing.wizard.country.tm' => '土库曼斯坦',
+			'settings.routing.wizard.country.ae' => '阿联酋',
+			'settings.routing.wizard.country.sa' => '沙特阿拉伯',
+			'settings.routing.wizard.country.pk' => '巴基斯坦',
+			'settings.routing.wizard.country.eg' => '埃及',
+			'settings.routing.wizard.country.vn' => '越南',
+			'settings.routing.wizard.country.mm' => '缅甸',
+			'settings.routing.form.type' => '类型',
+			'settings.routing.form.value' => '值',
+			'settings.routing.form.action' => '操作',
+			'settings.routing.form.editTitle' => '编辑规则',
+			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
+			'settings.routing.filter.all' => '全部',
+			'settings.routing.filter.errors' => '错误',
+			'settings.routing.filter.unsupported' => '不支持',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => '允许提供商使用自己的设置',
 			'settings.dns.allowProviders.description' => '请确保提供商已正确设置其规则。错误的设置可能导致 DNS 泄露。',
@@ -1619,9 +1989,35 @@ extension on TranslationsZh {
 			'settings.dns.providerRule' => '提供者规则',
 			'settings.dns.notSet' => '未设置',
 			'settings.disableIpv6.title' => '禁用 IPv6',
+			'settings.disableIpv6.description' => '防止 IPv6 泄露',
 			'settings.disableUdp.title' => '禁用 UDP',
-			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 出现问题',
+			'settings.disableUdp.warning' => '会破坏 QUIC、DoH 和 WebRTC',
 			'settings.comingSoon' => '尚不可用',
+			'settings.tab.general' => '常规',
+			'settings.tab.connection' => '连接',
+			'settings.tab.about' => '关于',
+			'settings.aboutSection' => '关于',
+			'settings.mode.title' => '模式',
+			'settings.mode.standard' => '标准',
+			'settings.mode.advanced' => '高级',
+			'settings.engine.title' => '引擎',
+			'settings.engine.auto' => '自动',
+			'settings.engine.unavailable' => '此版本未包含',
+			'settings.mimic.title' => '伪装成其他应用',
+			'settings.mimic.description' => '更改应用名称和图标',
+			'settings.updates.title' => '下载更新',
+			'settings.updates.description' => '订阅和 geo 文件',
+			'settings.updates.direct' => '直连',
+			'settings.updates.proxy' => '通过我的代理',
+			'settings.updates.server' => '通过服务器',
+			'settings.updates.providerReset' => ({required Object provider}) => '更新现在通过 ${provider} 自动选择',
+			'settings.updates.ownReset' => '更新现在直连',
+			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',
+			'settings.about.version' => ({required Object version}) => '版本 ${version}',
+			'settings.about.versionUnknown' => '版本 —',
+			'settings.about.copied' => '已复制',
+			'settings.about.support' => '支持',
+			'settings.about.collectDiagnostics' => '收集诊断信息',
 			'routingImport.title' => '导入路由配置',
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',

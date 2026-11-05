@@ -5,7 +5,15 @@
     "settings": "设置"
   },
   "common": {
-    "cancel": "取消"
+    "cancel": "取消",
+    "add": "添加",
+    "edit": "编辑",
+    "done": "完成",
+    "save": "保存",
+    "delete": "删除",
+    "undo": "撤销",
+    "refresh": "刷新",
+    "search": "搜索"
   },
   "connect": {
     "connect": "连接",
@@ -274,8 +282,8 @@
   },
   "settings": {
     "title": "设置",
-    "interfaceSection": "界面设置",
-    "connectionSection": "连接设置",
+    "interfaceSection": "界面",
+    "connectionSection": "连接",
     "language": {
       "title": "语言",
       "en": "English",
@@ -286,14 +294,18 @@
       "zh": "中文"
     },
     "theme": {
-      "title": "应用主题"
+      "title": "应用主题",
+      "dark": "深色",
+      "lightNeutral": "浅色中性",
+      "lightRose": "浅色玫瑰",
+      "lightCyan": "浅色青"
     },
     "scale": {
       "title": "界面缩放"
     },
     "hwid": {
       "title": "向提供商共享 HWID",
-      "description": "安装应用时生成一次的唯一标识符。它本身不会泄露你的身份，但可帮助提供商执行设备数量限制。"
+      "description": "让提供商能够执行设备数量限制"
     },
     "routing": {
       "title": "路由",
@@ -309,7 +321,7 @@
       "userRules": "我的规则",
       "providerRules": "提供者规则",
       "rulesLabel": "规则",
-      "noRules": "暂无规则",
+      "noRules": "无规则",
       "deleteGroupTitle": "删除规则组？",
       "addRule": "添加规则",
       "invalid": {
@@ -317,7 +329,10 @@
         "geoip": "在 geoip 文件中未找到该国家/地区",
         "comma": "不能包含以下字符：,",
         "regexpSpace": "逗号旁不能有空格",
-        "other": "无法应用此规则"
+        "other": "无法应用此规则",
+        "domain": "不是域名",
+        "ipAddress": "不是 IP 地址",
+        "dnsServer": "不是 DNS 服务器地址"
       },
       "ruleKind": {
         "domain": "domain",
@@ -335,8 +350,6 @@
         "direct": "direct",
         "reject": "reject"
       },
-      "selectApp": "选择应用",
-      "selectProcess": "选择进程",
       "appPicker": {
         "search": "搜索",
         "empty": "未找到应用",
@@ -344,7 +357,6 @@
         "loadFailed": "无法加载已安装的应用"
       },
       "entityHint": "值",
-      "applyOnConnect": "路由更改将在下次连接时生效。",
       "textView": {
         "block": "block",
         "unknownType": "“$line” 不是规则类型",
@@ -356,7 +368,9 @@
         "geosite": "Geosite.dat",
         "updated": "更新于 $date",
         "never": "尚未下载",
-        "downloading": "下载中…"
+        "downloading": "下载中…",
+        "title": "Geo 文件",
+        "progress": "$done MB / $total MB"
       },
       "viewMode": {
         "table": "表格",
@@ -374,7 +388,15 @@
         "description": "在路由检查器中显示域名"
       },
       "dns": {
-        "title": "DNS"
+        "title": "DNS",
+        "servers": "通过 VPN 的流量的 DNS",
+        "directServers": "绕过 VPN 的流量的 DNS",
+        "dotNote": "DoT：仅 mihomo",
+        "hosts": {
+          "title": "自定义 DNS 记录",
+          "add": "添加记录",
+          "removed": "记录已移除"
+        }
       },
       "domainStrategy": {
         "label": "域名策略",
@@ -426,6 +448,91 @@
         "direct": "直连",
         "proxy": "代理",
         "everythingElse": "其余全部"
+      },
+      "chooseApps": "选择应用",
+      "chooseProcesses": "选择进程",
+      "appliesOnNextConnection": "下次连接时生效",
+      "reconnect": "重新连接",
+      "mode": {
+        "proxy": "全部走 VPN",
+        "direct": "仅所选"
+      },
+      "list": {
+        "bypass": "绕过 VPN",
+        "through": "通过 VPN",
+        "block": "拦截"
+      },
+      "outcome": {
+        "direct": "直连",
+        "proxy": "代理",
+        "block": "拦截"
+      },
+      "entryKind": {
+        "site": "网站",
+        "app": "应用",
+        "country": "国家",
+        "ip": "IP 地址"
+      },
+      "entryStatus": {
+        "ipOnly": "仅 IP",
+        "overrides": "覆盖 $provider 的规则",
+        "progress": "$done / $total MB"
+      },
+      "entryLeftOut": {
+        "android": "Android 不支持",
+        "geoMissing": "缺少 geo 文件"
+      },
+      "moreRules": {
+        "other": "高级模式中还有 $n 条规则"
+      },
+      "adsPreset": "广告和跟踪器",
+      "ownServers": "仅其服务器",
+      "priority": "优先级",
+      "removed": "规则已移除",
+      "dragToReorder": "拖动以重新排序",
+      "splitTunneling": "分流",
+      "wizard": {
+        "step": "第 $step 步，共 $steps 步",
+        "domain": "域名",
+        "ipRange": "IP 地址或范围",
+        "appsNotBlocked": "无法拦截应用",
+        "addCount": "添加 $count 项",
+        "browse": "浏览…",
+        "ruleType": "规则类型",
+        "movesHere": {
+          "bypass": "已在“绕过 VPN”中，将移到此处",
+          "through": "已在“通过 VPN”中，将移到此处",
+          "block": "已在“拦截”中，将移到此处"
+        },
+        "country": {
+          "de": "德国",
+          "ru": "俄罗斯",
+          "cn": "中国",
+          "ir": "伊朗",
+          "tr": "土耳其",
+          "by": "白俄罗斯",
+          "kz": "哈萨克斯坦",
+          "uz": "乌兹别克斯坦",
+          "tm": "土库曼斯坦",
+          "ae": "阿联酋",
+          "sa": "沙特阿拉伯",
+          "pk": "巴基斯坦",
+          "eg": "埃及",
+          "vn": "越南",
+          "mm": "缅甸"
+        }
+      },
+      "form": {
+        "type": "类型",
+        "value": "值",
+        "action": "操作",
+        "editTitle": "编辑规则"
+      },
+      "selected": "已选 $count 项",
+      "filter": {
+        "all": "全部",
+        "errors": "错误",
+        "unsupported": "不支持"
       }
     },
     "dns": {
@@ -465,13 +572,51 @@
       "notSet": "未设置"
     },
     "disableIpv6": {
-      "title": "禁用 IPv6"
+      "title": "禁用 IPv6",
+      "description": "防止 IPv6 泄露"
     },
     "disableUdp": {
       "title": "禁用 UDP",
-      "warning": "会导致 QUIC、DoH 和 WebRTC 出现问题"
+      "warning": "会破坏 QUIC、DoH 和 WebRTC"
     },
-    "comingSoon": "尚不可用"
+    "comingSoon": "尚不可用",
+    "tab": {
+      "general": "常规",
+      "connection": "连接",
+      "about": "关于"
+    },
+    "aboutSection": "关于",
+    "mode": {
+      "title": "模式",
+      "standard": "标准",
+      "advanced": "高级"
+    },
+    "engine": {
+      "title": "引擎",
+      "auto": "自动",
+      "unavailable": "此版本未包含"
+    },
+    "mimic": {
+      "title": "伪装成其他应用",
+      "description": "更改应用名称和图标"
+    },
+    "updates": {
+      "title": "下载更新",
+      "description": "订阅和 geo 文件",
+      "direct": "直连",
+      "proxy": "通过我的代理",
+      "server": "通过服务器",
+      "providerReset": "更新现在通过 $provider 自动选择",
+      "ownReset": "更新现在直连"
+    },
+    "backgroundWifiOnly": "仅在 Wi-Fi 下后台下载",
+    "about": {
+      "version": "版本 $version",
+      "versionUnknown": "版本 —",
+      "copied": "已复制",
+      "support": "支持",
+      "collectDiagnostics": "收集诊断信息"
+    }
   },
   "routingImport": {
     "title": "导入路由配置",

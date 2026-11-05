@@ -34,7 +34,8 @@ Future<void> showAppPickerBody(
     mode: context.shellMode,
     builder:
         (panelContext) => GlitchPanelContent(
-          title: kind == RuleKind.app ? labels.selectApp : labels.selectProcess,
+          title:
+              kind == RuleKind.app ? labels.chooseApps : labels.chooseProcesses,
           icon: panelContext.tokens.icons.selectApp,
           body: AppPickerBody(
             onSelected: (app) {

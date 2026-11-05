@@ -88,6 +88,14 @@ class _Translations$common$tr extends Translations$common$en {
 
 	// Translations
 	@override String get cancel => 'İptal';
+	@override String get add => 'Ekle';
+	@override String get edit => 'Düzenle';
+	@override String get done => 'Bitti';
+	@override String get save => 'Kaydet';
+	@override String get delete => 'Sil';
+	@override String get undo => 'Geri al';
+	@override String get refresh => 'Yenile';
+	@override String get search => 'Ara';
 }
 
 // Path: connect
@@ -392,8 +400,8 @@ class _Translations$settings$tr extends Translations$settings$en {
 
 	// Translations
 	@override String get title => 'Ayarlar';
-	@override String get interfaceSection => 'ARAYÜZ AYARLARI';
-	@override String get connectionSection => 'BAĞLANTI AYARLARI';
+	@override String get interfaceSection => 'Arayüz';
+	@override String get connectionSection => 'Bağlantı';
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
 	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
@@ -403,6 +411,14 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$tr disableIpv6 = _Translations$settings$disableIpv6$tr._(_root);
 	@override late final _Translations$settings$disableUdp$tr disableUdp = _Translations$settings$disableUdp$tr._(_root);
 	@override String get comingSoon => 'Henüz kullanılamıyor';
+	@override late final _Translations$settings$tab$tr tab = _Translations$settings$tab$tr._(_root);
+	@override String get aboutSection => 'Hakkında';
+	@override late final _Translations$settings$mode$tr mode = _Translations$settings$mode$tr._(_root);
+	@override late final _Translations$settings$engine$tr engine = _Translations$settings$engine$tr._(_root);
+	@override late final _Translations$settings$mimic$tr mimic = _Translations$settings$mimic$tr._(_root);
+	@override late final _Translations$settings$updates$tr updates = _Translations$settings$updates$tr._(_root);
+	@override String get backgroundWifiOnly => 'Arka plan indirmeleri yalnızca Wi-Fi\'de';
+	@override late final _Translations$settings$about$tr about = _Translations$settings$about$tr._(_root);
 }
 
 // Path: routingImport
@@ -784,6 +800,10 @@ class _Translations$settings$theme$tr extends Translations$settings$theme$en {
 
 	// Translations
 	@override String get title => 'Uygulama teması';
+	@override String get dark => 'Koyu';
+	@override String get lightNeutral => 'Açık Nötr';
+	@override String get lightRose => 'Açık Gül';
+	@override String get lightCyan => 'Açık Camgöbeği';
 }
 
 // Path: settings.scale
@@ -804,7 +824,7 @@ class _Translations$settings$hwid$tr extends Translations$settings$hwid$en {
 
 	// Translations
 	@override String get title => 'HWID\'yi sağlayıcılarla paylaş';
-	@override String get description => 'Uygulama kurulduğunda bir kez oluşturulan benzersiz bir tanımlayıcı. Tek başına kimliğinizi açığa çıkarmaz, ancak sağlayıcının cihaz sınırını uygulamasına olanak tanır.';
+	@override String get description => 'Sağlayıcıların cihaz sınırını uygulamasına izin verir';
 }
 
 // Path: settings.routing
@@ -819,18 +839,15 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$overrideGroup$tr overrideGroup = _Translations$settings$routing$overrideGroup$tr._(_root);
 	@override String get userRules => 'Kurallarım';
 	@override String get providerRules => 'Sağlayıcı kuralları';
-	@override String get rulesLabel => 'kurallar';
-	@override String get noRules => 'Henüz kural yok';
+	@override String get rulesLabel => 'Kurallar';
+	@override String get noRules => 'Kural yok';
 	@override String get deleteGroupTitle => 'Kural grubu silinsin mi?';
 	@override String get addRule => 'Kural ekle';
 	@override late final _Translations$settings$routing$invalid$tr invalid = _Translations$settings$routing$invalid$tr._(_root);
 	@override late final _Translations$settings$routing$ruleKind$tr ruleKind = _Translations$settings$routing$ruleKind$tr._(_root);
 	@override late final _Translations$settings$routing$ruleOutcome$tr ruleOutcome = _Translations$settings$routing$ruleOutcome$tr._(_root);
-	@override String get selectApp => 'Uygulama seç';
-	@override String get selectProcess => 'İşlem seç';
 	@override late final _Translations$settings$routing$appPicker$tr appPicker = _Translations$settings$routing$appPicker$tr._(_root);
 	@override String get entityHint => 'değer';
-	@override String get applyOnConnect => 'Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.';
 	@override late final _Translations$settings$routing$textView$tr textView = _Translations$settings$routing$textView$tr._(_root);
 	@override late final _Translations$settings$routing$geo$tr geo = _Translations$settings$routing$geo$tr._(_root);
 	@override late final _Translations$settings$routing$viewMode$tr viewMode = _Translations$settings$routing$viewMode$tr._(_root);
@@ -845,6 +862,29 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$newGroup$tr newGroup = _Translations$settings$routing$newGroup$tr._(_root);
 	@override late final _Translations$settings$routing$profile$tr profile = _Translations$settings$routing$profile$tr._(_root);
 	@override late final _Translations$settings$routing$preview$tr preview = _Translations$settings$routing$preview$tr._(_root);
+	@override String get chooseApps => 'Uygulama seç';
+	@override String get chooseProcesses => 'İşlem seç';
+	@override String get appliesOnNextConnection => 'Sonraki bağlantıda uygulanır';
+	@override String get reconnect => 'Yeniden bağlan';
+	@override late final _Translations$settings$routing$mode$tr mode = _Translations$settings$routing$mode$tr._(_root);
+	@override late final _Translations$settings$routing$list$tr list = _Translations$settings$routing$list$tr._(_root);
+	@override late final _Translations$settings$routing$outcome$tr outcome = _Translations$settings$routing$outcome$tr._(_root);
+	@override late final _Translations$settings$routing$entryKind$tr entryKind = _Translations$settings$routing$entryKind$tr._(_root);
+	@override late final _Translations$settings$routing$entryStatus$tr entryStatus = _Translations$settings$routing$entryStatus$tr._(_root);
+	@override late final _Translations$settings$routing$entryLeftOut$tr entryLeftOut = _Translations$settings$routing$entryLeftOut$tr._(_root);
+	@override String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: 'Gelişmiş modda ${n} kural daha',
+	);
+	@override String get adsPreset => 'Reklamlar ve izleyiciler';
+	@override String get ownServers => 'Yalnızca kendi sunucuları';
+	@override String get priority => 'Öncelik';
+	@override String get removed => 'Kural kaldırıldı';
+	@override String get dragToReorder => 'Sıralamak için sürükleyin';
+	@override String get splitTunneling => 'Bölünmüş tünelleme';
+	@override late final _Translations$settings$routing$wizard$tr wizard = _Translations$settings$routing$wizard$tr._(_root);
+	@override late final _Translations$settings$routing$form$tr form = _Translations$settings$routing$form$tr._(_root);
+	@override String selected({required Object count}) => '${count} seçili';
+	@override late final _Translations$settings$routing$filter$tr filter = _Translations$settings$routing$filter$tr._(_root);
 }
 
 // Path: settings.dns
@@ -878,6 +918,7 @@ class _Translations$settings$disableIpv6$tr extends Translations$settings$disabl
 
 	// Translations
 	@override String get title => 'IPv6\'yı devre dışı bırak';
+	@override String get description => 'IPv6 sızıntılarını önler';
 }
 
 // Path: settings.disableUdp
@@ -888,7 +929,84 @@ class _Translations$settings$disableUdp$tr extends Translations$settings$disable
 
 	// Translations
 	@override String get title => 'UDP\'yi devre dışı bırak';
-	@override String get warning => 'QUIC, DoH ve WebRTC ile sorunlara yol açar';
+	@override String get warning => 'QUIC, DoH ve WebRTC\'yi bozar';
+}
+
+// Path: settings.tab
+class _Translations$settings$tab$tr extends Translations$settings$tab$en {
+	_Translations$settings$tab$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get general => 'Genel';
+	@override String get connection => 'Bağlantı';
+	@override String get about => 'Hakkında';
+}
+
+// Path: settings.mode
+class _Translations$settings$mode$tr extends Translations$settings$mode$en {
+	_Translations$settings$mode$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Mod';
+	@override String get standard => 'Standart';
+	@override String get advanced => 'Gelişmiş';
+}
+
+// Path: settings.engine
+class _Translations$settings$engine$tr extends Translations$settings$engine$en {
+	_Translations$settings$engine$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Motor';
+	@override String get auto => 'OTOMATİK';
+	@override String get unavailable => 'Bu derlemede yok';
+}
+
+// Path: settings.mimic
+class _Translations$settings$mimic$tr extends Translations$settings$mimic$en {
+	_Translations$settings$mimic$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Uygulama olarak gizle';
+	@override String get description => 'Uygulamanın adını ve simgesini değiştirir';
+}
+
+// Path: settings.updates
+class _Translations$settings$updates$tr extends Translations$settings$updates$en {
+	_Translations$settings$updates$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Güncellemeleri indir';
+	@override String get description => 'Abonelikler ve geo dosyaları';
+	@override String get direct => 'Doğrudan';
+	@override String get proxy => 'Kendi proxy\'m üzerinden';
+	@override String get server => 'Bir sunucu üzerinden';
+	@override String providerReset({required Object provider}) => 'Güncellemeler artık ${provider} Otomatik üzerinden gidiyor';
+	@override String get ownReset => 'Güncellemeler artık doğrudan gidiyor';
+}
+
+// Path: settings.about
+class _Translations$settings$about$tr extends Translations$settings$about$en {
+	_Translations$settings$about$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String version({required Object version}) => 'sürüm ${version}';
+	@override String get versionUnknown => 'sürüm —';
+	@override String get copied => 'Kopyalandı';
+	@override String get support => 'Destek';
+	@override String get collectDiagnostics => 'Tanılama topla';
 }
 
 // Path: routingLink.refused
@@ -1015,6 +1133,9 @@ class _Translations$settings$routing$invalid$tr extends Translations$settings$ro
 	@override String get comma => 'Şu karakterleri içermemelidir: ,';
 	@override String get regexpSpace => 'Virgülün yanında boşluk olamaz';
 	@override String get other => 'Bu kural uygulanamaz';
+	@override String get domain => 'Alan adı değil';
+	@override String get ipAddress => 'IP adresi değil';
+	@override String get dnsServer => 'DNS sunucusu adresi değil';
 }
 
 // Path: settings.routing.ruleKind
@@ -1082,9 +1203,11 @@ class _Translations$settings$routing$geo$tr extends Translations$settings$routin
 	// Translations
 	@override String get geoip => 'Geoip.dat';
 	@override String get geosite => 'Geosite.dat';
-	@override String updated({required Object date}) => 'güncellendi ${date}';
-	@override String get never => 'henüz indirilmedi';
-	@override String get downloading => 'indiriliyor…';
+	@override String updated({required Object date}) => 'Güncellendi ${date}';
+	@override String get never => 'Henüz indirilmedi';
+	@override String get downloading => 'İndiriliyor…';
+	@override String get title => 'Geo dosyaları';
+	@override String progress({required Object done, required Object total}) => '${done} MB / ${total} MB';
 }
 
 // Path: settings.routing.viewMode
@@ -1129,6 +1252,10 @@ class _Translations$settings$routing$dns$tr extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
+	@override String get servers => 'VPN üzerinden geçen trafik için DNS';
+	@override String get directServers => 'VPN\'i atlayan trafik için DNS';
+	@override String get dotNote => 'DoT: yalnızca mihomo';
+	@override late final _Translations$settings$routing$dns$hosts$tr hosts = _Translations$settings$routing$dns$hosts$tr._(_root);
 }
 
 // Path: settings.routing.domainStrategy
@@ -1224,6 +1351,120 @@ class _Translations$settings$routing$preview$tr extends Translations$settings$ro
 	@override String get everythingElse => 'Geri kalan her şey';
 }
 
+// Path: settings.routing.mode
+class _Translations$settings$routing$mode$tr extends Translations$settings$routing$mode$en {
+	_Translations$settings$routing$mode$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get proxy => 'Tümü VPN üzerinden';
+	@override String get direct => 'Yalnızca seçilenler';
+}
+
+// Path: settings.routing.list
+class _Translations$settings$routing$list$tr extends Translations$settings$routing$list$en {
+	_Translations$settings$routing$list$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get bypass => 'VPN dışında';
+	@override String get through => 'VPN üzerinden';
+	@override String get block => 'Engelle';
+}
+
+// Path: settings.routing.outcome
+class _Translations$settings$routing$outcome$tr extends Translations$settings$routing$outcome$en {
+	_Translations$settings$routing$outcome$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get direct => 'Doğrudan';
+	@override String get proxy => 'Proxy';
+	@override String get block => 'Engelle';
+}
+
+// Path: settings.routing.entryKind
+class _Translations$settings$routing$entryKind$tr extends Translations$settings$routing$entryKind$en {
+	_Translations$settings$routing$entryKind$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get site => 'Site';
+	@override String get app => 'Uygulama';
+	@override String get country => 'Ülke';
+	@override String get ip => 'IP adresi';
+}
+
+// Path: settings.routing.entryStatus
+class _Translations$settings$routing$entryStatus$tr extends Translations$settings$routing$entryStatus$en {
+	_Translations$settings$routing$entryStatus$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ipOnly => 'Yalnızca IP';
+	@override String overrides({required Object provider}) => '${provider} kuralını geçersiz kılar';
+	@override String progress({required Object done, required Object total}) => '${done} / ${total} MB';
+}
+
+// Path: settings.routing.entryLeftOut
+class _Translations$settings$routing$entryLeftOut$tr extends Translations$settings$routing$entryLeftOut$en {
+	_Translations$settings$routing$entryLeftOut$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get android => 'Android\'de desteklenmiyor';
+	@override String get geoMissing => 'Geo dosyası yok';
+}
+
+// Path: settings.routing.wizard
+class _Translations$settings$routing$wizard$tr extends Translations$settings$routing$wizard$en {
+	_Translations$settings$routing$wizard$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String step({required Object step, required Object steps}) => 'Adım ${step} / ${steps}';
+	@override String get domain => 'Alan adı';
+	@override String get ipRange => 'IP adresi veya aralığı';
+	@override String get appsNotBlocked => 'Uygulamalar engellenemez';
+	@override String addCount({required Object count}) => '${count} ekle';
+	@override String get browse => 'Gözat…';
+	@override String get ruleType => 'Kural türü';
+	@override late final _Translations$settings$routing$wizard$movesHere$tr movesHere = _Translations$settings$routing$wizard$movesHere$tr._(_root);
+	@override late final _Translations$settings$routing$wizard$country$tr country = _Translations$settings$routing$wizard$country$tr._(_root);
+}
+
+// Path: settings.routing.form
+class _Translations$settings$routing$form$tr extends Translations$settings$routing$form$en {
+	_Translations$settings$routing$form$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get type => 'Tür';
+	@override String get value => 'Değer';
+	@override String get action => 'Eylem';
+	@override String get editTitle => 'Kuralı düzenle';
+}
+
+// Path: settings.routing.filter
+class _Translations$settings$routing$filter$tr extends Translations$settings$routing$filter$en {
+	_Translations$settings$routing$filter$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => 'Tümü';
+	@override String get errors => 'Hatalar';
+	@override String get unsupported => 'Desteklenmeyen';
+}
+
 // Path: settings.dns.allowProviders
 class _Translations$settings$dns$allowProviders$tr extends Translations$settings$dns$allowProviders$en {
 	_Translations$settings$dns$allowProviders$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1292,6 +1533,54 @@ class _Translations$settings$dns$hosts$tr extends Translations$settings$dns$host
 	@override String get invalid => 'Özel DNS kayıtları, her alan adını bir veya daha fazla IP adresine eşleyen geçerli bir JSON nesnesi olmalıdır';
 }
 
+// Path: settings.routing.dns.hosts
+class _Translations$settings$routing$dns$hosts$tr extends Translations$settings$routing$dns$hosts$en {
+	_Translations$settings$routing$dns$hosts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Özel DNS kayıtları';
+	@override String get add => 'Kayıt ekle';
+	@override String get removed => 'Kayıt kaldırıldı';
+}
+
+// Path: settings.routing.wizard.movesHere
+class _Translations$settings$routing$wizard$movesHere$tr extends Translations$settings$routing$wizard$movesHere$en {
+	_Translations$settings$routing$wizard$movesHere$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get bypass => 'VPN dışında listesinde var, buraya taşınır';
+	@override String get through => 'VPN üzerinden listesinde var, buraya taşınır';
+	@override String get block => 'Engelle listesinde var, buraya taşınır';
+}
+
+// Path: settings.routing.wizard.country
+class _Translations$settings$routing$wizard$country$tr extends Translations$settings$routing$wizard$country$en {
+	_Translations$settings$routing$wizard$country$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get de => 'Almanya';
+	@override String get ru => 'Rusya';
+	@override String get cn => 'Çin';
+	@override String get ir => 'İran';
+	@override String get tr => 'Türkiye';
+	@override String get by => 'Belarus';
+	@override String get kz => 'Kazakistan';
+	@override String get uz => 'Özbekistan';
+	@override String get tm => 'Türkmenistan';
+	@override String get ae => 'BAE';
+	@override String get sa => 'Suudi Arabistan';
+	@override String get pk => 'Pakistan';
+	@override String get eg => 'Mısır';
+	@override String get vn => 'Vietnam';
+	@override String get mm => 'Myanmar';
+}
+
 /// The flat map containing all translations for locale <tr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1304,6 +1593,14 @@ extension on TranslationsTr {
 			'navigation.info' => 'Bilgi',
 			'navigation.settings' => 'Ayarlar',
 			'common.cancel' => 'İptal',
+			'common.add' => 'Ekle',
+			'common.edit' => 'Düzenle',
+			'common.done' => 'Bitti',
+			'common.save' => 'Kaydet',
+			'common.delete' => 'Sil',
+			'common.undo' => 'Geri al',
+			'common.refresh' => 'Yenile',
+			'common.search' => 'Ara',
 			'connect.connect' => 'BAĞLAN',
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'HATA',
@@ -1490,8 +1787,8 @@ extension on TranslationsTr {
 			'balancer.loadBalance' => 'Yük dengeleme',
 			'balancer.loadBalanceHash' => 'Yük dengeleme (hash)',
 			'settings.title' => 'Ayarlar',
-			'settings.interfaceSection' => 'ARAYÜZ AYARLARI',
-			'settings.connectionSection' => 'BAĞLANTI AYARLARI',
+			'settings.interfaceSection' => 'Arayüz',
+			'settings.connectionSection' => 'Bağlantı',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -1500,9 +1797,13 @@ extension on TranslationsTr {
 			'settings.language.tr' => 'Türkçe',
 			'settings.language.zh' => '中文',
 			'settings.theme.title' => 'Uygulama teması',
+			'settings.theme.dark' => 'Koyu',
+			'settings.theme.lightNeutral' => 'Açık Nötr',
+			'settings.theme.lightRose' => 'Açık Gül',
+			'settings.theme.lightCyan' => 'Açık Camgöbeği',
 			'settings.scale.title' => 'Arayüz ölçeği',
 			'settings.hwid.title' => 'HWID\'yi sağlayıcılarla paylaş',
-			'settings.hwid.description' => 'Uygulama kurulduğunda bir kez oluşturulan benzersiz bir tanımlayıcı. Tek başına kimliğinizi açığa çıkarmaz, ancak sağlayıcının cihaz sınırını uygulamasına olanak tanır.',
+			'settings.hwid.description' => 'Sağlayıcıların cihaz sınırını uygulamasına izin verir',
 			'settings.routing.title' => 'Yönlendirme',
 			'settings.routing.catchAll.title' => 'Varsayılan yönlendirme',
 			'settings.routing.catchAll.description' => 'Hiçbir kural eşleşmediğinde trafiğin nereye gideceği',
@@ -1511,8 +1812,8 @@ extension on TranslationsTr {
 			'settings.routing.overrideGroup.exception' => 'İstisna: öncelik, bir sağlayıcının süreç kuralları için geçerli değildir.',
 			'settings.routing.userRules' => 'Kurallarım',
 			'settings.routing.providerRules' => 'Sağlayıcı kuralları',
-			'settings.routing.rulesLabel' => 'kurallar',
-			'settings.routing.noRules' => 'Henüz kural yok',
+			'settings.routing.rulesLabel' => 'Kurallar',
+			'settings.routing.noRules' => 'Kural yok',
 			'settings.routing.deleteGroupTitle' => 'Kural grubu silinsin mi?',
 			'settings.routing.addRule' => 'Kural ekle',
 			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
@@ -1520,6 +1821,9 @@ extension on TranslationsTr {
 			'settings.routing.invalid.comma' => 'Şu karakterleri içermemelidir: ,',
 			'settings.routing.invalid.regexpSpace' => 'Virgülün yanında boşluk olamaz',
 			'settings.routing.invalid.other' => 'Bu kural uygulanamaz',
+			'settings.routing.invalid.domain' => 'Alan adı değil',
+			'settings.routing.invalid.ipAddress' => 'IP adresi değil',
+			'settings.routing.invalid.dnsServer' => 'DNS sunucusu adresi değil',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -1532,23 +1836,22 @@ extension on TranslationsTr {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.selectApp' => 'Uygulama seç',
-			'settings.routing.selectProcess' => 'İşlem seç',
 			'settings.routing.appPicker.search' => 'Ara',
 			'settings.routing.appPicker.empty' => 'Uygulama bulunamadı',
 			'settings.routing.appPicker.unsupported' => 'Uygulama seçimi bu cihazda kullanılamıyor',
 			'settings.routing.appPicker.loadFailed' => 'Yüklü uygulamalar yüklenemedi',
 			'settings.routing.entityHint' => 'değer',
-			'settings.routing.applyOnConnect' => 'Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" bir kural türü değil',
 			'settings.routing.textView.malformed' => ({required Object line}) => '"${line}" geçerli bir kural değil',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" — bir uygulama kuralı trafiği engelleyemez',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
-			'settings.routing.geo.updated' => ({required Object date}) => 'güncellendi ${date}',
-			'settings.routing.geo.never' => 'henüz indirilmedi',
-			'settings.routing.geo.downloading' => 'indiriliyor…',
+			'settings.routing.geo.updated' => ({required Object date}) => 'Güncellendi ${date}',
+			'settings.routing.geo.never' => 'Henüz indirilmedi',
+			'settings.routing.geo.downloading' => 'İndiriliyor…',
+			'settings.routing.geo.title' => 'Geo dosyaları',
+			'settings.routing.geo.progress' => ({required Object done, required Object total}) => '${done} MB / ${total} MB',
 			'settings.routing.viewMode.table' => 'Tablo',
 			'settings.routing.viewMode.text' => 'Metin',
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} sunucuları',
@@ -1559,6 +1862,12 @@ extension on TranslationsTr {
 			'settings.routing.fakeIp.title' => 'FakeIp\'i etkinleştir',
 			'settings.routing.fakeIp.description' => 'Alan adlarını Yönlendirme Denetleyicisi\'nde gösterir',
 			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.dns.servers' => 'VPN üzerinden geçen trafik için DNS',
+			'settings.routing.dns.directServers' => 'VPN\'i atlayan trafik için DNS',
+			'settings.routing.dns.dotNote' => 'DoT: yalnızca mihomo',
+			'settings.routing.dns.hosts.title' => 'Özel DNS kayıtları',
+			'settings.routing.dns.hosts.add' => 'Kayıt ekle',
+			'settings.routing.dns.hosts.removed' => 'Kayıt kaldırıldı',
 			'settings.routing.domainStrategy.label' => 'Alan Adı Stratejisi',
 			'settings.routing.domainStrategy.engineNote' => 'Yalnızca Xray-Core',
 			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch ve IpOnDemand DNS sızıntısına yol açabilir',
@@ -1596,6 +1905,67 @@ extension on TranslationsTr {
 			'settings.routing.preview.direct' => 'Doğrudan',
 			'settings.routing.preview.proxy' => 'Proxy',
 			'settings.routing.preview.everythingElse' => 'Geri kalan her şey',
+			'settings.routing.chooseApps' => 'Uygulama seç',
+			'settings.routing.chooseProcesses' => 'İşlem seç',
+			'settings.routing.appliesOnNextConnection' => 'Sonraki bağlantıda uygulanır',
+			'settings.routing.reconnect' => 'Yeniden bağlan',
+			'settings.routing.mode.proxy' => 'Tümü VPN üzerinden',
+			'settings.routing.mode.direct' => 'Yalnızca seçilenler',
+			'settings.routing.list.bypass' => 'VPN dışında',
+			'settings.routing.list.through' => 'VPN üzerinden',
+			'settings.routing.list.block' => 'Engelle',
+			'settings.routing.outcome.direct' => 'Doğrudan',
+			'settings.routing.outcome.proxy' => 'Proxy',
+			'settings.routing.outcome.block' => 'Engelle',
+			'settings.routing.entryKind.site' => 'Site',
+			'settings.routing.entryKind.app' => 'Uygulama',
+			'settings.routing.entryKind.country' => 'Ülke',
+			'settings.routing.entryKind.ip' => 'IP adresi',
+			'settings.routing.entryStatus.ipOnly' => 'Yalnızca IP',
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',
+			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
+			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
+			'settings.routing.entryLeftOut.geoMissing' => 'Geo dosyası yok',
+			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Gelişmiş modda ${n} kural daha', ), 
+			'settings.routing.adsPreset' => 'Reklamlar ve izleyiciler',
+			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
+			'settings.routing.priority' => 'Öncelik',
+			'settings.routing.removed' => 'Kural kaldırıldı',
+			'settings.routing.dragToReorder' => 'Sıralamak için sürükleyin',
+			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
+			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Adım ${step} / ${steps}',
+			'settings.routing.wizard.domain' => 'Alan adı',
+			'settings.routing.wizard.ipRange' => 'IP adresi veya aralığı',
+			'settings.routing.wizard.appsNotBlocked' => 'Uygulamalar engellenemez',
+			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} ekle',
+			'settings.routing.wizard.browse' => 'Gözat…',
+			'settings.routing.wizard.ruleType' => 'Kural türü',
+			'settings.routing.wizard.movesHere.bypass' => 'VPN dışında listesinde var, buraya taşınır',
+			'settings.routing.wizard.movesHere.through' => 'VPN üzerinden listesinde var, buraya taşınır',
+			'settings.routing.wizard.movesHere.block' => 'Engelle listesinde var, buraya taşınır',
+			'settings.routing.wizard.country.de' => 'Almanya',
+			'settings.routing.wizard.country.ru' => 'Rusya',
+			'settings.routing.wizard.country.cn' => 'Çin',
+			'settings.routing.wizard.country.ir' => 'İran',
+			'settings.routing.wizard.country.tr' => 'Türkiye',
+			'settings.routing.wizard.country.by' => 'Belarus',
+			'settings.routing.wizard.country.kz' => 'Kazakistan',
+			'settings.routing.wizard.country.uz' => 'Özbekistan',
+			'settings.routing.wizard.country.tm' => 'Türkmenistan',
+			'settings.routing.wizard.country.ae' => 'BAE',
+			'settings.routing.wizard.country.sa' => 'Suudi Arabistan',
+			'settings.routing.wizard.country.pk' => 'Pakistan',
+			'settings.routing.wizard.country.eg' => 'Mısır',
+			'settings.routing.wizard.country.vn' => 'Vietnam',
+			'settings.routing.wizard.country.mm' => 'Myanmar',
+			'settings.routing.form.type' => 'Tür',
+			'settings.routing.form.value' => 'Değer',
+			'settings.routing.form.action' => 'Eylem',
+			'settings.routing.form.editTitle' => 'Kuralı düzenle',
+			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
+			'settings.routing.filter.all' => 'Tümü',
+			'settings.routing.filter.errors' => 'Hatalar',
+			'settings.routing.filter.unsupported' => 'Desteklenmeyen',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Sağlayıcıların kendi ayarlarını kullanmasına izin ver',
 			'settings.dns.allowProviders.description' => 'Sağlayıcının kurallarını doğru yapılandırdığından emin olun. Yanlış ayarlar DNS sızıntılarına yol açabilir.',
@@ -1619,9 +1989,35 @@ extension on TranslationsTr {
 			'settings.dns.providerRule' => 'Sağlayıcı kuralı',
 			'settings.dns.notSet' => 'Ayarlanmadı',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
+			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
-			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC ile sorunlara yol açar',
+			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
+			'settings.tab.general' => 'Genel',
+			'settings.tab.connection' => 'Bağlantı',
+			'settings.tab.about' => 'Hakkında',
+			'settings.aboutSection' => 'Hakkında',
+			'settings.mode.title' => 'Mod',
+			'settings.mode.standard' => 'Standart',
+			'settings.mode.advanced' => 'Gelişmiş',
+			'settings.engine.title' => 'Motor',
+			'settings.engine.auto' => 'OTOMATİK',
+			'settings.engine.unavailable' => 'Bu derlemede yok',
+			'settings.mimic.title' => 'Uygulama olarak gizle',
+			'settings.mimic.description' => 'Uygulamanın adını ve simgesini değiştirir',
+			'settings.updates.title' => 'Güncellemeleri indir',
+			'settings.updates.description' => 'Abonelikler ve geo dosyaları',
+			'settings.updates.direct' => 'Doğrudan',
+			'settings.updates.proxy' => 'Kendi proxy\'m üzerinden',
+			'settings.updates.server' => 'Bir sunucu üzerinden',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Güncellemeler artık ${provider} Otomatik üzerinden gidiyor',
+			'settings.updates.ownReset' => 'Güncellemeler artık doğrudan gidiyor',
+			'settings.backgroundWifiOnly' => 'Arka plan indirmeleri yalnızca Wi-Fi\'de',
+			'settings.about.version' => ({required Object version}) => 'sürüm ${version}',
+			'settings.about.versionUnknown' => 'sürüm —',
+			'settings.about.copied' => 'Kopyalandı',
+			'settings.about.support' => 'Destek',
+			'settings.about.collectDiagnostics' => 'Tanılama topla',
 			'routingImport.title' => 'Yönlendirme profilini içe aktar',
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',

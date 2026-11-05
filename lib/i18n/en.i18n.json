@@ -5,7 +5,15 @@
     "settings": "Settings"
   },
   "common": {
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "add": "Add",
+    "edit": "Edit",
+    "done": "Done",
+    "save": "Save",
+    "delete": "Delete",
+    "undo": "Undo",
+    "refresh": "Refresh",
+    "search": "Search"
   },
   "connect": {
     "connect": "CONNECT",
@@ -277,8 +285,8 @@
   },
   "settings": {
     "title": "Settings",
-    "interfaceSection": "INTERFACE SETTINGS",
-    "connectionSection": "CONNECTION SETTINGS",
+    "interfaceSection": "Interface",
+    "connectionSection": "Connection",
     "language": {
       "title": "Language",
       "en": "English",
@@ -289,14 +297,18 @@
       "zh": "中文"
     },
     "theme": {
-      "title": "App theme"
+      "title": "App theme",
+      "dark": "Dark",
+      "lightNeutral": "Light Neutral",
+      "lightRose": "Light Rose",
+      "lightCyan": "Light Cyan"
     },
     "scale": {
       "title": "Interface scale"
     },
     "hwid": {
       "title": "Share HWID to providers",
-      "description": "A unique identifier, generated once when the app is installed. It cannot reveal your identity on its own, but it lets a provider enforce its device limit."
+      "description": "Lets providers enforce device limits"
     },
     "routing": {
       "title": "Routing",
@@ -310,9 +322,9 @@
         "exception": "Exception: priority does not apply to a provider's process rules."
       },
       "userRules": "My rules",
-      "providerRules": "Providers rules",
-      "rulesLabel": "rules",
-      "noRules": "No rules yet",
+      "providerRules": "Provider rules",
+      "rulesLabel": "Rules",
+      "noRules": "No rules",
       "deleteGroupTitle": "Delete rule group?",
       "addRule": "Add rule",
       "invalid": {
@@ -320,7 +332,10 @@
         "geoip": "Country not found in the geoip file",
         "comma": "Must not contain characters: ,",
         "regexpSpace": "No space allowed next to a comma",
-        "other": "This rule can't be applied"
+        "other": "This rule can't be applied",
+        "domain": "Not a domain",
+        "ipAddress": "Not an IP address",
+        "dnsServer": "Not a DNS server address"
       },
       "ruleKind": {
         "domain": "domain",
@@ -338,8 +353,6 @@
         "direct": "direct",
         "reject": "reject"
       },
-      "selectApp": "Select app",
-      "selectProcess": "Select process",
       "appPicker": {
         "search": "Search",
         "empty": "No apps found",
@@ -347,7 +360,6 @@
         "loadFailed": "The installed apps couldn't be loaded"
       },
       "entityHint": "value",
-      "applyOnConnect": "Routing changes apply on the next connection.",
       "textView": {
         "block": "block",
         "unknownType": "\"$line\" is not a rule type",
@@ -357,9 +369,11 @@
       "geo": {
         "geoip": "Geoip.dat",
         "geosite": "Geosite.dat",
-        "updated": "updated $date",
-        "never": "not downloaded yet",
-        "downloading": "downloading…"
+        "updated": "Updated $date",
+        "never": "Not downloaded yet",
+        "downloading": "Downloading…",
+        "title": "Geo files",
+        "progress": "$done MB / $total MB"
       },
       "viewMode": {
         "table": "Table",
@@ -377,7 +391,15 @@
         "description": "Shows domains in Routing Inspector"
       },
       "dns": {
-        "title": "DNS"
+        "title": "DNS",
+        "servers": "DNS for traffic through the VPN",
+        "directServers": "DNS for traffic bypassing the VPN",
+        "dotNote": "DoT: mihomo only",
+        "hosts": {
+          "title": "Custom DNS records",
+          "add": "Add record",
+          "removed": "Record removed"
+        }
       },
       "domainStrategy": {
         "label": "Domain Strategy",
@@ -430,6 +452,92 @@
         "direct": "Direct",
         "proxy": "Proxy",
         "everythingElse": "Everything else"
+      },
+      "chooseApps": "Choose apps",
+      "chooseProcesses": "Choose processes",
+      "appliesOnNextConnection": "Applies on next connection",
+      "reconnect": "Reconnect",
+      "mode": {
+        "proxy": "All through VPN",
+        "direct": "Selected only"
+      },
+      "list": {
+        "bypass": "Bypass VPN",
+        "through": "Through VPN",
+        "block": "Block"
+      },
+      "outcome": {
+        "direct": "Direct",
+        "proxy": "Proxy",
+        "block": "Block"
+      },
+      "entryKind": {
+        "site": "Site",
+        "app": "App",
+        "country": "Country",
+        "ip": "IP address"
+      },
+      "entryStatus": {
+        "ipOnly": "IP only",
+        "overrides": "Overrides $provider rule",
+        "progress": "$done / $total MB"
+      },
+      "entryLeftOut": {
+        "android": "Not supported on Android",
+        "geoMissing": "Geo file missing"
+      },
+      "moreRules": {
+        "one": "$n more rule in Advanced mode",
+        "other": "$n more rules in Advanced mode"
+      },
+      "adsPreset": "Ads and trackers",
+      "ownServers": "Its servers only",
+      "priority": "Priority",
+      "removed": "Rule removed",
+      "dragToReorder": "Drag to reorder",
+      "splitTunneling": "Split tunneling",
+      "wizard": {
+        "step": "Step $step of $steps",
+        "domain": "Domain",
+        "ipRange": "IP address or range",
+        "appsNotBlocked": "Apps can't be blocked",
+        "addCount": "Add $count",
+        "browse": "Browse…",
+        "ruleType": "Rule type",
+        "movesHere": {
+          "bypass": "In Bypass VPN, moves here",
+          "through": "In Through VPN, moves here",
+          "block": "In Block, moves here"
+        },
+        "country": {
+          "de": "Germany",
+          "ru": "Russia",
+          "cn": "China",
+          "ir": "Iran",
+          "tr": "Turkey",
+          "by": "Belarus",
+          "kz": "Kazakhstan",
+          "uz": "Uzbekistan",
+          "tm": "Turkmenistan",
+          "ae": "UAE",
+          "sa": "Saudi Arabia",
+          "pk": "Pakistan",
+          "eg": "Egypt",
+          "vn": "Vietnam",
+          "mm": "Myanmar"
+        }
+      },
+      "form": {
+        "type": "Type",
+        "value": "Value",
+        "action": "Action",
+        "editTitle": "Edit rule"
+      },
+      "selected": "$count selected",
+      "filter": {
+        "all": "All",
+        "errors": "Errors",
+        "unsupported": "Unsupported"
       }
     },
     "dns": {
@@ -469,13 +577,51 @@
       "notSet": "Not set"
     },
     "disableIpv6": {
-      "title": "Disable IPv6"
+      "title": "Disable IPv6",
+      "description": "Prevents IPv6 leaks"
     },
     "disableUdp": {
       "title": "Disable UDP",
-      "warning": "Will lead to trouble with QUIC, DoH and WebRTC"
+      "warning": "Breaks QUIC, DoH and WebRTC"
     },
-    "comingSoon": "Not available yet"
+    "comingSoon": "Not available yet",
+    "tab": {
+      "general": "General",
+      "connection": "Connection",
+      "about": "About"
+    },
+    "aboutSection": "About",
+    "mode": {
+      "title": "Mode",
+      "standard": "Standard",
+      "advanced": "Advanced"
+    },
+    "engine": {
+      "title": "Engine",
+      "auto": "AUTO",
+      "unavailable": "Not in this build"
+    },
+    "mimic": {
+      "title": "Mimic to app",
+      "description": "Changes the app's name and icon"
+    },
+    "updates": {
+      "title": "Download updates",
+      "description": "Subscriptions and geo files",
+      "direct": "Directly",
+      "proxy": "Through my proxy",
+      "server": "Through a server",
+      "providerReset": "Updates now go through $provider Auto",
+      "ownReset": "Updates now go directly"
+    },
+    "backgroundWifiOnly": "Background downloads on Wi-Fi only",
+    "about": {
+      "version": "ver. $version",
+      "versionUnknown": "ver. —",
+      "copied": "Copied",
+      "support": "Support",
+      "collectDiagnostics": "Collect diagnostics"
+    }
   },
   "routingImport": {
     "title": "Import routing profile",

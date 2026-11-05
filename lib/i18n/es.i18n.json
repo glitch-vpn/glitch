@@ -5,7 +5,15 @@
     "settings": "Ajustes"
   },
   "common": {
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "add": "Añadir",
+    "edit": "Editar",
+    "done": "Listo",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "undo": "Deshacer",
+    "refresh": "Actualizar",
+    "search": "Buscar"
   },
   "connect": {
     "connect": "CONECTAR",
@@ -277,8 +285,8 @@
   },
   "settings": {
     "title": "Ajustes",
-    "interfaceSection": "AJUSTES DE INTERFAZ",
-    "connectionSection": "AJUSTES DE CONEXIÓN",
+    "interfaceSection": "Interfaz",
+    "connectionSection": "Conexión",
     "language": {
       "title": "Idioma",
       "en": "English",
@@ -289,14 +297,18 @@
       "zh": "中文"
     },
     "theme": {
-      "title": "Tema de la app"
+      "title": "Tema de la app",
+      "dark": "Oscuro",
+      "lightNeutral": "Claro neutro",
+      "lightRose": "Claro rosa",
+      "lightCyan": "Claro cian"
     },
     "scale": {
       "title": "Escala de la interfaz"
     },
     "hwid": {
       "title": "Compartir HWID con proveedores",
-      "description": "Un identificador único que se genera una vez al instalar la app. No revela tu identidad por sí solo, pero permite al proveedor aplicar su límite de dispositivos."
+      "description": "Permite a los proveedores aplicar límites de dispositivos"
     },
     "routing": {
       "title": "Enrutamiento",
@@ -311,8 +323,8 @@
       },
       "userRules": "Mis reglas",
       "providerRules": "Reglas de proveedores",
-      "rulesLabel": "reglas",
-      "noRules": "Aún no hay reglas",
+      "rulesLabel": "Reglas",
+      "noRules": "Sin reglas",
       "deleteGroupTitle": "¿Eliminar grupo de reglas?",
       "addRule": "Añadir regla",
       "invalid": {
@@ -320,7 +332,10 @@
         "geoip": "País no encontrado en el archivo geoip",
         "comma": "No debe contener los caracteres: ,",
         "regexpSpace": "No se permite un espacio junto a una coma",
-        "other": "Esta regla no se puede aplicar"
+        "other": "Esta regla no se puede aplicar",
+        "domain": "No es un dominio",
+        "ipAddress": "No es una dirección IP",
+        "dnsServer": "No es una dirección de servidor DNS"
       },
       "ruleKind": {
         "domain": "domain",
@@ -338,8 +353,6 @@
         "direct": "direct",
         "reject": "reject"
       },
-      "selectApp": "Seleccionar app",
-      "selectProcess": "Seleccionar proceso",
       "appPicker": {
         "search": "Buscar",
         "empty": "No se encontraron apps",
@@ -347,7 +360,6 @@
         "loadFailed": "No se pudieron cargar las apps instaladas"
       },
       "entityHint": "valor",
-      "applyOnConnect": "Los cambios de enrutamiento se aplican en la próxima conexión.",
       "textView": {
         "block": "block",
         "unknownType": "«$line» no es un tipo de regla",
@@ -357,9 +369,11 @@
       "geo": {
         "geoip": "Geoip.dat",
         "geosite": "Geosite.dat",
-        "updated": "actualizado $date",
-        "never": "aún no descargado",
-        "downloading": "descargando…"
+        "updated": "Actualizado $date",
+        "never": "Aún no descargado",
+        "downloading": "Descargando…",
+        "title": "Archivos geo",
+        "progress": "$done MB / $total MB"
       },
       "viewMode": {
         "table": "Tabla",
@@ -377,7 +391,15 @@
         "description": "Muestra los dominios en el Inspector de enrutamiento"
       },
       "dns": {
-        "title": "DNS"
+        "title": "DNS",
+        "servers": "DNS para el tráfico a través de la VPN",
+        "directServers": "DNS para el tráfico que omite la VPN",
+        "dotNote": "DoT: solo mihomo",
+        "hosts": {
+          "title": "Registros DNS personalizados",
+          "add": "Añadir registro",
+          "removed": "Registro eliminado"
+        }
       },
       "domainStrategy": {
         "label": "Estrategia de dominio",
@@ -430,6 +452,92 @@
         "direct": "Directo",
         "proxy": "Proxy",
         "everythingElse": "Todo lo demás"
+      },
+      "chooseApps": "Elegir apps",
+      "chooseProcesses": "Elegir procesos",
+      "appliesOnNextConnection": "Se aplica en la próxima conexión",
+      "reconnect": "Reconectar",
+      "mode": {
+        "proxy": "Todo por la VPN",
+        "direct": "Solo lo seleccionado"
+      },
+      "list": {
+        "bypass": "Omite la VPN",
+        "through": "Por la VPN",
+        "block": "Bloquear"
+      },
+      "outcome": {
+        "direct": "Directo",
+        "proxy": "Proxy",
+        "block": "Bloquear"
+      },
+      "entryKind": {
+        "site": "Sitio",
+        "app": "App",
+        "country": "País",
+        "ip": "Dirección IP"
+      },
+      "entryStatus": {
+        "ipOnly": "Solo IP",
+        "overrides": "Anula la regla de $provider",
+        "progress": "$done / $total MB"
+      },
+      "entryLeftOut": {
+        "android": "No compatible con Android",
+        "geoMissing": "Falta el archivo geo"
+      },
+      "moreRules": {
+        "one": "$n regla más en modo Avanzado",
+        "other": "$n reglas más en modo Avanzado"
+      },
+      "adsPreset": "Anuncios y rastreadores",
+      "ownServers": "Solo sus servidores",
+      "priority": "Prioridad",
+      "removed": "Regla eliminada",
+      "dragToReorder": "Arrastra para reordenar",
+      "splitTunneling": "Túnel dividido",
+      "wizard": {
+        "step": "Paso $step de $steps",
+        "domain": "Dominio",
+        "ipRange": "Dirección IP o rango",
+        "appsNotBlocked": "Las apps no se pueden bloquear",
+        "addCount": "Añadir $count",
+        "browse": "Examinar…",
+        "ruleType": "Tipo de regla",
+        "movesHere": {
+          "bypass": "Está en «Omite la VPN», se moverá aquí",
+          "through": "Está en «Por la VPN», se moverá aquí",
+          "block": "Está en «Bloquear», se moverá aquí"
+        },
+        "country": {
+          "de": "Alemania",
+          "ru": "Rusia",
+          "cn": "China",
+          "ir": "Irán",
+          "tr": "Turquía",
+          "by": "Bielorrusia",
+          "kz": "Kazajistán",
+          "uz": "Uzbekistán",
+          "tm": "Turkmenistán",
+          "ae": "EAU",
+          "sa": "Arabia Saudí",
+          "pk": "Pakistán",
+          "eg": "Egipto",
+          "vn": "Vietnam",
+          "mm": "Myanmar"
+        }
+      },
+      "form": {
+        "type": "Tipo",
+        "value": "Valor",
+        "action": "Acción",
+        "editTitle": "Editar regla"
+      },
+      "selected": "Seleccionados: $count",
+      "filter": {
+        "all": "Todas",
+        "errors": "Errores",
+        "unsupported": "No compatibles"
       }
     },
     "dns": {
@@ -469,13 +577,51 @@
       "notSet": "Sin definir"
     },
     "disableIpv6": {
-      "title": "Desactivar IPv6"
+      "title": "Desactivar IPv6",
+      "description": "Evita fugas de IPv6"
     },
     "disableUdp": {
       "title": "Desactivar UDP",
-      "warning": "Provocará problemas con QUIC, DoH y WebRTC"
+      "warning": "Rompe QUIC, DoH y WebRTC"
     },
-    "comingSoon": "Aún no disponible"
+    "comingSoon": "Aún no disponible",
+    "tab": {
+      "general": "General",
+      "connection": "Conexión",
+      "about": "Acerca de"
+    },
+    "aboutSection": "Acerca de",
+    "mode": {
+      "title": "Modo",
+      "standard": "Estándar",
+      "advanced": "Avanzado"
+    },
+    "engine": {
+      "title": "Motor",
+      "auto": "AUTO",
+      "unavailable": "No está en esta compilación"
+    },
+    "mimic": {
+      "title": "Disfrazar como app",
+      "description": "Cambia el nombre y el icono de la app"
+    },
+    "updates": {
+      "title": "Descargar actualizaciones",
+      "description": "Suscripciones y archivos geo",
+      "direct": "Directamente",
+      "proxy": "A través de mi proxy",
+      "server": "A través de un servidor",
+      "providerReset": "Las actualizaciones ahora van por Auto de $provider",
+      "ownReset": "Las actualizaciones ahora van directamente"
+    },
+    "backgroundWifiOnly": "Descargas en segundo plano solo con Wi-Fi",
+    "about": {
+      "version": "v. $version",
+      "versionUnknown": "v. —",
+      "copied": "Copiado",
+      "support": "Soporte",
+      "collectDiagnostics": "Recopilar diagnóstico"
+    }
   },
   "routingImport": {
     "title": "Importar perfil de enrutamiento",

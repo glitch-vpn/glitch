@@ -66,7 +66,7 @@ Future<void> _pump(
     tester,
     builder:
         (context) => GlitchPanelContent(
-          title: context.t.settings.routing.selectApp,
+          title: context.t.settings.routing.chooseApps,
           icon: context.tokens.icons.selectApp,
           body: AppPickerBody(onSelected: (_) {}),
         ),

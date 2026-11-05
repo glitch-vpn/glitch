@@ -5,7 +5,15 @@
     "settings": "Ayarlar"
   },
   "common": {
-    "cancel": "İptal"
+    "cancel": "İptal",
+    "add": "Ekle",
+    "edit": "Düzenle",
+    "done": "Bitti",
+    "save": "Kaydet",
+    "delete": "Sil",
+    "undo": "Geri al",
+    "refresh": "Yenile",
+    "search": "Ara"
   },
   "connect": {
     "connect": "BAĞLAN",
@@ -274,8 +282,8 @@
   },
   "settings": {
     "title": "Ayarlar",
-    "interfaceSection": "ARAYÜZ AYARLARI",
-    "connectionSection": "BAĞLANTI AYARLARI",
+    "interfaceSection": "Arayüz",
+    "connectionSection": "Bağlantı",
     "language": {
       "title": "Dil",
       "en": "English",
@@ -286,14 +294,18 @@
       "zh": "中文"
     },
     "theme": {
-      "title": "Uygulama teması"
+      "title": "Uygulama teması",
+      "dark": "Koyu",
+      "lightNeutral": "Açık Nötr",
+      "lightRose": "Açık Gül",
+      "lightCyan": "Açık Camgöbeği"
     },
     "scale": {
       "title": "Arayüz ölçeği"
     },
     "hwid": {
       "title": "HWID'yi sağlayıcılarla paylaş",
-      "description": "Uygulama kurulduğunda bir kez oluşturulan benzersiz bir tanımlayıcı. Tek başına kimliğinizi açığa çıkarmaz, ancak sağlayıcının cihaz sınırını uygulamasına olanak tanır."
+      "description": "Sağlayıcıların cihaz sınırını uygulamasına izin verir"
     },
     "routing": {
       "title": "Yönlendirme",
@@ -308,8 +320,8 @@
       },
       "userRules": "Kurallarım",
       "providerRules": "Sağlayıcı kuralları",
-      "rulesLabel": "kurallar",
-      "noRules": "Henüz kural yok",
+      "rulesLabel": "Kurallar",
+      "noRules": "Kural yok",
       "deleteGroupTitle": "Kural grubu silinsin mi?",
       "addRule": "Kural ekle",
       "invalid": {
@@ -317,7 +329,10 @@
         "geoip": "Ülke geoip dosyasında bulunamadı",
         "comma": "Şu karakterleri içermemelidir: ,",
         "regexpSpace": "Virgülün yanında boşluk olamaz",
-        "other": "Bu kural uygulanamaz"
+        "other": "Bu kural uygulanamaz",
+        "domain": "Alan adı değil",
+        "ipAddress": "IP adresi değil",
+        "dnsServer": "DNS sunucusu adresi değil"
       },
       "ruleKind": {
         "domain": "domain",
@@ -335,8 +350,6 @@
         "direct": "direct",
         "reject": "reject"
       },
-      "selectApp": "Uygulama seç",
-      "selectProcess": "İşlem seç",
       "appPicker": {
         "search": "Ara",
         "empty": "Uygulama bulunamadı",
@@ -344,7 +357,6 @@
         "loadFailed": "Yüklü uygulamalar yüklenemedi"
       },
       "entityHint": "değer",
-      "applyOnConnect": "Yönlendirme değişiklikleri bir sonraki bağlantıda uygulanır.",
       "textView": {
         "block": "block",
         "unknownType": "\"$line\" bir kural türü değil",
@@ -354,9 +366,11 @@
       "geo": {
         "geoip": "Geoip.dat",
         "geosite": "Geosite.dat",
-        "updated": "güncellendi $date",
-        "never": "henüz indirilmedi",
-        "downloading": "indiriliyor…"
+        "updated": "Güncellendi $date",
+        "never": "Henüz indirilmedi",
+        "downloading": "İndiriliyor…",
+        "title": "Geo dosyaları",
+        "progress": "$done MB / $total MB"
       },
       "viewMode": {
         "table": "Tablo",
@@ -374,7 +388,15 @@
         "description": "Alan adlarını Yönlendirme Denetleyicisi'nde gösterir"
       },
       "dns": {
-        "title": "DNS"
+        "title": "DNS",
+        "servers": "VPN üzerinden geçen trafik için DNS",
+        "directServers": "VPN'i atlayan trafik için DNS",
+        "dotNote": "DoT: yalnızca mihomo",
+        "hosts": {
+          "title": "Özel DNS kayıtları",
+          "add": "Kayıt ekle",
+          "removed": "Kayıt kaldırıldı"
+        }
       },
       "domainStrategy": {
         "label": "Alan Adı Stratejisi",
@@ -426,6 +448,91 @@
         "direct": "Doğrudan",
         "proxy": "Proxy",
         "everythingElse": "Geri kalan her şey"
+      },
+      "chooseApps": "Uygulama seç",
+      "chooseProcesses": "İşlem seç",
+      "appliesOnNextConnection": "Sonraki bağlantıda uygulanır",
+      "reconnect": "Yeniden bağlan",
+      "mode": {
+        "proxy": "Tümü VPN üzerinden",
+        "direct": "Yalnızca seçilenler"
+      },
+      "list": {
+        "bypass": "VPN dışında",
+        "through": "VPN üzerinden",
+        "block": "Engelle"
+      },
+      "outcome": {
+        "direct": "Doğrudan",
+        "proxy": "Proxy",
+        "block": "Engelle"
+      },
+      "entryKind": {
+        "site": "Site",
+        "app": "Uygulama",
+        "country": "Ülke",
+        "ip": "IP adresi"
+      },
+      "entryStatus": {
+        "ipOnly": "Yalnızca IP",
+        "overrides": "$provider kuralını geçersiz kılar",
+        "progress": "$done / $total MB"
+      },
+      "entryLeftOut": {
+        "android": "Android'de desteklenmiyor",
+        "geoMissing": "Geo dosyası yok"
+      },
+      "moreRules": {
+        "other": "Gelişmiş modda $n kural daha"
+      },
+      "adsPreset": "Reklamlar ve izleyiciler",
+      "ownServers": "Yalnızca kendi sunucuları",
+      "priority": "Öncelik",
+      "removed": "Kural kaldırıldı",
+      "dragToReorder": "Sıralamak için sürükleyin",
+      "splitTunneling": "Bölünmüş tünelleme",
+      "wizard": {
+        "step": "Adım $step / $steps",
+        "domain": "Alan adı",
+        "ipRange": "IP adresi veya aralığı",
+        "appsNotBlocked": "Uygulamalar engellenemez",
+        "addCount": "$count ekle",
+        "browse": "Gözat…",
+        "ruleType": "Kural türü",
+        "movesHere": {
+          "bypass": "VPN dışında listesinde var, buraya taşınır",
+          "through": "VPN üzerinden listesinde var, buraya taşınır",
+          "block": "Engelle listesinde var, buraya taşınır"
+        },
+        "country": {
+          "de": "Almanya",
+          "ru": "Rusya",
+          "cn": "Çin",
+          "ir": "İran",
+          "tr": "Türkiye",
+          "by": "Belarus",
+          "kz": "Kazakistan",
+          "uz": "Özbekistan",
+          "tm": "Türkmenistan",
+          "ae": "BAE",
+          "sa": "Suudi Arabistan",
+          "pk": "Pakistan",
+          "eg": "Mısır",
+          "vn": "Vietnam",
+          "mm": "Myanmar"
+        }
+      },
+      "form": {
+        "type": "Tür",
+        "value": "Değer",
+        "action": "Eylem",
+        "editTitle": "Kuralı düzenle"
+      },
+      "selected": "$count seçili",
+      "filter": {
+        "all": "Tümü",
+        "errors": "Hatalar",
+        "unsupported": "Desteklenmeyen"
       }
     },
     "dns": {
@@ -465,13 +572,51 @@
       "notSet": "Ayarlanmadı"
     },
     "disableIpv6": {
-      "title": "IPv6'yı devre dışı bırak"
+      "title": "IPv6'yı devre dışı bırak",
+      "description": "IPv6 sızıntılarını önler"
     },
     "disableUdp": {
       "title": "UDP'yi devre dışı bırak",
-      "warning": "QUIC, DoH ve WebRTC ile sorunlara yol açar"
+      "warning": "QUIC, DoH ve WebRTC'yi bozar"
     },
-    "comingSoon": "Henüz kullanılamıyor"
+    "comingSoon": "Henüz kullanılamıyor",
+    "tab": {
+      "general": "Genel",
+      "connection": "Bağlantı",
+      "about": "Hakkında"
+    },
+    "aboutSection": "Hakkında",
+    "mode": {
+      "title": "Mod",
+      "standard": "Standart",
+      "advanced": "Gelişmiş"
+    },
+    "engine": {
+      "title": "Motor",
+      "auto": "OTOMATİK",
+      "unavailable": "Bu derlemede yok"
+    },
+    "mimic": {
+      "title": "Uygulama olarak gizle",
+      "description": "Uygulamanın adını ve simgesini değiştirir"
+    },
+    "updates": {
+      "title": "Güncellemeleri indir",
+      "description": "Abonelikler ve geo dosyaları",
+      "direct": "Doğrudan",
+      "proxy": "Kendi proxy'm üzerinden",
+      "server": "Bir sunucu üzerinden",
+      "providerReset": "Güncellemeler artık $provider Otomatik üzerinden gidiyor",
+      "ownReset": "Güncellemeler artık doğrudan gidiyor"
+    },
+    "backgroundWifiOnly": "Arka plan indirmeleri yalnızca Wi-Fi'de",
+    "about": {
+      "version": "sürüm $version",
+      "versionUnknown": "sürüm —",
+      "copied": "Kopyalandı",
+      "support": "Destek",
+      "collectDiagnostics": "Tanılama topla"
+    }
   },
   "routingImport": {
     "title": "Yönlendirme profilini içe aktar",

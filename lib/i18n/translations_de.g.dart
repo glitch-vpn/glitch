@@ -88,6 +88,14 @@ class _Translations$common$de extends Translations$common$en {
 
 	// Translations
 	@override String get cancel => 'Abbrechen';
+	@override String get add => 'Hinzufügen';
+	@override String get edit => 'Bearbeiten';
+	@override String get done => 'Fertig';
+	@override String get save => 'Speichern';
+	@override String get delete => 'Löschen';
+	@override String get undo => 'Rückgängig';
+	@override String get refresh => 'Aktualisieren';
+	@override String get search => 'Suchen';
 }
 
 // Path: connect
@@ -394,8 +402,8 @@ class _Translations$settings$de extends Translations$settings$en {
 
 	// Translations
 	@override String get title => 'Einstellungen';
-	@override String get interfaceSection => 'OBERFLÄCHENEINSTELLUNGEN';
-	@override String get connectionSection => 'VERBINDUNGSEINSTELLUNGEN';
+	@override String get interfaceSection => 'Oberfläche';
+	@override String get connectionSection => 'Verbindung';
 	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
 	@override late final _Translations$settings$theme$de theme = _Translations$settings$theme$de._(_root);
 	@override late final _Translations$settings$scale$de scale = _Translations$settings$scale$de._(_root);
@@ -405,6 +413,14 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$de disableIpv6 = _Translations$settings$disableIpv6$de._(_root);
 	@override late final _Translations$settings$disableUdp$de disableUdp = _Translations$settings$disableUdp$de._(_root);
 	@override String get comingSoon => 'Noch nicht verfügbar';
+	@override late final _Translations$settings$tab$de tab = _Translations$settings$tab$de._(_root);
+	@override String get aboutSection => 'Über';
+	@override late final _Translations$settings$mode$de mode = _Translations$settings$mode$de._(_root);
+	@override late final _Translations$settings$engine$de engine = _Translations$settings$engine$de._(_root);
+	@override late final _Translations$settings$mimic$de mimic = _Translations$settings$mimic$de._(_root);
+	@override late final _Translations$settings$updates$de updates = _Translations$settings$updates$de._(_root);
+	@override String get backgroundWifiOnly => 'Hintergrund-Downloads nur im WLAN';
+	@override late final _Translations$settings$about$de about = _Translations$settings$about$de._(_root);
 }
 
 // Path: routingImport
@@ -788,6 +804,10 @@ class _Translations$settings$theme$de extends Translations$settings$theme$en {
 
 	// Translations
 	@override String get title => 'App-Design';
+	@override String get dark => 'Dunkel';
+	@override String get lightNeutral => 'Hell Neutral';
+	@override String get lightRose => 'Hell Rosé';
+	@override String get lightCyan => 'Hell Cyan';
 }
 
 // Path: settings.scale
@@ -808,7 +828,7 @@ class _Translations$settings$hwid$de extends Translations$settings$hwid$en {
 
 	// Translations
 	@override String get title => 'HWID an Anbieter senden';
-	@override String get description => 'Eine eindeutige Kennung, die einmalig bei der Installation erzeugt wird. Sie gibt Ihre Identität nicht preis, erlaubt dem Anbieter aber, sein Gerätelimit durchzusetzen.';
+	@override String get description => 'Lässt Anbieter Gerätelimits durchsetzen';
 }
 
 // Path: settings.routing
@@ -824,17 +844,14 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override String get userRules => 'Meine Regeln';
 	@override String get providerRules => 'Anbieterregeln';
 	@override String get rulesLabel => 'Regeln';
-	@override String get noRules => 'Noch keine Regeln';
+	@override String get noRules => 'Keine Regeln';
 	@override String get deleteGroupTitle => 'Regelgruppe löschen?';
 	@override String get addRule => 'Regel hinzufügen';
 	@override late final _Translations$settings$routing$invalid$de invalid = _Translations$settings$routing$invalid$de._(_root);
 	@override late final _Translations$settings$routing$ruleKind$de ruleKind = _Translations$settings$routing$ruleKind$de._(_root);
 	@override late final _Translations$settings$routing$ruleOutcome$de ruleOutcome = _Translations$settings$routing$ruleOutcome$de._(_root);
-	@override String get selectApp => 'App auswählen';
-	@override String get selectProcess => 'Prozess auswählen';
 	@override late final _Translations$settings$routing$appPicker$de appPicker = _Translations$settings$routing$appPicker$de._(_root);
 	@override String get entityHint => 'Wert';
-	@override String get applyOnConnect => 'Routing-Änderungen gelten ab der nächsten Verbindung.';
 	@override late final _Translations$settings$routing$textView$de textView = _Translations$settings$routing$textView$de._(_root);
 	@override late final _Translations$settings$routing$geo$de geo = _Translations$settings$routing$geo$de._(_root);
 	@override late final _Translations$settings$routing$viewMode$de viewMode = _Translations$settings$routing$viewMode$de._(_root);
@@ -849,6 +866,30 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$newGroup$de newGroup = _Translations$settings$routing$newGroup$de._(_root);
 	@override late final _Translations$settings$routing$profile$de profile = _Translations$settings$routing$profile$de._(_root);
 	@override late final _Translations$settings$routing$preview$de preview = _Translations$settings$routing$preview$de._(_root);
+	@override String get chooseApps => 'Apps auswählen';
+	@override String get chooseProcesses => 'Prozesse auswählen';
+	@override String get appliesOnNextConnection => 'Gilt ab der nächsten Verbindung';
+	@override String get reconnect => 'Neu verbinden';
+	@override late final _Translations$settings$routing$mode$de mode = _Translations$settings$routing$mode$de._(_root);
+	@override late final _Translations$settings$routing$list$de list = _Translations$settings$routing$list$de._(_root);
+	@override late final _Translations$settings$routing$outcome$de outcome = _Translations$settings$routing$outcome$de._(_root);
+	@override late final _Translations$settings$routing$entryKind$de entryKind = _Translations$settings$routing$entryKind$de._(_root);
+	@override late final _Translations$settings$routing$entryStatus$de entryStatus = _Translations$settings$routing$entryStatus$de._(_root);
+	@override late final _Translations$settings$routing$entryLeftOut$de entryLeftOut = _Translations$settings$routing$entryLeftOut$de._(_root);
+	@override String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: '${n} weitere Regel im Erweitert-Modus',
+		other: '${n} weitere Regeln im Erweitert-Modus',
+	);
+	@override String get adsPreset => 'Werbung und Tracker';
+	@override String get ownServers => 'Nur eigene Server';
+	@override String get priority => 'Priorität';
+	@override String get removed => 'Regel entfernt';
+	@override String get dragToReorder => 'Zum Sortieren ziehen';
+	@override String get splitTunneling => 'Split-Tunneling';
+	@override late final _Translations$settings$routing$wizard$de wizard = _Translations$settings$routing$wizard$de._(_root);
+	@override late final _Translations$settings$routing$form$de form = _Translations$settings$routing$form$de._(_root);
+	@override String selected({required Object count}) => '${count} ausgewählt';
+	@override late final _Translations$settings$routing$filter$de filter = _Translations$settings$routing$filter$de._(_root);
 }
 
 // Path: settings.dns
@@ -882,6 +923,7 @@ class _Translations$settings$disableIpv6$de extends Translations$settings$disabl
 
 	// Translations
 	@override String get title => 'IPv6 deaktivieren';
+	@override String get description => 'Verhindert IPv6-Lecks';
 }
 
 // Path: settings.disableUdp
@@ -892,7 +934,84 @@ class _Translations$settings$disableUdp$de extends Translations$settings$disable
 
 	// Translations
 	@override String get title => 'UDP deaktivieren';
-	@override String get warning => 'Führt zu Problemen mit QUIC, DoH und WebRTC';
+	@override String get warning => 'Bricht QUIC, DoH und WebRTC';
+}
+
+// Path: settings.tab
+class _Translations$settings$tab$de extends Translations$settings$tab$en {
+	_Translations$settings$tab$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get general => 'Allgemein';
+	@override String get connection => 'Verbindung';
+	@override String get about => 'Über';
+}
+
+// Path: settings.mode
+class _Translations$settings$mode$de extends Translations$settings$mode$en {
+	_Translations$settings$mode$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Modus';
+	@override String get standard => 'Standard';
+	@override String get advanced => 'Erweitert';
+}
+
+// Path: settings.engine
+class _Translations$settings$engine$de extends Translations$settings$engine$en {
+	_Translations$settings$engine$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Engine';
+	@override String get auto => 'AUTO';
+	@override String get unavailable => 'Nicht in diesem Build';
+}
+
+// Path: settings.mimic
+class _Translations$settings$mimic$de extends Translations$settings$mimic$en {
+	_Translations$settings$mimic$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Als App tarnen';
+	@override String get description => 'Ändert Namen und Symbol der App';
+}
+
+// Path: settings.updates
+class _Translations$settings$updates$de extends Translations$settings$updates$en {
+	_Translations$settings$updates$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Updates herunterladen';
+	@override String get description => 'Abonnements und Geo-Dateien';
+	@override String get direct => 'Direkt';
+	@override String get proxy => 'Über meinen Proxy';
+	@override String get server => 'Über einen Server';
+	@override String providerReset({required Object provider}) => 'Updates laufen jetzt über Auto von ${provider}';
+	@override String get ownReset => 'Updates laufen jetzt direkt';
+}
+
+// Path: settings.about
+class _Translations$settings$about$de extends Translations$settings$about$en {
+	_Translations$settings$about$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String version({required Object version}) => 'Version ${version}';
+	@override String get versionUnknown => 'Version —';
+	@override String get copied => 'Kopiert';
+	@override String get support => 'Support';
+	@override String get collectDiagnostics => 'Diagnose sammeln';
 }
 
 // Path: routingLink.refused
@@ -1019,6 +1138,9 @@ class _Translations$settings$routing$invalid$de extends Translations$settings$ro
 	@override String get comma => 'Darf diese Zeichen nicht enthalten: ,';
 	@override String get regexpSpace => 'Neben einem Komma ist kein Leerzeichen erlaubt';
 	@override String get other => 'Diese Regel kann nicht angewendet werden';
+	@override String get domain => 'Keine Domain';
+	@override String get ipAddress => 'Keine IP-Adresse';
+	@override String get dnsServer => 'Keine DNS-Server-Adresse';
 }
 
 // Path: settings.routing.ruleKind
@@ -1086,9 +1208,11 @@ class _Translations$settings$routing$geo$de extends Translations$settings$routin
 	// Translations
 	@override String get geoip => 'Geoip.dat';
 	@override String get geosite => 'Geosite.dat';
-	@override String updated({required Object date}) => 'aktualisiert ${date}';
-	@override String get never => 'noch nicht heruntergeladen';
-	@override String get downloading => 'wird heruntergeladen…';
+	@override String updated({required Object date}) => 'Aktualisiert ${date}';
+	@override String get never => 'Noch nicht heruntergeladen';
+	@override String get downloading => 'Wird heruntergeladen…';
+	@override String get title => 'Geo-Dateien';
+	@override String progress({required Object done, required Object total}) => '${done} MB / ${total} MB';
 }
 
 // Path: settings.routing.viewMode
@@ -1133,6 +1257,10 @@ class _Translations$settings$routing$dns$de extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
+	@override String get servers => 'DNS für Datenverkehr über das VPN';
+	@override String get directServers => 'DNS für Datenverkehr am VPN vorbei';
+	@override String get dotNote => 'DoT: nur mihomo';
+	@override late final _Translations$settings$routing$dns$hosts$de hosts = _Translations$settings$routing$dns$hosts$de._(_root);
 }
 
 // Path: settings.routing.domainStrategy
@@ -1229,6 +1357,120 @@ class _Translations$settings$routing$preview$de extends Translations$settings$ro
 	@override String get everythingElse => 'Alles andere';
 }
 
+// Path: settings.routing.mode
+class _Translations$settings$routing$mode$de extends Translations$settings$routing$mode$en {
+	_Translations$settings$routing$mode$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get proxy => 'Alles über das VPN';
+	@override String get direct => 'Nur Ausgewähltes';
+}
+
+// Path: settings.routing.list
+class _Translations$settings$routing$list$de extends Translations$settings$routing$list$en {
+	_Translations$settings$routing$list$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get bypass => 'Am VPN vorbei';
+	@override String get through => 'Über das VPN';
+	@override String get block => 'Blockieren';
+}
+
+// Path: settings.routing.outcome
+class _Translations$settings$routing$outcome$de extends Translations$settings$routing$outcome$en {
+	_Translations$settings$routing$outcome$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get direct => 'Direkt';
+	@override String get proxy => 'Proxy';
+	@override String get block => 'Blockieren';
+}
+
+// Path: settings.routing.entryKind
+class _Translations$settings$routing$entryKind$de extends Translations$settings$routing$entryKind$en {
+	_Translations$settings$routing$entryKind$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get site => 'Website';
+	@override String get app => 'App';
+	@override String get country => 'Land';
+	@override String get ip => 'IP-Adresse';
+}
+
+// Path: settings.routing.entryStatus
+class _Translations$settings$routing$entryStatus$de extends Translations$settings$routing$entryStatus$en {
+	_Translations$settings$routing$entryStatus$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get ipOnly => 'Nur IP';
+	@override String overrides({required Object provider}) => 'Überschreibt die Regel von ${provider}';
+	@override String progress({required Object done, required Object total}) => '${done} / ${total} MB';
+}
+
+// Path: settings.routing.entryLeftOut
+class _Translations$settings$routing$entryLeftOut$de extends Translations$settings$routing$entryLeftOut$en {
+	_Translations$settings$routing$entryLeftOut$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get android => 'Auf Android nicht unterstützt';
+	@override String get geoMissing => 'Geo-Datei fehlt';
+}
+
+// Path: settings.routing.wizard
+class _Translations$settings$routing$wizard$de extends Translations$settings$routing$wizard$en {
+	_Translations$settings$routing$wizard$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String step({required Object step, required Object steps}) => 'Schritt ${step} von ${steps}';
+	@override String get domain => 'Domain';
+	@override String get ipRange => 'IP-Adresse oder Bereich';
+	@override String get appsNotBlocked => 'Apps können nicht blockiert werden';
+	@override String addCount({required Object count}) => '${count} hinzufügen';
+	@override String get browse => 'Durchsuchen…';
+	@override String get ruleType => 'Regeltyp';
+	@override late final _Translations$settings$routing$wizard$movesHere$de movesHere = _Translations$settings$routing$wizard$movesHere$de._(_root);
+	@override late final _Translations$settings$routing$wizard$country$de country = _Translations$settings$routing$wizard$country$de._(_root);
+}
+
+// Path: settings.routing.form
+class _Translations$settings$routing$form$de extends Translations$settings$routing$form$en {
+	_Translations$settings$routing$form$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get type => 'Typ';
+	@override String get value => 'Wert';
+	@override String get action => 'Aktion';
+	@override String get editTitle => 'Regel bearbeiten';
+}
+
+// Path: settings.routing.filter
+class _Translations$settings$routing$filter$de extends Translations$settings$routing$filter$en {
+	_Translations$settings$routing$filter$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => 'Alle';
+	@override String get errors => 'Fehler';
+	@override String get unsupported => 'Nicht unterstützt';
+}
+
 // Path: settings.dns.allowProviders
 class _Translations$settings$dns$allowProviders$de extends Translations$settings$dns$allowProviders$en {
 	_Translations$settings$dns$allowProviders$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -1297,6 +1539,54 @@ class _Translations$settings$dns$hosts$de extends Translations$settings$dns$host
 	@override String get invalid => 'Eigene DNS-Einträge müssen ein gültiges JSON-Objekt sein, das jede Domain einer oder mehreren IP-Adressen zuordnet';
 }
 
+// Path: settings.routing.dns.hosts
+class _Translations$settings$routing$dns$hosts$de extends Translations$settings$routing$dns$hosts$en {
+	_Translations$settings$routing$dns$hosts$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Eigene DNS-Einträge';
+	@override String get add => 'Eintrag hinzufügen';
+	@override String get removed => 'Eintrag entfernt';
+}
+
+// Path: settings.routing.wizard.movesHere
+class _Translations$settings$routing$wizard$movesHere$de extends Translations$settings$routing$wizard$movesHere$en {
+	_Translations$settings$routing$wizard$movesHere$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get bypass => 'In „Am VPN vorbei“, wird hierher verschoben';
+	@override String get through => 'In „Über das VPN“, wird hierher verschoben';
+	@override String get block => 'In „Blockieren“, wird hierher verschoben';
+}
+
+// Path: settings.routing.wizard.country
+class _Translations$settings$routing$wizard$country$de extends Translations$settings$routing$wizard$country$en {
+	_Translations$settings$routing$wizard$country$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get de => 'Deutschland';
+	@override String get ru => 'Russland';
+	@override String get cn => 'China';
+	@override String get ir => 'Iran';
+	@override String get tr => 'Türkei';
+	@override String get by => 'Belarus';
+	@override String get kz => 'Kasachstan';
+	@override String get uz => 'Usbekistan';
+	@override String get tm => 'Turkmenistan';
+	@override String get ae => 'VAE';
+	@override String get sa => 'Saudi-Arabien';
+	@override String get pk => 'Pakistan';
+	@override String get eg => 'Ägypten';
+	@override String get vn => 'Vietnam';
+	@override String get mm => 'Myanmar';
+}
+
 /// The flat map containing all translations for locale <de>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1309,6 +1599,14 @@ extension on TranslationsDe {
 			'navigation.info' => 'Info',
 			'navigation.settings' => 'Optionen',
 			'common.cancel' => 'Abbrechen',
+			'common.add' => 'Hinzufügen',
+			'common.edit' => 'Bearbeiten',
+			'common.done' => 'Fertig',
+			'common.save' => 'Speichern',
+			'common.delete' => 'Löschen',
+			'common.undo' => 'Rückgängig',
+			'common.refresh' => 'Aktualisieren',
+			'common.search' => 'Suchen',
 			'connect.connect' => 'VERBINDEN',
 			'connect.disconnect' => 'TRENNEN',
 			'connect.error' => 'FEHLER',
@@ -1495,8 +1793,8 @@ extension on TranslationsDe {
 			'balancer.loadBalance' => 'Lastverteilung',
 			'balancer.loadBalanceHash' => 'Lastverteilung (Hash)',
 			'settings.title' => 'Einstellungen',
-			'settings.interfaceSection' => 'OBERFLÄCHENEINSTELLUNGEN',
-			'settings.connectionSection' => 'VERBINDUNGSEINSTELLUNGEN',
+			'settings.interfaceSection' => 'Oberfläche',
+			'settings.connectionSection' => 'Verbindung',
 			'settings.language.title' => 'Sprache',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -1505,9 +1803,13 @@ extension on TranslationsDe {
 			'settings.language.tr' => 'Türkçe',
 			'settings.language.zh' => '中文',
 			'settings.theme.title' => 'App-Design',
+			'settings.theme.dark' => 'Dunkel',
+			'settings.theme.lightNeutral' => 'Hell Neutral',
+			'settings.theme.lightRose' => 'Hell Rosé',
+			'settings.theme.lightCyan' => 'Hell Cyan',
 			'settings.scale.title' => 'Oberflächenskalierung',
 			'settings.hwid.title' => 'HWID an Anbieter senden',
-			'settings.hwid.description' => 'Eine eindeutige Kennung, die einmalig bei der Installation erzeugt wird. Sie gibt Ihre Identität nicht preis, erlaubt dem Anbieter aber, sein Gerätelimit durchzusetzen.',
+			'settings.hwid.description' => 'Lässt Anbieter Gerätelimits durchsetzen',
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Standardregel',
 			'settings.routing.catchAll.description' => 'Wohin der Verkehr geht, wenn keine Regel passt',
@@ -1517,7 +1819,7 @@ extension on TranslationsDe {
 			'settings.routing.userRules' => 'Meine Regeln',
 			'settings.routing.providerRules' => 'Anbieterregeln',
 			'settings.routing.rulesLabel' => 'Regeln',
-			'settings.routing.noRules' => 'Noch keine Regeln',
+			'settings.routing.noRules' => 'Keine Regeln',
 			'settings.routing.deleteGroupTitle' => 'Regelgruppe löschen?',
 			'settings.routing.addRule' => 'Regel hinzufügen',
 			'settings.routing.invalid.geosite' => 'Kategorie nicht in der geosite-Datei gefunden',
@@ -1525,6 +1827,9 @@ extension on TranslationsDe {
 			'settings.routing.invalid.comma' => 'Darf diese Zeichen nicht enthalten: ,',
 			'settings.routing.invalid.regexpSpace' => 'Neben einem Komma ist kein Leerzeichen erlaubt',
 			'settings.routing.invalid.other' => 'Diese Regel kann nicht angewendet werden',
+			'settings.routing.invalid.domain' => 'Keine Domain',
+			'settings.routing.invalid.ipAddress' => 'Keine IP-Adresse',
+			'settings.routing.invalid.dnsServer' => 'Keine DNS-Server-Adresse',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -1537,23 +1842,22 @@ extension on TranslationsDe {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.selectApp' => 'App auswählen',
-			'settings.routing.selectProcess' => 'Prozess auswählen',
 			'settings.routing.appPicker.search' => 'Suchen',
 			'settings.routing.appPicker.empty' => 'Keine Apps gefunden',
 			'settings.routing.appPicker.unsupported' => 'Das Auswählen von Apps ist auf diesem Gerät nicht verfügbar',
 			'settings.routing.appPicker.loadFailed' => 'Die installierten Apps konnten nicht geladen werden',
 			'settings.routing.entityHint' => 'Wert',
-			'settings.routing.applyOnConnect' => 'Routing-Änderungen gelten ab der nächsten Verbindung.',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '„${line}“ ist kein Regeltyp',
 			'settings.routing.textView.malformed' => ({required Object line}) => '„${line}“ ist keine gültige Regel',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '„${line}“ — eine App-Regel kann Datenverkehr nicht blockieren',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
-			'settings.routing.geo.updated' => ({required Object date}) => 'aktualisiert ${date}',
-			'settings.routing.geo.never' => 'noch nicht heruntergeladen',
-			'settings.routing.geo.downloading' => 'wird heruntergeladen…',
+			'settings.routing.geo.updated' => ({required Object date}) => 'Aktualisiert ${date}',
+			'settings.routing.geo.never' => 'Noch nicht heruntergeladen',
+			'settings.routing.geo.downloading' => 'Wird heruntergeladen…',
+			'settings.routing.geo.title' => 'Geo-Dateien',
+			'settings.routing.geo.progress' => ({required Object done, required Object total}) => '${done} MB / ${total} MB',
 			'settings.routing.viewMode.table' => 'Tabelle',
 			'settings.routing.viewMode.text' => 'Text',
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider}-Server',
@@ -1564,6 +1868,12 @@ extension on TranslationsDe {
 			'settings.routing.fakeIp.title' => 'FakeIp aktivieren',
 			'settings.routing.fakeIp.description' => 'Zeigt Domains im Routing-Inspektor',
 			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.dns.servers' => 'DNS für Datenverkehr über das VPN',
+			'settings.routing.dns.directServers' => 'DNS für Datenverkehr am VPN vorbei',
+			'settings.routing.dns.dotNote' => 'DoT: nur mihomo',
+			'settings.routing.dns.hosts.title' => 'Eigene DNS-Einträge',
+			'settings.routing.dns.hosts.add' => 'Eintrag hinzufügen',
+			'settings.routing.dns.hosts.removed' => 'Eintrag entfernt',
 			'settings.routing.domainStrategy.label' => 'Domain-Strategie',
 			'settings.routing.domainStrategy.engineNote' => 'Nur Xray-Core',
 			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch und IpOnDemand können DNS-Lecks verursachen',
@@ -1601,6 +1911,67 @@ extension on TranslationsDe {
 			'settings.routing.preview.direct' => 'Direkt',
 			'settings.routing.preview.proxy' => 'Proxy',
 			'settings.routing.preview.everythingElse' => 'Alles andere',
+			'settings.routing.chooseApps' => 'Apps auswählen',
+			'settings.routing.chooseProcesses' => 'Prozesse auswählen',
+			'settings.routing.appliesOnNextConnection' => 'Gilt ab der nächsten Verbindung',
+			'settings.routing.reconnect' => 'Neu verbinden',
+			'settings.routing.mode.proxy' => 'Alles über das VPN',
+			'settings.routing.mode.direct' => 'Nur Ausgewähltes',
+			'settings.routing.list.bypass' => 'Am VPN vorbei',
+			'settings.routing.list.through' => 'Über das VPN',
+			'settings.routing.list.block' => 'Blockieren',
+			'settings.routing.outcome.direct' => 'Direkt',
+			'settings.routing.outcome.proxy' => 'Proxy',
+			'settings.routing.outcome.block' => 'Blockieren',
+			'settings.routing.entryKind.site' => 'Website',
+			'settings.routing.entryKind.app' => 'App',
+			'settings.routing.entryKind.country' => 'Land',
+			'settings.routing.entryKind.ip' => 'IP-Adresse',
+			'settings.routing.entryStatus.ipOnly' => 'Nur IP',
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Überschreibt die Regel von ${provider}',
+			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
+			'settings.routing.entryLeftOut.android' => 'Auf Android nicht unterstützt',
+			'settings.routing.entryLeftOut.geoMissing' => 'Geo-Datei fehlt',
+			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im Erweitert-Modus', other: '${n} weitere Regeln im Erweitert-Modus', ), 
+			'settings.routing.adsPreset' => 'Werbung und Tracker',
+			'settings.routing.ownServers' => 'Nur eigene Server',
+			'settings.routing.priority' => 'Priorität',
+			'settings.routing.removed' => 'Regel entfernt',
+			'settings.routing.dragToReorder' => 'Zum Sortieren ziehen',
+			'settings.routing.splitTunneling' => 'Split-Tunneling',
+			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Schritt ${step} von ${steps}',
+			'settings.routing.wizard.domain' => 'Domain',
+			'settings.routing.wizard.ipRange' => 'IP-Adresse oder Bereich',
+			'settings.routing.wizard.appsNotBlocked' => 'Apps können nicht blockiert werden',
+			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} hinzufügen',
+			'settings.routing.wizard.browse' => 'Durchsuchen…',
+			'settings.routing.wizard.ruleType' => 'Regeltyp',
+			'settings.routing.wizard.movesHere.bypass' => 'In „Am VPN vorbei“, wird hierher verschoben',
+			'settings.routing.wizard.movesHere.through' => 'In „Über das VPN“, wird hierher verschoben',
+			'settings.routing.wizard.movesHere.block' => 'In „Blockieren“, wird hierher verschoben',
+			'settings.routing.wizard.country.de' => 'Deutschland',
+			'settings.routing.wizard.country.ru' => 'Russland',
+			'settings.routing.wizard.country.cn' => 'China',
+			'settings.routing.wizard.country.ir' => 'Iran',
+			'settings.routing.wizard.country.tr' => 'Türkei',
+			'settings.routing.wizard.country.by' => 'Belarus',
+			'settings.routing.wizard.country.kz' => 'Kasachstan',
+			'settings.routing.wizard.country.uz' => 'Usbekistan',
+			'settings.routing.wizard.country.tm' => 'Turkmenistan',
+			'settings.routing.wizard.country.ae' => 'VAE',
+			'settings.routing.wizard.country.sa' => 'Saudi-Arabien',
+			'settings.routing.wizard.country.pk' => 'Pakistan',
+			'settings.routing.wizard.country.eg' => 'Ägypten',
+			'settings.routing.wizard.country.vn' => 'Vietnam',
+			'settings.routing.wizard.country.mm' => 'Myanmar',
+			'settings.routing.form.type' => 'Typ',
+			'settings.routing.form.value' => 'Wert',
+			'settings.routing.form.action' => 'Aktion',
+			'settings.routing.form.editTitle' => 'Regel bearbeiten',
+			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
+			'settings.routing.filter.all' => 'Alle',
+			'settings.routing.filter.errors' => 'Fehler',
+			'settings.routing.filter.unsupported' => 'Nicht unterstützt',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Anbietern erlauben, eigene Einstellungen zu verwenden',
 			'settings.dns.allowProviders.description' => 'Stelle sicher, dass der Anbieter seine Regeln richtig eingerichtet hat. Falsche Einstellungen können zu DNS-Lecks führen.',
@@ -1624,9 +1995,35 @@ extension on TranslationsDe {
 			'settings.dns.providerRule' => 'Anbieterregel',
 			'settings.dns.notSet' => 'Nicht festgelegt',
 			'settings.disableIpv6.title' => 'IPv6 deaktivieren',
+			'settings.disableIpv6.description' => 'Verhindert IPv6-Lecks',
 			'settings.disableUdp.title' => 'UDP deaktivieren',
-			'settings.disableUdp.warning' => 'Führt zu Problemen mit QUIC, DoH und WebRTC',
+			'settings.disableUdp.warning' => 'Bricht QUIC, DoH und WebRTC',
 			'settings.comingSoon' => 'Noch nicht verfügbar',
+			'settings.tab.general' => 'Allgemein',
+			'settings.tab.connection' => 'Verbindung',
+			'settings.tab.about' => 'Über',
+			'settings.aboutSection' => 'Über',
+			'settings.mode.title' => 'Modus',
+			'settings.mode.standard' => 'Standard',
+			'settings.mode.advanced' => 'Erweitert',
+			'settings.engine.title' => 'Engine',
+			'settings.engine.auto' => 'AUTO',
+			'settings.engine.unavailable' => 'Nicht in diesem Build',
+			'settings.mimic.title' => 'Als App tarnen',
+			'settings.mimic.description' => 'Ändert Namen und Symbol der App',
+			'settings.updates.title' => 'Updates herunterladen',
+			'settings.updates.description' => 'Abonnements und Geo-Dateien',
+			'settings.updates.direct' => 'Direkt',
+			'settings.updates.proxy' => 'Über meinen Proxy',
+			'settings.updates.server' => 'Über einen Server',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Updates laufen jetzt über Auto von ${provider}',
+			'settings.updates.ownReset' => 'Updates laufen jetzt direkt',
+			'settings.backgroundWifiOnly' => 'Hintergrund-Downloads nur im WLAN',
+			'settings.about.version' => ({required Object version}) => 'Version ${version}',
+			'settings.about.versionUnknown' => 'Version —',
+			'settings.about.copied' => 'Kopiert',
+			'settings.about.support' => 'Support',
+			'settings.about.collectDiagnostics' => 'Diagnose sammeln',
 			'routingImport.title' => 'Routingprofil importieren',
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Regeln',

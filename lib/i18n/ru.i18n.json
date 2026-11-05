@@ -5,7 +5,15 @@
     "settings": "Настройки"
   },
   "common": {
-    "cancel": "Отмена"
+    "cancel": "Отмена",
+    "add": "Добавить",
+    "edit": "Изменить",
+    "done": "Готово",
+    "save": "Сохранить",
+    "delete": "Удалить",
+    "undo": "Отменить",
+    "refresh": "Обновить",
+    "search": "Поиск"
   },
   "connect": {
     "connect": "ПОДКЛЮЧИТЬ",
@@ -286,8 +294,8 @@
   },
   "settings": {
     "title": "Настройки",
-    "interfaceSection": "НАСТРОЙКИ ИНТЕРФЕЙСА",
-    "connectionSection": "НАСТРОЙКИ СОЕДИНЕНИЯ",
+    "interfaceSection": "Интерфейс",
+    "connectionSection": "Подключение",
     "language": {
       "title": "Язык",
       "en": "English",
@@ -298,14 +306,18 @@
       "zh": "中文"
     },
     "theme": {
-      "title": "Тема приложения"
+      "title": "Тема приложения",
+      "dark": "Тёмная",
+      "lightNeutral": "Светлая нейтральная",
+      "lightRose": "Светлая розовая",
+      "lightCyan": "Светлая бирюзовая"
     },
     "scale": {
       "title": "Масштаб интерфейса"
     },
     "hwid": {
       "title": "Передавать HWID провайдерам",
-      "description": "Уникальный идентификатор, создаётся один раз при установке. Сам по себе он не раскрывает вашу личность, но позволяет провайдеру соблюдать лимит устройств."
+      "description": "Позволяет провайдерам ограничивать число устройств"
     },
     "routing": {
       "title": "Маршрутизация",
@@ -320,8 +332,8 @@
       },
       "userRules": "Мои правила",
       "providerRules": "Правила провайдеров",
-      "rulesLabel": "правила",
-      "noRules": "Правил пока нет",
+      "rulesLabel": "Правила",
+      "noRules": "Нет правил",
       "deleteGroupTitle": "Удалить группу правил?",
       "addRule": "Добавить правило",
       "invalid": {
@@ -329,7 +341,10 @@
         "geoip": "Страна не найдена в файле geoip",
         "comma": "Не должно содержать символы: ,",
         "regexpSpace": "Рядом с запятой не может быть пробела",
-        "other": "Это правило нельзя применить"
+        "other": "Это правило нельзя применить",
+        "domain": "Не домен",
+        "ipAddress": "Не IP-адрес",
+        "dnsServer": "Не адрес DNS-сервера"
       },
       "ruleKind": {
         "domain": "domain",
@@ -347,8 +362,6 @@
         "direct": "direct",
         "reject": "reject"
       },
-      "selectApp": "Выбрать приложение",
-      "selectProcess": "Выбрать процесс",
       "appPicker": {
         "search": "Поиск",
         "empty": "Приложения не найдены",
@@ -356,7 +369,6 @@
         "loadFailed": "Не удалось загрузить установленные приложения"
       },
       "entityHint": "значение",
-      "applyOnConnect": "Изменения маршрутизации применятся при следующем подключении.",
       "textView": {
         "block": "block",
         "unknownType": "«$line» — неизвестный тип правила",
@@ -366,9 +378,11 @@
       "geo": {
         "geoip": "Geoip.dat",
         "geosite": "Geosite.dat",
-        "updated": "обновлено $date",
-        "never": "ещё не загружено",
-        "downloading": "загрузка…"
+        "updated": "Обновлено $date",
+        "never": "Ещё не загружено",
+        "downloading": "Загрузка…",
+        "title": "Geo-файлы",
+        "progress": "$done МБ / $total МБ"
       },
       "viewMode": {
         "table": "Таблица",
@@ -386,7 +400,15 @@
         "description": "Показывает домены в инспекторе маршрутизации"
       },
       "dns": {
-        "title": "DNS"
+        "title": "DNS",
+        "servers": "DNS для трафика через VPN",
+        "directServers": "DNS для трафика в обход VPN",
+        "dotNote": "DoT: только mihomo",
+        "hosts": {
+          "title": "Свои DNS-записи",
+          "add": "Добавить запись",
+          "removed": "Запись удалена"
+        }
       },
       "domainStrategy": {
         "label": "Стратегия доменов",
@@ -442,6 +464,95 @@
         "direct": "Напрямую",
         "proxy": "Прокси",
         "everythingElse": "Всё остальное"
+      },
+      "chooseApps": "Выберите приложения",
+      "chooseProcesses": "Выберите процессы",
+      "appliesOnNextConnection": "Применится при следующем подключении",
+      "reconnect": "Переподключить",
+      "mode": {
+        "proxy": "Всё через VPN",
+        "direct": "Только выбранное"
+      },
+      "list": {
+        "bypass": "В обход VPN",
+        "through": "Через VPN",
+        "block": "Блокировка"
+      },
+      "outcome": {
+        "direct": "Напрямую",
+        "proxy": "Прокси",
+        "block": "Блокировка"
+      },
+      "entryKind": {
+        "site": "Сайт",
+        "app": "Приложение",
+        "country": "Страна",
+        "ip": "IP-адрес"
+      },
+      "entryStatus": {
+        "ipOnly": "Только IP",
+        "overrides": "Заменяет правило $provider",
+        "progress": "$done / $total МБ"
+      },
+      "entryLeftOut": {
+        "android": "Не поддерживается на Android",
+        "geoMissing": "Нет geo-файла"
+      },
+      "moreRules": {
+        "zero": "Ещё $n правил в расширенном режиме",
+        "one": "Ещё $n правило в расширенном режиме",
+        "few": "Ещё $n правила в расширенном режиме",
+        "many": "Ещё $n правил в расширенном режиме",
+        "other": "Ещё $n правила в расширенном режиме"
+      },
+      "adsPreset": "Реклама и трекеры",
+      "ownServers": "Только его серверы",
+      "priority": "Приоритет",
+      "removed": "Правило удалено",
+      "dragToReorder": "Перетащите, чтобы изменить порядок",
+      "splitTunneling": "Раздельное туннелирование",
+      "wizard": {
+        "step": "Шаг $step из $steps",
+        "domain": "Домен",
+        "ipRange": "IP-адрес или диапазон",
+        "appsNotBlocked": "Приложения нельзя блокировать",
+        "addCount": "Добавить $count",
+        "browse": "Обзор…",
+        "ruleType": "Тип правила",
+        "movesHere": {
+          "bypass": "Перенесётся из «В обход VPN»",
+          "through": "Перенесётся из «Через VPN»",
+          "block": "Перенесётся из «Блокировка»"
+        },
+        "country": {
+          "de": "Германия",
+          "ru": "Россия",
+          "cn": "Китай",
+          "ir": "Иран",
+          "tr": "Турция",
+          "by": "Беларусь",
+          "kz": "Казахстан",
+          "uz": "Узбекистан",
+          "tm": "Туркменистан",
+          "ae": "ОАЭ",
+          "sa": "Саудовская Аравия",
+          "pk": "Пакистан",
+          "eg": "Египет",
+          "vn": "Вьетнам",
+          "mm": "Мьянма"
+        }
+      },
+      "form": {
+        "type": "Тип",
+        "value": "Значение",
+        "action": "Действие",
+        "editTitle": "Изменить правило"
+      },
+      "selected": "Выбрано: $count",
+      "filter": {
+        "all": "Все",
+        "errors": "Ошибки",
+        "unsupported": "Не поддерживаются"
       }
     },
     "dns": {
@@ -481,13 +592,51 @@
       "notSet": "Не задано"
     },
     "disableIpv6": {
-      "title": "Отключить IPv6"
+      "title": "Отключить IPv6",
+      "description": "Предотвращает утечки IPv6"
     },
     "disableUdp": {
       "title": "Отключить UDP",
-      "warning": "Приведёт к проблемам с QUIC, DoH и WebRTC"
+      "warning": "Ломает QUIC, DoH и WebRTC"
     },
-    "comingSoon": "Пока недоступно"
+    "comingSoon": "Пока недоступно",
+    "tab": {
+      "general": "Общие",
+      "connection": "Подключение",
+      "about": "О приложении"
+    },
+    "aboutSection": "О приложении",
+    "mode": {
+      "title": "Режим",
+      "standard": "Стандартный",
+      "advanced": "Расширенный"
+    },
+    "engine": {
+      "title": "Движок",
+      "auto": "АВТО",
+      "unavailable": "Нет в этой сборке"
+    },
+    "mimic": {
+      "title": "Маскировка под приложение",
+      "description": "Меняет название и значок приложения"
+    },
+    "updates": {
+      "title": "Загрузка обновлений",
+      "description": "Подписки и geo-файлы",
+      "direct": "Напрямую",
+      "proxy": "Через свой прокси",
+      "server": "Через сервер",
+      "providerReset": "Обновления теперь идут через Авто: $provider",
+      "ownReset": "Теперь обновления идут напрямую"
+    },
+    "backgroundWifiOnly": "Фоновые загрузки только по Wi-Fi",
+    "about": {
+      "version": "вер. $version",
+      "versionUnknown": "вер. —",
+      "copied": "Скопировано",
+      "support": "Поддержка",
+      "collectDiagnostics": "Собрать диагностику"
+    }
   },
   "routingImport": {
     "title": "Импорт профиля маршрутизации",

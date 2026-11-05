@@ -88,6 +88,14 @@ class _Translations$common$ru extends Translations$common$en {
 
 	// Translations
 	@override String get cancel => 'Отмена';
+	@override String get add => 'Добавить';
+	@override String get edit => 'Изменить';
+	@override String get done => 'Готово';
+	@override String get save => 'Сохранить';
+	@override String get delete => 'Удалить';
+	@override String get undo => 'Отменить';
+	@override String get refresh => 'Обновить';
+	@override String get search => 'Поиск';
 }
 
 // Path: connect
@@ -400,8 +408,8 @@ class _Translations$settings$ru extends Translations$settings$en {
 
 	// Translations
 	@override String get title => 'Настройки';
-	@override String get interfaceSection => 'НАСТРОЙКИ ИНТЕРФЕЙСА';
-	@override String get connectionSection => 'НАСТРОЙКИ СОЕДИНЕНИЯ';
+	@override String get interfaceSection => 'Интерфейс';
+	@override String get connectionSection => 'Подключение';
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
 	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
@@ -411,6 +419,14 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$ru disableIpv6 = _Translations$settings$disableIpv6$ru._(_root);
 	@override late final _Translations$settings$disableUdp$ru disableUdp = _Translations$settings$disableUdp$ru._(_root);
 	@override String get comingSoon => 'Пока недоступно';
+	@override late final _Translations$settings$tab$ru tab = _Translations$settings$tab$ru._(_root);
+	@override String get aboutSection => 'О приложении';
+	@override late final _Translations$settings$mode$ru mode = _Translations$settings$mode$ru._(_root);
+	@override late final _Translations$settings$engine$ru engine = _Translations$settings$engine$ru._(_root);
+	@override late final _Translations$settings$mimic$ru mimic = _Translations$settings$mimic$ru._(_root);
+	@override late final _Translations$settings$updates$ru updates = _Translations$settings$updates$ru._(_root);
+	@override String get backgroundWifiOnly => 'Фоновые загрузки только по Wi-Fi';
+	@override late final _Translations$settings$about$ru about = _Translations$settings$about$ru._(_root);
 }
 
 // Path: routingImport
@@ -800,6 +816,10 @@ class _Translations$settings$theme$ru extends Translations$settings$theme$en {
 
 	// Translations
 	@override String get title => 'Тема приложения';
+	@override String get dark => 'Тёмная';
+	@override String get lightNeutral => 'Светлая нейтральная';
+	@override String get lightRose => 'Светлая розовая';
+	@override String get lightCyan => 'Светлая бирюзовая';
 }
 
 // Path: settings.scale
@@ -820,7 +840,7 @@ class _Translations$settings$hwid$ru extends Translations$settings$hwid$en {
 
 	// Translations
 	@override String get title => 'Передавать HWID провайдерам';
-	@override String get description => 'Уникальный идентификатор, создаётся один раз при установке. Сам по себе он не раскрывает вашу личность, но позволяет провайдеру соблюдать лимит устройств.';
+	@override String get description => 'Позволяет провайдерам ограничивать число устройств';
 }
 
 // Path: settings.routing
@@ -835,18 +855,15 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$overrideGroup$ru overrideGroup = _Translations$settings$routing$overrideGroup$ru._(_root);
 	@override String get userRules => 'Мои правила';
 	@override String get providerRules => 'Правила провайдеров';
-	@override String get rulesLabel => 'правила';
-	@override String get noRules => 'Правил пока нет';
+	@override String get rulesLabel => 'Правила';
+	@override String get noRules => 'Нет правил';
 	@override String get deleteGroupTitle => 'Удалить группу правил?';
 	@override String get addRule => 'Добавить правило';
 	@override late final _Translations$settings$routing$invalid$ru invalid = _Translations$settings$routing$invalid$ru._(_root);
 	@override late final _Translations$settings$routing$ruleKind$ru ruleKind = _Translations$settings$routing$ruleKind$ru._(_root);
 	@override late final _Translations$settings$routing$ruleOutcome$ru ruleOutcome = _Translations$settings$routing$ruleOutcome$ru._(_root);
-	@override String get selectApp => 'Выбрать приложение';
-	@override String get selectProcess => 'Выбрать процесс';
 	@override late final _Translations$settings$routing$appPicker$ru appPicker = _Translations$settings$routing$appPicker$ru._(_root);
 	@override String get entityHint => 'значение';
-	@override String get applyOnConnect => 'Изменения маршрутизации применятся при следующем подключении.';
 	@override late final _Translations$settings$routing$textView$ru textView = _Translations$settings$routing$textView$ru._(_root);
 	@override late final _Translations$settings$routing$geo$ru geo = _Translations$settings$routing$geo$ru._(_root);
 	@override late final _Translations$settings$routing$viewMode$ru viewMode = _Translations$settings$routing$viewMode$ru._(_root);
@@ -861,6 +878,33 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$newGroup$ru newGroup = _Translations$settings$routing$newGroup$ru._(_root);
 	@override late final _Translations$settings$routing$profile$ru profile = _Translations$settings$routing$profile$ru._(_root);
 	@override late final _Translations$settings$routing$preview$ru preview = _Translations$settings$routing$preview$ru._(_root);
+	@override String get chooseApps => 'Выберите приложения';
+	@override String get chooseProcesses => 'Выберите процессы';
+	@override String get appliesOnNextConnection => 'Применится при следующем подключении';
+	@override String get reconnect => 'Переподключить';
+	@override late final _Translations$settings$routing$mode$ru mode = _Translations$settings$routing$mode$ru._(_root);
+	@override late final _Translations$settings$routing$list$ru list = _Translations$settings$routing$list$ru._(_root);
+	@override late final _Translations$settings$routing$outcome$ru outcome = _Translations$settings$routing$outcome$ru._(_root);
+	@override late final _Translations$settings$routing$entryKind$ru entryKind = _Translations$settings$routing$entryKind$ru._(_root);
+	@override late final _Translations$settings$routing$entryStatus$ru entryStatus = _Translations$settings$routing$entryStatus$ru._(_root);
+	@override late final _Translations$settings$routing$entryLeftOut$ru entryLeftOut = _Translations$settings$routing$entryLeftOut$ru._(_root);
+	@override String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Ещё ${n} правил в расширенном режиме',
+		one: 'Ещё ${n} правило в расширенном режиме',
+		few: 'Ещё ${n} правила в расширенном режиме',
+		many: 'Ещё ${n} правил в расширенном режиме',
+		other: 'Ещё ${n} правила в расширенном режиме',
+	);
+	@override String get adsPreset => 'Реклама и трекеры';
+	@override String get ownServers => 'Только его серверы';
+	@override String get priority => 'Приоритет';
+	@override String get removed => 'Правило удалено';
+	@override String get dragToReorder => 'Перетащите, чтобы изменить порядок';
+	@override String get splitTunneling => 'Раздельное туннелирование';
+	@override late final _Translations$settings$routing$wizard$ru wizard = _Translations$settings$routing$wizard$ru._(_root);
+	@override late final _Translations$settings$routing$form$ru form = _Translations$settings$routing$form$ru._(_root);
+	@override String selected({required Object count}) => 'Выбрано: ${count}';
+	@override late final _Translations$settings$routing$filter$ru filter = _Translations$settings$routing$filter$ru._(_root);
 }
 
 // Path: settings.dns
@@ -894,6 +938,7 @@ class _Translations$settings$disableIpv6$ru extends Translations$settings$disabl
 
 	// Translations
 	@override String get title => 'Отключить IPv6';
+	@override String get description => 'Предотвращает утечки IPv6';
 }
 
 // Path: settings.disableUdp
@@ -904,7 +949,84 @@ class _Translations$settings$disableUdp$ru extends Translations$settings$disable
 
 	// Translations
 	@override String get title => 'Отключить UDP';
-	@override String get warning => 'Приведёт к проблемам с QUIC, DoH и WebRTC';
+	@override String get warning => 'Ломает QUIC, DoH и WebRTC';
+}
+
+// Path: settings.tab
+class _Translations$settings$tab$ru extends Translations$settings$tab$en {
+	_Translations$settings$tab$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get general => 'Общие';
+	@override String get connection => 'Подключение';
+	@override String get about => 'О приложении';
+}
+
+// Path: settings.mode
+class _Translations$settings$mode$ru extends Translations$settings$mode$en {
+	_Translations$settings$mode$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Режим';
+	@override String get standard => 'Стандартный';
+	@override String get advanced => 'Расширенный';
+}
+
+// Path: settings.engine
+class _Translations$settings$engine$ru extends Translations$settings$engine$en {
+	_Translations$settings$engine$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Движок';
+	@override String get auto => 'АВТО';
+	@override String get unavailable => 'Нет в этой сборке';
+}
+
+// Path: settings.mimic
+class _Translations$settings$mimic$ru extends Translations$settings$mimic$en {
+	_Translations$settings$mimic$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Маскировка под приложение';
+	@override String get description => 'Меняет название и значок приложения';
+}
+
+// Path: settings.updates
+class _Translations$settings$updates$ru extends Translations$settings$updates$en {
+	_Translations$settings$updates$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Загрузка обновлений';
+	@override String get description => 'Подписки и geo-файлы';
+	@override String get direct => 'Напрямую';
+	@override String get proxy => 'Через свой прокси';
+	@override String get server => 'Через сервер';
+	@override String providerReset({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}';
+	@override String get ownReset => 'Теперь обновления идут напрямую';
+}
+
+// Path: settings.about
+class _Translations$settings$about$ru extends Translations$settings$about$en {
+	_Translations$settings$about$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String version({required Object version}) => 'вер. ${version}';
+	@override String get versionUnknown => 'вер. —';
+	@override String get copied => 'Скопировано';
+	@override String get support => 'Поддержка';
+	@override String get collectDiagnostics => 'Собрать диагностику';
 }
 
 // Path: routingLink.refused
@@ -1031,6 +1153,9 @@ class _Translations$settings$routing$invalid$ru extends Translations$settings$ro
 	@override String get comma => 'Не должно содержать символы: ,';
 	@override String get regexpSpace => 'Рядом с запятой не может быть пробела';
 	@override String get other => 'Это правило нельзя применить';
+	@override String get domain => 'Не домен';
+	@override String get ipAddress => 'Не IP-адрес';
+	@override String get dnsServer => 'Не адрес DNS-сервера';
 }
 
 // Path: settings.routing.ruleKind
@@ -1098,9 +1223,11 @@ class _Translations$settings$routing$geo$ru extends Translations$settings$routin
 	// Translations
 	@override String get geoip => 'Geoip.dat';
 	@override String get geosite => 'Geosite.dat';
-	@override String updated({required Object date}) => 'обновлено ${date}';
-	@override String get never => 'ещё не загружено';
-	@override String get downloading => 'загрузка…';
+	@override String updated({required Object date}) => 'Обновлено ${date}';
+	@override String get never => 'Ещё не загружено';
+	@override String get downloading => 'Загрузка…';
+	@override String get title => 'Geo-файлы';
+	@override String progress({required Object done, required Object total}) => '${done} МБ / ${total} МБ';
 }
 
 // Path: settings.routing.viewMode
@@ -1145,6 +1272,10 @@ class _Translations$settings$routing$dns$ru extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
+	@override String get servers => 'DNS для трафика через VPN';
+	@override String get directServers => 'DNS для трафика в обход VPN';
+	@override String get dotNote => 'DoT: только mihomo';
+	@override late final _Translations$settings$routing$dns$hosts$ru hosts = _Translations$settings$routing$dns$hosts$ru._(_root);
 }
 
 // Path: settings.routing.domainStrategy
@@ -1244,6 +1375,120 @@ class _Translations$settings$routing$preview$ru extends Translations$settings$ro
 	@override String get everythingElse => 'Всё остальное';
 }
 
+// Path: settings.routing.mode
+class _Translations$settings$routing$mode$ru extends Translations$settings$routing$mode$en {
+	_Translations$settings$routing$mode$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get proxy => 'Всё через VPN';
+	@override String get direct => 'Только выбранное';
+}
+
+// Path: settings.routing.list
+class _Translations$settings$routing$list$ru extends Translations$settings$routing$list$en {
+	_Translations$settings$routing$list$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get bypass => 'В обход VPN';
+	@override String get through => 'Через VPN';
+	@override String get block => 'Блокировка';
+}
+
+// Path: settings.routing.outcome
+class _Translations$settings$routing$outcome$ru extends Translations$settings$routing$outcome$en {
+	_Translations$settings$routing$outcome$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get direct => 'Напрямую';
+	@override String get proxy => 'Прокси';
+	@override String get block => 'Блокировка';
+}
+
+// Path: settings.routing.entryKind
+class _Translations$settings$routing$entryKind$ru extends Translations$settings$routing$entryKind$en {
+	_Translations$settings$routing$entryKind$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get site => 'Сайт';
+	@override String get app => 'Приложение';
+	@override String get country => 'Страна';
+	@override String get ip => 'IP-адрес';
+}
+
+// Path: settings.routing.entryStatus
+class _Translations$settings$routing$entryStatus$ru extends Translations$settings$routing$entryStatus$en {
+	_Translations$settings$routing$entryStatus$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get ipOnly => 'Только IP';
+	@override String overrides({required Object provider}) => 'Заменяет правило ${provider}';
+	@override String progress({required Object done, required Object total}) => '${done} / ${total} МБ';
+}
+
+// Path: settings.routing.entryLeftOut
+class _Translations$settings$routing$entryLeftOut$ru extends Translations$settings$routing$entryLeftOut$en {
+	_Translations$settings$routing$entryLeftOut$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get android => 'Не поддерживается на Android';
+	@override String get geoMissing => 'Нет geo-файла';
+}
+
+// Path: settings.routing.wizard
+class _Translations$settings$routing$wizard$ru extends Translations$settings$routing$wizard$en {
+	_Translations$settings$routing$wizard$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String step({required Object step, required Object steps}) => 'Шаг ${step} из ${steps}';
+	@override String get domain => 'Домен';
+	@override String get ipRange => 'IP-адрес или диапазон';
+	@override String get appsNotBlocked => 'Приложения нельзя блокировать';
+	@override String addCount({required Object count}) => 'Добавить ${count}';
+	@override String get browse => 'Обзор…';
+	@override String get ruleType => 'Тип правила';
+	@override late final _Translations$settings$routing$wizard$movesHere$ru movesHere = _Translations$settings$routing$wizard$movesHere$ru._(_root);
+	@override late final _Translations$settings$routing$wizard$country$ru country = _Translations$settings$routing$wizard$country$ru._(_root);
+}
+
+// Path: settings.routing.form
+class _Translations$settings$routing$form$ru extends Translations$settings$routing$form$en {
+	_Translations$settings$routing$form$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get type => 'Тип';
+	@override String get value => 'Значение';
+	@override String get action => 'Действие';
+	@override String get editTitle => 'Изменить правило';
+}
+
+// Path: settings.routing.filter
+class _Translations$settings$routing$filter$ru extends Translations$settings$routing$filter$en {
+	_Translations$settings$routing$filter$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => 'Все';
+	@override String get errors => 'Ошибки';
+	@override String get unsupported => 'Не поддерживаются';
+}
+
 // Path: settings.dns.allowProviders
 class _Translations$settings$dns$allowProviders$ru extends Translations$settings$dns$allowProviders$en {
 	_Translations$settings$dns$allowProviders$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1312,6 +1557,54 @@ class _Translations$settings$dns$hosts$ru extends Translations$settings$dns$host
 	@override String get invalid => 'Свои DNS-записи должны быть корректным JSON-объектом, сопоставляющим каждый домен с одним или несколькими IP-адресами';
 }
 
+// Path: settings.routing.dns.hosts
+class _Translations$settings$routing$dns$hosts$ru extends Translations$settings$routing$dns$hosts$en {
+	_Translations$settings$routing$dns$hosts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Свои DNS-записи';
+	@override String get add => 'Добавить запись';
+	@override String get removed => 'Запись удалена';
+}
+
+// Path: settings.routing.wizard.movesHere
+class _Translations$settings$routing$wizard$movesHere$ru extends Translations$settings$routing$wizard$movesHere$en {
+	_Translations$settings$routing$wizard$movesHere$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get bypass => 'Перенесётся из «В обход VPN»';
+	@override String get through => 'Перенесётся из «Через VPN»';
+	@override String get block => 'Перенесётся из «Блокировка»';
+}
+
+// Path: settings.routing.wizard.country
+class _Translations$settings$routing$wizard$country$ru extends Translations$settings$routing$wizard$country$en {
+	_Translations$settings$routing$wizard$country$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get de => 'Германия';
+	@override String get ru => 'Россия';
+	@override String get cn => 'Китай';
+	@override String get ir => 'Иран';
+	@override String get tr => 'Турция';
+	@override String get by => 'Беларусь';
+	@override String get kz => 'Казахстан';
+	@override String get uz => 'Узбекистан';
+	@override String get tm => 'Туркменистан';
+	@override String get ae => 'ОАЭ';
+	@override String get sa => 'Саудовская Аравия';
+	@override String get pk => 'Пакистан';
+	@override String get eg => 'Египет';
+	@override String get vn => 'Вьетнам';
+	@override String get mm => 'Мьянма';
+}
+
 /// The flat map containing all translations for locale <ru>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1324,6 +1617,14 @@ extension on TranslationsRu {
 			'navigation.info' => 'Инфо',
 			'navigation.settings' => 'Настройки',
 			'common.cancel' => 'Отмена',
+			'common.add' => 'Добавить',
+			'common.edit' => 'Изменить',
+			'common.done' => 'Готово',
+			'common.save' => 'Сохранить',
+			'common.delete' => 'Удалить',
+			'common.undo' => 'Отменить',
+			'common.refresh' => 'Обновить',
+			'common.search' => 'Поиск',
 			'connect.connect' => 'ПОДКЛЮЧИТЬ',
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ОШИБКА',
@@ -1510,8 +1811,8 @@ extension on TranslationsRu {
 			'balancer.loadBalance' => 'Балансировка',
 			'balancer.loadBalanceHash' => 'Балансировка (хеш)',
 			'settings.title' => 'Настройки',
-			'settings.interfaceSection' => 'НАСТРОЙКИ ИНТЕРФЕЙСА',
-			'settings.connectionSection' => 'НАСТРОЙКИ СОЕДИНЕНИЯ',
+			'settings.interfaceSection' => 'Интерфейс',
+			'settings.connectionSection' => 'Подключение',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -1520,9 +1821,13 @@ extension on TranslationsRu {
 			'settings.language.tr' => 'Türkçe',
 			'settings.language.zh' => '中文',
 			'settings.theme.title' => 'Тема приложения',
+			'settings.theme.dark' => 'Тёмная',
+			'settings.theme.lightNeutral' => 'Светлая нейтральная',
+			'settings.theme.lightRose' => 'Светлая розовая',
+			'settings.theme.lightCyan' => 'Светлая бирюзовая',
 			'settings.scale.title' => 'Масштаб интерфейса',
 			'settings.hwid.title' => 'Передавать HWID провайдерам',
-			'settings.hwid.description' => 'Уникальный идентификатор, создаётся один раз при установке. Сам по себе он не раскрывает вашу личность, но позволяет провайдеру соблюдать лимит устройств.',
+			'settings.hwid.description' => 'Позволяет провайдерам ограничивать число устройств',
 			'settings.routing.title' => 'Маршрутизация',
 			'settings.routing.catchAll.title' => 'По умолчанию',
 			'settings.routing.catchAll.description' => 'Куда идёт трафик, если ни одно правило не подошло',
@@ -1531,8 +1836,8 @@ extension on TranslationsRu {
 			'settings.routing.overrideGroup.exception' => 'Исключение: приоритет не действует для правил провайдера по процессам.',
 			'settings.routing.userRules' => 'Мои правила',
 			'settings.routing.providerRules' => 'Правила провайдеров',
-			'settings.routing.rulesLabel' => 'правила',
-			'settings.routing.noRules' => 'Правил пока нет',
+			'settings.routing.rulesLabel' => 'Правила',
+			'settings.routing.noRules' => 'Нет правил',
 			'settings.routing.deleteGroupTitle' => 'Удалить группу правил?',
 			'settings.routing.addRule' => 'Добавить правило',
 			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
@@ -1540,6 +1845,9 @@ extension on TranslationsRu {
 			'settings.routing.invalid.comma' => 'Не должно содержать символы: ,',
 			'settings.routing.invalid.regexpSpace' => 'Рядом с запятой не может быть пробела',
 			'settings.routing.invalid.other' => 'Это правило нельзя применить',
+			'settings.routing.invalid.domain' => 'Не домен',
+			'settings.routing.invalid.ipAddress' => 'Не IP-адрес',
+			'settings.routing.invalid.dnsServer' => 'Не адрес DNS-сервера',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -1552,23 +1860,22 @@ extension on TranslationsRu {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.selectApp' => 'Выбрать приложение',
-			'settings.routing.selectProcess' => 'Выбрать процесс',
 			'settings.routing.appPicker.search' => 'Поиск',
 			'settings.routing.appPicker.empty' => 'Приложения не найдены',
 			'settings.routing.appPicker.unsupported' => 'Выбор приложений недоступен на этом устройстве',
 			'settings.routing.appPicker.loadFailed' => 'Не удалось загрузить установленные приложения',
 			'settings.routing.entityHint' => 'значение',
-			'settings.routing.applyOnConnect' => 'Изменения маршрутизации применятся при следующем подключении.',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '«${line}» — неизвестный тип правила',
 			'settings.routing.textView.malformed' => ({required Object line}) => '«${line}» — недопустимое правило',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '«${line}» — правило для приложения не может блокировать трафик',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
-			'settings.routing.geo.updated' => ({required Object date}) => 'обновлено ${date}',
-			'settings.routing.geo.never' => 'ещё не загружено',
-			'settings.routing.geo.downloading' => 'загрузка…',
+			'settings.routing.geo.updated' => ({required Object date}) => 'Обновлено ${date}',
+			'settings.routing.geo.never' => 'Ещё не загружено',
+			'settings.routing.geo.downloading' => 'Загрузка…',
+			'settings.routing.geo.title' => 'Geo-файлы',
+			'settings.routing.geo.progress' => ({required Object done, required Object total}) => '${done} МБ / ${total} МБ',
 			'settings.routing.viewMode.table' => 'Таблица',
 			'settings.routing.viewMode.text' => 'Текст',
 			'settings.routing.scope.provider' => ({required Object provider}) => 'Серверы ${provider}',
@@ -1579,6 +1886,12 @@ extension on TranslationsRu {
 			'settings.routing.fakeIp.title' => 'Включить FakeIp',
 			'settings.routing.fakeIp.description' => 'Показывает домены в инспекторе маршрутизации',
 			'settings.routing.dns.title' => 'DNS',
+			'settings.routing.dns.servers' => 'DNS для трафика через VPN',
+			'settings.routing.dns.directServers' => 'DNS для трафика в обход VPN',
+			'settings.routing.dns.dotNote' => 'DoT: только mihomo',
+			'settings.routing.dns.hosts.title' => 'Свои DNS-записи',
+			'settings.routing.dns.hosts.add' => 'Добавить запись',
+			'settings.routing.dns.hosts.removed' => 'Запись удалена',
 			'settings.routing.domainStrategy.label' => 'Стратегия доменов',
 			'settings.routing.domainStrategy.engineNote' => 'Только Xray-Core',
 			'settings.routing.domainStrategy.warning' => 'IpIfNonMatch и IpOnDemand могут вызвать утечку DNS',
@@ -1616,6 +1929,67 @@ extension on TranslationsRu {
 			'settings.routing.preview.direct' => 'Напрямую',
 			'settings.routing.preview.proxy' => 'Прокси',
 			'settings.routing.preview.everythingElse' => 'Всё остальное',
+			'settings.routing.chooseApps' => 'Выберите приложения',
+			'settings.routing.chooseProcesses' => 'Выберите процессы',
+			'settings.routing.appliesOnNextConnection' => 'Применится при следующем подключении',
+			'settings.routing.reconnect' => 'Переподключить',
+			'settings.routing.mode.proxy' => 'Всё через VPN',
+			'settings.routing.mode.direct' => 'Только выбранное',
+			'settings.routing.list.bypass' => 'В обход VPN',
+			'settings.routing.list.through' => 'Через VPN',
+			'settings.routing.list.block' => 'Блокировка',
+			'settings.routing.outcome.direct' => 'Напрямую',
+			'settings.routing.outcome.proxy' => 'Прокси',
+			'settings.routing.outcome.block' => 'Блокировка',
+			'settings.routing.entryKind.site' => 'Сайт',
+			'settings.routing.entryKind.app' => 'Приложение',
+			'settings.routing.entryKind.country' => 'Страна',
+			'settings.routing.entryKind.ip' => 'IP-адрес',
+			'settings.routing.entryStatus.ipOnly' => 'Только IP',
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',
+			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
+			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
+			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',
+			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Ещё ${n} правил в расширенном режиме', one: 'Ещё ${n} правило в расширенном режиме', few: 'Ещё ${n} правила в расширенном режиме', many: 'Ещё ${n} правил в расширенном режиме', other: 'Ещё ${n} правила в расширенном режиме', ), 
+			'settings.routing.adsPreset' => 'Реклама и трекеры',
+			'settings.routing.ownServers' => 'Только его серверы',
+			'settings.routing.priority' => 'Приоритет',
+			'settings.routing.removed' => 'Правило удалено',
+			'settings.routing.dragToReorder' => 'Перетащите, чтобы изменить порядок',
+			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
+			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Шаг ${step} из ${steps}',
+			'settings.routing.wizard.domain' => 'Домен',
+			'settings.routing.wizard.ipRange' => 'IP-адрес или диапазон',
+			'settings.routing.wizard.appsNotBlocked' => 'Приложения нельзя блокировать',
+			'settings.routing.wizard.addCount' => ({required Object count}) => 'Добавить ${count}',
+			'settings.routing.wizard.browse' => 'Обзор…',
+			'settings.routing.wizard.ruleType' => 'Тип правила',
+			'settings.routing.wizard.movesHere.bypass' => 'Перенесётся из «В обход VPN»',
+			'settings.routing.wizard.movesHere.through' => 'Перенесётся из «Через VPN»',
+			'settings.routing.wizard.movesHere.block' => 'Перенесётся из «Блокировка»',
+			'settings.routing.wizard.country.de' => 'Германия',
+			'settings.routing.wizard.country.ru' => 'Россия',
+			'settings.routing.wizard.country.cn' => 'Китай',
+			'settings.routing.wizard.country.ir' => 'Иран',
+			'settings.routing.wizard.country.tr' => 'Турция',
+			'settings.routing.wizard.country.by' => 'Беларусь',
+			'settings.routing.wizard.country.kz' => 'Казахстан',
+			'settings.routing.wizard.country.uz' => 'Узбекистан',
+			'settings.routing.wizard.country.tm' => 'Туркменистан',
+			'settings.routing.wizard.country.ae' => 'ОАЭ',
+			'settings.routing.wizard.country.sa' => 'Саудовская Аравия',
+			'settings.routing.wizard.country.pk' => 'Пакистан',
+			'settings.routing.wizard.country.eg' => 'Египет',
+			'settings.routing.wizard.country.vn' => 'Вьетнам',
+			'settings.routing.wizard.country.mm' => 'Мьянма',
+			'settings.routing.form.type' => 'Тип',
+			'settings.routing.form.value' => 'Значение',
+			'settings.routing.form.action' => 'Действие',
+			'settings.routing.form.editTitle' => 'Изменить правило',
+			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
+			'settings.routing.filter.all' => 'Все',
+			'settings.routing.filter.errors' => 'Ошибки',
+			'settings.routing.filter.unsupported' => 'Не поддерживаются',
 			'settings.dns.title' => 'DNS',
 			'settings.dns.allowProviders.title' => 'Разрешить провайдерам использовать свои настройки',
 			'settings.dns.allowProviders.description' => 'Убедитесь, что провайдер правильно настроил свои правила. Неверные настройки могут привести к утечкам DNS.',
@@ -1639,9 +2013,35 @@ extension on TranslationsRu {
 			'settings.dns.providerRule' => 'Правило провайдера',
 			'settings.dns.notSet' => 'Не задано',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
+			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',
-			'settings.disableUdp.warning' => 'Приведёт к проблемам с QUIC, DoH и WebRTC',
+			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.comingSoon' => 'Пока недоступно',
+			'settings.tab.general' => 'Общие',
+			'settings.tab.connection' => 'Подключение',
+			'settings.tab.about' => 'О приложении',
+			'settings.aboutSection' => 'О приложении',
+			'settings.mode.title' => 'Режим',
+			'settings.mode.standard' => 'Стандартный',
+			'settings.mode.advanced' => 'Расширенный',
+			'settings.engine.title' => 'Движок',
+			'settings.engine.auto' => 'АВТО',
+			'settings.engine.unavailable' => 'Нет в этой сборке',
+			'settings.mimic.title' => 'Маскировка под приложение',
+			'settings.mimic.description' => 'Меняет название и значок приложения',
+			'settings.updates.title' => 'Загрузка обновлений',
+			'settings.updates.description' => 'Подписки и geo-файлы',
+			'settings.updates.direct' => 'Напрямую',
+			'settings.updates.proxy' => 'Через свой прокси',
+			'settings.updates.server' => 'Через сервер',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}',
+			'settings.updates.ownReset' => 'Теперь обновления идут напрямую',
+			'settings.backgroundWifiOnly' => 'Фоновые загрузки только по Wi-Fi',
+			'settings.about.version' => ({required Object version}) => 'вер. ${version}',
+			'settings.about.versionUnknown' => 'вер. —',
+			'settings.about.copied' => 'Скопировано',
+			'settings.about.support' => 'Поддержка',
+			'settings.about.collectDiagnostics' => 'Собрать диагностику',
 			'routingImport.title' => 'Импорт профиля маршрутизации',
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',

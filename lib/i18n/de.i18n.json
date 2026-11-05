@@ -5,7 +5,15 @@
     "settings": "Optionen"
   },
   "common": {
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "add": "Hinzufügen",
+    "edit": "Bearbeiten",
+    "done": "Fertig",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "undo": "Rückgängig",
+    "refresh": "Aktualisieren",
+    "search": "Suchen"
   },
   "connect": {
     "connect": "VERBINDEN",
@@ -277,8 +285,8 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "interfaceSection": "OBERFLÄCHENEINSTELLUNGEN",
-    "connectionSection": "VERBINDUNGSEINSTELLUNGEN",
+    "interfaceSection": "Oberfläche",
+    "connectionSection": "Verbindung",
     "language": {
       "title": "Sprache",
       "en": "English",
@@ -289,14 +297,18 @@
       "zh": "中文"
     },
     "theme": {
-      "title": "App-Design"
+      "title": "App-Design",
+      "dark": "Dunkel",
+      "lightNeutral": "Hell Neutral",
+      "lightRose": "Hell Rosé",
+      "lightCyan": "Hell Cyan"
     },
     "scale": {
       "title": "Oberflächenskalierung"
     },
     "hwid": {
       "title": "HWID an Anbieter senden",
-      "description": "Eine eindeutige Kennung, die einmalig bei der Installation erzeugt wird. Sie gibt Ihre Identität nicht preis, erlaubt dem Anbieter aber, sein Gerätelimit durchzusetzen."
+      "description": "Lässt Anbieter Gerätelimits durchsetzen"
     },
     "routing": {
       "title": "Routing",
@@ -312,7 +324,7 @@
       "userRules": "Meine Regeln",
       "providerRules": "Anbieterregeln",
       "rulesLabel": "Regeln",
-      "noRules": "Noch keine Regeln",
+      "noRules": "Keine Regeln",
       "deleteGroupTitle": "Regelgruppe löschen?",
       "addRule": "Regel hinzufügen",
       "invalid": {
@@ -320,7 +332,10 @@
         "geoip": "Land nicht in der geoip-Datei gefunden",
         "comma": "Darf diese Zeichen nicht enthalten: ,",
         "regexpSpace": "Neben einem Komma ist kein Leerzeichen erlaubt",
-        "other": "Diese Regel kann nicht angewendet werden"
+        "other": "Diese Regel kann nicht angewendet werden",
+        "domain": "Keine Domain",
+        "ipAddress": "Keine IP-Adresse",
+        "dnsServer": "Keine DNS-Server-Adresse"
       },
       "ruleKind": {
         "domain": "domain",
@@ -338,8 +353,6 @@
         "direct": "direct",
         "reject": "reject"
       },
-      "selectApp": "App auswählen",
-      "selectProcess": "Prozess auswählen",
       "appPicker": {
         "search": "Suchen",
         "empty": "Keine Apps gefunden",
@@ -347,7 +360,6 @@
         "loadFailed": "Die installierten Apps konnten nicht geladen werden"
       },
       "entityHint": "Wert",
-      "applyOnConnect": "Routing-Änderungen gelten ab der nächsten Verbindung.",
       "textView": {
         "block": "block",
         "unknownType": "„$line“ ist kein Regeltyp",
@@ -357,9 +369,11 @@
       "geo": {
         "geoip": "Geoip.dat",
         "geosite": "Geosite.dat",
-        "updated": "aktualisiert $date",
-        "never": "noch nicht heruntergeladen",
-        "downloading": "wird heruntergeladen…"
+        "updated": "Aktualisiert $date",
+        "never": "Noch nicht heruntergeladen",
+        "downloading": "Wird heruntergeladen…",
+        "title": "Geo-Dateien",
+        "progress": "$done MB / $total MB"
       },
       "viewMode": {
         "table": "Tabelle",
@@ -377,7 +391,15 @@
         "description": "Zeigt Domains im Routing-Inspektor"
       },
       "dns": {
-        "title": "DNS"
+        "title": "DNS",
+        "servers": "DNS für Datenverkehr über das VPN",
+        "directServers": "DNS für Datenverkehr am VPN vorbei",
+        "dotNote": "DoT: nur mihomo",
+        "hosts": {
+          "title": "Eigene DNS-Einträge",
+          "add": "Eintrag hinzufügen",
+          "removed": "Eintrag entfernt"
+        }
       },
       "domainStrategy": {
         "label": "Domain-Strategie",
@@ -430,6 +452,92 @@
         "direct": "Direkt",
         "proxy": "Proxy",
         "everythingElse": "Alles andere"
+      },
+      "chooseApps": "Apps auswählen",
+      "chooseProcesses": "Prozesse auswählen",
+      "appliesOnNextConnection": "Gilt ab der nächsten Verbindung",
+      "reconnect": "Neu verbinden",
+      "mode": {
+        "proxy": "Alles über das VPN",
+        "direct": "Nur Ausgewähltes"
+      },
+      "list": {
+        "bypass": "Am VPN vorbei",
+        "through": "Über das VPN",
+        "block": "Blockieren"
+      },
+      "outcome": {
+        "direct": "Direkt",
+        "proxy": "Proxy",
+        "block": "Blockieren"
+      },
+      "entryKind": {
+        "site": "Website",
+        "app": "App",
+        "country": "Land",
+        "ip": "IP-Adresse"
+      },
+      "entryStatus": {
+        "ipOnly": "Nur IP",
+        "overrides": "Überschreibt die Regel von $provider",
+        "progress": "$done / $total MB"
+      },
+      "entryLeftOut": {
+        "android": "Auf Android nicht unterstützt",
+        "geoMissing": "Geo-Datei fehlt"
+      },
+      "moreRules": {
+        "one": "$n weitere Regel im Erweitert-Modus",
+        "other": "$n weitere Regeln im Erweitert-Modus"
+      },
+      "adsPreset": "Werbung und Tracker",
+      "ownServers": "Nur eigene Server",
+      "priority": "Priorität",
+      "removed": "Regel entfernt",
+      "dragToReorder": "Zum Sortieren ziehen",
+      "splitTunneling": "Split-Tunneling",
+      "wizard": {
+        "step": "Schritt $step von $steps",
+        "domain": "Domain",
+        "ipRange": "IP-Adresse oder Bereich",
+        "appsNotBlocked": "Apps können nicht blockiert werden",
+        "addCount": "$count hinzufügen",
+        "browse": "Durchsuchen…",
+        "ruleType": "Regeltyp",
+        "movesHere": {
+          "bypass": "In „Am VPN vorbei“, wird hierher verschoben",
+          "through": "In „Über das VPN“, wird hierher verschoben",
+          "block": "In „Blockieren“, wird hierher verschoben"
+        },
+        "country": {
+          "de": "Deutschland",
+          "ru": "Russland",
+          "cn": "China",
+          "ir": "Iran",
+          "tr": "Türkei",
+          "by": "Belarus",
+          "kz": "Kasachstan",
+          "uz": "Usbekistan",
+          "tm": "Turkmenistan",
+          "ae": "VAE",
+          "sa": "Saudi-Arabien",
+          "pk": "Pakistan",
+          "eg": "Ägypten",
+          "vn": "Vietnam",
+          "mm": "Myanmar"
+        }
+      },
+      "form": {
+        "type": "Typ",
+        "value": "Wert",
+        "action": "Aktion",
+        "editTitle": "Regel bearbeiten"
+      },
+      "selected": "$count ausgewählt",
+      "filter": {
+        "all": "Alle",
+        "errors": "Fehler",
+        "unsupported": "Nicht unterstützt"
       }
     },
     "dns": {
@@ -469,13 +577,51 @@
       "notSet": "Nicht festgelegt"
     },
     "disableIpv6": {
-      "title": "IPv6 deaktivieren"
+      "title": "IPv6 deaktivieren",
+      "description": "Verhindert IPv6-Lecks"
     },
     "disableUdp": {
       "title": "UDP deaktivieren",
-      "warning": "Führt zu Problemen mit QUIC, DoH und WebRTC"
+      "warning": "Bricht QUIC, DoH und WebRTC"
     },
-    "comingSoon": "Noch nicht verfügbar"
+    "comingSoon": "Noch nicht verfügbar",
+    "tab": {
+      "general": "Allgemein",
+      "connection": "Verbindung",
+      "about": "Über"
+    },
+    "aboutSection": "Über",
+    "mode": {
+      "title": "Modus",
+      "standard": "Standard",
+      "advanced": "Erweitert"
+    },
+    "engine": {
+      "title": "Engine",
+      "auto": "AUTO",
+      "unavailable": "Nicht in diesem Build"
+    },
+    "mimic": {
+      "title": "Als App tarnen",
+      "description": "Ändert Namen und Symbol der App"
+    },
+    "updates": {
+      "title": "Updates herunterladen",
+      "description": "Abonnements und Geo-Dateien",
+      "direct": "Direkt",
+      "proxy": "Über meinen Proxy",
+      "server": "Über einen Server",
+      "providerReset": "Updates laufen jetzt über Auto von $provider",
+      "ownReset": "Updates laufen jetzt direkt"
+    },
+    "backgroundWifiOnly": "Hintergrund-Downloads nur im WLAN",
+    "about": {
+      "version": "Version $version",
+      "versionUnknown": "Version —",
+      "copied": "Kopiert",
+      "support": "Support",
+      "collectDiagnostics": "Diagnose sammeln"
+    }
   },
   "routingImport": {
     "title": "Routingprofil importieren",

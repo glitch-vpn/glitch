@@ -160,7 +160,7 @@ class _Body extends StatelessWidget {
             editable: false,
           ),
       ],
-      _ApplyNote(labels.applyOnConnect),
+      _ApplyNote(labels.appliesOnNextConnection),
     ];
 
     return Column(
@@ -1342,7 +1342,7 @@ class _RuleEntitySeam extends ConsumerWidget {
     final scale = tokens.metrics.scale;
     final labels = context.t.settings.routing;
     final prompt =
-        kind == RuleKind.app ? labels.selectApp : labels.selectProcess;
+        kind == RuleKind.app ? labels.chooseApps : labels.chooseProcesses;
     final appLabels =
         ref.watch(installedAppLabelsProvider).value ?? const <String, String>{};
     final empty = value.trim().isEmpty;
