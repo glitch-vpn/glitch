@@ -136,6 +136,21 @@ void main() {
     expect(held(), datOf([first, second]));
   });
 
+  test('twenty megabytes of tiny kept records are cut in seconds', () async {
+    final one = record('ru');
+    final source = Uint8List(one.length * 3000000);
+    for (var offset = 0; offset < source.length; offset += one.length) {
+      source.setRange(offset, offset + one.length, one);
+    }
+    final watch = Stopwatch()..start();
+
+    final reduction = await reduce(source, {'ru'});
+
+    expect(reduction.bytes, source.length);
+    expect(reduction.sha256, sha256.convert(source).toString());
+    expect(watch.elapsed, lessThan(const Duration(seconds: 6)));
+  });
+
   test('an empty source is an empty list', () async {
     final reduction = await reduce(Uint8List(0), {'ru'});
 

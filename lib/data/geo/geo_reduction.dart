@@ -28,9 +28,9 @@ final class GeoReduction {
   final int bytes;
 }
 
-/// The most records a source may list. A real `.dat` has a few hundred to a few
+/// The most distinct tags a source may list. A real `.dat` has a few hundred to a few
 /// thousand, and each is a row; a file of millions of empty records is not one.
-const maximumGeoRecords = 100000;
+const maximumGeoTags = 100000;
 
 /// The longest country code read. One that long is no code the engines seek.
 const _maximumTagBytes = 1024;
@@ -69,10 +69,9 @@ GeoReduction _reduce(
   final output = File(destinationPath).openSync(mode: FileMode.write);
   try {
     final window = _Window(input);
-    final hasher = ChunkedSha256();
-    final specs = <GeoTagSpec>[];
-    final indexOfTag = <String, int>{};
-    var written = 0;
+    final kept = _KeptWriter(output);
+    final tallies = <String, _Tally>{};
+    final order = <_Tally>[];
 
     while (window.position < window.length) {
       final start = window.position;
@@ -90,48 +89,97 @@ GeoReduction _reduce(
       }
 
       final (:tag, :entries) = _scanBody(window, end);
-      final kept = isGeoCodeTag(tag) && wanted.contains(tag.toLowerCase());
-      if (kept) {
-        window.copy(start, end, (buffer, from, to) {
-          output.writeFromSync(buffer, from, to);
-          hasher.add(Uint8List.sublistView(buffer, from, to));
-        });
-        written += end - start;
+      final isKept = isGeoCodeTag(tag) && wanted.contains(tag.toLowerCase());
+      if (isKept) {
+        window.copy(start, end, kept.add);
         window.position = end;
       }
 
-      final earlier = indexOfTag[tag];
-      if (earlier == null) {
-        if (specs.length >= maximumGeoRecords) {
-          throw GeoDatFailure('too many records', start);
+      final tally = tallies[tag];
+      if (tally == null) {
+        if (order.length >= maximumGeoTags) {
+          throw GeoDatFailure('too many distinct tags', start);
         }
-        indexOfTag[tag] = specs.length;
-        specs.add(
-          GeoTagSpec(
-            kind: kind,
-            tag: tag,
-            entries: entries,
-            bytes: end - start,
-            held: kept,
-          ),
-        );
+        final first = _Tally(tag);
+        tallies[tag] = first;
+        order.add(first);
+        first.add(entries, end - start, isKept);
       } else {
-        final first = specs[earlier];
-        specs[earlier] = GeoTagSpec(
-          kind: kind,
-          tag: tag,
-          entries: first.entries + entries,
-          bytes: first.bytes + end - start,
-          held: first.held || kept,
-        );
+        tally.add(entries, end - start, isKept);
       }
     }
 
-    output.flushSync();
-    return GeoReduction(tags: specs, sha256: hasher.close(), bytes: written);
+    return GeoReduction(
+      tags: [
+        for (final tally in order)
+          GeoTagSpec(
+            kind: kind,
+            tag: tally.tag,
+            entries: tally.entries,
+            bytes: tally.bytes,
+            held: tally.held,
+          ),
+      ],
+      sha256: kept.finish(),
+      bytes: kept.written,
+    );
   } finally {
     input.closeSync();
     output.closeSync();
+  }
+}
+
+/// What the records of one tag add up to; a tag listed twice is one row.
+class _Tally {
+  _Tally(this.tag);
+
+  final String tag;
+  int entries = 0;
+  int bytes = 0;
+  bool held = false;
+
+  void add(int moreEntries, int moreBytes, bool kept) {
+    entries += moreEntries;
+    bytes += moreBytes;
+    held = held || kept;
+  }
+}
+
+/// Collects the kept records into one buffer and writes and hashes it a buffer
+/// at a time, since a file of millions of tiny records would otherwise cost a
+/// write and a hash update for each.
+class _KeptWriter {
+  _KeptWriter(this._output);
+
+  final RandomAccessFile _output;
+  final Uint8List _pending = Uint8List(_windowBytes);
+  final ChunkedSha256 _hasher = ChunkedSha256();
+  int _used = 0;
+  int written = 0;
+
+  void add(Uint8List buffer, int from, int to) {
+    var offset = from;
+    while (offset < to) {
+      if (_used == _pending.length) _flush();
+      final take = (to - offset).clamp(0, _pending.length - _used);
+      _pending.setRange(_used, _used + take, buffer, offset);
+      _used += take;
+      offset += take;
+    }
+    written += to - from;
+  }
+
+  String finish() {
+    _flush();
+    _output.flushSync();
+    return _hasher.close();
+  }
+
+  void _flush() {
+    if (_used == 0) return;
+    _output.writeFromSync(_pending, 0, _used);
+    _hasher.add(Uint8List.sublistView(_pending, 0, _used));
+    _used = 0;
   }
 }
 
