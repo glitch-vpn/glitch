@@ -7,6 +7,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
+- [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
+- [B-0322](backlog/B-0322-http-profile-not-auto-applied.md) `data` A routing profile from an http subscription applies at once
+- [B-0331](backlog/B-0331-desktop-process-direct-before-block.md) `vpn` `platform` On the desktop bridge a `process:` direct app is dialled before its tier's block
+- [B-0335](backlog/B-0335-core-control-chars-in-base64-login.md) `vpn` The core accepts control characters in a base64-decoded proxy login
 
 ## Next
 
@@ -14,9 +18,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
-  - [B-0312](backlog/B-0312-provider-profile-bad-entry-dropped.md) `data` A provider's routing profile with one bad entry is refused whole
   - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
-  - [B-0322](backlog/B-0322-http-profile-not-auto-applied.md) `data` A routing profile from an http subscription applies at once
   - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
@@ -28,8 +30,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0306 private
   - [B-0329](backlog/B-0329-plugin-checks-listed-packages.md) `vpn` `platform` A connect with an app rule loads every installed app's label
-  - [B-0331](backlog/B-0331-desktop-process-direct-before-block.md) `vpn` `platform` On the desktop bridge a `process:` direct app is dialled before its tier's block
-  - [B-0335](backlog/B-0335-core-control-chars-in-base64-login.md) `vpn` The core accepts control characters in a base64-decoded proxy login
   - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
   - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
