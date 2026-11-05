@@ -11,6 +11,13 @@ belongs to (`--fixup` and an autosquash rebase), and check each commit of a spli
 its own. Git before 2.44 acts on `--autosquash` only with `-i` (`git --version` says which this is):
 `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>` runs it with no editor.
 
+Run the bring-in of one agent's worktree as one script that stops at the first failure (`set -eu`):
+check the worktree is clean, `git -C <worktree> rebase oss`, `git merge --ff-only <branch>`, and only
+then remove the worktree and delete the branch. Never pipe the merge into another command or chain the
+removal after it with `&&` alone: a pipe's status is its last command's, so a failed merge reads as a
+success and the branch is deleted unmerged. Its commits are still in the object store — `git branch
+recover <sha>` from the agent's report brings them back.
+
 After any merge or rebase, regenerate before trusting the analyzer:
 `dart run build_runner build --delete-conflicting-outputs` and `dart run slang`; a merged schema change
 also needs its `drift_dev` steps (CLAUDE.md, *A build does not run what it did not generate*). Then the

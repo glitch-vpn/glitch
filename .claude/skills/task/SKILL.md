@@ -125,6 +125,8 @@ What a brief adds, when it adds anything:
   trips the stream watchdog and stalls with nothing written. Ask for incremental writes. If a previous
   attempt stalled, say so; resume one with partial work on disk (`SendMessage`), and re-dispatch one
   that stalled at nothing with a brief pinned harder.
+- **`design/` is not in a worktree** — git does not track it. A brief that needs the pages names them at
+  the main checkout's absolute path, and says the agent reads them there.
 - **Name the trap** the agent will otherwise fall into (`docs/map/<domain>.md`, *Rules and traps*).
 - **Ask for the cause, not the symptom**, and for the failing case reproduced before the fix.
 - **Done when as commands**, and a report of deviations rather than a claim of success, with the files
@@ -173,4 +175,6 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
 - Tell the person: what changed, what is verified and how, what is not, their checklists, decisions
   waiting on them. Short. A user checklist goes to them only for a change they can see on a screen;
   a theme, data or engine change is walked by the coordinator itself, on the phone over adb and on
-  Windows. Questions for them are collected and asked together, not one at a time.
+  Windows. Questions for them are collected and asked together, not one at a time and not scattered
+  through progress messages: each with what it is about, the options, a recommendation, and the link to
+  the frame on the comparison page where it can be seen.

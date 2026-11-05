@@ -55,7 +55,9 @@ machine's.
   in the background, poll `adb shell dumpsys window | grep mCurrentFocus` for `AdbInstallActivity`, and
   tap its install button with `adb shell input tap <x> <y>`: read the coordinates off a screenshot once,
   and keep them in `CLAUDE.local.md`. `input tap` needs "USB debugging (Security settings)", which the
-  person switches on by hand.
+  person switches on by hand. The prompt counts down about ten seconds and then cancels itself
+  (`INSTALL_FAILED_USER_RESTRICTED`), and the focus poll does not always see it: what holds is tapping
+  the button every second and a half for about twenty seconds while the install runs.
 - `pm clear` is blocked.
 - MIUI keeps its own Autostart list (app op `10008`), and an app off it is not started for
   `BOOT_COMPLETED`. `adb shell appops get <package> 10008` reads the switch and
