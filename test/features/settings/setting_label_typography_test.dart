@@ -13,8 +13,6 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
-/// A setting's label is drawn in the row title face; only the screen's own
-/// title keeps the display face.
 void main() {
   setUpAll(loadAppFonts);
 

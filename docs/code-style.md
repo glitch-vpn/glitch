@@ -791,7 +791,7 @@ result through `expectSelectableButton` in `test/support/semantics_expectations.
 
 The bottom bar's indicator stretches, thins and opens on a spring, and the tabs' icons and
 labels change colour exactly where the indicator is: no tween of widgets does that. The bar
-owns one `Ticker`, keeps the seconds since the tap, and asks a pure function of those seconds
+owns one `Ticker`, keeps the seconds since the pass's first painted frame (a motion starts when it is first seen, never in the build that began it), and asks a pure function of those seconds
 (`BottomBarPass.at`) for the whole frame. A `CustomPainter` draws the pill and then redraws each
 tab's icon and label in `bg` clipped to it, over the real icons in `fg`, so the boundary falls
 on the indicator at every instant. A new tap starts a pass from the frame the last one had
