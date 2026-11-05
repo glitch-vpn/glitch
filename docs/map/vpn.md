@@ -165,7 +165,8 @@ so a choice that is unavailable now is shown as such rather than refused. `auto`
 
 ### What the plugin already has, and what it does not do
 
-Already there, and not to be rebuilt: the app listing on Android (`appsListing`, `appsIcon`) and on
+Already there, and not to be rebuilt: the app listing on Android (`appsListing`, `appsIcon`) and its check of which given packages are
+installed (`appsInstalled`) and on
 Windows (`listInstalledApps`, `pickExecutable`, `appIcons`), `measurePings`, the inspector and the log
 verbosity, `splitTunnelingType` / `splitTunnelingApps`, the `routing:` and `dns:` parameters of
 `connect()`, and state replay on reattach. Nothing is needed from it for the HWID, which is made
@@ -241,9 +242,10 @@ They are not synonyms, and this is the commonest place to get it wrong.
   every app; in `direct-all` no split-tunnel type means every app enters the tun, as that mode says. The
   app's own package ids are never in either list, whichever rule names them. A whitelist names installed apps
   only: an app the device does not have is left out, and a whitelist left with no app is not sent, so the
-  fallback above applies. `VpnService.connect` reads the installed packages once
-  (`InstalledAppsSource.installedPackages`, system apps included), and only when a rule sends an app through
-  the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist app is taken and
+  fallback above applies. `VpnService.connect` asks once which of the packages those rules name are
+  installed (`InstalledAppsSource.installedPackages`, over the plugin's `appsInstalled`, system apps
+  included; `RoutingRulesService.packagesSentThroughTunnel` names them), and only when a rule sends an app
+  through the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist app is taken and
   the fallback applies, except that a `direct-all` connect with the user's own `app → proxy` rule is refused
   (`TunnelSetupFailed`, as an unbuildable geo set with a user's block or proxy rule is).
   A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
@@ -289,6 +291,10 @@ rather than implying it took effect.
 - **`process:` ignores tiers.** Where the desktop tun2socks dialer owns the per-process split — xray on
   a desktop, mihomo on Windows — it takes one flat map, so a process name resolves by `block >
   direct > proxy` whatever tier it sat in. Never promise a caller's precedence for `process:`.
+- **A process-direct flow still enters the engine** and meets every tier's `block`, by name and, once the
+  direct outbound resolves the name, by address. Such an app's own DNS queries are not intercepted: it
+  keeps its own resolver, so a name block meets it through sniffing and the system resolver's fake IPs.
+  Across groups the process rules resolve flat, `block > direct > proxy` (B-0342 will change that).
 - **`disableIPv6` and `disableUDP` sit above every tier**, and no tier overrides them.
 - Geo tags are validated per matcher: `geosite:` takes `@` (`geosite:cn@ads`) and `!` inside a segment
   (`geosite:geolocation-!cn`) but not a leading `!`; `geoip:` takes a leading `!` (`geoip:!ru`) but not
@@ -320,7 +326,8 @@ Where two groups' rules overlap, the group read first wins for these kinds and n
   for the catch-all.
 - **`process:` rules** do not honour group order. The core's per-process dialer takes one flat map
   and resolves `block` > `direct` > `proxy` whatever group or tier a rule came from, so a lower
-  group's `process → block` beats a higher group's `process → direct`.
+  group's `process → block` beats a higher group's `process → direct`. B-0342 will change
+  that. A process-direct app's flows still meet every tier's `block` (see the tier rules above).
 
 Resolvers and the domain strategy are one answer for the session, and the highest included group that
 sets one wins, list by list: the user's groups in order. The default group, when included, always sets
