@@ -132,6 +132,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0353](backlog/B-0353-awg-first-request-slow.md) `vpn` The first HTTPS request after an AmneziaWG connect takes 5–8 s
 - [B-0352](backlog/B-0352-geo-card-misses-background-download.md) `app-ui` `data` The geo card shows «downloading 0 B» while a background download runs
 - [B-0351](backlog/B-0351-screens-off-design-goldens-show.md) `app-ui` `design` Screens the B-0340 goldens show off the pages
 - [B-0348](backlog/B-0348-native-mihomo-process-direct-skips-later-blocks.md) `vpn` On native mihomo a process-direct app skips the blocks of later groups
