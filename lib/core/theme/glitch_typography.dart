@@ -31,8 +31,11 @@ class GlitchTypography {
   /// Container title, card and top-bar title.
   TextStyle get title => _tektur(16, 24, FontWeight.w400);
 
-  /// Buttons, row titles, tabs. `ServerRow.nameRowHeight` is this role's line.
+  /// Buttons, tabs.
   TextStyle get label => _tektur(14, 20, FontWeight.w500);
+
+  /// The title of a row.
+  TextStyle get rowTitle => _fira(14, 20, FontWeight.w500);
 
   /// Statuses, small segments, compact chips.
   TextStyle get labelS => _tektur(12, 16, FontWeight.w500);

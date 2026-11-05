@@ -158,6 +158,7 @@ void main() {
       ('headline', (t) => t.headline, tektur, 400, 20, 28, 0),
       ('title', (t) => t.title, tektur, 400, 16, 24, 0),
       ('label', (t) => t.label, tektur, 500, 14, 20, 0),
+      ('rowTitle', (t) => t.rowTitle, fira, 500, 14, 20, 0),
       ('labelS', (t) => t.labelS, tektur, 500, 12, 16, 0),
       ('overline', (t) => t.overline, tektur, 500, 12, 16, 0.08),
       ('body', (t) => t.body, fira, 400, 14, 20, 0),

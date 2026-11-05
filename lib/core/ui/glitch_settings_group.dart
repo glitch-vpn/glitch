@@ -166,7 +166,7 @@ class GlitchSettingsRow extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                style: tokens.typography.label.copyWith(color: tone),
+                style: tokens.typography.rowTitle.copyWith(color: tone),
               ),
               if (description case final note?) ...[
                 SizedBox(height: tokens.metrics.spacing2xs),
