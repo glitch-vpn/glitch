@@ -35,6 +35,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   stops showing its dialog, which the camera plugin cannot tell from a first refusal:
   `MainActivity`'s channel `app.glitch.vpn/camera` answers `canAskAgain` and opens the app's settings
   page (the QR bullet of `docs/map/app-ui.md`).
+- **Whether the network carries a limit** is `MainActivity`'s channel `app.glitch.vpn/network`:
+  `isMetered` answers `ConnectivityManager.isActiveNetworkMetered`, under `ACCESS_NETWORK_STATE`, which the
+  manifest already declares. The data layer asks it only when the user turned «Background downloads on
+  Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, whose flag
+  follows the network beneath it; the walk of B-0315 reads it live.
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
 

@@ -1,7 +1,9 @@
 package app.glitch.vpn
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -12,7 +14,8 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * Hands the `glitchvpn://` link an intent carries to Dart: once for the launch, then per new intent.
  * Answers the QR scanner's two questions the camera plugin cannot: whether the system would still show
- * its camera dialog, and the app's settings page.
+ * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
+ * a limit, which a background download waits on when the user asked it to.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -33,6 +36,17 @@ class MainActivity : FlutterActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CAMERA_CHANNEL)
             .setMethodCallHandler(::handleCamera)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NETWORK_CHANNEL)
+            .setMethodCallHandler(::handleNetwork)
+    }
+
+    private fun handleNetwork(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "isMetered") {
+            val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            result.success(connectivity.isActiveNetworkMetered)
+        } else {
+            result.notImplemented()
+        }
     }
 
     private fun handleCamera(call: MethodCall, result: MethodChannel.Result) {
@@ -62,5 +76,7 @@ class MainActivity : FlutterActivity() {
         const val CHANNEL = "app.glitch.vpn/links"
         // The same name is in `camera_qr_scanner.dart`.
         const val CAMERA_CHANNEL = "app.glitch.vpn/camera"
+        // The same name is in `background_download_gate.dart`.
+        const val NETWORK_CHANNEL = "app.glitch.vpn/network"
     }
 }
