@@ -92,6 +92,10 @@ class AppIcons {
   IconData get routing => GlitchIcons.route;
   IconData get selectApp => GlitchIcons.categorySearch;
   IconData get dns => GlitchIcons.dns;
+
+  /// An IP address or range as a routing entry (`lan`), and a block list's mark.
+  IconData get ipAddress => GlitchIcons.lan;
+  IconData get blocked => GlitchIcons.block;
   IconData get disableIpv6 => GlitchIcons.globe2Question;
   IconData get disableUdp => GlitchIcons.phoneCancel;
 
@@ -150,6 +154,8 @@ class AppIcons {
     routing,
     selectApp,
     dns,
+    ipAddress,
+    blocked,
     disableIpv6,
     disableUdp,
     discardPending,
