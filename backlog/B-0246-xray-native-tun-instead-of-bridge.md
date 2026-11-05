@@ -71,6 +71,6 @@ adapter. Production code +460 / −1169.
 - mihomo native on Windows evaluates `PROCESS-NAME` in tier order, so a process-direct app no longer meets
   every block unless mihomoconfig writes them blocks-first (B-0342).
 
-Waits on the person: the GPL change for xray compositions, and dropping awg or patching the fork to load
-the shipped wintun.dll.
+The person, 2026-11-05: the GPL change for xray compositions is accepted, and awg goes (B-0349), so the
+fork needs no wintun.dll patch. Lands after B-0349.
 
