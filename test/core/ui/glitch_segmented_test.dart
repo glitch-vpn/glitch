@@ -5,7 +5,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 
@@ -125,8 +127,29 @@ void main() {
         find.ancestor(of: find.text('AUTO'), matching: find.byType(InkWell)),
       );
 
-      expect(size.height, GlitchSegmented.compactHeight);
+      expect(size.height, const GlitchMetrics().segment);
       expect(size.width, GlitchSegmented.defaultItemWidth);
+    });
+
+    testWidgets('a segment is 28 tall on the desktop', (tester) async {
+      await pumpScreen(
+        tester,
+        GlitchSegmented<String>(
+          options: const [GlitchSegment(value: 'auto', label: 'AUTO')],
+          selected: 'auto',
+          onSelected: (_) {},
+        ),
+        mode: ShellMode.desktopSimple,
+      );
+
+      final size = tester.getSize(
+        find.ancestor(of: find.text('AUTO'), matching: find.byType(InkWell)),
+      );
+
+      expect(
+        size.height,
+        const GlitchMetrics(density: GlitchDensity.desktop).segment,
+      );
     });
 
     testWidgets('a filled row shares its width equally', (tester) async {

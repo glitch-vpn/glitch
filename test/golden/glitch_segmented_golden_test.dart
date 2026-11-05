@@ -38,7 +38,7 @@ void main() {
   GlitchSegmented<String> segmented(
     List<GlitchSegment<String>> options,
     String selected, {
-    double height = GlitchSegmented.compactHeight,
+    double? height,
     bool fill = false,
     bool enabled = true,
     bool code = false,

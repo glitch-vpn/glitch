@@ -33,7 +33,7 @@ class GlitchSegmented<T> extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.itemWidth = defaultItemWidth,
-    this.height = compactHeight,
+    this.height,
     this.fill = false,
     this.enabled = true,
     this.code = false,
@@ -41,10 +41,6 @@ class GlitchSegmented<T> extends StatelessWidget {
   });
 
   static const defaultItemWidth = 88.0;
-  static const compactHeight = 32.0;
-
-  /// The height beside the 40 buttons of a desktop toolbar.
-  static const toolbarHeight = 40.0;
 
   final List<GlitchSegment<T>> options;
   final T selected;
@@ -53,8 +49,10 @@ class GlitchSegmented<T> extends StatelessWidget {
   /// The least width of a segment; the row grows past it with the label.
   final double itemWidth;
 
-  /// A toolbar row sets its labels in `label`, a compact one in `label-s`.
-  final double height;
+  /// Null takes the page's `segment` height. A number, in unscaled pixels,
+  /// matches a row to the controls beside it; at the phone's control height or
+  /// more the labels are set in `label`.
+  final double? height;
 
   /// Stretches the row to its column and shares it between the segments.
   final bool fill;
@@ -69,10 +67,11 @@ class GlitchSegmented<T> extends StatelessWidget {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundControl);
+    final rowHeight = height == null ? tokens.metrics.segment : height! * scale;
     final labelStyle =
         code
             ? tokens.typography.codeS
-            : height >= toolbarHeight
+            : rowHeight >= GlitchMetrics(scale: scale).control
             ? tokens.typography.label
             : tokens.typography.labelS;
 
@@ -82,7 +81,7 @@ class GlitchSegmented<T> extends StatelessWidget {
       selected: option.value == selected,
       dimmed: option.disabled,
       enabled: enabled && !option.disabled,
-      height: height * scale,
+      height: rowHeight,
       minWidth: itemWidth * scale,
       onTap: () => onSelected(option.value),
     );
