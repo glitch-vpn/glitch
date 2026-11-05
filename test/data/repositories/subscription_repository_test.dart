@@ -253,6 +253,104 @@ void main() {
       expect(row.announce, 'Hello');
     });
 
+    group('the announcement as the user read it', () {
+      Future<SubscriptionWithProvider> row() async =>
+          (await repository.watchAll().first).single;
+
+      test('arrives unread, dated by the response', () async {
+        final providerId = await create();
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 5),
+          announce: 'First',
+        );
+
+        expect((await row()).announceReading, AnnouncementReading.unread);
+        expect((await row()).announceReceivedAt, DateTime(2026, 8, 5));
+      });
+
+      test('is read once the centre has shown it', () async {
+        final providerId = await create();
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 5),
+          announce: 'First',
+        );
+
+        await repository.markAnnouncementsRead([providerId]);
+
+        expect((await row()).announceReading, AnnouncementReading.read);
+      });
+
+      test(
+        'keeps its time and its reading when the same text comes again',
+        () async {
+          final providerId = await create();
+          await repository.applySuccess(
+            providerId,
+            at: DateTime(2026, 8, 5),
+            announce: 'First',
+          );
+          await repository.markAnnouncementsRead([providerId]);
+
+          await repository.applySuccess(
+            providerId,
+            at: DateTime(2026, 8, 6),
+            announce: 'First',
+          );
+
+          expect((await row()).announceReading, AnnouncementReading.read);
+          expect((await row()).announceReceivedAt, DateTime(2026, 8, 5));
+        },
+      );
+
+      test('is unread and new again when the text changes', () async {
+        final providerId = await create();
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 5),
+          announce: 'First',
+        );
+        await repository.dismissAnnouncement(providerId);
+        expect((await row()).announcementShown, isFalse);
+
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 6),
+          announce: 'Second',
+        );
+
+        expect((await row()).announceReading, AnnouncementReading.unread);
+        expect((await row()).announceReceivedAt, DateTime(2026, 8, 6));
+        expect((await row()).announcementShown, isTrue);
+      });
+
+      test('is not shown while its provider is switched off', () async {
+        final providerId = await create();
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 5),
+          announce: 'First',
+        );
+
+        await repository.setAnnounceEnabled(providerId, enabled: false);
+
+        expect((await row()).announcementShown, isFalse);
+      });
+
+      test('keeps 300 characters whole', () async {
+        final providerId = await create();
+        final text = 'a' * Subscriptions.announceLimit;
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 5),
+          announce: text,
+        );
+
+        expect((await row()).announce, text);
+      });
+    });
+
     test('the switch names a provider that is not there', () async {
       final result = await repository.setAnnounceEnabled(99, enabled: false);
 

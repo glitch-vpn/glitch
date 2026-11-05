@@ -44,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 27;
+  static const latestSchemaVersion = 28;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -187,6 +187,22 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, appSettings, appSettings.updateRoute);
           await _addColumnOnce(m, appSettings, appSettings.updateProxy);
           await _addColumnOnce(m, appSettings, appSettings.backgroundWifiOnly);
+        });
+      }
+      if (from < 28) {
+        await _step('upgrade-to-28', () async {
+          await _addColumnOnce(
+            m,
+            subscriptions,
+            subscriptions.announceReceivedAt,
+          );
+          await _addColumnOnce(m, subscriptions, subscriptions.announceReading);
+          // An announcement kept before the centre existed arrived with the
+          // last response, and nobody has seen it.
+          await customStatement(
+            'UPDATE subscriptions SET announce_received_at = last_success_at '
+            'WHERE announce IS NOT NULL AND announce_received_at IS NULL',
+          );
         });
       }
       if (from < 12) {

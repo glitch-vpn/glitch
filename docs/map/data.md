@@ -257,7 +257,7 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   `fallback-url` and the routing profile address. The screen applies only the target still waiting for
   that subscription, not the one it opened on.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre
-  (F8's inbox) as plain text, marked as the provider's, at most 200 characters. Any link in it opens
+  (F8's inbox) as plain text, marked as the provider's, at most 300 characters. Any link in it opens
   only when it points at the subscription's own host or at the provider's `support-url` or
   `profile-web-page-url`; other links show as text. The user can turn a provider's notices off in
   Settings. The data layer keeps the text on the subscription row (`announce`, one plain line cut to

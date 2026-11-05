@@ -28,6 +28,8 @@ class SubscriptionWithProvider {
     this.subscriptionPort,
     required this.announceEnabled,
     this.announce,
+    this.announceReceivedAt,
+    this.announceReading = AnnouncementReading.unread,
     this.lastSuccessAt,
     this.updateIntervalHours,
     this.refreshInterval = RefreshInterval.auto,
@@ -60,6 +62,17 @@ class SubscriptionWithProvider {
   /// The provider's announcement as the last response carried it, plain text.
   final String? announce;
   final bool announceEnabled;
+
+  /// When [announce] first arrived, and what the user has done with it.
+  final DateTime? announceReceivedAt;
+  final AnnouncementReading announceReading;
+
+  /// Whether the notification centre lists this provider: it has a text, the
+  /// user has not switched it off and has not removed its card.
+  bool get announcementShown =>
+      announce != null &&
+      announceEnabled &&
+      announceReading != AnnouncementReading.dismissed;
   final DateTime? lastSuccessAt;
   final int? updateIntervalHours;
 
@@ -165,9 +178,12 @@ class SubscriptionRepository {
     bool paymentRequired = false,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      if (await _find(providerId) == null) {
-        return Err(ProviderMissing(providerId));
-      }
+      final existing = await _find(providerId);
+      if (existing == null) return Err(ProviderMissing(providerId));
+
+      // The same text again is the same announcement: it keeps its time and
+      // what the user did with it. A different one starts unread.
+      final sameAnnouncement = announce != null && announce == existing.announce;
 
       await _update(
         providerId,
@@ -204,6 +220,18 @@ class SubscriptionRepository {
           refillAt: Value(refillAt),
           hideTraffic: Value(hideTraffic),
           announce: Value(announce),
+          announceReceivedAt: Value(
+            announce == null
+                ? null
+                : sameAnnouncement
+                ? existing.announceReceivedAt ?? at
+                : at,
+          ),
+          announceReading: Value(
+            sameAnnouncement
+                ? existing.announceReading
+                : AnnouncementReading.unread,
+          ),
         ),
       );
 
@@ -280,6 +308,38 @@ class SubscriptionRepository {
     );
     return const Ok(null);
   });
+
+  /// Marks the announcements the centre showed as read.
+  Future<Result<void, RepositoryFailure>> markAnnouncementsRead(
+    Iterable<int> providerIds,
+  ) => guardedWrite(() async {
+    await (_db.update(_db.subscriptions)..where(
+      (s) =>
+          s.providerId.isIn(providerIds) &
+          s.announceReading.equals(AnnouncementReading.unread.name),
+    )).write(
+      const SubscriptionsCompanion(
+        announceReading: Value(AnnouncementReading.read),
+      ),
+    );
+    return const Ok(null);
+  });
+
+  /// Removes the announcement's card until a different text arrives.
+  Future<Result<void, RepositoryFailure>> dismissAnnouncement(int providerId) =>
+      guardedWrite(() async {
+        if (await _find(providerId) == null) {
+          return Err(ProviderMissing(providerId));
+        }
+
+        await _update(
+          providerId,
+          const SubscriptionsCompanion(
+            announceReading: Value(AnnouncementReading.dismissed),
+          ),
+        );
+        return const Ok(null);
+      });
 
   Future<Result<void, RepositoryFailure>> setRefreshInterval(
     int providerId,
@@ -373,6 +433,8 @@ class SubscriptionRepository {
           address != null && address.hasPort ? address.port : null,
       announce: row.announce,
       announceEnabled: row.announceEnabled,
+      announceReceivedAt: row.announceReceivedAt,
+      announceReading: row.announceReading,
       lastSuccessAt: row.lastSuccessAt,
       updateIntervalHours: row.updateIntervalHours,
       refreshInterval: RefreshInterval.ofHours(row.refreshIntervalHours),

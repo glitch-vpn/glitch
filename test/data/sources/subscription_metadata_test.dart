@@ -260,8 +260,8 @@ void main() {
       expect(announce('one\ntwo\u0007 three'), 'one two three');
     });
 
-    test('is cut to 200 characters', () {
-      expect(announce('a' * 500)!.length, 200);
+    test('is cut to 300 characters', () {
+      expect(announce('a' * 500)!.length, 300);
     });
 
     test('is absent when empty or not sent', () {

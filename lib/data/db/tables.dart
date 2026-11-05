@@ -12,6 +12,11 @@ enum ProviderKind { manual, subscription }
 
 enum SubscriptionState { ok, transient, paymentRequired, rejected, ended }
 
+/// What the user has done with the announcement a subscription holds: not seen
+/// it, seen it in the notification centre, or removed its card. A changed text
+/// starts again at [unread].
+enum AnnouncementReading { unread, read, dismissed }
+
 /// How often the user lets a subscription refresh on its own. Auto leaves it to
 /// the provider, and to `defaultRefreshInterval` when the provider names none.
 enum RefreshInterval {
@@ -262,7 +267,14 @@ class Subscriptions extends Table {
   BoolColumn get announceEnabled =>
       boolean().withDefault(const Constant(true))();
 
-  static const announceLimit = 200;
+  /// When the text in [announce] first arrived; the same text arriving again
+  /// leaves it. Null while there is no announcement.
+  DateTimeColumn get announceReceivedAt => dateTime().nullable()();
+
+  TextColumn get announceReading =>
+      textEnum<AnnouncementReading>().withDefault(const Constant('unread'))();
+
+  static const announceLimit = 300;
 
   @override
   Set<Column<Object>> get primaryKey => {providerId};

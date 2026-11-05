@@ -45,6 +45,7 @@ import 'schema/schema_v23.dart';
 import 'schema/schema_v24.dart';
 import 'schema/schema_v25.dart';
 import 'schema/schema_v26.dart';
+import 'schema/schema_v27.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1741,6 +1742,33 @@ void main() {
         StandardDns.quad9,
       );
     });
+  });
+
+  group('v28', () {
+    test(
+      'dates a kept announcement by the response that carried it, unread',
+      () async {
+        final schema = await verifier.schemaAt(27);
+        final old = DatabaseAtV27(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO providers (id, name, kind) VALUES (1, ?, ?)',
+          ['Remote', ProviderKind.subscription.name],
+        );
+        await old.customStatement(
+          'INSERT INTO subscriptions (provider_id, url, announce, '
+          'last_success_at) VALUES (1, ?, ?, 1790951622)',
+          ['https://panel.example.com/sub', 'Maintenance at 02:00'],
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+
+        final row = await db.select(db.subscriptions).getSingle();
+        expect(row.announceReceivedAt, row.lastSuccessAt);
+        expect(row.announceReading, AnnouncementReading.unread);
+      },
+    );
   });
 
   test('a step that sqlite refuses reports which step it was', () async {
