@@ -35,6 +35,7 @@ class GlitchButton extends StatefulWidget {
     this.confirmsCopy = false,
     this.tonal = false,
     this.dense = false,
+    this.dangerGlyph = false,
     this.glyphSize = iconSize,
     this.dismisses = false,
     this.forcedState,
@@ -130,13 +131,14 @@ class GlitchButton extends StatefulWidget {
   /// Ghost by default: no fill until the pointer is on it, and no ring. [tonal]
   /// is the plate for a control over content or one standing alone; [dense]
   /// fits a table row or a field, with a smaller [glyphSize] where the page
-  /// draws one.
+  /// draws one. [danger] draws the glyph in `danger`, for a control that removes.
   const GlitchButton.icon({
     required IconData icon,
     required String semanticLabel,
     required VoidCallback? onPressed,
     bool tonal = false,
     bool dense = false,
+    bool danger = false,
     double glyphSize = iconSize,
     bool loading = false,
     bool confirmsCopy = false,
@@ -149,6 +151,7 @@ class GlitchButton extends StatefulWidget {
          onPressed: onPressed,
          tonal: tonal,
          dense: dense,
+         dangerGlyph: danger,
          glyphSize: glyphSize,
          loading: loading,
          confirmsCopy: confirmsCopy,
@@ -227,6 +230,7 @@ class GlitchButton extends StatefulWidget {
   final bool confirmsCopy;
   final bool tonal;
   final bool dense;
+  final bool dangerGlyph;
   final double glyphSize;
 
   /// Dense, with its glyph muted and a regular icon-btn's slot around it.
@@ -322,6 +326,7 @@ class _GlitchButtonState extends State<GlitchButton> {
                   dense: widget.dense,
                   glyphSize: widget.glyphSize,
                   muted: widget.dismisses,
+                  dangerGlyph: widget.dangerGlyph,
                   size: widget.size,
                   block: widget.block,
                   state: state,
@@ -407,6 +412,7 @@ class _ButtonBody extends StatelessWidget {
     required this.dense,
     required this.glyphSize,
     required this.muted,
+    required this.dangerGlyph,
     required this.size,
     required this.block,
     required this.state,
@@ -421,6 +427,7 @@ class _ButtonBody extends StatelessWidget {
 
   /// The glyph is `muted-fg` in every state.
   final bool muted;
+  final bool dangerGlyph;
   final GlitchButtonSize size;
   final bool block;
   final GlitchButtonState state;
@@ -508,7 +515,12 @@ class _ButtonBody extends StatelessWidget {
         child: Align(
           widthFactor: block || _square ? null : 1,
           child: _ContentColor(
-            color: muted ? colors.mutedFg : look.content,
+            color:
+                muted
+                    ? colors.mutedFg
+                    : dangerGlyph
+                    ? colors.danger
+                    : look.content,
             builder:
                 (contentColor) => _ContentOrLoader(
                   loading: state == GlitchButtonState.loading,

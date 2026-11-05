@@ -1044,11 +1044,12 @@ class _RuleRow extends StatelessWidget {
                 ),
                 if (onDelete case final onDelete?) ...[
                   SizedBox(width: tokens.metrics.spacingSm),
-                  _CircleAction(
+                  GlitchButton.icon(
                     icon: tokens.icons.delete,
-                    color: colors.accentPink,
-                    fill: colors.accentBgPink,
-                    onTap: onDelete,
+                    semanticLabel: translations.home.delete,
+                    onPressed: onDelete,
+                    dense: true,
+                    danger: true,
                   ),
                 ],
               ],
@@ -1077,60 +1078,6 @@ class _RuleOutBadge extends StatelessWidget {
     tone: _outboundTone(outcome),
     label: ruleOutcomeLabel(context.t, outcome),
   );
-}
-
-/// The rounded action square the design gives a rule's delete: an accent-tinted
-/// box painting its own fill, so it owns its states.
-class _CircleAction extends StatelessWidget {
-  const _CircleAction({
-    required this.icon,
-    required this.color,
-    required this.fill,
-    required this.onTap,
-    this.enabled = true,
-  });
-
-  static const _box = 24.0;
-  static const _glyph = 12.0;
-
-  final IconData icon;
-  final Color color;
-  final Color fill;
-  final VoidCallback onTap;
-
-  /// The edit row's confirm holds this box but stays dark until the draft is
-  /// valid; a disabled square keeps its fill and drops the glyph to muted.
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-
-    return GlitchSurface(
-      calm: fill,
-      hovered: fill,
-      pressed: fill,
-      enabled: enabled,
-      onTap: onTap,
-      decoration:
-          (resolved, _) => BoxDecoration(
-            color: resolved,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-          ),
-      child: SizedBox(
-        width: _box * tokens.metrics.scale,
-        height: _box * tokens.metrics.scale,
-        child: Center(
-          child: GlyphSlot(
-            icon: icon,
-            size: _glyph,
-            color: enabled ? color : colors.mutedFg,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _AddRuleRow extends StatelessWidget {
@@ -1475,8 +1422,8 @@ class _RuleOutSelector extends StatelessWidget {
   }
 }
 
-/// The `cancel-confirm` pair. Confirm holds its green square but stays dark
-/// until [onConfirm] is non-null — the draft valid.
+/// The `cancel-confirm` pair. Confirm stays disabled until [onConfirm] is
+/// non-null — the draft valid.
 class _CancelConfirm extends StatelessWidget {
   const _CancelConfirm({required this.onCancel, required this.onConfirm});
 
@@ -1486,24 +1433,23 @@ class _CancelConfirm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final colors = tokens.colors;
+    final translations = context.t;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _CircleAction(
+        GlitchButton.icon(
           icon: tokens.icons.close,
-          color: colors.accentPink,
-          fill: colors.accentBgPink,
-          onTap: onCancel,
+          semanticLabel: translations.common.cancel,
+          onPressed: onCancel,
+          dense: true,
         ),
         SizedBox(width: tokens.metrics.spacingMd),
-        _CircleAction(
+        GlitchButton.icon(
           icon: tokens.icons.check,
-          color: colors.accentGreen,
-          fill: colors.accentBgGreen,
-          onTap: onConfirm ?? () {},
-          enabled: onConfirm != null,
+          semanticLabel: translations.addConfig.done,
+          onPressed: onConfirm,
+          dense: true,
         ),
       ],
     );

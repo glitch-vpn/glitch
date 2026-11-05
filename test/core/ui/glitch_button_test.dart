@@ -255,6 +255,43 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('a removing one keeps its danger glyph over the ladder', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        GlitchButton.icon(
+          icon: icons.delete,
+          semanticLabel: 'Delete',
+          dense: true,
+          danger: true,
+          onPressed: () {},
+        ),
+        animated: true,
+      );
+      expect(
+        tester.widget<Icon>(find.byIcon(icons.delete)).color,
+        colors.danger,
+      );
+      expect(_decoration(tester).color!.a, 0);
+      expect(_decoration(tester).border, isNull);
+
+      await hoverOver(tester, find.byType(GlitchButton));
+      await tester.pumpAndSettle();
+      expect(_decoration(tester).color, colors.surface2);
+      expect(
+        tester.widget<Icon>(find.byIcon(icons.delete)).color,
+        colors.danger,
+      );
+
+      final gesture = await press(tester);
+      await tester.pumpAndSettle();
+      expect(_decoration(tester).color, colors.surface3);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('draws a dense one with a 12 glyph in the 24 box', (
       tester,
     ) async {
