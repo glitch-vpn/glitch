@@ -106,6 +106,23 @@ void main() {
     answerConnectWith(null);
   });
 
+  test('reads no versions before the core has initialised', () async {
+    var reads = 0;
+    final service = VpnService(
+      core: core,
+      readCoreVersions: () async {
+        reads++;
+        return const CoreVersions(xrayCore: '1.0.0');
+      },
+    );
+
+    final versions = await service.coreVersions();
+
+    expect(versions.xrayCore, isNull);
+    expect(versions.mihomo, isNull);
+    expect(reads, 0);
+  });
+
   test('asks for the notification permission before the core starts', () async {
     final order = <String>[];
     when(

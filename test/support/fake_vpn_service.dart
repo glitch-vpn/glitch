@@ -88,6 +88,13 @@ class FakeVpnService extends VpnService {
   @override
   Future<Set<VpnEngine>> availableEngines() async => engines;
 
+  /// What the core would report about its engines; an engine the build lacks
+  /// is null.
+  CoreVersions reportedCoreVersions = const CoreVersions();
+
+  @override
+  Future<CoreVersions> coreVersions() async => reportedCoreVersions;
+
   @override
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,

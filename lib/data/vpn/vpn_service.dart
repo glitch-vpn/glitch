@@ -142,6 +142,8 @@ typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 Future<Set<VpnEngine>> _linkedEngines() async =>
     (await GlitchVpnCore.availableEngines()).toSet();
 
+typedef CoreVersionsReader = Future<CoreVersions> Function();
+
 typedef NotificationPermissionRequester = Future<void> Function();
 
 /// Android 13+ shows the prompt and answers at once, before the user has
@@ -155,11 +157,13 @@ class VpnService {
   VpnService({
     GlitchVpnCore? core,
     LinkedEngineReader? readLinkedEngines,
+    CoreVersionsReader? readCoreVersions,
     NotificationPermissionRequester? requestNotificationPermission,
     RoutingPlatform? platform,
     InstalledAppsSource? installedAppsSource,
   }) : _core = core ?? GlitchVpnCore.instance,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
+       _readCoreVersions = readCoreVersions ?? GlitchVpnCore.getCoreVersions,
        _requestNotificationPermission =
            requestNotificationPermission ?? _askNotificationPermission,
        _platform = platform ?? defaultRoutingPlatform(),
@@ -169,11 +173,13 @@ class VpnService {
 
   final GlitchVpnCore _core;
   final LinkedEngineReader _readLinkedEngines;
+  final CoreVersionsReader _readCoreVersions;
   final NotificationPermissionRequester _requestNotificationPermission;
   final RoutingPlatform _platform;
   final InstalledAppsSource _installedAppsSource;
   Set<VpnEngine>? _available;
   bool _unavailable = false;
+  bool _initialized = false;
 
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
 
@@ -205,10 +211,23 @@ class VpnService {
     try {
       await GlitchVpnCore.initialize();
       _unavailable = false;
+      _initialized = true;
       return const Ok(null);
     } catch (_) {
       _unavailable = true;
       return const Err(CoreUnavailable());
+    }
+  }
+
+  /// The engines' versions, each null for an engine the build lacks or did not
+  /// stamp. Nothing is read before [initialize] has succeeded: the plugin
+  /// would initialise itself, registering its callbacks a second time.
+  Future<CoreVersions> coreVersions() async {
+    if (!_initialized) return const CoreVersions();
+    try {
+      return await _readCoreVersions();
+    } catch (_) {
+      return const CoreVersions();
     }
   }
 

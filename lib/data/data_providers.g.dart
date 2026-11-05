@@ -191,6 +191,53 @@ final class VpnInitializationProvider
 
 String _$vpnInitializationHash() => r'676e160d9e7cb294c82c129104e9a01d08017d22';
 
+/// Read only once the library has loaded, and never an error: the service
+/// answers no versions for a core that did not start, so the page draws dashes.
+
+@ProviderFor(coreVersions)
+final coreVersionsProvider = CoreVersionsProvider._();
+
+/// Read only once the library has loaded, and never an error: the service
+/// answers no versions for a core that did not start, so the page draws dashes.
+
+final class CoreVersionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CoreVersions>,
+          CoreVersions,
+          FutureOr<CoreVersions>
+        >
+    with $FutureModifier<CoreVersions>, $FutureProvider<CoreVersions> {
+  /// Read only once the library has loaded, and never an error: the service
+  /// answers no versions for a core that did not start, so the page draws dashes.
+  CoreVersionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'coreVersionsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$coreVersionsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<CoreVersions> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CoreVersions> create(Ref ref) {
+    return coreVersions(ref);
+  }
+}
+
+String _$coreVersionsHash() => r'41a206257b2e4cbeb498bb73c9534c944dfa9f4f';
+
 @ProviderFor(activeConnection)
 final activeConnectionProvider = ActiveConnectionProvider._();
 

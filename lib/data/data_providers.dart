@@ -52,6 +52,14 @@ InstalledAppsSource installedAppsSource(Ref ref) => InstalledAppsSource();
 Future<Result<void, ConnectFailure>> vpnInitialization(Ref ref) =>
     ref.watch(vpnServiceProvider).initialize();
 
+/// Read only once the library has loaded, and never an error: the service
+/// answers no versions for a core that did not start, so the page draws dashes.
+@Riverpod(keepAlive: true)
+Future<CoreVersions> coreVersions(Ref ref) async {
+  await ref.watch(vpnInitializationProvider.future);
+  return ref.watch(vpnServiceProvider).coreVersions();
+}
+
 @Riverpod(keepAlive: true)
 ActiveConnection activeConnection(Ref ref) => ActiveConnection(
   ref.watch(vpnServiceProvider),

@@ -79,6 +79,10 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   OFF / ERRORS / INFO / DEBUG control.
 - `getCoreVersions()` never throws: a field of `CoreVersions` (`xrayCore`, `mihomo`) is
   null for an engine not in the build or one with no version stamped, and a failed read is all null.
+  `VpnService.coreVersions()` reads it only after `initialize()` has succeeded, since a read before that
+  makes the plugin initialise itself and register its callbacks again; before that it answers all null.
+  `coreVersionsProvider` waits for `vpnInitializationProvider`, so the About tab draws dashes for a core
+  that did not start.
 
 ### Engines are not interchangeable
 
