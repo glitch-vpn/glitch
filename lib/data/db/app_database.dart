@@ -483,9 +483,16 @@ class AppDatabase extends _$AppDatabase {
     for (final row in joined) {
       final group = row.readTable(ruleGroups);
       final applied =
-          await (select(rules)..where(
-            (r) => r.groupId.equals(group.id) & r.fromAppList.equals(false),
-          )).get();
+          await (select(rules)
+                ..where(
+                  (r) =>
+                      r.groupId.equals(group.id) & r.fromAppList.equals(false),
+                )
+                ..orderBy([
+                  (r) => OrderingTerm.asc(r.sortIndex),
+                  (r) => OrderingTerm.asc(r.id),
+                ]))
+              .get();
       final carriesProfile =
           applied.isNotEmpty ||
           group.domainStrategy != null ||

@@ -1549,6 +1549,40 @@ void main() {
       );
     });
 
+    test(
+      'parks the rules in their own order, not the order of the rows',
+      () async {
+        final db = await upgraded(
+          seedMore: (old) async {
+            await old.customStatement(
+              'INSERT INTO subscriptions (provider_id, url) VALUES '
+              "(1, 'http://panel.example/sub')",
+            );
+            await old.customStatement(
+              "UPDATE rule_groups SET name = 'Provider' WHERE id = 4",
+            );
+            await old.customStatement(
+              'INSERT INTO rules (group_id, kind, value, outcome, sort_index) '
+              "VALUES (4, 'domain', 'second.example', 'direct', 5), "
+              "(4, 'domain', 'first.example', 'direct', 1)",
+            );
+          },
+        );
+
+        final parked =
+            await (db.select(db.ruleGroups)
+              ..where((g) => g.id.equals(4))).getSingle();
+        expect(
+          [
+            for (final rule
+                in (jsonDecode(parked.pendingProfile!) as Map)['rules'] as List)
+              (rule as Map)['value'],
+          ],
+          ['first.example', 'second.example'],
+        );
+      },
+    );
+
     test('keeps a group\'s rules when parking it fails part way', () async {
       final schema = await verifier.schemaAt(24);
       final old = DatabaseAtV24(schema.newConnection());
