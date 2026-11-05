@@ -131,6 +131,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0340](backlog/B-0340-app-draws-density-quiet-colour-pass.md) `app-ui` The app draws the denser rows and the quieter colour of the pages
 - [B-0339](backlog/B-0339-config-editor-line-numbers-highlighting.md) `app-ui` The add-config field grows then scrolls, with line numbers and highlighting
 - [B-0337](backlog/B-0337-awg-config-mtu-not-on-tun.md) `vpn` An AmneziaWG config's MTU does not reach the phone's tun
 - [B-0302](backlog/B-0302-keyboard-focus-groups.md) `app-ui` Tab jumps across the screen to an unrelated control instead of finishing its group — after M6
