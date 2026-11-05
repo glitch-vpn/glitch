@@ -5,6 +5,10 @@
 from common import *
 from desk import *
 
+# The drawer header's title: its body less × and the gap beside it, and less ← as well in replaced content.
+TITLE_WIDTH = DRAWER_BODY - (DESK_ICON_BTN + HEADER_GAP)
+TITLE_WIDTH_WITH_BACK = TITLE_WIDTH - (DESK_ICON_BTN + HEADER_GAP)
+
 
 def anatomy_simple():
     window = scaled(simple_window(), 900, 730, 0.5, 24, 24)
@@ -43,8 +47,8 @@ def constraints():
         ('when', ['Всё, что на телефоне делает шторка (F6): чтение, форма, выбор, шаги. Деструктивное → диалог (F13).']),
         ('width', ['536, фиксированная — с окном не растёт. В окне simple 900 скриму остаётся 308.']),
         ('title', ['Переносится, до 2 строк, никогда не обрезается; шапка от 48 — две строки по 24.',
-                   f'Заголовок 464 = 536 − 2 × 16 − × 40: {budget_text(464)}.',
-                   f'С ← в заменённом контенте 424: {budget_text(424)}.',
+                   f'Заголовок {TITLE_WIDTH} = {DRAWER} − 2 × 16 − (× {DESK_ICON_BTN} + зазор {HEADER_GAP}): {budget_text(TITLE_WIDTH)}.',
+                   f'С ← в заменённом контенте {TITLE_WIDTH_WITH_BACK} = {TITLE_WIDTH} − (← {DESK_ICON_BTN} + зазор {HEADER_GAP}): {budget_text(TITLE_WIDTH_WITH_BACK)}.',
                    'Локализованные заголовки подбираются под бюджет.']),
         ('close', ['×, Esc, клик по скриму. × и ← — ghost icon-btn 28: без заливки до hover, без кольца.',
                    'После полезной незавершённой работы — ссылка вставлена и проверена, серверы получены, «Add» не нажат — любое закрытие открывает F13 «Прервать добавление?». Без такой работы drawer закрывается сразу.']),

@@ -201,6 +201,9 @@ def chars(n):
     return f'{n} {tail}'
 
 
+HEADER_GAP = 8  # between a container header's title and its icon-btns
+
+
 def header_icon(name):
     return f'<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{glyph(name, 16)}</div>'
 
@@ -208,15 +211,15 @@ def header_icon(name):
 def title_band(rows, button_size=32):
     """rows: (name, panel_width, padding, radius, lead, close, title). Each specimen is the container's real header.
     lead: an icon-btn name, or ('icon', name) for the sheet's header icon. button_size: the icon-btn's, DESK_ICON_BTN
-    in the desktop's drawer. The budget counts 40 per button on every platform — the phone's icon-btn and its gap —
-    so one localized title fits them all."""
+    in the desktop's drawer."""
+    button_slot = button_size + HEADER_GAP
     items = ''
     for name, panel_width, padding, radius, lead, close, title in rows:
-        title_width = panel_width - 2 * padding - (40 if lead else 0) - (40 if close else 0)
+        title_width = panel_width - 2 * padding - (button_slot if lead else 0) - (button_slot if close else 0)
         lead_html = (header_icon(lead[1]) if isinstance(lead, tuple) else icon_btn(lead, button_size)) if lead else ''
         close_html = icon_btn('close', button_size) if close else ''
         header = (f'<div style="width:{panel_width}px;border-radius:{radius};background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);'
-                  f'padding:12px {padding}px;display:flex;align-items:flex-start;gap:8px;flex-shrink:0;">{lead_html}'
+                  f'padding:12px {padding}px;display:flex;align-items:flex-start;gap:{HEADER_GAP}px;flex-shrink:0;">{lead_html}'
                   f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);padding:4px 0;">{title}</span>{close_html}</div>')
         items += (f'<div style="width:{panel_width}px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">{header}'
                   f'<span style="font:400 12px/16px {MONO};color:var(--fg);">{name} · заголовок {title_width}</span>'
