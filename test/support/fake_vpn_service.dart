@@ -12,6 +12,8 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:glitch_vpn/core/l10n/notification_texts.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart'
+    show ProviderWithServers;
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
@@ -107,6 +109,7 @@ class FakeVpnService extends VpnService {
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
+    List<ProviderWithServers> providers = const [],
   }) async {
     connected = servers;
     xrayStrategy = xrayBalancerStrategy;

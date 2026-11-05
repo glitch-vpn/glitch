@@ -14,6 +14,7 @@ import '../geo/geo_rule_validation.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../sources/rule_values.dart';
+import 'route_targets.dart';
 import 'routing_plan.dart';
 
 /// Where the assembled routing will run. A data-layer input rather than a sniff
@@ -86,6 +87,10 @@ enum RuleSupportState {
 
   /// A geo rule left out because the file it resolves against is missing.
   geoFileMissing,
+
+  /// A rule that routes to a named target that no longer exists. The session
+  /// blocks what it matches.
+  targetMissing,
 }
 
 /// Everything the connect call needs that comes out of the plan and the
@@ -213,6 +218,7 @@ List<RuleGroupWithRules> resolveGeoRules(
         ],
         providerName: group.providerName,
         subscriptionOrigin: group.subscriptionOrigin,
+        targets: group.targets,
       ),
   ];
 }
@@ -358,6 +364,8 @@ class RoutingRulesService {
     Set<String>? installedApps,
     // The geo rules left out of the groups above for want of their file.
     Set<int> geoRuleIdsWithoutFile = const {},
+    // What the `route` rules name, settled against the session's engine.
+    ResolvedRoutes routes = ResolvedRoutes.none,
   }) {
     final included = plan.groups;
     final onListProvider = switch (scope) {
@@ -394,8 +402,9 @@ class RoutingRulesService {
       ),
       tiers: [
         for (final group in included)
-          if (_bucket(group.rules) case final tier?) tier,
+          if (_bucket(group.rules, routes) case final tier?) tier,
       ],
+      targets: routes.isEmpty ? null : routes.targets,
       localNetworksDirect: true,
       disableIPv6: preferences.disableIpv6,
       disableUDP: preferences.disableUdp,
@@ -418,10 +427,7 @@ class RoutingRulesService {
           for (final rule in group.rules)
             RuleSupport(
               ruleId: rule.id,
-              support:
-                  _supported(rule.kind, engine, platform)
-                      ? RuleSupportState.supported
-                      : RuleSupportState.notCarried,
+              support: _supportOf(rule, engine, platform, routes),
             ),
         for (final ruleId in geoRuleIdsWithoutFile)
           RuleSupport(ruleId: ruleId, support: RuleSupportState.geoFileMissing),
@@ -527,10 +533,14 @@ class RoutingRulesService {
   bool _isOnListRule(RoutingRule rule) =>
       rule.fromAppList && _sendsAppThroughTunnel(rule);
 
-  VpnRoutingTier? _bucket(List<RoutingRule> rules) {
+  /// A rule that routes to a target the session cannot reach is a block at its
+  /// own tier, never the proxy or direct, since traffic the user sent to one
+  /// place must not leave through another.
+  VpnRoutingTier? _bucket(List<RoutingRule> rules, ResolvedRoutes routes) {
     final block = <String>[];
     final direct = <String>[];
     final proxy = <String>[];
+    final routed = <String, List<String>>{};
 
     for (final rule in rules) {
       final matcher = _matcher(rule.kind, rule.value);
@@ -542,11 +552,47 @@ class RoutingRulesService {
           direct.add(matcher);
         case RuleOutcome.proxy:
           proxy.add(matcher);
+        case RuleOutcome.route:
+          if (routes.faultOf(rule.id) != null) {
+            block.add(matcher);
+          } else {
+            routed
+                .putIfAbsent(routes.targetOfRule[rule.id]!, () => [])
+                .add(matcher);
+          }
       }
     }
 
-    if (block.isEmpty && direct.isEmpty && proxy.isEmpty) return null;
-    return VpnRoutingTier(block: block, direct: direct, proxy: proxy);
+    if (block.isEmpty && direct.isEmpty && proxy.isEmpty && routed.isEmpty) {
+      return null;
+    }
+    return VpnRoutingTier(
+      block: block,
+      direct: direct,
+      routes: [
+        for (final MapEntry(:key, :value) in routed.entries)
+          VpnRoute(to: key, match: value),
+      ],
+      proxy: proxy,
+    );
+  }
+
+  RuleSupportState _supportOf(
+    RoutingRule rule,
+    VpnEngine engine,
+    RoutingPlatform platform,
+    ResolvedRoutes routes,
+  ) {
+    if (rule.outcome == RuleOutcome.route) {
+      return switch (routes.faultOf(rule.id)) {
+        null => RuleSupportState.supported,
+        RouteFault.missing => RuleSupportState.targetMissing,
+        RouteFault.notCarried => RuleSupportState.notCarried,
+      };
+    }
+    return _supported(rule.kind, engine, platform)
+        ? RuleSupportState.supported
+        : RuleSupportState.notCarried;
   }
 
   /// `app:` returns null — it never reaches a tier, and neither does a matcher

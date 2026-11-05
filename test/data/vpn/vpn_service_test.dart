@@ -8,6 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart'
+    show ProviderWithServers;
+import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
@@ -979,6 +982,104 @@ void main() {
 
       expect(addresses.ipv4, isA<ExternalAddressPending>());
       expect(addresses.ipv6, isA<ExternalAddressPending>());
+    });
+  });
+
+  group('a rule that routes to a named server', () {
+    final named = tlsServer(1, 'berlin', 1);
+    final groups = [
+      ruleGroupWithRules(
+        rules: [
+          routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.route),
+        ],
+        targets: const {1: RouteTarget.server(serverId: 1, name: 'berlin')},
+      ),
+    ];
+
+    Future<Result<void, ConnectFailure>> connectWith({required bool carried}) {
+      GlitchVpnCore.debugCapabilitiesJsonProvider =
+          () async => jsonEncode({
+            'engines': ['xray', 'mihomo'],
+            'features': [if (carried) 'routeTargets'],
+          });
+      GlitchVpnCore.debugResetCapabilitiesCache();
+      addTearDown(() {
+        GlitchVpnCore.debugCapabilitiesJsonProvider = null;
+        GlitchVpnCore.debugResetCapabilitiesCache();
+      });
+      return _Build(const {
+        VpnEngine.xray,
+        VpnEngine.mihomo,
+      }, core: core).connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        groups: groups,
+        preferences: preferences(desktopAdvanced: true),
+        providers: [
+          ProviderWithServers(provider: manualProvider, servers: [named]),
+        ],
+      );
+    }
+
+    Future<void> neverReachedCore() async => verifyNever(
+      () => core.connect(
+        engine: any(named: 'engine'),
+        config: any(named: 'config'),
+        notification: any(named: 'notification'),
+        balancerStrategy: any(named: 'balancerStrategy'),
+        fingerprint: any(named: 'fingerprint'),
+        routing: any(named: 'routing'),
+        dns: any(named: 'dns'),
+        domainStrategy: any(named: 'domainStrategy'),
+        splitTunnelingType: any(named: 'splitTunnelingType'),
+        splitTunnelingApps: any(named: 'splitTunnelingApps'),
+        geoAssetsDir: any(named: 'geoAssetsDir'),
+      ),
+    );
+
+    test('goes to the core as a route with its target', () async {
+      expect(await connectWith(carried: true), isA<Ok<void, ConnectFailure>>());
+
+      final routing =
+          verify(
+                () => core.connect(
+                  engine: any(named: 'engine'),
+                  config: any(named: 'config'),
+                  notification: any(named: 'notification'),
+                  balancerStrategy: any(named: 'balancerStrategy'),
+                  fingerprint: any(named: 'fingerprint'),
+                  routing: captureAny(named: 'routing'),
+                  dns: any(named: 'dns'),
+                  domainStrategy: any(named: 'domainStrategy'),
+                  splitTunnelingType: any(named: 'splitTunnelingType'),
+                  splitTunnelingApps: any(named: 'splitTunnelingApps'),
+                  geoAssetsDir: any(named: 'geoAssetsDir'),
+                ),
+              ).captured.single
+              as VpnRouting;
+      expect(routing.tiers.single.routes.single.to, 's1');
+      expect(routing.targets!.servers.single.link, named.rawLink);
+    });
+
+    test('refuses the connect on a core that carries no targets', () async {
+      final result = await connectWith(carried: false);
+
+      expect(
+        (result as Err<void, ConnectFailure>).failure,
+        isA<RouteTargetsNotInBuild>(),
+      );
+      await neverReachedCore();
+    });
+
+    test('reads the core’s own refusal as the same failure', () async {
+      answerConnectWith(PlatformException(code: 'ROUTE_TARGETS_NOT_IN_BUILD'));
+
+      final result = await connectWith(carried: true);
+
+      expect(
+        (result as Err<void, ConnectFailure>).failure,
+        isA<RouteTargetsNotInBuild>(),
+      );
     });
   });
 }

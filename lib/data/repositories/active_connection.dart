@@ -145,7 +145,7 @@ ConnectPool? connectPoolFor(
     final before = servers.length;
     for (final saved in group.servers) {
       if (parseLink(saved.rawLink) case LinkParsed(:final server)) {
-        servers.add(PooledServer(saved: saved, parsed: _asPoolLink(server)));
+        servers.add(PooledServer(saved: saved, parsed: asPoolLink(server)));
       }
     }
     if (servers.length > before) providers.add(group.provider);
@@ -163,7 +163,7 @@ ConnectPool? connectPoolFor(
 /// The core refuses a raw `[Interface]` config that shares a pool with other
 /// links and reads the same config as an `awg://` link, so a pasted one goes to
 /// it in that form, named as the app names it.
-ParsedServer _asPoolLink(ParsedServer server) {
+ParsedServer asPoolLink(ParsedServer server) {
   if (!isRawWireguardConfig(server.rawLink)) return server;
   return ParsedServer(
     rawLink: awgLinkFor(server.rawLink, name: server.name),

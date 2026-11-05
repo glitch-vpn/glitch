@@ -170,6 +170,8 @@ extension ConnectFailureText on ConnectFailure {
     NotificationPermissionDenied() =>
       t.connectFailure.notificationPermissionDenied,
     TunnelSetupFailed() => t.connectFailure.tunnelSetupFailed,
+    // No string of its own yet; the nearest says the tunnel did not come up.
+    RouteTargetsNotInBuild() => t.connectFailure.tunnelSetupFailed,
     EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
       engine: engine.name,
     ),

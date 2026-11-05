@@ -10,12 +10,14 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../core/result.dart';
+import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
 import 'installed_apps_source.dart';
 import 'routing_plan.dart';
+import 'route_targets.dart';
 import 'routing_rules_service.dart';
 
 sealed class ConnectFailure {
@@ -53,6 +55,14 @@ final class NotificationPermissionDenied extends ConnectFailure {
 
 final class TunnelSetupFailed extends ConnectFailure {
   const TunnelSetupFailed();
+}
+
+/// A rule routes to a named server, group or chain and the core in the build
+/// does not carry named targets (`ROUTE_TARGETS_NOT_IN_BUILD`). Sending the
+/// routes anyway would let their traffic through the proxy, so the connect does
+/// not start.
+final class RouteTargetsNotInBuild extends ConnectFailure {
+  const RouteTargetsNotInBuild();
 }
 
 final class EngineStartFailed extends ConnectFailure {
@@ -287,6 +297,7 @@ class VpnService {
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
+    List<ProviderWithServers> providers = const [],
   }) async {
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());
@@ -294,7 +305,24 @@ class VpnService {
     final available = await availableEngines();
     final protocols = servers.map((s) => s.protocol).toSet();
     final mode = preferences?.engineMode ?? EngineMode.auto;
-    final engine = engineForServers(servers, available, mode);
+    // The engine also has to carry the servers a rule names one by one; when no
+    // engine does, the pool decides and those rules are marked not carried.
+    final named =
+        preferences == null
+            ? const <ParsedServer>[]
+            : namedServerLinks(
+              groupsInForce(
+                groups: groups,
+                scope: scope,
+                depth: routingDepthOf(preferences),
+              ),
+              providers,
+            );
+    final engine =
+        (named.isEmpty
+            ? null
+            : engineForServers([...servers, ...named], available, mode)) ??
+        engineForServers(servers, available, mode);
     if (engine == null) {
       return Err(
         NoEngineCarriesGroup(protocols: protocols, available: available),
@@ -358,6 +386,11 @@ class VpnService {
               break;
           }
         }
+        final routes = resolveRoutes(
+          groups: plan.groups,
+          providers: providers,
+          engine: engine,
+        );
         final assembled = const RoutingRulesService().assemble(
           engine: engine,
           platform: _platform,
@@ -366,7 +399,13 @@ class VpnService {
           preferences: preferences,
           installedApps: installedApps,
           geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
+          routes: routes,
         );
+        if (assembled.routing?.usesTargets ?? false) {
+          if (!await GlitchVpnCore.routeTargetsSupported()) {
+            return const Err(RouteTargetsNotInBuild());
+          }
+        }
         await _core.connect(
           engine: engine,
           config: config,
@@ -427,6 +466,7 @@ ConnectFailure _connectFailureOf(String code, VpnEngine engine) =>
     switch (code) {
       'DENIED' => const VpnPermissionDenied(),
       'NOTIFICATIONS_DENIED' => const NotificationPermissionDenied(),
+      'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
       'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
       _ => const TunnelSetupFailed(),
     };

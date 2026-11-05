@@ -55,11 +55,13 @@ class _DropsWhileConnecting extends FakeVpnService {
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
+    List<ProviderWithServers> providers = const [],
   }) async {
     emit(VpnStatus.disconnected);
     await pumpEventQueue();
     return super.connect(
       servers: servers,
+      providers: providers,
       notification: notification,
       xrayBalancerStrategy: xrayBalancerStrategy,
       mihomoBalancerStrategy: mihomoBalancerStrategy,
@@ -131,10 +133,12 @@ class _HoldsTheMove extends FakeVpnService {
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
+    List<ProviderWithServers> providers = const [],
   }) async {
     await _released.future;
     return super.connect(
       servers: servers,
+      providers: providers,
       notification: notification,
       xrayBalancerStrategy: xrayBalancerStrategy,
       mihomoBalancerStrategy: mihomoBalancerStrategy,

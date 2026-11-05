@@ -317,6 +317,25 @@ rather than implying it took effect.
   (`geosite:geolocation-!cn`) but not a leading `!`; `geoip:` takes a leading `!` (`geoip:!ru`) but not
   `@`. A code that fails is dropped silently, and its rule with it.
 
+### A rule that routes to a named target
+
+`resolveRoutes` (`lib/data/vpn/route_targets.dart`) turns the `route` rules in force into the core's
+`VpnRouteTargets` for the engine the session settled on: a server is `s<servers.id>`, a provider's
+group `g<providers.id>` over that provider's servers the engine carries, a name a profile gave
+`n<rule id>` over the servers of that provider with that name, a chain `c<rule id>`. A target that is
+gone (a deleted server, a chain that lost a hop, a provider with no servers, a name no server answers
+to) or that the engine cannot carry (a link it refuses, a hop xray does not dial through — a chain
+runs on xray over vless, vmess, ss and trojan only — or the core's caps) never becomes a proxy or
+direct rule and a chain is never shortened: the rule's matchers go into the same tier's `block`, and
+`ruleSupport` marks the rule `targetMissing` or `notCarried`. A route rule that was never resolved
+blocks too.
+
+`connect` chooses the engine over the pool and the servers rules name one by one; with none carrying
+both, the pool decides and those rules are marked. It checks `GlitchVpnCore.routeTargetsSupported()`
+before sending a route and refuses with `RouteTargetsNotInBuild`, as it does the core's own
+`ROUTE_TARGETS_NOT_IN_BUILD`. An engine of its own for AmneziaWG does not exist here, since awg and
+WireGuard links run on mihomo.
+
 ### Both rule sets always reach the engine
 
 One ordered list of groups, by `position` (`docs/map/data.md`), is read by every connect. Which of them
@@ -548,6 +567,8 @@ Areas: `docs/map/areas/vpn.yaml`.
 - `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.
 - `lib/data/vpn/routing_rules_service.dart` — `RoutingRulesService.assemble`,
   `ruleSupport`, the offer set per platform (`offerableRuleKinds`).
+- `lib/data/vpn/route_targets.dart` — `resolveRoutes`, `namedServerLinks`, `ResolvedRoutes`: the
+  targets a session's `route` rules send to the core, and the rules sent as a block instead.
 - `lib/data/vpn/routing_plan.dart` — `groupsInForce`, `planRouting`, `RoutingPlan`, `ServerScope`,
   `RoutingDepth`: what a session reads and where each DNS field comes from.
 - `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.

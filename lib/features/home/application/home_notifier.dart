@@ -745,6 +745,7 @@ class HomeController extends _$HomeController {
           preferences: preferences,
           geoAssetsDir: geo.assets?.directory ?? '',
           geoRuleIdsWithoutFile: geo.ruleIdsWithoutFile,
+          providers: groups,
         );
   }
 
