@@ -67,33 +67,39 @@ void main() {
     });
 
     test(
-      'reads every installed package in one call, system apps included',
+      'asks the core only about the named packages and returns those installed',
       () async {
-        when(() => core.appsListing(any(), includeSystem: true)).thenAnswer(
-          (_) async => const AndroidAppsPage(
-            items: [
-              AndroidAppInfo(packageName: 'com.one', appName: 'One'),
-              AndroidAppInfo(packageName: 'com.two', appName: 'Two'),
-            ],
-            total: 2,
+        when(
+          () => core.appsInstalled(any()),
+        ).thenAnswer((_) async => {'com.one'});
+
+        expect(
+          valueOf(await source().installedPackages({'com.one', 'com.two'})),
+          {'com.one'},
+        );
+        verify(
+          () => core.appsInstalled(
+            any(that: unorderedEquals(['com.one', 'com.two'])),
+          ),
+        ).called(1);
+        verifyNever(
+          () => core.appsListing(
+            any(),
+            query: any(named: 'query'),
+            includeSystem: any(named: 'includeSystem'),
+            limit: any(named: 'limit'),
           ),
         );
-
-        expect(valueOf(await source().installedPackages()), {
-          'com.one',
-          'com.two',
-        });
       },
     );
 
     test('reports a failed read as a core error', () async {
       when(
-        () =>
-            core.appsListing(any(), includeSystem: any(named: 'includeSystem')),
+        () => core.appsInstalled(any()),
       ).thenThrow(Exception('platform channel died'));
 
       expect(
-        failureOf(await source().installedPackages()),
+        failureOf(await source().installedPackages({'com.one'})),
         isA<InstalledAppsCoreError>(),
       );
     });

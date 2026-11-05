@@ -41,7 +41,9 @@ class _InstalledPackages extends InstalledAppsSource {
   final Set<String>? packages;
 
   @override
-  Future<Result<Set<String>, InstalledAppsFailure>> installedPackages() async {
+  Future<Result<Set<String>, InstalledAppsFailure>> installedPackages(
+    Set<String> names,
+  ) async {
     final read = packages;
     return read == null ? const Err(InstalledAppsCoreError()) : Ok(read);
   }

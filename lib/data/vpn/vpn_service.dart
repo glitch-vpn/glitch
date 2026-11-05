@@ -327,7 +327,8 @@ class VpnService {
         );
         Set<String>? installedApps;
         if (need != InstalledAppsNeed.none) {
-          switch (await _installedAppsSource.installedPackages()) {
+          final named = RoutingRulesService.packagesSentThroughTunnel(included);
+          switch (await _installedAppsSource.installedPackages(named)) {
             case Ok(:final value):
               installedApps = value;
             case Err(failure: InstalledAppsCoreError())

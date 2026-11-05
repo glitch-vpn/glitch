@@ -86,15 +86,17 @@ class InstalledAppsSource {
     }
   }
 
-  /// Every package installed on an Android device, system apps included, from
-  /// one call. Other platforms are [InstalledAppsUnsupported].
-  Future<Result<Set<String>, InstalledAppsFailure>> installedPackages() async {
+  /// The members of [names] installed on an Android device, system apps
+  /// included, without reading the device's whole listing. Other platforms are
+  /// [InstalledAppsUnsupported].
+  Future<Result<Set<String>, InstalledAppsFailure>> installedPackages(
+    Set<String> names,
+  ) async {
     if (_platform != RoutingPlatform.android) {
       return const Err(InstalledAppsUnsupported());
     }
     try {
-      final page = await _core.appsListing(null, includeSystem: true);
-      return Ok({for (final info in page.items) info.packageName});
+      return Ok(await _core.appsInstalled(names.toList()));
     } catch (_) {
       return const Err(InstalledAppsCoreError());
     }

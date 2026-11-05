@@ -497,6 +497,17 @@ class RoutingRulesService {
     return needed;
   }
 
+  /// The packages the [included] groups' rules send through the tunnel: the
+  /// ones whose installation [installedAppsNeed] asks about.
+  static Set<String> packagesSentThroughTunnel(
+    List<RuleGroupWithRules> included,
+  ) => {
+    for (final group in included)
+      for (final rule in group.rules)
+        if (_sendsAppThroughTunnel(rule) && rule.value.trim().isNotEmpty)
+          rule.value.trim(),
+  };
+
   /// `app:` rules drive VpnService.Builder, not a tier. In `proxy-all` the tun
   /// is a blacklist and only `app → direct` carries meaning; `direct-all`
   /// inverts both. The opposite outcome is a no-op, so it is skipped.

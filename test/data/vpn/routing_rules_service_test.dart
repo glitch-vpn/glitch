@@ -451,6 +451,29 @@ void main() {
         expect(assembled.splitTunnelingApps, isEmpty);
       });
 
+      test(
+        'the packages asked about are those a rule sends through the tunnel',
+        () {
+          final packages = RoutingRulesService.packagesSentThroughTunnel([
+            ruleGroupWithRules(
+              rules: [
+                routingRule(1, RuleKind.app, ' com.in ', RuleOutcome.proxy),
+                routingRule(2, RuleKind.app, 'com.out', RuleOutcome.direct),
+                routingRule(
+                  3,
+                  RuleKind.domain,
+                  'example.com',
+                  RuleOutcome.proxy,
+                ),
+                routingRule(4, RuleKind.app, ' ', RuleOutcome.proxy),
+              ],
+            ),
+          ]);
+
+          expect(packages, {'com.in'});
+        },
+      );
+
       test('the installed apps are needed only where a whitelist can form', () {
         RuleGroupWithRules group(
           RuleOutcome outcome, {
