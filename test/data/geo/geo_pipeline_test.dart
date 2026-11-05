@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -33,6 +34,9 @@ class _FakeGeoFetcher implements GeoFetcher {
   final List<GeoSource> calls = [];
   final List<Set<String>> wantedCalls = [];
 
+  /// Holds every fetch until it completes, to keep one in flight.
+  Future<void>? gate;
+
   @override
   Future<GeoFetchResult> fetch(
     GeoSource source, {
@@ -42,6 +46,7 @@ class _FakeGeoFetcher implements GeoFetcher {
   }) async {
     calls.add(source);
     wantedCalls.add(wanted);
+    await gate;
     return onFetch(source);
   }
 }
@@ -196,6 +201,26 @@ void main() {
 
       expect(result, isA<GeoFetched>());
       expect(result.sourceId, source.id);
+    });
+
+    test('a second job on one address waits for the one in flight', () async {
+      valueOf(await repository.ensureSource(geoipUrl));
+      final release = Completer<void>();
+      fetcher.gate = release.future;
+      final first = pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      var settled = false;
+      final second = pipeline
+          .settleHeld(geoipUrl, GeoTagKind.ip)
+          .then((_) => settled = true);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(settled, isFalse);
+
+      release.complete();
+      await first;
+      await second;
+      expect(settled, isTrue);
     });
 
     test('a not-modified response is passed on', () async {

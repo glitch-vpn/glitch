@@ -48,8 +48,9 @@ class GeoGroupFetcher {
   final GeoRepository _geo;
   final DateTime Function() _nowUtc;
 
-  /// The work on each address right now; a second job on one waits its turn.
-  final Map<String, Future<void>> _running = {};
+  /// The addresses a scheduled fetch is running for, so a second schedule for
+  /// one is dropped rather than queued behind it.
+  final Set<String> _fetching = {};
   final Set<Future<void>> _pending = {};
 
   /// When a download of each address last gave a file that is no geo list, so a
@@ -128,8 +129,12 @@ class GeoGroupFetcher {
           final named = url?.trim();
           if (named == null || named.isEmpty || !allowed(named)) continue;
           if (onlyDue && !await _due(named)) continue;
-          if (_running.containsKey(named)) continue;
-          await _exclusive(named, () => _pipeline.refreshSource(named, kind));
+          if (!_fetching.add(named)) continue;
+          try {
+            await _pipeline.refreshSource(named, kind);
+          } finally {
+            _fetching.remove(named);
+          }
         }
       }
     } on Object {
@@ -180,7 +185,7 @@ class GeoGroupFetcher {
     String address,
     GeoTagKind kind, {
     required bool download,
-  }) => _exclusive(address, () async {
+  }) async {
     final hold = await _pipeline.settleHeld(address, kind);
     if (hold == GeoHold.needsDownload &&
         download &&
@@ -190,7 +195,7 @@ class GeoGroupFetcher {
         _unparseableAt[address] = _nowUtc();
       }
     }
-  });
+  }
 
   /// The rule a stored address is held to when no delivery or link is at hand to
   /// judge it by: the user's own are dialled as typed, a link's under the link's
@@ -200,20 +205,6 @@ class GeoGroupFetcher {
     if (group.isDefault) return (_) => true;
     if (group.providerId == null) return linkGeoAddressAllowed;
     return (url) => storedGeoAddressAllowed(entry.subscriptionOrigin, url);
-  }
-
-  Future<void> _exclusive(String url, Future<void> Function() work) async {
-    for (var active = _running[url]; active != null; active = _running[url]) {
-      await active;
-    }
-    final finished = Completer<void>();
-    _running[url] = finished.future;
-    try {
-      await work();
-    } finally {
-      _running.remove(url);
-      finished.complete();
-    }
   }
 
   /// Whether the last attempt at [url] gave nothing to keep and is younger than

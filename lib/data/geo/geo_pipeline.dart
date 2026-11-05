@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -161,6 +162,9 @@ class GeoPipeline {
   final RuleRepository _rules;
   final Future<Directory> Function() _cacheDirectory;
 
+  /// The job running on each address, which a second one waits for.
+  final Map<String, Future<void>> _running = {};
+
   /// Fetches [url] and, on a fresh body, cuts it to the categories the rules
   /// read from that address and records the cut with the file's whole tag list.
   /// An honest fetch outcome — fetched, not-modified, refused for size or a
@@ -172,7 +176,13 @@ class GeoPipeline {
     String url,
     GeoTagKind kind, {
     void Function(int received, int total)? onProgress,
-  }) async {
+  }) => _exclusive(url, () => _refresh(url, kind, onProgress));
+
+  Future<Result<GeoFetchResult, GeoPipelineFailure>> _refresh(
+    String url,
+    GeoTagKind kind,
+    void Function(int received, int total)? onProgress,
+  ) async {
     final ensured = await _repository.ensureSource(url);
     final GeoSource source;
     switch (ensured) {
@@ -203,7 +213,10 @@ class GeoPipeline {
   /// of the file in place, and one it lacks is reported for a download to bring.
   /// The file the address served is not kept, so a category once cut out comes
   /// back only through a download.
-  Future<GeoHold> settleHeld(String url, GeoTagKind kind) async {
+  Future<GeoHold> settleHeld(String url, GeoTagKind kind) =>
+      _exclusive(url, () => _settle(url, kind));
+
+  Future<GeoHold> _settle(String url, GeoTagKind kind) async {
     final source = await _repository.sourceByUrl(url);
     final held = source?.sha256;
     if (source == null || held == null) {
@@ -237,6 +250,7 @@ class GeoPipeline {
       await _blobs.adopt(scratch, reduction.sha256);
       final recorded = await _repository.recordShrink(
         source.id,
+        from: held,
         sha256: reduction.sha256,
         bytes: reduction.bytes,
         kept: {
@@ -245,13 +259,29 @@ class GeoPipeline {
         },
       );
       return switch (recorded) {
-        Ok() => GeoHold.shrunk,
-        Err() => GeoHold.current,
+        Ok(value: true) => GeoHold.shrunk,
+        Ok(value: false) || Err() => GeoHold.current,
       };
     } on Object {
       return GeoHold.needsDownload;
     } finally {
       await _blobs.discard(scratch);
+    }
+  }
+
+  /// Runs [work] once no other job on [url] is running: a refresh, a manual one
+  /// included, and a settle never overlap on one address.
+  Future<T> _exclusive<T>(String url, Future<T> Function() work) async {
+    for (var active = _running[url]; active != null; active = _running[url]) {
+      await active;
+    }
+    final finished = Completer<void>();
+    _running[url] = finished.future;
+    try {
+      return await work();
+    } finally {
+      _running.remove(url);
+      finished.complete();
     }
   }
 

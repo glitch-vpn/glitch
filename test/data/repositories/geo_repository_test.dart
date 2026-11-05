@@ -270,6 +270,7 @@ void main() {
       valueOf(
         await repository.recordShrink(
           source.id,
+          from: 'held',
           sha256: 'smaller',
           bytes: 5,
           kept: {'ru'},
@@ -288,6 +289,28 @@ void main() {
       );
     });
 
+    test(
+      'shrinking a file a download has replaced since is left alone',
+      () async {
+        final source = await heldRuUs();
+
+        final recorded = valueOf(
+          await repository.recordShrink(
+            source.id,
+            from: 'not-the-held-one',
+            sha256: 'smaller',
+            bytes: 5,
+            kept: {'ru'},
+          ),
+        );
+
+        expect(recorded, isFalse);
+        expect((await db.select(db.geoSources).getSingle()).sha256, 'held');
+        final tags = await repository.tags(source.id);
+        expect(tags.where((tag) => tag.held), hasLength(2));
+      },
+    );
+
     test('shrinking a source that was pruned fails', () async {
       final source = await heldRuUs();
       await db.customStatement('DELETE FROM geo_sources');
@@ -296,6 +319,7 @@ void main() {
         failureOf(
           await repository.recordShrink(
             source.id,
+            from: 'held',
             sha256: 'smaller',
             bytes: 5,
             kept: {'ru'},

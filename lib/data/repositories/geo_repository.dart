@@ -103,19 +103,22 @@ class GeoRepository {
     return const Ok(null);
   });
 
-  /// Records that the held file was cut down again without a download: its new
-  /// digest and size, and the tags of [kept] (lower-cased) as the only ones it
-  /// carries. The file the address served is untouched.
-  Future<Result<void, RepositoryFailure>> recordShrink(
+  /// Records that the held file [from] was cut down again without a download:
+  /// its new digest and size, and the tags of [kept] (lower-cased) as the only
+  /// ones it carries. The file the address served is untouched. Whether it was
+  /// recorded: false when the row no longer names [from], since a download has
+  /// replaced it and the cut belongs to a file nothing holds.
+  Future<Result<bool, RepositoryFailure>> recordShrink(
     int sourceId, {
+    required String from,
     required String sha256,
     required int bytes,
     required Set<String> kept,
   }) => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      if (await _findSource(sourceId) == null) {
-        return Err(GeoSourceMissing(sourceId));
-      }
+    () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
+      final source = await _findSource(sourceId);
+      if (source == null) return Err(GeoSourceMissing(sourceId));
+      if (source.sha256 != from) return const Ok(false);
 
       await _update(
         sourceId,
@@ -128,7 +131,7 @@ class GeoRepository {
           )).write(const GeoTagsCompanion(held: Value(false)));
         }
       }
-      return const Ok(null);
+      return const Ok(true);
     }),
   );
 
