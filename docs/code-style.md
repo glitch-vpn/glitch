@@ -61,6 +61,9 @@ final fill = switch ((_pressed, _hovered)) {
 A selected row is `surface3` in every state, with no ring and no hue: the pointer leaves it
 alone, and green belongs to a control inside the row (`GlitchSurface.selected`).
 
+A control that sits on a filled group takes a plate instead of a ring: a `surface2` fill with
+no outline, so it reads against the group without a second cue (`GlitchSegmented`'s `plate:`).
+
 Where it lives: `lib/core/ui/glitch_button.dart` (the icon-btn, `surface2 → surface3 →
 border`; every type's look is `glitch_button_look.dart`), `lib/features/home/presentation/choice_rows.dart`
 (`surface → surface2 → surface3`, with the selected variant),

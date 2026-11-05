@@ -124,7 +124,7 @@ class GlitchTopBar extends StatelessWidget {
             for (final (index, action) in actions.indexed) ...[
               if (index > 0)
                 SizedBox(
-                  width: desktop ? metrics.spacingXs : metrics.spacingSm,
+                  width: desktop ? metrics.spacingXs : metrics.spacingMd,
                 ),
               action,
             ],
