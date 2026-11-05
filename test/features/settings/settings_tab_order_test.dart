@@ -12,6 +12,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
+import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -111,7 +112,32 @@ void main() {
         ).overrideWith(
           () => StaticGeoSettingsController(emptyGeoSettingsState),
         ),
-        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(desktopAdvanced: shell == ShellMode.desktopAdvanced),
+          ),
+        ),
+        standardRoutingProvider.overrideWith(
+          (ref) => Stream.value(
+            StandardProjection.read(
+              groups: [
+                ruleGroupWithRules(
+                  rules: [
+                    routingRule(
+                      1,
+                      RuleKind.domain,
+                      'sberbank.ru',
+                      RuleOutcome.direct,
+                    ),
+                  ],
+                ),
+                ruleGroupWithRules(id: 2, provider: true, position: 1),
+              ],
+              mode: CatchAll.proxyAll,
+              appKind: RuleKind.app,
+            ),
+          ),
+        ),
       ],
       // The screen shows its loader until the preferences stream emits, and
       // the Tab presses scroll the page on live tickers.
@@ -145,8 +171,12 @@ void main() {
       final walk = await _walk(tester);
 
       expect(walk.hidden, isEmpty, reason: 'stops with no ring on screen');
-      // The routing groups' rules, the geo addresses and the DNS fields.
-      expect(walk.stops.length, greaterThanOrEqualTo(20));
+      // Advanced: the groups' rules, the geo addresses and the DNS fields.
+      // Standard: the toolbar, the lists, the providers and the DNS choices.
+      expect(
+        walk.stops.length,
+        greaterThanOrEqualTo(shell == ShellMode.desktopAdvanced ? 20 : 12),
+      );
     });
   }
 }

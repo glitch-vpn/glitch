@@ -137,6 +137,24 @@ areas:
     checklists: [UC-07]
     risk: high
 
+  - id: app-ui/settings-standard-routing
+    what: Standard routing — the mode's list, Block, the providers' rules with Priority, the Add rule wizard and Standard's DNS choice
+    paths:
+      - lib/features/settings/application/standard_routing*
+      - lib/features/settings/application/add_rule_flow.dart
+      - lib/features/settings/presentation/standard_*
+      - lib/features/settings/presentation/add_rule_wizard.dart
+      - test/features/settings/standard_routing_test.dart
+      - test/features/settings/settings_tab_order_test.dart
+      - test/golden/standard_routing_golden_test.dart
+      - test/golden/goldens/standard_routing_*
+    tests:
+      - flutter test test/features/settings/standard_routing_test.dart test/features/settings/settings_tab_order_test.dart
+      - flutter test test/golden/standard_routing_golden_test.dart
+    checks: [AF-02/split-tunnel]
+    checklists: [UC-07]
+    risk: high
+
   - id: app-ui/settings-dns
     what: DNS settings — resolvers, custom hosts, fake-ip, domain strategy, the provider's DNS consent
     paths:

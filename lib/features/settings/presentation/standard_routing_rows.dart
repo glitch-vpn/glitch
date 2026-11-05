@@ -1,0 +1,409 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glitch_radio.dart';
+import '../../../core/ui/glitch_section.dart';
+import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_tap_target.dart';
+import '../../../core/ui/glyph_slot.dart';
+import '../../../data/db/tables.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/standard_routing.dart';
+
+/// A page of Standard's sections, 24 apart.
+class StandardSection extends StatelessWidget {
+  const StandardSection({
+    required this.title,
+    required this.children,
+    this.spacing,
+    super.key,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final double? spacing;
+
+  @override
+  Widget build(BuildContext context) => GlitchSection(
+    title: title,
+    spacing: spacing ?? context.tokens.metrics.spacingXs,
+    children: children,
+  );
+}
+
+/// The row every Standard list is made of (K16, `ListRow`): a list row, 8
+/// taller with a second line, no fill at rest, `surface2` under the pointer and
+/// `surface3` pressed. A 24 lead column, the content, the trailing control.
+/// [grouped] is the phone's row of an F19 block: square, with the block's own
+/// padding.
+class StandardRow extends StatelessWidget {
+  const StandardRow({
+    required this.content,
+    this.lead,
+    this.trailing,
+    this.tall = false,
+    this.grouped = false,
+    this.onTap,
+    super.key,
+  });
+
+  final Widget? lead;
+  final List<Widget> content;
+  final Widget? trailing;
+  final bool tall;
+  final bool grouped;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return GlitchSurface(
+      calm: Colors.transparent,
+      hovered: tokens.colors.surface2,
+      pressed: tokens.colors.surface3,
+      onTap: onTap,
+      decoration:
+          (fill, _) => BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(
+              grouped ? 0 : metrics.roundControl,
+            ),
+          ),
+      child: SizedBox(
+        height: tall ? metrics.listRowTall : metrics.listRow,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: metrics.spacingSm,
+            end: grouped ? metrics.spacingSm : metrics.spacingXs,
+          ),
+          child: Row(
+            spacing: metrics.spacingSm,
+            children: [
+              if (lead != null)
+                SizedBox.square(
+                  dimension: 24 * metrics.scale,
+                  child: Center(child: lead),
+                ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: metrics.spacing2xs,
+                  children: content,
+                ),
+              ),
+              if (trailing != null) trailing!,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The value in `code-s` (or the label role for a [name]) and its tag in
+/// `body-s` muted, on one line.
+class StandardValueLine extends StatelessWidget {
+  const StandardValueLine({
+    required this.value,
+    this.tag,
+    this.name = false,
+    this.dimmed = false,
+    super.key,
+  });
+
+  final String value;
+  final String? tag;
+  final bool name;
+  final bool dimmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+
+    return Opacity(
+      opacity: dimmed ? 0.4 : 1,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: tokens.metrics.spacingXs,
+        children: [
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: (name ? tokens.typography.label : tokens.typography.codeS)
+                  .copyWith(color: colors.fg),
+            ),
+          ),
+          if (tag != null)
+            Text(
+              tag!,
+              maxLines: 1,
+              softWrap: false,
+              style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The 24 mark of an entry kind. A country is its flag, or its ISO code in
+/// `micro` on a `surface3` plate of the flag's size when there is no flag.
+class EntryMark extends StatelessWidget {
+  const EntryMark({required this.kind, this.code, super.key});
+
+  final StandardEntryKind kind;
+  final String? code;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+
+    return switch (kind) {
+      StandardEntryKind.country => CountryMark(code: code ?? ''),
+      StandardEntryKind.app => DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.colors.surface3,
+          shape: BoxShape.circle,
+          border: Border.all(color: tokens.colors.border, width: scale),
+        ),
+        child: SizedBox.square(dimension: 24 * scale),
+      ),
+      StandardEntryKind.site => GlyphSlot(
+        icon: tokens.icons.globe,
+        size: 16,
+        color: tokens.colors.fg,
+      ),
+      StandardEntryKind.address => GlyphSlot(
+        icon: tokens.icons.ipAddress,
+        size: 16,
+        color: tokens.colors.fg,
+      ),
+    };
+  }
+}
+
+/// A country's mark, 24 × 16.
+class CountryMark extends StatelessWidget {
+  const CountryMark({required this.code, super.key});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+
+    return SizedBox(
+      width: 24 * scale,
+      height: 16 * scale,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+        child: Image.asset(
+          '${CountryFlag.assetDirectory}/${code.toLowerCase()}.png',
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+          errorBuilder:
+              (context, _, _) => ColoredBox(
+                color: tokens.colors.surface3,
+                child: Center(
+                  child: Text(
+                    code.toUpperCase(),
+                    style: tokens.typography.micro.copyWith(
+                      color: tokens.colors.fg,
+                    ),
+                  ),
+                ),
+              ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The word under a Standard entry kind.
+String entryKindLabel(Translations t, StandardEntryKind kind) {
+  final labels = t.settings.routing.entryKind;
+  return switch (kind) {
+    StandardEntryKind.site => labels.site,
+    StandardEntryKind.app => labels.app,
+    StandardEntryKind.country => labels.country,
+    StandardEntryKind.address => labels.ip,
+  };
+}
+
+/// What a country is called, from the codes the wizard names; any other code
+/// stands for itself.
+String countryName(Translations t, String code) {
+  final names = t.settings.routing.wizard.country;
+  return switch (code.toLowerCase()) {
+    'de' => names.de,
+    'ru' => names.ru,
+    'cn' => names.cn,
+    'ir' => names.ir,
+    'tr' => names.tr,
+    'by' => names.by,
+    'kz' => names.kz,
+    'uz' => names.uz,
+    'tm' => names.tm,
+    'ae' => names.ae,
+    'sa' => names.sa,
+    'pk' => names.pk,
+    'eg' => names.eg,
+    'vn' => names.vn,
+    'mm' => names.mm,
+    _ => code.toUpperCase(),
+  };
+}
+
+/// One choice of a set (K16, `ChoiceRow`): the F3 radio, an optional 24 lead,
+/// the label, and a hint at the end. The radio alone says which is picked. A
+/// choice that cannot be taken drops to 0.4 and says why in [hint].
+class StandardChoiceRow extends StatelessWidget {
+  const StandardChoiceRow({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.lead,
+    this.hint,
+    this.enabled = true,
+    super.key,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget? lead;
+  final String? hint;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      enabled: enabled,
+      label: label,
+      child: ExcludeSemantics(
+        child: GlitchSurface(
+          calm: Colors.transparent,
+          hovered: colors.surface2,
+          pressed: colors.surface3,
+          enabled: enabled,
+          onTap: enabled ? onTap : null,
+          decoration:
+              (fill, _) => BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(metrics.roundCard),
+              ),
+          child: SizedBox(
+            height: metrics.listRow,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+              child: Row(
+                spacing: metrics.spacingSm,
+                children: [
+                  GlitchRadio(value: selected, enabled: enabled),
+                  if (lead != null)
+                    Opacity(
+                      opacity: enabled ? 1 : 0.4,
+                      child: SizedBox.square(
+                        dimension: 24 * metrics.scale,
+                        child: Center(child: lead),
+                      ),
+                    ),
+                  Expanded(
+                    child: Opacity(
+                      opacity: enabled ? 1 : 0.4,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.label.copyWith(
+                          color: colors.fg,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (hint != null)
+                    Text(
+                      hint!,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: tokens.typography.bodyS.copyWith(
+                        color: colors.mutedFg,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// × in the 32 trailing slot: removes. In a grouped row the slot reaches into
+/// the row's padding, so the glyph ends on the padding like the group's other
+/// trailing glyphs.
+class RemoveSlot extends StatelessWidget {
+  const RemoveSlot({required this.onRemove, required this.grouped, super.key});
+
+  final VoidCallback onRemove;
+  final bool grouped;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+
+    return Transform.translate(
+      offset: Offset(grouped ? 10 * scale : 0, 0),
+      child: Semantics(
+        button: true,
+        label: context.t.settings.routing.group.delete,
+        child: GlitchTapTarget(
+          onTap: onRemove,
+          radius: tokens.metrics.roundControl,
+          child: SizedBox.square(
+            dimension: 32 * scale,
+            child: Center(
+              child: GlyphSlot(
+                icon: tokens.icons.close,
+                size: 12,
+                color: tokens.colors.mutedFg,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The word an outcome carries in the provider's read-only lines.
+String outcomeWord(Translations t, RuleOutcome outcome) {
+  final words = t.settings.routing.outcome;
+  return switch (outcome) {
+    RuleOutcome.proxy => words.proxy,
+    RuleOutcome.direct => words.direct,
+    RuleOutcome.reject => words.block,
+  };
+}

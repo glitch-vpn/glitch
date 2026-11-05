@@ -1,0 +1,170 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_field.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/standard_routing.dart';
+import 'standard_routing_rows.dart';
+
+/// The well-known resolvers Standard offers (K19, `DNS_PRESETS`), their
+/// addresses shown at the end of the rows. The names are the resolvers' own.
+const _presets = [
+  (StandardDns.cloudflare, 'Cloudflare', '1.1.1.1'),
+  (StandardDns.quad9, 'Quad9', '9.9.9.9'),
+  (StandardDns.adguard, 'AdGuard', '94.140.14.14'),
+  (StandardDns.google, 'Google', '8.8.8.8'),
+];
+
+/// Standard's DNS (K19, NS6, NM6): the last section of Routing, one list of
+/// choices. Only Custom opens the server field, which keeps what was typed
+/// while another choice is picked.
+class StandardDnsSection extends ConsumerStatefulWidget {
+  const StandardDnsSection({required this.projection, super.key});
+
+  final StandardProjection projection;
+
+  @override
+  ConsumerState<StandardDnsSection> createState() => _StandardDnsSectionState();
+}
+
+class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
+  late final TextEditingController _controller = TextEditingController(
+    text: dnsServersText(widget.projection.customDnsServers),
+  );
+  late final FocusNode _focus = FocusNode()..addListener(_onFocusChange);
+  bool _invalid = false;
+
+  void _onFocusChange() {
+    if (!_focus.hasFocus) _commit();
+  }
+
+  /// A resolver that does not read is not stored; the text stays for the user
+  /// to fix.
+  Future<void> _commit() async {
+    final text = _controller.text;
+    final reads = dnsServersRead(text);
+    if (_invalid == reads) setState(() => _invalid = !reads);
+    if (!reads) return;
+    if (dnsServersStored(text) == widget.projection.customDnsServers) return;
+
+    final report = repositoryFailureReporter(context);
+    report(
+      await ref
+          .read(standardRoutingEditorProvider)
+          .setCustomDnsServers(widget.projection.defaultGroupId, text),
+    );
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocusChange);
+    _focus.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final t = context.t.settings.routing;
+    final report = repositoryFailureReporter(context);
+    final selected = ref.watch(
+      preferencesProvider.select((value) => value.value?.standardDns),
+    );
+    final providerSet = widget.projection.providerSetsDns;
+
+    Future<void> choose(StandardDns choice) async => report(
+      await ref.read(settingsRepositoryProvider).setStandardDns(choice),
+    );
+
+    return StandardSection(
+      title: t.dnsServer.title,
+      spacing: tokens.metrics.listGap,
+      children: [
+        StandardChoiceRow(
+          label: t.dnsServer.automatic,
+          selected: selected == StandardDns.automatic,
+          onTap: () => choose(StandardDns.automatic),
+        ),
+        StandardChoiceRow(
+          label: t.dnsServer.provider,
+          selected: selected == StandardDns.provider,
+          enabled: providerSet,
+          hint: providerSet ? null : t.dnsServer.notSetByProvider,
+          onTap: () => choose(StandardDns.provider),
+        ),
+        for (final (choice, name, address) in _presets)
+          StandardChoiceRow(
+            label: name,
+            hint: address,
+            selected: selected == choice,
+            onTap: () => choose(choice),
+          ),
+        StandardChoiceRow(
+          label: t.dnsServer.custom,
+          selected: selected == StandardDns.custom,
+          onTap: () => choose(StandardDns.custom),
+        ),
+        if (selected == StandardDns.custom)
+          Padding(
+            padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
+            child: _ServerField(
+              controller: _controller,
+              focusNode: _focus,
+              invalid: _invalid,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The F2 field of Advanced's resolvers, one server a line: the formats line as
+/// its message line, replaced by the error when a line does not read, and the
+/// engine tag under it.
+class _ServerField extends StatelessWidget {
+  const _ServerField({
+    required this.controller,
+    required this.focusNode,
+    required this.invalid,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final bool invalid;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final t = context.t.settings;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingXs,
+      children: [
+        GlitchField(
+          type: GlitchFieldType.config,
+          controller: controller,
+          focusNode: focusNode,
+          minLines: 1,
+          placeholder: t.dns.serverPlaceholder,
+          tone: invalid ? GlitchFieldTone.error : GlitchFieldTone.none,
+          message: invalid ? t.routing.invalid.dnsServer : t.dns.serverFormats,
+        ),
+        Text(
+          t.routing.dns.dotNote,
+          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
+        ),
+      ],
+    );
+  }
+}

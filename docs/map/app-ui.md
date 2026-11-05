@@ -184,17 +184,24 @@ components and the containers, and this file does not repeat them.
   not list reads as «From the server». The phone opens the names in a sheet, the desktop in the select's panel.
 - One data model under both depths: ordered rule groups and a catch-all. Standard is a projection of
   it and never rewrites what it cannot show; it says how many rules are edited in Advanced instead.
-- Standard Routing asks what goes through the VPN — everything except, or only what the user chooses —
-  and each answer keeps its own list, which is the Android blacklist or whitelist. One add field
-  detects what was typed (a site, a network, a country preset, a keyword) beside «App»; the Block card
-  mirrors it with no apps. Provider rules are cards of their own, with «When rules disagree: Mine /
-  Provider's», which is the tier order (`docs/map/vpn.md`, *Both rule sets*). Country presets list the
-  device's region first, then RU CN IR TR BY KZ UZ TM AE SA PK EG VN MM, named neutrally
-  («Services of a country»).
+- Standard Routing (`standard_routing_body.dart`, K16) asks what goes through the VPN — everything except,
+  or only what the user chooses — and each answer keeps its own list: Bypass VPN lists the default group's
+  `direct` rules and Through VPN its `proxy` rules, Block its `reject` rules and the «Ads and trackers»
+  preset (`geosite:category-ads-all`). An entry is a projection of one or two rules (a site is `domain:`, a
+  country is its `geoip:` and `geosite:` pair, an app is `app` or, on the desktop, `process`, an address is
+  `ip`); `StandardProjection` reads them and counts every other rule as «N more rules in Advanced mode», and
+  `StandardRoutingEditor` writes only the rules an entry names, so Standard never rewrites what it cannot
+  show. The Add rule wizard (`add_rule_wizard.dart`, `AddRuleFlow`) writes through the same editor and moves
+  a rule another list holds rather than doubling it. Provider groups are blocks of their own, read-only,
+  with a switch; Priority is `reorderGroups` with the default group first or last. The DNS server choice is
+  the section's last list (`standard_dns_section.dart`), `setStandardDns` and the default group's resolvers
+  for Custom. Country presets list the device's region first, then RU CN IR TR BY KZ UZ TM AE SA PK EG VN
+  MM, named neutrally.
 - Advanced Routing orders groups by dragging, which is the core's tier order; it has a Table and a Text
   view, an always-open input row that parses prefixes, multi-select with an action bar, and filters
   for rows in error.
-- Standard DNS is Automatic, Provider's or Custom with presets; custom records exist in Advanced only.
+- Standard DNS is one list of choices — Automatic, Provider, four resolvers, Custom; custom records exist in
+  Advanced only.
 - Where an engine's limits show, and who decides them: `docs/map/vpn.md`, *`app` rules and `process`
   rules take different paths*.
 - The engine control dims an engine the binary does not link and makes it inert; `auto` is always

@@ -3,23 +3,30 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import 'dns_card_body.dart';
 import 'routing_card_body.dart';
+import 'standard_routing_body.dart';
 
-/// What Routing holds: the routing card's body, then DNS under its own caption.
-/// The desktop's Routing tab and the phone's Routing screen draw the same
-/// column.
-class RoutingSettingsBody extends StatelessWidget {
+/// What Routing holds: Standard's column, or in Advanced the routing card's
+/// body and DNS under its own caption. The desktop's Routing tab and the
+/// phone's Routing screen draw the same column.
+class RoutingSettingsBody extends ConsumerWidget {
   const RoutingSettingsBody({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final advanced = ref.watch(
+      preferencesProvider.select((value) => value.value?.desktopAdvanced),
+    );
+    if (advanced != true) return const StandardRoutingBody();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

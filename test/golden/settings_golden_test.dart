@@ -12,6 +12,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
+import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -64,6 +65,27 @@ List<Override> _overrides(ThemeVariant variant, {bool advanced = false}) => [
   ),
   routingControllerProvider.overrideWith(
     () => StaticRoutingController(_routing),
+  ),
+  standardRoutingProvider.overrideWith(
+    (ref) => Stream.value(
+      StandardProjection.read(
+        groups: [
+          ruleGroupWithRules(
+            rules: [
+              routingRule(
+                1,
+                RuleKind.domain,
+                'sberbank.ru',
+                RuleOutcome.direct,
+              ),
+              routingRule(2, RuleKind.domain, 'ok.ru', RuleOutcome.direct),
+            ],
+          ),
+        ],
+        mode: CatchAll.proxyAll,
+        appKind: RuleKind.app,
+      ),
+    ),
   ),
   geoSettingsControllerProvider(
     groupId: 1,
