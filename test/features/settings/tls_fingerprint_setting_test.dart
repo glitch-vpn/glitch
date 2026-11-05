@@ -34,6 +34,8 @@ void main() {
     EngineMode engineMode = EngineMode.auto,
   }) async {
     final List<Override> overrides = [
+      // A drift stream outlives the tree; the section it feeds is not under test.
+      subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
       preferencesProvider.overrideWith(
         (ref) => Stream.value(
           preferences(engineMode: engineMode, desktopAdvanced: advanced),

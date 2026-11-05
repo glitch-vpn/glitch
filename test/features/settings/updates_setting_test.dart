@@ -34,6 +34,8 @@ void main() {
     UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
   }) async {
     final List<Override> overrides = [
+      // A drift stream outlives the tree; the section it feeds is not under test.
+      subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
       preferencesProvider.overrideWith(
         (ref) => Stream.value(
           preferences(desktopAdvanced: advanced, updateRoute: updateRoute),
