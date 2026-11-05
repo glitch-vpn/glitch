@@ -125,8 +125,6 @@ What a brief adds, when it adds anything:
   trips the stream watchdog and stalls with nothing written. Ask for incremental writes. If a previous
   attempt stalled, say so; resume one with partial work on disk (`SendMessage`), and re-dispatch one
   that stalled at nothing with a brief pinned harder.
-- **`design/` is not in a worktree** — git does not track it. A brief that needs the pages names them at
-  the main checkout's absolute path, and says the agent reads them there.
 - **Name the trap** the agent will otherwise fall into (`docs/map/<domain>.md`, *Rules and traps*).
 - **Ask for the cause, not the symptom**, and for the failing case reproduced before the fix.
 - **Done when as commands**, and a report of deviations rather than a claim of success, with the files

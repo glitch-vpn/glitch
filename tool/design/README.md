@@ -17,4 +17,4 @@ tool takes the same `Local\xp-headless-chrome` lock. Output goes to the folder n
 | `cards/apply.py` | Writes the UI-kit's generated cards (`f6.py`, `f12.py`–`f20.py`, on `common.py`, `desk.py`, `keyframes.py`) as JSX into their files in `design/ui-kit/` (`jsx.py` converts the markup), and their `ct-` keyframes into the page's `<style>`; idempotent | `python -I tool/design/cards/apply.py "design/UI-kit - Design System.dc.html" F6 F12 F13 F14 F15 F16 F17 F18 F19 F20` |
 | `chrome.ps1`, `chrome.py` | What the tools share: the folders, finding Chrome, the lock, the output folder | dot-sourced or imported |
 
-`design/` is untracked: back up the page and `design/ui-kit/` before `cards/apply.py` writes to them.
+`cards/apply.py` rewrites the page and `design/ui-kit/`; `git diff design/` shows what it changed.

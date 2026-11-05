@@ -51,13 +51,11 @@ digest, rather than the pages.
   drawing a new one; a new component means its absence was checked there. The index is generated, never
   edited by hand: after any change to a design file, run `python -I tool/design/design_index.py` and
   commit the index.
-- Work directly in `design/`. It is untracked, so git cannot roll a file back: back one up before
-  editing it.
-- Two agents work on it in parallel through a copy in the scratchpad: a `base/` snapshot beside the
-  working copy, new work in new files, and every edit to a shared file logged in `MERGE.md` (the file,
-  an anchor present in `base/`, the exact text) for the coordinator to replay onto the real folder.
-  A three-way merge with `git merge-file` works once line endings are normalised: agents have written
-  CRLF into LF files.
+- Work directly in `design/`, which git tracks: a change to the pages is committed like any other, and
+  `git checkout` rolls a file back. The promo videos and audio stay out of git (`.gitignore`).
+- Two agents work on the pages in parallel in worktrees, as on code, split by file; the coordinator
+  merges their branches (the `merge-parallel-work` skill). Agents have written CRLF into LF files: a
+  conflict merges cleanly once line endings are normalised.
 - The UI-kit's cards F6 and F12–F20 are written by `tool/design/cards/apply.py` into their files in
   `design/ui-kit/`: change the card's generator and run it, never the card's file, which the next run
   overwrites. A generated file's first line names its generator, in the words of `GENERATED_BY` in

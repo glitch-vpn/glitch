@@ -28,9 +28,8 @@ branch is in (the `goldens` skill).
 
 ## One tree, several agents
 
-Until the work a worktree would build on is committed (the `task` skill, *6. Domains*), or for
-`design/`, which git does not track, agents share one tree, and they collide unless the briefs
-prevent it:
+Until the work a worktree would build on is committed (the `task` skill, *6. Domains*), agents share
+one tree, and they collide unless the briefs prevent it:
 
 - Split by file, not by topic. Each brief lists the other agents' files and forbids opening them, and
   says that errors reported in those files are work in progress: wait and re-run, never fix.
@@ -39,8 +38,6 @@ prevent it:
 - Every brief forbids `flutter test --update-goldens` (why: the `goldens` skill, *Redrawing*).
 - Two `flutter test` runs at once fight over a native library's file lock (`windows-host`, *Two test
   runs share one native library*): contention, not a failure.
-- `design/` in parallel goes through a copy in the scratchpad: `docs/map/design.md`, *Working on the
-  pages*.
 
 ## A worktree that will not delete
 
