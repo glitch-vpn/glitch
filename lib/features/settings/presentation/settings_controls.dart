@@ -177,6 +177,91 @@ Future<void> chooseBalancerStrategy(
   });
 }
 
+/// K15's TLS fingerprint select, the desktop's: «From the server» first, then
+/// the names the engine setting offers. Under Auto only the names both engines
+/// list are there, so the choice holds whichever engine connects.
+class TlsFingerprintSelect extends ConsumerWidget {
+  const TlsFingerprintSelect({required this.preferences, super.key});
+
+  static const width = 200.0;
+
+  final AppPreferences preferences;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SizedBox(
+      width: width * context.tokens.metrics.scale,
+      child: GlitchSelect<String?>(
+        value: tlsFingerprintInForce(
+          preferences.engineMode,
+          preferences.tlsFingerprint,
+        ),
+        options: tlsFingerprintOptions(preferences.engineMode, context.t),
+        onChanged: (name) => chooseTlsFingerprint(context, ref, name),
+      ),
+    );
+  }
+}
+
+List<({String? value, String label})> tlsFingerprintOptions(
+  EngineMode mode,
+  Translations translations,
+) => [
+  (value: null, label: translations.settings.tlsFingerprint.fromServer),
+  for (final name in tlsFingerprintChoices(mode)) (value: name, label: name),
+];
+
+Future<void> chooseTlsFingerprint(
+  BuildContext context,
+  WidgetRef ref,
+  String? name,
+) async {
+  final report = repositoryFailureReporter(context);
+  report(await ref.read(settingsRepositoryProvider).setTlsFingerprint(name));
+}
+
+/// NM28: the names as F18 items in a sheet, since the list is too long to open
+/// in place. Choosing applies it and closes.
+Future<void> showTlsFingerprintPanel(
+  BuildContext context,
+  WidgetRef ref,
+  AppPreferences preferences,
+) {
+  final current = tlsFingerprintInForce(
+    preferences.engineMode,
+    preferences.tlsFingerprint,
+  );
+
+  return showGlitchPanel<void>(
+    context,
+    mode: context.shellMode,
+    builder:
+        (panel) => GlitchPanelContent(
+          title: panel.t.settings.tlsFingerprint.title,
+          icon: panel.tokens.icons.shieldLock,
+          body: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final option in tlsFingerprintOptions(
+                preferences.engineMode,
+                panel.t,
+              ))
+                GlitchChoiceItem(
+                  label: option.label,
+                  checked: option.value == current,
+                  onTap: () async {
+                    closeGlitchPanel(panel);
+                    if (option.value == current) return;
+                    await chooseTlsFingerprint(context, ref, option.value);
+                  },
+                ),
+            ],
+          ),
+        ),
+  );
+}
+
 /// The order the design lists the languages in: endonyms, not the code order.
 const _localeOrder = <AppLocale>[
   AppLocale.ru,

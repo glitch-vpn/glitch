@@ -230,6 +230,11 @@ class _ConnectionTab extends StatelessWidget {
           write:
               (repository) => repository.setDisableUdp(!preferences.disableUdp),
         ),
+        DesktopDescribedRow(
+          label: labels.tlsFingerprint.title,
+          description: labels.tlsFingerprint.description,
+          control: TlsFingerprintSelect(preferences: preferences),
+        ),
       ],
     );
   }

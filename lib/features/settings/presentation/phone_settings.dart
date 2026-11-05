@@ -199,6 +199,24 @@ class _Home extends ConsumerWidget {
                         (repository) =>
                             repository.setDisableUdp(!preferences.disableUdp),
                   ),
+                  if (preferences.desktopAdvanced)
+                    GlitchSettingsRow(
+                      icon: icons.shieldLock,
+                      label: labels.tlsFingerprint.title,
+                      value:
+                          tlsFingerprintInForce(
+                            preferences.engineMode,
+                            preferences.tlsFingerprint,
+                          ) ??
+                          labels.tlsFingerprint.fromServer,
+                      trail: GlitchRowTrail.link,
+                      onTap:
+                          () => showTlsFingerprintPanel(
+                            context,
+                            ref,
+                            preferences,
+                          ),
+                    ),
                   for (final engine in strategyEnginesShown(
                     preferences.engineMode,
                   ))

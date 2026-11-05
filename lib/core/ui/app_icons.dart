@@ -61,6 +61,7 @@ class AppIcons {
   IconData get notifications => GlitchIcons.notifications;
 
   IconData get vpnLock => GlitchIcons.vpnLock;
+  IconData get shieldLock => GlitchIcons.shieldLock;
   IconData get globe => GlitchIcons.public;
   IconData get account => GlitchIcons.accountCircle;
   IconData get support => GlitchIcons.helpCenter;
@@ -130,6 +131,7 @@ class AppIcons {
     scanQr,
     notifications,
     vpnLock,
+    shieldLock,
     globe,
     account,
     support,

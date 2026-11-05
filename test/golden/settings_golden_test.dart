@@ -83,8 +83,9 @@ void main() {
   Future<void> pumpSettings(
     WidgetTester tester,
     ShellMode mode,
-    ThemeVariant variant,
-  ) async {
+    ThemeVariant variant, {
+    bool advanced = false,
+  }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
     // goldens run their tickers live and pump a fixed number of frames rather
@@ -97,7 +98,7 @@ void main() {
       variant: variant,
       overrides: _overrides(
         variant,
-        advanced: mode == ShellMode.desktopAdvanced,
+        advanced: advanced || mode == ShellMode.desktopAdvanced,
       ),
       settle: false,
       tickersEnabled: true,
@@ -146,9 +147,49 @@ void main() {
 
           await expectFrame(tester, 'settings_connection_$suffix');
         });
+
+        testWidgets('settings fingerprint ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(tester, shell.value, variant.value);
+
+          await tap(tester, _labels.settings.tab.connection);
+          await tap(tester, _labels.settings.tlsFingerprint.fromServer);
+
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/settings_fingerprint_$suffix.png'),
+          );
+        });
       }
 
       if (shell.value == ShellMode.mobile) {
+        testWidgets('settings fingerprint sheet ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            advanced: true,
+          );
+
+          final row = find.text(_labels.settings.tlsFingerprint.title);
+          await tester.scrollUntilVisible(
+            row,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await pumpFrames(tester);
+          await tester.tap(row);
+          await pumpFrames(tester);
+
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/settings_fingerprint_sheet_$suffix.png'),
+          );
+        });
+
         testWidgets('settings routing screen ${variant.key}', (tester) async {
           await pumpSettings(tester, shell.value, variant.value);
 
