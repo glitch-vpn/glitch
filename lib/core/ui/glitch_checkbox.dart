@@ -4,33 +4,34 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glyph_slot.dart';
+import 'keyboard_focus.dart';
 
-/// The settings checkbox. A square outlined in [GlitchColors.fg] with a small
-/// rounded corner; checked, an accent-green tick fills it, unchecked the box is
-/// empty.
+/// The settings checkbox (F3), no fill. Off is an fg ring; on the ring and the
+/// check are accent green.
 ///
 /// Presentational only, like [GlitchToggle]: it draws a value and carries no
 /// gesture. The row it sits in owns the tap, so the whole row flips rather than
-/// just the box.
+/// just the box, and passes [focused].
 ///
-/// The tick is the accent triad's green — it shifts per theme for legibility —
-/// not the theme-invariant brand green the aberration elsewhere carries.
+/// The green is the accent triad's — it shifts per theme for legibility — not
+/// the theme-invariant brand green the aberration elsewhere carries.
 class GlitchCheckbox extends StatelessWidget {
-  const GlitchCheckbox({required this.value, super.key});
+  const GlitchCheckbox({
+    required this.value,
+    this.focused = false,
+    this.enabled = true,
+    super.key,
+  });
 
-  static const boxSize = 24.0;
-
-  /// The box corner is a raw 6 in the design, below `round-xs` (8), so no token
-  /// names it.
-  static const _cornerRadius = 6.0;
-
-  /// A 4 padding inside the [boxSize] box leaves a 16 tick, the size the design
-  /// draws the check glyph at.
-  static const _tickSize = 16.0;
+  static const boxSize = 16.0;
+  static const tickSize = 12.0;
 
   final bool value;
+  final bool focused;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -38,25 +39,37 @@ class GlitchCheckbox extends StatelessWidget {
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final box = boxSize * scale;
+    final radius = tokens.metrics.roundXs;
 
     return Material(
       type: MaterialType.transparency,
-      child: Container(
-        width: box,
-        height: box,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_cornerRadius * scale),
-          border: Border.all(color: colors.fg, width: scale),
+      child: Opacity(
+        opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
+        child: GlitchFocusRing.around(
+          visible: focused,
+          radius: radius,
+          scale: scale,
+          child: Container(
+            width: box,
+            height: box,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(
+                color: value ? colors.accentGreen : colors.fg,
+                width: scale,
+              ),
+            ),
+            child:
+                value
+                    ? GlyphSlot(
+                      icon: tokens.icons.check,
+                      size: tickSize,
+                      color: colors.accentGreen,
+                    )
+                    : null,
+          ),
         ),
-        child:
-            value
-                ? GlyphSlot(
-                  icon: tokens.icons.check,
-                  size: _tickSize,
-                  color: colors.accentGreen,
-                )
-                : null,
       ),
     );
   }
