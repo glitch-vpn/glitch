@@ -156,12 +156,19 @@ def finger_slide(values):
     return f"opacity:{num(values['o'])};transform:translateX({num(values['x'])}px)"
 
 
+# The F3 toggler, in its track's coordinates: the knob's edges run between the insets, and a press widens
+# the knob by a third, rounded to whole pixels.
+TOGGLE_W, TOGGLE_H, TOGGLE_KNOB, TOGGLE_INSET, TOGGLE_PRESSED = 36, 20, 16, 2, 21
+TOGGLE_START, TOGGLE_END = TOGGLE_INSET, TOGGLE_W - TOGGLE_INSET
+TOGGLE_TRAVEL = TOGGLE_END - TOGGLE_START - TOGGLE_KNOB
+
+
 def left_edge(start, *moves):
-    return Prop(start, *moves, lo=0, hi=48 - 4)
+    return Prop(start, *moves, lo=TOGGLE_START, hi=TOGGLE_END - 4)
 
 
 def right_edge(start, *moves):
-    return Prop(start, *moves, lo=4, hi=48)
+    return Prop(start, *moves, lo=TOGGLE_START + 4, hi=TOGGLE_END)
 
 
 def spring(t0, v0, v1):
@@ -176,17 +183,28 @@ PRESS, CROSSFADE = 0.15, 0.2
 SWITCH, BACK = 0.75, 2.55
 TRACK = Prop(0, (SWITCH, SWITCH + CROSSFADE, EASE, 0, 1), (BACK, BACK + CROSSFADE, EASE, 1, 0))
 
+KNOB_OFF_RIGHT, KNOB_ON_LEFT = TOGGLE_START + TOGGLE_KNOB, TOGGLE_END - TOGGLE_KNOB
+PRESSED_OFF_RIGHT, PRESSED_ON_LEFT = TOGGLE_START + TOGGLE_PRESSED, TOGGLE_END - TOGGLE_PRESSED
+
 TOGGLE = {
-    'ct-t-a-knob': (3.6, {'L': left_edge(0, spring(SWITCH, 0, 24), press(2.20, 24, 16), spring(BACK, 16, -8)),
-                          'R': right_edge(24, press(0.40, 24, 32), spring(SWITCH, 32, 56), spring(BACK, 48, 24))}, knob),
+    'ct-t-a-knob': (3.6, {'L': left_edge(TOGGLE_START, spring(SWITCH, TOGGLE_START, KNOB_ON_LEFT),
+                                         press(2.20, KNOB_ON_LEFT, PRESSED_ON_LEFT),
+                                         spring(BACK, PRESSED_ON_LEFT, PRESSED_ON_LEFT - TOGGLE_TRAVEL)),
+                          'R': right_edge(KNOB_OFF_RIGHT, press(0.40, KNOB_OFF_RIGHT, PRESSED_OFF_RIGHT),
+                                          spring(SWITCH, PRESSED_OFF_RIGHT, PRESSED_OFF_RIGHT + TOGGLE_TRAVEL),
+                                          spring(BACK, TOGGLE_END, KNOB_OFF_RIGHT))}, knob),
     'ct-t-a-finger-off': (3.6, {'o': Prop(0, (0.34, 0.40, LINEAR, 0, 0.4), (0.75, 0.81, LINEAR, 0.4, 0))}, opacity),
     'ct-t-a-finger-on': (3.6, {'o': Prop(0, (2.14, 2.20, LINEAR, 0, 0.4), (2.55, 2.61, LINEAR, 0.4, 0))}, opacity),
     'ct-t-track': (3.6, {'o': TRACK}, opacity),
-    'ct-t-b-knob': (2.4, {'L': left_edge(0), 'R': right_edge(24, press(0.40, 24, 32), spring(1.20, 32, 24))}, knob),
+    'ct-t-b-knob': (2.4, {'L': left_edge(TOGGLE_START),
+                          'R': right_edge(KNOB_OFF_RIGHT, press(0.40, KNOB_OFF_RIGHT, PRESSED_OFF_RIGHT),
+                                          spring(1.20, PRESSED_OFF_RIGHT, KNOB_OFF_RIGHT))}, knob),
     'ct-t-b-finger': (2.4, {'o': Prop(0, (0.34, 0.40, LINEAR, 0, 0.4), (1.30, 1.36, LINEAR, 0.4, 0)),
                             'x': Prop(0, (1.05, 1.30, LINEAR, 0, -60), (2.30, 2.40, LINEAR, -60, 0))}, finger_slide),
-    'ct-t-c-knob': (3.6, {'L': left_edge(0, spring(SWITCH, 0, 24), spring(BACK, 24, 0)),
-                          'R': right_edge(24, spring(SWITCH, 24, 48), spring(BACK, 48, 24))}, knob),
+    'ct-t-c-knob': (3.6, {'L': left_edge(TOGGLE_START, spring(SWITCH, TOGGLE_START, KNOB_ON_LEFT),
+                                         spring(BACK, KNOB_ON_LEFT, TOGGLE_START)),
+                          'R': right_edge(KNOB_OFF_RIGHT, spring(SWITCH, KNOB_OFF_RIGHT, TOGGLE_END),
+                                          spring(BACK, TOGGLE_END, KNOB_OFF_RIGHT))}, knob),
     'ct-t-d-off': (3, {'o': Prop(1, (0.75, 0.90, EASE_OUT, 1, 0), (2.25, 2.40, EASE_OUT, 0, 1))}, opacity),
     'ct-t-d-on': (3, {'o': Prop(0, (0.75, 0.90, EASE_OUT, 0, 1), (2.25, 2.40, EASE_OUT, 1, 0))}, opacity),
     'ct-t-d-track': (3, {'o': Prop(0, (0.75, 0.90, EASE_OUT, 0, 1), (2.25, 2.40, EASE_OUT, 1, 0))}, opacity),
