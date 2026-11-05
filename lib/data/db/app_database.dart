@@ -510,21 +510,25 @@ class AppDatabase extends _$AppDatabase {
             },
         ],
       });
-      await (delete(rules)..where(
-        (r) => r.groupId.equals(group.id) & r.fromAppList.equals(false),
-      )).go();
-      await (update(ruleGroups)..where((g) => g.id.equals(group.id))).write(
-        RuleGroupsCompanion(
-          pendingProfile: Value(parked),
-          name: const Value(null),
-          geoipUrl: const Value(null),
-          geositeUrl: const Value(null),
-          domainStrategy: const Value(null),
-          dnsServers: const Value(null),
-          dnsDirectServers: const Value(null),
-          droppedEntryCount: const Value(0),
-        ),
-      );
+      // `onUpgrade` is not one transaction, and a run killed between the two
+      // writes would lose the group's rules with nothing parked.
+      await transaction(() async {
+        await (delete(rules)..where(
+          (r) => r.groupId.equals(group.id) & r.fromAppList.equals(false),
+        )).go();
+        await (update(ruleGroups)..where((g) => g.id.equals(group.id))).write(
+          RuleGroupsCompanion(
+            pendingProfile: Value(parked),
+            name: const Value(null),
+            geoipUrl: const Value(null),
+            geositeUrl: const Value(null),
+            domainStrategy: const Value(null),
+            dnsServers: const Value(null),
+            dnsDirectServers: const Value(null),
+            droppedEntryCount: const Value(0),
+          ),
+        );
+      });
     }
   }
 

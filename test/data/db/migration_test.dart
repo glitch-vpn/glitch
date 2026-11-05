@@ -1549,6 +1549,45 @@ void main() {
       );
     });
 
+    test('keeps a group\'s rules when parking it fails part way', () async {
+      final schema = await verifier.schemaAt(24);
+      final old = DatabaseAtV24(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'One', 'subscription')",
+      );
+      await old.customStatement(
+        "INSERT INTO rule_groups (id, provider_id, name) VALUES (1, 1, 'Provider')",
+      );
+      await old.customStatement(
+        'INSERT INTO subscriptions (provider_id, url) VALUES '
+        "(1, 'http://panel.example/sub')",
+      );
+      await old.customStatement(
+        'INSERT INTO rules (group_id, kind, value, outcome, from_app_list) '
+        "VALUES (1, 'domain', 'plain.example', 'direct', 0)",
+      );
+      // Only the update that parks clears the name.
+      await old.customStatement(
+        'CREATE TRIGGER refuse_parking BEFORE UPDATE ON rule_groups '
+        'WHEN OLD.name IS NOT NULL AND NEW.name IS NULL '
+        "BEGIN SELECT RAISE(ABORT, 'killed'); END",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await expectLater(
+        db.select(db.appSettings).get(),
+        throwsA(isA<DatabaseStepFailed>()),
+      );
+
+      final check = DatabaseAtV24(schema.newConnection());
+      addTearDown(check.close);
+      final left = await check.customSelect('SELECT value FROM rules').get();
+      expect(left.map((row) => row.read<String>('value')), ['plain.example']);
+    });
+
     test('a database that already has the columns', () async {
       final db = await upgraded(
         overrideProviderRules: true,
