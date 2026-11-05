@@ -59,9 +59,11 @@ Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
 
 /// Reads a provider's profile, keeping every entry the app will apply and
 /// counting the others in [RuleGroupContent.droppedEntryCount]: an entry the
-/// parser cannot type, a matcher the core refuses, an `app` sent to `reject`, a
-/// `direct` that covers the whole address space.
-/// A profile left with nothing to apply is refused as [RoutingProfileEmpty].
+/// parser cannot type, a matcher the core refuses, an `app` sent to `reject`, an
+/// IPv4 address written as IPv6, a `direct` that covers a whole address family
+/// (by one block or by several) and a negated `geoip` in `direct`; a geo address,
+/// resolver or domain strategy of the wrong type counts too. A profile left with
+/// nothing to apply is refused as [RoutingProfileEmpty].
 ///
 /// Whole-profile faults stay refusals: text that is not JSON, a document that is
 /// not an object, a rule list that is not a list.
@@ -77,16 +79,9 @@ Result<RuleGroupContent, RoutingProfileFailure> readProviderProfile(
       return Err(failure);
   }
 
-  final kept = <RuleSpec>[];
-  for (final rule in content.rules) {
-    if (ruleFault(rule.kind, rule.value, rule.outcome) == null &&
-        !_sendsEverythingDirect(rule)) {
-      kept.add(rule);
-    } else {
-      tally.count++;
-    }
-  }
-  final read = content.withRules(kept).withDroppedEntries(tally.count);
+  final read = content
+      .withRules(_applicable(content.rules, tally))
+      .withDroppedEntries(tally.count);
   return read.isEmpty ? const Err(RoutingProfileEmpty()) : Ok(read);
 }
 
@@ -120,12 +115,50 @@ Result<RuleGroupContent, RoutingProfileFailure> _parse(
   return parsed;
 }
 
-/// A provider's profile may not take the whole network out of the tunnel: a
-/// response altered on the way would otherwise send everything direct.
-bool _sendsEverythingDirect(RuleSpec rule) =>
-    rule.outcome == RuleOutcome.direct &&
-    rule.kind == RuleKind.ip &&
-    coversWholeAddressSpace(rule.value);
+/// The rules of a provider's profile the app applies, counting each it leaves
+/// out. A provider's profile may not take the whole network out of the tunnel,
+/// since a response altered on the way would otherwise send everything direct:
+/// a `direct` block of prefix length zero, `direct` blocks that together cover a
+/// family, and a negated `geoip` (everything but a country) in `direct` all
+/// go. An IPv4 address written as IPv6 goes whatever its outcome.
+List<RuleSpec> _applicable(List<RuleSpec> rules, _DroppedEntries tally) {
+  bool directIp(RuleSpec rule) =>
+      rule.kind == RuleKind.ip && rule.outcome == RuleOutcome.direct;
+
+  final kept = <RuleSpec>[];
+  for (final rule in rules) {
+    final direct = rule.outcome == RuleOutcome.direct;
+    final refused =
+        ruleFault(rule.kind, rule.value, rule.outcome) != null ||
+        (rule.kind == RuleKind.ip &&
+            (isIpv4MappedAddress(rule.value) ||
+                (direct && coversWholeAddressSpace(rule.value)))) ||
+        (direct &&
+            rule.kind == RuleKind.geoip &&
+            rule.value.trim().startsWith('!'));
+    if (refused) {
+      tally.count++;
+    } else {
+      kept.add(rule);
+    }
+  }
+
+  final covered = familiesCoveredBy([
+    for (final rule in kept)
+      if (directIp(rule)) rule.value,
+  ]);
+  if (covered.isEmpty) return kept;
+
+  final remaining = <RuleSpec>[];
+  for (final rule in kept) {
+    if (directIp(rule) && covered.contains(addressFamilyOf(rule.value))) {
+      tally.count++;
+    } else {
+      remaining.add(rule);
+    }
+  }
+  return remaining;
+}
 
 bool _isLegacy(Map<String, Object?> map) =>
     !_nativeKeys.any(map.containsKey) && _legacyKeys.any(map.containsKey);
@@ -149,17 +182,19 @@ Result<RuleGroupContent, RoutingProfileFailure> _parseNative(
 
   String? dnsServers, dnsDirectServers;
   if (map['dns'] case final Map dns) {
-    dnsServers = _encodeStrings(_stringsOf(dns['servers']));
-    dnsDirectServers = _encodeStrings(_stringsOf(dns['directServers']));
+    dnsServers = _encodeStrings(_stringsOf(dns['servers'], tally));
+    dnsDirectServers = _encodeStrings(_stringsOf(dns['directServers'], tally));
+  } else if (map['dns'] != null) {
+    tally?.count++;
   }
 
   return Ok(
     RuleGroupContent(
       rules: rules,
       name: _text(map['name']),
-      geoipUrl: _text(map['geoip']),
-      geositeUrl: _text(map['geosite']),
-      domainStrategy: _strategy(map['domainStrategy']),
+      geoipUrl: _geoAddress(map['geoip'], tally),
+      geositeUrl: _geoAddress(map['geosite'], tally),
+      domainStrategy: _strategy(map['domainStrategy'], tally),
       dnsServers: dnsServers,
       dnsDirectServers: dnsDirectServers,
     ),
@@ -189,14 +224,22 @@ Result<RuleGroupContent, RoutingProfileFailure> _parseLegacy(
     RuleGroupContent(
       rules: rules,
       name: _text(map['Name']),
-      geoipUrl: _text(map['Geoipurl']),
-      geositeUrl: _text(map['Geositeurl']),
-      domainStrategy: _strategy(map['DomainStrategy']),
+      geoipUrl: _geoAddress(map['Geoipurl'], tally),
+      geositeUrl: _geoAddress(map['Geositeurl'], tally),
+      domainStrategy: _strategy(map['DomainStrategy'], tally),
       dnsServers: _encodeStrings(
-        _pick(map, const ['RemoteDNSDomain', 'RemoteDNSIP', 'RemoteDns']),
+        _pick(map, const [
+          'RemoteDNSDomain',
+          'RemoteDNSIP',
+          'RemoteDns',
+        ], tally),
       ),
       dnsDirectServers: _encodeStrings(
-        _pick(map, const ['DomesticDNSDomain', 'DomesticDNSIP', 'DomesticDns']),
+        _pick(map, const [
+          'DomesticDNSDomain',
+          'DomesticDNSIP',
+          'DomesticDns',
+        ], tally),
       ),
     ),
   );
@@ -253,17 +296,46 @@ Result<RuleSpec, RoutingProfileFailure> _classify(
   return Ok(RuleSpec(kind: RuleKind.domain, value: matcher, outcome: outcome));
 }
 
-List<String> _pick(Map<String, Object?> map, List<String> keys) => [
-  for (final key in keys)
-    if (_text(map[key]) case final value?) value,
-];
+List<String> _pick(
+  Map<String, Object?> map,
+  List<String> keys,
+  _DroppedEntries? tally,
+) {
+  final values = <String>[];
+  for (final key in keys) {
+    if (map[key] == null) continue;
+    if (_text(map[key]) case final value?) {
+      values.add(value);
+    } else {
+      tally?.count++;
+    }
+  }
+  return values;
+}
 
-List<String> _stringsOf(Object? value) {
-  if (value is! List) return const [];
-  return [
-    for (final entry in value)
-      if (entry is String && entry.trim().isNotEmpty) entry.trim(),
-  ];
+List<String> _stringsOf(Object? value, _DroppedEntries? tally) {
+  if (value == null) return const [];
+  if (value is! List) {
+    tally?.count++;
+    return const [];
+  }
+  final strings = <String>[];
+  for (final entry in value) {
+    if (entry is String && entry.trim().isNotEmpty) {
+      strings.add(entry.trim());
+    } else {
+      tally?.count++;
+    }
+  }
+  return strings;
+}
+
+/// A geo address that is present but not text, or blank, is counted among the
+/// entries left out.
+String? _geoAddress(Object? value, _DroppedEntries? tally) {
+  final address = _text(value);
+  if (address == null && value != null) tally?.count++;
+  return address;
 }
 
 String? _encodeStrings(List<String> values) =>
@@ -275,7 +347,11 @@ String? _text(Object? value) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
-String? _strategy(Object? value) => _text(value)?.toLowerCase();
+String? _strategy(Object? value, _DroppedEntries? tally) {
+  final strategy = _text(value)?.toLowerCase();
+  if (strategy == null && value != null) tally?.count++;
+  return strategy;
+}
 
 const _prefixes = <String, RuleKind>{
   'geosite:': RuleKind.geosite,

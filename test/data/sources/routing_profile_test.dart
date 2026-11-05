@@ -341,6 +341,89 @@ void main() {
       expect(content.droppedEntryCount, 2);
     });
 
+    test('leaves out any direct block of prefix length zero', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"direct": ["1.2.3.4/0", "ffff::/0", "::ffff:0.0.0.0/0", '
+          '"255.255.255.255/0", "10.0.0.0/8"]}',
+        ),
+      );
+
+      expect(_specs(content), [
+        (RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
+      ]);
+      expect(content.droppedEntryCount, 4);
+    });
+
+    test('leaves out direct blocks that together cover a family', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"direct": ["0.0.0.0/1", "128.0.0.0/1", "::/1", "8000::/1", '
+          '"bank.example"], "proxy": ["0.0.0.0/1"]}',
+        ),
+      );
+
+      expect(_specs(content), [
+        (RuleKind.domain, 'bank.example', RuleOutcome.direct),
+        (RuleKind.ip, '0.0.0.0/1', RuleOutcome.proxy),
+      ]);
+      expect(content.droppedEntryCount, 4);
+    });
+
+    test(
+      'leaves out an IPv4 address written as IPv6, whatever its outcome',
+      () {
+        final content = valueOf(
+          readProviderProfile(
+            '{"direct": ["::ffff:1.2.3.4/128"], "reject": ["::ffff:5.6.7.8"], '
+            '"proxy": ["10.0.0.1"]}',
+          ),
+        );
+
+        expect(_specs(content), [(RuleKind.ip, '10.0.0.1', RuleOutcome.proxy)]);
+        expect(content.droppedEntryCount, 2);
+      },
+    );
+
+    test('leaves out a negated geoip in direct and keeps it elsewhere', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"direct": ["geoip:!ru", "geoip:ru"], "proxy": ["geoip:!cn"]}',
+        ),
+      );
+
+      expect(_specs(content), [
+        (RuleKind.geoip, 'ru', RuleOutcome.direct),
+        (RuleKind.geoip, '!cn', RuleOutcome.proxy),
+      ]);
+      expect(content.droppedEntryCount, 1);
+    });
+
+    test('counts a geo address, resolver or strategy of the wrong type', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"proxy": ["a.example"], "geoip": 7, "geosite": ["x"], '
+          '"domainStrategy": 3, "dns": {"servers": ["1.1.1.1", 5, " "], '
+          '"directServers": "8.8.8.8"}}',
+        ),
+      );
+
+      expect(content.geoipUrl, isNull);
+      expect(content.dnsServers, '["1.1.1.1"]');
+      expect(content.droppedEntryCount, 6);
+    });
+
+    test('counts a blank geo address and a bad legacy resolver', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"ProxySites": ["a.example"], "Geoipurl": " ", '
+          '"RemoteDNSIP": 4, "DomainStrategy": []}',
+        ),
+      );
+
+      expect(content.droppedEntryCount, 3);
+    });
+
     test('a profile with nothing left to apply is empty', () {
       expect(
         failureOf(readProviderProfile('{"proxy": ["nonsense:x"]}')),

@@ -947,18 +947,19 @@ only when what is left still means what it says.** Ask what fills the gap. A `fa
 none — there is simply no second address. One resolver out of a list leaves the others, and an
 emptied list falls back to the user's own, which is a resolver either way.
 
-A geo URL fails that test on its own, which is why `_dialableContent` drops the rules that read its
-file along with it: the rules name tags *in that file*, and an absent address resolves to the user's
-database or to the built-in one, where the same tag holds different records or none. Dropping the
-address alone would leave rules that read as applied and quietly match something else — and in
-`direct-all` a `proxy` rule that stops matching sends that traffic out in the clear.
+A geo URL that is not dialable is dropped the same way (`_dialableContent`), and its stand-in is
+imperfect: the rules that named it stay and read the default geo files, as the rules of a group naming
+no address already do. The same tag may hold other records there, or none, and nothing at parse time
+sees which: the tag check has no inventory for a group naming no address. That is the one sanctioned
+exception to the condition above, because the stand-in is the one a group naming no address already
+gets. Say so wherever the behaviour is described, and do not claim the rules still mean what the
+provider wrote.
 
 ```dart
 // Good — the field has a stand-in, so dropping it is honest.
 fallbackUrl: _allowedFallback(metadata.fallbackUrl, source),
 
-// Bad — nulling a geo address and keeping its rules leaves them matching a
-// different database.
+// Imperfect stand-in, accepted — the rules fall back to the default geo files.
 geoipUrl: allowed ? content.geoipUrl : null,
 ```
 
@@ -969,8 +970,8 @@ caller refuses instead of guessing.
 
 Where it lives: `routing_profile.dart` (`parseRoutingProfile`, for a routing link) fails whole;
 `routing_profile.dart` (`readProviderProfile`), `subscription_refresher.dart` (`_dialableContent`),
-`subscription_body.dart` and `link_parser.dart` (`parseConfigBlob`) report per entry; `subscription_refresher.dart` (`_allowedResolvers`, `_allowedFallback`) drops a
-field.
+`subscription_body.dart` and `link_parser.dart` (`parseConfigBlob`) report per entry;
+`subscription_refresher.dart` (`_dialableContent`, `_allowedResolvers`, `_allowedFallback`) drops a field.
 
 ### 4.7 An address that arrived over the wire is judged against the one already trusted
 

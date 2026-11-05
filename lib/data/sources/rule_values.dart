@@ -77,11 +77,91 @@ RuleFault? ruleFault(RuleKind kind, String value, RuleOutcome outcome) {
   return isWellFormedMatcher(kind, value) ? null : RuleFault.malformed;
 }
 
-/// Whether an `ip` matcher names every address: `0.0.0.0/0` or `::/0`, in any
-/// spelling of the second.
-bool coversWholeAddressSpace(String value) {
-  final key = matcherKey(RuleKind.ip, value);
-  return key == 'ip:0.0.0.0/0' || key == 'ip:0:0:0:0:0:0:0:0/0';
+enum AddressFamily { ipv4, ipv6 }
+
+/// The family a well-formed `ip` matcher is written in, or null when it is not
+/// one.
+AddressFamily? addressFamilyOf(String ipMatcher) {
+  final matcher = ipMatcher.trim();
+  if (!_isAddressOrRange(matcher)) return null;
+  return _isIpv4(_splitRange(matcher).address)
+      ? AddressFamily.ipv4
+      : AddressFamily.ipv6;
+}
+
+/// A block as written: the address, and the prefix length when one follows a
+/// slash (null for a bare address, or text that is no number).
+({String address, int? prefix}) _splitRange(String matcher) {
+  final slash = matcher.lastIndexOf('/');
+  if (slash < 0) return (address: matcher, prefix: null);
+  return (
+    address: matcher.substring(0, slash),
+    prefix: int.tryParse(matcher.substring(slash + 1)),
+  );
+}
+
+/// Whether a well-formed `ip` matcher has prefix length zero, which both engines
+/// read as every address of its family whatever the address before the slash:
+/// `0.0.0.0/0`, `::/0`, and equally `1.2.3.4/0` or `ffff::/0`.
+bool coversWholeAddressSpace(String ipMatcher) {
+  final matcher = ipMatcher.trim();
+  return addressFamilyOf(matcher) != null && _splitRange(matcher).prefix == 0;
+}
+
+/// Whether an `ip` matcher is an IPv4 address written as IPv6
+/// (`::ffff:1.2.3.4`, `::ffff:102:304`, with or without a prefix), which xray
+/// and mihomo read differently.
+bool isIpv4MappedAddress(String ipMatcher) {
+  final matcher = ipMatcher.trim();
+  if (addressFamilyOf(matcher) != AddressFamily.ipv6) return false;
+  final groups = _ipv6Groups(_splitRange(matcher).address);
+  return groups.take(5).every((group) => group == 0) && groups[5] == 0xffff;
+}
+
+/// The families whose every address the `ip` matchers together name, however
+/// the blocks are split: `0.0.0.0/1` and `128.0.0.0/1` cover IPv4. A matcher
+/// that is not well formed names nothing.
+Set<AddressFamily> familiesCoveredBy(Iterable<String> ipMatchers) {
+  final blocks = <AddressFamily, List<(BigInt, BigInt)>>{};
+  for (final matcher in ipMatchers) {
+    final family = addressFamilyOf(matcher);
+    if (family == null) continue;
+    blocks.putIfAbsent(family, () => []).add(_blockOf(matcher.trim(), family));
+  }
+
+  final covered = <AddressFamily>{};
+  for (final MapEntry(key: family, value: list) in blocks.entries) {
+    list.sort((a, b) => a.$1.compareTo(b.$1));
+    final last = (BigInt.one << _bits(family)) - BigInt.one;
+    var reached = BigInt.from(-1);
+    for (final (start, end) in list) {
+      if (start > reached + BigInt.one) break;
+      if (end > reached) reached = end;
+    }
+    if (reached == last) covered.add(family);
+  }
+  return covered;
+}
+
+int _bits(AddressFamily family) => family == AddressFamily.ipv4 ? 32 : 128;
+
+(BigInt, BigInt) _blockOf(String matcher, AddressFamily family) {
+  final (:address, :prefix) = _splitRange(matcher);
+  final bits = _bits(family);
+
+  var value = BigInt.zero;
+  if (family == AddressFamily.ipv4) {
+    for (final octet in address.split('.')) {
+      value = (value << 8) | BigInt.from(int.parse(octet));
+    }
+  } else {
+    for (final group in _ipv6Groups(address)) {
+      value = (value << 16) | BigInt.from(group);
+    }
+  }
+  final hostMask = (BigInt.one << (bits - (prefix ?? bits))) - BigInt.one;
+  final start = value & ~hostMask;
+  return (start, start | hostMask);
 }
 
 /// What makes two rules the same rule, folding the equivalences the published

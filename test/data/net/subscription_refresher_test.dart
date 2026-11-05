@@ -1664,6 +1664,7 @@ void main() {
       final group = (await groupOf(id))!;
       expect(group.name, 'http-geo');
       expect(group.geoipUrl, isNull);
+      expect(group.droppedEntryCount, 1);
       expect((await rulesOf(id)).map((r) => r.value), ['example.com']);
     });
 
@@ -2191,7 +2192,7 @@ void main() {
       },
     );
 
-    test('drops a bad geo address and the rules that read its file', () async {
+    test('drops a bad geo address and keeps the rules that read it', () async {
       final id = await create();
 
       final outcome = await deliver(
@@ -2205,8 +2206,12 @@ void main() {
       expect(outcome.routingRefused, isNull);
       expect(group.geositeUrl, isNull);
       expect(group.geoipUrl, 'https://geo.example.com/geoip.dat');
-      expect(group.droppedEntryCount, 2);
-      expect((await rulesOf(id)).map((r) => r.value), ['example.com', 'ru']);
+      expect(group.droppedEntryCount, 1);
+      expect((await rulesOf(id)).map((r) => r.value), [
+        'example.com',
+        'category-ru',
+        'ru',
+      ]);
     });
 
     test('drops a bad resolver and keeps the rest of the list', () async {

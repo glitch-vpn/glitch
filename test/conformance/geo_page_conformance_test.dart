@@ -276,7 +276,7 @@ void main() {
         _profile(geoip: 'ftp://example.com/geoip.dat', direct: ['geoip:ru']),
       );
 
-      expect(await groupOf(id), isNull);
+      expect((await groupOf(id))!.group.geoipUrl, isNull);
     });
 
     test('no downgrade out of TLS: an https subscription naming an http '
@@ -285,12 +285,13 @@ void main() {
         final id = await deliverFromPublic(
           jsonEncode({
             'name': 'rules',
-            'direct': ['$field:ru'],
+            'direct': ['geoip:ru'],
             field: 'http://example.com/$field.dat',
           }),
         );
 
-        expect(await groupOf(id), isNull, reason: field);
+        final group = (await groupOf(id))!.group;
+        expect(group.geoipUrl ?? group.geositeUrl, isNull, reason: field);
       }
     });
 
@@ -331,7 +332,7 @@ void main() {
           _profile(geoip: 'https://$host/geoip.dat', direct: ['geoip:ru']),
         );
 
-        expect(await groupOf(id), isNull, reason: host);
+        expect((await groupOf(id))!.group.geoipUrl, isNull, reason: host);
       }
     });
 

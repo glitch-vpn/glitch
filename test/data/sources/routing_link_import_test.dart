@@ -374,6 +374,15 @@ void main() {
       expect(bypasses(RuleKind.ip, ' ::/0 ', RuleOutcome.reject), isTrue);
     });
 
+    test('names a whole family by any address with prefix length zero', () {
+      expect(bypasses(RuleKind.ip, '1.2.3.4/0', RuleOutcome.proxy), isTrue);
+      expect(bypasses(RuleKind.ip, 'ffff::/0', RuleOutcome.proxy), isTrue);
+      expect(
+        bypasses(RuleKind.domain, 'a.example/0', RuleOutcome.proxy),
+        isFalse,
+      );
+    });
+
     test('is not one that proxies or blocks an ordinary matcher', () {
       expect(
         bypasses(RuleKind.domain, 'a.example', RuleOutcome.proxy),

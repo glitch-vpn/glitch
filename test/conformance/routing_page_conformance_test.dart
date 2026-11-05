@@ -1001,15 +1001,27 @@ void main() {
       await deliverProfile(
         id,
         _profile(
-          direct: ['geosite:cn@ads', 'geosite:geolocation-!cn', 'geoip:!ru'],
+          direct: ['geosite:cn@ads', 'geosite:geolocation-!cn'],
+          proxy: ['geoip:!ru'],
         ),
       );
 
       expect(rulesOf(await groupOf(id)), {
         (RuleKind.geosite, 'cn@ads', RuleOutcome.direct),
         (RuleKind.geosite, 'geolocation-!cn', RuleOutcome.direct),
-        (RuleKind.geoip, '!ru', RuleOutcome.direct),
+        (RuleKind.geoip, '!ru', RuleOutcome.proxy),
       });
+    });
+
+    test('a negated geoip in direct is left out, since it sends everything '
+        'but one country outside the tunnel', () async {
+      final id = await harness.create();
+      await deliverProfile(id, _profile(direct: ['geoip:!ru', 'kept.example']));
+
+      expect(rulesOf(await groupOf(id)), {
+        (RuleKind.domain, 'kept.example', RuleOutcome.direct),
+      });
+      expect((await groupOf(id))!.group.droppedEntryCount, 1);
     });
   });
 
@@ -1068,13 +1080,16 @@ void main() {
   group('Addresses you name', () {
     String geoProfile(String field, String address) => jsonEncode({
       'name': 'n',
-      'direct': ['$field:ru'],
+      'direct': ['geoip:ru'],
       field: address,
     });
 
+    String? addressOf(RuleGroupWithRules group, String field) =>
+        field == 'geoip' ? group.group.geoipUrl : group.group.geositeUrl;
+
     for (final field in ['geoip', 'geosite']) {
       test('an https subscription naming an http $field address has the '
-          'address refused with the rules that read it', () async {
+          'address dropped and its rules kept', () async {
         final (id, _) = await deliverPublic(_profile(direct: ['kept.example']));
 
         final transport = FakeSubscriptionTransport([
@@ -1090,30 +1105,56 @@ void main() {
         ]);
         valueOf(await harness.refresher(over: transport).refresh(id));
 
-        expect(rulesOf(await groupOf(id)), {
-          (RuleKind.domain, 'kept.example', RuleOutcome.direct),
-        });
+        final group = (await groupOf(id))!;
+        expect(rulesOf(group), {(RuleKind.geoip, 'ru', RuleOutcome.direct)});
+        expect(addressOf(group, field), isNull);
+        expect(group.group.droppedEntryCount, 1);
       });
 
       for (final host in _localHosts) {
         test('an https subscription naming $field at https://$host has the '
-            'address refused with the rules that read it', () async {
+            'address dropped and its rules kept', () async {
           final (id, _) = await deliverPublic(
             geoProfile(field, 'https://$host/$field.dat'),
           );
 
-          expect(await groupOf(id), isNull);
+          final group = (await groupOf(id))!;
+          expect(addressOf(group, field), isNull);
+          expect(rulesOf(group), {(RuleKind.geoip, 'ru', RuleOutcome.direct)});
           expect(await harness.serversOf(id), hasLength(1));
         });
       }
 
-      test('a $field address outside http and https is refused with the '
-          'rules that read it', () async {
+      test('a $field address outside http and https is dropped and its '
+          'rules kept', () async {
         final (id, _) = await deliverPublic(
           geoProfile(field, 'ftp://example.com/$field.dat'),
         );
 
-        expect(await groupOf(id), isNull);
+        final group = (await groupOf(id))!;
+        expect(addressOf(group, field), isNull);
+        expect(rulesOf(group), {(RuleKind.geoip, 'ru', RuleOutcome.direct)});
+      });
+
+      test('a $field address that is not text or is blank is dropped as '
+          'a bad address', () async {
+        for (final bad in [
+          7,
+          ['x'],
+          '  ',
+        ]) {
+          final (id, _) = await deliverPublic(
+            jsonEncode({
+              'name': 'n',
+              'direct': ['geoip:ru'],
+              field: bad,
+            }),
+          );
+
+          final group = (await groupOf(id))!;
+          expect(addressOf(group, field), isNull, reason: '$bad');
+          expect(group.group.droppedEntryCount, 1, reason: '$bad');
+        }
       });
 
       test('a subscription served from a LAN address may name a LAN $field '
@@ -1137,7 +1178,10 @@ void main() {
       await deliverProfile(id, _profile(direct: ['kept.example']));
       await deliverProfile(
         id,
-        geoProfile('geoip', 'ftp://example.com/geoip.dat'),
+        jsonEncode({
+          'name': 'n',
+          'direct': ['0.0.0.0/0'],
+        }),
       );
 
       expect(rulesOf(await groupOf(id)), {

@@ -352,7 +352,7 @@ parentheses do not pair, counting escaped ones (`parenthesesPair` in libglitchco
 `-` and `_`, and a `keyword:` value starting with a prefix xray reads as another matcher (`regexp:`,
 `domain:`, `full:`, `keyword:`, `dotless:`, `geosite:`, `ext:`, `ext-domain:`, `ext-site:`).
 `isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses exactly those, so a user's rule is
-refused as it is entered and a provider's profile carrying one is left out and counted; a `{2,5}` quantifier
+refused as it is entered and a provider's profile carrying one has that entry left out and counted; a `{2,5}` quantifier
 in a regexp is taken. Session assembly leaves out a stored rule that fails the same check.
 
 ### awg reads one routing switch

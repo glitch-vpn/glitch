@@ -473,35 +473,27 @@ class SubscriptionRefresher {
   }
 
   /// The profile with what it may not name taken out, each counted among the
-  /// entries it left out: a geo address that is not dialable together with the
-  /// rules that read its file, a resolver, a domain strategy the engine does not
-  /// list. A [RoutingLinkProfileRefused] when nothing is left.
-  ///
-  /// A geo address goes with its rules because they name tags *in that file*: an
-  /// absent address resolves to the user's database or the built-in one, where
-  /// the same tag holds different records or none (`docs/code-style.md` §4.6).
+  /// entries it left out: a geo address that is not dialable, a resolver, a
+  /// domain strategy the engine does not list. The rules that named the address
+  /// stay and read the default geo files, as a group naming none does
+  /// (`docs/code-style.md` §4.6). A [RoutingLinkProfileRefused] when nothing is
+  /// left.
   Result<RuleGroupContent, RoutingLinkRefusal> _dialableContent(
     RuleGroupContent content,
     NamingSource source,
   ) {
     var dropped = content.droppedEntryCount;
-    var rules = content.rules;
 
-    String? dialableAddress(String? url, RuleKind readsIt) {
+    String? dialableAddress(String? url) {
       if (url == null || (isFetchableUrl(url) && _urlAllowed(url, source))) {
         return url;
       }
-      final kept = [
-        for (final rule in rules)
-          if (rule.kind != readsIt) rule,
-      ];
-      dropped += 1 + rules.length - kept.length;
-      rules = kept;
+      dropped++;
       return null;
     }
 
-    final geoipUrl = dialableAddress(content.geoipUrl, RuleKind.geoip);
-    final geositeUrl = dialableAddress(content.geositeUrl, RuleKind.geosite);
+    final geoipUrl = dialableAddress(content.geoipUrl);
+    final geositeUrl = dialableAddress(content.geositeUrl);
 
     final servers = _allowedResolvers(content.dnsServers, source);
     final directServers = _allowedResolvers(content.dnsDirectServers, source);
@@ -515,7 +507,7 @@ class SubscriptionRefresher {
     if (strategy != null && listedStrategy == null) dropped++;
 
     final dialable = RuleGroupContent(
-      rules: rules,
+      rules: content.rules,
       name: content.name,
       geoipUrl: geoipUrl,
       geositeUrl: geositeUrl,

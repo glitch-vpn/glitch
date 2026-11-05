@@ -26,7 +26,7 @@ extension RuleSpecReach on RuleSpec {
       outcome == RuleOutcome.direct ||
       kind == RuleKind.app ||
       kind == RuleKind.process ||
-      coversWholeAddressSpace(value);
+      (kind == RuleKind.ip && coversWholeAddressSpace(value));
 }
 
 /// What a provider delivers with its rules. The two dns fields are JSON as it
@@ -69,34 +69,6 @@ class RuleGroupContent {
     domainStrategy: domainStrategy,
     dnsServers: dnsServers,
     dnsDirectServers: dnsDirectServers,
-    droppedEntryCount: droppedEntryCount,
-  );
-
-  RuleGroupContent withDomainStrategy(String? strategy) => RuleGroupContent(
-    rules: rules,
-    name: name,
-    geoipUrl: geoipUrl,
-    geositeUrl: geositeUrl,
-    domainStrategy: strategy,
-    dnsServers: dnsServers,
-    dnsDirectServers: dnsDirectServers,
-    droppedEntryCount: droppedEntryCount,
-  );
-
-  /// Named rather than a `copyWith` because both replacements are meaningfully
-  /// null — an emptied list means "fall back to the user's own" — which
-  /// `copyWith` cannot say.
-  RuleGroupContent withResolvers({
-    required String? servers,
-    required String? directServers,
-  }) => RuleGroupContent(
-    rules: rules,
-    name: name,
-    geoipUrl: geoipUrl,
-    geositeUrl: geositeUrl,
-    domainStrategy: domainStrategy,
-    dnsServers: servers,
-    dnsDirectServers: directServers,
     droppedEntryCount: droppedEntryCount,
   );
 

@@ -7,6 +7,89 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/sources/rule_values.dart';
 
 void main() {
+  group('an ip matcher that names a whole address family', () {
+    test('is any well-formed one with prefix length zero', () {
+      for (final matcher in const [
+        '0.0.0.0/0',
+        '1.2.3.4/0',
+        '255.255.255.255/0',
+        '::/0',
+        '::1/0',
+        'ffff::/0',
+        '::ffff:0.0.0.0/0',
+        ' 10.0.0.0/0 ',
+      ]) {
+        expect(coversWholeAddressSpace(matcher), isTrue, reason: matcher);
+      }
+    });
+
+    test('is not a narrower block, a bare address or a malformed one', () {
+      for (final matcher in const [
+        '0.0.0.0/1',
+        '10.0.0.0/8',
+        '0.0.0.0',
+        '::',
+        '::/1',
+        'x/0',
+        '1.2.3.4/00x',
+      ]) {
+        expect(coversWholeAddressSpace(matcher), isFalse, reason: matcher);
+      }
+    });
+
+    test('is covered by blocks that split the family', () {
+      expect(familiesCoveredBy(['0.0.0.0/1', '128.0.0.0/1']), {
+        AddressFamily.ipv4,
+      });
+      expect(familiesCoveredBy(['::/1', '8000::/1']), {AddressFamily.ipv6});
+      expect(
+        familiesCoveredBy([
+          '0.0.0.0/2',
+          '64.0.0.0/2',
+          '128.0.0.0/2',
+          '192.0.0.0/3',
+          '224.0.0.0/3',
+        ]),
+        {AddressFamily.ipv4},
+      );
+      expect(familiesCoveredBy(['0.0.0.0/0', '::/0']), {
+        AddressFamily.ipv4,
+        AddressFamily.ipv6,
+      });
+    });
+
+    test('is not covered while a gap is left', () {
+      expect(familiesCoveredBy(['0.0.0.0/1', '128.0.0.0/2']), isEmpty);
+      expect(familiesCoveredBy(['0.0.0.0/1', '::/1']), isEmpty);
+      expect(familiesCoveredBy(['10.0.0.0/8', 'nonsense']), isEmpty);
+    });
+  });
+
+  group('an ip matcher that is an IPv4 address written as IPv6', () {
+    test('is recognised with or without a prefix', () {
+      for (final matcher in const [
+        '::ffff:1.2.3.4',
+        '::ffff:1.2.3.4/128',
+        '::ffff:102:304',
+        '0:0:0:0:0:ffff:1.2.3.4/96',
+      ]) {
+        expect(isIpv4MappedAddress(matcher), isTrue, reason: matcher);
+      }
+    });
+
+    test('is not another address', () {
+      for (final matcher in const [
+        '1.2.3.4',
+        '2001:db8::1',
+        '::1',
+        '::fffe:1.2.3.4',
+        'nonsense',
+      ]) {
+        expect(isIpv4MappedAddress(matcher), isFalse, reason: matcher);
+      }
+    });
+  });
+
   group('a geosite tag', () {
     test('takes a bare tag and an attribute after it', () {
       for (final tag in const [
