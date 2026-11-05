@@ -30,3 +30,8 @@ Copy: none
 Flows: none
 Done when: the core's gate passes; tests for `socks://YToK@…` and `http://YToB@…` refused
 Base: libglitchcore main at ae2b4cb
+
+## Done
+
+libglitchcore cbd4141 in v0.2.11: a decoded login or password with a C0 or C1 control or text that is not
+UTF-8 is refused. In the app with pin 1082c22b. Cost: shared with B-0331.
