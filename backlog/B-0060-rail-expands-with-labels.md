@@ -29,3 +29,10 @@ The simple shell's rail has two items: it has no Info destination.
 ## Done
 
 eb6c6f8 (with the shared components' integration, b932f9f): the rail is 76 of icons with a tooltip beside each, items 56 with a 24 icon and a 1px right edge (K2); the simple shell has home and settings; the open state, its toggle and their goldens are gone. K2 still draws a 140 `sidebar-opened` variant on the pages: the card wins, and the pages go back to the design.
+
+## Done
+
+Closed by B-0340 (oss b5bcf89c, rebased): the rail is 56 wide (`metrics.rail`) with 40 square items
+(`metrics.railItem`), radius 8, icons only with a tooltip, no open state; K2 no longer draws an expanding
+variant. The numbers above (76, 56-high items, a 140 variant) are the previous design's.
+
