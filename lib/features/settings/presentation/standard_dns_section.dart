@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/standard_routing.dart';
+import 'routing_changes.dart';
 import 'standard_routing_rows.dart';
 
 /// The well-known resolvers Standard offers (K19, `DNS_PRESETS`), their
@@ -55,12 +55,10 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
     if (!reads) return;
     if (dnsServersStored(text) == widget.projection.customDnsServers) return;
 
-    final report = repositoryFailureReporter(context);
-    report(
-      await ref
-          .read(standardRoutingEditorProvider)
-          .setCustomDnsServers(widget.projection.defaultGroupId, text),
-    );
+    final result = await ref
+        .read(standardRoutingEditorProvider)
+        .setCustomDnsServers(widget.projection.defaultGroupId, text);
+    if (mounted) reportRoutingWrite(context, ref, result);
   }
 
   @override
@@ -75,15 +73,17 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final t = context.t.settings.routing;
-    final report = repositoryFailureReporter(context);
     final selected = ref.watch(
       preferencesProvider.select((value) => value.value?.standardDns),
     );
     final providerSet = widget.projection.providerSetsDns;
 
-    Future<void> choose(StandardDns choice) async => report(
-      await ref.read(settingsRepositoryProvider).setStandardDns(choice),
-    );
+    Future<void> choose(StandardDns choice) async {
+      final result = await ref
+          .read(settingsRepositoryProvider)
+          .setStandardDns(choice);
+      if (context.mounted) reportRoutingWrite(context, ref, result);
+    }
 
     return StandardSection(
       title: t.dnsServer.title,

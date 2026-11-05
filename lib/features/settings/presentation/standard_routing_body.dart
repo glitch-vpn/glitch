@@ -15,7 +15,6 @@ import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
-import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/store_failure_card.dart';
@@ -27,6 +26,7 @@ import '../application/app_picker_controller.dart';
 import '../application/geo_settings_controller.dart';
 import '../application/standard_routing.dart';
 import 'add_rule_wizard.dart';
+import 'routing_changes.dart';
 import 'standard_dns_section.dart';
 import 'standard_routing_rows.dart';
 
@@ -157,7 +157,6 @@ class _Toolbar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final t = context.t.settings.routing;
-    final report = repositoryFailureReporter(context);
 
     final add = GlitchButton.secondary(
       label: t.addRule,
@@ -172,10 +171,12 @@ class _Toolbar extends ConsumerWidget {
         GlitchSegment(value: CatchAll.directAll, label: t.mode.direct),
       ],
       selected: projection.mode,
-      onSelected:
-          (mode) async => report(
-            await ref.read(settingsRepositoryProvider).setCatchAll(mode),
-          ),
+      onSelected: (mode) async {
+        final result = await ref
+            .read(settingsRepositoryProvider)
+            .setCatchAll(mode);
+        if (context.mounted) reportRoutingWrite(context, ref, result);
+      },
       fill: fill,
       itemWidth: fill ? 0 : 128,
       height: fill ? null : tokens.metrics.control / tokens.metrics.scale,
@@ -239,7 +240,6 @@ class _AdsPresetRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final report = repositoryFailureReporter(context);
 
     return StandardRow(
       grouped: grouped,
@@ -248,12 +248,12 @@ class _AdsPresetRow extends ConsumerWidget {
         size: 16,
         color: tokens.colors.fg,
       ),
-      onTap:
-          () async => report(
-            await ref
-                .read(standardRoutingEditorProvider)
-                .setAdsBlocked(projection, blocked: !projection.adsBlocked),
-          ),
+      onTap: () async {
+        final result = await ref
+            .read(standardRoutingEditorProvider)
+            .setAdsBlocked(projection, blocked: !projection.adsBlocked);
+        if (context.mounted) reportRoutingWrite(context, ref, result);
+      },
       content: [
         Text(
           context.t.settings.routing.adsPreset,
@@ -280,8 +280,6 @@ class _EntryRow extends ConsumerWidget {
   final bool grouped;
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
-    final t = context.t;
-    final toasts = GlitchToastMessenger.maybeOf(context);
     final report = repositoryFailureReporter(context);
     final editor = ref.read(standardRoutingEditorProvider);
 
@@ -290,19 +288,18 @@ class _EntryRow extends ConsumerWidget {
       report(removed);
       return;
     }
-    toasts?.show(
-      type: GlitchToastType.success,
-      title: t.settings.routing.removed,
-      actionLabel: t.common.undo,
-      onAction:
-          () async => report(
-            await editor.add(
-              kind: entry.kind,
-              value: entry.value,
-              outcome: entry.outcome,
-            ),
-          ),
+    if (!context.mounted) return;
+    announceRemoved(
+      context,
+      () async => report(
+        await editor.add(
+          kind: entry.kind,
+          value: entry.value,
+          outcome: entry.outcome,
+        ),
+      ),
     );
+    announceRoutingChange(context, ref);
   }
 
   @override
@@ -475,7 +472,6 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final t = context.t;
-    final report = repositoryFailureReporter(context);
     final group = widget.group;
     final appLabels = ref.watch(installedAppLabelsProvider).value ?? const {};
     final entries = StandardProjection.entriesOf(
@@ -508,15 +504,15 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
             trailing: GlitchTapTarget(
               focus: GlitchSurfaceFocus.outside,
               radius: metrics.roundControl,
-              onTap:
-                  () async => report(
-                    await ref
-                        .read(standardRoutingEditorProvider)
-                        .setProviderEnabled(
-                          group.group.id,
-                          enabled: !group.group.enabled,
-                        ),
-                  ),
+              onTap: () async {
+                final result = await ref
+                    .read(standardRoutingEditorProvider)
+                    .setProviderEnabled(
+                      group.group.id,
+                      enabled: !group.group.enabled,
+                    );
+                if (context.mounted) reportRoutingWrite(context, ref, result);
+              },
               child: GlitchRowToggle(value: group.group.enabled),
             ),
           ),
@@ -621,7 +617,6 @@ class _PriorityRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final t = context.t.settings.routing;
-    final report = repositoryFailureReporter(context);
 
     final row = StandardRow(
       grouped: grouped,
@@ -642,12 +637,12 @@ class _PriorityRow extends ConsumerWidget {
           ),
         ],
         selected: projection.priority,
-        onSelected:
-            (priority) async => report(
-              await ref
-                  .read(standardRoutingEditorProvider)
-                  .setPriority(projection, priority),
-            ),
+        onSelected: (priority) async {
+          final result = await ref
+              .read(standardRoutingEditorProvider)
+              .setPriority(projection, priority);
+          if (context.mounted) reportRoutingWrite(context, ref, result);
+        },
         itemWidth: 96,
         plate: grouped,
       ),

@@ -27,6 +27,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/add_rule_flow.dart';
 import '../application/app_picker_controller.dart';
 import '../application/standard_routing.dart';
+import 'routing_changes.dart';
 import 'standard_routing_rows.dart';
 
 /// Opens the Add rule wizard (K16, NS3–NS5, NM4, NM5): a drawer on the desktop,
@@ -58,6 +59,7 @@ Future<void> showAddRuleWizard(
           return;
         }
         if (panelContext.mounted) closeGlitchPanel(panelContext);
+        if (context.mounted) announceRoutingChange(context, ref);
       }
 
       final footer = second ? _WizardFooter(flow: flow, onAdd: add) : null;
