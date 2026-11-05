@@ -8,6 +8,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0298](backlog/B-0298-home-idle-raster-near-budget.md) `app-ui` `platform` The home's idle raster takes most of a frame on the phone
 - [B-0315](backlog/B-0315-setting-how-subscriptions-fetched.md) `data` `platform` `app-ui` `copy` `design` Subscriptions and geo files on Android always download outside the tunnel
+- [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core
 - [B-0134](backlog/B-0134-notification-centre-shows-providers-announcement-switch.md) `app-ui` `copy` The notification centre shows a provider's announcement, with a switch per provider
 - [B-0126](backlog/B-0126-advanced-routing-ordered-groups-rules-table.md) `app-ui` `vpn` Advanced routing: ordered groups and the rules table
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
