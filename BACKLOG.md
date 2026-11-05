@@ -158,6 +158,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0354](backlog/B-0354-language-selection-container.md) `design` Choose the language in a sheet or drawer
+
 - [B-0350](backlog/B-0350-icmp-echo-dropped-in-tunnel.md) `vpn` An echo request inside the tunnel goes unanswered
 - [B-0349](backlog/B-0349-drop-awg-engine.md) `vpn` `platform` AmneziaWG runs on mihomo alone; the awg engine goes
 - [B-0340](backlog/B-0340-app-draws-density-quiet-colour-pass.md) `app-ui` The app draws the denser rows and the quieter colour of the pages

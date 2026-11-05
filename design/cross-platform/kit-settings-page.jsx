@@ -170,7 +170,7 @@ XP.specs.K13 = () => (
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="setting row · desktop — иконка и подпись, контрол в колонке 360">
         <Stage platform="desktop" width={DESKTOP_SIMPLE_BODY + 32} padding="8px 16px">
-          <SettingRow icon="language" label="Language" control={<LanguageDropdown />} />
+          <LanguageDesktopRow />
           <SettingRow icon="tune" label="Mode" control={<Toggle on />} controlAlign="flex-end" />
         </Stage>
       </Specimen>
@@ -186,7 +186,7 @@ XP.specs.K13 = () => (
         <Section title="Connection">
           <SettingsGroup>
             <SettingsGroupRow icon="person_alert" label="Share HWID to providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
-            <SettingsGroupRow icon="language" label="Language" value="English" trail="collapsed" state="hover" />
+            <SettingsGroupRow icon="language" label="Language" value="English" trail="link" state="hover" />
           </SettingsGroup>
         </Section>
       </Stage>

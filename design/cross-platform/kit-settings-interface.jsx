@@ -150,25 +150,33 @@ function SettingsSelect({ value, options = [], state = 'calm', width = '100%', h
 
 const LANGUAGES = ['English', 'Русский', 'Deutsch', 'Español', 'Türkçe', '中文'];
 
-function LanguageDropdown({ value = 'English', state = 'calm' }) {
-  return <SettingsSelect value={value} options={LANGUAGES} state={state} />;
+function LanguageDesktopRow({ value = 'English' }) {
+  return <SettingRow icon="language" label="Language" controlAlign="flex-end" control={(
+    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <span style={{ ...T.body, color: 'var(--muted-fg)' }}>{value}</span>
+      <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
+    </span>
+  )} />;
 }
 
-// The phone's Language row of the INTERFACE group: collapsed, the current language at its right and ⌄ — it expands in place;
-// opened, ⌄ and the list under the label line as F18 items, the current one checked — a taller row of the
-// same block.
-function LanguageRow({ value = 'English', open = false }) {
+function LanguageRow({ value = 'English' }) {
+  return <SettingsGroupRow icon="language" label="Language" value={value} trail="link" />;
+}
+
+function LanguageChoices({ value = 'English' }) {
   return (
-    <SettingsGroupRow icon="language" label="Language" value={value} trail={open ? 'expanded' : 'collapsed'}>
-      {open && (
-        <div role="listbox" style={{ display: 'flex', flexDirection: 'column' }}>
-          {LANGUAGES.map((label) => (
-            <MenuItem key={label} label={label} checked={label === value} />
-          ))}
-        </div>
-      )}
-    </SettingsGroupRow>
+    <div role="menu" aria-label="Language" style={{ display: 'flex', flexDirection: 'column' }}>
+      {LANGUAGES.map((label) => <MenuItem key={label} label={label} checked={label === value} />)}
+    </div>
   );
+}
+
+function LanguageSheet({ value = 'English' }) {
+  return <Sheet title="Language" icon="language" close={false} maxHeight={PHONE_SHEET_MAX}><LanguageChoices value={value} /></Sheet>;
+}
+
+function LanguageDrawer({ value = 'English' }) {
+  return <RightDrawer title="Language"><LanguageChoices value={value} /></RightDrawer>;
 }
 
 // Each swatch is the theme's own colour, the same in every theme (the main-*-theme tokens), with its
@@ -340,12 +348,11 @@ function ScaleRow({ selected = '1' }) {
   );
 }
 
-// The phone's INTERFACE section: one F19 group of Mode, Language, App theme, Interface scale and Mimic.
-function InterfaceGroup({ mode = 'standard', language = 'English', languageOpen = false, theme = 'dark', scale = '1', mimic = 'glitch' }) {
+function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch' }) {
   return (
     <SettingsGroup>
       <ModeRow selected={mode} />
-      <LanguageRow value={language} open={languageOpen} />
+      <LanguageRow value={language} />
       <ThemeRow selected={theme} />
       <ScaleRow selected={scale} />
       <MimicRow selected={mimic} />
@@ -387,7 +394,7 @@ function BalancerStrategyRow({ engine = 'xray', value = BALANCER_DEFAULTS[engine
 
 // The General tab's rows, desktop: Mode first in both modes; on advanced Engine, and under it the
 // the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise.
-function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', languageState = 'calm', theme = 'dark', scale = '1' }) {
+function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1' }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       <SettingRow icon="tune" label="Mode" control={<ModeSegmented selected={mode || (advanced ? 'advanced' : 'standard')} />} />
@@ -395,7 +402,7 @@ function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BAL
       {advanced && balancerEngines(engine).map((id) => (
         <SettingRow key={id} icon="vpn_lock" label={BALANCER_LABELS[id]} control={<BalancerStrategySelect engine={id} value={strategies[id]} />} />
       ))}
-      <SettingRow icon="language" label="Language" control={<LanguageDropdown value={language} state={languageState} />} />
+      <LanguageDesktopRow value={language} />
       <SettingRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} />
       <SettingRow icon="design_services" label="Interface scale" control={<ScaleSlider selected={scale} />} />
     </div>
@@ -429,26 +436,14 @@ XP.specs.K14 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="language · desktop dropdown — calm / hover / open">
-        {desktopStageFor(CONTROL_COLUMN * 2 + 56, (
-          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-            <div style={{ width: CONTROL_COLUMN, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <LanguageDropdown />
-              <LanguageDropdown state="hover" />
-            </div>
-            <div style={{ width: CONTROL_COLUMN }}>
-              <LanguageDropdown state="open" />
-            </div>
-          </div>
-        ), 16, 380)}
+      <Specimen caption="language · desktop — строка открывает дровер F12 (NS8, NP18)">
+        {desktopStageFor(STAGE_SIMPLE, <LanguageDesktopRow />)}
       </Specimen>
-      <Specimen caption="language · phone — строка группы: свёрнута / раскрыта">
-        {stageFor(PHONE_COLUMN * 2 + 56, (
-          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-            <div style={{ width: PHONE_COLUMN }}><SettingsGroup><LanguageRow /></SettingsGroup></div>
-            <div style={{ width: PHONE_COLUMN }}><SettingsGroup><LanguageRow open /></SettingsGroup></div>
-          </div>
-        ))}
+      <Specimen caption="language · phone — строка группы открывает шторку F6 (NM27)">
+        {stageFor(PHONE_COLUMN + 32, <SettingsGroup><LanguageRow /></SettingsGroup>)}
+      </Specimen>
+      <Specimen caption="language · F6 / F12 — текущий язык отмечен галочкой">
+        {stageFor(PHONE_COLUMN + 32, <LanguageChoices />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -515,16 +510,16 @@ XP.specs.K14 = () => (
           items: [
             'Своя стратегия у каждого движка, для пулов, которые он ведёт: по всем провайдерам и внутри одного. Меню стратегии у строк Auto (K10–K12) нет; их подпись называет стратегию движка, на котором идёт пул: «Least ping across all providers».',
             'Строки General на десктопе — 40 без зазора (K13); select 32, сегменты 28, темы 32. Desktop advanced: под Engine две строки, «Xray balancer strategy» и «Mihomo balancer strategy» (vpn_lock), у каждой селект 32 (высота контрола десктопа) в колонке 360; подпись называет движок. При Engine Auto стоят обе, друг под другом, на месте прежней одной; при выбранном движке — только его строка. Simple своих строк не показывает, как и Engine: действуют выбранные в advanced.',
-            'Телефон: движка нет, поэтому обе строки стоят в группе CONNECTION последними, Xray, затем Mihomo — значение справа и ⌄, раскрывается на месте пунктами F18, как Language.',
+            'Телефон: движка нет, поэтому обе строки стоят в группе CONNECTION последними, Xray, затем Mihomo — значение справа и ⌄, раскрывается на месте пунктами F18.',
             'Xray: Default, Least ping, Random, Round robin, по умолчанию «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash), по умолчанию «URL test» — стратегия самого движка. Текущая отмечена check accent-green.',
           ],
         },
         {
           t: 'Язык',
           items: [
-            'Выпадающего списка в UI-ките нет: коробка поля F2 (bg, кольцо strong-muted, hover и открыт — fg), высота контрола — 40 на телефоне, 32 на десктопе, значение body 14/20, keyboard_arrow_down 12 muted.',
-            'Открытый список — панель F18 на 4 ниже, по ширине поля: surface2, кольцо border, радиус 12, padding 4, пункты F18 48, текущий отмечен галочкой accent-green.',
-            'Телефон: строка Language группы INTERFACE — значение справа, ⌄ — раскрывается на месте; раскрыта — ⌃ и те же пункты F18 под строкой подписи, в том же блоке.',
+            'Строка Language: текущее значение справа и › 12 muted-fg. Нажатие на строку открывает шторку F6 без × на телефоне (NM27), дровер F12 в обоих режимах desktop (NS8, NP18).',
+            'Заголовок Language, шесть языков с собственными названиями: English, Русский, Deutsch, Español, Türkçe, 中文. Пункты F18 высотой 48 на телефоне и 32 на desktop, текущий отмечен check accent-green; список без вложенной карточки и без футера.',
+            'Выбор сразу применяет язык, закрывает контейнер и обновляет значение строки. Нажатие на текущий язык просто закрывает контейнер. Закрытие без выбора сохраняет язык; на телефоне — свайп вниз, Back или скрим, на desktop — ×, Escape или скрим.',
           ],
         },
         {
@@ -549,8 +544,11 @@ Object.assign(window, {
   ENGINE_OPTIONS,
   SettingsSelect,
   LANGUAGES,
-  LanguageDropdown,
+  LanguageDesktopRow,
   LanguageRow,
+  LanguageChoices,
+  LanguageSheet,
+  LanguageDrawer,
   THEMES,
   ThemePicker,
   ModeRow,

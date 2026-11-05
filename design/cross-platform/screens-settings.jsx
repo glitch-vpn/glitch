@@ -217,6 +217,17 @@ const PhoneAdvanced = ({ scrolled = false, sheet, dialog, ...routing }) => (
 );
 
 Object.assign(XP.screens, {
+  NS8: () => (
+    <SettingsWindow tab="general" drawer={<LanguageDrawer />}>
+      <SettingsPage><GeneralRows /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NP18: () => (
+    <SettingsWindow advanced tab="general" drawer={<LanguageDrawer />}>
+      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralRows advanced /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NM27: () => <MobileSettings sheet={<LanguageSheet />} />,
   NS1: () => (
     <SettingsWindow tab="general">
       <SettingsPage>

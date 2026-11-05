@@ -754,7 +754,7 @@ checked, state })`.
   (`MENU_ITEM_HEIGHT`) sets `2 × --control` − 32, so 48 on the phone and 32 on the desktop's grid.
 - **destructive:** always last; icon and label `danger`. It opens dialog F13: nothing is deleted from
   the menu itself.
-- **choice:** the panel of an open select (K14: language, TLS fingerprint, balancer strategy) — the
+- **choice:** the panel of an open select (K14: TLS fingerprint, balancer strategy) — the
   current item has a trailing `check` 16 `accent-green`. The strategy list holds only the strategies
   the selected engine supports.
 - **close:** choosing an item, a click outside, Esc. **keys:** arrows move focus, Enter chooses.
@@ -784,7 +784,7 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   one of: a control (F3 toggler or checkbox, a segmented row — 32, 28 on the desktop — an F1 compact), a value in body
   `muted-fg`, or the trailing glyph 12 `muted-fg` ending on the row's padding — › a screen of its own,
   ⌄ expands in place, ⌃ expanded, ↗ the browser; no chevron points left.
-- **tall row:** a large control (theme swatches, the scale, Mimic's tiles, the opened language list)
+- **tall row:** a large control (theme swatches, the scale, Mimic's tiles)
   is a taller row of the same block: padding 12, the label line 24, the control 12 under it across the
   row. Never a card of its own.
 - **states:** hover `surface2`, pressed `surface3` — only on a row that navigates or acts (a toggle row
@@ -1072,7 +1072,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS` |
 | K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DESCRIBED_LABEL_COLUMN`, `DescribedRow`, `FieldRow`, `SettingCard`, `SectionOverline` |
-| K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented`, `ModeSegmented`, `EngineSegmented`, `MODE_OPTIONS`, `ENGINE_OPTIONS`, `SettingsSelect`, `LanguageDropdown`, `LanguageRow`, `LANGUAGES`, `ThemePicker`, `THEMES`, `ModeRow`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `BalancerStrategySelect`, `BalancerStrategyRow` |
+| K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented`, `ModeSegmented`, `EngineSegmented`, `MODE_OPTIONS`, `ENGINE_OPTIONS`, `SettingsSelect`, `LanguageDesktopRow`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `LANGUAGES`, `ThemePicker`, `THEMES`, `ModeRow`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `BalancerStrategySelect`, `BalancerStrategyRow` |
 | K15 | Connection — HWID, IPv6, UDP on desktop and phone, the balancer strategies on the phone | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, the Add rule wizard, toast; Advanced: ordered groups, Rules with a 40 toolbar, input row, text; a rule's long value wraps | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed; the background-download switch, Wi-Fi only | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat`, `GeoWifiOnlyRow`, `GeoFilesRow` |
@@ -1438,7 +1438,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   row (Amnezia-WG takes Xray's strategies, so it shows the Xray row). Simple has no rows of its own, as
   it has no Engine: the ones chosen in advanced apply. Phone: there is no engine control, so both rows
   (`BalancerStrategyRow`) are the last of the CONNECTION group, Xray then Mihomo — the value at the
-  right and ⌄, opening in place with F18 items, as Language does. Xray: Default, Least ping, Random,
+  right and ⌄, opening in place with F18 items. Xray: Default, Least ping, Random,
   Round robin, default «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash),
   default «URL test», the engine's own strategy. The current one has `check` `accent-green`. The row
   labels are proposed on the page; the person approves the text.
@@ -1453,8 +1453,12 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   engine not in this build is 0.4 with the hint «Not in this build». **Select:** the F2 field box (`bg`,
   `strong-muted` ring, hover and open `fg`), `--control` tall — 40 on the phone, 32 on the desktop — the
   value in body 14/20, `keyboard_arrow_down` 12 `muted-fg`; opened, an F18 panel 4 below at the field's
-  width, items 48, the current one with `check` `accent-green`. On the phone the Language row of
-  INTERFACE shows the value and ⌄ and opens in place under the label line, in the same block.
+  width, items 48, the current one with `check` `accent-green`.
+  **Language:** the row shows the current language and ›. It opens the F6 sheet without × on the phone
+  (NM27), the F12 drawer in both desktop modes (NS8, NP18). Title Language; six native language names
+  as F18 items, 48 high on phones and 32 on desktop, the current one marked with `check` `accent-green`; no nested card or footer.
+  Choosing a language applies it and closes the container; choosing the current one only closes it.
+  Dismissal keeps the selection: swipe down, Back or scrim on the phone; ×, Escape or scrim on desktop.
   **Theme swatches:** four, `--control` tall (32 desktop, 40 phone), radius 8, glyph 16; 12 apart on the
   desktop, sharing the row's width on the phone; no ring at rest — the swatch is its own colour
   (`main-*-theme`, the same in every theme); a ring only on the one in use, `accent-green`, and `fg` on the
