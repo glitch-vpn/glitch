@@ -83,6 +83,9 @@ GeoReduction _reduce(
         );
       }
       final length = window.readVarint();
+      if (length < 0 || length > window.length - window.position) {
+        throw GeoDatFailure('field runs past end', start);
+      }
       final end = window.position + length;
       if (end > window.length) {
         throw GeoDatFailure('field runs past end', start);
@@ -208,7 +211,7 @@ class _KeptWriter {
           if (length > _maximumTagBytes) {
             throw GeoDatFailure('country_code too long', window.position);
           }
-          if (window.position + length > end) {
+          if (length < 0 || length > end - window.position) {
             throw GeoDatFailure('field runs past end', window.position);
           }
           tag = _decodeTag(window.read(length), window.position);
@@ -286,7 +289,7 @@ class _Window {
 
   /// Moves past [count] bytes, which must end within [limit].
   void skip(int count, int limit) {
-    if (count < 0 || position + count > limit) {
+    if (count < 0 || count > limit - position) {
       throw GeoDatFailure('field runs past end', position);
     }
     position += count;

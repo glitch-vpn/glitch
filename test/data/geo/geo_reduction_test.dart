@@ -163,6 +163,30 @@ void main() {
       'html': Uint8List.fromList('<html>nope</html>'.codeUnits),
       'a frame running past the end': Uint8List.fromList([0x0A, 0x7f, 0x0A]),
       'a truncated varint': Uint8List.fromList([0x0A]),
+      'a length that overflows to a negative one': Uint8List.fromList([
+        0x0A,
+        ...List.filled(9, 0xFF),
+        0x01,
+      ]),
+      'an entry whose length wraps past the end of the file':
+          Uint8List.fromList([
+            0x0A,
+            0x0E,
+            0x0A,
+            0x02,
+            0x72,
+            0x75,
+            0x12,
+            ...List.filled(8, 0xFF),
+            0x7F,
+          ]),
+      'a country code of negative length': Uint8List.fromList([
+        0x0A,
+        0x0C,
+        0x0A,
+        ...List.filled(9, 0xFF),
+        0x01,
+      ]),
       'a record without a country code': Uint8List.fromList([
         0x0A,
         0x03,
