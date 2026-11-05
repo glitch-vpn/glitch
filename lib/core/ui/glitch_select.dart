@@ -29,7 +29,6 @@ class GlitchSelect<T> extends StatelessWidget {
     super.key,
   });
 
-  static const regularHeight = 40.0;
   static const compactHeight = GlitchField.regularHeight;
   final T value;
   final List<({T value, String label})> options;
@@ -66,7 +65,7 @@ class GlitchSelect<T> extends StatelessWidget {
             label: _label,
             open: open,
             enabled: _enabled,
-            height: (compact ? compactHeight : regularHeight) * scale,
+            height: compact ? compactHeight * scale : tokens.metrics.control,
             onTap: toggle,
           ),
     );

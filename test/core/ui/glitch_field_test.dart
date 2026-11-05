@@ -33,6 +33,19 @@ void main() {
     return (decoration.border! as Border).top.color;
   }
 
+  /// The fill of the box, read off the animated box's target.
+  Color? fill(WidgetTester tester) =>
+      (tester
+                  .widget<AnimatedContainer>(
+                    find.descendant(
+                      of: find.byType(GlitchField),
+                      matching: find.byType(AnimatedContainer),
+                    ),
+                  )
+                  .decoration!
+              as BoxDecoration)
+          .color;
+
   Size fieldSize(WidgetTester tester) => tester.getSize(
     find
         .descendant(
@@ -102,7 +115,8 @@ void main() {
       final signal = GlitchFocusVisibility.instance;
       setUp(signal.reset);
 
-      testWidgets('shows none while the program holds focus', (tester) async {
+      testWidgets('draws the fg ring, no outline, while the program holds '
+          'focus', (tester) async {
         final focus = FocusNode();
         addTearDown(focus.dispose);
         await pump(tester, focusNode: focus);
@@ -111,11 +125,11 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(focus.hasFocus, isTrue);
-        expect(ring(tester), colors.strongMuted);
+        expect(ring(tester), colors.fg);
         expect(fieldRingOpacity(tester), 0);
       });
 
-      testWidgets('shows none after a tap', (tester) async {
+      testWidgets('draws the fg ring, no outline, after a tap', (tester) async {
         final focus = FocusNode();
         addTearDown(focus.dispose);
         await pump(tester, focusNode: focus);
@@ -124,13 +138,12 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(focus.hasFocus, isTrue);
-        expect(ring(tester), colors.strongMuted);
+        expect(ring(tester), colors.fg);
         expect(fieldRingOpacity(tester), 0);
       });
 
-      testWidgets('shows after Tab and goes at the next pointer down', (
-        tester,
-      ) async {
+      testWidgets('adds the outline after Tab and drops it at the next pointer '
+          'down', (tester) async {
         final focus = FocusNode();
         addTearDown(focus.dispose);
         await pump(tester, focusNode: focus);
@@ -139,14 +152,13 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(focus.hasFocus, isTrue);
-        expect(ring(tester), colors.accentBlue);
+        expect(ring(tester), colors.fg);
         expect(fieldRingOpacity(tester), 1);
 
         final gesture = await tester.startGesture(const Offset(5, 500));
         await gesture.up();
         await tester.pump();
         await tester.pump();
-        expect(ring(tester), colors.strongMuted);
         expect(fieldRingOpacity(tester), 0);
       });
     });
@@ -161,43 +173,31 @@ void main() {
       }
     });
 
-    testWidgets('turns green for a valid config and code, and stays calm for '
-        'the types that do not validate', (tester) async {
-      await pump(
-        tester,
-        type: GlitchFieldType.config,
-        tone: GlitchFieldTone.valid,
-      );
-      expect(ring(tester), colors.accentGreen);
-
-      await pump(
-        tester,
-        type: GlitchFieldType.code,
-        tone: GlitchFieldTone.valid,
-      );
-      expect(ring(tester), colors.accentGreen);
-
-      await pump(
-        tester,
-        type: GlitchFieldType.rename,
-        tone: GlitchFieldTone.valid,
-      );
-      expect(ring(tester), colors.strongMuted);
-
-      await pump(
-        tester,
-        type: GlitchFieldType.appInput,
-        tone: GlitchFieldTone.valid,
-      );
-      expect(ring(tester), colors.strongMuted);
+    testWidgets('never takes a hue for a valid value', (tester) async {
+      for (final type in [
+        GlitchFieldType.config,
+        GlitchFieldType.code,
+        GlitchFieldType.rename,
+        GlitchFieldType.appInput,
+      ]) {
+        await pump(tester, type: type, tone: GlitchFieldTone.valid);
+        expect(ring(tester), colors.strongMuted);
+      }
     });
 
-    testWidgets('is border on a search, muted-fg on hover', (tester) async {
+    testWidgets('on a search is a fill alone: surface2, surface3 on hover, '
+        'the fg ring only while focused', (tester) async {
       await pump(tester, type: GlitchFieldType.search);
-      expect(ring(tester), colors.border);
+      expect(ring(tester), Colors.transparent);
+      expect(fill(tester), colors.surface2);
 
       await hoverOver(tester, find.byType(TextField));
-      expect(ring(tester), colors.mutedFg);
+      expect(ring(tester), Colors.transparent);
+      expect(fill(tester), colors.surface3);
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(ring(tester), colors.fg);
     });
   });
 
@@ -378,7 +378,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(focus.hasFocus, isTrue);
-      expect(ring(tester), colors.strongMuted);
+      expect(ring(tester), colors.fg);
       expect(find.text(url), findsOneWidget);
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).style.color,

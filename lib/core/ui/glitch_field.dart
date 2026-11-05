@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
@@ -16,9 +17,10 @@ import 'keyboard_focus.dart';
 enum GlitchFieldType { appInput, search, rename, code, config }
 
 /// What the caller knows about the value; the ring carries it, the words go on
-/// the message line. `valid` turns the ring green for `config` and `code`
-/// only: the other types keep their calm ring once filled. `search` has no
-/// tone at all, since finding nothing is the list's empty state.
+/// the message line. Only `warning` and `error` carry a hue: `valid` draws as
+/// `none`, since a coloured ring for a good value is loud and unreadable to a
+/// colour-blind eye. `search` has no tone at all, since finding nothing is the
+/// list's empty state.
 enum GlitchFieldTone { none, valid, warning, error }
 
 /// The app's one text field (F2): five types, the tones, a compact search and
@@ -65,7 +67,6 @@ class GlitchField extends StatefulWidget {
        );
 
   static const regularHeight = 32.0;
-  static const searchHeight = 40.0;
   static const messageHeight = 16.0;
   static const iconSize = 16.0;
   static const actionZone = 24.0;
@@ -135,7 +136,6 @@ class _GlitchFieldState extends State<GlitchField> {
   bool get _codeStyle =>
       widget.type == GlitchFieldType.code ||
       widget.type == GlitchFieldType.config;
-  bool get _validates => _codeStyle;
   bool get _hasMessageLine => widget.messageLine && !_isSearch;
 
   @override
@@ -182,21 +182,20 @@ class _GlitchFieldState extends State<GlitchField> {
     widget.onChanged?.call('');
   }
 
-  /// The tone owns the ring; without one the ring follows the interaction,
-  /// keyboard focus over hover. Focus without the keyboard shows the caret
-  /// only.
-  Color _ringColor(GlitchTokens tokens, {required bool keyboardFocused}) {
+  /// The tone owns the ring; without one the ring follows the interaction:
+  /// `fg` under the pointer and while focused, `strong-muted` otherwise. A
+  /// search has no ring at rest, its fill carries hover, and takes the focus
+  /// ring only (`SEARCH_LOOK`).
+  Color? _ringColor(GlitchTokens tokens) {
     final colors = tokens.colors;
-    final interactive = switch ((keyboardFocused, _hovered && widget.enabled)) {
-      (true, _) => colors.accentBlue,
-      (_, true) => _isSearch ? colors.mutedFg : colors.fg,
-      _ => _isSearch ? colors.border : colors.strongMuted,
-    };
-    if (_isSearch) return interactive;
+    if (_isSearch) return _focused ? colors.fg : null;
+    final interactive =
+        _focused || (_hovered && widget.enabled)
+            ? colors.fg
+            : colors.strongMuted;
     return switch (widget.tone) {
       GlitchFieldTone.error => colors.danger,
       GlitchFieldTone.warning => colors.accentYellow,
-      GlitchFieldTone.valid when _validates => colors.accentGreen,
       _ => interactive,
     };
   }
@@ -206,9 +205,13 @@ class _GlitchFieldState extends State<GlitchField> {
     return switch (widget.tone) {
       GlitchFieldTone.error => colors.danger,
       GlitchFieldTone.warning => colors.accentYellow,
-      GlitchFieldTone.valid when _validates => colors.accentGreen,
       _ => colors.divider,
     };
+  }
+
+  Color _fillColor(GlitchColors colors) {
+    if (!_isSearch) return colors.bg;
+    return _hovered && widget.enabled ? colors.surface3 : colors.surface2;
   }
 
   @override
@@ -222,13 +225,11 @@ class _GlitchFieldState extends State<GlitchField> {
             ? tokens.typography.code
             : tokens.typography.body)
         .copyWith(color: colors.fg);
-    final radius = BorderRadius.circular(
-      _isSearch ? metrics.roundCard : metrics.roundControl,
-    );
+    final radius = BorderRadius.circular(metrics.roundControl);
     final height =
-        _isSearch && !widget.compact
-            ? GlitchField.searchHeight
-            : GlitchField.regularHeight;
+        _isSearch
+            ? (widget.compact ? metrics.searchCompact : metrics.search)
+            : GlitchField.regularHeight * scale;
     final multiline =
         widget.type == GlitchFieldType.config && !widget.singleLine;
     final clearVisible = _isSearch && widget.controller.text.isNotEmpty;
@@ -319,7 +320,7 @@ class _GlitchFieldState extends State<GlitchField> {
     };
 
     final box = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: height * scale),
+      constraints: BoxConstraints(minHeight: height),
       child: Padding(
         padding: padding,
         child:
@@ -334,6 +335,7 @@ class _GlitchFieldState extends State<GlitchField> {
     );
 
     final ringReach = GlitchFocusRing.reach(scale);
+    final ringColor = _ringColor(tokens);
 
     // Hover is read off a MouseRegion rather than an InkWell: the field has
     // no tap target of its own, the TextField owns the pointer, and hover moves
@@ -359,16 +361,13 @@ class _GlitchFieldState extends State<GlitchField> {
                       duration: GlitchMotion.stateDuration,
                       curve: GlitchMotion.stateCurve,
                       decoration: BoxDecoration(
-                        color: _isSearch ? colors.surface2 : colors.bg,
+                        color: _fillColor(colors),
                         borderRadius: radius,
                       ),
                       foregroundDecoration: BoxDecoration(
                         borderRadius: radius,
                         border: Border.all(
-                          color: _ringColor(
-                            tokens,
-                            keyboardFocused: keyboardFocused,
-                          ),
+                          color: ringColor ?? Colors.transparent,
                           width: scale,
                         ),
                       ),

@@ -4,6 +4,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_select.dart';
@@ -51,6 +53,30 @@ void main() {
 
     await pump(tester, onChanged: (_) {}, compact: true);
     expect(tester.getSize(find.byType(GlitchSelect<int>)).height, 32);
+  });
+
+  testWidgets('rests strong-muted and takes the fg ring while open', (
+    tester,
+  ) async {
+    final colors = GlitchColors.of(ThemeVariant.dark);
+    Color ring() {
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(GlitchSelect<int>),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      return ((box.decoration as BoxDecoration).border! as Border).top.color;
+    }
+
+    await pump(tester, onChanged: (_) {});
+    expect(ring(), colors.strongMuted);
+
+    await tester.tap(find.byType(GlitchSelect<int>));
+    await tester.pumpAndSettle();
+    expect(ring(), colors.fg);
   });
 
   testWidgets('opens an F18 panel 4 under it at its width, the value checked', (
