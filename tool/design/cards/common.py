@@ -22,6 +22,10 @@ RAIL = 56
 RAIL_ITEM = 40
 # A specimen's stage: the app's bg, where a surface fill with no ring shows.
 STAGE = 'padding:16px;border-radius:8px;background:var(--bg);'
+# A selected row: a neutral fill with no ring and no hue, as SELECTED_ROW in
+# design/cross-platform/kit-servers.jsx. Its placeholders step up to border to stay visible on it.
+SELECTED_ROW = 'var(--surface3)'
+SELECTED_ROW_PLACEHOLDER = 'var(--border)'
 
 
 def ab(n, accent=True):
@@ -67,8 +71,8 @@ def danger(label, width='100%', height=40, icon=None, radius=8):
             f'flex-shrink:0;color:var(--accent-pink);font:500 14px/20px {TEK};white-space:nowrap;">{ic}{label}</div>')
 
 
-def flag():
-    return '<div style="width:24px;height:16px;border-radius:4px;background:var(--surface3);flex-shrink:0;"></div>'
+def flag(color='var(--surface3)'):
+    return f'<div style="width:24px;height:16px;border-radius:4px;background:{color};flex-shrink:0;"></div>'
 
 
 def bar(width, height=6, color='var(--surface3)', extra=''):

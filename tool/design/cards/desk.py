@@ -130,10 +130,11 @@ def server_rows(count, selected=1):
     rows = ''
     for i in range(count):
         sel = i == selected
+        placeholder = SELECTED_ROW_PLACEHOLDER if sel else 'var(--surface3)'
         rows += (f'<div style="height:40px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;flex-shrink:0;'
-                 f'background:{"var(--accent-bg-green)" if sel else "transparent"};box-shadow:{"inset 0 0 0 1px var(--accent-green)" if sel else "none"};">'
-                 f'{flag()}{bar(f"{4 * ((180 + (i * 37) % 120) // 4)}px", 8)}<div style="flex:1;"></div>'
-                 f'{bar("32px", 8, "var(--accent-green)" if i % 3 else "var(--accent-yellow)")}{bar("48px", 8)}</div>')
+                 f'background:{SELECTED_ROW if sel else "transparent"};box-shadow:none;">'
+                 f'{flag(placeholder)}{bar(f"{4 * ((180 + (i * 37) % 120) // 4)}px", 8, placeholder)}<div style="flex:1;"></div>'
+                 f'{bar("32px", 8, "var(--accent-green)" if i % 3 else "var(--accent-yellow)")}{bar("48px", 8, placeholder)}</div>')
     return rows
 
 

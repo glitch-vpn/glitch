@@ -117,11 +117,12 @@ def kinds():
         mini_header() + f'<div style="display:flex;align-items:center;gap:4px;">{glyph("check_circle", 12, "var(--accent-green)")}{bar("60%", 4)}</div>'
         + bar('80%', 3) + rows + '<div style="flex:1;"></div>' + secondary(bar('24px', 3, 'var(--divider)'), height=16, radius=4)))
     replaced = mini_window(mini_home(), panel=(
-        mini_header(back=True) + ''.join(f'<div style="height:16px;border-radius:4px;background:{"var(--accent-bg-green)" if i == 1 else "transparent"};'
-                                         f'box-shadow:inset 0 0 0 1px {"var(--accent-green)" if i == 1 else "var(--border)"};display:flex;align-items:center;gap:4px;padding:0 4px;">'
-                                         f'{bar("6px", 6, "var(--surface3)")}{bar("46%", 3)}</div>' for i in range(5))))
-    adv_rows = ''.join(f'<div style="height:8px;border-radius:4px;box-shadow:inset 0 0 0 1px {"var(--accent-green)" if i == 2 else "var(--surface3)"};'
-                       f'background:{"var(--accent-bg-green)" if i == 2 else "transparent"};"></div>' for i in range(11))
+        mini_header(back=True) + ''.join(f'<div style="height:16px;border-radius:4px;background:{SELECTED_ROW if i == 1 else "transparent"};'
+                                         f'box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;gap:4px;padding:0 4px;">'
+                                         f'{bar("6px", 6, SELECTED_ROW_PLACEHOLDER if i == 1 else "var(--surface3)")}'
+                                         f'{bar("46%", 3, SELECTED_ROW_PLACEHOLDER if i == 1 else "var(--surface3)")}</div>' for i in range(5))))
+    adv_rows = ''.join(f'<div style="height:8px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--surface3);'
+                       f'background:{SELECTED_ROW if i == 2 else "transparent"};"></div>' for i in range(11))
     advanced = (f'<div style="position:relative;width:240px;height:148px;border-radius:8px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--border);">'
                 f'<div style="height:8px;background:var(--surface);box-shadow:inset 0 -1px 0 0 var(--border);"></div>'
                 f'<div style="position:absolute;left:0;top:8px;bottom:0;width:16px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px;">'
