@@ -212,11 +212,74 @@ void main() {
       expect(knobEdges(tester), (18.0, 34.0));
     });
 
+    for (final direction in [
+      (from: false, to: true),
+      (from: true, to: false),
+    ]) {
+      testWidgets(
+        'the first frames of switching ${direction.to ? 'on' : 'off'} '
+        'start from the old state',
+        (tester) async {
+          await pumpToggle(
+            tester,
+            initial: (
+              value: direction.from,
+              hovered: false,
+              pressed: false,
+              focused: false,
+            ),
+          );
+          set((
+            value: direction.from,
+            hovered: false,
+            pressed: true,
+            focused: false,
+          ));
+          await tester.pump();
+          await tester.pump(GlitchToggle.pressDuration);
+
+          set((
+            value: direction.to,
+            hovered: false,
+            pressed: false,
+            focused: false,
+          ));
+          await tester.pump();
+          // The first frame after the change may run long, as a settings page
+          // rebuilding around the toggle makes it.
+          await tester.pump(const Duration(milliseconds: 120));
+          await tester.pump(const Duration(milliseconds: 16));
+          final (left, right) = knobEdges(tester);
+          final restFrom = direction.from ? 18.0 : 2.0;
+          final restTo = direction.to ? 18.0 : 2.0;
+          // The trailing edge is still near where it was, not at the far end.
+          expect(
+            (left - restFrom).abs(),
+            lessThan((restTo - restFrom).abs() / 2),
+          );
+          expect(left, isNot(restTo));
+          expect(right - left, greaterThan(16));
+
+          final track = tester
+              .widgetList<DecoratedBox>(
+                find.descendant(
+                  of: find.byType(GlitchToggle),
+                  matching: find.byType(DecoratedBox),
+                ),
+              )
+              .elementAt(1);
+          final alpha = (track.decoration as BoxDecoration).color!.a;
+          expect(alpha, inExclusiveRange(0.0, 1.0));
+        },
+      );
+    }
+
     testWidgets('a change in flight is reversed from where the knob is', (
       tester,
     ) async {
       await pumpToggle(tester);
       set((value: true, hovered: false, pressed: false, focused: false));
+      await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       final (leftBefore, _) = knobEdges(tester);
@@ -241,6 +304,7 @@ void main() {
       expect(knobEdges(tester), (18.0, 34.0));
 
       set((value: true, hovered: false, pressed: false, focused: false));
+      await tester.pump();
       await tester.pump();
       await tester.pump(GlitchMotion.reducedDuration ~/ 2);
       final opacities =

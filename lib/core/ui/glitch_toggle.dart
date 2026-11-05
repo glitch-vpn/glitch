@@ -146,6 +146,7 @@ class _GlitchToggleState extends State<GlitchToggle>
 
   _KnobEdges? _travelOrigin;
   bool _reduced = false;
+  bool _motionScheduled = false;
 
   @override
   void didChangeDependencies() {
@@ -166,6 +167,27 @@ class _GlitchToggleState extends State<GlitchToggle>
   }
 
   void _changeValue(bool previousValue) {
+    if (!_reduced) {
+      // The press's widening is folded into the origin, so the knob carries on
+      // from the shape it has.
+      _travelOrigin = _edges(value: previousValue);
+      _stretch.value = 0;
+      _travel.value = 0;
+    }
+
+    // The animations start once the frame that drew the change is out: a
+    // controller started during a build takes that frame's time as its zero,
+    // and a frame that runs long would spend the spring before it was seen.
+    if (_motionScheduled) return;
+    _motionScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _motionScheduled = false;
+      if (!mounted) return;
+      _runChange();
+    });
+  }
+
+  void _runChange() {
     _colour.animateTo(
       widget.value ? 1 : 0,
       duration:
@@ -174,10 +196,6 @@ class _GlitchToggleState extends State<GlitchToggle>
     );
     if (_reduced) return;
 
-    // The press's widening is folded into the origin, so the knob carries on
-    // from the shape it has.
-    _travelOrigin = _edges(value: previousValue);
-    _stretch.value = 0;
     _travel.animateWith(
       SpringSimulation(GlitchMotion.spring, 0, 1, 0, snapToEnd: true),
     );
