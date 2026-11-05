@@ -453,7 +453,6 @@ class _GroupHeader extends StatelessWidget {
     required this.onRenameCancelled,
   });
 
-  static const height = 48.0;
   static const chevronBox = 32.0;
   final String name;
   final String count;
@@ -481,7 +480,7 @@ class _GroupHeader extends StatelessWidget {
     );
 
     return SizedBox(
-      height: height * metrics.scale,
+      height: metrics.listRow,
       child: Padding(
         padding: EdgeInsets.only(right: metrics.spacingMd),
         child: Row(
@@ -598,8 +597,6 @@ class _AutoLine extends StatelessWidget {
     required this.onTap,
   });
 
-  static const height = 56.0;
-
   final List<SavedServer> servers;
   final String strategy;
   final bool selected;
@@ -613,7 +610,7 @@ class _AutoLine extends StatelessWidget {
     final first = servers.firstOrNull;
 
     return _TableLine(
-      height: height,
+      height: tokens.metrics.listRowTall,
       leadCell: Row(
         spacing: tokens.metrics.spacingXs,
         children: [
@@ -663,8 +660,6 @@ class _ServerLine extends StatelessWidget {
     required this.onRenameCancelled,
   });
 
-  static const height = 40.0;
-
   final SavedServer server;
 
   /// When the server's list was last fetched, or when the user added it.
@@ -682,7 +677,7 @@ class _ServerLine extends StatelessWidget {
     final tokens = context.tokens;
 
     return _TableLine(
-      height: height,
+      height: tokens.metrics.control,
       leadCell: Row(
         spacing: tokens.metrics.spacingXs,
         children: [
@@ -732,6 +727,7 @@ class _TableLine extends StatelessWidget {
     required this.onTap,
   });
 
+  /// The line's height, already scaled.
   final double height;
 
   /// What fills the server column.
@@ -762,7 +758,7 @@ class _TableLine extends StatelessWidget {
             borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
-        height: height * scale,
+        height: height,
         child: Padding(
           padding: TableColumns.linePadding(metrics),
           child: Row(

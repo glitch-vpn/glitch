@@ -182,88 +182,97 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingXs,
+      spacing: tokens.metrics.spacingSm,
       children: [
         GlitchSearchField(
           placeholder: translations.serverSelection.search.all,
           onChanged: (query) => setState(() => _query = query),
         ),
-        if (searching)
-          for (final group in loaded)
-            for (final server in serversByPing([
-              for (final server in group.servers)
-                if (serverMatchesQuery(server, _query)) server,
-            ]))
-              ServerChoiceRow(
-                name: serverDisplayName(server),
-                protocol: server.protocol,
-                transport: server.transport,
-                countryCode: server.countryCode,
-                pingMilliseconds: server.lastPingMs,
-                selected: home.selectedServerId == server.id,
-                onTap:
-                    () => _pick(
-                      context,
-                      ref,
-                      widget.onPicked,
-                      (controller) => controller.selectServer(server.id),
-                    ),
-              )
-        else ...[
-          if (serverCount > 1)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: tokens.metrics.spacing2xs,
-              children: [
-                AutoChoiceRow(
-                  title: translations.serverSelection.auto.title,
-                  caption: translations.serverSelection.auto
-                      .strategyAllProviders(
-                        strategy: autoStrategyText(
-                          translations,
-                          preferences,
-                          autoPoolEngine(
-                            allServers(loaded),
-                            preferences?.engineMode ?? EngineMode.auto,
-                            available: availableEngines,
-                          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: tokens.metrics.listGap,
+          children: [
+            if (searching)
+              for (final group in loaded)
+                for (final server in serversByPing([
+                  for (final server in group.servers)
+                    if (serverMatchesQuery(server, _query)) server,
+                ]))
+                  ServerChoiceRow(
+                    name: serverDisplayName(server),
+                    protocol: server.protocol,
+                    transport: server.transport,
+                    countryCode: server.countryCode,
+                    pingMilliseconds: server.lastPingMs,
+                    selected: home.selectedServerId == server.id,
+                    onTap:
+                        () => _pick(
+                          context,
+                          ref,
+                          widget.onPicked,
+                          (controller) => controller.selectServer(server.id),
                         ),
+                  )
+            else ...[
+              if (serverCount > 1)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: tokens.metrics.spacing2xs,
+                  children: [
+                    AutoChoiceRow(
+                      title: translations.serverSelection.auto.title,
+                      caption: translations.serverSelection.auto
+                          .strategyAllProviders(
+                            strategy: autoStrategyText(
+                              translations,
+                              preferences,
+                              autoPoolEngine(
+                                allServers(loaded),
+                                preferences?.engineMode ?? EngineMode.auto,
+                                available: availableEngines,
+                              ),
+                            ),
+                          ),
+                      pingMilliseconds: bestPingOf(allServers(loaded)),
+                      leadWidth: ChoiceRow.trailingSlot,
+                      selected: home.selectedAllProviders,
+                      onTap:
+                          () => _pick(
+                            context,
+                            ref,
+                            widget.onPicked,
+                            (controller) => controller.selectAllProviders(),
+                          ),
+                    ),
+                    if (home.selectedAllProviders)
+                      LeftOutLine(
+                        servers: ref.watch(autoLeftOutProvider).servers,
                       ),
-                  pingMilliseconds: bestPingOf(allServers(loaded)),
-                  leadWidth: ChoiceRow.trailingSlot,
-                  selected: home.selectedAllProviders,
-                  onTap:
-                      () => _pick(
-                        context,
-                        ref,
-                        widget.onPicked,
-                        (controller) => controller.selectAllProviders(),
-                      ),
+                  ],
                 ),
-                if (home.selectedAllProviders)
-                  LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
-              ],
-            ),
-          for (final group in loaded)
-            _ProviderRow(
-              group: group,
-              subscription: subscriptions[group.provider.id],
-              now: widget.now,
-              selected:
-                  home.selectedBalancerProviderId == group.provider.id ||
-                  group.servers.any(
-                    (server) => server.id == home.selectedServerId,
-                  ),
-              renaming: _renamingProviderId == group.provider.id,
-              onOpen: widget.onOpen,
-              onDetails: widget.onDetails,
-              onRename: () => _rename(group.provider.id),
-              onRenamed: (name) => _commitRename(group.provider.id, name),
-              onRenameCancelled: () => _rename(null),
-              onDelete:
-                  (name) => deleteProvider(context, ref, group.provider, name),
-            ),
-        ],
+              for (final group in loaded)
+                _ProviderRow(
+                  group: group,
+                  subscription: subscriptions[group.provider.id],
+                  now: widget.now,
+                  selected:
+                      home.selectedBalancerProviderId == group.provider.id ||
+                      group.servers.any(
+                        (server) => server.id == home.selectedServerId,
+                      ),
+                  renaming: _renamingProviderId == group.provider.id,
+                  onOpen: widget.onOpen,
+                  onDetails: widget.onDetails,
+                  onRename: () => _rename(group.provider.id),
+                  onRenamed: (name) => _commitRename(group.provider.id, name),
+                  onRenameCancelled: () => _rename(null),
+                  onDelete:
+                      (name) =>
+                          deleteProvider(context, ref, group.provider, name),
+                ),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -475,7 +484,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: tokens.metrics.spacingXs,
+          spacing: tokens.metrics.listGap,
           children: [
             if (!searching && group.servers.length > 1)
               AutoChoiceRow(

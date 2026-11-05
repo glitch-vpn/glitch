@@ -39,6 +39,10 @@ class GlitchMetrics {
   double get listRow => control + 8 * scale;
   double get listRowTall => control + 16 * scale;
 
+  /// The gap between the rows of a list, `--control` - 32: 8 on the phone,
+  /// none in the desktop drawer.
+  double get listGap => control - 32 * scale;
+
   /// An F18 menu item, `2 × --control` − 32: 48 on the phone, 32 on the desktop.
   double get menuItem => (_desktop ? 32 : 48) * scale;
 

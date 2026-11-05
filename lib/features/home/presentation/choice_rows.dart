@@ -26,8 +26,6 @@ class ChoiceRow extends StatelessWidget {
     super.key,
   });
 
-  static const height = 56.0;
-
   /// Every row ends in a 32 slot after the ping, so the pings of Auto, the
   /// providers and the servers share one right edge.
   static const trailingSlot = 32.0;
@@ -51,7 +49,7 @@ class ChoiceRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
-        height: height * metrics.scale,
+        height: metrics.listRowTall,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
           child: Row(spacing: metrics.spacingSm, children: children),
