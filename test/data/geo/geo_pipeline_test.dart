@@ -76,6 +76,9 @@ class _FakeGeoBlobStore implements GeoBlobStore {
       throw UnimplementedError();
 
   @override
+  void release(String digest) => throw UnimplementedError();
+
+  @override
   Future<void> discard(File scratch) async => throw UnimplementedError();
 
   @override

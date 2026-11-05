@@ -103,6 +103,7 @@ void main() {
     final scratch = await blobs.createScratch();
     await scratch.writeAsBytes(upstream);
     await blobs.adopt(scratch, digest);
+    blobs.release(digest);
     valueOf(
       await stack.repository.recordFetch(
         created.id,

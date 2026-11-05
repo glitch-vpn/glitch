@@ -25,10 +25,10 @@ class GeoBlobStore {
 
   Directory? _blobs;
 
-  /// Digests being written right now. The bytes land before the row that names
-  /// them, so a sweep that ran in between would delete a file its owner is about
-  /// to record — and [write] would report success for a blob that is gone.
-  final Set<String> _writing = {};
+  /// Digests adopted and not yet released, each with how many holders it has.
+  /// The bytes land before the row that names them, so a sweep that ran in
+  /// between would delete a file its owner is about to record.
+  final Map<String, int> _holding = {};
 
   /// Names of the scratch files a download or a cut is filling right now, which
   /// a sweep leaves alone.
@@ -47,10 +47,12 @@ class GeoBlobStore {
 
   /// Puts the finished [scratch] file in place as the blob named [digest], the
   /// digest of its content. A blob already there has the same content, so the
-  /// scratch file is dropped instead.
+  /// scratch file is dropped instead. The blob is spared by [sweepExcept] until
+  /// [release] is called for it, which the caller does once the row naming it is
+  /// recorded or the attempt is given up.
   Future<void> adopt(File scratch, String digest) async {
     final target = await fileFor(digest);
-    _writing.add(digest);
+    _holding[digest] = (_holding[digest] ?? 0) + 1;
     try {
       if (await target.exists()) {
         await scratch.delete();
@@ -66,9 +68,21 @@ class GeoBlobStore {
           rethrow;
         }
       }
+    } catch (_) {
+      release(digest);
+      rethrow;
     } finally {
-      _writing.remove(digest);
       _scratch.remove(_scratchName(scratch));
+    }
+  }
+
+  /// Ends the protection [adopt] gave the blob named [digest].
+  void release(String digest) {
+    final remaining = (_holding[digest] ?? 0) - 1;
+    if (remaining > 0) {
+      _holding[digest] = remaining;
+    } else {
+      _holding.remove(digest);
     }
   }
 
@@ -100,7 +114,7 @@ class GeoBlobStore {
   /// holds is left for the next pass instead of aborting this one.
   Future<void> sweepExcept(Set<String> keep) async {
     final blobs = await _ensureBlobs();
-    final spared = {...keep, ..._writing};
+    final spared = {...keep, ..._holding.keys};
 
     await for (final entry in blobs.list()) {
       if (entry is! File) continue;

@@ -819,7 +819,7 @@ void main() {
     },
   );
 
-  group('Files of 40 MB or more are refused', () {
+  group('Files over 150 MB are refused', () {
     // A server that sends the headers and then nothing, so a client that
     // judges the size has to do it from `Content-Length` alone.
     Future<(HttpServer, Uri)> headersOnly(int declared) async {

@@ -43,6 +43,7 @@ void main() {
     final scratch = await store.createScratch();
     await scratch.writeAsBytes(bytes);
     await store.adopt(scratch, digest);
+    store.release(digest);
     return digest;
   }
 
@@ -118,6 +119,24 @@ void main() {
         '$digest.dat',
       ]);
     });
+
+    test(
+      'is adopted under a digest the sweep spares until it is released',
+      () async {
+        final bytes = bytesOf('held, not yet recorded');
+        final digest = sha256.convert(bytes).toString();
+        final scratch = await store.createScratch();
+        await scratch.writeAsBytes(bytes);
+        await store.adopt(scratch, digest);
+
+        await store.sweepExcept(const {});
+        expect(await store.read(digest), bytes);
+
+        store.release(digest);
+        await store.sweepExcept(const {});
+        expect(await store.read(digest), isNull);
+      },
+    );
 
     test('survives a sweep while it is being filled', () async {
       final scratch = await store.createScratch();

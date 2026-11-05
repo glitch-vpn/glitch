@@ -163,17 +163,22 @@ class GeoFetcher {
       );
     }
 
-    final recorded = await _repository.recordFetch(
-      sourceId,
-      sha256: reduction.sha256,
-      bytes: reduction.bytes,
-      upstreamSha256: download.sha256,
-      upstreamBytes: download.bytes,
-      at: _now(),
-      etag: download.etag,
-      lastModified: download.lastModified,
-      tags: reduction.tags,
-    );
+    final Result<void, RepositoryFailure> recorded;
+    try {
+      recorded = await _repository.recordFetch(
+        sourceId,
+        sha256: reduction.sha256,
+        bytes: reduction.bytes,
+        upstreamSha256: download.sha256,
+        upstreamBytes: download.bytes,
+        at: _now(),
+        etag: download.etag,
+        lastModified: download.lastModified,
+        tags: reduction.tags,
+      );
+    } finally {
+      _blobs.release(reduction.sha256);
+    }
     return switch (recorded) {
       Err(:final failure) => GeoStoreFailed(sourceId, failure),
       Ok() => GeoFetched(

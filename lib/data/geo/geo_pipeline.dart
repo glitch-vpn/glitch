@@ -248,16 +248,21 @@ class GeoPipeline {
         kind: kind,
       );
       await _blobs.adopt(scratch, reduction.sha256);
-      final recorded = await _repository.recordShrink(
-        source.id,
-        from: held,
-        sha256: reduction.sha256,
-        bytes: reduction.bytes,
-        kept: {
-          for (final tag in reduction.tags)
-            if (tag.held) tag.tag.toLowerCase(),
-        },
-      );
+      final Result<bool, RepositoryFailure> recorded;
+      try {
+        recorded = await _repository.recordShrink(
+          source.id,
+          from: held,
+          sha256: reduction.sha256,
+          bytes: reduction.bytes,
+          kept: {
+            for (final tag in reduction.tags)
+              if (tag.held) tag.tag.toLowerCase(),
+          },
+        );
+      } finally {
+        _blobs.release(reduction.sha256);
+      }
       return switch (recorded) {
         Ok(value: true) => GeoHold.shrunk,
         Ok(value: false) || Err() => GeoHold.current,

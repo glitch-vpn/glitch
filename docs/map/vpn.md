@@ -452,15 +452,19 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   `reduceGeoFile` then streams it through a fixed window on a worker isolate and writes the *held
   file*: only the records whose tag a rule reads, verbatim, in source order (`geoTagsWantedByUrl`, the
   union per address over every stored group, a switched-off one included, so switching a group on
-  needs no download). The original is dropped. `GeoSources.sha256` and `bytes` name the held file
- ; `upstreamSha256` and `upstreamBytes` name what the
-  address served, and the `.sha256` sidecar is compared with that digest. `GeoTags` lists *every*
+  needs no download). The original is dropped. `GeoSources.sha256` and `bytes` name the held file,
+  and only it; `upstreamSha256` and `upstreamBytes` name what the address served (a refusal records
+  the size that refused it there; the settings card shows that size), and the `.sha256` sidecar is compared with that digest. `GeoTags` lists *every*
   record the upstream had, `held` marking those the file carries, so a rule is checked against the
   whole list. Revalidation is `.sha256`, then `ETag` or `Last-Modified`, deduplicated by address and
   content, and skipped when a code a rule reads is listed upstream but not held (the download is the
   only way to get it) or the held blob is gone. A download that will not parse leaves the held file
-  and the row as they were (`GeoUnparseable`); the held file, the dropped download and the record go in
-  that order, the record and tags in one transaction, so a failure leaves the file held before.
+  and the row as they were (`GeoUnparseable`), and records the attempt so the address is due again
+  after the usual interval. The cut is put in place as a blob first, then the record and the tags are
+  written in one transaction, then the download is dropped; the blob is spared by the sweep until the
+  record is written, and a failure leaves the file held before. Jobs on one address, a manual refresh
+  included, run one at a time in `GeoPipeline`, and a local shrink applies only while the row still
+  names the file it cut.
 - **The held file follows the rules.** `GeoGroupFetcher.watchRules` (held by the refresh scheduler while it runs) settles
   every group's addresses at start and on each change to the groups or rules: `GeoPipeline.settleHeld`
   cuts a code no rule reads any more out of the held file in place, with no network, and reports
@@ -469,6 +473,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   under the rule of its stored subscription address (`storedGeoAddressAllowed`), a link's under `linkGeoAddressAllowed`, the user's as typed). The start-up pass is
   what cuts a file held whole and fetches a row refused below the ceiling. `validateGeoRules` reads a listed code the held file lacks as `GeoRuleStatus.notHeld`,
   recorded on the rule like an unfetched file (unverified), not as a missing tag.
+  A group naming no address reads the default group's, else the built-in one, and that address is settled too.
   A code still waiting at connect counts as a file without the tag: a user's `block` or `proxy` rule on it
   refuses the connect (`GeoTagWaiting`), a `direct` or provider rule is left out and named in
   `ruleSupport` (`GeoFileSlice.waiting`), and the shell is warned.
