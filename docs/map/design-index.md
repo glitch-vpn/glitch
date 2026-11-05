@@ -406,7 +406,7 @@ and run `apply.py`, never the card's file.
 - `PhoneRuleRow` :54 — A rule on the phone's table: 40 tall, padding 4 12, radius 12, surface2, gap 8 — the type as the parsed-type tag in a 72 column, the value in code-s fg, the… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM9, NM10, NM11, NM12, NM13 and 3 more (1 cards, 14 frames)
 - `PhoneRulesBar` :94 — Above the phone's rows: at rest the F1 secondary «Add rule» across the column and under it the filter chips; with a selection, the count and «Cancel» (F1 sec… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM9, NM10, NM11, NM12, NM13 and 3 more (1 cards, 14 frames)
 - `RuleFormField` :126 — One labelled field of the rule's form: the label in row-title, 8 under it the control. — used by K21, NM24, NM25, NM26
-- `RuleForm` :137 — The rule's form, the F6 sheet's body: Type (the dropdown, 40), Value (the F2 field in code with its message line, never cut) and Outbound (the rule-out-selec… — used by K21, NM24, NM25, NM26
+- `RuleForm` :137 — The rule's form, the F6 sheet's body: Type (the dropdown, 40), Value (the F2 field in code with its message line, never cut) and Action (the rule-out-selecto… — used by K21, NM24, NM25, NM26
 - `RuleSheet` :158 — «Add rule» and a tap on a rule open this F6 sheet, without ×. — used by K21, NM24, NM25, NM26
 - `PhoneRoutingAdvanced` :194 — Advanced Routing on the phone's Routing screen, the desktop's columns stacked: the settings that belong to no group (Catch All, FakeIp) as one F19 block; the… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM9, NM10, NM11, NM12, NM13 and 3 more (1 cards, 14 frames)
 - `phoneStage` :226 — used by K21
