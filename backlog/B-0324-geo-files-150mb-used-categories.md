@@ -42,3 +42,14 @@ Decided by the coordinator: one held file per address, each group still checked 
 The person, 2026-10-29: the user chooses whether background geo downloads wait for Wi-Fi (an unmetered
 network); the default is to wait. A download the user starts (a refresh, a new rule) goes on any network.
 The setting needs a frame and copy first (design batch with B-0315, B-0320, B-0323).
+
+## Card
+Goal: Geo files up to 150 MB are fetched and kept as only the categories the rules use, per the Plan above.
+Out of scope: the Wi-Fi-only setting's screen and copy (its frame is being drawn; until it lands, background geo downloads keep today's network behaviour); the published pages (pre-release).
+Domains: data (geo transport, reduction on a worker, schema step, fetcher, rule validation, the one-time pass on existing installs)
+Contract: the schema step (GeoSources.upstreamSha256, upstreamBytes, GeoTags.held)
+Design: none for this card's part
+Copy: none
+Flows: from `dart run tool/areas.dart --files <changed>`; a live walk on both engines by the coordinator
+Done when: the Plan's steps 1–7 with tests (a 150 MB cap inclusive, a cut that keeps exactly the wanted records, a missing code refetched, a failure leaving the held file, the existing-install pass); docs/map updated; areas' tests and analyze clean
+Base: oss at the commit the launch names

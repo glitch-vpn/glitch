@@ -6,6 +6,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0340](backlog/B-0340-app-draws-density-quiet-colour-pass.md) `app-ui` The app draws the denser rows and the quieter colour of the pages
+- [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
+- [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
 - [B-0350](backlog/B-0350-icmp-echo-dropped-in-tunnel.md) `vpn` An echo request inside the tunnel goes unanswered
 - [B-0349](backlog/B-0349-drop-awg-engine.md) `vpn` `platform` AmneziaWG runs on mihomo alone; the awg engine goes
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
@@ -13,11 +16,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## Next
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
-  - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the app still diverges from the published contract
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
   - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
-  - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - B-0066 private
@@ -136,7 +137,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
 - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
 - [B-0342](backlog/B-0342-process-rules-follow-group-order.md) `vpn` `data` Process rules follow the order of the rule groups
-- [B-0340](backlog/B-0340-app-draws-density-quiet-colour-pass.md) `app-ui` The app draws the denser rows and the quieter colour of the pages
 - [B-0339](backlog/B-0339-config-editor-line-numbers-highlighting.md) `app-ui` The add-config field grows then scrolls, with line numbers and highlighting
 - [B-0337](backlog/B-0337-awg-config-mtu-not-on-tun.md) `vpn` An AmneziaWG config's MTU does not reach the phone's tun
 - [B-0302](backlog/B-0302-keyboard-focus-groups.md) `app-ui` Tab jumps across the screen to an unrelated control instead of finishing its group — after M6

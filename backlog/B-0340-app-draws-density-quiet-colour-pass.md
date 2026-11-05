@@ -38,3 +38,14 @@ The person, 2026-11-05: the density stays as drawn — rows and controls as the 
 field's message line always reserved (K19's records included), the phone's provider rows flush, the
 phone's screen title `display` 20/28, the config editor from 3 lines, no line numbers or highlighting
 in the other multi-line fields, and no keyboard-up frame. The config editor itself, folding included, is B-0339.
+
+## Card
+Goal: The app's theme and shared widgets match the pages after the density and colour rounds, so every screen built on them follows.
+Out of scope: the routing and DNS screens' structure (B-0341); the config editor (B-0339); screens' own layouts beyond what a shared widget changes.
+Domains: app-ui — `lib/core/theme` (tokens-sync: the `--syntax-*` colours, a home for the per-platform metrics block — `--control`, `--control-compact`, `--control-pad[-compact]`, `--icon-btn[-dense|-tonal|-hit]`, `--segment`, `--search[-compact]`, `--win-header`, `--rail[-item]`, `--tab-strip`, `--tab` — with the desktop overrides) and `lib/core/ui` (the toggler F3 36×20 and its F16 motion, neutral field rings F2, the selected row `SELECTED_ROW`, Radio, BtnLink F1, the one-line toast F8, `ListEditButton` and the dense ×, rows and menus on the desktop's 32 grid, heights read from the metrics instead of literals)
+Contract: the new theme tokens in `lib/core/theme`, landed first
+Design: the UI-kit cards F1–F20 and the K cards they feed; the digest `.claude/skills/glitch-design-system/SKILL.md` (resynced f791ffdf and after); the pages win where they disagree
+Copy: none
+Flows: from `dart run tool/areas.dart --files <changed>`
+Done when: `tokens_test` resolves every token in four themes; the areas' tests; the goldens redrawn once by the coordinator after the merge and read in both themes
+Base: oss at the commit the launch names

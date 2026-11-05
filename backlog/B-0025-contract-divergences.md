@@ -106,3 +106,14 @@ package name of 255, the whole list `providerAppListTextLimit`) and read in line
 is named; a group switched off or a failed write keeps the old validators so the list is read again.
 Security-reviewed twice with probes; the conformance test runs. `routing.md` in the docs repository
 says so (local commit ad25c04). Whole suite green (2989).
+
+## Card
+Goal: Every line of the table above is fixed with a test, or settled as the page's to correct.
+Out of scope: 38g and 38h (they wait on B-0026/B-0199 — report what they need); the published pages themselves (rewritten at the pre-release — list the corrections they need instead).
+Domains: data (subscription and profile intake, the refresher, redirects, the geo slice failure)
+Contract: none
+Design: none — where a line needs something shown (38k's named entry, 38n's warning), report the screen and copy it needs rather than drawing it
+Copy: none in this card
+Flows: from `dart run tool/areas.dart --files <changed>`
+Done when: 38f, 38j, 38k (data half), 38m, 38n (data half), 38o, 38p each fixed with a failing-first test, or argued as the page's to correct; the skipped conformance test (B-0080) unskipped with the real API; areas' tests and analyze clean
+Base: oss at the commit the launch names
