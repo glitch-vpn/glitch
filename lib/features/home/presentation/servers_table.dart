@@ -52,9 +52,6 @@ import 'table_columns.dart';
 class ServersTable extends ConsumerStatefulWidget {
   const ServersTable({super.key});
 
-  /// The in-use panel reaches this far outside the columns.
-  static const inUsePanelPadding = 8.0;
-
   /// The table's width at which its columns still fit; the advanced home hands
   /// the details column no more than what this leaves.
   static double minimumWidth(GlitchMetrics metrics) =>
@@ -176,20 +173,12 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                   )
                   : ListView(
                     padding: EdgeInsets.symmetric(
-                      horizontal:
-                          metrics.spacingSm -
-                          ServersTable.inUsePanelPadding * metrics.scale,
+                      horizontal: metrics.spacingSm,
                     ),
                     children: [
                       if (!searching && serverCount > 1)
                         Padding(
-                          padding: EdgeInsets.only(
-                            left:
-                                ServersTable.inUsePanelPadding * metrics.scale,
-                            right:
-                                ServersTable.inUsePanelPadding * metrics.scale,
-                            bottom: metrics.spacingMd,
-                          ),
+                          padding: EdgeInsets.only(bottom: metrics.spacingXs),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             spacing: metrics.spacing2xs,
@@ -231,7 +220,7 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                             : group.provider.kind != ProviderKind.manual ||
                                 group.servers.isNotEmpty)
                           Padding(
-                            padding: EdgeInsets.only(bottom: metrics.spacingMd),
+                            padding: EdgeInsets.only(bottom: metrics.spacingXs),
                             child: _GroupTable(
                               group: group,
                               subscription: subscriptions[group.provider.id],
@@ -241,13 +230,6 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                                     server,
                               ]),
                               folded: !searching && group.provider.folded,
-                              inUse:
-                                  home.selectedBalancerProviderId ==
-                                      group.provider.id ||
-                                  group.servers.any(
-                                    (server) =>
-                                        server.id == home.selectedServerId,
-                                  ),
                               balancerSelected:
                                   home.selectedBalancerProviderId ==
                                   group.provider.id,
@@ -356,14 +338,13 @@ class ServersTableHead extends StatelessWidget {
 }
 
 /// A provider's group: its header and, unfolded, its lines. The group the
-/// tunnel runs through sits in a green panel.
+/// tunnel runs through is told by its selected Automatic chip alone.
 class _GroupTable extends ConsumerWidget {
   const _GroupTable({
     required this.group,
     required this.subscription,
     required this.servers,
     required this.folded,
-    required this.inUse,
     required this.balancerSelected,
     required this.selectedServerId,
     required this.renamingProvider,
@@ -382,7 +363,6 @@ class _GroupTable extends ConsumerWidget {
   final SubscriptionWithProvider? subscription;
   final List<SavedServer> servers;
   final bool folded;
-  final bool inUse;
   final bool balancerSelected;
   final int? selectedServerId;
   final bool renamingProvider;
@@ -398,15 +378,12 @@ class _GroupTable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metrics = tokens.metrics;
     final translations = context.t;
     final provider = group.provider;
     final name = providerDisplayName(translations, provider);
     final ownConfigs = provider.kind == ProviderKind.manual;
 
-    final lines = Column(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -439,7 +416,6 @@ class _GroupTable extends ConsumerWidget {
               server: server,
               updated:
                   ownConfigs ? server.addedAt : subscription?.lastSuccessAt,
-              ground: inUse ? colors.accentBgGreen : colors.bg,
               selected: selectedServerId == server.id,
               renaming: renamingServerId == server.id,
               menuItems:
@@ -456,29 +432,6 @@ class _GroupTable extends ConsumerWidget {
               onRenameCancelled: onCancelRename,
             ),
       ],
-    );
-
-    final reach = ServersTable.inUsePanelPadding * metrics.scale;
-    if (!inUse) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: reach),
-        child: lines,
-      );
-    }
-
-    final radius = BorderRadius.circular(metrics.roundCard);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.accentBgGreen,
-        borderRadius: radius,
-      ),
-      foregroundDecoration: surfaceRing(
-        colors.accentGreen,
-        radius,
-        metrics.scale,
-      ),
-      child: Padding(padding: EdgeInsets.all(reach), child: lines),
     );
   }
 }
@@ -661,7 +614,6 @@ class _AutoLine extends StatelessWidget {
 
     return _TableLine(
       height: height,
-      ground: colors.bg,
       leadCell: Row(
         spacing: tokens.metrics.spacingXs,
         children: [
@@ -702,7 +654,6 @@ class _AutoLine extends StatelessWidget {
 class _ServerLine extends StatelessWidget {
   const _ServerLine({
     required this.server,
-    required this.ground,
     required this.updated,
     required this.selected,
     required this.renaming,
@@ -719,8 +670,6 @@ class _ServerLine extends StatelessWidget {
   /// When the server's list was last fetched, or when the user added it.
   final DateTime? updated;
 
-  /// What the line rests on: `bg`, or the green of the in-use panel.
-  final Color ground;
   final bool selected;
   final bool renaming;
   final List<GlitchMenuItem> menuItems;
@@ -734,7 +683,6 @@ class _ServerLine extends StatelessWidget {
 
     return _TableLine(
       height: height,
-      ground: ground,
       leadCell: Row(
         spacing: tokens.metrics.spacingXs,
         children: [
@@ -775,7 +723,6 @@ class _ServerLine extends StatelessWidget {
 class _TableLine extends StatelessWidget {
   const _TableLine({
     required this.height,
-    required this.ground,
     required this.leadCell,
     required this.pingMilliseconds,
     required this.protocol,
@@ -786,7 +733,6 @@ class _TableLine extends StatelessWidget {
   });
 
   final double height;
-  final Color ground;
 
   /// What fills the server column.
   final Widget leadCell;
@@ -805,7 +751,7 @@ class _TableLine extends StatelessWidget {
     final scale = metrics.scale;
 
     return GlitchSurface(
-      calm: ground,
+      calm: colors.bg,
       hovered: colors.surface,
       pressed: colors.surface2,
       selected: selected,

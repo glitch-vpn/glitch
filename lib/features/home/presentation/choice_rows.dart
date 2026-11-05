@@ -16,9 +16,8 @@ import '../../../core/ui/inline_name_field.dart';
 import '../../../data/sources/parsed_server.dart';
 
 /// The two-line row of K10 and K11. The container it sits in is `surface`, so
-/// the pointer's tint is one rung up; the picked row is green with its
-/// `accent-green` ring. The ring is a border inside the box, so the side
-/// padding gives up its width.
+/// the pointer's tint is one rung up; the picked row is the neutral `surface3`
+/// fill. There is no ring: a row carries one cue.
 class ChoiceRow extends StatelessWidget {
   const ChoiceRow({
     required this.children,
@@ -50,14 +49,11 @@ class ChoiceRow extends StatelessWidget {
           (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(metrics.roundCard),
-            border: Border.all(color: colors.border, width: metrics.scale),
           ),
       child: SizedBox(
         height: height * metrics.scale,
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: metrics.spacingSm - metrics.scale,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
           child: Row(spacing: metrics.spacingSm, children: children),
         ),
       ),
