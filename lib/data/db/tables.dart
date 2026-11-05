@@ -299,8 +299,17 @@ class Rules extends Table {
 class GeoSources extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get url => text().unique()();
+
+  /// The digest and size of the file held on disk: the upstream file cut down
+  /// to the categories the rules use. Null until a fetch lands. `sha256` names
+  /// the blob and the namespace of its tags.
   TextColumn get sha256 => text().nullable()();
   IntColumn get bytes => integer().nullable()();
+
+  /// The digest and size of the file the address served, which the held file
+  /// was cut from. The published `.sha256` sidecar is checked against this one.
+  TextColumn get upstreamSha256 => text().nullable()();
+  IntColumn get upstreamBytes => integer().nullable()();
   TextColumn get etag => text().nullable()();
   TextColumn get lastModified => text().nullable()();
   DateTimeColumn get fetchedAt => dateTime().nullable()();
@@ -322,4 +331,9 @@ class GeoTags extends Table {
   TextColumn get tag => text()();
   IntColumn get entries => integer()();
   IntColumn get bytes => integer()();
+
+  /// Whether the held file carries this record. The rows list every tag the
+  /// upstream file had, so a rule is checked against the whole list and a tag
+  /// the held file lacks is fetched rather than reported missing.
+  BoolColumn get held => boolean().withDefault(const Constant(true))();
 }

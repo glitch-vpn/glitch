@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' show GeneratedDatabase, QueryExecutor;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -35,6 +36,7 @@ import 'schema/schema_v19.dart';
 import 'schema/schema_v20.dart';
 import 'schema/schema_v21.dart';
 import 'schema/schema_v22.dart';
+import 'schema/schema_v23.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1253,6 +1255,76 @@ void main() {
     test('keeps a pin to an engine that remains', () async {
       expect(await engineModeAfterUpgrade('mihomo'), 'mihomo');
     });
+  });
+
+  group('v24 keeps the file a geo source held as its own upstream', () {
+    GeneratedDatabase oldAt(int version, QueryExecutor connection) =>
+        version == 22
+            ? DatabaseAtV22(connection)
+            : DatabaseAtV23(connection);
+
+    Future<void> seed(GeneratedDatabase old) async {
+      await old.customStatement(
+        "INSERT INTO geo_sources (id, url, sha256, bytes) "
+        "VALUES (1, 'https://geo.example/a.dat', 'abc', 42)",
+      );
+      await old.customStatement(
+        "INSERT INTO geo_sources (id, url, bytes, refused_too_large) "
+        "VALUES (2, 'https://geo.example/b.dat', 50000000, 1)",
+      );
+      await old.customStatement(
+        "INSERT INTO geo_tags (source_id, kind, tag, entries, bytes) "
+        "VALUES (1, 'ip', 'RU', 3, 30)",
+      );
+    }
+
+    for (final from in [22, 23]) {
+    test('from v$from copies the digest and size and holds every tag', () async {
+      final schema = await verifier.schemaAt(from);
+      final old = oldAt(from, schema.newConnection());
+      await seed(old);
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final sources = await db.select(db.geoSources).get();
+      final stored = sources.firstWhere((source) => source.id == 1);
+      expect(stored.sha256, 'abc');
+      expect(stored.upstreamSha256, 'abc');
+      expect(stored.upstreamBytes, 42);
+      final refused = sources.firstWhere((source) => source.id == 2);
+      expect(refused.upstreamSha256, isNull);
+      expect(refused.upstreamBytes, isNull);
+      expect((await db.select(db.geoTags).getSingle()).held, isTrue);
+    });
+
+    test('from v$from opens a database a killed run left with the columns added', () async {
+      final schema = await verifier.schemaAt(from);
+      final old = oldAt(from, schema.newConnection());
+      await seed(old);
+      await old.customStatement(
+        'ALTER TABLE geo_sources ADD COLUMN upstream_sha256 TEXT NULL',
+      );
+      await old.customStatement(
+        'ALTER TABLE geo_sources ADD COLUMN upstream_bytes INTEGER NULL',
+      );
+      await old.customStatement(
+        'ALTER TABLE geo_tags ADD COLUMN held INTEGER NOT NULL DEFAULT 1 '
+        'CHECK (held IN (0, 1))',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final stored =
+          await (db.select(db.geoSources)
+            ..where((source) => source.id.equals(1))).getSingle();
+      expect(stored.upstreamSha256, 'abc');
+      expect((await db.select(db.geoTags).getSingle()).held, isTrue);
+    });
+    }
   });
 
   test('a step that sqlite refuses reports which step it was', () async {

@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 23;
+  static const latestSchemaVersion = 24;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -300,6 +300,20 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             "UPDATE app_settings SET engine_mode = 'auto' "
             "WHERE engine_mode = 'awg'",
+          );
+        });
+      }
+      if (from < 24) {
+        await _step('upgrade-to-24', () async {
+          await _addColumnOnce(m, geoSources, geoSources.upstreamSha256);
+          await _addColumnOnce(m, geoSources, geoSources.upstreamBytes);
+          await _addColumnOnce(m, geoTags, geoTags.held);
+          // A file stored before the cut is whole, so it is its own upstream and
+          // every one of its tags is held.
+          await customStatement(
+            'UPDATE geo_sources SET upstream_sha256 = sha256, '
+            'upstream_bytes = bytes WHERE sha256 IS NOT NULL '
+            'AND upstream_sha256 IS NULL',
           );
         });
       }

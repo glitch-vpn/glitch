@@ -5651,6 +5651,28 @@ class $GeoSourcesTable extends GeoSources
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _upstreamSha256Meta = const VerificationMeta(
+    'upstreamSha256',
+  );
+  @override
+  late final GeneratedColumn<String> upstreamSha256 = GeneratedColumn<String>(
+    'upstream_sha256',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _upstreamBytesMeta = const VerificationMeta(
+    'upstreamBytes',
+  );
+  @override
+  late final GeneratedColumn<int> upstreamBytes = GeneratedColumn<int>(
+    'upstream_bytes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _etagMeta = const VerificationMeta('etag');
   @override
   late final GeneratedColumn<String> etag = GeneratedColumn<String>(
@@ -5703,6 +5725,8 @@ class $GeoSourcesTable extends GeoSources
     url,
     sha256,
     bytes,
+    upstreamSha256,
+    upstreamBytes,
     etag,
     lastModified,
     fetchedAt,
@@ -5741,6 +5765,24 @@ class $GeoSourcesTable extends GeoSources
       context.handle(
         _bytesMeta,
         bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    }
+    if (data.containsKey('upstream_sha256')) {
+      context.handle(
+        _upstreamSha256Meta,
+        upstreamSha256.isAcceptableOrUnknown(
+          data['upstream_sha256']!,
+          _upstreamSha256Meta,
+        ),
+      );
+    }
+    if (data.containsKey('upstream_bytes')) {
+      context.handle(
+        _upstreamBytesMeta,
+        upstreamBytes.isAcceptableOrUnknown(
+          data['upstream_bytes']!,
+          _upstreamBytesMeta,
+        ),
       );
     }
     if (data.containsKey('etag')) {
@@ -5800,6 +5842,14 @@ class $GeoSourcesTable extends GeoSources
         DriftSqlType.int,
         data['${effectivePrefix}bytes'],
       ),
+      upstreamSha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upstream_sha256'],
+      ),
+      upstreamBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}upstream_bytes'],
+      ),
       etag: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}etag'],
@@ -5829,8 +5879,17 @@ class $GeoSourcesTable extends GeoSources
 class GeoSource extends DataClass implements Insertable<GeoSource> {
   final int id;
   final String url;
+
+  /// The digest and size of the file held on disk: the upstream file cut down
+  /// to the categories the rules use. Null until a fetch lands. `sha256` names
+  /// the blob and the namespace of its tags.
   final String? sha256;
   final int? bytes;
+
+  /// The digest and size of the file the address served, which the held file
+  /// was cut from. The published `.sha256` sidecar is checked against this one.
+  final String? upstreamSha256;
+  final int? upstreamBytes;
   final String? etag;
   final String? lastModified;
   final DateTime? fetchedAt;
@@ -5840,6 +5899,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     required this.url,
     this.sha256,
     this.bytes,
+    this.upstreamSha256,
+    this.upstreamBytes,
     this.etag,
     this.lastModified,
     this.fetchedAt,
@@ -5855,6 +5916,12 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     }
     if (!nullToAbsent || bytes != null) {
       map['bytes'] = Variable<int>(bytes);
+    }
+    if (!nullToAbsent || upstreamSha256 != null) {
+      map['upstream_sha256'] = Variable<String>(upstreamSha256);
+    }
+    if (!nullToAbsent || upstreamBytes != null) {
+      map['upstream_bytes'] = Variable<int>(upstreamBytes);
     }
     if (!nullToAbsent || etag != null) {
       map['etag'] = Variable<String>(etag);
@@ -5877,6 +5944,14 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           sha256 == null && nullToAbsent ? const Value.absent() : Value(sha256),
       bytes:
           bytes == null && nullToAbsent ? const Value.absent() : Value(bytes),
+      upstreamSha256:
+          upstreamSha256 == null && nullToAbsent
+              ? const Value.absent()
+              : Value(upstreamSha256),
+      upstreamBytes:
+          upstreamBytes == null && nullToAbsent
+              ? const Value.absent()
+              : Value(upstreamBytes),
       etag: etag == null && nullToAbsent ? const Value.absent() : Value(etag),
       lastModified:
           lastModified == null && nullToAbsent
@@ -5900,6 +5975,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
       url: serializer.fromJson<String>(json['url']),
       sha256: serializer.fromJson<String?>(json['sha256']),
       bytes: serializer.fromJson<int?>(json['bytes']),
+      upstreamSha256: serializer.fromJson<String?>(json['upstreamSha256']),
+      upstreamBytes: serializer.fromJson<int?>(json['upstreamBytes']),
       etag: serializer.fromJson<String?>(json['etag']),
       lastModified: serializer.fromJson<String?>(json['lastModified']),
       fetchedAt: serializer.fromJson<DateTime?>(json['fetchedAt']),
@@ -5914,6 +5991,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
       'url': serializer.toJson<String>(url),
       'sha256': serializer.toJson<String?>(sha256),
       'bytes': serializer.toJson<int?>(bytes),
+      'upstreamSha256': serializer.toJson<String?>(upstreamSha256),
+      'upstreamBytes': serializer.toJson<int?>(upstreamBytes),
       'etag': serializer.toJson<String?>(etag),
       'lastModified': serializer.toJson<String?>(lastModified),
       'fetchedAt': serializer.toJson<DateTime?>(fetchedAt),
@@ -5926,6 +6005,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     String? url,
     Value<String?> sha256 = const Value.absent(),
     Value<int?> bytes = const Value.absent(),
+    Value<String?> upstreamSha256 = const Value.absent(),
+    Value<int?> upstreamBytes = const Value.absent(),
     Value<String?> etag = const Value.absent(),
     Value<String?> lastModified = const Value.absent(),
     Value<DateTime?> fetchedAt = const Value.absent(),
@@ -5935,6 +6016,10 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     url: url ?? this.url,
     sha256: sha256.present ? sha256.value : this.sha256,
     bytes: bytes.present ? bytes.value : this.bytes,
+    upstreamSha256:
+        upstreamSha256.present ? upstreamSha256.value : this.upstreamSha256,
+    upstreamBytes:
+        upstreamBytes.present ? upstreamBytes.value : this.upstreamBytes,
     etag: etag.present ? etag.value : this.etag,
     lastModified: lastModified.present ? lastModified.value : this.lastModified,
     fetchedAt: fetchedAt.present ? fetchedAt.value : this.fetchedAt,
@@ -5946,6 +6031,14 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
       url: data.url.present ? data.url.value : this.url,
       sha256: data.sha256.present ? data.sha256.value : this.sha256,
       bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      upstreamSha256:
+          data.upstreamSha256.present
+              ? data.upstreamSha256.value
+              : this.upstreamSha256,
+      upstreamBytes:
+          data.upstreamBytes.present
+              ? data.upstreamBytes.value
+              : this.upstreamBytes,
       etag: data.etag.present ? data.etag.value : this.etag,
       lastModified:
           data.lastModified.present
@@ -5966,6 +6059,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           ..write('url: $url, ')
           ..write('sha256: $sha256, ')
           ..write('bytes: $bytes, ')
+          ..write('upstreamSha256: $upstreamSha256, ')
+          ..write('upstreamBytes: $upstreamBytes, ')
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
           ..write('fetchedAt: $fetchedAt, ')
@@ -5980,6 +6075,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     url,
     sha256,
     bytes,
+    upstreamSha256,
+    upstreamBytes,
     etag,
     lastModified,
     fetchedAt,
@@ -5993,6 +6090,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           other.url == this.url &&
           other.sha256 == this.sha256 &&
           other.bytes == this.bytes &&
+          other.upstreamSha256 == this.upstreamSha256 &&
+          other.upstreamBytes == this.upstreamBytes &&
           other.etag == this.etag &&
           other.lastModified == this.lastModified &&
           other.fetchedAt == this.fetchedAt &&
@@ -6004,6 +6103,8 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
   final Value<String> url;
   final Value<String?> sha256;
   final Value<int?> bytes;
+  final Value<String?> upstreamSha256;
+  final Value<int?> upstreamBytes;
   final Value<String?> etag;
   final Value<String?> lastModified;
   final Value<DateTime?> fetchedAt;
@@ -6013,6 +6114,8 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     this.url = const Value.absent(),
     this.sha256 = const Value.absent(),
     this.bytes = const Value.absent(),
+    this.upstreamSha256 = const Value.absent(),
+    this.upstreamBytes = const Value.absent(),
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
     this.fetchedAt = const Value.absent(),
@@ -6023,6 +6126,8 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     required String url,
     this.sha256 = const Value.absent(),
     this.bytes = const Value.absent(),
+    this.upstreamSha256 = const Value.absent(),
+    this.upstreamBytes = const Value.absent(),
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
     this.fetchedAt = const Value.absent(),
@@ -6033,6 +6138,8 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     Expression<String>? url,
     Expression<String>? sha256,
     Expression<int>? bytes,
+    Expression<String>? upstreamSha256,
+    Expression<int>? upstreamBytes,
     Expression<String>? etag,
     Expression<String>? lastModified,
     Expression<DateTime>? fetchedAt,
@@ -6043,6 +6150,8 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
       if (url != null) 'url': url,
       if (sha256 != null) 'sha256': sha256,
       if (bytes != null) 'bytes': bytes,
+      if (upstreamSha256 != null) 'upstream_sha256': upstreamSha256,
+      if (upstreamBytes != null) 'upstream_bytes': upstreamBytes,
       if (etag != null) 'etag': etag,
       if (lastModified != null) 'last_modified': lastModified,
       if (fetchedAt != null) 'fetched_at': fetchedAt,
@@ -6055,6 +6164,8 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     Value<String>? url,
     Value<String?>? sha256,
     Value<int?>? bytes,
+    Value<String?>? upstreamSha256,
+    Value<int?>? upstreamBytes,
     Value<String?>? etag,
     Value<String?>? lastModified,
     Value<DateTime?>? fetchedAt,
@@ -6065,6 +6176,8 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
       url: url ?? this.url,
       sha256: sha256 ?? this.sha256,
       bytes: bytes ?? this.bytes,
+      upstreamSha256: upstreamSha256 ?? this.upstreamSha256,
+      upstreamBytes: upstreamBytes ?? this.upstreamBytes,
       etag: etag ?? this.etag,
       lastModified: lastModified ?? this.lastModified,
       fetchedAt: fetchedAt ?? this.fetchedAt,
@@ -6086,6 +6199,12 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     }
     if (bytes.present) {
       map['bytes'] = Variable<int>(bytes.value);
+    }
+    if (upstreamSha256.present) {
+      map['upstream_sha256'] = Variable<String>(upstreamSha256.value);
+    }
+    if (upstreamBytes.present) {
+      map['upstream_bytes'] = Variable<int>(upstreamBytes.value);
     }
     if (etag.present) {
       map['etag'] = Variable<String>(etag.value);
@@ -6109,6 +6228,8 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
           ..write('url: $url, ')
           ..write('sha256: $sha256, ')
           ..write('bytes: $bytes, ')
+          ..write('upstreamSha256: $upstreamSha256, ')
+          ..write('upstreamBytes: $upstreamBytes, ')
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
           ..write('fetchedAt: $fetchedAt, ')
@@ -6188,6 +6309,19 @@ class $GeoTagsTable extends GeoTags with TableInfo<$GeoTagsTable, GeoTag> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _heldMeta = const VerificationMeta('held');
+  @override
+  late final GeneratedColumn<bool> held = GeneratedColumn<bool>(
+    'held',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("held" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6196,6 +6330,7 @@ class $GeoTagsTable extends GeoTags with TableInfo<$GeoTagsTable, GeoTag> {
     tag,
     entries,
     bytes,
+    held,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6244,6 +6379,12 @@ class $GeoTagsTable extends GeoTags with TableInfo<$GeoTagsTable, GeoTag> {
     } else if (isInserting) {
       context.missing(_bytesMeta);
     }
+    if (data.containsKey('held')) {
+      context.handle(
+        _heldMeta,
+        held.isAcceptableOrUnknown(data['held']!, _heldMeta),
+      );
+    }
     return context;
   }
 
@@ -6284,6 +6425,11 @@ class $GeoTagsTable extends GeoTags with TableInfo<$GeoTagsTable, GeoTag> {
             DriftSqlType.int,
             data['${effectivePrefix}bytes'],
           )!,
+      held:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}held'],
+          )!,
     );
   }
 
@@ -6303,6 +6449,11 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
   final String tag;
   final int entries;
   final int bytes;
+
+  /// Whether the held file carries this record. The rows list every tag the
+  /// upstream file had, so a rule is checked against the whole list and a tag
+  /// the held file lacks is fetched rather than reported missing.
+  final bool held;
   const GeoTag({
     required this.id,
     required this.sourceId,
@@ -6310,6 +6461,7 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
     required this.tag,
     required this.entries,
     required this.bytes,
+    required this.held,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6322,6 +6474,7 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
     map['tag'] = Variable<String>(tag);
     map['entries'] = Variable<int>(entries);
     map['bytes'] = Variable<int>(bytes);
+    map['held'] = Variable<bool>(held);
     return map;
   }
 
@@ -6333,6 +6486,7 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
       tag: Value(tag),
       entries: Value(entries),
       bytes: Value(bytes),
+      held: Value(held),
     );
   }
 
@@ -6350,6 +6504,7 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
       tag: serializer.fromJson<String>(json['tag']),
       entries: serializer.fromJson<int>(json['entries']),
       bytes: serializer.fromJson<int>(json['bytes']),
+      held: serializer.fromJson<bool>(json['held']),
     );
   }
   @override
@@ -6364,6 +6519,7 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
       'tag': serializer.toJson<String>(tag),
       'entries': serializer.toJson<int>(entries),
       'bytes': serializer.toJson<int>(bytes),
+      'held': serializer.toJson<bool>(held),
     };
   }
 
@@ -6374,6 +6530,7 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
     String? tag,
     int? entries,
     int? bytes,
+    bool? held,
   }) => GeoTag(
     id: id ?? this.id,
     sourceId: sourceId ?? this.sourceId,
@@ -6381,6 +6538,7 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
     tag: tag ?? this.tag,
     entries: entries ?? this.entries,
     bytes: bytes ?? this.bytes,
+    held: held ?? this.held,
   );
   GeoTag copyWithCompanion(GeoTagsCompanion data) {
     return GeoTag(
@@ -6390,6 +6548,7 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
       tag: data.tag.present ? data.tag.value : this.tag,
       entries: data.entries.present ? data.entries.value : this.entries,
       bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      held: data.held.present ? data.held.value : this.held,
     );
   }
 
@@ -6401,13 +6560,15 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
           ..write('kind: $kind, ')
           ..write('tag: $tag, ')
           ..write('entries: $entries, ')
-          ..write('bytes: $bytes')
+          ..write('bytes: $bytes, ')
+          ..write('held: $held')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, sourceId, kind, tag, entries, bytes);
+  int get hashCode =>
+      Object.hash(id, sourceId, kind, tag, entries, bytes, held);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6417,7 +6578,8 @@ class GeoTag extends DataClass implements Insertable<GeoTag> {
           other.kind == this.kind &&
           other.tag == this.tag &&
           other.entries == this.entries &&
-          other.bytes == this.bytes);
+          other.bytes == this.bytes &&
+          other.held == this.held);
 }
 
 class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
@@ -6427,6 +6589,7 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
   final Value<String> tag;
   final Value<int> entries;
   final Value<int> bytes;
+  final Value<bool> held;
   const GeoTagsCompanion({
     this.id = const Value.absent(),
     this.sourceId = const Value.absent(),
@@ -6434,6 +6597,7 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
     this.tag = const Value.absent(),
     this.entries = const Value.absent(),
     this.bytes = const Value.absent(),
+    this.held = const Value.absent(),
   });
   GeoTagsCompanion.insert({
     this.id = const Value.absent(),
@@ -6442,6 +6606,7 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
     required String tag,
     required int entries,
     required int bytes,
+    this.held = const Value.absent(),
   }) : sourceId = Value(sourceId),
        kind = Value(kind),
        tag = Value(tag),
@@ -6454,6 +6619,7 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
     Expression<String>? tag,
     Expression<int>? entries,
     Expression<int>? bytes,
+    Expression<bool>? held,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6462,6 +6628,7 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
       if (tag != null) 'tag': tag,
       if (entries != null) 'entries': entries,
       if (bytes != null) 'bytes': bytes,
+      if (held != null) 'held': held,
     });
   }
 
@@ -6472,6 +6639,7 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
     Value<String>? tag,
     Value<int>? entries,
     Value<int>? bytes,
+    Value<bool>? held,
   }) {
     return GeoTagsCompanion(
       id: id ?? this.id,
@@ -6480,6 +6648,7 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
       tag: tag ?? this.tag,
       entries: entries ?? this.entries,
       bytes: bytes ?? this.bytes,
+      held: held ?? this.held,
     );
   }
 
@@ -6506,6 +6675,9 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
     if (bytes.present) {
       map['bytes'] = Variable<int>(bytes.value);
     }
+    if (held.present) {
+      map['held'] = Variable<bool>(held.value);
+    }
     return map;
   }
 
@@ -6517,7 +6689,8 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
           ..write('kind: $kind, ')
           ..write('tag: $tag, ')
           ..write('entries: $entries, ')
-          ..write('bytes: $bytes')
+          ..write('bytes: $bytes, ')
+          ..write('held: $held')
           ..write(')'))
         .toString();
   }
@@ -10322,6 +10495,8 @@ typedef $$GeoSourcesTableCreateCompanionBuilder =
       required String url,
       Value<String?> sha256,
       Value<int?> bytes,
+      Value<String?> upstreamSha256,
+      Value<int?> upstreamBytes,
       Value<String?> etag,
       Value<String?> lastModified,
       Value<DateTime?> fetchedAt,
@@ -10333,6 +10508,8 @@ typedef $$GeoSourcesTableUpdateCompanionBuilder =
       Value<String> url,
       Value<String?> sha256,
       Value<int?> bytes,
+      Value<String?> upstreamSha256,
+      Value<int?> upstreamBytes,
       Value<String?> etag,
       Value<String?> lastModified,
       Value<DateTime?> fetchedAt,
@@ -10389,6 +10566,16 @@ class $$GeoSourcesTableFilterComposer
 
   ColumnFilters<int> get bytes => $composableBuilder(
     column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get upstreamSha256 => $composableBuilder(
+    column: $table.upstreamSha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get upstreamBytes => $composableBuilder(
+    column: $table.upstreamBytes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10467,6 +10654,16 @@ class $$GeoSourcesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get upstreamSha256 => $composableBuilder(
+    column: $table.upstreamSha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get upstreamBytes => $composableBuilder(
+    column: $table.upstreamBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get etag => $composableBuilder(
     column: $table.etag,
     builder: (column) => ColumnOrderings(column),
@@ -10508,6 +10705,16 @@ class $$GeoSourcesTableAnnotationComposer
 
   GeneratedColumn<int> get bytes =>
       $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<String> get upstreamSha256 => $composableBuilder(
+    column: $table.upstreamSha256,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get upstreamBytes => $composableBuilder(
+    column: $table.upstreamBytes,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get etag =>
       $composableBuilder(column: $table.etag, builder: (column) => column);
@@ -10583,6 +10790,8 @@ class $$GeoSourcesTableTableManager
                 Value<String> url = const Value.absent(),
                 Value<String?> sha256 = const Value.absent(),
                 Value<int?> bytes = const Value.absent(),
+                Value<String?> upstreamSha256 = const Value.absent(),
+                Value<int?> upstreamBytes = const Value.absent(),
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
                 Value<DateTime?> fetchedAt = const Value.absent(),
@@ -10592,6 +10801,8 @@ class $$GeoSourcesTableTableManager
                 url: url,
                 sha256: sha256,
                 bytes: bytes,
+                upstreamSha256: upstreamSha256,
+                upstreamBytes: upstreamBytes,
                 etag: etag,
                 lastModified: lastModified,
                 fetchedAt: fetchedAt,
@@ -10603,6 +10814,8 @@ class $$GeoSourcesTableTableManager
                 required String url,
                 Value<String?> sha256 = const Value.absent(),
                 Value<int?> bytes = const Value.absent(),
+                Value<String?> upstreamSha256 = const Value.absent(),
+                Value<int?> upstreamBytes = const Value.absent(),
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
                 Value<DateTime?> fetchedAt = const Value.absent(),
@@ -10612,6 +10825,8 @@ class $$GeoSourcesTableTableManager
                 url: url,
                 sha256: sha256,
                 bytes: bytes,
+                upstreamSha256: upstreamSha256,
+                upstreamBytes: upstreamBytes,
                 etag: etag,
                 lastModified: lastModified,
                 fetchedAt: fetchedAt,
@@ -10686,6 +10901,7 @@ typedef $$GeoTagsTableCreateCompanionBuilder =
       required String tag,
       required int entries,
       required int bytes,
+      Value<bool> held,
     });
 typedef $$GeoTagsTableUpdateCompanionBuilder =
     GeoTagsCompanion Function({
@@ -10695,6 +10911,7 @@ typedef $$GeoTagsTableUpdateCompanionBuilder =
       Value<String> tag,
       Value<int> entries,
       Value<int> bytes,
+      Value<bool> held,
     });
 
 final class $$GeoTagsTableReferences
@@ -10751,6 +10968,11 @@ class $$GeoTagsTableFilterComposer
 
   ColumnFilters<int> get bytes => $composableBuilder(
     column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get held => $composableBuilder(
+    column: $table.held,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10812,6 +11034,11 @@ class $$GeoTagsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get held => $composableBuilder(
+    column: $table.held,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$GeoSourcesTableOrderingComposer get sourceId {
     final $$GeoSourcesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10859,6 +11086,9 @@ class $$GeoTagsTableAnnotationComposer
 
   GeneratedColumn<int> get bytes =>
       $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<bool> get held =>
+      $composableBuilder(column: $table.held, builder: (column) => column);
 
   $$GeoSourcesTableAnnotationComposer get sourceId {
     final $$GeoSourcesTableAnnotationComposer composer = $composerBuilder(
@@ -10918,6 +11148,7 @@ class $$GeoTagsTableTableManager
                 Value<String> tag = const Value.absent(),
                 Value<int> entries = const Value.absent(),
                 Value<int> bytes = const Value.absent(),
+                Value<bool> held = const Value.absent(),
               }) => GeoTagsCompanion(
                 id: id,
                 sourceId: sourceId,
@@ -10925,6 +11156,7 @@ class $$GeoTagsTableTableManager
                 tag: tag,
                 entries: entries,
                 bytes: bytes,
+                held: held,
               ),
           createCompanionCallback:
               ({
@@ -10934,6 +11166,7 @@ class $$GeoTagsTableTableManager
                 required String tag,
                 required int entries,
                 required int bytes,
+                Value<bool> held = const Value.absent(),
               }) => GeoTagsCompanion.insert(
                 id: id,
                 sourceId: sourceId,
@@ -10941,6 +11174,7 @@ class $$GeoTagsTableTableManager
                 tag: tag,
                 entries: entries,
                 bytes: bytes,
+                held: held,
               ),
           withReferenceMapper:
               (p0) =>
