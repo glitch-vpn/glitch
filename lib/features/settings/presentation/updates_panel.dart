@@ -85,7 +85,8 @@ class _UpdatesChoicesState extends ConsumerState<UpdatesChoices> {
   }
 
   Future<void> _store(String text) async {
-    if (ProxyAddress.parse(text) is! Ok) return;
+    final cleared = text.trim().isEmpty;
+    if (!cleared && ProxyAddress.parse(text) is! Ok) return;
     final report = repositoryFailureReporter(context);
     report(
       await ref
@@ -109,7 +110,7 @@ class _UpdatesChoicesState extends ConsumerState<UpdatesChoices> {
 
   void _chooseProxy() {
     setState(() => _proxyPicked = true);
-    _store(_controller.text);
+    if (_controller.text.trim().isNotEmpty) _store(_controller.text);
   }
 
   @override

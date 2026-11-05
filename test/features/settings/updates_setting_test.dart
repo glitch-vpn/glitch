@@ -92,6 +92,26 @@ void main() {
     expect(row.updateProxy, 'socks5://me:pw@10.0.0.2:1080');
   });
 
+  testWidgets('emptying the field clears the stored address', (tester) async {
+    await pumpSettings(tester, ShellMode.desktopAdvanced);
+    await openDrawer(tester);
+    await tester.tap(find.text(_labels.settings.updates.proxy));
+    await pumpFrames(tester);
+    await tester.enterText(
+      find.byType(EditableText),
+      'socks5://me:pw@10.0.0.2:1080',
+    );
+    await pumpFrames(tester);
+    expect((await stored()).updateProxy, isNotNull);
+
+    await tester.enterText(find.byType(EditableText), '');
+    await pumpFrames(tester);
+
+    final row = await stored();
+    expect(row.updateProxy, isNull);
+    expect(row.updateRoute, UpdateRouteChoice.proxy);
+  });
+
   testWidgets('an address that does not read is not stored and is named', (
     tester,
   ) async {

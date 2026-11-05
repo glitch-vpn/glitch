@@ -133,14 +133,18 @@ class SettingsRepository {
   ) => _write(AppSettingsCompanion(tlsFingerprint: Value(fingerprint)));
 
   /// [proxy] is stored as given: the interface checks the address before it
-  /// writes it, and a stored one that no longer reads dials nothing.
+  /// writes it, and a stored one that no longer reads dials nothing. An empty
+  /// one clears the stored address, and null leaves it as it was.
   Future<Result<void, RepositoryFailure>> setUpdateRoute(
     UpdateRouteChoice choice, {
     String? proxy,
   }) => _write(
     AppSettingsCompanion(
       updateRoute: Value(choice),
-      updateProxy: proxy == null ? const Value.absent() : Value(proxy),
+      updateProxy:
+          proxy == null
+              ? const Value.absent()
+              : Value(proxy.isEmpty ? null : proxy),
     ),
   );
 
