@@ -60,3 +60,14 @@ Revised the same day, after seeing ⋮ drawn on a line of its own under every fi
 of field rows (check addresses, DNS records) has an «Edit» mode opened from its group's header; only in
 that mode does each row show ×, and the field narrows for as long as the mode lasts. Delete removes at
 once with an undo toast, as rules do in K16 — no dialog.
+
+## Card
+Goal: Fields show the whole value the user must check, as the F2 rule approved on 2026-11-04 says (B-0333's *The F2 rule* and *Decided*), and the advanced Geo files block reads as one wrapping address (B-0332).
+Out of scope: the config editor (B-0339).
+Domains: app-ui (`lib/core/ui` field widgets and their users).
+Contract: none.
+Design: F2 (its *Ширина и перенос* rule), K17; the pages win.
+Copy: none.
+Flows: from `dart run tool/areas.dart --files <changed>`.
+Done when: a long address, resolver and proxy value wrap rather than scroll or cut in every field the rule names; goldens moved looked at; analyze clean; areas' tests green.
+Base: oss at 5ff14be8

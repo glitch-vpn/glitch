@@ -6,11 +6,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0333](backlog/B-0333-fields-scroll-or-cut-values.md) `design` `app-ui` Fields on the pages scroll or cut the values the user must check
+- [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
+- [B-0183](backlog/B-0183-advanced-rule-routes-named-server-group.md) `app-ui` `vpn` `data` An advanced rule routes to a named server or group, or through a chain
 - [B-0298](backlog/B-0298-home-idle-raster-near-budget.md) `app-ui` `platform` The home's idle raster takes most of a frame on the phone
-- [B-0315](backlog/B-0315-setting-how-subscriptions-fetched.md) `data` `platform` `app-ui` `copy` `design` Subscriptions and geo files on Android always download outside the tunnel
 - [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core
-- [B-0134](backlog/B-0134-notification-centre-shows-providers-announcement-switch.md) `app-ui` `copy` The notification centre shows a provider's announcement, with a switch per provider
-- [B-0126](backlog/B-0126-advanced-routing-ordered-groups-rules-table.md) `app-ui` `vpn` Advanced routing: ordered groups and the rules table
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
 
@@ -42,17 +42,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
   - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
-  - [B-0041](backlog/B-0041-routing-profile-import-export.md) `app-ui` `data` Import and export of a routing profile is undecided — waiting on the person's choice
-  - [B-0127](backlog/B-0127-routing-change-offers-reconnect-removal-offers.md) `app-ui` `copy` A routing change offers Reconnect, and a removal offers Undo
-  - [B-0021](backlog/B-0021-engine-limits-on-the-row.md) `app-ui` `vpn` A rule the engine does not honour looks like any other rule
-  - [B-0027](backlog/B-0027-geo-card-default.md) `app-ui` `design` The geo card shows the built-in address as though a provider set it — waiting on the design
-  - [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
-  - [B-0129](backlog/B-0129-advanced-dns.md) `app-ui` Advanced DNS
   - [B-0130](backlog/B-0130-phones-routing-dns-screens-both-depths.md) `app-ui` The phone's Routing and DNS screens, in both depths
   - [B-0182](backlog/B-0182-pages-draw-named-outcome-advanced-rule-row.md) `design` The pages draw a named outcome and a chain in advanced routing
-  - [B-0183](backlog/B-0183-advanced-rule-routes-named-server-group.md) `app-ui` `vpn` `data` An advanced rule routes to a named server or group, or through a chain
   - [B-0332](backlog/B-0332-geo-block-advanced-reads-badly.md) `design` `app-ui` The advanced Geo files block makes the user scroll a one-line field
-  - [B-0333](backlog/B-0333-fields-scroll-or-cut-values.md) `design` `app-ui` Fields on the pages scroll or cut the values the user must check
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
@@ -142,6 +134,14 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0041](backlog/B-0041-routing-profile-import-export.md) `app-ui` `data` Import and export of a routing profile is undecided — waiting on the person's choice
+- [B-0027](backlog/B-0027-geo-card-default.md) `app-ui` `design` The geo card shows the built-in address as though a provider set it — waiting on the design
+- [B-0129](backlog/B-0129-advanced-dns.md) `app-ui` Advanced DNS
+- [B-0127](backlog/B-0127-routing-change-offers-reconnect-removal-offers.md) `app-ui` `copy` A routing change offers Reconnect, and a removal offers Undo
+- [B-0021](backlog/B-0021-engine-limits-on-the-row.md) `app-ui` `vpn` A rule the engine does not honour looks like any other rule
+- [B-0315](backlog/B-0315-setting-how-subscriptions-fetched.md) `data` `platform` `app-ui` `copy` `design` Subscriptions and geo files on Android always download outside the tunnel
+- [B-0134](backlog/B-0134-notification-centre-shows-providers-announcement-switch.md) `app-ui` `copy` The notification centre shows a provider's announcement, with a switch per provider
+- [B-0126](backlog/B-0126-advanced-routing-ordered-groups-rules-table.md) `app-ui` `vpn` Advanced routing: ordered groups and the rules table
 - [B-0307](backlog/B-0307-debug-build-opens-profiler.md) `vpn` Every debug build opens the core's profiler on loopback
 - [B-0320](backlog/B-0320-rule-group-order-users-choice.md) `data` `app-ui` `copy` `design` The order of rule groups is a two-way switch, and a new provider's group is read first
 - [B-0262](backlog/B-0262-dns-card-hides-linked-group-dns.md) `app-ui` `design` `copy` The DNS card does not show when a linked group's resolvers or domain strategy are in force
