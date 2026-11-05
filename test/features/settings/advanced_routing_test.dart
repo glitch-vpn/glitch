@@ -200,6 +200,29 @@ void main() {
     expect(repository.added, [(1, RuleKind.domain, '.ru', RuleOutcome.direct)]);
   });
 
+  testWidgets('the text view edits a provider group as well', (tester) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Glitch VPN').first);
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.viewMode.text));
+    await pumpFrames(tester);
+    // The first box is Direct, holding `geosite:cn`.
+    await tester.enterText(
+      find.byType(EditableText).first,
+      'geosite:cn\ndomain:a.example',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await pumpFrames(tester);
+
+    expect(repository.replaced, hasLength(1));
+    final (groupId, outcome, rules) = repository.replaced.single;
+    expect(groupId, 3);
+    expect(outcome, RuleOutcome.direct);
+    expect(rules, [(RuleKind.geosite, 'cn'), (RuleKind.domain, 'a.example')]);
+  });
+
   testWidgets('the phone stacks the list over the selected group', (
     tester,
   ) async {

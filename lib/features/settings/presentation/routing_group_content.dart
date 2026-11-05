@@ -18,8 +18,7 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/inline_name_field.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/sources/routing_link_import.dart'
-    show linkGeoAddressAllowed;
+import '../../../data/net/address_policy.dart' show storedGeoAddressAllowed;
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import 'geo_settings_section.dart';
@@ -100,19 +99,23 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
   }
 
   /// The tap that applies a profile an http subscription parked. Its geo files
-  /// are fetched under the strictest address rule: the profile's origin is not
-  /// one the app vouches for.
+  /// are fetched under the rule its subscription's address sets, as a delivery
+  /// over https would.
   Future<void> _apply() async {
     final report = repositoryFailureReporter(context);
     final fetcher = ref.read(geoGroupFetcherProvider);
     final providerId = _group.group.providerId;
+    final origin = _group.subscriptionOrigin;
     final result = await ref
         .read(ruleRepositoryProvider)
         .applyPendingProfile(_group.id);
     report(result);
     if (result is! Ok) return;
     if (providerId != null) {
-      fetcher.scheduleProvider(providerId, allowed: linkGeoAddressAllowed);
+      fetcher.scheduleProvider(
+        providerId,
+        allowed: (url) => storedGeoAddressAllowed(origin, url),
+      );
     }
     if (mounted) announceRoutingChange(context, ref);
   }

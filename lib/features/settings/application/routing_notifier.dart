@@ -172,10 +172,11 @@ class RoutingController extends _$RoutingController {
   Future<Result<void, RepositoryFailure>> deleteGroup(int groupId) =>
       ref.read(ruleRepositoryProvider).deleteGroup(groupId);
 
-  Future<Result<void, RepositoryFailure>> replaceUserRulesForOutcome(
+  Future<Result<void, RepositoryFailure>> replaceGroupRulesForOutcome(
+    int groupId,
     RuleOutcome outcome,
     List<(RuleKind, String)> rules,
   ) => ref
       .read(ruleRepositoryProvider)
-      .replaceUserRulesForOutcome(outcome, rules);
+      .replaceGroupRulesForOutcome(groupId, outcome, rules);
 }

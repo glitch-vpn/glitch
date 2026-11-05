@@ -14,6 +14,7 @@ import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
 import '../sources/routing_link_import.dart';
+import '../sources/routing_profile.dart' show encodeRoutingProfile;
 import '../sources/rule_content.dart';
 import '../sources/rule_values.dart';
 import 'repository_failure.dart';
@@ -287,22 +288,19 @@ class RuleRepository {
     });
   });
 
-  /// Replaces the user group's rules of one [outcome] with the given ones, in
-  /// order — the write the text view commits. Only the default group is
-  /// touched. Each rule is re-validated the
-  /// way [addRule] validates one, so a malformed matcher or an `app`→`reject`
-  /// takes the whole batch down rather than landing a broken set.
-  Future<Result<void, RepositoryFailure>> replaceUserRulesForOutcome(
+  /// Replaces a group's rules of one [outcome] with the given ones, in order —
+  /// the write the text view commits. Each rule is re-validated the way
+  /// [addRule] validates one, so a malformed matcher or an `app`->`reject` takes
+  /// the whole batch down rather than landing a broken set.
+  Future<Result<void, RepositoryFailure>> replaceGroupRulesForOutcome(
+    int groupId,
     RuleOutcome outcome,
     List<(RuleKind, String)> rules,
   ) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final group =
-          await (_db.select(_db.ruleGroups)
-            ..where((g) => g.isDefault.equals(true))).getSingleOrNull();
-      // The default group is seeded at first launch and never deleted, so this
-      // guard is unreachable and the id 0 never surfaces.
-      if (group == null) return const Err(RuleGroupMissing(0));
+      if (await _findGroup(groupId) == null) {
+        return Err(RuleGroupMissing(groupId));
+      }
 
       for (final (kind, value) in rules) {
         final applicable = _applicable(kind, value, outcome);
@@ -310,15 +308,15 @@ class RuleRepository {
       }
 
       await (_db.delete(_db.rules)..where(
-        (r) => r.groupId.equals(group.id) & r.outcome.equalsValue(outcome),
+        (r) => r.groupId.equals(groupId) & r.outcome.equalsValue(outcome),
       )).go();
 
-      final start = await _nextIndex(group.id);
+      final start = await _nextIndex(groupId);
       await _db.batch((batch) {
         batch.insertAll(_db.rules, [
           for (final (index, (kind, value)) in rules.indexed)
             RulesCompanion.insert(
-              groupId: group.id,
+              groupId: groupId,
               kind: kind,
               value: value.trim(),
               outcome: outcome,
@@ -326,11 +324,55 @@ class RuleRepository {
             ),
         ]);
       });
-      await recordGeoTagChecks(_db, groupId: group.id);
+      await recordGeoTagChecks(_db, groupId: groupId);
 
       return const Ok(null);
     }),
   );
+
+  /// Adds a rule group of the user's own with no rules, named [name]. Another
+  /// group's name, or none, refuses it as for a group made from a link.
+  Future<Result<int, RepositoryFailure>> createEmptyGroup(
+    String name, {
+    required String defaultGroupTitle,
+  }) => createGroupFromRoutingLink(
+    const RoutingLinkImport(rules: []),
+    name,
+    defaultGroupTitle: defaultGroupTitle,
+  );
+
+  /// The group as the routing profile document `routing.md` defines, the one a
+  /// provider serves, so it comes back in by a link or a file.
+  Future<Result<String, RepositoryFailure>> exportGroup(int groupId) =>
+      guardedRead<Result<String, RepositoryFailure>>(() async {
+        final entry =
+            (await loadGroups())
+                .where((entry) => entry.group.id == groupId)
+                .firstOrNull;
+        if (entry == null) return Err(RuleGroupMissing(groupId));
+        final group = entry.group;
+        return Ok(
+          encodeRoutingProfile(
+            RuleGroupContent(
+              name: group.isDefault ? null : entry.label,
+              geoipUrl: group.geoipUrl,
+              geositeUrl: group.geositeUrl,
+              domainStrategy: group.domainStrategy,
+              dnsServers: group.dnsServers,
+              dnsDirectServers: group.dnsDirectServers,
+              rules: [
+                for (final rule in entry.rules)
+                  RuleSpec(
+                    kind: rule.kind,
+                    value: rule.value,
+                    outcome: rule.outcome,
+                  ),
+              ],
+            ),
+            dnsHosts: group.isDefault ? group.dnsHosts : null,
+          ),
+        );
+      });
 
   /// Adds a rule group of the user's own holding what a routing link's profile
   /// carries, named [name]. The link attaches to no subscription and writes

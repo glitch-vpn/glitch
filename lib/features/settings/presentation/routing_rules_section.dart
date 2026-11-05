@@ -196,7 +196,7 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     final children = <Widget>[header];
 
     if (mode == RuleViewMode.text) {
-      children.add(_RulesText(group: _group, editable: _group.isDefault));
+      children.add(_RulesText(group: _group));
     } else {
       final selecting = desktop ? _selected.isNotEmpty : _selecting;
       if (selecting) {
@@ -888,11 +888,9 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
   }
 }
 
-/// The rules as text: one box per outcome, a line per rule. The default group's
-/// boxes edit; another group's are read-only, since the store replaces the
-/// user's own rules by outcome only.
+/// The rules as text: one box per outcome, a line per rule, in every group.
 class _RulesText extends ConsumerWidget {
-  const _RulesText({required this.group, required this.editable});
+  const _RulesText({required this.group});
 
   static const _order = [
     RuleOutcome.direct,
@@ -901,7 +899,6 @@ class _RulesText extends ConsumerWidget {
   ];
 
   final RoutingGroupView group;
-  final bool editable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -920,13 +917,14 @@ class _RulesText extends ConsumerWidget {
                 : ruleOutcomeLabel(t, outcome),
             style: tokens.typography.label.copyWith(color: tokens.colors.fg),
           ),
-          editable
-              ? _OutcomeText(
-                key: ValueKey('${outcome.name}:${rulesToText(rules, outcome)}'),
-                outcome: outcome,
-                seed: rulesToText(rules, outcome),
-              )
-              : GlitchReadOnlyField(text: rulesToText(rules, outcome)),
+          _OutcomeText(
+            key: ValueKey(
+              '${group.id}:${outcome.name}:${rulesToText(rules, outcome)}',
+            ),
+            groupId: group.id,
+            outcome: outcome,
+            seed: rulesToText(rules, outcome),
+          ),
         ],
       ],
     );
@@ -934,8 +932,14 @@ class _RulesText extends ConsumerWidget {
 }
 
 class _OutcomeText extends ConsumerStatefulWidget {
-  const _OutcomeText({required this.outcome, required this.seed, super.key});
+  const _OutcomeText({
+    required this.groupId,
+    required this.outcome,
+    required this.seed,
+    super.key,
+  });
 
+  final int groupId;
   final RuleOutcome outcome;
   final String seed;
 
@@ -968,7 +972,7 @@ class _OutcomeTextState extends ConsumerState<_OutcomeText> {
     report(
       await ref
           .read(routingControllerProvider.notifier)
-          .replaceUserRulesForOutcome(widget.outcome, [
+          .replaceGroupRulesForOutcome(widget.groupId, widget.outcome, [
             for (final line in parsed.rules) (line.kind, line.value),
           ]),
     );

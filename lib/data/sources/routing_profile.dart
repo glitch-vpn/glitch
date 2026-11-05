@@ -353,6 +353,59 @@ String? _strategy(Object? value, _DroppedEntries? tally) {
   return strategy;
 }
 
+/// Writes [content] as the native routing profile, the document a provider
+/// serves and `parseRoutingProfile` reads back: the name, the geo addresses and
+/// the domain strategy when set, the resolvers under `dns` and the rules under
+/// `reject`, `direct` and `proxy` in their order. [dnsHosts] is the stored
+/// records, written beside the resolvers when there are any.
+String encodeRoutingProfile(RuleGroupContent content, {String? dnsHosts}) {
+  final profile = <String, Object?>{};
+  if (content.name != null) profile['name'] = content.name;
+  if (content.geoipUrl != null) profile['geoip'] = content.geoipUrl;
+  if (content.geositeUrl != null) profile['geosite'] = content.geositeUrl;
+  if (content.domainStrategy != null) {
+    profile['domainStrategy'] = content.domainStrategy;
+  }
+
+  final dns = <String, Object?>{};
+  for (final (key, stored) in [
+    ('servers', content.dnsServers),
+    ('directServers', content.dnsDirectServers),
+    ('hosts', dnsHosts),
+  ]) {
+    if (stored == null || stored.trim().isEmpty) continue;
+    try {
+      dns[key] = jsonDecode(stored);
+    } on FormatException {
+      continue;
+    }
+  }
+  if (dns.isNotEmpty) profile['dns'] = dns;
+
+  for (final (key, outcome) in const [
+    ('reject', RuleOutcome.reject),
+    ('direct', RuleOutcome.direct),
+    ('proxy', RuleOutcome.proxy),
+  ]) {
+    final entries = [
+      for (final rule in content.rules)
+        if (rule.outcome == outcome) _entryOf(rule),
+    ];
+    if (entries.isNotEmpty) profile[key] = entries;
+  }
+
+  return const JsonEncoder.withIndent('  ').convert(profile);
+}
+
+/// One rule as its entry: an address stands bare, every other kind under the
+/// prefix `_prefixes` reads it by.
+String _entryOf(RuleSpec rule) {
+  if (rule.kind == RuleKind.ip) return rule.value;
+  final prefix =
+      _prefixes.entries.firstWhere((entry) => entry.value == rule.kind).key;
+  return '$prefix${rule.value}';
+}
+
 const _prefixes = <String, RuleKind>{
   'geosite:': RuleKind.geosite,
   'geoip:': RuleKind.geoip,

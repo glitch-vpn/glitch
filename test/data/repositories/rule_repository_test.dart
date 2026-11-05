@@ -535,7 +535,8 @@ void main() {
       await addRule(value: 'keep.example.com', outcome: RuleOutcome.proxy);
       await addRule(value: 'old.example.com', outcome: RuleOutcome.direct);
 
-      final result = await repository.replaceUserRulesForOutcome(
+      final result = await repository.replaceGroupRulesForOutcome(
+        userGroup,
         RuleOutcome.direct,
         const [(RuleKind.ip, '10.0.0.0/8'), (RuleKind.geoip, '!ru')],
       );
@@ -555,7 +556,8 @@ void main() {
       await addRule(value: 'b.example.com', outcome: RuleOutcome.direct);
 
       expect(
-        await repository.replaceUserRulesForOutcome(
+        await repository.replaceGroupRulesForOutcome(
+          userGroup,
           RuleOutcome.direct,
           const [],
         ),
@@ -565,11 +567,12 @@ void main() {
     });
 
     test('keeps the order it was given', () async {
-      await repository.replaceUserRulesForOutcome(RuleOutcome.proxy, const [
-        (RuleKind.domain, 'one.example.com'),
-        (RuleKind.domain, 'two.example.com'),
-        (RuleKind.domain, 'three.example.com'),
-      ]);
+      await repository
+          .replaceGroupRulesForOutcome(userGroup, RuleOutcome.proxy, const [
+            (RuleKind.domain, 'one.example.com'),
+            (RuleKind.domain, 'two.example.com'),
+            (RuleKind.domain, 'three.example.com'),
+          ]);
 
       final proxy =
           await (db.select(db.rules)
@@ -587,10 +590,14 @@ void main() {
       await addRule(value: 'kept.example.com', outcome: RuleOutcome.direct);
 
       final failure = failureOf(
-        await repository.replaceUserRulesForOutcome(RuleOutcome.direct, const [
-          (RuleKind.domain, 'fresh.example.com'),
-          (RuleKind.geoip, 'cn@ads'),
-        ]),
+        await repository.replaceGroupRulesForOutcome(
+          userGroup,
+          RuleOutcome.direct,
+          const [
+            (RuleKind.domain, 'fresh.example.com'),
+            (RuleKind.geoip, 'cn@ads'),
+          ],
+        ),
       );
 
       expect(failure, isA<RuleEntryInvalid>());
@@ -602,7 +609,8 @@ void main() {
     test('refuses to block an app', () async {
       expect(
         failureOf(
-          await repository.replaceUserRulesForOutcome(
+          await repository.replaceGroupRulesForOutcome(
+            userGroup,
             RuleOutcome.reject,
             const [(RuleKind.app, 'ru.oneme.app')],
           ),
@@ -621,9 +629,11 @@ void main() {
         ),
       ]);
 
-      await repository.replaceUserRulesForOutcome(RuleOutcome.direct, const [
-        (RuleKind.domain, 'user.example.com'),
-      ]);
+      await repository.replaceGroupRulesForOutcome(
+        userGroup,
+        RuleOutcome.direct,
+        const [(RuleKind.domain, 'user.example.com')],
+      );
 
       final providerRules =
           await (db.select(db.rules)

@@ -54,26 +54,29 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
                     ? () async {
                       draft.creating = true;
                       draft.notifyListeners();
-                      final RoutingLinkImport? read;
+                      final Result<int, RepositoryFailure> result;
                       if (draft.source == _Source.empty) {
-                        read = const RoutingLinkImport(rules: []);
+                        result = await rules.createEmptyGroup(
+                          draft.name.text,
+                          defaultGroupTitle: defaultTitle,
+                        );
                       } else {
-                        read = await _readLink(
+                        final read = await _readLink(
                           draft.link.text,
                           toasts,
                           translations,
                         );
+                        if (read == null) {
+                          draft.creating = false;
+                          draft.notifyListeners();
+                          return;
+                        }
+                        result = await rules.createGroupFromRoutingLink(
+                          read,
+                          draft.name.text,
+                          defaultGroupTitle: defaultTitle,
+                        );
                       }
-                      if (read == null) {
-                        draft.creating = false;
-                        draft.notifyListeners();
-                        return;
-                      }
-                      final result = await rules.createGroupFromRoutingLink(
-                        read,
-                        draft.name.text,
-                        defaultGroupTitle: defaultTitle,
-                      );
                       draft.creating = false;
                       draft.notifyListeners();
                       if (result is Err<int, RepositoryFailure> &&

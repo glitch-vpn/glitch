@@ -163,6 +163,7 @@ areas:
       - test/data/repositories/config_repository_test.dart
       - test/data/repositories/subscription_repository_test.dart
       - test/data/repositories/rule_repository_test.dart
+      - test/data/repositories/rule_repository_groups_test.dart
       - test/data/repositories/geo_repository_test.dart
       - test/data/repositories/settings_repository_test.dart
       - test/data/repositories/active_connection_test.dart

@@ -40,6 +40,7 @@ class RecordingRuleRepository extends RuleRepository {
   final added = <(int, RuleKind, String, RuleOutcome)>[];
   final updated = <(int, RuleOutcome?)>[];
   final deleted = <int>[];
+  final replaced = <(int, RuleOutcome, List<(RuleKind, String)>)>[];
 
   @override
   Future<Result<void, RepositoryFailure>> reorderGroups(List<int> ids) async {
@@ -61,6 +62,16 @@ class RecordingRuleRepository extends RuleRepository {
     int groupId,
   ) async {
     applied.add(groupId);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> replaceGroupRulesForOutcome(
+    int groupId,
+    RuleOutcome outcome,
+    List<(RuleKind, String)> rules,
+  ) async {
+    replaced.add((groupId, outcome, rules));
     return const Ok(null);
   }
 
