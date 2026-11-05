@@ -151,6 +151,7 @@ class _SubscriptionDetailsBodyState
               control: true,
               child: GlitchSegmented<RefreshInterval>(
                 fill: true,
+                plate: true,
                 itemWidth: 0,
                 selected: subscription.refreshInterval,
                 options: [

@@ -26,6 +26,7 @@ void main() {
     Future<List<String>> pumpRow(
       WidgetTester tester, {
       bool fill = false,
+      bool plate = false,
       bool enabled = true,
     }) async {
       final taps = <String>[];
@@ -37,6 +38,7 @@ void main() {
           alignment: Alignment.topLeft,
           child: GlitchSegmented<String>(
             fill: fill,
+            plate: plate,
             enabled: enabled,
             selected: 'auto',
             onSelected: taps.add,
@@ -94,6 +96,76 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(ring(), findsOneWidget);
+    });
+
+    group('the frame of the row', () {
+      Iterable<BoxDecoration> rowDecorations(WidgetTester tester) => tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byType(ClipRRect),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .where((decoration) => decoration.borderRadius != null);
+
+      testWidgets('is a surface2 fill with no ring', (tester) async {
+        await pumpRow(tester, plate: true);
+
+        final row = rowDecorations(tester).single;
+        expect(row.color, colors.surface2);
+        expect(row.border, isNull);
+      });
+
+      testWidgets('a row off the plate keeps the ring and no fill', (
+        tester,
+      ) async {
+        await pumpRow(tester, plate: false);
+
+        final row = rowDecorations(tester).single;
+        expect(row.color, isNull);
+        expect(row.border, isNotNull);
+      });
+
+      testWidgets('an unselected segment is surface3 under the pointer and '
+          'the border colour pressed, and the selected one holds its green', (
+        tester,
+      ) async {
+        await pumpRow(tester, plate: true);
+        Color? fillOf(String label) =>
+            surfaceFillAround(tester, find.text(label));
+
+        expect(fillOf('XRAY-CORE'), colors.surface3.withAlpha(0));
+        expect(fillOf('AUTO'), colors.accentBgGreen);
+
+        final mouse = await hoverOver(tester, find.text('XRAY-CORE'));
+        expect(fillOf('XRAY-CORE'), colors.surface3);
+        await mouse.moveTo(tester.getCenter(find.text('AUTO')));
+        await tester.pumpAndSettle();
+        expect(fillOf('AUTO'), colors.accentBgGreen);
+
+        final finger = await tester.startGesture(
+          tester.getCenter(find.text('XRAY-CORE')),
+        );
+        await tester.pumpAndSettle();
+        expect(fillOf('XRAY-CORE'), colors.border);
+        await finger.up();
+      });
+
+      testWidgets('a segment the keyboard reached wears the ring inside it', (
+        tester,
+      ) async {
+        await pumpRow(tester, plate: true);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+
+        expect(
+          focusRing(within: find.byType(GlitchSegmented<String>)),
+          findsOneWidget,
+        );
+      });
     });
 
     testWidgets('a tap chooses the segment', (tester) async {

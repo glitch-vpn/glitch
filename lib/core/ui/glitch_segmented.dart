@@ -24,7 +24,8 @@ class GlitchSegment<T> {
   final bool disabled;
 }
 
-/// K14's segmented control: one row of segments in a `surface3` ring. The
+/// K14's segmented control: one row of segments in a `surface3` ring, or on a
+/// `surface2` plate with no ring when it sits on a filled group. The
 /// selected segment is the picked green for every choice that is not an
 /// outbound; an outbound choice is a [GlitchOutboundSegmented].
 class GlitchSegmented<T> extends StatelessWidget {
@@ -35,6 +36,7 @@ class GlitchSegmented<T> extends StatelessWidget {
     this.itemWidth = defaultItemWidth,
     this.height,
     this.fill = false,
+    this.plate = false,
     this.enabled = true,
     this.code = false,
     super.key,
@@ -56,6 +58,10 @@ class GlitchSegmented<T> extends StatelessWidget {
 
   /// Stretches the row to its column and shares it between the segments.
   final bool fill;
+
+  /// Draws the row as a `surface2` plate without the ring, for a row on a
+  /// filled group, where the group is already a fill.
+  final bool plate;
   final bool enabled;
 
   /// Sets the labels in `code-s`, for config identifiers such as Domain
@@ -80,6 +86,7 @@ class GlitchSegmented<T> extends StatelessWidget {
       style: labelStyle,
       selected: option.value == selected,
       dimmed: option.disabled,
+      plate: plate,
       enabled: enabled && !option.disabled,
       height: rowHeight,
       minWidth: itemWidth * scale,
@@ -91,11 +98,17 @@ class GlitchSegmented<T> extends StatelessWidget {
       child: ClipRRect(
         borderRadius: radius,
         child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border.all(color: tokens.colors.surface3, width: scale),
-          ),
+          position:
+              plate
+                  ? DecorationPosition.background
+                  : DecorationPosition.foreground,
+          decoration:
+              plate
+                  ? BoxDecoration(
+                    borderRadius: radius,
+                    color: tokens.colors.surface2,
+                  )
+                  : surfaceRing(tokens.colors.surface3, radius, scale),
           child: Row(
             mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
             children: [
@@ -120,6 +133,7 @@ class _Segment extends StatelessWidget {
     required this.style,
     required this.selected,
     required this.dimmed,
+    required this.plate,
     required this.enabled,
     required this.height,
     required this.minWidth,
@@ -130,6 +144,7 @@ class _Segment extends StatelessWidget {
   final TextStyle style;
   final bool selected;
   final bool dimmed;
+  final bool plate;
   final bool enabled;
   final double height;
   final double minWidth;
@@ -139,9 +154,11 @@ class _Segment extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    final hover = plate ? colors.surface3 : colors.surface2;
+    final press = plate ? colors.border : colors.surface3;
     // A fade from nothing keeps the hover colour's channels, where fading from
     // `Colors.transparent` would pass through grey on the light palettes.
-    final calm = colors.surface2.withAlpha(0);
+    final calm = hover.withAlpha(0);
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
@@ -151,8 +168,8 @@ class _Segment extends StatelessWidget {
         opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
         child: GlitchSurface(
           calm: selected ? colors.accentBgGreen : calm,
-          hovered: selected ? colors.accentBgGreen : colors.surface2,
-          pressed: selected ? colors.accentBgGreen : colors.surface3,
+          hovered: selected ? colors.accentBgGreen : hover,
+          pressed: selected ? colors.accentBgGreen : press,
           enabled: enabled,
           onTap: enabled ? onTap : null,
           decoration: (fill, _) => BoxDecoration(color: fill),
