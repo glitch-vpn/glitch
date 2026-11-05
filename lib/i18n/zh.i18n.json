@@ -222,6 +222,7 @@
       "link": "链接"
     },
     "change": "更改",
+    "unencrypted": "未加密",
     "table": {
       "server": "服务器",
       "ping": "延迟",
@@ -284,6 +285,7 @@
     "title": "设置",
     "interfaceSection": "界面",
     "connectionSection": "连接",
+    "notificationsSection": "通知",
     "language": {
       "title": "语言",
       "en": "English",
@@ -348,7 +350,8 @@
       "ruleOutcome": {
         "proxy": "proxy",
         "direct": "direct",
-        "reject": "reject"
+        "reject": "reject",
+        "route": "server"
       },
       "appPicker": {
         "search": "搜索",
@@ -467,6 +470,20 @@
         "proxy": "代理",
         "block": "拦截"
       },
+      "route": {
+        "title": "路由至",
+        "server": "服务器",
+        "chain": "代理链",
+        "chooseServer": "选择服务器",
+        "choose": "选择",
+        "addServer": "添加服务器",
+        "exitNote": "流量从最后一个服务器流出",
+        "group": "$provider 自动",
+        "missing": {
+          "server": "未找到服务器，流量已拦截",
+          "chain": "未找到代理链中的服务器，流量已拦截"
+        }
+      },
       "entryKind": {
         "site": "网站",
         "app": "应用",
@@ -480,10 +497,14 @@
       },
       "entryLeftOut": {
         "android": "Android 不支持",
-        "geoMissing": "缺少 geo 文件"
+        "geoMissing": "缺少 geo 文件",
+        "awg": "AmneziaWG 不支持"
       },
       "moreRules": {
         "other": "高级模式中还有 $n 条规则"
+      },
+      "namedInTable": {
+        "other": "$n 条指向服务器的规则在“表格”中"
       },
       "adsPreset": "广告和跟踪器",
       "ownServers": "仅其服务器",
@@ -579,6 +600,12 @@
       "title": "禁用 UDP",
       "warning": "会破坏 QUIC、DoH 和 WebRTC"
     },
+    "tlsFingerprint": {
+      "title": "TLS 指纹",
+      "description": "替换各服务器自带的指纹",
+      "awg": "AmneziaWG 不使用",
+      "fromServer": "来自服务器"
+    },
     "comingSoon": "尚不可用",
     "tab": {
       "general": "常规",
@@ -649,7 +676,8 @@
     "share": "分享",
     "showAddress": "显示地址",
     "hideAddress": "隐藏地址",
-    "moreOptions": "更多选项"
+    "moreOptions": "更多选项",
+    "removeServer": "移除服务器"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -664,6 +692,18 @@
       "megabytes": "MB",
       "gigabytes": "GB",
       "terabytes": "TB"
+    }
+  },
+  "notificationCentre": {
+    "title": "通知",
+    "empty": "没有通知",
+    "time": {
+      "now": "刚刚",
+      "minutes": "$n 分钟前",
+      "hours": "$n 小时前",
+      "days": {
+        "other": "$n 天前"
+      }
     }
   },
   "subscriptionDetails": {

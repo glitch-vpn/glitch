@@ -225,6 +225,7 @@
       "link": "Enlace"
     },
     "change": "Cambiar",
+    "unencrypted": "sin cifrar",
     "table": {
       "server": "Servidor",
       "ping": "Ping",
@@ -287,6 +288,7 @@
     "title": "Ajustes",
     "interfaceSection": "Interfaz",
     "connectionSection": "Conexión",
+    "notificationsSection": "Notificaciones",
     "language": {
       "title": "Idioma",
       "en": "English",
@@ -351,7 +353,8 @@
       "ruleOutcome": {
         "proxy": "proxy",
         "direct": "direct",
-        "reject": "reject"
+        "reject": "reject",
+        "route": "server"
       },
       "appPicker": {
         "search": "Buscar",
@@ -471,6 +474,20 @@
         "proxy": "Proxy",
         "block": "Bloquear"
       },
+      "route": {
+        "title": "Enrutar a",
+        "server": "Servidor",
+        "chain": "Cadena",
+        "chooseServer": "Elegir servidor",
+        "choose": "Elegir",
+        "addServer": "Añadir servidor",
+        "exitNote": "El tráfico sale por el último servidor",
+        "group": "$provider Auto",
+        "missing": {
+          "server": "Servidor no encontrado, tráfico bloqueado",
+          "chain": "Servidor de la cadena no encontrado, tráfico bloqueado"
+        }
+      },
       "entryKind": {
         "site": "Sitio",
         "app": "App",
@@ -484,11 +501,16 @@
       },
       "entryLeftOut": {
         "android": "No compatible con Android",
-        "geoMissing": "Falta el archivo geo"
+        "geoMissing": "Falta el archivo geo",
+        "awg": "AmneziaWG no lo admite"
       },
       "moreRules": {
         "one": "$n regla más en modo Avanzado",
         "other": "$n reglas más en modo Avanzado"
+      },
+      "namedInTable": {
+        "one": "$n regla que enruta a un servidor está en Tabla",
+        "other": "$n reglas que enrutan a un servidor están en Tabla"
       },
       "adsPreset": "Anuncios y rastreadores",
       "ownServers": "Solo sus servidores",
@@ -584,6 +606,12 @@
       "title": "Desactivar UDP",
       "warning": "Rompe QUIC, DoH y WebRTC"
     },
+    "tlsFingerprint": {
+      "title": "Huella TLS",
+      "description": "Sustituye la que fija cada servidor",
+      "awg": "AmneziaWG no la usa",
+      "fromServer": "Del servidor"
+    },
     "comingSoon": "Aún no disponible",
     "tab": {
       "general": "General",
@@ -655,7 +683,8 @@
     "share": "Compartir",
     "showAddress": "Mostrar dirección",
     "hideAddress": "Ocultar dirección",
-    "moreOptions": "Más opciones"
+    "moreOptions": "Más opciones",
+    "removeServer": "Quitar servidor"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -670,6 +699,19 @@
       "megabytes": "MB",
       "gigabytes": "GB",
       "terabytes": "TB"
+    }
+  },
+  "notificationCentre": {
+    "title": "Notificaciones",
+    "empty": "Sin notificaciones",
+    "time": {
+      "now": "Ahora mismo",
+      "minutes": "hace $n min",
+      "hours": "hace $n h",
+      "days": {
+        "one": "hace $n día",
+        "other": "hace $n días"
+      }
     }
   },
   "subscriptionDetails": {

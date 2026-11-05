@@ -222,6 +222,7 @@
       "link": "Bağlantı"
     },
     "change": "Değiştir",
+    "unencrypted": "şifresiz",
     "table": {
       "server": "Sunucu",
       "ping": "Ping",
@@ -284,6 +285,7 @@
     "title": "Ayarlar",
     "interfaceSection": "Arayüz",
     "connectionSection": "Bağlantı",
+    "notificationsSection": "Bildirimler",
     "language": {
       "title": "Dil",
       "en": "English",
@@ -348,7 +350,8 @@
       "ruleOutcome": {
         "proxy": "proxy",
         "direct": "direct",
-        "reject": "reject"
+        "reject": "reject",
+        "route": "server"
       },
       "appPicker": {
         "search": "Ara",
@@ -467,6 +470,20 @@
         "proxy": "Proxy",
         "block": "Engelle"
       },
+      "route": {
+        "title": "Yönlendirme hedefi",
+        "server": "Sunucu",
+        "chain": "Zincir",
+        "chooseServer": "Sunucu seç",
+        "choose": "Seç",
+        "addServer": "Sunucu ekle",
+        "exitNote": "Trafik son sunucudan çıkar",
+        "group": "$provider Otomatik",
+        "missing": {
+          "server": "Sunucu bulunamadı, trafik engellendi",
+          "chain": "Zincirdeki sunucu bulunamadı, trafik engellendi"
+        }
+      },
       "entryKind": {
         "site": "Site",
         "app": "Uygulama",
@@ -480,10 +497,14 @@
       },
       "entryLeftOut": {
         "android": "Android'de desteklenmiyor",
-        "geoMissing": "Geo dosyası yok"
+        "geoMissing": "Geo dosyası yok",
+        "awg": "AmneziaWG desteklemiyor"
       },
       "moreRules": {
         "other": "Gelişmiş modda $n kural daha"
+      },
+      "namedInTable": {
+        "other": "Sunucuya yönlendiren $n kural Tablo görünümünde"
       },
       "adsPreset": "Reklamlar ve izleyiciler",
       "ownServers": "Yalnızca kendi sunucuları",
@@ -579,6 +600,12 @@
       "title": "UDP'yi devre dışı bırak",
       "warning": "QUIC, DoH ve WebRTC'yi bozar"
     },
+    "tlsFingerprint": {
+      "title": "TLS parmak izi",
+      "description": "Her sunucunun belirlediğini değiştirir",
+      "awg": "AmneziaWG tarafından kullanılmaz",
+      "fromServer": "Sunucudan"
+    },
     "comingSoon": "Henüz kullanılamıyor",
     "tab": {
       "general": "Genel",
@@ -649,7 +676,8 @@
     "share": "Paylaş",
     "showAddress": "Adresi göster",
     "hideAddress": "Adresi gizle",
-    "moreOptions": "Diğer seçenekler"
+    "moreOptions": "Diğer seçenekler",
+    "removeServer": "Sunucuyu kaldır"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -664,6 +692,18 @@
       "megabytes": "MB",
       "gigabytes": "GB",
       "terabytes": "TB"
+    }
+  },
+  "notificationCentre": {
+    "title": "Bildirimler",
+    "empty": "Bildirim yok",
+    "time": {
+      "now": "Az önce",
+      "minutes": "$n dk önce",
+      "hours": "$n sa önce",
+      "days": {
+        "other": "$n gün önce"
+      }
     }
   },
   "subscriptionDetails": {

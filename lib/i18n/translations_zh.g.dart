@@ -63,6 +63,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$zh routingLink = _Translations$routingLink$zh._(_root);
 	@override late final _Translations$accessibility$zh accessibility = _Translations$accessibility$zh._(_root);
 	@override late final _Translations$notification$zh notification = _Translations$notification$zh._(_root);
+	@override late final _Translations$notificationCentre$zh notificationCentre = _Translations$notificationCentre$zh._(_root);
 	@override late final _Translations$subscriptionDetails$zh subscriptionDetails = _Translations$subscriptionDetails$zh._(_root);
 	@override late final _Translations$linkConfirm$zh linkConfirm = _Translations$linkConfirm$zh._(_root);
 	@override late final _Translations$subscriptionMove$zh subscriptionMove = _Translations$subscriptionMove$zh._(_root);
@@ -296,6 +297,7 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	@override String get share => '分享';
 	@override late final _Translations$serverSelection$shareRows$zh shareRows = _Translations$serverSelection$shareRows$zh._(_root);
 	@override String get change => '更改';
+	@override String get unencrypted => '未加密';
 	@override late final _Translations$serverSelection$table$zh table = _Translations$serverSelection$table$zh._(_root);
 }
 
@@ -402,6 +404,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get title => '设置';
 	@override String get interfaceSection => '界面';
 	@override String get connectionSection => '连接';
+	@override String get notificationsSection => '通知';
 	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
 	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
 	@override late final _Translations$settings$scale$zh scale = _Translations$settings$scale$zh._(_root);
@@ -410,6 +413,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$dns$zh dns = _Translations$settings$dns$zh._(_root);
 	@override late final _Translations$settings$disableIpv6$zh disableIpv6 = _Translations$settings$disableIpv6$zh._(_root);
 	@override late final _Translations$settings$disableUdp$zh disableUdp = _Translations$settings$disableUdp$zh._(_root);
+	@override late final _Translations$settings$tlsFingerprint$zh tlsFingerprint = _Translations$settings$tlsFingerprint$zh._(_root);
 	@override String get comingSoon => '尚不可用';
 	@override late final _Translations$settings$tab$zh tab = _Translations$settings$tab$zh._(_root);
 	@override String get aboutSection => '关于';
@@ -468,6 +472,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get showAddress => '显示地址';
 	@override String get hideAddress => '隐藏地址';
 	@override String get moreOptions => '更多选项';
+	@override String get removeServer => '移除服务器';
 }
 
 // Path: notification
@@ -484,6 +489,18 @@ class _Translations$notification$zh extends Translations$notification$en {
 	@override String get disconnecting => '正在断开…';
 	@override String get disconnectAction => '断开';
 	@override late final _Translations$notification$units$zh units = _Translations$notification$units$zh._(_root);
+}
+
+// Path: notificationCentre
+class _Translations$notificationCentre$zh extends Translations$notificationCentre$en {
+	_Translations$notificationCentre$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '通知';
+	@override String get empty => '没有通知';
+	@override late final _Translations$notificationCentre$time$zh time = _Translations$notificationCentre$time$zh._(_root);
 }
 
 // Path: subscriptionDetails
@@ -869,11 +886,15 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$mode$zh mode = _Translations$settings$routing$mode$zh._(_root);
 	@override late final _Translations$settings$routing$list$zh list = _Translations$settings$routing$list$zh._(_root);
 	@override late final _Translations$settings$routing$outcome$zh outcome = _Translations$settings$routing$outcome$zh._(_root);
+	@override late final _Translations$settings$routing$route$zh route = _Translations$settings$routing$route$zh._(_root);
 	@override late final _Translations$settings$routing$entryKind$zh entryKind = _Translations$settings$routing$entryKind$zh._(_root);
 	@override late final _Translations$settings$routing$entryStatus$zh entryStatus = _Translations$settings$routing$entryStatus$zh._(_root);
 	@override late final _Translations$settings$routing$entryLeftOut$zh entryLeftOut = _Translations$settings$routing$entryLeftOut$zh._(_root);
 	@override String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '高级模式中还有 ${n} 条规则',
+	);
+	@override String namedInTable({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 条指向服务器的规则在“表格”中',
 	);
 	@override String get adsPreset => '广告和跟踪器';
 	@override String get ownServers => '仅其服务器';
@@ -930,6 +951,19 @@ class _Translations$settings$disableUdp$zh extends Translations$settings$disable
 	// Translations
 	@override String get title => '禁用 UDP';
 	@override String get warning => '会破坏 QUIC、DoH 和 WebRTC';
+}
+
+// Path: settings.tlsFingerprint
+class _Translations$settings$tlsFingerprint$zh extends Translations$settings$tlsFingerprint$en {
+	_Translations$settings$tlsFingerprint$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'TLS 指纹';
+	@override String get description => '替换各服务器自带的指纹';
+	@override String get awg => 'AmneziaWG 不使用';
+	@override String get fromServer => '来自服务器';
 }
 
 // Path: settings.tab
@@ -1034,6 +1068,21 @@ class _Translations$notification$units$zh extends Translations$notification$unit
 	@override String get megabytes => 'MB';
 	@override String get gigabytes => 'GB';
 	@override String get terabytes => 'TB';
+}
+
+// Path: notificationCentre.time
+class _Translations$notificationCentre$time$zh extends Translations$notificationCentre$time$en {
+	_Translations$notificationCentre$time$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get now => '刚刚';
+	@override String minutes({required Object n}) => '${n} 分钟前';
+	@override String hours({required Object n}) => '${n} 小时前';
+	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 天前',
+	);
 }
 
 // Path: subscriptionDetails.section
@@ -1166,6 +1215,7 @@ class _Translations$settings$routing$ruleOutcome$zh extends Translations$setting
 	@override String get proxy => 'proxy';
 	@override String get direct => 'direct';
 	@override String get reject => 'reject';
+	@override String get route => 'server';
 }
 
 // Path: settings.routing.appPicker
@@ -1386,6 +1436,24 @@ class _Translations$settings$routing$outcome$zh extends Translations$settings$ro
 	@override String get block => '拦截';
 }
 
+// Path: settings.routing.route
+class _Translations$settings$routing$route$zh extends Translations$settings$routing$route$en {
+	_Translations$settings$routing$route$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '路由至';
+	@override String get server => '服务器';
+	@override String get chain => '代理链';
+	@override String get chooseServer => '选择服务器';
+	@override String get choose => '选择';
+	@override String get addServer => '添加服务器';
+	@override String get exitNote => '流量从最后一个服务器流出';
+	@override String group({required Object provider}) => '${provider} 自动';
+	@override late final _Translations$settings$routing$route$missing$zh missing = _Translations$settings$routing$route$missing$zh._(_root);
+}
+
 // Path: settings.routing.entryKind
 class _Translations$settings$routing$entryKind$zh extends Translations$settings$routing$entryKind$en {
 	_Translations$settings$routing$entryKind$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1420,6 +1488,7 @@ class _Translations$settings$routing$entryLeftOut$zh extends Translations$settin
 	// Translations
 	@override String get android => 'Android 不支持';
 	@override String get geoMissing => '缺少 geo 文件';
+	@override String get awg => 'AmneziaWG 不支持';
 }
 
 // Path: settings.routing.wizard
@@ -1543,6 +1612,17 @@ class _Translations$settings$routing$dns$hosts$zh extends Translations$settings$
 	@override String get title => '自定义 DNS 记录';
 	@override String get add => '添加记录';
 	@override String get removed => '记录已移除';
+}
+
+// Path: settings.routing.route.missing
+class _Translations$settings$routing$route$missing$zh extends Translations$settings$routing$route$missing$en {
+	_Translations$settings$routing$route$missing$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => '未找到服务器，流量已拦截';
+	@override String get chain => '未找到代理链中的服务器，流量已拦截';
 }
 
 // Path: settings.routing.wizard.movesHere
@@ -1747,6 +1827,7 @@ extension on TranslationsZh {
 			'serverSelection.shareRows.server' => '服务器',
 			'serverSelection.shareRows.link' => '链接',
 			'serverSelection.change' => '更改',
+			'serverSelection.unencrypted' => '未加密',
 			'serverSelection.table.server' => '服务器',
 			'serverSelection.table.ping' => '延迟',
 			'serverSelection.table.updated' => '更新',
@@ -1789,6 +1870,7 @@ extension on TranslationsZh {
 			'settings.title' => '设置',
 			'settings.interfaceSection' => '界面',
 			'settings.connectionSection' => '连接',
+			'settings.notificationsSection' => '通知',
 			'settings.language.title' => '语言',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -1836,6 +1918,7 @@ extension on TranslationsZh {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
+			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => '搜索',
 			'settings.routing.appPicker.empty' => '未找到应用',
 			'settings.routing.appPicker.unsupported' => '此设备不支持选择应用',
@@ -1917,6 +2000,16 @@ extension on TranslationsZh {
 			'settings.routing.outcome.direct' => '直连',
 			'settings.routing.outcome.proxy' => '代理',
 			'settings.routing.outcome.block' => '拦截',
+			'settings.routing.route.title' => '路由至',
+			'settings.routing.route.server' => '服务器',
+			'settings.routing.route.chain' => '代理链',
+			'settings.routing.route.chooseServer' => '选择服务器',
+			'settings.routing.route.choose' => '选择',
+			'settings.routing.route.addServer' => '添加服务器',
+			'settings.routing.route.exitNote' => '流量从最后一个服务器流出',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} 自动',
+			'settings.routing.route.missing.server' => '未找到服务器，流量已拦截',
+			'settings.routing.route.missing.chain' => '未找到代理链中的服务器，流量已拦截',
 			'settings.routing.entryKind.site' => '网站',
 			'settings.routing.entryKind.app' => '应用',
 			'settings.routing.entryKind.country' => '国家',
@@ -1926,7 +2019,9 @@ extension on TranslationsZh {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
+			'settings.routing.entryLeftOut.awg' => 'AmneziaWG 不支持',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '高级模式中还有 ${n} 条规则', ), 
+			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
 			'settings.routing.adsPreset' => '广告和跟踪器',
 			'settings.routing.ownServers' => '仅其服务器',
 			'settings.routing.priority' => '优先级',
@@ -1992,6 +2087,10 @@ extension on TranslationsZh {
 			'settings.disableIpv6.description' => '防止 IPv6 泄露',
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会破坏 QUIC、DoH 和 WebRTC',
+			'settings.tlsFingerprint.title' => 'TLS 指纹',
+			'settings.tlsFingerprint.description' => '替换各服务器自带的指纹',
+			'settings.tlsFingerprint.awg' => 'AmneziaWG 不使用',
+			'settings.tlsFingerprint.fromServer' => '来自服务器',
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
@@ -2041,6 +2140,7 @@ extension on TranslationsZh {
 			'accessibility.showAddress' => '显示地址',
 			'accessibility.hideAddress' => '隐藏地址',
 			'accessibility.moreOptions' => '更多选项',
+			'accessibility.removeServer' => '移除服务器',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',
@@ -2052,6 +2152,12 @@ extension on TranslationsZh {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'notificationCentre.title' => '通知',
+			'notificationCentre.empty' => '没有通知',
+			'notificationCentre.time.now' => '刚刚',
+			'notificationCentre.time.minutes' => ({required Object n}) => '${n} 分钟前',
+			'notificationCentre.time.hours' => ({required Object n}) => '${n} 小时前',
+			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 天前', ), 
 			'subscriptionDetails.title' => '订阅详情',
 			'subscriptionDetails.section.subscription' => '订阅',
 			'subscriptionDetails.section.updates' => '更新',
@@ -2075,6 +2181,8 @@ extension on TranslationsZh {
 			'subscriptionMove.row.proposed' => '新',
 			'subscriptionMove.move' => '迁移',
 			'subscriptionMove.keep' => '保留当前地址',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionMove.refused' => '无法迁移到本地地址',
 			'subscriptionMove.insecureOffer' => '通过不安全的 http 链接提供',
 			_ => null,

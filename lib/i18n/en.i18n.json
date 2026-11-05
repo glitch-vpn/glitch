@@ -225,6 +225,7 @@
       "link": "Link"
     },
     "change": "Change",
+    "unencrypted": "unencrypted",
     "table": {
       "server": "Server",
       "ping": "Ping",
@@ -287,6 +288,7 @@
     "title": "Settings",
     "interfaceSection": "Interface",
     "connectionSection": "Connection",
+    "notificationsSection": "Notifications",
     "language": {
       "title": "Language",
       "en": "English",
@@ -351,7 +353,8 @@
       "ruleOutcome": {
         "proxy": "proxy",
         "direct": "direct",
-        "reject": "reject"
+        "reject": "reject",
+        "route": "server"
       },
       "appPicker": {
         "search": "Search",
@@ -471,6 +474,20 @@
         "proxy": "Proxy",
         "block": "Block"
       },
+      "route": {
+        "title": "Route to",
+        "server": "Server",
+        "chain": "Chain",
+        "chooseServer": "Choose a server",
+        "choose": "Choose",
+        "addServer": "Add server",
+        "exitNote": "Traffic leaves through the last server",
+        "group": "$provider Auto",
+        "missing": {
+          "server": "Server not found, traffic blocked",
+          "chain": "Chain server not found, traffic blocked"
+        }
+      },
       "entryKind": {
         "site": "Site",
         "app": "App",
@@ -484,11 +501,16 @@
       },
       "entryLeftOut": {
         "android": "Not supported on Android",
-        "geoMissing": "Geo file missing"
+        "geoMissing": "Geo file missing",
+        "awg": "Not supported by AmneziaWG"
       },
       "moreRules": {
         "one": "$n more rule in Advanced mode",
         "other": "$n more rules in Advanced mode"
+      },
+      "namedInTable": {
+        "one": "$n rule that routes to a server is in Table",
+        "other": "$n rules that route to a server are in Table"
       },
       "adsPreset": "Ads and trackers",
       "ownServers": "Its servers only",
@@ -584,6 +606,12 @@
       "title": "Disable UDP",
       "warning": "Breaks QUIC, DoH and WebRTC"
     },
+    "tlsFingerprint": {
+      "title": "TLS fingerprint",
+      "description": "Replaces the one each server sets",
+      "awg": "Not used by AmneziaWG",
+      "fromServer": "From the server"
+    },
     "comingSoon": "Not available yet",
     "tab": {
       "general": "General",
@@ -655,7 +683,8 @@
     "share": "Share",
     "showAddress": "Show address",
     "hideAddress": "Hide address",
-    "moreOptions": "More options"
+    "moreOptions": "More options",
+    "removeServer": "Remove server"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -670,6 +699,19 @@
       "megabytes": "MB",
       "gigabytes": "GB",
       "terabytes": "TB"
+    }
+  },
+  "notificationCentre": {
+    "title": "Notifications",
+    "empty": "No notifications",
+    "time": {
+      "now": "Just now",
+      "minutes": "$n min ago",
+      "hours": "$n h ago",
+      "days": {
+        "one": "$n day ago",
+        "other": "$n days ago"
+      }
     }
   },
   "subscriptionDetails": {

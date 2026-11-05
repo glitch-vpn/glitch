@@ -63,6 +63,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$ru routingLink = _Translations$routingLink$ru._(_root);
 	@override late final _Translations$accessibility$ru accessibility = _Translations$accessibility$ru._(_root);
 	@override late final _Translations$notification$ru notification = _Translations$notification$ru._(_root);
+	@override late final _Translations$notificationCentre$ru notificationCentre = _Translations$notificationCentre$ru._(_root);
 	@override late final _Translations$subscriptionDetails$ru subscriptionDetails = _Translations$subscriptionDetails$ru._(_root);
 	@override late final _Translations$linkConfirm$ru linkConfirm = _Translations$linkConfirm$ru._(_root);
 	@override late final _Translations$subscriptionMove$ru subscriptionMove = _Translations$subscriptionMove$ru._(_root);
@@ -304,6 +305,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	@override String get share => 'Поделиться';
 	@override late final _Translations$serverSelection$shareRows$ru shareRows = _Translations$serverSelection$shareRows$ru._(_root);
 	@override String get change => 'Сменить';
+	@override String get unencrypted => 'без шифрования';
 	@override late final _Translations$serverSelection$table$ru table = _Translations$serverSelection$table$ru._(_root);
 }
 
@@ -410,6 +412,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get title => 'Настройки';
 	@override String get interfaceSection => 'Интерфейс';
 	@override String get connectionSection => 'Подключение';
+	@override String get notificationsSection => 'Уведомления';
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
 	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
@@ -418,6 +421,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$dns$ru dns = _Translations$settings$dns$ru._(_root);
 	@override late final _Translations$settings$disableIpv6$ru disableIpv6 = _Translations$settings$disableIpv6$ru._(_root);
 	@override late final _Translations$settings$disableUdp$ru disableUdp = _Translations$settings$disableUdp$ru._(_root);
+	@override late final _Translations$settings$tlsFingerprint$ru tlsFingerprint = _Translations$settings$tlsFingerprint$ru._(_root);
 	@override String get comingSoon => 'Пока недоступно';
 	@override late final _Translations$settings$tab$ru tab = _Translations$settings$tab$ru._(_root);
 	@override String get aboutSection => 'О приложении';
@@ -480,6 +484,7 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get showAddress => 'Показать адрес';
 	@override String get hideAddress => 'Скрыть адрес';
 	@override String get moreOptions => 'Ещё';
+	@override String get removeServer => 'Убрать сервер';
 }
 
 // Path: notification
@@ -496,6 +501,18 @@ class _Translations$notification$ru extends Translations$notification$en {
 	@override String get disconnecting => 'Отключение…';
 	@override String get disconnectAction => 'Отключить';
 	@override late final _Translations$notification$units$ru units = _Translations$notification$units$ru._(_root);
+}
+
+// Path: notificationCentre
+class _Translations$notificationCentre$ru extends Translations$notificationCentre$en {
+	_Translations$notificationCentre$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Уведомления';
+	@override String get empty => 'Нет уведомлений';
+	@override late final _Translations$notificationCentre$time$ru time = _Translations$notificationCentre$time$ru._(_root);
 }
 
 // Path: subscriptionDetails
@@ -885,6 +902,7 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$mode$ru mode = _Translations$settings$routing$mode$ru._(_root);
 	@override late final _Translations$settings$routing$list$ru list = _Translations$settings$routing$list$ru._(_root);
 	@override late final _Translations$settings$routing$outcome$ru outcome = _Translations$settings$routing$outcome$ru._(_root);
+	@override late final _Translations$settings$routing$route$ru route = _Translations$settings$routing$route$ru._(_root);
 	@override late final _Translations$settings$routing$entryKind$ru entryKind = _Translations$settings$routing$entryKind$ru._(_root);
 	@override late final _Translations$settings$routing$entryStatus$ru entryStatus = _Translations$settings$routing$entryStatus$ru._(_root);
 	@override late final _Translations$settings$routing$entryLeftOut$ru entryLeftOut = _Translations$settings$routing$entryLeftOut$ru._(_root);
@@ -894,6 +912,13 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 		few: 'Ещё ${n} правила в расширенном режиме',
 		many: 'Ещё ${n} правил в расширенном режиме',
 		other: 'Ещё ${n} правила в расширенном режиме',
+	);
+	@override String namedInTable({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} правил с сервером — в таблице',
+		one: '${n} правило с сервером — в таблице',
+		few: '${n} правила с сервером — в таблице',
+		many: '${n} правил с сервером — в таблице',
+		other: '${n} правила с сервером — в таблице',
 	);
 	@override String get adsPreset => 'Реклама и трекеры';
 	@override String get ownServers => 'Только его серверы';
@@ -950,6 +975,19 @@ class _Translations$settings$disableUdp$ru extends Translations$settings$disable
 	// Translations
 	@override String get title => 'Отключить UDP';
 	@override String get warning => 'Ломает QUIC, DoH и WebRTC';
+}
+
+// Path: settings.tlsFingerprint
+class _Translations$settings$tlsFingerprint$ru extends Translations$settings$tlsFingerprint$en {
+	_Translations$settings$tlsFingerprint$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'TLS-отпечаток';
+	@override String get description => 'Заменяет отпечаток сервера';
+	@override String get awg => 'Не используется AmneziaWG';
+	@override String get fromServer => 'От сервера';
 }
 
 // Path: settings.tab
@@ -1054,6 +1092,25 @@ class _Translations$notification$units$ru extends Translations$notification$unit
 	@override String get megabytes => 'МБ';
 	@override String get gigabytes => 'ГБ';
 	@override String get terabytes => 'ТБ';
+}
+
+// Path: notificationCentre.time
+class _Translations$notificationCentre$time$ru extends Translations$notificationCentre$time$en {
+	_Translations$notificationCentre$time$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get now => 'Только что';
+	@override String minutes({required Object n}) => '${n} мин назад';
+	@override String hours({required Object n}) => '${n} ч назад';
+	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} дней назад',
+		one: '${n} день назад',
+		few: '${n} дня назад',
+		many: '${n} дней назад',
+		other: '${n} дня назад',
+	);
 }
 
 // Path: subscriptionDetails.section
@@ -1186,6 +1243,7 @@ class _Translations$settings$routing$ruleOutcome$ru extends Translations$setting
 	@override String get proxy => 'proxy';
 	@override String get direct => 'direct';
 	@override String get reject => 'reject';
+	@override String get route => 'server';
 }
 
 // Path: settings.routing.appPicker
@@ -1410,6 +1468,24 @@ class _Translations$settings$routing$outcome$ru extends Translations$settings$ro
 	@override String get block => 'Блокировка';
 }
 
+// Path: settings.routing.route
+class _Translations$settings$routing$route$ru extends Translations$settings$routing$route$en {
+	_Translations$settings$routing$route$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Направить на';
+	@override String get server => 'Сервер';
+	@override String get chain => 'Цепочка';
+	@override String get chooseServer => 'Выберите сервер';
+	@override String get choose => 'Выбрать';
+	@override String get addServer => 'Добавить сервер';
+	@override String get exitNote => 'Трафик выходит через последний сервер';
+	@override String group({required Object provider}) => '${provider} Авто';
+	@override late final _Translations$settings$routing$route$missing$ru missing = _Translations$settings$routing$route$missing$ru._(_root);
+}
+
 // Path: settings.routing.entryKind
 class _Translations$settings$routing$entryKind$ru extends Translations$settings$routing$entryKind$en {
 	_Translations$settings$routing$entryKind$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1444,6 +1520,7 @@ class _Translations$settings$routing$entryLeftOut$ru extends Translations$settin
 	// Translations
 	@override String get android => 'Не поддерживается на Android';
 	@override String get geoMissing => 'Нет geo-файла';
+	@override String get awg => 'Не поддерживается AmneziaWG';
 }
 
 // Path: settings.routing.wizard
@@ -1567,6 +1644,17 @@ class _Translations$settings$routing$dns$hosts$ru extends Translations$settings$
 	@override String get title => 'Свои DNS-записи';
 	@override String get add => 'Добавить запись';
 	@override String get removed => 'Запись удалена';
+}
+
+// Path: settings.routing.route.missing
+class _Translations$settings$routing$route$missing$ru extends Translations$settings$routing$route$missing$en {
+	_Translations$settings$routing$route$missing$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Сервер не найден, трафик заблокирован';
+	@override String get chain => 'Сервер цепочки не найден, трафик заблокирован';
 }
 
 // Path: settings.routing.wizard.movesHere
@@ -1771,6 +1859,7 @@ extension on TranslationsRu {
 			'serverSelection.shareRows.server' => 'Сервер',
 			'serverSelection.shareRows.link' => 'Ссылка',
 			'serverSelection.change' => 'Сменить',
+			'serverSelection.unencrypted' => 'без шифрования',
 			'serverSelection.table.server' => 'Сервер',
 			'serverSelection.table.ping' => 'Пинг',
 			'serverSelection.table.updated' => 'Обновлён',
@@ -1813,6 +1902,7 @@ extension on TranslationsRu {
 			'settings.title' => 'Настройки',
 			'settings.interfaceSection' => 'Интерфейс',
 			'settings.connectionSection' => 'Подключение',
+			'settings.notificationsSection' => 'Уведомления',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -1860,6 +1950,7 @@ extension on TranslationsRu {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
+			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => 'Поиск',
 			'settings.routing.appPicker.empty' => 'Приложения не найдены',
 			'settings.routing.appPicker.unsupported' => 'Выбор приложений недоступен на этом устройстве',
@@ -1941,6 +2032,16 @@ extension on TranslationsRu {
 			'settings.routing.outcome.direct' => 'Напрямую',
 			'settings.routing.outcome.proxy' => 'Прокси',
 			'settings.routing.outcome.block' => 'Блокировка',
+			'settings.routing.route.title' => 'Направить на',
+			'settings.routing.route.server' => 'Сервер',
+			'settings.routing.route.chain' => 'Цепочка',
+			'settings.routing.route.chooseServer' => 'Выберите сервер',
+			'settings.routing.route.choose' => 'Выбрать',
+			'settings.routing.route.addServer' => 'Добавить сервер',
+			'settings.routing.route.exitNote' => 'Трафик выходит через последний сервер',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} Авто',
+			'settings.routing.route.missing.server' => 'Сервер не найден, трафик заблокирован',
+			'settings.routing.route.missing.chain' => 'Сервер цепочки не найден, трафик заблокирован',
 			'settings.routing.entryKind.site' => 'Сайт',
 			'settings.routing.entryKind.app' => 'Приложение',
 			'settings.routing.entryKind.country' => 'Страна',
@@ -1950,7 +2051,9 @@ extension on TranslationsRu {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
 			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',
+			'settings.routing.entryLeftOut.awg' => 'Не поддерживается AmneziaWG',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Ещё ${n} правил в расширенном режиме', one: 'Ещё ${n} правило в расширенном режиме', few: 'Ещё ${n} правила в расширенном режиме', many: 'Ещё ${n} правил в расширенном режиме', other: 'Ещё ${n} правила в расширенном режиме', ), 
+			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил с сервером — в таблице', one: '${n} правило с сервером — в таблице', few: '${n} правила с сервером — в таблице', many: '${n} правил с сервером — в таблице', other: '${n} правила с сервером — в таблице', ), 
 			'settings.routing.adsPreset' => 'Реклама и трекеры',
 			'settings.routing.ownServers' => 'Только его серверы',
 			'settings.routing.priority' => 'Приоритет',
@@ -2016,6 +2119,10 @@ extension on TranslationsRu {
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
+			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
+			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
+			'settings.tlsFingerprint.awg' => 'Не используется AmneziaWG',
+			'settings.tlsFingerprint.fromServer' => 'От сервера',
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
@@ -2065,6 +2172,7 @@ extension on TranslationsRu {
 			'accessibility.showAddress' => 'Показать адрес',
 			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
+			'accessibility.removeServer' => 'Убрать сервер',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',
@@ -2076,6 +2184,12 @@ extension on TranslationsRu {
 			'notification.units.megabytes' => 'МБ',
 			'notification.units.gigabytes' => 'ГБ',
 			'notification.units.terabytes' => 'ТБ',
+			'notificationCentre.title' => 'Уведомления',
+			'notificationCentre.empty' => 'Нет уведомлений',
+			'notificationCentre.time.now' => 'Только что',
+			'notificationCentre.time.minutes' => ({required Object n}) => '${n} мин назад',
+			'notificationCentre.time.hours' => ({required Object n}) => '${n} ч назад',
+			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} дней назад', one: '${n} день назад', few: '${n} дня назад', many: '${n} дней назад', other: '${n} дня назад', ), 
 			'subscriptionDetails.title' => 'Подробности подписки',
 			'subscriptionDetails.section.subscription' => 'Подписка',
 			'subscriptionDetails.section.updates' => 'Обновления',
@@ -2099,6 +2213,8 @@ extension on TranslationsRu {
 			'subscriptionMove.row.proposed' => 'Новый',
 			'subscriptionMove.move' => 'Перенести',
 			'subscriptionMove.keep' => 'Оставить текущий адрес',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionMove.refused' => 'Нельзя перенести на локальный адрес',
 			'subscriptionMove.insecureOffer' => 'предложено по небезопасной http-ссылке',
 			_ => null,

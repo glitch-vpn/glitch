@@ -225,6 +225,7 @@
       "link": "Link"
     },
     "change": "Ändern",
+    "unencrypted": "unverschlüsselt",
     "table": {
       "server": "Server",
       "ping": "Ping",
@@ -287,6 +288,7 @@
     "title": "Einstellungen",
     "interfaceSection": "Oberfläche",
     "connectionSection": "Verbindung",
+    "notificationsSection": "Benachrichtigungen",
     "language": {
       "title": "Sprache",
       "en": "English",
@@ -351,7 +353,8 @@
       "ruleOutcome": {
         "proxy": "proxy",
         "direct": "direct",
-        "reject": "reject"
+        "reject": "reject",
+        "route": "server"
       },
       "appPicker": {
         "search": "Suchen",
@@ -471,6 +474,20 @@
         "proxy": "Proxy",
         "block": "Blockieren"
       },
+      "route": {
+        "title": "Weiterleiten an",
+        "server": "Server",
+        "chain": "Kette",
+        "chooseServer": "Server wählen",
+        "choose": "Wählen",
+        "addServer": "Server hinzufügen",
+        "exitNote": "Der Datenverkehr tritt am letzten Server aus",
+        "group": "$provider Auto",
+        "missing": {
+          "server": "Server nicht gefunden, Datenverkehr blockiert",
+          "chain": "Server der Kette nicht gefunden, Datenverkehr blockiert"
+        }
+      },
       "entryKind": {
         "site": "Website",
         "app": "App",
@@ -484,11 +501,16 @@
       },
       "entryLeftOut": {
         "android": "Auf Android nicht unterstützt",
-        "geoMissing": "Geo-Datei fehlt"
+        "geoMissing": "Geo-Datei fehlt",
+        "awg": "Von AmneziaWG nicht unterstützt"
       },
       "moreRules": {
         "one": "$n weitere Regel im Erweitert-Modus",
         "other": "$n weitere Regeln im Erweitert-Modus"
+      },
+      "namedInTable": {
+        "one": "$n Regel mit Server steht in Tabelle",
+        "other": "$n Regeln mit Server stehen in Tabelle"
       },
       "adsPreset": "Werbung und Tracker",
       "ownServers": "Nur eigene Server",
@@ -584,6 +606,12 @@
       "title": "UDP deaktivieren",
       "warning": "Bricht QUIC, DoH und WebRTC"
     },
+    "tlsFingerprint": {
+      "title": "TLS-Fingerabdruck",
+      "description": "Ersetzt den, den jeder Server festlegt",
+      "awg": "Wird von AmneziaWG nicht verwendet",
+      "fromServer": "Vom Server"
+    },
     "comingSoon": "Noch nicht verfügbar",
     "tab": {
       "general": "Allgemein",
@@ -655,7 +683,8 @@
     "share": "Teilen",
     "showAddress": "Adresse anzeigen",
     "hideAddress": "Adresse ausblenden",
-    "moreOptions": "Weitere Optionen"
+    "moreOptions": "Weitere Optionen",
+    "removeServer": "Server entfernen"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -670,6 +699,19 @@
       "megabytes": "MB",
       "gigabytes": "GB",
       "terabytes": "TB"
+    }
+  },
+  "notificationCentre": {
+    "title": "Benachrichtigungen",
+    "empty": "Keine Benachrichtigungen",
+    "time": {
+      "now": "Gerade eben",
+      "minutes": "vor $n Min.",
+      "hours": "vor $n Std.",
+      "days": {
+        "one": "vor $n Tag",
+        "other": "vor $n Tagen"
+      }
     }
   },
   "subscriptionDetails": {

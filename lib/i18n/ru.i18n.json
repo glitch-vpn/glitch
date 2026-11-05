@@ -234,6 +234,7 @@
       "link": "Ссылка"
     },
     "change": "Сменить",
+    "unencrypted": "без шифрования",
     "table": {
       "server": "Сервер",
       "ping": "Пинг",
@@ -296,6 +297,7 @@
     "title": "Настройки",
     "interfaceSection": "Интерфейс",
     "connectionSection": "Подключение",
+    "notificationsSection": "Уведомления",
     "language": {
       "title": "Язык",
       "en": "English",
@@ -360,7 +362,8 @@
       "ruleOutcome": {
         "proxy": "proxy",
         "direct": "direct",
-        "reject": "reject"
+        "reject": "reject",
+        "route": "server"
       },
       "appPicker": {
         "search": "Поиск",
@@ -483,6 +486,20 @@
         "proxy": "Прокси",
         "block": "Блокировка"
       },
+      "route": {
+        "title": "Направить на",
+        "server": "Сервер",
+        "chain": "Цепочка",
+        "chooseServer": "Выберите сервер",
+        "choose": "Выбрать",
+        "addServer": "Добавить сервер",
+        "exitNote": "Трафик выходит через последний сервер",
+        "group": "$provider Авто",
+        "missing": {
+          "server": "Сервер не найден, трафик заблокирован",
+          "chain": "Сервер цепочки не найден, трафик заблокирован"
+        }
+      },
       "entryKind": {
         "site": "Сайт",
         "app": "Приложение",
@@ -496,7 +513,8 @@
       },
       "entryLeftOut": {
         "android": "Не поддерживается на Android",
-        "geoMissing": "Нет geo-файла"
+        "geoMissing": "Нет geo-файла",
+        "awg": "Не поддерживается AmneziaWG"
       },
       "moreRules": {
         "zero": "Ещё $n правил в расширенном режиме",
@@ -504,6 +522,13 @@
         "few": "Ещё $n правила в расширенном режиме",
         "many": "Ещё $n правил в расширенном режиме",
         "other": "Ещё $n правила в расширенном режиме"
+      },
+      "namedInTable": {
+        "zero": "$n правил с сервером — в таблице",
+        "one": "$n правило с сервером — в таблице",
+        "few": "$n правила с сервером — в таблице",
+        "many": "$n правил с сервером — в таблице",
+        "other": "$n правила с сервером — в таблице"
       },
       "adsPreset": "Реклама и трекеры",
       "ownServers": "Только его серверы",
@@ -599,6 +624,12 @@
       "title": "Отключить UDP",
       "warning": "Ломает QUIC, DoH и WebRTC"
     },
+    "tlsFingerprint": {
+      "title": "TLS-отпечаток",
+      "description": "Заменяет отпечаток сервера",
+      "awg": "Не используется AmneziaWG",
+      "fromServer": "От сервера"
+    },
     "comingSoon": "Пока недоступно",
     "tab": {
       "general": "Общие",
@@ -673,7 +704,8 @@
     "share": "Поделиться",
     "showAddress": "Показать адрес",
     "hideAddress": "Скрыть адрес",
-    "moreOptions": "Ещё"
+    "moreOptions": "Ещё",
+    "removeServer": "Убрать сервер"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -688,6 +720,22 @@
       "megabytes": "МБ",
       "gigabytes": "ГБ",
       "terabytes": "ТБ"
+    }
+  },
+  "notificationCentre": {
+    "title": "Уведомления",
+    "empty": "Нет уведомлений",
+    "time": {
+      "now": "Только что",
+      "minutes": "$n мин назад",
+      "hours": "$n ч назад",
+      "days": {
+        "zero": "$n дней назад",
+        "one": "$n день назад",
+        "few": "$n дня назад",
+        "many": "$n дней назад",
+        "other": "$n дня назад"
+      }
     }
   },
   "subscriptionDetails": {

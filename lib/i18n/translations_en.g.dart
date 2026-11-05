@@ -64,6 +64,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$routingLink$en routingLink = Translations$routingLink$en.internal(_root);
 	late final Translations$accessibility$en accessibility = Translations$accessibility$en.internal(_root);
 	late final Translations$notification$en notification = Translations$notification$en.internal(_root);
+	late final Translations$notificationCentre$en notificationCentre = Translations$notificationCentre$en.internal(_root);
 	late final Translations$subscriptionDetails$en subscriptionDetails = Translations$subscriptionDetails$en.internal(_root);
 	late final Translations$linkConfirm$en linkConfirm = Translations$linkConfirm$en.internal(_root);
 	late final Translations$subscriptionMove$en subscriptionMove = Translations$subscriptionMove$en.internal(_root);
@@ -509,6 +510,9 @@ class Translations$serverSelection$en {
 	/// en: 'Change'
 	String get change => 'Change';
 
+	/// en: 'unencrypted'
+	String get unencrypted => 'unencrypted';
+
 	late final Translations$serverSelection$table$en table = Translations$serverSelection$table$en.internal(_root);
 }
 
@@ -681,6 +685,9 @@ class Translations$settings$en {
 	/// en: 'Connection'
 	String get connectionSection => 'Connection';
 
+	/// en: 'Notifications'
+	String get notificationsSection => 'Notifications';
+
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
 	late final Translations$settings$scale$en scale = Translations$settings$scale$en.internal(_root);
@@ -689,6 +696,7 @@ class Translations$settings$en {
 	late final Translations$settings$dns$en dns = Translations$settings$dns$en.internal(_root);
 	late final Translations$settings$disableIpv6$en disableIpv6 = Translations$settings$disableIpv6$en.internal(_root);
 	late final Translations$settings$disableUdp$en disableUdp = Translations$settings$disableUdp$en.internal(_root);
+	late final Translations$settings$tlsFingerprint$en tlsFingerprint = Translations$settings$tlsFingerprint$en.internal(_root);
 
 	/// en: 'Not available yet'
 	String get comingSoon => 'Not available yet';
@@ -795,6 +803,9 @@ class Translations$accessibility$en {
 
 	/// en: 'More options'
 	String get moreOptions => 'More options';
+
+	/// en: 'Remove server'
+	String get removeServer => 'Remove server';
 }
 
 // Path: notification
@@ -824,6 +835,23 @@ class Translations$notification$en {
 	String get disconnectAction => 'Disconnect';
 
 	late final Translations$notification$units$en units = Translations$notification$units$en.internal(_root);
+}
+
+// Path: notificationCentre
+class Translations$notificationCentre$en {
+	Translations$notificationCentre$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Notifications'
+	String get title => 'Notifications';
+
+	/// en: 'No notifications'
+	String get empty => 'No notifications';
+
+	late final Translations$notificationCentre$time$en time = Translations$notificationCentre$time$en.internal(_root);
 }
 
 // Path: subscriptionDetails
@@ -1427,6 +1455,7 @@ class Translations$settings$routing$en {
 	late final Translations$settings$routing$mode$en mode = Translations$settings$routing$mode$en.internal(_root);
 	late final Translations$settings$routing$list$en list = Translations$settings$routing$list$en.internal(_root);
 	late final Translations$settings$routing$outcome$en outcome = Translations$settings$routing$outcome$en.internal(_root);
+	late final Translations$settings$routing$route$en route = Translations$settings$routing$route$en.internal(_root);
 	late final Translations$settings$routing$entryKind$en entryKind = Translations$settings$routing$entryKind$en.internal(_root);
 	late final Translations$settings$routing$entryStatus$en entryStatus = Translations$settings$routing$entryStatus$en.internal(_root);
 	late final Translations$settings$routing$entryLeftOut$en entryLeftOut = Translations$settings$routing$entryLeftOut$en.internal(_root);
@@ -1435,6 +1464,12 @@ class Translations$settings$routing$en {
 	String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} more rule in Advanced mode',
 		other: '${n} more rules in Advanced mode',
+	);
+
+	/// en: '(one) {$n rule that routes to a server is in Table} (other) {$n rules that route to a server are in Table}'
+	String namedInTable({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} rule that routes to a server is in Table',
+		other: '${n} rules that route to a server are in Table',
 	);
 
 	/// en: 'Ads and trackers'
@@ -1533,6 +1568,27 @@ class Translations$settings$disableUdp$en {
 
 	/// en: 'Breaks QUIC, DoH and WebRTC'
 	String get warning => 'Breaks QUIC, DoH and WebRTC';
+}
+
+// Path: settings.tlsFingerprint
+class Translations$settings$tlsFingerprint$en {
+	Translations$settings$tlsFingerprint$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'TLS fingerprint'
+	String get title => 'TLS fingerprint';
+
+	/// en: 'Replaces the one each server sets'
+	String get description => 'Replaces the one each server sets';
+
+	/// en: 'Not used by AmneziaWG'
+	String get awg => 'Not used by AmneziaWG';
+
+	/// en: 'From the server'
+	String get fromServer => 'From the server';
 }
 
 // Path: settings.tab
@@ -1701,6 +1757,30 @@ class Translations$notification$units$en {
 
 	/// en: 'TB'
 	String get terabytes => 'TB';
+}
+
+// Path: notificationCentre.time
+class Translations$notificationCentre$time$en {
+	Translations$notificationCentre$time$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Just now'
+	String get now => 'Just now';
+
+	/// en: '$n min ago'
+	String minutes({required Object n}) => '${n} min ago';
+
+	/// en: '$n h ago'
+	String hours({required Object n}) => '${n} h ago';
+
+	/// en: '(one) {$n day ago} (other) {$n days ago}'
+	String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day ago',
+		other: '${n} days ago',
+	);
 }
 
 // Path: subscriptionDetails.section
@@ -1917,6 +1997,9 @@ class Translations$settings$routing$ruleOutcome$en {
 
 	/// en: 'reject'
 	String get reject => 'reject';
+
+	/// en: 'server'
+	String get route => 'server';
 }
 
 // Path: settings.routing.appPicker
@@ -2281,6 +2364,41 @@ class Translations$settings$routing$outcome$en {
 	String get block => 'Block';
 }
 
+// Path: settings.routing.route
+class Translations$settings$routing$route$en {
+	Translations$settings$routing$route$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Route to'
+	String get title => 'Route to';
+
+	/// en: 'Server'
+	String get server => 'Server';
+
+	/// en: 'Chain'
+	String get chain => 'Chain';
+
+	/// en: 'Choose a server'
+	String get chooseServer => 'Choose a server';
+
+	/// en: 'Choose'
+	String get choose => 'Choose';
+
+	/// en: 'Add server'
+	String get addServer => 'Add server';
+
+	/// en: 'Traffic leaves through the last server'
+	String get exitNote => 'Traffic leaves through the last server';
+
+	/// en: '$provider Auto'
+	String group({required Object provider}) => '${provider} Auto';
+
+	late final Translations$settings$routing$route$missing$en missing = Translations$settings$routing$route$missing$en.internal(_root);
+}
+
 // Path: settings.routing.entryKind
 class Translations$settings$routing$entryKind$en {
 	Translations$settings$routing$entryKind$en.internal(this._root);
@@ -2333,6 +2451,9 @@ class Translations$settings$routing$entryLeftOut$en {
 
 	/// en: 'Geo file missing'
 	String get geoMissing => 'Geo file missing';
+
+	/// en: 'Not supported by AmneziaWG'
+	String get awg => 'Not supported by AmneziaWG';
 }
 
 // Path: settings.routing.wizard
@@ -2519,6 +2640,21 @@ class Translations$settings$routing$dns$hosts$en {
 
 	/// en: 'Record removed'
 	String get removed => 'Record removed';
+}
+
+// Path: settings.routing.route.missing
+class Translations$settings$routing$route$missing$en {
+	Translations$settings$routing$route$missing$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Server not found, traffic blocked'
+	String get server => 'Server not found, traffic blocked';
+
+	/// en: 'Chain server not found, traffic blocked'
+	String get chain => 'Chain server not found, traffic blocked';
 }
 
 // Path: settings.routing.wizard.movesHere
@@ -2759,6 +2895,7 @@ extension on Translations {
 			'serverSelection.shareRows.server' => 'Server',
 			'serverSelection.shareRows.link' => 'Link',
 			'serverSelection.change' => 'Change',
+			'serverSelection.unencrypted' => 'unencrypted',
 			'serverSelection.table.server' => 'Server',
 			'serverSelection.table.ping' => 'Ping',
 			'serverSelection.table.updated' => 'Updated',
@@ -2801,6 +2938,7 @@ extension on Translations {
 			'settings.title' => 'Settings',
 			'settings.interfaceSection' => 'Interface',
 			'settings.connectionSection' => 'Connection',
+			'settings.notificationsSection' => 'Notifications',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2848,6 +2986,7 @@ extension on Translations {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
+			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => 'Search',
 			'settings.routing.appPicker.empty' => 'No apps found',
 			'settings.routing.appPicker.unsupported' => 'Selecting apps isn\'t available on this device',
@@ -2929,6 +3068,16 @@ extension on Translations {
 			'settings.routing.outcome.direct' => 'Direct',
 			'settings.routing.outcome.proxy' => 'Proxy',
 			'settings.routing.outcome.block' => 'Block',
+			'settings.routing.route.title' => 'Route to',
+			'settings.routing.route.server' => 'Server',
+			'settings.routing.route.chain' => 'Chain',
+			'settings.routing.route.chooseServer' => 'Choose a server',
+			'settings.routing.route.choose' => 'Choose',
+			'settings.routing.route.addServer' => 'Add server',
+			'settings.routing.route.exitNote' => 'Traffic leaves through the last server',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
+			'settings.routing.route.missing.server' => 'Server not found, traffic blocked',
+			'settings.routing.route.missing.chain' => 'Chain server not found, traffic blocked',
 			'settings.routing.entryKind.site' => 'Site',
 			'settings.routing.entryKind.app' => 'App',
 			'settings.routing.entryKind.country' => 'Country',
@@ -2938,7 +3087,9 @@ extension on Translations {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',
+			'settings.routing.entryLeftOut.awg' => 'Not supported by AmneziaWG',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
+			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule that routes to a server is in Table', other: '${n} rules that route to a server are in Table', ), 
 			'settings.routing.adsPreset' => 'Ads and trackers',
 			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.priority' => 'Priority',
@@ -3004,6 +3155,10 @@ extension on Translations {
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
+			'settings.tlsFingerprint.title' => 'TLS fingerprint',
+			'settings.tlsFingerprint.description' => 'Replaces the one each server sets',
+			'settings.tlsFingerprint.awg' => 'Not used by AmneziaWG',
+			'settings.tlsFingerprint.fromServer' => 'From the server',
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
@@ -3053,6 +3208,7 @@ extension on Translations {
 			'accessibility.showAddress' => 'Show address',
 			'accessibility.hideAddress' => 'Hide address',
 			'accessibility.moreOptions' => 'More options',
+			'accessibility.removeServer' => 'Remove server',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
@@ -3064,6 +3220,12 @@ extension on Translations {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'notificationCentre.title' => 'Notifications',
+			'notificationCentre.empty' => 'No notifications',
+			'notificationCentre.time.now' => 'Just now',
+			'notificationCentre.time.minutes' => ({required Object n}) => '${n} min ago',
+			'notificationCentre.time.hours' => ({required Object n}) => '${n} h ago',
+			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
 			'subscriptionDetails.title' => 'Subscription details',
 			'subscriptionDetails.section.subscription' => 'Subscription',
 			'subscriptionDetails.section.updates' => 'Updates',
@@ -3087,6 +3249,8 @@ extension on Translations {
 			'subscriptionMove.row.proposed' => 'New',
 			'subscriptionMove.move' => 'Move',
 			'subscriptionMove.keep' => 'Keep current address',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionMove.refused' => 'Can\'t move to a local address',
 			'subscriptionMove.insecureOffer' => 'offered over an insecure http link',
 			_ => null,

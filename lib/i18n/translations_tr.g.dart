@@ -63,6 +63,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$tr routingLink = _Translations$routingLink$tr._(_root);
 	@override late final _Translations$accessibility$tr accessibility = _Translations$accessibility$tr._(_root);
 	@override late final _Translations$notification$tr notification = _Translations$notification$tr._(_root);
+	@override late final _Translations$notificationCentre$tr notificationCentre = _Translations$notificationCentre$tr._(_root);
 	@override late final _Translations$subscriptionDetails$tr subscriptionDetails = _Translations$subscriptionDetails$tr._(_root);
 	@override late final _Translations$linkConfirm$tr linkConfirm = _Translations$linkConfirm$tr._(_root);
 	@override late final _Translations$subscriptionMove$tr subscriptionMove = _Translations$subscriptionMove$tr._(_root);
@@ -296,6 +297,7 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	@override String get share => 'Paylaş';
 	@override late final _Translations$serverSelection$shareRows$tr shareRows = _Translations$serverSelection$shareRows$tr._(_root);
 	@override String get change => 'Değiştir';
+	@override String get unencrypted => 'şifresiz';
 	@override late final _Translations$serverSelection$table$tr table = _Translations$serverSelection$table$tr._(_root);
 }
 
@@ -402,6 +404,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get title => 'Ayarlar';
 	@override String get interfaceSection => 'Arayüz';
 	@override String get connectionSection => 'Bağlantı';
+	@override String get notificationsSection => 'Bildirimler';
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
 	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
@@ -410,6 +413,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$dns$tr dns = _Translations$settings$dns$tr._(_root);
 	@override late final _Translations$settings$disableIpv6$tr disableIpv6 = _Translations$settings$disableIpv6$tr._(_root);
 	@override late final _Translations$settings$disableUdp$tr disableUdp = _Translations$settings$disableUdp$tr._(_root);
+	@override late final _Translations$settings$tlsFingerprint$tr tlsFingerprint = _Translations$settings$tlsFingerprint$tr._(_root);
 	@override String get comingSoon => 'Henüz kullanılamıyor';
 	@override late final _Translations$settings$tab$tr tab = _Translations$settings$tab$tr._(_root);
 	@override String get aboutSection => 'Hakkında';
@@ -468,6 +472,7 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get showAddress => 'Adresi göster';
 	@override String get hideAddress => 'Adresi gizle';
 	@override String get moreOptions => 'Diğer seçenekler';
+	@override String get removeServer => 'Sunucuyu kaldır';
 }
 
 // Path: notification
@@ -484,6 +489,18 @@ class _Translations$notification$tr extends Translations$notification$en {
 	@override String get disconnecting => 'Bağlantı kesiliyor…';
 	@override String get disconnectAction => 'Bağlantıyı kes';
 	@override late final _Translations$notification$units$tr units = _Translations$notification$units$tr._(_root);
+}
+
+// Path: notificationCentre
+class _Translations$notificationCentre$tr extends Translations$notificationCentre$en {
+	_Translations$notificationCentre$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Bildirimler';
+	@override String get empty => 'Bildirim yok';
+	@override late final _Translations$notificationCentre$time$tr time = _Translations$notificationCentre$time$tr._(_root);
 }
 
 // Path: subscriptionDetails
@@ -869,11 +886,15 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$mode$tr mode = _Translations$settings$routing$mode$tr._(_root);
 	@override late final _Translations$settings$routing$list$tr list = _Translations$settings$routing$list$tr._(_root);
 	@override late final _Translations$settings$routing$outcome$tr outcome = _Translations$settings$routing$outcome$tr._(_root);
+	@override late final _Translations$settings$routing$route$tr route = _Translations$settings$routing$route$tr._(_root);
 	@override late final _Translations$settings$routing$entryKind$tr entryKind = _Translations$settings$routing$entryKind$tr._(_root);
 	@override late final _Translations$settings$routing$entryStatus$tr entryStatus = _Translations$settings$routing$entryStatus$tr._(_root);
 	@override late final _Translations$settings$routing$entryLeftOut$tr entryLeftOut = _Translations$settings$routing$entryLeftOut$tr._(_root);
 	@override String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: 'Gelişmiş modda ${n} kural daha',
+	);
+	@override String namedInTable({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde',
 	);
 	@override String get adsPreset => 'Reklamlar ve izleyiciler';
 	@override String get ownServers => 'Yalnızca kendi sunucuları';
@@ -930,6 +951,19 @@ class _Translations$settings$disableUdp$tr extends Translations$settings$disable
 	// Translations
 	@override String get title => 'UDP\'yi devre dışı bırak';
 	@override String get warning => 'QUIC, DoH ve WebRTC\'yi bozar';
+}
+
+// Path: settings.tlsFingerprint
+class _Translations$settings$tlsFingerprint$tr extends Translations$settings$tlsFingerprint$en {
+	_Translations$settings$tlsFingerprint$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'TLS parmak izi';
+	@override String get description => 'Her sunucunun belirlediğini değiştirir';
+	@override String get awg => 'AmneziaWG tarafından kullanılmaz';
+	@override String get fromServer => 'Sunucudan';
 }
 
 // Path: settings.tab
@@ -1034,6 +1068,21 @@ class _Translations$notification$units$tr extends Translations$notification$unit
 	@override String get megabytes => 'MB';
 	@override String get gigabytes => 'GB';
 	@override String get terabytes => 'TB';
+}
+
+// Path: notificationCentre.time
+class _Translations$notificationCentre$time$tr extends Translations$notificationCentre$time$en {
+	_Translations$notificationCentre$time$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get now => 'Az önce';
+	@override String minutes({required Object n}) => '${n} dk önce';
+	@override String hours({required Object n}) => '${n} sa önce';
+	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} gün önce',
+	);
 }
 
 // Path: subscriptionDetails.section
@@ -1166,6 +1215,7 @@ class _Translations$settings$routing$ruleOutcome$tr extends Translations$setting
 	@override String get proxy => 'proxy';
 	@override String get direct => 'direct';
 	@override String get reject => 'reject';
+	@override String get route => 'server';
 }
 
 // Path: settings.routing.appPicker
@@ -1386,6 +1436,24 @@ class _Translations$settings$routing$outcome$tr extends Translations$settings$ro
 	@override String get block => 'Engelle';
 }
 
+// Path: settings.routing.route
+class _Translations$settings$routing$route$tr extends Translations$settings$routing$route$en {
+	_Translations$settings$routing$route$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yönlendirme hedefi';
+	@override String get server => 'Sunucu';
+	@override String get chain => 'Zincir';
+	@override String get chooseServer => 'Sunucu seç';
+	@override String get choose => 'Seç';
+	@override String get addServer => 'Sunucu ekle';
+	@override String get exitNote => 'Trafik son sunucudan çıkar';
+	@override String group({required Object provider}) => '${provider} Otomatik';
+	@override late final _Translations$settings$routing$route$missing$tr missing = _Translations$settings$routing$route$missing$tr._(_root);
+}
+
 // Path: settings.routing.entryKind
 class _Translations$settings$routing$entryKind$tr extends Translations$settings$routing$entryKind$en {
 	_Translations$settings$routing$entryKind$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1420,6 +1488,7 @@ class _Translations$settings$routing$entryLeftOut$tr extends Translations$settin
 	// Translations
 	@override String get android => 'Android\'de desteklenmiyor';
 	@override String get geoMissing => 'Geo dosyası yok';
+	@override String get awg => 'AmneziaWG desteklemiyor';
 }
 
 // Path: settings.routing.wizard
@@ -1543,6 +1612,17 @@ class _Translations$settings$routing$dns$hosts$tr extends Translations$settings$
 	@override String get title => 'Özel DNS kayıtları';
 	@override String get add => 'Kayıt ekle';
 	@override String get removed => 'Kayıt kaldırıldı';
+}
+
+// Path: settings.routing.route.missing
+class _Translations$settings$routing$route$missing$tr extends Translations$settings$routing$route$missing$en {
+	_Translations$settings$routing$route$missing$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get server => 'Sunucu bulunamadı, trafik engellendi';
+	@override String get chain => 'Zincirdeki sunucu bulunamadı, trafik engellendi';
 }
 
 // Path: settings.routing.wizard.movesHere
@@ -1747,6 +1827,7 @@ extension on TranslationsTr {
 			'serverSelection.shareRows.server' => 'Sunucu',
 			'serverSelection.shareRows.link' => 'Bağlantı',
 			'serverSelection.change' => 'Değiştir',
+			'serverSelection.unencrypted' => 'şifresiz',
 			'serverSelection.table.server' => 'Sunucu',
 			'serverSelection.table.ping' => 'Ping',
 			'serverSelection.table.updated' => 'Tarih',
@@ -1789,6 +1870,7 @@ extension on TranslationsTr {
 			'settings.title' => 'Ayarlar',
 			'settings.interfaceSection' => 'Arayüz',
 			'settings.connectionSection' => 'Bağlantı',
+			'settings.notificationsSection' => 'Bildirimler',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -1836,6 +1918,7 @@ extension on TranslationsTr {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
+			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => 'Ara',
 			'settings.routing.appPicker.empty' => 'Uygulama bulunamadı',
 			'settings.routing.appPicker.unsupported' => 'Uygulama seçimi bu cihazda kullanılamıyor',
@@ -1917,6 +2000,16 @@ extension on TranslationsTr {
 			'settings.routing.outcome.direct' => 'Doğrudan',
 			'settings.routing.outcome.proxy' => 'Proxy',
 			'settings.routing.outcome.block' => 'Engelle',
+			'settings.routing.route.title' => 'Yönlendirme hedefi',
+			'settings.routing.route.server' => 'Sunucu',
+			'settings.routing.route.chain' => 'Zincir',
+			'settings.routing.route.chooseServer' => 'Sunucu seç',
+			'settings.routing.route.choose' => 'Seç',
+			'settings.routing.route.addServer' => 'Sunucu ekle',
+			'settings.routing.route.exitNote' => 'Trafik son sunucudan çıkar',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} Otomatik',
+			'settings.routing.route.missing.server' => 'Sunucu bulunamadı, trafik engellendi',
+			'settings.routing.route.missing.chain' => 'Zincirdeki sunucu bulunamadı, trafik engellendi',
 			'settings.routing.entryKind.site' => 'Site',
 			'settings.routing.entryKind.app' => 'Uygulama',
 			'settings.routing.entryKind.country' => 'Ülke',
@@ -1926,7 +2019,9 @@ extension on TranslationsTr {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo dosyası yok',
+			'settings.routing.entryLeftOut.awg' => 'AmneziaWG desteklemiyor',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Gelişmiş modda ${n} kural daha', ), 
+			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde', ), 
 			'settings.routing.adsPreset' => 'Reklamlar ve izleyiciler',
 			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
 			'settings.routing.priority' => 'Öncelik',
@@ -1992,6 +2087,10 @@ extension on TranslationsTr {
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
+			'settings.tlsFingerprint.title' => 'TLS parmak izi',
+			'settings.tlsFingerprint.description' => 'Her sunucunun belirlediğini değiştirir',
+			'settings.tlsFingerprint.awg' => 'AmneziaWG tarafından kullanılmaz',
+			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
@@ -2041,6 +2140,7 @@ extension on TranslationsTr {
 			'accessibility.showAddress' => 'Adresi göster',
 			'accessibility.hideAddress' => 'Adresi gizle',
 			'accessibility.moreOptions' => 'Diğer seçenekler',
+			'accessibility.removeServer' => 'Sunucuyu kaldır',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',
@@ -2052,6 +2152,12 @@ extension on TranslationsTr {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'notificationCentre.title' => 'Bildirimler',
+			'notificationCentre.empty' => 'Bildirim yok',
+			'notificationCentre.time.now' => 'Az önce',
+			'notificationCentre.time.minutes' => ({required Object n}) => '${n} dk önce',
+			'notificationCentre.time.hours' => ({required Object n}) => '${n} sa önce',
+			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün önce', ), 
 			'subscriptionDetails.title' => 'Abonelik ayrıntıları',
 			'subscriptionDetails.section.subscription' => 'Abonelik',
 			'subscriptionDetails.section.updates' => 'Güncellemeler',
@@ -2075,6 +2181,8 @@ extension on TranslationsTr {
 			'subscriptionMove.row.proposed' => 'Yeni',
 			'subscriptionMove.move' => 'Taşı',
 			'subscriptionMove.keep' => 'Mevcut adresi koru',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionMove.refused' => 'Yerel adrese taşınamaz',
 			'subscriptionMove.insecureOffer' => 'güvensiz bir http bağlantısı üzerinden sunuldu',
 			_ => null,
