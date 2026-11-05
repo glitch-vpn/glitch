@@ -268,6 +268,77 @@ void main() {
     expect(const GlitchMetrics(scale: 2).roundCard, 24);
   });
 
+  test('the syntax colours resolve in every variant, readable on bg', () {
+    for (final variant in ThemeVariant.values) {
+      final c = GlitchColors.of(variant);
+      for (final kind in [
+        c.syntaxSection,
+        c.syntaxKey,
+        c.syntaxPunctuation,
+        c.syntaxString,
+        c.syntaxNumber,
+        c.syntaxComment,
+      ]) {
+        expect(
+          _contrast(kind, c.bg),
+          greaterThanOrEqualTo(4.5),
+          reason: 'a syntax colour fails AA on bg in ${variant.name}',
+        );
+      }
+    }
+  });
+
+  test('the per-platform metrics follow the pages in both densities', () {
+    const touch = GlitchMetrics();
+    const desktop = GlitchMetrics(density: GlitchDensity.desktop);
+
+    expect(
+      [
+        touch.control,
+        touch.controlCompact,
+        touch.controlPad,
+        touch.controlPadCompact,
+        touch.iconButton,
+        touch.iconButtonDense,
+        touch.iconButtonTonal,
+        touch.iconButtonHit,
+        touch.segment,
+        touch.search,
+        touch.searchCompact,
+        touch.windowHeader,
+        touch.rail,
+        touch.railItem,
+        touch.tabStrip,
+        touch.tab,
+        touch.roundCard,
+      ],
+      [40, 32, 16, 12, 32, 24, 32, 48, 32, 40, 32, 40, 56, 40, 40, 32, 12],
+    );
+    expect(
+      [
+        desktop.control,
+        desktop.controlCompact,
+        desktop.controlPad,
+        desktop.controlPadCompact,
+        desktop.iconButton,
+        desktop.iconButtonDense,
+        desktop.iconButtonTonal,
+        desktop.iconButtonHit,
+        desktop.segment,
+        desktop.search,
+        desktop.searchCompact,
+        desktop.windowHeader,
+        desktop.rail,
+        desktop.railItem,
+        desktop.tabStrip,
+        desktop.tab,
+        desktop.roundCard,
+      ],
+      [32, 24, 12, 8, 28, 24, 32, 28, 28, 32, 32, 40, 56, 40, 40, 32, 8],
+    );
+    expect(const GlitchMetrics(scale: 2).control, 80);
+  });
+
   test('a tooltip hugs its label in every variant', () {
     for (final variant in ThemeVariant.values) {
       final tooltip = glitchTheme(variant).tooltipTheme;

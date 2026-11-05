@@ -21,12 +21,16 @@ class GlitchTokens extends ThemeExtension<GlitchTokens> {
     required this.icons,
   });
 
-  factory GlitchTokens.of(ThemeVariant variant, {double scale = 1}) {
+  factory GlitchTokens.of(
+    ThemeVariant variant, {
+    double scale = 1,
+    GlitchDensity density = GlitchDensity.touch,
+  }) {
     final colors = GlitchColors.of(variant);
     return GlitchTokens(
       variant: variant,
       colors: colors,
-      metrics: GlitchMetrics(scale: scale),
+      metrics: GlitchMetrics(scale: scale, density: density),
       typography: GlitchTypography(scale: scale),
       effects: GlitchEffects(colors: colors, scale: scale),
       icons: const AppIcons(),

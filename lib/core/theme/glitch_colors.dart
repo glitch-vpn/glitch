@@ -37,6 +37,12 @@ class GlitchColors {
     required this.mascotInactive,
     required this.overlay,
     required this.overlayInverse,
+    required this.syntaxSection,
+    required this.syntaxKey,
+    required this.syntaxPunctuation,
+    required this.syntaxString,
+    required this.syntaxNumber,
+    required this.syntaxComment,
   });
 
   final Color bg;
@@ -64,6 +70,16 @@ class GlitchColors {
   final Color mascotInactive;
   final Color overlay;
   final Color overlayInverse;
+
+  /// The config editor's kinds (F2). Dark takes the accents; the light themes
+  /// take darker shades of the same hues, since no light accent reaches 4.5:1
+  /// on `bg`.
+  final Color syntaxSection;
+  final Color syntaxKey;
+  final Color syntaxPunctuation;
+  final Color syntaxString;
+  final Color syntaxNumber;
+  final Color syntaxComment;
 
   static const brandBlue = Color(0xFF27C8F7);
   static const brandPink = Color(0xFFF941A4);
@@ -103,6 +119,12 @@ class GlitchColors {
     mascotInactive: Color(0xFF2D2D2D),
     overlay: Color(0x80080808),
     overlayInverse: Color(0x403C3C3C),
+    syntaxSection: Color(0xFF27C8F7),
+    syntaxKey: Color(0xFFFEFEF1),
+    syntaxPunctuation: Color(0xFFB4B2AB),
+    syntaxString: Color(0xFF54FB43),
+    syntaxNumber: Color(0xFFFFC43D),
+    syntaxComment: Color(0xFFB4B2AB),
   );
 
   static const _lightNeutral = GlitchColors(
@@ -131,6 +153,12 @@ class GlitchColors {
     mascotInactive: Color(0xFFCFCFCF),
     overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
+    syntaxSection: Color(0xFF0069A5),
+    syntaxKey: Color(0xFF1C1C1C),
+    syntaxPunctuation: Color(0xFF6B6B6B),
+    syntaxString: Color(0xFF167930),
+    syntaxNumber: Color(0xFF965A00),
+    syntaxComment: Color(0xFF6B6B6B),
   );
 
   static const _lightRose = GlitchColors(
@@ -159,6 +187,12 @@ class GlitchColors {
     mascotInactive: Color(0xFFD2BFBE),
     overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
+    syntaxSection: Color(0xFF0069A5),
+    syntaxKey: Color(0xFF1C1212),
+    syntaxPunctuation: Color(0xFF736160),
+    syntaxString: Color(0xFF167930),
+    syntaxNumber: Color(0xFF965A00),
+    syntaxComment: Color(0xFF736160),
   );
 
   static const _lightCyan = GlitchColors(
@@ -187,6 +221,12 @@ class GlitchColors {
     mascotInactive: Color(0xFFB7C7CC),
     overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
+    syntaxSection: Color(0xFF0069A5),
+    syntaxKey: Color(0xFF0B171B),
+    syntaxPunctuation: Color(0xFF56686E),
+    syntaxString: Color(0xFF167930),
+    syntaxNumber: Color(0xFF965A00),
+    syntaxComment: Color(0xFF56686E),
   );
 
   static GlitchColors of(ThemeVariant variant) => switch (variant) {
@@ -222,5 +262,12 @@ class GlitchColors {
     mascotInactive: Color.lerp(mascotInactive, other.mascotInactive, t)!,
     overlay: Color.lerp(overlay, other.overlay, t)!,
     overlayInverse: Color.lerp(overlayInverse, other.overlayInverse, t)!,
+    syntaxSection: Color.lerp(syntaxSection, other.syntaxSection, t)!,
+    syntaxKey: Color.lerp(syntaxKey, other.syntaxKey, t)!,
+    syntaxPunctuation:
+        Color.lerp(syntaxPunctuation, other.syntaxPunctuation, t)!,
+    syntaxString: Color.lerp(syntaxString, other.syntaxString, t)!,
+    syntaxNumber: Color.lerp(syntaxNumber, other.syntaxNumber, t)!,
+    syntaxComment: Color.lerp(syntaxComment, other.syntaxComment, t)!,
   );
 }

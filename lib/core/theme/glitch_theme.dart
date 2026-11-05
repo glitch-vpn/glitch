@@ -5,12 +5,17 @@
 import 'package:flutter/material.dart';
 
 import 'glitch_colors.dart';
+import 'glitch_metrics.dart';
 import 'glitch_tokens.dart';
 import 'glitch_typography.dart';
 import 'theme_variant.dart';
 
-ThemeData glitchTheme(ThemeVariant variant, {double scale = 1}) {
-  final tokens = GlitchTokens.of(variant, scale: scale);
+ThemeData glitchTheme(
+  ThemeVariant variant, {
+  double scale = 1,
+  GlitchDensity density = GlitchDensity.touch,
+}) {
+  final tokens = GlitchTokens.of(variant, scale: scale, density: density);
   final colors = tokens.colors;
   final type = GlitchTypography(scale: scale);
 

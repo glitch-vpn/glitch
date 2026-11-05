@@ -4,13 +4,41 @@
 
 import 'dart:ui';
 
+/// Which of the pages' two metric blocks is drawn: the touch block the root
+/// declares, or the `[data-platform="desktop"]` overrides. The shell chooses
+/// it, never the window's width.
+enum GlitchDensity { touch, desktop }
+
 /// Figma values are logical pixels as drawn; [scale] is the user's explicit
 /// interface-scale setting. Nothing here derives from window size: each shell
 /// is drawn at its own frame, and the type never zooms with the window.
 class GlitchMetrics {
-  const GlitchMetrics({this.scale = 1});
+  const GlitchMetrics({this.scale = 1, this.density = GlitchDensity.touch});
 
   final double scale;
+  final GlitchDensity density;
+
+  bool get _desktop => density == GlitchDensity.desktop;
+
+  /// The per-platform block of the pages: control heights and paddings, the
+  /// icon buttons, the segmented control, the search field and the chrome
+  /// strips. A control reads its height here, never as a literal.
+  double get control => (_desktop ? 32 : 40) * scale;
+  double get controlCompact => (_desktop ? 24 : 32) * scale;
+  double get controlPad => (_desktop ? 12 : 16) * scale;
+  double get controlPadCompact => (_desktop ? 8 : 12) * scale;
+  double get iconButton => (_desktop ? 28 : 32) * scale;
+  double get iconButtonDense => 24 * scale;
+  double get iconButtonTonal => 32 * scale;
+  double get iconButtonHit => (_desktop ? 28 : 48) * scale;
+  double get segment => (_desktop ? 28 : 32) * scale;
+  double get search => (_desktop ? 32 : 40) * scale;
+  double get searchCompact => 32 * scale;
+  double get windowHeader => 40 * scale;
+  double get rail => 56 * scale;
+  double get railItem => 40 * scale;
+  double get tabStrip => 40 * scale;
+  double get tab => 32 * scale;
 
   /// How far a disabled control drops, where it is dimmed as a whole.
   static const disabledOpacity = 0.4;
@@ -31,7 +59,7 @@ class GlitchMetrics {
   /// rows, the dialog, the sheet's top corners, and the full pill.
   double get roundXs => 4 * scale;
   double get roundControl => 8 * scale;
-  double get roundCard => 12 * scale;
+  double get roundCard => (_desktop ? 8 : 12) * scale;
   double get roundDialog => 16 * scale;
   double get roundSheet => 24 * scale;
 
@@ -53,13 +81,18 @@ class GlitchMetrics {
   double get iconMd => icon(24);
   double get iconXl => icon(32);
 
-  GlitchMetrics lerpTo(GlitchMetrics other, double t) =>
-      GlitchMetrics(scale: lerpDouble(scale, other.scale, t)!);
+  GlitchMetrics lerpTo(GlitchMetrics other, double t) => GlitchMetrics(
+    scale: lerpDouble(scale, other.scale, t)!,
+    density: t < 0.5 ? density : other.density,
+  );
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is GlitchMetrics && other.scale == scale;
+      identical(this, other) ||
+      other is GlitchMetrics &&
+          other.scale == scale &&
+          other.density == density;
 
   @override
-  int get hashCode => scale.hashCode;
+  int get hashCode => Object.hash(scale, density);
 }
