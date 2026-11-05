@@ -326,6 +326,21 @@ void main() {
       );
     });
 
+    test('leaves out a direct covering the whole address space', () {
+      final content = valueOf(
+        readProviderProfile(
+          '{"direct": ["0.0.0.0/0", "::/0", "10.0.0.0/8"], '
+          '"proxy": ["0.0.0.0/0"]}',
+        ),
+      );
+
+      expect(_specs(content), [
+        (RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
+        (RuleKind.ip, '0.0.0.0/0', RuleOutcome.proxy),
+      ]);
+      expect(content.droppedEntryCount, 2);
+    });
+
     test('a profile with nothing left to apply is empty', () {
       expect(
         failureOf(readProviderProfile('{"proxy": ["nonsense:x"]}')),

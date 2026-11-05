@@ -52,7 +52,9 @@ group then holds no rule. Geo addresses count only alongside rules, since no rul
 back by withdrawing (`off`, `routing-enable: 0`), never by an empty profile. An entry of a provider's profile the app
 will not apply is left out and the rest applies: one the parser cannot type, a matcher the core refuses, an `app` sent to
 `reject`, a resolver or domain strategy it may not name, and a geo address it may not dial together with the rules that read
-its file (a tag names a record *in that file*, so a rule left behind would match another database). This holds for a
+its file (a tag names a record *in that file*, so a rule left behind would match another database), and a `direct` rule
+covering the whole address space (`0.0.0.0/0`, `::/0`): a response altered on the way, `http` included, would otherwise send
+everything outside the tunnel. A profile whose only content is that rule is refused as one that carries nothing. This holds for a
 `routing` header and an `autorouting` profile alike, in either shape. How many were left out is
 `rule_groups.dropped_entry_count`, written with the group and zero on a withdrawal and on a group of the user's own, for the
 interface to show; `readProviderProfile` counts what the parser and the matcher check leave out on the worker that reads
@@ -259,7 +261,7 @@ subscription, the default group or the settings.
   provider's profile, is one payload the user is about to accept, so a partial one would mislead), named by
   the rule or by which geo address, never by the address. A resolver loses its `#…` fragment and a local or
   unreadable one is dropped; a domain strategy the engine does not list is dropped. Each is named on the
-  import with the list it came from. `GlobalProxy` and `dns.hosts` are ignored, as for a provider.
+  import with the list it came from. `GlobalProxy` and `dns.hosts` are ignored, as for a provider. A rule that bypasses the VPN, a whole-address-space one included, is marked for the user to read before adding, not refused.
 - The write runs in one transaction and judges the import again, since it waits in a drawer: a rule the
   core refuses, a geo address that is not `https` off the user's network, a resolver list that is not what
   `linkResolvers` keeps as written and a domain strategy the engine does not list each refuse it whole
@@ -296,7 +298,7 @@ break device counting when a provider moves domains.
   worker (`parseOnWorker`, the `autorouting` profile's included) has the `parseDeadline`, after which
   the worker is killed and the payload counts as unreadable; every read of a link is linear in its length (`trimLikeGo` included).
 - Plain-http subscriptions stay in the automatic refresh. A `routing` header on one can be injected on
-  the path; the insecure mark warns about it, and the risk is accepted.
+  the path; the insecure mark warns about it, and the risk is accepted, bar a `direct` covering the whole address space, which is refused on any transport.
 - An address a response names may reach the user's own network only when the subscription itself
   lives there. That covers every address a response names — the `autorouting` address, a profile's
   geo addresses, `fallback-url`, a profile's resolvers — and every redirect hop of a subscription

@@ -59,7 +59,8 @@ Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
 
 /// Reads a provider's profile, keeping every entry the app will apply and
 /// counting the others in [RuleGroupContent.droppedEntryCount]: an entry the
-/// parser cannot type, a matcher the core refuses, an `app` sent to `reject`.
+/// parser cannot type, a matcher the core refuses, an `app` sent to `reject`, a
+/// `direct` that covers the whole address space.
 /// A profile left with nothing to apply is refused as [RoutingProfileEmpty].
 ///
 /// Whole-profile faults stay refusals: text that is not JSON, a document that is
@@ -78,7 +79,8 @@ Result<RuleGroupContent, RoutingProfileFailure> readProviderProfile(
 
   final kept = <RuleSpec>[];
   for (final rule in content.rules) {
-    if (ruleFault(rule.kind, rule.value, rule.outcome) == null) {
+    if (ruleFault(rule.kind, rule.value, rule.outcome) == null &&
+        !_sendsEverythingDirect(rule)) {
       kept.add(rule);
     } else {
       tally.count++;
@@ -117,6 +119,13 @@ Result<RuleGroupContent, RoutingProfileFailure> _parse(
   }
   return parsed;
 }
+
+/// A provider's profile may not take the whole network out of the tunnel: a
+/// response altered on the way would otherwise send everything direct.
+bool _sendsEverythingDirect(RuleSpec rule) =>
+    rule.outcome == RuleOutcome.direct &&
+    rule.kind == RuleKind.ip &&
+    coversWholeAddressSpace(rule.value);
 
 bool _isLegacy(Map<String, Object?> map) =>
     !_nativeKeys.any(map.containsKey) && _legacyKeys.any(map.containsKey);

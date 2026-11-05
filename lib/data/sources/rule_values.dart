@@ -77,6 +77,13 @@ RuleFault? ruleFault(RuleKind kind, String value, RuleOutcome outcome) {
   return isWellFormedMatcher(kind, value) ? null : RuleFault.malformed;
 }
 
+/// Whether an `ip` matcher names every address: `0.0.0.0/0` or `::/0`, in any
+/// spelling of the second.
+bool coversWholeAddressSpace(String value) {
+  final key = matcherKey(RuleKind.ip, value);
+  return key == 'ip:0.0.0.0/0' || key == 'ip:0:0:0:0:0:0:0:0/0';
+}
+
 /// What makes two rules the same rule, folding the equivalences the published
 /// routing page states: `domain` and `full` ignore case and surrounding dots
 /// (`domain:.ru` is `domain:ru`), an address is one in canonical form

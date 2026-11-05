@@ -2044,6 +2044,109 @@ void main() {
     expect(valueOf(badGeo).routingRefused, isNull);
   });
 
+  group('a provider\'s direct that covers the whole address space', () {
+    const wideNetworks = ['0.0.0.0/0', '::/0', '::0/0'];
+
+    Future<RefreshOutcome> deliver(int id, String profile) async => valueOf(
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id),
+    );
+
+    for (final network in wideNetworks) {
+      test('$network from a header is left out and counted', () async {
+        final id = await create();
+
+        final outcome = await deliver(
+          id,
+          '{"name": "wide", "direct": ["$network", "bank.example"], '
+          '"proxy": ["other.example"]}',
+        );
+
+        expect(outcome.routingRefused, isNull);
+        expect((await groupOf(id))!.droppedEntryCount, 1);
+        expect((await rulesOf(id)).map((r) => r.value), [
+          'bank.example',
+          'other.example',
+        ]);
+      });
+
+      test('$network from a header, alone, is refused and the group '
+          'stands', () async {
+        final id = await create();
+        await seed(id);
+
+        final outcome = await deliver(
+          id,
+          '{"name": "wide", "direct": ["$network"]}',
+        );
+
+        expect(
+          outcome.routingRefused,
+          isA<RoutingLinkProfileRefused>().having(
+            (r) => r.failure,
+            'failure',
+            isA<RoutingProfileEmpty>(),
+          ),
+        );
+        expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+      });
+
+      test('$network from an https autorouting address is left out and '
+          'counted', () async {
+        final id = await create();
+
+        await refresherWith([
+          fetchResponse(200, body: oneServerLink, headers: _autorouting),
+          fetchResponse(
+            200,
+            body: routingProfile(
+              '{"name": "wide", "direct": ["$network"], '
+              '"proxy": ["other.example"]}',
+            ),
+          ),
+        ]).refresh(id);
+
+        expect((await groupOf(id))!.droppedEntryCount, 1);
+        expect((await rulesOf(id)).map((r) => r.value), ['other.example']);
+      });
+    }
+
+    test('is left out of the legacy shape too', () async {
+      final id = await create();
+
+      await deliver(
+        id,
+        '{"Name": "wide", "DirectIp": ["0.0.0.0/0"], '
+        '"ProxySites": ["other.example"]}',
+      );
+
+      expect((await groupOf(id))!.droppedEntryCount, 1);
+      expect((await rulesOf(id)).map((r) => r.value), ['other.example']);
+    });
+
+    test('is taken when it goes through the tunnel or is rejected', () async {
+      final id = await create();
+
+      await deliver(
+        id,
+        '{"name": "wide", "proxy": ["0.0.0.0/0"], "reject": ["::/0"]}',
+      );
+
+      expect((await groupOf(id))!.droppedEntryCount, 0);
+      expect((await rulesOf(id)).map((r) => r.value), ['::/0', '0.0.0.0/0']);
+    });
+
+    test('is not confused with a narrower direct network', () async {
+      final id = await create();
+
+      await deliver(id, '{"name": "n", "direct": ["10.0.0.0/8", "::1/128"]}');
+
+      expect((await groupOf(id))!.droppedEntryCount, 0);
+      expect(await rulesOf(id), hasLength(2));
+    });
+  });
+
   group('a delivered profile with entries the app will not apply', () {
     Future<RefreshOutcome> deliver(int id, String profile) async => valueOf(
       await refresherWith([
