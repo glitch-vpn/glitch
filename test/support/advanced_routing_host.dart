@@ -381,6 +381,8 @@ List<Override> advancedRoutingOverrides({
         disableUdp: false,
         fakeIp: true,
         standardDns: StandardDns.automatic,
+        updateRoute: UpdateRouteChoice.directly,
+        backgroundWifiOnly: false,
         desktopAdvanced: true,
         selection: selection,
       ),

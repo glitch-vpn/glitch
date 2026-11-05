@@ -257,6 +257,7 @@ areas:
       - lib/core/ui/badges/**
       - lib/core/ui/traffic_bar.dart
       - lib/core/ui/select_server_button.dart
+      - lib/core/ui/choice_rows.dart
       - lib/core/ui/subscription_status_bar.dart
       - lib/core/ui/subscriptions_footer.dart
       - lib/core/ui/chevron_text_button.dart
