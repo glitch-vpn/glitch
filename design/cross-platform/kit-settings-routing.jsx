@@ -1261,7 +1261,7 @@ const PREVIEW_TITLE = 'What applies';
 function ServerPreviewContainer({ container = 'drawer', server }) {
   if (container === 'sheet') {
     return (
-      <Sheet title={PREVIEW_TITLE}>
+      <Sheet title={PREVIEW_TITLE} close={false}>
         <ServerPreview server={server} phone />
       </Sheet>
     );
