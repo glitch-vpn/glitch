@@ -5704,6 +5704,15 @@ class $GeoSourcesTable extends GeoSources
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _heldAtMeta = const VerificationMeta('heldAt');
+  @override
+  late final GeneratedColumn<DateTime> heldAt = GeneratedColumn<DateTime>(
+    'held_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _refusedTooLargeMeta = const VerificationMeta(
     'refusedTooLarge',
   );
@@ -5730,6 +5739,7 @@ class $GeoSourcesTable extends GeoSources
     etag,
     lastModified,
     fetchedAt,
+    heldAt,
     refusedTooLarge,
   ];
   @override
@@ -5806,6 +5816,12 @@ class $GeoSourcesTable extends GeoSources
         fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
       );
     }
+    if (data.containsKey('held_at')) {
+      context.handle(
+        _heldAtMeta,
+        heldAt.isAcceptableOrUnknown(data['held_at']!, _heldAtMeta),
+      );
+    }
     if (data.containsKey('refused_too_large')) {
       context.handle(
         _refusedTooLargeMeta,
@@ -5862,6 +5878,10 @@ class $GeoSourcesTable extends GeoSources
         DriftSqlType.dateTime,
         data['${effectivePrefix}fetched_at'],
       ),
+      heldAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}held_at'],
+      ),
       refusedTooLarge:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -5894,6 +5914,10 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
   final String? etag;
   final String? lastModified;
   final DateTime? fetchedAt;
+
+  /// When the held file was fetched: `fetchedAt` is also stamped by an attempt
+  /// that gave nothing to keep, a refusal included, and this is not.
+  final DateTime? heldAt;
   final bool refusedTooLarge;
   const GeoSource({
     required this.id,
@@ -5905,6 +5929,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     this.etag,
     this.lastModified,
     this.fetchedAt,
+    this.heldAt,
     required this.refusedTooLarge,
   });
   @override
@@ -5932,6 +5957,9 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     }
     if (!nullToAbsent || fetchedAt != null) {
       map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    }
+    if (!nullToAbsent || heldAt != null) {
+      map['held_at'] = Variable<DateTime>(heldAt);
     }
     map['refused_too_large'] = Variable<bool>(refusedTooLarge);
     return map;
@@ -5962,6 +5990,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           fetchedAt == null && nullToAbsent
               ? const Value.absent()
               : Value(fetchedAt),
+      heldAt:
+          heldAt == null && nullToAbsent ? const Value.absent() : Value(heldAt),
       refusedTooLarge: Value(refusedTooLarge),
     );
   }
@@ -5981,6 +6011,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
       etag: serializer.fromJson<String?>(json['etag']),
       lastModified: serializer.fromJson<String?>(json['lastModified']),
       fetchedAt: serializer.fromJson<DateTime?>(json['fetchedAt']),
+      heldAt: serializer.fromJson<DateTime?>(json['heldAt']),
       refusedTooLarge: serializer.fromJson<bool>(json['refusedTooLarge']),
     );
   }
@@ -5997,6 +6028,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
       'etag': serializer.toJson<String?>(etag),
       'lastModified': serializer.toJson<String?>(lastModified),
       'fetchedAt': serializer.toJson<DateTime?>(fetchedAt),
+      'heldAt': serializer.toJson<DateTime?>(heldAt),
       'refusedTooLarge': serializer.toJson<bool>(refusedTooLarge),
     };
   }
@@ -6011,6 +6043,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     Value<String?> etag = const Value.absent(),
     Value<String?> lastModified = const Value.absent(),
     Value<DateTime?> fetchedAt = const Value.absent(),
+    Value<DateTime?> heldAt = const Value.absent(),
     bool? refusedTooLarge,
   }) => GeoSource(
     id: id ?? this.id,
@@ -6024,6 +6057,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     etag: etag.present ? etag.value : this.etag,
     lastModified: lastModified.present ? lastModified.value : this.lastModified,
     fetchedAt: fetchedAt.present ? fetchedAt.value : this.fetchedAt,
+    heldAt: heldAt.present ? heldAt.value : this.heldAt,
     refusedTooLarge: refusedTooLarge ?? this.refusedTooLarge,
   );
   GeoSource copyWithCompanion(GeoSourcesCompanion data) {
@@ -6046,6 +6080,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
               ? data.lastModified.value
               : this.lastModified,
       fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+      heldAt: data.heldAt.present ? data.heldAt.value : this.heldAt,
       refusedTooLarge:
           data.refusedTooLarge.present
               ? data.refusedTooLarge.value
@@ -6065,6 +6100,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
           ..write('fetchedAt: $fetchedAt, ')
+          ..write('heldAt: $heldAt, ')
           ..write('refusedTooLarge: $refusedTooLarge')
           ..write(')'))
         .toString();
@@ -6081,6 +6117,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     etag,
     lastModified,
     fetchedAt,
+    heldAt,
     refusedTooLarge,
   );
   @override
@@ -6096,6 +6133,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           other.etag == this.etag &&
           other.lastModified == this.lastModified &&
           other.fetchedAt == this.fetchedAt &&
+          other.heldAt == this.heldAt &&
           other.refusedTooLarge == this.refusedTooLarge);
 }
 
@@ -6109,6 +6147,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
   final Value<String?> etag;
   final Value<String?> lastModified;
   final Value<DateTime?> fetchedAt;
+  final Value<DateTime?> heldAt;
   final Value<bool> refusedTooLarge;
   const GeoSourcesCompanion({
     this.id = const Value.absent(),
@@ -6120,6 +6159,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
     this.fetchedAt = const Value.absent(),
+    this.heldAt = const Value.absent(),
     this.refusedTooLarge = const Value.absent(),
   });
   GeoSourcesCompanion.insert({
@@ -6132,6 +6172,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
     this.fetchedAt = const Value.absent(),
+    this.heldAt = const Value.absent(),
     this.refusedTooLarge = const Value.absent(),
   }) : url = Value(url);
   static Insertable<GeoSource> custom({
@@ -6144,6 +6185,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     Expression<String>? etag,
     Expression<String>? lastModified,
     Expression<DateTime>? fetchedAt,
+    Expression<DateTime>? heldAt,
     Expression<bool>? refusedTooLarge,
   }) {
     return RawValuesInsertable({
@@ -6156,6 +6198,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
       if (etag != null) 'etag': etag,
       if (lastModified != null) 'last_modified': lastModified,
       if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (heldAt != null) 'held_at': heldAt,
       if (refusedTooLarge != null) 'refused_too_large': refusedTooLarge,
     });
   }
@@ -6170,6 +6213,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     Value<String?>? etag,
     Value<String?>? lastModified,
     Value<DateTime?>? fetchedAt,
+    Value<DateTime?>? heldAt,
     Value<bool>? refusedTooLarge,
   }) {
     return GeoSourcesCompanion(
@@ -6182,6 +6226,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
       etag: etag ?? this.etag,
       lastModified: lastModified ?? this.lastModified,
       fetchedAt: fetchedAt ?? this.fetchedAt,
+      heldAt: heldAt ?? this.heldAt,
       refusedTooLarge: refusedTooLarge ?? this.refusedTooLarge,
     );
   }
@@ -6216,6 +6261,9 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     if (fetchedAt.present) {
       map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
     }
+    if (heldAt.present) {
+      map['held_at'] = Variable<DateTime>(heldAt.value);
+    }
     if (refusedTooLarge.present) {
       map['refused_too_large'] = Variable<bool>(refusedTooLarge.value);
     }
@@ -6234,6 +6282,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
           ..write('fetchedAt: $fetchedAt, ')
+          ..write('heldAt: $heldAt, ')
           ..write('refusedTooLarge: $refusedTooLarge')
           ..write(')'))
         .toString();
@@ -10501,6 +10550,7 @@ typedef $$GeoSourcesTableCreateCompanionBuilder =
       Value<String?> etag,
       Value<String?> lastModified,
       Value<DateTime?> fetchedAt,
+      Value<DateTime?> heldAt,
       Value<bool> refusedTooLarge,
     });
 typedef $$GeoSourcesTableUpdateCompanionBuilder =
@@ -10514,6 +10564,7 @@ typedef $$GeoSourcesTableUpdateCompanionBuilder =
       Value<String?> etag,
       Value<String?> lastModified,
       Value<DateTime?> fetchedAt,
+      Value<DateTime?> heldAt,
       Value<bool> refusedTooLarge,
     });
 
@@ -10592,6 +10643,11 @@ class $$GeoSourcesTableFilterComposer
 
   ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
     column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get heldAt => $composableBuilder(
+    column: $table.heldAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10680,6 +10736,11 @@ class $$GeoSourcesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get heldAt => $composableBuilder(
+    column: $table.heldAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get refusedTooLarge => $composableBuilder(
     column: $table.refusedTooLarge,
     builder: (column) => ColumnOrderings(column),
@@ -10727,6 +10788,9 @@ class $$GeoSourcesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get fetchedAt =>
       $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get heldAt =>
+      $composableBuilder(column: $table.heldAt, builder: (column) => column);
 
   GeneratedColumn<bool> get refusedTooLarge => $composableBuilder(
     column: $table.refusedTooLarge,
@@ -10796,6 +10860,7 @@ class $$GeoSourcesTableTableManager
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
                 Value<DateTime?> fetchedAt = const Value.absent(),
+                Value<DateTime?> heldAt = const Value.absent(),
                 Value<bool> refusedTooLarge = const Value.absent(),
               }) => GeoSourcesCompanion(
                 id: id,
@@ -10807,6 +10872,7 @@ class $$GeoSourcesTableTableManager
                 etag: etag,
                 lastModified: lastModified,
                 fetchedAt: fetchedAt,
+                heldAt: heldAt,
                 refusedTooLarge: refusedTooLarge,
               ),
           createCompanionCallback:
@@ -10820,6 +10886,7 @@ class $$GeoSourcesTableTableManager
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
                 Value<DateTime?> fetchedAt = const Value.absent(),
+                Value<DateTime?> heldAt = const Value.absent(),
                 Value<bool> refusedTooLarge = const Value.absent(),
               }) => GeoSourcesCompanion.insert(
                 id: id,
@@ -10831,6 +10898,7 @@ class $$GeoSourcesTableTableManager
                 etag: etag,
                 lastModified: lastModified,
                 fetchedAt: fetchedAt,
+                heldAt: heldAt,
                 refusedTooLarge: refusedTooLarge,
               ),
           withReferenceMapper:

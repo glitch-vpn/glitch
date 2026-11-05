@@ -307,6 +307,7 @@ class AppDatabase extends _$AppDatabase {
         await _step('upgrade-to-24', () async {
           await _addColumnOnce(m, geoSources, geoSources.upstreamSha256);
           await _addColumnOnce(m, geoSources, geoSources.upstreamBytes);
+          await _addColumnOnce(m, geoSources, geoSources.heldAt);
           await _addColumnOnce(m, geoTags, geoTags.held);
           // A file stored before the cut is whole, so it is its own upstream and
           // every one of its tags is held. A refusal wrote the size that
@@ -316,6 +317,10 @@ class AppDatabase extends _$AppDatabase {
             'UPDATE geo_sources SET upstream_sha256 = sha256, '
             'upstream_bytes = bytes WHERE refused_too_large = 0 '
             'AND sha256 IS NOT NULL AND upstream_sha256 IS NULL',
+          );
+          await customStatement(
+            'UPDATE geo_sources SET held_at = fetched_at '
+            'WHERE sha256 IS NOT NULL AND held_at IS NULL',
           );
           await customStatement(
             'UPDATE geo_sources SET upstream_sha256 = sha256, '

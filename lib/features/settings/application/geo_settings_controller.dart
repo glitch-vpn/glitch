@@ -27,8 +27,8 @@ class GeoDownload {
 
 /// One geo-source card's data: the address it fetches from ([url] — the group's
 /// own URL, or the built-in default when it names none), when it was last
-/// fetched ([fetchedAt], UTC, null before any fetch), the stored file's size
-/// ([bytes], null before any fetch), whether the last fetch was refused for
+/// fetched ([fetchedAt], UTC, the held file's own, null before one is held), the
+/// size of the file at the address ([bytes], null before any fetch), whether the last fetch was refused for
 /// crossing the size ceiling ([refusedTooLarge]), and the [download] in flight
 /// when a refresh is running.
 class GeoSourceView {
@@ -79,7 +79,7 @@ class GeoSettingsController extends _$GeoSettingsController {
     final source = await repository.sourceByUrl(url);
     return GeoSourceView(
       url: url,
-      fetchedAt: source?.fetchedAt,
+      fetchedAt: source?.heldAt,
       bytes: source?.upstreamBytes,
       refusedTooLarge: source?.refusedTooLarge ?? false,
       download: null,
@@ -138,7 +138,7 @@ class GeoSettingsController extends _$GeoSettingsController {
         kind,
         GeoSourceView(
           url: target.url,
-          fetchedAt: source?.fetchedAt,
+          fetchedAt: source?.heldAt,
           bytes: source?.upstreamBytes,
           refusedTooLarge: source?.refusedTooLarge ?? false,
           download: null,

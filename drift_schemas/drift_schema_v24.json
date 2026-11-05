@@ -1370,6 +1370,16 @@
             "dsl_features": []
           },
           {
+            "name": "held_at",
+            "getter_name": "heldAt",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "refused_too_large",
             "getter_name": "refusedTooLarge",
             "moor_type": "bool",
@@ -1616,7 +1626,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"geo_sources\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"url\" TEXT NOT NULL UNIQUE, \"sha256\" TEXT NULL, \"bytes\" INTEGER NULL, \"upstream_sha256\" TEXT NULL, \"upstream_bytes\" INTEGER NULL, \"etag\" TEXT NULL, \"last_modified\" TEXT NULL, \"fetched_at\" INTEGER NULL, \"refused_too_large\" INTEGER NOT NULL DEFAULT 0 CHECK (\"refused_too_large\" IN (0, 1)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"geo_sources\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"url\" TEXT NOT NULL UNIQUE, \"sha256\" TEXT NULL, \"bytes\" INTEGER NULL, \"upstream_sha256\" TEXT NULL, \"upstream_bytes\" INTEGER NULL, \"etag\" TEXT NULL, \"last_modified\" TEXT NULL, \"fetched_at\" INTEGER NULL, \"held_at\" INTEGER NULL, \"refused_too_large\" INTEGER NOT NULL DEFAULT 0 CHECK (\"refused_too_large\" IN (0, 1)));"
         }
       ]
     },

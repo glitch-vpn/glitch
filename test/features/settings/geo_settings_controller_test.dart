@@ -124,6 +124,44 @@ void main() {
     expect(state.geoip.bytes, 5000);
   });
 
+  test(
+    'an address whose download was no geo list reports no time of fetch',
+    () async {
+      const url = 'https://example.com/geoip.dat';
+      final source = valueOf(await geo.ensureSource(url));
+      await geo.markAttempted(source.id, at: DateTime.utc(2026, 8, 2));
+
+      final state = await makeContainer(db).read(
+        geoSettingsControllerProvider(
+          groupId: 1,
+          geoipUrl: url,
+          geositeUrl: null,
+        ).future,
+      );
+
+      expect(state.geoip.fetchedAt, isNull);
+    },
+  );
+
+  test('a held file reports the time it was fetched, not a later failed '
+      'attempt', () async {
+    const url = 'https://example.com/geoip.dat';
+    final held = DateTime.utc(2026, 8, 2, 14);
+    await recordFetch(url, held);
+    final source = valueOf(await geo.ensureSource(url));
+    await geo.markAttempted(source.id, at: DateTime.utc(2026, 8, 5));
+
+    final state = await makeContainer(db).read(
+      geoSettingsControllerProvider(
+        groupId: 1,
+        geoipUrl: url,
+        geositeUrl: null,
+      ).future,
+    );
+
+    expect(state.geoip.fetchedAt!.isAtSameMomentAs(held), isTrue);
+  });
+
   test('a fetched source reports when it was last fetched', () async {
     const url = 'https://example.com/geoip.dat';
     final at = DateTime.utc(2026, 8, 2, 14, 1);

@@ -6453,6 +6453,7 @@ final class Schema24 extends i0.VersionedSchema {
         _column_37,
         _column_38,
         _column_66,
+        _column_93,
         _column_67,
       ],
       attachedDatabase: database,
@@ -6472,7 +6473,7 @@ final class Schema24 extends i0.VersionedSchema {
         _column_69,
         _column_70,
         _column_71,
-        _column_93,
+        _column_94,
       ],
       attachedDatabase: database,
     ),
@@ -6508,6 +6509,8 @@ class Shape30 extends i0.VersionedTable {
       columnsByName['last_modified']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<int> get fetchedAt =>
       columnsByName['fetched_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get heldAt =>
+      columnsByName['held_at']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get refusedTooLarge =>
       columnsByName['refused_too_large']! as i1.GeneratedColumn<int>;
 }
@@ -6523,6 +6526,14 @@ i1.GeneratedColumn<String> _column_91(String aliasedName) =>
 i1.GeneratedColumn<int> _column_92(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'upstream_bytes',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_93(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'held_at',
       aliasedName,
       true,
       type: i1.DriftSqlType.int,
@@ -6547,7 +6558,7 @@ class Shape31 extends i0.VersionedTable {
       columnsByName['held']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_93(String aliasedName) =>
+i1.GeneratedColumn<int> _column_94(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'held',
       aliasedName,

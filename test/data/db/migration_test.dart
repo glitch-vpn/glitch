@@ -1263,8 +1263,8 @@ void main() {
 
     Future<void> seed(GeneratedDatabase old) async {
       await old.customStatement(
-        "INSERT INTO geo_sources (id, url, sha256, bytes) "
-        "VALUES (1, 'https://geo.example/a.dat', 'abc', 42)",
+        "INSERT INTO geo_sources (id, url, sha256, bytes, fetched_at) "
+        "VALUES (1, 'https://geo.example/a.dat', 'abc', 42, 1790951622)",
       );
       await old.customStatement(
         "INSERT INTO geo_sources (id, url, bytes, refused_too_large) "
@@ -1293,10 +1293,13 @@ void main() {
           expect(stored.sha256, 'abc');
           expect(stored.upstreamSha256, 'abc');
           expect(stored.upstreamBytes, 42);
+          expect(stored.heldAt, isNotNull);
+          expect(stored.heldAt, stored.fetchedAt);
           final refused = sources.firstWhere((source) => source.id == 2);
           expect(refused.upstreamSha256, isNull);
           expect(refused.upstreamBytes, 50000000);
           expect(refused.bytes, isNull);
+          expect(refused.heldAt, isNull);
           expect((await db.select(db.geoTags).getSingle()).held, isTrue);
         },
       );
@@ -1312,6 +1315,9 @@ void main() {
           );
           await old.customStatement(
             'ALTER TABLE geo_sources ADD COLUMN upstream_bytes INTEGER NULL',
+          );
+          await old.customStatement(
+            'ALTER TABLE geo_sources ADD COLUMN held_at INTEGER NULL',
           );
           await old.customStatement(
             'ALTER TABLE geo_tags ADD COLUMN held INTEGER NOT NULL DEFAULT 1 '

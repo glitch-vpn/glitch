@@ -314,6 +314,10 @@ class GeoSources extends Table {
   TextColumn get etag => text().nullable()();
   TextColumn get lastModified => text().nullable()();
   DateTimeColumn get fetchedAt => dateTime().nullable()();
+
+  /// When the held file was fetched: `fetchedAt` is also stamped by an attempt
+  /// that gave nothing to keep, a refusal included, and this is not.
+  DateTimeColumn get heldAt => dateTime().nullable()();
   BoolColumn get refusedTooLarge =>
       boolean().withDefault(const Constant(false))();
 }

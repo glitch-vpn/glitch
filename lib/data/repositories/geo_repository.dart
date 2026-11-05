@@ -80,6 +80,7 @@ class GeoRepository {
           etag: Value(etag),
           lastModified: Value(lastModified),
           fetchedAt: Value(at),
+          heldAt: Value(at),
           refusedTooLarge: const Value(false),
         ),
       );

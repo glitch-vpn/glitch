@@ -125,6 +125,26 @@ void main() {
       expect(row.upstreamBytes, 150_000_000);
     });
 
+    test('stamps the time the held file was fetched, which an attempt that '
+        'gave nothing leaves alone', () async {
+      final source = await ensure();
+      final at = DateTime(2026, 8, 5);
+      await repository.recordFetch(
+        source.id,
+        sha256: 'held',
+        bytes: 10,
+        at: at,
+      );
+
+      valueOf(
+        await repository.markAttempted(source.id, at: DateTime(2026, 8, 9)),
+      );
+
+      final row = await db.select(db.geoSources).getSingle();
+      expect(row.heldAt, at);
+      expect(row.fetchedAt, DateTime(2026, 8, 9));
+    });
+
     test('takes a file that was not cut as its own upstream', () async {
       final source = await ensure();
 
