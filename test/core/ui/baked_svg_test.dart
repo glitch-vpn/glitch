@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/baked_svg.dart';
 
 import '../../support/captured_pixels.dart';
+import '../../support/settle_raster.dart';
 
 const _asset = 'assets/images/dog.svg';
 const _color = Color(0xFFE5484D);
@@ -52,15 +53,6 @@ Future<void> _pump(WidgetTester tester, Widget subject) async {
       ),
     ),
   );
-}
-
-/// Rasterising and asset loading need a real event loop, which the harness
-/// only gives inside runAsync.
-Future<void> _letItLand(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 500)),
-  );
-  await tester.pump();
 }
 
 Future<CapturedPixels> _capture(WidgetTester tester) => capturePixels(
@@ -105,7 +97,7 @@ void main() {
   for (final grow in [0.0, 2.0]) {
     testWidgets('draws the vector it replaces, grown by $grow', (tester) async {
       await _pump(tester, _vector(grow, _color));
-      await _letItLand(tester);
+      await settleRaster(tester);
       final vector = await _capture(tester);
 
       await _pump(
@@ -117,7 +109,7 @@ void main() {
           fit: BoxFit.fitHeight,
         ),
       );
-      await _letItLand(tester);
+      await settleRaster(tester);
       expect(
         find.byType(SvgPicture),
         findsNothing,
@@ -140,11 +132,11 @@ void main() {
         BakedSvg(assetPath: _asset, color: color, fit: BoxFit.fitHeight);
 
     await _pump(tester, subject(_color));
-    await _letItLand(tester);
+    await settleRaster(tester);
     final first = await _capture(tester);
 
     await _pump(tester, subject(blue));
-    await _letItLand(tester);
+    await settleRaster(tester);
     final second = await _capture(tester);
 
     int inColor(CapturedPixels pixels, Color color) {

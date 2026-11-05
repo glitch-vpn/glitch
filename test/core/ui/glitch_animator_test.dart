@@ -9,6 +9,8 @@ import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch/glitch_animator.dart';
 
+import '../../support/settle_raster.dart';
+
 const _logoAsset = 'assets/images/logo_static.svg';
 const _mascotAsset = 'assets/images/dog.svg';
 const _logoAspect = 182 / 38;
@@ -23,16 +25,6 @@ Future<void> _pumpAnimator(WidgetTester tester, GlitchAnimator animator) async {
   await tester.pumpWidget(
     MaterialApp(theme: _theme, home: Center(child: animator)),
   );
-}
-
-/// Rasterising the SVG needs a real event loop, which the harness only provides
-/// inside [WidgetTester.runAsync]; without it every assertion here would measure
-/// the un-rasterised fallback instead.
-Future<void> _settleRaster(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 200)),
-  );
-  await tester.pump();
 }
 
 Size _renderedSize(WidgetTester tester) {
@@ -62,7 +54,7 @@ void main() {
         animate: false,
       ),
     );
-    await _settleRaster(tester);
+    await settleRaster(tester);
 
     final size = _renderedSize(tester);
     expect(size.width, closeTo(116, 0.5));
@@ -86,7 +78,7 @@ void main() {
         animate: false,
       ),
     );
-    await _settleRaster(tester);
+    await settleRaster(tester);
 
     final size = _renderedSize(tester);
     expect(size.height, closeTo(300, 0.5));
@@ -110,12 +102,12 @@ void main() {
         animate: false,
       ),
     );
-    await _settleRaster(tester);
+    await settleRaster(tester);
     expect(_renderedSize(tester).width, closeTo(116, 0.5));
 
     tester.view.devicePixelRatio = 3;
     await tester.pump();
-    await _settleRaster(tester);
+    await settleRaster(tester);
 
     final size = _renderedSize(tester);
     expect(size.width, closeTo(116, 0.5));
@@ -140,7 +132,7 @@ void main() {
 
     testWidgets('turning it on starts the ticker', (tester) async {
       await pumpWithAnimate(tester, on: false);
-      await _settleRaster(tester);
+      await settleRaster(tester);
       expect(tester.hasRunningAnimations, isFalse);
 
       await pumpWithAnimate(tester, on: true);
@@ -150,7 +142,7 @@ void main() {
 
     testWidgets('turning it off stops the ticker', (tester) async {
       await pumpWithAnimate(tester, on: true);
-      await _settleRaster(tester);
+      await settleRaster(tester);
       expect(tester.hasRunningAnimations, isTrue);
 
       await pumpWithAnimate(tester, on: false);

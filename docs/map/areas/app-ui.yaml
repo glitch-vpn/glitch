@@ -312,10 +312,12 @@ areas:
     paths:
       - lib/core/ui/connect_button.dart
       - lib/core/ui/baked_svg.dart
+      - lib/core/ui/svg_raster.dart
       - lib/core/ui/connection_status.dart
       - lib/core/ui/glitch/**
       - test/core/ui/connect_button_test.dart
       - test/core/ui/baked_svg_test.dart
+      - test/support/settle_raster.dart
       - test/core/ui/connection_status_test.dart
       - test/core/ui/glitch_animator_test.dart
       - test/core/ui/glitch_effect_state_test.dart

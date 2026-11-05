@@ -11,6 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../theme/glitch_colors.dart';
 import '../../theme/glitch_tokens.dart';
+import '../svg_raster.dart';
 import 'glitch_effect_state.dart';
 
 /// Rasterises the SVG once, then composites chromatic aberration, dance,
@@ -171,39 +172,30 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
     try {
       final scale = context.tokens.metrics.scale;
 
-      final picture = await vg.loadPicture(
-        SvgAssetLoader(widget.assetPath),
-        null,
-      );
-      final aspect = picture.size.width / picture.size.height;
-
-      final int pixelWidth;
-      final int pixelHeight;
-      if (widget.height != null) {
-        pixelHeight = (widget.height! * devicePixelRatio).round();
-        pixelWidth = (pixelHeight * aspect).round();
-      } else {
-        final logicalWidth =
-            widget.width ?? GlitchAnimator.defaultWidth * scale;
-        pixelWidth = (logicalWidth * devicePixelRatio).round();
-        pixelHeight = (pixelWidth / aspect).round();
-      }
-
-      final recorder = ui.PictureRecorder();
-      Canvas(
-          recorder,
-          Rect.fromLTWH(0, 0, pixelWidth.toDouble(), pixelHeight.toDouble()),
-        )
-        ..scale(
-          pixelWidth / picture.size.width,
-          pixelHeight / picture.size.height,
-        )
-        ..drawPicture(picture.picture);
-      final recorded = recorder.endRecording();
-
-      final image = await recorded.toImage(pixelWidth, pixelHeight);
-      recorded.dispose();
-      picture.picture.dispose();
+      late int pixelWidth;
+      late int pixelHeight;
+      final image = await rasterizeSvg(widget.assetPath, (artworkSize) {
+        final aspect = artworkSize.width / artworkSize.height;
+        if (widget.height != null) {
+          pixelHeight = (widget.height! * devicePixelRatio).round();
+          pixelWidth = (pixelHeight * aspect).round();
+        } else {
+          final logicalWidth =
+              widget.width ?? GlitchAnimator.defaultWidth * scale;
+          pixelWidth = (logicalWidth * devicePixelRatio).round();
+          pixelHeight = (pixelWidth / aspect).round();
+        }
+        return SvgRasterPlan(
+          imageWidth: pixelWidth,
+          imageHeight: pixelHeight,
+          artwork: Rect.fromLTWH(
+            0,
+            0,
+            pixelWidth.toDouble(),
+            pixelHeight.toDouble(),
+          ),
+        );
+      });
 
       if (!mounted || generation != _rasterGeneration) {
         image.dispose();

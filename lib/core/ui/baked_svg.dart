@@ -7,6 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'svg_raster.dart';
+
 /// A white-silhouette SVG drawn in [color], optionally grown outward by
 /// [grow] (Figma draws a stroke outside the shape, and a dilated copy of the
 /// artwork reproduces it without a second exported asset).
@@ -160,7 +162,6 @@ class _BakeRequest {
     final pixelHeight = (size.height * devicePixelRatio).round();
     if (pixelWidth <= 0 || pixelHeight <= 0) return null;
 
-    final picture = await vg.loadPicture(SvgAssetLoader(assetPath), null);
     final padding = paddingPixels;
     final box = Rect.fromLTWH(
       0,
@@ -168,48 +169,29 @@ class _BakeRequest {
       pixelWidth.toDouble(),
       pixelHeight.toDouble(),
     );
-
-    final destination = Alignment.center.inscribe(
-      applyBoxFit(fit, picture.size, box.size).destination,
-      box,
-    );
-
-    final imageWidth = pixelWidth + padding * 2;
-    final imageHeight = pixelHeight + padding * 2;
-    final bounds = Rect.fromLTWH(
-      0,
-      0,
-      imageWidth.toDouble(),
-      imageHeight.toDouble(),
-    );
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder, bounds);
-    if (grow > 0) {
-      final growPixels = grow * devicePixelRatio;
-      canvas.saveLayer(
-        bounds,
-        Paint()
-          ..imageFilter = ui.ImageFilter.dilate(
-            radiusX: growPixels,
-            radiusY: growPixels,
-          ),
+    final growPixels = grow * devicePixelRatio;
+    return rasterizeSvg(assetPath, (artworkSize) {
+      final destination = Alignment.center.inscribe(
+        applyBoxFit(fit, artworkSize, box.size).destination,
+        box,
       );
-    }
-    canvas
-      ..saveLayer(
-        bounds,
-        Paint()..colorFilter = ColorFilter.mode(color, BlendMode.srcIn),
-      )
-      ..translate(padding + destination.left, padding + destination.top)
-      ..scale(box.width / picture.size.width, box.height / picture.size.height)
-      ..drawPicture(picture.picture)
-      ..restore();
-    if (grow > 0) canvas.restore();
-    final recorded = recorder.endRecording();
-    final image = await recorded.toImage(imageWidth, imageHeight);
-    recorded.dispose();
-    picture.picture.dispose();
-    return image;
+      return SvgRasterPlan(
+        imageWidth: pixelWidth + padding * 2,
+        imageHeight: pixelHeight + padding * 2,
+        artwork: destination.shift(
+          Offset(padding.toDouble(), padding.toDouble()),
+        ),
+        layers: [
+          if (grow > 0)
+            Paint()
+              ..imageFilter = ui.ImageFilter.dilate(
+                radiusX: growPixels,
+                radiusY: growPixels,
+              ),
+          Paint()..colorFilter = ColorFilter.mode(color, BlendMode.srcIn),
+        ],
+      );
+    });
   }
 
   @override
