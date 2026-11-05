@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -297,6 +298,32 @@ void main() {
     });
   });
 
+  test(
+    'each chunk is written before the next is taken from the socket',
+    () async {
+      final server = await serve((request) async {
+        request.response.headers.contentLength = 8 * 1024;
+        request.response.bufferOutput = false;
+        for (var i = 0; i < 8; i++) {
+          request.response.add(Uint8List(1024));
+          await request.response.flush();
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+        await request.response.close();
+      });
+      final slowDisk = _SlowDiskFile();
+
+      final result = await transport(
+        maximumBytes: 16 * 1024,
+      ).fetch(urlOf(server), destination: slowDisk);
+
+      expect(result, isA<GeoHttpDownloaded>());
+      expect(slowDisk.written, 8 * 1024);
+      expect(slowDisk.mostWritesAtOnce, 1);
+      expect(slowDisk.closed, isTrue);
+    },
+  );
+
   group('redirects', () {
     Future<HttpServer> chainOf(int hops) => serve((request) {
       final hop = int.parse(request.uri.pathSegments.last);
@@ -487,4 +514,54 @@ void main() {
       expect(await download(transport(), url), isA<GeoHttpFailed>());
     });
   });
+}
+
+/// A destination whose writes take a while and which counts how many are open at
+/// once: a writer that does not wait for each one has several.
+class _SlowDiskFile implements File {
+  int written = 0;
+  int mostWritesAtOnce = 0;
+  bool closed = false;
+  var _open = 0;
+
+  @override
+  Future<RandomAccessFile> open({FileMode mode = FileMode.read}) async =>
+      _SlowDisk(this);
+
+  @override
+  Future<bool> exists() async => true;
+
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) async => this;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _SlowDisk implements RandomAccessFile {
+  _SlowDisk(this._file);
+
+  final _SlowDiskFile _file;
+
+  @override
+  Future<RandomAccessFile> writeFrom(
+    List<int> buffer, [
+    int start = 0,
+    int? end,
+  ]) async {
+    _file._open++;
+    if (_file._open > _file.mostWritesAtOnce) {
+      _file.mostWritesAtOnce = _file._open;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    _file.written += (end ?? buffer.length) - start;
+    _file._open--;
+    return this;
+  }
+
+  @override
+  Future<void> close() async => _file.closed = true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

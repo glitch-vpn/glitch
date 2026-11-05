@@ -326,10 +326,12 @@ class GeoTransport {
     void Function(int received, int total)? onProgress,
   }) async {
     final hasher = ChunkedSha256();
-    final sink = destination.openWrite();
+    final file = await destination.open(mode: FileMode.write);
     final deadline = DateTime.now().add(_totalTimeout);
     var received = 0;
 
+    // Each write is awaited before the next chunk is taken, so the socket is
+    // paused while the disk catches up and memory holds one chunk, not the file.
     try {
       await for (final chunk in body.timeout(_stallTimeout)) {
         if (DateTime.now().isAfter(deadline)) {
@@ -338,17 +340,11 @@ class GeoTransport {
         received += chunk.length;
         if (received > maximumBytes) throw _GeoTooLarge(received);
         hasher.add(chunk);
-        sink.add(chunk);
+        await file.writeFrom(chunk);
         onProgress?.call(received, total);
       }
-      await sink.close();
-    } on Object {
-      try {
-        await sink.close();
-      } on Object {
-        // The caller deletes the partial file.
-      }
-      rethrow;
+    } finally {
+      await file.close();
     }
     return (bytes: received, sha256: hasher.close());
   }
